@@ -15,6 +15,9 @@ var crit_chance: float
 var crit_damage: float
 ## Abklingzeit-Verringerung, 0 bis 1 (`cooldown_reduction`).
 var cooldown_reduction: float
+## Faktor auf die Flächen dieses Wurfs (Explosion, Pulsschlag; Schlüsselknoten Ruhepol), 1 =
+## unverändert. Nur der Wurf selbst liest ihn; abgeleitete Werte beginnen wieder bei 1.
+var area_scale: float = 1.0
 
 
 static func create(
@@ -26,6 +29,13 @@ static func create(
 	stats.crit_damage = crit_damage_factor
 	stats.cooldown_reduction = reduction
 	return stats
+
+
+## Dieselben Werte mit `factor` als Faktor auf die Flächen. Das Original bleibt unverändert.
+func with_area_scale(factor: float) -> SpellCombatStats:
+	var adapted := create(damage, crit_chance, crit_damage, cooldown_reduction)
+	adapted.area_scale = area_scale * factor
+	return adapted
 
 
 ## Die Werte des Zaubers aus den Endwerten des Charakters (jeweils der begrenzte `total`).

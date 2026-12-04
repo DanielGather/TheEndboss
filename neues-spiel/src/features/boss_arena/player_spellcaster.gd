@@ -10,6 +10,8 @@ extends Node2D
 ## den Zauber freigibt, zählen Stabspitze, Käfig des Boss und Werte. Treffer und Fehlschüsse meldet
 ## es per Signal; was sie anrichten, entscheidet die Arena (Regel 10: Call down, signal up). Es
 ## sitzt in der Welt der Arena (Arena-Koordinaten), damit spätere Zauber dort zeichnen können.
+## Schlüsselknoten: Zauberecho wiederholt jeden Wurf nach kurzer Zeit (längere Abklingzeit), Ruhepol
+## ändert die Flächen je nach Stillstand.
 
 ## Ein Treffer des Zaubers: wo, mit welchem Wurf und welches Ziel (`CombatTarget.target_id`).
 signal hit_registered(hit_position: Vector2, damage_roll: DamageRoll, target_id: int)
@@ -41,6 +43,10 @@ var _last_player_position: Vector2 = Vector2.INF
 var _is_standing: bool = false
 ## Das Leben der Figur (gesetzt mit `attach`; `null`: kein Aderlass).
 var _vitals: PlayerVitals = null
+## Die Regeln der Figur (aus `attach`): Zauberecho, Ruhepol.
+var _rules: CharacterRules = CharacterRules.create_empty()
+## Die zweiten Würfe des Zauberechos, die noch warten.
+var _echoes: SpellEchoQueue = SpellEchoQueue.new()
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -84,6 +90,7 @@ func attach(boss: BossCharacter, actives: ArtworkActives, vitals: PlayerVitals =
 	_actives = actives
 	_vitals = vitals
 	if vitals != null:
+		_rules = vitals.get_rules()
 		vitals.damage_taken_factor = CorruptionCast.get_damage_taken_factor(
 			get_boost().corruption_shape
 		)
@@ -133,18 +140,32 @@ func try_cast_at(aim_point: Vector2) -> void:
 	if not _spell.can_cast():
 		return
 	_spell.start_cooldown(_stats.cooldown_reduction)
+	var echo := _rules.get_spell_echo()
+	if echo != null:
+		var cooldown := _spell.get_cooldown()
+		cooldown.start_ms(cooldown.get_remaining_ms() * echo.get_cooldown_factor())
 	_player.play_cast(aim_point.x - _player.position.x, func() -> void: launch_at(aim_point))
 
 
 ## Die Cast-Animation gibt den Wurf frei (PRD Barriere/Schwarzglut/Verderben 6.4): Aderlass zahlt
-## Leben, Instabil lässt ihn ausfallen (er verpufft sichtbar an der Stabspitze) oder doppelt kommen
-## (die zweite Kopie leicht gedreht).
+## Leben (mit Geisterhaut die Barriere; reicht sie nicht, fällt der Wurf aus), Instabil lässt ihn
+## ausfallen (er verpufft sichtbar an der Stabspitze) oder doppelt kommen (die zweite Kopie leicht
+## gedreht). Mit Zauberecho kommen dieselben Kopien nach kurzer Zeit noch einmal, ohne Kosten.
 func launch_at(aim_point: Vector2) -> void:
 	var shape := get_boost().corruption_shape
-	CorruptionCast.pay_life(shape, _vitals)
-	var copies := CorruptionCast.roll_copies(shape, _weapon.rng)
+	var copies := 0
+	if CorruptionCast.pay_cost(shape, _vitals):
+		copies = CorruptionCast.roll_copies(shape, _weapon.rng)
 	if copies == 0:
 		CastFizzle.spawn(_player.get_parent(), _player.get_muzzle_position())
+		return
+	_launch_copies(aim_point, copies, shape)
+	var echo := _rules.get_spell_echo()
+	if echo != null:
+		_echoes.add(echo.echo_delay_ms, func() -> void: _launch_copies(aim_point, copies, shape))
+
+
+func _launch_copies(aim_point: Vector2, copies: int, shape: CorruptionShape) -> void:
 	for copy in copies:
 		_launch_copy(CorruptionCast.aim_of_copy(aim_point, _player.position, copy, shape))
 
@@ -159,6 +180,9 @@ func _launch_copy(aim_point: Vector2) -> void:
 	if constraint != null and constraint.contains(_player.get_hitbox().center):
 		muzzle = constraint.clamp_point(muzzle)
 	var stats := get_boost().trade_shape.apply_standstill(_stats, _is_standing)
+	var area_rule := _rules.get_standstill_area()
+	if area_rule != null:
+		stats = stats.with_area_scale(area_rule.get_area_factor(_is_standing))
 	var instant := _spell as InstantArenaSpell
 	if instant != null:
 		var strike := PendingStrike.new()
@@ -181,6 +205,7 @@ func advance(
 	_last_player_position = _player.position
 	_weapon.advance_in(delta_ms, play_rect, targets)
 	_spell.advance(delta_ms)
+	_echoes.advance(delta_ms)
 	_release_strikes(targets)
 	var instant := _spell as InstantArenaSpell
 	if instant == null:
@@ -213,9 +238,11 @@ func get_cooldown() -> AbilityCooldown:
 	return _spell.get_cooldown()
 
 
-## Die volle Abklingzeit eines Wurfs mit der Verringerung aus den Endwerten.
+## Die volle Abklingzeit eines Wurfs mit der Verringerung aus den Endwerten (und Zauberecho).
 func get_cooldown_duration_ms() -> float:
-	return _spell.get_cooldown_duration_ms(_stats.cooldown_reduction)
+	var echo := _rules.get_spell_echo()
+	var factor := echo.get_cooldown_factor() if echo != null else 1.0
+	return _spell.get_cooldown_duration_ms(_stats.cooldown_reduction) * factor
 
 
 func get_base_cooldown_s() -> float:

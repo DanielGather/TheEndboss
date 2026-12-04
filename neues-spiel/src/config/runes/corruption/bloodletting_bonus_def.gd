@@ -2,7 +2,7 @@ class_name BloodlettingBonusDef
 extends CorruptionBonusDef
 ## Aderlass (PRD Barriere/Schwarzglut/Verderben 6.4, zweischneidig): Die Rune wirkt höher;
 ## jeder Wurf des Zaubers kostet einen Anteil des maximalen Lebens (nie tödlich, die Barriere
-## zahlt nicht, `CorruptionCast.pay_life`).
+## zahlt nicht, `CorruptionCast.pay_cost`; mit dem Schlüsselknoten Geisterhaut zahlt sie doch).
 
 @export_group("Aderlass")
 ## Um so viele Stufen wirkt die Rune höher (mindestens 1). Beispiel: 1.

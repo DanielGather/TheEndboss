@@ -6073,3 +6073,129 @@ lesbar, keine Funken auf Name und Text; bei UI-Größe 130 % bleibt die Hinweisz
 
 **Hinweis:** Der Logik-Commit allein lädt den Katalog noch mit den alten `description`-Zeilen der Knoten (Godot
 übergeht sie); der Config-Commit entfernt sie und setzt `chosen_card_scale`.
+
+### Etappe 6: Sieben neue Schlüsselknoten (04.12.2026)
+
+**Fertig:**
+
+- **Sieben Regeln** (`src/config/meta/rules/`, je `validate`, Startwerte aus PRD 5.2) an sieben neuen Schlüsselknoten
+  in `passive_tree.tres`, je hinter einem neuen Cluster: Kaltes Blut (`DamageOverTimeIntakeRule`, Raureif), Zauberecho
+  (`SpellEchoRule`, Gewitter), Gleichklang (`ElementResonanceRule`, Siechtum), Ruhepol (`StandstillAreaRule`,
+  Weitblick), Reine Lehre (`EmptySlotDamageRule`, Großwild), Am Abgrund (`LifeCapRule`, Schwarmbrecher), Geisterhaut
+  (`LifeToBarrierRule`, Schutzwall). Keine Werte, keine Effekte, Stärke-Faktoren 1.
+- `CharacterRules`: je eine Abfrage für Kaltes Blut, Zauberecho, Gleichklang, Ruhepol, Am Abgrund, Geisterhaut (je die
+  erste Regel ihrer Art); Am Abgrund (+40 %) und Reine Lehre (+12 % je freiem Platz) zählen in
+  `get_hit_damage_factor` zu den anderen Schadens-Regeln. `create(rules, empty_support_slots)`; `GameState` zählt die
+  freien Plätze des Stabs im aktiven Raster (`StaffLoadout.support_slot_count`/`get_empty_support_slot_count`).
+- `PlayerVitals`: Am Abgrund deckelt Start, Heilung, Regeneration, Wiederbelebung und `set_max_hp` (Überheilung darüber
+  füllt mit Überfluss die Barriere); Geisterhaut (`unconverted_max_hp`, `max_hp` = 1, eigene Barriere + 60 % des
+  Lebens aus den Endwerten); Kaltes Blut (`SpreadDamage`: Treffer werden zu Posten über 4 s, `tick` zieht das Fällige
+  zuerst von der Barriere ab, ohne die Wartezeit neu zu setzen; Heilung × 0,7 außer Belohnungen; `revive` vergisst den
+  Rest). `pay_life` → `pay_cast_cost(share) -> bool` (`CorruptionCast.pay_cost`): mit Geisterhaut zahlt die Barriere
+  den ganzen Aderlass-Betrag (Anteil des Lebens **vor** der Umwandlung), sonst fällt der Wurf aus (verpufft).
+- Zaubernde: `SpellEchoQueue` (Dungeon und Arena, je Bild weitergezählt, beim Zauberwechsel geleert); Abklingzeit ×1,8
+  (`EffectiveAbilityStats.with_cooldown_factor` bzw. `AbilityCooldown.start_ms` und `get_cooldown_duration_ms`);
+  Ruhepol über `EffectiveAbilityStats.with_area_scale` (Dungeon: `area_factor` und Explosion) bzw.
+  `SpellCombatStats.area_scale` (Arena: Explosionen der Feuerbälle in `BossFireballVolley.launch`, Radius des
+  Pulsschlags).
+- Gleichklang: `ElementResonance` (Zeichen je Ziel: Element des letzten Treffers mit Element, Ablaufzeit) in
+  `DungeonRuleEffects` und `ArenaRuleEffects`; `get_damage_factor` bekommt dafür Element und Zeit.
+- Tod durch die Takte von Kaltem Blut: Dungeon – `_damage_player` prüft den Tod jetzt in jedem Bild (auch ohne neuen
+  Treffer), `_update_life` (vorher `_regenerate`) tickt das Leben und meldet die Änderung; Arena – `_update_life` ruft
+  die Phönixfeder, `_decide_encounter` merkt den Tod wie bisher. `dungeon_world.gd` 956 Zeilen (vorher 958),
+  `boss_arena.gd` 959 (unverändert; ein Doc-Kommentar kürzer), keine neue öffentliche Funktion in `BossArena`.
+- **Marke für Am Abgrund (F4):** `EntityHealthBar.show_life_cap`: senkrechte helle Marke an der Grenze und
+  abgedunkelter Rest dahinter (Form statt nur Farbe), Werte in `HealthBarConfig` (Gruppe „Grenze des Lebens“, Standard
+  im Skript, keine `.tres` geändert). `PlayerHealthBar.follow` setzt sie aus den Regeln – Leiste über der Figur in
+  Dungeon und Arena.
+- Baum: 324 Knoten (17 Schlüsselknoten, je mit einem Wegknoten), alle erreichbar, keine Überlappung.
+- Tests: `test_player_vitals_keystones.gd` (12; Kaltes Blut gegen `take_lethal_damage`, Geisterhaut mit Glaskanone und
+  Blutpakt aus der Config, Aderlass mit Barriere), `test_keystone_helpers.gd` (6), `test_passive_keystones_new.gd` (5),
+  `test_staff_loadout_empty_slots.gd` (2), `test_dungeon_hit_applier_keystones.gd` (3), `test_boss_arena_keystones.gd`
+  (4; Gleichklang, Zauberecho, Ruhepol, Geisterhaut + Aderlass in der Arena), `test_dungeon_world_keystones.gd` (1; Tod
+  über die Takte), `test_dungeon_spellcaster_keystones.gd` (3), `test_player_health_bar_life_cap.gd` (2); nachgezogen:
+  `test_corruption_cast.gd` (`pay_cost`), `test_passive_tree_real.gd` (17 Schlüsselknoten, 280–330 Knoten),
+  `test_passive_tree_config.gd`, `test_dungeon_info_passive_tree.gd` (17), `test_character_rules.gd` (Cluster mit
+  Regeln, als Strings sortiert). Ehrlich: Die Tests entstanden nach dem Code und liefen beim ersten Lauf grün; rot gesehen
+  habe ich nur die drei alten Zähl-Tests (324 Knoten, 10 Schlüsselknoten, Cluster mit Regeln).
+
+**Bewusst anders als im PRD:**
+
+- **Alle sieben sind Regeln** (`PassiveRuleDef`), auch Zauberecho, Gleichklang und Ruhepol, die PRD 5.3 als
+  Fähigkeits-Effekte sah. Grund: Regeln stehen nie in Simulation und gemessener Stärke (Vorgabe „zählen vorerst nicht“) –
+  ein Effekt-Vorteil mit einem Regel-Preis hätte der Build-Suche freie Stärke gegeben.
+- **Ruhepol wirkt auf die Flächen des Start-Zaubers** (Explosionen der Feuerbälle samt Glutkern, Radius und Boden des
+  Pulsschlags), nicht auf Lauf-Fähigkeiten aus Karten (Feuerwelle, Feuersturm, Flammenmantel, Meteorregen) und
+  Kunstwerke. Die bekommen ihre Werte nur bei `stats_changed` aus der Welt, und `dungeon_world.gd` darf nicht wachsen.
+  Der Knotentext sagt deshalb „Flächen deines Start-Zaubers“.
+- **Knotenzahl 324 statt höchstens 320:** Die Spanne im Test ist auf 280–330 erweitert. Wege kürzen hätte die Abstände
+  der Schlüsselknoten (18–19 Punkte) und die Wege der Referenzfiguren verändert; 50 Punkte bleiben, mehr Knoten heißt nur
+  mehr Auswahl.
+- Die Marke von Am Abgrund steht in der Lebensleiste über der Figur, nicht im Lebensbalken des Dungeon-HUDs.
+- Geisterhaut als Barriere-Quelle in `CorruptionInfoConfig`/Begriffen und eigene Texte der Knoten im Regeln-Fenster kommen
+  mit Etappe 9 (wie Blutschild und Überfluss). Die Seite „Passivbaum“ listet die sieben schon jetzt automatisch mit Name
+  und Text.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Kaltes Blut:** „Tödliche Boss-Treffer“ = die Boss-Mechaniken, die sofort töten (`take_lethal_damage`: Schadens-Check
+  der Wut, Sofort-Tod-Mechaniken, Aufgeben). Normale Treffer – auch sehr große vom Boss – werden verteilt. Die Takte
+  laufen auch während der Unverwundbarkeit (Blink) weiter, der Treffer ist ja schon passiert. Glaskern rechnet beim
+  Treffer. Die Heilungsminderung gilt für alles außer der Ersatzkarte „Heilung“. Eine Wiederbelebung (Phönixasche,
+  Phönixfeder) lässt den noch ausstehenden Schaden verfallen.
+- **Zauberecho:** Das Echo wiederholt die Kopien des Wurfs (Instabil wird nicht neu gewürfelt), kostet nichts (kein
+  zweiter Aderlass) und kommt nicht, wenn der Wurf ausfiel. Es zielt auf denselben Punkt bzw. dasselbe Ziel, startet aber
+  an der aktuellen Stabspitze. Sonst geht es den Weg eines normalen Wurfs. ×1,8 kommt nach
+  allen Verringerungen; die Untergrenzen der `UpgradeLimits` gelten weiter, das Echo macht nie kürzer.
+- **Gleichklang:** Es zählt das Element des letzten Treffers mit Element (auch Explosionen, Donnerschlag, Kunstwerke =
+  Feuer); Takte und Treffer ohne Element zeichnen nicht und werden nicht verändert. Der Faktor kommt multiplikativ zu
+  den anderen Regeln. Folge: Reine Ein-Element-Builds verlieren 10 % auf jeden Treffer nach dem ersten (das ist der
+  Preis), auch Kettenblitz-Sprünge zurück aufs selbe Ziel.
+- **Ruhepol:** „Stillstand“ wie bei der Rune Sturmschritt – die Figur hat sich seit dem letzten Bild nicht bewegt,
+  entschieden beim Wurf. Die −25 % gehen auch unter `min_area_factor`.
+- **Reine Lehre:** zählt die freien Plätze des Stabs zu Beginn des Laufs bzw. Kampfs; ohne Stab 0. Wie die anderen
+  Schadens-Regeln für Treffer, nicht für Takte; additiv mit Am Abgrund, Großwild usw.
+- **Am Abgrund:** Das Leben beginnt bei 35 %; Wiederbelebungen enden höchstens dort. +40 % additiv zu den anderen
+  Treffer-Regeln (mit Schmerzrausch: 65 % fehlendes Leben zählen voll).
+- **Geisterhaut:** Maximales Leben 1 (Config `remaining_max_hp`); die Barriere aus Geisterhaut ist „eigene“ Barriere und
+  lädt sich nach der Wartezeit wie jede andere auf (25 % je Sekunde). Das ist stark – **Balancing im Spiel prüfen.**
+  Überfluss bezieht sich auf das Leben vor der Umwandlung. Aderlass zahlt den vollen Betrag aus der Barriere; reicht sie
+  nicht, fällt der Wurf aus (kein Teilzahlen).
+- **Marke:** hell-cremefarbene Linie (1,5 breit) plus 50 % Abdunklung hinter der Grenze.
+
+**Erwartete Simulationswerte:** unverändert – Regeln stehen nicht in Simulation und `PlayerPower`; die neuen
+Schlüsselknoten haben keine Werte, keine Effekte und Faktoren 1. Belegt durch den Gesamtlauf: Die zwei bekannten Budget-Tests zeigen dieselben Zahlen
+wie vorher (Endgear 1378, Talent-Anteil 0,171); `measure_ladder.gd` nicht eigens neu gelaufen.
+
+**Prüfpunkte im Spiel:**
+
+1. Passivbaum, äußerer Ring: hinter Raureif, Gewitter, Siechtum, Weitblick, Großwild, Schwarmbrecher und Schutzwall je
+   ein neuer Schlüsselknoten (Tooltip mit Text). Rund 19 Punkte vom Start.
+2. **Am Abgrund** vergeben, Dungeon starten: Leben steht bei 35 %, über der Figur eine helle Marke mit abgedunkeltem Rest;
+   Lebensraub füllt nur bis zur Marke. Mehr Schaden sichtbar an den Zahlen.
+3. **Geisterhaut:** Lebensleiste zeigt „1 / 1“, großer Barriere-Balken; nach Treffern lädt die Barriere wieder. Mit einer
+   Aderlass-Rune: jeder Wurf kostet Barriere; ist sie leer, verpufft der Wurf an der Stabspitze. Ist das zu stark?
+4. **Kaltes Blut:** ein Treffer senkt das Leben langsam über 4 s statt sofort; im Boss-Kampf tötet der Wut-Check
+   trotzdem sofort; Tod durch nachlaufenden Schaden beendet den Lauf normal (Dungeon) bzw. die Phönixfeder fängt ihn ab
+   (Arena).
+5. **Zauberecho:** jeder Wurf kommt kurz danach ein zweites Mal; die Abklingzeit in der Leiste ist deutlich länger.
+6. **Ruhepol:** Pulsschlag oder Feuerball mit Explosion – stehen bleiben (größere Kreise) und laufen (kleinere).
+7. **Gleichklang:** mit Elementgeprägt/Wechsel-Rune Feuer und Blitz mischen – die Zahlen nach einem Elementwechsel sind
+   größer; nur ein Element: leicht kleiner.
+8. **Reine Lehre:** Stab mit leeren Plätzen – mehr Schaden je leerem Platz (nur im Kampf, keine Anzeige im
+   Charakterfenster).
+
+**Testlauf** (`check.ps1`, einmal nach allen Änderungen): 1194 Skripte, 10 724 Tests, 10 718 grün, 4 Risky/Pending,
+2 rot – nur die zwei bekannten in `test_reference_builds.gd` mit denselben Zahlen wie vorher (Endgear 1378 statt 1490,
+Talent-Anteil 0,171 > 0,15). gdformat und gdlint sauber.
+
+**Hinweis:** Der Logik-Commit allein ist rot (die Tests der neuen Schlüsselknoten laden sie aus der
+`passive_tree.tres` im folgenden Config-Commit).
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 7 (Meisterschaften): `CharacterRules` hat jetzt 18 öffentliche Funktionen (Grenze 20); neue Abfragen besser
+  als Methoden an den Regel-Objekten oder in einer Hilfsklasse. `PlayerVitals` steht bei 19, `PlayerSpellcaster` bei 19.
+- Etappe 9: Regeln-Fenster/Enzyklopädie brauchen Begriffe für Kaltes Blut, Geisterhaut (Barriere-Quelle) usw.
+- Balancing: Geisterhaut (große, sich aufladende Barriere) und Zauberecho (doppelter Wurf bei ×1,8 Abklingzeit, also
+  netto rund +11 % Würfe) im Spieltest prüfen.

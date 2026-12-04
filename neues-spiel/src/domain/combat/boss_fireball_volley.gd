@@ -97,6 +97,9 @@ func launch(
 		effects.mark_ember_core(flight)
 	launched.append(flight)
 	launched.append_array(_launch_extra_projectiles(origin, direction_rad, boosted, rng))
+	# Ruhepol: Die Explosionen dieses Wurfs wachsen oder schrumpfen.
+	for launched_flight in launched:
+		launched_flight.explosion_radius *= stats.area_scale
 	_flights.append_array(launched)
 	if plan == null or not plan.fires_twin:
 		return launched

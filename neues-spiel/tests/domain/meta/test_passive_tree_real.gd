@@ -3,7 +3,8 @@ extends GutTest
 # Neu (PRD Stäbe/Runen/Passivbaum 7.2, Etappe 6): die Tests des Generators am echten Baum. Der
 # Graph hängt zusammen, jeder Knoten ist vom Start erreichbar, keine zwei Knoten überlappen, alle
 # IDs sind eindeutig, zweimal bauen ergibt dasselbe. Seit PRD Berufungen und Passivbaum 5.8 (Etappe
-# 5): 17 Cluster im äußeren Ring, eine große Fassung, die Knotenzahl liegt zwischen 280 und 320.
+# 5): 17 Cluster im äußeren Ring, eine große Fassung. Seit Etappe 6 sieben neue Schlüsselknoten (je
+# mit einem Wegknoten): Die Knotenzahl liegt zwischen 280 und 330 (PRD: 320; NOTES).
 
 const REAL_PATH: String = "res://src/config/meta/passive_tree.tres"
 const UI_PATH: String = "res://src/config/meta/passive_tree_ui_config.tres"
@@ -34,7 +35,7 @@ func _count_kind(tree: PassiveTree, kind: PassiveNode.Kind) -> int:
 	return count
 
 
-func test_the_real_tree_has_three_rings_31_clusters_10_keystones_and_5_sockets() -> void:
+func test_the_real_tree_has_three_rings_31_clusters_17_keystones_and_5_sockets() -> void:
 	var config := _load_real_config()
 	var tree := PassiveTree.build(config)
 
@@ -44,17 +45,15 @@ func test_the_real_tree_has_three_rings_31_clusters_10_keystones_and_5_sockets()
 	assert_eq(config.get_ring_clusters(2).size(), 8)
 	assert_eq(config.get_ring_clusters(3).size(), 17)
 	assert_eq(_count_kind(tree, PassiveNode.Kind.NOTABLE), 31)
-	assert_eq(
-		_count_kind(tree, PassiveNode.Kind.KEYSTONE), 10, "die sieben neuen kommen mit Etappe 6"
-	)
+	assert_eq(_count_kind(tree, PassiveNode.Kind.KEYSTONE), 17, "seit Etappe 6 sieben neue")
 	assert_eq(_count_kind(tree, PassiveNode.Kind.SOCKET), 5)
 	assert_eq(_count_kind(tree, PassiveNode.Kind.START), 1)
 
 
-func test_the_real_tree_has_between_280_and_320_nodes() -> void:
+func test_the_real_tree_has_between_280_and_330_nodes() -> void:
 	var node_count := PassiveTree.build(_load_real_config()).get_nodes().size()
 
-	assert_between(node_count, 280, 320)
+	assert_between(node_count, 280, 330)
 
 
 func test_every_node_of_the_real_tree_is_reachable_from_the_start() -> void:

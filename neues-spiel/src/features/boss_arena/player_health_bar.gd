@@ -4,7 +4,8 @@ extends EntityHealthBar
 ## Verderben 4.3): folgt der Figur, zeigt das Leben und darüber die Barriere (`BarrierStrip`); die
 ## Hülle um die Figur (`BarrierShell` der `PlayerCharacter`) bekommt dieselbe Lesart
 ## (`BarrierDisplay`). Ändert sich die gezeigte Barriere, meldet sie es (`barrier_changed`, das HUD
-## des Dungeons hört zu). Ohne Barriere bleibt alles davon unsichtbar.
+## des Dungeons hört zu). Ohne Barriere bleibt alles davon unsichtbar. Mit Am Abgrund zeigt sie die
+## Grenze des Lebens als Marke (PRD Berufungen und Passivbaum F4).
 
 ## Die gezeigte Barriere (aufgerundet) oder ihr Maximum (gerundet) hat sich geändert.
 signal barrier_changed(barrier: float, max_barrier: float)
@@ -22,6 +23,8 @@ var _reported: Vector2 = Vector2(-1.0, -1.0)
 func follow(player: PlayerCharacter, vitals: PlayerVitals) -> void:
 	position = player.position
 	show_health(vitals.hp, vitals.max_hp)
+	var life_cap := vitals.get_rules().get_life_cap()
+	show_life_cap(life_cap.get_cap_ratio() if life_cap != null else 1.0)
 	var cue := _display.observe(vitals.barrier, vitals.max_barrier, vitals.is_alive())
 	if not _strip.has_look():
 		_strip.setup(barrier_config, _config, get_bar_rect())

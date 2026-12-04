@@ -565,8 +565,7 @@ func _enter_result() -> void:
 		_result_screen.show_defeat()
 
 
-## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur
-## flackert, solange sie unverwundbar ist (jeder zweite Abschnitt abgeblendet).
+## Zeit fürs Leben: Unverwundbarkeit, Kaltes Blut (mit Phönixfeder), `hp_regen`, Flackern.
 func _update_life(delta_ms: float) -> void:
 	var hp_before := _vitals.hp
 	var charges_before := _defense.get_charges()
@@ -582,6 +581,7 @@ func _update_life(delta_ms: float) -> void:
 	)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_revive_with_feather()
 	var is_flickering_out := _vitals.is_flickering_out(
 		player_combat_config.invulnerability_flicker_period_ms
 	)

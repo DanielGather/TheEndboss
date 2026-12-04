@@ -4,13 +4,15 @@ extends RefCounted
 ## den Treffern ändern, aus `DungeonHitApplier` herausgelöst: Schaden je Treffer nach Leben und
 ## Ziel, Lebensraub nach Leben, die verstärkten Zustände und die drei Kernregeln mit eigener Wirkung
 ## – Feuertod (brennende Tote explodieren), Sturmfront (Schock springt über) und Donnerschlag (jeder
-## n-te Treffer ruft einen Blitzschlag). Ohne Figur (Simulation) gelten leere Regeln und volles
-## Leben. Zustand eines Laufs.
+## n-te Treffer ruft einen Blitzschlag). Gleichklang (Schlüsselknoten) zeichnet die Gegner mit dem
+## Element ihres letzten Treffers. Ohne Figur (Simulation) gelten leere Regeln und volles Leben.
+## Zustand eines Laufs.
 
 var _horde: EnemyHorde
 var _vitals: PlayerVitals = null
 var _rules: CharacterRules = CharacterRules.create_empty()
 var _thunder: ThunderStrikeCounter = ThunderStrikeCounter.create(null)
+var _resonance: ElementResonance = ElementResonance.create(null)
 
 
 static func create(horde: EnemyHorde) -> DungeonRuleEffects:
@@ -24,18 +26,21 @@ func attach_player(vitals: PlayerVitals) -> void:
 	_vitals = vitals
 	_rules = vitals.get_rules()
 	_thunder = ThunderStrikeCounter.create(_rules.get_thunder_strike())
+	_resonance = ElementResonance.create(_rules.get_element_resonance())
 
 
-## Faktor auf einen Treffer am Gegner (Takte: 1): Brandbeschleuniger, Wundfieber, Schmerzrausch,
-## Großwild (Elite), Schwarmbrecher (alle anderen).
-func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
+## Faktor auf einen Treffer am Gegner zur Laufzeit `now_ms` (Takte: 1): Brandbeschleuniger,
+## Wundfieber, Schmerzrausch, Großwild (Elite), Schwarmbrecher (alle anderen), Am Abgrund, Reine
+## Lehre; dazu Gleichklang (liest das Zeichen des Gegners und zeichnet ihn neu).
+func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float = 0.0) -> float:
 	if hit.is_burn:
 		return 1.0
 	var kind := TargetKindDamageRule.TargetKind.NORMAL
 	if enemy.elite != null:
 		kind = TargetKindDamageRule.TargetKind.ELITE
-	return _rules.get_hit_damage_factor(
-		_get_life_fraction(), enemy.conditions.burn.is_burning(), kind
+	return (
+		_rules.get_hit_damage_factor(_get_life_fraction(), enemy.conditions.burn.is_burning(), kind)
+		* _resonance.take_factor(str(enemy.id), hit.element, now_ms)
 	)
 
 

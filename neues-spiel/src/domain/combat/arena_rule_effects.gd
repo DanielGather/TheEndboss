@@ -15,6 +15,8 @@ var _conditions: BossConditions
 var _vitals: PlayerVitals = null
 var _rules: CharacterRules = CharacterRules.create_empty()
 var _thunder: ThunderStrikeCounter = ThunderStrikeCounter.create(null)
+## Gleichklang: die Zeichen der Ziele (Schlüsselknoten).
+var _resonance: ElementResonance = ElementResonance.create(null)
 ## Die Kreise der Ziele im letzten Bild (Nummer → Kreis) und welche davon Bosse sind.
 var _hitboxes: Dictionary[int, CircleHitbox] = {}
 var _boss_ids: Array[int] = []
@@ -37,18 +39,25 @@ func attach_player(vitals: PlayerVitals) -> void:
 	_rules = vitals.get_rules()
 	_conditions.use_rules(_rules)
 	_thunder = ThunderStrikeCounter.create(_rules.get_thunder_strike())
+	_resonance = ElementResonance.create(_rules.get_element_resonance())
 
 
-## Faktor auf einen Treffer am Ziel: Brandbeschleuniger, Wundfieber, Schmerzrausch, Großwild (der
-## Boss), Schwarmbrecher (Diener, Anker, Käfig).
-func get_damage_factor(target_id: int) -> float:
+## Faktor auf einen Treffer mit `element` am Ziel zur Kampfzeit `now_ms`: Brandbeschleuniger,
+## Wundfieber, Schmerzrausch, Großwild (der Boss), Schwarmbrecher (Diener, Anker, Käfig), Am
+## Abgrund, Reine Lehre; dazu Gleichklang (liest das Zeichen des Ziels und zeichnet es neu).
+func get_damage_factor(
+	target_id: int, element: Element.Kind = Element.Kind.NONE, now_ms: float = 0.0
+) -> float:
 	var target := _conditions.get_target(target_id)
 	var is_burning := target != null and target.burn.is_burning()
 	var life_fraction := _vitals.get_hp_fraction() if _vitals != null else 1.0
 	var kind := TargetKindDamageRule.TargetKind.NORMAL
 	if _boss_ids.has(target_id):
 		kind = TargetKindDamageRule.TargetKind.BOSS
-	return _rules.get_hit_damage_factor(life_fraction, is_burning, kind)
+	return (
+		_rules.get_hit_damage_factor(life_fraction, is_burning, kind)
+		* _resonance.take_factor(str(target_id), element, now_ms)
+	)
 
 
 ## Nach einem Treffer am Ziel mit dem Schaden `hit_damage` (vor Schock, Spröde und dem Faktor des

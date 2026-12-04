@@ -76,7 +76,8 @@ func apply(
 		var bonus_factor := 1.0
 		if enemy != null:
 			bonus_factor = (
-				_get_bonus_factor(hit, enemy) * _rule_effects.get_damage_factor(hit, enemy)
+				_get_bonus_factor(hit, enemy)
+				* _rule_effects.get_damage_factor(hit, enemy, run.get_elapsed_seconds() * 1000.0)
 			)
 			amount *= bonus_factor
 			amount *= CloakVulnerability.get_damage_factor(

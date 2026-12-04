@@ -34,9 +34,9 @@ func test_bloodletting_costs_life_but_never_the_barrier() -> void:
 		(_corruption.get_bonus(&"bloodletting") as BloodlettingBonusDef).life_cost_percent / 100.0
 	)
 
-	var paid := CorruptionCast.pay_life(_shape([&"bloodletting"]), vitals)
+	var comes := CorruptionCast.pay_cost(_shape([&"bloodletting"]), vitals)
 
-	assert_almost_eq(paid, 200.0 * cost_share, TOLERANCE)
+	assert_true(comes)
 	assert_almost_eq(vitals.hp, 200.0 - 200.0 * cost_share, TOLERANCE)
 	assert_almost_eq(vitals.barrier, 50.0, TOLERANCE)
 
@@ -45,9 +45,9 @@ func test_bloodletting_is_never_lethal() -> void:
 	var vitals := _vitals(200.0)
 	vitals.hp = 1.5
 
-	CorruptionCast.pay_life(_shape([&"bloodletting"]), vitals)
+	CorruptionCast.pay_cost(_shape([&"bloodletting"]), vitals)
 	assert_almost_eq(vitals.hp, 1.0, TOLERANCE)
-	CorruptionCast.pay_life(_shape([&"bloodletting"]), vitals)
+	CorruptionCast.pay_cost(_shape([&"bloodletting"]), vitals)
 	assert_almost_eq(vitals.hp, 1.0, TOLERANCE)
 	assert_true(vitals.is_alive())
 
@@ -55,7 +55,7 @@ func test_bloodletting_is_never_lethal() -> void:
 func test_without_bloodletting_nothing_is_paid() -> void:
 	var vitals := _vitals(200.0)
 
-	assert_eq(CorruptionCast.pay_life(CorruptionShape.new(), vitals), 0.0)
+	assert_true(CorruptionCast.pay_cost(CorruptionShape.new(), vitals))
 	assert_eq(vitals.hp, 200.0)
 
 

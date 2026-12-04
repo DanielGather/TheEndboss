@@ -539,12 +539,11 @@ func _run_running_frame(delta_ms: float) -> void:
 	_update_overtime()
 	_update_boss()
 	_player.advance_in(delta_ms, _read_movement_input(), _move_speed, _horde.play_area.rect)
-	_vitals.tick(delta_ms)
+	_update_life(delta_ms)
 	PhoenixRevive.advance_recharge(_run_bonuses, _run.get_leveling().get_upgrades(), delta_ms)
 	_blink.ability.tick(delta_ms)
 	_show_debuff()
 	_behaviors.advance_views(delta_ms)
-	_regenerate(delta_ms)
 	_lifesteal_budget.refill(delta_ms, _vitals.max_hp, _content.lifesteal_rules)
 	_spawner.spawn_enemies(_run.get_elapsed_seconds(), delta_ms)
 	if _goblin.advance(_player.position, _endless.is_continued()):
@@ -687,23 +686,22 @@ func _read_movement_input() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 
-func _regenerate(delta_ms: float) -> void:
+func _update_life(delta_ms: float) -> void:
 	var hp_before := _vitals.hp
+	_vitals.tick(delta_ms)
 	_vitals.regenerate(_hp_regen, delta_ms, _config.hp_regen_enabled)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
 
-## Schaden an der Figur (`applyDamageToPlayer`) mit Schadenszahl; bei 0 Leben beginnt der Tod.
+## Schaden an der Figur (`applyDamageToPlayer`) mit Schadenszahl; bei 0 Leben beginnt der Tod,
+## auch wenn verteilter Schaden (Kaltes Blut) sie in diesem Bild schon vorher getötet hat.
 func _damage_player(amount: float) -> void:
-	if amount <= 0.0:
-		return
-	if _vitals.is_invulnerable() or _behaviors.absorb_hit():
-		return
-	_vitals.take_damage(amount)
-	_behaviors.on_player_damaged(_vitals.hp / _vitals.max_hp)
-	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	_numbers.show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
+	if amount > 0.0 and not _vitals.is_invulnerable() and not _behaviors.absorb_hit():
+		_vitals.take_damage(amount)
+		_behaviors.on_player_damaged(_vitals.hp / _vitals.max_hp)
+		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+		_numbers.show_number(_player_number_position(), amount, DamageNumberKind.Kind.PLAYER_HIT)
 	if not _vitals.is_alive() and not _revive_with_phoenix_ash() and _run.report_death():
 		_player.play_death()
 		_fireball.end_steady_hand()

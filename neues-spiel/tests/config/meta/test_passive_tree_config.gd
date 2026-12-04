@@ -178,8 +178,10 @@ func test_the_projectile_and_area_clusters_give_effects_with_a_tag_filter() -> v
 	assert_eq((sammler.notable.effects[0] as PickupRadiusEffect).percent, 10.0)
 
 
-func test_the_ten_keystones_hang_on_the_outer_ring() -> void:
-	assert_eq(_config.keystones.size(), 10)
+func test_the_keystones_hang_on_the_outer_ring() -> void:
+	# Seit PRD Berufungen und Passivbaum Etappe 6: 17 (die sieben neuen prüft
+	# test_passive_keystones_new.gd).
+	assert_eq(_config.keystones.size(), 17)
 	for keystone_id in EXPECTED_KEYSTONES:
 		var keystone := _keystone(keystone_id)
 		assert_not_null(keystone, keystone_id)

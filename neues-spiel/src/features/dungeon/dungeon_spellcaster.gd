@@ -8,7 +8,9 @@ extends RefCounted
 ## Bild mit den Gegnern dieses Bildes. Die Treffer gibt `advance` zurück; anwenden muss sie die Welt
 ## (Call down, signal up per Rückgabe). Die zweischneidigen Zusatzboni wirken je freigegebenem Wurf
 ## (`CorruptionCast`): Aderlass kostet Leben, Instabil lässt ihn doppelt kommen oder ausfallen;
-## Glaskern setzt den Schaden an der Figur. Zustand eines Laufs.
+## Glaskern setzt den Schaden an der Figur. Schlüsselknoten: Zauberecho wiederholt jeden Wurf nach
+## kurzer Zeit (längere Abklingzeit), Ruhepol ändert die Flächen je nach Stillstand. Zustand eines
+## Laufs.
 
 ## Aderlass hat Leben gekostet (die Welt zeigt es wie jede andere Änderung des Lebens).
 signal life_paid(hp: float, max_hp: float)
@@ -35,6 +37,8 @@ var _ground_view: EmberPuddlesView = null
 var _last_player_position: Vector2 = Vector2.INF
 ## Das Leben der Figur (aus `cast`; Aderlass zahlt damit, Glaskern setzt seinen Faktor).
 var _vitals: PlayerVitals = null
+## Die zweiten Würfe des Zauberechos, die noch warten.
+var _echoes: SpellEchoQueue = SpellEchoQueue.new()
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -79,6 +83,7 @@ func switch_start_spell(ability_id: DungeonAbility.Id) -> void:
 	_fx = null
 	_ground_view = null
 	_pending_strikes.clear()
+	_echoes.clear()
 	_use_start_spell(ability_id)
 
 
@@ -121,6 +126,7 @@ func cast(
 	is_debug_build: bool
 ) -> void:
 	_vitals = vitals
+	_echoes.advance(delta_ms)
 	var is_standing := _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
@@ -132,6 +138,7 @@ func cast(
 	var standstill_factor := stats.trade_shape.get_standstill_factor(is_standing)
 	if standstill_factor != 1.0:
 		stats = stats.with_damage_factor(standstill_factor)
+	stats = _apply_keystones(stats, vitals.get_rules(), is_standing)
 	var target := spell.plan_cast(
 		delta_ms, _player.position, targets, stats, _content.dungeon_config.cooldown_while_no_target
 	)
@@ -197,11 +204,45 @@ static func _create_start_spell(
 ## leicht gedreht).
 func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: TargetCandidate) -> void:
 	var shape := stats.corruption_shape
-	if CorruptionCast.pay_life(shape, _vitals) > 0.0:
+	var hp_before := _vitals.hp if _vitals != null else 0.0
+	var copies := 0
+	if CorruptionCast.pay_cost(shape, _vitals):
+		copies = CorruptionCast.roll_copies(shape, _rng)
+	if _vitals != null and _vitals.hp != hp_before:
 		life_paid.emit(_vitals.hp, _vitals.max_hp)
-	var copies := CorruptionCast.roll_copies(shape, _rng)
 	if copies == 0:
 		CastFizzle.spawn(_player.get_parent(), _player.get_muzzle_position())
+		return
+	_release_copies(stats, body_center, target, copies)
+	var echo := _vitals.get_rules().get_spell_echo() if _vitals != null else null
+	if echo != null:
+		_echoes.add(
+			echo.echo_delay_ms,
+			func() -> void: _release_copies(stats, _player.position, target, copies)
+		)
+
+
+## Zauberecho und Ruhepol an den Werten des nächsten Wurfs: längere Abklingzeit, Flächen je nach
+## Stillstand.
+static func _apply_keystones(
+	stats: EffectiveAbilityStats, rules: CharacterRules, is_standing: bool
+) -> EffectiveAbilityStats:
+	var adapted := stats
+	var area_rule := rules.get_standstill_area()
+	if area_rule != null:
+		adapted = adapted.with_area_scale(area_rule.get_area_factor(is_standing))
+	var echo := rules.get_spell_echo()
+	if echo != null:
+		adapted = adapted.with_cooldown_factor(echo.get_cooldown_factor())
+	return adapted
+
+
+## Die Kopien eines Wurfs (Instabil: die zweite leicht gedreht): Feuerbälle fliegen los, ein Zauber
+## ohne Flug wartet auf das nächste Bild.
+func _release_copies(
+	stats: EffectiveAbilityStats, body_center: Vector2, target: TargetCandidate, copies: int
+) -> void:
+	var shape := stats.corruption_shape
 	for copy in copies:
 		if spell as InstantStartSpell == null:
 			launch_volley(

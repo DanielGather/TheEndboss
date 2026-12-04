@@ -6,12 +6,13 @@ extends RefCounted
 ## Funktionen (Regel 5): Zufall nur aus dem übergebenen RNG. `shape` darf `null` sein (kein Bonus).
 
 
-## Aderlass: zieht die Kosten des Wurfs vom Leben ab (nie tödlich, die Barriere zahlt nicht). Gibt
-## das bezahlte Leben zurück; ohne Aderlass oder ohne Figur 0.
-static func pay_life(shape: CorruptionShape, vitals: PlayerVitals) -> float:
+## Aderlass: zieht die Kosten des Wurfs vom Leben ab (nie tödlich, die Barriere zahlt nicht; mit
+## Geisterhaut zahlt die Barriere, `PlayerVitals.pay_cast_cost`). Gibt zurück, ob der Wurf kommt:
+## false nur, wenn Geisterhaut die Kosten nicht zahlen kann; ohne Aderlass oder ohne Figur true.
+static func pay_cost(shape: CorruptionShape, vitals: PlayerVitals) -> bool:
 	if vitals == null or shape == null or shape.cast_life_cost_share <= 0.0:
-		return 0.0
-	return vitals.pay_life(vitals.max_hp * shape.cast_life_cost_share)
+		return true
+	return vitals.pay_cast_cost(shape.cast_life_cost_share)
 
 
 ## Instabil: Wie oft der Wurf kommt – 0 (fällt aus), 1 oder 2 (doppelt). Ohne Instabil immer 1, und

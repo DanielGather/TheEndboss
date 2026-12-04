@@ -130,7 +130,7 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 	_is_brittle_hit = target != null and target.frost.is_brittle()
 	var factor := (
 		_conditions.get_hit_factor(target_id, damage_roll.is_crit)
-		* _rule_effects.get_damage_factor(target_id)
+		* _rule_effects.get_damage_factor(target_id, _number_element, _clock_ms)
 	)
 	if not is_artwork:
 		factor *= _get_corruption_factor(target_id)

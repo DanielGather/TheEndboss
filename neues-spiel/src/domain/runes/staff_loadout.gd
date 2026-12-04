@@ -15,6 +15,8 @@ var staff_instance_id: String = ""
 var skill_rune: SkillRuneDef
 ## Alle Unterstützungs-Runen im Stab in der Reihenfolge ihrer Plätze, auch die, die nicht passen.
 var runes: Array[LoadoutRune] = []
+## Wie viele Plätze für Unterstützungs-Runen der Stab hat (mit Qualität und gewürfelten Plätzen).
+var support_slot_count: int = 0
 ## Was die wirkenden Runen an der Fertigkeit ändern, in fester Reihenfolge: die Wirkung jeder Rune
 ## nach Platz, dann die Schadens-Preise, dann die Zusatzboni verderbter Runen
 ## (`CorruptionBonusEffect`), dann Schussrhythmus oder Bündelung der Stabeigenschaft, dann der
@@ -89,6 +91,7 @@ static func build(
 	var slot_count := StaffRules.support_slot_count_for(
 		staff_def, quality, game_content.staff_config, instance_id
 	)
+	loadout.support_slot_count = slot_count
 	var levels := derive_slot_levels(staff_def, slot_count, rune_set, catalog, corrupted_runes)
 	for slot_index: int in levels:
 		var socketed := rune_set.get_support(slot_index)
@@ -129,6 +132,12 @@ func get_skill_tags(base_tags: int) -> int:
 	if converted_element == Element.Kind.NONE:
 		return base_tags
 	return Element.replace_tag(base_tags, converted_element)
+
+
+## Wie viele Plätze für Unterstützungs-Runen leer sind (Schlüsselknoten Reine Lehre): Eine Rune, die
+## nicht passt, belegt ihren Platz.
+func get_empty_support_slot_count() -> int:
+	return maxi(0, support_slot_count - runes.size())
 
 
 ## Die wirkenden Runen in der Reihenfolge ihrer Plätze.

@@ -98,6 +98,15 @@ func with_cooldown_factor(factor: float) -> EffectiveAbilityStats:
 	return adapted
 
 
+## Dieselben Werte mit `factor` mal den Flächen des Zaubers: Explosion und Pulsschlag (Ruhepol).
+## Das Original bleibt unverändert.
+func with_area_scale(factor: float) -> EffectiveAbilityStats:
+	var adapted := with_damage_factor(1.0)
+	adapted.area_factor = area_factor * factor
+	adapted.explosion_radius_px = explosion_radius_px * factor
+	return adapted
+
+
 ## Dieselben Werte mit `factor` mal dem Schaden (Spiegelbild im Dungeon); alles andere bleibt. Das
 ## Original bleibt unverändert.
 func with_damage_factor(factor: float) -> EffectiveAbilityStats:

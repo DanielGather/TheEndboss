@@ -1844,7 +1844,12 @@ func get_character_rules() -> CharacterRules:
 			get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
 		)
 	)
-	return CharacterRules.create(rules)
+	# Reine Lehre zählt die leeren Plätze des Stabs im aktiven Raster (ohne Stab: keine).
+	var loadout := get_staff_loadout()
+	var empty_slots := (
+		(loadout as StaffLoadout).get_empty_support_slot_count() if loadout.is_ok else 0
+	)
+	return CharacterRules.create(rules, empty_slots)
 
 
 # Berufungen (PRD Berufungen und Passivbaum 4.1): Punkte aus den geschafften Boss-Stufen, Regeln in

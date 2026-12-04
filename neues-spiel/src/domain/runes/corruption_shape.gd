@@ -28,7 +28,7 @@ var heal_per_trigger: float = 0.0
 var heal_triggers_per_second: int = 0
 ## Goldader: Chance je Krit auf eine Gold-Kugel (0 bis 1; nur im Dungeon).
 var gold_chance: float = 0.0
-## Aderlass: Kosten je Wurf als Anteil des maximalen Lebens (`CorruptionCast.pay_life`).
+## Aderlass: Kosten je Wurf als Anteil des maximalen Lebens (`CorruptionCast.pay_cost`).
 var cast_life_cost_share: float = 0.0
 ## Instabil: Chance je Wurf auf eine zweite Kopie und auf einen Ausfall (Anteile, zusammen
 ## höchstens 1).

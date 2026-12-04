@@ -59,7 +59,8 @@ func test_rules_of_nodes_that_are_not_allocated_do_not_count() -> void:
 
 func test_only_the_new_clusters_of_the_real_tree_give_rules() -> void:
 	# Seit Etappe 5: Gewitter (Schock länger), Großwild und Schwarmbrecher (Schaden nach Art des
-	# Ziels) und der große Knoten von Schutzwall (Barriere lädt schneller).
+	# Ziels) und der große Knoten von Schutzwall (Barriere lädt schneller). Seit Etappe 6 die sieben
+	# neuen Schlüsselknoten hinter den neuen Clustern (dazu Raureif, Siechtum, Weitblick).
 	var tree := PassiveTree.build(
 		load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
 	)
@@ -68,6 +69,21 @@ func test_only_the_new_clusters_of_the_real_tree_give_rules() -> void:
 		if not node.rules.is_empty():
 			clusters_with_rules[node.cluster_id] = true
 
-	var cluster_ids := clusters_with_rules.keys()
+	var cluster_ids := PackedStringArray()
+	for cluster_id: StringName in clusters_with_rules:
+		cluster_ids.append(String(cluster_id))
 	cluster_ids.sort()
-	assert_eq(cluster_ids, [&"gewitter", &"grosswild", &"schutzwall", &"schwarmbrecher"])
+	assert_eq(
+		cluster_ids,
+		PackedStringArray(
+			[
+				"gewitter",
+				"grosswild",
+				"raureif",
+				"schutzwall",
+				"schwarmbrecher",
+				"siechtum",
+				"weitblick"
+			]
+		)
+	)

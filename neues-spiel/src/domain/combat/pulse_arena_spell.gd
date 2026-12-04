@@ -61,7 +61,7 @@ func strike(
 	stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> Array[SpellImpact]:
-	var radius := get_radius()
+	var radius := get_radius() * stats.area_scale
 	var reached := _find_reached(origin, targets, radius)
 	var impacts: Array[SpellImpact] = []
 	if reached.is_empty():

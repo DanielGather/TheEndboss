@@ -20,6 +20,14 @@ extends RefCounted
 ## Barriere schneller, Zähne zeigen stärkt den Lebensraub mit wenig Leben, Überfluss lässt Heilung
 ## über das volle Leben die Barriere füllen – bis `max_barrier` = höchstens ein Anteil des maximalen
 ## Lebens, auch ohne eigenen Barriere-Wert. Das Aufladen füllt weiter nur bis zum eigenen Wert.
+##
+## Schlüsselknoten (PRD Berufungen und Passivbaum 5.2): Am Abgrund deckelt das Leben bei einem
+## Anteil von `max_hp` (Start, Heilung, Wiederbelebung; Heilung darüber füllt mit Überfluss die
+## Barriere).
+## Geisterhaut macht `max_hp` klein und einen Anteil des Lebens aus den Endwerten
+## (`unconverted_max_hp`) zu eigener Barriere; Aderlass zahlt dann mit der Barriere. Kaltes Blut
+## verteilt erlittenen Schaden über Zeit (`tick` holt das Fällige ab, zuerst von der Barriere, ohne
+## die Wartezeit neu zu setzen) und mindert jede Heilung außer Belohnungen.
 
 ## Quelle der Heilung durch Regeneration (`heal`).
 const SOURCE_REGEN: StringName = &"regen"
@@ -32,8 +40,11 @@ const SOURCE_REWARD: StringName = &"reward"
 ## Quelle der Heilung durch den Zusatzbonus Blutquell einer verderbten Rune.
 const SOURCE_BLOOD_SPRING: StringName = &"blood_spring"
 
-## Das maximale Leben (`max_hp` der Endwerte).
+## Das maximale Leben (`max_hp` der Endwerte; mit Geisterhaut deren kleiner fester Wert).
 var max_hp: float
+## Das maximale Leben aus den Endwerten, vor Geisterhaut (ohne sie gleich `max_hp`): Bezug für
+## Kosten je Wurf (Aderlass), Überfluss und die Barriere von Geisterhaut.
+var unconverted_max_hp: float
 ## Das aktuelle Leben, 0 bis `max_hp`.
 var hp: float
 
@@ -60,6 +71,8 @@ var _has_barrier_maximum: bool = false
 var _own_barrier: float = 0.0
 ## Die Regeln der Figur (nie `null`).
 var _rules: CharacterRules = CharacterRules.create_empty()
+## Erlittener Schaden, der noch kommt (Kaltes Blut).
+var _spread_damage: SpreadDamage = SpreadDamage.new()
 
 
 ## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`), mit den Regeln
@@ -69,11 +82,12 @@ static func create(
 ) -> PlayerVitals:
 	assert(full_hp > 0.0, "Das Leben der Figur ist größer als 0: %f" % full_hp)
 	var vitals := PlayerVitals.new()
-	vitals.max_hp = full_hp
-	vitals.hp = full_hp
 	vitals._barrier_config = barrier_config
 	if rules != null:
 		vitals._rules = rules
+	vitals.unconverted_max_hp = full_hp
+	vitals.max_hp = vitals._get_life_of(full_hp)
+	vitals.hp = vitals._get_life_cap()
 	return vitals
 
 
@@ -94,6 +108,7 @@ func get_hp_fraction() -> float:
 
 ## Schaden an der Figur (`applyDamageToPlayer`): zuerst die Barriere, der Rest das Leben, höchstens
 ## bis 0. Jeder Treffer startet die Wartezeit der Barriere neu, auch einer, den sie ganz schluckt.
+## Mit Kaltem Blut kommt der Schaden (mit Glaskern-Faktor) verteilt über die Zeit der Regel.
 func take_damage(amount: float) -> void:
 	if amount <= 0.0:
 		return
@@ -101,20 +116,28 @@ func take_damage(amount: float) -> void:
 		_barrier_config.recharge_delay_ms if _barrier_config != null else 0.0
 	)
 	var taken := amount * damage_taken_factor
-	var absorbed := minf(barrier, taken)
-	barrier -= absorbed
-	hp = maxf(0.0, hp - (taken - absorbed))
+	var intake := _rules.get_damage_intake()
+	if intake != null:
+		_spread_damage.add(taken, intake.spread_ms)
+		return
+	_absorb(taken)
 
 
-## Zahlt Leben für einen Wurf (Zusatzbonus Aderlass): nur vom Leben, an der Barriere vorbei, nie
-## unter 1 (nie tödlich). Kein Treffer: Die Wartezeit der Barriere bleibt, wie sie ist. Gibt das
-## bezahlte Leben zurück.
-func pay_life(amount: float) -> float:
-	if amount <= 0.0 or not is_alive():
-		return 0.0
-	var paid := clampf(amount, 0.0, maxf(0.0, hp - 1.0))
-	hp -= paid
-	return paid
+## Zahlt die Kosten eines Wurfs (Zusatzbonus Aderlass): `share` von `unconverted_max_hp`. Ohne
+## Geisterhaut vom Leben, an der Barriere vorbei, nie unter 1 (nie tödlich); der Wurf kommt immer.
+## Mit Geisterhaut zahlt die Barriere den ganzen Betrag; reicht sie nicht, wird nichts bezahlt und
+## der Wurf fällt aus (false). Kein Treffer: Die Wartezeit der Barriere bleibt, wie sie ist.
+func pay_cast_cost(share: float) -> bool:
+	if share <= 0.0 or not is_alive():
+		return true
+	var cost := unconverted_max_hp * share
+	if _rules.get_life_to_barrier() == null:
+		hp -= clampf(cost, 0.0, maxf(0.0, hp - 1.0))
+		return true
+	if barrier < cost:
+		return false
+	barrier -= cost
+	return true
 
 
 ## Ein tödlicher Treffer (Boss-Mechanik, Schadens-Check der Wut, Aufgeben): Das Leben fällt auf 0,
@@ -124,28 +147,35 @@ func take_lethal_damage() -> void:
 
 
 ## Ein neues maximales Leben (die Endwerte haben sich geändert, `GameState.stats_changed`): Ein
-## höheres heilt nicht, ein niedrigeres begrenzt das Leben darauf.
+## höheres heilt nicht, ein niedrigeres begrenzt das Leben darauf (und auf die Grenze von Am
+## Abgrund).
 func set_max_hp(new_max_hp: float) -> void:
 	assert(new_max_hp > 0.0, "Das Leben der Figur ist größer als 0: %f" % new_max_hp)
-	max_hp = new_max_hp
-	hp = minf(hp, max_hp)
+	unconverted_max_hp = new_max_hp
+	max_hp = _get_life_of(new_max_hp)
+	hp = minf(hp, _get_life_cap())
 
 
 ## Neue Endwerte für Leben und Barriere: Das Leben wie `set_max_hp`. Beim ersten Aufruf ist die
 ## Barriere voll (Beginn des Kampfes); danach füllt eine höhere volle Barriere nichts auf (das macht
-## das Aufladen), eine niedrigere begrenzt die Barriere darauf.
+## das Aufladen), eine niedrigere begrenzt die Barriere darauf. Geisterhaut gibt ihren Anteil des
+## Lebens als eigene Barriere dazu.
 func set_maximums(new_max_hp: float, new_max_barrier: float) -> void:
 	set_max_hp(new_max_hp)
 	_own_barrier = maxf(0.0, new_max_barrier)
-	max_barrier = maxf(_own_barrier, max_hp * _rules.get_overheal_barrier_ratio())
+	var ghost_skin := _rules.get_life_to_barrier()
+	if ghost_skin != null:
+		_own_barrier += unconverted_max_hp * ghost_skin.barrier_share_percent / 100.0
+	max_barrier = maxf(_own_barrier, unconverted_max_hp * _rules.get_overheal_barrier_ratio())
 	barrier = _own_barrier if not _has_barrier_maximum else minf(barrier, max_barrier)
 	_has_barrier_maximum = true
 
 
 ## Die einzige Stelle, an der die Figur Leben zurückbekommt (PRD Fähigkeiten-Upgrades 10.3):
 ## Regeneration, Lebensraub und Upgrades rufen sie auf, keine Heilung erhöht `hp` selbst. Heilt
-## höchstens bis `max_hp` und nie eine tote Figur. Gibt die tatsächliche Heilung zurück; mit
-## Überfluss füllt der Rest die Barriere bis `max_barrier` und zählt mit.
+## höchstens bis `max_hp` (mit Am Abgrund bis zu ihrer Grenze) und nie eine tote Figur. Gibt die
+## tatsächliche Heilung zurück; mit Überfluss füllt der Rest die Barriere bis `max_barrier` und
+## zählt mit. Kaltes Blut mindert jede Heilung außer Belohnungen.
 ## `source` benennt die Quelle (`SOURCE_*`) für Statistik und Fehlersuche.
 func heal(amount: float, source: StringName) -> float:
 	if amount <= 0.0 or hp <= 0.0:
@@ -153,7 +183,10 @@ func heal(amount: float, source: StringName) -> float:
 	var reduced_amount := amount
 	if source != SOURCE_REWARD:
 		reduced_amount = HealingCalc.apply(amount, debuffs.get_active_reductions())
-	var healed := minf(reduced_amount, max_hp - hp)
+		var intake := _rules.get_damage_intake()
+		if intake != null:
+			reduced_amount *= intake.get_healing_factor()
+	var healed := clampf(reduced_amount, 0.0, maxf(0.0, _get_life_cap() - hp))
 	hp += healed
 	if not _can_overheal():
 		return healed
@@ -179,7 +212,7 @@ func restore_barrier(amount: float) -> float:
 func regenerate(hp_regen_per_s: float, delta_ms: float, is_enabled: bool) -> void:
 	if not is_enabled or hp_regen_per_s <= 0.0:
 		return
-	if hp <= 0.0 or (hp >= max_hp and not _can_overheal()):
+	if hp <= 0.0 or (hp >= _get_life_cap() and not _can_overheal()):
 		return
 	heal(hp_regen_per_s * (delta_ms / 1000.0), SOURCE_REGEN)
 
@@ -195,11 +228,13 @@ func apply_lifesteal(damage_dealt: float, lifesteal: float) -> void:
 	heal(damage_dealt * lifesteal * factor, SOURCE_LIFESTEAL)
 
 
-## Belebt eine tote Figur wieder (Phönixasche): Das Leben ist `hp_ratio` des Maximums. Keine
-## Heilung im Sinne von `heal`: Heilungsreduktion gilt dafür nicht.
+## Belebt eine tote Figur wieder (Phönixasche): Das Leben ist `hp_ratio` des Maximums (höchstens
+## die Grenze von Am Abgrund). Keine Heilung im Sinne von `heal`: Heilungsreduktion gilt dafür
+## nicht. Schaden, der mit Kaltem Blut noch käme, verfällt.
 func revive(hp_ratio: float) -> void:
-	hp = max_hp * clampf(hp_ratio, 0.0, 1.0)
+	hp = minf(max_hp * clampf(hp_ratio, 0.0, 1.0), _get_life_cap())
 	debuffs.clear()
+	_spread_damage.clear()
 
 
 ## Macht die Figur für `duration_ms` Millisekunden unverwundbar. Ein Fenster, das noch länger
@@ -218,10 +253,14 @@ func get_invulnerability_remaining_ms() -> float:
 	return _invulnerability_remaining_ms
 
 
-## Lässt Zeit vergehen (das gedeckelte Delta des Frames in Millisekunden).
+## Lässt Zeit vergehen (das gedeckelte Delta des Frames in Millisekunden). Mit Kaltem Blut trifft
+## jetzt der fällige Teil des verteilten Schadens, auch tödlich.
 func tick(delta_ms: float) -> void:
 	_invulnerability_remaining_ms = maxf(0.0, _invulnerability_remaining_ms - delta_ms)
 	debuffs.tick(delta_ms)
+	var due := _spread_damage.take_due(delta_ms)
+	if due > 0.0 and is_alive():
+		_absorb(due)
 	_recharge_barrier(delta_ms)
 
 
@@ -255,3 +294,22 @@ func _recharge_barrier(delta_ms: float) -> void:
 ## Füllt Überheilung die Barriere (Überfluss)?
 func _can_overheal() -> bool:
 	return _rules.get_overheal_barrier_ratio() > 0.0
+
+
+## Zuerst die Barriere, der Rest das Leben, höchstens bis 0.
+func _absorb(damage: float) -> void:
+	var absorbed := minf(barrier, damage)
+	barrier -= absorbed
+	hp = maxf(0.0, hp - (damage - absorbed))
+
+
+## Das maximale Leben zu diesem Wert der Endwerte: mit Geisterhaut ihr fester kleiner Wert.
+func _get_life_of(final_max_hp: float) -> float:
+	var ghost_skin := _rules.get_life_to_barrier()
+	return minf(final_max_hp, ghost_skin.remaining_max_hp) if ghost_skin != null else final_max_hp
+
+
+## Bis hierhin füllt sich das Leben: `max_hp`, mit Am Abgrund ihr Anteil davon.
+func _get_life_cap() -> float:
+	var life_cap := _rules.get_life_cap()
+	return max_hp * life_cap.get_cap_ratio() if life_cap != null else max_hp
