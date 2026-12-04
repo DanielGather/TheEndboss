@@ -41,3 +41,25 @@ func test_with_another_start_spell_only_the_start_spell_card_comes() -> void:
 	)
 
 	assert_eq(_roll(options, state), ["start_power"] as Array[String])
+
+
+# PRD Kettenblitz/Pulsschlag 5.2, Etappe 4: Karten für Flächen (z. B. „Weite Flammen“) kommen mit
+# dem Pulsschlag (Tag Fläche), mit dem Kettenblitz nicht. Die Tags aus der echten Config.
+func test_area_cards_come_with_the_pulse_but_not_with_the_chain_lightning() -> void:
+	var area_card := _scoped("wider", AbilityUpgradeOption.Scope.ANY)
+	area_card.required_tags = AbilityTag.Tag.AREA | AbilityTag.Tag.AURA
+	var options: Array[AbilityUpgradeOption] = [area_card]
+	var cards_by_spell: Dictionary[DungeonAbility.Id, Array] = {}
+	var abilities := (
+		load("res://src/config/dungeon/dungeon_abilities.tres") as DungeonAbilitiesConfig
+	)
+
+	for start_spell: DungeonAbility.Id in [
+		DungeonAbility.Id.PULSE, DungeonAbility.Id.CHAIN_LIGHTNING
+	]:
+		var state := RunUpgradeState.new()
+		state.configure(options, abilities.get_ability_tags(), start_spell)
+		cards_by_spell[start_spell] = _roll(options, state)
+
+	assert_eq(cards_by_spell[DungeonAbility.Id.PULSE], ["wider"])
+	assert_true(cards_by_spell[DungeonAbility.Id.CHAIN_LIGHTNING].is_empty())

@@ -164,6 +164,8 @@ static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 			return ChainLightningArenaSpell.create(
 				abilities.chain_lightning, _create_boost(abilities.chain_lightning)
 			)
+		DungeonAbility.Id.PULSE:
+			return PulseArenaSpell.create(abilities.pulse, _create_boost(abilities.pulse))
 	return FireballArenaSpell.create(weapon.get_volley())
 
 

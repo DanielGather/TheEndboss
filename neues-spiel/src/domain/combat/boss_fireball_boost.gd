@@ -36,6 +36,9 @@ var element: Element.Kind = Element.Kind.FIRE
 ## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für den Feuerball, als Anteil
 ## (0,15 = +15 %).
 var status_power_bonus: float = 0.0
+## Faktor auf Flächen des Zaubers (Radius des Pulsschlags): Flächen-Zuschläge der Runen und
+## Schlüsselknoten plus Wirkungsbereich, wie `AbilityCharacterStats.get_area_factor` im Dungeon.
+var area_factor: float = 1.0
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -67,6 +70,7 @@ static func from_effects(
 	if tally.converted_element != Element.Kind.NONE:
 		boost.element = tally.converted_element
 	boost.status_power_bonus = tally.status_power_bonus_percent / 100.0
+	boost.area_factor = 1.0 + tally.area_bonus_percent / 100.0 + area_of_effect
 	return boost
 
 

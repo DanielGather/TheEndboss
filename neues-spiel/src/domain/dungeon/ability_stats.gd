@@ -113,6 +113,7 @@ static func compute(
 	if tally.converted_element != Element.Kind.NONE:
 		effective.element = tally.converted_element
 	effective.status_power_bonus = tally.status_power_bonus_percent / 100.0
+	effective.area_factor = character_stats.get_area_factor(tally.area_bonus_percent)
 	return effective
 
 

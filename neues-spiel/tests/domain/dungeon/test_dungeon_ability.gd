@@ -6,18 +6,18 @@ extends GutTest
 
 
 func test_there_are_five_abilities_the_fire_storm_is_the_fusion() -> void:
-	# Dazu der Kettenblitz als Start-Zauber (PRD Kettenblitz/Pulsschlag, Etappe 3).
-	assert_eq(DungeonAbility.Id.size(), 8)
+	# Dazu Kettenblitz und Pulsschlag als Start-Zauber (PRD Kettenblitz/Pulsschlag, Etappen 3 und 4).
+	assert_eq(DungeonAbility.Id.size(), 9)
 
 
 func test_the_base_ability_is_the_fireball() -> void:
 	assert_eq(DungeonAbility.BASE_ABILITY, DungeonAbility.Id.FIREBALL)
 
 
-func test_only_fireball_and_chain_lightning_can_be_the_start_spell_so_far() -> void:
-	# Neu (PRD Kettenblitz 4.1): der Kettenblitz seit Etappe 3, der Pulsschlag kommt in Etappe 4.
+func test_fireball_chain_lightning_and_pulse_can_be_the_start_spell() -> void:
+	# Neu (PRD Kettenblitz 4.1): der Kettenblitz seit Etappe 3, der Pulsschlag seit Etappe 4.
 	var start_spells: Array[DungeonAbility.Id] = [
-		DungeonAbility.Id.FIREBALL, DungeonAbility.Id.CHAIN_LIGHTNING
+		DungeonAbility.Id.FIREBALL, DungeonAbility.Id.CHAIN_LIGHTNING, DungeonAbility.Id.PULSE
 	]
 	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
 		assert_eq(
@@ -33,6 +33,7 @@ func test_each_start_spell_has_its_own_source() -> void:
 		DungeonAbility.get_source_id(DungeonAbility.Id.CHAIN_LIGHTNING),
 		AbilityHit.SOURCE_CHAIN_LIGHTNING
 	)
+	assert_eq(DungeonAbility.get_source_id(DungeonAbility.Id.PULSE), AbilityHit.SOURCE_PULSE)
 	assert_eq(DungeonAbility.get_source_id(DungeonAbility.Id.FIREWAVE), &"")
 
 

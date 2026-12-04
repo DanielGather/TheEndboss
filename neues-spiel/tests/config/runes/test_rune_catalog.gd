@@ -60,7 +60,7 @@ func test_there_is_one_skill_rune_for_the_start_ability() -> void:
 # PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: die Fertigkeits-Rune Kettenblitz. Ihre Kennung ist die
 # Quelle seiner Treffer (Kills je Zauber, später sein Talentbaum).
 func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
-	assert_eq(_catalog.skill_runes.size(), 2)
+	assert_eq(_catalog.skill_runes.size(), 3)
 	var skill_rune := _catalog.get_skill_rune(&"chain_lightning")
 	assert_not_null(skill_rune)
 	assert_eq(skill_rune.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
@@ -68,6 +68,23 @@ func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
 	assert_eq(skill_rune.id, AbilityHit.SOURCE_CHAIN_LIGHTNING)
 	assert_eq(DungeonAbility.get_source_id(skill_rune.ability_id), skill_rune.id)
 	assert_ne(skill_rune.accent_color, _catalog.get_skill_rune(&"fireball").accent_color)
+
+
+# PRD Kettenblitz/Pulsschlag 5.2, Etappe 4: die Fertigkeits-Rune Pulsschlag mit eigener
+# Akzentfarbe (Regel 14: tiefes Glutrot, anders als das Orange des Feuerballs).
+func test_the_pulse_rune_casts_the_pulse() -> void:
+	var skill_rune := _catalog.get_skill_rune(&"pulse")
+	assert_not_null(skill_rune)
+	assert_eq(skill_rune.ability_id, DungeonAbility.Id.PULSE)
+	assert_eq(skill_rune.display_name, "Pulsschlag")
+	assert_eq(skill_rune.id, AbilityHit.SOURCE_PULSE)
+	assert_eq(DungeonAbility.get_source_id(skill_rune.ability_id), skill_rune.id)
+	for other: StringName in [&"fireball", &"chain_lightning"]:
+		assert_ne(skill_rune.accent_color, _catalog.get_skill_rune(other).accent_color)
+	# Projektil-Runen passen nicht zu ihm, allgemeine schon.
+	var pulse_tags := _content.dungeon.abilities.pulse.traits.tags
+	assert_false(_catalog.get_support_rune(&"pierce").fits_tags(pulse_tags))
+	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(pulse_tags))
 
 
 func test_a_skill_rune_must_cast_a_start_spell() -> void:
@@ -232,7 +249,9 @@ func test_projectile_runes_need_the_projectile_tag() -> void:
 
 
 func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
-	var item_ids: Array[String] = ["skill_rune_fireball", "skill_rune_chain_lightning"]
+	var item_ids: Array[String] = [
+		"skill_rune_fireball", "skill_rune_chain_lightning", "skill_rune_pulse"
+	]
 	for rune_id in SUPPORT_IDS:
 		for level: int in [1, 2, 3]:
 			item_ids.append("rune_%s_%d" % [rune_id, level])

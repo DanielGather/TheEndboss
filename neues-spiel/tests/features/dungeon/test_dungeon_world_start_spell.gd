@@ -7,13 +7,12 @@ extends DungeonWorldTestCase
 const STAFF: String = "staff-chain"
 
 
-## Ein Spiel mit dem Lehrlingsstab im aktiven Raster und der Fertigkeits-Rune Kettenblitz darin.
-func _start_with_chain_lightning() -> void:
+## Ein Spiel mit dem Lehrlingsstab im aktiven Raster und dieser Fertigkeits-Rune darin (ohne Angabe
+## der Kettenblitz).
+func _start_with_chain_lightning(rune_id: StringName = AbilityHit.SOURCE_CHAIN_LIGHTNING) -> void:
 	var staff := GridItemEntry.create(STAFF, "novice_staff", 0, 0, 0)
 	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
-	var rune_sets: Dictionary[String, StaffRuneSet] = {
-		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_CHAIN_LIGHTNING)
-	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {STAFF: StaffRuneSet.create(rune_id)}
 	start_game_with(
 		save.with_meta_progression(
 			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
@@ -46,3 +45,40 @@ func test_with_the_chain_lightning_rune_the_run_strikes_with_lightning() -> void
 	assert_eq(world._behaviors.actives.start_spell_source, AbilityHit.SOURCE_CHAIN_LIGHTNING)
 	assert_lt(enemy.hp, 1000000.0, "der Blitz hat getroffen")
 	assert_true(world._caster._view.get_shots().get_flights().is_empty(), "kein Feuerball")
+
+
+# PRD Kettenblitz/Pulsschlag 5.2, Etappe 4: Mit der Rune Pulsschlag fliegt kein Feuerball; der Puls
+# trifft den Gegner neben der Figur, und seine Kills zählen für ihn.
+func test_with_the_pulse_rune_the_run_pulses_around_the_figure() -> void:
+	_start_with_chain_lightning(AbilityHit.SOURCE_PULSE)
+	without_waves()
+	var world := build_world()
+	var enemy := spawn_enemy(world, "skeleton_melee", world.get_player().position + Vector2(90, 0))
+	enemy.hp = 1000000.0
+
+	for frame in 120:
+		world.run_frame(FRAME_S)
+		if enemy.hp < 1000000.0:
+			break
+
+	assert_true(world._caster.spell is PulseStartSpell)
+	assert_eq(world._behaviors.actives.start_spell_source, AbilityHit.SOURCE_PULSE)
+	assert_lt(enemy.hp, 1000000.0, "der Puls hat getroffen")
+	assert_true(world._caster._view.get_shots().get_flights().is_empty(), "kein Feuerball")
+
+
+# Die Karte „Weite Flammen“ (Fläche/Aura) gilt für den Pulsschlag: Sein Radius wächst um ihren
+# Zuschlag (über den echten Weg: Tags des Start-Zaubers, Effekte des Laufs, Werte des Zaubers).
+func test_wide_flames_widen_the_pulse_of_a_run() -> void:
+	_start_with_chain_lightning(AbilityHit.SOURCE_PULSE)
+	var world := build_world()
+	var before := world._compute_spell_stats().area_factor
+	var wide_flames: AbilityUpgradeOption = null
+	for option in game_content.dungeon.abilities.upgrades:
+		if option.id == "wide_flames":
+			wide_flames = option
+
+	world._run.get_leveling().get_upgrades().apply(wide_flames)
+
+	var percent := (wide_flames.effect as AreaBonusEffect).percent
+	assert_almost_eq(world._compute_spell_stats().area_factor, before + percent / 100.0, 0.0001)

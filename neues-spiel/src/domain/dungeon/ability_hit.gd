@@ -9,6 +9,8 @@ extends RefCounted
 const SOURCE_FIREBALL: StringName = &"fireball"
 ## Die Quelle der Treffer des Kettenblitzes (PRD Kettenblitz/Pulsschlag 4.1).
 const SOURCE_CHAIN_LIGHTNING: StringName = &"chain_lightning"
+## Die Quelle der Treffer des Pulsschlags (PRD Kettenblitz/Pulsschlag 5.2).
+const SOURCE_PULSE: StringName = &"pulse"
 
 var target_id: String
 var amount: float

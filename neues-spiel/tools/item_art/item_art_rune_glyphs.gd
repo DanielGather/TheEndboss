@@ -9,7 +9,8 @@ extends RefCounted
 ##   DOT, x, y, Radius       ein Punkt
 ## Die Glyphen für die Fertigkeits-Rune sowie für Mehrfachprojektile, Durchbohren und Schnelle
 ## Geschosse stammen aus CFBTS; Feuerring, Glutbersten, Schwere Glut und Schnellfeuer sind neu,
-## ebenso Frostwechsel (Schneeflocke), Blitzwechsel (Blitz) und Kettenblitz (springender Blitz).
+## ebenso Frostwechsel (Schneeflocke), Blitzwechsel (Blitz), Kettenblitz (springender Blitz) und
+## Pulsschlag (Wellen um einen Kern).
 
 const LINE: float = 0.0
 const AREA: float = 1.0
@@ -176,6 +177,13 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([LINE, -10, -10, -1, -7, -6, -1, 5, -3, 0, 3, 10, 10]),
 				PackedFloat32Array([DOT, -10, -10, 3.2]),
 				PackedFloat32Array([DOT, 10, 10, 3.2]),
+			]
+		"pulse":
+			# Ein Puls um die Figur: heller Kern, zwei Wellen nach außen.
+			return [
+				PackedFloat32Array([DOT, 0, 0, 3.5]),
+				PackedFloat32Array([RING, 0, 0, 7.5]),
+				PackedFloat32Array([RING, 0, 0, 12.5]),
 			]
 	return []
 

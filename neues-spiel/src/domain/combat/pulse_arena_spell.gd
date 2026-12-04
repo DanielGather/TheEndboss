@@ -1,0 +1,117 @@
+class_name PulseArenaSpell
+extends InstantArenaSpell
+## Der Pulsschlag als Start-Zauber im Boss-Kampf (PRD Kettenblitz/Pulsschlag 5.2): Solange `fire`
+## gehalten wird, pulst er im Takt seiner Abklingzeit um die Mitte der Figur (nicht um die
+## Stabspitze, der Zielpunkt zählt nicht). Getroffen wird jedes Ziel, dessen Trefferkreis in den
+## Kreis ragt: Der Boss muss hineinragen. Ein Puls würfelt EINEN Schaden mit Krit; jedes Ziel
+## bekommt ihn mit dem Faktor seines Abstands (`PulseWave`), alle tragen das Krit-Flag.
+##
+## Sitzt die Figur im Käfig des Boss (Knochengefängnis), trifft der Puls nur die Käfigwand, wenn er
+## bis dorthin reicht; durch die Wand trifft er nichts. Abklingzeit, Salve, Blinkfeuer und
+## Seelenernte je Treffer hält `InstantArenaSpell`; der Radius wächst mit dem Wirkungsbereich und
+## den Flächen-Zuschlägen der Runen und Schlüsselknoten (`BossFireballBoost.area_factor`). Zustand
+## eines Kampfs.
+
+var _config: PulseConfig
+
+
+## `boost` aus den Runen und Schlüsselknoten, mit dem Element des Pulsschlags als Grundlage.
+static func create(config: PulseConfig, boost: BossFireballBoost) -> PulseArenaSpell:
+	var spell := PulseArenaSpell.new()
+	spell._config = config
+	spell._use_boost(boost)
+	return spell
+
+
+func get_base_cooldown_s() -> float:
+	return _config.base_cooldown_ms / 1000.0
+
+
+## Der Puls geht von der Mitte der Figur aus.
+func get_origin(_muzzle: Vector2, body_center: Vector2) -> Vector2:
+	return body_center
+
+
+## Der Radius mit Wirkungsbereich und Flächen-Zuschlägen.
+func get_radius() -> float:
+	return _config.base_radius_px * _boost.area_factor
+
+
+## Ein Puls um `origin` (die Mitte der Figur). Jeder Einschlag ist ein Treffer und gibt einen Stapel
+## der Seelenernte; liegt auf dem Rand des Ziels, der der Figur zugewandt ist. Ohne Ziel im Kreis
+## leer, ohne einen Wurf des Blinkfeuers zu verbrauchen.
+func strike(
+	origin: Vector2,
+	_aim_point: Vector2,
+	targets: Array[CombatTarget],
+	stats: SpellCombatStats,
+	rng: RandomNumberGenerator
+) -> Array[SpellImpact]:
+	var radius := get_radius()
+	var reached := _find_reached(origin, targets, radius)
+	var impacts: Array[SpellImpact] = []
+	if reached.is_empty():
+		return impacts
+	var boosted := _take_strike_stats(stats)
+	var roll := FireballDamage.roll_fireball_damage(
+		SpellCombatStats.create(
+			boosted.damage * _config.base_damage_factor,
+			boosted.crit_chance,
+			boosted.crit_damage,
+			0.0
+		),
+		rng
+	)
+	for index in reached:
+		var hitbox := targets[index].hitbox
+		var gap := _gap_to(origin, targets[index])
+		var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
+		impacts.append(
+			SpellImpact.create(
+				index,
+				_rim_towards(origin, hitbox),
+				DamageRoll.create(roll.damage * factor, roll.is_crit)
+			)
+		)
+	_harvest(impacts.size())
+	return impacts
+
+
+## Die Indizes der Ziele im Kreis. Sitzt die Figur in einem Käfig, nur dessen Wand (wenn sie in
+## Reichweite ist); sonst jedes Ziel außer Käfigen.
+static func _find_reached(
+	origin: Vector2, targets: Array[CombatTarget], radius: float
+) -> Array[int]:
+	var reached: Array[int] = []
+	for index in targets.size():
+		var target := targets[index]
+		if target.kind != CombatTarget.Kind.CAGE:
+			continue
+		if origin.distance_to(target.hitbox.center) > target.hitbox.radius:
+			continue
+		if _gap_to(origin, target) <= radius:
+			reached.append(index)
+		return reached
+	for index in targets.size():
+		var target := targets[index]
+		if target.kind != CombatTarget.Kind.CAGE and _gap_to(origin, target) <= radius:
+			reached.append(index)
+	return reached
+
+
+## Der Abstand der Mitte des Pulses zum nächsten Punkt des Ziels; bei einem Käfig, in dem die Figur
+## sitzt, zur Wand.
+static func _gap_to(origin: Vector2, target: CombatTarget) -> float:
+	var hitbox := target.hitbox
+	if target.kind == CombatTarget.Kind.CAGE:
+		return absf(hitbox.radius - origin.distance_to(hitbox.center))
+	return PulseWave.get_gap(origin, hitbox.center, hitbox.radius)
+
+
+## Der Punkt auf dem Rand des Ziels, der der Figur am nächsten ist (bei einem Käfig: auf der Wand);
+## steht sie genau in der Mitte, der rechte Rand.
+static func _rim_towards(origin: Vector2, hitbox: CircleHitbox) -> Vector2:
+	var direction := origin - hitbox.center
+	if direction.is_zero_approx():
+		direction = Vector2.RIGHT
+	return hitbox.center + direction.normalized() * hitbox.radius

@@ -22,6 +22,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/firestorm_ability.gd",  # Feuersturm, Weltenbrand (Tags)
 	"res://src/domain/dungeon/meteor_shower_ability.gd",  # Meteore (Tags)
 	"res://src/domain/dungeon/phoenix_revive.gd",  # Feuer
+	"res://src/domain/dungeon/pulse_start_spell.gd",  # Pulsschlag (Element der Werte)
 	"res://src/domain/dungeon/spark_field.gd",  # Feuer
 	"res://src/domain/dungeon/unlocked_abilities.gd",  # Glutrüstung, Glutbeben-Ring (Tags)
 	"res://src/domain/relics/ash_fields.gd",  # Feuer

@@ -4,6 +4,7 @@ extends ArenaCombatTestCase
 # Treffer per Signal weitergereicht.
 
 const CHAIN_LIGHTNING_PATH: String = "res://src/config/dungeon/chain_lightning_config.tres"
+const PULSE_PATH: String = "res://src/config/dungeon/pulse_config.tres"
 
 
 func _caster_of(arena: BossArena) -> PlayerSpellcaster:
@@ -138,13 +139,58 @@ func test_the_kills_of_a_fight_count_for_the_chain_lightning() -> void:
 	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills, 0)
 
 
-## Ein Spiel mit dem Lehrlingsstab im aktiven Raster und der Fertigkeits-Rune Kettenblitz darin.
-func _start_with_chain_lightning() -> void:
+# PRD Kettenblitz/Pulsschlag 5.2, Etappe 4: Der Pulsschlag trifft im nächsten Frame jedes Ziel, das
+# in den Kreis um die Mitte der Figur ragt (nicht um die Stabspitze, der Zielpunkt zählt nicht);
+# jeder Einschlag ist ein Treffer, einen Fehlschuss gibt es nie.
+func test_a_pulse_strikes_around_the_figure_in_the_next_frame() -> void:
+	var arena := build_arena()
+	var config := load(PULSE_PATH) as PulseConfig
+	var spell := PulseArenaSpell.create(
+		config, BossFireballBoost.from_effects([], null, 0.0, Element.Kind.FIRE)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	add_child_autofree(caster)
+	caster.refresh_stats(GameState.get_final_stats())
+	watch_signals(caster)
+	var body := player_of(arena).position
+	var reaching := CombatTarget.create(
+		3,
+		CircleHitbox.create(body + Vector2(0.0, -config.base_radius_px - 10.0), 20.0),
+		CombatTarget.Kind.BOSS
+	)
+	var beside_the_aim := CombatTarget.create(
+		4,
+		CircleHitbox.create(body + Vector2(config.base_radius_px + 100.0, 0.0), 20.0),
+		CombatTarget.Kind.ADD
+	)
+
+	caster.launch_at(body + Vector2(config.base_radius_px + 100.0, 0.0))
+	assert_signal_not_emitted(caster, "hit_registered")
+	caster.advance(16.0, Rect2(-5000.0, -5000.0, 10000.0, 10000.0), [reaching, beside_the_aim])
+
+	assert_signal_emit_count(caster, "hit_registered", 1)
+	assert_eq(get_signal_parameters(caster, "hit_registered")[2], 3)
+	assert_signal_not_emitted(caster, "effect_hit_registered")
+	assert_signal_not_emitted(caster, "missed")
+	assert_eq(caster.get_boost().element, Element.Kind.FIRE)
+
+
+# Mit der Rune Pulsschlag im Stab zaubert die Arena den Pulsschlag, und die Kills zählen für ihn.
+func test_with_the_pulse_rune_the_arena_casts_the_pulse_and_counts_its_kills() -> void:
+	_start_with_chain_lightning(AbilityHit.SOURCE_PULSE)
+	var arena := build_arena()
+
+	assert_true(_caster_of(arena)._spell is PulseArenaSpell)
+	BossRunBooking.book("warlock", true, 10.0, 1000, 2, 1)
+	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_PULSE).total_kills, 2)
+
+
+## Ein Spiel mit dem Lehrlingsstab im aktiven Raster und dieser Fertigkeits-Rune darin (ohne Angabe
+## der Kettenblitz).
+func _start_with_chain_lightning(rune_id: StringName = AbilityHit.SOURCE_CHAIN_LIGHTNING) -> void:
 	var staff := GridItemEntry.create("staff-chain", "novice_staff", 0, 0, 0)
 	var save := new_character_with_inventory({}).with_active_grid([staff] as Array[GridItemEntry])
-	var rune_sets: Dictionary[String, StaffRuneSet] = {
-		"staff-chain": StaffRuneSet.create(AbilityHit.SOURCE_CHAIN_LIGHTNING)
-	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {"staff-chain": StaffRuneSet.create(rune_id)}
 	start_game_with(
 		save.with_meta_progression(
 			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))

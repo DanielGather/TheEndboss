@@ -20,6 +20,9 @@ enum Id {
 	## Ein Start-Zauber der Fertigkeits-Rune Kettenblitz (PRD Kettenblitz/Pulsschlag 5.1); keine
 	## Karte schaltet ihn frei.
 	CHAIN_LIGHTNING,
+	## Ein Start-Zauber der Fertigkeits-Rune Pulsschlag (PRD Kettenblitz/Pulsschlag 5.2); keine Karte
+	## schaltet ihn frei.
+	PULSE,
 }
 
 ## Die Fähigkeit, die von Beginn an aktiv ist und deren Upgrades bei einem Level-up angeboten werden
@@ -31,11 +34,12 @@ const BASE_ABILITY: Id = Id.FIREBALL
 const START_SPELL_SOURCES: Dictionary[Id, StringName] = {
 	Id.FIREBALL: AbilityHit.SOURCE_FIREBALL,
 	Id.CHAIN_LIGHTNING: AbilityHit.SOURCE_CHAIN_LIGHTNING,
+	Id.PULSE: AbilityHit.SOURCE_PULSE,
 }
 
 
 ## Taugt diese Fähigkeit als Start-Zauber (die Fertigkeits-Rune im Stab, PRD Kettenblitz 4.1)? Der
-## Feuerball und der Kettenblitz; der Pulsschlag kommt dazu. Karten mit
+## Feuerball, der Kettenblitz und der Pulsschlag. Karten mit
 ## `AbilityUpgradeOption.Scope.START_SPELL` gelten für jede Fähigkeit, für die das stimmt: Ein Lauf
 ## hat genau einen Start-Zauber. `SkillRuneDef.validate` lässt nur solche Fähigkeiten zu.
 static func can_be_start_spell(ability_id: Id) -> bool:

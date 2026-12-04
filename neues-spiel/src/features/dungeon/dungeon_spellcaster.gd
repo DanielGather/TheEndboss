@@ -8,7 +8,8 @@ extends RefCounted
 ## Bild mit den Gegnern dieses Bildes. Die Treffer gibt `advance` zurück; anwenden muss sie die Welt
 ## (Call down, signal up per Rückgabe). Zustand eines Laufs.
 
-## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball oder Kettenblitz).
+## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz oder
+## Pulsschlag).
 var spell: StartSpell
 
 var _view: DungeonFireball
@@ -123,6 +124,10 @@ static func _create_start_spell(
 		DungeonAbility.Id.CHAIN_LIGHTNING:
 			return ChainLightningStartSpell.create(
 				content.abilities.chain_lightning, passive_tally.crit_shots_after_blink
+			)
+		DungeonAbility.Id.PULSE:
+			return PulseStartSpell.create(
+				content.abilities.pulse, passive_tally.crit_shots_after_blink
 			)
 	return FireballStartSpell.create(view.get_shots())
 

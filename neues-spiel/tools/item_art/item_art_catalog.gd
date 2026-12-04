@@ -296,6 +296,10 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 			"chain_lightning",
 			0
 		),
+		# Pulsschlag (PRD Kettenblitz/Pulsschlag 5.2): die Akzentfarbe seiner Rune (tiefes Glutrot).
+		ItemArtEntry.create_rune(
+			"skill_rune_pulse", Color(0.78, 0.12, 0.1), ItemArtEntry.Motif.SKILL_RUNE, "pulse", 0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):

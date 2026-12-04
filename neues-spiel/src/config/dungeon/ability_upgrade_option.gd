@@ -225,7 +225,7 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.EMBER_QUAKE
 		DungeonAbility.Id.WORLD_BLAZE:
 			ability_scope = Scope.WORLD_BLAZE
-		DungeonAbility.Id.CHAIN_LIGHTNING:
+		DungeonAbility.Id.CHAIN_LIGHTNING, DungeonAbility.Id.PULSE:
 			# Noch keine eigenen Karten; die des Start-Zaubers haben `START_SPELL`.
 			ability_scope = Scope.UNSET
 		_:

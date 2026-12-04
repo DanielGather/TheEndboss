@@ -39,6 +39,9 @@ var volley_interval_ms: float
 var element: Element.Kind = Element.Kind.NONE
 ## Zuschlag auf die Zustandsstärke nur für diese Fähigkeit (Wechsel-Rune), 0,15 = +15 %.
 var status_power_bonus: float = 0.0
+## Faktor auf Flächen des Zaubers (Radius des Pulsschlags): Wirkungsbereich plus Flächen-Zuschläge
+## (`AbilityCharacterStats.get_area_factor`), 1 = unverändert.
+var area_factor: float = 1.0
 
 
 static func create(
@@ -104,4 +107,13 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	)
 	adapted.element = element
 	adapted.status_power_bonus = status_power_bonus
+	adapted.area_factor = area_factor
+	return adapted
+
+
+## Dieselben Werte mit dieser Reichweite der Zielsuche (Pulsschlag: Er sucht selbst im Kreis). Das
+## Original bleibt unverändert.
+func with_range(range_value: float) -> EffectiveAbilityStats:
+	var adapted := with_damage_factor(1.0)
+	adapted.range_px = range_value
 	return adapted
