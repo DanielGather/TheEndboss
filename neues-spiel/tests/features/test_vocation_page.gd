@@ -213,3 +213,28 @@ func test_escape_first_skips_the_moment_then_leaves_the_change_then_the_window()
 	assert_true(page.handle_cancel(), "Esc verlässt den Wechsel")
 	assert_eq(page.get_mode(), VocationPage.Mode.TREE)
 	assert_false(page.handle_cancel(), "danach schließt Esc das Fenster")
+
+
+# Neu (Etappe 9): Der Enzyklopädie-Knopf führt auf die Seite „Berufungen“; die Dev-Werkzeuge stehen
+# auch im gesperrten Fenster (nur im Debug-Build) und gehen über die echten Regeln.
+func test_the_encyclopedia_button_opens_the_page_of_the_vocations() -> void:
+	start_game_with(_character({}))
+	var button := _open().get_page().get_node("%EncyclopediaButton") as EncyclopediaButton
+
+	assert_eq(button.page, InfoSection.Category.VOCATIONS)
+
+
+func test_the_dev_tools_unlock_add_points_and_give_black_ember() -> void:
+	start_game_with(_character({}))
+	var page := _open().get_page()
+	var row := page.get_node("%VocationDevRow") as Control
+	assert_true((page.get_node("%VocationDebugBox") as Control).visible, "auch gesperrt")
+	assert_eq(page.get_mode(), VocationPage.Mode.LOCKED)
+
+	(row.get_node("DevUnlockButton") as Button).pressed.emit()
+	assert_eq(page.get_mode(), VocationPage.Mode.CHOOSE)
+	assert_eq(GameState.get_available_vocation_points(), 1)
+	(row.get_node("DevAddPointButton") as Button).pressed.emit()
+	assert_eq(GameState.get_available_vocation_points(), 2)
+	(row.get_node("DevBlackEmberButton") as Button).pressed.emit()
+	assert_eq(GameState.save_data.holdings.count_of("black_ember"), 3)

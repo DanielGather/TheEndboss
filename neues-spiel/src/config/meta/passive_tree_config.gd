@@ -97,6 +97,49 @@ extends Resource
 		+ "Es wirkt erst wieder, wenn die Fassung vergeben ist."
 	),
 ]
+## Überschrift des Abschnitts über die Sektor-Schwellen.
+@export var info_thresholds_heading: String = "Sektor-Schwellen"
+## Die Regeln der Sektor-Schwellen, eine Zeile je Eintrag; darunter je Hauptsektor seine Schwellen.
+@export var info_threshold_lines: Array[String] = [
+	(
+		"Je mehr Punkte du in einem Sektor vergibst, desto mehr Bonus gibt er. Gezählt werden "
+		+ "vergebene Knoten nach ihrem Sektor; ein Knoten einer Mischzone zählt für beide Seiten "
+		+ "halb, der Ursprung zählt nicht."
+	),
+	(
+		"Je Sektor gilt nur die höchste erreichte Schwelle. Die Schwellen wirken im Kampf, zählen "
+		+ "aber noch nicht zur angezeigten Stärke. Den Stand zeigt der Zähler am Sektornamen."
+	),
+]
+## Eine Zeile je Hauptsektor. Platzhalter: {zone} = Name, {steps} = die Schwellen.
+@export var info_threshold_zone_format: String = "{zone}: {steps}"
+## Eine Schwelle in dieser Zeile. Platzhalter: {min} = ab so vielen Punkten, {bonus} = was sie gibt.
+@export var info_threshold_step_format: String = "ab {min} Punkten {bonus}"
+## Trennt die Schwellen eines Sektors.
+@export var info_threshold_separator: String = " · "
+## Überschrift des Abschnitts mit den Regeln der Meisterschaften.
+@export var info_specializations_heading: String = "Meisterschaften"
+## Die Regeln der Meisterschaften, eine Zeile je Eintrag.
+@export var info_specialization_lines: Array[String] = [
+	(
+		"Jeder Cluster gehört zu einem von acht Themen. Hast du einen großen Knoten eines Themas "
+		+ "vergeben, wählst du dort eine von drei Meisterschaften (Leiste rechts neben dem Baum)."
+	),
+	(
+		"Die Wahl kostet keinen Punkt und lässt sich jederzeit ändern. Ohne großen Knoten des "
+		+ "Themas ruht sie: Sie bleibt gespeichert und wirkt wieder, sobald einer vergeben ist."
+	),
+	"Meisterschaften wirken im Kampf, zählen aber noch nicht zur angezeigten Stärke.",
+]
+## Überschrift je Thema. Platzhalter: {theme}.
+@export var info_specialization_theme_format: String = "Meisterschaft: {theme}"
+## Erste Zeile je Thema: welche großen Knoten es öffnen. Platzhalter: {notables}.
+@export var info_specialization_notables_format: String = "Geöffnet von: {notables}"
+## Eine Meisterschaft. Platzhalter: {name}, {description}, {dungeon_only} (leer oder
+## `info_dungeon_only_suffix`).
+@export var info_specialization_option_format: String = "{name}: {description}{dungeon_only}"
+## Zusatz hinter einer Meisterschaft, die nur im Dungeon wirkt.
+@export var info_dungeon_only_suffix: String = " Nur im Dungeon."
 ## Überschrift der Begriffe.
 @export var info_terms_heading: String = "Begriffe des Baums"
 ## Eine Zeile je Begriff. Platzhalter: {term}, {explanation}.
@@ -262,7 +305,13 @@ func validate() -> Array[String]:
 	for radius in ring_radius:
 		problems.append_array(ConfigChecks.find_positive_problems("ring_radius", radius))
 	for text_name: String in [
-		"info_zones_heading", "info_zones_intro_text", "info_sockets_heading", "info_terms_heading"
+		"info_zones_heading",
+		"info_zones_intro_text",
+		"info_sockets_heading",
+		"info_terms_heading",
+		"info_thresholds_heading",
+		"info_specializations_heading",
+		"info_dungeon_only_suffix",
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
@@ -270,6 +319,12 @@ func validate() -> Array[String]:
 		"socket_label_format": PackedStringArray(["name", "first", "second"]),
 		"info_zone_line_format": PackedStringArray(["zone", "bonus"]),
 		"info_term_line_format": PackedStringArray(["term", "explanation"]),
+		"info_threshold_zone_format": PackedStringArray(["zone", "steps"]),
+		"info_threshold_step_format": PackedStringArray(["min", "bonus"]),
+		"info_specialization_theme_format": PackedStringArray(["theme"]),
+		"info_specialization_notables_format": PackedStringArray(["notables"]),
+		"info_specialization_option_format":
+		PackedStringArray(["name", "description", "dungeon_only"]),
 	}
 	for template_name in templates:
 		problems.append_array(

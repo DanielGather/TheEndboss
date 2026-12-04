@@ -80,6 +80,8 @@ static func build(
 		data.add_section(transformation_section)
 	for element_section in ElementInfoBuilder.build(game_content):
 		data.add_section(element_section)
+	for vocation_section in VocationInfoBuilder.build(game_content):
+		data.add_section(vocation_section)
 	return data
 
 

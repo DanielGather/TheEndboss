@@ -1998,6 +1998,50 @@ func change_vocation(vocation_id: StringName) -> Outcome:
 	)
 
 
+## Dev (Berufungs-Fenster, Debug-Build): der erste Sieg über den Boss der Freischaltung, als echter
+## Sieg ohne Bestzeit in seinem Rekord (`VocationDebug`). Ist schon frei: nichts. Speichert.
+func debug_unlock_vocation() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if is_vocation_unlocked():
+		return Outcome.success()
+	var boss_id := _get_vocation_catalog().unlock_boss_id
+	_commit(
+		save_data.with_boss_records(
+			VocationDebug.with_cleared_tier(save_data.boss_records, boss_id, 1)
+		)
+	)
+	return Outcome.success()
+
+
+## Dev: der Sieg, der den nächsten Berufungspunkt gibt (`VocationNextPoint`, auch bei einem noch
+## gesperrten Boss), als echter Sieg ohne Bestzeit. Fehlschlag VOCATION_DEBUG_NO_POINT_LEFT, wenn
+## alle vergebbaren Punkte verdient sind. Speichert.
+func debug_add_vocation_point() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var next_point := VocationNextPoint.find(
+		save_data.boss_records,
+		game_content.boss_encounters,
+		_get_vocation_catalog(),
+		get_open_boss_ids()
+	)
+	if next_point == null:
+		return Outcome.failure(
+			ErrorCodes.VOCATION_DEBUG_NO_POINT_LEFT, "Alle Berufungspunkte sind schon verdient."
+		)
+	_commit(
+		save_data.with_boss_records(
+			VocationDebug.with_cleared_tier(
+				save_data.boss_records, next_point.boss_id, next_point.tier
+			)
+		)
+	)
+	return Outcome.success()
+
+
 func _get_vocation_catalog() -> VocationCatalog:
 	return game_content.meta_progression.vocations
 

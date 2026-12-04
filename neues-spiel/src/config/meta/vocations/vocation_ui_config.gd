@@ -155,6 +155,16 @@ var next_point_locked_format: String = "Nächster Punkt: {boss} (noch gesperrt, 
 ## Ton des Moments.
 @export var chosen_sound: SoundEvent.Id = SoundEvent.Id.LEGENDARY_CARD
 
+@export_group("Dev-Werkzeuge")
+## Knopf, der die Dev-Werkzeuge auf- und zuklappt (nur im Debug-Build).
+@export var dev_toggle_text: String = "Debug-Werkzeuge"
+## Dev: erster Sieg über den Boss der Freischaltung (schreibt den Boss-Rekord).
+@export var dev_unlock_text: String = "Dev: Berufung freischalten"
+## Dev: der Sieg, der den nächsten Berufungspunkt gibt (schreibt den Boss-Rekord).
+@export var dev_add_point_text: String = "Dev: +1 Berufungspunkt"
+## Dev: so viel Schwarzglut, wie ein Wechsel kostet. Platzhalter: {count}.
+@export var dev_add_black_ember_format: String = "Dev: +{count} Schwarzglut"
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -187,12 +197,17 @@ func validate() -> Array[String]:
 		"open_change_format",
 		"tree_hint_text",
 		"core_badge_text",
-		"core_locked_format"
+		"core_locked_format",
+		"dev_toggle_text",
+		"dev_unlock_text",
+		"dev_add_point_text"
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s fehlt." % text_name)
 	if not next_point_format.contains("{tier}"):
 		problems.append("next_point_format braucht {tier}.")
+	if not dev_add_black_ember_format.contains("{count}"):
+		problems.append("dev_add_black_ember_format braucht {count}.")
 	for size_name: String in [
 		"emblem_size_px",
 		"node_radius_px",

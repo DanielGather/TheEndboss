@@ -70,6 +70,7 @@ extends Resource
 	"Stäbe und Runen",
 	"Elemente und Zustände",
 	"Schwarzglut und Verderben",
+	"Berufungen",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

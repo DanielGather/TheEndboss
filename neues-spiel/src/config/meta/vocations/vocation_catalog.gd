@@ -23,6 +23,42 @@ extends Resource
 ## Schwarzglut je Wechsel der Berufung (die erste Wahl ist kostenlos; die Punkte bleiben).
 @export var change_cost_black_ember: int = 3
 
+@export_group("Regeln-Fenster")
+## Überschrift des Abschnitts mit den Regeln (Seite „Berufungen“, `VocationInfoBuilder`). Darf nicht
+## wie eine Berufung heißen.
+@export var info_heading: String = "Regeln der Berufung"
+## Die Regeln von oben nach unten. Platzhalter: {boss} (Boss der Freischaltung), {max}
+## (`max_allocatable_points`), {cost} (`change_cost_black_ember`).
+@export var info_rule_lines: Array[String] = [
+	(
+		"Die Berufung ist die eine große Entscheidung über allem anderen: Sie sagt, was für ein "
+		+ "Magier du bist. Du findest sie unter Figur → Berufung."
+	),
+	"Freigeschaltet mit dem ersten Sieg über den Boss {boss}; davor ist der Eintrag gesperrt.",
+	(
+		"Berufungspunkte: Jede Boss-Stufe, die du zum ersten Mal schaffst, gibt einen Punkt "
+		+ "(der Archivar ohne Stufen einen). Vergeben lassen sich höchstens {max}."
+	),
+	(
+		"Jede Berufung hat acht Knoten: einen Stamm, dann zwei Äste mit je einer Kernregel am "
+		+ "Ende. Nur eine der beiden Kernregeln lässt sich vergeben."
+	),
+	(
+		"Vergeben und Zurücknehmen kostet nichts. Die erste Wahl ist kostenlos; ein Wechsel "
+		+ "kostet {cost} Schwarzglut, die Punkte bleiben, die Knoten sind danach wieder frei."
+	),
+	(
+		"Die Berufung wirkt im Dungeon und im Boss-Kampf. Zur angezeigten Spielerstärke zählt "
+		+ "sie noch nicht."
+	),
+]
+## Ein Knoten des Stamms. Platzhalter: {name}, {description}.
+@export var info_stem_format: String = "Stamm · {name}: {description}"
+## Ein Knoten eines Asts. Platzhalter: {core} (Kernregel am Ende des Asts), {name}, {description}.
+@export var info_branch_format: String = "Ast zu {core} · {name}: {description}"
+## Eine Kernregel. Platzhalter: {name}, {description}.
+@export var info_core_format: String = "Kernregel · {name}: {description}"
+
 
 ## Die Berufung mit dieser ID, oder null.
 func find_vocation(vocation_id: StringName) -> VocationDef:
@@ -47,6 +83,7 @@ func validate() -> Array[String]:
 		problems.append(
 			"change_cost_black_ember darf nicht negativ sein (ist %d)." % change_cost_black_ember
 		)
+	problems.append_array(_find_info_problems())
 	var seen_ids: Dictionary[StringName, bool] = {}
 	for vocation in vocations:
 		if vocation == null:
@@ -57,4 +94,28 @@ func validate() -> Array[String]:
 		seen_ids[vocation.id] = true
 		for problem in vocation.validate():
 			problems.append('vocations: "%s": %s' % [vocation.id, problem])
+	return problems
+
+
+## Die Texte der Seite „Berufungen“: Überschrift, Regeln und die Vorlagen mit ihren Platzhaltern.
+func _find_info_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if info_heading.strip_edges().is_empty():
+		problems.append("info_heading fehlt.")
+	if info_rule_lines.is_empty():
+		problems.append("info_rule_lines braucht mindestens eine Zeile.")
+	for line in info_rule_lines:
+		if line.strip_edges().is_empty():
+			problems.append("info_rule_lines darf keine leere Zeile haben.")
+	var templates: Dictionary[String, PackedStringArray] = {
+		"info_stem_format": PackedStringArray(["name", "description"]),
+		"info_branch_format": PackedStringArray(["core", "name", "description"]),
+		"info_core_format": PackedStringArray(["name", "description"]),
+	}
+	for template_name in templates:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				template_name, str(get(template_name)), templates[template_name]
+			)
+		)
 	return problems

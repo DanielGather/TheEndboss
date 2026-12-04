@@ -290,6 +290,9 @@ const VOCATION_NO_POINTS: String = "VOCATION_NO_POINTS"
 const VOCATION_NODE_NOT_ALLOCATED: String = "VOCATION_NODE_NOT_ALLOCATED"
 const VOCATION_REFUND_DISCONNECTS: String = "VOCATION_REFUND_DISCONNECTS"
 const VOCATION_CHANGE_NO_CURRENCY: String = "VOCATION_CHANGE_NO_CURRENCY"
+## Dev-Werkzeug: Alle vergebbaren Berufungspunkte sind schon verdient (oder alle Boss-Stufen
+## geschafft).
+const VOCATION_DEBUG_NO_POINT_LEFT: String = "VOCATION_DEBUG_NO_POINT_LEFT"
 
 # Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4): unbekanntes Thema, unbekannte
 # Meisterschaft im Thema, kein großer Knoten des Themas vergeben, genau diese schon gewählt.

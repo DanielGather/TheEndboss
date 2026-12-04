@@ -26,6 +26,8 @@ signal back_requested
 enum Mode { NOT_LOADED, LOCKED, CHOOSE, CHANGE, TREE }
 
 @export var ui_config: VocationUiConfig
+## Zeigt die Dev-Werkzeuge (nur im Debug-Build; Tests setzen es vor `_ready`).
+var is_debug_build: bool = OS.is_debug_build()
 
 var _mode: Mode = Mode.NOT_LOADED
 var _is_changing: bool = false
@@ -61,6 +63,9 @@ var _wants_focus: bool = true
 @onready var _confirm_label: Label = %VocationConfirmLabel
 @onready var _confirm_cancel_button: Button = %VocationConfirmCancelButton
 @onready var _confirm_button: Button = %VocationConfirmButton
+@onready var _debug_box: HBoxContainer = %VocationDebugBox
+@onready var _dev_toggle: Button = %VocationDevToggle
+@onready var _dev_row: HBoxContainer = %VocationDevRow
 
 
 func _ready() -> void:
@@ -79,6 +84,7 @@ func _ready() -> void:
 	_tree_view.ui_config = ui_config
 	_tree_view.allocate_requested.connect(_on_allocate_requested)
 	_tree_view.refund_requested.connect(_on_refund_requested)
+	_build_dev_row()
 	GameState.load_state_changed.connect(func(_state: int) -> void: refresh())
 	GameState.meta_progression_changed.connect(refresh)
 	GameState.boss_records_changed.connect(refresh)
@@ -425,6 +431,42 @@ func _leave_change() -> void:
 	_message = ""
 	_wants_focus = true
 	refresh()
+
+
+## Dev-Werkzeuge (Debug-Build): freischalten, ein Punkt mehr, Schwarzglut für einen Wechsel. Die
+## ersten beiden schreiben echte Siege in die Boss-Rekorde (`VocationDebug`).
+func _build_dev_row() -> void:
+	_debug_box.visible = is_debug_build
+	_dev_row.visible = false
+	if not is_debug_build:
+		return
+	_dev_toggle.text = ui_config.dev_toggle_text
+	_dev_toggle.toggled.connect(func(is_open: bool) -> void: _dev_row.visible = is_open)
+	_add_dev_button(&"DevUnlockButton", ui_config.dev_unlock_text, GameState.debug_unlock_vocation)
+	_add_dev_button(
+		&"DevAddPointButton", ui_config.dev_add_point_text, GameState.debug_add_vocation_point
+	)
+	var catalog := _catalog()
+	var ember_text := ui_config.dev_add_black_ember_format.format(
+		{"count": catalog.change_cost_black_ember}
+	)
+	_add_dev_button(
+		&"DevBlackEmberButton",
+		ember_text,
+		func() -> Outcome:
+			var ember_id := GameState.game_content.runes.black_ember.item_id
+			var loot: Dictionary[String, int] = {ember_id: _catalog().change_cost_black_ember}
+			return GameState.collect_dungeon_loot(loot)
+	)
+
+
+func _add_dev_button(button_name: StringName, label_text: String, action: Callable) -> void:
+	var dev_button := Button.new()
+	dev_button.name = button_name
+	dev_button.theme_type_variation = &"SecondaryButton"
+	dev_button.text = label_text
+	dev_button.pressed.connect(func() -> void: _show_outcome(action.call()))
+	_dev_row.add_child(dev_button)
 
 
 func _on_allocate_requested(node_id: StringName) -> void:

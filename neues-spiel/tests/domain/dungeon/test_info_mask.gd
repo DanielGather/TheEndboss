@@ -58,3 +58,24 @@ func test_a_closed_section_shows_nothing() -> void:
 	assert_eq(masked.sections[0].lines.size(), 1)
 	assert_eq(masked.sections[0].lines[0].text, "???")
 	assert_eq(masked.sections[0].lines[0].icon_ref, "")
+
+
+# Neu (PRD Berufungen und Passivbaum 6, Etappe 9): Ein lesbarer Name, in dem ein verdeckter steckt,
+# bleibt ganz (die Berufung „Blutmagier“ neben der noch ungefundenen Rune „Blutmagie“).
+func test_kept_names_stay_readable_even_if_a_hidden_name_is_inside() -> void:
+	var data := DungeonInfoData.new()
+	var section := InfoSection.create("Blutmagier", InfoSection.Category.VOCATIONS)
+	section.add(InfoLine.create("Blutmagier und Blutmagie").with_tooltip("Blutmagie"))
+	data.add_section(section)
+
+	var masked := InfoMask.apply(
+		data,
+		["Blutmagie"] as Array[String],
+		"???",
+		[] as Array[String],
+		["Blutmagier"] as Array[String]
+	)
+
+	assert_eq(masked.sections[0].heading, "Blutmagier")
+	assert_eq(masked.sections[0].lines[0].text, "Blutmagier und ???")
+	assert_eq(masked.sections[0].lines[0].tooltip, "???")

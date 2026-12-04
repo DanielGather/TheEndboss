@@ -232,11 +232,20 @@ func _build_masked_info(subject: EncyclopediaSubject) -> DungeonInfoData:
 	var hidden_bonus_names := FoundItems.get_hidden_corruption_bonus_names(
 		GameState.save_data, GameState.game_content
 	)
+	# Berufungen vor der Freischaltung: Name verdeckt (vor den Runen, „Blutmagie“ steckt in
+	# „Blutmagier“), Abschnitt zu; danach bleibt ihr Name lesbar, auch neben einer ungefundenen Rune.
+	var hidden_vocations := VocationInfoBuilder.get_hidden_names(
+		GameState.game_content, GameState.is_vocation_unlocked()
+	)
+	var kept_vocations: Array[String] = []
+	if hidden_vocations.is_empty():
+		kept_vocations = VocationInfoBuilder.get_names(GameState.game_content)
 	return InfoMask.apply(
 		subject.build_info(_get_tier(subject)),
-		_get_hidden_names() + hidden_item_names,
+		hidden_vocations + _get_hidden_names() + hidden_item_names,
 		config.hidden_text,
-		hidden_item_names + hidden_bonus_names
+		hidden_item_names + hidden_bonus_names + hidden_vocations,
+		kept_vocations
 	)
 
 

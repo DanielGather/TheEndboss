@@ -184,8 +184,11 @@ var black_ember_intro_format: String = "{description} Sie bezahlt das Verderben 
 		+ "Leben."
 	),
 	(
-		"Quellen: Rahmen-Typ „Schutz“ (+{per_cell} Barriere je belegtes Feld) und der "
-		+ "Zusatzbonus Schildfunke. Gilt im Dungeon und im Boss-Kampf."
+		"Quellen: Rahmen-Typ „Schutz“ (+{per_cell} Barriere je belegtes Feld), der "
+		+ "Zusatzbonus Schildfunke, im Passivbaum der Cluster Schutzwall, die Meisterschaft "
+		+ "Schutzschicht und der Schlüsselknoten Geisterhaut (dein Leben wird zu Barriere), "
+		+ "dazu in der Berufung der Knoten Blutschild (+10 Barriere) und die Kernregel "
+		+ "Überfluss (Überheilung wird zu Barriere). Gilt im Dungeon und im Boss-Kampf."
 	),
 ]
 

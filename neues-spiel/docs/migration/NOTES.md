@@ -6460,3 +6460,128 @@ Hintergrund).
 **Risiken für Etappe 9:** `PassiveTreeView` hat 20 öffentliche Funktionen (Grenze); Neues dort über Hilfsklassen. Regeln-
 Fenster/Enzyklopädie sollen die Meisterschaften und Sektor-Schwellen erklären; die Texte der Leiste stehen in
 `PassiveTreeUiConfig`, die der Meisterschaften in `passive_tree.tres`.
+
+### Etappe 9: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, Abschluss (04.12.2026)
+
+**Fertig:**
+
+- **Neue Seite `InfoSection.Category.VOCATIONS` „Berufungen“** (am Ende des Enums, Wert 37; Beschriftung in
+  `DungeonInfoUiConfig.category_labels`). `VocationInfoBuilder` (`src/domain/meta/`) baut: Abschnitt „Regeln der
+  Berufung“ (wo, Freischaltung mit dem Boss aus `unlock_boss_id`, ein Punkt je erstmals geschaffter Stufe, höchstens
+  `max_allocatable_points` = 6, Stamm/zwei Äste/eine Kernregel, Wechsel `change_cost_black_ember` = 3 Schwarzglut,
+  „zählt noch nicht zur angezeigten Stärke“), dann je Berufung ein Abschnitt in ihrer Akzentfarbe mit ihrem Satz und
+  allen acht Knoten, jeder als „Stamm · …“ (führt zu beiden Kernregeln), „Ast zu <Kernregel> · …“ oder
+  „Kernregel · …“ mit dem Text des Bonus. Texte im `VocationCatalog` (Gruppe „Regeln-Fenster“, `validate()` prüft
+  die Platzhalter).
+- **Seite „Passivbaum“** (`PassiveTreeInfoBuilder`, Texte in `PassiveTreeConfig`, Gruppe „Regeln-Fenster“):
+  neuer Abschnitt **„Sektor-Schwellen“** (Regeln: halbe Punkte der Mischzonen, Ursprung zählt nicht, nur die höchste
+  Schwelle, nicht in der Stärke; je Hauptsektor eine Zeile „Zerstörung: ab 10 Punkten +3 % Angriffsschaden · ab 20
+  … · ab 30 …“ aus `zone_thresholds`) und **„Meisterschaften“** (Regeln) mit je Thema einem Abschnitt
+  „Meisterschaft: <Thema>“ in seiner Akzentfarbe: „Geöffnet von: <große Knoten der Cluster des Themas>“ und die drei
+  Meisterschaften mit Text, „Nur im Dungeon.“ bei Zweiter Atem, Erfahrungsfluss und Taktgeber. Die 31 Cluster (Seite
+  „Passivbaum-Knoten“), 17 Schlüsselknoten und die große Fassung standen schon da (aus der Config gebaut); dafür jetzt
+  Tests.
+- **Vier Begriffe** mit „i“ in `ability_list_ui_config.tres`: Berufung, Kernregel, Meisterschaft, Sektor-Schwelle.
+- **Barriere:** Die Quellen-Zeile (`CorruptionInfoConfig.barrier_lines`) und der Begriff „Barriere“ nennen die neuen
+  Quellen Schutzwall, Schutzschicht, Geisterhaut, Blutschild und Überfluss.
+- **Enzyklopädie:** neues Kapitel „Berufungen“ (`[37]`, Akzent Magenta `(0.86, 0.42, 0.78)`, nach „Talente und
+  Passivbaum“). **Vor der Freischaltung** sind die drei Berufungen „???“: ihre Abschnitte geschlossen, ihre Namen
+  überall verdeckt (`VocationInfoBuilder.get_hidden_names` in `EncyclopediaScreen`); die Regeln bleiben lesbar.
+- **`InfoMask.apply(..., kept_names)`:** Namen, die lesbar bleiben sollen, auch wenn ein verdeckter Name in ihnen
+  steckt. Gefunden beim Testen: Die Rune „Blutmagie“ ist bis zum Fund verdeckt, das Verdecken ersetzt Text ohne
+  Wortgrenzen – aus „Blutmagier“ wurde „???r“. Nach der Freischaltung sind die Namen der Berufungen `kept_names`;
+  vorher werden sie vor den Runen verdeckt. Texte außerhalb der Seite „Berufungen“ nennen keine Berufung.
+- **Enzyklopädie-Knopf** im Berufungs-Fenster zeigt auf „Berufungen“ (vorher „Passivbaum“).
+- **Dev-Werkzeuge** im Berufungs-Fenster (Knopf „Debug-Werkzeuge“ unter der Kopfzeile, nur im Debug-Build, auch im
+  gesperrten Fenster): „Dev: Berufung freischalten“ (`GameState.debug_unlock_vocation`), „Dev: +1 Berufungspunkt“
+  (`debug_add_vocation_point`, die Stufe aus `VocationNextPoint`; bei 6 Punkten Fehler
+  `VOCATION_DEBUG_NO_POINT_LEFT`), „Dev: +3 Schwarzglut“ (so viel wie ein Wechsel, über `collect_dungeon_loot`).
+  Die Punkte stehen nicht im Spielstand, deshalb schreiben die ersten beiden **echte Siege in die Boss-Rekorde**
+  (`VocationDebug.with_cleared_tier`: ein Versuch und ein Sieg mehr, Bestzeit bleibt, Stufe steigt nie sinkend).
+- Tests: neu `test_vocation_info_builder.gd` (8), `test_vocation_debug.gd` (2), `test_game_state_vocation_dev.gd`
+  (6); erweitert `test_passive_tree_info_builder` (Schwellen, Themen, 17 Schlüsselknoten, große Fassung),
+  `test_dungeon_info_pages` (ARTWORK + 14, Berufungen nicht im Regeln-Fenster des Dungeons, 17 Schlüsselknoten),
+  `test_info_mask` (`kept_names`), `test_corruption_info_builder` (Barriere-Quellen), `test_encyclopedia_screen`
+  (gesperrt „???“, frei mit Namen, auch „Blutmagier“ neben ungefundener „Blutmagie“), `test_vocation_page` (Knopf,
+  Dev-Werkzeuge). **Ehrlich:** Die Tests habe ich diesmal nach dem Code geschrieben, nicht rot gesehen; rot waren nur
+  ein Parse-Fehler im Test und der Barriere-Test mit „???r“ (daraus die Korrektur oben).
+
+**Bewusst anders als im PRD:**
+
+- **„Berufungen“ steht nicht im Regeln-Fenster des Dungeons (Esc), nur in der Enzyklopädie**, wie schon die Seite
+  „Passivbaum“. Das Regeln-Fenster zeigt seit dem 24.11. nur Seiten des Laufs und verdeckt nichts; die Berufungen
+  stünden dort vor dem Deathknight offen da. Gebaut wird die Seite mit den übrigen (`DungeonInfoBuilder`).
+- **Kein eigenes „Schwarzglut geben“:** Das gibt es schon im Debug-Item-Geber (+10 je Klick); im Berufungs-Fenster
+  kommt dazu der Knopf „+3 Schwarzglut“.
+- „Berufungspunkte setzen“ als **„+1 Punkt“** (der nächste echte Punkt), nicht als freie Zahl: Punkte sind die Summe
+  der Boss-Stufen; eine Zahl zu setzen hieße Stufen auszudenken oder zu senken.
+- Die neuen Cluster stehen wie die alten auf der Seite „Passivbaum-Knoten“ (eine Karte je Cluster), nicht noch einmal
+  auf „Passivbaum“.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Die Dev-Knöpfe schreiben echte Boss-Siege: Damit werden auch **Boss-Stufen frei** (und alles, was an Siegen hängt,
+  z. B. Dungeons hinter einem Boss oder Fertigkeits-Runen aus dem ersten Sieg beim nächsten Start). Für Tests eines
+  frischen Spielstands also einen Test-Spielstand nehmen.
+- Kapitel-Farbe Magenta (unterscheidet sich von allen anderen Kapiteln); Begriffe Berufung/Kernregel in derselben
+  Farbe, Meisterschaft/Sektor-Schwelle im Gold des Kapitels „Talente und Passivbaum“.
+- Knoten der Berufung als „Stamm“/„Ast zu …“/„Kernregel“ beschriftet (nicht als Baum gezeichnet).
+
+**Erwartete Simulationswerte:** unverändert (nur Texte, Enzyklopädie, Dev-Werkzeuge).
+
+**Akzeptanzkriterien (PRD 8):**
+
+1. Wahl nach dem ersten Deathknight-Sieg, vorher gesperrt mit Grund – per Test (`test_vocation_page`,
+   `test_game_state_vocations`, `test_main_vocations`, Etappen 2/4). **Daniels Blick.**
+2. Punkte aus Erstsiegen je Stufe, mit 6 genau eine Kernregel – per Test (`test_vocation_allocation`,
+   `test_vocation_catalog` „six points reach exactly one core rule“, Etappe 2).
+3. Jede der sechs Kernregeln ändert das Spiel im Dungeon und im Boss-Kampf – per Test
+   (`test_dungeon_hit_applier_vocation_rules`, `test_dungeon_world_character_rules`, `test_boss_arena_vocation_rules`,
+   `test_player_vitals_vocation_rules`, Etappe 3). „Sichtbar anders spielen“: **Daniels Spieltest.**
+4. Wechsel kostet Schwarzglut, behält die Punkte – per Test (`test_vocation_change`, `test_game_state_vocations`,
+   `test_vocation_page`).
+5. 31 Cluster, 17 Schlüsselknoten, große Fassung mit 1×2-Relikt, Generator-Tests grün – per Test
+   (`test_passive_tree_config`, `test_tree_socket_large`, Generator-Tests, Etappe 5).
+6. Alter Spielstand: Punkte frei, Hinweis, Relikte bleiben – per Test (`test_save_wider_passive_tree`, Etappe 5).
+7. Je Thema genau eine Meisterschaft, sobald ein großer Knoten vergeben ist – per Test
+   (`test_passive_specializations`, `test_game_state_passive_specializations`, `test_passive_tree_specializations`,
+   Etappen 7/8). **Daniels Blick** auf die Leiste.
+8. Gemessene Stärke unverändert – `measure_ladder.gd -- 100 0` nach dieser Etappe **Zeile für Zeile gleich** der
+   Vorher-Messung aus Etappe 0 (Kein Gear 100/100, Normales Gear 177/186, Viel gegrindet 218/229, Mittleres Gear
+   384/467, Deathknight-Gear 558/678, Endgear 850/1378); dazu `test_game_state_passive_specializations` (gemessen ohne
+   Meisterschaften/Schwellen). Budget-Tests: weiter nur die zwei bekannten roten.
+9. Alles Neue im Regeln-Fenster/in der Enzyklopädie, jede Berufung mit eigener Akzentfarbe – per Test
+   (`test_vocation_info_builder`, `test_passive_tree_info_builder`, `test_vocation_catalog` Akzentfarben); die
+   Seiten selbst **nicht im Bild** angesehen. **Daniels Blick.**
+
+`docs/asset-lizenzen.md`: Lucide `crown` und `lock` (Etappe 4) in die Lucide-Zeile nachgetragen. Sonst keine neuen
+Bilder oder Töne in diesem PRD (Emblem, Zeichen, Effekte sind gezeichnet; der Wahl-Moment nutzt den vorhandenen Ton
+LEGENDARY_CARD). `docs/sprites.md`: nichts nachzutragen.
+
+**Prüfpunkte im Spiel:**
+
+1. Enzyklopädie → Kapitel „Berufungen“ (nach „Talente und Passivbaum“): mit einem Spielstand ohne Deathknight-Sieg
+   „Regeln der Berufung“ lesbar, die drei Berufungen als „???“. Nach dem Sieg: Pyromant, Sturmrufer, Blutmagier in
+   ihren Farben, je acht Zeilen „Stamm · …“, „Ast zu … · …“, „Kernregel · …“. Bei 130 % Oberfläche: nichts
+   abgeschnitten?
+2. Enzyklopädie → „Talente und Passivbaum“ → „Passivbaum“: Abschnitte „Sektor-Schwellen“ (drei Zeilen mit Farbpunkt)
+   und „Meisterschaften“ mit acht Themen in ihren Farben, je „Geöffnet von: …“ und drei Meisterschaften.
+3. Seite „Begriffe“ (auch im Esc-Fenster des Dungeons): Berufung, Kernregel, Meisterschaft, Sektor-Schwelle mit „i“;
+   Abschnitt „Barriere“ nennt die neuen Quellen.
+4. Berufungs-Fenster → Knopf „Enzyklopädie“ oben rechts öffnet „Berufungen“.
+5. Berufungs-Fenster (Debug-Build) → „Debug-Werkzeuge“ aufklappen: „Berufung freischalten“ (Fenster wechselt zur
+   Auswahl), „+1 Berufungspunkt“ (Kopfzeile zählt hoch, „Nächster Punkt“ springt weiter), „+3 Schwarzglut“ (Wechsel
+   wird möglich). Achtung: schreibt echte Boss-Siege (siehe oben).
+
+**Testlauf** (`check.ps1`): 1209 Skripte, 10 837 Tests, 10 831 grün, 4 Risky/Pending, 2 rot – nur die zwei
+bekannten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). gdformat und gdlint
+sauber. Der Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapitel in
+`encyclopedia_config.tres`, Begriffe in `ability_list_ui_config.tres` kommen im folgenden Szenen-/Config-Commit).
+
+**Risiken / offen:**
+
+- `VocationPage` hat jetzt die Dev-Zeile im Code (wie der Passivbaum); ein Fenster-Test prüft sie.
+- Das Verdecken der Enzyklopädie ersetzt weiter ohne Wortgrenzen; `kept_names` behebt nur den bekannten Fall. Neue
+  Namen, in denen ein verdeckbarer Name steckt, brauchen dasselbe.
+- Offen aus früheren Etappen: Spieltest der Kernregeln, Meisterschaften und Schwellen; Bildzeit des ganzen Baums
+  (rund 18 Bilder/s schon vorher).

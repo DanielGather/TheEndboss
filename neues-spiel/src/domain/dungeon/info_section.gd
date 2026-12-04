@@ -70,6 +70,9 @@ enum Category {
 	## 3, Gold-Kugeln (PRD Barriere/Schwarzglut/Verderben 7, `CorruptionInfoBuilder`). Am Ende wie
 	## ELEMENTS.
 	CORRUPTION,
+	## Berufungen: Regeln, je Berufung alle acht Knoten mit Stamm, Ästen und Kernregeln (PRD
+	## Berufungen und Passivbaum 6, `VocationInfoBuilder`). Am Ende wie ELEMENTS.
+	VOCATIONS,
 }
 
 ## Die Überschrift.
