@@ -20,7 +20,7 @@ var cooldown_reduction: float
 var lifesteal: float
 ## Der Basiswert des Angriffsschadens (`CharacterConfig.attack_damage.default_value`), größer als 0.
 var attack_damage_baseline: float
-## Maximales Leben (`max_hp`); nur für die Anzeige, die Fähigkeiten brauchen es nicht.
+## Maximales Leben (`max_hp`); für die Anzeige und die Rune Blutmagie (Leben als Schaden).
 var max_hp: float = 0.0
 ## Regeneration in Leben pro Sekunde (`hp_regen`, im Lauf mit dem Zuschlag der Upgrades).
 var hp_regen: float = 0.0

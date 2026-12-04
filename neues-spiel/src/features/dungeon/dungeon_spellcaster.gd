@@ -112,9 +112,11 @@ func cast(
 	)
 
 
-## Faktor auf die Heilung der Regeneration (Rune Lebensquell im Stab: halb), sonst 1.
+## Faktor auf die Heilung der Regeneration (Rune Lebensquell im Stab: halb), sonst 1. Die Runen im
+## Stab kommen wie in `compute_stats` über die Effekte des Start-Zaubers.
 func get_regen_heal_factor() -> float:
 	var effects: Array[AbilityUpgradeEffect] = _effects_for.call(spell.get_ability_id())
+	effects.append_array(GameState.get_mastery_effects(spell.get_source_id()))
 	return AbilityEffectTally.from_effects(effects).trade_shape.regen_heal_factor
 
 

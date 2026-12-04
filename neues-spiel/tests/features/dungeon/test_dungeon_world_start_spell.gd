@@ -154,3 +154,86 @@ func test_with_lingering_the_pulse_leaves_ground_that_burns_down() -> void:
 	var ground := spell.get_ground()[0]
 	assert_lt(ground.remaining_ms, ground.duration_ms, "die Welt lässt ihn brennen")
 	assert_eq(world._caster._ground_view.get_shown_count(), spell.get_ground().size())
+
+
+## Ein Spiel mit dem Lehrlingsstab, darin der Pulsschlag und diese Unterstützungs-Rune (Stufe 1).
+func _start_with_pulse_and(support_id: StringName) -> void:
+	var staff := GridItemEntry.create(STAFF, "novice_staff", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(support_id, 1)}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_PULSE, supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+
+## Die Figur regeneriert von Grund auf so viel Leben je Sekunde (die Config hat 0).
+func _use_hp_regen(per_second: float) -> void:
+	var content := game_content.duplicate() as GameContent
+	var character := game_content.character_config.duplicate() as CharacterConfig
+	var regen := character.hp_regen.duplicate() as StatRange
+	regen.default_value = per_second
+	character.hp_regen = regen
+	content.character_config = character
+	GameState.setup(content, SaveService)
+
+
+func _support_effect(rune_id: StringName) -> AbilityUpgradeEffect:
+	return game_content.runes.get_support_rune(rune_id).get_effect(1)
+
+
+# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Lebensquell im Stab (über die Effekte des Start-Zaubers)
+# halbiert die Heilung der Regeneration im Lauf.
+func test_with_life_spring_in_the_staff_the_regeneration_of_a_run_heals_half() -> void:
+	_use_hp_regen(10.0)
+	_start_with_pulse_and(&"life_spring")
+	var world := build_world()
+
+	var heal_factor := (
+		(_support_effect(&"life_spring") as RegenScalingDamageEffect).regen_heal_factor
+	)
+	assert_lt(heal_factor, 1.0)
+	assert_gt(world._ability_character_stats.hp_regen, 0.0)
+	assert_almost_eq(world._hp_regen, world._ability_character_stats.hp_regen * heal_factor, 0.0001)
+
+
+# Etappe 9: Mit Sturmschritt macht ein Wurf im Stillstand weniger Schaden als einer in Bewegung
+# (die Figur steht hier auf dem Grundtempo: kein Zuschlag aus dem Tempo). Der Zaubernde merkt sich
+# die Stelle der Figur von Wurf zu Wurf; der erste zählt als Bewegung. Ohne Warten auf das
+# Release-Bild, damit der Wurf vor dem Treffen zu sehen ist.
+func test_with_storm_step_a_cast_while_standing_hits_softer() -> void:
+	_start_with_pulse_and(&"storm_step")
+	without_waves()
+	var world := build_world()
+	var player := world.get_player()
+	player.config = player.config.duplicate() as WizardSpriteConfig
+	player.config.cast_sync_projectile_to_release_frame = false
+	var enemy := spawn_enemy(world, "skeleton_melee", player.position + Vector2(90, 0))
+	enemy.hp = 1000000.0
+	var caster := world._caster
+	var character_stats := world._ability_character_stats
+	var price := (
+		(_support_effect(&"storm_step") as SpeedScalingDamageEffect).standstill_price_percent
+	)
+	var full := caster.spell.adapt(caster.compute_stats(character_stats), 1.0).damage_per_hit
+	var casts: Array[float] = []
+
+	for step in 3:
+		if step == 2:
+			player.position += Vector2(5.0, 0.0)
+		caster._pending_strikes.clear()
+		caster.cast(10000.0, world._horde.get_targets(), character_stats, 1.0, true)
+		assert_eq(caster._pending_strikes.size(), 1, "Wurf %d" % step)
+		if caster._pending_strikes.size() == 1:
+			casts.append(caster._pending_strikes[0].stats.damage_per_hit)
+
+	assert_eq(casts.size(), 3)
+	if casts.size() != 3:
+		return
+	assert_almost_eq(casts[0], full, 0.0001, "der erste Wurf")
+	assert_almost_eq(casts[1], full * (1.0 - price / 100.0), 0.0001, "im Stand")
+	assert_almost_eq(casts[2], full, 0.0001, "in Bewegung")

@@ -97,6 +97,8 @@ func test_with_damage_factor_scales_only_the_damage() -> void:
 	assert_eq(half.explosion_radius_px, 40.0)
 	assert_eq(half.projectile_speed_px, 350.0)
 	assert_eq(half.talents, stats.talents)
+	# PRD Kettenblitz/Pulsschlag 6, Etappe 9: die Tausch-Runen bleiben dabei.
+	assert_same(half.trade_shape, stats.trade_shape)
 
 
 func test_a_forced_crit_makes_every_flight_of_the_shot_critical() -> void:
@@ -111,3 +113,18 @@ func test_a_forced_crit_makes_every_flight_of_the_shot_critical() -> void:
 	assert_eq(flights[0].damage_roll.damage, 20.0)
 	assert_true(flights[1].damage_roll.is_crit)
 	assert_eq(flights[1].damage_roll.damage, 10.0)
+
+
+# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Mit Kalter Präzision macht auch Blinkfeuer nicht kritisch.
+func test_with_cold_precision_a_forced_crit_does_not_crit() -> void:
+	var stats := _stats(_plans([0.0, -30.0], [1.0, 0.5]))
+	stats.trade_shape = TradeShape.new()
+	stats.trade_shape.crit_rule = TradeShape.CritRule.NO_CRIT
+
+	var flights := FireballVolley.launch(
+		stats, 0.0, Vector2.ZERO, RandomNumberGenerator.new(), true
+	)
+
+	assert_false(flights[0].damage_roll.is_crit)
+	assert_eq(flights[0].damage_roll.damage, 10.0)
+	assert_false(flights[1].damage_roll.is_crit)

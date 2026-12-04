@@ -355,3 +355,31 @@ func test_the_ground_of_lingering_comes_back_as_ticks_and_is_shown() -> void:
 	assert_eq(ticks[0].target_id, 3)
 	assert_eq(caster._ground_view.get_shown_count(), 1)
 	assert_eq(caster._ground_view.z_index, spell.get_ground()[0].spec.arena_z_index)
+
+
+# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Lebensquell im Stab halbiert die Heilung der
+# Regeneration im Boss-Kampf (die Arena fragt den Zaubernden).
+func test_with_life_spring_in_the_staff_the_regeneration_heals_half() -> void:
+	use_base_stats({Stats.StatKey.HP_REGEN: 10.0})
+	var staff := GridItemEntry.create("staff", "novice_staff", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"life_spring", 1)}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		"staff": StaffRuneSet.create(AbilityHit.SOURCE_PULSE, supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	var effect := (
+		game_content.runes.get_support_rune(&"life_spring").get_effect(1)
+		as RegenScalingDamageEffect
+	)
+
+	var arena := build_arena()
+
+	var regen := GameState.get_final_stats().hp_regen.total
+	assert_gt(regen, 0.0)
+	assert_lt(effect.regen_heal_factor, 1.0)
+	assert_almost_eq(arena._hp_regen, regen * effect.regen_heal_factor, 0.0001)
