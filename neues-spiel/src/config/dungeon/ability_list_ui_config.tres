@@ -150,6 +150,94 @@ affected_abilities = "Archivar, Phase 1 und 2"
 boosted_by = "Nichts: Erreichst du sie, endet die Phase früher."
 color = Color(0.6, 0.75, 0.95, 1)
 
+[sub_resource type="Resource" id="Term_element"]
+script = ExtResource("3_term")
+term = "Element"
+explanation = "Die Art eines Treffers: Feuer, Frost oder Blitz. Sie bestimmt, welchen Zustand er auflegt und ob eine Schwäche oder Resistenz greift."
+affected_abilities = "Alle Fähigkeiten (Feuer); Aufprall-Treffer haben kein Element"
+boosted_by = "Frostwechsel und Blitzwechsel im Stab machen deine Fertigkeit zu Frost oder Blitz."
+color = Color(0.85, 0.87, 0.92, 1)
+
+[sub_resource type="Resource" id="Term_weakness"]
+script = ExtResource("3_term")
+term = "Schwäche"
+explanation = "Der Gegner nimmt von diesem Element mehr Schaden. Die Schadenszahl zeigt ▲ davor."
+affected_abilities = "Treffer des Elements, auf das der Gegner schwach ist"
+boosted_by = "Nichts: Schwächen bleiben auf jeder Stufe und bei Elite gleich. Nutze sie mit dem passenden Element."
+color = Color(0.45, 0.85, 0.5, 1)
+
+[sub_resource type="Resource" id="Term_resistance"]
+script = ExtResource("3_term")
+term = "Resistenz"
+explanation = "Der Gegner nimmt von diesem Element weniger Schaden. Die Schadenszahl zeigt ▼ davor, in gedämpfter Farbe."
+affected_abilities = "Treffer des Elements, gegen das der Gegner resistent ist"
+boosted_by = "Höhere Dungeon-Stufen und Elite-Gegner, bis zu einer Obergrenze. Ein anderes Element umgeht sie."
+color = Color(0.643, 0.663, 0.702, 1)
+
+[sub_resource type="Resource" id="Term_burn"]
+script = ExtResource("3_term")
+term = "Brand"
+explanation = "Der Zustand des Feuers: Der Gegner nimmt eine Zeit lang jede Sekunde einen Teil des Treffers als Schaden."
+affected_abilities = "Alle Feuer-Treffer, auch gegen Bosse"
+boosted_by = "Zustandsstärke; die Feuerball-Talente „Brand“ und „Lauffeuer“ für den Brand deiner Feuerbälle."
+color = Color(1, 0.478, 0.184, 1)
+
+[sub_resource type="Resource" id="Term_chill"]
+script = ExtResource("3_term")
+term = "Unterkühlung"
+explanation = "Der Zustand des Frosts: Frost-Treffer füllen die Kälte des Gegners, je kälter, desto langsamer ist er."
+affected_abilities = "Frost-Treffer im Dungeon (nicht gegen Bosse)"
+boosted_by = "Zustandsstärke (füllt die Kälte schneller), Frostwechsel ab Stufe 2."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_freeze"]
+script = ExtResource("3_term")
+term = "Einfrieren"
+explanation = "Bei voller Kälte steht der Gegner kurz still und greift nicht an. Danach nimmt er eine Weile keine Kälte an."
+affected_abilities = "Frost-Treffer im Dungeon; Elite sind kürzer eingefroren, Bosse gar nicht"
+boosted_by = "Zustandsstärke (die Kälte ist schneller voll)."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_frost_bar"]
+script = ExtResource("3_term")
+term = "Frostleiste"
+explanation = "Die Leiste unter dem Leben eines Bosses: Frost-Treffer füllen sie, statt ihn langsamer zu machen. Ist sie voll, wird er spröde."
+affected_abilities = "Frost-Treffer im Boss-Kampf"
+boosted_by = "Zustandsstärke (füllt sie schneller), Frostwechsel ab Stufe 2."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_brittle"]
+script = ExtResource("3_term")
+term = "Spröde"
+explanation = "Ein Boss mit voller Frostleiste nimmt eine Zeit lang mehr Schaden aus allen Quellen. Danach bleibt die Leiste kurz gesperrt."
+affected_abilities = "Alle Treffer auf den spröden Boss"
+boosted_by = "Mehr Frostschaden füllt die Leiste schneller; der Zuschlag selbst ist fest."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_shock"]
+script = ExtResource("3_term")
+term = "Schock"
+explanation = "Der Zustand des Blitzes: Kritische Treffer jedes Elements auf einen geschockten Gegner machen mehr Schaden."
+affected_abilities = "Krits auf geschockte Gegner und Bosse"
+boosted_by = "Zustandsstärke (größerer Zuschlag), Blitzwechsel ab Stufe 2, Krit-Chance."
+color = Color(0.957, 0.878, 0.302, 1)
+
+[sub_resource type="Resource" id="Term_area"]
+script = ExtResource("3_term")
+term = "Wirkungsbereich"
+explanation = "Charakterwert: vergrößert den Radius von Flächen, Auren und Explosionen."
+affected_abilities = "Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm, Glutbeben, Weltenbrand, Explosion des Glutbersten"
+boosted_by = "Rahmen-Typ „Weite“ beim Juwelier."
+color = Color(1, 0.824, 0.247, 1)
+
+[sub_resource type="Resource" id="Term_status_power"]
+script = ExtResource("3_term")
+term = "Zustandsstärke"
+explanation = "Charakterwert: verstärkt Brand, Kälte, Frostleiste und den Schock-Zuschlag, im Moment des Auflegens."
+affected_abilities = "Brand, Unterkühlung, Einfrieren, Frostleiste und Schock"
+boosted_by = "Rahmen-Typ „Nachwirkung“ beim Juwelier, Frostwechsel und Blitzwechsel ab Stufe 2."
+color = Color(0.957, 0.925, 0.863, 1)
+
 [sub_resource type="Resource" id="Resource_world_blaze"]
 script = ExtResource("2_display")
 display_name = "Weltenbrand"
@@ -166,4 +254,4 @@ meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
 ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power")])

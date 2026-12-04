@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/config/combat/element_def.gd" id="2_element"]
 [ext_resource type="Script" path="res://src/config/combat/element_look.gd" id="3_look"]
 [ext_resource type="Script" path="res://src/config/fireball_effect_look_config.gd" id="4_projectile"]
+[ext_resource type="Resource" path="res://src/config/combat/element_info_config.tres" id="5_info"]
 
 [sub_resource type="Resource" id="Projectile_frost"]
 script = ExtResource("4_projectile")
@@ -147,6 +148,7 @@ look = SubResource("Look_lightning")
 [resource]
 script = ExtResource("1_config")
 elements = Array[ExtResource("2_element")]([SubResource("Element_fire"), SubResource("Element_frost"), SubResource("Element_lightning")])
+info = ExtResource("5_info")
 max_highlights_per_element = 6
 max_highlight_lights = 2
 particle_enemy_limit = 100

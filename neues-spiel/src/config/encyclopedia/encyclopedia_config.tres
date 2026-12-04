@@ -35,7 +35,7 @@ categories = Array[int]([26])
 script = ExtResource("2_chapter")
 title = "Fähigkeiten"
 accent_color = Color(1, 0.5, 0.2, 1)
-categories = Array[int]([1, 2, 19])
+categories = Array[int]([1, 2, 19, 35])
 
 [sub_resource type="Resource" id="talents"]
 script = ExtResource("2_chapter")
