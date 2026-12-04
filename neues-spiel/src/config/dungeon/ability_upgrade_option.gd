@@ -18,6 +18,9 @@ enum Scope {
 	FIRESTORM,
 	EMBER_QUAKE,
 	WORLD_BLAZE,
+	## Für den Start-Zauber des Laufs, was immer er ist (PRD Kettenblitz 4.1): Karten, die nichts
+	## Feuerball-Eigenes tun. Steht am Ende, weil die `.tres` die Werte als Zahl speichern.
+	START_SPELL,
 }
 
 @export_group("Anzeige")
@@ -41,8 +44,8 @@ enum Scope {
 
 @export_group("Geltung")
 ## Für welche Fähigkeit die Option gilt. Bei einem Level-up werden die Optionen der aktiven
-## Fähigkeit (Feuerball) und die für `ANY` angeboten (die Referenz filtert immer gegen den
-## Feuerball, die übrigen Fähigkeiten haben keinen eigenen Pool).
+## Fähigkeiten, die für den Start-Zauber (`START_SPELL`) und die für `ANY` angeboten; Karten mit
+## `FIREBALL` nur, wenn der Feuerball der Start-Zauber ist.
 @export var scope: Scope = Scope.UNSET
 
 @export_group("Wirkung")
@@ -104,6 +107,8 @@ func applies_to(ability_id: DungeonAbility.Id) -> bool:
 ## Gilt die Option ausdrücklich nur für diese Fähigkeit (nicht `ANY`)? Der Dev-Filter fragt so
 ## nach Optionen einer abgeschalteten Fähigkeit.
 func is_scoped_to(ability_id: DungeonAbility.Id) -> bool:
+	if scope == Scope.START_SPELL:
+		return DungeonAbility.can_be_start_spell(ability_id)
 	return scope == _scope_of(ability_id)
 
 

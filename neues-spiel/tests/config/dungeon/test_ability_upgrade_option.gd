@@ -108,6 +108,25 @@ func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
 			assert_eq(option.is_scoped_to(ability_id), expected, "%s" % option_scope)
 
 
+func test_an_option_for_the_start_spell_applies_to_each_ability_that_can_be_one() -> void:
+	# Neu (PRD Kettenblitz 4.1): `START_SPELL` gilt für den Start-Zauber des Laufs, was immer er ist.
+	var option := _build_option(AbilityUpgradeOption.Scope.START_SPELL)
+
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		var expected := DungeonAbility.can_be_start_spell(ability_id)
+		assert_eq(option.applies_to(ability_id), expected, DungeonAbility.get_key_name(ability_id))
+		assert_eq(
+			option.is_scoped_to(ability_id), expected, DungeonAbility.get_key_name(ability_id)
+		)
+	assert_true(option.applies_to(DungeonAbility.Id.FIREBALL))
+	assert_false(option.applies_to(DungeonAbility.Id.FIREWAVE))
+
+
+func test_the_start_spell_scope_comes_last_because_the_configs_store_numbers() -> void:
+	assert_eq(AbilityUpgradeOption.Scope.START_SPELL, AbilityUpgradeOption.Scope.size() - 1)
+	assert_eq(AbilityUpgradeOption.Scope.FIREBALL, 2)
+
+
 # Seltenheit, Voraussetzungen und Verschmelzung (PRD Fähigkeiten-Upgrades 4.2)
 
 

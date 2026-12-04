@@ -24,6 +24,14 @@ enum Id {
 const BASE_ABILITY: Id = Id.FIREBALL
 
 
+## Taugt diese Fähigkeit als Start-Zauber (die Fertigkeits-Rune im Stab, PRD Kettenblitz 4.1)? Heute
+## nur der Feuerball; Kettenblitz und Pulsschlag kommen dazu. Karten mit
+## `AbilityUpgradeOption.Scope.START_SPELL` gelten für jede Fähigkeit, für die das stimmt: Ein Lauf
+## hat genau einen Start-Zauber.
+static func can_be_start_spell(ability_id: Id) -> bool:
+	return ability_id == Id.FIREBALL
+
+
 ## Name des Enum-Werts (z. B. "FLAME_CLOAK") für Log- und Fehlermeldungen.
 static func get_key_name(ability_id: Id) -> String:
 	return Id.keys()[ability_id]
