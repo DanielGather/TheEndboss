@@ -104,3 +104,49 @@ func test_a_chain_lightning_strikes_in_the_next_frame_and_never_misses() -> void
 	assert_signal_emit_count(caster, "effect_hit_registered", config.jump_count)
 	assert_signal_not_emitted(caster, "missed")
 	assert_eq(caster.get_boost().element, Element.Kind.LIGHTNING)
+
+
+# Mit der Rune im Stab zaubert die Arena den Kettenblitz: Er trifft das Übungsziel, ohne dass ein
+# Feuerball fliegt, und schockt (Element Blitz).
+func test_with_the_chain_lightning_rune_the_arena_strikes_the_target() -> void:
+	_start_with_chain_lightning()
+	var arena := build_arena()
+	var aim := target_of(arena).get_hitbox().center
+
+	Input.action_press(&"fire")
+	for frame in 60:
+		arena.run_frame_with_aim(FRAME_S, aim)
+		if target_of(arena).state.hit_count > 0:
+			break
+	Input.action_release(&"fire")
+
+	assert_true(_caster_of(arena)._spell is ChainLightningArenaSpell)
+	assert_gt(target_of(arena).state.hit_count, 0)
+	assert_eq(target_of(arena).state.miss_count, 0)
+	assert_true(weapon_of(arena).get_projectiles().is_empty())
+	assert_eq(_caster_of(arena).get_boost().element, Element.Kind.LIGHTNING)
+
+
+# Kills je Zauber (PRD Kettenblitz/Pulsschlag F1): Die besiegten Ziele eines Boss-Kampfs zählen für
+# den Start-Zauber, auch ohne seinen Talentbaum, nicht mehr fest für den Feuerball.
+func test_the_kills_of_a_fight_count_for_the_chain_lightning() -> void:
+	_start_with_chain_lightning()
+
+	BossRunBooking.book("warlock", true, 10.0, 1000, 2, 1)
+
+	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_CHAIN_LIGHTNING).total_kills, 2)
+	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills, 0)
+
+
+## Ein Spiel mit dem Lehrlingsstab im aktiven Raster und der Fertigkeits-Rune Kettenblitz darin.
+func _start_with_chain_lightning() -> void:
+	var staff := GridItemEntry.create("staff-chain", "novice_staff", 0, 0, 0)
+	var save := new_character_with_inventory({}).with_active_grid([staff] as Array[GridItemEntry])
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		"staff-chain": StaffRuneSet.create(AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)

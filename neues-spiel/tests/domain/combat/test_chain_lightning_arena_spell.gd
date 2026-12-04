@@ -151,3 +151,26 @@ func test_its_element_is_lightning_unless_a_conversion_rune_changes_it() -> void
 	var converted := BossFireballBoost.from_effects(frost, null, 0.0, Element.Kind.LIGHTNING)
 	assert_eq(converted.element, Element.Kind.FROST)
 	assert_eq(BossFireballBoost.from_effects([]).element, Element.Kind.FIRE)
+
+
+func test_a_muzzle_clamped_onto_the_cage_wall_still_strikes_the_wall() -> void:
+	var cage := CombatTarget.create(
+		9, CircleHitbox.create(Vector2.ZERO, 150.0), CombatTarget.Kind.CAGE
+	)
+	var targets: Array[CombatTarget] = [cage, _boss_at(Vector2(500.0, 0.0))]
+	var on_rim := Vector2(1.0, 1.0).normalized() * 150.0
+
+	var links := _spell().strike(on_rim, Vector2(900.0, 0.0), targets, _stats(), _rng())
+
+	assert_eq(links.size(), 1)
+	assert_eq(links[0].target_index, 0)
+
+
+func test_it_strikes_the_rim_of_the_boss_on_the_side_it_comes_from() -> void:
+	var targets: Array[CombatTarget] = [_boss_at(Vector2(500.0, 0.0))]
+
+	var links := _spell().strike(Vector2.ZERO, Vector2(900.0, 0.0), targets, _stats(), _rng())
+
+	for link in links:
+		assert_almost_eq(link.position.x, 460.0, 0.001)
+		assert_almost_eq(link.position.y, 0.0, 0.001)

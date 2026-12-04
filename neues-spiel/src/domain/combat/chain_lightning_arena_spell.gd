@@ -13,6 +13,10 @@ extends ArenaSpell
 ## Feuerball; Geschoss-Features (Tempo, weitere Geschosse, Durchschlag, Explosion) nicht. Zustand
 ## eines Kampfs.
 
+## Spielraum der Rechnung, wenn die Stabspitze genau auf der Käfigwand sitzt (`launch_at` setzt sie
+## im Käfig höchstens auf den Rand); kein Spielwert.
+const CAGE_RIM_TOLERANCE_PX: float = 0.01
+
 var _config: ChainLightningConfig
 var _boost: BossFireballBoost
 var _cooldown: AbilityCooldown = AbilityCooldown.new()
@@ -112,7 +116,7 @@ func _strike_cage(
 		var cage := targets[index]
 		if cage.kind != CombatTarget.Kind.CAGE:
 			continue
-		if origin.distance_to(cage.hitbox.center) > cage.hitbox.radius:
+		if origin.distance_to(cage.hitbox.center) > cage.hitbox.radius + CAGE_RIM_TOLERANCE_PX:
 			continue
 		var wall := _exit_point(origin, direction, cage.hitbox)
 		var roll := FireballDamage.roll_fireball_damage(
@@ -144,9 +148,27 @@ func _strike_line(
 	)
 	if first_index < 0 or not jumpable[first_index]:
 		return [] as Array[ChainLightningLink]
-	return ChainLightningPath.link_chain(
+	var links := ChainLightningPath.link_chain(
 		first_index, centers, radii, jumpable, first_damage, _config, true, stats, rng
 	)
+	return _on_rims(links, origin, targets)
+
+
+## Die Einschläge auf dem Rand der Ziele, jeweils auf der Seite, von der der Blitz kommt (die Bosse
+## richten danach z. B. das Aufleuchten ihres Schilds aus); ein erneuter Einschlag am selben Punkt.
+static func _on_rims(
+	links: Array[ChainLightningLink], origin: Vector2, targets: Array[CombatTarget]
+) -> Array[ChainLightningLink]:
+	var placed: Array[ChainLightningLink] = []
+	var from := origin
+	for link in links:
+		var hitbox := targets[link.target_index].hitbox
+		var rim := hitbox.center + (from - hitbox.center).normalized() * hitbox.radius
+		placed.append(
+			ChainLightningLink.create(link.target_index, rim, link.damage_roll, link.is_repeat)
+		)
+		from = rim
+	return placed
 
 
 ## Wo die Linie von `origin` (im Kreis) in Richtung `direction` den Kreis verlässt; ohne Richtung

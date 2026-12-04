@@ -3144,7 +3144,11 @@ Treffer; die Karte „Grundschaden erhöhen“ erscheint wie bisher in der Level
   `test_player_spellcaster.gd`, `test_game_state_runes.gd` (Runen/Salve ohne Baum, Projektil-Rune
   wirkt nicht), `test_dungeon_ability.gd`, drei in `test_rune_catalog.gd`; angepasst: Zahl der IDs (8),
   Zahl der Runen-Bilder, „alles ist Feuer außer dem Kettenblitz“, Start-Zauber-Karten mit dem
-  Kettenblitz statt der Feuerwelle. Neue Trefferquelle in `HIT_SOURCES`.
+  Kettenblitz statt der Feuerwelle. Neue Trefferquelle in `HIT_SOURCES`. Dazu Tests über den echten
+  Weg mit der Rune im Stab: ein Lauf (`test_dungeon_world_start_spell.gd`: kein Feuerball, der Blitz
+  trifft), ein Boss-Kampf mit Übungsziel und die Kills je Zauber (`test_player_spellcaster.gd`).
+- Der Logik-Commit allein läuft nicht: `get_ability_tags()` braucht `chain_lightning` aus der `.tres`
+  des folgenden Commits (Regel 7 trennt beide).
 
 **Bewusst anders als im PRD:**
 
@@ -3174,7 +3178,8 @@ Treffer; die Karte „Grundschaden erhöhen“ erscheint wie bisher in der Level
 - **Arena:** Erneute Einschläge im selben Ziel zählen als Effekt-Treffer (voller Lebensraub), nur
   erster Einschlag und Sprünge als Treffer. So wirft der Spiegelschild des Archivars einen Wurf nur
   einmal zurück statt viermal. Im Käfig des Seelenhirten trifft der Blitz nur die Käfigwand, ohne zu
-  springen (wie der Feuerball).
+  springen (wie der Feuerball). Die Einschläge liegen auf dem Rand der Ziele, auf der Seite, von der
+  der Blitz kommt (Schild-Aufleuchten des Seelenhirten zeigt in die richtige Richtung).
 - Blinkfeuer macht alle Treffer eines Wurfs kritisch (ein Wurf = eine Kette, PRD 4.3). Seelenernte:
   im Dungeon je Kill (wie der Feuerball), in der Arena je Treffer, also bis zu 4 Stapel je Wurf.
 - Lebensraub-Koeffizient 1 je Treffer (wie der Feuerball); eine Kette macht bei 3 Sprüngen rund
@@ -3202,4 +3207,5 @@ Treffer; die Karte „Grundschaden erhöhen“ erscheint wie bisher in der Level
 **Offen für die nächsten Etappen:** gemeinsame Schnittstelle „Wurf ohne Flug“ mit dem Pulsschlag;
 Fähigkeitsleiste, `AbilityInfo.from_fireball`, `SkillDamagePanel` (Etappe 5); Quelle der Rune und
 Nachreichen (Etappe 5); Optik/Töne (Etappe 6); Seiten „Elemente und Zustände“/„Element“ sagen noch
-„alles ist Feuer“ (spätestens Etappe 10).
+„alles ist Feuer“ (spätestens Etappe 10). `DungeonFireball` liest weiter die Feuerball-Talente: Mit
+dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts bewirkt (Etappe 5).
