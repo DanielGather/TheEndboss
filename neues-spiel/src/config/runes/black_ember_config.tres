@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_ember")
+boss_higher_from_tier = 4

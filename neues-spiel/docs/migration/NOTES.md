@@ -4428,7 +4428,7 @@ läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x10
   Lager bzw. in der Erz-Tasche.
 - `BlackEmberConfig` (`src/config/runes/black_ember_config.tres`, an `RuneCatalog.black_ember`, mit
   `validate()`): Item-ID, Akzentfarbe Dunkelkarmesin `#8c1021` (Regel 14), Boss-Sieg (ab Stufe 3: 1,
-  ab Stufe 5: 2, Boss ohne Stufen: 1), Elite 1 %, Schatz-Goblin 10 %, Zerlegen ab Stufe 3 → 1.
+  ab Stufe 4: 2, Boss ohne Stufen: 1), Elite 1 %, Schatz-Goblin 10 %, Zerlegen ab Stufe 3 → 1.
   `RuneContentCheck` prüft, dass die Item-ID ein Material ist.
 - `BlackEmberDrop` (`src/domain/runes/`, Muster `RuneDrop`): `for_boss` ohne Zufall, `roll_elite` und
   `roll_goblin` verbrauchen je genau einen Zufallswert.
@@ -4447,12 +4447,12 @@ läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x10
 - Kein neues Spielstand-Feld: Schwarzglut ist ein gewöhnlicher Stapel im Besitz (Schema bleibt 27).
 - Tests: `test_black_ember_config.gd` (7: echte .tres gültig und am Katalog, Startwerte, Item mit Bild,
   Farbe, ungültige Werte, Reihenfolge der Boss-Stufen, Katalog ohne Config), `test_black_ember_drop.gd`
-  (6: Boss je Stufe 1–6, ohne Stufen, fester Seed für Elite und Goblin, genau ein Zufallswert je Wurf,
+  (6: Boss je Stufe 1–6 (0, 0, 1, 2, 2, 2), ohne Stufen, fester Seed für Elite und Goblin, genau ein Zufallswert je Wurf,
   Verteilung über 20 000 Würfe, ohne Config), `test_rune_dismantle.gd` (5: Stufe 3 → 1, Stufe 1/2,
   keine Unterstützungs-Rune im Besitz, kein Platz, letzte Rune eines Stapels macht Platz),
   `test_game_state_rune_dismantle.gd` (2), `test_dungeon_world_black_ember.gd` (5: Elite im Feld mit
   Aufblitzen und Beute, normaler Gegner nie, Chance 0, Goblin, übrige Drops unverschoben),
-  `test_boss_victory_loot.gd` (+2: Stufen 1–5, Archivar; zwei alte Tests rechnen die Schwarzglut eines
+  `test_boss_victory_loot.gd` (+2: Warlock-Stufen 1–4, Archivar; zwei alte Tests rechnen die Schwarzglut eines
   Bosses ohne Stufen mit), `test_item_defs.gd` (Item in der Liste der Materialien),
   `test_game_content.gd` (81 Items), `test_item_icon_config.gd` (Eintrag `material-black-ember`),
   `test_debug_item_giver.gd` (neuer Knopf „+10 Schwarzglut“, der Rahmen-Knopf rückt einen Platz).
@@ -4468,6 +4468,9 @@ läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x10
 - `BlackEmberConfig` statt `BlackEmberDropConfig`: Sie trägt auch Item-ID, Akzentfarbe und das
   Zerlegen, damit alles zur Schwarzglut an einer Stelle steht. Sie hängt am `RuneCatalog` (neben
   `drops`), nicht am `GameContent` (986 von 1000 Zeilen).
+- **Zwei Schwarzglut schon ab Boss-Stufe 4 statt 5** (`boss_higher_from_tier = 4` in der .tres): Warlock,
+  Deathknight und Seelenhirte haben heute nur 4 Stufen, „ab Stufe 5“ wäre nie erreichbar. So lohnt
+  sich die höchste Stufe wie gedacht; kommen mehr Stufen dazu, lässt sich der Wert dort hochsetzen.
 - Zwei zusätzliche Fehlercodes: `RUNE_DISMANTLE_NOT_POSSIBLE` (keine Unterstützungs-Rune im Besitz,
   auch Fertigkeits-Runen) und `RUNE_DISMANTLE_NO_SPACE` (Muster des Verschmelzens).
 - Zerlegt wird eine Rune aus dem Besitz (Lager und Taschen, wie beim Verschmelzen), nie aus einem Stab.
@@ -4477,10 +4480,12 @@ läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x10
 
 **Von Claude Code entschieden:**
 
-- **Chancen wie im PRD** (Elite 1 %, Goblin 10 %). Die regelmäßige Quelle ist der Boss-Sieg ab Stufe 3
-  (fest, ohne Glück): Eine Rune der Stufe 3 braucht 9 Runen der Stufe 1, so weit ist ein Spieler erst,
-  wenn er Bosse ab Stufe 3 schlägt – ab dann bringt jeder Sieg Schwarzglut. Der Dungeon bleibt
-  der seltene Zufallsfund.
+- **Chancen wie im PRD** (Elite 1 %, Goblin 10 %). Begründung mit der Messung unten: Aus Funden kommen
+  0,13 bis 0,22 Runen je Lauf, eine Rune der Stufe 3 (9 Runen der Stufe 1) also etwa alle 40 bis 70
+  Läufe (mit Händler-Runen zu 120 Gold schneller). Schwarzglut aus dem Dungeon kommt etwa alle 3 bis 11
+  Läufe – das Verderben wartet also nicht auf die Glut, sondern auf die Rune. Dazu kommt der feste
+  Boss-Sieg ab Stufe 3. Die Elite-Zahlen sind eher eine Untergrenze, weil die Figuren der Messung die
+  meisten Läufe verlieren (ein geschaffter Lauf hat mehr Elites).
 - Jeder Sieg zählt, auch wiederholte; der Archivar gibt bei jedem Sieg 1.
 - Schwarzglut fällt in jedem Dungeon und auf jeder Stufe, auch ohne Truhen-Tabellen; ein Fund im Dungeon
   ist immer „selten“ (Aufblitzen, Klang).
@@ -4493,23 +4498,23 @@ Stufe 2 24,1, Stufe 3 11,1, Stufe 4 25,5):
 | Quelle | Schwarzglut |
 |---|---|
 | Boss-Sieg Stufe 1–2 | 0 |
-| Boss-Sieg Stufe 3–4 | 1 je Sieg |
-| Boss-Sieg ab Stufe 5 | 2 je Sieg |
+| Boss-Sieg Stufe 3 | 1 je Sieg |
+| Boss-Sieg Stufe 4 (höchste) | 2 je Sieg |
 | Archivar | 1 je Sieg |
 | Elites im Dungeon | 0,06 bis 0,26 je Lauf (1 % × Elites) |
 | Schatz-Goblin | rund 0,03 je Lauf (Krypta: erscheint in etwa 34 % der Läufe, dann 10 %) |
 | Rune der Stufe 3 zerlegen | 1 (kostet 9 Runen der Stufe 1 und 4 Kupferbarren) |
 
-Ein Dungeon-Lauf bringt also im Mittel 0,1 bis 0,3 (etwa alle 3 bis 10 Läufe eine), ein Boss-Sieg ab
+Ein Dungeon-Lauf bringt also im Mittel 0,09 bis 0,29 (etwa alle 3 bis 11 Läufe eine), ein Boss-Sieg ab
 Stufe 3 sicher 1 bis 2.
 
 **Erwartete Simulationswerte:** unverändert (die Simulationen kennen keine Beute).
 
 **Prüfpunkte im Spiel:**
 
-- Einen Boss mit Stufen (Warlock, Deathknight, Seelenhirte) auf **Stufe 3 oder 4** besiegen: Im
+- Einen Boss mit Stufen (Warlock, Deathknight, Seelenhirte) auf **Stufe 3** besiegen: Im
   Ergebnis-Bildschirm steht bei der Beute „Schwarzglut ×1“ (schwarzer Klumpen mit roten Rissen), auf
-  **Stufe 5** ×2, auf Stufe 1–2 keine. Danach liegt sie im Lager (bzw. in der Erz-Tasche): Bild,
+  **Stufe 4** ×2, auf Stufe 1–2 keine. Danach liegt sie im Lager (bzw. in der Erz-Tasche): Bild,
   dunkelroter Hintergrund, Kurzname „Glut“, im Infokasten „Glut, die nicht wärmt, sondern frisst.“
 - **Archivar** besiegen: 1 Schwarzglut bei jedem Sieg.
 - **Dungeon:** selten (1 % je Elite, 10 % beim erlegten Schatz-Goblin) fällt eine Schwarzglut: sie
@@ -4519,3 +4524,9 @@ Stufe 3 sicher 1 bis 2.
   Infokasten ansehen.
 - **Zerlegen ist im Spiel noch nicht erreichbar** (Juwelier-Fenster in Etappe 9); nur die Logik und
   ihre Tests sind fertig.
+
+Nachtrag nach dem zweiten `check.ps1`: Boss-Stufen geprüft (alle drei Bosse mit Stufen haben 4) – zwei
+Schwarzglut jetzt ab Stufe 4; Begründung der Chancen mit der Messung statt mit dem Händler-freien
+Weg; nur `test_black_ember_config` (7/7), `test_black_ember_drop` (6/6) und `test_boss_victory_loot`
+(8/8) einzeln gelaufen. Nur der Archivar hat keine Stufen (geprüft: alle `BossEncounterConfig`), nur
+`BossArena` ruft `book_victory_loot`.

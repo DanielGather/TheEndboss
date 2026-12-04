@@ -31,7 +31,8 @@ func test_the_shipped_config_has_the_start_values_of_the_prd() -> void:
 
 	assert_eq(config.item_id, "black_ember")
 	assert_eq([config.boss_min_tier, config.boss_quantity], [3, 1])
-	assert_eq([config.boss_higher_from_tier, config.boss_higher_quantity], [5, 2])
+	# PRD: ab Stufe 5 zwei; die Bosse haben 4 Stufen, deshalb gibt die höchste zwei (NOTES).
+	assert_eq([config.boss_higher_from_tier, config.boss_higher_quantity], [4, 2])
 	assert_eq(config.untiered_boss_quantity, 1, "der Archivar (ohne Stufen) gibt 1")
 	assert_almost_eq(config.elite_chance, 0.01, 0.00001)
 	assert_almost_eq(config.goblin_chance, 0.1, 0.00001)

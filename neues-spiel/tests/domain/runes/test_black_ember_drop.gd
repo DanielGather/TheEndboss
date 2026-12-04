@@ -17,12 +17,12 @@ func _seeded(seed_value: int) -> RandomNumberGenerator:
 	return rng
 
 
-func test_a_boss_gives_it_from_tier_three_and_two_from_tier_five() -> void:
+func test_a_boss_gives_it_from_tier_three_and_two_from_tier_four() -> void:
 	var quantities: Array[int] = []
 	for tier in range(1, 7):
 		quantities.append(BlackEmberDrop.for_boss(tier, true, _catalog))
 
-	assert_eq(quantities, [0, 0, 1, 1, 2, 2] as Array[int])
+	assert_eq(quantities, [0, 0, 1, 2, 2, 2] as Array[int])
 
 
 func test_a_boss_without_tiers_gives_one() -> void:

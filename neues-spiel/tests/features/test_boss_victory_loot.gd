@@ -96,24 +96,20 @@ func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
 	assert_eq(runes_owned, runes_found)
 
 
-func test_black_ember_from_boss_tier_three_two_from_tier_five() -> void:
-	# Neu (PRD Barriere/Schwarzglut/Verderben 5): fest, ohne Wurf; liegt danach im Lager.
+func test_black_ember_from_boss_tier_three_two_on_the_highest_tier() -> void:
+	# Neu (PRD Barriere/Schwarzglut/Verderben 5): fest, ohne Wurf; liegt danach im Lager. Die Bosse
+	# haben 4 Stufen, die höchste gibt zwei.
 	var warlock := load(WARLOCK_PATH) as BossEncounterConfig
 	var config := game_content.runes.black_ember
 	var embers: Array[int] = []
-	for tier: int in [1, 2, 3, 4, 5]:
+	assert_eq(warlock.tiers.get_tier_count(), 4)
+	for tier: int in [1, 2, 3, 4]:
 		var victory_loot := BossRunBooking.book_victory_loot(warlock, tier, LootFixture.seeded(3))
 		embers.append(victory_loot.material.get(BLACK_EMBER, 0))
 
-	assert_eq(
-		embers,
-		(
-			[0, 0, config.boss_quantity, config.boss_quantity, config.boss_higher_quantity]
-			as Array[int]
-		)
-	)
-	assert_eq(embers, [0, 0, 1, 1, 2] as Array[int])
-	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 4)
+	assert_eq(embers, [0, 0, config.boss_quantity, config.boss_higher_quantity] as Array[int])
+	assert_eq(embers, [0, 0, 1, 2] as Array[int])
+	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 3)
 
 
 func test_the_archivist_without_tiers_gives_one_black_ember() -> void:
