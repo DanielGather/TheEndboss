@@ -31,6 +31,8 @@ extends Resource
 @export var frost_lance: FrostLanceConfig
 ## Der Glutstrahl, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.2).
 @export var ember_beam: EmberBeamConfig
+## Die Glutgeister, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.3).
+@export var ember_spirits: EmberSpiritsConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -52,24 +54,22 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.PULSE: pulse.traits.tags,
 		DungeonAbility.Id.FROST_LANCE: frost_lance.traits.tags,
 		DungeonAbility.Id.EMBER_BEAM: ember_beam.traits.tags,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits.traits.tags,
 	}
 
 
 ## Die Fähigkeit dieses Start-Zaubers (Grundschaden, Abklingzeit, Tags); `null`, wenn die ID kein
 ## Start-Zauber ist (`DungeonAbility.can_be_start_spell`).
 func get_start_spell_def(ability_id: DungeonAbility.Id) -> AbilityDef:
-	match ability_id:
-		DungeonAbility.Id.FIREBALL:
-			return fireball
-		DungeonAbility.Id.CHAIN_LIGHTNING:
-			return chain_lightning
-		DungeonAbility.Id.PULSE:
-			return pulse
-		DungeonAbility.Id.FROST_LANCE:
-			return frost_lance
-		DungeonAbility.Id.EMBER_BEAM:
-			return ember_beam
-	return null
+	var defs: Dictionary[DungeonAbility.Id, AbilityDef] = {
+		DungeonAbility.Id.FIREBALL: fireball,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning,
+		DungeonAbility.Id.PULSE: pulse,
+		DungeonAbility.Id.FROST_LANCE: frost_lance,
+		DungeonAbility.Id.EMBER_BEAM: ember_beam,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits,
+	}
+	return defs.get(ability_id)
 
 
 ## Die Option mit dieser ID, oder `null`, wenn es keine gibt.
@@ -128,6 +128,10 @@ func validate() -> Array[String]:
 		problems.append("ember_beam fehlt.")
 	else:
 		_append_prefixed(problems, "ember_beam", ember_beam.validate())
+	if ember_spirits == null:
+		problems.append("ember_spirits fehlt.")
+	else:
+		_append_prefixed(problems, "ember_spirits", ember_spirits.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

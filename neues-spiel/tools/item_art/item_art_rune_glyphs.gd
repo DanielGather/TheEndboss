@@ -399,6 +399,32 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([AREA, -1, -3, 3, 1, 10, -6, 6, -10]),
 				PackedFloat32Array([DOT, 9, -9, 3]),
 			]
+		"ember_spirits":
+			# Zwei Glutkugeln mit Schweif, die einander umkreisen.
+			return [
+				PackedFloat32Array([LINE, -6, -4, -12, 2]),
+				PackedFloat32Array([DOT, -5, -5, 4]),
+				PackedFloat32Array([LINE, 6, 5, 12, -1]),
+				PackedFloat32Array([DOT, 5, 5, 4]),
+			]
+		"pack":
+			# Drei Glutpunkte nebeneinander, der mittlere größer.
+			return [
+				PackedFloat32Array([DOT, -8, 4, 2.6]),
+				PackedFloat32Array([DOT, 0, -3, 3.6]),
+				PackedFloat32Array([DOT, 8, 4, 2.6]),
+				PackedFloat32Array([LINE, -10, 11, 10, 11]),
+			]
+		"burnout":
+			# Ein Glutpunkt, der in einem Ring mit Strahlen zerplatzt.
+			return [
+				PackedFloat32Array([DOT, 0, 0, 3]),
+				PackedFloat32Array([RING, 0, 0, 7]),
+				PackedFloat32Array([LINE, 0, -9, 0, -12]),
+				PackedFloat32Array([LINE, 9, 0, 12, 0]),
+				PackedFloat32Array([LINE, 0, 9, 0, 12]),
+				PackedFloat32Array([LINE, -9, 0, -12, 0]),
+			]
 		"focus_beam":
 			# Zwei Linien laufen zu einem Brennpunkt zusammen, dahinter ein gebündelter Strahl.
 			return [

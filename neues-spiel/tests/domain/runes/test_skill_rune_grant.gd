@@ -37,6 +37,7 @@ func test_skill_runes_come_from_the_first_victory_over_their_boss() -> void:
 		&"pulse": "deathknight",
 		&"frost_lance": "soul_shepherd",
 		&"ember_beam": "archivist",
+		&"ember_spirits": "",
 	}
 	assert_eq(sources, expected)
 
@@ -91,6 +92,26 @@ func test_a_beaten_soul_shepherd_gives_the_frost_lance() -> void:
 
 	assert_eq(skill_grant.granted_names, ["Frostlanze"] as Array[String])
 	assert_eq(skill_grant.save_data.holdings.count_of("skill_rune_frost_lance"), 1)
+
+
+# PRD Zauber, Auslöser, Runenwörter 4.7, Etappe 3: Die Glutgeister kommen sicher beim ersten
+# Abschluss des Friedhofs auf Stufe 5; eine niedrigere Stufe reicht nicht.
+func test_the_graveyard_on_tier_5_gives_the_ember_spirits() -> void:
+	var rune := _content.runes.get_skill_rune(&"ember_spirits")
+	assert_eq(rune.first_clear_dungeon_id, "graveyard")
+	assert_eq(rune.first_clear_dungeon_tier, 5)
+	assert_not_null(_content.dungeon.get_dungeon("graveyard"))
+
+	var tier_4 := _with_dungeon(_new_save(), "graveyard", 4)
+	var tier_5 := _with_dungeon(_new_save(), "graveyard", 5)
+	var crypt := _with_dungeon(_new_save(), "crypt", 9)
+
+	assert_eq(SkillRuneGrant.find_owed(tier_4, _content).size(), 0)
+	assert_eq(SkillRuneGrant.find_owed(crypt, _content).size(), 0)
+	var skill_grant := SkillRuneGrant.grant(tier_5, _content)
+	assert_eq(skill_grant.granted_names, ["Glutgeister"] as Array[String])
+	assert_eq(skill_grant.save_data.holdings.count_of("skill_rune_ember_spirits"), 1)
+	assert_eq(SkillRuneGrant.grant(skill_grant.save_data, _content).granted_names.size(), 0)
 
 
 ## „Neustart (Statistiken behalten)“ behält die Siege, setzt aber die Stufen auf 0: Die Rune kommt
@@ -171,6 +192,12 @@ func _new_save() -> SaveData:
 
 func _with_win(save_data: SaveData, boss_id: String) -> SaveData:
 	return _with_record(save_data, boss_id, BossRecord.create(1, 1, 60000, 1, "0.1.8", 1))
+
+
+func _with_dungeon(save_data: SaveData, dungeon_id: String, cleared_tier: int) -> SaveData:
+	var progress := save_data.dungeon_progress.duplicate()
+	progress[dungeon_id] = DungeonProgressEntry.create(cleared_tier, cleared_tier)
+	return save_data.with_dungeon_progress(progress)
 
 
 func _with_record(save_data: SaveData, boss_id: String, record: BossRecord) -> SaveData:

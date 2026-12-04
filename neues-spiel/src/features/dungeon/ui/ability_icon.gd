@@ -48,6 +48,8 @@ func _draw() -> void:
 			_draw_frost_lance(edge)
 		DungeonAbility.Id.EMBER_BEAM:
 			_draw_ember_beam(edge)
+		DungeonAbility.Id.EMBER_SPIRITS:
+			_draw_ember_spirits(edge)
 
 
 ## Ein gezackter Blitz von oben links nach unten rechts, an seinen Enden zwei getroffene Punkte.
@@ -89,6 +91,15 @@ func _draw_ember_beam(edge: float) -> void:
 	draw_line(start, middle, _color, 0.06 * edge, true)
 	draw_line(middle, end_point, _color.lightened(0.4), 0.1 * edge, true)
 	draw_circle(end_point, 0.12 * edge, _color.lightened(0.6))
+
+
+## Zwei Glutkugeln mit Schweif, die einander umkreisen.
+func _draw_ember_spirits(edge: float) -> void:
+	for spirit: Vector2 in [Vector2(0.34, 0.4), Vector2(0.66, 0.62)]:
+		var tail := spirit + Vector2(-0.14, 0.1) if spirit.x < 0.5 else spirit + Vector2(0.14, -0.1)
+		draw_line(spirit * edge, tail * edge, _color, 0.07 * edge, true)
+		draw_circle(spirit * edge, 0.13 * edge, _color)
+		draw_circle(spirit * edge, 0.06 * edge, _color.lightened(0.6))
 
 
 ## Ein heller Kern mit zwei Wellen: der Puls um die Figur, innen kräftig, außen schwach.

@@ -15,6 +15,8 @@ const SOURCE_PULSE: StringName = &"pulse"
 const SOURCE_FROST_LANCE: StringName = &"frost_lance"
 ## Die Quelle der Treffer des Glutstrahls (PRD Zauber, Auslöser, Runenwörter 4.2).
 const SOURCE_EMBER_BEAM: StringName = &"ember_beam"
+## Die Quelle der Treffer der Glutgeister (PRD Zauber, Auslöser, Runenwörter 4.3).
+const SOURCE_EMBER_SPIRITS: StringName = &"ember_spirits"
 
 var target_id: String
 var amount: float

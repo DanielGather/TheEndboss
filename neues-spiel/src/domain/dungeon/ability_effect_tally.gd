@@ -118,6 +118,8 @@ var status_power_bonus_percent: float = 0.0
 var chain_shape: ChainShape = ChainShape.new()
 ## Was die Kanal-Runen am Glutstrahl ändern (Bündelung, Streulicht).
 var beam_shape: BeamShape = BeamShape.new()
+## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).
+var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
@@ -327,6 +329,23 @@ func add_beam_focus(heat_speed_percent: float, range_price_percent: float) -> vo
 func set_split_beam(extra_targets: int, damage_percent: float) -> void:
 	beam_shape.split_count = maxi(beam_shape.split_count, extra_targets)
 	beam_shape.split_damage_percent = maxf(beam_shape.split_damage_percent, damage_percent)
+
+
+## Rudel: Die Geister addieren sich.
+func add_pack(extra_spirits: int) -> void:
+	companion_shape.extra_spirits += extra_spirits
+
+
+## Opferglut: Es gelten die stärkste Explosion und die kürzeste Lebensdauer (zwei zählen nicht
+## doppelt).
+func set_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float) -> void:
+	var shape := companion_shape
+	var is_first := not shape.has_burnout()
+	shape.burnout_lifetime_ms = (
+		lifetime_ms if is_first else minf(shape.burnout_lifetime_ms, lifetime_ms)
+	)
+	shape.burnout_percent = maxf(shape.burnout_percent, explosion_percent)
+	shape.burnout_radius_px = maxf(shape.burnout_radius_px, radius_px)
 
 
 ## Abpraller: Die Abpraller addieren sich, der Abzug je Abprall kommt vom ersten.

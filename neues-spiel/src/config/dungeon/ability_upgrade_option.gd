@@ -74,7 +74,8 @@ enum Scope {
 	"Frost:32",
 	"Blitz:64",
 	"Kette:128",
-	"Kanal:256"
+	"Kanal:256",
+	"Begleiter:512"
 )
 var required_tags: int = 0
 ## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
@@ -236,7 +237,7 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 		DungeonAbility.Id.CHAIN_LIGHTNING, DungeonAbility.Id.PULSE, DungeonAbility.Id.FROST_LANCE:
 			# Noch keine eigenen Karten; die des Start-Zaubers haben `START_SPELL`.
 			ability_scope = Scope.UNSET
-		DungeonAbility.Id.EMBER_BEAM:
+		DungeonAbility.Id.EMBER_BEAM, DungeonAbility.Id.EMBER_SPIRITS:
 			ability_scope = Scope.UNSET
 		_:
 			assert(false, "Unbekannte Fähigkeit: %d" % ability_id)

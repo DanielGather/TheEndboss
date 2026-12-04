@@ -64,7 +64,7 @@ func test_an_artwork_names_its_effect_and_explains_it() -> void:
 				"Kunstwerk-Effekt: Zwillingsfeuer",
 				effect.describe(),
 				# Seit PRD Kettenblitz/Pulsschlag, Etappe 10: Zwillingsfeuer hängt am Geschoss.
-				"Wirkt nicht mit Kettenblitz, Pulsschlag, Glutstrahl",
+				"Wirkt nicht mit Kettenblitz, Pulsschlag, Glutstrahl, Glutgeister",
 			]
 			as Array[String]
 		)

@@ -126,6 +126,14 @@ var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{pe
 ## Streulicht; Platzhalter `{count}` (weitere Ziele) und `{percent}` (Anteil am Takt).
 @export
 var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {percent} % Schaden"
+## Rudel; Platzhalter `{count}` (weitere Geister).
+@export var pack_format: String = "+{count} Glutgeist(er)"
+## Opferglut; Platzhalter `{seconds}` (Lebensdauer), `{percent}` (Anteil eines Treffers) und
+## `{radius}` (Umkreis der Explosion).
+@export var burnout_format: String = (
+	"Geister erlöschen nach {seconds} s und explodieren mit {percent} % eines Treffers "
+	+ "im Umkreis {radius}"
+)
 ## Zielsuche; Platzhalter `{degrees}` (Lenkung je Sekunde) und `{percent}` (weniger Tempo).
 @export var seeking_format: String = "Lenkt {degrees}° je s zum Ziel, −{percent} % Geschosstempo"
 ## Verweilen; Platzhalter `{seconds}` (wie lange der Boden brennt) und `{percent}` (Anteil des
@@ -664,6 +672,23 @@ func describe_split_beam(extra_targets: int, damage_percent: float) -> String:
 	)
 
 
+func describe_pack(extra_spirits: int) -> String:
+	return pack_format.format({"count": str(extra_spirits)})
+
+
+func describe_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float) -> String:
+	return (
+		burnout_format
+		. format(
+			{
+				"seconds": format_number(lifetime_ms / 1000.0),
+				"percent": format_number(explosion_percent),
+				"radius": format_number(radius_px),
+			}
+		)
+	)
+
+
 func describe_seeking(turn_deg_per_s: float, speed_price_percent: float) -> String:
 	return seeking_format.format(
 		{"degrees": format_number(turn_deg_per_s), "percent": format_number(speed_price_percent)}
@@ -780,6 +805,8 @@ func validate() -> Array[String]:
 		"seeking_format": PackedStringArray(["degrees", "percent"]),
 		"beam_focus_format": PackedStringArray(["percent", "price"]),
 		"split_beam_format": PackedStringArray(["count", "percent"]),
+		"pack_format": PackedStringArray(["count"]),
+		"burnout_format": PackedStringArray(["seconds", "percent", "radius"]),
 		"lingering_format": PackedStringArray(["seconds", "percent"]),
 		"pull_format": PackedStringArray(["distance"]),
 		"life_damage_format": PackedStringArray(["percent", "price"]),

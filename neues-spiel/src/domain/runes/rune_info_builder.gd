@@ -67,14 +67,37 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 	for source_line in ui.info_sources_lines:
 		section.add(InfoLine.create(source_line.format(placeholders)))
 	for skill_rune in game_content.runes.skill_runes:
-		var encounter := game_content.get_boss_encounter(skill_rune.first_victory_boss_id)
-		if encounter == null:
-			continue
-		var source_text := ui.skill_rune_source_format.format(
+		var source_text := _describe_skill_source(skill_rune, game_content, ui)
+		if not source_text.is_empty():
+			section.add(InfoLine.create(source_text))
+	return section
+
+
+## Woher eine Fertigkeits-Rune kommt (Boss-Sieg oder Dungeon-Abschluss); leer ohne Quelle.
+static func _describe_skill_source(
+	skill_rune: SkillRuneDef, game_content: GameContent, ui: RuneUiConfig
+) -> String:
+	var encounter := game_content.get_boss_encounter(skill_rune.first_victory_boss_id)
+	if encounter != null:
+		return ui.skill_rune_source_format.format(
 			{"name": skill_rune.display_name, "boss": encounter.display_name}
 		)
-		section.add(InfoLine.create(source_text))
-	return section
+	if skill_rune.first_clear_dungeon_id.is_empty() or game_content.dungeon == null:
+		return ""
+	var dungeon := game_content.dungeon.get_dungeon(skill_rune.first_clear_dungeon_id)
+	if dungeon == null:
+		return ""
+	return (
+		ui
+		. skill_rune_dungeon_source_format
+		. format(
+			{
+				"name": skill_rune.display_name,
+				"dungeon": dungeon.display_name,
+				"tier": str(skill_rune.first_clear_dungeon_tier),
+			}
+		)
+	)
 
 
 ## Ein Stab: sein Angriffsschaden, seine Runenplätze und seine Eigenschaft in seiner Akzentfarbe.
@@ -132,6 +155,7 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 	var pulse := abilities.pulse
 	var lance := abilities.frost_lance
 	var beam := abilities.ember_beam
+	var spirits := abilities.ember_spirits
 	return {
 		"cooldown": RuneTexts.format_number(spell.base_cooldown_ms / 1000.0),
 		"damage_percent": str(roundi(spell.base_damage_factor * RuneTexts.PERCENT)),
@@ -154,6 +178,11 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 		"heat_max": RuneTexts.format_number(beam.heat_max_percent),
 		"slow_percent": RuneTexts.format_number(beam.move_slow_percent),
 		"beam_length": str(roundi(beam.arena_range_px)),
+		"spirits": str(spirits.spirit_count),
+		"lifetime": RuneTexts.format_number(spirits.lifetime_ms / 1000.0),
+		"reform": RuneTexts.format_number(spirits.reform_ms / 1000.0),
+		"arena_range": str(roundi(spirits.arena_range_px)),
+		"command_percent": RuneTexts.format_number(spirits.command_damage_bonus_percent),
 	}
 
 

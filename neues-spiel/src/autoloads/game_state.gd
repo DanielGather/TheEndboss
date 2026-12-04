@@ -1130,7 +1130,8 @@ func _commit_rune_plan(plan: Outcome) -> Outcome:
 
 
 ## Legt die Fertigkeits-Runen der besiegten Bosse ab, die der Spieler noch nicht bekommen hat (PRD
-## Kettenblitz/Pulsschlag 5.3): nach dem Laden (alte Spielstände) und nach jedem Boss-Kampf. Ohne
+## Kettenblitz/Pulsschlag 5.3; aus einem Dungeon-Abschluss PRD Zauber, Auslöser, Runenwörter 4.7):
+## nach dem Laden (alte Spielstände), nach jedem Boss-Kampf und nach jedem Dungeon-Lauf. Ohne
 ## Platz wartet die Rune bis zum nächsten Versuch. Speichert nur, wenn etwas abgelegt wurde.
 func grant_owed_skill_runes() -> SkillRuneGrant:
 	if not has_game():

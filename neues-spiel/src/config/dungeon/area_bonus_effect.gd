@@ -29,7 +29,8 @@ const MAX_PERCENT: float = 200.0
 	"Frost:32",
 	"Blitz:64",
 	"Kette:128",
-	"Kanal:256"
+	"Kanal:256",
+	"Begleiter:512"
 )
 var affected_tags: int = AbilityTag.Tag.AREA | AbilityTag.Tag.AURA
 

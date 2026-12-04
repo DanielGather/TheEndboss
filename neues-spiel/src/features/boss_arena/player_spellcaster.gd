@@ -52,11 +52,12 @@ var _rules: CharacterRules = CharacterRules.create_empty()
 var _echoes: SpellEchoQueue = SpellEchoQueue.new()
 ## Was die Meisterschaften über den Kampf zählen (aus `attach`).
 var _casting: SpecializationCasting = SpecializationCasting.create(null)
-## Glutstrahl: seine vorläufige Optik (`null` bei jedem anderen Zauber), wohin er zielt und ob
-## `fire` seit dem letzten Frame gehalten wurde (`try_cast_at`).
+## Glutstrahl und Glutgeister: ihre vorläufige Optik (`null` bei jedem anderen Zauber), wohin
+## gezielt wird und ob `fire` seit dem letzten Frame gehalten wurde (`try_cast_at`).
 var _beam_view: EmberBeamView = null
-var _beam_aim: Vector2 = Vector2.ZERO
-var _is_beam_held: bool = false
+var _spirits_view: EmberSpiritsView = null
+var _held_aim: Vector2 = Vector2.ZERO
+var _is_fire_held: bool = false
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -86,6 +87,9 @@ static func create(
 	if caster._spell is EmberBeamArenaSpell:
 		caster._beam_view = EmberBeamView.create(content.dungeon.abilities.ember_beam)
 		caster.add_child(caster._beam_view)
+	if caster._spell is EmberSpiritsArenaSpell:
+		caster._spirits_view = EmberSpiritsView.create(content.dungeon.abilities.ember_spirits)
+		caster.add_child(caster._spirits_view)
 	if caster._spell is InstantArenaSpell:
 		caster._ground_view = EmberPuddlesView.new()
 		caster._ground_view.uses_arena_depth = true
@@ -170,12 +174,13 @@ func can_cast() -> bool:
 
 
 ## Der Wurfbefehl auf diesen Zielpunkt: Die Abklingzeit startet sofort, die Cast-Animation gibt den
-## Zauber frei. Während der Abklingzeit geschieht nichts. Der Glutstrahl merkt sich nur, dass
-## `fire` gehalten wird und wohin; er brennt im nächsten `advance`.
+## Zauber frei. Während der Abklingzeit geschieht nichts. Glutstrahl und Glutgeister merken sich
+## nur, dass `fire` gehalten wird und wohin; der Strahl brennt, die Geister folgen dem Befehl im
+## nächsten `advance`.
 func try_cast_at(aim_point: Vector2) -> void:
-	if _spell is EmberBeamArenaSpell:
-		_beam_aim = aim_point
-		_is_beam_held = true
+	if _spell is EmberBeamArenaSpell or _spell is EmberSpiritsArenaSpell:
+		_held_aim = aim_point
+		_is_fire_held = true
 		return
 	if not _spell.can_cast():
 		return
@@ -242,6 +247,7 @@ func advance(
 	_weapon.advance_in(delta_ms, play_rect, targets)
 	_spell.advance(delta_ms)
 	_channel_beam(delta_ms, targets)
+	_lead_spirits(delta_ms, targets)
 	_echoes.advance(delta_ms)
 	_release_strikes(targets)
 	var instant := _spell as InstantArenaSpell
@@ -320,6 +326,10 @@ static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 			return EmberBeamArenaSpell.create(
 				abilities.ember_beam, _create_boost(abilities.ember_beam)
 			)
+		DungeonAbility.Id.EMBER_SPIRITS:
+			return EmberSpiritsArenaSpell.create(
+				abilities.ember_spirits, _create_boost(abilities.ember_spirits)
+			)
 	return FireballArenaSpell.create(weapon.get_volley())
 
 
@@ -361,14 +371,14 @@ func _channel_beam(delta_ms: float, targets: Array[CombatTarget]) -> void:
 	var beam := _spell as EmberBeamArenaSpell
 	if beam == null:
 		return
-	var is_held := _is_beam_held and not targets.is_empty()
-	_is_beam_held = false
+	var is_held := _is_fire_held and not targets.is_empty()
+	_is_fire_held = false
 	var muzzle := _clamp_to_cage(_player.get_muzzle_position())
 	if not is_held:
 		beam.stop()
 	else:
 		var impacts := beam.channel(
-			delta_ms, muzzle, _beam_aim, targets, _adapt_stats(), _weapon.rng
+			delta_ms, muzzle, _held_aim, targets, _adapt_stats(), _weapon.rng
 		)
 		for _cast in beam.take_started_casts():
 			if not CorruptionCast.pay_cost(get_boost().corruption_shape, _vitals):
@@ -384,6 +394,40 @@ func _channel_beam(delta_ms: float, targets: Array[CombatTarget]) -> void:
 				hit_registered.emit(impact.position, impact.damage_roll, target_id)
 	_player.channel_speed_factor = beam.get_move_speed_factor()
 	_beam_view.show_beam(muzzle, beam.get_beam_ends(), beam.get_heat_fraction())
+
+
+## Ein Frame der Glutgeister (PRD Zauber, Auslöser, Runenwörter 4.3): Sie greifen von selbst an;
+## wurde `fire` seit dem letzten Frame gehalten, folgen sie dem Befehl zum Ziel am Mauszeiger.
+## Je Angriffstakt (ein Wurf) zahlt Aderlass (reicht es nicht, fällt der Angriff aus) und zählt
+## der Wurf für die Meisterschaften. Jeder Stoß ist ein Treffer, Explosionen der Opferglut sind
+## Effekt-Treffer.
+func _lead_spirits(delta_ms: float, targets: Array[CombatTarget]) -> void:
+	var spirits := _spell as EmberSpiritsArenaSpell
+	if spirits == null:
+		return
+	var is_commanded := _is_fire_held
+	_is_fire_held = false
+	var impacts := spirits.lead(
+		delta_ms, _player.position, _held_aim, is_commanded, targets, _adapt_stats(), _weapon.rng
+	)
+	for _cast in spirits.take_started_casts():
+		if not CorruptionCast.pay_cost(get_boost().corruption_shape, _vitals):
+			impacts.clear()
+			break
+		_casting.count_cast()
+	for impact in impacts:
+		var target_id := targets[impact.target_index].target_id
+		if impact.is_repeat:
+			effect_hit_registered.emit(impact.position, impact.damage_roll, 1.0, target_id)
+		else:
+			hit_registered.emit(impact.position, impact.damage_roll, target_id)
+	_spirits_view.show_spirits(
+		delta_ms,
+		_player.position,
+		spirits.get_pack(),
+		spirits.take_strike_points(),
+		spirits.take_burst_points()
+	)
 
 
 ## Die freigegebenen Würfe eines Zaubers ohne Flug treffen jetzt (`targets` leer: ins Leere). Jeder

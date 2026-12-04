@@ -19,6 +19,7 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.pulse = _display("Pulsschlag")
 	config.frost_lance = _display("Frostlanze")
 	config.ember_beam = _display("Glutstrahl")
+	config.ember_spirits = _display("Glutgeister")
 	return config
 
 

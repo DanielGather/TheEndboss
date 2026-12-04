@@ -69,6 +69,8 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"life_spring",
 	"focus_beam",
 	"split_beam",
+	"pack",
+	"burnout",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -334,6 +336,15 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 			"ember_beam",
 			0
 		),
+		# Glutgeister (PRD Zauber, Auslöser, Runenwörter 4.3): die Akzentfarbe ihrer Rune
+		# (Geisterorange).
+		ItemArtEntry.create_rune(
+			"skill_rune_ember_spirits",
+			Color(1.0, 0.6, 0.3),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"ember_spirits",
+			0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):
@@ -410,6 +421,11 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(1.0, 0.78, 0.35)
 		"split_beam":
 			return Color(0.98, 0.55, 0.75)
+		# Begleiter-Runen (PRD Zauber, Auslöser, Runenwörter 4.6): Rudel-Rost und Opferglut-Rot.
+		"pack":
+			return Color(0.9, 0.5, 0.42)
+		"burnout":
+			return Color(1.0, 0.32, 0.18)
 	return Color(0.5, 0.52, 0.58)
 
 

@@ -43,6 +43,8 @@ var area_factor: float = 1.0
 var chain_shape: ChainShape = ChainShape.new()
 ## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
 var beam_shape: BeamShape = BeamShape.new()
+## Was die Begleiter-Runen an den Glutgeistern ändern; ohne Rune nichts.
+var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Geschoss-Runen an der Bahn der Feuerbälle ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
@@ -92,6 +94,7 @@ static func from_effects(
 	boost.area_factor = 1.0 + tally.area_bonus_percent / 100.0 + area_of_effect
 	boost.chain_shape = tally.chain_shape
 	boost.beam_shape = tally.beam_shape
+	boost.companion_shape = tally.companion_shape
 	boost.projectile_course = tally.projectile_course
 	boost.area_shape = tally.area_shape
 	boost.trade_shape = tally.trade_shape

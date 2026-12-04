@@ -46,10 +46,15 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		["rune_branching_1", 1, 120, 0],
 		["rune_expansion_1", 1, 120, 0],
 		["rune_blood_magic_1", 1, 120, 0],
+		# Neu (PRD Zauber, Auslöser, Runenwörter, Etappe 3): die Begleiter-Runen, die nicht aus
+		# Truhen fallen, und die Glutgeister (erst nach Stufe 5 im Friedhof).
+		["rune_pack_1", 1, 120, 0],
+		["rune_burnout_1", 1, 120, 0],
 		["skill_rune_chain_lightning", 1, 300, 1],
 		["skill_rune_pulse", 1, 300, 1],
 		["skill_rune_frost_lance", 1, 300, 1],
 		["skill_rune_ember_beam", 1, 300, 1],
+		["skill_rune_ember_spirits", 1, 300, 1],
 	]
 
 	var shown: Array = []

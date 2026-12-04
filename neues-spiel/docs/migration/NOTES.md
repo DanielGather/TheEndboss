@@ -6715,3 +6715,47 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 **Prüfpunkte im Spiel:**
 1. Dungeon mit Glutstrahl und einer verderbten Rune „Goldader“ im Stab: Goldwürfe kommen höchstens etwa einmal je Sekunde, nicht bei jedem kritischen Takt.
 2. Boss-Kampf mit Kunstwerk „Schmelzpunkt“: Die Stapel am Boss wachsen beim Strahl um etwa einen je Sekunde.
+
+### Etappe 3: Glutgeister samt Tag Begleiter, Rudel, Opferglut (04.12.2026)
+
+**Fertig:**
+- Tag `AbilityTag.Tag.COMPANION` (512, „Begleiter“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
+- `EmberSpiritsConfig` (`src/config/dungeon/ember_spirits_config.tres`, an `DungeonAbilitiesConfig.ember_spirits`): 2 Geister (höchstens 8), 0,6 × Angriffsschaden je Stoß, Angriffstakt 1200 ms, Umkreis 320, Lebensdauer 12 s, Neubildung 3 s, im Boss-Kampf Umkreis 600, Befehl +25 % mit 60 Spielraum am Mauszeiger, vorläufige Optik; Tags Feuer und Begleiter; `validate()` mit Test.
+- `EmberSpiritPack` (Domain, Dungeon und Arena gleich): Lebensdauer, Erlöschen, Neubildung und der gemeinsame Angriffstakt; beim ersten Bild sind die Lebenszeiten versetzt (Geist i von n hat i/n seiner Zeit hinter sich). Ohne Ziel bleibt der Takt bereit.
+- Dungeon: `EmberSpiritsStartSpell` (ein `InstantStartSpell`, der nie wirft) führt die Geister über `DungeonSpellcaster._lead_spirits`; die Stöße kommen mit `advance` zurück (Lebensraub, Meisterschaften, Element und Zusatzboni wie jeder Treffer). Geist k stößt auf den k-nächsten Gegner im Umkreis.
+- Boss-Kampf: `EmberSpiritsArenaSpell` über `PlayerSpellcaster._lead_spirits`: von selbst Boss und Diener im Umkreis 600, im Käfig die Käfigwand; `fire` gehalten = Befehl auf das Ziel am Mauszeiger (jede Art außer Käfigwand, jede Entfernung) mit +25 %. Stöße sind Treffer (`hit_registered`), Explosionen der Opferglut Effekt-Treffer.
+- Runen Rudel (`pack`, `PackEffect`) und Opferglut (`burnout`, `BurnoutEffect`) über `CompanionShape` an `AbilityEffectTally`, `EffectiveAbilityStats` und `BossFireballBoost`; Stärke-Texte; Item-Bilder (je 3 Stufen) und Glyphen.
+- Fertigkeits-Rune „Glutgeister“ (Akzent Geisterorange `Color(1, 0.6, 0.3)`): neue Quelle `SkillRuneDef.first_clear_dungeon_id`/`first_clear_dungeon_tier` („graveyard“, Stufe 5). `SkillRuneGrant.is_source_reached` prüft Boss-Sieg oder Dungeon-Stufe; `DungeonRunBooking` ruft nach jedem Lauf `GameState.grant_owed_skill_runes()` und zeigt den Hinweis mit den Freischaltungen. Händler sperrt sie bis dahin („Erst nach Stufe 5 in Friedhof.“, `ShopPurchase.find_lock_text` statt `find_locking_boss`), danach 300 Gold. Enzyklopädie und Runen-Seite nennen die Quelle (`RuneUiConfig.skill_rune_dungeon_source_format`), `FoundItems` verdeckt sie bis zum Fund. Kein neues Spielstand-Feld (Schema 31).
+- Vorläufige Optik `EmberSpiritsView`: Glutkugeln kreisen um die Figur (erloschene fehlen), kurze Spur zu jedem Stoß, Ring bei einer Explosion; Symbol in Fähigkeitsleiste und Lauf; Name für Relikte.
+- `dungeon_world.gd` und `boss_arena.gd` nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion (`_beam_aim`/`_is_beam_held` heißen jetzt `_held_aim`/`_is_fire_held`, Glutstrahl und Glutgeister teilen sie). `DungeonAbilitiesConfig.get_start_spell_def` als Tabelle (gdlint: höchstens 6 `return`).
+
+**Bewusst anders als im PRD:**
+- Rudel und Opferglut fallen **nicht aus Truhen und Bossen**, sondern liegen beim Händler (je Stufe 1 für 120 Gold wie die übrigen Runen). Jedes Gewicht über 0 drückt die Chance eines Feuerball-Spielers auf eine passende Rune unter die festgelegten 50 % ± 3 (`test_rune_drop`: heute 47,4 %, mit Gewicht 0,3 für beide 45,9 %, mit 0,1 46,9 %). Die Toleranz bleibt; höhere Stufen entstehen durch Verschmelzen.
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
+- Optik vorläufig (Kreise und Linien), ohne Ton; die echte (Flammengestalten, Anlauf, Aufstieben, Neubildung aus Funken) kommt in Etappe 5.
+
+**Von Claude Code entschieden:**
+- **Verteilung:** Geist 1 auf den nächsten Gegner, Geist 2 auf den zweitnächsten usw.; bei weniger Gegnern teilen sie sich (alle auf einen Einzelgegner). Jeder Stoß hat einen eigenen Krit-Wurf; Blinkfeuer macht einen ganzen Angriffstakt kritisch.
+- **Wurf** = ein Angriffstakt aller lebenden Geister (PRD 4.5): Aderlass zahlt je Takt (reicht es nicht, fällt der Angriff dieses Bildes aus), Meisterschaften zählen Takte. Instabil und Zauberecho wirken nicht (wie beim Glutstrahl).
+- **Lebensdauer versetzt**, damit nicht alle Geister zugleich erlöschen und die Figur 3 s ohne Schaden dasteht. Neue Geister aus Rudel (Runenwechsel) kommen sofort lebend dazu. Feste Obergrenze 8 Geister (Übersicht und Takt).
+- **Opferglut:** Lebensdauer 6 s für alle Stufen, Explosion an dem Gegner im Umkreis, der der Figur am nächsten ist (ohne Gegner an der Figur), trifft alle Gegner im Umkreis 90 (Rand zählt) mit eigenem Krit; Schaden = Anteil eines Stoßes (mit Rudel-Preis und Seelenernte). Zwei Opferglut-Runen zählen nicht doppelt (stärkste Explosion, kürzeste Lebensdauer); Glaskern/Gefräßig verdoppeln sie nicht.
+- **Rudel:** mehrere addieren sich; Preis „jeder Geist −x % Schaden“ über den Schadens-Preis der Rune. **Stufen 4–6** nach „Schritt von Stufe 2 auf 3 fortsetzen“: Rudel +3/+4/+5 Geister für −20/−25/−30 %, Opferglut 300/350/400 %.
+- **Boss-Kampf:** Umkreis 600 (das PRD nennt keinen; 320 wäre in der großen Arena fast Nahkampf). Der Befehl wählt das Ziel, dessen Rand dem Mauszeiger höchstens 60 nah ist; so erreichen die Geister Siegel, Kristalle, Anker und Ketten nur auf Befehl. Im Käfig greifen sie die Wand an, auch gegen den Befehl. Geister verfehlen nie (kein Heilen des Warlocks durch Fehlschüsse).
+- **Quelle:** sicher beim ersten Abschluss der Friedhof-Stufe 5 (`highest_cleared_tier >= 5`; ältere Spielstände bekommen sie beim Laden). Ein Neustart setzt den Dungeon-Fortschritt zurück, die Rune kommt dann erneut mit Stufe 5.
+- **Farben:** Glutgeister Geisterorange `(1, 0.6, 0.3)` (zwischen Feuerball-Rot und Glutstrahl-Weißglut, weit vom Geistergrün des Seelenhirten), Rudel Rost `(0.9, 0.5, 0.42)`, Opferglut Rot `(1, 0.32, 0.18)`. Ohne `ui-ux-pro-max` (vorläufige Optik).
+- Lebensraub-Anteil 1, Feuerball-Talente und Geschoss-Kunstwerke wirken nicht; Kunstwerke auf Treffer und Kills des Start-Zaubers hören auf die Geister.
+- Grobe Stärke: 2 × 0,6 / 1,2 s = 1 × Angriffsschaden je Sekunde (Feuerball 2 ×); dafür läuft die Figur frei und zielt nicht. Mit Rudel Stufe 3 (4 Geister, −15 %) 1,7 ×.
+
+**Simulation:** keine geänderten Werte; Glutgeister, Rudel und Opferglut zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1, kein Gewicht). Die zwei bekannten roten Budget-Tests sind unverändert rot (1378 statt 1490, 17,1 % statt höchstens 15 %).
+
+**Risiken für spätere Etappen:**
+- Etappe 6 (Seelenrufer, „Erbe“, „Wiederkehr“) kann `CompanionShape` und `EmberSpiritPack` erweitern (Wiederkehr = Neubildung 0 plus Explosion); „Erbe“ braucht Geschoss- und Flächen-Runen an Geistern, heute passen sie nicht.
+- Etappe 10 („ein zusätzlicher Geist für 6 s“) braucht befristete Geister im `EmberSpiritPack`.
+- Die Seelenernte im Boss-Kampf zählt jeden Stoß (bis 8 je Takt mit Rudel).
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Glutgeister (oder Rune per Debug-Item-Geber in den Stab): zwei Glutkugeln kreisen um die Figur, alle 1,2 s Linien zu den zwei nächsten Gegnern im Umkreis; die Figur wirft keinen Feuerball und läuft normal schnell. Nach 6 s erlischt eine Kugel und ist 3 s später wieder da, nach 12 s die andere.
+2. Boss-Kampf mit der Rune: Die Geister greifen den Boss von selbst an, sobald er nah genug ist (600); linke Maustaste halten → sie greifen das Ziel am Mauszeiger an (auch Siegel/Kristalle des Archivars), mit höheren Zahlen.
+3. Runen „Rudel“ und „Opferglut“ beim Händler kaufen (120 Gold) und in den Stab: mehr Kugeln; mit Opferglut erlöschen sie nach 6 s mit einem roten Ring am nächsten Gegner.
+4. Friedhof Stufe 5 erstmals schaffen → Hinweis „Glutgeister“ am Ende des Laufs, Rune im Lager; vorher beim Händler gesperrt („Erst nach Stufe 5 in Friedhof.“).
+5. Gefühl: Reicht 1 × Angriffsschaden je Sekunde ohne Zielen? Ist 600 als Umkreis im Boss-Kampf gut? Bild der Rune und Symbol in der Fähigkeitsleiste ansehen.

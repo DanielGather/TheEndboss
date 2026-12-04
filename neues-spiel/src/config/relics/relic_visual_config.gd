@@ -45,6 +45,7 @@ extends Resource
 	"Pulsschlag",
 	"Frostlanze",
 	"Glutstrahl",
+	"Glutgeister",
 ]
 ## Zeile der Sockel im Infokasten eines Items; Platzhalter `{sockets}`.
 @export var socket_line_format: String = "Sockel: {sockets}"

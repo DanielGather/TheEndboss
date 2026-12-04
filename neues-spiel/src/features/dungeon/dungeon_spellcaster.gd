@@ -20,7 +20,7 @@ extends RefCounted
 signal life_paid(hp: float, max_hp: float)
 
 ## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz,
-## Pulsschlag, Frostlanze oder Glutstrahl).
+## Pulsschlag, Frostlanze, Glutstrahl oder Glutgeister).
 var spell: StartSpell
 
 var _view: DungeonFireball
@@ -39,8 +39,11 @@ var _fx: StartSpellFx = null
 var _ground_view: EmberPuddlesView = null
 ## Die vorläufige Optik des Glutstrahls (`null` bei jedem anderen Zauber).
 var _beam_view: EmberBeamView = null
-## Die Takte des Glutstrahls aus `cast`; `advance` gibt sie mit den übrigen Treffern zurück.
-var _beam_hits: Array[AbilityHit] = []
+## Die vorläufige Optik der Glutgeister (`null` bei jedem anderen Zauber).
+var _spirits_view: EmberSpiritsView = null
+## Die Treffer der Zauber ohne Wurf aus `cast` (Takte des Glutstrahls, Stöße der Glutgeister);
+## `advance` gibt sie mit den übrigen Treffern zurück.
+var _own_hits: Array[AbilityHit] = []
 ## Wo die Figur im vorigen Bild stand (Rune Sturmschritt: Würfe im Stillstand).
 var _last_player_position: Vector2 = Vector2.INF
 ## Das Leben der Figur (aus `cast`; Aderlass zahlt damit, Glaskern setzt seinen Faktor).
@@ -91,13 +94,14 @@ static func create(
 func switch_start_spell(ability_id: DungeonAbility.Id) -> void:
 	if spell != null and spell.get_ability_id() == ability_id:
 		return
-	for old_view: Node in [_fx, _ground_view, _beam_view]:
+	for old_view: Node in [_fx, _ground_view, _beam_view, _spirits_view]:
 		if old_view != null:
 			old_view.queue_free()
 	_fx = null
 	_ground_view = null
 	_beam_view = null
-	_beam_hits.clear()
+	_spirits_view = null
+	_own_hits.clear()
 	_player.channel_speed_factor = 1.0
 	_pending_strikes.clear()
 	_echoes.clear()
@@ -119,6 +123,9 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 	if spell is EmberBeamStartSpell:
 		_beam_view = EmberBeamView.create(_content.abilities.ember_beam)
 		_view.add_child(_beam_view)
+	if spell is EmberSpiritsStartSpell:
+		_spirits_view = EmberSpiritsView.create(_content.abilities.ember_spirits)
+		_view.add_child(_spirits_view)
 	if _behaviors.actives != null:
 		_behaviors.actives.start_spell_source = spell.get_source_id()
 	_give_specialization()
@@ -174,12 +181,16 @@ func cast(
 	if standstill_factor != 1.0:
 		stats = stats.with_damage_factor(standstill_factor)
 	var beam := spell as EmberBeamStartSpell
+	var spirits := spell as EmberSpiritsStartSpell
 	stats = _casting.adapt_ability_stats(
-		_apply_keystones(stats, vitals.get_rules(), is_standing, beam == null)
+		_apply_keystones(stats, vitals.get_rules(), is_standing, beam == null and spirits == null)
 	)
 	_full_cooldown_ms = stats.cooldown_ms
 	if beam != null:
 		_channel_beam(beam, delta_ms, targets, stats)
+		return
+	if spirits != null:
+		_lead_spirits(spirits, delta_ms, targets, stats)
 		return
 	var target := spell.plan_cast(
 		delta_ms, _player.position, targets, stats, _content.dungeon_config.cooldown_while_no_target
@@ -217,8 +228,8 @@ func advance(
 ) -> Array[AbilityHit]:
 	var hits := _view.advance(delta_ms, targets, world_size, _player.position)
 	hits.append_array(_strike_pending(delta_ms, targets))
-	hits.append_array(_beam_hits)
-	_beam_hits = []
+	hits.append_array(_own_hits)
+	_own_hits = []
 	_note_specialization(hits)
 	if not with_lifesteal:
 		return hits
@@ -285,6 +296,10 @@ static func _create_start_spell(
 			return EmberBeamStartSpell.create(
 				content.abilities.ember_beam, passive_tally.crit_shots_after_blink
 			)
+		DungeonAbility.Id.EMBER_SPIRITS:
+			return EmberSpiritsStartSpell.create(
+				content.abilities.ember_spirits, passive_tally.crit_shots_after_blink
+			)
 	return FireballStartSpell.create(view.get_shots())
 
 
@@ -313,8 +328,8 @@ func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: Target
 
 
 ## Zauberecho und Ruhepol an den Werten des nächsten Wurfs: längere Abklingzeit, Flächen je nach
-## Stillstand. `with_echo` false (Glutstrahl): Das Zauberecho wiederholt nichts und verlängert
-## darum auch nichts.
+## Stillstand. `with_echo` false (Glutstrahl, Glutgeister): Das Zauberecho wiederholt nichts und
+## verlängert darum auch nichts.
 static func _apply_keystones(
 	stats: EffectiveAbilityStats, rules: CharacterRules, is_standing: bool, with_echo: bool = true
 ) -> EffectiveAbilityStats:
@@ -349,10 +364,40 @@ func _channel_beam(
 			hits.clear()
 			break
 		_casting.count_cast()
-	_beam_hits.append_array(hits)
+	_own_hits.append_array(hits)
 	_player.channel_speed_factor = beam.get_move_speed_factor()
 	_beam_view.show_beam(
 		_player.get_muzzle_position(), beam.get_beam_ends(), beam.get_heat_fraction()
+	)
+
+
+## Ein Bild der Glutgeister (PRD Zauber, Auslöser, Runenwörter 4.3): Sie greifen ohne
+## Cast-Animation an; je Angriffstakt (ein Wurf) zahlt Aderlass und zählt der Wurf für die
+## Meisterschaften. Kann Aderlass nicht zahlen, fällt der Angriff dieses Bildes aus. Instabil und
+## Zauberecho wirken auf sie nicht.
+func _lead_spirits(
+	spirits: EmberSpiritsStartSpell,
+	delta_ms: float,
+	targets: Array[TargetCandidate],
+	stats: EffectiveAbilityStats
+) -> void:
+	var hits := spirits.lead(delta_ms, _player.position, targets, stats, _rng)
+	for _cast in spirits.take_started_casts():
+		var hp_before := _vitals.hp
+		var is_paid := CorruptionCast.pay_cost(stats.corruption_shape, _vitals)
+		if _vitals.hp != hp_before:
+			life_paid.emit(_vitals.hp, _vitals.max_hp)
+		if not is_paid:
+			hits.clear()
+			break
+		_casting.count_cast()
+	_own_hits.append_array(hits)
+	_spirits_view.show_spirits(
+		delta_ms,
+		_player.position,
+		spirits.get_pack(),
+		spirits.take_strike_points(),
+		spirits.take_burst_points()
 	)
 
 

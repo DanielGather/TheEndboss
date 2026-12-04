@@ -20,6 +20,8 @@ enum Tag {
 	## Ein Dauerstrahl, der trifft, solange er brennt (Glutstrahl, PRD Zauber, Auslöser, Runenwörter
 	## 4.2).
 	CHANNEL = 256,
+	## Begleiter, die von selbst angreifen (Glutgeister, PRD Zauber, Auslöser, Runenwörter 4.3).
+	COMPANION = 512,
 }
 
 

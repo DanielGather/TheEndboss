@@ -2,8 +2,8 @@ class_name DungeonRunBooking
 extends RefCounted
 ## Das Buchen des Ergebnisses eines Dungeon-Laufs in den Spielstand (aus `DungeonWorld` ausgelöst,
 ## damit die Welt Platz behält): Beute, Pech-Ausgleich, erstes Eisenerz, Fortschritt der Stufe,
-## Schaden und Kills. Gebucht wird erst am Ende, nie während des Laufs. Ein Fehlschlag wird mit Code
-## geloggt, nie mit Spielstandinhalten.
+## Fertigkeits-Runen aus dem Abschluss einer Stufe, Schaden und Kills. Gebucht wird erst am Ende,
+## nie während des Laufs. Ein Fehlschlag wird mit Code geloggt, nie mit Spielstandinhalten.
 
 
 ## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? `pity`: der Pech-Ausgleich des
@@ -35,6 +35,10 @@ static func book(
 		)
 	)
 	_log_failure(GameState.record_dungeon_result(dungeon, tier, is_cleared), "Fortschritt")
+	# PRD Zauber, Auslöser, Runenwörter 4.7: Fertigkeits-Runen aus einem Dungeon-Abschluss.
+	var skill_rune_hint := GameState.grant_owed_skill_runes().describe(
+		GameState.game_content.runes.ui
+	)
 	var elapsed_ms := roundi(result.elapsed_seconds * 1000.0)
 	_log_failure(
 		GameState.record_combat_totals(
@@ -48,7 +52,9 @@ static func book(
 		GameState.build_mastery_report(spell_source, spell_kills_before),
 		GameState.build_level_up_report(total_kills_before),
 		loot_hint,
-		DungeonUnlockHint.describe_new(unlocked_before)
+		DungeonUnlockHint.join(
+			PackedStringArray([DungeonUnlockHint.describe_new(unlocked_before), skill_rune_hint])
+		)
 	)
 
 

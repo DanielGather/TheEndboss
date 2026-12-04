@@ -98,6 +98,17 @@ static func from_ember_beam(
 	return info
 
 
+## Die Glutgeister als Start-Zauber: Schaden eines Stoßes, der Angriffstakt, der Umkreis der
+## Zielsuche und die Zahl der Geister (als Schüsse je Einsatz).
+static func from_ember_spirits(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, spirit_count: int
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.EMBER_SPIRITS, stats, cooldown_state)
+	info.range_px = stats.range_px
+	info.projectile_count = spirit_count
+	return info
+
+
 ## Der Pulsschlag als Start-Zauber: Schaden in der Mitte und der Radius mit Wirkungsbereich.
 static func from_pulse(
 	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, pulse_radius: float

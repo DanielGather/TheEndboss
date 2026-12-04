@@ -28,6 +28,8 @@ extends Resource
 @export var frost_lance: AbilityDisplay
 ## Der Glutstrahl (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.2).
 @export var ember_beam: AbilityDisplay
+## Die Glutgeister (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.3).
+@export var ember_spirits: AbilityDisplay
 
 @export_group("Begriffe")
 ## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
@@ -101,6 +103,7 @@ func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 		DungeonAbility.Id.PULSE: pulse,
 		DungeonAbility.Id.FROST_LANCE: frost_lance,
 		DungeonAbility.Id.EMBER_BEAM: ember_beam,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits,
 	}
 	return displays.get(ability_id, meteor_shower)
 
@@ -202,6 +205,7 @@ func validate() -> Array[String]:
 		"pulse": pulse,
 		"frost_lance": frost_lance,
 		"ember_beam": ember_beam,
+		"ember_spirits": ember_spirits,
 	}
 	for display_name in displays:
 		var display := displays[display_name]

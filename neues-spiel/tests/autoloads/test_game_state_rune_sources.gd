@@ -51,12 +51,18 @@ func test_the_shop_sells_eight_level_one_runes_and_the_skill_runes() -> void:
 			"rune_branching_1": 120,
 			"rune_expansion_1": 120,
 			"rune_blood_magic_1": 120,
+			# PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 3): die Begleiter-Runen, die nicht aus
+			# Truhen fallen.
+			"rune_pack_1": 120,
+			"rune_burnout_1": 120,
 			"skill_rune_chain_lightning": 300,
 			"skill_rune_pulse": 300,
 			# PRD Zauber, Auslöser, Runenwörter 4.1 (Etappe 1): die Frostlanze.
 			"skill_rune_frost_lance": 300,
 			# Etappe 2: der Glutstrahl.
 			"skill_rune_ember_beam": 300,
+			# Etappe 3: die Glutgeister.
+			"skill_rune_ember_spirits": 300,
 		}
 	)
 

@@ -16,9 +16,18 @@ extends Resource
 ## Deckkraft einer Rune, die nicht zur Fertigkeit passt (0 bis 1).
 @export var inactive_alpha: float = 0.45
 ## Die Namen der Tags in der Reihenfolge ihrer Bits (Projektil, Fläche, Feuer, Aura, Bewegung,
-## Frost, Blitz, Kette, Kanal).
+## Frost, Blitz, Kette, Kanal, Begleiter).
 @export var tag_names: Array[String] = [
-	"Projektil", "Fläche", "Feuer", "Aura", "Bewegung", "Frost", "Blitz", "Kette", "Kanal"
+	"Projektil",
+	"Fläche",
+	"Feuer",
+	"Aura",
+	"Bewegung",
+	"Frost",
+	"Blitz",
+	"Kette",
+	"Kanal",
+	"Begleiter",
 ]
 
 @export_group("Texte")
@@ -159,6 +168,12 @@ var level_capped_format: String = "Mehr als Stufe {max} gibt es nicht: Sie wirkt
 @export var skill_rune_source_format: String = (
 	"{name}: sicher beim ersten Sieg über {boss}. Wer ihn schon besiegt hat, findet sie in "
 	+ "einer Tasche oder im Lager."
+)
+## Dieselbe Zeile für eine Rune aus einem Dungeon; {name} = Rune, {dungeon} = Dungeon,
+## {tier} = Stufe.
+@export var skill_rune_dungeon_source_format: String = (
+	"{name}: sicher beim ersten Abschluss von {dungeon} auf Stufe {tier}. Wer sie schon geschafft "
+	+ "hat, findet sie in einer Tasche oder im Lager."
 )
 ## Hinweis an einer Wechsel-Rune hinter einer anderen: Nur die vordere wechselt das Element.
 @export
@@ -440,6 +455,7 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"skill_rune_granted_format": PackedStringArray(["name"]),
 		"skill_rune_waiting_format": PackedStringArray(["name"]),
 		"skill_rune_source_format": PackedStringArray(["name", "boss"]),
+		"skill_rune_dungeon_source_format": PackedStringArray(["name", "dungeon", "tier"]),
 		"info_skill_kind_text": PackedStringArray([]),
 		"info_skill_dungeon_format": PackedStringArray(["text"]),
 		"info_skill_boss_format": PackedStringArray(["text"]),
