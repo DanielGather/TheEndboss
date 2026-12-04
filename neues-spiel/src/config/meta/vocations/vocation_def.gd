@@ -4,6 +4,9 @@ extends Resource
 ## Passivbaum, mit einem eigenen kleinen Baum. Die Knoten hängen über `VocationNodeDef.parent_id`
 ## aneinander: ein Stamm, dann eine Gabel in zwei Äste, an deren Ende je eine Kernregel steht.
 
+## Das gezeichnete Zeichen der Berufung im Fenster (Etappe 4), solange es kein `portrait` gibt.
+enum Emblem { FLAME, STORM, BLOOD }
+
 @export_group("Anzeige")
 ## Feste ID (steht im Spielstand, nie umbenennen). Beispiel: "pyromant".
 @export var id: StringName = &""
@@ -14,7 +17,12 @@ extends Resource
 ## Akzentfarbe (Regel 14): Auswahl-Karte, Fensterkopf, Hervorhebungen. Text in dieser Farbe nur mit
 ## mindestens 4,5 : 1 Kontrast zum Hintergrund.
 @export var accent_color: Color = Color.WHITE
-## Gezeichnete Figur für die Auswahl-Karte. Darf leer sein (kommt mit dem Fenster).
+## Zweitfarbe für Funken, Licht und das Zeichen im Fenster (Sturmrufer: Gelb zum Stahlblau). Nur
+## Schein, nie Text.
+@export var glow_color: Color = Color.WHITE
+## Das gezeichnete Zeichen auf der Auswahl-Karte und im Baum, solange `portrait` leer ist.
+@export var emblem: Emblem = Emblem.FLAME
+## Gezeichnete Figur für die Auswahl-Karte. Leer = das gezeichnete Zeichen (`emblem`).
 @export var portrait: Texture2D
 
 @export_group("Baum")
@@ -43,6 +51,8 @@ func validate() -> Array[String]:
 		problems.append("description fehlt.")
 	if accent_color.a <= 0.0:
 		problems.append("accent_color ist unsichtbar.")
+	if glow_color.a <= 0.0:
+		problems.append("glow_color ist unsichtbar.")
 	for node_def in nodes:
 		if node_def == null:
 			problems.append("nodes enthält einen leeren Eintrag.")

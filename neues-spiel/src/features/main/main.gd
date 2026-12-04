@@ -70,6 +70,8 @@ var changelog_source: ChangelogSource = null
 
 var _panels_by_feature: Dictionary[FeatureFlags.Feature, Control] = {}
 var _nav_buttons_by_feature: Dictionary[FeatureFlags.Feature, Button] = {}
+## Alle Navigationsknöpfe, auch die einer Vollbild-Szene (für Sperre und Hinweis-Punkt).
+var _entry_buttons: Dictionary[FeatureFlags.Feature, Button] = {}
 var _open_fullscreen_scene: FullscreenFeature = null
 ## Die Szene, aus der die offene Vollbild-Szene entstand (für "Wiederholen": eine neue Instanz
 ## derselben Szene).
@@ -126,6 +128,8 @@ func _ready() -> void:
 	_build_navigation()
 	_load_failure_dialog.quit_chosen.connect(_on_quit_chosen)
 	GameState.load_state_changed.connect(_on_load_state_changed)
+	GameState.boss_records_changed.connect(_refresh_nav_locks)
+	GameState.meta_progression_changed.connect(_refresh_nav_locks)
 
 	if not SaveService.has_repository():
 		SaveService.setup(LocalFileSaveRepository.new())
@@ -151,6 +155,7 @@ func _build_navigation() -> void:
 				_side_navigation.add_group(navigation_ui_config.get_group_title(entry.nav_group))
 		var nav_button := _side_navigation.add_entry(entry.label, entry.icon)
 		nav_button.pressed.connect(AudioService.play.bind(entry.select_sound))
+		_entry_buttons[entry.feature] = nav_button
 
 		if entry.opens_fullscreen_scene():
 			nav_button.pressed.connect(_open_fullscreen.bind(entry.fullscreen_scene))
@@ -202,7 +207,10 @@ func _add_panel(entry: FeatureEntry) -> Control:
 ## Jeder Knopf „Mehr in der Enzyklopädie“ in einem Panel öffnet seine Seite, auch in Fenstern, die
 ## erst später aufgehen (Taschen und Stationen im Lager der Charakter-Seite).
 func _on_node_added(node: Node) -> void:
-	if not node is EncyclopediaButton or not _panel_host.is_ancestor_of(node):
+	var is_in_fullscreen := (
+		_open_fullscreen_scene != null and _open_fullscreen_scene.is_ancestor_of(node)
+	)
+	if not node is EncyclopediaButton or not (_panel_host.is_ancestor_of(node) or is_in_fullscreen):
 		return
 	var button := node as EncyclopediaButton
 	if not button.page_requested.is_connected(_open_encyclopedia):
@@ -223,12 +231,14 @@ func _show_feature(feature: FeatureFlags.Feature) -> void:
 
 
 ## Ein Knopf „Mehr in der Enzyklopädie“: zeigt sie mit dieser Seite. Ist sie abgeschaltet, geschieht
-## nichts.
+## nichts. Kommt der Knopf aus einer Vollbild-Szene (Passivbaum, Berufung), schließt sie zuerst.
 func _open_encyclopedia(page: InfoSection.Category, subject_id: String) -> void:
 	var feature := FeatureFlags.Feature.ENCYCLOPEDIA
 	var nav_button: Button = _nav_buttons_by_feature.get(feature)
 	if nav_button == null:
 		return
+	if _open_fullscreen_scene != null:
+		_close_fullscreen_scene(_open_fullscreen_scene)
 	nav_button.button_pressed = true
 	_show_feature(feature)
 	(_panels_by_feature[feature] as EncyclopediaScreen).open_page(page, subject_id)
@@ -328,7 +338,28 @@ func _update_for_load_state() -> void:
 
 func _on_load_state_changed(_new_state: int) -> void:
 	_update_for_load_state()
+	_refresh_nav_locks()
 	_check_patch_notes()
+
+
+## Gesperrte Einträge (`FeatureLock`, heute die Berufung bis zum ersten Deathknight-Sieg): blasser,
+## mit Schloss und dem Grund als Tooltip. Sie bleiben anklickbar und zeigen dort den Grund groß. Ein
+## Punkt markiert einen Eintrag mit etwas Neuem (Berufung frei, aber noch keine gewählt).
+func _refresh_nav_locks() -> void:
+	for feature in _entry_buttons:
+		var button := _entry_buttons[feature]
+		var entry := registry.get_entry(feature)
+		var reason := FeatureLock.get_reason(feature)
+		var is_locked := not reason.is_empty()
+		button.tooltip_text = reason
+		button.icon = navigation_ui_config.locked_icon if is_locked else entry.icon
+		button.modulate.a = navigation_ui_config.locked_alpha if is_locked else 1.0
+		_side_navigation.set_attention(
+			button,
+			FeatureLock.needs_attention(feature),
+			navigation_ui_config.attention_color,
+			navigation_ui_config.attention_dot_radius_px
+		)
 
 
 ## Liest die Patchnotes und verdrahtet den Dialog.

@@ -24,6 +24,18 @@ extends Resource
 @export var bonus: PassiveNodeBonus
 
 
+## Die Wirkung in einem Satz für die Auswahl-Karte (PRD 4.5): der Text bis zum ersten Doppelpunkt
+## oder Punkt, mit Punkt am Ende. So steht der Text nur einmal in der Config.
+func get_summary() -> String:
+	var text := description.strip_edges()
+	var cut := text.length()
+	for mark: String in [":", "."]:
+		var found := text.find(mark)
+		if found > 0:
+			cut = mini(cut, found)
+	return text.substr(0, cut).strip_edges() + "."
+
+
 ## Die Regeln dieses Knotens (leer ohne Bonus).
 func get_rules() -> Array[PassiveRuleDef]:
 	return bonus.rules if bonus != null else [] as Array[PassiveRuleDef]

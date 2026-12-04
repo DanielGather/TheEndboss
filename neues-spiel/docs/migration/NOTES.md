@@ -5800,3 +5800,134 @@ Config-Commit).
 - Etappe 9: Regeln-Fenster/Enzyklopädie brauchen Einträge für alle 24 Knoten und die neuen Barriere-Quellen.
 - Balancing: Scheiterhaufen ohne Obergrenze kann mit schnellen Feuer-Fähigkeiten sehr hoch stapeln; Donnerschlag
   ist durch 2/s gedeckelt. Spieltest nötig.
+
+### Etappe 4: Berufungs-Fenster, Navigation, Wahl-Moment (04.12.2026)
+
+**Fertig:**
+
+- **Navigation:** neues Feature `FeatureFlags.Feature.VOCATIONS` (am Ende des Enums, Flag `vocations`), Eintrag
+  „Berufung“ in `feature_registry.tres` (Gruppe Figur, nach dem Passivbaum, Lucide-Symbol `crown.svg`), öffnet ein
+  Vollbild wie der Passivbaum. `FeatureLock` (`src/features/main/feature_lock.gd`) sagt, ob ein Eintrag gesperrt ist
+  und warum; `Main._refresh_nav_locks` (bei Laden, `boss_records_changed`, `meta_progression_changed`): gesperrt =
+  blass (`NavigationUiConfig.locked_alpha`), Schloss-Symbol (`lock.svg`), Grund als Tooltip; der Knopf bleibt
+  anklickbar und das Fenster zeigt den Grund groß. Frei, aber noch keine Berufung gewählt: ein Punkt rechts im
+  Eintrag (`SideNavigation.set_attention`). Der Grund steht in `VocationCatalog.locked_format` und nennt den Boss
+  über dessen Config („Schaltet sich mit dem ersten Sieg über den Boss Deathknight frei.“).
+- **Fenster** (`src/features/vocations/`): `VocationScreen` (Vollbild, Hintergrund-Shader
+  `vocation_backdrop.gdshader`, Schicht des Wahl-Moments), `VocationPage` (Kopfzeile: Zurück + Titel mit Akzentlinie
+  der Berufung, in der Mitte freie Punkte, „n von höchstens 6 verdient“ und „Nächster Punkt: <Boss> Stufe n“,
+  rechts Enzyklopädie-Knopf; Fußzeile: Hinweis links, Hauptaktion rechts). Zustände: gesperrt / Auswahl / Baum /
+  Wechsel.
+- **Auswahl:** drei Karten (`VocationCard`, eine `UiTile`) mit gezeichnetem Zeichen (`VocationEmblem`: Flamme, Blitz,
+  Blutstropfen in Akzent- und Zweitfarbe; ein `portrait` ersetzt es), Name, Satz der Berufung und beiden Kernregeln in
+  je einem Satz (`VocationNodeDef.get_summary`: Text bis zum ersten Doppelpunkt/Punkt, kein zweiter Text in der Config).
+  Klick/Pfeiltasten/Enter wählt, die Hauptaktion (oder ein zweiter Klick auf die gewählte Karte) bestätigt; eine
+  gewählte Karte färbt den Hintergrund leicht in ihrer Akzentfarbe.
+- **Wahl-Moment** (`VocationChoiceShow`, nach dem Muster von `RuneCorruptionShow`: `advance`, `skip`, `finished`):
+  gewählte Karte wächst (×1,12), die anderen verblassen (auf 12 %), Licht hinter der Karte, 90 Funken in Akzent- und
+  Zweitfarbe, der Hintergrund nimmt die Akzentfarbe an, Ton. 2,2 s, Klick oder Esc überspringt, „Animationen
+  reduzieren“ springt ans Ende (Hintergrund steht still), „Blitzen verringern“ dämpft das Licht. Gespeichert wird
+  sofort beim Bestätigen; das Neuzeichnen wartet, bis der Moment vorbei ist, dann blendet der Baum ein.
+- **Baum** (`VocationTreeView` + `VocationNodeButton`): Stamm unten, Gabel nach oben, die zwei Kernregeln groß oben links
+  und rechts, Beschriftung (Name, Wirkung) neben den Knoten, über den Kernregeln. Vergeben (Klick/Enter) und
+  Zurücknehmen (Rechtsklick/Entf) sofort ohne Rückfrage wie im Passivbaum; Linien zwischen vergebenen Knoten leuchten.
+  Ob ein Knoten vergebbar ist und warum nicht, fragt das Fenster `VocationAllocation.plan_allocate` (Tooltip). Ist eine
+  Kernregel vergeben, ist die andere durchgestrichen mit „Gesperrt: Du hast schon die Kernregel „…“. Nur eine
+  Kernregel ist möglich.“
+- **Wechsel:** Hauptaktion im Baum „Berufung wechseln (3 Schwarzglut)“ → dieselben Karten mit Marke „Aktuell“; der
+  Knopf nennt „<Name> wählen · 3 Schwarzglut“, gesperrt mit Grund („Du hast 1 von 3 Schwarzglut.“ als Tooltip und im
+  Hinweis) oder „Das ist deine Berufung“; danach Rückfrage (`UiModal` mit Akzentlinie), dann wieder der Wahl-Moment.
+  Esc: erst Moment überspringen, dann Wechsel verlassen, dann Fenster schließen (die Rückfrage schließt sich selbst).
+- `VocationNextPoint` (Domain): niedrigste offene Stufe über alle Bosse, bei Gleichstand der Boss, der in den Inhalten
+  zuerst steht; Archivar ohne Stufen = „<Boss> besiegen“; keiner, wenn 6 Punkte verdient oder alles geschafft ist
+  („Alle Berufungspunkte verdient.“).
+- Config: `VocationUiConfig` (`vocation_ui_config.tres`, alle Texte, Maße, Farben, Zeiten, Ton, `validate`);
+  `VocationDef.glow_color` (Zweitfarbe) und `VocationDef.emblem` (Zeichen); `NavigationUiConfig.locked_icon`,
+  `locked_alpha`, `attention_color`, `attention_dot_radius_px`.
+- **Nebenbei behoben:** Der Enzyklopädie-Knopf in einer Vollbild-Szene tat nichts (`Main._on_node_added` verdrahtete
+  nur Knöpfe unter den Panels) – betraf auch den Passivbaum. Jetzt schließt er das Vollbild und öffnet die Seite.
+- Tests: `test_vocation_next_point.gd` (6), `test_vocation_ui_config.gd` (5, auch: jede Kernregel passt in einen Satz,
+  Akzent und Zeichen je Berufung verschieden), `test_vocation_page.gd` (11: Eintrag, gesperrt nennt den Boss, Karten mit
+  Kernregeln, Kopfzeile, Wahl mit Moment, zweiter Klick, Vergeben/Zurücknehmen, durchgestrichene Kernregel, Wechsel
+  ohne Schwarzglut mit Grund, Wechsel mit Rückfrage und Kosten, Esc-Reihenfolge), `test_main_vocations.gd` (3: gesperrt
+  mit Grund und Schloss, Punkt bis zur Wahl, Vollbild und Enzyklopädie-Knopf); nachgezogen (ein Feature und ein
+  Navigationseintrag mehr): `test_feature_flags.gd`, `test_feature_registry.gd`, `test_feature_entry.gd`,
+  `test_game_content.gd`, `test_main.gd`, `test_main_sidebar.gd` (gesperrter Eintrag zeigt das Schloss). Ehrlich: Die Tests entstanden zusammen mit dem Code und liefen beim ersten Lauf grün; rot
+  gesehen habe ich sie nicht.
+
+**Bewusst anders als im PRD:**
+
+- **Keine gezeichnete Figur:** Es gibt keine Bilder; die Karten zeigen ein im Code gezeichnetes Zeichen (Flamme, Blitz,
+  Blutstropfen). `VocationDef.portrait` ersetzt es, sobald es Bilder gibt.
+- **Enzyklopädie-Knopf** führt vorerst auf die Seite „Passivbaum“: Die Seite „Berufungen“ (`InfoSection.Category.VOCATIONS`)
+  kommt mit Etappe 9.
+- **Ton:** vorläufig `LEGENDARY_CARD` (`VocationUiConfig.chosen_sound`), kein eigener Ton (keine Datei).
+- **Gesperrter Eintrag** bleibt anklickbar (statt deaktiviert): So behält er den Tastaturfokus, und das Fenster nennt
+  den Grund groß; die Navigation zeigt ihn blass mit Schloss und Tooltip.
+- Die Fehlermeldung der Domain „Berufungen sind noch gesperrt.“ blieb; sichtbar wird sie nicht mehr (das Fenster zeigt
+  im gesperrten Zustand keine Aktion), der sichtbare Grund nennt den Boss.
+- Keine Aufnahme (Video) möglich; Bilder statt dessen (unten).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Eintrag heißt **„Berufung“** (Einzahl), Gruppe Figur nach dem Passivbaum, Symbol Krone.
+- **Hinweis-Punkt** in der Navigation, solange die Berufung frei, aber keine gewählt ist (Farbe Bernstein) – damit der
+  Spieler nach dem ersten Deathknight-Sieg merkt, dass etwas wartet. Kein Hinweis im Siegbildschirm der Arena
+  (`boss_arena.gd` an der Grenze).
+- **Zweitfarben** (Regel 14, nur Schein): Pyromant Bernstein `(1, 0.72, 0.28)`, Sturmrufer Gelb `(1, 0.86, 0.3)` (das
+  „mit Gelb“ aus dem PRD), Blutmagier helles Rot `(0.95, 0.38, 0.42)`. Text bleibt in der Textfarbe (Kontrast), die
+  Akzentfarbe nur in Rand, Schein, Linien, Hintergrund und Titel-Linie.
+- **Bestätigen:** erst Karte wählen, dann Hauptaktion unten rechts – oder die gewählte Karte ein zweites Mal anklicken.
+  Die erste Wahl hat keine Rückfrage (kostenlos, und ein Wechsel ist möglich), der Wechsel schon (kostet).
+- **„Nächster Punkt“:** die niedrigste offene Stufe über alle Bosse (das ist meist der leichteste Weg), bei Gleichstand
+  die Reihenfolge der Boss-Auswahl. Ob der Boss schon freigespielt ist, prüft die Anzeige nicht.
+- **„n von höchstens 6 verdient“** zeigt höchstens 6, auch wenn mehr Stufen geschafft sind.
+- Im Wechsel zeigt der Kopf weiter die Punkte; der Wechsel lässt sie (nur die Vergabe wird frei).
+- Wahl-Moment: 2,2 s, Funken mit festem Startwert (immer gleich, nur Optik).
+
+**Erwartete Simulationswerte:** unverändert (nur Oberfläche; keine Werte, keine Messung berührt).
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene; selbst angesehen), Ordner
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\berufung_e4\`: `choose_1920x1080.png`,
+`choose_1280x720.png`, `choose_1920x1080_130.png` (Auswahl, Pyromant gewählt), `moment_1920x1080.png` (Wahl-Moment bei
+0,75 s), `tree_1920x1080.png`, `tree_1920x1080_130.png` (Blutmagier mit Schmerzrausch, Überfluss durchgestrichen),
+`change_1920x1080.png` (Wechsel ohne Schwarzglut), `locked_1920x1080.png` (Fenster gesperrt),
+`locked_nav_1920x1080.png` und `unlocked_nav_1920x1080.png` (Navigation: Schloss bzw. Punkt). Befund: bei 130 % passen
+Karten und Baum; erster Entwurf hatte überlappende Beschriftungen im Baum (behoben: Kernregeln mit Beschriftung oben,
+Abstand aus der Höhe).
+
+**Prüfpunkte im Spiel:**
+
+1. Vor dem ersten Deathknight-Sieg: Navigation → „Berufung“ ist blass mit Schloss, Tooltip nennt den Deathknight; ein
+   Klick zeigt „Noch gesperrt“ mit Grund.
+2. Deathknight einmal besiegen: Der Eintrag wird hell und hat einen Punkt. Öffnen: Kopf „n Berufungspunkte frei“ und
+   „Nächster Punkt: …“ – stimmt der Boss für dich?
+3. Karten ansehen (Zeichen, Texte, Kernregeln in einem Satz), eine Karte anklicken (Hintergrund färbt sich leicht),
+   unten rechts bestätigen: Wirkt der Wahl-Moment (Karte, Licht, Funken, Ton, Hintergrund)? Ist der Ton (vorläufig der
+   der legendären Karte) passend? Klick während des Moments überspringt.
+4. Im Baum Knoten vergeben (Klick) und zurücknehmen (Rechtsklick); eine Kernregel nehmen und prüfen, dass die andere
+   durchgestrichen ist und im Tooltip den Grund nennt. Tastatur: Tab/Pfeile, Enter, Entf.
+5. „Berufung wechseln (3 Schwarzglut)“: ohne Schwarzglut gesperrt mit Grund; mit 3 Schwarzglut (Dev-Item-Geber F2)
+   Rückfrage, dann Moment, Vergabe leer, Punkte da.
+6. Einstellungen „UI-Größe 130 %“, „Animationen reduzieren“ und „Blitzen verringern“ einmal durchprobieren; Esc in jedem
+   Zustand.
+7. Enzyklopädie-Knopf oben rechts (auch im Passivbaum): schließt das Vollbild und öffnet die Seite.
+
+**Testlauf** (`check.ps1`, zweiter und letzter Lauf; der erste scheiterte nur an gdlint, zwei Kommentarzeilen über
+100 Zeichen): 10 645 Tests, 10 629 grün, 4 Risky/Pending, 12 rot – die zwei bekannten Budget-Tests in
+`test_reference_builds.gd` und 10 alte Tests, die die Zahl und Reihenfolge der Features/Navigationseinträge fest
+erwarteten (`test_feature_flags`, `test_feature_registry`, `test_feature_entry`, `test_game_content`, `test_main`,
+`test_main_sidebar`). Danach nachgezogen und die zehn betroffenen Dateien einzeln geprüft: 110 von 110 grün; gdformat
+und gdlint sauber. Die ganze Suite lief danach nicht noch einmal.
+
+**Hinweis:** Der Logik-Commit allein ist rot (Registry-, Flag- und Fenster-Tests brauchen `.tres`/`.tscn` aus dem
+Szenen-Commit).
+
+**Risiken für die nächsten Etappen:**
+
+- Knotentexte stehen weiter doppelt (`VocationNodeDef.description` und `bonus.description`); das Fenster liest nur
+  `VocationNodeDef.description`. Etappe 9 (Regeln-Fenster) sollte dieselbe Quelle nehmen.
+- Etappe 9: Seite `VOCATIONS` anlegen und den Enzyklopädie-Knopf des Fensters darauf umstellen (`page` im
+  `vocation_page.tscn`); Barriere-Quellen Blutschild/Überfluss in `CorruptionInfoConfig`; Dev-Werkzeuge.
+- `main.gd` verdrahtet jetzt Enzyklopädie-Knöpfe auch in Vollbildern und schließt dabei das Vollbild – bekommt eine
+  Kampf-Szene (Arena, Dungeon) je so einen Knopf, würde er den Kampf beenden.

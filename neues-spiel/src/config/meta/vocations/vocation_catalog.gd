@@ -10,6 +10,9 @@ extends Resource
 @export_group("Freischaltung")
 ## `boss_id` des Bosses, dessen erster Sieg die Berufungen freischaltet. Beispiel: "deathknight".
 @export var unlock_boss_id: String = "deathknight"
+## Warum die Berufungen gesperrt sind (Fenster und Navigation). Platzhalter: {boss} (Name aus der
+## Config des Bosses `unlock_boss_id`).
+@export var locked_format: String = "Schaltet sich mit dem ersten Sieg über den Boss {boss} frei."
 
 @export_group("Punkte")
 ## So viele Berufungspunkte lassen sich höchstens vergeben, auch wenn mehr Boss-Stufen geschafft
@@ -34,6 +37,8 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if unlock_boss_id.strip_edges().is_empty():
 		problems.append("unlock_boss_id fehlt.")
+	if not locked_format.contains("{boss}"):
+		problems.append("locked_format braucht {boss}.")
 	if max_allocatable_points <= 0:
 		problems.append(
 			"max_allocatable_points muss größer als 0 sein (ist %d)." % max_allocatable_points

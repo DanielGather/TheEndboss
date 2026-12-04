@@ -58,16 +58,19 @@ func test_an_entry_with_only_a_panel_does_not_open_a_fullscreen_scene() -> void:
 	assert_true(entry.is_built())
 
 
-func test_the_real_registry_opens_only_the_passive_tree_from_the_navigation() -> void:
+func test_the_real_registry_opens_only_passive_tree_and_vocations_from_the_navigation() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
 		return
 
-	# Seit 15.11.2026 füllt nur der Passivbaum das Fenster direkt aus der Navigation.
+	# Seit 15.11.2026 füllt der Passivbaum das Fenster direkt aus der Navigation, seit 04.12.2026
+	# auch die Berufung (PRD Berufungen Etappe 4).
+	var fullscreen_features: Array[FeatureFlags.Feature] = [
+		FeatureFlags.Feature.PASSIVE_TREE, FeatureFlags.Feature.VOCATIONS
+	]
 	for entry in registry.entries:
-		var is_passive_tree := entry.feature == FeatureFlags.Feature.PASSIVE_TREE
-		assert_eq(entry.opens_fullscreen_scene(), is_passive_tree, entry.label)
+		assert_eq(entry.opens_fullscreen_scene(), entry.feature in fullscreen_features, entry.label)
 	# Boss und Dungeon zeigen ihre Auswahl; sie bittet selbst um die Arena bzw. die Welt.
 	var boss_panel := registry.get_entry(FeatureFlags.Feature.BOSS).panel_scene
 	assert_eq(boss_panel.resource_path, "res://src/features/boss_arena/boss_select_panel.tscn")

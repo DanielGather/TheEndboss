@@ -57,6 +57,31 @@ func add_entry(text: String, icon: Texture2D) -> Button:
 	return button
 
 
+## Zeigt oder entfernt einen Punkt rechts im Knopf (der Eintrag hat etwas Neues).
+func set_attention(button: Button, is_on: bool, color: Color, radius_px: float) -> void:
+	var dot := button.get_node_or_null(^"AttentionDot") as Control
+	if not is_on:
+		if dot != null:
+			button.remove_child(dot)
+			dot.queue_free()
+		return
+	if dot != null:
+		return
+	dot = Control.new()
+	dot.name = "AttentionDot"
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.anchor_left = 1.0
+	dot.anchor_right = 1.0
+	dot.anchor_top = 0.5
+	dot.anchor_bottom = 0.5
+	dot.offset_left = -radius_px * 2.0 - radius_px * 2.5
+	dot.offset_right = -radius_px * 2.5
+	dot.offset_top = -radius_px
+	dot.offset_bottom = radius_px
+	dot.draw.connect(func() -> void: dot.draw_circle(dot.size / 2.0, radius_px, color))
+	button.add_child(dot)
+
+
 ## Setzt den Marker auf diesen Knopf. Er gleitet dorthin; beim ersten Mal steht er sofort da.
 func select(button: Button) -> void:
 	var is_first := _selected == null

@@ -25,6 +25,16 @@ extends Resource
 ## Symbol des Knopfes "Beenden".
 @export var quit_icon: Texture2D = null
 
+@export_group("Gesperrte Einträge")
+## Symbol eines gesperrten Eintrags (statt seines eigenen, Lucide, weiß).
+@export var locked_icon: Texture2D = null
+## Deckkraft eines gesperrten Eintrags (0 bis 1). Er bleibt anklickbar und nennt den Grund.
+@export_range(0.0, 1.0) var locked_alpha: float = 0.55
+## Farbe des Punkts an einem Eintrag mit etwas Neuem (Berufung frei, aber noch nicht gewählt).
+@export var attention_color: Color = Color(1.0, 0.75, 0.3, 1.0)
+## Radius dieses Punkts in Pixeln.
+@export var attention_dot_radius_px: float = 5.0
+
 @export_group("Maße")
 ## Breite der Seitenleiste in Pixeln der Basisauflösung (1920 x 1080), vor der UI-Größe.
 @export var sidebar_width_px: int = 270
@@ -38,9 +48,11 @@ func validate() -> Array[String]:
 	]:
 		if str(get(title_name)).strip_edges().is_empty():
 			problems.append("%s fehlt." % title_name)
-	for icon_name: String in ["settings_icon", "patch_notes_icon", "quit_icon"]:
+	for icon_name: String in ["settings_icon", "patch_notes_icon", "quit_icon", "locked_icon"]:
 		if get(icon_name) == null:
 			problems.append("%s fehlt." % icon_name)
+	if attention_dot_radius_px <= 0.0:
+		problems.append("attention_dot_radius_px muss größer als 0 sein.")
 	if sidebar_width_px <= 0:
 		problems.append("sidebar_width_px muss größer als 0 sein (ist %d)." % sidebar_width_px)
 	return problems
