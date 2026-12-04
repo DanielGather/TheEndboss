@@ -11,6 +11,12 @@
 [ext_resource type="Script" path="res://src/config/runes/corruption/shield_spark_bonus_def.gd" id="16_shield_spark"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/blood_spring_bonus_def.gd" id="17_blood_spring"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/gold_vein_bonus_def.gd" id="18_gold_vein"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/bloodletting_bonus_def.gd" id="19_bloodletting"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/unstable_bonus_def.gd" id="20_unstable"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/glass_core_bonus_def.gd" id="21_glass_core"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/loner_bonus_def.gd" id="22_loner"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/guide_rune_bonus_def.gd" id="23_guide_rune"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/voracious_bonus_def.gd" id="24_voracious"]
 [ext_resource type="Script" path="res://src/config/runes/corruption/gold_orb_loot_config.gd" id="30_gold_orb"]
 [ext_resource type="Script" path="res://src/config/dungeon/loot_motion_config.gd" id="31_motion"]
 [ext_resource type="Texture2D" uid="uid://cmso8gqdjcp2b" path="res://assets/items/gold_coin.png" id="32_gold_coin"]
@@ -80,50 +86,50 @@ description = "Krits dieses Zaubers lassen mit {percent} % Chance eine Gold-Kuge
 accent_color = Color(1, 0.85, 0.1, 1)
 
 [sub_resource type="Resource" id="bonus_bloodletting"]
-script = ExtResource("2_bonus")
+script = ExtResource("19_bloodletting")
 id = &"bloodletting"
 display_name = "Aderlass"
-description = "Die Rune wirkt eine Stufe höher. Jeder Wurf kostet 1 % deines maximalen Lebens (nie tödlich; die Barriere zahlt nicht)."
+description = "Die Rune wirkt {levels} Stufe höher. Jeder Wurf kostet {percent} % deines maximalen Lebens (nie tödlich; die Barriere zahlt nicht)."
 accent_color = Color(1, 0.2, 0.75, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_unstable"]
-script = ExtResource("2_bonus")
+script = ExtResource("20_unstable")
 id = &"unstable"
 display_name = "Instabil"
-description = "15 % der Würfe kommen doppelt, 10 % fallen aus."
+description = "{double_percent} % der Würfe kommen doppelt, {fizzle_percent} % fallen aus."
 accent_color = Color(0.65, 0.45, 1, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_glass_core"]
-script = ExtResource("2_bonus")
+script = ExtResource("21_glass_core")
 id = &"glass_core"
 display_name = "Glaskern"
-description = "Wirkung und Preis der Rune zählen doppelt. Du nimmst 15 % mehr Schaden."
+description = "Wirkung und Preis der Rune zählen doppelt. Du nimmst {percent} % mehr Schaden."
 accent_color = Color(0.7, 1, 1, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_loner"]
-script = ExtResource("2_bonus")
+script = ExtResource("22_loner")
 id = &"loner"
 display_name = "Einzelgängerin"
-description = "Wirkt zwei Stufen höher, wenn sie die einzige Unterstützungs-Rune im Stab ist (eine Leitrune zählt als Rune); sonst eine Stufe niedriger (mindestens 1)."
+description = "Wirkt {alone_levels} Stufen höher, wenn sie die einzige Unterstützungs-Rune im Stab ist (eine Leitrune zählt als Rune); sonst {crowded_levels} Stufe niedriger (mindestens 1)."
 accent_color = Color(0.7, 0.7, 0.75, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_guide_rune"]
-script = ExtResource("2_bonus")
+script = ExtResource("23_guide_rune")
 id = &"guide_rune"
 display_name = "Leitrune"
-description = "Sie wirkt selbst nicht. Die Rune im Platz rechts daneben wirkt eine Stufe höher. Im letzten Platz tut sie nichts."
+description = "Sie wirkt selbst nicht. Die Rune im Platz rechts daneben wirkt {levels} Stufe höher. Im letzten Platz tut sie nichts."
 accent_color = Color(0.35, 0.95, 0.4, 1)
 is_double_edged = true
 
 [sub_resource type="Resource" id="bonus_voracious"]
-script = ExtResource("2_bonus")
+script = ExtResource("24_voracious")
 id = &"voracious"
 display_name = "Gefräßig"
-description = "Sie belegt zwei Plätze und wirkt wie zwei Kopien (Wirkung und Preis doppelt)."
+description = "Sie belegt {slots} Plätze (ihren und den rechts daneben) und wirkt wie {copies} Kopien (Wirkung und Preis doppelt)."
 accent_color = Color(0.7, 0.85, 0.1, 1)
 is_double_edged = true
 
