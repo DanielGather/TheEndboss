@@ -122,6 +122,9 @@ var chain_shape: ChainShape = ChainShape.new()
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
 var area_shape: AreaShape = AreaShape.new()
+## Was die Tausch-Runen am Zauber ändern (Blutmagie, Sturmschritt, Kalte Präzision, Alles auf Krit,
+## Lebensquell).
+var trade_shape: TradeShape = TradeShape.new()
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -338,6 +341,45 @@ func set_lingering(ground: FirePuddleParams) -> void:
 ## Strudel: Die Züge addieren sich.
 func add_pull(pull_px: float) -> void:
 	area_shape.pull_px += pull_px
+
+
+## Blutmagie: Es gilt der größte Anteil am Leben und der größte Preis.
+func set_life_damage(life_percent: float, attack_price_percent: float) -> void:
+	trade_shape.life_damage_percent = maxf(trade_shape.life_damage_percent, life_percent)
+	trade_shape.attack_price_percent = maxf(trade_shape.attack_price_percent, attack_price_percent)
+
+
+## Lebensquell: Es gilt der größte Anteil der Regeneration und die kleinste Heilung.
+func set_regen_damage(regen_percent: float, heal_factor: float) -> void:
+	trade_shape.regen_damage_percent = maxf(trade_shape.regen_damage_percent, regen_percent)
+	trade_shape.regen_heal_factor = minf(trade_shape.regen_heal_factor, heal_factor)
+
+
+## Sturmschritt: Es gilt der größte Zuschlag (mit seinem Schritt) und der größte Abzug.
+func set_speed_damage(percent_per_step: float, step: float, standstill_price: float) -> void:
+	if percent_per_step > trade_shape.speed_damage_percent:
+		trade_shape.speed_damage_percent = percent_per_step
+		trade_shape.speed_step = step
+	trade_shape.standstill_price_percent = maxf(
+		trade_shape.standstill_price_percent, standstill_price
+	)
+
+
+## Kalte Präzision oder Alles auf Krit: Die vordere legt die Regel fest; eine Rune mit der anderen
+## Regel wirkt danach nicht (Rückgabe false), eine mit derselben schon.
+func claim_crit_rule(rule: TradeShape.CritRule) -> bool:
+	if trade_shape.crit_rule != TradeShape.CritRule.NORMAL and trade_shape.crit_rule != rule:
+		return false
+	trade_shape.crit_rule = rule
+	return true
+
+
+## Alles auf Krit: Die Zuschläge addieren sich, der Abzug zählt einmal (der größte).
+func add_crit_only(crit_damage_bonus_percent: float, non_crit_price_percent: float) -> void:
+	trade_shape.crit_damage_bonus_percent += crit_damage_bonus_percent
+	trade_shape.non_crit_price_percent = maxf(
+		trade_shape.non_crit_price_percent, non_crit_price_percent
+	)
 
 
 func add_unlocked_ability(ability_id: DungeonAbility.Id) -> void:

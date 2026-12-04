@@ -21,13 +21,19 @@ static func count_owned(save_data: SaveData, offer: ShopOfferDef, game_content: 
 
 
 ## Entscheidet, ob diese Ware gekauft werden darf. Erfolg ist ein `ShopPurchasePlan`. Fehlschlag, in
-## dieser Reihenfolge: SHOP_UNKNOWN_OFFER, SHOP_LIMIT_REACHED (Grenze der Ware oder des Bestands an
+## dieser Reihenfolge: SHOP_UNKNOWN_OFFER, SHOP_OFFER_LOCKED (Fertigkeits-Rune vor dem ersten Sieg
+## über ihren Boss), SHOP_LIMIT_REACHED (Grenze der Ware oder des Bestands an
 ## Verbrauchsgütern), SHOP_NOT_ENOUGH_GOLD oder SHOP_NO_SPACE.
 static func plan_purchase(
 	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
 ) -> Outcome:
 	if game_content.shop_config == null or not game_content.shop_config.offers.has(offer):
 		return Outcome.failure(ErrorCodes.SHOP_UNKNOWN_OFFER, "Diese Ware gibt es nicht.")
+	var locking_boss := find_locking_boss(save_data, offer, game_content)
+	if locking_boss != null:
+		return Outcome.failure(
+			ErrorCodes.SHOP_OFFER_LOCKED, "Erst nach Sieg gegen %s." % locking_boss.display_name
+		)
 	var limit := offer.owned_limit
 	if offer.is_consumable() and limit == 0:
 		limit = game_content.consumables.max_stack
@@ -54,6 +60,24 @@ static func plan_purchase(
 			ErrorCodes.SHOP_NO_SPACE, "In Taschen und Lager ist kein Platz dafür."
 		)
 	return ShopPurchasePlan.create(offer, insertion.holdings, consumables)
+
+
+## Der Boss, nach dessen erstem Sieg es diese Ware erst gibt (eine Fertigkeits-Rune mit
+## `first_victory_boss_id`, PRD Kettenblitz/Pulsschlag 5.3: „danach beim Händler“); `null`, wenn
+## sie schon zu haben ist.
+static func find_locking_boss(
+	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
+) -> BossEncounterConfig:
+	if offer.is_consumable():
+		return null
+	var rune := game_content.get_item(offer.item_id) as RuneItemDef
+	if rune == null or not rune.is_skill_rune():
+		return null
+	var boss_id := rune.skill_rune.first_victory_boss_id
+	var record: BossRecord = save_data.boss_records.get(boss_id)
+	if boss_id.is_empty() or (record != null and record.highest_cleared_tier > 0):
+		return null
+	return game_content.get_boss_encounter(boss_id)
 
 
 ## Führt einen gültigen Plan aus.

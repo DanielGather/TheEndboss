@@ -14,7 +14,9 @@ extends RefCounted
 ## der sich am Einschlag gabelt), Überspannung (steigender Zickzack mit Pfeil), Abpraller (Bahn, die
 ## an einer Wand umkehrt) und Zielsuche (gebogener Pfeil auf ein Ziel), dazu Sammellinse (Linse, die
 ## Strahlen bündelt), Ausdehnung (Ring mit Pfeilen nach außen), Verweilen (Flammen auf dem Boden),
-## Pulsieren (Herzschlag) und Strudel (Spirale).
+## Pulsieren (Herzschlag) und Strudel (Spirale), dazu die Tausch-Runen Blutmagie (Blutstropfen),
+## Sturmschritt (Pfeil mit Tempo-Strichen), Kalte Präzision (Fadenkreuz), Alles auf Krit (Stern)
+## und Lebensquell (Quelle, die nach oben sprudelt).
 
 const LINE: float = 0.0
 const AREA: float = 1.0
@@ -309,6 +311,78 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 					]
 				),
 				PackedFloat32Array([DOT, 0, 0, 2]),
+			]
+		"blood_magic":
+			return [
+				PackedFloat32Array(
+					[AREA, 0, -12, 4, -5, 7, 1, 7, 6, 4, 10, 0, 11.5, -4, 10, -7, 6, -7, 1, -4, -5]
+				),
+			]
+		"storm_step":
+			return [
+				PackedFloat32Array([LINE, -12, -6, -3, -6]),
+				PackedFloat32Array([LINE, -13, 0, -1, 0]),
+				PackedFloat32Array([LINE, -12, 6, -3, 6]),
+				PackedFloat32Array([LINE, 3, -9, 12, 0, 3, 9]),
+			]
+		"cold_precision":
+			return [
+				PackedFloat32Array([RING, 0, 0, 8]),
+				PackedFloat32Array([LINE, 0, -13, 0, -4]),
+				PackedFloat32Array([LINE, 0, 4, 0, 13]),
+				PackedFloat32Array([LINE, -13, 0, -4, 0]),
+				PackedFloat32Array([LINE, 4, 0, 13, 0]),
+				PackedFloat32Array([DOT, 0, 0, 2]),
+			]
+		"all_on_crit":
+			return [
+				PackedFloat32Array(
+					[
+						AREA,
+						0.0,
+						-12.5,
+						1.9,
+						-4.6,
+						8.8,
+						-8.8,
+						4.6,
+						-1.9,
+						12.5,
+						0.0,
+						4.6,
+						1.9,
+						8.8,
+						8.8,
+						1.9,
+						4.6,
+						0.0,
+						12.5,
+						-1.9,
+						4.6,
+						-8.8,
+						8.8,
+						-4.6,
+						1.9,
+						-12.5,
+						0.0,
+						-4.6,
+						-1.9,
+						-8.8,
+						-8.8,
+						-1.9,
+						-4.6
+					]
+				),
+			]
+		"life_spring":
+			return [
+				PackedFloat32Array([LINE, -9, 11, 9, 11]),
+				PackedFloat32Array([LINE, 0, 11, 0, -3]),
+				PackedFloat32Array([LINE, 0, -3, -4, -8, -8, -6]),
+				PackedFloat32Array([LINE, 0, -3, 4, -8, 8, -6]),
+				PackedFloat32Array([DOT, 0, -9, 2.2]),
+				PackedFloat32Array([DOT, -9, -2, 1.8]),
+				PackedFloat32Array([DOT, 9, -2, 1.8]),
 			]
 		"seeking":
 			return [

@@ -31,7 +31,7 @@ func test_a_refused_merge_changes_nothing() -> void:
 	assert_eq(repository.saved_documents.size(), 0)
 
 
-func test_the_shop_sells_five_level_one_runes() -> void:
+func test_the_shop_sells_eight_level_one_runes_and_the_skill_runes() -> void:
 	var prices: Dictionary[String, int] = {}
 	for offer in game_content.shop_config.offers:
 		if game_content.get_item(offer.item_id) is RuneItemDef:
@@ -46,6 +46,13 @@ func test_the_shop_sells_five_level_one_runes() -> void:
 			"rune_heavy_ember_1": 120,
 			"rune_frost_conversion_1": 120,
 			"rune_lightning_conversion_1": 120,
+			# PRD Kettenblitz/Pulsschlag 6 (Etappe 9): je eine Rune für jeden Zauber und die
+			# Fertigkeits-Runen (nach dem ersten Sieg über ihren Boss).
+			"rune_branching_1": 120,
+			"rune_expansion_1": 120,
+			"rune_blood_magic_1": 120,
+			"skill_rune_chain_lightning": 300,
+			"skill_rune_pulse": 300,
 		}
 	)
 

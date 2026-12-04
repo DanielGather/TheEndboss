@@ -207,6 +207,9 @@ const SHOP_UNKNOWN_OFFER: String = "SHOP_UNKNOWN_OFFER"
 const SHOP_LIMIT_REACHED: String = "SHOP_LIMIT_REACHED"
 const SHOP_NOT_ENOUGH_GOLD: String = "SHOP_NOT_ENOUGH_GOLD"
 const SHOP_NO_SPACE: String = "SHOP_NO_SPACE"
+## Die Fertigkeits-Rune gibt es im Shop erst nach dem ersten Sieg über ihren Boss (PRD
+## Kettenblitz/Pulsschlag 5.3).
+const SHOP_OFFER_LOCKED: String = "SHOP_OFFER_LOCKED"
 
 # Taschen und Lager vergrößern (neu, PRD Gold 3.4): kein ausbaubarer Container, letzte Stufe.
 const SPACE_UPGRADE_UNKNOWN: String = "SPACE_UPGRADE_UNKNOWN"

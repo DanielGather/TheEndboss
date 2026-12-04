@@ -45,6 +45,8 @@ var chain_shape: ChainShape = ChainShape.new()
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
 var area_shape: AreaShape = AreaShape.new()
+## Was die Tausch-Runen ändern (`PlayerSpellcaster` wendet es auf die Werte aus den Endwerten an).
+var trade_shape: TradeShape = TradeShape.new()
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -80,15 +82,16 @@ static func from_effects(
 	boost.chain_shape = tally.chain_shape
 	boost.projectile_course = tally.projectile_course
 	boost.area_shape = tally.area_shape
+	boost.trade_shape = tally.trade_shape
 	return boost
 
 
 ## Die Werte des Feuerballs mit dem Schadensfaktor; Krit und Abklingzeit bleiben, außer
-## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %.
+## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %, außer mit Kalter Präzision.
 func apply_to_stats(stats: SpellCombatStats, is_forced_crit: bool = false) -> SpellCombatStats:
 	return SpellCombatStats.create(
 		stats.damage * damage_factor,
-		1.0 if is_forced_crit else stats.crit_chance,
+		1.0 if is_forced_crit and trade_shape.allows_crit() else stats.crit_chance,
 		stats.crit_damage,
 		stats.cooldown_reduction
 	)

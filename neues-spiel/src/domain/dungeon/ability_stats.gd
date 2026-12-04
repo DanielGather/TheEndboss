@@ -83,11 +83,23 @@ static func compute(
 		ability_def.get_base_damage(character_stats.attack_damage_baseline)
 		+ tally.flat_damage_bonus
 	)
-	var base_damage_per_hit := effective_base_damage * character_stats.get_damage_scale()
+	# Tausch-Runen (PRD Kettenblitz/Pulsschlag 6): Leben und Regeneration zählen als
+	# Angriffsschaden, bevor er skaliert; Sturmschritt und Alles auf Krit sind ein Faktor.
+	var trade := tally.trade_shape
+	var attack_damage := trade.get_attack_damage(
+		character_stats.attack_damage, character_stats.max_hp, character_stats.hp_regen
+	)
+	var base_damage_per_hit := (
+		effective_base_damage * attack_damage / character_stats.attack_damage_baseline
+	)
 
 	# Gilt für jeden Schuss gleichermaßen (auch für die zusätzlichen Projektile), weil deren
 	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
-	var damage_per_hit := base_damage_per_hit * tally.get_damage_factor()
+	var damage_per_hit := (
+		base_damage_per_hit
+		* tally.get_damage_factor()
+		* trade.get_damage_factor(character_stats.move_speed, character_stats.move_speed_baseline)
+	)
 
 	var effective := EffectiveAbilityStats.create(
 		damage_per_hit,
@@ -98,8 +110,8 @@ static func compute(
 			* (1.0 + tally.projectile_speed_bonus_percent / 100.0)
 			* tally.projectile_speed_multiplier
 		),
-		character_stats.crit_chance,
-		character_stats.crit_damage,
+		trade.get_crit_chance(character_stats.crit_chance),
+		trade.get_crit_damage(character_stats.crit_damage),
 		character_stats.lifesteal,
 		build_projectile_plans(tally),
 		tally.pierce_hit_limit,
@@ -117,6 +129,7 @@ static func compute(
 	effective.chain_shape = tally.chain_shape
 	effective.projectile_course = tally.projectile_course
 	effective.area_shape = tally.area_shape
+	effective.trade_shape = trade
 	return effective
 
 

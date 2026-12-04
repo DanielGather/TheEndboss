@@ -48,6 +48,9 @@ var chain_shape: ChainShape = ChainShape.new()
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
 var area_shape: AreaShape = AreaShape.new()
+## Was die Tausch-Runen ändern; Schaden und Krit sind schon eingerechnet, es bleiben der Abzug im
+## Stillstand, die Sperre der Krits nach einem Blink und die Heilung der Regeneration.
+var trade_shape: TradeShape = TradeShape.new()
 
 
 static func create(
@@ -117,6 +120,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.chain_shape = chain_shape
 	adapted.projectile_course = projectile_course
 	adapted.area_shape = area_shape
+	adapted.trade_shape = trade_shape
 	return adapted
 
 

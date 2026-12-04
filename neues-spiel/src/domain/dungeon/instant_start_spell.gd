@@ -68,7 +68,7 @@ func _take_roll_stats(stats: EffectiveAbilityStats) -> SpellCombatStats:
 	var is_forced_crit := _blink_crits.take_shot()
 	return SpellCombatStats.create(
 		stats.damage_per_hit * _soul_harvest.get_damage_factor(),
-		1.0 if is_forced_crit else stats.crit_chance,
+		1.0 if is_forced_crit and stats.trade_shape.allows_crit() else stats.crit_chance,
 		stats.crit_damage,
 		0.0
 	)

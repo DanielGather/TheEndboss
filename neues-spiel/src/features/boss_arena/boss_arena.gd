@@ -442,7 +442,7 @@ func _refresh_stats() -> void:
 	_move_speed = final_stats.move_speed.total
 	_caster.refresh_stats(final_stats)
 	_cooldown_reduction = final_stats.cooldown_reduction.total
-	_hp_regen = final_stats.hp_regen.total
+	_hp_regen = final_stats.hp_regen.total * _caster.get_regen_heal_factor()
 	_lifesteal = final_stats.lifesteal.total
 	if _vitals == null:
 		_vitals = PlayerVitals.create(final_stats.max_hp.total)

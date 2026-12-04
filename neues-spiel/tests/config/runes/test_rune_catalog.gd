@@ -24,10 +24,15 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"lingering",
 	&"pulsing",
 	&"vortex",
+	&"blood_magic",
+	&"storm_step",
+	&"cold_precision",
+	&"all_on_crit",
+	&"life_spring",
 ]
-## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7) und für Flächen und
-## Auren (Etappe 8): Sie zählen vorerst nicht zur Spielerstärke und fallen erst ab Etappe 9 als
-## Beute.
+## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7), für Flächen und
+## Auren (Etappe 8) und die Tausch-Runen (Etappe 9): Sie zählen vorerst nicht zur Spielerstärke und
+## fallen seltener als die älteren Runen (Gewicht 0,6 statt 1).
 const SPELL_RUNE_IDS: Array[StringName] = [
 	&"branching",
 	&"fork_strike",
@@ -39,6 +44,11 @@ const SPELL_RUNE_IDS: Array[StringName] = [
 	&"lingering",
 	&"pulsing",
 	&"vortex",
+	&"blood_magic",
+	&"storm_step",
+	&"cold_precision",
+	&"all_on_crit",
+	&"life_spring",
 ]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
@@ -127,7 +137,7 @@ func test_projectile_runes_do_not_fit_the_chain_lightning() -> void:
 	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(chain_tags))
 
 
-func test_there_are_nineteen_support_runes_with_three_levels() -> void:
+func test_there_are_twenty_four_support_runes_with_three_levels() -> void:
 	var ids: Array[StringName] = []
 	for rune in _catalog.support_runes:
 		ids.append(rune.id)
@@ -182,6 +192,11 @@ func test_the_conversion_runes_drop_as_often_as_the_others() -> void:
 		if SPELL_RUNE_IDS.has(rune_id):
 			continue
 		assert_eq(weights.get(rune_id, 0.0), weights[&"pierce"], rune_id)
+	# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Alle 15 neuen Runen fallen, je mit Gewicht 0,6 (die
+	# älteren 1,0), damit ein Spieler mit dem Feuerball weiter seine Runen findet (NOTES).
+	assert_eq(weights.size(), SUPPORT_IDS.size())
+	for rune_id in SPELL_RUNE_IDS:
+		assert_almost_eq(weights.get(rune_id, 0.0), 0.6, 0.0001, rune_id)
 
 
 func test_only_the_skill_rune_names_its_spell() -> void:

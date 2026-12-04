@@ -128,6 +128,22 @@ var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{pe
 @export var lingering_format: String = "Boden brennt {seconds} s, {percent} % des Treffers je s"
 ## Strudel; Platzhalter `{distance}` (Zug zur Mitte in Einheiten).
 @export var pull_format: String = "Zieht Gegner {distance} px zur Mitte"
+## Blutmagie; Platzhalter `{percent}` (Anteil des Lebens) und `{price}` (weniger aus dem
+## Angriffsschaden).
+@export
+var life_damage_format: String = "+{percent} % Leben als Schaden, " + "−{price} % Angriffsschaden"
+## Sturmschritt; Platzhalter `{percent}` (mehr Schaden je Schritt), `{step}` (Tempo je Schritt
+## über dem Grundwert) und `{price}` (weniger Schaden im Stillstand).
+@export
+var speed_damage_format: String = "+{percent} % je {step} Tempo über Basis, im Stand −{price} %"
+## Kalte Präzision; Platzhalter `{percent}` (mehr Schaden).
+@export var no_crit_format: String = "+{percent} % Schaden, keine Krits"
+## Alles auf Krit; Platzhalter `{percent}` (mehr Krit-Schaden) und `{price}` (weniger ohne Krit).
+@export var crit_only_format: String = "+{percent} % Krit-Schaden, ohne Krit −{price} % Schaden"
+## Lebensquell; Platzhalter `{percent}` (Anteil der Regeneration je s) und `{heal}` (Anteil der
+## Heilung).
+@export
+var regen_damage_format: String = "+{percent} % Regeneration als Schaden, " + "heilt nur {heal} %"
 
 @export_group("Talente")
 ## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
@@ -637,6 +653,41 @@ func describe_seeking(turn_deg_per_s: float, speed_price_percent: float) -> Stri
 	)
 
 
+func describe_life_damage(life_percent: float, price_percent: float) -> String:
+	return life_damage_format.format(
+		{"percent": format_number(life_percent), "price": format_number(price_percent)}
+	)
+
+
+func describe_speed_damage(percent_per_step: float, step: float, price_percent: float) -> String:
+	return (
+		speed_damage_format
+		. format(
+			{
+				"percent": format_number(percent_per_step),
+				"step": format_number(step),
+				"price": format_number(price_percent),
+			}
+		)
+	)
+
+
+func describe_no_crit(damage_percent: float) -> String:
+	return no_crit_format.format({"percent": format_number(damage_percent)})
+
+
+func describe_crit_only(crit_damage_percent: float, price_percent: float) -> String:
+	return crit_only_format.format(
+		{"percent": format_number(crit_damage_percent), "price": format_number(price_percent)}
+	)
+
+
+func describe_regen_damage(regen_percent: float, heal_factor: float) -> String:
+	return regen_damage_format.format(
+		{"percent": format_number(regen_percent), "heal": format_number(heal_factor * 100.0)}
+	)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
 ## Platzhalter.
 func validate() -> Array[String]:
@@ -712,6 +763,11 @@ func validate() -> Array[String]:
 		"seeking_format": PackedStringArray(["degrees", "percent"]),
 		"lingering_format": PackedStringArray(["seconds", "percent"]),
 		"pull_format": PackedStringArray(["distance"]),
+		"life_damage_format": PackedStringArray(["percent", "price"]),
+		"speed_damage_format": PackedStringArray(["percent", "step", "price"]),
+		"no_crit_format": PackedStringArray(["percent"]),
+		"crit_only_format": PackedStringArray(["percent", "price"]),
+		"regen_damage_format": PackedStringArray(["percent", "heal"]),
 	}
 	for kind: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
 		if str(element_names.get(kind, "")).strip_edges().is_empty():

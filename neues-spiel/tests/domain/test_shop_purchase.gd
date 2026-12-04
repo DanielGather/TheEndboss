@@ -33,6 +33,38 @@ func _code(save_data: SaveData, id: String) -> String:
 	return ShopPurchase.plan_purchase(save_data, _offer(id), _content).code
 
 
+# PRD Kettenblitz/Pulsschlag 5.3 und 6 (Etappe 9): Der Händler verkauft je eine Rune für jeden
+# Zauber (Stufe 1, 120 Gold) und die Fertigkeits-Runen, diese erst nach dem ersten Sieg über ihren
+# Boss (wer sie verkauft oder eingeschmolzen hat, kauft sie zurück).
+func test_the_merchant_sells_a_rune_for_every_spell() -> void:
+	for rune_id: String in ["rune_branching_1", "rune_expansion_1", "rune_blood_magic_1"]:
+		assert_not_null(_offer(rune_id), rune_id)
+		assert_eq(_offer(rune_id).price, 120, rune_id)
+	var after := _buy(_save(120), "rune_blood_magic_1")
+	assert_eq(after.holdings.count_of("rune_blood_magic_1"), 1)
+
+
+func test_a_skill_rune_is_sold_only_after_the_first_victory_over_its_boss() -> void:
+	var fresh := _save(1000)
+	var outcome := ShopPurchase.plan_purchase(fresh, _offer("skill_rune_chain_lightning"), _content)
+	assert_eq(outcome.code, ErrorCodes.SHOP_OFFER_LOCKED)
+	assert_eq(outcome.message, "Erst nach Sieg gegen Warlock.")
+	assert_eq(_code(fresh, "skill_rune_pulse"), ErrorCodes.SHOP_OFFER_LOCKED)
+
+	var records := fresh.boss_records.duplicate()
+	records["warlock"] = BossRecord.create(1, 1, 60000, 1, "0.1.8", 1)
+	var won := fresh.with_boss_records(records)
+
+	var after := _buy(won, "skill_rune_chain_lightning")
+	assert_eq(after.holdings.count_of("skill_rune_chain_lightning"), 1)
+	assert_eq(
+		after.meta_progression.economy.gold_amount,
+		1000 - _offer("skill_rune_chain_lightning").price
+	)
+	assert_eq(_code(after, "skill_rune_chain_lightning"), ErrorCodes.SHOP_LIMIT_REACHED)
+	assert_eq(_code(after, "skill_rune_pulse"), ErrorCodes.SHOP_OFFER_LOCKED)
+
+
 func test_a_bag_lands_in_the_storage_with_its_own_id() -> void:
 	var before := _save(1000)
 

@@ -17,7 +17,9 @@ static func launch(
 	rng: RandomNumberGenerator,
 	is_forced_crit: bool = false
 ) -> Array[FireballFlight]:
-	var crit_chance := 1.0 if is_forced_crit else stats.crit_chance
+	var crit_chance := (
+		1.0 if is_forced_crit and stats.trade_shape.allows_crit() else stats.crit_chance
+	)
 	var flights: Array[FireballFlight] = []
 	for plan in stats.projectiles:
 		var combat_stats := SpellCombatStats.create(

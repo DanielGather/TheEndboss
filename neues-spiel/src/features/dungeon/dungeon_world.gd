@@ -471,7 +471,7 @@ func _refresh_stats() -> void:
 	)
 	_ability_character_stats = _ability_character_stats.with_run_bonuses(_run_bonuses)
 	_move_speed = _ability_character_stats.move_speed
-	_hp_regen = _ability_character_stats.hp_regen
+	_hp_regen = _ability_character_stats.hp_regen * _caster.get_regen_heal_factor()
 	run_stats_changed.emit(_ability_character_stats, _run_bonuses)
 	var max_hp := maxf(1.0, final_stats.max_hp.total * _run_modifiers.max_hp_mult)
 	if _vitals == null:

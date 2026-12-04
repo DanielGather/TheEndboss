@@ -34,13 +34,13 @@ func _tally(rune_id: StringName, level: int) -> AbilityEffectTally:
 
 
 # PRD Kettenblitz/Pulsschlag 6, Etappe 7: Die Runen für Kette und Geschosse zählen nicht zur
-# Spielerstärke (Daniel, 03.12.2026), fallen noch nicht (Beute-Pool in Etappe 9) und haben je eine
+# Spielerstärke (Daniel, 03.12.2026), fallen seit Etappe 9 als Beute (Gewicht 0,6) und haben je eine
 # eigene Akzentfarbe (Regel 14).
-func test_the_chain_and_projectile_runes_do_not_count_and_do_not_drop_yet() -> void:
+func test_the_chain_and_projectile_runes_do_not_count_and_drop_a_little_rarer() -> void:
 	for rune_id in SPELL_RUNE_IDS:
 		var rune := _catalog.get_support_rune(rune_id)
 		assert_eq(rune.power_dps_factor_by_level, [1.0, 1.0, 1.0] as Array[float], rune_id)
-		assert_false(_catalog.drops.weights.has(rune_id), rune_id)
+		assert_almost_eq(_catalog.drops.weights.get(rune_id, 0.0), 0.6, 0.0001, rune_id)
 	var colors: Array[Color] = []
 	for rune in _catalog.support_runes:
 		assert_false(colors.has(rune.accent_color), "Farbe von %s doppelt" % rune.id)

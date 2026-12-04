@@ -41,6 +41,13 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		# Neu (PRD Elemente und Zustände 7): die zwei Wechsel-Runen der Stufe 1.
 		["rune_frost_conversion_1", 1, 120, 0],
 		["rune_lightning_conversion_1", 1, 120, 0],
+		# Neu (PRD Kettenblitz/Pulsschlag 6, Etappe 9): je eine Rune für Kette, Fläche und alle, dazu
+		# die Fertigkeits-Runen (höchstens eine im Besitz).
+		["rune_branching_1", 1, 120, 0],
+		["rune_expansion_1", 1, 120, 0],
+		["rune_blood_magic_1", 1, 120, 0],
+		["skill_rune_chain_lightning", 1, 300, 1],
+		["skill_rune_pulse", 1, 300, 1],
 	]
 
 	var shown: Array = []

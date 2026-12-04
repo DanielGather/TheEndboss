@@ -271,6 +271,58 @@ func test_the_fireball_has_no_start_spell_fx() -> void:
 	assert_null(_caster_of(arena).get_fx())
 
 
+# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Die Tausch-Runen rechnen mit den Endwerten (Blutmagie mit
+# dem maximalen Leben), ein Wurf im Stillstand verliert mit Sturmschritt Schaden, und Lebensquell
+# halbiert die Heilung der Regeneration.
+func test_the_trade_runes_use_the_final_stats_and_the_standing_of_the_figure() -> void:
+	var arena := build_arena()
+	var runes := GameState.game_content.runes
+	var effects: Array[AbilityUpgradeEffect] = [
+		runes.get_support_rune(&"blood_magic").get_effect(3),
+		runes.get_support_rune(&"storm_step").get_effect(1),
+		runes.get_support_rune(&"life_spring").get_effect(1),
+	]
+	var spell := PulseArenaSpell.create(
+		load(PULSE_PATH) as PulseConfig,
+		BossFireballBoost.from_effects(effects, null, 0.0, Element.Kind.FIRE)
+	)
+	var caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spell)
+	add_child_autofree(caster)
+	var final_stats := GameState.get_final_stats()
+	caster.refresh_stats(final_stats)
+	var speed_steps := (
+		maxf(
+			0.0,
+			(
+				final_stats.move_speed.total
+				- GameState.game_content.character_config.move_speed.default_value
+			)
+		)
+		/ 10.0
+	)
+	var expected := (
+		(
+			final_stats.attack_damage.total * 0.6
+			+ final_stats.max_hp.total * 0.04
+			+ final_stats.hp_regen.total
+		)
+		* (1.0 + speed_steps / 100.0)
+	)
+	assert_almost_eq(caster.get_stats().damage, expected, 0.0001)
+	assert_eq(caster.get_regen_heal_factor(), 0.5)
+
+	var play_rect := Rect2(-5000.0, -5000.0, 10000.0, 10000.0)
+	var no_targets: Array[CombatTarget] = []
+	caster.advance(16.0, play_rect, no_targets)
+	caster.advance(16.0, play_rect, no_targets)
+	caster.launch_at(player_of(arena).position + Vector2(100.0, 0.0))
+	assert_almost_eq(caster._pending_strikes[0].stats.damage, expected * 0.8, 0.0001, "im Stand")
+	player_of(arena).position += Vector2(5.0, 0.0)
+	caster.advance(16.0, play_rect, no_targets)
+	caster.launch_at(player_of(arena).position + Vector2(100.0, 0.0))
+	assert_almost_eq(caster._pending_strikes[0].stats.damage, expected, 0.0001, "in Bewegung")
+
+
 # PRD Kettenblitz/Pulsschlag 6, Etappe 8: Mit Verweilen gibt der Zaubernde die Takte des liegenden
 # Bodens an die Arena zurück (sie laufen dort wie Brand-Takte) und zeigt den Boden in Arena-Tiefe.
 func test_the_ground_of_lingering_comes_back_as_ticks_and_is_shown() -> void:

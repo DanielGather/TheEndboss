@@ -26,6 +26,8 @@ var _pending_strikes: Array[PendingStrike] = []
 var _fx: StartSpellFx = null
 ## Der liegende Boden der Rune Verweilen (`null` beim Feuerball, dessen Pfützen seine Szene zeigt).
 var _ground_view: EmberPuddlesView = null
+## Wo die Figur im vorigen Bild stand (Rune Sturmschritt: Würfe im Stillstand).
+var _last_player_position: Vector2 = Vector2.INF
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -90,10 +92,15 @@ func cast(
 	hp_fraction: float,
 	is_debug_build: bool
 ) -> void:
+	var is_standing := _player.position.is_equal_approx(_last_player_position)
+	_last_player_position = _player.position
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	if disabled.has(spell.get_ability_id()):
 		return
 	var stats := spell.adapt(compute_stats(character_stats), hp_fraction)
+	var standstill_factor := stats.trade_shape.get_standstill_factor(is_standing)
+	if standstill_factor != 1.0:
+		stats = stats.with_damage_factor(standstill_factor)
 	var target := spell.plan_cast(
 		delta_ms, _player.position, targets, stats, _content.dungeon_config.cooldown_while_no_target
 	)
@@ -103,6 +110,12 @@ func cast(
 	_player.play_cast(
 		target.position.x - body_center.x, func() -> void: _release(stats, body_center, target)
 	)
+
+
+## Faktor auf die Heilung der Regeneration (Rune Lebensquell im Stab: halb), sonst 1.
+func get_regen_heal_factor() -> float:
+	var effects: Array[AbilityUpgradeEffect] = _effects_for.call(spell.get_ability_id())
+	return AbilityEffectTally.from_effects(effects).trade_shape.regen_heal_factor
 
 
 ## Die Salve startet an der Stabspitze und zielt von dort GERADE auf das Ziel (`launchAngleRad`);

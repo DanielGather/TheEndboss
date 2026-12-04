@@ -62,6 +62,11 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"lingering",
 	"pulsing",
 	"vortex",
+	"blood_magic",
+	"storm_step",
+	"cold_precision",
+	"all_on_crit",
+	"life_spring",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -370,6 +375,17 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.86, 0.1, 0.45)
 		"vortex":
 			return Color(0.42, 0.55, 0.78)
+		# Tausch-Runen (Etappe 9): Blutrot, Himmelscyan, Lavendel, Gold, Frühlingsgrün.
+		"blood_magic":
+			return Color(0.72, 0.06, 0.14)
+		"storm_step":
+			return Color(0.35, 0.85, 0.95)
+		"cold_precision":
+			return Color(0.76, 0.72, 0.96)
+		"all_on_crit":
+			return Color(1.0, 0.84, 0.22)
+		"life_spring":
+			return Color(0.55, 0.95, 0.45)
 	return Color(0.5, 0.52, 0.58)
 
 

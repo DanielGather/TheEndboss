@@ -6,8 +6,10 @@ extends UiStateTestCase
 # seinen Einleitungssatz, Goldstand und Enzyklopädie-Knopf stehen in der Kopfzeile, und Karten in
 # einer Zeile sind gleich hoch.
 #
-# Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, Knochenstaub, 5 Runen der
-# Stufe 1 (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen); der Lederrucksack kostet
+# Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, Knochenstaub, 8 Runen der
+# Stufe 1 (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit PRD Kettenblitz/
+# Pulsschlag 6 mit Verzweigung, Ausdehnung und Blutmagie) und die Fertigkeits-Runen Kettenblitz und
+# Pulsschlag; der Lederrucksack kostet
 # 1.500 Gold. Mehr als `max_cards_per_row` Karten einer Gruppe brechen um.
 
 const PanelScene = preload("res://src/features/shop/shop_panel.tscn")
@@ -41,7 +43,7 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 	var sizes: Array[int] = []
 	for group_index in 4:
 		sizes.append(panel.get_group_cards(group_index).size())
-	assert_eq(sizes, [3, 3, 1, 5] as Array[int])
+	assert_eq(sizes, [3, 3, 1, 10] as Array[int])
 
 
 func test_no_group_is_wider_than_three_cards() -> void:

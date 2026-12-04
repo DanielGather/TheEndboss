@@ -234,7 +234,11 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 		"Boss-Sieg: {boss} % auf eine Unterstützungs-Rune zusätzlich zur Beute, "
 		+ "ab Boss-Stufe {boss_tier} auf Stufe {boss_level}."
 	),
-	"Der Händler verkauft Durchbohren, Schnelle Geschosse und Schwere Glut auf Stufe 1.",
+	(
+		"Der Händler verkauft Durchbohren, Schnelle Geschosse, Schwere Glut, Frost- und "
+		+ "Blitzwechsel, Verzweigung, Ausdehnung und Blutmagie auf Stufe 1, nach dem ersten Sieg "
+		+ "über ihren Boss auch die Fertigkeits-Runen Kettenblitz und Pulsschlag."
+	),
 	(
 		"Verschmelzen (im Fenster „Rune wählen“): {merge_count} gleiche Runen einer Stufe werden "
 		+ "eine der nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."

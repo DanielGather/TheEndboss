@@ -36,6 +36,9 @@ var _pending_strikes: Array[PendingStrike] = []
 var _fx: StartSpellFx = null
 ## Der liegende Boden der Rune Verweilen (`null` beim Feuerball).
 var _ground_view: EmberPuddlesView = null
+## Wo die Figur im vorigen Bild stand und ob sie seitdem stillsteht (Rune Sturmschritt).
+var _last_player_position: Vector2 = Vector2.INF
+var _is_standing: bool = false
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -79,9 +82,21 @@ func attach(boss: BossCharacter, actives: ArtworkActives) -> void:
 	actives.mirror_shot_requested.connect(_weapon.launch_echo)
 
 
-## Die Werte aus den Endwerten, neu bei jeder Änderung (`GameState.stats_changed`).
+## Die Werte aus den Endwerten, neu bei jeder Änderung (`GameState.stats_changed`), mit den
+## Tausch-Runen (Leben, Regeneration und Tempo als Schaden, Krit-Regeln).
 func refresh_stats(final_stats: FinalStats) -> void:
-	_stats = SpellCombatStats.from_final_stats(final_stats)
+	_stats = get_boost().trade_shape.apply_to_combat_stats(
+		SpellCombatStats.from_final_stats(final_stats),
+		final_stats.max_hp.total,
+		final_stats.hp_regen.total,
+		final_stats.move_speed.total,
+		GameState.game_content.character_config.move_speed.default_value
+	)
+
+
+## Faktor auf die Heilung der Regeneration (Rune Lebensquell: halb), sonst 1.
+func get_regen_heal_factor() -> float:
+	return get_boost().trade_shape.regen_heal_factor
 
 
 func get_stats() -> SpellCombatStats:
@@ -111,16 +126,17 @@ func launch_at(aim_point: Vector2) -> void:
 	var constraint := _boss.get_player_constraint() if _boss != null else null
 	if constraint != null and constraint.contains(_player.get_hitbox().center):
 		muzzle = constraint.clamp_point(muzzle)
+	var stats := get_boost().trade_shape.apply_standstill(_stats, _is_standing)
 	var instant := _spell as InstantArenaSpell
 	if instant != null:
 		var strike := PendingStrike.new()
 		strike.origin = instant.get_origin(muzzle, _player.position)
 		strike.aim_point = aim_point
-		strike.stats = _stats
+		strike.stats = stats
 		_pending_strikes.append(strike)
 		return
-	_weapon.launch(muzzle, direction_rad, _stats)
-	_actives.on_fireball_launched(aim_point, _stats)
+	_weapon.launch(muzzle, direction_rad, stats)
+	_actives.on_fireball_launched(aim_point, stats)
 
 
 ## Ein Frame: Abklingzeit und alles, was der Zauber in der Luft hat (`targets` leer: nichts zu
@@ -129,6 +145,8 @@ func launch_at(aim_point: Vector2) -> void:
 func advance(
 	delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget]
 ) -> Array[BossConditions.BurnTick]:
+	_is_standing = _player.position.is_equal_approx(_last_player_position)
+	_last_player_position = _player.position
 	_weapon.advance_in(delta_ms, play_rect, targets)
 	_spell.advance(delta_ms)
 	_release_strikes(targets)

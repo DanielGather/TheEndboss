@@ -48,9 +48,11 @@ func test_the_sources_come_from_the_configs() -> void:
 	var sources := _find(RuneInfoBuilder.build(_content), "Woher Runen kommen")
 
 	var text := "\n".join(_texts(sources))
-	assert_string_contains(text, "Silber-Truhe: 15 %")
-	assert_string_contains(text, "Gold-Truhe: 50 %")
-	assert_string_contains(text, "Boss-Sieg: 25 %")
+	# Seit PRD Kettenblitz/Pulsschlag 6 (Etappe 9) 21 / 70 / 35 % statt 15 / 50 / 25 %.
+	assert_string_contains(text, "Silber-Truhe: 21 %")
+	assert_string_contains(text, "Gold-Truhe: 70 %")
+	assert_string_contains(text, "Boss-Sieg: 35 %")
+	assert_string_contains(text, "Verzweigung, Ausdehnung und Blutmagie")
 	assert_string_contains(text, "ab Boss-Stufe 3 auf Stufe 2")
 	assert_string_contains(text, "3 gleiche Runen")
 	assert_string_contains(text, "1 × Kupferbarren und gibt 10 Juwelier-EP")
@@ -134,9 +136,9 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 
 	var hidden := FoundItems.get_hidden_rune_names(fresh, _content)
 
-	# 19 Unterstützungs-Runen (seit PRD Kettenblitz/Pulsschlag 6 mit den Runen für Kette, Geschosse
-	# und Flächen).
-	assert_eq(hidden.size(), 19)
+	# 24 Unterstützungs-Runen (seit PRD Kettenblitz/Pulsschlag 6 mit den Runen für Kette, Geschosse,
+	# Flächen und den Tausch-Runen).
+	assert_eq(hidden.size(), 24)
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Strudel"))
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Durchbohren"))
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Zielsuche"))
@@ -162,4 +164,4 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 17)
+	assert_eq(hidden.size(), 22)
