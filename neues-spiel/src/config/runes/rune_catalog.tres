@@ -299,10 +299,18 @@ description = "Der Stab schießt Feuerbälle: im Dungeon von selbst auf den näc
 accent_color = Color(0.86, 0.36, 0.14, 1)
 ability_id = 0
 
+[sub_resource type="Resource" id="skill_chain_lightning"]
+script = ExtResource("skill")
+id = &"chain_lightning"
+display_name = "Kettenblitz"
+description = "Der Stab schleudert Kettenblitze: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf auf das erste Ziel zwischen dir und dem Mauszeiger. Der Blitz springt zu weiteren Gegnern in der Nähe; findet er im Boss-Kampf keinen, schlägt er erneut im selben Ziel ein."
+accent_color = Color(1, 0.84, 0.28, 1)
+ability_id = 7
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning")])
 support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion")])

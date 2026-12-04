@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ChainLightningConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/chain_lightning_config.gd" id="1_chain"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+
+[sub_resource type="Resource" id="traits_chain_lightning"]
+script = ExtResource("2_traits")
+tags = 192
+lifesteal_coefficient = 1.0
+
+[resource]
+script = ExtResource("1_chain")
+traits = SubResource("traits_chain_lightning")
+display_name = "Kettenblitz"
+description = "Trifft von selbst den nächsten Gegner in Reichweite und springt zu weiteren Gegnern in der Nähe."
+icon = "⚡"
+base_damage_factor = 0.8
+base_cooldown_ms = 900.0
+base_range_px = 520.0
+projectile_speed_px = 0.0
+jump_count = 3
+jump_radius_px = 200.0
+jump_damage_percent = 75.0
+aim_width_px = 24.0
+arena_range_px = 1200.0
+repeat_damage_percent = 30.0
