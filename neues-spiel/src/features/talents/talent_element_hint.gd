@@ -39,13 +39,16 @@ static func describe_other_start_spell(
 	if loadout == null or loadout.skill_rune.id == tree_ability_id:
 		return ""
 	var tree_rune := GameState.game_content.runes.get_skill_rune(tree_ability_id)
+	# Ein Baum ohne eigene Fertigkeits-Rune (später z. B. Feuerwelle) hängt nicht am Start-Zauber.
+	if tree_rune == null:
+		return ""
 	return (
 		ui_config
 		. other_start_spell_format
 		. format(
 			{
 				"skill": loadout.skill_rune.display_name,
-				"ability": tree_rune.display_name if tree_rune != null else String(tree_ability_id),
+				"ability": tree_rune.display_name,
 			}
 		)
 	)

@@ -94,3 +94,13 @@ func test_with_another_spell_in_the_staff_the_talents_say_they_do_not_work() -> 
 	var label := screen.get_node("%DetailElementLabel") as Label
 	assert_true(label.visible)
 	assert_eq(label.text, "Wirkt nicht mit Pulsschlag: nur mit Feuerball im Stab.")
+
+
+# Ein Baum ohne eigene Fertigkeits-Rune (später z. B. Feuerwelle) bekommt den Hinweis nie.
+func test_a_tree_without_a_skill_rune_gets_no_start_spell_hint() -> void:
+	start_game_with(SaveFixture.with_staff(_with_fireball(2000), game_content))
+
+	var ui := MasteryUiConfig.new()
+
+	assert_eq(TalentElementHint.describe_other_start_spell(&"firewave", ui), "")
+	assert_eq(TalentElementHint.describe_other_start_spell(FIREBALL, ui), "", "Feuerball im Stab")

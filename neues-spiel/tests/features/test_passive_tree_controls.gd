@@ -194,6 +194,23 @@ func test_gains_are_green_and_losses_red() -> void:
 	assert_eq(colors["Effektives"], view.ui_config.preview_loss_color)
 
 
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Mit dem Pulsschlag im Stab sagt Scharfschütze, dass nur
+# sein Preis wirkt (der Bonus gilt Geschossen, der Abzug Flächen).
+func test_a_keystone_says_what_of_it_works_with_the_spell_in_the_staff() -> void:
+	var save := SaveFixture.with_staff(_with_kills(100000), game_content)
+	var rune_sets := save.meta_progression.staff_runes.with_set(
+		"test-staff", StaffRuneSet.create(&"pulse")
+	)
+	start_game_with(save.with_meta_progression(save.meta_progression.with_staff_runes(rune_sets)))
+	var view := _open_page().get_view()
+
+	var texts: Array[String] = []
+	for line in view.build_tooltip_lines("keystone:scharfschuetze"):
+		texts.append(line.text)
+
+	assert_has(texts, "Mit Pulsschlag wirkt nur der Preis, nicht der Bonus")
+
+
 # Orientierung
 
 

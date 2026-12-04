@@ -126,18 +126,18 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 @export var fit_part_format: String = "Mit {skill} wirkt nur ein Teil davon"
 ## Hinweis nach dem ersten Sieg über den Boss einer Fertigkeits-Rune; {name} = Name der Rune.
 @export var skill_rune_granted_format: String = (
-	"Neue Fertigkeits-Rune: {name}. Sie liegt im Lager; setz sie im Runen-Fenster in einen "
-	+ "Stab."
+	"Neue Fertigkeits-Rune: {name}. Sie liegt in einer Tasche oder im Lager; setz sie im "
+	+ "Runen-Fenster in einen Stab."
 )
 ## Derselbe Hinweis, wenn kein Platz war; sie kommt beim nächsten Boss-Kampf oder Spielstart.
 @export var skill_rune_waiting_format: String = (
-	"Fertigkeits-Rune {name} wartet: Im Lager ist kein Platz. Mach Platz, dann kommt sie nach dem "
-	+ "nächsten Boss-Kampf oder beim nächsten Spielstart."
+	"Fertigkeits-Rune {name} wartet: In Taschen und Lager ist kein Platz. Mach Platz, dann kommt "
+	+ "sie nach dem nächsten Boss-Kampf oder beim nächsten Spielstart."
 )
 ## Zeile im Regeln-Fenster, woher eine Fertigkeits-Rune kommt; {name} = Rune, {boss} = Boss.
 @export var skill_rune_source_format: String = (
-	"{name}: sicher beim ersten Sieg über {boss}. Wer ihn schon besiegt hat, findet sie im "
-	+ "Lager."
+	"{name}: sicher beim ersten Sieg über {boss}. Wer ihn schon besiegt hat, findet sie in "
+	+ "einer Tasche oder im Lager."
 )
 ## Hinweis an einer Wechsel-Rune hinter einer anderen: Nur die vordere wechselt das Element.
 @export

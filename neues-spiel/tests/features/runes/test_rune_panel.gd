@@ -181,3 +181,23 @@ func test_a_projectile_rune_with_the_chain_lightning_says_it_does_not_work() -> 
 	assert_false(panel.get_support_slots()[1].tooltip_text.contains("Wirkt nicht"))
 	assert_string_starts_with(panel.get_summary_text(), "Kettenblitz: Abklingzeit ")
 	assert_false(panel.get_summary_text().contains("Geschoss"))
+
+
+# Der Stab des Warlocks (Brennglas: bündelt Geschosse) sagt mit dem Kettenblitz unter seiner
+# Eigenschaft, dass sie nicht wirkt; auch nach erneutem Zeigen nur einmal.
+func test_the_focusing_trait_says_once_that_it_does_not_work_with_the_chain_lightning() -> void:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)]
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"chain_lightning")
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	var panel := _build_panel()
+
+	panel.show_staff(STAFF)
+
+	assert_eq(panel.get_trait_text().count("Wirkt nicht mit Kettenblitz"), 1)
