@@ -163,3 +163,24 @@ func test_after_a_blink_the_next_pulse_is_critical() -> void:
 	assert_true(_strike(spell, [] as Array[CombatTarget]).is_empty())
 	assert_true(_strike(spell, targets)[0].damage_roll.is_crit)
 	assert_false(_strike(spell, targets)[0].damage_roll.is_crit)
+
+
+# Siegel und Kristalle des Archivars müssen in einer Reihenfolge getroffen werden; ein Treffer auf
+# ein falsches bestraft. Ein Puls trifft von ihnen nur das nächste, alles andere wie sonst.
+func test_of_seals_and_crystals_a_pulse_hits_only_the_nearest() -> void:
+	var seal_near := CombatTarget.create(
+		5, CircleHitbox.create(Vector2(50.0, 0.0), 20.0), CombatTarget.Kind.SEAL
+	)
+	var seal_far := CombatTarget.create(
+		6, CircleHitbox.create(Vector2(-100.0, 0.0), 20.0), CombatTarget.Kind.SEAL
+	)
+	var crystal := CombatTarget.create(
+		7, CircleHitbox.create(Vector2(0.0, 110.0), 20.0), CombatTarget.Kind.CRYSTAL
+	)
+	var targets: Array[CombatTarget] = [seal_far, crystal, _boss_at(Vector2(0.0, -90.0)), seal_near]
+
+	var struck: Array[int] = []
+	for impact in _strike(_spell(), targets):
+		struck.append(impact.target_index)
+
+	assert_eq(struck, [2, 3] as Array[int])

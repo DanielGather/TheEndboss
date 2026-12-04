@@ -3277,8 +3277,9 @@ dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts b
 **Von Claude Code entschieden (bitte prüfen):**
 
 - **Abstand für den Abfall zum Rand:** vom nächsten Punkt des Ziels (Rand seines Trefferkreises),
-  nicht von seiner Mitte. Ein Gegner oder Boss, der die Figur berührt, nimmt den vollen Schaden; einer,
-  der gerade noch hineinragt, 50 %. Von der Mitte gemessen bekäme ein großer Boss nie den vollen
+  nicht von seiner Mitte. Voller Schaden heißt: Der Trefferkreis des Ziels reicht bis an die Mitte der
+  Figur (ein Gegner, der nur Körper an Körper steht, liegt knapp darunter); wer gerade noch
+  hineinragt, nimmt 50 %. Von der Mitte des Ziels gemessen bekäme ein großer Boss nie den vollen
   Schaden.
 - **Boss-Kampf mit demselben Radius 150** wie im Dungeon (PRD „derselbe Kreis“): Man muss nah an den
   Boss. Ob das gegen Nahkampf-Angriffe der Bosse spielbar ist, zeigt erst der Spieltest; ein eigenes
@@ -3290,6 +3291,10 @@ dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts b
 - **Käfig des Seelenhirten:** Sitzt die Figur darin, trifft der Puls nur die Käfigwand, und nur, wenn
   sie im Radius liegt (der Abstand zur Wand zählt für den Abfall); durch die Wand trifft er nichts.
   Von außen trifft er einen Käfig nie.
+- **Siegel und Kristalle des Archivars** (müssen in einer Reihenfolge getroffen werden, ein falsches
+  setzt zurück bzw. tötet): Ein Puls trifft von ihnen nur das nächste zur Figur. Man stellt sich also
+  neben das richtige. Alle anderen Ziele im Kreis (Boss, Adds, Seelenanker, Glieder des Todesgriffs,
+  Laternen) trifft er wie sonst, ohne Zielen.
 - Ein **leerer Puls** (zum Einschlag niemand mehr im Kreis) verbraucht keinen Wurf des Blinkfeuers;
   die Abklingzeit läuft trotzdem.
 - **Lebensraub-Koeffizient 1** (wie Feuerball und Kettenblitz; die Feuerwelle hat 0,3): Wer
@@ -3304,6 +3309,11 @@ dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts b
 
 **Simulationswerte:** unverändert (Simulation und `PlayerPower` messen weiter den Feuerball, A5).
 
+**Risiken:** Krit-Glut verkürzt Abklingzeiten je kritischem Treffer; ein kritischer Puls zählt
+einmal je Gegner im Kreis, die Verkürzung wächst also mit der Größe der Horde. Lebensraub ebenso
+(Koeffizient 1 je Treffer). Die Pulsschlag-Logik wurde vor ihren Tests geschrieben (nur die Tests des
+Umbaus liefen vorher und nachher); rot gesehen wurden nur zwei Testfehler, keine Logikfehler.
+
 **Prüfpunkte im Spiel:**
 
 1. Dev-Panel → Item-Geber → „[Rune] … Pulsschlag“; im Runen-Fenster die Fertigkeits-Rune aus dem
@@ -3316,7 +3326,10 @@ dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts b
    Mit der Karte „Weite Flammen“ reicht er weiter. Leben und Lebensraub im Nahkampf beobachten.
 3. Boss-Kampf (Übungsziel oder Warlock): linke Maustaste halten – Zahlen gibt es nur, wenn der Boss in
    den Kreis um die Figur ragt; weit weg passiert nichts, der Warlock heilt sich nie. Der Boss brennt
-   (Feuer). Seelenhirte: im Käfig trifft der Puls die Wand nur, wenn sie nah genug ist.
+   (Feuer). Seelenhirte: im Käfig trifft der Puls die Wand nur, wenn sie nah genug ist. Archivar:
+   Siegel und Kristalle trifft der Puls nur einzeln (das nächste) – neben das richtige stellen;
+   Laternen zündet er mit, wenn sie im Kreis sind. Deathknight: Glieder des Todesgriffs im Kreis
+   werden mit getroffen.
 4. Mit einer Frost-/Blitz-Wechsel-Rune wird der Puls Frost bzw. Blitz (Zahlenfarbe).
 
 **Offen für die nächsten Etappen:** Fähigkeitsleiste, `AbilityInfo`, `SkillDamagePanel`, Anzeige

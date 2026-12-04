@@ -7,10 +7,16 @@ extends InstantArenaSpell
 ## bekommt ihn mit dem Faktor seines Abstands (`PulseWave`), alle tragen das Krit-Flag.
 ##
 ## Sitzt die Figur im Käfig des Boss (Knochengefängnis), trifft der Puls nur die Käfigwand, wenn er
-## bis dorthin reicht; durch die Wand trifft er nichts. Abklingzeit, Salve, Blinkfeuer und
-## Seelenernte je Treffer hält `InstantArenaSpell`; der Radius wächst mit dem Wirkungsbereich und
-## den Flächen-Zuschlägen der Runen und Schlüsselknoten (`BossFireballBoost.area_factor`). Zustand
-## eines Kampfs.
+## bis dorthin reicht; durch die Wand trifft er nichts. Von den Zielen, die in einer Reihenfolge
+## getroffen werden müssen (Siegel und Kristalle des Archivars), trifft ein Puls höchstens das
+## nächste: Ein Treffer auf ein falsches bestraft, und zielen lässt sich ein Puls nicht.
+## Abklingzeit, Salve, Blinkfeuer und Seelenernte je Treffer hält `InstantArenaSpell`; der Radius
+## wächst mit dem Wirkungsbereich und den Flächen-Zuschlägen der Runen und Schlüsselknoten
+## (`BossFireballBoost.area_factor`). Zustand eines Kampfs.
+
+## Ziele, die in einer Reihenfolge getroffen werden müssen; ein Puls trifft von ihnen nur das
+## nächste.
+const PUZZLE_KINDS: Array[CombatTarget.Kind] = [CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL]
 
 var _config: PulseConfig
 
@@ -78,7 +84,7 @@ func strike(
 
 
 ## Die Indizes der Ziele im Kreis. Sitzt die Figur in einem Käfig, nur dessen Wand (wenn sie in
-## Reichweite ist); sonst jedes Ziel außer Käfigen.
+## Reichweite ist); sonst jedes Ziel außer Käfigen, von Siegeln und Kristallen nur das nächste.
 static func _find_reached(
 	origin: Vector2, targets: Array[CombatTarget], radius: float
 ) -> Array[int]:
@@ -92,10 +98,19 @@ static func _find_reached(
 		if _gap_to(origin, target) <= radius:
 			reached.append(index)
 		return reached
+	var nearest_puzzle := -1
 	for index in targets.size():
 		var target := targets[index]
-		if target.kind != CombatTarget.Kind.CAGE and _gap_to(origin, target) <= radius:
+		if target.kind == CombatTarget.Kind.CAGE or _gap_to(origin, target) > radius:
+			continue
+		if not PUZZLE_KINDS.has(target.kind):
 			reached.append(index)
+		elif (
+			nearest_puzzle < 0 or _gap_to(origin, target) < _gap_to(origin, targets[nearest_puzzle])
+		):
+			nearest_puzzle = index
+	if nearest_puzzle >= 0:
+		reached.append(nearest_puzzle)
 	return reached
 
 
