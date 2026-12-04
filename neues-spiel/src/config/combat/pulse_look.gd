@@ -67,6 +67,8 @@ extends Resource
 @export var vortex_width_px: float = 4.0
 ## Deckkraft der Striche (über 0, höchstens 1).
 @export var vortex_alpha: float = 0.85
+## Farbe der Striche zwischen Glut (0) und Kern (1), damit sie vor der Welle hell genug sind.
+@export var vortex_core_blend: float = 0.5
 
 @export_group("Licht")
 ## Stärke des kurzen Lichts (`PointLight2D`) bei einem kritischen Puls (mindestens 0; 0 = kein
@@ -116,6 +118,9 @@ func validate() -> Array[String]:
 		var share: float = get(share_name)
 		if not is_finite(share) or share <= 0.0 or share > 1.0:
 			problems.append("%s muss über 0 und höchstens 1 sein (ist %s)." % [share_name, share])
+	problems.append_array(
+		ConfigChecks.find_range_problems("vortex_core_blend", vortex_core_blend, 0.0, 1.0)
+	)
 	for count_name: String in ["ember_count", "trail_ember_count", "vortex_streak_count"]:
 		var count: int = get(count_name)
 		if count < 0:

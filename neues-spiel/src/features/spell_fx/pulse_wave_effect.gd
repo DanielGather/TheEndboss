@@ -258,7 +258,7 @@ func _draw_vortex() -> void:
 	var progress := get_vortex_progress()
 	if progress < 0.0:
 		return
-	var color := _ember_color.lerp(_core_color, 0.5)
+	var color := _ember_color.lerp(_core_color, _look.vortex_core_blend)
 	color.a = _look.vortex_alpha * sin(progress * PI)
 	var twist := deg_to_rad(_look.vortex_twist_deg)
 	for index in _look.vortex_streak_count:

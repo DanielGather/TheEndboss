@@ -51,3 +51,13 @@ func test_broken_values_are_reported() -> void:
 		assert_string_contains(problems, field)
 	broken.edge_damage_percent = 120.0
 	assert_string_contains(" ".join(broken.validate()), "höchstens 100")
+
+
+# Etappe 10: Die Farbe der Strudel-Striche steht in der Config (Regel 8) und wird geprüft.
+func test_the_vortex_colour_blend_is_checked() -> void:
+	var look := PulseLook.new()
+	assert_eq(look.validate(), [] as Array[String])
+
+	look.vortex_core_blend = 1.5
+
+	assert_string_contains(" ".join(look.validate()), "vortex_core_blend")
