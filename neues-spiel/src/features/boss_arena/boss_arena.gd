@@ -367,7 +367,7 @@ func forfeit() -> void:
 	resume()
 	if not _encounter.report_defeat():
 		return
-	_vitals.take_damage(_vitals.hp)
+	_vitals.take_lethal_damage()
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_finish_fight_as_defeat()
 
@@ -445,10 +445,9 @@ func _refresh_stats() -> void:
 	_hp_regen = final_stats.hp_regen.total * _caster.get_regen_heal_factor()
 	_lifesteal = final_stats.lifesteal.total
 	if _vitals == null:
-		_vitals = PlayerVitals.create(final_stats.max_hp.total)
-		return
+		_vitals = PlayerVitals.create(final_stats.max_hp.total, player_combat_config.barrier)
 	var max_hp_before := _vitals.max_hp
-	_vitals.set_max_hp(final_stats.max_hp.total)
+	_vitals.set_maximums(final_stats.max_hp.total, final_stats.barrier.total)
 	# Ändert sich das Leben dabei (ein niedrigeres Maximum begrenzt es), hat sich auch das Maximum
 	# geändert; ein höheres Maximum allein ändert das Leben nicht, die Leiste braucht es trotzdem.
 	if _vitals.max_hp != max_hp_before:

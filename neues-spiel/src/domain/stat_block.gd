@@ -26,6 +26,8 @@ extends Resource
 @export var area_of_effect: float = 0.0
 ## Zustandsstärke: stärkerer Brand, mehr Kälte, stärkerer Schock (0.5 = +50 %).
 @export var status_power: float = 0.0
+## Barriere: Schicht vor dem Leben, die sich von selbst auflädt (Zahl wie das Leben).
+@export var barrier: float = 0.0
 
 
 ## Baut einen vollständigen Block: alle Stats starten bei 0, nur die übergebenen Werte weichen ab
@@ -60,6 +62,8 @@ func get_value(stat_key: Stats.StatKey) -> float:
 			value = area_of_effect
 		Stats.StatKey.STATUS_POWER:
 			value = status_power
+		Stats.StatKey.BARRIER:
+			value = barrier
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 	return value
@@ -87,6 +91,8 @@ func set_value(stat_key: Stats.StatKey, new_value: float) -> void:
 			area_of_effect = new_value
 		Stats.StatKey.STATUS_POWER:
 			status_power = new_value
+		Stats.StatKey.BARRIER:
+			barrier = new_value
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 

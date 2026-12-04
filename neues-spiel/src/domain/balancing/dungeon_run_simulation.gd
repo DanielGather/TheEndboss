@@ -344,9 +344,10 @@ func _refresh_stats() -> void:
 	)
 	_character_stats = _character_stats.with_run_bonuses(_run_bonuses)
 	if _vitals == null:
-		_vitals = PlayerVitals.create(final_stats.max_hp.total)
-	else:
-		_vitals.set_max_hp(final_stats.max_hp.total)
+		_vitals = PlayerVitals.create(
+			final_stats.max_hp.total, _assumptions.player_combat_config.barrier
+		)
+	_vitals.set_maximums(final_stats.max_hp.total, final_stats.barrier.total)
 
 
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten; davor, was der Passivbaum ihr

@@ -28,6 +28,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var area_of_effect: float = 1.0
 ## Zustandsstärke aus Ausrüstung und Rahmen. Beispiel: 1 = voll.
 @export_range(0.0, 1.0, 0.05) var status_power: float = 1.0
+## Barriere aus Ausrüstung und Rahmen. Beispiel: 1 = voll.
+@export_range(0.0, 1.0, 0.05) var barrier: float = 1.0
 
 
 ## Das Gewicht dieses Werts.
@@ -54,6 +56,8 @@ func get_weight(stat_key: Stats.StatKey) -> float:
 			weight = area_of_effect
 		Stats.StatKey.STATUS_POWER:
 			weight = status_power
+		Stats.StatKey.BARRIER:
+			weight = barrier
 	return weight
 
 

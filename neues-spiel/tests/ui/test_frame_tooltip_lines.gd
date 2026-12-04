@@ -51,3 +51,29 @@ func test_an_item_in_a_weite_frame_shows_what_the_frame_gives() -> void:
 			{"frame": "Keilrahmen", "type": "Weite", "stats": "Wirkungsbereich", "percent": "10"}
 		)
 	)
+
+
+# Neu (PRD Barriere, Schwarzglut und Verderben 4.2, Etappe 1): Schutz gibt eine Zahl (+5 Barriere
+# je belegtem Feld), kein Prozent. 4 belegte Felder = 20, volle Fläche (9) = 45 x 1,1 = 49,5.
+func test_a_schutz_frame_names_its_barrier_per_cell_as_a_number() -> void:
+	var shape := (load(WEDGE_PATH) as GridEquipmentItemDef).shape
+
+	var lines := FrameTooltipLines.for_frame(_types.get_type("schutz"), shape, null, _types, _ui)
+
+	assert_eq(lines[2], "Barriere +5 je belegtes Feld der Fläche")
+	assert_eq(lines[3], _ui.tooltip_complete_flat_format.format({"percent": "10"}))
+
+
+func test_an_item_in_a_schutz_frame_shows_the_barrier_of_the_frame() -> void:
+	var status := FrameStatus.create("frame-1", 9, _types.get_type("schutz"))
+	status.filled_count = 4
+
+	var line := FrameTooltipLines.for_item_in_frame("Keilrahmen", status, _types, _ui)
+
+	assert_eq(line, "Keilrahmen (Schutz): Barriere +20")
+	status.filled_count = 9
+	status.is_complete = true
+	assert_eq(
+		FrameTooltipLines.for_item_in_frame("Keilrahmen", status, _types, _ui),
+		"Keilrahmen (Schutz): Barriere +49,5 (voll)"
+	)

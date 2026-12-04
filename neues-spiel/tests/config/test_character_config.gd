@@ -25,6 +25,7 @@ func _build_valid_config() -> CharacterConfig:
 	config.cooldown_reduction = _build_range(0.0, 0.0, 0.4)
 	config.area_of_effect = _build_range(0.0, 0.0, 2.0)
 	config.status_power = _build_range(0.0, 0.0, 2.0)
+	config.barrier = _build_range(0.0, 0.0, INF)
 	return config
 
 
@@ -49,6 +50,7 @@ func test_get_range_returns_the_range_of_each_stat() -> void:
 	assert_same(config.get_range(Stats.StatKey.COOLDOWN_REDUCTION), config.cooldown_reduction)
 	assert_same(config.get_range(Stats.StatKey.AREA_OF_EFFECT), config.area_of_effect)
 	assert_same(config.get_range(Stats.StatKey.STATUS_POWER), config.status_power)
+	assert_same(config.get_range(Stats.StatKey.BARRIER), config.barrier)
 
 
 func test_complete_config_is_valid() -> void:
@@ -103,3 +105,5 @@ func test_character_config_has_the_values_of_the_reference_project() -> void:
 	# Neu (PRD Elemente und Zustände 8.3): Wirkungsbereich und Zustandsstärke 0 bis 200 %.
 	_assert_range(config.area_of_effect, 0.0, 0.0, 2.0)
 	_assert_range(config.status_power, 0.0, 0.0, 2.0)
+	# Neu (PRD Barriere, Schwarzglut und Verderben 4.1): Barriere ab 0, ohne Obergrenze.
+	_assert_range(config.barrier, 0.0, 0.0, INF)

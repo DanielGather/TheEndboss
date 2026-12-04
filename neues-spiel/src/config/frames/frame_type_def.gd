@@ -28,6 +28,12 @@ func is_flat() -> bool:
 	return flat_bonus_per_cell > 0.0
 
 
+## Ist sein fester Bonus eine Zahl (Barriere) statt eines Anteils (Wirkungsbereich)? Dann zeigen
+## die Texte "+5" statt "+5 %".
+func is_flat_number() -> bool:
+	return is_flat() and Stats.get_definition(stats[0]).format != Stats.StatFormat.PERCENT
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []

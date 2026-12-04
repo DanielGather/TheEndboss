@@ -60,6 +60,9 @@ extends Resource
 ## Wirkung eines Typs mit festem Bonus je Feld; `{stats}` seine Werte, `{percent}` der Bonus
 ## je Feld.
 @export var info_type_flat_format: String = "{stats} +{percent} % je belegtes Feld"
+## Wie `info_type_flat_format` für Typen, deren Wert eine Zahl ist (Schutz: Barriere); `{amount}`
+## der Bonus je Feld.
+@export var info_type_flat_number_format: String = "{stats} +{amount} je belegtes Feld"
 ## Trennt die Namen zweier Werte eines Typs in diesen Texten.
 @export var info_stats_joiner: String = " und "
 
@@ -117,6 +120,7 @@ func validate() -> Array[String]:
 		"info_type_name_format": info_type_name_format,
 		"info_type_bonus_format": info_type_bonus_format,
 		"info_type_flat_format": info_type_flat_format,
+		"info_type_flat_number_format": info_type_flat_number_format,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():

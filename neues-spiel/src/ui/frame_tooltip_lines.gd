@@ -22,11 +22,20 @@ static func for_frame(
 		bonus_format = ui_config.tooltip_type_flat_format
 		complete_format = ui_config.tooltip_complete_flat_format
 		bonus = type_def.flat_bonus_per_cell
+	if type_def.is_flat_number():
+		bonus_format = ui_config.tooltip_type_number_format
 	var lines: Array[String] = [
 		ui_config.tooltip_type_format.format({"type": type_def.display_name}),
 		ui_config.tooltip_bonus_cells_format % shape.get_bonus_cells().size(),
-		bonus_format.format(
-			{"stats": describe_stats(type_def, ui_config), "percent": _format_percent(bonus)}
+		(
+			bonus_format
+			. format(
+				{
+					"stats": describe_stats(type_def, ui_config),
+					"percent": _format_percent(bonus),
+					"amount": UpgradeStrengthTexts.format_number(bonus),
+				}
+			)
 		),
 		complete_format.format({"percent": _format_percent(type_config.complete_bonus)}),
 	]
@@ -52,6 +61,10 @@ static func for_item_in_frame(
 		percent = type_config.get_flat_bonus(
 			status.type_def, status.filled_count, status.is_complete
 		)
+	if status.type_def.is_flat_number():
+		format = ui_config.tooltip_in_frame_number_format
+		if status.is_complete:
+			format = ui_config.tooltip_in_frame_number_complete_format
 	return (
 		format
 		. format(
@@ -60,6 +73,7 @@ static func for_item_in_frame(
 				"type": status.type_def.display_name,
 				"stats": describe_stats(status.type_def, ui_config),
 				"percent": _format_percent(percent),
+				"amount": UpgradeStrengthTexts.format_number(percent),
 			}
 		)
 	)

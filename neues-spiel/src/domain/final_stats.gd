@@ -14,6 +14,7 @@ var lifesteal: StatBreakdown = StatBreakdown.new()
 var cooldown_reduction: StatBreakdown = StatBreakdown.new()
 var area_of_effect: StatBreakdown = StatBreakdown.new()
 var status_power: StatBreakdown = StatBreakdown.new()
+var barrier: StatBreakdown = StatBreakdown.new()
 
 
 func get_breakdown(stat_key: Stats.StatKey) -> StatBreakdown:
@@ -39,6 +40,8 @@ func get_breakdown(stat_key: Stats.StatKey) -> StatBreakdown:
 			breakdown = area_of_effect
 		Stats.StatKey.STATUS_POWER:
 			breakdown = status_power
+		Stats.StatKey.BARRIER:
+			breakdown = barrier
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 	return breakdown
@@ -66,5 +69,7 @@ func set_breakdown(stat_key: Stats.StatKey, new_breakdown: StatBreakdown) -> voi
 			area_of_effect = new_breakdown
 		Stats.StatKey.STATUS_POWER:
 			status_power = new_breakdown
+		Stats.StatKey.BARRIER:
+			barrier = new_breakdown
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)

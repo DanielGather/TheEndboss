@@ -19,6 +19,7 @@ func _build_valid_config() -> PlayerCombatConfig:
 	var config := PlayerCombatConfig.new()
 	config.health_bar = HealthBarConfig.new()
 	config.boss_fight_health_bar = HealthBarConfig.new()
+	config.barrier = BarrierConfig.new()
 	return config
 
 
@@ -153,3 +154,15 @@ func test_a_missing_boss_fight_bar_is_reported() -> void:
 	config.boss_fight_health_bar = null
 
 	assert_string_contains(" ".join(config.validate()), "boss_fight_health_bar fehlt")
+
+
+# Neu (PRD Barriere, Schwarzglut und Verderben 4.1): Die Barriere gilt in beiden Kampfarten; ihre
+# Werte hängen an dieser Config, weil Dungeon und Arena sie beide haben.
+func test_a_missing_or_broken_barrier_is_reported() -> void:
+	var missing := _build_valid_config()
+	missing.barrier = null
+	var broken := _build_valid_config()
+	broken.barrier.recharge_per_s_percent = 0.0
+
+	assert_string_contains(" ".join(missing.validate()), "barrier fehlt")
+	assert_string_contains(" ".join(broken.validate()), "barrier: recharge_per_s_percent")

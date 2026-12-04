@@ -23,7 +23,7 @@ func test_there_is_one_definition_per_stat_key_in_declaration_order() -> void:
 	var definitions := Stats.get_definitions()
 	var stat_keys := Stats.StatKey.values()
 
-	assert_eq(stat_keys.size(), 10)
+	assert_eq(stat_keys.size(), 11)
 	assert_eq(definitions.size(), stat_keys.size())
 	for index in stat_keys.size():
 		assert_eq(definitions[index].key, stat_keys[index])
@@ -112,6 +112,19 @@ func test_area_of_effect_and_status_power_are_appended_as_percent_values() -> vo
 		"Verstärkt Brand, Unterkühlung und Schock.",
 		"✺",
 		Stats.StatFormat.PERCENT
+	)
+
+
+# Neu (PRD Barriere, Schwarzglut und Verderben 4.1, Etappe 1): die Barriere als Zahl, am Ende
+# angehängt (frame_types.tres speichert die Werte als Zahl).
+func test_barrier_is_appended_as_a_number() -> void:
+	assert_eq(Stats.StatKey.BARRIER, 10)
+	_assert_definition(
+		Stats.StatKey.BARRIER,
+		"Barriere",
+		"Fängt Schaden vor dem Leben ab und lädt sich nach kurzer Zeit ohne Treffer wieder auf.",
+		"◈",
+		Stats.StatFormat.NUMBER
 	)
 
 

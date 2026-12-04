@@ -62,3 +62,28 @@ func test_the_simulation_may_dodge_mechanics_but_no_damage_check() -> void:
 	dodging.lets_through = true
 	assert_true(_percent().passes(dodging))
 	assert_true(_percent().passes(null), "im Spiel trifft er immer")
+
+
+# Neu (PRD Barriere, Schwarzglut und Verderben 4.1, Etappe 1): Ein Treffer "Anteil des maximalen
+# Lebens" trifft zuerst die Barriere (40 % von 200 = 80, Barriere 50, Rest 30 aufs Leben); ein
+# tödlicher Treffer und der Schadens-Check der Wut gehen an ihr vorbei.
+func test_a_percent_hit_hits_the_barrier_first() -> void:
+	vitals.set_maximums(200.0, 50.0)
+
+	assert_true(_percent().apply_to(vitals))
+
+	assert_eq(vitals.barrier, 0.0)
+	assert_eq(vitals.hp, 170.0)
+
+
+func test_a_lethal_hit_and_the_damage_check_ignore_the_barrier() -> void:
+	for hit: MechanicHit in [
+		MechanicHit.lethal(CombatMechanic.Kind.ARCHIVIST_BOLT), MechanicHit.damage_check()
+	]:
+		var shielded := PlayerVitals.create(200.0)
+		shielded.set_maximums(200.0, 500.0)
+
+		assert_true(hit.apply_to(shielded))
+
+		assert_false(shielded.is_alive())
+		assert_eq(shielded.barrier, 500.0)

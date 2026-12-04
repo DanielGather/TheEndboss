@@ -24,6 +24,8 @@ extends Resource
 @export var area_of_effect: StatRange
 ## Zustandsstärke (0.5 = +50 % auf Brand, Kälte und Schock): Basiswert und Grenzen.
 @export var status_power: StatRange
+## Barriere (Zahl wie das Leben, PRD Barriere 4.1): Basiswert und Grenzen.
+@export var barrier: StatRange
 
 
 func get_range(stat_key: Stats.StatKey) -> StatRange:
@@ -49,6 +51,8 @@ func get_range(stat_key: Stats.StatKey) -> StatRange:
 			stat_range = area_of_effect
 		Stats.StatKey.STATUS_POWER:
 			stat_range = status_power
+		Stats.StatKey.BARRIER:
+			stat_range = barrier
 		_:
 			assert(false, "Unbekannter StatKey: %d" % stat_key)
 	return stat_range

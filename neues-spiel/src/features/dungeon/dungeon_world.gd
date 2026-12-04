@@ -475,10 +475,9 @@ func _refresh_stats() -> void:
 	run_stats_changed.emit(_ability_character_stats, _run_bonuses)
 	var max_hp := maxf(1.0, final_stats.max_hp.total * _run_modifiers.max_hp_mult)
 	if _vitals == null:
-		_vitals = PlayerVitals.create(max_hp)
+		_vitals = PlayerVitals.create(max_hp, player_combat_config.barrier)
 		_vitals.debuffs.max_reduction = _run_modifiers.max_healing_reduction
-	else:
-		_vitals.set_max_hp(max_hp)
+	_vitals.set_maximums(max_hp, final_stats.barrier.total)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_refresh_ability_list()
 

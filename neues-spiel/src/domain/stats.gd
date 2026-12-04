@@ -16,6 +16,7 @@ enum StatKey {
 	COOLDOWN_REDUCTION,
 	AREA_OF_EFFECT,
 	STATUS_POWER,
+	BARRIER,
 }
 
 ## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %).
@@ -150,6 +151,16 @@ static func _build_definitions() -> Array[StatDefinition]:
 			"Verstärkt Brand, Unterkühlung und Schock.",
 			"✺",
 			StatFormat.PERCENT
+		),
+		(
+			StatDefinition
+			. create(
+				StatKey.BARRIER,
+				"Barriere",
+				"Fängt Schaden vor dem Leben ab und lädt sich nach kurzer Zeit ohne Treffer wieder auf.",
+				"◈",
+				StatFormat.NUMBER
+			)
 		),
 	]
 	return definitions

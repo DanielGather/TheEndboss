@@ -57,3 +57,14 @@ func test_the_area_reaches_the_radius_of_the_fire_wave_in_the_dungeon() -> void:
 
 	var expected_factor := 1.0 + 4.0 * _per_cell("weite")
 	assert_almost_eq(stats.radius_px, config.radius_px * expected_factor, CLOSE_ENOUGH)
+
+
+# Neu (PRD Barriere, Schwarzglut und Verderben 4.2, Etappe 1): Schutz gibt je belegtem Feld Barriere
+# (4 Felder = 4 x flat_bonus_per_cell), auch nach der Gewichtung des Dungeons (Gewicht 1).
+func test_schutz_gives_barrier_per_filled_cell_also_in_the_dungeon() -> void:
+	var final_stats := _final_stats("schutz")
+	var dungeon_stats := DungeonStatCalc.compute_dungeon_stats(final_stats, _game_content)
+
+	assert_almost_eq(final_stats.barrier.total, 4.0 * _per_cell("schutz"), CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.barrier.frame_bonus, 4.0 * _per_cell("schutz"), CLOSE_ENOUGH)
+	assert_almost_eq(dungeon_stats.barrier.total, 4.0 * _per_cell("schutz"), CLOSE_ENOUGH)

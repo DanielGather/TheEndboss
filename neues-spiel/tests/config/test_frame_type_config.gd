@@ -25,15 +25,15 @@ func _config(types: Array[FrameTypeDef]) -> FrameTypeConfig:
 	return config
 
 
-func test_the_real_config_is_valid_and_has_the_15_types() -> void:
+func test_the_real_config_is_valid_and_has_the_16_types() -> void:
 	var config := load(CONFIG_PATH) as FrameTypeConfig
 
 	assert_eq(config.validate(), [] as Array[String])
-	assert_eq(config.types.size(), 15)
+	assert_eq(config.types.size(), 16)
 	var single := config.types.filter(
 		func(type_def: FrameTypeDef) -> bool: return type_def.stats.size() == 1
 	)
-	assert_eq(single.size(), 10, "ein Wert")
+	assert_eq(single.size(), 11, "ein Wert")
 	assert_eq(
 		config.get_type("krit").stats,
 		[Stats.StatKey.CRIT_CHANCE, Stats.StatKey.CRIT_DAMAGE] as Array[Stats.StatKey]
@@ -60,6 +60,20 @@ func test_weite_and_nachwirkung_give_area_and_status_power_per_cell() -> void:
 	for old_type: FrameTypeDef in config.types.slice(0, 13):
 		assert_true(old_type.in_fixed_roll, old_type.id)
 		assert_false(old_type.is_flat(), old_type.id)
+
+
+# PRD Barriere, Schwarzglut und Verderben 4.2: Schutz gibt Barriere je belegtem Feld wie Weite und
+# Nachwirkung (Gewicht 10, nicht im festen Wurf alter Rahmen); Startwert von Claude Code: 5 je Feld.
+func test_schutz_gives_barrier_per_cell() -> void:
+	var config := load(CONFIG_PATH) as FrameTypeConfig
+	var schutz := config.get_type("schutz")
+
+	assert_eq(schutz.display_name, "Schutz")
+	assert_eq(schutz.stats, [Stats.StatKey.BARRIER] as Array[Stats.StatKey])
+	assert_almost_eq(schutz.flat_bonus_per_cell, 5.0, 0.00001)
+	assert_true(schutz.is_flat())
+	assert_false(schutz.in_fixed_roll)
+	assert_eq(schutz.weight, config.get_type("leben").weight)
 
 
 func test_the_flat_bonus_counts_filled_cells_and_the_full_area() -> void:

@@ -51,7 +51,10 @@ static func create(
 	fight._rng.seed = run_seed
 	fight._stats = fighter.final_stats
 	fight._fireball_stats = SpellCombatStats.from_final_stats(fighter.final_stats)
-	fight._vitals = PlayerVitals.create(fighter.final_stats.max_hp.total)
+	fight._vitals = PlayerVitals.create(
+		fighter.final_stats.max_hp.total, assumptions.player_combat_config.barrier
+	)
+	fight._vitals.set_maximums(fighter.final_stats.max_hp.total, fighter.final_stats.barrier.total)
 	fight._volley = BossFireballVolley.create(assumptions.fireball_config)
 	fight._volley.boost = BossFireballBoost.from_effects(
 		fighter.get_boss_effects(), fighter.upgrade_limits, fighter.final_stats.area_of_effect.total

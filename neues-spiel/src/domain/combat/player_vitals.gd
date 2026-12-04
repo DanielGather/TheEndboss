@@ -7,6 +7,12 @@ extends RefCounted
 ## längeres Fenster wird nie verkürzt). Nichts heilt über `max_hp` hinaus und nichts heilt eine
 ## tote Figur (0 Leben).
 ##
+## Die Barriere (PRD Barriere, Schwarzglut und Verderben 4.1) liegt vor dem Leben: Schaden trifft
+## zuerst sie, der Rest das Leben. Nach `recharge_delay_ms` ohne erlittenen Schaden lädt sie sich
+## mit `recharge_per_s_percent` der vollen Barriere je Sekunde auf (`BarrierConfig`); jeder Treffer
+## setzt die Wartezeit neu. Heilung füllt nur das Leben, Heilungsreduktion betrifft sie nicht, ein
+## tödlicher Treffer geht an ihr vorbei.
+##
 ## Das Objekt hat Zustand und wird verändert; der Spielstand ändert sich dadurch nie (das Leben
 ## gehört dem Lauf). Tod und Ergebnis des Kampfes entscheidet `BossEncounter` (Phase 7d).
 
@@ -24,17 +30,28 @@ var max_hp: float
 ## Das aktuelle Leben, 0 bis `max_hp`.
 var hp: float
 
+## Die volle Barriere (`barrier` der Endwerte); 0 = keine.
+var max_barrier: float = 0.0
+## Die aktuelle Barriere, 0 bis `max_barrier`.
+var barrier: float = 0.0
+
 ## Die aktiven Heilungsreduktionen (Geisterbrand); jede Heilung außer einer Belohnung fragt sie.
 var debuffs: PlayerDebuffs = PlayerDebuffs.new()
 
 var _invulnerability_remaining_ms: float = 0.0
+## Wie sich die Barriere auflädt; `null` = gar nicht.
+var _barrier_config: BarrierConfig = null
+## Wie lange die Barriere noch wartet, bis sie sich auflädt (Millisekunden).
+var _barrier_delay_remaining_ms: float = 0.0
 
 
-static func create(full_hp: float) -> PlayerVitals:
+## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`).
+static func create(full_hp: float, barrier_config: BarrierConfig = null) -> PlayerVitals:
 	assert(full_hp > 0.0, "Das Leben der Figur ist größer als 0: %f" % full_hp)
 	var vitals := PlayerVitals.new()
 	vitals.max_hp = full_hp
 	vitals.hp = full_hp
+	vitals._barrier_config = barrier_config
 	return vitals
 
 
@@ -48,9 +65,23 @@ func get_hp_fraction() -> float:
 	return hp / max_hp
 
 
-## Schaden an der Figur: Das Leben sinkt, höchstens bis 0 (`applyDamageToPlayer`).
+## Schaden an der Figur (`applyDamageToPlayer`): zuerst die Barriere, der Rest das Leben, höchstens
+## bis 0. Jeder Treffer startet die Wartezeit der Barriere neu, auch einer, den sie ganz schluckt.
 func take_damage(amount: float) -> void:
-	hp = maxf(0.0, hp - amount)
+	if amount <= 0.0:
+		return
+	_barrier_delay_remaining_ms = (
+		_barrier_config.recharge_delay_ms if _barrier_config != null else 0.0
+	)
+	var absorbed := minf(barrier, amount)
+	barrier -= absorbed
+	hp = maxf(0.0, hp - (amount - absorbed))
+
+
+## Ein tödlicher Treffer (Boss-Mechanik, Schadens-Check der Wut, Aufgeben): Das Leben fällt auf 0,
+## an der Barriere vorbei (PRD Barriere 4.1).
+func take_lethal_damage() -> void:
+	hp = 0.0
 
 
 ## Ein neues maximales Leben (die Endwerte haben sich geändert, `GameState.stats_changed`): Ein
@@ -59,6 +90,16 @@ func set_max_hp(new_max_hp: float) -> void:
 	assert(new_max_hp > 0.0, "Das Leben der Figur ist größer als 0: %f" % new_max_hp)
 	max_hp = new_max_hp
 	hp = minf(hp, max_hp)
+
+
+## Neue Endwerte für Leben und Barriere: Das Leben wie `set_max_hp`. Steigt die volle Barriere,
+## kommt der Zuwachs sofort dazu (eine neue Figur beginnt so mit voller Barriere); sinkt sie, wird
+## die Barriere darauf begrenzt.
+func set_maximums(new_max_hp: float, new_max_barrier: float) -> void:
+	set_max_hp(new_max_hp)
+	var gained := maxf(0.0, new_max_barrier - max_barrier)
+	max_barrier = maxf(0.0, new_max_barrier)
+	barrier = clampf(barrier + gained, 0.0, max_barrier)
 
 
 ## Die einzige Stelle, an der die Figur Leben zurückbekommt (PRD Fähigkeiten-Upgrades 10.3):
@@ -123,6 +164,7 @@ func get_invulnerability_remaining_ms() -> float:
 func tick(delta_ms: float) -> void:
 	_invulnerability_remaining_ms = maxf(0.0, _invulnerability_remaining_ms - delta_ms)
 	debuffs.tick(delta_ms)
+	_recharge_barrier(delta_ms)
 
 
 ## Flackert die Figur gerade aus (`isBlinkedOut` in `updateInvulnerability`)? Während der
@@ -132,3 +174,14 @@ func is_flickering_out(period_ms: float) -> bool:
 	if not is_invulnerable():
 		return false
 	return floori(_invulnerability_remaining_ms / period_ms) % 2 == 0
+
+
+## Lädt die Barriere auf, sobald die Wartezeit vorbei ist; ein Frame über das Ende der Wartezeit
+## lädt nur den Rest. Eine tote Figur lädt nicht.
+func _recharge_barrier(delta_ms: float) -> void:
+	var recharge_ms := maxf(0.0, delta_ms - _barrier_delay_remaining_ms)
+	_barrier_delay_remaining_ms = maxf(0.0, _barrier_delay_remaining_ms - delta_ms)
+	if _barrier_config == null or recharge_ms <= 0.0 or hp <= 0.0:
+		return
+	var per_ms := max_barrier * _barrier_config.recharge_per_s_percent / 100.0 / 1000.0
+	barrier = minf(max_barrier, barrier + per_ms * recharge_ms)

@@ -33,6 +33,11 @@ extends Resource
 ## Vorbild in der Referenz); der Dungeon nimmt weiter `health_bar`.
 @export var boss_fight_health_bar: HealthBarConfig
 
+@export_group("Barriere")
+## Wie sich die Barriere der Figur auflädt (PRD Barriere, Schwarzglut und Verderben 4.1), im Dungeon
+## und im Boss-Kampf; ihre Größe kommt aus dem Charakterwert `barrier`.
+@export var barrier: BarrierConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -76,4 +81,9 @@ func validate() -> Array[String]:
 	else:
 		for problem in boss_fight_health_bar.validate():
 			problems.append("boss_fight_health_bar: %s" % problem)
+	if barrier == null:
+		problems.append("barrier fehlt.")
+	else:
+		for problem in barrier.validate():
+			problems.append("barrier: %s" % problem)
 	return problems

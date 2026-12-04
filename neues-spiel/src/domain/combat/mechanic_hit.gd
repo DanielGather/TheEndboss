@@ -55,12 +55,16 @@ func passes(hit_filter: PlayerHitFilter) -> bool:
 
 
 ## Zieht der Figur das Leben ab. `false`, wenn sie tot ist oder ihre Unverwundbarkeit schützt.
+## Ein Anteil des Lebens trifft zuerst die Barriere, ein tödlicher Treffer geht an ihr vorbei.
 func apply_to(vitals: PlayerVitals) -> bool:
 	if not vitals.is_alive():
 		return false
 	if vitals.is_invulnerable() and not ignores_invulnerability:
 		return false
-	vitals.take_damage(vitals.hp if kind == Kind.LETHAL else vitals.max_hp * percent_of_max_hp)
+	if kind == Kind.LETHAL:
+		vitals.take_lethal_damage()
+	else:
+		vitals.take_damage(vitals.max_hp * percent_of_max_hp)
 	vitals.grant_invulnerability(invulnerability_after_ms)
 	return true
 
