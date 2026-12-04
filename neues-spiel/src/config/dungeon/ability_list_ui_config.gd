@@ -24,6 +24,8 @@ extends Resource
 @export var chain_lightning: AbilityDisplay
 ## Der Pulsschlag (Start-Zauber, PRD Kettenblitz/Pulsschlag 5.2).
 @export var pulse: AbilityDisplay
+## Die Frostlanze (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.1).
+@export var frost_lance: AbilityDisplay
 
 @export_group("Begriffe")
 ## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
@@ -95,6 +97,7 @@ func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 		DungeonAbility.Id.WORLD_BLAZE: world_blaze,
 		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning,
 		DungeonAbility.Id.PULSE: pulse,
+		DungeonAbility.Id.FROST_LANCE: frost_lance,
 	}
 	return displays.get(ability_id, meteor_shower)
 
@@ -194,6 +197,7 @@ func validate() -> Array[String]:
 		"world_blaze": world_blaze,
 		"chain_lightning": chain_lightning,
 		"pulse": pulse,
+		"frost_lance": frost_lance,
 	}
 	for display_name in displays:
 		var display := displays[display_name]

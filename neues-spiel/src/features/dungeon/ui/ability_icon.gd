@@ -44,6 +44,8 @@ func _draw() -> void:
 			_draw_chain_lightning(edge)
 		DungeonAbility.Id.PULSE:
 			_draw_pulse(edge)
+		DungeonAbility.Id.FROST_LANCE:
+			_draw_frost_lance(edge)
 
 
 ## Ein gezackter Blitz von oben links nach unten rechts, an seinen Enden zwei getroffene Punkte.
@@ -62,6 +64,18 @@ func _draw_chain_lightning(edge: float) -> void:
 	draw_polyline(bolt, _color.lightened(0.6), 0.04 * edge, true)
 	for end_point: Vector2 in [bolt[0], bolt[bolt.size() - 1]]:
 		draw_circle(end_point, 0.09 * edge, _color.lightened(0.3))
+
+
+## Eine schräge Eisspitze von unten links nach oben rechts mit kurzem Schaft und zwei Splittern.
+func _draw_frost_lance(edge: float) -> void:
+	var tip := Vector2(0.86, 0.14) * edge
+	var head := PackedVector2Array(
+		[tip, Vector2(0.5, 0.36) * edge, Vector2(0.58, 0.44) * edge, Vector2(0.64, 0.5) * edge]
+	)
+	draw_line(Vector2(0.14, 0.86) * edge, Vector2(0.58, 0.42) * edge, _color, 0.08 * edge, true)
+	draw_colored_polygon(head, _color.lightened(0.4))
+	for shard: Vector2 in [Vector2(0.24, 0.6), Vector2(0.4, 0.78)]:
+		draw_circle(shard * edge, 0.05 * edge, _color.lightened(0.6))
 
 
 ## Ein heller Kern mit zwei Wellen: der Puls um die Figur, innen kräftig, außen schwach.

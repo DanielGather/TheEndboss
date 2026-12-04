@@ -31,6 +31,15 @@ extends RefCounted
 ## Regeln der Figur (PRD Berufungen und Passivbaum 4.2–4.4, `ArenaRuleEffects`, ab `attach_player`):
 ## mehr Schaden nach Leben und Ziel auf jeden Treffer, stärkere Zustände, Sturmfront, Feuertod und
 ## Donnerschlag; deren Schaden kommt mit den Brand-Takten zurück.
+##
+## Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1, aus `BossFireballBoost`): Ihre Treffer füllen
+## die Frostleiste mehrfach. Trifft sie direkt (`note_direct_hit`, der `hit_registered` des
+## Zaubernden) ein Ziel, das schon vor dem Treffer spröde war, zerspringt Eis: Die Scherben
+## (`FrostShatter`) kommen im nächsten Bild mit den Brand-Takten zurück, mit dem Faktor von Spröde,
+## und schlagen Eissplitter heraus.
+
+## Kein Ziel (für den direkten Treffer, der noch auf seine Meldung wartet).
+const NO_TARGET: int = -1000000
 
 var _conditions: BossConditions = BossConditions.create(null)
 var _config: StatusEffectConfig = null
@@ -69,6 +78,16 @@ var _elements: ElementConfig = null
 var _highlights: ElementHighlightPool = null
 ## Die Zustände des Bosses im letzten Bild (für Töne und das Zerspringen).
 var _boss_snapshot: ConditionSnapshot = null
+## Frostlanze: Faktor auf die Frostleiste, Anteil und Umkreis des Zersplitterns (0 = keins).
+var _chill_factor: float = 1.0
+var _shatter_share: float = 0.0
+var _shatter_radius_px: float = 0.0
+## Das Ziel des letzten Treffers des Zaubers und ob es davor spröde war, bis seine Meldung als
+## direkter Treffer kommt (`note_direct_hit`).
+var _last_hit_id: int = NO_TARGET
+var _was_last_hit_brittle: bool = false
+## Zersplittern, das im nächsten Bild trifft: am Ziel `target_id` mit `damage` je Scherbe.
+var _pending_shatters: Array[BossConditions.BurnTick] = []
 
 
 ## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
@@ -89,6 +108,9 @@ static func create(
 	arena_conditions._fireball_status_bonus = boost.status_power_bonus
 	arena_conditions._corruption = boost.corruption_shape
 	arena_conditions._status_power = status_power
+	arena_conditions._chill_factor = boost.chill_factor
+	arena_conditions._shatter_share = boost.shatter_share
+	arena_conditions._shatter_radius_px = boost.shatter_radius_px
 	arena_conditions._boss = boss
 	arena_conditions._practice_target = practice_target
 	arena_conditions._install_frost_bar()
@@ -100,10 +122,11 @@ static func create(
 
 
 ## Für die Arena: die Config aus dem Dungeon-Inhalt (`status_effects`), die Zustandsstärke aus den
-## Endwerten.
+## Endwerten, die Features des Zaubers von `caster`; seine direkten Treffer melden sich hier.
 static func for_arena(
-	boost: BossFireballBoost, boss: BossCharacter, practice_target: PracticeTarget
+	caster: PlayerSpellcaster, boss: BossCharacter, practice_target: PracticeTarget
 ) -> BossArenaConditions:
+	var boost := caster.get_boost()
 	var content := GameState.game_content
 	var config: StatusEffectConfig = null
 	var elements: ElementConfig = null
@@ -111,7 +134,9 @@ static func for_arena(
 		config = content.dungeon.status_effects
 		elements = content.element_config
 	var status_power := GameState.get_final_stats().status_power.total
-	return create(config, boost, status_power, boss, practice_target, elements)
+	var arena_conditions := create(config, boost, status_power, boss, practice_target, elements)
+	caster.hit_registered.connect(arena_conditions.note_direct_hit)
+	return arena_conditions
 
 
 ## Ab jetzt gelten das Leben und die Regeln dieser Figur (`ArenaRuleEffects`); `player` ist die
@@ -163,7 +188,11 @@ func register_hit(
 		return
 	var power := _status_power + _fireball_status_bonus + extra_power
 	var duration := _corruption.condition_duration_factor
-	_conditions.apply(target_id, _fireball_element, power, roll.damage, max_hp, duration)
+	_conditions.apply(
+		target_id, _fireball_element, power, roll.damage, max_hp, duration, _chill_factor
+	)
+	_last_hit_id = target_id
+	_was_last_hit_brittle = _is_brittle_hit
 	var foreign := _corruption.get_foreign_imprints(_fireball_element)
 	var elements: Array[Element.Kind] = [_fireball_element]
 	for element: Element.Kind in foreign:
@@ -175,6 +204,21 @@ func register_hit(
 	if roll.is_crit and vitals != null and _corruption.has_kill_rewards():
 		_rewards.trigger(_corruption, _clock_ms)
 		_rewards.pay_out(vitals, _get_healing_multiplier())
+
+
+## Ein direkter Treffer des Zaubers ist gemeldet (nach `register_hit` desselben Treffers): Trifft
+## die Frostlanze ein Ziel, das davor spröde war, zerspringt Eis um es (Anteil des Wurfs `roll`).
+## Effekt-Treffer (Explosion, Zwilling) und abgewehrte Treffer melden sich nicht.
+func note_direct_hit(_at: Vector2, roll: DamageRoll, target_id: int) -> void:
+	if target_id != _last_hit_id:
+		return
+	_last_hit_id = NO_TARGET
+	if not _was_last_hit_brittle or _shatter_share <= 0.0:
+		return
+	var shatter := BossConditions.BurnTick.new()
+	shatter.target_id = target_id
+	shatter.damage = roll.damage * _shatter_share
+	_pending_shatters.append(shatter)
 
 
 ## Ein Frame des laufenden Kampfs: Zustände laufen, die fälligen Brand-Takte an Zielen, die es noch
@@ -200,6 +244,9 @@ func advance(
 	var due: Array[BossConditions.BurnTick] = []
 	var all_ticks := _conditions.advance(delta_ms)
 	all_ticks.append_array(_rule_effects.take_ticks())
+	all_ticks.append_array(_take_shatter_ticks(targets, tops))
+	# Eine Meldung kommt im selben Bild wie ihr Treffer; was bis jetzt nicht kam, war keiner.
+	_last_hit_id = NO_TARGET
 	_show_rule_highlights()
 	for ground_tick in ground_ticks:
 		ground_tick.damage *= _conditions.get_hit_factor(ground_tick.target_id, false)
@@ -272,6 +319,27 @@ func _show_hit_highlights(at: Vector2) -> void:
 		pool.play(Element.Kind.LIGHTNING, at, at)
 	if _is_brittle_hit:
 		pool.play(Element.Kind.FROST, at, at, true)
+
+
+## Die Scherben des Zersplitterns an den Zielen im Umkreis, mit dem Faktor von Spröde; an jedem
+## springt Eis ab.
+func _take_shatter_ticks(
+	targets: Array[CombatTarget], tops: Dictionary[int, Vector2]
+) -> Array[BossConditions.BurnTick]:
+	var ticks: Array[BossConditions.BurnTick] = []
+	for shatter in _pending_shatters:
+		ticks.append_array(
+			FrostShatter.ticks_in_arena(
+				shatter.target_id, shatter.damage, _shatter_radius_px, targets
+			)
+		)
+	_pending_shatters = []
+	for tick in ticks:
+		tick.damage *= _conditions.get_hit_factor(tick.target_id, false)
+		var pool := _get_highlights()
+		if pool != null and tops.has(tick.target_id):
+			pool.play(Element.Kind.FROST, tops[tick.target_id], tops[tick.target_id], true)
+	return ticks
 
 
 ## Blitzschläge (Donnerschlag) und Explosionen (Feuertod) mit den Höhepunkten ihres Elements.

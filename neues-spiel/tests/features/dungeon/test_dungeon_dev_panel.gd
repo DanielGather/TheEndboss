@@ -153,11 +153,11 @@ func test_the_dev_texts_are_valid() -> void:
 
 # PRD Kettenblitz/Pulsschlag 8, Etappe 10: Der Schalter „Start-Zauber wechseln“ wechselt mitten im
 # Lauf den Zauber samt Optik und Kunstwerk-Quelle; zurück zum Feuerball ohne Optik. Die Auswahl
-# nennt die drei Fertigkeits-Runen.
+# nennt die Fertigkeits-Runen (seit PRD Zauber, Auslöser, Runenwörter 4.1 vier, mit der Frostlanze).
 func test_the_start_spell_can_be_switched_in_the_run() -> void:
 	var world := build_world(true)
 	var panel := _panel(world)
-	assert_eq(panel._spell_select.item_count, 3)
+	assert_eq(panel._spell_select.item_count, 4)
 
 	assert_true(panel.switch_start_spell(DungeonAbility.Id.CHAIN_LIGHTNING))
 	assert_true(world._caster.spell is ChainLightningStartSpell)

@@ -44,8 +44,9 @@ func attach_player(vitals: PlayerVitals) -> void:
 ## wirkt der Elementfaktor (Schwäche oder Resistenz, außer bei Brand-Takten), dann der Schock (ein
 ## Krit auf einen geschockten Gegner macht mehr). Nach dem Schaden wirken die Talente des Treffers
 ## (Versengen), der Zustand seines Elements (Brand mit den Zuschlägen der Talente, Kälte, Schock),
-## dann Rückstoß. Ein Treffer ohne Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur. Gibt
-## die Heilung durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
+## dann Rückstoß; ein Treffer der Frostlanze auf einen eingefrorenen Gegner zersplittert
+## (`FrostShatter`). Ein Treffer ohne Schaden (Zug des Aschenwirbels) verschiebt den Gegner nur.
+## Gibt die Heilung durch Lebensraub zurück (schon nach Gewichtung, Koeffizient und Heilbudget).
 ## Die Zusatzboni verderbter Runen (`AbilityHit.corruption`, nie an Takten) wirken zuerst auf den
 ## Schaden (Erstschlag und Großwildjäger nach dem Leben vor dem Treffer, Elementgeprägt mit dem
 ## eigenen Element); nach dem Schaden folgen Gnadenstoß, Goldader (Krit), Schildfunke und Blutquell
@@ -72,6 +73,7 @@ func apply(
 				_push(enemy, hit.push)
 			continue
 		var amount := hit.amount
+		var was_frozen := enemy != null and enemy.conditions.chill.is_frozen()
 		var element_factor := 1.0
 		var shock_factor := 1.0
 		var bonus_factor := 1.0
@@ -107,6 +109,8 @@ func apply(
 				+ _rule_effects.get_extra_status_power(hit, enemy)
 			)
 			pending.append_array(_apply_talents(hit, enemy, amount, status_power))
+			if was_frozen and hit.shatter_share > 0.0:
+				pending.append_array(_shatter(hit, enemy))
 			pending.append_array(_apply_corruption(hit, enemy, hit.amount * bonus_factor, run))
 			pending.append_array(
 				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0)
@@ -187,6 +191,13 @@ func _apply_talents(
 	if hit.talents == null or hit.talents.impact == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
+
+
+## Zersplittern (Frostlanze): Das Einfrieren des getroffenen Gegners endet, die Scherben (aus dem
+## Treffer vor den Faktoren der Gegner) treffen alle Gegner im Umkreis, auch ihn.
+func _shatter(hit: AbilityHit, enemy: DungeonEnemy) -> Array[AbilityHit]:
+	enemy.conditions.chill.shatter()
+	return FrostShatter.shards_in_crowd(hit, enemy.position, _horde.get_targets())
 
 
 ## Faktor der Zusatzboni auf einen Treffer am Gegner: Erstschlag (volles Leben), Großwildjäger

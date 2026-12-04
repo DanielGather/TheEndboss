@@ -117,9 +117,9 @@ func test_every_staff_and_every_rune_has_a_button() -> void:
 			rune_texts.append(button.text)
 	assert_eq(staff_texts.size(), 8)
 	assert_eq(staff_texts[0], "[Stab] Lehrlingsstab ins Lager")
-	# 3 Fertigkeits-Runen (Feuerball, Kettenblitz, Pulsschlag) und 24 Unterstützungs-Runen (mit den
-	# zwei Wechsel-Runen und den 15 für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
-	assert_eq(rune_texts.size(), 3 + 24 * 3)
+	# 4 Fertigkeits-Runen (Feuerball, Kettenblitz, Pulsschlag, Frostlanze) und 24 Unterstützungs-Runen
+	# (mit den zwei Wechsel-Runen und den 15 für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
+	assert_eq(rune_texts.size(), 4 + 24 * 3)
 	assert_true(rune_texts.has("[Rune] +3 Frostwechsel (Stufe 1)"))
 	assert_true(rune_texts.has("[Rune] +3 Gabelblitz (Stufe 3)"))
 	assert_true(rune_texts.has("[Rune] +3 Durchbohren (Stufe 2)"))

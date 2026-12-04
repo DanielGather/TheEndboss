@@ -113,6 +113,12 @@ func get_volley() -> BossFireballVolley:
 	return _volley
 
 
+## Ab jetzt wirft die Waffe die Geschosse dieser Salve (die Frostlanze, PRD Zauber, Auslöser,
+## Runenwörter 4.1); Aussehen, Treffer und Fehlschüsse bleiben die der Waffe.
+func use_volley(volley: BossFireballVolley) -> void:
+	_volley = volley
+
+
 ## Erzeugt einen Feuerball an `origin` (Stabspitze) mit fester Flugrichtung `direction_rad`
 ## (Bogenmaß, `Aim.launch_angle_rad`). Der Schaden wird jetzt aus den Charakterwerten gewürfelt. Ist
 ## der Schuss ein Glutkern, ist der Feuerball größer und explodiert; ein Zwillings-Schuss schickt

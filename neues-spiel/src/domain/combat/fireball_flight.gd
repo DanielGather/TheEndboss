@@ -83,6 +83,11 @@ var element: Element.Kind = Element.Kind.NONE
 var status_power_bonus: float = 0.0
 ## Die Zusatzboni verderbter Runen für seine Treffer; `null` = keine.
 var corruption: CorruptionShape = null
+## Nur im Dungeon (Frostlanze): Faktor auf die Kälte aller seiner Treffer und Zersplittern seines
+## direkten Treffers (`AbilityHit.chill_factor`, `shatter_share`, `shatter_radius_px`).
+var chill_factor: float = 1.0
+var shatter_share: float = 0.0
+var shatter_radius_px: float = 0.0
 ## Die Meisterschaften „Geschosse“ und „Flächen“ (PRD Berufungen und Passivbaum 5.4): mehr Schaden
 ## am ersten Ziel, größer nach einer Flugstrecke, stärkere Explosionen; `null` = keine.
 var specialization: SpecializationRules = null
@@ -331,6 +336,8 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		)
 	var main_hit := AbilityHit.create(struck.id, damage * first_target_factor, damage_roll.is_crit)
 	main_hit.lifesteal_coefficient = lifesteal_coefficient
+	main_hit.shatter_share = shatter_share
+	main_hit.shatter_radius_px = shatter_radius_px
 	if talents != null:
 		main_hit.push = velocity.normalized() * talents.knockback_px
 	var hits: Array[AbilityHit] = [main_hit]
@@ -348,6 +355,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		hit.element = element
 		hit.status_power_bonus = status_power_bonus
 		hit.corruption = corruption
+		hit.chill_factor = chill_factor
 	if talents != null and talents.pierces_all:
 		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:

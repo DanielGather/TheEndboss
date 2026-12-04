@@ -43,19 +43,22 @@ func use_rules(rules: CharacterRules) -> void:
 
 ## Legt den Zustand des Elements auf das Ziel, aus dem Schaden des Treffers `hit_damage` und der
 ## Zustandsstärke `status_power` (0,5 = +50 %). `max_hp` ist das volle Leben des Ziels für die
-## Frostleiste (0 = es hat keine). `duration_factor` verlängert den Zustand (Nachbrenner).
+## Frostleiste (0 = es hat keine). `duration_factor` verlängert den Zustand (Nachbrenner);
+## `chill_factor` vervielfacht die Füllung der Frostleiste (Frostlanze).
 func apply(
 	target_id: int,
 	element: Element.Kind,
 	status_power: float,
 	hit_damage: float,
 	max_hp: float,
-	duration_factor: float = 1.0
+	duration_factor: float = 1.0,
+	chill_factor: float = 1.0
 ) -> void:
 	if _config == null or element == Element.Kind.NONE or hit_damage <= 0.0:
 		return
 	var status := StatusParams.for_boss_hit(_config, element, status_power)
 	status.extend_duration(duration_factor)
+	status.chill_buildup_factor *= chill_factor
 	_rules.boost_status(status)
 	var conditions := _get_or_add(target_id)
 	match element:

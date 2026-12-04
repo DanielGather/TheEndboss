@@ -11,6 +11,8 @@ const SOURCE_FIREBALL: StringName = &"fireball"
 const SOURCE_CHAIN_LIGHTNING: StringName = &"chain_lightning"
 ## Die Quelle der Treffer des Pulsschlags (PRD Kettenblitz/Pulsschlag 5.2).
 const SOURCE_PULSE: StringName = &"pulse"
+## Die Quelle der Treffer der Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1).
+const SOURCE_FROST_LANCE: StringName = &"frost_lance"
 
 var target_id: String
 var amount: float
@@ -43,6 +45,14 @@ var status_power_bonus: float = 0.0
 ## Ist das ein Blitzschlag von Donnerschlag (PRD Berufungen und Passivbaum 4.3)? Er zählt nicht als
 ## Treffer für den nächsten Schlag.
 var is_thunder_strike: bool = false
+## Faktor auf die Kälte, die dieser Treffer auflegt (Frostlanze: doppelt, PRD Zauber, Auslöser,
+## Runenwörter 4.1); 1 = wie jeder Frost-Treffer. Wirkt nur mit dem Element Frost.
+var chill_factor: float = 1.0
+## Zersplittern (Frostlanze): Trifft er einen eingefrorenen Gegner, geht dieser Anteil seines
+## Schadens als Frostschaden an alle Gegner im Umkreis `shatter_radius_px` (auch an ihn), und das
+## Einfrieren endet. 0 = er zersplittert nicht (auch die Scherben selbst nicht).
+var shatter_share: float = 0.0
+var shatter_radius_px: float = 0.0
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

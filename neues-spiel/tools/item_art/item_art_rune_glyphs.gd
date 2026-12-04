@@ -191,6 +191,14 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([RING, 0, 0, 7.5]),
 				PackedFloat32Array([RING, 0, 0, 12.5]),
 			]
+		"frost_lance":
+			# Eine Eislanze schräg nach oben rechts, dahinter zwei abgesprungene Splitter.
+			return [
+				PackedFloat32Array([LINE, -11, 11, 3, -3]),
+				PackedFloat32Array([AREA, 12, -12, 0, -6, 6, 0]),
+				PackedFloat32Array([DOT, -8, 0, 2]),
+				PackedFloat32Array([DOT, 0, 8, 2]),
+			]
 		"branching":
 			return [
 				PackedFloat32Array([LINE, -12, 0, -2, 0]),

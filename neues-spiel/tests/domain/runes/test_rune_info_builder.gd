@@ -149,9 +149,11 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 	var hidden := FoundItems.get_hidden_rune_names(fresh, _content)
 
 	# 24 Unterstützungs-Runen (seit PRD Kettenblitz/Pulsschlag 6 mit den Runen für Kette, Geschosse,
-	# Flächen und den Tausch-Runen) und seit Etappe 10 die zwei Fertigkeits-Runen aus Boss-Siegen.
-	assert_eq(hidden.size(), 26)
+	# Flächen und den Tausch-Runen) und seit Etappe 10 die zwei Fertigkeits-Runen aus Boss-Siegen,
+	# seit PRD Zauber, Auslöser, Runenwörter 4.1 drei (Frostlanze).
+	assert_eq(hidden.size(), 27)
 	assert_true(hidden.has("Kettenblitz"))
+	assert_true(hidden.has("Frostlanze"))
 	assert_true(hidden.has("Pulsschlag"))
 	assert_false(hidden.has("Feuerball"), "liegt jedem Spielstand bei")
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Strudel"))
@@ -179,7 +181,7 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 24)
+	assert_eq(hidden.size(), 25)
 
 
 # PRD Kettenblitz/Pulsschlag 8, Etappe 10: Eine Fertigkeits-Rune zählt als gefunden, sobald sie

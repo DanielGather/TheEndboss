@@ -43,7 +43,8 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 	var sizes: Array[int] = []
 	for group_index in 4:
 		sizes.append(panel.get_group_cards(group_index).size())
-	assert_eq(sizes, [3, 3, 1, 10] as Array[int])
+	# Fähigkeiten: seit PRD Zauber, Auslöser, Runenwörter 4.1 mit der Fertigkeits-Rune Frostlanze.
+	assert_eq(sizes, [3, 3, 1, 11] as Array[int])
 
 
 func test_no_group_is_wider_than_three_cards() -> void:

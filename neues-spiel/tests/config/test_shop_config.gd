@@ -48,6 +48,7 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		["rune_blood_magic_1", 1, 120, 0],
 		["skill_rune_chain_lightning", 1, 300, 1],
 		["skill_rune_pulse", 1, 300, 1],
+		["skill_rune_frost_lance", 1, 300, 1],
 	]
 
 	var shown: Array = []

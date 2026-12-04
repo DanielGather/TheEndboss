@@ -315,6 +315,15 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 		ItemArtEntry.create_rune(
 			"skill_rune_pulse", Color(0.78, 0.12, 0.1), ItemArtEntry.Motif.SKILL_RUNE, "pulse", 0
 		),
+		# Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1): die Akzentfarbe ihrer Rune
+		# (Gletscherweiß).
+		ItemArtEntry.create_rune(
+			"skill_rune_frost_lance",
+			Color(0.86, 0.95, 1.0),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"frost_lance",
+			0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):

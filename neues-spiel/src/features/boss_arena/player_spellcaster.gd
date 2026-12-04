@@ -291,8 +291,8 @@ func set_debug_visible(should_show: bool) -> void:
 
 
 ## Der Start-Zauber der Fertigkeits-Rune im Stab: ein Zauber ohne Flug mit den Runen und
-## Schlüsselknoten (Element des Zaubers, außer eine Wechsel-Rune wechselt es), sonst der Feuerball
-## der Waffe.
+## Schlüsselknoten (Element des Zaubers, außer eine Wechsel-Rune wechselt es), die Frostlanze mit
+## einer eigenen Salve in der Waffe, sonst der Feuerball der Waffe.
 static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 	var abilities := GameState.game_content.dungeon.abilities
 	match GameState.get_start_ability_id():
@@ -302,10 +302,17 @@ static func _create_start_spell(weapon: FireballWeapon) -> ArenaSpell:
 			)
 		DungeonAbility.Id.PULSE:
 			return PulseArenaSpell.create(abilities.pulse, _create_boost(abilities.pulse))
+		DungeonAbility.Id.FROST_LANCE:
+			var lance := abilities.frost_lance
+			weapon.use_volley(
+				FrostLanceArenaSpell.build_volley(weapon.get_volley(), lance, _create_boost(lance))
+			)
+			return FrostLanceArenaSpell.create(weapon.get_volley())
 	return FireballArenaSpell.create(weapon.get_volley())
 
 
-## Die Features der Runen und Schlüsselknoten für einen Zauber ohne Flug, mit seinem Element.
+## Die Features der Runen und Schlüsselknoten für einen Zauber ohne Flug oder die Frostlanze, mit
+## seinem Element.
 static func _create_boost(ability: AbilityDef) -> BossFireballBoost:
 	return BossFireballBoost.from_effects(
 		GameState.get_boss_ability_effects(),

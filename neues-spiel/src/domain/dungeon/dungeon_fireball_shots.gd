@@ -32,6 +32,12 @@ var mirror_shot_damage: float = 0.0
 ## Die Meisterschaften der Figur (Geschosse, Flächen); die Feuerbälle der Figur tragen sie ab dem
 ## Abschuss. `null` = keine.
 var specialization: SpecializationRules = null
+## Wem die Treffer gehören: dem Start-Zauber, der diese Geschosse wirft (Feuerball oder Frostlanze,
+## PRD Zauber, Auslöser, Runenwörter 4.1).
+var source_id: StringName = AbilityHit.SOURCE_FIREBALL
+## Die Frostlanze, wenn sie diese Geschosse wirft: Jedes Geschoss füllt mehr Kälte und zersplittert
+## mit seinem direkten Treffer (`_mark`); `null` = der Feuerball.
+var frost_lance: FrostLanceConfig = null
 var _wick_shot_count: int = 0
 ## Talent Ruhige Hand: wie lange die Figur schon steht (ms) und wo sie zuletzt war.
 var _still_ms: float = 0.0
@@ -210,14 +216,15 @@ func _hold_back_delayed(flights: Array[FireballFlight]) -> Array[FireballFlight]
 
 ## Lässt die Feuerbälle einer Salve fliegen (alle an der Stabspitze, je mit eigener Richtung).
 func launch_volley(flights: Array[FireballFlight]) -> void:
+	_mark(flights)
 	_flights.append_array(flights)
 
 
 ## Ein Schritt (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt; einer
 ## auf dem Rückweg folgt der Figur (`player_position`). Die Treffer kommen in der Reihenfolge der
-## Feuerbälle, dem Feuerball zugeordnet (`AbilityHit.SOURCE_FIREBALL`: seine Kills zählen für
-## seinen Talentbaum), danach die Takte der Pfützen. Die Welt reicht von `world_origin` bis
-## `world_origin + world_size` (der Spielbereich, `PlayArea`).
+## Feuerbälle, dem Start-Zauber zugeordnet (`source_id`, meist `AbilityHit.SOURCE_FIREBALL`:
+## seine Kills zählen für seinen Talentbaum), danach die Takte der Pfützen. Die Welt reicht von
+## `world_origin` bis `world_origin + world_size` (der Spielbereich, `PlayArea`).
 func advance(
 	delta_ms: float,
 	enemies: Array[TargetCandidate],
@@ -244,7 +251,7 @@ func advance(
 	hits.append_array(_puddles.advance(delta_ms, enemies))
 	for explosion_position in _puddles.take_explosions():
 		step.add_impact(explosion_position, Element.Kind.FIRE)
-	step.hits = AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
+	step.hits = AbilityHit.attribute_all(hits, source_id)
 	return step
 
 
@@ -347,6 +354,19 @@ func _drop_trail(flight: FireballFlight) -> void:
 		flight.next_trail_drop_px += flight.talents.korona_drop_interval_px
 
 
+## Geschosse der Frostlanze: Alle ihre Treffer füllen mehr Kälte; der direkte Treffer zersplittert,
+## außer beim zweiten Geschoss des Zwillingsfeuers (ein Kunstwerk; im Boss-Kampf ein
+## Effekt-Treffer). Beim Feuerball nichts.
+func _mark(flights: Array[FireballFlight]) -> void:
+	if frost_lance == null:
+		return
+	for flight in flights:
+		flight.chill_factor = frost_lance.chill_factor
+		if not flight.is_twin:
+			flight.shatter_share = frost_lance.shatter_damage_percent / 100.0
+			flight.shatter_radius_px = frost_lance.shatter_radius_px
+
+
 ## Lässt die wartenden Zwillinge laufen; gibt die zurück, die jetzt starten.
 func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
 	var released: Array[FireballFlight] = []
@@ -354,6 +374,7 @@ func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
 	for twin in _pending_twins:
 		twin.remaining_ms -= delta_ms
 		if twin.remaining_ms <= 0.0:
+			_mark(twin.flights)
 			released.append_array(twin.flights)
 		else:
 			still_waiting.append(twin)

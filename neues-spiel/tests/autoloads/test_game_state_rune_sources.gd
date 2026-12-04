@@ -53,6 +53,8 @@ func test_the_shop_sells_eight_level_one_runes_and_the_skill_runes() -> void:
 			"rune_blood_magic_1": 120,
 			"skill_rune_chain_lightning": 300,
 			"skill_rune_pulse": 300,
+			# PRD Zauber, Auslöser, Runenwörter 4.1 (Etappe 1): die Frostlanze.
+			"skill_rune_frost_lance": 300,
 		}
 	)
 

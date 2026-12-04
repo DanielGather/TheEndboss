@@ -191,7 +191,7 @@ func _ready() -> void:
 	_player_health_bar.setup(player_combat_config.boss_fight_health_bar)
 	_update_player_health_bar()
 	_install_practice_target()
-	_conditions = BossArenaConditions.for_arena(_caster.get_boost(), _boss, _practice_target)
+	_conditions = BossArenaConditions.for_arena(_caster, _boss, _practice_target)
 	_conditions.attach_player(_vitals, _player)
 	_encounter = BossEncounter.create(
 		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms

@@ -88,13 +88,17 @@ func extend_duration(factor: float) -> void:
 ## Aschefelder) nichts. Die Feuerball-Talente des Treffers verstärken den Brand (Zuschlag) und
 ## lassen ihn springen. `status_power` ist die Zustandsstärke dieses Treffers (0,5 = +50 %, PRD
 ## 8.2): Sie vervielfacht den Brand-Schaden (Grundwert und Zuschlag), die Kälte je Treffer und den
-## Krit-Zuschlag des Schocks, im Moment des Auflegens.
+## Krit-Zuschlag des Schocks, im Moment des Auflegens. Die Kälte wächst dazu mit dem Faktor des
+## Treffers (`AbilityHit.chill_factor`, Frostlanze).
 static func for_hit(
 	config: StatusEffectConfig, hit: AbilityHit, status_power: float = 0.0
 ) -> StatusParams:
 	if hit.is_burn:
 		return null
-	return for_element(config, hit.element, status_power, hit.talents)
+	var params := for_element(config, hit.element, status_power, hit.talents)
+	if params != null:
+		params.chill_buildup_factor *= hit.chill_factor
+	return params
 
 
 ## Der Zustand eines Treffers mit diesem Element (wie `for_hit`, ohne den Treffer selbst); `talents`

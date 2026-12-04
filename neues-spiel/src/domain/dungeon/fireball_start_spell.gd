@@ -8,9 +8,12 @@ extends StartSpell
 var _shots: DungeonFireballShots
 
 
+## Die Geschosse gehören (wieder) dem Feuerball, ohne die Zeichen der Frostlanze.
 static func create(shots: DungeonFireballShots) -> FireballStartSpell:
 	var spell := FireballStartSpell.new()
 	spell._shots = shots
+	shots.source_id = AbilityHit.SOURCE_FIREBALL
+	shots.frost_lance = null
 	return spell
 
 

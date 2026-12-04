@@ -27,6 +27,8 @@ extends Resource
 @export var chain_lightning: ChainLightningConfig
 ## Der Pulsschlag, ein Start-Zauber (Fertigkeits-Rune, PRD Kettenblitz/Pulsschlag 5.2).
 @export var pulse: PulseConfig
+## Die Frostlanze, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.1).
+@export var frost_lance: FrostLanceConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -46,6 +48,7 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.WORLD_BLAZE: world_blaze.traits.tags,
 		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning.traits.tags,
 		DungeonAbility.Id.PULSE: pulse.traits.tags,
+		DungeonAbility.Id.FROST_LANCE: frost_lance.traits.tags,
 	}
 
 
@@ -59,6 +62,8 @@ func get_start_spell_def(ability_id: DungeonAbility.Id) -> AbilityDef:
 			return chain_lightning
 		DungeonAbility.Id.PULSE:
 			return pulse
+		DungeonAbility.Id.FROST_LANCE:
+			return frost_lance
 	return null
 
 
@@ -110,6 +115,10 @@ func validate() -> Array[String]:
 		problems.append("pulse fehlt.")
 	else:
 		_append_prefixed(problems, "pulse", pulse.validate())
+	if frost_lance == null:
+		problems.append("frost_lance fehlt.")
+	else:
+		_append_prefixed(problems, "frost_lance", frost_lance.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

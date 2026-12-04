@@ -130,6 +130,7 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 	var spell := abilities.get_start_spell_def(skill_rune.ability_id)
 	var chain := abilities.chain_lightning
 	var pulse := abilities.pulse
+	var lance := abilities.frost_lance
 	return {
 		"cooldown": RuneTexts.format_number(spell.base_cooldown_ms / 1000.0),
 		"damage_percent": str(roundi(spell.base_damage_factor * RuneTexts.PERCENT)),
@@ -141,6 +142,11 @@ static func _skill_placeholders(skill_rune: SkillRuneDef, game_content: GameCont
 		"aim_width": str(roundi(chain.aim_width_px)),
 		"radius": str(roundi(pulse.base_radius_px)),
 		"edge_percent": RuneTexts.format_number(pulse.edge_damage_percent),
+		"speed": str(roundi(lance.projectile_speed_px)),
+		"pierce": str(lance.pierce_count),
+		"chill_factor": RuneTexts.format_number(lance.chill_factor),
+		"shatter_percent": RuneTexts.format_number(lance.shatter_damage_percent),
+		"shatter_radius": str(roundi(lance.shatter_radius_px)),
 	}
 
 

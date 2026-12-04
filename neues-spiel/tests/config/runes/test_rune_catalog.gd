@@ -95,7 +95,7 @@ func test_there_is_one_skill_rune_for_the_start_ability() -> void:
 # PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: die Fertigkeits-Rune Kettenblitz. Ihre Kennung ist die
 # Quelle seiner Treffer (Kills je Zauber, später sein Talentbaum).
 func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
-	assert_eq(_catalog.skill_runes.size(), 3)
+	assert_eq(_catalog.skill_runes.size(), 4)
 	var skill_rune := _catalog.get_skill_rune(&"chain_lightning")
 	assert_not_null(skill_rune)
 	assert_eq(skill_rune.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
@@ -301,7 +301,10 @@ func test_projectile_runes_need_the_projectile_tag() -> void:
 
 func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
 	var item_ids: Array[String] = [
-		"skill_rune_fireball", "skill_rune_chain_lightning", "skill_rune_pulse"
+		"skill_rune_fireball",
+		"skill_rune_chain_lightning",
+		"skill_rune_pulse",
+		"skill_rune_frost_lance",
 	]
 	for rune_id in SUPPORT_IDS:
 		for level: int in [1, 2, 3]:

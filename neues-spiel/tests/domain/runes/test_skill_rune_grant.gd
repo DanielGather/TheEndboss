@@ -32,7 +32,10 @@ func test_skill_runes_come_from_the_first_victory_over_their_boss() -> void:
 			)
 
 	var expected: Dictionary[StringName, String] = {
-		&"fireball": "", &"chain_lightning": "warlock", &"pulse": "deathknight"
+		&"fireball": "",
+		&"chain_lightning": "warlock",
+		&"pulse": "deathknight",
+		&"frost_lance": "soul_shepherd",
 	}
 	assert_eq(sources, expected)
 
@@ -68,9 +71,20 @@ func test_a_beaten_deathknight_gives_the_pulse() -> void:
 
 
 func test_other_bosses_give_no_skill_rune() -> void:
-	var save_data := _with_win(_with_win(_new_save(), "soul_shepherd"), "archivist")
+	var save_data := _with_win(_new_save(), "archivist")
 
 	assert_eq(SkillRuneGrant.find_owed(save_data, _content).size(), 0)
+
+
+# PRD Zauber, Auslöser, Runenwörter 4.7, Etappe 1: Der erste Sieg über den Seelenhirten gibt die
+# Frostlanze.
+func test_a_beaten_soul_shepherd_gives_the_frost_lance() -> void:
+	var save_data := _with_win(_new_save(), "soul_shepherd")
+
+	var skill_grant := SkillRuneGrant.grant(save_data, _content)
+
+	assert_eq(skill_grant.granted_names, ["Frostlanze"] as Array[String])
+	assert_eq(skill_grant.save_data.holdings.count_of("skill_rune_frost_lance"), 1)
 
 
 ## „Neustart (Statistiken behalten)“ behält die Siege, setzt aber die Stufen auf 0: Die Rune kommt

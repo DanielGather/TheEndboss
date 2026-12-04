@@ -12,6 +12,7 @@ const PLAYER: Vector2 = Vector2(1500, 1000)
 ## Die Dateien in `src/`, die Treffer bauen (`AbilityHit.create(`), und warum ihr Element stimmt.
 const HIT_SOURCES: Array[String] = [
 	"res://src/domain/combat/fireball_flight.gd",  # Element des Feuerballs (Tags)
+	"res://src/domain/combat/frost_shatter.gd",  # Scherben der Frostlanze: Frost
 	"res://src/domain/combat/phoenix_feather_revive.gd",  # Feuer
 	"res://src/domain/dungeon/area_pulse_ability.gd",  # Feuerwelle, Flammenmantel (Tags)
 	"res://src/domain/dungeon/chain_lightning_start_spell.gd",  # Kettenblitz (Element der Werte)
@@ -97,16 +98,17 @@ func test_set_element_all_marks_every_hit() -> void:
 	_assert_all(hits, Element.Kind.FROST, "Frost")
 
 
-func test_every_ability_of_the_dungeon_is_fire_except_the_chain_lightning() -> void:
+func test_every_ability_of_the_dungeon_is_fire_except_chain_lightning_and_frost_lance() -> void:
+	# Seit PRD Zauber, Auslöser, Runenwörter 4.1 (Etappe 1) die Frostlanze als Frost.
 	var tags_by_ability := _abilities.get_ability_tags()
+	var elements: Dictionary[DungeonAbility.Id, Element.Kind] = {
+		DungeonAbility.Id.CHAIN_LIGHTNING: Element.Kind.LIGHTNING,
+		DungeonAbility.Id.FROST_LANCE: Element.Kind.FROST,
+	}
 
 	assert_eq(tags_by_ability.size(), DungeonAbility.Id.size())
 	for ability_id: DungeonAbility.Id in tags_by_ability:
-		var expected := (
-			Element.Kind.LIGHTNING
-			if ability_id == DungeonAbility.Id.CHAIN_LIGHTNING
-			else Element.Kind.FIRE
-		)
+		var expected: Element.Kind = elements.get(ability_id, Element.Kind.FIRE)
 		assert_eq(Element.from_tags(tags_by_ability[ability_id]), expected)
 
 

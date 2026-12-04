@@ -49,6 +49,13 @@ var area_shape: AreaShape = AreaShape.new()
 var trade_shape: TradeShape = TradeShape.new()
 ## Was die Zusatzboni verderbter Runen ändern (`BossArenaConditions` wendet es an).
 var corruption_shape: CorruptionShape = CorruptionShape.new()
+## Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1, `FrostLanceArenaSpell.apply_lance`): Faktor
+## auf die Füllung der Frostleiste je Treffer (1 = wie jeder Frost-Treffer) und Zersplittern ihres
+## direkten Treffers am spröden Ziel (Anteil, Umkreis; 0 = keins). `BossArenaConditions` wendet es
+## an.
+var chill_factor: float = 1.0
+var shatter_share: float = 0.0
+var shatter_radius_px: float = 0.0
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch

@@ -53,6 +53,16 @@ func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool)
 	_freeze_full_ms = freeze_remaining_ms
 
 
+## Zersplittern (Frostlanze, PRD Zauber, Auslöser, Runenwörter 4.1): Das Einfrieren endet sofort,
+## wie beim Auftauen (Kälte 0, danach nimmt er eine Zeit lang keine an). Nicht eingefroren nichts.
+func shatter() -> void:
+	if not is_frozen():
+		return
+	freeze_remaining_ms = 0.0
+	chill = 0.0
+	immunity_remaining_ms = _rules.freeze_immunity_ms
+
+
 ## Faktor auf sein Tempo: eingefroren 0, sonst anteilig zur Kälte langsamer.
 func get_speed_factor() -> float:
 	if is_frozen():

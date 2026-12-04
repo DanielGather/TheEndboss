@@ -17,6 +17,7 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.world_blaze = _display("Weltenbrand")
 	config.chain_lightning = _display("Kettenblitz")
 	config.pulse = _display("Pulsschlag")
+	config.frost_lance = _display("Frostlanze")
 	return config
 
 

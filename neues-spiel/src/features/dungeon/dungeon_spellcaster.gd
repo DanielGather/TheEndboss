@@ -19,8 +19,8 @@ extends RefCounted
 ## Aderlass hat Leben gekostet (die Welt zeigt es wie jede andere Änderung des Lebens).
 signal life_paid(hp: float, max_hp: float)
 
-## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz oder
-## Pulsschlag).
+## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz,
+## Pulsschlag oder Frostlanze).
 var spell: StartSpell
 
 var _view: DungeonFireball
@@ -246,7 +246,7 @@ func _note_specialization(hits: Array[AbilityHit]) -> void:
 
 
 ## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): ein Zauber ohne Flug
-## mit dem Blinkfeuer der Schlüsselknoten, sonst der Feuerball der Szene.
+## mit dem Blinkfeuer der Schlüsselknoten, sonst ein Geschoss der Szene (Frostlanze oder Feuerball).
 static func _create_start_spell(
 	ability_id: DungeonAbility.Id, view: DungeonFireball, content: DungeonContent
 ) -> StartSpell:
@@ -260,6 +260,8 @@ static func _create_start_spell(
 			return PulseStartSpell.create(
 				content.abilities.pulse, passive_tally.crit_shots_after_blink
 			)
+		DungeonAbility.Id.FROST_LANCE:
+			return FrostLanceStartSpell.create(view.get_shots(), content.abilities.frost_lance)
 	return FireballStartSpell.create(view.get_shots())
 
 

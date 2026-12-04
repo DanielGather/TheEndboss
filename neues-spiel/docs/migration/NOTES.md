@@ -6622,3 +6622,35 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 | Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
 
 **Prüfpunkte im Spiel:** keine.
+
+### Etappe 1: Frostlanze in Dungeon und Boss-Kampf, Fertigkeits-Rune, Quelle (04.12.2026)
+
+**Fertig:**
+- `FrostLanceConfig` (`src/config/dungeon/frost_lance_config.tres`, an `DungeonAbilitiesConfig.frost_lance`): Schaden 2,2 × Angriffsschaden, Abklingzeit 1400 ms, Reichweite 750, Tempo 420, Durchschlag 2, Kälte × 2, Zersplittern 60 % im Umkreis 120; Tags Projektil und Frost; `validate()` mit Test.
+- `DungeonAbility.Id.FROST_LANCE` (Quelle `frost_lance`), `AbilityHit.chill_factor`/`shatter_share`/`shatter_radius_px`.
+- Dungeon: `FrostLanceStartSpell` fliegt mit `DungeonFireballShots` (Quelle und Marken je Flug, `_mark`), `StatusParams.for_hit` vervielfacht die Kälte, `EnemyChill.shatter()` und `FrostShatter.shards_in_crowd` in `DungeonHitApplier`.
+- Boss-Kampf: `FrostLanceArenaSpell` baut eine eigene `BossFireballVolley` (Tempo, Abklingzeit aus der Config) und setzt sie in die `FireballWeapon` (`use_volley`); `BossFireballBoost` trägt Kälte-Faktor und Zersplittern, `BossConditions.apply` den Faktor, `BossArenaConditions.note_direct_hit` (am `hit_registered` des Zaubernden) und `FrostShatter.ticks_in_arena` das Zersplittern.
+- Fertigkeits-Rune „Frostlanze“ (Akzent Gletscherweiß `Color(0.86, 0.95, 1)`) im Katalog, erster Sieg über den Seelenhirten, danach beim Händler für 300 Gold; alte Spielstände mit Seelenhirte-Sieg bekommen sie nachgereicht. Item-Bild (Eislanze mit zwei Splittern), Symbol in der Fähigkeitsleiste und im Lauf, Name für Relikte („Benötigt: Frostlanze“), Platzhalter `{speed}`, `{pierce}`, `{chill_factor}`, `{shatter_percent}`, `{shatter_radius}` für die Runen-Texte.
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht länger; in `boss_arena.gd` nur der Aufruf `BossArenaConditions.for_arena(_caster, …)` geändert.
+
+**Bewusst anders als im PRD:**
+- Zersplittern im Dungeon trifft auch den getroffenen Gegner selbst (das PRD sagt „im Umkreis“; so lohnt es auch gegen einzelne Gegner).
+- Im Boss-Kampf kommen die Scherben im nächsten Bild als Takte (wie Brand: kein Trefferton, gesammelte Zahl), nicht als eigener Treffer. Der Treffer, der den Boss erst spröde macht, zersplittert noch nicht.
+- Die Optik ist vorläufig: die Frostlanze sieht aus wie ein Frost-Feuerball, nutzt dessen Ton, beim Zersplittern im Boss-Kampf nur ein Frost-Aufleuchten, im Dungeon keins. Echte Optik in Etappe 5.
+
+**Von Claude Code entschieden:**
+- Die Lanze fliegt mit den Geschossen des Feuerballs. Dadurch wirken alle Projektil-Runen, Kunstwerke der Geschosse (Zwillingsfeuer, Glutkern, Spiegelbild), Relikte und Schlüsselknoten für Geschosse auch mit ihr; das weicht von der Regel aus PRD 2 („Geschoss-Kunstwerke nur Feuerball“) bewusst ab, weil der Spieler sonst sein Geschoss-Gear verliert. Die Talente des Feuerballs wirken nicht.
+- „Durchschlägt 2“ = fliegt durch zwei Gegner und trifft bis zu drei; Durchbohren-Runen kommen dazu.
+- Doppelte Kälte bei allen Treffern der Lanze (auch Explosion, Zwilling), Zersplittern nur beim direkten Treffer, nicht bei Zwillingen und Explosionen.
+- Scherben im Dungeon: 60 % des Treffers vor den Faktoren des Gegners, Frost, ohne Krit und ohne Zusatzboni verderbter Runen, mit Lebensraub-Anteil und Zustandsstärke des Treffers; sie zersplittern nicht weiter. Das Einfrieren endet wie beim Auftauen (Kälte 0, danach Immunität). Ob eingefroren, zählt vor dem Treffer; auch ein tödlicher Treffer zersplittert.
+- Scherben im Boss-Kampf: Anteil vom Wurf des Treffers, an jedem Ziel mal dessen Faktor (Spröde am Boss), voller Lebensraub-Anteil.
+- Reichweite 750 wie der Feuerball.
+
+**Simulation:** `measure_ladder.gd -- 100 0` unverändert (Tabelle wie in Etappe 0); die Frostlanze zählt wie vorgegeben nicht zur Spielerstärke.
+
+**Prüfpunkte im Spiel:**
+1. Nach dem ersten Sieg über den Seelenhirten liegt die Rune „Frostlanze“ im Lager (ältere Spielstände mit Sieg bekommen sie beim Laden); danach ist sie beim Händler für 300 Gold.
+2. Dungeon: Die Lanze fliegt sichtbar langsamer als der Feuerball, durchschlägt zwei Gegner, Gegner frieren schneller ein; trifft sie einen eingefrorenen Gegner, nehmen er und Gegner im Umkreis Schaden, und er taut auf.
+3. Boss-Kampf: Die Frostleiste füllt sich schnell; ist der Boss spröde, kommt zu jedem Lanzentreffer eine zweite Zahl dazu, nahe Diener nehmen mit Schaden. Lanzen, die beim Warlock danebengehen, heilen ihn.
+4. Fühlt sich 2,2 × Schaden bei 1,4 s Abklingzeit gut an (Abstand zum Feuerball)?
+5. Bild der Rune im Lager und Symbol in der Fähigkeitsleiste.

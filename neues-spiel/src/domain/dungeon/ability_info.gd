@@ -68,6 +68,16 @@ static func from_fireball(
 	return info
 
 
+## Die Frostlanze als Start-Zauber: wie der Feuerball ein Geschoss (Reichweite, Geschosse,
+## Durchschlag, Explosion), mit eigener Fähigkeit.
+static func from_frost_lance(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := from_fireball(stats, cooldown_state)
+	info.ability_id = DungeonAbility.Id.FROST_LANCE
+	return info
+
+
 ## Der Kettenblitz als Start-Zauber: Schaden des ersten Treffers, Reichweite, Sprünge.
 static func from_chain_lightning(
 	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, jumps: int
