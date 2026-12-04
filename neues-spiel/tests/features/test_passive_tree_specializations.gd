@@ -102,6 +102,37 @@ func test_pressing_an_option_chooses_it_for_free() -> void:
 	assert_string_contains(_state_text(page, "angriff"), "Wuchtwurf")
 
 
+func test_the_chosen_card_lights_up_unless_motion_or_flashing_is_reduced() -> void:
+	var settings_before := InterfaceService.get_settings()
+	var brightness: Array[float] = []
+	for settings: UiSettings in [
+		settings_before.with_reduce_motion(false).with_reduce_flashing(false),
+		settings_before.with_reduce_motion(true).with_reduce_flashing(false),
+		settings_before.with_reduce_motion(false).with_reduce_flashing(true),
+	]:
+		InterfaceService.apply_settings(settings)
+		start_game_with(_with(_path_to(["glut:notable"] as Array[String])))
+		var page := _open_page()
+		_option(page, "angriff", "wuchtwurf").pressed.emit()
+		brightness.append(_card(page, "angriff").modulate.r)
+		page.free()
+	InterfaceService.apply_settings(settings_before)
+
+	assert_gt(brightness[0], 1.0, "leuchtet")
+	assert_eq(brightness[1], 1.0, "Animationen reduzieren")
+	assert_eq(brightness[2], 1.0, "Blitzen verringern")
+
+
+func test_a_locked_card_names_its_notables_also_over_its_header() -> void:
+	start_game_with(_with(PackedStringArray()))
+	var page := _open_page()
+
+	var header := _card(page, "krit").find_child("Header", true, false) as Button
+
+	assert_string_contains(header.tooltip_text, "Scharfes Auge")
+	assert_eq(header.tooltip_text, _card(page, "krit").tooltip_text)
+
+
 func test_a_choice_without_notable_rests_and_says_so() -> void:
 	start_game_with(
 		_with(PackedStringArray(), {"angriff": "wuchtwurf"} as Dictionary[String, String])

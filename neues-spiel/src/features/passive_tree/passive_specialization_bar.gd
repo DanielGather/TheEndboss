@@ -47,7 +47,6 @@ func show_specializations(
 		_theme_list.add_child(card)
 		if theme.id == _flash_theme_id:
 			_flash(card)
-	_flash_theme_id = &""
 
 
 func _build_card(
@@ -91,9 +90,11 @@ func _build_card(
 	state.text = _state_text(is_open, chosen)
 	box.add_child(state)
 	if not is_open:
+		# Auch an der Kopfzeile: Ein Knopf fängt die Maus und zeigt sonst den Infokasten der Karte nicht.
 		card.tooltip_text = ui_config.specialization_locked_tooltip_format.format(
 			{"names": ", ".join(notable_names)}
 		)
+		header.tooltip_text = card.tooltip_text
 	for option in theme.options:
 		if option != null:
 			options.add_child(_build_option(theme, option, is_open, option == chosen))
@@ -150,7 +151,14 @@ func _on_option_pressed(theme_id: StringName, option_id: StringName, button: But
 		button.set_pressed_no_signal(true)
 		return
 	_flash_theme_id = theme_id
+	# Eine Wahl baut die Karten mehrmals im selben Bild neu (Signal und Meldung der Seite): Jede
+	# davon leuchtet; vergessen wird das Thema erst danach.
+	_forget_flash.call_deferred()
 	option_chosen.emit(theme_id, option_id)
+
+
+func _forget_flash() -> void:
+	_flash_theme_id = &""
 
 
 func _toggle(theme_id: StringName, options: Control, header: Button) -> void:

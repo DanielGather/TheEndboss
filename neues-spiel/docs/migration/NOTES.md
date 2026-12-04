@@ -6384,7 +6384,10 @@ nicht gewachsen.
 | Fall | vorher | nachher |
 |---|---|---|
 | Ganzer Baum im Bild | 53,2 / 53,4 / 54,4 ms (Zeichnen CPU 11,5 ms) | 56,5 / 56,8 / 56,4 / 56,4 ms (CPU 12,4–12,6 ms), ein Ausreißer 62,4 |
-| Hineingezoomt (×4) | 14,7 ms bei 61 Knoten im Bild | 15,7 ms bei 79 Knoten im Bild (Zoom 1,09 statt 1,22, nicht ganz vergleichbar) |
+| Hineingezoomt (×4) | 14,7 ms bei 61 Knoten im Bild | 15,7 ms bei 79 Knoten im Bild |
+
+Achtung, beide Fälle nicht ganz gleich: Die Zähler vergrößern die eingepasste Fläche, der Zoom ist nachher 0,273 statt
+0,306 (ganzer Baum) bzw. 1,09 statt 1,22 (hineingezoomt, deshalb mehr Knoten im Bild).
 
 Nachher mit Zeichen, Schimmer, Zählern und der Raute an **allen** vergebenen großen Knoten (schlimmster Fall): **rund +6 %**,
 unter der 10-%-Grenze früherer PRDs. Der Baum zeichnet weiter nur, was im Fenster liegt; neue Zeichnungen hängen an den
@@ -6409,8 +6412,8 @@ vergeben als im Benchmark (162).
 
 - Leiste immer sichtbar rechts (340 px), der Baum wird dadurch schmaler und beim Öffnen etwas kleiner eingepasst (Zoom
   0,27 statt 0,31 bei 1920×1080). Gesperrte Themen zugeklappt, aufklappbar zum Nachlesen.
-- Akzentfarben der Themen nur als Streifen, Rahmen und Raute, nie als Text (Karmin und Indigo hätten auf Navy zu wenig
-  Kontrast); Zustand steht als Text da, nicht nur als Farbe.
+- Akzentfarben der Themen nur als Streifen, Rahmen und Raute, nie als Text (Kontrast der acht Farben auf Navy nicht
+  gemessen, deshalb nie als Text); Zustand steht als Text da, nicht nur als Farbe.
 - Die Raute „Wahl offen“ sitzt an jedem vergebenen großen Knoten eines Themas ohne Wahl (nicht nur am ersten).
 - Sektor-Zähler: Schrift mindestens 15 px (darunter kaum lesbar), Bonus der erreichten Stufe in der ersten Zeile.
 - Element-Schimmer am Thema „Elemente“ festgemacht (`shimmer_theme_ids`), nicht an einem neuen Feld am Cluster.
@@ -6441,6 +6444,18 @@ Hintergrund).
 7. Flüssigkeit beim Ziehen und Zoomen im ganzen Baum (vorher schon rund 18 Bilder/s in der Messung).
 
 **Testlauf:** `check.ps1`: 1206 Skripte, 10 809 Tests, 10 803 grün, 4 Risky/Pending, 2 rot – nur die zwei bekannten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Seite braucht die Leiste aus `passive_tree_page.tscn`, die Zeichen stehen in `passive_tree.tres`, die Icons in `passive_tree_ui_config.tres`; alles im folgenden Szenen-/Config-Commit).
+
+**Nachtrag (Prüfung nach den Commits):**
+
+- **Fehler behoben:** Das Aufleuchten der gewählten Karte kam nie an. Eine Wahl baut die Leiste im selben Aufruf zweimal neu
+  (`meta_progression_changed` und die Meldung der Seite); die erste leuchtete und vergaß das Thema, die zweite baute eine
+  Karte ohne Leuchten. Das Thema wird jetzt erst nach dem Bild vergessen (`call_deferred`). Test
+  `test_the_chosen_card_lights_up_unless_motion_or_flashing_is_reduced` (vorher rot gesehen) prüft auch, dass mit
+  „Animationen reduzieren“ und „Blitzen verringern“ nichts leuchtet.
+- Der Infokasten einer gesperrten Karte steht auch an ihrer Kopfzeile (ein Knopf fängt die Maus); Test dazu.
+- Nicht getestet: dass der Vergabe-Effekt der Schlüsselknoten mit „Blitzen verringern“ entfällt (nur im Code geprüft).
+- Bei UI-Größe 130 % ist der Zoom der Übersicht so klein, dass die Schlüsselknoten unter 9 Einheiten Radius fallen: dort
+  stehen die Zeichen erst nach etwas Hineinzoomen (Absicht, kleiner sind sie nicht lesbar).
 
 **Risiken für Etappe 9:** `PassiveTreeView` hat 20 öffentliche Funktionen (Grenze); Neues dort über Hilfsklassen. Regeln-
 Fenster/Enzyklopädie sollen die Meisterschaften und Sektor-Schwellen erklären; die Texte der Leiste stehen in
