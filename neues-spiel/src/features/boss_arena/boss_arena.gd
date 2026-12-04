@@ -120,7 +120,7 @@ var _encounter: BossEncounter = null
 ## Das Tempo der Figur in Einheiten pro Sekunde, aus den Endwerten.
 var _move_speed: float = 0.0
 ## Schaden, Krit und Abklingzeit des Feuerballs, aus den Endwerten.
-var _fireball_stats: FireballCombatStats = null
+var _fireball_stats: SpellCombatStats = null
 ## Die Abklingzeit-Verringerung aus den Endwerten, für Blink (der Feuerball hat sie in
 ## `_fireball_stats`).
 var _cooldown_reduction: float = 0.0
@@ -439,7 +439,7 @@ func get_encounter() -> BossEncounter:
 func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
 	_move_speed = final_stats.move_speed.total
-	_fireball_stats = FireballCombatStats.from_final_stats(final_stats)
+	_fireball_stats = SpellCombatStats.from_final_stats(final_stats)
 	_cooldown_reduction = final_stats.cooldown_reduction.total
 	_hp_regen = final_stats.hp_regen.total
 	_lifesteal = final_stats.lifesteal.total

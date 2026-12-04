@@ -19,7 +19,7 @@ func spawn(
 	pierce: int,
 	params: SparkSoulsParams,
 	enemies: Array[TargetCandidate],
-	damage_stats: FireballCombatStats,
+	damage_stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> void:
 	var targets := _find_nearest_targets(origin, enemies, params.range_px, count)

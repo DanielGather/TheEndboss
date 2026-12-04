@@ -38,7 +38,7 @@ func _kinds(events: Array[BossFireballVolleyStep.Event]) -> Array[BossFireballVo
 
 
 func test_a_fireball_hits_the_target_on_its_way_with_its_roll() -> void:
-	var stats := FireballCombatStats.create(10.0, 0.0, 2.0, 0.0)
+	var stats := SpellCombatStats.create(10.0, 0.0, 2.0, 0.0)
 	_volley.launch(Vector2(300.0, 400.0), 0.0, stats, _rng)
 
 	var events := _run([_target(7, Vector2(500.0, 400.0))] as Array[CombatTarget])
@@ -56,7 +56,7 @@ func test_a_fireball_hits_the_target_on_its_way_with_its_roll() -> void:
 
 
 func test_a_fireball_that_leaves_the_arena_is_a_miss() -> void:
-	_volley.launch(Vector2(300.0, 400.0), PI, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
+	_volley.launch(Vector2(300.0, 400.0), PI, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
 
 	var events := _run([_target(7, Vector2(500.0, 400.0))] as Array[CombatTarget])
 
@@ -73,9 +73,7 @@ func test_a_piercing_fireball_hits_two_targets_in_line() -> void:
 	var piercing := PiercingEffect.new()
 	piercing.additional_hits = 1
 	_volley.boost = BossFireballBoost.from_effects([piercing] as Array[AbilityUpgradeEffect])
-	_volley.launch(
-		Vector2(300.0, 400.0), 0.0, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng
-	)
+	_volley.launch(Vector2(300.0, 400.0), 0.0, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
 
 	var events := _run(
 		(
@@ -96,9 +94,7 @@ func test_a_piercing_fireball_that_hit_its_target_is_no_miss_when_it_leaves() ->
 	# durchschlägt und danach die Arena verlässt, zählte als Fehlschuss. Der Warlock heilt sich
 	# bei jedem Fehlschuss und war mit der Rune Durchbohren nicht zu besiegen.
 	_volley.boost.pierce_hits = 1
-	_volley.launch(
-		Vector2(300.0, 400.0), 0.0, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng
-	)
+	_volley.launch(Vector2(300.0, 400.0), 0.0, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
 
 	var events := _run([_target(7, Vector2(500.0, 400.0))] as Array[CombatTarget])
 
@@ -110,7 +106,7 @@ func test_a_piercing_fireball_that_hit_its_target_is_no_miss_when_it_leaves() ->
 
 func test_a_piercing_fireball_that_hits_nothing_is_still_a_miss() -> void:
 	_volley.boost.pierce_hits = 1
-	_volley.launch(Vector2(300.0, 400.0), PI, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
+	_volley.launch(Vector2(300.0, 400.0), PI, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng)
 
 	var events := _run([_target(7, Vector2(500.0, 400.0))] as Array[CombatTarget])
 

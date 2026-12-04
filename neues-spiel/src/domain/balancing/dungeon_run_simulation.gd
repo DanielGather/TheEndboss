@@ -275,7 +275,7 @@ func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
 			_run_bonuses.spark_pierce,
 			params,
 			targets,
-			FireballCombatStats.create(
+			SpellCombatStats.create(
 				fireball.damage_per_hit * params.damage_ratio,
 				fireball.crit_chance,
 				fireball.crit_damage,

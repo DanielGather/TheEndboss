@@ -169,7 +169,7 @@ func test_a_blink_with_phase_ember_explodes_and_leaves_a_burning_trail() -> void
 
 func test_after_a_blink_the_mirror_image_shoots_along_from_the_start() -> void:
 	var actives := _actives(["mirror_image"] as Array[String])
-	var stats := FireballCombatStats.create(40.0, 0.0, 2.0, 0.0)
+	var stats := SpellCombatStats.create(40.0, 0.0, 2.0, 0.0)
 	watch_signals(actives)
 
 	actives.on_fireball_launched(Vector2(500.0, 0.0), stats)
@@ -185,7 +185,7 @@ func test_after_a_blink_the_mirror_image_shoots_along_from_the_start() -> void:
 	assert_almost_eq(
 		shot[1] as float, (Vector2(100.0, 500.0) - origin).angle(), 0.0001, "auf den Zielpunkt"
 	)
-	assert_eq((shot[2] as FireballCombatStats).damage, 20.0, "50 %")
+	assert_eq((shot[2] as SpellCombatStats).damage, 20.0, "50 %")
 
 
 func test_the_mirror_image_is_a_smaller_copy_of_the_figure_that_casts() -> void:
@@ -199,7 +199,7 @@ func test_the_mirror_image_is_a_smaller_copy_of_the_figure_that_casts() -> void:
 	assert_eq(figure.position, Vector2(300.0, 100.0))
 	assert_almost_eq(figure.get_figure_scale().y, look.scale * 0.7, 0.0001, "0,7 der Figur")
 	assert_lt(figure.get_figure_scale().x, 0.0, "schaut nach links, in Richtung des Blinks")
-	actives.on_fireball_launched(Vector2(900.0, 100.0), FireballCombatStats.create(1, 0, 2, 0))
+	actives.on_fireball_launched(Vector2(900.0, 100.0), SpellCombatStats.create(1, 0, 2, 0))
 
 	assert_eq(figure.get_animation_name(), &"cast")
 	assert_gt(figure.get_figure_scale().x, 0.0, "dreht sich zum Ziel")

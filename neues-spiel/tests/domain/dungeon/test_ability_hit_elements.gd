@@ -230,7 +230,7 @@ func test_sparks_and_their_chain_are_fire() -> void:
 		TargetCandidate.create("b", Vector2(200.0, 0.0), 20.0),
 	]
 	field.spawn(
-		Vector2.ZERO, 1, 0, params, enemies, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), rng
+		Vector2.ZERO, 1, 0, params, enemies, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), rng
 	)
 	var hits: Array[AbilityHit] = []
 	for _step in 125:

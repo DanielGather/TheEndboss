@@ -213,7 +213,7 @@ func test_in_the_arena_the_bundled_projectiles_fly_the_same_way_and_hit_the_same
 	var targets: Array[CombatTarget] = [boss]
 
 	var launched := volley.launch(
-		Vector2(300.0, 400.0), 0.0, FireballCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng
+		Vector2(300.0, 400.0), 0.0, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), _rng
 	)
 	var hits := 0
 	var misses := 0

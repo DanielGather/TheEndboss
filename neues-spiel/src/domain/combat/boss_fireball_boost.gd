@@ -67,10 +67,8 @@ static func from_effects(
 
 ## Die Werte des Feuerballs mit dem Schadensfaktor; Krit und Abklingzeit bleiben, außer
 ## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %.
-func apply_to_stats(
-	stats: FireballCombatStats, is_forced_crit: bool = false
-) -> FireballCombatStats:
-	return FireballCombatStats.create(
+func apply_to_stats(stats: SpellCombatStats, is_forced_crit: bool = false) -> SpellCombatStats:
+	return SpellCombatStats.create(
 		stats.damage * damage_factor,
 		1.0 if is_forced_crit else stats.crit_chance,
 		stats.crit_damage,

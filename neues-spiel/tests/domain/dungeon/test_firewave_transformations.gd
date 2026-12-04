@@ -62,7 +62,7 @@ func test_the_push_points_away_from_the_center() -> void:
 func test_an_echo_hits_the_same_area_again_after_its_delay() -> void:
 	var ability := AreaPulseAbility.new()
 	var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(50, 0))]
-	var damage := FireballCombatStats.create(10.0, 0.0, 2.0, 0.0)
+	var damage := SpellCombatStats.create(10.0, 0.0, 2.0, 0.0)
 	var rng := RandomNumberGenerator.new()
 	ability.schedule_echo(Vector2.ZERO, 100.0, 450.0)
 

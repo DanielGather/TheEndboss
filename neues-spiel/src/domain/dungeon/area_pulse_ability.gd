@@ -34,7 +34,7 @@ func advance_follow_up(
 	center: Vector2,
 	radius: float,
 	enemies: Array[TargetCandidate],
-	damage_stats: FireballCombatStats,
+	damage_stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> AreaPulse:
 	if _follow_up_remaining_ms < 0.0:
@@ -59,7 +59,7 @@ func schedule_echo(center: Vector2, radius: float, delay_ms: float) -> void:
 func advance_echoes(
 	delta_ms: float,
 	enemies: Array[TargetCandidate],
-	damage_stats: FireballCombatStats,
+	damage_stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> Array[AreaPulse]:
 	var due: Array[AreaPulse] = []
@@ -86,7 +86,7 @@ func advance(
 	center: Vector2,
 	radius: float,
 	enemies: Array[TargetCandidate],
-	damage_stats: FireballCombatStats,
+	damage_stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> AreaPulse:
 	_cooldown.tick(delta_ms)
@@ -100,7 +100,7 @@ func _create_pulse(
 	center: Vector2,
 	radius: float,
 	enemies: Array[TargetCandidate],
-	damage_stats: FireballCombatStats,
+	damage_stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> AreaPulse:
 	var damage_roll := FireballDamage.roll_fireball_damage(damage_stats, rng)

@@ -71,12 +71,12 @@ func get_flights() -> Array[FireballFlight]:
 ## zusätzlichen Feuerbälle der Schlüsselknoten im Fächer; ein Zwillings-Schuss wartet auf seinen
 ## Start, ein Glutkern ist größer und explodiert. Gibt die Feuerbälle zurück, die jetzt fliegen.
 func launch(
-	origin: Vector2, direction_rad: float, stats: FireballCombatStats, rng: RandomNumberGenerator
+	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
 	var launched: Array[FireballFlight] = []
 	_soul_harvest.set_trait(boost.soul_harvest)
 	var boosted := boost.apply_to_stats(stats, blink_crits.take_shot())
-	boosted = FireballCombatStats.create(
+	boosted = SpellCombatStats.create(
 		boosted.damage * _soul_harvest.get_damage_factor(),
 		boosted.crit_chance,
 		boosted.crit_damage,
@@ -110,7 +110,7 @@ func get_soul_harvest_count() -> int:
 ## Ein Feuerball des Spiegelbilds: fliegt und trifft wie jeder andere, zählt aber nicht als eigener
 ## Schuss (kein Zwillingsfeuer, kein Glutkern, kein Blinkfeuer).
 func launch_echo(
-	origin: Vector2, direction_rad: float, stats: FireballCombatStats, rng: RandomNumberGenerator
+	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
 ) -> FireballFlight:
 	var flight := _launch_boosted(origin, direction_rad, boost.apply_to_stats(stats), rng)
 	_flights.append(flight)
@@ -240,7 +240,7 @@ func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
 ## Ein Feuerball mit eigenem Wurf und den Features der Schlüsselknoten (Tempo, Durchschlag,
 ## Explosion); `stats` tragen den Schadensfaktor schon.
 func _launch_boosted(
-	origin: Vector2, direction_rad: float, stats: FireballCombatStats, rng: RandomNumberGenerator
+	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
 ) -> FireballFlight:
 	var flight := _attack.launch(origin, direction_rad, stats, rng)
 	boost.apply_to_flight(flight)
@@ -250,11 +250,11 @@ func _launch_boosted(
 ## Die zusätzlichen Feuerbälle der Schlüsselknoten: je einer im Fächer um die Flugrichtung, mit
 ## seinem Anteil am Schaden.
 func _launch_extra_projectiles(
-	origin: Vector2, direction_rad: float, stats: FireballCombatStats, rng: RandomNumberGenerator
+	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
 	var extras: Array[FireballFlight] = []
 	for plan: AbilityProjectilePlan in boost.projectile_plans.slice(1):
-		var share := FireballCombatStats.create(
+		var share := SpellCombatStats.create(
 			stats.damage * plan.damage_multiplier,
 			stats.crit_chance,
 			stats.crit_damage,

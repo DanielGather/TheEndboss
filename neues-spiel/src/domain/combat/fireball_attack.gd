@@ -2,7 +2,7 @@ class_name FireballAttack
 extends RefCounted
 ## Der eine Angriff der Spielfigur (`FireballAttack` in fireball.behavior.ts in TheIdle), ohne die
 ## Darstellung: Abklingzeit und Abschuss. Schaden, Krit und Abklingzeit-Verringerung kommen aus den
-## Charakterwerten (Regel 9, `FireballCombatStats`), Geschwindigkeit und Basis-Abklingzeit aus der
+## Charakterwerten (Regel 9, `SpellCombatStats`), Geschwindigkeit und Basis-Abklingzeit aus der
 ## `FireballConfig`.
 ##
 ## Abklingzeit und Abschuss sind getrennt (`start_cooldown`/`launch`): Die Abklingzeit startet beim
@@ -44,7 +44,7 @@ func tick(delta_ms: float) -> void:
 ## Erzeugt einen Feuerball an `origin` (Stabspitze) mit fester Flugrichtung `direction_rad`. Der
 ## Schaden wird jetzt aus den Charakterwerten gewürfelt (genau ein Wurf).
 func launch(
-	origin: Vector2, direction_rad: float, stats: FireballCombatStats, rng: RandomNumberGenerator
+	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
 ) -> FireballFlight:
 	var rolled_damage := FireballDamage.roll_fireball_damage(stats, rng)
 	return FireballFlight.launch(origin, direction_rad, _config.projectile_speed, rolled_damage)

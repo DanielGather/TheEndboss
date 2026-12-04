@@ -1,7 +1,8 @@
-class_name FireballCombatStats
+class_name SpellCombatStats
 extends RefCounted
-## Die Charakterwerte, die der Feuerball braucht (`FireballCombatStats` in fireball.behavior.ts in
-## TheIdle): Grundschaden, Krit-Chance, Krit-Schaden und Abklingzeit-Verringerung (Regel 9). Die
+## Die Charakterwerte, die ein Zauber der Spielfigur braucht (`FireballCombatStats` in
+## fireball.behavior.ts in TheIdle; seit PRD Kettenblitz/Pulsschlag 4.2 für jeden Start-Zauber):
+## Grundschaden, Krit-Chance, Krit-Schaden und Abklingzeit-Verringerung (Regel 9). Die
 ## Zahlen kommen aus den Endwerten (`from_final_stats`, `readPlayerCombatSnapshot` in BossGame.ts),
 ## nie aus der `FireballConfig`. Nach `create` wird das Objekt nie verändert; ändern sich die
 ## Endwerte (`GameState.stats_changed`), entsteht ein neues.
@@ -18,8 +19,8 @@ var cooldown_reduction: float
 
 static func create(
 	attack_damage: float, crit_chance_value: float, crit_damage_factor: float, reduction: float
-) -> FireballCombatStats:
-	var stats := FireballCombatStats.new()
+) -> SpellCombatStats:
+	var stats := SpellCombatStats.new()
 	stats.damage = attack_damage
 	stats.crit_chance = crit_chance_value
 	stats.crit_damage = crit_damage_factor
@@ -27,8 +28,8 @@ static func create(
 	return stats
 
 
-## Die Werte des Feuerballs aus den Endwerten des Charakters (jeweils der begrenzte `total`).
-static func from_final_stats(final_stats: FinalStats) -> FireballCombatStats:
+## Die Werte des Zaubers aus den Endwerten des Charakters (jeweils der begrenzte `total`).
+static func from_final_stats(final_stats: FinalStats) -> SpellCombatStats:
 	return create(
 		final_stats.attack_damage.total,
 		final_stats.crit_chance.total,

@@ -22,8 +22,8 @@ const BASE_DAMAGE: float = 10.0
 const DRAWS: int = 1000
 
 
-func _stats(crit_chance: float, crit_damage: float = 2.0) -> FireballCombatStats:
-	return FireballCombatStats.create(BASE_DAMAGE, crit_chance, crit_damage, 0.0)
+func _stats(crit_chance: float, crit_damage: float = 2.0) -> SpellCombatStats:
+	return SpellCombatStats.create(BASE_DAMAGE, crit_chance, crit_damage, 0.0)
 
 
 func _seeded(seed_value: int) -> RandomNumberGenerator:
@@ -96,15 +96,15 @@ func test_the_crit_factor_is_the_crit_damage_stat_not_a_fixed_two() -> void:
 
 
 func test_the_plain_damage_is_the_attack_damage_stat() -> void:
-	var weak := FireballCombatStats.create(1.5, 0.0, 2.0, 0.0)
-	var strong := FireballCombatStats.create(12.25, 0.0, 2.0, 0.0)
+	var weak := SpellCombatStats.create(1.5, 0.0, 2.0, 0.0)
+	var strong := SpellCombatStats.create(12.25, 0.0, 2.0, 0.0)
 
 	assert_eq(FireballDamage.resolve_damage(weak, 0.9).damage, 1.5)
 	assert_eq(FireballDamage.resolve_damage(strong, 0.9).damage, 12.25)
 
 
 func test_a_crit_multiplies_the_attack_damage_not_a_fixed_amount() -> void:
-	var stats := FireballCombatStats.create(1.5, 1.0, 2.0, 0.0)
+	var stats := SpellCombatStats.create(1.5, 1.0, 2.0, 0.0)
 
 	assert_eq(FireballDamage.resolve_damage(stats, 0.0).damage, 3.0)
 

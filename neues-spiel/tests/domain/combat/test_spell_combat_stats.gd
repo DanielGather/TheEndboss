@@ -1,6 +1,6 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage: `FireballCombatStats` (gleichnamiger Typ in fireball.behavior.ts) aus den
+# Neu, ohne TS-Vorlage: `SpellCombatStats` (`FireballCombatStats` in fireball.behavior.ts) aus den
 # Endwerten (`readPlayerCombatSnapshot` in BossGame.ts). Regel 9: Schaden aus
 # `attack_damage`, Krit aus `crit_chance` und `crit_damage`, Abklingzeit aus `cooldown_reduction`.
 # Jeder Wert steht im Test mit einer eigenen Zahl, damit eine Verwechslung (Krit-Chance statt
@@ -21,20 +21,20 @@ func _final_stats_with_distinct_values() -> FinalStats:
 
 
 func test_the_damage_is_the_attack_damage_total() -> void:
-	var stats := FireballCombatStats.from_final_stats(_final_stats_with_distinct_values())
+	var stats := SpellCombatStats.from_final_stats(_final_stats_with_distinct_values())
 
 	assert_eq(stats.damage, 7.25)
 
 
 func test_the_crit_values_are_crit_chance_and_crit_damage() -> void:
-	var stats := FireballCombatStats.from_final_stats(_final_stats_with_distinct_values())
+	var stats := SpellCombatStats.from_final_stats(_final_stats_with_distinct_values())
 
 	assert_eq(stats.crit_chance, 0.31)
 	assert_eq(stats.crit_damage, 2.75)
 
 
 func test_the_cooldown_reduction_is_the_cooldown_reduction_total() -> void:
-	var stats := FireballCombatStats.from_final_stats(_final_stats_with_distinct_values())
+	var stats := SpellCombatStats.from_final_stats(_final_stats_with_distinct_values())
 
 	assert_eq(stats.cooldown_reduction, 0.22)
 
@@ -43,13 +43,13 @@ func test_it_reads_the_total_not_the_base_or_the_bonus() -> void:
 	var final_stats := FinalStats.new()
 	final_stats.attack_damage = StatBreakdown.create(1.0, 0.1, 0.0, 1.1)
 
-	var stats := FireballCombatStats.from_final_stats(final_stats)
+	var stats := SpellCombatStats.from_final_stats(final_stats)
 
 	assert_eq(stats.damage, 1.1)
 
 
 func test_create_keeps_the_four_values() -> void:
-	var stats := FireballCombatStats.create(1.0, 0.2, 3.0, 0.4)
+	var stats := SpellCombatStats.create(1.0, 0.2, 3.0, 0.4)
 
 	assert_eq(stats.damage, 1.0)
 	assert_eq(stats.crit_chance, 0.2)

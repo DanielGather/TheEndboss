@@ -117,7 +117,7 @@ func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
 ## nach der Verzögerung einen zweiten Feuerball mit eigenem Wurf hinterher. Die Schlüsselknoten des
 ## Passivbaums (`boost`) gelten für jeden Feuerball; ihre zusätzlichen Feuerbälle fliegen im Fächer
 ## mit eigenem Wurf und ihrem Anteil am Schaden (ohne Zwillingsfeuer und Glutkern).
-func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
+func launch(origin: Vector2, direction_rad: float, stats: SpellCombatStats) -> void:
 	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
 	for flight in _volley.launch(origin, direction_rad, stats, rng):
 		_add_projectile(flight)
@@ -125,7 +125,7 @@ func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -
 
 ## Ein Feuerball des Spiegelbilds (PRD Schmiede-Kunstwerke 3, Runde 3): fliegt und trifft wie jeder
 ## andere, zählt aber nicht als eigener Schuss (kein Zwillingsfeuer, kein Glutkern, kein Ton).
-func launch_echo(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
+func launch_echo(origin: Vector2, direction_rad: float, stats: SpellCombatStats) -> void:
 	_add_projectile(_volley.launch_echo(origin, direction_rad, stats, rng))
 
 

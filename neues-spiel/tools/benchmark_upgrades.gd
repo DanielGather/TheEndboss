@@ -31,7 +31,7 @@ func _init() -> void:
 	)
 	var sparks := SparkField.new()
 	var params := SparkSoulsParams.new()
-	var damage := FireballCombatStats.create(10.0, 0.1, 2.0, 0.0)
+	var damage := SpellCombatStats.create(10.0, 0.1, 2.0, 0.0)
 	_report(
 		"SparkField.spawn + advance (40 Funken, 150 Gegner)",
 		func() -> void:

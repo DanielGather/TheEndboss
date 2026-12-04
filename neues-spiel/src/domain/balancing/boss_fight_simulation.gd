@@ -19,7 +19,7 @@ var _modifiers: BossTierModifiers
 var _assumptions: SimulationAssumptionsConfig
 var _rng: RandomNumberGenerator
 var _stats: FinalStats
-var _fireball_stats: FireballCombatStats
+var _fireball_stats: SpellCombatStats
 var _vitals: PlayerVitals
 var _volley: BossFireballVolley
 var _blink: BlinkAbility
@@ -50,7 +50,7 @@ static func create(
 	fight._rng = RandomNumberGenerator.new()
 	fight._rng.seed = run_seed
 	fight._stats = fighter.final_stats
-	fight._fireball_stats = FireballCombatStats.from_final_stats(fighter.final_stats)
+	fight._fireball_stats = SpellCombatStats.from_final_stats(fighter.final_stats)
 	fight._vitals = PlayerVitals.create(fighter.final_stats.max_hp.total)
 	fight._volley = BossFireballVolley.create(assumptions.fireball_config)
 	fight._volley.boost = BossFireballBoost.from_effects(

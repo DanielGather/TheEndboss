@@ -20,7 +20,7 @@ static func launch(
 	var crit_chance := 1.0 if is_forced_crit else stats.crit_chance
 	var flights: Array[FireballFlight] = []
 	for plan in stats.projectiles:
-		var combat_stats := FireballCombatStats.create(
+		var combat_stats := SpellCombatStats.create(
 			stats.damage_per_hit * plan.damage_multiplier, crit_chance, stats.crit_damage, 0.0
 		)
 		var flight := FireballFlight.launch(

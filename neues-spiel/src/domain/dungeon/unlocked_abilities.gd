@@ -212,7 +212,7 @@ func _advance_firewave(
 ) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
 	var stats := _compute_firewave(frame)
-	var damage := FireballCombatStats.create(
+	var damage := SpellCombatStats.create(
 		stats.damage_per_pulse, stats.crit_chance, stats.crit_damage, 0.0
 	)
 	var pulse := _firewave.advance(
@@ -241,7 +241,7 @@ func _advance_firewave(
 		_display.show_firewave_pulse(follow_up)
 		hits.append_array(follow_up.hits)
 	if stats.echo != null:
-		var echo_damage := FireballCombatStats.create(
+		var echo_damage := SpellCombatStats.create(
 			stats.damage_per_pulse * stats.echo.echo_damage_multiplier,
 			stats.crit_chance,
 			stats.crit_damage,
@@ -301,9 +301,7 @@ func _advance_flame_cloak(
 		frame.player_position,
 		stats.radius_px,
 		enemies,
-		FireballCombatStats.create(
-			stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0
-		),
+		SpellCombatStats.create(stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0),
 		frame.rng
 	)
 	var hits: Array[AbilityHit] = []
@@ -406,7 +404,7 @@ func _advance_ember_quake(
 	)
 	_display.show_meteor_zones(_ember_quake.get_zones(), stats.meteors.warning_alpha_scale)
 	var hits := AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient)
-	var ring_damage := FireballCombatStats.create(
+	var ring_damage := SpellCombatStats.create(
 		stats.ring_damage, stats.meteors.crit_chance, stats.meteors.crit_damage, 0.0
 	)
 	for impact in _ember_quake.get_last_impacts():

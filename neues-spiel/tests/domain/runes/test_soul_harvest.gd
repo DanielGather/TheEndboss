@@ -134,7 +134,7 @@ func test_new_enemies_are_no_kills_and_another_staff_harvests_nothing() -> void:
 func test_in_the_boss_fight_every_hit_gives_the_next_shot_more_damage() -> void:
 	var volley := BossFireballVolley.create(_fireball_config)
 	volley.boost = BossFireballBoost.from_effects(_loadout().effects)
-	var combat_stats := FireballCombatStats.create(10.0, 0.0, 2.0, 0.0)
+	var combat_stats := SpellCombatStats.create(10.0, 0.0, 2.0, 0.0)
 	var boss := CombatTarget.create(
 		1, CircleHitbox.create(Vector2(300.0, 500.0), 40.0), CombatTarget.Kind.BOSS
 	)

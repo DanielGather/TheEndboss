@@ -22,7 +22,7 @@ extends Node2D
 signal shake_requested(shake_px: float, shake_ms: float)
 ## Das Spiegelbild schießt einen Feuerball von `origin` in Richtung `direction_rad` (Bogenmaß) mit
 ## diesen Werten; die Szene lässt ihn fliegen.
-signal mirror_shot_requested(origin: Vector2, direction_rad: float, stats: FireballCombatStats)
+signal mirror_shot_requested(origin: Vector2, direction_rad: float, stats: SpellCombatStats)
 
 ## Wie viele Schichten das weiche Glühen hat (mehr = weicher).
 const GLOW_LAYERS: int = 6
@@ -225,7 +225,7 @@ func on_blink(start: Vector2, end: Vector2) -> void:
 
 ## Die Figur hat einen Feuerball auf `aim_point` geschossen (mit `stats`): Steht das Spiegelbild,
 ## schießt es auf denselben Punkt mit (`mirror_shot_requested`).
-func on_fireball_launched(aim_point: Vector2, stats: FireballCombatStats) -> void:
+func on_fireball_launched(aim_point: Vector2, stats: SpellCombatStats) -> void:
 	if not is_mirror_standing():
 		return
 	var origin := cast_mirror_toward(aim_point)

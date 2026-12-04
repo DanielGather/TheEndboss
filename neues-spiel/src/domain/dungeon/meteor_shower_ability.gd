@@ -46,7 +46,7 @@ func advance(
 			continue
 		_zones[zone_index] = zone.with_hit()
 		_last_impacts.append(zone.position)
-		var combat_stats := FireballCombatStats.create(
+		var combat_stats := SpellCombatStats.create(
 			stats.damage_per_strike, stats.crit_chance, stats.crit_damage, 0.0
 		)
 		var damage_roll := FireballDamage.roll_fireball_damage(combat_stats, rng)

@@ -29,7 +29,7 @@ func test_the_weapon_takes_the_keystone_from_the_save() -> void:
 
 func test_after_a_blink_the_next_two_fireballs_are_critical() -> void:
 	var weapon := _weapon_with(_to_blink_fire())
-	var no_crit := FireballCombatStats.create(10.0, 0.0, 2.5, 0.0)
+	var no_crit := SpellCombatStats.create(10.0, 0.0, 2.5, 0.0)
 
 	weapon.launch(Vector2.ZERO, 0.0, no_crit)
 	weapon.blink_crits.on_blink()
