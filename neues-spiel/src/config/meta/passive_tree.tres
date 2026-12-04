@@ -18,6 +18,13 @@
 [ext_resource type="Script" path="res://src/config/meta/rules/target_kind_damage_rule.gd" id="target_kind"]
 [ext_resource type="Script" path="res://src/config/meta/rules/barrier_recharge_rule.gd" id="barrier_recharge"]
 [ext_resource type="Script" path="res://src/config/meta/rules/condition_boost_rule.gd" id="condition_boost"]
+[ext_resource type="Script" path="res://src/config/meta/rules/damage_over_time_intake_rule.gd" id="damage_intake"]
+[ext_resource type="Script" path="res://src/config/meta/rules/spell_echo_rule.gd" id="spell_echo"]
+[ext_resource type="Script" path="res://src/config/meta/rules/element_resonance_rule.gd" id="element_resonance"]
+[ext_resource type="Script" path="res://src/config/meta/rules/standstill_area_rule.gd" id="standstill_area"]
+[ext_resource type="Script" path="res://src/config/meta/rules/empty_slot_damage_rule.gd" id="empty_slot_damage"]
+[ext_resource type="Script" path="res://src/config/meta/rules/life_cap_rule.gd" id="life_cap"]
+[ext_resource type="Script" path="res://src/config/meta/rules/life_to_barrier_rule.gd" id="life_to_barrier"]
 
 [sub_resource type="Resource" id="Zone_0_way_stats"]
 script = ExtResource("stats")
@@ -1134,6 +1141,132 @@ description = "+15 % Schaden. Dafür hast du weniger Leben."
 attach_cluster_id = &"opfer"
 bonus = SubResource("Keystone_bonus_seelenfeuer")
 
+[sub_resource type="Resource" id="Keystone_bonus_kaltes_blut_rule_0"]
+script = ExtResource("damage_intake")
+spread_ms = 4000.0
+healing_reduction_percent = 30.0
+
+[sub_resource type="Resource" id="Keystone_bonus_kaltes_blut"]
+script = ExtResource("bonus")
+description = "Erlittener Schaden trifft dich nicht sofort, sondern verteilt über 4 s. Dafür heilst du 30 % weniger. Tödliche Boss-Angriffe bleiben sofort tödlich."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_kaltes_blut_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_kaltes_blut"]
+script = ExtResource("keystone")
+id = &"kaltes_blut"
+display_name = "Kaltes Blut"
+description = "Erlittener Schaden trifft dich nicht sofort, sondern verteilt über 4 s. Dafür heilst du 30 % weniger. Tödliche Boss-Angriffe bleiben sofort tödlich."
+attach_cluster_id = &"raureif"
+bonus = SubResource("Keystone_bonus_kaltes_blut")
+
+[sub_resource type="Resource" id="Keystone_bonus_zauberecho_rule_0"]
+script = ExtResource("spell_echo")
+echo_delay_ms = 200.0
+cooldown_increase_percent = 80.0
+
+[sub_resource type="Resource" id="Keystone_bonus_zauberecho"]
+script = ExtResource("bonus")
+description = "Jeder Wurf deines Start-Zaubers kommt nach 0,2 s ein zweites Mal. Dafür ist seine Abklingzeit 80 % länger."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_zauberecho_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_zauberecho"]
+script = ExtResource("keystone")
+id = &"zauberecho"
+display_name = "Zauberecho"
+description = "Jeder Wurf deines Start-Zaubers kommt nach 0,2 s ein zweites Mal. Dafür ist seine Abklingzeit 80 % länger."
+attach_cluster_id = &"gewitter"
+bonus = SubResource("Keystone_bonus_zauberecho")
+
+[sub_resource type="Resource" id="Keystone_bonus_gleichklang_rule_0"]
+script = ExtResource("element_resonance")
+duration_ms = 4000.0
+other_element_damage_percent = 20.0
+same_element_resistance_percent = 10.0
+
+[sub_resource type="Resource" id="Keystone_bonus_gleichklang"]
+script = ExtResource("bonus")
+description = "Ein Treffer mit einem Element macht den Gegner 4 s lang 20 % anfälliger für die beiden anderen Elemente. Dafür nimmt er 10 % weniger Schaden vom selben Element."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_gleichklang_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_gleichklang"]
+script = ExtResource("keystone")
+id = &"gleichklang"
+display_name = "Gleichklang"
+description = "Ein Treffer mit einem Element macht den Gegner 4 s lang 20 % anfälliger für die beiden anderen Elemente. Dafür nimmt er 10 % weniger Schaden vom selben Element."
+attach_cluster_id = &"siechtum"
+bonus = SubResource("Keystone_bonus_gleichklang")
+
+[sub_resource type="Resource" id="Keystone_bonus_ruhepol_rule_0"]
+script = ExtResource("standstill_area")
+standing_area_percent = 50.0
+moving_area_reduction_percent = 25.0
+
+[sub_resource type="Resource" id="Keystone_bonus_ruhepol"]
+script = ExtResource("bonus")
+description = "Stehst du still, sind die Flächen deines Start-Zaubers 50 % größer. Dafür sind sie in Bewegung 25 % kleiner."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_ruhepol_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_ruhepol"]
+script = ExtResource("keystone")
+id = &"ruhepol"
+display_name = "Ruhepol"
+description = "Stehst du still, sind die Flächen deines Start-Zaubers 50 % größer. Dafür sind sie in Bewegung 25 % kleiner."
+attach_cluster_id = &"weitblick"
+bonus = SubResource("Keystone_bonus_ruhepol")
+
+[sub_resource type="Resource" id="Keystone_bonus_reine_lehre_rule_0"]
+script = ExtResource("empty_slot_damage")
+damage_percent_per_empty_slot = 12.0
+
+[sub_resource type="Resource" id="Keystone_bonus_reine_lehre"]
+script = ExtResource("bonus")
+description = "+12 % Schaden für jeden freien Platz für Unterstützungs-Runen in deinem Stab. Dafür fehlen dir dort die Runen."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_reine_lehre_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_reine_lehre"]
+script = ExtResource("keystone")
+id = &"reine_lehre"
+display_name = "Reine Lehre"
+description = "+12 % Schaden für jeden freien Platz für Unterstützungs-Runen in deinem Stab. Dafür fehlen dir dort die Runen."
+attach_cluster_id = &"grosswild"
+bonus = SubResource("Keystone_bonus_reine_lehre")
+
+[sub_resource type="Resource" id="Keystone_bonus_am_abgrund_rule_0"]
+script = ExtResource("life_cap")
+life_cap_percent = 35.0
+damage_percent = 40.0
+
+[sub_resource type="Resource" id="Keystone_bonus_am_abgrund"]
+script = ExtResource("bonus")
+description = "+40 % Schaden. Dafür füllt sich dein Leben nie über 35 %."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_am_abgrund_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_am_abgrund"]
+script = ExtResource("keystone")
+id = &"am_abgrund"
+display_name = "Am Abgrund"
+description = "+40 % Schaden. Dafür füllt sich dein Leben nie über 35 %."
+attach_cluster_id = &"schwarmbrecher"
+bonus = SubResource("Keystone_bonus_am_abgrund")
+
+[sub_resource type="Resource" id="Keystone_bonus_geisterhaut_rule_0"]
+script = ExtResource("life_to_barrier")
+remaining_max_hp = 1.0
+barrier_share_percent = 60.0
+
+[sub_resource type="Resource" id="Keystone_bonus_geisterhaut"]
+script = ExtResource("bonus")
+description = "60 % des Lebens, das du sonst hättest, werden zu Barriere. Dafür ist dein maximales Leben 1."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_geisterhaut_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_geisterhaut"]
+script = ExtResource("keystone")
+id = &"geisterhaut"
+display_name = "Geisterhaut"
+description = "60 % des Lebens, das du sonst hättest, werden zu Barriere. Dafür ist dein maximales Leben 1."
+attach_cluster_id = &"schutzwall"
+bonus = SubResource("Keystone_bonus_geisterhaut")
+
 [sub_resource type="Resource" id="Socket_wucht_geschosse"]
 script = ExtResource("socket")
 id = &"wucht_geschosse"
@@ -1411,5 +1544,5 @@ path_spacing = 350.0
 radial_path_spacing = 125.0
 zones = Array[ExtResource("zone")]([SubResource("Zone_0"), SubResource("Zone_1"), SubResource("Zone_2"), SubResource("Zone_3"), SubResource("Zone_4"), SubResource("Zone_5")])
 clusters = Array[ExtResource("cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_krit"), SubResource("Cluster_tempo"), SubResource("Cluster_erneuerung"), SubResource("Cluster_leben"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_sammler"), SubResource("Cluster_ausdauer"), SubResource("Cluster_panzer"), SubResource("Cluster_blutrausch"), SubResource("Cluster_flaechenglut"), SubResource("Cluster_wucht"), SubResource("Cluster_geschosse"), SubResource("Cluster_sturm"), SubResource("Cluster_windlauf"), SubResource("Cluster_quell"), SubResource("Cluster_festung"), SubResource("Cluster_seele"), SubResource("Cluster_opfer"), SubResource("Cluster_feuersbrunst"), SubResource("Cluster_inferno"), SubResource("Cluster_henker"), SubResource("Cluster_meisterschuetze"), SubResource("Cluster_raureif"), SubResource("Cluster_schwarmbrecher"), SubResource("Cluster_schutzwall"), SubResource("Cluster_siechtum"), SubResource("Cluster_weitblick"), SubResource("Cluster_grosswild"), SubResource("Cluster_gewitter")])
-keystones = Array[ExtResource("keystone")]([SubResource("Keystone_glaskanone"), SubResource("Keystone_blinkfeuer"), SubResource("Keystone_scharfschuetze"), SubResource("Keystone_aschenmeer"), SubResource("Keystone_schnellzauber"), SubResource("Keystone_windglut"), SubResource("Keystone_trollblut"), SubResource("Keystone_bollwerk"), SubResource("Keystone_blutzoll"), SubResource("Keystone_seelenfeuer")])
+keystones = Array[ExtResource("keystone")]([SubResource("Keystone_glaskanone"), SubResource("Keystone_blinkfeuer"), SubResource("Keystone_scharfschuetze"), SubResource("Keystone_aschenmeer"), SubResource("Keystone_schnellzauber"), SubResource("Keystone_windglut"), SubResource("Keystone_trollblut"), SubResource("Keystone_bollwerk"), SubResource("Keystone_blutzoll"), SubResource("Keystone_seelenfeuer"), SubResource("Keystone_kaltes_blut"), SubResource("Keystone_zauberecho"), SubResource("Keystone_gleichklang"), SubResource("Keystone_ruhepol"), SubResource("Keystone_reine_lehre"), SubResource("Keystone_am_abgrund"), SubResource("Keystone_geisterhaut")])
 sockets = Array[ExtResource("socket")]([SubResource("Socket_wucht_geschosse"), SubResource("Socket_fokus_sammler"), SubResource("Socket_ausdauer_panzer"), SubResource("Socket_panzer_blutrausch"), SubResource("Socket_festung_schutzwall")])
