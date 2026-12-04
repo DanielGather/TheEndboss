@@ -6593,3 +6593,32 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
   Namen, in denen ein verdeckbarer Name steckt, brauchen dasselbe.
 - Offen aus früheren Etappen: Spieltest der Kernregeln, Meisterschaften und Schwellen; Bildzeit des ganzen Baums
   (rund 18 Bilder/s schon vorher).
+
+
+## Zauber, Auslöser und Runenwörter (PRD_Zauber2_Ausloeser_Runenwoerter, Build-Vielfalt Teil 5, ab 03.12.2026)
+
+### Etappe 0: Stand nach PRD 4, Warlock-Heilung je Geschoss, Vorher-Messung (04.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert.
+
+**Stand nach PRD 4 (für Block A wichtig):**
+- Start-Zauber: Im Dungeon `StartSpell` (Feuerball über `DungeonFireballShots`, Kettenblitz und Pulsschlag als `InstantStartSpell`), im Boss-Kampf `ArenaSpell` (`FireballArenaSpell` über die Salve der `FireballWeapon`, Kettenblitz und Pulsschlag als `InstantArenaSpell`). Neue Zauber hängen sich an `DungeonAbility.START_SPELL_SOURCES`, `DungeonSpellcaster._create_start_spell` und `PlayerSpellcaster._create_start_spell`.
+- Fertigkeits-Runen: Feuerball, Kettenblitz (Warlock), Pulsschlag (Deathknight); die Sperre im Händler bis zum ersten Sieg (`SkillRuneDef.first_victory_boss_id`) und das Nachreichen an alte Spielstände (`SkillRuneGrant`) sind allgemein, ein neuer Eintrag im Katalog genügt.
+- Fähigkeitsleiste wie im PRD beschrieben: `ability_secondary` und `ability_1` bis `ability_3` sind leer.
+- Große Dateien: `dungeon_world.gd` 956, `boss_arena.gd` 959 Zeilen (Grenze 1000).
+- Spielstand Schema 31.
+
+**Warlock-Heilung je Geschoss (PRD 2, Vorgabe: ja):** stimmt schon. Jedes Geschoss der Salve, das die Arena verlässt, ohne etwas getroffen zu haben, ist ein eigener Fehlschuss (`_resolve_miss` → `fireball_missed` → `heal_on_player_miss(1)`); mehrere Geschosse (Mehrfachschuss, Feuerring) heilen also je Geschoss. Zwillinge (Zwillingsfeuer) zählen nicht, Geschosse von Spiegelbild (`launch_echo`) sind gewöhnliche Flüge und zählen. Der Deathknight heilt auf demselben Weg. Was über diese Salve fliegt, erbt das ohne eigenen Code (die Frostlanze in Etappe 1).
+
+**Vorher-Messung** (`measure_ladder.gd -- 100 0`), gleich der von PRD 4 Etappe 0:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+**Prüfpunkte im Spiel:** keine.
