@@ -5640,7 +5640,7 @@ gibt bisher eine Regel). Höchstens: Dungeon und Boss-Kampf starten wie bisher.
 - Spielstand **Schema 29**: `meta_progression.vocation` = `{"vocation": "", "nodes": []}`, Migration 28 → 29
   (idempotent), falsche Form → `SAVE_INVALID_META_PROGRESSION`. `MetaProgressionState._copy` trägt die
   Berufung mit (sonst hätte jedes `with_kill_count` nach einem Lauf sie gelöscht; Test).
-- Tests (alle rot gesehen – Klassen fehlten –, dann grün): `test_vocation_allocation.gd` (17),
+- Tests (alle rot gesehen – Klassen fehlten –, dann grün): `test_vocation_allocation.gd` (18),
   `test_vocation_change.gd` (10), `test_vocation_state.gd` (4), `test_vocation_catalog.gd` (7, lädt die
   .tres, 6 Punkte erreichen in jeder Berufung genau eine Kernregel, jede Kernregel 5 Knoten tief),
   `test_save_vocation.gd` (7), `test_game_state_vocations.gd` (12). Nachgezogen: Schema-Zahl in
@@ -5661,7 +5661,11 @@ gibt bisher eine Regel). Höchstens: Dungeon und Boss-Kampf starten wie bisher.
 
 - **Beide Resets im Profil leeren die Berufung ganz** (Wahl und Knoten), auch wenn die Config das Level
   behalten ließe: Die Boss-Stufen beginnen dort wieder bei 0, die Berufung ist danach wieder gesperrt und die
-  erste Wahl wieder kostenlos. „Charakter-Level zurücksetzen“ lässt die Berufung stehen (sie hängt nicht am
+  erste Wahl wieder kostenlos. Das weicht von der Vorgabe „Wahl der Berufung bleibt“ für den Neustart ab und
+  folgt der Notiz aus Etappe 0 („beide Resets sollten die Berufung mit zurücksetzen“). Grund: Der Neustart
+  leert auch das Inventar samt Schwarzglut – eine behaltene Wahl säße fest, bis der Spieler wieder 3
+  Schwarzglut findet; so ist die neue Wahl nach dem Deathknight kostenlos. „Wahl bleibt“ gilt nur fürs Kürzen
+  (fehlende Punkte nehmen Knoten zurück, nicht die Wahl). „Charakter-Level zurücksetzen“ lässt die Berufung stehen (sie hängt nicht am
   Level).
 - **Kürzen beim Lesen:** Fehlen Punkte, fallen die zuletzt vergebenen Knoten zuerst weg, die Wahl bleibt. Ohne
   Freischaltung (Deathknight-Stufe 0) gibt es 0 Punkte, also wirkt kein Knoten.
@@ -5685,9 +5689,12 @@ gibt bisher eine Regel). Höchstens: Dungeon und Boss-Kampf starten wie bisher.
 **Prüfpunkte im Spiel:** nichts sichtbar (Fenster und Navigation kommen in Etappe 4). Einziger Punkt: Ein
 vorhandener Spielstand lädt wie bisher (er wird beim nächsten Speichern als Schema 29 geschrieben).
 
-**Testlauf** (`check.ps1`): 10 564 Tests, 10 558 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests in
-`test_reference_builds.gd` (nach dem ersten Lauf noch `test_game_content.gd` an die neue Meldung „vocations fehlt.“
-angepasst und einzeln grün); gdformat und gdlint sauber.
+**Testlauf** (`check.ps1`, zweiter Lauf nach allen Änderungen): 10 564 Tests, 10 558 grün, 4 Risky/Pending, rot nur die
+zwei bekannten Budget-Tests in `test_reference_builds.gd`; gdformat und gdlint sauber. (Der erste Lauf fand noch
+`test_game_content.gd`, das die neue Meldung „vocations fehlt.“ nicht kannte.)
+
+**Hinweis:** Der Logik-Commit allein ist rot (Katalog-Tests und „vocations fehlt.“ brauchen die `.tres` aus dem
+folgenden Config-Commit), wie bei Barriere Etappe 10.
 
 **Risiken für die nächsten Etappen:**
 
