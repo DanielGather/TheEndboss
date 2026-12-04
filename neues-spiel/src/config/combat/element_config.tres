@@ -152,5 +152,6 @@ info = ExtResource("5_info")
 max_highlights_per_element = 6
 max_highlight_lights = 2
 particle_enemy_limit = 100
+projectile_trail_limit = 24
 reduced_flash_factor = 0.25
 reduced_flicker_max_per_s = 3.0

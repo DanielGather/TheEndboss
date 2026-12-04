@@ -4530,3 +4530,156 @@ Schwarzglut jetzt ab Stufe 4; Begründung der Chancen mit der Messung statt mit 
 Weg; nur `test_black_ember_config` (7/7), `test_black_ember_drop` (6/6) und `test_boss_victory_loot`
 (8/8) einzeln gelaufen. Nur der Archivar hat keine Stufen (geprüft: alle `BossEncounterConfig`), nur
 `BossArena` ruft `book_victory_loot`.
+
+### Etappe 4: Runenstufen 4 bis 6 – Config, Werte aller Runen, wirkende Stufe, Lehrmeister ohne Deckel, keine Geschoss-Grenze (04.12.2026)
+
+**Fertig:**
+
+- `RuneConfig`: `max_item_level` (4, höchste Stufe als Item, erst durch Überladen ab Etappe 6) und
+  `max_effective_level` (6, höchste wirkende Stufe); `max_level` (3) bleibt die Grenze für
+  Verschmelzen, Beute, Händler und die Items im Lager. `validate()` verlangt
+  `max_level ≤ max_item_level ≤ max_effective_level`. `SupportRuneDef.validate` und der Katalog
+  verlangen sechs Einträge in Wirkung, beiden Preis-Listen und den Faktoren der Spielerstärke.
+- **Werte für Stufe 4 bis 6 aller 24 Unterstützungs-Runen** in `rune_catalog.tres` (Tabelle unten),
+  Faktoren der Spielerstärke für Stufe 4 bis 6 = Stufe 3.
+- **Wirkende Stufe mit Herleitung:** `RuneLevel` (Stufe des Items, Zuschläge, Summe ohne Deckel,
+  wirkende Stufe, `is_capped()`) und `RuneLevelBonus` (Quelle, Stufen; heute nur
+  `Source.STAFF_TRAIT` = Lehrmeister). `StaffLoadout.derive_level` baut sie; `get_effective_level`
+  (Infokasten des Stabs, Runen-Fenster) und `StaffLoadout.build` gehen alle darüber.
+  `LoadoutRune.level_derivation` trägt sie. Zuschläge stapeln frei, Deckel bei 6.
+- **Lehrmeister ohne Deckel:** Eine Rune der Stufe 3 wirkt im Kupferstab des Lehrmeisters als Stufe 4.
+  Text der Eigenschaft: „… wirken um 1 Stufe höher.“ (ohne „höchstens auf der höchsten Stufe“).
+- **Grenze der Geschosszahl entfällt:** `UpgradeLimits.max_additional_projectiles` gestrichen (Feld,
+  Prüfung, Kappung in `AbilityEffectTally.apply_limits`, Abbruch in
+  `AbilityStats.build_projectile_plans`). Gilt überall: Runen, Karten, Stab der Resonanz,
+  Kunstwerke. Die Grenzen für Abklingzeit (25 %), Schaden (10 %) und Fläche (40 %) bleiben (Test:
+  Schnellfeuer 6 = 30 %, mit weiteren −20 % bei 25 % gehalten).
+- **Leistung mit vielen Geschossen:** `ElementConfig.projectile_trail_limit` (24): Ab 24 Geschossen des
+  Feuerballs in der Luft bekommen neue Geschosse keine Funkenspur und keine Element-Verzierung (Kern,
+  Glühen und Bahn-Marken bleiben), im Dungeon und in der Arena (`ElementFireballLooks.is_simple_at`,
+  `FireballProjectile.setup(..., is_simple)`, `FireballEffectView.create(..., with_trail)`). Die Zahl
+  der Geschosse bleibt ungedeckelt. `tools/benchmark_condition_render.gd` hat dafür das Argument
+  `hits` (Treffer gegen die ganze Horde) und misst die Zeit der Geschosse je Bild.
+- `dungeon_world.gd` und `boss_arena.gd` unverändert.
+
+**Werte für Stufe 4 bis 6** (Regel: jede Zahl setzt die Reihe mit dem Schritt von Stufe 2 auf 3 fort,
+Wirkung und beide Preise; ein Schritt 0 hält den Wert):
+
+| Rune | Stufe 3 | Stufe 4 | Stufe 5 | Stufe 6 |
+|---|---|---|---|---|
+| Mehrfachprojektile* | +4 (±20°, ±40°), −55 % Schaden | +6 (bis ±60°), −60 % | +8 (bis ±80°), −65 % | +10 (bis ±100°), −70 % |
+| Durchbohren | +3 Gegner, −21 % | +4, −18 % | +5, −15 % | +6, −12 % |
+| Feuerring* | +7 (8 Richtungen), −45 % | +11, −46 % | +15 (16 Richtungen), −47 % | +19, −48 % |
+| Glutbersten | 90 px (50 %), −30 % | 105 px, −27 % | 120 px, −24 % | 135 px, −21 % |
+| Schnelle Geschosse | +60 % Tempo, +20 % Schaden | +75 %, +26 % | +90 %, +32 % | **+100 %** (statt 105), +38 % |
+| Schwere Glut | +60 %, +25 % Abklingzeit | +75 %, +30 % | +90 %, +35 % | +105 %, +40 % |
+| Schnellfeuer | −40 % Abklingzeit, −16 % Schaden | −50 %, −22 % | −60 %, −28 % | −70 %, −34 % |
+| Frost-/Blitzwechsel | +30 % Zustandsstärke | +45 % | +60 % | +75 % |
+| Verzweigung | +3 Sprünge, −20 % | +4, −25 % | +5, −30 % | +6, −35 % |
+| Gabelblitz | 2 Zweige, +25 % Abklingzeit | 3, +35 % | 4, +45 % | 5, +55 % |
+| Überspannung | +15 % je Sprung (erster −30 %) | +20 % | +25 % | +30 % |
+| Abpraller | 3 (−10 % je Abprall) | 4 | 5 | 6 |
+| Zielsuche | 120°/s, −15 % Tempo | 150°/s, −10 % | 180°/s, −5 % | 210°/s, kein Preis |
+| Sammellinse | +45 % Schaden, −25 % Radius | +55 % | +65 % | +75 % |
+| Ausdehnung | +60 % Radius, −25 % Schaden | +75 %, −30 % | +90 %, −35 % | +105 %, −40 % |
+| Verweilen | 4 s brennender Boden | 5 s | 6 s | 7 s |
+| Pulsieren | −45 % Abklingzeit, −20 % Radius | −55 % | −65 % | −75 % |
+| Strudel | 60 px Zug, +10 % Abklingzeit | 75 px | 90 px | 105 px |
+| Blutmagie | 4 % Leben als Angriff (−40 %) | 5 % | 6 % | 7 % |
+| Sturmschritt | +2 % je 10 Tempo (−20 % im Stehen) | +2,5 % | +3 % | +3,5 % |
+| Kalte Präzision | +40 % | +50 % | +60 % | +70 % |
+| Alles auf Krit | +80 % Krit-Schaden (−30 % ohne) | +100 % | +120 % | +140 % |
+| Lebensquell | 200 % Regeneration als Schaden | 250 % | 300 % | 350 % |
+
+\* eigene Regel, siehe unten. Ein Test (`test_rune_levels_above_three.gd`) prüft die Regel für jede
+Zahl jeder Rune (auch in Unter-Resources wie dem Boden von Verweilen) und beide Preis-Listen.
+
+**Bewusst anders als im PRD:**
+
+- **Schnellfeuer kostet auf Stufe 4 bis 6 22/28/34 % Schaden** statt −25/−30/−35 %: Die Config hat auf
+  Stufe 3 16 % (Etappe 9 der Stäbe), nicht 20 % wie im PRD; der Schritt ist 6 (Code gewinnt).
+- **Die Grenzen von `DamageBonusEffect` und `AreaBonusEffect` steigen von +100 auf +200 %:** Das PRD
+  verlangt Schwere Glut Stufe 6 mit +105 % (Ausdehnung kommt ebenfalls auf +105 %). Die Grenze war
+  nur eine Plausibilitätsprüfung der Config, keine Spielregel.
+- Die Herleitung der Stufe steht in der Domain; der Text im Spiel bleibt „Stufe 3, wirkt als Stufe 4“
+  (eine Quelle, der Lehrmeister, steht ohnehin am Stab). Die Gründe je Platz zeigt das Runen-Fenster
+  ab Etappe 8/9, wenn Aderlass, Leitrune und Einzelgängerin dazukommen.
+- `StaffRuneCleanup` und `RuneContentCheck` prüfen gesteckte Runen weiter gegen `max_level`
+  (Stufe 4 als Item gibt es erst mit den Einzelstücken, Etappe 5/6; dort auf `max_item_level`).
+- Infokasten einer Rune im Lager und die Runen-Seite listen weiter Stufe 1 bis 3; Stufe 4 bis 6 erklärt
+  das Regeln-Fenster in Etappe 10. Was eine Rune im Stab auf Stufe 4 tut, zeigt schon jetzt ihr
+  Platz-Tooltip im Runen-Fenster (Wirkung der wirkenden Stufe).
+- Statt „gebündelt zeichnen“ (PRD) nur weniger Optik je Geschoss ab 24 (siehe Messung): Gebündeltes
+  Zeichnen hätte die Geschoss-Ansichten in Dungeon und Arena umgebaut.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Mehrfachprojektile 4 bis 6:** je Stufe ein Paar mehr (+6/+8/+10 wie im PRD), im gleichen Abstand
+  von 20° wie Stufe 3 weiter außen (±60°, ±80°, ±100°). Ein enger werdender Fächer hätte gegen Bosse
+  mehr Geschosse ins selbe Ziel gebracht; so wird die Rune eher breiter als stärker auf einen Punkt.
+  Preis −60/−65/−70 %.
+- **Feuerring 4 bis 6:** Stufe 3 deckt mit 4 Ring-Stufen schon alle 8 Richtungen ab, mehr Stapel der
+  alten Tabelle bringen nichts. Neue Tabelle `ring_step_fine` mit 10 Ring-Stufen; Schritt wie von 2
+  auf 3 (+2 Ring-Stufen): Stufe 4 füllt die Lücken vorn (±22,5°, ±67,5°), Stufe 5 den Rest
+  (alle 16 Richtungen, 15 zusätzlich), Stufe 6 verdichtet vorn (±11,25°, ±33,75°): 11/15/19
+  zusätzliche Geschosse, Preis −46/−47/−48 %. Stufe 1 bis 3 und Karten-Feuerringe unverändert.
+- **Schnelle Geschosse Stufe 6: +100 % Tempo statt +105 %** (Grenze von `ProjectileSpeedBonusEffect`
+  bleibt): Geschosse prüfen Treffer je Bild an ihrer Position; noch schnellere könnten kleine Gegner
+  überspringen. Der Schaden folgt der Regel (+38 %).
+- **Zielsuche Stufe 6 ohne Tempo-Preis** (die Reihe 25/20/15 läuft auf 0) – folgt der Regel.
+- **Gabelblitz** folgt der Regel aus 1/1/2 Zweigen und 20/15/25 % Abklingzeit: 3/4/5 Zweige, +35/45/55 %.
+- **Durchbohren, Glutbersten:** Preise sinken weiter (Reihe fällt schon von 2 auf 3): −18/−15/−12 % bzw.
+  −27/−24/−21 %.
+- Pulsieren Stufe 6 senkt die Abklingzeit um 75 % = genau die Grenze der Upgrades (25 %).
+- Ab 24 Geschossen in der Luft ohne Funkenspur (Wert in `element_config.tres`).
+
+**Leistung** (`benchmark_condition_render.tscn -- 150 600 shader N fire hl - none 1920x1080 hits`,
+150 Gegner mit Zuständen, Feuer mit Höhepunkten, ohne VSync, je zwei Runden, vorher = vor der Spur-Grenze; Editor und Spiel waren
+möglicherweise im Hintergrund offen):
+
+| Geschosse in der Luft | ohne Treffer | mit Treffern gegen die Horde | davon Geschosse (Flug, Treffer, Einschläge) |
+|---|---|---|---|
+| 0 | 6,5–6,9 ms | – | 0,03 ms |
+| 20 | – | 10,2 ms | 1,0 ms |
+| 30 | 9,3–9,6 ms | 11,2–11,7 ms (vorher 11,4–11,7) | 1,3–1,4 ms |
+| 60 | 11,2–11,4 ms (vorher 11,6–11,7) | 14,9–15,4 ms (vorher 15,6) | 2,5 ms |
+
+Dazu kommt im Spiel die Rechnung der Horde (`benchmark_horde.gd`, 150 Gegner: 2,5 ms je Schritt).
+30 Geschosse laufen also mit rund 14 ms (über 60 Bilder/s), 60 Geschosse mit Treffern in der größten
+Horde mit rund 17,5 ms knapp darunter (auf diesem Rechner). Die Funkenspur macht nur 0,3–0,7 ms aus;
+der Rest liegt in Treffern gegen 150 Gegner, im Erzeugen der Geschoss- und Einschlag-Szenen und im
+Zeichnen je Geschoss. Nächster Schritt, falls es im Spiel ruckelt: Geschoss-Szenen wiederverwenden
+(Pool) und alle Geschosse in einem Knoten zeichnen. Die Zahl wird nicht gedeckelt (Daniel).
+
+**Erwartete Simulationswerte:** unverändert. Die Referenzfiguren mit dem Lehrmeister-Stab tragen Schwere
+Glut 1 und 2 (wirken als 2 und 3, wie vorher); keine Figur trägt Mehrfachprojektile oder Feuerring.
+Stufe 4 bis 6 tragen den Faktor von Stufe 3 (Test: Schwere Glut 3 im Lehrmeister-Stab misst 1,24 wie
+vorher).
+
+Neue Tests zuerst rot (fehlende Felder und Klassen, drei Einträge statt sechs, Spur ohne Grenze), dann
+grün: `test_rune_levels_above_three.gd` (9: Config, Reihenfolge der Stufen, sechs Stufen, Faktoren, Regel für jede Zahl und
+jeden Preis, Beispiele des PRDs, Mehrfachprojektile, Feuerring), `test_rune_level.gd` (6: Stufe 3 +
+Lehrmeister = 4 mit Herleitung, Zuschläge stapeln bis zum Deckel 6, ohne Zuschlag, Text ohne „höchstens“,
+Stärke wie vorher, Grenze der Abklingzeit), `test_dungeon_fireball_many_projectiles.gd` (3). Angepasst:
+Tests, die die Grenze von 8 Geschossen, den Deckel des Lehrmeisters bei 3 oder Listen mit drei Einträgen
+erwarteten (`test_upgrade_limits`, `test_ability_stats_projectiles`, `test_staff_loadout`,
+`test_staff_traits`, `test_rune_texts`, `test_rune_catalog`, `test_spell_rune_catalog`,
+`test_trade_runes`, `test_damage_bonus_effect`, `test_area_rune_effects`). Volle Testsuite
+(`tools/check.ps1`): 10258 Tests, 10252 grün, 4 Risky/Pending, 2 rot (die bekannten in
+`test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber.
+
+**Prüfpunkte im Spiel:**
+
+- **Lehrmeister:** Kupferstab des Lehrmeisters mit einer Rune der Stufe 3 (z. B. Schwere Glut 3; drei
+  Runen der Stufe 2 beim Juwelier verschmelzen) ins aktive Raster legen. Infokasten des Stabs:
+  „◆ Schwere Glut (Stufe 3, wirkt als Stufe 4)“; Tooltip des Platzes im Runen-Fenster: „+75 % Schaden ·
+  Preis: +30 % Abklingzeit“. Text der Eigenschaft: „… wirken um 1 Stufe höher.“ (ohne „höchstens“).
+  Im Dungeon trifft der Feuerball spürbar härter als mit derselben Rune in einem anderen Stab.
+- **Keine Geschoss-Grenze:** Stab mit zwei Plätzen, Mehrfachprojektile 3 und Feuerring 3: Ein Wurf
+  schießt 12 Feuerbälle (vorher 9: der Ring war hinten abgeschnitten, jetzt fliegen auch ±135° und 180°).
+  Mit Doppelschuss-Karten im Lauf werden es mehr.
+- **Leistung:** Friedhof mit großer Horde und vielen Geschossen (Mehrfachprojektile + Feuerring + Karten):
+  läuft es flüssig? Ab 24 Feuerbällen in der Luft fliegen weitere ohne Funkenspur – fällt das auf?
+  Bei Ruckeln bitte melden (dann Pool/gebündeltes Zeichnen, siehe oben).
+- Stufe 5 und 6 und Runen der Stufe 4 als Item sind im Spiel noch nicht erreichbar (Überladen, Leitrune,
+  Aderlass kommen in Etappe 6 und 8); nur die Werte und Tests sind fertig.
