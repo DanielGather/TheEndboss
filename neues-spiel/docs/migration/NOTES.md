@@ -3386,10 +3386,13 @@ und „Element“ sagen weiter „alles ist Feuer“ (spätestens Etappe 10).
   Frame ankommen und Krit-Glut 100 ms innere Abklingzeit hat (`crit_ember.tres`); neuer Test: sechs
   kritische Treffer eines Wurfs verkürzen nur einmal. **Lebensraub** bleibt je Treffer; im Dungeon
   deckelt das Heilbudget (`LifestealBudget` über `DungeonHitApplier`) auch den Start-Zauber.
-- Tests: 31 neue (`test_skill_rune_grant.gd` 11, `test_game_state_skill_rune_grant.gd` 4,
-  `test_spell_fit.gd` 3, Leiste, Liste, Schadenszeile, Runen-Texte, Picker, Runen-Fenster, Talente,
-  Ruhige Hand, Krit-Glut); angepasst: `FIREBALL` → `START_SPELL`, Hinweis nach dem Warlock-Sieg.
-  Ganzer Lauf: 10022 Tests, rot nur die zwei bekannten Budget-Tests.
+- Tests: 34 neue (`test_skill_rune_grant.gd` 11, `test_game_state_skill_rune_grant.gd` 4,
+  `test_spell_fit.gd` 3, Leiste, Liste, Schadenszeile, Runen-Texte, Picker, Runen-Fenster mit
+  Brennglas, Schlüsselknoten-Tooltip, Talente, Ruhige Hand, Krit-Glut); angepasst: `FIREBALL` →
+  `START_SPELL`, Hinweis nach dem Warlock-Sieg. `check.ps1`: 10025 Tests, 10023 grün, rot nur die
+  zwei bekannten Budget-Tests (`test_reference_builds.gd`).
+- Die Logik-Commits allein laufen nicht: Quelle der Runen, Bilder der Leiste und Einträge der Liste
+  stehen in den `.tres` des folgenden Commits (Regel 7 trennt beide, wie in Etappe 3 und 4).
 
 **Bewusst anders als im PRD:**
 
@@ -3423,8 +3426,8 @@ Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je T
 
 **Prüfpunkte im Spiel:**
 
-1. Alten Spielstand mit Warlock- bzw. Deathknight-Sieg laden: Kettenblitz bzw. Pulsschlag liegen im
-   Lager (oder in einer Tasche); erneut laden gibt sie nicht doppelt. Volles Lager: kommt nach dem
+1. Alten Spielstand mit Warlock- bzw. Deathknight-Sieg laden: Kettenblitz bzw. Pulsschlag liegen in
+   einer Tasche (der Erzbeutel nimmt Runen) oder im Lager – ohne eigene Meldung; erneut laden gibt sie nicht doppelt. Volles Lager: kommt nach dem
    nächsten Boss-Kampf, wenn Platz ist.
 2. Neuer Spielstand, Warlock zum ersten Mal besiegen: Ergebnisfenster nennt die neue Rune.
 3. Regeln-Fenster → Runen: Quellen-Zeilen für Kettenblitz und Pulsschlag.
