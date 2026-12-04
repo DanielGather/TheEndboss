@@ -308,4 +308,7 @@ func test_a_missing_or_broken_meta_progression_is_reported() -> void:
 	assert_eq(content.validate(), ["meta_progression fehlt."] as Array[String])
 
 	content.meta_progression = MetaProgressionConfig.new()
-	assert_eq(content.validate(), ["meta_progression: reset fehlt."] as Array[String])
+	assert_eq(
+		content.validate(),
+		["meta_progression: reset fehlt.", "meta_progression: vocations fehlt."] as Array[String]
+	)

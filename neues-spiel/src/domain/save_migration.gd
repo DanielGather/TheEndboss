@@ -63,6 +63,8 @@ const _VERSION_WITH_FULL_TALENT_TREE: int = 26
 const _VERSION_WITH_STAFF_RUNES: int = 27
 ## Die Version, auf die Dokumente der Version 27 gehoben werden (verderbte Runen).
 const _VERSION_WITH_CORRUPTED_RUNES: int = 28
+## Die Version, auf die Dokumente der Version 28 gehoben werden (Berufungen).
+const _VERSION_WITH_VOCATION: int = 29
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -130,7 +132,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_staff_runes(document)
 	while _read_version(document) == _VERSION_WITH_CORRUPTED_RUNES - 1:
 		_upgrade_to_corrupted_runes(document)
+	while _read_version(document) == _VERSION_WITH_VOCATION - 1:
+		_upgrade_to_vocation(document)
 	return document
+
+
+## Version 28 → 29 (PRD Berufungen und Passivbaum 4.1): noch keine Berufung gewählt. Ein schon
+## vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_vocation(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("vocation"):
+		meta["vocation"] = VocationState.create_empty().to_dict()
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_VOCATION
 
 
 ## Version 27 → 28 (PRD Barriere/Schwarzglut/Verderben 6.6): noch keine verderbten Runen; jeder

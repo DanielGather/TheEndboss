@@ -65,6 +65,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"found_items",
 	"staff_runes",
 	"corrupted_runes",
+	"vocation",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -389,6 +390,12 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 			% label
 		)
 	)
+	var vocation := VocationState.from_dict(document["vocation"])
+	_require(
+		vocation != null,
+		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+		"%s.vocation: eine Berufung (Text) und eine Liste von Knoten (Texte) erwartet." % label
+	)
 	return (
 		meta
 		. with_found_items(_read_passive_nodes(document["found_items"], "%s.found_items" % label))
@@ -396,6 +403,7 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		. with_corrupted_runes(
 			corrupted_runes if corrupted_runes != null else CorruptedRunes.create_empty()
 		)
+		. with_vocation(vocation if vocation != null else VocationState.create_empty())
 	)
 
 

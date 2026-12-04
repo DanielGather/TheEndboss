@@ -24,4 +24,7 @@ func test_level_and_tree_survive_neither_reset() -> void:
 
 
 func test_a_missing_reset_config_is_reported() -> void:
-	assert_eq(MetaProgressionConfig.new().validate(), ["reset fehlt."] as Array[String])
+	assert_eq(
+		MetaProgressionConfig.new().validate(),
+		["reset fehlt.", "vocations fehlt."] as Array[String]
+	)

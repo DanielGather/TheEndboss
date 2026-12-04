@@ -80,11 +80,14 @@ extends RefCounted
 ## verderbten Runen als Einzelstücke) und `instance_id` in jedem Runenplatz; ein Dokument der
 ## Version 27 beginnt ohne verderbte Runen, seine Runenplätze tragen gewöhnliche Runen (leer).
 ##
+## Version 29 (PRD Berufungen und Passivbaum 4.1): `meta_progression.vocation` (gewählte Berufung
+## und ihre vergebenen Knoten); ein Dokument der Version 28 beginnt ohne Berufung.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 28
+const SCHEMA_VERSION: int = 29
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -629,6 +632,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"found_items": Array(meta_progression.found_item_ids),
 		"staff_runes": meta_progression.staff_runes.to_dict(),
 		"corrupted_runes": meta_progression.corrupted_runes.to_dict(),
+		"vocation": meta_progression.vocation.to_dict(),
 	}
 
 

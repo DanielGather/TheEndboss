@@ -5609,3 +5609,91 @@ gleich der Vorher-Messung (Etappe 0).
 
 **Prüfpunkte im Spiel:** keine – im Spiel ist nichts sichtbar und nichts ändert sich (kein Knoten
 gibt bisher eine Regel). Höchstens: Dungeon und Boss-Kampf starten wie bisher.
+
+### Etappe 2: Berufungen Logik – Katalog, Stand, Punkte, Wählen, Vergeben, Wechseln, Spielstand (04.12.2026)
+
+**Fertig:**
+
+- Config (`src/config/meta/vocations/`): `VocationCatalog` (Berufungen, `unlock_boss_id` "deathknight",
+  `max_allocatable_points` 6, `change_cost_black_ember` 3), `VocationDef` (ID, Name, Satz für die Karte,
+  `accent_color`, `portrait` leer bis Etappe 4, Knoten) und `VocationNodeDef` (ID, Name, Text,
+  `parent_id`, `is_core`, `bonus: PassiveNodeBonus`). `validate()` prüft Werte und den Baum (IDs
+  eindeutig, genau ein Anfang, Vorgänger vorhanden, keine Schleife, mindestens eine Kernregel, an einer
+  Kernregel hängt nichts). Der Katalog hängt an `MetaProgressionConfig.vocations` (nicht am `GameContent`,
+  985 von 1000 Zeilen).
+- `vocation_catalog.tres`: Pyromant, Sturmrufer, Blutmagier mit je 8 Knoten (Namen und Texte aus PRD 4.2–4.4,
+  Stamm → Stamm → Gabel A/B → Kernregel). **Die Knoten wirken noch nicht** (`bonus` leer, kommt in Etappe 3).
+- Domain: `VocationState` (gewählte Berufung + Knoten in Vergabe-Reihenfolge, `to_dict`/`from_dict`),
+  `VocationAllocation` (`count_earned_points` = Summe `highest_cleared_tier`, `is_unlocked`,
+  `get_allocated` = gekürzte Vergabe, `get_available_points`, `collect_rules`, `plan_choose`,
+  `plan_allocate`, `plan_refund`, `plan_change`), `VocationPlan` (Stand danach, Schwarzglut-Kosten).
+- Fehlercodes: die fünf aus dem PRD (`VOCATION_LOCKED`, `VOCATION_NO_POINTS`, `VOCATION_NODE_NOT_REACHABLE`,
+  `VOCATION_CORE_EXCLUSIVE`, `VOCATION_CHANGE_NO_CURRENCY`) und sechs weitere: `VOCATION_UNKNOWN`,
+  `VOCATION_NOT_CHOSEN`, `VOCATION_ALREADY_CHOSEN`, `VOCATION_NODE_ALREADY_ALLOCATED`,
+  `VOCATION_NODE_NOT_ALLOCATED`, `VOCATION_REFUND_DISCONNECTS`. Reihenfolge der Prüfungen steht an jeder
+  `plan_*`-Funktion.
+- `GameState`: `is_vocation_unlocked`, `get_vocation`, `get_allocated_vocation_nodes`,
+  `get_available_vocation_points`, `choose_vocation`, `allocate_vocation_node`, `refund_vocation_node`,
+  `change_vocation` (nimmt 3 Schwarzglut aus Taschen und Lager, ein `_commit` mit Besitz und Berufung).
+  Alles liest die gekürzte Vergabe. `get_character_rules()` hängt die Regeln der vergebenen Berufungsknoten
+  hinter die des Passivbaums. Kein eigenes Signal: `meta_progression_changed` meldet die Änderung.
+- Spielstand **Schema 29**: `meta_progression.vocation` = `{"vocation": "", "nodes": []}`, Migration 28 → 29
+  (idempotent), falsche Form → `SAVE_INVALID_META_PROGRESSION`. `MetaProgressionState._copy` trägt die
+  Berufung mit (sonst hätte jedes `with_kill_count` nach einem Lauf sie gelöscht; Test).
+- Tests (alle rot gesehen – Klassen fehlten –, dann grün): `test_vocation_allocation.gd` (17),
+  `test_vocation_change.gd` (10), `test_vocation_state.gd` (4), `test_vocation_catalog.gd` (7, lädt die
+  .tres, 6 Punkte erreichen in jeder Berufung genau eine Kernregel, jede Kernregel 5 Knoten tief),
+  `test_save_vocation.gd` (7), `test_game_state_vocations.gd` (12). Nachgezogen: Schema-Zahl in
+  `test_save_data.gd` (der Schema-28-Test in `test_save_corrupted_runes.gd` ist entfallen, wie beim Schritt
+  27 → 28), Feld `vocation` in den Dokument-Erwartungen von `test_save_meta_progression/_loot_pity/_first_iron`,
+  `test_meta_progression_configs.gd` (meldet fehlende `vocations`).
+
+**Bewusst anders als im PRD:**
+
+- Mehr Fehlercodes als die fünf im PRD (siehe oben): sonst hätten z. B. „schon vergeben“ und „unbekannter
+  Knoten“ keinen eigenen Code.
+- `VocationNodeDef` hat eigenen Namen und Text; der `bonus` (`PassiveNodeBonus`) ist bis Etappe 3 leer
+  erlaubt. Etappe 3 sollte ihn zur Pflicht machen.
+- Neu ist `plan_refund` (das PRD nennt nur „Umverteilen kostet nichts“ und „Zurücknehmen wie im Passivbaum“).
+- Der Katalog hängt an der `MetaProgressionConfig`, nicht direkt am `GameContent` (Zeilengrenze).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Beide Resets im Profil leeren die Berufung ganz** (Wahl und Knoten), auch wenn die Config das Level
+  behalten ließe: Die Boss-Stufen beginnen dort wieder bei 0, die Berufung ist danach wieder gesperrt und die
+  erste Wahl wieder kostenlos. „Charakter-Level zurücksetzen“ lässt die Berufung stehen (sie hängt nicht am
+  Level).
+- **Kürzen beim Lesen:** Fehlen Punkte, fallen die zuletzt vergebenen Knoten zuerst weg, die Wahl bleibt. Ohne
+  Freischaltung (Deathknight-Stufe 0) gibt es 0 Punkte, also wirkt kein Knoten.
+- **Eine Berufung, die es im Inhalt nicht mehr gibt,** zählt als keine (der Spielstand lädt trotzdem, keine
+  Ablehnung in `SaveContentCheck`); die nächste Wahl ist dann kostenlos.
+- **Wechsel auf dieselbe Berufung** wird abgelehnt (`VOCATION_ALREADY_CHOSEN`) und kostet nichts. Eine zweite
+  „erste Wahl“ wird ebenso abgelehnt; der Wechsel geht nur über `change_vocation` (mit Preis).
+- **Punkte über 6** (bis 13 möglich) bringen nichts mehr; der Spielstand speichert keine Punkte.
+- **IDs** (stehen ab jetzt im Spielstand, nie umbenennen): Berufungen `pyromant`, `sturmrufer`, `blutmagier`;
+  Knoten deutsch wie die Cluster, z. B. `zuendfunke`, `scheiterhaufen`, `feuertod`, `sturmfront`,
+  `donnerschlag`, `schmerzrausch`, `ueberfluss`.
+- **Akzentfarben** (Regel 14): Pyromant Zinnoberrot `(0.89, 0.26, 0.2)`, Sturmrufer Stahlblau
+  `(0.33, 0.52, 0.78)` (dunkler als das Eisblau des Deathknight; das Gelb kommt im Fenster dazu), Blutmagier
+  Dunkelrot `(0.62, 0.1, 0.16)`. Das Dunkelrot taugt auf dunklem Grund nicht als Textfarbe (Kontrast) – das
+  Fenster (Etappe 4) nutzt es nur für Schein und Rahmen.
+- Die Schwarzglut für den Wechsel kommt wie beim Verderben aus Taschen und Lager (`ItemHoldings.with_taken`).
+
+**Erwartete Simulationswerte:** unverändert – kein Knoten gibt Werte, nichts fließt in die Endwerte oder
+`PlayerPower` (nicht neu gemessen; die Referenzfiguren-Tests laufen unverändert).
+
+**Prüfpunkte im Spiel:** nichts sichtbar (Fenster und Navigation kommen in Etappe 4). Einziger Punkt: Ein
+vorhandener Spielstand lädt wie bisher (er wird beim nächsten Speichern als Schema 29 geschrieben).
+
+**Testlauf** (`check.ps1`): 10 564 Tests, 10 558 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests in
+`test_reference_builds.gd` (nach dem ersten Lauf noch `test_game_content.gd` an die neue Meldung „vocations fehlt.“
+angepasst und einzeln grün); gdformat und gdlint sauber.
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 3: Werte der Berufungsknoten müssen in die Endwerte „im Kampf“, aber nicht in die gemessene Stärke
+  (PRD 5.7); `_final_stats_may_have_changed` kennt die Berufung noch nicht – ein Vergeben löst bisher kein
+  `stats_changed` aus.
+- Etappe 4: Das Fenster braucht noch „Nächster Punkt: <Boss> Stufe n“ (eine Abfrage über die Stufen-Configs)
+  und den Sperrgrund mit Boss-Namen; die Fehlermeldung „Berufungen sind noch gesperrt.“ nennt ihn nicht.
+- Etappe 9: Dev-Werkzeuge (freischalten, Punkte setzen) fehlen noch; Punkte kommen nur aus `boss_records`.

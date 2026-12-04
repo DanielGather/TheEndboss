@@ -1,0 +1,55 @@
+class_name VocationCatalog
+extends Resource
+## Die Berufungen (PRD Berufungen und Passivbaum 4.1) und ihre gemeinsamen Regeln: Freischaltung,
+## Punkte und Preis des Wechsels. Hängt an der `MetaProgressionConfig`. Die Punkte stehen nicht im
+## Spielstand, sie kommen aus den geschafften Boss-Stufen (`VocationAllocation`).
+
+## Die wählbaren Berufungen, in der Reihenfolge der Auswahl.
+@export var vocations: Array[VocationDef] = []
+
+@export_group("Freischaltung")
+## `boss_id` des Bosses, dessen erster Sieg die Berufungen freischaltet. Beispiel: "deathknight".
+@export var unlock_boss_id: String = "deathknight"
+
+@export_group("Punkte")
+## So viele Berufungspunkte lassen sich höchstens vergeben, auch wenn mehr Boss-Stufen geschafft
+## sind.
+@export var max_allocatable_points: int = 6
+
+@export_group("Wechsel")
+## Schwarzglut je Wechsel der Berufung (die erste Wahl ist kostenlos; die Punkte bleiben).
+@export var change_cost_black_ember: int = 3
+
+
+## Die Berufung mit dieser ID, oder null.
+func find_vocation(vocation_id: StringName) -> VocationDef:
+	for vocation in vocations:
+		if vocation != null and vocation.id == vocation_id:
+			return vocation
+	return null
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if unlock_boss_id.strip_edges().is_empty():
+		problems.append("unlock_boss_id fehlt.")
+	if max_allocatable_points <= 0:
+		problems.append(
+			"max_allocatable_points muss größer als 0 sein (ist %d)." % max_allocatable_points
+		)
+	if change_cost_black_ember < 0:
+		problems.append(
+			"change_cost_black_ember darf nicht negativ sein (ist %d)." % change_cost_black_ember
+		)
+	var seen_ids: Dictionary[StringName, bool] = {}
+	for vocation in vocations:
+		if vocation == null:
+			problems.append("vocations enthält einen leeren Eintrag.")
+			continue
+		if seen_ids.has(vocation.id):
+			problems.append('vocations: Die ID "%s" gibt es doppelt.' % vocation.id)
+		seen_ids[vocation.id] = true
+		for problem in vocation.validate():
+			problems.append('vocations: "%s": %s' % [vocation.id, problem])
+	return problems

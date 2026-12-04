@@ -1818,14 +1818,142 @@ func get_passive_pickup_radius_percent() -> float:
 
 
 ## Die Regeln der Figur außerhalb von Fähigkeiten (PRD Berufungen und Passivbaum 5.3) aus den
-## vergebenen Knoten des Passivbaums. Dungeon und Boss-Kampf holen sie zu Laufbeginn; leer ohne
-## Spiel.
+## vergebenen Knoten des Passivbaums, danach die der vergebenen Knoten der Berufung. Dungeon und
+## Boss-Kampf holen sie zu Laufbeginn; leer ohne Spiel.
 func get_character_rules() -> CharacterRules:
 	if save_data == null:
 		return CharacterRules.create_empty()
-	return CharacterRules.create(
-		PassiveAllocation.collect_rules(_passive_tree, get_allocated_passive_nodes())
+	var rules := PassiveAllocation.collect_rules(_passive_tree, get_allocated_passive_nodes())
+	rules.append_array(
+		VocationAllocation.collect_rules(
+			get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+		)
 	)
+	return CharacterRules.create(rules)
+
+
+# Berufungen (PRD Berufungen und Passivbaum 4.1): Punkte aus den geschafften Boss-Stufen, Regeln in
+# `VocationAllocation`. Gelesen wird immer die gekürzte Vergabe (`get_allocated_vocation_nodes`).
+
+
+## Sind die Berufungen freigeschaltet (erster Sieg über den Deathknight)? false ohne Spiel.
+func is_vocation_unlocked() -> bool:
+	if save_data == null:
+		return false
+	return VocationAllocation.is_unlocked(save_data.boss_records, _get_vocation_catalog())
+
+
+## Die gewählte Berufung, oder null (keine gewählt, ohne Spiel).
+func get_vocation() -> VocationDef:
+	if save_data == null:
+		return null
+	return VocationAllocation.find_vocation(
+		get_meta_progression().vocation, _get_vocation_catalog()
+	)
+
+
+## Die vergebenen Knoten der Berufung, die zählen (gekürzt auf die Punkte), in der Reihenfolge der
+## Vergabe.
+func get_allocated_vocation_nodes() -> PackedStringArray:
+	if save_data == null:
+		return PackedStringArray()
+	return VocationAllocation.get_allocated(
+		get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+	)
+
+
+## Freie Berufungspunkte (0 ohne Spiel oder ohne Freischaltung).
+func get_available_vocation_points() -> int:
+	if save_data == null:
+		return 0
+	return VocationAllocation.get_available_points(
+		get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+	)
+
+
+## Die erste Wahl einer Berufung (kostenlos, `VocationAllocation.plan_choose`). Speichert.
+func choose_vocation(vocation_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_vocation_plan(
+		VocationAllocation.plan_choose(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			vocation_id
+		)
+	)
+
+
+## Vergibt einen Knoten der Berufung (`VocationAllocation.plan_allocate`). Speichert.
+func allocate_vocation_node(node_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_vocation_plan(
+		VocationAllocation.plan_allocate(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			node_id
+		)
+	)
+
+
+## Nimmt einen Knoten der Berufung kostenlos zurück (`VocationAllocation.plan_refund`). Speichert.
+func refund_vocation_node(node_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_vocation_plan(
+		VocationAllocation.plan_refund(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			node_id
+		)
+	)
+
+
+## Wechselt die Berufung gegen Schwarzglut aus Taschen und Lager; die Punkte bleiben, die Vergabe
+## ist leer (`VocationAllocation.plan_change`). Speichert.
+func change_vocation(vocation_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var ember_id := game_content.runes.black_ember.item_id
+	return _commit_vocation_plan(
+		VocationAllocation.plan_change(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			vocation_id,
+			save_data.holdings.count_of(ember_id)
+		)
+	)
+
+
+func _get_vocation_catalog() -> VocationCatalog:
+	return game_content.meta_progression.vocations
+
+
+## Übernimmt den Plan: Schwarzglut aus dem Besitz, der neue Stand der Berufung, ein Speichern.
+func _commit_vocation_plan(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	var vocation_plan := plan as VocationPlan
+	var holdings := save_data.holdings
+	if vocation_plan.black_ember_cost > 0:
+		holdings = holdings.with_taken(
+			game_content.runes.black_ember.item_id, vocation_plan.black_ember_cost, game_content
+		)
+	_commit(
+		save_data.with_holdings(holdings).with_meta_progression(
+			save_data.meta_progression.with_vocation(vocation_plan.vocation_after)
+		)
+	)
+	return plan
 
 
 ## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt; eine

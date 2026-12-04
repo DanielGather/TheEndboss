@@ -58,11 +58,6 @@ func _with_piece_in_staff(
 	)
 
 
-func test_the_schema_is_version_28() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 28)
-	assert_eq(SaveFixture.rich_document()["schema_version"], 28)
-
-
 func test_a_version_27_document_loads_unchanged() -> void:
 	var current := assert_loaded(read_document(_save_with_ordinary_rune().to_dict(), _content))
 	var old_document := current.to_dict()

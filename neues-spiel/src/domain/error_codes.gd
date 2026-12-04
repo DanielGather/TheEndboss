@@ -274,3 +274,19 @@ const PASSIVE_REFUND_DISCONNECTS: String = "PASSIVE_REFUND_DISCONNECTS"
 const PASSIVE_SOCKET_NOT_ALLOCATED: String = "PASSIVE_SOCKET_NOT_ALLOCATED"
 ## In eine Fassung des Passivbaums passt nur ein 1×1-Relikt.
 const RELIC_TOO_LARGE_FOR_TREE_SOCKET: String = "RELIC_TOO_LARGE_FOR_TREE_SOCKET"
+
+# Berufungen (PRD Berufungen und Passivbaum 4.1): noch gesperrt, unbekannte Berufung oder Knoten,
+# keine gewählt, schon gewählt (oder dieselbe beim Wechsel), Knoten schon vergeben, Vorgänger nicht
+# vergeben, nur eine Kernregel, kein Punkt frei, Knoten nicht vergeben, Zurücknehmen trennt den
+# Baum, zu wenig Schwarzglut für den Wechsel.
+const VOCATION_LOCKED: String = "VOCATION_LOCKED"
+const VOCATION_UNKNOWN: String = "VOCATION_UNKNOWN"
+const VOCATION_NOT_CHOSEN: String = "VOCATION_NOT_CHOSEN"
+const VOCATION_ALREADY_CHOSEN: String = "VOCATION_ALREADY_CHOSEN"
+const VOCATION_NODE_ALREADY_ALLOCATED: String = "VOCATION_NODE_ALREADY_ALLOCATED"
+const VOCATION_NODE_NOT_REACHABLE: String = "VOCATION_NODE_NOT_REACHABLE"
+const VOCATION_CORE_EXCLUSIVE: String = "VOCATION_CORE_EXCLUSIVE"
+const VOCATION_NO_POINTS: String = "VOCATION_NO_POINTS"
+const VOCATION_NODE_NOT_ALLOCATED: String = "VOCATION_NODE_NOT_ALLOCATED"
+const VOCATION_REFUND_DISCONNECTS: String = "VOCATION_REFUND_DISCONNECTS"
+const VOCATION_CHANGE_NO_CURRENCY: String = "VOCATION_CHANGE_NO_CURRENCY"
