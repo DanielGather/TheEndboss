@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Frost- und Blitz-Feuerbälle sehen jetzt wie ihr Element aus, im Dungeon und im Boss-Kampf: Frost fliegt türkis mit kreisenden Eiskristallen und hinterlässt beim Einschlag einen Reifring, Blitz zuckt gelb mit springenden Entladungen und verästelt sich beim Einschlag. Eingefrorene Gegner frieren sichtbar zu und zerspringen in Scherben, wenn sie auftauen oder sterben; ein Krit auf ein geschocktes Ziel schlägt als Blitz von oben ein; Lauffeuer springt als Flammenzunge zum nächsten Gegner. Dazu eigene Töne.
+- Neu: Einstellung „Blitzen verringern“ (unter „Animationen reduzieren“): dämpft Lichtblitze und Blitzeinschläge stark und lässt sie nicht flackern.
+- Geändert: Die Zahl eines Krits auf ein geschocktes Ziel („★“) ist etwas kleiner und verdeckt die Zahlen daneben nicht mehr.
 - Neu: Zustände sieht man jetzt am Gegner und am Boss: Brennende Gegner lodern mit aufsteigenden Flammen und Glut, über unterkühlte kriecht von den Rändern her Reif, eingefrorene stecken in einem Eispanzer, geschockte zucken unter springenden Blitzbögen. Ein spröder Boss ist von Eis mit Rissen überzogen; die Frostleiste friert sichtbar mit Eiskanten zu und bekommt Risse, solange er spröde ist.
 - Geändert: Schadenszahlen haben die Farbe ihres Elements (Feuer orange, Frost türkis, Blitz gelb). Ein kritischer Treffer auf ein geschocktes Ziel ist größer und trägt „★“. Brand und brennende Flächen am Boden zeigen je Gegner nur noch eine Zahl pro Sekunde statt vieler kleiner; Zahlen, die 0 wären, entfallen. Der Schaden bleibt gleich, auch im Boss-Kampf.
 - Neu: Macht eine Wechsel-Rune den Feuerball zu Frost oder Blitz, sind die Talente „Brand“ und „Lauffeuer“ im Talente-Fenster grau und sagen „Wirkt nicht: Dein Zauber ist nicht Feuer.“

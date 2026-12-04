@@ -2549,3 +2549,101 @@ gdformat und gdlint sauber. Neue Tests zuerst rot (fehlende Klassen), dann grün
 - Talente: Wechsel-Rune einsetzen, Talente öffnen: „Brand“ und „Lauffeuer“ grau mit Hinweis; ohne
   Rune normal.
 - Bildrate in großen Horden (Friedhof) mit vielen Zuständen.
+
+### Etappe 7a: Geschosse, Einschläge, Höhepunkte, Blitzen verringern, Töne (03.12.2026)
+
+**Fertig (PRD 6.5, Teil 2):**
+
+- Geschosse je Element: `ElementLook.projectile` (eine `FireballEffectLookConfig` je Element mit
+  Kern, Glühen, Schweif und Einschlag-Funken) und `projectile_detail`: Frost = Eiskristalle drehen
+  sich um den Kern, Blitz = zuckende Entladungen springen ruckartig vom Kern ab
+  (`ElementProjectileDetail`). Feuer bleibt der Feuerball von heute. Fehlt einem Element das
+  Geschoss, wird der Feuerball wie bisher in der Akzentfarbe getönt. `ElementFireballLooks` wählt
+  das Aussehen für Dungeon (`DungeonFireball`) und Boss-Arena (`FireballWeapon`).
+- Einschläge je Element: Das Element reist mit (`DungeonFireballStep.impact_elements`,
+  `add_impact`); Pfützen-Explosionen bleiben Feuer. Frost = Reifring am Boden, Blitz = Verästelung
+  nach außen und hellerer Lichtblitz (`impact_ring_*`, `impact_fork_*`, `impact_flash_factor`).
+  Im Boss-Kampf sieht der Feuerball mit Wechsel-Rune wie sein Element aus (Geschoss und Einschlag).
+- Höhepunkte (`ElementHighlight`, gesammelt im `ElementHighlightPool`): Lauffeuer = Flammenzunge im
+  Bogen vom toten Gegner zum neuen Ziel; Frost = der Eisblock zerspringt in Scherben, wenn ein
+  Gegner auftaut oder eingefroren stirbt; Blitz = Blitzeinschlag von oben bei jedem Krit auf ein
+  geschocktes Ziel. Kurzes Licht (`PointLight2D`) bei Frost und Blitz, Partikel (Glut, Eisstaub,
+  Funken). Am Boss: Blitzeinschlag beim Schock-Krit, kleine Scherben bei Treffern auf den spröden
+  Boss, große Scherben, wenn er nicht mehr spröde ist.
+- Auslöser ohne neue Ereignislisten: `ConditionSnapshot` (Domain) vergleicht die Zustände eines
+  Gegners mit dem letzten Bild (nur steigende Flanken); dafür zählen `EnemyShock.crits_taken` und
+  `EnemyBurn.catch_count`/`caught_from` mit. `ConditionSnapshot.key_of_enemy` ist ein billiger
+  Schlüssel je Bild, erst bei einer Änderung wird verglichen (150 Gegner je Bild).
+- Der Eisblock wächst beim Einfrieren in `freeze_grow_s` zu (`ConditionStrengths.of_enemy`).
+- Obergrenzen (`ElementConfig`, Gruppe „Höhepunkte und Leistung“): höchstens
+  `max_highlights_per_element` (6) gleichzeitig je Element, ein weiterer fällt weg; höchstens
+  `max_highlight_lights` (2) Lichter, das Licht leuchtet nur `highlight_light_duration_s`; ab
+  `particle_enemy_limit` (100) Gegnern im Bild keine Partikel der Höhepunkte.
+- „Blitzen verringern“ (Einstellungen, direkt unter „Animationen reduzieren“;
+  `UiSettings.reduce_flashing`, `InterfaceService.is_flashing_reduced()`): Lichtblitz der
+  Einschläge, Licht und Helligkeit der Höhepunkte × `reduced_flash_factor` (0,25), der
+  Blitzeinschlag flackert nicht mehr. Fehlt der Schlüssel im gespeicherten Stand, gilt
+  `InterfaceConfig.default_reduce_flashing` (aus), keine Migration.
+- Töne (`SoundEvent.Id` 62–68, `audio_config.tres`): `CONDITION_BURN`, `CONDITION_CHILL`,
+  `CONDITION_SHOCK` beim Anlegen, `ENEMY_FROZEN`, `FREEZE_SHATTER`, `SHOCK_STRIKE`,
+  `BURN_SPREAD` bei den Höhepunkten (`ConditionCues`, `ElementHighlightPool`). Kleine Höhepunkte
+  (Treffer auf den spröden Boss) ohne Ton und Licht.
+- `tools/benchmark_condition_render.gd` läuft jetzt als Szene (`benchmark_condition_render.tscn`,
+  damit die Autoloads da sind), mit Geschossen, Element, Höhepunkten und Bildschirmfoto.
+
+**Bewusst anders als im PRD:**
+
+- Kein Leuchten über `WorldEnvironment`-Glow (das Projekt hat keins); Geschosse, Einschläge und
+  Höhepunkte leuchten durch additives Zeichnen und kurzes `PointLight2D`.
+- Der Schweif von Frost und Blitz bleibt wie beim Feuerball (`CPUParticles2D`), nur mit eigenen
+  Werten; Partikel der Höhepunkte sind `GPUParticles2D`.
+- Ein Höhepunkt über der Obergrenze fällt weg, statt den ältesten zu ersetzen (kein Flackern, wenn
+  viele gleichzeitig kommen).
+- Boss-Arena: Zwillings-Feuerbälle und Glutkern-Explosionen schlagen im Aussehen der Wechsel-Rune
+  ein (die Einschlag-Ereignisse kennen ihr Geschoss nicht), ihr Schaden bleibt Feuer.
+- `CONDITION_BURN` hat keine Datei (Brand ist häufig, ein Ton je Gegner wäre zu viel).
+
+**Von Claude Code entschieden:**
+
+- Werte in `element_config.tres`: Frost Kern 7, Schweif 28 Teilchen / 0,4 s, 3 Kristalle, Reifring
+  44, Zerspringen 0,6 s mit 10 Scherben, Licht 0,9 für 0,2 s; Blitz 3 Entladungen 18 lang, 18 neue
+  je Sekunde, 5 Äste à 46, Lichtblitz × 1,6, Einschlag 0,35 s, 160 hoch, Licht 1,6 für 0,15 s;
+  Flammenzunge 0,5 s, 30 hoch, ohne Licht. Der Eisblock wächst in 0,25 s zu.
+- Töne aus Daniels Auswahl `SoundEffekte/_Auswahl_Spiel_Godot/02_Zauber` nach `assets/audio/elements/`
+  kopiert: `freeze.wav` (eis_zauber_freeze, `ENEMY_FROZEN`), `shatter.wav` (eis_treffer_crush,
+  `FREEZE_SHATTER`), `chill.wav` (eis_treffer_crack, `CONDITION_CHILL`), `shock.wav` (blitz_arc,
+  `CONDITION_SHOCK` und `SHOCK_STRIKE`), `burn_spread.wav` (feuerball_whoosh, `BURN_SPREAD`).
+  Vorschlag, Daniel hört sie sich an.
+- Schock-Krit „★“ jetzt × 1,12 statt × 1,3 (`shock_crit_size_factor`): fällt auf, verdeckt die
+  Nachbarzahlen aber nicht mehr.
+- Für die Leistung: Linien ohne Kantenglättung, Scherben, Äste und Kristalle je ein Zeichenaufruf,
+  ein gemeinsames Material, Kristalle drehen den Knoten statt neu zu zeichnen.
+
+**Leistung** (`benchmark_condition_render.tscn`, 150 Gegner mit Zuständen, 20 Geschosse, alle 6
+Bilder ein Höhepunkt, 1920×1080, ohne VSync, je 3 Läufe abwechselnd): Stand vor Etappe 7 (`tint`,
+Feuerbälle) 8,07–8,43 ms; mit Shader und Feuer 8,50–8,79 ms, Frost 8,62–8,88 ms, Blitz
+8,89–8,96 ms. Höchstens rund 8 % mehr (Grenze 10 %). Der Vergleich mit `tint` steht für „vor Etappe
+7“, weil der alte Stand die Messung mit Geschossen nicht kannte.
+
+**Erwartete Simulationswerte:** unverändert (nur Anzeige und Ton; die Zähler zählen nur mit).
+
+**Regeln-Fenster und Enzyklopädie:** Etappe 8.
+
+Volle Testsuite (`tools/check.ps1`): 9861 Tests, 9855 grün, 4 Risky/Pending, 2 rot (die bekannten in
+`test_reference_builds.gd`). gdformat und gdlint sauber. Neue Tests zuerst rot, dann grün.
+`dungeon_world.gd` (997) und `boss_arena.gd` (982) unverändert.
+
+**Prüfpunkte im Spiel:**
+
+- Dungeon mit Frostwechsel: Geschoss türkis mit kreisenden Kristallen und Reifschweif, Reifring beim
+  Einschlag; ein Gegner friert sichtbar zu, beim Auftauen oder Tod springt der Block in Scherben (mit
+  Ton).
+- Mit Blitzwechsel: gelbes, zuckendes Geschoss mit Entladungen, Verästelung beim Einschlag; Krit auf
+  geschockt → Blitzeinschlag von oben mit kurzem Licht, „★“-Zahl nicht mehr zu groß.
+- Feuerball mit Lauffeuer: Flammenzunge springt im Bogen vom toten zum neuen Gegner.
+- Boss-Kampf mit Wechsel-Rune: Geschoss und Einschlag im Element; Blitz-Krits schlagen ein; spröder
+  Boss: kleine Scherben je Treffer, große beim Ende von spröde.
+- Einstellungen → „Blitzen verringern“ an: Lichtblitze und Blitzeinschlag deutlich dunkler, kein
+  Flackern; bleibt nach Neustart gespeichert.
+- Töne anhören (Lautstärke, nicht zu oft); große Friedhof-Horde mit Blitz: Bildrate, wirkt es zu
+  unruhig?
