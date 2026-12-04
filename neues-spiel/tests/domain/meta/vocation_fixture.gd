@@ -44,7 +44,6 @@ static func node(node_id: StringName, parent_id: StringName, is_core: bool) -> V
 	var built := VocationNodeDef.new()
 	built.id = node_id
 	built.display_name = String(node_id).capitalize()
-	built.description = "Testknoten."
 	built.parent_id = parent_id
 	built.is_core = is_core
 	return built

@@ -20,6 +20,10 @@ extends Resource
 @export var next_point_format: String = "Nächster Punkt: {boss} Stufe {tier}"
 ## Woher der nächste Punkt kommt (Boss ohne Stufen, Archivar). Platzhalter: {boss}.
 @export var next_point_single_format: String = "Nächster Punkt: {boss} besiegen"
+## Woher der nächste Punkt kommt, wenn nur noch gesperrte Bosse offene Stufen haben (erst
+## freischalten). Platzhalter: {boss}.
+@export
+var next_point_locked_format: String = "Nächster Punkt: {boss} (noch gesperrt, erst freischalten)"
 ## Statt „Nächster Punkt“, wenn alle vergebbaren Punkte verdient sind.
 @export var all_points_text: String = "Alle Berufungspunkte verdient."
 
@@ -163,6 +167,7 @@ func validate() -> Array[String]:
 		"earned_format",
 		"next_point_format",
 		"next_point_single_format",
+		"next_point_locked_format",
 		"all_points_text",
 		"locked_title_text",
 		"choose_title_text",

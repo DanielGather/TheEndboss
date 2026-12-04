@@ -74,7 +74,7 @@ func _build() -> void:
 		caption.add_child(_caption_label(node_def.display_name, &"", width))
 		if node_def.is_core:
 			caption.add_child(_caption_label(ui_config.core_badge_text, &"BadgeLabel", width))
-		caption.add_child(_caption_label(node_def.description, &"DimLabel", width))
+		caption.add_child(_caption_label(node_def.get_description(), &"DimLabel", width))
 		add_child(caption)
 		_captions[node_def.id] = caption
 

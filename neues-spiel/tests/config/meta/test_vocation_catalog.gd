@@ -115,7 +115,6 @@ func test_validate_reports_missing_values() -> void:
 	catalog.vocations.append(VocationFixture.vocation(&"erste"))
 	var nameless := VocationFixture.node(&"", &"", false)
 	nameless.display_name = ""
-	nameless.description = ""
 
 	var problems := catalog.validate()
 
@@ -130,9 +129,29 @@ func test_validate_reports_missing_values() -> void:
 			[
 				"id fehlt.",
 				"display_name fehlt.",
-				"description fehlt.",
 				"bonus fehlt (was der Knoten gibt).",
 			]
 			as Array[String]
 		)
 	)
+
+
+func test_the_text_of_a_node_is_the_text_of_its_bonus() -> void:
+	# Nachbesserung 4: Der Text steht nur am Bonus, der Knoten liest ihn von dort.
+	var node_def := VocationFixture.node(&"stamm_1", &"", false)
+	node_def.bonus = PassiveNodeBonus.new()
+	node_def.bonus.stats = StatBlock.new()
+	node_def.bonus.stats.status_power = 0.1
+
+	assert_has(node_def.validate(), "bonus.description fehlt (der Text des Knotens).")
+	node_def.bonus.description = "+10 % Zustandsstärke: stärker."
+	assert_eq(node_def.get_description(), "+10 % Zustandsstärke: stärker.")
+	assert_eq(node_def.get_summary(), "+10 % Zustandsstärke.")
+	assert_false(node_def.validate().has("bonus.description fehlt (der Text des Knotens)."))
+
+
+func test_every_real_node_has_a_text() -> void:
+	var catalog: VocationCatalog = SaveFixture.load_content().meta_progression.vocations
+	for vocation in catalog.vocations:
+		for node_def in vocation.nodes:
+			assert_false(node_def.get_description().strip_edges().is_empty(), String(node_def.id))

@@ -2073,6 +2073,19 @@ func record_boss_result(
 	return Outcome.success()
 
 
+## Die Bosse, die der Spieler betreten darf (für „Nächster Punkt“ der Berufungen). Heute alle der
+## Inhalte: Eine Boss-Sperre gibt es noch nicht (PRD Freischaltungen 6.1); kommt sie, gehört ihre
+## Prüfung hierher. Leer ohne Inhalte.
+func get_open_boss_ids() -> PackedStringArray:
+	var boss_ids := PackedStringArray()
+	if game_content == null:
+		return boss_ids
+	for encounter in game_content.boss_encounters:
+		if encounter != null:
+			boss_ids.append(encounter.boss_id)
+	return boss_ids
+
+
 ## Die höchste wählbare Stufe dieses Bosses (PRD Balancing-Leiter 7.1): eine über der höchsten
 ## geschafften, höchstens die letzte; 1 ohne Stufen, ohne Spiel oder für einen unbekannten Boss.
 func get_highest_unlocked_boss_tier(boss_id: String) -> int:

@@ -40,7 +40,7 @@ func setup(shown_node: VocationNodeDef, vocation: VocationDef, config: VocationU
 ## Zeigt diesen Zustand mit dieser Zeile im Tooltip (Zustand oder Grund).
 func show_state(new_state: State, reason: String) -> void:
 	state = new_state
-	tooltip_text = "%s\n%s\n\n%s" % [node_def.display_name, node_def.description, reason]
+	tooltip_text = "%s\n%s\n\n%s" % [node_def.display_name, node_def.get_description(), reason]
 	queue_redraw()
 
 

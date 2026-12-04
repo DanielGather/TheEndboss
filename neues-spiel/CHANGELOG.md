@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Im Wahl-Moment der Berufung wächst die gewählte Karte nach unten statt über die Zeile darüber, und die Funken sprühen rund um die Karte, nie über Name und Text.
 - Neu: Der Passivbaum wächst im äußeren Ring von 10 auf 17 Cluster: Raureif (Frostschaden, Zustandsstärke), Gewitter (Blitzschaden, Schock hält länger), Siechtum (Zustandsstärke), Weitblick (Wirkungsbereich), Großwild (mehr Schaden gegen Elite und Bosse), Schwarmbrecher (mehr Schaden gegen normale Gegner) und Schutzwall (Barriere, die schneller lädt). Zwischen Festung und Schutzwall liegt die neue große Fassung: Der Juwelier prägt dort auch ein 1×2-Relikt ein (immer nur ein Relikt).
 - Geändert: Weil sich die Wege im äußeren Ring geändert haben, ist dein Passivbaum einmal zurückgesetzt: Alle Punkte sind frei. Relikte in den Fassungen bleiben drin und wirken wieder, sobald du die Fassung vergibst.
 - Neu: Berufungen. Nach dem ersten Sieg über den Deathknight wählst du im neuen Eintrag „Berufung“ (unter Figur) eine von drei Berufungen – Pyromant, Sturmrufer oder Blutmagier –, jede mit eigenem kleinen Baum aus acht Knoten und zwei Kernregeln, von denen du nur eine bekommst. Berufungspunkte gibt jeder erste Sieg auf einer neuen Boss-Stufe (der Archivar einen), vergeben lassen sich höchstens 6; oben steht, woher der nächste kommt. Die erste Wahl ist kostenlos, ein Wechsel kostet 3 Schwarzglut und lässt die Punkte. Vorher ist der Eintrag gesperrt und nennt den Grund, danach zeigt ein Punkt, dass eine Wahl wartet.

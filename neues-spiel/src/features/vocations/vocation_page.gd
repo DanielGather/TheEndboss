@@ -201,10 +201,14 @@ func _refresh_points() -> void:
 		{"earned": earned, "max": catalog.max_allocatable_points}
 	)
 	var next_point := VocationNextPoint.find(
-		records, GameState.game_content.boss_encounters, catalog
+		records, GameState.game_content.boss_encounters, catalog, GameState.get_open_boss_ids()
 	)
 	if next_point == null:
 		_next_point_label.text = ui_config.all_points_text
+	elif next_point.is_locked:
+		_next_point_label.text = ui_config.next_point_locked_format.format(
+			{"boss": next_point.boss_name}
+		)
 	elif next_point.has_tiers:
 		_next_point_label.text = ui_config.next_point_format.format(
 			{"boss": next_point.boss_name, "tier": next_point.tier}

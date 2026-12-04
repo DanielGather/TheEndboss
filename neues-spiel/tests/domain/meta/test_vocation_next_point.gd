@@ -5,6 +5,9 @@ extends GutTest
 # geschaffte Stufe über alle Bosse, bei Gleichstand der Boss, der in den Inhalten zuerst steht
 # (Warlock, Deathknight, Seelenhirte, Archivar). Der Archivar hat keine Stufen und zählt als eine.
 # Keiner, wenn 6 Punkte verdient oder alle Stufen geschafft sind. Echter Inhalt: je 4 Stufen.
+# Nachbesserung 4: Es zählen nur Bosse, die der Spieler betreten darf; sonst der erste gesperrte.
+
+const ALL_BOSSES: PackedStringArray = ["warlock", "deathknight", "soul_shepherd", "archivist"]
 
 var _content: GameContent
 var _catalog: VocationCatalog
@@ -15,9 +18,11 @@ func before_all() -> void:
 	_catalog = _content.meta_progression.vocations
 
 
-func _find(tiers: Dictionary[String, int]) -> VocationNextPoint:
+func _find(
+	tiers: Dictionary[String, int], open_boss_ids: PackedStringArray = ALL_BOSSES
+) -> VocationNextPoint:
 	return VocationNextPoint.find(
-		VocationFixture.records(tiers), _content.boss_encounters, _catalog
+		VocationFixture.records(tiers), _content.boss_encounters, _catalog, open_boss_ids
 	)
 
 
@@ -28,6 +33,7 @@ func test_without_any_victory_the_next_point_is_the_first_warlock_tier() -> void
 	assert_eq(next_point.boss_name, "Warlock")
 	assert_eq(next_point.tier, 1)
 	assert_true(next_point.has_tiers)
+	assert_false(next_point.is_locked)
 
 
 func test_the_lowest_open_tier_wins() -> void:
@@ -66,4 +72,28 @@ func test_with_every_tier_cleared_there_is_no_next_point() -> void:
 		{"warlock": 4, "deathknight": 4, "soul_shepherd": 4, "archivist": 1}
 	)
 
-	assert_null(VocationNextPoint.find(all_cleared, _content.boss_encounters, catalog))
+	assert_null(VocationNextPoint.find(all_cleared, _content.boss_encounters, catalog, ALL_BOSSES))
+
+
+func test_a_locked_boss_is_skipped_while_an_open_one_has_a_tier_left() -> void:
+	# Seelenhirte (Stufe 1) wäre die niedrigste, ist aber gesperrt: Warlock und Deathknight je
+	# Stufe 3, der Warlock steht zuerst.
+	var open_boss_ids := PackedStringArray(["warlock", "deathknight"])
+	var next_point := _find({"warlock": 2, "deathknight": 2}, open_boss_ids)
+
+	assert_eq(next_point.boss_id, "warlock")
+	assert_eq(next_point.tier, 3)
+	assert_false(next_point.is_locked)
+
+
+func test_without_an_open_tier_the_first_locked_boss_comes_with_its_lock() -> void:
+	var catalog := VocationFixture.catalog(99)
+	var records := VocationFixture.records({"warlock": 4, "deathknight": 4})
+
+	var next_point := VocationNextPoint.find(
+		records, _content.boss_encounters, catalog, PackedStringArray(["warlock", "deathknight"])
+	)
+
+	assert_eq(next_point.boss_id, "soul_shepherd")
+	assert_eq(next_point.tier, 1)
+	assert_true(next_point.is_locked)

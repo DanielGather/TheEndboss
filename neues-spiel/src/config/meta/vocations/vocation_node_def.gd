@@ -9,8 +9,6 @@ extends Resource
 @export var id: StringName = &""
 ## Name für den Spieler. Beispiel: "Zündfunke".
 @export var display_name: String = ""
-## Was der Knoten tut, für den Spieler. Beispiel: "+10 % Zustandsstärke".
-@export_multiline var description: String = ""
 
 @export_group("Baum")
 ## ID des Knotens, an dem dieser hängt; leer = der erste Knoten des Stamms.
@@ -24,10 +22,16 @@ extends Resource
 @export var bonus: PassiveNodeBonus
 
 
+## Was der Knoten tut, für den Spieler: der Text seines Bonus (`PassiveNodeBonus.description`), so
+## steht er nur an einer Stelle der Config. Leer ohne Bonus. Beispiel: "+10 % Zustandsstärke".
+func get_description() -> String:
+	return bonus.description if bonus != null else ""
+
+
 ## Die Wirkung in einem Satz für die Auswahl-Karte (PRD 4.5): der Text bis zum ersten Doppelpunkt
 ## oder Punkt, mit Punkt am Ende. So steht der Text nur einmal in der Config.
 func get_summary() -> String:
-	var text := description.strip_edges()
+	var text := get_description().strip_edges()
 	var cut := text.length()
 	for mark: String in [":", "."]:
 		var found := text.find(mark)
@@ -48,11 +52,11 @@ func validate() -> Array[String]:
 		problems.append("id fehlt.")
 	if display_name.strip_edges().is_empty():
 		problems.append("display_name fehlt.")
-	if description.strip_edges().is_empty():
-		problems.append("description fehlt.")
 	if bonus == null:
 		problems.append("bonus fehlt (was der Knoten gibt).")
 	else:
+		if get_description().strip_edges().is_empty():
+			problems.append("bonus.description fehlt (der Text des Knotens).")
 		for problem in bonus.validate():
 			problems.append("bonus: %s" % problem)
 	return problems

@@ -6043,3 +6043,33 @@ Vorher-Messung aus Etappe 0 (Kein Gear 100 … Endgear 850 / 1378). Die Wege der
 24 Cluster und vier Fassungen erwarteten (`test_passive_tree_config.gd` zweimal, `test_passive_tree_info_builder.gd`).
 Die drei sind im Nachtrag-Commit auf 31 Cluster und fünf Fassungen gebracht (die Socket-Zeilen zählen jetzt die
 Fassungen der Config statt fest 4).
+
+### Nachbesserung 4: Nächster Punkt, Wahl-Moment, Knotentext an einer Stelle (04.12.2026)
+
+**Fertig:**
+- **„Nächster Punkt“** zählt nur Bosse, die der Spieler betreten darf (`VocationNextPoint.find(…, open_boss_ids)`); hat
+  keiner von ihnen eine offene Stufe, nennt er den ersten gesperrten Boss mit `is_locked` und dem Text
+  `next_point_locked_format` („Nächster Punkt: <Boss> (noch gesperrt, erst freischalten)“). Die Liste kommt aus
+  `GameState.get_open_boss_ids()`.
+- **Wahl-Moment:** Die gewählte Karte wächst von der Mitte ihrer Oberkante aus (`GROW_PIVOT_RATIO`), deckt die Unterzeile
+  über ihr also nicht mehr zu; danach bekommt sie ihren alten Drehpunkt zurück (Hover-Wachsen der `UiTile`). Funken
+  starten am Rand der Karte in ihrer Richtung (ganzer Kreis statt nur nach oben) und fliegen nach außen; ein Funke über
+  der Karte wird nicht gezeichnet (`get_spark_places`). `chosen_card_scale` 1,12 → 1,08: Bei UI-Größe 130 % stieß
+  die nach unten wachsende Karte sonst an die Hinweiszeile unten (Bilder 1920×1080 bei 100 % und 130 %, 1280×720 geprüft).
+- **Knotentext an einer Stelle:** `VocationNodeDef.description` ist weg; `get_description()` liest den Text des Bonus
+  (`PassiveNodeBonus.description`, wie die Knoten des Passivbaums). Vorher standen alle 24 Texte doppelt und gleich im
+  Katalog (vor dem Löschen geprüft). `validate()` meldet einen Bonus ohne Text („bonus.description fehlt“).
+- Tests: `test_vocation_choice_show.gd` (3, neu), `test_vocation_next_point.gd` (8, zwei neu),
+  `test_vocation_catalog.gd` (9, zwei neu), `test_vocation_ui_config.gd` (der gesperrte Text ist Pflicht).
+
+**Bewusst anders / offen:** Eine Boss-Sperre gibt es noch nicht (PRD Freischaltungen 6.1: alle Bosse ab Start offen),
+`get_open_boss_ids()` liefert deshalb alle Bosse, und im Spiel ändert sich an „Nächster Punkt“ heute nichts. Kommt die
+Boss-Sperre, gehört ihre Prüfung in diese eine Funktion; die gesperrte Zeile ist getestet. Die Kette
+Warlock → Deathknight → … steht bewusst nicht im Berufungs-Code. Das Licht hinter der Karte liegt weiter über ihr (wie
+vorher, schwach); nur die Funken sind von der Karte genommen.
+
+**Prüfpunkte im Spiel:** Berufung wählen: Die Karte wächst nach unten, die Zeile „Die erste Wahl ist kostenlos…“ bleibt
+lesbar, keine Funken auf Name und Text; bei UI-Größe 130 % bleibt die Hinweiszeile unten frei.
+
+**Hinweis:** Der Logik-Commit allein lädt den Katalog noch mit den alten `description`-Zeilen der Knoten (Godot
+übergeht sie); der Config-Commit entfernt sie und setzt `chosen_card_scale`.
