@@ -3747,7 +3747,8 @@ Simulation würfelt keine Runen).
 Treffer), Krit-Glut (je kritischem Treffer), Lebensraub (Koeffizient 1 je Treffer) und Schock wachsen
 mit Verzweigung und Gabelblitz mit. Die Bildzeit ist nur für den Fall ohne Abklingzeit-Verringerung
 abgeschätzt; mit Schnellfeuer und viel Abklingzeit-Verringerung kommen mehr Glieder je Sekunde (bis
-zur Grenze 25 % der Abklingzeit: rund 75 Glieder je Sekunde, über der Ersatzlast) – im Spieltest auf
+zur Grenze 25 % der Abklingzeit, 225 ms: rund 90 Glieder je Sekunde, fast das Doppelte der
+Ersatzlast) – im Spieltest auf
 die Bildrate achten.
 
 **Offen für die nächsten Etappen:** Beute-Pool und Händler (Etappe 9); Optik von Abpraller und
