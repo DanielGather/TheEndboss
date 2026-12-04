@@ -90,6 +90,8 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"material-essence-splendid": "#9b6bd9",
 		"material-essence-superior": "#e08a2c",
 		"material-essence-glorious": "#f2cf4a",
+		# PRD Barriere/Schwarzglut/Verderben 5 (neu, ohne Vorlage).
+		"material-black-ember": "#400a12",
 	}
 	for icon_ref in expected_colors:
 		_assert_color(config.get_placeholder_color(icon_ref), expected_colors[icon_ref], icon_ref)

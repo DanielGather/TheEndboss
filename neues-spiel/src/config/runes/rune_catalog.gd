@@ -9,6 +9,8 @@ extends Resource
 @export var ui: RuneUiConfig
 ## Woher Runen fallen: Truhen und Boss-Sieg.
 @export var drops: RuneDropConfig
+## Schwarzglut: Item, Quellen und Zerlegen einer Rune (PRD Barriere/Schwarzglut/Verderben 5).
+@export var black_ember: BlackEmberConfig
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -68,6 +70,11 @@ func validate() -> Array[String]:
 	else:
 		for drop_problem in drops.validate(self):
 			problems.append("drops: %s" % drop_problem)
+	if black_ember == null:
+		problems.append("black_ember fehlt.")
+	else:
+		for ember_problem in black_ember.validate(self):
+			problems.append("black_ember: %s" % ember_problem)
 	if ui == null:
 		problems.append("ui fehlt.")
 	else:

@@ -6,7 +6,7 @@ extends RefCounted
 ## des Kampfes; der Schaden zählt auch bei einer Niederlage. Ein Fehlschlag (unbekannter Boss, kein
 ## Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt, nie
 ## mit Spielstandinhalten. Nach einem Sieg zieht `book_victory_loot` die Item-Auswahl und bucht das
-## Material des Bosses.
+## Material des Bosses samt Rune und Schwarzglut.
 
 
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
@@ -120,7 +120,7 @@ static func _roll_material(
 		var no_pity := PityState.create(PityRulesConfig.new())
 		for rolled_drop in LootRoller.roll(encounter.material_loot, tier, 1.0, no_pity, rng):
 			material[rolled_drop.item_id] = rolled_drop.quantity
-	return _with_rune(material, tier, rng)
+	return _with_black_ember(_with_rune(material, tier, rng), encounter, tier)
 
 
 ## Dazu mit etwas Glück eine Unterstützungs-Rune (PRD Stäbe/Runen/Passivbaum 5.8), bei jedem Boss,
@@ -131,6 +131,20 @@ static func _with_rune(
 	var rune_item_id := RuneDrop.roll_boss(tier, GameState.game_content.runes, rng)
 	if not rune_item_id.is_empty():
 		material[rune_item_id] = material.get(rune_item_id, 0) + 1
+	return material
+
+
+## Dazu die Schwarzglut des Sieges (PRD Barriere/Schwarzglut/Verderben 5): fest nach der Stufe,
+## ein Boss ohne Stufen (der Archivar) gibt seine eigene Menge. Ohne Wurf, die übrige Beute bleibt
+## gleich.
+static func _with_black_ember(
+	material: Dictionary[String, int], encounter: BossEncounterConfig, tier: int
+) -> Dictionary[String, int]:
+	var catalog := GameState.game_content.runes
+	var quantity := BlackEmberDrop.for_boss(tier, encounter.tiers != null, catalog)
+	if quantity > 0:
+		var item_id := catalog.black_ember.item_id
+		material[item_id] = material.get(item_id, 0) + quantity
 	return material
 
 

@@ -26,6 +26,8 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"glow_coal": ["Glutkohle", "material-glow-coal"],
 	"bone_dust": ["Knochen", "material-bone-dust"],
 	"spirit_essence": ["Geisteressenz", "material-spirit-essence"],
+	# PRD Barriere/Schwarzglut/Verderben 5 (neu, ohne TS-Vorlage).
+	"black_ember": ["Schwarzglut", "material-black-ember"],
 	"essence_small": ["Kleine Essenz", "material-essence-small"],
 	"essence_medium": ["Mittlere Essenz", "material-essence-medium"],
 	"essence_large": ["Große Essenz", "material-essence-large"],
@@ -218,6 +220,7 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 	assert_eq(
 		found_ids,
 		[
+			"black_ember",
 			"bone_dust",
 			"essence_glorious",
 			"essence_large",

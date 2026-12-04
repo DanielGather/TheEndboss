@@ -49,6 +49,11 @@ const RUNE_MERGE_NOT_POSSIBLE: String = "RUNE_MERGE_NOT_POSSIBLE"
 const RUNE_MERGE_TOP_LEVEL: String = "RUNE_MERGE_TOP_LEVEL"
 const RUNE_MERGE_MISSING_MATERIALS: String = "RUNE_MERGE_MISSING_MATERIALS"
 const RUNE_MERGE_NO_SPACE: String = "RUNE_MERGE_NO_SPACE"
+# Rune zerlegen (PRD Barriere/Schwarzglut/Verderben 5.1): keine Unterstützungs-Rune im Besitz,
+# Stufe zu niedrig, kein Platz für die Schwarzglut.
+const RUNE_DISMANTLE_NOT_POSSIBLE: String = "RUNE_DISMANTLE_NOT_POSSIBLE"
+const RUNE_DISMANTLE_LEVEL_TOO_LOW: String = "RUNE_DISMANTLE_LEVEL_TOO_LOW"
+const RUNE_DISMANTLE_NO_SPACE: String = "RUNE_DISMANTLE_NO_SPACE"
 ## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
 const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.

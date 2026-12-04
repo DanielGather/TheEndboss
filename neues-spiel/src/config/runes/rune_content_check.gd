@@ -60,8 +60,8 @@ static func _find_figure_problems(
 	return problems
 
 
-## Der Katalog prüft sich selbst; keine Rune heißt wie ein Item, Relikt oder Verbrauchsgut, und die
-## Starter-Rune ist eine Fertigkeits-Rune.
+## Der Katalog prüft sich selbst; die Schwarzglut ist ein Material; keine Rune heißt wie ein Item,
+## Relikt oder Verbrauchsgut, und die Starter-Rune ist eine Fertigkeits-Rune.
 static func _find_rune_problems(content: GameContent) -> Array[String]:
 	var problems: Array[String] = []
 	if content.runes == null:
@@ -70,6 +70,9 @@ static func _find_rune_problems(content: GameContent) -> Array[String]:
 		return problems
 	for catalog_problem in content.runes.validate():
 		problems.append("runes: %s" % catalog_problem)
+	var ember := content.runes.black_ember
+	if ember != null and not content.get_item(ember.item_id) is StackableItemDef:
+		problems.append('runes: black_ember.item_id "%s" ist kein Material.' % ember.item_id)
 	for rune_item_id in content.runes.get_item_ids():
 		var is_item := false
 		for item in content.items:

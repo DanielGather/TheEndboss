@@ -871,6 +871,25 @@ func merge_runes(rune_item_id: String) -> Outcome:
 	return plan
 
 
+## Ob sich diese Rune (Item-ID) zu Schwarzglut zerlegen lässt (`RuneDismantle.plan_dismantle`).
+func check_rune_dismantle(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneDismantle.plan_dismantle(save_data.holdings, rune_item_id, game_content)
+
+
+## Zerlegt eine Unterstützungs-Rune ab Stufe 3 aus dem Besitz zu Schwarzglut (PRD
+## Barriere/Schwarzglut/Verderben 5.1). Erfolg: der `RuneDismantlePlan`.
+func dismantle_rune(rune_item_id: String) -> Outcome:
+	var plan := check_rune_dismantle(rune_item_id)
+	if not plan.is_ok:
+		return plan
+	_replace_save_data(save_data.with_holdings((plan as RuneDismantlePlan).holdings_after))
+	_request_save()
+	return plan
+
+
 ## Die Runen in den Stäben (ohne Spiel keine).
 func get_staff_runes() -> StaffRunes:
 	if not has_game():

@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## Ein Elite würfelt zusätzlich den Elite-Zusatz seines Dungeons (`DungeonLootConfig`, Eisen-Teaser
 ## der Krypta) mit dem Pech-Ausgleich des Laufs (`get_pity`, am Ende gebucht), der Schatz-Goblin
-## seinen Jackpot und seine Spritzer. Dafür gibt es einen eigenen Zufall (Seed des Laufs + 3, wie
+## seinen Jackpot und seine Spritzer; beide mit ihrer Chance eine Schwarzglut (eigener Zufall, Seed
+## + 8). Dafür gibt es einen eigenen Zufall (Seed des Laufs + 3, wie
 ## Elites + 1 und Magnete + 2), damit diese Beute die Würfe der Gegner-Drops nicht verschiebt.
 ##
 ## Truhen (PRD 8): Ein Elite hinterlässt mit seiner Chance eine (höchstens
@@ -28,6 +29,9 @@ const CHEST_SEED_OFFSET: int = 5
 const CHEST_GOLD_SEED_OFFSET: int = 6
 ## Versatz des Seeds für die Runen der Truhen.
 const RUNE_SEED_OFFSET: int = 7
+## Versatz des Seeds für die Schwarzglut von Elites und Schatz-Goblin (eigener Zufall, damit sie die
+## übrigen Würfe nicht verschiebt).
+const BLACK_EMBER_SEED_OFFSET: int = 8
 const PERCENT: float = 100.0
 
 ## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
@@ -46,6 +50,7 @@ var _chest_gold_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _passive_pickup_bonus: float = 0.0
 ## Eigener Zufall für die Runen der Truhen, damit sie die übrigen Würfe nicht verschieben.
 var _rune_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _black_ember_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _chest_log: ChestRunLog = ChestRunLog.new()
 var _orbs: ExpOrbField = ExpOrbField.new()
 var _drops: ItemDropField = ItemDropField.new()
@@ -87,6 +92,7 @@ static func create(
 	loot._chest_rng.seed = run_seed + CHEST_SEED_OFFSET
 	loot._chest_gold_rng.seed = run_seed + CHEST_GOLD_SEED_OFFSET
 	loot._rune_rng.seed = run_seed + RUNE_SEED_OFFSET
+	loot._black_ember_rng.seed = run_seed + BLACK_EMBER_SEED_OFFSET
 	loot._passive_pickup_bonus = GameState.get_passive_pickup_radius_percent() / PERCENT
 	chests_view.setup(content.chests.pickup, numbers)
 	loot._pity = PityState.create(content.pity_rules)
@@ -141,9 +147,15 @@ func drop_from(step: HordeStep, rng: RandomNumberGenerator) -> void:
 		if death.is_elite:
 			_drop_table(_get_elite_bonus_table(), death.position)
 			_drop_elite_chest(death.position)
+			_drop_black_ember(
+				BlackEmberDrop.roll_elite(_game_content.runes, _black_ember_rng), death.position
+			)
 		if death.enemy_def is TreasureGoblinDef:
 			_drop_table(_get_goblin_jackpot_table(), death.position)
 			_drop_goblin_chest(death.position)
+			_drop_black_ember(
+				BlackEmberDrop.roll_goblin(_game_content.runes, _black_ember_rng), death.position
+			)
 	for spill_position in step.spills:
 		_drop_table(_goblin_spill_table, spill_position)
 
@@ -268,6 +280,18 @@ func get_exp_orbs() -> ExpOrbField:
 
 func get_item_drops() -> ItemDropField:
 	return _drops
+
+
+## Schwarzglut (PRD Barriere/Schwarzglut/Verderben 5) fällt wie ein Drop ins Feld und blitzt als
+## seltener Fund auf; ohne Menge nichts.
+func _drop_black_ember(quantity: int, drop_position: Vector2) -> void:
+	if quantity < 1:
+		return
+	var rolled_drop := RolledItemDrop.create(
+		_game_content.runes.black_ember.item_id, quantity, true
+	)
+	_drops.spawn(drop_position, rolled_drop, _config.item_drop, _black_ember_rng)
+	_announce_rare_drop(rolled_drop, drop_position)
 
 
 ## Ein Elite hinterlässt mit seiner Chance eine Truhe (höchstens `max_elite_chests_per_run` je
