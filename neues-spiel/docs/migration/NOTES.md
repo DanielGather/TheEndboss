@@ -6656,7 +6656,7 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 4. Fühlt sich 2,2 × Schaden bei 1,4 s Abklingzeit gut an (Abstand zum Feuerball)?
 5. Bild der Rune im Lager und Symbol in der Fähigkeitsleiste.
 
-### Etappe 2: Glutstrahl samt Tag Kanal, Bündelung, Streulicht (03.12.2026)
+### Etappe 2: Glutstrahl samt Tag Kanal, Bündelung, Streulicht (04.12.2026)
 
 **Fertig:**
 - Tag `AbilityTag.Tag.CHANNEL` (256, „Kanal“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
