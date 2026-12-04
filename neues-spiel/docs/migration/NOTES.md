@@ -3442,3 +3442,139 @@ Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je T
 
 **Offen für die nächsten Etappen:** Optik und Töne (Etappe 6), Händler und Preise (Etappe 9),
 „wirkt nicht mit …“ an Kunstwerken und Relikten, Regeln-Fenster/Enzyklopädie der Zauber (Etappe 10).
+
+### Etappe 6: Optik und Töne von Kettenblitz und Pulsschlag (03.12.2026)
+
+**Fertig:**
+
+- **Looks (Regel 8):** `ChainLightningLook` und `PulseLook` (`src/config/combat/`, je mit
+  `validate()`), angehängt als `look` (Gruppe „Optik“) an `ChainLightningConfig`/`PulseConfig`
+  und deren `.tres`; die Configs melden Fehler des Looks mit „look: …“. Leer = unsichtbar.
+- **Gemeinsame Optik** `src/features/spell_fx/`: `StartSpellFx` (Basis, `create_for` je Zauber,
+  `null` beim Feuerball; Farben des eigenen Looks, mit einer Wechsel-Rune die des neuen Elements
+  aus `ElementLook`; „Blitzen verringern“ über `ElementFireballLooks.get_flash_factor`; ein Ton je
+  Wurf plus einer für Treffer **oder** Krit, nicht je Ziel; Boden-Ebene für Nachleuchten/Brandspur).
+- **Kettenblitz** (`ChainLightningFx` + Pool aus `ChainLightningBolt`): je Glied eine `Line2D` mit
+  Shader `chain_lightning_bolt.gdshader` (Kern und Halo getrennt, Flackern in Stufen, additiv);
+  Zacken je Bild neu in den ersten 80 ms, danach steht die Form; Glieder um 30 ms versetzt; am
+  Einschlag Funken und ein heller Fleck, am Boden ein Nachleuchten (Dungeon unter den Gegnern, z −1
+  wie die Feuerpfützen), bei einem Krit ein kurzes `PointLight2D`. Erneuter Einschlag im selben Ziel
+  (Arena) = Blitz von oben. Ein Wurf ins Leere (Arena) zuckt bis zum Zielpunkt, höchstens
+  `arena_range_px`, ohne Funken.
+- **Pulsschlag** (`PulseFx` + Pool aus `PulseWaveEffect`): Druckwelle als Viereck mit Shader
+  `pulse_wave.gdshader` (leuchtender Ring, bricht das Bild dahinter über die Bildschirm-Textur;
+  nach `expand_ms` unsichtbar, kostet dann nichts), heller Kern an der Figur, Glut nach außen
+  (`GPUParticles2D`, ab `particle_enemy_limit` Gegnern keine), Brandspur als glimmender Ring mit
+  Glutpunkten, die über 0,9 s verblasst. **Stärke der Welle folgt dem Schaden:**
+  `PulseWave.get_damage_factor` an der Front (Mitte 1, Rand `edge_damage_percent` = 50 %).
+- **Anschluss ohne Zeile in `dungeon_world.gd` (961) und `boss_arena.gd` (962):** Der
+  `DungeonSpellcaster` hängt die Optik an die Feuerball-Szene und zeigt jeden Wurf direkt nach
+  `strike` (Weg aus `get_last_path`, Puls aus `get_last_pulse`); der `PlayerSpellcaster` zeigt
+  jeden Wurf in `_release_strikes`, auch ohne Treffer, mit `PulseArenaSpell.get_radius` (damit ist
+  die Lücke aus Etappe 4 „Puls an die Ansicht geben“ geschlossen). `get_fx()` an beiden.
+- **Töne** (`SoundEvent.Id` 69–74, `audio_config.tres`): `CHAIN_LIGHTNING_HIT` = `archivist/seal_hit.wav`
+  (treffer_leicht, höher), `CHAIN_LIGHTNING_CRIT` = `archivist/plate_crack.wav` (boss_treffer_schwer,
+  höher), `PULSE_CAST` = `elements/burn_spread.wav` (feuerball_whoosh, tief: dumpfes „Wumm“),
+  `PULSE_CRIT` = `hits/cage_blast.wav` (gegner_tod_explosion, tiefer). **Ohne Datei:**
+  `CHAIN_LIGHTNING_CAST` (`blitz_arc` klingt schon als `CONDITION_SHOCK`/`SHOCK_STRIKE` im selben
+  Moment) und `PULSE_HIT` (der Wurf-Ton reicht, ein Puls ist ein Ereignis). Keine neuen Dateien
+  kopiert, nur vorhandene wiederverwendet (`docs/asset-lizenzen.md`).
+- `tools/benchmark_condition_render.gd`: neues Argument `Zauber` (`chain`/`pulse`/`none`),
+  Bildschirmfoto mit sichtbarem Wurf; `-` statt Pfad = kein Bild.
+- Tests: `test_spell_looks.gd` (6), `test_chain_lightning_fx.gd` (15: Pool und Obergrenze,
+  Versatz der Glieder, Verblassen, Zacken mit Enden und Ausschlag, Zacken nur in `jitter_ms`,
+  „Blitzen verringern“ hält die Zacken und dämpft das Licht, Licht nur bei Krit und gedeckelt, Blitz
+  von oben, Wurf ins Leere bis höchstens `arena_range_px`, Farben mit Wechsel-Rune, Boden-Ebene, Töne
+  einmal je Wurf, Krit statt Treffer), `test_pulse_fx.gd` (11: Welle mit Mitte und Radius, auch
+  ohne Treffer, Front, Stärke aus der Config, Brechung danach aus, Kern und Licht mit „Blitzen
+  verringern“, Glut bei großer Horde aus, Pool, Farben, Töne); dazu in
+  `test_dungeon_world_start_spell.gd` (Lauf mit Kettenblitz: Blitz zum Gegner; Pulsschlag: Welle mit
+  Mitte und Radius des Pulses, Boden absolut; Feuerball: keine Optik) und `test_player_spellcaster.gd`
+  (3: Blitz ins Leere bis zum Zielpunkt, Welle ohne Ziel mit dem Radius des Zaubers, Feuerball ohne);
+  `test_audio_config.gd` (Liste der Ereignisse mit Datei).
+- **Reihenfolge Test/Code ehrlich:** Die Optik wurde vor ihren Tests geschrieben (Grafik-Code, den
+  ich erst bauen musste, um zu wissen, was sich prüfen lässt); rot gesehen habe ich nur einen echten
+  Fehler über einen Integrationstest (`AbilityHit.amount` statt `damage` im `DungeonSpellcaster`,
+  der Blitz wäre im Dungeon ins Leere gezuckt).
+- `check.ps1`: 10060 Tests, 10054 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
+  (Looks und Ton-Einträge stehen in den `.tres` des folgenden Commits, Regel 7).
+
+**Bewusst anders als im PRD:**
+
+- **Fähigkeitsleiste ohne neues Symbol:** Kettenblitz und Pulsschlag zeigen weiter das Bild ihrer
+  Fertigkeits-Rune (Etappe 5). Es ist je Zauber eigen und „gezeichnet wie die Runen-Bilder“ (PRD 7);
+  ein zweites Symbol für denselben Zauber würde Leiste und Runen-Fenster auseinanderziehen.
+- **Licht nur bei Krits** (PRD: „kurzes `PointLight2D`“ bei jedem Blitz): Daniels Vorgabe „Licht nur
+  für Höhepunkte“; bei 0,9 s Abklingzeit und Salven wäre sonst dauernd Licht. Höchstens
+  `max_highlight_lights` (2) gleichzeitig je Zauber.
+- **Nachleuchten und Brandspur leuchten (additiv), sie dunkeln nicht ab.** Im Boss-Kampf liegen sie in
+  der Ebene des Zaubers (über dem Boss), weil der Boden der Arena auf z 0 liegt und eine Ebene
+  darunter unsichtbar wäre; im Dungeon unter den Gegnern.
+- **Schaden kommt sofort, nur das Bild ist versetzt** (30 ms je Glied): Treffer, Zahlen und
+  Zustände sind wie in Etappe 3/4.
+- **Abpraller, Zielsuche, Strudel, Verweilen** (PRD 7) haben noch keine Optik: Die Runen gibt es erst
+  ab Etappe 7/8, ihre Optik steht in Etappe 10.
+- **Leistung mit Ersatzlast:** Verzweigung, Gabelblitz und Pulsieren gibt es noch nicht. Gemessen
+  wurde stattdessen: alle 450 ms drei Ketten zu je sieben Gliedern (= 3 Sprünge + Verzweigung 3,
+  Gabelblitz 3), jeder dritte Wurf kritisch; Pulsschlag alle 300 ms (doppelt so oft wie mit
+  Pulsieren 3). **In Etappe 7/8 mit den echten Runen neu messen.**
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Farben: Kettenblitz Halo Goldgelb `#FFD14D`, Kern fast Weiß `#FFFAE0` (passt zur gelben Rune);
+  Pulsschlag Welle Glutrot `#FF4D29`, Kern `#FFDBA3`, Glut `#FF8F33`, Brandspur dunkelrot. Mit Frost-
+  bzw. Blitzwechsel die Farben des Elements (z. B. Kettenblitz mit Frostwechsel türkis).
+- Zeiten und Größen: Blitz 22 breit, Kern 30 %, Knicke alle 18 mit höchstens 10 seitlich, Glied
+  200 ms sichtbar, Funken 7 × 18 für 220 ms, Nachleuchten 30 für 650 ms; Blitz von oben aus 150
+  Höhe. Welle in 300 ms bis zum Rand, Ring 24 breit, Brechung 9 Bildpunkte, Kern 46 für 180 ms,
+  28 Glutteilchen à 450 ms, Brandspur 10 breit für 900 ms. Pools: 12 Blitze, 4 Wellen.
+- Im Boss-Kampf zeigt ein **Wurf ohne Ziel** trotzdem etwas: Der Blitz zuckt zum Mauszeiger (man sieht
+  das Verfehlen), die Welle läuft auch ohne Boss im Kreis (man sieht die Reichweite). Im Dungeon wird
+  nur gewirkt, wenn ein Gegner da ist.
+- Töne: siehe oben (Wiederverwendung, zwei Einträge still). Lautstärken −9 bis −12 dB, höchstens
+  zwei Stimmen, Mindestabstand 60–150 ms.
+
+**Leistung** (`benchmark_condition_render.tscn`, 150 Gegner mit Zuständen, Schadenszahlen,
+1920×1080, ohne VSync, 600 Bilder, drei Runden abwechselnd; Editor und Spiel liefen im Hintergrund):
+ohne Zauber 6,58 / 6,76 / 6,63 ms (Median 6,63), Kettenblitz-Ersatzlast 6,93 / 6,81 / 6,82 ms
+(Median 6,82, **+2,9 %**), Pulsschlag-Ersatzlast 6,61 / 6,70 / 6,77 ms (Median 6,70, **+1,0 %**).
+GPU 1,20–1,28 ms in allen Läufen (die Brechung über die Bildschirm-Textur kostet nichts
+Messbares). Unter der Grenze von 10 %.
+
+**Simulationswerte:** unverändert (nur Anzeige und Ton).
+
+**Bilder** (selbst angesehen, aus der Messszene mit echter Horde, ohne Figur):
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\etappe6_kettenblitz_pulsschlag\chain_1920.png`,
+`…\pulse_1920.png`, `…\chain_1280.png`, `…\pulse_1280.png` (die 1280er sind wegen Stretch
+`canvas_items` auf 1920×1080 hochgerechnet, der Inhalt ist derselbe). Urteil: Der Blitz ist als
+gelbe, gezackte Kette mit hellem Kern und Einschlag-Blitzen klar zu erkennen, auch zwischen
+Schadenszahlen; die Welle ist ein glutroter Ring mit hellem Kern und Glut, vorne kräftig. Schwächen:
+Die Brechung ist auf dem Standbild kaum zu sehen (nur in Bewegung), der Ring ist eher schmal; bei
+Bedarf `band_width_px`/`distortion_px` erhöhen. Den Boss-Kampf habe ich nicht fotografiert (die
+Optik ist dieselbe Klasse). **Daniels Blick (Prüfschritt dieser Etappe, vor den Runen-Etappen)
+steht aus.**
+
+**Prüfpunkte im Spiel:**
+
+1. Dungeon mit Kettenblitz im Stab: gelbe Blitze springen von der Stabspitze von Gegner zu Gegner,
+   die Glieder erscheinen kurz nacheinander; an jedem Gegner Funken und ein heller Fleck, am Boden
+   glimmt es kurz nach; bei Krits blitzt die Umgebung kurz auf. Ton: leichter Treffer je Wurf,
+   kräftiger Knall bei Krit; der Wurf selbst ist still (absichtlich, siehe oben).
+2. Dungeon mit Pulsschlag: Ein glutroter Ring läuft in 0,3 s von der Figur nach außen, das Bild
+   dahinter verzieht sich leicht, an der Figur leuchtet ein Kern auf, Glut fliegt nach außen, ein
+   glimmender Ring bleibt kurz am Boden. Innen kräftiger als am Rand. Ton: dumpfes „Wumm“ je Puls,
+   Krit mit tiefem Knall. Mit „Weite Flammen“ wird der Ring größer.
+3. Boss-Kampf mit Kettenblitz: ins Leere zielen → der Blitz zuckt zum Mauszeiger; nur der Boss
+   allein → nach dem ersten Einschlag kommen die weiteren als Blitze von oben. Pulsschlag ohne Boss
+   im Kreis: Der Ring ist trotzdem zu sehen (zeigt die Reichweite).
+4. Mit Frost- bzw. Blitzwechsel: Blitz und Welle in den Farben des Elements.
+5. Einstellungen → „Blitzen verringern“: Die Zacken zucken nicht mehr, Licht und Kern deutlich
+   schwächer.
+6. Große Friedhof-Horde: Bildrate mit beiden Zaubern; Lautstärke und Häufigkeit der Töne.
+7. Bilder oben ansehen; Farben/Breiten in `chain_lightning_config.tres`/`pulse_config.tres` (Gruppe
+   „Optik“) lassen sich im Inspector ändern.
+
+**Offen für die nächsten Etappen:** Daniels Blick auf beide Zauber; Neumessung mit den echten Runen
+(Etappe 7/8); Optik von Abpraller, Zielsuche, Strudel, Verweilen (Etappe 10); Regeln-Fenster und
+Enzyklopädie (Etappe 10).
