@@ -208,6 +208,37 @@ func test_seeking_steers_to_the_boss_but_never_to_a_seal_in_the_arena() -> void:
 			assert_almost_eq(flight.velocity.angle(), turned, 0.0001, label)
 
 
+# Etappe 8: Wer auf ein Siegel oder einen Kristall des Archivars zielt, trifft es; die Zielsuche
+# lenkt das Geschoss nicht zum Boss daneben ab. Fliegt es an ihnen vorbei, lenkt sie wie sonst.
+func test_seeking_does_not_steer_away_from_an_aimed_seal_or_crystal() -> void:
+	var stats := SpellCombatStats.create(100.0, 0.0, 2.0, 0.0)
+	var boss := CombatTarget.create(
+		0, CircleHitbox.create(Vector2(800.0, 560.0), 40.0), CombatTarget.Kind.BOSS
+	)
+	for kind: CombatTarget.Kind in [CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL]:
+		for level: int in [1, 2, 3]:
+			var volley := _volley([[&"seeking", level]])
+			var flight := volley.launch(Vector2(500.0, 500.0), 0.0, stats, _rng())[0]
+			var aimed := CombatTarget.create(
+				5, CircleHitbox.create(Vector2(900.0, 505.0), 15.0), kind
+			)
+			var targets: Array[CombatTarget] = [boss, aimed]
+
+			volley.advance_in(100.0, Rect2(0.0, 0.0, 2000.0, 2000.0), targets)
+
+			var label := "Stufe %d, %s" % [level, CombatTarget.Kind.keys()[kind]]
+			assert_almost_eq(flight.velocity.angle(), 0.0, 0.0001, label)
+
+	var passing := _volley([[&"seeking", 1]])
+	var past := passing.launch(Vector2(500.0, 500.0), 0.0, stats, _rng())[0]
+	var beside := CombatTarget.create(
+		5, CircleHitbox.create(Vector2(900.0, 300.0), 15.0), CombatTarget.Kind.SEAL
+	)
+	var beside_targets: Array[CombatTarget] = [boss, beside]
+	passing.advance_in(100.0, Rect2(0.0, 0.0, 2000.0, 2000.0), beside_targets)
+	assert_gt(past.velocity.angle(), 0.0, "am Siegel vorbei lenkt sie zum Boss")
+
+
 # Friedhof: Der Spielbereich läuft mit der Figur mit. Überholt er ein Geschoss, das nach innen oder
 # quer fliegt, prallt es nicht ab (sonst kostete es je Bild einen Abprall).
 func test_a_shot_overtaken_by_the_moving_play_area_does_not_bounce() -> void:

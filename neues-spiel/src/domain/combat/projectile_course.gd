@@ -78,7 +78,7 @@ static func seek_in_crowd(
 static func seek_in_arena(
 	flight: FireballFlight, targets: Array[CombatTarget], delta_ms: float
 ) -> void:
-	if flight.seek_turn_deg_per_s <= 0.0:
+	if flight.seek_turn_deg_per_s <= 0.0 or _flies_at_puzzle(flight, targets):
 		return
 	var nearest := INF
 	var target_position := Vector2.INF
@@ -92,6 +92,23 @@ static func seek_in_arena(
 			nearest = distance
 			target_position = target.hitbox.center
 	_turn_toward(flight, target_position, delta_ms)
+
+
+## Fliegt das Geschoss geradeaus auf ein noch nicht getroffenes Siegel oder einen Kristall zu? Dann
+## hat der Spieler darauf gezielt, und die Zielsuche lenkt es nicht zum Boss daneben ab.
+static func _flies_at_puzzle(flight: FireballFlight, targets: Array[CombatTarget]) -> bool:
+	var direction := flight.velocity.normalized()
+	for target in targets:
+		var is_puzzle := [CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL].has(target.kind)
+		if not is_puzzle or flight.has_struck(str(target.target_id)):
+			continue
+		var to_target := target.hitbox.center - flight.position
+		if (
+			direction.dot(to_target) > 0.0
+			and absf(direction.cross(to_target)) <= target.hitbox.radius
+		):
+			return true
+	return false
 
 
 ## Ziele, zu denen die Zielsuche im Boss-Kampf lenkt.
