@@ -49,6 +49,9 @@ static func book(
 		"Ergebnis",
 		boss_id
 	)
+	var skill_rune_hint := GameState.grant_owed_skill_runes().describe(
+		GameState.game_content.runes.ui
+	)
 	return CombatRunReports.create(
 		GameState.build_mastery_report(spell_source, spell_kills_before),
 		GameState.build_level_up_report(total_kills_before),
@@ -57,7 +60,8 @@ static func book(
 			PackedStringArray(
 				[
 					DungeonUnlockHint.describe_new(unlocked_before),
-					_describe_grown_grid(active_rows_before)
+					_describe_grown_grid(active_rows_before),
+					skill_rune_hint
 				]
 			)
 		)

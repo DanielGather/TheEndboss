@@ -18,6 +18,12 @@ extends Resource
 ## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen.
 @export var ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
 
+@export_group("Quelle")
+## Der Boss, dessen erster Sieg diese Rune sicher schenkt (`boss_id`, PRD Kettenblitz/Pulsschlag
+## 5.3); alte Spielstände mit diesem Sieg bekommen sie beim Laden. Leer = keiner (der Feuerball
+## liegt jedem Spielstand bei).
+@export var first_victory_boss_id: String = ""
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Die Fähigkeit muss als Start-Zauber taugen
 ## (`DungeonAbility.can_be_start_spell`).

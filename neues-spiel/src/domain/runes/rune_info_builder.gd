@@ -64,6 +64,14 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 	}
 	for source_line in ui.info_sources_lines:
 		section.add(InfoLine.create(source_line.format(placeholders)))
+	for skill_rune in game_content.runes.skill_runes:
+		var encounter := game_content.get_boss_encounter(skill_rune.first_victory_boss_id)
+		if encounter == null:
+			continue
+		var source_text := ui.skill_rune_source_format.format(
+			{"name": skill_rune.display_name, "boss": encounter.display_name}
+		)
+		section.add(InfoLine.create(source_text))
 	return section
 
 

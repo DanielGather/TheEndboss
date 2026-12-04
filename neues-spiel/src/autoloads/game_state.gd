@@ -143,6 +143,7 @@ func load_game() -> void:
 	if outcome.is_ok:
 		_adopt((outcome as LoadedSave).save_data)
 		_release_unfit_relics()
+		grant_owed_skill_runes()
 		return
 
 	save_data = null
@@ -944,6 +945,20 @@ func _commit_rune_plan(plan: Outcome) -> Outcome:
 		)
 	)
 	return plan
+
+
+## Legt die Fertigkeits-Runen der besiegten Bosse ab, die der Spieler noch nicht bekommen hat (PRD
+## Kettenblitz/Pulsschlag 5.3): nach dem Laden (alte Spielstände) und nach jedem Boss-Kampf. Ohne
+## Platz wartet die Rune bis zum nächsten Versuch. Speichert nur, wenn etwas abgelegt wurde.
+func grant_owed_skill_runes() -> SkillRuneGrant:
+	if not has_game():
+		var no_game := SkillRuneGrant.new()
+		no_game.save_data = save_data
+		return no_game
+	var skill_grant := SkillRuneGrant.grant(save_data, game_content)
+	if not skill_grant.granted_names.is_empty():
+		_commit(skill_grant.save_data)
+	return skill_grant
 
 
 ## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn

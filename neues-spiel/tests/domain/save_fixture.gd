@@ -131,6 +131,23 @@ static func with_full_storage(
 	return save_data.with_holdings(holdings_with(materials, content, holdings))
 
 
+## Wie `with_full_storage`, aber ohne den Erzbeutel: Auch seine vier Zellen tragen Ringe, damit
+## kein Stapel (z. B. eine Rune) mehr Platz findet. Die Zellen in `free_cells` bleiben frei.
+static func with_no_room(
+	save_data: SaveData, content: GameContent, free_cells: Array[Vector2i] = []
+) -> SaveData:
+	var storage_size := content.inventory_grid_config.storage_grid_size
+	var storage: Array[GridItemEntry] = []
+	for row in storage_size.y:
+		for column in storage_size.x:
+			if free_cells.has(Vector2i(column, row)):
+				continue
+			storage.append(
+				GridItemEntry.create("filler-%d-%d" % [column, row], "warlock_ring", column, row, 0)
+			)
+	return save_data.with_holdings(save_data.holdings.with_storage_grid(storage))
+
+
 ## Item-ID -> Stückzahl nur der Materialien (Stapel) im ganzen Besitz; Ausrüstung und Taschen
 ## zählen nicht mit.
 static func material_quantities(

@@ -112,8 +112,33 @@ var dps_change_format: String = "Schaden pro Sekunde: {sign}{percent} % gegenüb
 var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stufe {effective}"
 ## Trenner zwischen den Plätzen.
 @export var slot_separator: String = " · "
-## Hinweis an einer Rune, die nicht zur Fertigkeit passt.
-@export var inactive_format: String = "Passt nicht zu {skill}"
+## Hinweis an einer Rune, die nicht zur Fertigkeit passt (Runen-Fenster, „Rune wählen“, Infokasten
+## im Lager); {skill} = Name der Fertigkeit, {tags} = was die Rune braucht.
+@export var inactive_format: String = "Wirkt nicht mit {skill} (braucht {tags})"
+## Hinweis an Schlüsselknoten, Stabeigenschaften und Kunstwerken, die mit dem Start-Zauber nicht
+## wirken (`SpellFit`, PRD Kettenblitz/Pulsschlag 4.4); {skill} = Name des Zaubers.
+@export var fit_none_format: String = "Wirkt nicht mit {skill}"
+## Dasselbe, wenn nur der Preis wirkt (z. B. Scharfschütze mit dem Pulsschlag).
+@export var fit_price_only_format: String = "Mit {skill} wirkt nur der Preis, nicht der Bonus"
+## Dasselbe, wenn nur der Bonus wirkt (z. B. Aschenmeer mit dem Pulsschlag).
+@export var fit_bonus_only_format: String = "Mit {skill} wirkt nur der Bonus, nicht der Preis"
+## Dasselbe, wenn nur ein Teil wirkt.
+@export var fit_part_format: String = "Mit {skill} wirkt nur ein Teil davon"
+## Hinweis nach dem ersten Sieg über den Boss einer Fertigkeits-Rune; {name} = Name der Rune.
+@export var skill_rune_granted_format: String = (
+	"Neue Fertigkeits-Rune: {name}. Sie liegt im Lager; setz sie im Runen-Fenster in einen "
+	+ "Stab."
+)
+## Derselbe Hinweis, wenn kein Platz war; sie kommt beim nächsten Boss-Kampf oder Spielstart.
+@export var skill_rune_waiting_format: String = (
+	"Fertigkeits-Rune {name} wartet: Im Lager ist kein Platz. Mach Platz, dann kommt sie nach dem "
+	+ "nächsten Boss-Kampf oder beim nächsten Spielstart."
+)
+## Zeile im Regeln-Fenster, woher eine Fertigkeits-Rune kommt; {name} = Rune, {boss} = Boss.
+@export var skill_rune_source_format: String = (
+	"{name}: sicher beim ersten Sieg über {boss}. Wer ihn schon besiegt hat, findet sie im "
+	+ "Lager."
+)
 ## Hinweis an einer Wechsel-Rune hinter einer anderen: Nur die vordere wechselt das Element.
 @export
 var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das Element schon"
@@ -134,7 +159,7 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 ## Knopf, der die Rune aus dem Platz nimmt.
 @export var picker_remove_text: String = "Herausnehmen"
 ## Überschrift der Liste im Fenster.
-@export var picker_list_heading: String = "Passende Runen im Lager"
+@export var picker_list_heading: String = "Runen im Lager"
 ## Liste ohne passende Unterstützungs-Rune.
 @export var empty_list_text: String = (
 	"Du hast keine passende Unterstützungs-Rune im Lager. "
@@ -324,7 +349,14 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"slot_boosted_format": PackedStringArray(["name", "level", "effective"]),
 		"boosted_level_format": PackedStringArray(["level", "effective"]),
 		"slot_separator": PackedStringArray([]),
-		"inactive_format": PackedStringArray(["skill"]),
+		"inactive_format": PackedStringArray(["skill", "tags"]),
+		"fit_none_format": PackedStringArray(["skill"]),
+		"fit_price_only_format": PackedStringArray(["skill"]),
+		"fit_bonus_only_format": PackedStringArray(["skill"]),
+		"fit_part_format": PackedStringArray(["skill"]),
+		"skill_rune_granted_format": PackedStringArray(["name"]),
+		"skill_rune_waiting_format": PackedStringArray(["name"]),
+		"skill_rune_source_format": PackedStringArray(["name", "boss"]),
 		"overridden_text": PackedStringArray([]),
 		"no_staff_text": PackedStringArray([]),
 		"skill_caption": PackedStringArray([]),
