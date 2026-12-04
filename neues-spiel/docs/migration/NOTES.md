@@ -4940,3 +4940,107 @@ kennen keine verderbten Runen).
 - Der Stufen-Tooltip im Runen-Fenster rechnet weiter mit `StaffLoadout.get_effective_level` (nur
   Lehrmeister); die Zuschläge der zweischneidigen Boni (Etappe 8) müssen dort die Herleitung aus
   `LoadoutRune.level_derivation` zeigen.
+
+### Etappe 7: Die neun gewöhnlichen Zusatzboni und die Gold-Kugeln, im Dungeon und in der Arena (04.12.2026)
+
+**Fertig:**
+
+- **Unterklassen je Bonus** (`src/config/runes/corruption/`): `UnleashedBonusDef` (Entfesselt),
+  `ElementImprintBonusDef` (20 %), `AfterburnerBonusDef` (+50 % Dauer), `CoupDeGraceBonusDef`
+  (Schwelle 10 %, gegen Bosse +30 %), `FirstStrikeBonusDef` (+40 %), `BigGameHunterBonusDef`
+  (+25 % / −15 %), `ShieldSparkBonusDef` (2 % der Barriere, 5 je Sekunde), `BloodSpringBonusDef`
+  (1 % Leben, 5 je Sekunde), `GoldVeinBonusDef` (5 %). Jede mit eigener `@export_group`,
+  `##`-Kommentaren und `validate()`. In der `.tres` ist nur das Skript getauscht, **Kennungen
+  unverändert**; die Beschreibungen nehmen ihre Zahlen über Platzhalter (`describe()`,
+  `get_placeholder_values()`), `validate()` meldet fehlende oder unbekannte Platzhalter.
+- **Weg in den Zauber:** `StaffLoadout` setzt `LoadoutRune.bonus` und hängt je wirkender Rune mit
+  Bonus einen `CorruptionBonusEffect` an die Effekte (nach den Preisen). Er trägt den Bonus in
+  `AbilityEffectTally.corruption_shape` (`CorruptionShape`, Domain) ein; daraus lesen
+  `EffectiveAbilityStats.corruption_shape` (Dungeon) und `BossFireballBoost.corruption_shape`
+  (Arena). Treffer tragen die Form als `AbilityHit.corruption` (Sofort-Zauber, Feuerball-Salve,
+  Flug, Splitter), so wie `status_power_bonus`.
+- **Dungeon** (`DungeonHitApplier`, 224 Zeilen): Erstschlag, Großwildjäger und Elementgeprägt
+  (eigenes Element) als Faktor vor Mantel und Element; Gnadenstoß nach dem Treffer; Nachbrenner über
+  `StatusParams.extend_duration` (Brand, Schock, Einfrieren); Elementgeprägt mit fremdem Element als
+  eigener Treffer dieses Elements (legt seinen Zustand auf, dieselbe Quelle, derselbe
+  Lebensraub-Anteil); Schildfunke und Blutquell über `CorruptionRewards` (gleitendes Fenster
+  1000 ms) beim Kill, ausgezahlt mit dem Lebensraub; Goldader merkt jeden Krit für die Beute vor.
+- **Gold-Kugeln:** `GoldOrbLootConfig` (erbt `ExpOrbLootConfig`; 3 Gold, +1 je Dungeon-Stufe über 1,
+  Bild `gold_coin.png`, höchstens 30 sichtbar) an der `RuneCorruptionConfig` (`gold_orb`).
+  `DungeonRun.queue_gold_roll`/`take_gold_rolls`/`add_orb_gold`, `DungeonRunResult.orb_gold`;
+  `DungeonRunLoot` würfelt mit eigenem Zufall (Seed + 9), lässt die Kugel als `ExpOrbField` mit
+  eigener Ansicht „GoldOrbs“ fallen, ein Magnet zieht sie mit. Am Ende bucht `DungeonRunBooking`
+  Truhen-Gold und Kugel-Gold zusammen (`run_gold`).
+- **Arena** (`BossArenaConditions`): Faktor der Boni in `boost_hit` (nicht bei Kunstwerken),
+  Nachbrenner und fremde Prägung in `register_hit` (neuer Parameter `vitals`; `boss_arena.gd` gibt
+  `_vitals` mit, Zeilenzahl gleich), Schildfunke und Blutquell bei jedem Krit, Heilung mit dem
+  Heilfaktor des Bosses und seiner Stufe. Spröde (Frost) hält mit Nachbrenner länger, die Anzeige
+  bleibt voll (`BossFrostGauge._brittle_full_ms`).
+- **Entfesselt:** `AbilityUpgradeEffect.without_price()` (Basis: sich selbst) gibt eine Kopie ohne
+  Abzug; überschrieben in `CombinedUpgradeEffect` (Preis-Teile fallen weg, z. B. Radius der
+  Sammellinse) und in Zielsuche, Abprall, Sprungwachstum, Tempo-Schaden, Nur-Krit und
+  Leben-Schaden. Schadens- und Abklingzeit-Preis der Rune entfallen. Die `.tres` wird nie verändert
+  (Test).
+- `dungeon_world.gd` (958), `boss_arena.gd` (959), `game_content.gd` (985) unverändert lang; kein
+  Spielstand-Feld. Neue Trefferquelle `dungeon_hit_applier.gd` steht in `HIT_SOURCES`.
+- Tests: `test_corruption_common_bonuses.gd` (6: Klassen und Kennungen, Startwerte, Texte aus den
+  Feldern, ungültige Werte, Gold-Kugel), `test_corruption_bonus_loadout.gd` (11: Bonus nur bei
+  wirkender Rune, zwei Prägungen, Entfesselt für Schaden, Radius, Tempo, Abklingzeit, Katalog
+  unverändert, Arena liest dieselben Effekte, Obergrenze je Sekunde, Schildfunke ohne Barriere),
+  `test_dungeon_hit_applier_corruption.gd` (12: je Bonus im Dungeon, Brand-Takte ohne Boni),
+  `test_boss_arena_conditions_corruption.gd` (10: je Bonus in der Arena, Kunstwerke ohne Boni,
+  Goldader wirkungslos), `test_dungeon_world_gold_orbs.gd` (3: Kugel fällt, wird eingesammelt und
+  gebucht; ohne Glück keine; liegen gelassen verfällt). Angepasst: `register_hit` in
+  `test_boss_arena_conditions.gd`/`test_boss_arena_highlights.gd` mit `DamageRoll`.
+- Reihenfolge ehrlich: Die Umsetzung entstand vor den Tests (Kontextwechsel mitten in der Etappe).
+  Nachgeholt: Gibt der Bonus-Faktor in `DungeonHitApplier` und `BossArenaConditions` immer 1 zurück,
+  werden 3 von 12 bzw. 4 von 10 Tests rot; zurückgesetzt grün. Volle Testsuite
+  (`tools/check.ps1`): 10380 Tests, 10374 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- Gnadenstoß gegen Bosse gibt es im Dungeon nicht (dort gibt es keine Bosse); Elite und
+  Schatz-Goblin sterben wie normale Gegner sofort, auch an Schilden vorbei.
+- Elementgeprägt mit demselben Element wie der Zauber: +20 % Schaden dieses Elements, kein zweiter
+  Zustand (Vorschlag aus Etappe 6 umgesetzt).
+- In der Arena ist der Anteil von Elementgeprägt Teil des Treffers (eine Zahl), nicht ein zweiter
+  Treffer; der fremde Zustand kommt trotzdem auf das Ziel.
+- Entfesselt erlässt Schaden, Abklingzeit, Radius und Tempo (bei „Alles auf Krit“ auch den Abzug von
+  Treffern ohne Krit). Was eine Rune als Regel hat, bleibt: Kalte Präzision verbietet weiter Krits
+  (`NoCritEffect`), die Rune mit Schaden aus der Regeneration heilt weiter nur halb
+  (`regen_heal_factor`). Die Stärke-Faktoren der Rune bleiben unverändert.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Ein Bonus wirkt nur, wenn seine Rune wirkt (passt zur Fertigkeit, nicht überdeckt).
+- Gleiche Boni zählen zusammen (zwei Erstschläge +80 %), Obergrenzen je Sekunde nehmen den größten
+  Wert; verschiedene Schadens-Boni multiplizieren sich.
+- Im Boss-Kampf zählt jedes Ziel als Boss (Großwildjäger +25 % auch gegen Diener). Erstschlag und
+  Gnadenstoß richten sich nur beim Boss und beim Übungsziel nach dem Leben (bei Dienern ist es
+  unbekannt, dort wirken sie nicht).
+- Brand-Takte lösen keine Boni aus (kein Erstschlag, kein Kill für Schildfunke/Blutquell), der
+  Treffer von Elementgeprägt auch nicht (sonst Kettenreaktion).
+- Gold-Kugeln, die am Ende des Laufs noch liegen, verfallen wie EXP; ein Magnet zieht sie mit.
+  Gold-Kugeln geben keine EXP.
+- Blutquell in der Arena zeigt keine Heilzahl (der Lebensbalken folgt jeden Frame).
+
+**Erwartete Simulationswerte:** unverändert. Referenzfiguren und Simulationen kennen keine verderbten
+Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vorgegeben.
+
+**Prüfpunkte im Spiel:**
+
+- **Noch nicht auslösbar:** Verderben kommt mit dem Fenster in Etappe 9, der Dev-Knopf in Etappe 10.
+  Deshalb **keine CHANGELOG-Zeile**. Mit dem vorhandenen Spielstand: Dungeon und Boss-Kampf laufen
+  wie vorher (Schaden, Zustände, Lebensraub, Truhen-Gold am Ende).
+- Sobald Stücke erhältlich sind: Gold-Kugel (Münze) sichtbar und vom Magnet gezogen; Gold im
+  Ergebnis; Schildfunke füllt die Barriere sichtbar; Nachbrenner verlängert die Zustands-Anzeigen;
+  Elementgeprägt zeigt zwei Schadenszahlen im Dungeon.
+
+**Risiken für die nächsten Etappen:**
+
+- Die zweischneidigen Boni (Etappe 8) brauchen den Stufen-Zuschlag in `LoadoutRune`; die neuen
+  Unterklassen haben `add_to` und `removes_rune_price` als Haken, mehr nicht.
+- Die Stärke (`power_dps_factor`) kennt die Boni nicht; Etappe 10 muss entscheiden, ob sie zählen.
+- `dungeon_hit_applier.gd` wächst mit jeder weiteren Trefferart; Etappe 8 sollte Neues in
+  `CorruptionShape` oder eine eigene Hilfsklasse legen.
