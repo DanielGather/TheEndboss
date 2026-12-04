@@ -1,7 +1,8 @@
 class_name ConditionBoostRule
 extends PassiveRuleDef
-## Stärkere Zustände der Figur (PRD Berufungen und Passivbaum 4.2/4.3): Brand hält länger und macht
-## mehr Schaden, Schock hält länger und lässt Krits auf geschockte Gegner mehr machen. Wirkt im
+## Stärkere Zustände der Figur (PRD Berufungen und Passivbaum 4.2/4.3, 5.1): Brand hält länger und
+## macht mehr Schaden, Schock hält länger (um Millisekunden oder Prozent) und lässt Krits auf
+## geschockte Gegner mehr machen. Wirkt im
 ## Dungeon und im Boss-Kampf beim Auflegen (`CharacterRules.boost_status`), nach der Zustandsstärke
 ## und nach dem Nachbrenner. Mehrere Regeln zählen zusammen.
 
@@ -14,6 +15,9 @@ extends PassiveRuleDef
 @export_group("Schock")
 ## So viele Millisekunden hält der Schock länger. Beispiel: 2000 (Dauerstrom).
 @export var shock_duration_bonus_ms: float = 0.0
+## So viel Prozent länger hält der Schock (auf die Grunddauer, wie der Nachbrenner; die
+## Millisekunden kommen danach dazu). Beispiel: 2 (kleiner Knoten Gewitter).
+@export var shock_duration_bonus_percent: float = 0.0
 ## So viele Prozentpunkte mehr Schaden machen Krits auf geschockte Gegner (zum Zuschlag des
 ## Schocks). Beispiel: 10 (Überspannt).
 @export var shock_crit_damage_bonus_percent: float = 0.0
@@ -24,6 +28,7 @@ func validate() -> Array[String]:
 		"burn_duration_bonus_ms": burn_duration_bonus_ms,
 		"burn_damage_bonus_percent": burn_damage_bonus_percent,
 		"shock_duration_bonus_ms": shock_duration_bonus_ms,
+		"shock_duration_bonus_percent": shock_duration_bonus_percent,
 		"shock_crit_damage_bonus_percent": shock_crit_damage_bonus_percent,
 	}
 	var problems: Array[String] = []

@@ -12,6 +12,9 @@ var minted: Array[MintedRelic] = []
 var fits: Array[bool] = []
 ## Je geprägtes Relikt: wie viele Sockel es belegt.
 var costs: Array[int] = []
+## Höchstens so viele Relikte, egal wie viele Sockel frei sind (0 = keine Grenze; die große Fassung
+## des Passivbaums trägt ein Relikt).
+var max_relics: int = 0
 
 
 static func of(
@@ -55,6 +58,8 @@ func get_used() -> int:
 	return used
 
 
-## Wie viele Sockel frei sind.
+## Wie viele Sockel frei sind (0, wenn schon `max_relics` Relikte darin stecken).
 func get_free() -> int:
+	if max_relics > 0 and minted.size() >= max_relics:
+		return 0
 	return maxi(count - get_used(), 0)

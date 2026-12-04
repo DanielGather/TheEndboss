@@ -83,11 +83,14 @@ extends RefCounted
 ## Version 29 (PRD Berufungen und Passivbaum 4.1): `meta_progression.vocation` (gewählte Berufung
 ## und ihre vergebenen Knoten); ein Dokument der Version 28 beginnt ohne Berufung.
 ##
+## Version 30 (PRD Berufungen und Passivbaum 5.8): gleiche Felder; der Passivbaum hat sieben Cluster
+## mehr, ein Dokument der Version 29 beginnt mit leerem Baum (alle Punkte frei, Relikte bleiben).
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 29
+const SCHEMA_VERSION: int = 30
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"

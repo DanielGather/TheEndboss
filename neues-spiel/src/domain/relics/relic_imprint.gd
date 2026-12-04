@@ -7,7 +7,8 @@ extends RefCounted
 ##   - Umprägen: ein geprägtes Relikt mit unverändertem Wurf auf ein anderes Item mit genug freien
 ##     Sockeln; kostet Barren, keine XP.
 ##   - Leeren: ein geprägtes Relikt zerstören, kostenlos.
-## Ziel kann auch eine vergebene Fassung des Passivbaums sein (`TreeSockets`, nur 1×1-Relikte).
+## Ziel kann auch eine vergebene Fassung des Passivbaums sein (`TreeSockets`, nur 1×1-Relikte; die
+## große Fassung nimmt ein Relikt bis 1×2).
 ## Rein; `GameState` führt aus und speichert. `is_free` (Dev-Schalter) lässt die Kosten weg.
 
 
@@ -40,7 +41,10 @@ static func plan_imprint(
 		)
 	var relic := game_content.relics.get_relic(relic_entry.item_id)
 	var tree_check := TreeSockets.check_target(
-		item_instance_id, save_data.meta_progression.passive_node_ids, relic.socket_cost()
+		item_instance_id,
+		save_data.meta_progression.passive_node_ids,
+		relic.socket_cost(),
+		game_content.passive_tree
 	)
 	if not tree_check.is_ok:
 		return tree_check
@@ -91,7 +95,10 @@ static func plan_remint(
 		return Outcome.failure(ErrorCodes.RELIC_IMPRINT_UNKNOWN_ITEM, "Wähle ein anderes Item.")
 	var minted := source.minted[minted_index]
 	var tree_check := TreeSockets.check_target(
-		target_instance_id, save_data.meta_progression.passive_node_ids, source.costs[minted_index]
+		target_instance_id,
+		save_data.meta_progression.passive_node_ids,
+		source.costs[minted_index],
+		game_content.passive_tree
 	)
 	if not tree_check.is_ok:
 		return tree_check

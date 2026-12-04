@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu (PRD Berufungen und Passivbaum 5.3, Etappe 1): Die Regeln der vergebenen Knoten werden in
-# einem `CharacterRules` gesammelt. Heute gibt kein Knoten des echten Baums eine Regel.
+# einem `CharacterRules` gesammelt. Seit Etappe 5 geben die neuen Cluster des echten Baums Regeln.
 
 
 func _fixture_with_rules(
@@ -57,12 +57,17 @@ func test_rules_of_nodes_that_are_not_allocated_do_not_count() -> void:
 	assert_eq(PassiveAllocation.collect_rules(tree, allocated).size(), 0)
 
 
-func test_no_node_of_the_real_tree_gives_a_rule_yet() -> void:
+func test_only_the_new_clusters_of_the_real_tree_give_rules() -> void:
+	# Seit Etappe 5: Gewitter (Schock länger), Großwild und Schwarmbrecher (Schaden nach Art des
+	# Ziels) und der große Knoten von Schutzwall (Barriere lädt schneller).
 	var tree := PassiveTree.build(
 		load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
 	)
-	var every_node := PackedStringArray()
+	var clusters_with_rules: Dictionary[StringName, bool] = {}
 	for node in tree.get_nodes():
-		every_node.append(node.id)
+		if not node.rules.is_empty():
+			clusters_with_rules[node.cluster_id] = true
 
-	assert_eq(PassiveAllocation.collect_rules(tree, every_node).size(), 0)
+	var cluster_ids := clusters_with_rules.keys()
+	cluster_ids.sort()
+	assert_eq(cluster_ids, [&"gewitter", &"grosswild", &"schutzwall", &"schwarmbrecher"])

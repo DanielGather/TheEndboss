@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu (PRD Stäbe/Runen/Passivbaum 7.2, Etappe 6): die Tests des Generators am echten Baum. Der
 # Graph hängt zusammen, jeder Knoten ist vom Start erreichbar, keine zwei Knoten überlappen, alle
-# IDs sind eindeutig, zweimal bauen ergibt dasselbe, die Knotenzahl liegt zwischen 220 und 260.
+# IDs sind eindeutig, zweimal bauen ergibt dasselbe. Seit PRD Berufungen und Passivbaum 5.8 (Etappe
+# 5): 17 Cluster im äußeren Ring, eine große Fassung, die Knotenzahl liegt zwischen 280 und 320.
 
 const REAL_PATH: String = "res://src/config/meta/passive_tree.tres"
 const UI_PATH: String = "res://src/config/meta/passive_tree_ui_config.tres"
@@ -33,7 +34,7 @@ func _count_kind(tree: PassiveTree, kind: PassiveNode.Kind) -> int:
 	return count
 
 
-func test_the_real_tree_has_three_rings_24_clusters_10_keystones_and_4_sockets() -> void:
+func test_the_real_tree_has_three_rings_31_clusters_10_keystones_and_5_sockets() -> void:
 	var config := _load_real_config()
 	var tree := PassiveTree.build(config)
 
@@ -41,17 +42,19 @@ func test_the_real_tree_has_three_rings_24_clusters_10_keystones_and_4_sockets()
 	assert_eq(config.ring_radius.size(), 3)
 	assert_eq(config.get_ring_clusters(1).size(), 6)
 	assert_eq(config.get_ring_clusters(2).size(), 8)
-	assert_eq(config.get_ring_clusters(3).size(), 10)
-	assert_eq(_count_kind(tree, PassiveNode.Kind.NOTABLE), 24)
-	assert_eq(_count_kind(tree, PassiveNode.Kind.KEYSTONE), 10)
-	assert_eq(_count_kind(tree, PassiveNode.Kind.SOCKET), 4)
+	assert_eq(config.get_ring_clusters(3).size(), 17)
+	assert_eq(_count_kind(tree, PassiveNode.Kind.NOTABLE), 31)
+	assert_eq(
+		_count_kind(tree, PassiveNode.Kind.KEYSTONE), 10, "die sieben neuen kommen mit Etappe 6"
+	)
+	assert_eq(_count_kind(tree, PassiveNode.Kind.SOCKET), 5)
 	assert_eq(_count_kind(tree, PassiveNode.Kind.START), 1)
 
 
-func test_the_real_tree_has_between_220_and_260_nodes() -> void:
+func test_the_real_tree_has_between_280_and_320_nodes() -> void:
 	var node_count := PassiveTree.build(_load_real_config()).get_nodes().size()
 
-	assert_between(node_count, 220, 260)
+	assert_between(node_count, 280, 320)
 
 
 func test_every_node_of_the_real_tree_is_reachable_from_the_start() -> void:
@@ -124,6 +127,14 @@ func test_the_ids_in_save_files_stay_as_they_are() -> void:
 		"socket:fokus_sammler",
 		"socket:ausdauer_panzer",
 		"socket:panzer_blutrausch",
+		"socket:festung_schutzwall",
+		"raureif:notable",
+		"gewitter:small:5",
+		"siechtum:notable",
+		"weitblick:notable",
+		"grosswild:notable",
+		"schwarmbrecher:notable",
+		"schutzwall:notable",
 	]:
 		assert_not_null(tree.find_node(node_id), node_id)
 
@@ -142,6 +153,8 @@ func test_every_socket_lies_between_two_neighbours_of_the_middle_ring() -> void:
 	var tree := PassiveTree.build(config)
 
 	for socket in config.sockets:
+		if socket.accepts_large:
+			continue
 		var first := config.find_cluster(socket.between_cluster_ids[0])
 		var second := config.find_cluster(socket.between_cluster_ids[1])
 		assert_eq([first.ring, second.ring], [2, 2], String(socket.id))
@@ -164,3 +177,74 @@ func test_the_way_nodes_give_the_bonus_of_their_sector() -> void:
 		if node.kind == PassiveNode.Kind.WAY:
 			var gave := node.stats.attack_damage + node.stats.max_hp + node.stats.move_speed
 			assert_gt(gave, 0.0, node.id)
+
+
+func test_the_old_clusters_keep_their_place_and_the_new_ones_lie_between_them() -> void:
+	# Die zehn alten Cluster des äußeren Rings bleiben, wo sie waren (die Wege der Referenzfiguren
+	# bleiben gleich); die sieben neuen liegen je in der Mitte zwischen zwei alten.
+	var config := _load_real_config()
+	var old_angles: Dictionary[StringName, float] = {
+		&"sturm": 18.0,
+		&"windlauf": 54.0,
+		&"quell": 90.0,
+		&"festung": 126.0,
+		&"seele": 162.0,
+		&"opfer": 198.0,
+		&"feuersbrunst": 234.0,
+		&"inferno": 270.0,
+		&"henker": 306.0,
+		&"meisterschuetze": 342.0,
+	}
+	for cluster_id in old_angles:
+		assert_eq(config.find_cluster(cluster_id).angle_deg, old_angles[cluster_id], cluster_id)
+	var ring_ids: Array[StringName] = []
+	for cluster in config.get_ring_clusters(3):
+		ring_ids.append(cluster.id)
+	assert_eq(
+		ring_ids,
+		(
+			[
+				&"sturm",
+				&"raureif",
+				&"windlauf",
+				&"schwarmbrecher",
+				&"quell",
+				&"festung",
+				&"schutzwall",
+				&"seele",
+				&"opfer",
+				&"siechtum",
+				&"feuersbrunst",
+				&"weitblick",
+				&"inferno",
+				&"grosswild",
+				&"henker",
+				&"gewitter",
+				&"meisterschuetze",
+			]
+			as Array[StringName]
+		)
+	)
+
+
+func test_the_large_socket_lies_between_festung_and_schutzwall_in_the_outer_ring() -> void:
+	var config := _load_real_config()
+	var tree := PassiveTree.build(config)
+	var large: Array[PassiveSocketDef] = []
+	for socket in config.sockets:
+		if socket.accepts_large:
+			large.append(socket)
+
+	assert_eq(large.size(), 1, "genau eine große Fassung")
+	assert_eq(large[0].between_cluster_ids, [&"festung", &"schutzwall"] as Array[StringName])
+	var node := tree.find_node("socket:%s" % large[0].id)
+	assert_eq(node.zone, PassiveZone.Zone.RESILIENCE, "im Sektor Beständigkeit")
+	assert_eq(node.display_name, config.large_socket_name)
+	assert_eq(node.description, config.large_socket_description)
+	var clusters_reached: Dictionary[StringName, bool] = {}
+	for neighbor_id in node.neighbor_ids:
+		clusters_reached[tree.find_node(neighbor_id).cluster_id] = true
+	assert_eq(clusters_reached.keys(), [&"festung", &"schutzwall"])
+	assert_eq(
+		config.describe_socket(large[0].id), "%s: Festung – Schutzwall" % config.large_socket_name
+	)

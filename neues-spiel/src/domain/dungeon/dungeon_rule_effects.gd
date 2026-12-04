@@ -26,11 +26,17 @@ func attach_player(vitals: PlayerVitals) -> void:
 	_thunder = ThunderStrikeCounter.create(_rules.get_thunder_strike())
 
 
-## Faktor auf einen Treffer am Gegner (Takte: 1): Brandbeschleuniger, Wundfieber, Schmerzrausch.
+## Faktor auf einen Treffer am Gegner (Takte: 1): Brandbeschleuniger, Wundfieber, Schmerzrausch,
+## Großwild (Elite), Schwarmbrecher (alle anderen).
 func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
 	if hit.is_burn:
 		return 1.0
-	return _rules.get_hit_damage_factor(_get_life_fraction(), enemy.conditions.burn.is_burning())
+	var kind := TargetKindDamageRule.TargetKind.NORMAL
+	if enemy.elite != null:
+		kind = TargetKindDamageRule.TargetKind.ELITE
+	return _rules.get_hit_damage_factor(
+		_get_life_fraction(), enemy.conditions.burn.is_burning(), kind
+	)
 
 
 ## Faktor auf den Lebensraub (Zähne zeigen).

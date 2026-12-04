@@ -15,9 +15,8 @@ func _save_with_vocation() -> SaveData:
 	)
 
 
-func test_the_schema_is_version_29() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 29)
-	assert_eq(SaveFixture.rich_document()["schema_version"], 29)
+func test_a_new_document_has_no_vocation() -> void:
+	# Die Schema-Version prüft seit Schema 30 `test_save_wider_passive_tree.gd`.
 	assert_eq(
 		SaveFixture.rich_document()["meta_progression"]["vocation"], {"vocation": "", "nodes": []}
 	)
@@ -41,7 +40,7 @@ func test_a_version_28_document_loads_without_a_vocation() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
 	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document)))
 
-	assert_eq(upgraded["schema_version"], 29)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded["meta_progression"]["vocation"], {"vocation": "", "nodes": []})
 	assert_false(loaded.meta_progression.vocation.has_vocation())
 

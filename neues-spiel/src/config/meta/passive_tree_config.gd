@@ -29,7 +29,7 @@ extends Resource
 @export var clusters: Array[PassiveClusterDef] = []
 ## Die Schlüsselknoten am Außenrand.
 @export var keystones: Array[PassiveKeystoneDef] = []
-## Die Fassungen für 1×1-Relikte.
+## Die Fassungen für Relikte (1×1; eine große Fassung nimmt auch 1×2, `accepts_large`).
 @export var sockets: Array[PassiveSocketDef] = []
 
 @export_group("Fassungen")
@@ -39,8 +39,16 @@ extends Resource
 @export_multiline var socket_description: String = (
 	"Gibt selbst nichts. In eine vergebene Fassung prägt " + "der Juwelier ein 1×1-Relikt."
 )
+## Name der großen Fassung (`PassiveSocketDef.accepts_large`).
+@export var large_socket_name: String = "Große Fassung"
+## Was die große Fassung ist, für den Spieler.
+@export_multiline var large_socket_description: String = (
+	"Gibt selbst nichts. In die vergebene große Fassung prägt der Juwelier ein Relikt, "
+	+ "auch ein 1×2-Relikt."
+)
 
-## Wie eine Fassung in der Liste des Juweliers heißt. Platzhalter: {name} = `socket_name`, {first}
+## Wie eine Fassung in der Liste des Juweliers heißt. Platzhalter: {name} = `socket_name` (bei der
+## großen Fassung `large_socket_name`), {first}
 ## und {second} = die großen Knoten der beiden Cluster. Beispiel: "Fassung: Wucht – Zielwasser".
 @export var socket_label_format: String = "{name}: {first} – {second}"
 ## Zusatz hinter einer Fassung, die nicht vergeben ist, aber noch ein Relikt trägt.
@@ -67,6 +75,10 @@ extends Resource
 		+ "mit denselben Kosten wie auf ein Item. Größere Relikte passen nicht."
 	),
 	(
+		"Die große Fassung im äußeren Ring zwischen Festung und Schutzwall nimmt ein Relikt "
+		+ "auf, auch ein 1×2-Relikt, aber nie zwei."
+	),
+	(
 		"Das Relikt wirkt wie alle Relikte nur im Dungeon. Gleiche Relikte wirken einmal, "
 		+ "es zählt der beste Wurf, auch über Items und Fassungen hinweg."
 	),
@@ -82,7 +94,7 @@ extends Resource
 ## Die Begriffe (Begriff -> Erklärung); die Erklärung steht auch im „i“ der Zeile.
 @export var info_terms: Dictionary[String, String] = {
 	"Cluster":
-	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 24 davon auf drei Ringen.",
+	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 31 davon auf drei Ringen.",
 	"Wegknoten":
 	"Ein Knoten auf dem Weg zwischen zwei Clustern. Er gibt den Leitwert seines Sektors.",
 	"Schlüsselknoten":
@@ -90,7 +102,11 @@ extends Resource
 		"Ein Knoten am Außenrand, der viel ändert: ein starker Vorteil gegen einen Preis. "
 		+ "Er wirkt im Dungeon und im Boss-Kampf."
 	),
-	"Fassung": "Ein Knoten, der selbst nichts gibt, aber ein 1×1-Relikt aufnimmt.",
+	"Fassung":
+	(
+		"Ein Knoten, der selbst nichts gibt, aber ein 1×1-Relikt aufnimmt "
+		+ "(die große Fassung auch ein 1×2-Relikt)."
+	),
 	"Sektor": "Ein Drittel des Baums mit einem Thema: Zerstörung, Gewandtheit oder Beständigkeit.",
 }
 
@@ -130,13 +146,21 @@ func describe_socket(socket_id: StringName) -> String:
 			socket_label_format
 			. format(
 				{
-					"name": socket_name,
+					"name": large_socket_name if socket.accepts_large else socket_name,
 					"first": first.notable_name if first != null else "",
 					"second": second.notable_name if second != null else "",
 				}
 			)
 		)
 	return ""
+
+
+## Die Fassung mit dieser Kennung oder `null`.
+func find_socket(socket_id: StringName) -> PassiveSocketDef:
+	for socket in sockets:
+		if socket != null and socket.id == socket_id:
+			return socket
+	return null
 
 
 ## Der Sektor oder `null`.
@@ -208,6 +232,8 @@ func validate() -> Array[String]:
 		problems.append("start_name darf nicht leer sein.")
 	if socket_name.strip_edges().is_empty():
 		problems.append("socket_name darf nicht leer sein.")
+	if large_socket_name.strip_edges().is_empty():
+		problems.append("large_socket_name darf nicht leer sein.")
 	for value_name: String in [
 		"cluster_radius", "keystone_radius", "path_spacing", "radial_path_spacing"
 	]:

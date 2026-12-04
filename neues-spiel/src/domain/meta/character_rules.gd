@@ -17,6 +17,8 @@ var _death_explosion: BurningDeathExplosionRule = null
 var _shock_spread: ShockSpreadRule = null
 var _thunder_strike: ThunderStrikeRule = null
 var _burning_target_damage_percent: float = 0.0
+## Prozent mehr Schaden je Art des Ziels (Großwild, Schwarmbrecher).
+var _target_kind_damage_percent: Dictionary[TargetKindDamageRule.TargetKind, float] = {}
 var _low_life_rules: Array[LowLifeRule] = []
 ## Prozent mehr Schaden je Prozent fehlendes Leben (Schmerzrausch).
 var _missing_life_damage_percent: float = 0.0
@@ -49,7 +51,8 @@ func get_rules() -> Array[PassiveRuleDef]:
 
 
 ## Verstärkt den Zustand, den ein Treffer gleich auflegt: Brand länger und stärker (und stapelnd mit
-## Scheiterhaufen), Schock länger und mit mehr Krit-Zuschlag. Kälte bleibt, wie sie ist.
+## Scheiterhaufen), Schock länger (erst Prozent auf die Grunddauer, dann Millisekunden) und mit mehr
+## Krit-Zuschlag. Kälte bleibt, wie sie ist.
 func boost_status(status: StatusParams) -> void:
 	match status.element:
 		Element.Kind.FIRE:
@@ -57,14 +60,21 @@ func boost_status(status: StatusParams) -> void:
 			status.damage_per_s_percent *= 1.0 + _boost.burn_damage_bonus_percent / 100.0
 			status.burn_stacks = _stacks_burn
 		Element.Kind.LIGHTNING:
+			status.duration_factor *= 1.0 + _boost.shock_duration_bonus_percent / 100.0
 			status.shock_bonus_ms += _boost.shock_duration_bonus_ms
 			status.shock_crit_damage_bonus_percent += _boost.shock_crit_damage_bonus_percent
 
 
-## Faktor auf einen Treffer (keinen Takt) der Figur mit diesem Leben (Anteil 0 bis 1) an einem Ziel,
-## das gerade brennt oder nicht: Brandbeschleuniger, Wundfieber, Schmerzrausch (additiv).
-func get_hit_damage_factor(life_fraction: float, is_target_burning: bool) -> float:
+## Faktor auf einen Treffer (keinen Takt) der Figur mit diesem Leben (Anteil 0 bis 1) an einem
+## Ziel, das gerade brennt oder nicht, dieser Art: Brandbeschleuniger, Wundfieber, Schmerzrausch,
+## Großwild, Schwarmbrecher (additiv).
+func get_hit_damage_factor(
+	life_fraction: float,
+	is_target_burning: bool,
+	target_kind: TargetKindDamageRule.TargetKind = TargetKindDamageRule.TargetKind.NORMAL
+) -> float:
 	var percent := _burning_target_damage_percent if is_target_burning else 0.0
+	percent += _target_kind_damage_percent.get(target_kind, 0.0)
 	percent += _missing_life_damage_percent * (1.0 - clampf(life_fraction, 0.0, 1.0)) * 100.0
 	for rule in _low_life_rules:
 		if life_fraction < rule.life_threshold:
@@ -113,6 +123,7 @@ func _sum_up(rule: PassiveRuleDef) -> void:
 		_boost.burn_duration_bonus_ms += boost.burn_duration_bonus_ms
 		_boost.burn_damage_bonus_percent += boost.burn_damage_bonus_percent
 		_boost.shock_duration_bonus_ms += boost.shock_duration_bonus_ms
+		_boost.shock_duration_bonus_percent += boost.shock_duration_bonus_percent
 		_boost.shock_crit_damage_bonus_percent += boost.shock_crit_damage_bonus_percent
 	elif rule is BurnStackRule:
 		_stacks_burn = true
@@ -124,6 +135,12 @@ func _sum_up(rule: PassiveRuleDef) -> void:
 		_thunder_strike = rule as ThunderStrikeRule
 	elif rule is BurningTargetDamageRule:
 		_burning_target_damage_percent += (rule as BurningTargetDamageRule).damage_percent
+	elif rule is TargetKindDamageRule:
+		for kind: TargetKindDamageRule.TargetKind in TargetKindDamageRule.TargetKind.values():
+			_target_kind_damage_percent[kind] = (
+				_target_kind_damage_percent.get(kind, 0.0)
+				+ (rule as TargetKindDamageRule).get_percent(kind)
+			)
 	elif rule is LowLifeRule:
 		_low_life_rules.append(rule as LowLifeRule)
 	elif rule is MissingLifeDamageRule:

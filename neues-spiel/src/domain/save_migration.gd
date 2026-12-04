@@ -65,6 +65,8 @@ const _VERSION_WITH_STAFF_RUNES: int = 27
 const _VERSION_WITH_CORRUPTED_RUNES: int = 28
 ## Die Version, auf die Dokumente der Version 28 gehoben werden (Berufungen).
 const _VERSION_WITH_VOCATION: int = 29
+## Die Version, auf die Dokumente der Version 29 gehoben werden (sieben neue Cluster im Passivbaum).
+const _VERSION_WITH_WIDER_PASSIVE_TREE: int = 30
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -134,7 +136,20 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_corrupted_runes(document)
 	while _read_version(document) == _VERSION_WITH_VOCATION - 1:
 		_upgrade_to_vocation(document)
+	while _read_version(document) == _VERSION_WITH_WIDER_PASSIVE_TREE - 1:
+		_upgrade_to_wider_passive_tree(document)
 	return document
+
+
+## Version 29 → 30 (PRD Berufungen und Passivbaum 5.8): Der äußere Ring hat sieben Cluster mehr,
+## Wege zwischen alten Nachbarn fallen weg. Der Baum wird einmal zurückgesetzt: alle Punkte sind
+## frei. Die Relikte in den Fassungen bleiben, wo sie sind (die vier Fassungen gibt es weiter), und
+## wirken wieder, sobald ihre Fassung vergeben ist. Die Berufung bleibt.
+static func _upgrade_to_wider_passive_tree(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		meta["passive_nodes"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_WIDER_PASSIVE_TREE
 
 
 ## Version 28 → 29 (PRD Berufungen und Passivbaum 4.1): noch keine Berufung gewählt. Ein schon

@@ -5931,3 +5931,109 @@ Szenen-Commit).
   `vocation_page.tscn`); Barriere-Quellen Blutschild/Überfluss in `CorruptionInfoConfig`; Dev-Werkzeuge.
 - `main.gd` verdrahtet jetzt Enzyklopädie-Knöpfe auch in Vollbildern und schließt dabei das Vollbild – bekommt eine
   Kampf-Szene (Arena, Dungeon) je so einen Knopf, würde er den Kampf beenden.
+
+### Etappe 5: Baum – sieben neue Cluster, TargetKindDamageRule, große Fassung, Generator-Tests, Migration (04.12.2026)
+
+**Fertig:**
+
+- **Sieben neue Cluster** im äußeren Ring (`passive_tree.tres`), je 6 kleine Knoten (Varianten reihum) und ein großer
+  Knoten mit den Startwerten aus PRD 5.1: Raureif (+1 % Frostschaden / +1 % Zustandsstärke; groß +5 % / +5 %),
+  Gewitter (+1 % Blitzschaden / Schock hält 2 % länger; groß +5 % / 10 %), Siechtum (+1,5 % Zustandsstärke; groß +8 %),
+  Weitblick (+1 % Wirkungsbereich; groß +6 %), Großwild (+1 % gegen Elite und Bosse; groß +6 %), Schwarmbrecher (+1 %
+  gegen normale Gegner; groß +6 %), Schutzwall (+1 Barriere; groß +6 Barriere und Barriere lädt 10 % schneller).
+  Elementschaden über `DamageBonusEffect` mit Tag Frost/Blitz, Zustandsstärke, Wirkungsbereich und Barriere als Werte,
+  Schutzwall-Aufladen über die vorhandene `BarrierRechargeRule`. Sektoren wie im PRD: Zerstörung 2, Gewandtheit 1,
+  Beständigkeit 1, Mischzonen 3. Stärke-Faktoren aller neuen Knoten 1.
+- **`TargetKindDamageRule`** (`src/config/meta/rules/`): Zuschlag in Prozent je Art des Ziels (normal, Elite, Boss),
+  zusammengefasst in `CharacterRules` und dort zu den anderen Schadens-Regeln addiert
+  (`get_hit_damage_factor(life, burning, target_kind)`). Dungeon (`DungeonRuleEffects`): Elite = Gegner mit
+  Elite-Affixen, sonst normal. Arena (`ArenaRuleEffects`): der Boss = Boss, Diener, Anker und Käfig = normal.
+- **Schock in Prozent:** `ConditionBoostRule.shock_duration_bonus_percent`; `CharacterRules.boost_status` multipliziert
+  `StatusParams.duration_factor` des Schocks (wie der Nachbrenner, auf die Grunddauer), die Millisekunden von Dauerstrom
+  kommen danach dazu. Wirkt im Dungeon und in der Arena (beide lesen `duration_factor`).
+- **Große Fassung** `festung_schutzwall` (`PassiveSocketDef.accepts_large`): auf dem Weg zwischen Festung und Schutzwall
+  im äußeren Ring, Sektor Beständigkeit, 16 Punkte vom Start. Name „Große Fassung“, eigener Text
+  (`PassiveTreeConfig.large_socket_name/description`, auch in der Liste des Juweliers: „Große Fassung: Festung –
+  Schutzwall“). `TreeSockets`: Sockelzahl je Fassung (`socket_count_of`: 2 für die große, sonst 1),
+  `check_target` kennt jetzt die Config (`RELIC_TOO_LARGE_FOR_TREE_SOCKET` nur, wenn das Relikt größer ist als die
+  Fassung). `ItemSockets.max_relics`: Jede Fassung trägt höchstens ein Relikt – auch die große nimmt nie zwei
+  1×1-Relikte; ein 1×1 darin lässt sich mit einem 1×2 überprägen.
+- **Generator:** `PassiveTree._connect` bekommt die `PassiveSocketDef` statt nur der ID. Baum jetzt 310 Knoten
+  (vorher 253): 31 große Knoten, 182 kleine, 81 Wegknoten, 5 Fassungen, 10 Schlüsselknoten. Keine Überlappung, alles
+  erreichbar, Schlüsselknoten 18–19 Punkte vom Start (unverändert), neue große Knoten 17–18.
+- **Spielstand Schema 30:** Migration 29 → 30 leert `meta_progression.passive_nodes` (alle Punkte frei). Relikte in den
+  Fassungen bleiben in `RelicHoldings.item_sockets` (die vier alten Fassungen gibt es weiter) und wirken wieder,
+  sobald die Fassung vergeben ist; Berufung, Level, Kills bleiben. Den Hinweis gibt der CHANGELOG (das Spiel zeigt
+  die Patchnotes bei einer neuen Version, `last_seen_version`); einen eigenen Hinweis-Mechanismus gibt es nicht.
+- Texte im Regeln-Fenster, die sonst falsch wären: Begriff „Cluster“ (31 statt 24), „Fassung“ (die große auch 1×2),
+  Fassungs-Regeln mit einer Zeile zur großen Fassung (`PassiveTreeConfig`). Die neuen Cluster selbst kommen mit
+  Etappe 9 ins Regeln-Fenster und die Enzyklopädie.
+- Tests: `test_passive_tree_real.gd` nachgezogen (31 Cluster, 17 im äußeren Ring, 5 Fassungen, 280–320 Knoten, neue
+  IDs, alte Cluster auf ihrem Winkel, Reihenfolge im Ring, große Fassung zwischen Festung und Schutzwall in
+  Beständigkeit), `test_passive_tree_new_clusters.gd` (9, Werte gegen das PRD), `test_target_kind_damage_rule.gd` (6,
+  auch Schock in Prozent), `test_dungeon_hit_applier_tree_rules.gd` (3), `test_boss_arena_tree_rules.gd` (2),
+  `test_tree_socket_large.gd` (8: 1×2 passt in die große und in keine andere, nie zwei Relikte, Überprägen, Umprägen,
+  nur vergeben, lädt), `test_save_wider_passive_tree.gd` (4: Schema 30, Punkte frei, Relikte und Berufung bleiben);
+  nachgezogen: `test_character_rules.gd` (nur die neuen Cluster geben Regeln), `test_save_data.gd`,
+  `test_save_vocation.gd` (Schema 30). Ehrlich: Die Tests entstanden nach dem Code derselben Etappe und liefen beim
+  ersten Lauf grün; rot gesehen habe ich nur die Layout-Probe (ein Hilfsskript vor dem Umbau, das die Knotenzahl,
+  Abstände und die Wege der Referenzfiguren am geplanten Baum prüfte).
+
+**Bewusst anders als im PRD:**
+
+- **`TargetKindDamageRule` statt `TargetKindDamageEffect`:** eine Regel der Figur (`PassiveRuleDef`), kein
+  Fähigkeits-Effekt. So wirkt sie auf jeden Treffer (alle Zauber, im Boss-Kampf auch Kunstwerke) an einer Stelle, die es
+  in Dungeon und Arena schon gibt, und bleibt wie alle Regeln aus Simulation und gemessener Stärke. Wie die anderen
+  bedingten Schadens-Regeln (Etappe 3) gilt sie für Treffer, nicht für Takte (Brand, Pfützen, Felder).
+- **Neue Cluster nicht gleichmäßig verteilt:** Die zehn alten Cluster des äußeren Rings bleiben auf ihren Winkeln
+  (18°, 54° … 342°), die sieben neuen liegen je in der Mitte zwischen zwei alten (36°, 72°, 144°, 216°, 252°, 288°, 324°).
+  Grund: Bei gleichmäßigen 21,2° hätten sich die Wege der Referenzfiguren (`way:fokus:meisterschuetze:*`,
+  `way:wucht:inferno:0`) und damit die gemessene Stärke geändert. Folge: drei Lücken bleiben 36° breit (Meisterschütze
+  – Sturmruf, Quell – Festung, Seelenhunger – Opfergabe, je ein Wegknoten), die übrigen 18° ohne Wegknoten.
+- Die Schlüsselknoten der neuen Cluster kommen mit Etappe 6; bis dahin hat der äußere Ring 17 Cluster, aber 10
+  Schlüsselknoten.
+- Die Optik der großen Fassung (größer, länglich, eigener Präge-Effekt) und Element-Schimmer der Cluster kommen mit
+  Etappe 8 (Baum-Ansicht); bis dahin sieht sie aus wie eine normale Fassung, nur mit eigenem Namen und Text.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Lage der neuen Cluster:** Raureif zwischen Sturmruf und Windlauf, Schwarmbrecher zwischen Windlauf und Quell,
+  Schutzwall zwischen Festung und Seelenhunger, Siechtum zwischen Opfergabe und Feuersbrunst, Weitblick zwischen
+  Feuersbrunst und Inferno (Flächen neben Flächen), Großwild zwischen Inferno und Henkersblick, Gewitter zwischen
+  Henkersblick und Meisterschütze.
+- **Farben** (Kern des großen Knotens): Raureif Eisblau, Gewitter Blitzgelb, Siechtum fahles Grün, Weitblick
+  Orange, Großwild Rostrot, Schwarmbrecher Grün, Schutzwall helles Blausilber.
+- **Was ist „normal“, „Elite“, „Boss“:** Im Dungeon zählt jeder Gegner mit Elite-Affixen als Elite (auch Kopien des
+  Affixes „Teilend“, die den Elite-Look tragen), alle anderen als normal. Im Boss-Kampf ist nur der Boss ein Boss;
+  seine Diener, Seelenanker und die Käfigwand gelten als normale Gegner (Schwarmbrecher wirkt dort). Abweichend vom
+  Zusatzbonus Großwildjäger, der in der Arena alles als „stark“ zählt.
+- **Schock in Prozent** rechnet auf die Grunddauer (mit dem Nachbrenner multipliziert), Dauerstrom (+2 s) kommt danach
+  flach dazu: Gewitter macht Dauerstrom also nicht länger.
+- **Große Fassung trägt genau ein Relikt** (auch nur ein 1×1, wenn eines drin ist); ein 1×1 darin lässt sich direkt mit
+  einem 1×2 überprägen. Die Liste des Juweliers zeigt sie mit zwei Sockel-Punkten.
+- **Kein eigener Hinweis im Spiel** für das Zurücksetzen: Der CHANGELOG-Eintrag (Patchnotes beim Versionswechsel)
+  erklärt es, wie beim Stäbe-PRD (Schema 27).
+- Etappe 6 wird mit den sieben Schlüsselknoten (je Knoten + ein Wegknoten) bei rund 324 Knoten landen, knapp über der
+  PRD-Spanne 280–320; der Test müsste dann auf 330 erweitert werden (oder Wege werden kürzer).
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` nachher Zeile für Zeile gleich der
+Vorher-Messung aus Etappe 0 (Kein Gear 100 … Endgear 850 / 1378). Die Wege der Referenzfiguren gibt es alle noch
+(`keep_connected` behält 0/14/28/35/35/50), die Build-Suche in `test_reference_builds.gd` findet nichts Stärkeres.
+
+**Prüfpunkte im Spiel:**
+
+1. Spiel mit vorhandenem Spielstand starten: Die Patchnotes nennen das Zurücksetzen; im Passivbaum sind alle Punkte
+   frei, Relikte in den Fassungen sind noch da (im Juwelier unter „Fassung … (nicht
+   vergeben, wirkt nicht)“).
+2. Passivbaum öffnen, zum äußeren Ring scrollen: sieben neue Cluster zwischen den alten (Raureif, Schwarmbrecher,
+   Schutzwall, Siechtum, Weitblick, Großwild, Gewitter). Sehen die Abstände gut aus (manche Lücken 18°, drei 36°)?
+   Tooltips der Knoten lesen (z. B. „+1 % Schaden gegen Elite und Bosse“, „Schock hält 2 % länger“).
+3. Die große Fassung zwischen Festung und Schutzwall vergeben (Tooltip „Große Fassung“), beim Juwelier ein
+   legendäres oder verfluchtes 1×2-Relikt hineinprägen; in eine normale Fassung geht es nicht („passt nicht in eine
+   Fassung“). Ein zweites Relikt geht nicht hinein.
+4. Charakter-Screen: Schutzwall-Knoten geben Barriere, Weitblick Wirkungsbereich, Siechtum/Raureif Zustandsstärke.
+5. Großwild/Schwarmbrecher und Gewitter wirken nur im Kampf (keine Anzeige außer dem Tooltip); die Stufen-Einschätzung
+   ändert sich durch die neuen Cluster nicht.
+
+**Hinweis:** Der Logik-Commit allein ist rot (die Tests der neuen Cluster und der großen Fassung brauchen die
+`passive_tree.tres` aus dem folgenden Config-Commit).

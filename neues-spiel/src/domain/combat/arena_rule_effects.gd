@@ -39,12 +39,16 @@ func attach_player(vitals: PlayerVitals) -> void:
 	_thunder = ThunderStrikeCounter.create(_rules.get_thunder_strike())
 
 
-## Faktor auf einen Treffer am Ziel: Brandbeschleuniger, Wundfieber, Schmerzrausch.
+## Faktor auf einen Treffer am Ziel: Brandbeschleuniger, Wundfieber, Schmerzrausch, Großwild (der
+## Boss), Schwarmbrecher (Diener, Anker, Käfig).
 func get_damage_factor(target_id: int) -> float:
 	var target := _conditions.get_target(target_id)
 	var is_burning := target != null and target.burn.is_burning()
 	var life_fraction := _vitals.get_hp_fraction() if _vitals != null else 1.0
-	return _rules.get_hit_damage_factor(life_fraction, is_burning)
+	var kind := TargetKindDamageRule.TargetKind.NORMAL
+	if _boss_ids.has(target_id):
+		kind = TargetKindDamageRule.TargetKind.BOSS
+	return _rules.get_hit_damage_factor(life_fraction, is_burning, kind)
 
 
 ## Nach einem Treffer am Ziel mit dem Schaden `hit_damage` (vor Schock, Spröde und dem Faktor des
