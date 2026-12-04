@@ -4415,3 +4415,107 @@ läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x10
 - Ohne Barriere: nichts davon sichtbar, HUD unverändert.
 - Gefühl prüfen: Ist der Ring zu groß/zu kräftig? Die Scherben zu klein? (Werte in
   `barrier_config.tres` → `look`.)
+
+### Etappe 3: Schwarzglut – Item, Quellen, Rune zerlegen (03.12.2026)
+
+**Fertig:**
+
+- Item `black_ember` „Schwarzglut“ (`src/config/items/black_ember.tres`, `StackableItemDef`, Stapel 99,
+  Kurzname „Glut“, Beschreibung „Glut, die nicht wärmt, sondern frisst.“, Hintergrund Dunkelkarmesin
+  `#400a12`) mit eigenem Bild `assets/items/black_ember.png` (24 × 24 px, dunkler Klumpen mit
+  karmesinroten Glutrissen, selbst gezeichnet mit `tools/material_art/black_ember_icon.py`), Eintrag in
+  `item_icon_config.tres` und `game_content.tres`. Kategorie Material: landet wie Erz und Runen im
+  Lager bzw. in der Erz-Tasche.
+- `BlackEmberConfig` (`src/config/runes/black_ember_config.tres`, an `RuneCatalog.black_ember`, mit
+  `validate()`): Item-ID, Akzentfarbe Dunkelkarmesin `#8c1021` (Regel 14), Boss-Sieg (ab Stufe 3: 1,
+  ab Stufe 5: 2, Boss ohne Stufen: 1), Elite 1 %, Schatz-Goblin 10 %, Zerlegen ab Stufe 3 → 1.
+  `RuneContentCheck` prüft, dass die Item-ID ein Material ist.
+- `BlackEmberDrop` (`src/domain/runes/`, Muster `RuneDrop`): `for_boss` ohne Zufall, `roll_elite` und
+  `roll_goblin` verbrauchen je genau einen Zufallswert.
+- **Boss-Sieg:** `BossRunBooking._roll_material` legt die Schwarzglut nach der Rune zum Material; sie
+  steht im Ergebnis-Bildschirm bei der Beute und liegt sofort im Lager. Ohne Wurf, die Auswahl, das
+  Material und die Rune bleiben, wie sie waren. Ein Boss ohne Stufen (`encounter.tiers == null`, der
+  Archivar) gibt bei jedem Sieg 1.
+- **Dungeon:** `DungeonRunLoot.drop_from` würfelt je erlegtem Elite und für den erlegten Schatz-Goblin
+  mit eigenem Zufall (Seed des Laufs + 8; die übrigen Würfe verschieben sich nicht, Test). Die
+  Schwarzglut fällt wie ein Drop ins Feld, blitzt als seltener Fund auf (Klang `RARE_DROP`,
+  „Schwarzglut!“ in der Seltenheitsfarbe) und zählt nach dem Einsammeln zur Beute des Laufs (am Ende
+  gebucht wie alles andere). `dungeon_world.gd` und `boss_arena.gd` unverändert (958/959 Zeilen).
+- **Rune zerlegen:** `RuneDismantle.plan_dismantle` → `RuneDismantlePlan` (Besitz danach,
+  Schwarzglut), `GameState.check_rune_dismantle`/`dismantle_rune` (übernimmt und speichert). Codes
+  `RUNE_DISMANTLE_NOT_POSSIBLE`, `RUNE_DISMANTLE_LEVEL_TOO_LOW`, `RUNE_DISMANTLE_NO_SPACE`.
+- Kein neues Spielstand-Feld: Schwarzglut ist ein gewöhnlicher Stapel im Besitz (Schema bleibt 27).
+- Tests: `test_black_ember_config.gd` (7: echte .tres gültig und am Katalog, Startwerte, Item mit Bild,
+  Farbe, ungültige Werte, Reihenfolge der Boss-Stufen, Katalog ohne Config), `test_black_ember_drop.gd`
+  (6: Boss je Stufe 1–6, ohne Stufen, fester Seed für Elite und Goblin, genau ein Zufallswert je Wurf,
+  Verteilung über 20 000 Würfe, ohne Config), `test_rune_dismantle.gd` (5: Stufe 3 → 1, Stufe 1/2,
+  keine Unterstützungs-Rune im Besitz, kein Platz, letzte Rune eines Stapels macht Platz),
+  `test_game_state_rune_dismantle.gd` (2), `test_dungeon_world_black_ember.gd` (5: Elite im Feld mit
+  Aufblitzen und Beute, normaler Gegner nie, Chance 0, Goblin, übrige Drops unverschoben),
+  `test_boss_victory_loot.gd` (+2: Stufen 1–5, Archivar; zwei alte Tests rechnen die Schwarzglut eines
+  Bosses ohne Stufen mit), `test_item_defs.gd` (Item in der Liste der Materialien),
+  `test_game_content.gd` (81 Items), `test_item_icon_config.gd` (Eintrag `material-black-ember`),
+  `test_debug_item_giver.gd` (neuer Knopf „+10 Schwarzglut“, der Rahmen-Knopf rückt einen Platz).
+- Der Debug-Item-Geber hat von selbst einen Knopf „+10 Schwarzglut“ (er zeigt jedes Material).
+- Volle Testsuite (`tools/check.ps1`, zweiter Lauf): 10240 Tests, 10229 grün, 4 Risky/Pending, 7 rot –
+  die 2 bekannten in `test_reference_builds.gd` und 5, die nur Listen zählten (Items, Symbole, Knöpfe
+  des Debug-Item-Gebers); diese danach angepasst und einzeln grün (`test_game_content` 70/70,
+  `test_item_icon_config` 14/14, `test_debug_item_giver` 17/17, `test_item_defs` 16/16). gdformat und
+  gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `BlackEmberConfig` statt `BlackEmberDropConfig`: Sie trägt auch Item-ID, Akzentfarbe und das
+  Zerlegen, damit alles zur Schwarzglut an einer Stelle steht. Sie hängt am `RuneCatalog` (neben
+  `drops`), nicht am `GameContent` (986 von 1000 Zeilen).
+- Zwei zusätzliche Fehlercodes: `RUNE_DISMANTLE_NOT_POSSIBLE` (keine Unterstützungs-Rune im Besitz,
+  auch Fertigkeits-Runen) und `RUNE_DISMANTLE_NO_SPACE` (Muster des Verschmelzens).
+- Zerlegt wird eine Rune aus dem Besitz (Lager und Taschen, wie beim Verschmelzen), nie aus einem Stab.
+  Verderbte Runen gibt es erst ab Etappe 5; deren Zerlegen kommt mit ihnen.
+- Noch nicht im Spiel bedienbar: Das Zerlegen bekommt sein Fenster im Juwelier in Etappe 9; Regeln-Fenster,
+  Enzyklopädie und die übrigen Dev-Werkzeuge kommen in Etappe 10.
+
+**Von Claude Code entschieden:**
+
+- **Chancen wie im PRD** (Elite 1 %, Goblin 10 %). Die regelmäßige Quelle ist der Boss-Sieg ab Stufe 3
+  (fest, ohne Glück): Eine Rune der Stufe 3 braucht 9 Runen der Stufe 1, so weit ist ein Spieler erst,
+  wenn er Bosse ab Stufe 3 schlägt – ab dann bringt jeder Sieg Schwarzglut. Der Dungeon bleibt
+  der seltene Zufallsfund.
+- Jeder Sieg zählt, auch wiederholte; der Archivar gibt bei jedem Sieg 1.
+- Schwarzglut fällt in jedem Dungeon und auf jeder Stufe, auch ohne Truhen-Tabellen; ein Fund im Dungeon
+  ist immer „selten“ (Aufblitzen, Klang).
+- Zerlegen gibt keine Juwelier-EP und kostet nichts außer der Rune.
+- Stapel 99 (wie Runen), Bild selbst gezeichnet (kein Asset mit offener Lizenz).
+
+**Erwartungswerte** (`tools/measure_rune_supply.gd -- 10 200`, Krypta, Elites je Lauf: Stufe 1 6,4,
+Stufe 2 24,1, Stufe 3 11,1, Stufe 4 25,5):
+
+| Quelle | Schwarzglut |
+|---|---|
+| Boss-Sieg Stufe 1–2 | 0 |
+| Boss-Sieg Stufe 3–4 | 1 je Sieg |
+| Boss-Sieg ab Stufe 5 | 2 je Sieg |
+| Archivar | 1 je Sieg |
+| Elites im Dungeon | 0,06 bis 0,26 je Lauf (1 % × Elites) |
+| Schatz-Goblin | rund 0,03 je Lauf (Krypta: erscheint in etwa 34 % der Läufe, dann 10 %) |
+| Rune der Stufe 3 zerlegen | 1 (kostet 9 Runen der Stufe 1 und 4 Kupferbarren) |
+
+Ein Dungeon-Lauf bringt also im Mittel 0,1 bis 0,3 (etwa alle 3 bis 10 Läufe eine), ein Boss-Sieg ab
+Stufe 3 sicher 1 bis 2.
+
+**Erwartete Simulationswerte:** unverändert (die Simulationen kennen keine Beute).
+
+**Prüfpunkte im Spiel:**
+
+- Einen Boss mit Stufen (Warlock, Deathknight, Seelenhirte) auf **Stufe 3 oder 4** besiegen: Im
+  Ergebnis-Bildschirm steht bei der Beute „Schwarzglut ×1“ (schwarzer Klumpen mit roten Rissen), auf
+  **Stufe 5** ×2, auf Stufe 1–2 keine. Danach liegt sie im Lager (bzw. in der Erz-Tasche): Bild,
+  dunkelroter Hintergrund, Kurzname „Glut“, im Infokasten „Glut, die nicht wärmt, sondern frisst.“
+- **Archivar** besiegen: 1 Schwarzglut bei jedem Sieg.
+- **Dungeon:** selten (1 % je Elite, 10 % beim erlegten Schatz-Goblin) fällt eine Schwarzglut: sie
+  blitzt mit Klang auf, „Schwarzglut!“ steht darüber, nach dem Einsammeln steht sie in der Beuteliste
+  am Ende. Gezielt prüfen lässt sich das nicht (Zufall).
+- **Debug-Item-Geber** (Debug-Build): Knopf „+10 Schwarzglut“ legt 10 ins Lager – Bild, Stapel und
+  Infokasten ansehen.
+- **Zerlegen ist im Spiel noch nicht erreichbar** (Juwelier-Fenster in Etappe 9); nur die Logik und
+  ihre Tests sind fertig.

@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://bu1y4pkpdhvac" path="res://assets/items/essence_splendid.png" id="23_ess_splendid"]
 [ext_resource type="Texture2D" uid="uid://cailt7iqtmfik" path="res://assets/items/essence_superior.png" id="24_ess_superior"]
 [ext_resource type="Texture2D" uid="uid://cq2nbsm0qs7u8" path="res://assets/items/essence_glorious.png" id="25_ess_glorious"]
+[ext_resource type="Texture2D" uid="uid://ly3iem546781" path="res://assets/items/black_ember.png" id="26_black_ember"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
 script = ExtResource("1_k3vpl")
@@ -190,7 +191,13 @@ script = ExtResource("1_k3vpl")
 icon_ref = "station-jeweler"
 placeholder_color = Color(0.4392157, 0.3411765, 0.5568628, 1)
 
+[sub_resource type="Resource" id="Resource_black_ember"]
+script = ExtResource("1_k3vpl")
+icon_ref = "material-black-ember"
+placeholder_color = Color(0.2509804, 0.039215688, 0.07058824, 1)
+texture = ExtResource("26_black_ember")
+
 [resource]
 script = ExtResource("6_74t57")
 equipment_art = ExtResource("equipment_art")
-icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0"), SubResource("Resource_frame1"), SubResource("Resource_bagore"), SubResource("Resource_bagpack"), SubResource("Resource_bagbox"), SubResource("Resource_bagessence"), SubResource("Resource_stsmelter"), SubResource("Resource_glowcoal"), SubResource("Resource_stforge"), SubResource("Resource_bonedust"), SubResource("Resource_spirit"), SubResource("Resource_essence_small"), SubResource("Resource_essence_medium"), SubResource("Resource_essence_large"), SubResource("Resource_essence_splendid"), SubResource("Resource_essence_superior"), SubResource("Resource_essence_glorious"), SubResource("Resource_stjeweler")])
+icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0"), SubResource("Resource_frame1"), SubResource("Resource_bagore"), SubResource("Resource_bagpack"), SubResource("Resource_bagbox"), SubResource("Resource_bagessence"), SubResource("Resource_stsmelter"), SubResource("Resource_glowcoal"), SubResource("Resource_stforge"), SubResource("Resource_bonedust"), SubResource("Resource_spirit"), SubResource("Resource_essence_small"), SubResource("Resource_essence_medium"), SubResource("Resource_essence_large"), SubResource("Resource_essence_splendid"), SubResource("Resource_essence_superior"), SubResource("Resource_essence_glorious"), SubResource("Resource_stjeweler"), SubResource("Resource_black_ember")])
