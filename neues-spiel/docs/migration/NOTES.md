@@ -3337,3 +3337,105 @@ Umbaus liefen vorher und nachher); rot gesehen wurden nur zwei Testfehler, keine
 Töne (Etappe 6, `PulseStartSpell.get_last_pulse`; für die Arena fehlt noch ein Weg, den Puls an die
 Ansicht zu geben); Regeln-Fenster und Enzyklopädie (Etappe 10). Die Seiten „Elemente und Zustände“
 und „Element“ sagen weiter „alles ist Feuer“ (spätestens Etappe 10).
+
+### Etappe 5: Fertigkeits-Runen aus dem ersten Boss-Sieg, Leiste und Liste mit dem Start-Zauber, „wirkt nicht mit …“ (03.12.2026)
+
+**Fertig:**
+
+- **Quelle der Fertigkeits-Runen:** `SkillRuneDef.first_victory_boss_id` (Gruppe „Quelle“) im
+  `rune_catalog.tres`: Warlock → Kettenblitz, Deathknight → Pulsschlag; der Feuerball hat keine
+  Quelle (jeder Spielstand hat ihn). `SkillRuneGrant` (Domain) leitet die geschuldete Rune aus dem
+  Spielstand ab: Boss mit `highest_cleared_tier > 0`, Rune weder in `found_item_ids` noch im Besitz
+  noch in einem Stab. Kein neues Spielstand-Feld; dieselbe Ableitung ist zugleich die Warteschlange.
+- **Nachreichen:** `GameState.grant_owed_skill_runes()` läuft beim Laden (nach dem Ablegen
+  unpassender Relikte) und nach jedem gebuchten Boss-Kampf (`BossRunBooking`). Gespeichert wird nur,
+  wenn eine Rune dazukam. Die Rune geht wie Beute erst in die Taschen (der Erzbeutel nimmt Runen),
+  dann ins Lager. **Kein Platz:** Sie wird nicht verbucht und nicht als gefunden markiert, bleibt
+  also geschuldet und kommt beim nächsten Boss-Kampf oder Spielstart – nie doppelt, nie verloren.
+- Ergebnisfenster des Boss-Kampfs: dritte Zeile unter „Neuer Dungeon freigeschaltet“ („Neue
+  Fertigkeits-Rune: Kettenblitz. Sie liegt im Lager; …“ bzw. „… wartet: Im Lager ist kein Platz …“).
+  Regeln-Fenster, Seite Runen, Abschnitt Quellen: „Kettenblitz: sicher beim ersten Sieg über …“
+  (Regel 12, Text in `RuneUiConfig`).
+- **Leiste im Boss-Kampf:** Der Platz `FIREBALL` heißt jetzt `START_SPELL` (gleicher Wert 1) und
+  zeigt das Bild des Zaubers aus `AbilityBarConfig.start_spell_icons` (Kettenblitz, Pulsschlag; ohne
+  Eintrag das Bild des Platzes, also der Feuerball). `ArenaSpell.get_ability_id`,
+  `PlayerSpellcaster.get_ability_id`; `boss_arena.gd` 1:1-Tausch einer Zeile (961 Zeilen).
+- **Fähigkeitenliste im Dungeon:** `StartSpell.build_info` je Zauber (`AbilityInfo.from_chain_lightning`
+  mit Reichweite und Sprüngen, `from_pulse` mit Radius inkl. Wirkungsbereich); eigene Einträge
+  Kettenblitz/Pulsschlag in `ability_list_ui_config.tres` (Name, Beschreibung, Farbe, Zeile
+  „Springt zu {count} weiteren Gegnern“), eigene Symbole in `ability_icon.gd` (Zickzack, Wellen).
+  `dungeon_world.gd` 962 → 960 Zeilen.
+- **Schadenszeile (Charakter) und Runen-Fenster** rechnen mit dem Start-Zauber im Stab
+  (`DungeonAbilitiesConfig.get_start_spell_def`); der Satz des Stabs nennt ohne Geschosse nur die
+  Abklingzeit („Kettenblitz: Abklingzeit … s“).
+- **„Wirkt nicht mit …“:**
+  - Runen: Infokasten im Lager, Runen-Fenster und „Rune wählen“ sagen „Wirkt nicht mit Kettenblitz
+    (braucht Projektil)“; im Auswahlfenster ist die Zeile abgeblendet (Bild halbtransparent, Grund als
+    zweite Zeile, nicht nur Farbe). Überschrift der Liste „Runen im Lager“ (statt „Passende …“).
+  - Schlüsselknoten: `SpellFit` (Domain) trennt Bonus und Preis über `applies_to_tags`, das Element und
+    das neue `get_needed_tags` (Geschoss-Effekte brauchen Projektil). Tooltip im Passivbaum:
+    Scharfschütze mit Pulsschlag „Mit Pulsschlag wirkt nur der Preis, nicht der Bonus“, Aschenmeer mit
+    Pulsschlag „… nur der Bonus, nicht der Preis“, beide mit dem Kettenblitz „Wirkt nicht mit
+    Kettenblitz“, Windglut mit Kettenblitz/Pulsschlag ebenso.
+  - Stabeigenschaft: Brennglas sagt im Runen-Fenster „Wirkt nicht mit …“ (`StaffLoadout.build_trait_effects`).
+  - Talente: Mit einem anderen Zauber im Stab sagt jedes Feuerball-Talent „Wirkt nicht mit
+    Pulsschlag: nur mit Feuerball im Stab.“
+  - **Ruhige Hand:** Das Zeichen über der Figur erscheint nur noch, wenn der Feuerball der
+    Start-Zauber ist (vorher auch mit dem Kettenblitz, ohne Wirkung).
+- **Krit-Glut einmal je Wurf** (Entscheidung): schon so, weil alle Treffer eines Wurfs im selben
+  Frame ankommen und Krit-Glut 100 ms innere Abklingzeit hat (`crit_ember.tres`); neuer Test: sechs
+  kritische Treffer eines Wurfs verkürzen nur einmal. **Lebensraub** bleibt je Treffer; im Dungeon
+  deckelt das Heilbudget (`LifestealBudget` über `DungeonHitApplier`) auch den Start-Zauber.
+- Tests: 31 neue (`test_skill_rune_grant.gd` 11, `test_game_state_skill_rune_grant.gd` 4,
+  `test_spell_fit.gd` 3, Leiste, Liste, Schadenszeile, Runen-Texte, Picker, Runen-Fenster, Talente,
+  Ruhige Hand, Krit-Glut); angepasst: `FIREBALL` → `START_SPELL`, Hinweis nach dem Warlock-Sieg.
+  Ganzer Lauf: 10022 Tests, rot nur die zwei bekannten Budget-Tests.
+
+**Bewusst anders als im PRD:**
+
+- Ein Platz `START_SPELL` in der Leiste statt eigener Enum-Werte je Zauber (PRD 4.2): Es gibt immer
+  genau einen Start-Zauber, sein Bild wechselt.
+- Als Bild der Leiste dienen vorläufig die Bilder der Fertigkeits-Runen (eigene Symbole mit der Optik
+  in Etappe 6).
+- **Händler verkauft die Fertigkeits-Runen noch nicht** (PRD 5.3 „danach beim Händler“): Das
+  Händler-Angebot (`ShopOfferDef`) kennt keine Sperre „nach dem ersten Sieg“; verschoben auf Etappe 9
+  (Preise und Freischaltung zusammen). Wer die Rune verkauft oder einschmilzt, bekommt sie bis dahin
+  nicht wieder (sie gilt als gefunden).
+- Kein Hinweis beim Laden eines alten Spielstands (`GameEvent` hat keine Anzeige); der Hinweis steht
+  in den Patchnotes, die Rune liegt einfach im Lager.
+- Kunstwerke (Zwillingsfeuer, Glutkern, Spiegelbild) und Relikte (Zwillingsdocht, Spiegelscherbe), die
+  nur mit Geschossen wirken, sagen noch **nicht** „wirkt nicht mit …“ (Rest von PRD 4.4, offen).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Ein „Neustart (Statistiken behalten)“ setzt die Stufen auf 0: Die Rune kommt erst mit dem nächsten
+  Sieg wieder (Erstsieg = `highest_cleared_tier > 0`, wie in Etappe 0 festgelegt).
+- Pulsschlag-Farbe in der Fähigkeitenliste heller (`#FF7366`) als der Akzent der Rune (`#C71F1A`),
+  damit der Name auf dunklem Grund lesbar ist (4,5 : 1).
+- Talent-Hinweis kurz gehalten: „Wirkt nicht mit {skill}: nur mit {ability} im Stab.“
+
+**Simulationswerte:** unverändert (neue Inhalte zählen nicht zur Spielerstärke; Budget-Grenzen nicht
+angefasst).
+
+**Risiken:** Krit-Glut „einmal je Wurf“ hängt an `internal_cooldown_ms` ≥ eine Bildzeit; wird sie auf
+0 gesetzt, zählt ein kritischer Puls wieder je Gegner. Im Boss-Kampf gibt es kein Heilbudget für
+Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je Treffer.
+
+**Prüfpunkte im Spiel:**
+
+1. Alten Spielstand mit Warlock- bzw. Deathknight-Sieg laden: Kettenblitz bzw. Pulsschlag liegen im
+   Lager (oder in einer Tasche); erneut laden gibt sie nicht doppelt. Volles Lager: kommt nach dem
+   nächsten Boss-Kampf, wenn Platz ist.
+2. Neuer Spielstand, Warlock zum ersten Mal besiegen: Ergebnisfenster nennt die neue Rune.
+3. Regeln-Fenster → Runen: Quellen-Zeilen für Kettenblitz und Pulsschlag.
+4. Boss-Kampf mit Kettenblitz/Pulsschlag im Stab: Leiste unten zeigt dessen Bild statt Feuerball.
+5. Dungeon (Esc/Fähigkeitenliste): Eintrag Kettenblitz (Sprünge) bzw. Pulsschlag (Radius) statt Feuerball.
+6. Runen-Fenster mit Kettenblitz: Durchbohren/Mehrfachprojektile abgeblendet mit Grund, Schwere Glut
+   normal; Infokasten im Lager ebenso; Satz des Stabs ohne „Geschosse“.
+7. Passivbaum mit Pulsschlag: Tooltip von Scharfschütze/Aschenmeer/Windglut. Brennglas-Stab mit
+   Kettenblitz: Hinweis unter der Eigenschaft. Talente-Fenster: Hinweis an jedem Feuerball-Talent.
+8. Mit Ruhiger Hand gewählt und Kettenblitz im Stab: kein Zeichen über der Figur.
+9. Charakter → Schadenszeile mit Pulsschlag/Kettenblitz: andere Zahl als mit dem Feuerball.
+
+**Offen für die nächsten Etappen:** Optik und Töne (Etappe 6), Händler und Preise (Etappe 9),
+„wirkt nicht mit …“ an Kunstwerken und Relikten, Regeln-Fenster/Enzyklopädie der Zauber (Etappe 10).
