@@ -4617,15 +4617,18 @@ Zahl jeder Rune (auch in Unter-Resources wie dem Boden von Verweilen) und beide 
 - **Mehrfachprojektile 4 bis 6:** je Stufe ein Paar mehr (+6/+8/+10 wie im PRD), im gleichen Abstand
   von 20° wie Stufe 3 weiter außen (±60°, ±80°, ±100°). Ein enger werdender Fächer hätte gegen Bosse
   mehr Geschosse ins selbe Ziel gebracht; so wird die Rune eher breiter als stärker auf einen Punkt.
-  Preis −60/−65/−70 %.
+  Preis −60/−65/−70 %. Kehrseite: Gegen Warlock und Deathknight fliegen mehr Geschosse vorbei und
+  heilen sie (jedes Geschoss, das die Arena verlässt); ein enger Fächer (z. B. 10°-Abstand bis ±50°)
+  wäre dort besser. Bitte im Spiel abwägen.
 - **Feuerring 4 bis 6:** Stufe 3 deckt mit 4 Ring-Stufen schon alle 8 Richtungen ab, mehr Stapel der
   alten Tabelle bringen nichts. Neue Tabelle `ring_step_fine` mit 10 Ring-Stufen; Schritt wie von 2
   auf 3 (+2 Ring-Stufen): Stufe 4 füllt die Lücken vorn (±22,5°, ±67,5°), Stufe 5 den Rest
   (alle 16 Richtungen, 15 zusätzlich), Stufe 6 verdichtet vorn (±11,25°, ±33,75°): 11/15/19
   zusätzliche Geschosse, Preis −46/−47/−48 %. Stufe 1 bis 3 und Karten-Feuerringe unverändert.
 - **Schnelle Geschosse Stufe 6: +100 % Tempo statt +105 %** (Grenze von `ProjectileSpeedBonusEffect`
-  bleibt): Geschosse prüfen Treffer je Bild an ihrer Position; noch schnellere könnten kleine Gegner
-  überspringen. Der Schaden folgt der Regel (+38 %).
+  bleibt, sie gilt für alle Prozent-Effekte dieser Art): Ein Feuerball prüft Treffer nur an seiner
+  Position je Schritt (Abstand zur Mitte, `fireball_flight.gd`), nicht entlang der Strecke; noch
+  schnellere könnten kleine Gegner überspringen. Der Schaden folgt der Regel (+38 %).
 - **Zielsuche Stufe 6 ohne Tempo-Preis** (die Reihe 25/20/15 läuft auf 0) – folgt der Regel.
 - **Gabelblitz** folgt der Regel aus 1/1/2 Zweigen und 20/15/25 % Abklingzeit: 3/4/5 Zweige, +35/45/55 %.
 - **Durchbohren, Glutbersten:** Preise sinken weiter (Reihe fällt schon von 2 auf 3): −18/−15/−12 % bzw.
@@ -4651,10 +4654,13 @@ der Rest liegt in Treffern gegen 150 Gegner, im Erzeugen der Geschoss- und Einsc
 Zeichnen je Geschoss. Nächster Schritt, falls es im Spiel ruckelt: Geschoss-Szenen wiederverwenden
 (Pool) und alle Geschosse in einem Knoten zeichnen. Die Zahl wird nicht gedeckelt (Daniel).
 
-**Erwartete Simulationswerte:** unverändert. Die Referenzfiguren mit dem Lehrmeister-Stab tragen Schwere
-Glut 1 und 2 (wirken als 2 und 3, wie vorher); keine Figur trägt Mehrfachprojektile oder Feuerring.
-Stufe 4 bis 6 tragen den Faktor von Stufe 3 (Test: Schwere Glut 3 im Lehrmeister-Stab misst 1,24 wie
-vorher).
+**Erwartete Simulationswerte:** nicht neu gemessen (`measure_ladder.gd` nicht gelaufen); alle
+festgeschriebenen Tests der Balancing-Leiter und Referenzfiguren unverändert (auch die zwei bekannt
+roten mit denselben Werten). Die Referenzfiguren mit dem Lehrmeister-Stab tragen Schwere Glut 1 und 2
+(wirken als 2 und 3, wie vorher); keine Figur trägt Mehrfachprojektile oder Feuerring. Stufe 4 bis 6
+tragen den Faktor von Stufe 3 (Test: Schwere Glut 3 im Lehrmeister-Stab misst 1,24 wie vorher).
+Möglich ist eine Abweichung in der Dungeon-Simulation, wenn sie Karten mit zusätzlichen Geschossen über
+8 hinaus wählt (die Grenze fehlt jetzt auch dort).
 
 Neue Tests zuerst rot (fehlende Felder und Klassen, drei Einträge statt sechs, Spur ohne Grenze), dann
 grün: `test_rune_levels_above_three.gd` (9: Config, Reihenfolge der Stufen, sechs Stufen, Faktoren, Regel für jede Zahl und
@@ -4680,6 +4686,10 @@ erwarteten (`test_upgrade_limits`, `test_ability_stats_projectiles`, `test_staff
   Mit Doppelschuss-Karten im Lauf werden es mehr.
 - **Leistung:** Friedhof mit großer Horde und vielen Geschossen (Mehrfachprojektile + Feuerring + Karten):
   läuft es flüssig? Ab 24 Feuerbällen in der Luft fliegen weitere ohne Funkenspur – fällt das auf?
-  Bei Ruckeln bitte melden (dann Pool/gebündeltes Zeichnen, siehe oben).
+  Bei Ruckeln bitte melden (dann Pool/gebündeltes Zeichnen, siehe oben). Offen: In einem der
+  Messläufe (30 Geschosse mit Treffern) stand zweimal „Invalid polygon data, triangulation failed“
+  (Godot-Fehler beim Zeichnen eines Polygons); nicht untersucht, nicht wiederholbar im zweiten Lauf.
+  Die Spur-Grenze im Boss-Kampf (`fireball_weapon.gd`) hat keinen eigenen Test (gleiche Zeile wie
+  im Dungeon).
 - Stufe 5 und 6 und Runen der Stufe 4 als Item sind im Spiel noch nicht erreichbar (Überladen, Leitrune,
   Aderlass kommen in Etappe 6 und 8); nur die Werte und Tests sind fertig.
