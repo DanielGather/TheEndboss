@@ -718,12 +718,12 @@ func _apply_offense(damage_roll: DamageRoll, target_id: int) -> DamageRoll:
 	if not _offense.has_any():
 		return damage_roll
 	damage_roll = _caster.force_crit(damage_roll, _offense)
-	var amount := _offense.amplify(str(target_id), damage_roll.damage, damage_roll.is_crit)
+	var amount := _offense.amplify_roll(str(target_id), damage_roll)
 	var reduction_ms := _offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
 		_caster.shorten_cooldown(reduction_ms)
 		_blink.cooldown.shorten(reduction_ms)
-	return DamageRoll.create(amount, damage_roll.is_crit)
+	return damage_roll.with_damage(amount)
 
 
 ## Lebensraub: verursachter Schaden mal `lifesteal` heilt (vor dem Überlauf, bis zum vollen Leben).

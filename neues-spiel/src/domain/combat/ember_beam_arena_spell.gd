@@ -10,8 +10,10 @@ extends InstantArenaSpell
 ##
 ## Er wirft nicht wie die anderen Zauber (`strike` trifft nichts), sondern brennt über `channel`.
 ## Die Features der Runen und Schlüsselknoten (`BossFireballBoost`: Schaden, Abklingzeit als Takt,
-## Element) gelten wie beim Feuerball; Blinkfeuer macht ganze Würfe (Sekunden) kritisch, jeder
-## Treffer gibt einen Stapel der Seelenernte. Der Strahl verlässt die Arena nie (kein Fehlschuss).
+## Element) gelten wie beim Feuerball; Blinkfeuer macht ganze Würfe (Sekunden) kritisch. Für
+## Auslöser je Treffer (Seelenernte, Zusatzboni verderbter Runen, Krit-Glut, Schmelzpunkt) zählt je
+## Wurf nur der erste Takt am Ziel; die übrigen Takte und die Nebenstrahlen tragen
+## `DamageRoll.is_minor_tick`. Der Strahl verlässt die Arena nie (kein Fehlschuss).
 ## Zustand eines Kampfs.
 
 ## Ziele, auf die sich der Strahl nie aufspaltet (Käfigwand; Siegel und Kristalle des Archivars,
@@ -110,18 +112,19 @@ func channel(
 	_beam_ends.append(hit_point)
 	for split in splits:
 		_beam_ends.append(targets[split].hitbox.center)
+	var counted := 0
 	for _tick in step.tick_count:
-		var main := _roll_impact(target_index, hit_point, tick_damage * heat_factor, boosted, rng)
-		main.is_repeat = _unregistered_casts <= 0
+		var is_minor := _unregistered_casts <= 0
+		var main_damage := tick_damage * heat_factor
+		impacts.append(_roll_impact(target_index, hit_point, main_damage, boosted, rng, is_minor))
+		if not is_minor:
+			counted += 1
 		_unregistered_casts = maxi(0, _unregistered_casts - 1)
-		impacts.append(main)
 		for split in splits:
 			var split_damage := tick_damage * _boost.beam_shape.get_split_factor()
 			var split_point := targets[split].hitbox.center
-			var side := _roll_impact(split, split_point, split_damage, boosted, rng)
-			side.is_repeat = true
-			impacts.append(side)
-	_harvest(impacts.size())
+			impacts.append(_roll_impact(split, split_point, split_damage, boosted, rng, true))
+	_harvest(counted)
 	return impacts
 
 
@@ -220,14 +223,19 @@ static func _entry_point(origin: Vector2, direction: Vector2, target: CombatTarg
 	return hitbox.center + to_origin.normalized() * hitbox.radius
 
 
+## Ein Takt; `is_minor`: ein Effekt-Treffer (`is_repeat`), der für Auslöser je Treffer nicht
+## zählt (`DamageRoll.is_minor_tick`).
 static func _roll_impact(
 	target_index: int,
 	at: Vector2,
 	damage: float,
 	stats: SpellCombatStats,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	is_minor: bool
 ) -> SpellImpact:
 	var roll := FireballDamage.roll_fireball_damage(
 		SpellCombatStats.create(damage, stats.crit_chance, stats.crit_damage, 0.0), rng
 	)
-	return SpellImpact.create(target_index, at, roll)
+	if is_minor:
+		roll = roll.as_minor_tick()
+	return SpellImpact.create(target_index, at, roll, is_minor)

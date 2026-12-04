@@ -249,12 +249,13 @@ func on_loot_collected(orb_count: int, run: DungeonRun) -> int:
 
 
 ## Die Treffer eines Bildes für die Meisterschaften: Krit oder nicht (alle Treffer ohne Takte
-## zusammen) und Feuerbälle ohne Treffer (Erstattung der Abklingzeit).
+## zusammen; vom Glutstrahl nur der Takt, der zählt) und Feuerbälle ohne Treffer (Erstattung der
+## Abklingzeit).
 func _note_specialization(hits: Array[AbilityHit]) -> void:
 	var has_hit := false
 	var has_crit := false
 	for hit in hits:
-		if not hit.is_burn:
+		if not hit.is_burn and not hit.is_minor_tick:
 			has_hit = true
 			has_crit = has_crit or hit.is_crit
 	if has_hit:

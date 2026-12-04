@@ -240,7 +240,7 @@ func _apply_corruption(
 	var shape := hit.corruption
 	if shape == null or hit.is_burn:
 		return imprint_hits
-	if hit.is_crit and shape.gold_chance > 0.0:
+	if hit.is_crit and shape.gold_chance > 0.0 and not hit.is_minor_tick:
 		run.queue_gold_roll(enemy.position, shape.gold_chance)
 	if enemy.is_dying():
 		if shape.has_kill_rewards():

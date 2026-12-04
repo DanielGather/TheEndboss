@@ -6701,3 +6701,17 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 3. Runen „Bündelung“ und „Streulicht“ (Debug-Item-Geber, Stufen 1–3) in den Stab: Bündelung heizt schneller, der Strahl reicht kürzer; Streulicht zeigt dünnere Linien vom Ziel zu den nächsten Gegnern, im Boss-Kampf zu Dienern, nie zu Siegeln oder Kristallen.
 4. Nach dem ersten Sieg über den Archivar liegt die Rune „Glutstrahl“ im Lager (ältere Spielstände mit Sieg bekommen sie beim Laden), danach beim Händler für 300 Gold. Bild der Rune und Symbol in der Fähigkeitsleiste ansehen.
 5. Gefühl: 20 % langsamer gegen bis zu doppelten Schaden – lohnt sich das Stehenbleiben auf einem Ziel? Ist 600 als Strahllänge im Boss-Kampf gut?
+
+### Nachbesserung 2: Glutstrahl – Auslöser je Treffer einmal je Sekunde (04.12.2026)
+
+**Fertig:** Beim Glutstrahl zählt für alles, was je Treffer auslöst, nur ein Takt je Wurf (der erste Takt am Ziel nach dem Beginn jeder vollen Sekunde); die übrigen Takte und alle Nebenstrahlen (Streulicht) tragen das Merkmal `AbilityHit.is_minor_tick` (Dungeon) bzw. `DamageRoll.is_minor_tick` (Boss-Kampf, gesetzt in `EmberBeamArenaSpell` an jedem Effekt-Treffer). Der Schaden, der Lebensraub und die Zustände der Takte bleiben unverändert.
+- Übersprungen werden: Goldader (Krit, Zusatzbonus verderbter Runen, `DungeonHitApplier`), Schildfunke/Blutquell aus Krits im Boss-Kampf (`BossArenaConditions.register_hit`), Krit-Glut und die Stapel des Schmelzpunkts (`ArtworkOffense.amplify` mit `counts_as_hit`, im Boss-Kampf `amplify_roll`), die Meisterschaft „Geduld“ im Dungeon (`DungeonSpellcaster._note_specialization`), die Seelenernte im Boss-Kampf (nur gezählte Takte geben Stapel). Im Boss-Kampf zählten Boss-Mechaniken je Treffer und „Geduld“ schon seit Etappe 2 nur den ersten Takt.
+- Dungeon und Arena gleich. `boss_arena.gd` nicht länger (zwei Zeilen geändert: `amplify_roll`, `with_damage`).
+
+**Von Claude Code entschieden:**
+- Weiter je Takt wirken: der Zuschlag des Schmelzpunkts (nur kein neuer Stapel), der Letzte Funke (macht jeden Takt kritisch), Gnadenstoß, Erstschlag, Großwildjäger und Elementgeprägt (Schadensfaktoren bzw. Anteil, keine Auslöser), Schildfunke/Blutquell aus Kills (je Kill, schon je Sekunde gedeckelt), Donnerschlag (je Sekunde gedeckelt, PRD 4.5 „zählt Takte“), Aschenwirbel (eigene Wartezeit).
+- Tests sind zusammen mit dem Code entstanden (nicht erst rot gesehen).
+
+**Prüfpunkte im Spiel:**
+1. Dungeon mit Glutstrahl und einer verderbten Rune „Goldader“ im Stab: Goldwürfe kommen höchstens etwa einmal je Sekunde, nicht bei jedem kritischen Takt.
+2. Boss-Kampf mit Kunstwerk „Schmelzpunkt“: Die Stapel am Boss wachsen beim Strahl um etwa einen je Sekunde.

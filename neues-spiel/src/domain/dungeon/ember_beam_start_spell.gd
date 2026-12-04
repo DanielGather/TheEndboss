@@ -7,7 +7,9 @@ extends InstantStartSpell
 ## Aufheizen zählt der `EmberBeamChannel`. Jeder Takt ist ein Treffer mit eigenem Krit-Wurf; mit
 ## Streulicht treffen Nebenstrahlen die nächsten Gegner am Ziel (ohne Aufheizen).
 ##
-## Blinkfeuer macht ganze Würfe (Sekunden) kritisch, Seelenernte zählt `InstantStartSpell`.
+## Blinkfeuer macht ganze Würfe (Sekunden) kritisch, Seelenernte zählt `InstantStartSpell`. Für
+## Auslöser je Treffer (Goldader, Krit-Glut, Schmelzpunkt, „Geduld“) zählt je Wurf nur der erste
+## Takt am Ziel, die übrigen und die Nebenstrahlen sind `AbilityHit.is_minor_tick`.
 ## Aderlass und „jeder n-te Wurf“ führt der `DungeonSpellcaster` je begonnenem Wurf aus
 ## (`take_started_casts`). Zustand eines Laufs.
 
@@ -17,6 +19,9 @@ var _channel: EmberBeamChannel
 var _is_forced_cast: bool = false
 ## Würfe, die seit dem letzten `take_started_casts` begonnen haben.
 var _started_casts: int = 0
+## Würfe, deren erster Takt am Ziel noch aussteht: Er zählt für Auslöser je Treffer, alle anderen
+## Takte nicht (`AbilityHit.is_minor_tick`).
+var _uncounted_casts: int = 0
 ## Wo die Strahlen im letzten Bild endeten: erst das Ziel, dann die Nebenziele (für die Anzeige).
 var _beam_ends: PackedVector2Array = PackedVector2Array()
 
@@ -98,6 +103,7 @@ func channel(
 		return hits
 	for _cast in step.started_casts:
 		_started_casts += 1
+		_uncounted_casts += 1
 		_is_forced_cast = _blink_crits.take_shot()
 	var splits := _find_splits(origin, target, enemies, range_px, stats.beam_shape.split_count)
 	_beam_ends.append(target.position)
@@ -111,9 +117,14 @@ func channel(
 	var heat_factor := 1.0 + _channel.get_heat_bonus()
 	var split_factor := stats.beam_shape.get_split_factor()
 	for _tick in step.tick_count:
-		hits.append(_roll_hit(target.id, tick_damage * heat_factor, crit_chance, stats, rng))
+		var main := _roll_hit(target.id, tick_damage * heat_factor, crit_chance, stats, rng)
+		main.is_minor_tick = _uncounted_casts <= 0
+		_uncounted_casts = maxi(0, _uncounted_casts - 1)
+		hits.append(main)
 		for split in splits:
-			hits.append(_roll_hit(split.id, tick_damage * split_factor, crit_chance, stats, rng))
+			var side := _roll_hit(split.id, tick_damage * split_factor, crit_chance, stats, rng)
+			side.is_minor_tick = true
+			hits.append(side)
 	return _attribute(hits, stats)
 
 
@@ -127,6 +138,7 @@ func take_started_casts() -> int:
 ## Der Strahl geht aus (Aderlass konnte nicht zahlen, Wechsel des Zaubers).
 func stop() -> void:
 	_channel.stop()
+	_uncounted_casts = 0
 	_beam_ends = PackedVector2Array()
 
 

@@ -205,3 +205,22 @@ func test_the_split_rune_hits_the_enemies_nearest_to_the_target() -> void:
 	assert_almost_eq(side_hits[side_hits.size() - 1].amount, DAMAGE * 0.4, 0.0001)
 	assert_gt(main_hits[main_hits.size() - 1].amount, DAMAGE * 1.1, "nur das Ziel heizt auf")
 	assert_eq(_spell.get_beam_ends().size(), 2)
+
+
+# Nachbesserung 2 (PRD Zauber, Auslöser, Runenwörter 4.2/4.5): Für Auslöser je Treffer zählt je
+# Wurf (Sekunde) nur der erste Takt am Ziel; alle übrigen Takte sind `is_minor_tick`. Der Schaden
+# der Takte bleibt.
+func test_only_the_first_tick_of_each_cast_counts_for_triggers() -> void:
+	var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(100, 0))]
+
+	var hits := _burn(190, enemies, _stats())
+
+	var counted := 0
+	for hit in hits:
+		counted += 0 if hit.is_minor_tick else 1
+	var casts := _spell.take_started_casts()
+	# 190 Bilder zu 16 ms = 3040 ms: Würfe bei 0, 1000, 2000 und 3000 ms.
+	assert_eq(casts, 4)
+	assert_eq(counted, casts)
+	assert_false(hits[0].is_minor_tick, "der erste Takt zählt")
+	assert_eq(hits.size(), 1 + int(floor(189 * FRAME_MS / _config.base_cooldown_ms)))

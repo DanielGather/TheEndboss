@@ -55,6 +55,10 @@ var chill_factor: float = 1.0
 ## Einfrieren endet. 0 = er zersplittert nicht (auch die Scherben selbst nicht).
 var shatter_share: float = 0.0
 var shatter_radius_px: float = 0.0
+## Ein Takt des Glutstrahls, der für Auslöser je Treffer nicht zählt (Goldader, Krit-Glut,
+## Schmelzpunkt, Meisterschaft „Geduld“; Nachbesserung 2 zum PRD Zauber, Auslöser, Runenwörter): Je
+## Wurf (Sekunde) zählt nur der erste Takt am Ziel. Schaden, Lebensraub und Zustände wirken.
+var is_minor_tick: bool = false
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

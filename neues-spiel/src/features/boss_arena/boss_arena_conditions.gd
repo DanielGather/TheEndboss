@@ -204,7 +204,12 @@ func register_hit(
 			target_id, element, power, roll.damage * foreign[element], max_hp, duration
 		)
 	_rule_effects.on_hit(target_id, roll.damage, elements, power, _clock_ms)
-	if roll.is_crit and vitals != null and _corruption.has_kill_rewards():
+	if (
+		roll.is_crit
+		and not roll.is_minor_tick
+		and vitals != null
+		and _corruption.has_kill_rewards()
+	):
 		_rewards.trigger(_corruption, _clock_ms)
 		_rewards.pay_out(vitals, _get_healing_multiplier())
 

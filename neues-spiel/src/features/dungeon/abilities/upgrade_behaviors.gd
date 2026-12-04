@@ -151,7 +151,9 @@ func apply_offense(
 			DamageRoll.create(hit.amount, hit.is_crit), character_stats.crit_damage
 		)
 		hit.is_crit = roll.is_crit
-		hit.amount = offense.amplify(hit.target_id, roll.damage, roll.is_crit)
+		hit.amount = offense.amplify(
+			hit.target_id, roll.damage, roll.is_crit, not hit.is_minor_tick
+		)
 	var reduction_ms := offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
 		fireball.shorten(reduction_ms)

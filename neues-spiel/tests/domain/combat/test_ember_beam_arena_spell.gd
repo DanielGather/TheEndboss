@@ -174,3 +174,19 @@ func test_the_focus_rune_shortens_the_beam() -> void:
 	_spell = _create([focus] as Array[AbilityUpgradeEffect])
 
 	assert_almost_eq(_spell.get_range(), _config.arena_range_px * 0.8, 0.001)
+
+
+# Nachbesserung 2: Die Takte, die nicht zählen, tragen das Merkmal auch am Wurf, damit Kunstwerke
+# (Krit-Glut, Schmelzpunkt) und Zusatzboni verderbter Runen sie überspringen; die Seelenernte zählt
+# nur die Takte, die zählen.
+func test_the_uncounted_ticks_are_minor_rolls() -> void:
+	var targets: Array[CombatTarget] = [
+		_target(1, ORIGIN + Vector2(300, 0), CombatTarget.Kind.BOSS)
+	]
+
+	var impacts := _burn(125, targets, ORIGIN + Vector2(300, 0))
+
+	for impact in impacts:
+		assert_eq(impact.damage_roll.is_minor_tick, impact.is_repeat)
+	assert_false(impacts[0].damage_roll.is_minor_tick)
+	assert_true(impacts[1].damage_roll.is_minor_tick)
