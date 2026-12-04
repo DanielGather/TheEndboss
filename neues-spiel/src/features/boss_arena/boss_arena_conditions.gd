@@ -82,9 +82,11 @@ var _boss_snapshot: ConditionSnapshot = null
 var _chill_factor: float = 1.0
 var _shatter_share: float = 0.0
 var _shatter_radius_px: float = 0.0
-## Das Ziel des letzten Treffers des Zaubers und ob es davor spröde war, bis seine Meldung als
-## direkter Treffer kommt (`note_direct_hit`).
+## Das Ziel des letzten Treffers des Zaubers, sein Schaden (nach den Angriffs-Regeln der Figur, vor
+## Spröde) und ob es davor spröde war, bis seine Meldung als direkter Treffer kommt
+## (`note_direct_hit`).
 var _last_hit_id: int = NO_TARGET
+var _last_hit_damage: float = 0.0
 var _was_last_hit_brittle: bool = false
 ## Zersplittern, das im nächsten Bild trifft: am Ziel `target_id` mit `damage` je Scherbe.
 var _pending_shatters: Array[BossConditions.BurnTick] = []
@@ -192,6 +194,7 @@ func register_hit(
 		target_id, _fireball_element, power, roll.damage, max_hp, duration, _chill_factor
 	)
 	_last_hit_id = target_id
+	_last_hit_damage = roll.damage
 	_was_last_hit_brittle = _is_brittle_hit
 	var foreign := _corruption.get_foreign_imprints(_fireball_element)
 	var elements: Array[Element.Kind] = [_fireball_element]
@@ -207,9 +210,9 @@ func register_hit(
 
 
 ## Ein direkter Treffer des Zaubers ist gemeldet (nach `register_hit` desselben Treffers): Trifft
-## die Frostlanze ein Ziel, das davor spröde war, zerspringt Eis um es (Anteil des Wurfs `roll`).
-## Effekt-Treffer (Explosion, Zwilling) und abgewehrte Treffer melden sich nicht.
-func note_direct_hit(_at: Vector2, roll: DamageRoll, target_id: int) -> void:
+## die Frostlanze ein Ziel, das davor spröde war, zerspringt Eis um es (Anteil des Schadens, den
+## `register_hit` bekam). Effekt-Treffer (Explosion, Zwilling) melden sich nicht.
+func note_direct_hit(_at: Vector2, _roll: DamageRoll, target_id: int) -> void:
 	if target_id != _last_hit_id:
 		return
 	_last_hit_id = NO_TARGET
@@ -217,7 +220,7 @@ func note_direct_hit(_at: Vector2, roll: DamageRoll, target_id: int) -> void:
 		return
 	var shatter := BossConditions.BurnTick.new()
 	shatter.target_id = target_id
-	shatter.damage = roll.damage * _shatter_share
+	shatter.damage = _last_hit_damage * _shatter_share
 	_pending_shatters.append(shatter)
 
 

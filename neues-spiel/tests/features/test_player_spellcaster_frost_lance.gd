@@ -102,3 +102,46 @@ func test_a_direct_hit_on_the_brittle_target_shatters() -> void:
 
 	var ticks := arena._conditions.advance(16.0, targets)
 	assert_eq(ticks.size(), 1, "eine Scherbe am Ziel")
+
+
+# Der ganze Weg in der Arena: Eine echte Lanze trifft das spröde Übungsziel, im nächsten Bild kommt
+# die Scherbe dazu: 60 % des Treffers, der wie der Treffer den Faktor von Spröde trägt.
+func test_a_real_lance_on_the_brittle_target_adds_a_shard_of_its_hit() -> void:
+	var arena := build_arena()
+	var target := target_of(arena)
+	arena._conditions.register_hit(BOSS, DamageRoll.create(target.config.max_hp, false), false)
+	arena.run_frame_with_aim(FRAME_S, target.get_hitbox().center)
+	assert_true(arena._conditions.get_conditions().get_target(BOSS).frost.is_brittle())
+
+	Input.action_press(&"fire")
+	for frame in 120:
+		arena.run_frame_with_aim(FRAME_S, target.get_hitbox().center)
+		if target.state.hit_count > 0:
+			break
+	Input.action_release(&"fire")
+	var hit_damage := target.state.last_damage
+	for frame in 5:
+		arena.run_frame_with_aim(FRAME_S, target.get_hitbox().center)
+
+	assert_eq(target.state.hit_count, 1)
+	var shard := hit_damage * _lance.shatter_damage_percent / 100.0
+	assert_almost_eq(target.state.total_damage, hit_damage + shard, 0.01)
+
+
+# Projektil-Runen im Stab wirken auf die Lanze: Durchbohren kommt zu ihrem eigenen Durchschlag.
+func test_a_pierce_rune_in_the_staff_adds_to_the_pierce_of_the_lance() -> void:
+	var staff := GridItemEntry.create("staff-lance", "novice_staff", 0, 0, 0)
+	var save := new_character_with_inventory({}).with_active_grid([staff] as Array[GridItemEntry])
+	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"pierce", 1)}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		"staff-lance": StaffRuneSet.create(AbilityHit.SOURCE_FROST_LANCE, supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var boost := build_arena()._caster.get_boost()
+
+	assert_gt(boost.pierce_hits, _lance.pierce_count, "Durchbohren dazu")

@@ -6643,7 +6643,8 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 - „Durchschlägt 2“ = fliegt durch zwei Gegner und trifft bis zu drei; Durchbohren-Runen kommen dazu.
 - Doppelte Kälte bei allen Treffern der Lanze (auch Explosion, Zwilling), Zersplittern nur beim direkten Treffer, nicht bei Zwillingen und Explosionen.
 - Scherben im Dungeon: 60 % des Treffers vor den Faktoren des Gegners, Frost, ohne Krit und ohne Zusatzboni verderbter Runen, mit Lebensraub-Anteil und Zustandsstärke des Treffers; sie zersplittern nicht weiter. Das Einfrieren endet wie beim Auftauen (Kälte 0, danach Immunität). Ob eingefroren, zählt vor dem Treffer; auch ein tödlicher Treffer zersplittert.
-- Scherben im Boss-Kampf: Anteil vom Wurf des Treffers, an jedem Ziel mal dessen Faktor (Spröde am Boss), voller Lebensraub-Anteil.
+- Scherben im Boss-Kampf: Anteil vom Schaden des Treffers nach den Angriffs-Regeln der Figur (erzwungener Krit, Verstärkung) und vor Spröde, an jedem Ziel mal dessen Faktor (Spröde am Boss), voller Lebensraub-Anteil. Ein Test lässt eine echte Lanze auf das spröde Übungsziel fliegen und prüft die Scherbe (60 % des Treffers).
+- Die Beschreibung der Rune nennt „die Frostlanze“, nicht „Frostlanzen“, damit die Enzyklopädie den Namen vor dem Fund sauber als „???“ zeigt.
 - Reichweite 750 wie der Feuerball.
 
 **Simulation:** `measure_ladder.gd -- 100 0` unverändert (Tabelle wie in Etappe 0); die Frostlanze zählt wie vorgegeben nicht zur Spielerstärke.
