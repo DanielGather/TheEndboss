@@ -3897,3 +3897,135 @@ Simulation würfelt keine Runen).
 Händler (Etappe 9, dort auch Blutmagie/Lebensquell: Preis im Effekt oder in der Rune); Optik von
 Verweilen/Strudel und Regeln-Fenster-Abschnitte (Etappe 10). Lebensquell soll nur zu „Fläche und
 Aura“ passen – mit `required_tags` geht nur Fläche (siehe oben).
+
+### Etappe 9: Tausch-Runen, Händler, Beute-Pool (03.12.2026)
+
+**Fertig:**
+
+- **Fünf Tausch-Runen** im `rune_catalog.tres`, je drei Stufen, Stärke-Faktor 1,0 (zählen nicht zur
+  Spielerstärke), Effekte in `src/config/runes/` (je `validate()`, `describe_strength`):
+  - **Blutmagie** (`blood_magic`, `LifeScalingDamageEffect`, passt zu allen): 2 / 3 / 4 % des
+    maximalen Lebens zählen als Angriffsschaden, der eigene Angriffsschaden zählt −40 %.
+  - **Sturmschritt** (`storm_step`, `SpeedScalingDamageEffect`, alle): +1 / +1,5 / +2 % Schaden je
+    10 Bewegungstempo über dem Grundwert (`CharacterConfig.move_speed`, 400; anteilig, darunter
+    nichts), ein Wurf im Stillstand −20 %.
+  - **Kalte Präzision** (`cold_precision`, `NoCritEffect`, alle): +20 / +30 / +40 % Schaden, Krit-Chance 0,
+    auch Blinkfeuer macht den Zauber nicht kritisch.
+  - **Alles auf Krit** (`all_on_crit`, `CritOnlyEffect`, alle): +40 / +60 / +80 Punkte Krit-Schaden,
+    Treffer ohne Krit −30 %.
+  - **Lebensquell** (`life_spring`, `RegenScalingDamageEffect`, Tag Fläche): 100 / 150 / 200 % der
+    Regeneration je Sekunde zählen als Angriffsschaden, die Regeneration heilt nur halb (Dungeon und
+    Boss-Kampf).
+  - Passende Runen je Zauber jetzt wie im PRD: Feuerball 15, Kettenblitz 11, Pulsschlag 14 (Test).
+- **`TradeShape`** (`src/domain/combat/`) hängt wie `ChainShape`/`AreaShape` an
+  `AbilityEffectTally`, `EffectiveAbilityStats` (in `with_damage_factor` mitkopiert) und
+  `BossFireballBoost`. Leben und Regeneration kommen **zum Angriffsschaden dazu, bevor der Zauber
+  rechnet** (Dungeon: `AbilityStats.compute`, Arena: `PlayerSpellcaster.refresh_stats` über
+  `TradeShape.apply_to_combat_stats` aus den Endwerten). So nimmt jeder Treffer den Anteil mit
+  seinem eigenen Schadensfaktor mit (Sprung 75 %, Rand des Pulses, zusätzliches Geschoss; PRD 4.3),
+  ohne Sonderfall je Zauber. „Ohne Krit −30 %“ steckt als Faktor im Schaden und als Ausgleich im
+  Krit-Schaden ((Krit-Schaden + Zuschlag) / 0,7): Jede Stelle, die würfelt, rechnet damit richtig.
+  Sturmschritt ist ein Faktor aus dem Tempo; den Stillstand erkennen die Zaubernden selbst
+  (`DungeonSpellcaster.cast`, `PlayerSpellcaster.advance`: Position wie im vorigen Bild).
+- Blinkfeuer an drei Stellen gesperrt mit Kalter Präzision (`InstantStartSpell`, `FireballVolley`,
+  `BossFireballBoost.apply_to_stats`). `AbilityCharacterStats.move_speed_baseline` neu (aus der
+  `CharacterConfig`, in `with_run_bonuses` mitkopiert).
+- Regeneration halb: je **eine geänderte Zeile** in `dungeon_world.gd` (960 Zeilen) und
+  `boss_arena.gd` (961), über `get_regen_heal_factor()` der Zaubernden. Beide Dateien nicht länger.
+- **Beute-Pool:** alle 15 neuen Runen der Etappen 7–9 mit Gewicht 0,6 (die neun älteren 1,0);
+  Chancen ×1,4: Silber-Truhe 21 % (vorher 15), Gold-Truhe 70 % (50), Boss-Sieg 35 % (25).
+- **Händler:** Verzweigung, Ausdehnung, Blutmagie auf Stufe 1 je 120 Gold (PRD), dazu die
+  Fertigkeits-Runen Kettenblitz und Pulsschlag je 300 Gold (höchstens 1 in Taschen/Lager), **erst
+  nach dem ersten Sieg über ihren Boss** (`ShopPurchase.find_locking_boss` liest
+  `SkillRuneDef.first_victory_boss_id` und `highest_cleared_tier` wie `SkillRuneGrant`; neuer
+  Fehlercode `SHOP_OFFER_LOCKED`, Knopf „Erst nach Sieg gegen Warlock“). Kein neues Feld in
+  `ShopOfferDef`, kein Spielstand-Feld.
+- Regeln-Fenster (Runen-Seite, „Woher Runen kommen“): die Händler-Zeile nennt die neuen Waren; die
+  Chancen kommen schon aus der Config.
+- Texte der Stärke in `UpgradeStrengthTexts` (z. B. „+4 % Leben als Schaden, −40 %
+  Angriffsschaden“, „+1,5 % je 10 Tempo über Basis, im Stand −20 %“, „+20 % Schaden, keine Krits“).
+- Bilder der 15 Runen-Items (Glyphen Blutstropfen, Pfeil mit Tempo-Strichen, Fadenkreuz, Stern,
+  Quelle; gebacken in einen Temp-Ordner, nur die 15 neuen PNGs übernommen). Akzentfarben (Regel 14):
+  Blutrot, Himmelscyan, Lavendel, Gold, Frühlingsgrün.
+- Tests neu: `tests/domain/runes/test_trade_runes.gd` (11: je Rune und Stufe Dungeon und Arena aus der
+  Config nachgerechnet, Blutmagie mit den Endwerten, Stillstand, Krit nach Blink gesperrt, die vordere
+  Krit-Rune wirkt in beiden Reihenfolgen, Lebensquell mit dem Feuerball ohne Preis, ein Takt des
+  Bodens bekommt nur seinen Anteil, Texte, Prüfungen); in `test_player_spellcaster.gd` (Endwerte,
+  Stand/Bewegung, Heilfaktor), `test_shop_purchase.gd` (2), `test_rune_catalog.gd` (Gewichte);
+  angepasst `test_rune_drop.gd` (Chancen, 24 Runen nach Gewicht, Feuerball-Anteil),
+  `test_rune_info_builder.gd`, `test_item_art.gd`, `test_debug_item_giver.gd`,
+  `test_shop_panel_layout.gd` (Gruppe Fähigkeiten 10 Karten).
+- **Reihenfolge Test/Code ehrlich:** Tests und Code in einem Zug geschrieben; rot gesehen über eine
+  Gegenprobe (ohne `TradeShape` in `AbilityStats.compute` und `PlayerSpellcaster.refresh_stats`:
+  6 von 11 bzw. 1 von 17 Tests rot), danach wieder grün.
+- `check.ps1`: 10121 Tests, 10115 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Im ersten Lauf waren vier ältere Tests
+  rot, die die alten Chancen, das alte Händler-Angebot und „fällt noch nicht“ festschrieben
+  (`test_game_state_rune_sources`, `test_spell_rune_catalog`, `test_shop_config`,
+  `test_boss_loot_info_builder`); angepasst. Der Logik-Commit allein läuft nicht (die Tests lesen
+  die Runen, Gewichte und Waren aus den `.tres` des folgenden Commits, Regel 7).
+
+**Bewusst anders als im PRD:**
+
+- **Preise im Effekt, nicht in der Rune:** Alle fünf Preise stehen im Effekt (Blutmagie trifft nur den
+  Anteil aus dem Angriffsschaden, Sturmschritt nur den Stillstand, Alles auf Krit nur Treffer ohne
+  Krit, Lebensquell die Heilung). Blutpakt und Runengeflecht erlassen sie also nicht (Regel aus
+  Etappe 7).
+- **Lebensquell passt nur zu Fläche**, nicht „Fläche oder Aura“: Es gibt noch keinen Aura-Zauber im
+  Stab (der Pulsschlag hat die Tags Fläche + Feuer). Die Passt-Regel um „eines von mehreren Tags“ zu
+  erweitern (vier Text-Stellen plus `SpellFit`) lohnt erst mit einem Aura-Zauber (PRD 5).
+- **„Je Treffer“ als Anteil am Angriffsschaden:** Das PRD sagt „jeder Treffer macht zusätzlich x %
+  deines Lebens als Schaden, mal dem Schadensfaktor des Treffers“. Umgesetzt als Anteil am
+  Angriffsschaden vor allen Faktoren: Damit wirken auch Schadens-Zuschläge (Karten, Runen) und Krit
+  auf den Anteil, und Takte (Brand, liegender Boden) bekommen nur ihren Anteil am Treffer, nie einen
+  festen Betrag je Takt (Test).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Kalte Präzision sperrt auch Blinkfeuer** (PRD: „kann nicht kritisch treffen“). **Ausnahme:** Das
+  Kunstwerk „Letzter Funke“ macht weiterhin jeden Treffer kritisch (es wirkt auf alle Fähigkeiten,
+  nicht nur auf den Zauber); ebenso rechnet es im Dungeon mit dem Krit-Schaden der Endwerte, nicht mit
+  dem von Alles auf Krit.
+- **Krit-Anzeige mit Alles auf Krit:** Schaden je Treffer in Fähigkeitenliste und Schadenszeile ist
+  der Schaden ohne Krit (−30 %), der Krit-Schaden ist relativ dazu angezeigt (z. B. 343 % statt
+  240 %). Rechnerisch richtig, sieht aber ungewohnt aus – Etappe 10 kann es schöner zeigen.
+- **Stapel:** Blutmagie, Sturmschritt, Lebensquell doppelt zählen einmal (größter Wert); zwei Alles
+  auf Krit addieren ihren Zuschlag (Abzug einmal), zwei Kalte Präzision ihren Schaden.
+- **Stillstand** = die Figur hat sich seit dem vorigen Bild nicht bewegt (auch: gegen die Wand
+  gelaufen). Gilt für den Wurf (Zeitpunkt des Wurfbefehls im Dungeon, der Freigabe im Boss-Kampf).
+- **Beute-Gewichte und Chancen:** 15 neue Runen mit Gewicht 1 hätten jede alte Rune von 1/9 auf 1/24
+  gedrückt und den passenden Anteil eines Feuerball-Spielers von 100 % auf 62 %. Mit Gewicht 0,6 und
+  Chancen ×1,4 findet ein Feuerball-Spieler genauso oft eine passende Rune wie vorher (Gold-Truhe:
+  0,7 × 12,6/18 ≈ 0,49 statt 0,50, Test), jede ältere Rune fällt 30 % seltener (dafür 6 neue
+  passende). Kettenblitz-Spieler: 46 % der Runen passen, Pulsschlag: 56 %. Mehr Runen gesamt
+  (+40 %) helfen beim Verschmelzen (3 gleiche), das bei 24 Sorten länger dauert.
+- **Fertigkeits-Runen beim Händler 300 Gold**, höchstens 1 im Lager/den Taschen (eine im Stab zählt
+  nicht mit – wer zwei Stäbe mit Kettenblitz will, kann eine zweite kaufen). Vor dem ersten Sieg ist
+  die Karte zu sehen, der Knopf gesperrt mit dem Boss im Text (Neugier statt Versteckspiel).
+- Händler-Gruppe „Fähigkeiten“ hat jetzt 10 Karten (3 je Reihe, 4 Reihen); die Breite bei 130 % UI
+  deckt der vorhandene Layout-Test ab (höchstens 3 Karten breit), **nicht im Spiel angesehen**.
+
+**Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
+Simulation würfelt keine Runen und kennt die Tausch-Runen nicht).
+
+**Prüfpunkte im Spiel:**
+
+1. Shop → Kaufen → Gruppe „Fähigkeiten“: Verzweigung, Ausdehnung, Blutmagie (je 120 Gold), dazu
+   Kettenblitz und Pulsschlag (300 Gold); ohne Warlock-Sieg zeigt der Knopf „Erst nach Sieg gegen
+   Warlock“, mit Sieg ist er kaufbar (nur wenn die Rune nicht schon in Tasche/Lager liegt). Bitte bei
+   130 % UI-Größe schauen, ob die Gruppe gut aussieht.
+2. Dev-Panel → Item-Geber: „Blutmagie“, „Sturmschritt“, „Kalte Präzision“, „Alles auf Krit“,
+   „Lebensquell“ je Stufe; Bilder (Tropfen, Pfeil, Fadenkreuz, Stern, Quelle) in eigener Farbe.
+   Lebensquell ist mit Feuerball/Kettenblitz abgeblendet.
+3. Dungeon mit Blutmagie: mit viel Leben (Ausrüstung) größere Zahlen; mit Sturmschritt: Zahlen im
+   Laufen größer als im Stehen; mit Kalter Präzision: nie gelbe Krit-Zahlen, auch nach dem Blink; mit
+   Alles auf Krit: kleine normale, sehr große Krit-Zahlen; beide Krit-Runen im Stab → die vordere wirkt.
+4. Pulsschlag mit Lebensquell: Leben füllt sich sichtbar langsamer (Regeneration halb).
+5. Boss-Kampf: dieselben Runen; Sturmschritt im Stehen schießen → kleinere Zahlen.
+6. Silber-/Gold-Truhen: es fallen öfter Runen, auch die neuen.
+
+**Risiken / offen für Etappe 10:** Regeln-Fenster und Enzyklopädie zu den Runen (Abschnitte „was wirkt
+womit“, Begriffe), Optik der Runen, CHANGELOG-Zusammenfassung; Anzeige des Krit-Schadens mit Alles auf
+Krit; die Seite „Elemente und Zustände“ sagt noch „alles ist Feuer“ (Etappe 10). Blutmagie ist mit viel
+Leben sehr stark (4 % von 2000 Leben = 80 Angriffsschaden) – Balancing-Kandidat, sobald die Stärke-Faktoren
+gemessen werden.
