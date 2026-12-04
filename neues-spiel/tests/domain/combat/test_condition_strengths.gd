@@ -97,6 +97,7 @@ func test_the_vector_of_an_enemy_matches_its_strengths() -> void:
 	assert_eq(shown, ConditionStrengths.of_enemy(conditions, growing).get_conditions_vector())
 	assert_almost_eq(shown.z, 0.5, TOLERANCE, "der Eisblock ist halb zugewachsen")
 	assert_eq(shown.y, 1.0)
+	assert_eq(ConditionStrengths.from_conditions_vector(shown).get_conditions_vector(), shown)
 
 
 func test_the_boss_shows_rime_with_the_frost_gauge() -> void:

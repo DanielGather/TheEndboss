@@ -82,7 +82,6 @@ func _ready() -> void:
 	var total_us := 0
 	var viewport_rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport_rid, true)
-	var process_ms := 0.0
 	var sync_us := 0
 	var render_cpu_ms := 0.0
 	var render_gpu_ms := 0.0
@@ -113,7 +112,6 @@ func _ready() -> void:
 			get_viewport().get_texture().get_image().save_png(arguments[6])
 		if frame >= WARMUP_FRAMES:
 			total_us += Time.get_ticks_usec() - started
-			process_ms += Performance.get_monitor(Performance.TIME_PROCESS) * MICROSECONDS_PER_MS
 			render_cpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(viewport_rid)
 			render_gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(viewport_rid)
 	print(

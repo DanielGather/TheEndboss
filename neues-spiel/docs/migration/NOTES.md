@@ -2701,8 +2701,9 @@ bei einer Basis von 7,62–8,11 ms (+11 bis +16 %, wie in 7a). Die Grenze von 10
   Die Optik bleibt deshalb genau wie in 7a, und `element_config.tres` behält alle Werte aus 7a.
 - Die Messung schmeichelt dem Zwischenspeicher: Die Horde läuft im Messaufbau nicht, die Zustände
   bleiben gleich. Im Spiel sinkt die Kälte jedes Bild, unterkühlte Gegner setzen das Material dann
-  weiter je Bild (wie vor 7b, nur ohne doppeltes Lesen). Brand, Schock und Eingefroren ändern sich
-  selten und sparen voll.
+  weiter je Bild (wie vor 7b; die Zustände werden dabei einmal gelesen, ohne zweites Objekt). Brand,
+  Schock und Eingefroren ändern sich selten und sparen voll. Eine große Frost-Horde spart also am
+  wenigsten.
 - Die Shader der Zustände (Zucken des Schocks, Flackern des Brands am Körper) dämpft „Blitzen
   verringern“ weiter nicht; das stand nicht im Auftrag und bleibt offen.
 

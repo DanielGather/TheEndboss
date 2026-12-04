@@ -24,7 +24,11 @@ var brittle_progress: float = 0.0
 static func of_enemy(
 	conditions: EnemyConditions, freeze_grow_ms: float = 0.0
 ) -> ConditionStrengths:
-	var shown := vector_of_enemy(conditions, freeze_grow_ms)
+	return from_conditions_vector(vector_of_enemy(conditions, freeze_grow_ms))
+
+
+## Brand, Kälte, eingefroren und Schock aus einem Vektor wie `get_conditions_vector`.
+static func from_conditions_vector(shown: Vector4) -> ConditionStrengths:
 	var strengths := ConditionStrengths.new()
 	strengths.burn = shown.x
 	strengths.chill = shown.y

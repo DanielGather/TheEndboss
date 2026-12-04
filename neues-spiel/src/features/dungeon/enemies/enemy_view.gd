@@ -87,7 +87,7 @@ func sync() -> void:
 	if shown != _shown_conditions or _sprite.scale.y != _shown_scale_y:
 		_shown_conditions = shown
 		_shown_scale_y = _sprite.scale.y
-		var strengths := ConditionStrengths.of_enemy(enemy.conditions, freeze_grow_ms)
+		var strengths := ConditionStrengths.from_conditions_vector(shown)
 		var pattern_seed := float(enemy.id % SEED_CYCLE)
 		_is_condition_shown = ConditionLookMaterial.apply(
 			_sprite, condition_material, strengths, pattern_seed
