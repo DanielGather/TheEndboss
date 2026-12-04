@@ -17,6 +17,7 @@ extends Resource
 @export var support_runes: Array[SupportRuneDef] = []
 
 var _items: Dictionary[String, RuneItemDef] = {}
+var _corrupted_items: Dictionary[String, CorruptedRuneItemDef] = {}
 
 
 ## Die Fertigkeits-Rune mit dieser Kennung, oder `null`.
@@ -55,6 +56,32 @@ func get_item(item_id: String) -> RuneItemDef:
 	if _items.is_empty():
 		_build_items()
 	return _items.get(item_id)
+
+
+## Das Item einer verderbten Rune mit dieser ID (PRD Barriere/Schwarzglut/Verderben 6.6), oder
+## `null`.
+func get_corrupted_item(item_id: String) -> CorruptedRuneItemDef:
+	if _items.is_empty():
+		_build_items()
+	return _corrupted_items.get(item_id)
+
+
+## Der Stapel oder die verderbte Rune mit dieser ID, oder `null`.
+func find_item(item_id: String) -> ItemDef:
+	var rune_item := get_item(item_id)
+	return rune_item if rune_item != null else get_corrupted_item(item_id)
+
+
+## Die Form jedes Runen-Items, auch der verderbten (Item-ID -> Form).
+func get_item_shapes() -> Dictionary[String, ItemShape]:
+	if _items.is_empty():
+		_build_items()
+	var shapes: Dictionary[String, ItemShape] = {}
+	for item_id in _items:
+		shapes[item_id] = _items[item_id].get_shape()
+	for item_id in _corrupted_items:
+		shapes[item_id] = _corrupted_items[item_id].get_shape()
+	return shapes
 
 
 ## Prüft sich selbst (Regel 8): die Regeln, jede Rune, keine doppelte Kennung.
@@ -119,3 +146,6 @@ func _build_items() -> void:
 		for level in range(1, config.max_level + 1):
 			var item := RuneItemDef.create_support(rune, level, config)
 			_items[item.id] = item
+		for level in range(1, config.max_item_level + 1):
+			var corrupted := CorruptedRuneItemDef.create(rune, level, config)
+			_corrupted_items[corrupted.id] = corrupted

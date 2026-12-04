@@ -76,11 +76,15 @@ extends RefCounted
 ## ein Dokument der Version 26 beginnt ohne, seine vergebenen Knoten des Passivbaums sind frei, und
 ## es bekommt wie ein neuer Charakter den Starter-Stab mit Fertigkeits-Rune (`StaffStarter`).
 ##
+## Version 28 (PRD Barriere/Schwarzglut/Verderben 6.6): `meta_progression.corrupted_runes` (die
+## verderbten Runen als Einzelstücke) und `instance_id` in jedem Runenplatz; ein Dokument der
+## Version 27 beginnt ohne verderbte Runen, seine Runenplätze tragen gewöhnliche Runen (leer).
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 27
+const SCHEMA_VERSION: int = 28
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -624,6 +628,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"economy": meta_progression.economy.to_dict(),
 		"found_items": Array(meta_progression.found_item_ids),
 		"staff_runes": meta_progression.staff_runes.to_dict(),
+		"corrupted_runes": meta_progression.corrupted_runes.to_dict(),
 	}
 
 

@@ -17,7 +17,7 @@ func before_all() -> void:
 
 
 func test_the_schema_version_is_22() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 27)
+	assert_eq(SaveData.SCHEMA_VERSION, 28)
 
 
 func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> void:
@@ -113,7 +113,7 @@ func test_to_dict_has_exactly_the_fields_of_the_schema() -> void:
 			"storage_grid"
 		]
 	)
-	assert_eq(document["schema_version"], 27)
+	assert_eq(document["schema_version"], 28)
 
 
 func test_to_dict_writes_skills_and_account_stats() -> void:

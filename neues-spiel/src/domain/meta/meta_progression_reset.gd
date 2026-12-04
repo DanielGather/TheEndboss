@@ -5,8 +5,8 @@ extends RefCounted
 ## Verbrauchsgütern, die Relikte, die Typen der Rahmen, die Veredelung, Gold und Ausbauten gehen
 ## immer mit dem Inventar (PRD_Verbrauchsgueter_Verbannen 4.3, PRD_Sockel_Praegen 10,
 ## PRD_Rahmen_Umrandung 5, PRD Essenzen 5, PRD Gold 3.1),
-## ebenso die Runen in den Stäben und was je gefunden wurde (Enzyklopädie). Die einzige
-## Stelle mit dieser Regel; die Reset-Aktionen rufen nur diese beiden Funktionen.
+## ebenso die Runen in den Stäben, die verderbten Runen und was je gefunden wurde (Enzyklopädie).
+## Die einzige Stelle mit dieser Regel; die Reset-Aktionen rufen nur diese beiden Funktionen.
 
 
 ## „Neustart (Statistiken behalten)“.
@@ -34,4 +34,5 @@ static func _without_inventory_data(kept: MetaProgressionState) -> MetaProgressi
 		. with_item_refinements({})
 		. with_economy(EconomyState.create_empty())
 		. with_staff_runes(StaffRunes.create_empty())
+		. with_corrupted_runes(CorruptedRunes.create_empty())
 	)

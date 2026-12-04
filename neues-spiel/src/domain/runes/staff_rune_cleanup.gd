@@ -3,22 +3,29 @@ extends RefCounted
 ## Räumt beim Laden auf, was an den Runen der Stäbe nicht mehr passt (PRD Stäbe/Runen/Passivbaum
 ## 6): Runen an einer Instanz, die es nicht mehr gibt oder die kein Stab ist, Runen in Plätzen, die
 ## der Stab nicht mehr hat, und unbekannte Runen. Aussortierte Runen, die es noch gibt, kommen in
-## Taschen oder Lager; passt eine nicht hinein, geht sie verloren. Reine Funktion (Regel 5).
+## Taschen oder Lager, eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.6) mit ihrer
+## Instanz-ID ins Lager; passt eine nicht hinein, geht sie verloren. Zuletzt verschwinden die Daten
+## verderbter Runen, deren Stück es nirgends mehr gibt. Reine Funktion (Regel 5).
 
 
 ## Der Spielstand mit aufgeräumten Runen; derselbe, wenn nichts zu tun war.
 static func clean(save_data: SaveData, game_content: GameContent) -> SaveData:
 	if game_content.runes == null or game_content.staff_config == null:
 		return save_data
+	return _without_lost_corrupted_runes(_clean_staff_sets(save_data, game_content), game_content)
+
+
+static func _clean_staff_sets(save_data: SaveData, game_content: GameContent) -> SaveData:
 	var staff_runes := save_data.meta_progression.staff_runes
 	var holdings := save_data.holdings
 	var kept: Dictionary[String, StaffRuneSet] = {}
+	var returned: Array[SocketedRune] = []
 	var returned_item_ids: Array[String] = []
 	var has_changed := false
 	for instance_id in staff_runes.sets:
 		var rune_set := staff_runes.sets[instance_id]
 		var kept_set := _keep_fitting(
-			rune_set, instance_id, save_data, game_content, returned_item_ids
+			rune_set, instance_id, save_data, game_content, returned_item_ids, returned
 		)
 		if kept_set != rune_set:
 			has_changed = true
@@ -27,19 +34,55 @@ static func clean(save_data: SaveData, game_content: GameContent) -> SaveData:
 		return save_data
 	for item_id in returned_item_ids:
 		holdings = holdings.with_material_added(item_id, 1, game_content).holdings
+	for socketed in returned:
+		if not socketed.is_corrupted():
+			holdings = (
+				holdings.with_material_added(socketed.get_item_id(), 1, game_content).holdings
+			)
+			continue
+		var addition := holdings.add_equipment_to_storage(
+			socketed.get_item_id(), socketed.instance_id, ErrorCodes.GRID_NO_SPACE, "", game_content
+		)
+		if addition.is_ok:
+			holdings = (addition as HoldingsAddition).holdings
 	return save_data.with_holdings(holdings).with_meta_progression(
 		save_data.meta_progression.with_staff_runes(StaffRunes.create(kept))
 	)
 
 
+## Ohne die Daten verderbter Runen, deren Stück weder in einem Container noch in einem Runenplatz
+## liegt; derselbe Spielstand, wenn es keine solchen gibt. Der Zähler bleibt.
+static func _without_lost_corrupted_runes(
+	save_data: SaveData, game_content: GameContent
+) -> SaveData:
+	var store := save_data.meta_progression.corrupted_runes
+	var present: Dictionary[String, bool] = {}
+	for grid_entry in save_data.get_all_grid_entries():
+		if game_content.get_item(grid_entry.item_id) is CorruptedRuneItemDef:
+			present[grid_entry.instance_id] = true
+	var staff_runes := save_data.meta_progression.staff_runes
+	for staff_id in staff_runes.sets:
+		for socketed: SocketedRune in staff_runes.sets[staff_id].supports.values():
+			present[socketed.instance_id] = true
+	var cleaned := store
+	for instance_id in store.runes:
+		if not present.has(instance_id):
+			cleaned = cleaned.without_rune(instance_id)
+	if cleaned == store:
+		return save_data
+	return save_data.with_meta_progression(save_data.meta_progression.with_corrupted_runes(cleaned))
+
+
 ## Was von diesem Satz am Stab bleibt; dasselbe Objekt, wenn alles passt. Was nicht bleibt und
-## noch eine bekannte Rune ist, steht danach in `returned_item_ids`.
+## noch eine bekannte Rune ist, steht danach in `returned_item_ids` (Fertigkeits-Rune) bzw.
+## `returned` (Unterstützungs-Runen).
 static func _keep_fitting(
 	rune_set: StaffRuneSet,
 	instance_id: String,
 	save_data: SaveData,
 	game_content: GameContent,
-	returned_item_ids: Array[String]
+	returned_item_ids: Array[String],
+	returned: Array[SocketedRune]
 ) -> StaffRuneSet:
 	var catalog := game_content.runes
 	var staff_entry := save_data.holdings.find_entry(instance_id)
@@ -64,13 +107,10 @@ static func _keep_fitting(
 			returned_item_ids.append(RuneItemDef.skill_item_id(rune_set.skill_rune_id))
 	for slot_index in rune_set.get_occupied_slots():
 		var socketed := rune_set.get_support(slot_index)
-		var is_known := (
-			catalog.get_support_rune(socketed.rune_id) != null
-			and socketed.level <= catalog.config.max_level
-		)
+		var is_known := game_content.get_item(socketed.get_item_id()) != null
 		if staff != null and slot_index < slot_count and is_known:
 			continue
 		kept_set = kept_set.without_support(slot_index)
 		if is_known:
-			returned_item_ids.append(RuneItemDef.support_item_id(socketed.rune_id, socketed.level))
+			returned.append(socketed)
 	return kept_set

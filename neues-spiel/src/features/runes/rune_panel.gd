@@ -142,7 +142,14 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	_trait_label.add_theme_color_override(&"font_color", staff.accent_color)
 
 	var loadout := (
-		StaffLoadout.build(staff, quality, rune_set, game_content, staff_entry.instance_id)
+		StaffLoadout.build(
+			staff,
+			quality,
+			rune_set,
+			game_content,
+			staff_entry.instance_id,
+			GameState.get_corrupted_runes()
+		)
 		as StaffLoadout
 	)
 	var skill_item := game_content.runes.get_item(RuneItemDef.skill_item_id(rune_set.skill_rune_id))

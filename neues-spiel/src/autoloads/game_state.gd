@@ -635,6 +635,7 @@ func destroy_item(instance_id: String) -> Outcome:
 					. with_relics(relics)
 					. without_refinements_of([instance_id])
 					. with_economy(save_data.meta_progression.economy.without_bag(instance_id))
+					. with_corrupted_runes(get_corrupted_runes().without_rune(instance_id))
 				)
 			)
 		)
@@ -890,6 +891,40 @@ func dismantle_rune(rune_item_id: String) -> Outcome:
 	return plan
 
 
+## Ob sich diese verderbte Rune (Instanz-ID im Besitz) zu Schwarzglut zerlegen lässt
+## (`RuneDismantle.plan_dismantle_corrupted`).
+func check_corrupted_rune_dismantle(rune_instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneDismantle.plan_dismantle_corrupted(
+		save_data.holdings, get_corrupted_runes(), rune_instance_id, game_content
+	)
+
+
+## Zerlegt eine verderbte Rune aus dem Besitz zu Schwarzglut; ihre Daten verschwinden mit ihr (PRD
+## Barriere/Schwarzglut/Verderben 5.1, 6.6). Erfolg: der `RuneDismantlePlan`.
+func dismantle_corrupted_rune(rune_instance_id: String) -> Outcome:
+	var plan := check_corrupted_rune_dismantle(rune_instance_id)
+	if not plan.is_ok:
+		return plan
+	var dismantle_plan := plan as RuneDismantlePlan
+	_replace_save_data(
+		save_data.with_holdings(dismantle_plan.holdings_after).with_meta_progression(
+			save_data.meta_progression.with_corrupted_runes(dismantle_plan.corrupted_runes_after)
+		)
+	)
+	_request_save()
+	return plan
+
+
+## Die verderbten Runen im Lager und in den Stäben (ohne Spiel keine).
+func get_corrupted_runes() -> CorruptedRunes:
+	if not has_game():
+		return CorruptedRunes.create_empty()
+	return save_data.meta_progression.corrupted_runes
+
+
 ## Die Runen in den Stäben (ohne Spiel keine).
 func get_staff_runes() -> StaffRunes:
 	if not has_game():
@@ -932,6 +967,56 @@ func swap_rune(staff_instance_id: String, rune_item_id: String, slot_index: int)
 			save_data.item_qualities,
 			staff_instance_id,
 			rune_item_id,
+			slot_index,
+			game_content
+		)
+	)
+
+
+## Ob sich diese verderbte Rune (Instanz-ID im Besitz) in diesen Platz des Stabs einsetzen lässt
+## (`RuneSocketing.plan_insert_corrupted`).
+func check_insert_corrupted_rune(
+	staff_instance_id: String, rune_instance_id: String, slot_index: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneSocketing.plan_insert_corrupted(
+		save_data.holdings,
+		save_data.meta_progression.staff_runes,
+		get_corrupted_runes(),
+		save_data.item_qualities,
+		staff_instance_id,
+		rune_instance_id,
+		slot_index,
+		game_content
+	)
+
+
+## Setzt eine verderbte Rune aus dem Besitz in den Platz des Stabs; sie behält ihre Instanz-ID.
+func insert_corrupted_rune(
+	staff_instance_id: String, rune_instance_id: String, slot_index: int
+) -> Outcome:
+	return _commit_rune_plan(
+		check_insert_corrupted_rune(staff_instance_id, rune_instance_id, slot_index)
+	)
+
+
+## Wie `swap_rune`, aber mit einer verderbten Rune aus dem Besitz.
+func swap_corrupted_rune(
+	staff_instance_id: String, rune_instance_id: String, slot_index: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_rune_plan(
+		RuneSocketing.plan_swap_corrupted(
+			save_data.holdings,
+			save_data.meta_progression.staff_runes,
+			get_corrupted_runes(),
+			save_data.item_qualities,
+			staff_instance_id,
+			rune_instance_id,
 			slot_index,
 			game_content
 		)
@@ -1613,7 +1698,8 @@ func get_staff_loadout() -> Outcome:
 		save_data.holdings,
 		save_data.meta_progression.staff_runes,
 		save_data.item_qualities,
-		game_content
+		game_content,
+		save_data.meta_progression.corrupted_runes
 	)
 
 

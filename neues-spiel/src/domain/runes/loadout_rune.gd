@@ -19,6 +19,9 @@ var level_derivation: RuneLevel
 var is_active: bool
 ## Wirkt sie nicht, weil eine Wechsel-Rune in einem vorderen Platz das Element schon wechselt?
 var is_overridden: bool = false
+## Die verderbte Rune mit ihrem Bonus (PRD Barriere/Schwarzglut/Verderben 6.6); `null` bei einer
+## gewöhnlichen Rune. Die Boni wirken erst ab Etappe 7.
+var corrupted: CorruptedRune = null
 
 
 static func create(
@@ -26,7 +29,8 @@ static func create(
 	slot: int,
 	rune_level: RuneLevel,
 	fits: bool,
-	overridden: bool = false
+	overridden: bool = false,
+	corrupted_rune: CorruptedRune = null
 ) -> LoadoutRune:
 	var loadout_rune := LoadoutRune.new()
 	loadout_rune.rune = support_rune
@@ -36,4 +40,5 @@ static func create(
 	loadout_rune.level_derivation = rune_level
 	loadout_rune.is_active = fits and not overridden
 	loadout_rune.is_overridden = overridden
+	loadout_rune.corrupted = corrupted_rune
 	return loadout_rune

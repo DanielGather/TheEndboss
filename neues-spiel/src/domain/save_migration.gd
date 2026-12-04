@@ -61,6 +61,8 @@ const _VERSION_WITH_FOUND_ITEMS: int = 25
 const _VERSION_WITH_FULL_TALENT_TREE: int = 26
 ## Die Version, auf die Dokumente der Version 26 gehoben werden (Stäbe, Runen, neuer Passivbaum).
 const _VERSION_WITH_STAFF_RUNES: int = 27
+## Die Version, auf die Dokumente der Version 27 gehoben werden (verderbte Runen).
+const _VERSION_WITH_CORRUPTED_RUNES: int = 28
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -126,7 +128,36 @@ static func upgrade(raw_data: Variant) -> Variant:
 		document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FULL_TALENT_TREE
 	while _read_version(document) == _VERSION_WITH_STAFF_RUNES - 1:
 		_upgrade_to_staff_runes(document)
+	while _read_version(document) == _VERSION_WITH_CORRUPTED_RUNES - 1:
+		_upgrade_to_corrupted_runes(document)
 	return document
+
+
+## Version 27 → 28 (PRD Barriere/Schwarzglut/Verderben 6.6): noch keine verderbten Runen; jeder
+## Runenplatz trägt eine gewöhnliche Rune (`instance_id` leer). Schon vorhandene Felder bleiben, die
+## Stufe ist idempotent.
+static func _upgrade_to_corrupted_runes(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		if not (meta as Dictionary).has("corrupted_runes"):
+			meta["corrupted_runes"] = CorruptedRunes.create_empty().to_dict()
+		var staff_runes: Variant = (meta as Dictionary).get("staff_runes")
+		if typeof(staff_runes) == TYPE_DICTIONARY:
+			for rune_set: Variant in (staff_runes as Dictionary).values():
+				_add_empty_instance_ids(rune_set)
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_CORRUPTED_RUNES
+
+
+## Jeder Runenplatz dieses Satzes ohne `instance_id` bekommt eine leere.
+static func _add_empty_instance_ids(rune_set: Variant) -> void:
+	if typeof(rune_set) != TYPE_DICTIONARY:
+		return
+	var supports: Variant = (rune_set as Dictionary).get("supports")
+	if typeof(supports) != TYPE_ARRAY:
+		return
+	for support: Variant in supports:
+		if typeof(support) == TYPE_DICTIONARY and not (support as Dictionary).has("instance_id"):
+			support["instance_id"] = ""
 
 
 ## Version 26 → 27 (PRD Stäbe/Runen/Passivbaum 6): noch keine Runen in Stäben; den Starter-Stab

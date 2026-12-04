@@ -33,6 +33,9 @@ extends Resource
 @export var support_item_name_format: String = "{name} (Stufe {level})"
 ## Name einer Fertigkeits-Rune als Item. Platzhalter: {name}.
 @export var skill_item_name_format: String = "Fertigkeits-Rune {name}"
+## Name einer verderbten Rune als Item (PRD Barriere/Schwarzglut/Verderben 6.6). Platzhalter:
+## {name}, {level}.
+@export var corrupted_item_name_format: String = "Verderbte Rune: {name} (Stufe {level})"
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -65,6 +68,11 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_template_problems(
 			"skill_item_name_format", skill_item_name_format, ["name"]
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"corrupted_item_name_format", corrupted_item_name_format, ["name", "level"]
 		)
 	)
 	return problems

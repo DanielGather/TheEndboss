@@ -347,7 +347,13 @@ func test_staff_runes_survive_the_document() -> void:
 
 	assert_eq(
 		document,
-		{STAFF_ID: {"skill": "fireball", "supports": [{"slot": 1, "rune": "pierce", "level": 2}]}}
+		{
+			STAFF_ID:
+			{
+				"skill": "fireball",
+				"supports": [{"slot": 1, "rune": "pierce", "level": 2, "instance_id": ""}]
+			}
+		}
 	)
 	assert_eq(read.get_set(STAFF_ID).skill_rune_id, &"fireball")
 	assert_eq(read.get_set(STAFF_ID).get_support(1).level, 2)

@@ -58,6 +58,12 @@ const RUNE_DISMANTLE_NO_SPACE: String = "RUNE_DISMANTLE_NO_SPACE"
 const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.
 const SAVE_INVALID_STAFF_RUNES: String = "SAVE_INVALID_STAFF_RUNES"
+## Die verderbten Runen im Spielstand haben nicht die erwartete Form (PRD
+## Barriere/Schwarzglut/Verderben 6.6).
+const SAVE_INVALID_CORRUPTED_RUNES: String = "SAVE_INVALID_CORRUPTED_RUNES"
+## Eine verderbte Rune im Lager oder in einem Runenplatz passt nicht zu ihren Daten (keine, andere
+## Rune oder Stufe, an zwei Stellen, Instanz-ID nie vergeben).
+const SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE: String = "SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE"
 const TRANSFER_SAME_CONTAINER: String = "TRANSFER_SAME_CONTAINER"
 const STACK_MERGE_INVALID: String = "STACK_MERGE_INVALID"
 const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"

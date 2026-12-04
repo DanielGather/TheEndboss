@@ -15,8 +15,8 @@ static func find_problems(content: GameContent) -> Array[String]:
 	return problems
 
 
-## Stab und Runen einer Referenzfigur: Der Stab ist ein Stab, jede Rune gibt es auf ihrer Stufe,
-## und es sind nicht mehr Runen als Plätze.
+## Stab und Runen einer Referenzfigur: Der Stab ist ein Stab, jede Rune gibt es auf ihrer Stufe
+## (bis `RuneConfig.max_item_level`, eine überladene Rune), und es sind nicht mehr Runen als Plätze.
 static func _find_figure_problems(
 	figure: ReferenceCharacterDef, content: GameContent
 ) -> Array[String]:
@@ -53,7 +53,7 @@ static func _find_figure_problems(
 			continue
 		if content.runes.get_support_rune(rune.rune_id) == null:
 			problems.append('%s: Rune "%s" gibt es nicht.' % [prefix, rune.rune_id])
-		elif rune.level > content.runes.config.max_level:
+		elif rune.level > content.runes.config.max_item_level:
 			problems.append(
 				'%s: Rune "%s" gibt es nicht auf Stufe %d.' % [prefix, rune.rune_id, rune.level]
 			)

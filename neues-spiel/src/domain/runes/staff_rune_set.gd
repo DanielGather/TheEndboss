@@ -64,11 +64,22 @@ func to_dict() -> Dictionary:
 	var support_list: Array = []
 	for slot_index in get_occupied_slots():
 		var rune := supports[slot_index]
-		support_list.append({"slot": slot_index, "rune": String(rune.rune_id), "level": rune.level})
+		(
+			support_list
+			. append(
+				{
+					"slot": slot_index,
+					"rune": String(rune.rune_id),
+					"level": rune.level,
+					"instance_id": rune.instance_id,
+				}
+			)
+		)
 	return {"skill": String(skill_rune_id), "supports": support_list}
 
 
-## Das Gegenstück zu `to_dict`; `null`, wenn die Form nicht passt (Zahlen aus JSON sind `float`).
+## Das Gegenstück zu `to_dict`; `null`, wenn die Form nicht passt (Zahlen aus JSON sind `float`;
+## `instance_id` gibt es seit Schema 28, leer bei einer gewöhnlichen Rune).
 static func from_dict(raw: Variant) -> StaffRuneSet:
 	if typeof(raw) != TYPE_DICTIONARY:
 		return null
@@ -86,13 +97,18 @@ static func from_dict(raw: Variant) -> StaffRuneSet:
 		var slot_index: Variant = support.get("slot")
 		var level: Variant = support.get("level")
 		var rune_id: Variant = support.get("rune")
+		var instance_id: Variant = support.get("instance_id")
 		if not _is_whole(slot_index) or not _is_whole(level) or typeof(rune_id) != TYPE_STRING:
+			return null
+		if typeof(instance_id) != TYPE_STRING:
 			return null
 		if int(slot_index) < 0 or int(level) < 1 or (rune_id as String).is_empty():
 			return null
 		if support_runes.has(int(slot_index)):
 			return null
-		support_runes[int(slot_index)] = SocketedRune.create(StringName(rune_id), int(level))
+		support_runes[int(slot_index)] = SocketedRune.create(
+			StringName(rune_id), int(level), instance_id
+		)
 	return create(StringName(document["skill"]), support_runes)
 
 

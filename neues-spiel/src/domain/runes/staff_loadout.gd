@@ -39,11 +39,13 @@ func _init() -> void:
 
 ## Der Aufbau aus dem Stab im aktiven Raster des Besitzes. Fehlschlag: RUN_NO_STAFF (dort liegt
 ## kein Stab) oder RUN_NO_SKILL_RUNE (in ihm steckt keine bekannte Fertigkeits-Rune).
+## `corrupted_runes` liefert die Daten verderbter Runen (`null` = keine).
 static func from_active_grid(
 	holdings: ItemHoldings,
 	staff_runes: StaffRunes,
 	item_qualities: Dictionary[String, int],
-	game_content: GameContent
+	game_content: GameContent,
+	corrupted_runes: CorruptedRunes = null
 ) -> Outcome:
 	var staff_entry := StaffRules.find_active_staff_entry(holdings, game_content)
 	if staff_entry == null:
@@ -53,7 +55,8 @@ static func from_active_grid(
 		ItemQuality.get_tier(item_qualities, staff_entry.instance_id),
 		staff_runes.get_set(staff_entry.instance_id),
 		game_content,
-		staff_entry.instance_id
+		staff_entry.instance_id,
+		corrupted_runes
 	)
 	if outcome.is_ok:
 		(outcome as StaffLoadout).staff_instance_id = staff_entry.instance_id
@@ -62,13 +65,14 @@ static func from_active_grid(
 
 ## Der Aufbau dieses Stabs mit diesen Runen (ohne Spielstand, z. B. für eine Referenzfigur).
 ## Fehlschlag: RUN_NO_SKILL_RUNE. `instance_id` nennt die Instanz eines Stabs, der seine Plätze
-## würfelt.
+## würfelt; `corrupted_runes` liefert die Daten verderbter Runen (`null` = keine).
 static func build(
 	staff_def: StaffItemDef,
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
 	game_content: GameContent,
-	instance_id: String = ""
+	instance_id: String = "",
+	corrupted_runes: CorruptedRunes = null
 ) -> Outcome:
 	var catalog := game_content.runes
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id) if catalog != null else null
@@ -97,7 +101,12 @@ static func build(
 		)
 		if fits and conversion != null and not is_overridden:
 			loadout.converted_element = conversion.element
-		loadout.runes.append(LoadoutRune.create(rune, slot_index, rune_level, fits, is_overridden))
+		var corrupted: CorruptedRune = null
+		if corrupted_runes != null and socketed.is_corrupted():
+			corrupted = corrupted_runes.get_rune(socketed.instance_id)
+		loadout.runes.append(
+			LoadoutRune.create(rune, slot_index, rune_level, fits, is_overridden, corrupted)
+		)
 	loadout._collect_effects()
 	return loadout
 

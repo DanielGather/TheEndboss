@@ -4693,3 +4693,122 @@ erwarteten (`test_upgrade_limits`, `test_ability_stats_projectiles`, `test_staff
   im Dungeon).
 - Stufe 5 und 6 und Runen der Stufe 4 als Item sind im Spiel noch nicht erreichbar (Überladen, Leitrune,
   Aderlass kommen in Etappe 6 und 8); nur die Werte und Tests sind fertig.
+
+### Etappe 5: Einzelstücke – CorruptedRune, Lager, SocketedRune.instance_id, Spielstand 28 (04.12.2026)
+
+**Fertig:**
+
+- `CorruptedRune` (`src/domain/runes/`, unveränderlich, `create(...)` gibt bei leerer Instanz-ID,
+  leerer Rune oder Stufe unter 1 `null`): Instanz-ID, Rune, Stufe, Zusatzbonus (`bonus_id`, leer bei
+  Überladen, Umformung, „Nichts“) und das gewürfelte Element des Bonus (`bonus_element`, für
+  „Elementgeprägt“; im Spielstand als Name `"fire"`/`"none"`).
+- `CorruptedRunes` (Muster `RelicHoldings`): alle Stücke unter ihrer Instanz-ID
+  (`corrupted-rune-N`) mit Zähler `next_rune_number`; die Daten bleiben gleich, egal ob das Stück im
+  Lager oder in einem Runenplatz liegt, und verschwinden erst mit dem Stück. Steht in der
+  `MetaProgressionState` (`corrupted_runes`, auch in `_copy`), beide Resets leeren sie mit dem
+  Inventar.
+- **Item im Lager:** `CorruptedRuneItemDef` (`src/config/runes/`, erbt von `ItemDef`, nicht
+  stapelbar, ein Feld) je Unterstützungs-Rune und Stufe 1 bis `max_item_level` (4), Item-ID
+  `corrupted_rune_<rune>_<stufe>`, Name aus `RuneConfig.corrupted_item_name_format`
+  („Verderbte Rune: Durchbohren (Stufe 4)“), Bild der Rune (Stufe 4 zeigt das Bild der Stufe 3),
+  Farbe der Rune. `RuneCatalog.get_corrupted_item`/`find_item`/`get_item_shapes`; `GameContent`
+  findet sie über `runes.find_item` (`game_content.gd` 986 → 985 Zeilen). `get_item_ids()` bleibt
+  ohne sie (Debug-Item-Geber, Runenwahl, Bilder-Test zählen nur die Stapel).
+- `SocketedRune.instance_id` (leer = gewöhnliche Rune), `is_corrupted()`, `get_item_id()`;
+  `StaffRuneSet` schreibt und verlangt `instance_id` je Platz. `LoadoutRune.corrupted` trägt das
+  Stück samt Bonus; `StaffLoadout.build`/`from_active_grid` bekommen `CorruptedRunes` als letzten,
+  freiwilligen Parameter (GameState und Runen-Fenster geben sie mit). Die Stufe eines Stücks läuft
+  durch dieselbe Herleitung (Stufe 4 im Lehrmeister-Stab wirkt als 5, Test).
+- **Einsetzen, Herausnehmen, Tauschen:** `RuneSocketing.plan_insert_corrupted` und
+  `plan_swap_corrupted` (gemeinsame Prüfung der Plätze in `_plan_support`); `plan_remove` legt ein
+  Stück mit seiner Instanz-ID ins Lager (`add_equipment_to_storage`), sonst wie bisher den Stapel.
+  Dieselben Fehlercodes; verderbte und gewöhnliche Runen derselben Art zählen zusammen
+  (`RUNE_DUPLICATE_SUPPORT`, im Stab der Resonanz zwei Exemplare erlaubt). `GameState`:
+  `get_corrupted_runes`, `check_insert_corrupted_rune`/`insert_corrupted_rune`,
+  `swap_corrupted_rune`; `remove_rune` unverändert.
+- **Zerlegen verderbter Runen:** `RuneDismantle.plan_dismantle_corrupted` (Stück aus dem Besitz,
+  dieselbe Mindeststufe 3, dieselben Codes), der Plan trägt `corrupted_runes_after`;
+  `GameState.check_corrupted_rune_dismantle`/`dismantle_corrupted_rune`.
+- **Zerstören:** `ItemDestruction` lässt ein Stück immer zu, `GameState.destroy_item` vergisst seine
+  Daten.
+- **Spielstand Schema 28:** `meta_progression.corrupted_runes` (`{"runes": {…}, "next_rune_number"}`)
+  und `instance_id` in jedem Runenplatz. Migration 27 → 28: leerer Block, jeder Platz bekommt
+  `instance_id: ""`; idempotent, sonst ändert sich nichts. Leser: `SAVE_INVALID_CORRUPTED_RUNES`
+  (Form) bzw. `SAVE_INVALID_STAFF_RUNES` (Platz ohne Text-ID). Prüfung gegen den Inhalt
+  (`SaveContentCheck._check_corrupted_runes`, `SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE`): jedes Stück im
+  Container und jede verderbte Rune im Platz hat Daten mit derselben Rune und Stufe, kein Stück liegt
+  an zwei Stellen, die Nummer ist vergeben.
+- **Aufräumen beim Laden (`StaffRuneCleanup`):** gesteckte Runen gelten als bekannt, wenn es ihr Item
+  gibt – gewöhnliche bis `max_level` (3), verderbte bis `max_item_level` (4). Ein Stück aus einem
+  verschwundenen Stab kommt mit seiner Instanz-ID ins Lager; Daten ohne Stück (nirgends im Besitz,
+  in keinem Platz) werden entfernt, der Zähler bleibt. `RuneContentCheck`: Referenzfiguren dürfen
+  Runen bis `max_item_level` tragen.
+- `dungeon_world.gd` (958) und `boss_arena.gd` (959) unverändert; keine Szene, keine `.tres`
+  geändert (der Name des Items steht als Standardwert im Skript wie die übrigen Namensformate).
+- Tests: `test_corrupted_runes.gd` (7: Daten, ungültige Werte, Zähler, Entfernen, JSON-Rundweg,
+  kaputte Dokumente), `test_corrupted_rune_items.gd` (9: Items je Rune und Stufe 1–4, Name, Bild auch
+  auf Stufe 4, ein Feld/nicht stapelbar, Inhalt und Formen, `get_item_ids` ohne sie, Lager ja/aktives
+  Raster nein, Namensformat, Referenzfigur bis Stufe 4), `test_corrupted_rune_socketing.gd` (8:
+  Einsetzen mit Instanz-ID, Herausnehmen mit derselben ID, kein Platz, Tausch in beide Richtungen,
+  unbekanntes Stück/Fertigkeits-Platz/unbekannter Stab, Resonanz, Aufbau mit Stück und Lehrmeister,
+  **Stabwechsel**: das Stück bleibt in seinem Stab, der andere Stab hat es nicht),
+  `test_save_corrupted_runes.gd` (15: Schema 28, **alter Spielstand der Version 27 lädt unverändert**
+  (Rundweg über JSON, idempotent), Rundweg mit Stück im Lager und im Stab, Leser- und Inhaltsfehler,
+  Stück aus verschwundenem Stab mit und ohne Platz, Daten ohne Stück, `_copy` behält die Stücke,
+  Resets), `test_game_state_corrupted_runes.gd` (6: Einsetzen/Herausnehmen speichert, Tauschen,
+  Zerlegen, zu niedrige Stufe, Zerlegen nur aus dem Besitz, Zerstören). Angepasst: Spielstand-Tests
+  mit Schema 27 bzw. handgebauten Meta-Blöcken (`test_save_data`, `test_staff_starter`,
+  `test_save_meta_progression`, `test_save_loot_pity`, `test_save_first_iron`) und das Dokument in
+  `test_rune_socketing`.
+- Tests vor dem Code geschrieben; einen eigenen roten Lauf vorher gab es nicht (die fehlenden Klassen
+  hätten nur Parse-Fehler gebracht). Volle Testsuite (`tools/check.ps1`): 10303 Tests, 10297 grün,
+  4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`, Werte unverändert 1378/1490 und
+  0,171); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `CorruptedRunes` statt eines Feldes direkt im `SaveData`: steht wie die Relikte in der
+  Meta-Progression (`SaveData` ist an der gdlint-Grenze), Schlüssel `meta_progression.corrupted_runes`.
+- `SocketedRune` behält neben `instance_id` auch Rune und Stufe (Kopie der Daten des Stücks): So
+  bleiben Herleitung der Stufe, Kopien-Zählung (Resonanz) und alle Leser ohne Nachschlagen gleich;
+  `SaveContentCheck` prüft, dass beides zusammenpasst.
+- Der Bonus-Teil des Namens („… – <Bonus>“) und der eigene Rahmen kommen mit den Boni (Etappe 6/7)
+  bzw. dem Fenster (Etappe 9); heute heißt ein Stück „Verderbte Rune: <Name> (Stufe X)“.
+- `RUNE_MERGE_CORRUPTED`/`RUNE_ALREADY_CORRUPTED` bleiben in Etappe 6. Verschmelzen kann ein Stück
+  schon heute nicht (es ist kein Stapel, `RUNE_MERGE_NOT_POSSIBLE`).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Wo ein Stück liegen darf:** Kategorie Material wie die Runen-Stapel – Lager und Taschen, die
+  Material annehmen, nie das aktive Raster. Neue Stücke und herausgenommene kommen immer ins Lager
+  (nicht in Taschen), wie Relikte.
+- **Zerlegen eines verderbten Stücks** folgt derselben Regel wie ein Stapel: ab Stufe 3, gibt 1
+  Schwarzglut. Ein Stück der Stufe 1 oder 2 lässt sich stattdessen **zerstören** (`ItemDestruction`
+  lässt Stücke immer zu), damit es nicht ewig im Lager liegt.
+- **Verkaufen** lässt sich ein Stück nicht (`ItemSale` nimmt nur Ausrüstung; unverändert gelassen) –
+  ein verderbtes Stück wäre für den Händlerpreis zu schade.
+- **Ein Stück aus einem verschwundenen Stab ohne Platz im Lager geht verloren** (wie gewöhnliche
+  Runen bisher), mit seinen Daten; das passiert nur, wenn sich der Inhalt ändert.
+- **Daten ohne Stück** lehnt das Laden nicht ab, sondern räumt sie still auf: Eine Lücke in der
+  Buchhaltung soll nie einen Spielstand unladbar machen. Ein Stück **ohne** Daten (nur durch
+  Bearbeiten der Datei möglich) lehnt das Laden ab.
+
+**Erwartete Simulationswerte:** unverändert (Referenzfiguren und Simulationen kennen keine verderbten
+Runen; `StaffLoadout.build` ohne `CorruptedRunes` rechnet wie vorher).
+
+**Prüfpunkte im Spiel:**
+
+- **Im Spiel ist nichts Neues zu sehen:** Verderbte Runen entstehen erst mit dem Verderben (Etappe 6),
+  ihr Fenster und Rahmen kommen in Etappe 9, ein Dev-Knopf in Etappe 10.
+- **Spielstand:** Das Spiel mit dem vorhandenen Spielstand starten. Es lädt ohne Fehler (Schema 27 →
+  28), alle Stäbe tragen ihre Runen wie vorher, Runen einsetzen/herausnehmen/tauschen im
+  Runen-Fenster geht wie bisher, Speichern und neu Laden ebenso.
+
+**Risiken für die nächsten Etappen:**
+
+- Die Runenwahl (`rune_picker.gd`, `_find_current_rune`) und das Runen-Fenster (`rune_panel.gd`,
+  Plätze) suchen das Item einer gesteckten Rune noch über `RuneItemDef.support_item_id`: Ein Stück
+  der Stufe 4 hätte dort kein Item (leerer Platz bzw. Fehler im Tooltip), eines der Stufe 1–3 zeigt
+  das Bild des Stapels. Das Fenster sieht verderbte Runen im Lager auch noch nicht. Spätestens mit dem
+  Überladen (Etappe 6) bzw. dem Fenster (Etappe 9) auf `SocketedRune.get_item_id()` und
+  `RuneCatalog.find_item` umstellen.
