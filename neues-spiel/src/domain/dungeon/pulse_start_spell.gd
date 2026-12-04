@@ -31,6 +31,10 @@ func get_ability_def(abilities: DungeonAbilitiesConfig) -> AbilityDef:
 	return abilities.pulse
 
 
+func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
+	return AbilityInfo.from_pulse(stats, get_cooldown(), get_radius(stats))
+
+
 ## Der Radius mit diesen Werten: der der Config mal Wirkungsbereich und Flächen-Zuschlägen.
 func get_radius(stats: EffectiveAbilityStats) -> float:
 	return _config.base_radius_px * stats.area_factor

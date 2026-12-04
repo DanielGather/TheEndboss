@@ -20,6 +20,10 @@ extends Resource
 @export var ember_quake: AbilityDisplay
 ## Der Weltenbrand.
 @export var world_blaze: AbilityDisplay
+## Der Kettenblitz (Start-Zauber, PRD Kettenblitz/Pulsschlag 5.1).
+@export var chain_lightning: AbilityDisplay
+## Der Pulsschlag (Start-Zauber, PRD Kettenblitz/Pulsschlag 5.2).
+@export var pulse: AbilityDisplay
 
 @export_group("Begriffe")
 ## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
@@ -61,6 +65,8 @@ extends Resource
 ## Explosion beim Einschlag (Feuerball); Platzhalter `{radius}` und `{percent}` (Schaden relativ
 ## zum Treffer).
 @export var explosion_format: String = "Explosionsradius {radius}, {percent} % Schaden"
+## Sprünge zu weiteren Gegnern (Kettenblitz); Platzhalter `{count}`.
+@export var jumps_format: String = "Springt zu {count} weiteren Gegnern"
 ## Meteore je Schwung (Meteorschauer); Platzhalter `{count}`.
 @export var strikes_format: String = "Meteore je Schauer {count}"
 ## Schaden der Welle je Einschlag (Glutbeben); Platzhalter `{damage}`.
@@ -87,6 +93,8 @@ func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 		DungeonAbility.Id.FIRESTORM: firestorm,
 		DungeonAbility.Id.EMBER_QUAKE: ember_quake,
 		DungeonAbility.Id.WORLD_BLAZE: world_blaze,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning,
+		DungeonAbility.Id.PULSE: pulse,
 	}
 	return displays.get(ability_id, meteor_shower)
 
@@ -141,6 +149,8 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 		lines.append(projectiles_format.format({"count": str(info.projectile_count)}))
 	if info.pierce_hit_limit > 0:
 		lines.append(pierce_format.format({"hits": str(info.pierce_hit_limit)}))
+	if info.jump_count > 0:
+		lines.append(jumps_format.format({"count": str(info.jump_count)}))
 	if info.radius_px > 0.0:
 		lines.append(format_radius(info))
 	if info.vulnerability_percent > 0.0:
@@ -182,6 +192,8 @@ func validate() -> Array[String]:
 		"firestorm": firestorm,
 		"ember_quake": ember_quake,
 		"world_blaze": world_blaze,
+		"chain_lightning": chain_lightning,
+		"pulse": pulse,
 	}
 	for display_name in displays:
 		var display := displays[display_name]
@@ -204,6 +216,7 @@ func validate() -> Array[String]:
 		"range_format": PackedStringArray(["range"]),
 		"projectiles_format": PackedStringArray(["count"]),
 		"pierce_format": PackedStringArray(["hits"]),
+		"jumps_format": PackedStringArray(["count"]),
 		"explosion_format": PackedStringArray(["radius", "percent"]),
 		"strikes_format": PackedStringArray(["count"]),
 		"ring_damage_format": PackedStringArray(["damage"]),

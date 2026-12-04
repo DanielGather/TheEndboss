@@ -1,9 +1,9 @@
 class_name AbilityBar
 extends HBoxContainer
 ## Die Fähigkeitenleiste unten im Boss-Kampf: je Platz der `AbilityBarConfig` ein `AbilitySlot`
-## (Symbol und Taste), von links nach rechts. Heute liegen Feuerball (`fire`) und Blink (`blink`)
-## darauf; Rechtsklick (`ability_secondary`) und 1, 2, 3 (`ability_1` bis `ability_3`) sind frei und
-## für spätere Fähigkeiten vorbereitet.
+## (Symbol und Taste), von links nach rechts. Heute liegen der Start-Zauber (`fire`, mit dem Bild
+## des Zaubers) und Blink (`blink`) darauf; Rechtsklick (`ability_secondary`) und 1, 2, 3
+## (`ability_1` bis `ability_3`) sind frei und für spätere Fähigkeiten vorbereitet.
 ##
 ## Ein Baustein: Er kennt weder den `GameState` noch die Arena. Die Arena gibt ihm je Frame die
 ## Abklingzeit jeder Fähigkeit (`show_cooldown`); eine Fähigkeit ohne Platz wird übergangen. Er
@@ -38,6 +38,15 @@ func find_slot(ability: AbilityBarSlotDef.Ability) -> AbilitySlot:
 		if slot.get_slot_def().ability == ability:
 			return slot
 	return null
+
+
+## Zeigt auf dem Platz des Start-Zaubers das Bild dieses Zaubers und seine Abklingzeit.
+func show_start_spell(ability_id: DungeonAbility.Id, cooldown: AbilityCooldown) -> void:
+	var slot := find_slot(AbilityBarSlotDef.Ability.START_SPELL)
+	if slot == null:
+		return
+	slot.show_icon(config.start_spell_icons.get(ability_id))
+	slot.show_cooldown(cooldown.get_progress(), cooldown.get_remaining_ms())
 
 
 ## Zeigt die Abklingzeit dieser Fähigkeit auf ihrem Platz. Hat sie keinen, geschieht nichts.

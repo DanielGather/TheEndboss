@@ -9,7 +9,9 @@ const PanelScene = preload("res://src/features/character/skill_damage_panel.tscn
 const STAFF: String = "staff-1"
 
 
-func _character_with(staff_id: String, runes: Array) -> SaveData:
+func _character_with(
+	staff_id: String, runes: Array, skill_id: StringName = &"fireball"
+) -> SaveData:
 	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, staff_id, 0, 0, 0)]
 	var supports: Dictionary[int, SocketedRune] = {}
 	for slot_index in runes.size():
@@ -17,7 +19,7 @@ func _character_with(staff_id: String, runes: Array) -> SaveData:
 			StringName(runes[slot_index][0]), runes[slot_index][1]
 		)
 	var rune_sets: Dictionary[String, StaffRuneSet] = {
-		STAFF: StaffRuneSet.create(&"fireball", supports)
+		STAFF: StaffRuneSet.create(skill_id, supports)
 	}
 	var save_data := SaveData.create_new(game_content).with_active_grid(active)
 	return save_data.with_meta_progression(
@@ -153,3 +155,18 @@ func test_every_signal_of_a_source_refreshes_the_panel() -> void:
 		source_signal.emit()
 
 		assert_eq(_text(panel, "ValueLabel"), "Dungeon 1 · Boss 1", source_signal.get_name())
+
+
+# PRD Kettenblitz/Pulsschlag, Etappe 5: Der Grundschaden ist der des Start-Zaubers im Stab, nicht
+# der des Feuerballs (Kettenblitz 0,8, Pulsschlag 1,3 mal Angriffsschaden 1,
+# chain_lightning_config.tres und pulse_config.tres).
+func test_the_hit_is_the_one_of_the_start_spell_in_the_staff() -> void:
+	start_game_with(_character_with("copper_staff", [], &"pulse"))
+
+	var panel := _build_panel()
+
+	assert_eq(_text(panel, "NameLabel"), "Pulsschlag: Schaden pro Treffer")
+	assert_string_starts_with(_text(panel, "ValueLabel"), "Dungeon 1,3 ·")
+	start_game_with(_character_with("copper_staff", [], &"chain_lightning"))
+	panel.refresh()
+	assert_string_starts_with(_text(panel, "ValueLabel"), "Dungeon 0,8 ·")

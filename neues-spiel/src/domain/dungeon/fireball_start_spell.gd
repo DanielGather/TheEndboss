@@ -26,6 +26,10 @@ func get_ability_def(abilities: DungeonAbilitiesConfig) -> AbilityDef:
 	return abilities.fireball
 
 
+func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
+	return AbilityInfo.from_fireball(stats, get_cooldown())
+
+
 ## Die Szene tauscht das Blinkfeuer der Feuerbälle beim Start; darum wird es jedes Mal gelesen.
 func on_blink() -> void:
 	_shots.blink_crits.on_blink()

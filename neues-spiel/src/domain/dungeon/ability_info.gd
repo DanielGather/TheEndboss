@@ -46,6 +46,8 @@ var vulnerability_percent: float = 0.0
 var ring_damage: float = 0.0
 ## Radius der Welle je Einschlag (Glutbeben); 0 = keine.
 var ring_radius_px: float = 0.0
+## Sprünge zu weiteren Gegnern je Wurf (Kettenblitz); 0 = keine.
+var jump_count: int = 0
 
 
 static func from_fireball(
@@ -63,6 +65,38 @@ static func from_fireball(
 	info.pierce_hit_limit = stats.pierce_hit_limit
 	info.explosion_radius_px = stats.explosion_radius_px
 	info.explosion_damage_multiplier = stats.explosion_damage_multiplier
+	return info
+
+
+## Der Kettenblitz als Start-Zauber: Schaden des ersten Treffers, Reichweite, Sprünge.
+static func from_chain_lightning(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, jumps: int
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.CHAIN_LIGHTNING, stats, cooldown_state)
+	info.range_px = stats.range_px
+	info.jump_count = jumps
+	return info
+
+
+## Der Pulsschlag als Start-Zauber: Schaden in der Mitte und der Radius mit Wirkungsbereich.
+static func from_pulse(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, pulse_radius: float
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.PULSE, stats, cooldown_state)
+	info.radius_px = pulse_radius
+	return info
+
+
+static func _from_spell(
+	ability: DungeonAbility.Id, stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = ability
+	info.damage = stats.damage_per_hit
+	info.cooldown_ms = stats.cooldown_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
 	return info
 
 

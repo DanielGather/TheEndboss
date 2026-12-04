@@ -25,6 +25,9 @@ var auto_cast: FireballAutoCast = FireballAutoCast.new()
 ## Die Figur ist geblinkt (Schlüsselknoten Blinkfeuer: die nächsten Würfe treffen kritisch).
 @abstract func on_blink() -> void
 
+## Was der Zauber mit diesen Werten gerade kann, für die Fähigkeiten-Leiste des Laufs.
+@abstract func build_info(stats: EffectiveAbilityStats) -> AbilityInfo
+
 
 ## Die Werte des nächsten Wurfs (`hp_fraction` = Anteil am Leben). Ohne Eigenes unverändert.
 func adapt(stats: EffectiveAbilityStats, _hp_fraction: float) -> EffectiveAbilityStats:

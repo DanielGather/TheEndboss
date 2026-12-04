@@ -128,3 +128,7 @@ static func _exit_point(origin: Vector2, direction: Vector2, circle: CircleHitbo
 	var along := unit.dot(offset)
 	var inside := offset.length_squared() - circle.radius * circle.radius
 	return origin + unit * (-along + sqrt(maxf(0.0, along * along - inside)))
+
+
+func get_ability_id() -> DungeonAbility.Id:
+	return DungeonAbility.Id.CHAIN_LIGHTNING

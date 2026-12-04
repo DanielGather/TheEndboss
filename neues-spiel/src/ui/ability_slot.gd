@@ -11,6 +11,8 @@ extends VBoxContainer
 
 var _slot_def: AbilityBarSlotDef = null
 var _config: AbilityBarConfig = null
+## Ein Bild statt des `icon` des Platzes (der gewählte Start-Zauber); `null` = das des Platzes.
+var _icon_override: Texture2D = null
 
 @onready var _frame: PanelContainer = %Frame
 @onready var _icon: TextureRect = %Icon
@@ -31,6 +33,20 @@ func show_slot(slot_def: AbilityBarSlotDef, config: AbilityBarConfig) -> void:
 	_config = config
 	if is_node_ready():
 		_refresh()
+
+
+## Zeigt dieses Bild statt des `icon` des Platzes; `null` = wieder das des Platzes.
+func show_icon(texture: Texture2D) -> void:
+	if texture == _icon_override:
+		return
+	_icon_override = texture
+	if is_node_ready():
+		_refresh()
+
+
+## Das Bild, das der Platz gerade zeigt (`null` ohne Bild).
+func get_icon() -> Texture2D:
+	return _icon.texture
 
 
 ## Der Platz, den der Baustein zeigt (`null` vor `show_slot`).
@@ -65,8 +81,9 @@ func _refresh() -> void:
 	_cooldown_overlay.color = _config.cooldown_overlay_color
 	_key_label.text = InputActionText.get_key_text(_slot_def.action)
 
-	var has_icon := _slot_def.has_ability() and _slot_def.icon != null
-	_icon.texture = _slot_def.icon if has_icon else null
+	var icon := _icon_override if _icon_override != null else _slot_def.icon
+	var has_icon := _slot_def.has_ability() and icon != null
+	_icon.texture = icon if has_icon else null
 	_icon.visible = has_icon
 	_placeholder.text = _slot_def.placeholder_text if _slot_def.has_ability() else ""
 	_placeholder.visible = _slot_def.has_ability() and not has_icon

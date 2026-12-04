@@ -27,6 +27,9 @@ extends RefCounted
 ## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch).
 @abstract func on_blink() -> void
 
+## Welcher Start-Zauber (Fähigkeitenleiste: Bild auf dem Platz `fire`).
+@abstract func get_ability_id() -> DungeonAbility.Id
+
 
 ## Ein Frame: Abklingzeit und Stapel. Der Feuerball lässt beides in seiner Waffe laufen.
 func advance(_delta_ms: float) -> void:

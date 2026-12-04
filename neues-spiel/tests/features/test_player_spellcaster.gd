@@ -185,6 +185,26 @@ func test_with_the_pulse_rune_the_arena_casts_the_pulse_and_counts_its_kills() -
 	assert_eq(GameState.get_mastery_progress(AbilityHit.SOURCE_PULSE).total_kills, 2)
 
 
+# PRD Kettenblitz/Pulsschlag 4.2, Etappe 5: Der Platz `fire` der Fähigkeitenleiste zeigt das Bild
+# des Start-Zaubers aus der `AbilityBarConfig`, ohne Rune im Stab das des Feuerballs.
+func test_the_fire_slot_shows_the_picture_of_the_start_spell() -> void:
+	var fireball_arena := build_arena()
+	var fireball_slot := (fireball_arena.get_node("%AbilityBar") as AbilityBar).find_slot(
+		AbilityBarSlotDef.Ability.START_SPELL
+	)
+	assert_eq(fireball_slot.get_icon(), fireball_slot.get_slot_def().icon)
+
+	_start_with_chain_lightning(AbilityHit.SOURCE_PULSE)
+	var arena := build_arena()
+	arena.run_frame_with_aim(FRAME_S, Vector2.ZERO)
+
+	var bar := arena.get_node("%AbilityBar") as AbilityBar
+	var slot := bar.find_slot(AbilityBarSlotDef.Ability.START_SPELL)
+	assert_eq(_caster_of(arena).get_ability_id(), DungeonAbility.Id.PULSE)
+	assert_not_null(slot.get_icon())
+	assert_eq(slot.get_icon(), bar.config.start_spell_icons[DungeonAbility.Id.PULSE])
+
+
 ## Ein Spiel mit dem Lehrlingsstab im aktiven Raster und dieser Fertigkeits-Rune darin (ohne Angabe
 ## der Kettenblitz).
 func _start_with_chain_lightning(rune_id: StringName = AbilityHit.SOURCE_CHAIN_LIGHTNING) -> void:

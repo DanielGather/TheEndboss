@@ -10,6 +10,11 @@ extends Resource
 ## Die Plätze von links nach rechts. Jede Action und jede Fähigkeit höchstens einmal.
 @export var slots: Array[AbilityBarSlotDef] = []
 
+@export_group("Start-Zauber")
+## Bild des Platzes `START_SPELL` je Start-Zauber (PRD Kettenblitz/Pulsschlag 4.2). Ein Zauber ohne
+## Eintrag zeigt das `icon` des Platzes (der Feuerball).
+@export var start_spell_icons: Dictionary[DungeonAbility.Id, Texture2D] = {}
+
 @export_group("Größe")
 ## Kantenlänge eines Platzes in Pixeln der Basisauflösung.
 @export var slot_size_px: int = 72
@@ -50,6 +55,14 @@ func validate() -> Array[String]:
 			)
 		)
 	problems.append_array(_find_slot_problems())
+	for ability_id in start_spell_icons:
+		if (
+			not DungeonAbility.can_be_start_spell(ability_id)
+			or start_spell_icons[ability_id] == null
+		):
+			problems.append(
+				"start_spell_icons: %s ist kein Start-Zauber oder hat kein Bild." % ability_id
+			)
 	return problems
 
 

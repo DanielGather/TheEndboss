@@ -23,7 +23,7 @@ func _slot(
 func _valid_config() -> AbilityBarConfig:
 	var config := AbilityBarConfig.new()
 	config.slots = [
-		_slot(&"fire", AbilityBarSlotDef.Ability.FIREBALL),
+		_slot(&"fire", AbilityBarSlotDef.Ability.START_SPELL),
 		_slot(&"ability_1", AbilityBarSlotDef.Ability.NONE),
 	]
 	return config
@@ -62,7 +62,7 @@ func test_the_real_bar_has_fireball_and_blink_and_four_free_slots_in_this_order(
 		abilities,
 		(
 			[
-				AbilityBarSlotDef.Ability.FIREBALL,
+				AbilityBarSlotDef.Ability.START_SPELL,
 				AbilityBarSlotDef.Ability.NONE,
 				AbilityBarSlotDef.Ability.BLINK,
 				AbilityBarSlotDef.Ability.NONE,
@@ -130,8 +130,8 @@ func test_an_ability_may_stand_on_only_one_slot_but_free_slots_may_repeat() -> v
 	config.slots.append(_slot(&"ability_2", AbilityBarSlotDef.Ability.NONE))
 	assert_eq(config.validate(), [] as Array[String], "zwei freie Plätze")
 
-	config.slots.append(_slot(&"blink", AbilityBarSlotDef.Ability.FIREBALL))
-	assert_string_contains(_problems_of(config), "FIREBALL")
+	config.slots.append(_slot(&"blink", AbilityBarSlotDef.Ability.START_SPELL))
+	assert_string_contains(_problems_of(config), "START_SPELL")
 
 
 func test_a_slot_needs_an_action() -> void:
@@ -178,3 +178,18 @@ func test_the_threshold_for_the_remaining_time_is_finite_and_not_negative() -> v
 		assert_string_contains(
 			_problems_of(config), "min_remaining_text_ms", str(invalid_threshold)
 		)
+
+
+# PRD Kettenblitz/Pulsschlag 4.2, Etappe 5: Kettenblitz und Pulsschlag haben ein eigenes Bild auf
+# dem Platz des Start-Zaubers; ein Eintrag für eine Fähigkeit, die kein Start-Zauber ist, ist
+# ungültig.
+func test_the_new_start_spells_have_a_picture() -> void:
+	var config := load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig
+
+	assert_not_null(config.start_spell_icons.get(DungeonAbility.Id.CHAIN_LIGHTNING))
+	assert_not_null(config.start_spell_icons.get(DungeonAbility.Id.PULSE))
+	var wrong := _valid_config()
+	wrong.start_spell_icons = {
+		DungeonAbility.Id.FIREWAVE: config.start_spell_icons[DungeonAbility.Id.PULSE]
+	}
+	assert_string_contains(_problems_of(wrong), "start_spell_icons")

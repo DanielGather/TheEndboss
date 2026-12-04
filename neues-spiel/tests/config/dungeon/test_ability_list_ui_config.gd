@@ -15,6 +15,8 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.firestorm = _display("Feuersturm")
 	config.ember_quake = _display("Glutbeben")
 	config.world_blaze = _display("Weltenbrand")
+	config.chain_lightning = _display("Kettenblitz")
+	config.pulse = _display("Pulsschlag")
 	return config
 
 
@@ -49,10 +51,12 @@ func test_every_ability_has_its_own_display() -> void:
 	assert_eq(config.get_display(DungeonAbility.Id.METEOR_SHOWER).display_name, "Meteorschauer")
 
 
+func _load_real_config() -> AbilityListUiConfig:
+	return load("res://src/config/dungeon/ability_list_ui_config.tres") as AbilityListUiConfig
+
+
 func test_the_real_config_names_all_four_abilities() -> void:
-	var config := (
-		load("res://src/config/dungeon/ability_list_ui_config.tres") as AbilityListUiConfig
-	)
+	var config := _load_real_config()
 	if config == null:
 		return
 
@@ -196,3 +200,19 @@ func test_the_detail_lines_of_the_meteor_shower_have_radius_and_strikes_but_no_r
 	assert_true(lines.has("AOE-Radius 120"))
 	assert_true(lines.has("Meteore je Schauer 4"))
 	assert_false(" ".join(lines).contains("Reichweite"))
+
+
+# PRD Kettenblitz/Pulsschlag, Etappe 5: Kettenblitz und Pulsschlag haben Name, Beschreibung und
+# Farbe in der Leiste (nicht mehr der Rückfall auf den Meteorschauer); die Sprünge stehen im
+# Infokasten.
+func test_the_start_spells_have_their_own_display_and_lines() -> void:
+	var config := _load_real_config()
+	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
+	var stats := EffectiveAbilityStats.create(
+		8.0, 900.0, 520.0, 700.0, 0.1, 1.5, 0.0, plans, 0, 0.0, 0.0
+	)
+	var info := AbilityInfo.from_chain_lightning(stats, AbilityCooldown.new(), 3)
+
+	assert_eq(config.get_display(DungeonAbility.Id.CHAIN_LIGHTNING).display_name, "Kettenblitz")
+	assert_eq(config.get_display(DungeonAbility.Id.PULSE).display_name, "Pulsschlag")
+	assert_has(config.build_detail_lines(info), config.jumps_format.format({"count": "3"}))

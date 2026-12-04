@@ -33,6 +33,10 @@ func get_ability_def(abilities: DungeonAbilitiesConfig) -> AbilityDef:
 	return abilities.chain_lightning
 
 
+func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
+	return AbilityInfo.from_chain_lightning(stats, get_cooldown(), _config.jump_count)
+
+
 ## Ein Wurf: der erste Einschlag im Gegner `first_target_id` (ist er inzwischen tot, im nächsten
 ## Gegner in Reichweite von `origin`), dann die Sprünge. Jeder Treffer würfelt seinen Krit selbst.
 func strike(

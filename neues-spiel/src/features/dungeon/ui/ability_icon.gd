@@ -40,6 +40,37 @@ func _draw() -> void:
 			_draw_ember_quake(edge)
 		DungeonAbility.Id.WORLD_BLAZE:
 			_draw_world_blaze(edge)
+		DungeonAbility.Id.CHAIN_LIGHTNING:
+			_draw_chain_lightning(edge)
+		DungeonAbility.Id.PULSE:
+			_draw_pulse(edge)
+
+
+## Ein gezackter Blitz von oben links nach unten rechts, an seinen Enden zwei getroffene Punkte.
+func _draw_chain_lightning(edge: float) -> void:
+	var bolt := PackedVector2Array(
+		[
+			Vector2(0.14, 0.16) * edge,
+			Vector2(0.46, 0.42) * edge,
+			Vector2(0.36, 0.52) * edge,
+			Vector2(0.66, 0.74) * edge,
+			Vector2(0.58, 0.62) * edge,
+			Vector2(0.86, 0.86) * edge,
+		]
+	)
+	draw_polyline(bolt, _color, 0.1 * edge, true)
+	draw_polyline(bolt, _color.lightened(0.6), 0.04 * edge, true)
+	for end_point: Vector2 in [bolt[0], bolt[bolt.size() - 1]]:
+		draw_circle(end_point, 0.09 * edge, _color.lightened(0.3))
+
+
+## Ein heller Kern mit zwei Wellen: der Puls um die Figur, innen kräftig, außen schwach.
+func _draw_pulse(edge: float) -> void:
+	var center := Vector2(0.5, 0.5) * edge
+	draw_arc(center, 0.44 * edge, 0.0, TAU, 32, Color(_color, 0.5), 0.05 * edge, true)
+	draw_arc(center, 0.3 * edge, 0.0, TAU, 32, _color, 0.08 * edge, true)
+	draw_circle(center, 0.15 * edge, _color)
+	draw_circle(center, 0.07 * edge, _color.lightened(0.7))
 
 
 ## Kugel oben rechts, der Schweif läuft nach unten links.

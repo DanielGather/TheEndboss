@@ -49,6 +49,19 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 	}
 
 
+## Die Fähigkeit dieses Start-Zaubers (Grundschaden, Abklingzeit, Tags); `null`, wenn die ID kein
+## Start-Zauber ist (`DungeonAbility.can_be_start_spell`).
+func get_start_spell_def(ability_id: DungeonAbility.Id) -> AbilityDef:
+	match ability_id:
+		DungeonAbility.Id.FIREBALL:
+			return fireball
+		DungeonAbility.Id.CHAIN_LIGHTNING:
+			return chain_lightning
+		DungeonAbility.Id.PULSE:
+			return pulse
+	return null
+
+
 ## Die Option mit dieser ID, oder `null`, wenn es keine gibt.
 func get_upgrade(upgrade_id: String) -> AbilityUpgradeOption:
 	for option in upgrades:

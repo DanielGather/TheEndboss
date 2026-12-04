@@ -52,7 +52,7 @@ static func build_breakdown(
 	sources.append_array(extra_sources)
 	return SkillDamageBreakdown.build(
 		loadout.skill_rune.display_name,
-		abilities.fireball,
+		abilities.get_start_spell_def(ability_id),
 		character_stats,
 		sources,
 		GameState.get_upgrade_limits(),

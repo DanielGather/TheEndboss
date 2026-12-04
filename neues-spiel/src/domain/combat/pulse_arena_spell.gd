@@ -130,3 +130,7 @@ static func _rim_towards(origin: Vector2, hitbox: CircleHitbox) -> Vector2:
 	if direction.is_zero_approx():
 		direction = Vector2.RIGHT
 	return hitbox.center + direction.normalized() * hitbox.radius
+
+
+func get_ability_id() -> DungeonAbility.Id:
+	return DungeonAbility.Id.PULSE

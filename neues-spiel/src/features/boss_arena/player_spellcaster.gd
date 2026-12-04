@@ -131,6 +131,10 @@ func shorten_cooldown(reduction_ms: float) -> void:
 	_spell.get_cooldown().shorten(reduction_ms)
 
 
+func get_ability_id() -> DungeonAbility.Id:
+	return _spell.get_ability_id()
+
+
 func get_cooldown() -> AbilityCooldown:
 	return _spell.get_cooldown()
 

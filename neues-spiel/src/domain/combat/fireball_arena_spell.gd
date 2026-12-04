@@ -39,3 +39,7 @@ func get_boost() -> BossFireballBoost:
 
 func on_blink() -> void:
 	_volley.blink_crits.on_blink()
+
+
+func get_ability_id() -> DungeonAbility.Id:
+	return DungeonAbility.Id.FIREBALL

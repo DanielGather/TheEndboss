@@ -600,7 +600,7 @@ func _update_aim_cursor(aim_point: Vector2) -> void:
 
 ## Die Abklingzeiten von Feuerball und Blink auf ihren Plätzen der Fähigkeitenleiste.
 func _update_ability_bar() -> void:
-	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.FIREBALL, _caster.get_cooldown())
+	_ability_bar.show_start_spell(_caster.get_ability_id(), _caster.get_cooldown())
 	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.cooldown)
 
 

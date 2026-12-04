@@ -82,3 +82,27 @@ func test_wide_flames_widen_the_pulse_of_a_run() -> void:
 
 	var percent := (wide_flames.effect as AreaBonusEffect).percent
 	assert_almost_eq(world._compute_spell_stats().area_factor, before + percent / 100.0, 0.0001)
+
+
+# PRD Kettenblitz/Pulsschlag, Etappe 5: Die Fähigkeiten-Leiste des Laufs zeigt den Start-Zauber mit
+# seinen Werten statt des Feuerballs (Pulsschlag: Radius aus der Config mal Wirkungsbereich;
+# Kettenblitz: Reichweite und Sprünge).
+func test_the_ability_list_shows_the_start_spell() -> void:
+	_start_with_chain_lightning(AbilityHit.SOURCE_PULSE)
+	var pulse_world := build_world()
+	var pulse_info := pulse_world._build_ability_infos()[0]
+	var pulse_config := game_content.dungeon.abilities.pulse
+	assert_eq(pulse_info.ability_id, DungeonAbility.Id.PULSE)
+	assert_almost_eq(
+		pulse_info.radius_px,
+		pulse_config.base_radius_px * pulse_world._compute_spell_stats().area_factor,
+		0.001
+	)
+	assert_eq(pulse_info.projectile_count, 0)
+
+	_start_with_chain_lightning()
+	var chain_info := build_world()._build_ability_infos()[0]
+	assert_eq(chain_info.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
+	assert_eq(chain_info.jump_count, game_content.dungeon.abilities.chain_lightning.jump_count)
+	assert_gt(chain_info.range_px, 0.0)
+	assert_eq(chain_info.projectile_count, 0)
