@@ -50,6 +50,21 @@ static func node(node_id: StringName, parent_id: StringName, is_core: bool) -> V
 	return built
 
 
+## Ein neuer Charakter mit genug geschafften Stufen (Deathknight 3, Warlock 3: 6 Punkte), dieser
+## Berufung und diesen vergebenen Knoten (echter Inhalt).
+static func save_with_vocation(
+	content: GameContent, vocation_id: StringName, node_ids: Array[String]
+) -> SaveData:
+	var save_data := SaveData.create_new(content).with_boss_records(
+		records({"deathknight": 3, "warlock": 3})
+	)
+	return save_data.with_meta_progression(
+		save_data.meta_progression.with_vocation(
+			VocationState.create(vocation_id, PackedStringArray(node_ids))
+		)
+	)
+
+
 ## Boss-Rekorde mit diesen geschafften Stufen (boss_id -> höchste geschaffte Stufe, 0 = keine).
 static func records(tiers: Dictionary[String, int]) -> Dictionary[String, BossRecord]:
 	var built: Dictionary[String, BossRecord] = {}

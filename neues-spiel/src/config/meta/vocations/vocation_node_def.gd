@@ -19,8 +19,8 @@ extends Resource
 @export var is_core: bool = false
 
 @export_group("Wirkung")
-## Was der Knoten gibt: Werte, Effekte und Regeln wie ein Knoten des Passivbaums. Leer = der Knoten
-## lässt sich vergeben, wirkt aber nicht (bis Etappe 3 des PRDs bei allen so).
+## Was der Knoten gibt: Werte, Effekte und Regeln wie ein Knoten des Passivbaums. Pflicht (seit
+## Etappe 3 des PRDs wirkt jeder Knoten).
 @export var bonus: PassiveNodeBonus
 
 
@@ -38,7 +38,9 @@ func validate() -> Array[String]:
 		problems.append("display_name fehlt.")
 	if description.strip_edges().is_empty():
 		problems.append("description fehlt.")
-	if bonus != null:
+	if bonus == null:
+		problems.append("bonus fehlt (was der Knoten gibt).")
+	else:
 		for problem in bonus.validate():
 			problems.append("bonus: %s" % problem)
 	return problems

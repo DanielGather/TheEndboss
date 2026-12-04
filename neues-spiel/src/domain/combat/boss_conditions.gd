@@ -9,6 +9,8 @@ extends RefCounted
 
 var _config: StatusEffectConfig = null
 var _by_target: Dictionary[int, TargetConditions] = {}
+## Die Regeln der Figur (Berufung): verstärken jeden Zustand beim Auflegen.
+var _rules: CharacterRules = CharacterRules.create_empty()
 
 
 ## Die Zustände eines Ziels.
@@ -34,6 +36,11 @@ static func create(config: StatusEffectConfig) -> BossConditions:
 	return conditions
 
 
+## Ab jetzt verstärken diese Regeln der Figur jeden Zustand (`CharacterRules.boost_status`).
+func use_rules(rules: CharacterRules) -> void:
+	_rules = rules
+
+
 ## Legt den Zustand des Elements auf das Ziel, aus dem Schaden des Treffers `hit_damage` und der
 ## Zustandsstärke `status_power` (0,5 = +50 %). `max_hp` ist das volle Leben des Ziels für die
 ## Frostleiste (0 = es hat keine). `duration_factor` verlängert den Zustand (Nachbrenner).
@@ -49,6 +56,7 @@ func apply(
 		return
 	var status := StatusParams.for_boss_hit(_config, element, status_power)
 	status.extend_duration(duration_factor)
+	_rules.boost_status(status)
 	var conditions := _get_or_add(target_id)
 	match element:
 		Element.Kind.FIRE:

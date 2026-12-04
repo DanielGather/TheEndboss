@@ -40,6 +40,9 @@ var corruption: CorruptionShape = null
 ## Zuschlag auf die Zustandsstärke nur für diesen Treffer (Wechsel-Rune, PRD Elemente und Zustände
 ## 7), 0,15 = +15 %; er kommt zur Zustandsstärke der Figur dazu.
 var status_power_bonus: float = 0.0
+## Ist das ein Blitzschlag von Donnerschlag (PRD Berufungen und Passivbaum 4.3)? Er zählt nicht als
+## Treffer für den nächsten Schlag.
+var is_thunder_strike: bool = false
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

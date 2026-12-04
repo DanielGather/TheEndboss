@@ -197,6 +197,15 @@ func get_final_stats() -> FinalStats:
 	return _compute_final_stats(_compute_meta_bonus(), _compute_percent_bonus())
 
 
+## Die Endwerte für die gemessene Stärke (PRD Berufungen und Passivbaum 5.7): wie
+## `get_final_stats`, aber ohne die Berufung. Stärke-Anzeigen und Einschätzungen lesen diese, bis
+## das Budget die Berufung einrechnet.
+func get_measured_final_stats() -> FinalStats:
+	if save_data == null:
+		return CharacterStats.compute_final_stats([], {}, game_content)
+	return _compute_final_stats(_compute_meta_bonus(false), _compute_percent_bonus(false))
+
+
 ## Die Endwerte mit diesen Boni des Passivbaums (flach und in Prozent).
 func _compute_final_stats(passive_bonus: StatBlock, percent_bonus: StatBlock) -> FinalStats:
 	return CharacterStats.compute_final_stats(
@@ -1794,9 +1803,12 @@ func check_run_start() -> Outcome:
 	return get_staff_loadout()
 
 
-## Alle Effekte der vergebenen Knoten des Passivbaums, ohne Filter nach Tags; leer ohne Spiel.
+## Alle Effekte der vergebenen Knoten des Passivbaums und der Berufung, ohne Filter nach Tags; leer
+## ohne Spiel.
 func get_passive_effects() -> Array[AbilityUpgradeEffect]:
-	return PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+	var effects := PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+	effects.append_array(_get_vocation_effects())
+	return effects
 
 
 ## Was der Passivbaum einer Fähigkeit des Laufs gibt, die NICHT die Fertigkeit des Stabs ist (vor
@@ -1805,9 +1817,12 @@ func get_passive_effects() -> Array[AbilityUpgradeEffect]:
 func get_passive_effects_for(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
 	if save_data == null or ability_id == get_start_ability_id():
 		return [] as Array[AbilityUpgradeEffect]
-	return PassiveAllocation.active_effects_for_tags(
-		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(ability_id)
+	var tags := _get_ability_tags(ability_id)
+	var effects := PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), tags
 	)
+	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	return effects
 
 
 ## Um wie viel Prozent die vergebenen Knoten den Aufsammelradius im Lauf vergrößern.
@@ -1962,9 +1977,11 @@ func _get_start_ability_passive_effects(loadout: StaffLoadout) -> Array[AbilityU
 	var tags := _get_ability_tags(DungeonAbility.BASE_ABILITY)
 	if loadout != null:
 		tags = loadout.get_skill_tags(_get_ability_tags(loadout.get_start_ability_id()))
-	return PassiveAllocation.active_effects_for_tags(
+	var effects := PassiveAllocation.active_effects_for_tags(
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)
+	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	return effects
 
 
 func _get_ability_tags(ability_id: DungeonAbility.Id) -> int:
@@ -2360,19 +2377,48 @@ func _commit_passive_plan(plan: Outcome) -> Outcome:
 	return Outcome.success()
 
 
-## Die flachen Boni der vergebenen Knoten des Passivbaums.
-func _compute_meta_bonus() -> StatBlock:
-	return PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
+## Die flachen Boni der vergebenen Knoten des Passivbaums, mit `with_vocation` auch die der
+## Berufung (PRD Berufungen und Passivbaum 5.7: im Kampf ja, in der gemessenen Stärke nicht).
+func _compute_meta_bonus(with_vocation: bool = true) -> StatBlock:
+	var bonus := PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
+	return _add_vocation_stats(bonus, false) if with_vocation else bonus
 
 
-## Die Prozent-Werte der Endwerte: die Schlüsselknoten des Passivbaums und der Lebenspreis des
-## Stabs im aktiven Raster (Stabeigenschaft Blutpakt).
-func _compute_percent_bonus() -> StatBlock:
+## Die Prozent-Werte der Endwerte: die Schlüsselknoten des Passivbaums (mit `with_vocation` auch
+## die Berufung) und der Lebenspreis des Stabs im aktiven Raster (Stabeigenschaft Blutpakt).
+func _compute_percent_bonus(with_vocation: bool = true) -> StatBlock:
 	var passive_percent := PassiveAllocation.compute_percent_bonus(
 		_passive_tree, get_allocated_passive_nodes()
 	)
+	if with_vocation:
+		passive_percent = _add_vocation_stats(passive_percent, true)
 	var loadout := get_staff_loadout() as StaffLoadout
 	return loadout.with_percent_stats(passive_percent) if loadout != null else passive_percent
+
+
+## `block` plus die flachen (`percent` false) oder Prozent-Werte der vergebenen Berufungsknoten.
+func _add_vocation_stats(block: StatBlock, percent: bool) -> StatBlock:
+	var vocation := VocationAllocation.sum_stats(_get_vocation_bonuses(), percent)
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		vocation.set_value(stat_key, vocation.get_value(stat_key) + block.get_value(stat_key))
+	return vocation
+
+
+## Was die vergebenen Knoten der Berufung geben (leer ohne Spiel).
+func _get_vocation_bonuses() -> Array[PassiveNodeBonus]:
+	if save_data == null:
+		return [] as Array[PassiveNodeBonus]
+	return VocationAllocation.collect_bonuses(
+		get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+	)
+
+
+## Die Effekte der vergebenen Knoten der Berufung (ohne Filter nach Tags).
+func _get_vocation_effects() -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	for bonus in _get_vocation_bonuses():
+		effects.append_array(bonus.effects)
+	return effects
 
 
 func _commit(updated_save_data: SaveData) -> void:
@@ -2457,7 +2503,11 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 		return true
 	if previous.holdings.growth.active_rows != current.holdings.growth.active_rows:
 		return true
-	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
+	# Dazu die Knoten der Berufung (PRD Berufungen und Passivbaum 4.2–4.4), gekürzt nach den Stufen.
+	if (
+		previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids
+		or _get_vocation_key(previous) != _get_vocation_key(current)
+	):
 		return true
 	# Die Runen im Stab ändern, wie die Fertigkeit wirkt (PRD Stäbe/Runen/Passivbaum 5.6).
 	if previous.meta_progression.staff_runes != current.meta_progression.staff_runes:
@@ -2472,6 +2522,13 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 		if level_before != level_after:
 			return true
 	return false
+
+
+## Die gewählte Berufung und ihre wirksamen Knoten dieses Spielstands als Text (zum Vergleichen).
+func _get_vocation_key(data: SaveData) -> String:
+	var state := data.meta_progression.vocation
+	var nodes := VocationAllocation.get_allocated(state, _get_vocation_catalog(), data.boss_records)
+	return "%s:%s" % [state.vocation_id, ",".join(nodes)]
 
 
 ## Hängt neue Ereignisse vorn an (neueste zuerst) und kappt die Liste auf `MAX_KEPT_EVENTS`.

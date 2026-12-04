@@ -17,6 +17,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/chain_lightning_start_spell.gd",  # Kettenblitz (Element der Werte)
 	"res://src/domain/dungeon/corpse_explosions.gd",  # Flammenmantel (Tags)
 	"res://src/domain/dungeon/dungeon_hit_applier.gd",  # Elementgeprägt: gewürfeltes Element
+	"res://src/domain/dungeon/dungeon_rule_effects.gd",  # Feuertod: Feuer, Donnerschlag: Blitz
 	"res://src/domain/dungeon/ember_puddle_field.gd",  # Feuer; Boden von Verweilen: des Zaubers
 	"res://src/domain/dungeon/enemy_horde.gd",  # Brand: Feuer
 	"res://src/domain/dungeon/enemy_impact.gd",  # ohne Element

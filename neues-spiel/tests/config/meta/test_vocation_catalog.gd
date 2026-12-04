@@ -123,7 +123,16 @@ func test_validate_reports_missing_values() -> void:
 	assert_has(problems, "max_allocatable_points muss größer als 0 sein (ist 0).")
 	assert_has(problems, "change_cost_black_ember darf nicht negativ sein (ist -1).")
 	assert_has(problems, 'vocations: Die ID "erste" gibt es doppelt.')
+	# Seit Etappe 3 ist der Bonus Pflicht.
 	assert_eq(
 		nameless.validate(),
-		["id fehlt.", "display_name fehlt.", "description fehlt."] as Array[String]
+		(
+			[
+				"id fehlt.",
+				"display_name fehlt.",
+				"description fehlt.",
+				"bonus fehlt (was der Knoten gibt).",
+			]
+			as Array[String]
+		)
 	)

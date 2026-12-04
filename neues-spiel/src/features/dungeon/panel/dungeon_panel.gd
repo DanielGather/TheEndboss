@@ -192,7 +192,7 @@ func _assess(dungeon: DungeonDef, tier: int) -> TierAssessment:
 		dungeon,
 		tier,
 		DungeonStatCalc.compute_dungeon_stats(
-			GameState.get_final_stats(), game_content, dungeon, tier
+			GameState.get_measured_final_stats(), game_content, dungeon, tier
 		),
 		CharacterStats.compute_final_stats([], {}, game_content),
 		game_content.character_config,

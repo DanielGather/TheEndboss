@@ -77,6 +77,31 @@ static func collect_rules(
 	return rules
 
 
+## Was die vergebenen Knoten geben (`PassiveNodeBonus`), in der Reihenfolge der Vergabe (PRD
+## 4.2–4.4: Werte in die Endwerte im Kampf, Effekte für die Fähigkeiten; nicht in die gemessene
+## Stärke, 5.7).
+static func collect_bonuses(
+	state: VocationState, catalog: VocationCatalog, boss_records: Dictionary[String, BossRecord]
+) -> Array[PassiveNodeBonus]:
+	var bonuses: Array[PassiveNodeBonus] = []
+	var vocation := find_vocation(state, catalog)
+	for node_id in get_allocated(state, catalog, boss_records):
+		var bonus := vocation.find_node_def(StringName(node_id)).bonus
+		if bonus != null:
+			bonuses.append(bonus)
+	return bonuses
+
+
+## Die flachen Werte (`percent` false) oder die Prozent-Werte (`percent` true) dieser Boni zusammen.
+static func sum_stats(bonuses: Array[PassiveNodeBonus], percent: bool) -> StatBlock:
+	var sum := StatBlock.new()
+	for bonus in bonuses:
+		var block := bonus.get_percent_stats() if percent else bonus.get_stats()
+		for stat_key: Stats.StatKey in Stats.StatKey.values():
+			sum.set_value(stat_key, sum.get_value(stat_key) + block.get_value(stat_key))
+	return sum
+
+
 ## Die erste Wahl (kostenlos). Fehlschlag, in dieser Reihenfolge: VOCATION_LOCKED, VOCATION_UNKNOWN
 ## (keine Berufung mit dieser ID), VOCATION_ALREADY_CHOSEN (ein Wechsel geht über `plan_change`).
 static func plan_choose(

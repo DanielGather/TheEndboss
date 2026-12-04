@@ -192,6 +192,7 @@ func _ready() -> void:
 	_update_player_health_bar()
 	_install_practice_target()
 	_conditions = BossArenaConditions.for_arena(_caster.get_boost(), _boss, _practice_target)
+	_conditions.attach_player(_vitals)
 	_encounter = BossEncounter.create(
 		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms
 	)
@@ -435,9 +436,8 @@ func get_encounter() -> BossEncounter:
 	return _encounter
 
 
-## Alle Zahlen stehen in den Endwerten (Regel 9): Ausrüstung im aktiven Raster zählt. Ändern sie
-## sich bei offener Arena (`stats_changed`), gelten die neuen ab dem nächsten Frame; ein höheres
-## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben darauf.
+## Alle Zahlen aus den Endwerten (Regel 9); ändern sie sich (`stats_changed`), gelten die neuen ab
+## dem nächsten Frame: Ein höheres maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben.
 func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
 	_move_speed = final_stats.move_speed.total
@@ -446,11 +446,12 @@ func _refresh_stats() -> void:
 	_hp_regen = final_stats.hp_regen.total * _caster.get_regen_heal_factor()
 	_lifesteal = final_stats.lifesteal.total
 	if _vitals == null:
-		_vitals = PlayerVitals.create(final_stats.max_hp.total, player_combat_config.barrier)
+		_vitals = PlayerVitals.create(
+			final_stats.max_hp.total, player_combat_config.barrier, _character_rules
+		)
 	var max_hp_before := _vitals.max_hp
 	_vitals.set_maximums(final_stats.max_hp.total, final_stats.barrier.total)
-	# Ändert sich das Leben dabei (ein niedrigeres Maximum begrenzt es), hat sich auch das Maximum
-	# geändert; ein höheres Maximum allein ändert das Leben nicht, die Leiste braucht es trotzdem.
+	# Ein neues Maximum (höher oder niedriger) braucht die Leiste, auch wenn das Leben gleich bleibt.
 	if _vitals.max_hp != max_hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
@@ -725,8 +726,7 @@ func _apply_offense(damage_roll: DamageRoll, target_id: int) -> DamageRoll:
 	return DamageRoll.create(amount, damage_roll.is_crit)
 
 
-## Lebensraub: Der verursachte Schaden mal `lifesteal` heilt, vor dem Überlauf, nicht über das
-## maximale Leben.
+## Lebensraub: verursachter Schaden mal `lifesteal` heilt (vor dem Überlauf, bis zum vollen Leben).
 func _heal_by_lifesteal(damage_dealt: float, lifesteal_factor: float = 1.0) -> void:
 	var hp_before := _vitals.hp
 	_vitals.apply_lifesteal(damage_dealt, _lifesteal * lifesteal_factor * _get_healing_multiplier())

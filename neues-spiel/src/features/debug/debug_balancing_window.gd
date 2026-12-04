@@ -154,7 +154,7 @@ func _refresh() -> void:
 		roundi(_to_tier_box.value),
 		_minute_box.value,
 		DungeonStatCalc.compute_dungeon_stats(
-			GameState.get_final_stats(),
+			GameState.get_measured_final_stats(),
 			GameState.game_content,
 			dungeon,
 			roundi(_from_tier_box.value)

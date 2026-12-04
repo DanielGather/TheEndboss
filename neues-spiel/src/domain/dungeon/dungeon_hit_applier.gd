@@ -14,6 +14,8 @@ var _lifesteal_budget: LifestealBudget
 var _content: DungeonContent
 ## Schildfunke und Blutquell dieses Laufs (Kills des Zaubers, höchstens so oft je Sekunde).
 var _rewards: CorruptionRewards = CorruptionRewards.new()
+## Die Regeln der Figur (Berufung, Schlüsselknoten); leer, bis `attach_player` sie bringt.
+var _rule_effects: DungeonRuleEffects = null
 
 
 static func create(
@@ -27,7 +29,14 @@ static func create(
 	applier._numbers = numbers
 	applier._lifesteal_budget = lifesteal_budget
 	applier._content = content
+	applier._rule_effects = DungeonRuleEffects.create(horde)
 	return applier
+
+
+## Ab jetzt gelten das Leben und die Regeln dieser Figur (`DungeonRuleEffects`): Schaden nach Leben
+## und Ziel, Lebensraub, stärkere Zustände, Feuertod, Sturmfront, Donnerschlag.
+func attach_player(vitals: PlayerVitals) -> void:
+	_rule_effects.attach_player(vitals)
 
 
 ## Wendet die Treffer an und bucht den Schaden in den Lauf. Gegner im Flammenmantel und versengte
@@ -42,7 +51,8 @@ static func create(
 ## eigenen Element); nach dem Schaden folgen Gnadenstoß, Goldader (Krit), Schildfunke und Blutquell
 ## (Kill) und der zusätzliche Treffer von Elementgeprägt mit fremdem Element.
 ## `character` sind die Werte der Figur im Lauf: Lebensraub und Zustandsstärke (dazu kommt der
-## Zuschlag des Treffers, `AbilityHit.status_power_bonus`).
+## Zuschlag des Treffers, `AbilityHit.status_power_bonus`). Die Regeln der Figur
+## (`DungeonRuleEffects`) wirken mit den Zusatzboni auf den Schaden und hängen ihre Treffer an.
 func apply(
 	hits: Array[AbilityHit],
 	player_position: Vector2,
@@ -65,7 +75,9 @@ func apply(
 		var shock_factor := 1.0
 		var bonus_factor := 1.0
 		if enemy != null:
-			bonus_factor = _get_bonus_factor(hit, enemy)
+			bonus_factor = (
+				_get_bonus_factor(hit, enemy) * _rule_effects.get_damage_factor(hit, enemy)
+			)
 			amount *= bonus_factor
 			amount *= CloakVulnerability.get_damage_factor(
 				unlocked.vulnerability_percent,
@@ -91,9 +103,15 @@ func apply(
 				_apply_talents(hit, enemy, amount, character.status_power + hit.status_power_bonus)
 			)
 			pending.append_array(_apply_corruption(hit, enemy, hit.amount * bonus_factor, run))
+			pending.append_array(
+				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0)
+			)
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
-			amount, character.lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
+			amount,
+			character.lifesteal * _rule_effects.get_lifesteal_factor(),
+			hit.lifesteal_coefficient,
+			_content.lifesteal_rules
 		)
 	run.add_damage_dealt(total_damage)
 	_numbers.flush_tick_numbers(run.get_elapsed_seconds() * 1000.0)
@@ -152,9 +170,11 @@ func _apply_talents(
 	if status != null and hit.corruption != null:
 		status.extend_duration(hit.corruption.condition_duration_factor)
 	if status != null:
+		_rule_effects.boost_status(status)
 		enemy.conditions.apply(
 			status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null
 		)
+		_rule_effects.spread_shock(enemy, status)
 	var position_before := enemy.position
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:

@@ -5,7 +5,9 @@ extends RefCounted
 ## der ihn entzündet hat (`StatusParams`). Ein neuer Treffer frischt die Zeit auf, der Takt läuft
 ## weiter. Es gilt der stärkere Brand: Ihm gehören Schaden, Quelle, Lebensraub und Farbton. Das
 ## Lauffeuer bleibt, sobald ein Feuerball mit dem Talent den laufenden Brand entzündet oder
-## aufgefrischt hat. Brand stapelt nicht. Zustand eines Laufs.
+## aufgefrischt hat. Brand stapelt nicht – außer mit Scheiterhaufen (`StatusParams.burn_stacks`,
+## PRD Berufungen und Passivbaum 4.2): Dann addiert jeder Feuer-Treffer seinen Schaden je Takt zum
+## laufenden Brand; Quelle, Lebensraub und Farbe bleiben die des ersten. Zustand eines Laufs.
 
 ## Wie lange er noch brennt (ms); 0 = brennt nicht.
 var remaining_ms: float = 0.0
@@ -41,7 +43,8 @@ func is_burning() -> bool:
 ## mit.
 func ignite(status: StatusParams, hit_damage: float, source_id: StringName) -> void:
 	var tick_damage := hit_damage * status.damage_per_s_percent / 100.0 * status.tick_ms / 1000.0
-	if not is_burning():
+	var was_burning := is_burning()
+	if not was_burning:
 		damage_per_tick = 0.0
 		spread_count = 0
 		spread_radius_px = 0.0
@@ -52,6 +55,9 @@ func ignite(status: StatusParams, hit_damage: float, source_id: StringName) -> v
 	if status.spread_count > 0:
 		spread_count = status.spread_count
 		spread_radius_px = status.spread_radius_px
+	if status.burn_stacks and was_burning:
+		damage_per_tick += tick_damage
+		return
 	if tick_damage < damage_per_tick:
 		return
 	damage_per_tick = tick_damage
@@ -83,6 +89,21 @@ func catch_from(
 	lifesteal_coefficient = other.lifesteal_coefficient
 	source_ability_id = other.source_ability_id
 	tint = other.tint
+
+
+## Die Ansicht zeigt eine Flammenzunge von `from_position` her (wie beim Lauffeuer), z. B. von einem
+## Gegner, der mit Feuertod explodiert ist.
+func mark_caught(from_position: Vector2) -> void:
+	catch_count += 1
+	caught_from = from_position
+
+
+## Der ganze restliche Schaden dieses Brands (Schaden je Takt mal verbleibende Takte, anteilig); 0,
+## wenn er nicht brennt. Feuertod im Boss-Kampf.
+func get_remaining_damage() -> float:
+	if not is_burning() or _tick_ms <= 0.0:
+		return 0.0
+	return damage_per_tick * remaining_ms / _tick_ms
 
 
 ## Lässt den Brand laufen (das gedeckelte Delta in Millisekunden). Gibt den Schaden der Takte

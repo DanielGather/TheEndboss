@@ -4,8 +4,8 @@ extends RefCounted
 ## `applyLifesteal` und `invulnerabilityRemainingMs` in BossGame.ts in TheIdle): voll mit `max_hp`
 ## aus den Endwerten, Schaden senkt es bis 0, Regeneration (`hp_regen`) und Lebensraub (`lifesteal`)
 ## heilen es (Regel 9: beide aus den Endwerten), die Unverwundbarkeit läuft ab (Blink setzt sie, ein
-## längeres Fenster wird nie verkürzt). Nichts heilt über `max_hp` hinaus und nichts heilt eine
-## tote Figur (0 Leben).
+## längeres Fenster wird nie verkürzt). Nichts heilt über `max_hp` hinaus und nichts heilt eine tote
+## Figur (0 Leben).
 ##
 ## Die Barriere (PRD Barriere, Schwarzglut und Verderben 4.1) liegt vor dem Leben: Schaden trifft
 ## zuerst sie, der Rest das Leben. Nach `recharge_delay_ms` ohne erlittenen Schaden lädt sie sich
@@ -15,6 +15,11 @@ extends RefCounted
 ##
 ## Das Objekt hat Zustand und wird verändert; der Spielstand ändert sich dadurch nie (das Leben
 ## gehört dem Lauf). Tod und Ergebnis des Kampfes entscheidet `BossEncounter` (Phase 7d).
+##
+## Regeln der Figur (`CharacterRules`, PRD Berufungen und Passivbaum 4.4): Gerinnung lädt die
+## Barriere schneller, Zähne zeigen stärkt den Lebensraub mit wenig Leben, Überfluss lässt Heilung
+## über das volle Leben die Barriere füllen – bis `max_barrier` = höchstens ein Anteil des maximalen
+## Lebens, auch ohne eigenen Barriere-Wert. Das Aufladen füllt weiter nur bis zum eigenen Wert.
 
 ## Quelle der Heilung durch Regeneration (`heal`).
 const SOURCE_REGEN: StringName = &"regen"
@@ -32,7 +37,8 @@ var max_hp: float
 ## Das aktuelle Leben, 0 bis `max_hp`.
 var hp: float
 
-## Die volle Barriere (`barrier` der Endwerte); 0 = keine.
+## Die volle Barriere (`barrier` der Endwerte); 0 = keine. Mit Überfluss die größere aus diesem Wert
+## und dem Anteil des maximalen Lebens, bis zu dem Überheilung sie füllt.
 var max_barrier: float = 0.0
 ## Die aktuelle Barriere, 0 bis `max_barrier`.
 var barrier: float = 0.0
@@ -50,16 +56,30 @@ var _barrier_config: BarrierConfig = null
 var _barrier_delay_remaining_ms: float = 0.0
 ## Hat `set_maximums` die Barriere schon einmal gesetzt (beim ersten Mal ist sie voll)?
 var _has_barrier_maximum: bool = false
+## Die eigene Barriere aus den Endwerten: bis dorthin lädt sie sich auf.
+var _own_barrier: float = 0.0
+## Die Regeln der Figur (nie `null`).
+var _rules: CharacterRules = CharacterRules.create_empty()
 
 
-## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`).
-static func create(full_hp: float, barrier_config: BarrierConfig = null) -> PlayerVitals:
+## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`), mit den Regeln
+## `rules` (`null` = keine).
+static func create(
+	full_hp: float, barrier_config: BarrierConfig = null, rules: CharacterRules = null
+) -> PlayerVitals:
 	assert(full_hp > 0.0, "Das Leben der Figur ist größer als 0: %f" % full_hp)
 	var vitals := PlayerVitals.new()
 	vitals.max_hp = full_hp
 	vitals.hp = full_hp
 	vitals._barrier_config = barrier_config
+	if rules != null:
+		vitals._rules = rules
 	return vitals
+
+
+## Die Regeln der Figur in diesem Lauf (leer, wenn keine gegeben).
+func get_rules() -> CharacterRules:
+	return _rules
 
 
 ## Lebt die Figur noch?
@@ -116,14 +136,16 @@ func set_max_hp(new_max_hp: float) -> void:
 ## das Aufladen), eine niedrigere begrenzt die Barriere darauf.
 func set_maximums(new_max_hp: float, new_max_barrier: float) -> void:
 	set_max_hp(new_max_hp)
-	max_barrier = maxf(0.0, new_max_barrier)
-	barrier = max_barrier if not _has_barrier_maximum else minf(barrier, max_barrier)
+	_own_barrier = maxf(0.0, new_max_barrier)
+	max_barrier = maxf(_own_barrier, max_hp * _rules.get_overheal_barrier_ratio())
+	barrier = _own_barrier if not _has_barrier_maximum else minf(barrier, max_barrier)
 	_has_barrier_maximum = true
 
 
 ## Die einzige Stelle, an der die Figur Leben zurückbekommt (PRD Fähigkeiten-Upgrades 10.3):
 ## Regeneration, Lebensraub und Upgrades rufen sie auf, keine Heilung erhöht `hp` selbst. Heilt
-## höchstens bis `max_hp` und nie eine tote Figur. Gibt die tatsächliche Heilung zurück.
+## höchstens bis `max_hp` und nie eine tote Figur. Gibt die tatsächliche Heilung zurück; mit
+## Überfluss füllt der Rest die Barriere bis `max_barrier` und zählt mit.
 ## `source` benennt die Quelle (`SOURCE_*`) für Statistik und Fehlersuche.
 func heal(amount: float, source: StringName) -> float:
 	if amount <= 0.0 or hp <= 0.0:
@@ -133,7 +155,11 @@ func heal(amount: float, source: StringName) -> float:
 		reduced_amount = HealingCalc.apply(amount, debuffs.get_active_reductions())
 	var healed := minf(reduced_amount, max_hp - hp)
 	hp += healed
-	return healed
+	if not _can_overheal():
+		return healed
+	var overflow := minf(reduced_amount - healed, maxf(0.0, max_barrier - barrier))
+	barrier += overflow
+	return healed + overflow
 
 
 ## Gibt Barriere zurück (Zusatzbonus Schildfunke), höchstens bis zur vollen; nichts ohne Barriere
@@ -153,18 +179,20 @@ func restore_barrier(amount: float) -> float:
 func regenerate(hp_regen_per_s: float, delta_ms: float, is_enabled: bool) -> void:
 	if not is_enabled or hp_regen_per_s <= 0.0:
 		return
-	if hp <= 0.0 or hp >= max_hp:
+	if hp <= 0.0 or (hp >= max_hp and not _can_overheal()):
 		return
 	heal(hp_regen_per_s * (delta_ms / 1000.0), SOURCE_REGEN)
 
 
 ## Lebensraub (`applyLifesteal`): "geheilt = verursachter Schaden mal lifesteal (nicht über
 ## maxHp)". `damage_dealt` ist die volle Zahl des Treffers, auch der Überlauf über das Leben des
-## Ziels (dieselbe Zahl, die in `account_stats.total_damage_dealt` landet).
+## Ziels (dieselbe Zahl, die in `account_stats.total_damage_dealt` landet). Mit wenig Leben stärker
+## (Zähne zeigen, `CharacterRules.get_lifesteal_factor`).
 func apply_lifesteal(damage_dealt: float, lifesteal: float) -> void:
 	if lifesteal <= 0.0 or hp <= 0.0:
 		return
-	heal(damage_dealt * lifesteal, SOURCE_LIFESTEAL)
+	var factor := _rules.get_lifesteal_factor(get_hp_fraction())
+	heal(damage_dealt * lifesteal * factor, SOURCE_LIFESTEAL)
 
 
 ## Belebt eine tote Figur wieder (Phönixasche): Das Leben ist `hp_ratio` des Maximums. Keine
@@ -207,11 +235,23 @@ func is_flickering_out(period_ms: float) -> bool:
 
 
 ## Lädt die Barriere auf, sobald die Wartezeit vorbei ist; ein Frame über das Ende der Wartezeit
-## lädt nur den Rest. Eine tote Figur lädt nicht.
+## lädt nur den Rest. Eine tote Figur lädt nicht. Sie lädt bis zur eigenen Barriere (Überheilung
+## darüber bleibt liegen), mit Gerinnung schneller.
 func _recharge_barrier(delta_ms: float) -> void:
 	var recharge_ms := maxf(0.0, delta_ms - _barrier_delay_remaining_ms)
 	_barrier_delay_remaining_ms = maxf(0.0, _barrier_delay_remaining_ms - delta_ms)
-	if _barrier_config == null or recharge_ms <= 0.0 or hp <= 0.0:
+	if _barrier_config == null or recharge_ms <= 0.0 or hp <= 0.0 or barrier >= _own_barrier:
 		return
-	var per_ms := max_barrier * _barrier_config.recharge_per_s_percent / 100.0 / 1000.0
-	barrier = minf(max_barrier, barrier + per_ms * recharge_ms)
+	var per_ms := (
+		_own_barrier
+		* _barrier_config.recharge_per_s_percent
+		/ 100.0
+		/ 1000.0
+		* _rules.get_barrier_recharge_factor()
+	)
+	barrier = minf(_own_barrier, barrier + per_ms * recharge_ms)
+
+
+## Füllt Überheilung die Barriere (Überfluss)?
+func _can_overheal() -> bool:
+	return _rules.get_overheal_barrier_ratio() > 0.0

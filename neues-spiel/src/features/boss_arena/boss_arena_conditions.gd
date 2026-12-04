@@ -27,6 +27,10 @@ extends RefCounted
 ## Elementgeprägt kommt auf den Treffer (hier hat Schaden kein Element) und legt den Zustand des
 ## fremden Elements auf; Nachbrenner verlängert alle Zustände des Zaubers. Jeder Krit löst
 ## Schildfunke und Blutquell aus (Heilung mal der Heilungsminderung von Boss und Stufe).
+##
+## Regeln der Figur (PRD Berufungen und Passivbaum 4.2–4.4, `ArenaRuleEffects`, ab `attach_player`):
+## mehr Schaden nach Leben und Ziel auf jeden Treffer, stärkere Zustände, Sturmfront, Feuertod und
+## Donnerschlag; deren Schaden kommt mit den Brand-Takten zurück.
 
 var _conditions: BossConditions = BossConditions.create(null)
 var _config: StatusEffectConfig = null
@@ -37,6 +41,8 @@ var _fireball_status_bonus: float = 0.0
 ## Die Zusatzboni verderbter Runen des Zaubers und Schildfunke/Blutquell dieses Kampfs.
 var _corruption: CorruptionShape = CorruptionShape.new()
 var _rewards: CorruptionRewards = CorruptionRewards.new()
+## Die Regeln der Figur in diesem Kampf (leer bis `attach_player`).
+var _rule_effects: ArenaRuleEffects = null
 ## Zustandsstärke der Figur beim Kampfstart (0,5 = +50 %).
 var _status_power: float = 0.0
 var _frost_bar: FrostGaugeBar = null
@@ -75,6 +81,7 @@ static func create(
 ) -> BossArenaConditions:
 	var arena_conditions := BossArenaConditions.new()
 	arena_conditions._conditions = BossConditions.create(config)
+	arena_conditions._rule_effects = ArenaRuleEffects.create(arena_conditions._conditions)
 	arena_conditions._config = config
 	arena_conditions._fireball_element = boost.element
 	arena_conditions._fireball_status_bonus = boost.status_power_bonus
@@ -105,9 +112,15 @@ static func for_arena(
 	return create(config, boost, status_power, boss, practice_target, elements)
 
 
-## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel), Spröde und den Zusatzboni des
-## Zaubers; der eigene Faktor des Ziels kommt danach dazu (der Boss wendet ihn selbst an). Merkt
-## sich Element (Kunstwerke Feuer) und Schock-Krit für die Zahl dieses Treffers (`show_number`).
+## Ab jetzt gelten das Leben und die Regeln dieser Figur (`ArenaRuleEffects`).
+func attach_player(vitals: PlayerVitals) -> void:
+	_rule_effects.attach_player(vitals)
+
+
+## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel), Spröde, den Regeln der Figur
+## und den Zusatzboni des Zaubers; der eigene Faktor des Ziels kommt danach dazu (der Boss wendet
+## ihn selbst an). Merkt sich Element (Kunstwerke Feuer) und Schock-Krit für die Zahl dieses
+## Treffers (`show_number`).
 func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false) -> DamageRoll:
 	_number_element = Element.Kind.FIRE if is_artwork else _fireball_element
 	var target := _conditions.get_target(target_id)
@@ -115,7 +128,10 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 		target != null and target.shock.get_crit_damage_factor(damage_roll.is_crit) > 1.0
 	)
 	_is_brittle_hit = target != null and target.frost.is_brittle()
-	var factor := _conditions.get_hit_factor(target_id, damage_roll.is_crit)
+	var factor := (
+		_conditions.get_hit_factor(target_id, damage_roll.is_crit)
+		* _rule_effects.get_damage_factor(target_id)
+	)
 	if not is_artwork:
 		factor *= _get_corruption_factor(target_id)
 	if factor == 1.0:
@@ -134,15 +150,20 @@ func register_hit(
 	var max_hp := _get_max_hp(target_id)
 	if is_artwork:
 		_conditions.apply(target_id, Element.Kind.FIRE, _status_power, roll.damage, max_hp)
+		var fire: Array[Element.Kind] = [Element.Kind.FIRE]
+		_rule_effects.on_hit(target_id, roll.damage, fire, _status_power, _clock_ms)
 		return
 	var power := _status_power + _fireball_status_bonus
 	var duration := _corruption.condition_duration_factor
 	_conditions.apply(target_id, _fireball_element, power, roll.damage, max_hp, duration)
 	var foreign := _corruption.get_foreign_imprints(_fireball_element)
+	var elements: Array[Element.Kind] = [_fireball_element]
 	for element: Element.Kind in foreign:
+		elements.append(element)
 		_conditions.apply(
 			target_id, element, power, roll.damage * foreign[element], max_hp, duration
 		)
+	_rule_effects.on_hit(target_id, roll.damage, elements, power, _clock_ms)
 	if roll.is_crit and vitals != null and _corruption.has_kill_rewards():
 		_rewards.trigger(_corruption, _clock_ms)
 		_rewards.pay_out(vitals, _get_healing_multiplier())
@@ -150,10 +171,10 @@ func register_hit(
 
 ## Ein Frame des laufenden Kampfs: Zustände laufen, die fälligen Brand-Takte an Zielen, die es noch
 ## gibt und die gerade nicht abwehren (`deflect_hit`, z. B. immun), kommen zurück (Stelle: oben am
-## Ziel). Zustände verschwundener Ziele fallen weg; die des Bosses bleiben, auch wenn er gerade
-## nicht zu treffen ist (dann brennt er ohne Schaden weiter). `ground_ticks` (der liegende Boden der
-## Rune Verweilen) kommen mit dem Faktor von Spröde dazu und laufen danach wie Brand-Takte: kein
-## Treffer, kein Zustand.
+## Ziel), mit ihnen Explosionen (Feuertod) und Blitzschläge (Donnerschlag). Zustände verschwundener
+## Ziele fallen weg; die des Bosses bleiben, auch wenn er gerade nicht zu treffen ist (dann brennt
+## er ohne Schaden weiter). `ground_ticks` (der liegende Boden der Rune Verweilen) kommen mit dem
+## Faktor von Spröde dazu und laufen danach wie Brand-Takte: kein Treffer, kein Zustand.
 func advance(
 	delta_ms: float, targets: Array[CombatTarget], ground_ticks: Array[BossConditions.BurnTick] = []
 ) -> Array[BossConditions.BurnTick]:
@@ -164,9 +185,12 @@ func advance(
 		tops[target.target_id] = target.hitbox.center - Vector2(0.0, target.hitbox.radius)
 		if target.target_id == BossCharacter.BOSS_TARGET_ID:
 			_show_boss_changes(target.hitbox.center)
+	_rule_effects.note_targets(targets, _status_power)
 	_conditions.forget_all_except(kept_ids)
 	var due: Array[BossConditions.BurnTick] = []
 	var all_ticks := _conditions.advance(delta_ms)
+	all_ticks.append_array(_rule_effects.take_ticks())
+	_show_rule_highlights()
 	for ground_tick in ground_ticks:
 		ground_tick.damage *= _conditions.get_hit_factor(ground_tick.target_id, false)
 		all_ticks.append(ground_tick)
@@ -238,6 +262,21 @@ func _show_hit_highlights(at: Vector2) -> void:
 		pool.play(Element.Kind.LIGHTNING, at, at)
 	if _is_brittle_hit:
 		pool.play(Element.Kind.FROST, at, at, true)
+
+
+## Blitzschläge (Donnerschlag) und Explosionen (Feuertod) mit den Höhepunkten ihres Elements.
+func _show_rule_highlights() -> void:
+	var centers := _rule_effects.take_strike_centers()
+	var lines := _rule_effects.take_blast_lines()
+	if centers.is_empty() and lines.is_empty():
+		return
+	var pool := _get_highlights()
+	if pool == null:
+		return
+	for center in centers:
+		pool.play(Element.Kind.LIGHTNING, center, center)
+	for line in lines:
+		pool.play(Element.Kind.FIRE, line[0], line[1])
 
 
 ## Töne der Zustände, die am Boss beginnen; endet „spröde“, springt das Eis ab (an `center`).

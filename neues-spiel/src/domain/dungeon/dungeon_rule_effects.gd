@@ -1,0 +1,123 @@
+class_name DungeonRuleEffects
+extends RefCounted
+## Was die Regeln der Figur (`CharacterRules`, PRD Berufungen und Passivbaum 4.2–4.4) im Dungeon an
+## den Treffern ändern, aus `DungeonHitApplier` herausgelöst: Schaden je Treffer nach Leben und
+## Ziel, Lebensraub nach Leben, die verstärkten Zustände und die drei Kernregeln mit eigener Wirkung
+## – Feuertod (brennende Tote explodieren), Sturmfront (Schock springt über) und Donnerschlag (jeder
+## n-te Treffer ruft einen Blitzschlag). Ohne Figur (Simulation) gelten leere Regeln und volles
+## Leben. Zustand eines Laufs.
+
+var _horde: EnemyHorde
+var _vitals: PlayerVitals = null
+var _rules: CharacterRules = CharacterRules.create_empty()
+var _thunder: ThunderStrikeCounter = ThunderStrikeCounter.create(null)
+
+
+static func create(horde: EnemyHorde) -> DungeonRuleEffects:
+	var effects := DungeonRuleEffects.new()
+	effects._horde = horde
+	return effects
+
+
+## Ab jetzt gelten das Leben und die Regeln dieser Figur (`PlayerVitals.get_rules`).
+func attach_player(vitals: PlayerVitals) -> void:
+	_vitals = vitals
+	_rules = vitals.get_rules()
+	_thunder = ThunderStrikeCounter.create(_rules.get_thunder_strike())
+
+
+## Faktor auf einen Treffer am Gegner (Takte: 1): Brandbeschleuniger, Wundfieber, Schmerzrausch.
+func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
+	if hit.is_burn:
+		return 1.0
+	return _rules.get_hit_damage_factor(_get_life_fraction(), enemy.conditions.burn.is_burning())
+
+
+## Faktor auf den Lebensraub (Zähne zeigen).
+func get_lifesteal_factor() -> float:
+	return _rules.get_lifesteal_factor(_get_life_fraction())
+
+
+## Verstärkt den Zustand, den ein Treffer gleich auflegt (`CharacterRules.boost_status`).
+func boost_status(status: StatusParams) -> void:
+	_rules.boost_status(status)
+
+
+## Sturmfront: Hat ein Treffer `enemy` mit `status` geschockt, bekommen die nächsten Gegner im
+## Umkreis denselben Schock; von dort springt er nicht weiter.
+func spread_shock(enemy: DungeonEnemy, status: StatusParams) -> void:
+	var rule := _rules.get_shock_spread()
+	if rule == null or status.element != Element.Kind.LIGHTNING:
+		return
+	var near: Array[DungeonEnemy] = []
+	for other in _horde.get_enemies():
+		if other == enemy or other.is_dying():
+			continue
+		if other.position.distance_to(enemy.position) - other.get_hitbox_radius() <= rule.radius_px:
+			near.append(other)
+	near.sort_custom(
+		func(first: DungeonEnemy, second: DungeonEnemy) -> bool:
+			return (
+				first.position.distance_squared_to(enemy.position)
+				< second.position.distance_squared_to(enemy.position)
+			)
+	)
+	for other: DungeonEnemy in near.slice(0, rule.target_count):
+		other.conditions.shock.apply(status)
+
+
+## Nach dem Schaden eines gelandeten Treffers `hit` an `enemy` (zur Laufzeit `now_ms`): Feuertod,
+## wenn er dabei brennend gestorben ist, und Donnerschlag, wenn dieser Treffer der n-te war. Gibt
+## die neuen Treffer zurück (der Aufrufer wendet sie wie alle an).
+func on_landed(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float) -> Array[AbilityHit]:
+	var extra_hits: Array[AbilityHit] = []
+	if enemy.is_dying():
+		extra_hits.append_array(_explode(enemy))
+	if not hit.is_burn and not hit.is_thunder_strike and _thunder.count_hit(now_ms):
+		extra_hits.append_array(_strike(hit, enemy))
+	return extra_hits
+
+
+## Feuertod: Der brennend Gestorbene explodiert; jeder Getroffene bekommt einen Feuer-Treffer (der
+## ihn in Brand setzt) und zeigt eine Flammenzunge vom Toten her.
+func _explode(dead: DungeonEnemy) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	var rule := _rules.get_death_explosion()
+	var burn := dead.conditions.burn
+	if rule == null or not burn.is_burning():
+		return hits
+	var damage := dead.get_def().hp * rule.max_hp_percent / 100.0
+	for target_id in Targeting.find_enemies_in_radius(
+		dead.position, _horde.get_targets(), rule.radius_px
+	):
+		var hit := AbilityHit.create(target_id, damage)
+		hit.element = Element.Kind.FIRE
+		hit.source_ability_id = burn.source_ability_id
+		hit.lifesteal_coefficient = rule.lifesteal_coefficient
+		hits.append(hit)
+		var neighbor := _horde.get_enemy(int(target_id))
+		if neighbor != null:
+			neighbor.conditions.burn.mark_caught(dead.position)
+	return hits
+
+
+## Donnerschlag: Blitzschaden im Umkreis des Ziels, ein Anteil des Treffers; die Ansicht zeigt am
+## Ziel den Blitzeinschlag (wie beim Krit auf einen geschockten Gegner).
+func _strike(hit: AbilityHit, enemy: DungeonEnemy) -> Array[AbilityHit]:
+	var rule := _rules.get_thunder_strike()
+	enemy.conditions.shock.crits_taken += 1
+	var hits: Array[AbilityHit] = []
+	for target_id in Targeting.find_enemies_in_radius(
+		enemy.position, _horde.get_targets(), rule.radius_px
+	):
+		var strike := AbilityHit.create(target_id, hit.amount * rule.damage_percent / 100.0)
+		strike.element = Element.Kind.LIGHTNING
+		strike.is_thunder_strike = true
+		strike.source_ability_id = hit.source_ability_id
+		strike.lifesteal_coefficient = hit.lifesteal_coefficient
+		hits.append(strike)
+	return hits
+
+
+func _get_life_fraction() -> float:
+	return _vitals.get_hp_fraction() if _vitals != null else 1.0

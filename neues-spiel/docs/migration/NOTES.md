@@ -5704,3 +5704,98 @@ folgenden Config-Commit), wie bei Barriere Etappe 10.
 - Etappe 4: Das Fenster braucht noch „Nächster Punkt: <Boss> Stufe n“ (eine Abfrage über die Stufen-Configs)
   und den Sperrgrund mit Boss-Namen; die Fehlermeldung „Berufungen sind noch gesperrt.“ nennt ihn nicht.
 - Etappe 9: Dev-Werkzeuge (freischalten, Punkte setzen) fehlen noch; Punkte kommen nur aus `boss_records`.
+
+### Etappe 3: Die 24 Knoten wirken – Werte, Effekte, zehn Regeln, Kernregeln in Dungeon und Arena (04.12.2026)
+
+**Fertig:**
+
+- Jeder Knoten hat jetzt einen Pflicht-`bonus` (`VocationNodeDef.validate`: „bonus fehlt“) mit den Startwerten aus
+  PRD 4.2–4.4. Werte: Zündfunke `status_power` +0,1, Funkenflug `area_of_effect` +0,15, Wolkenläufer
+  `move_speed` +5, Wetterleuchten `crit_chance` +0,03, Schneller Schlag `cooldown_reduction` +0,05, Dickes Blut
+  +8 % Leben (Prozent-Wert), Durst `lifesteal` +0,005, Blutschild `barrier` +10. Effekte: Heiße Hand +8 % Schaden
+  für Feuer-Fähigkeiten, Aufgeladen +8 % für Blitz (`DamageBonusEffect` mit Tags).
+- Zehn neue Regeln (`src/config/meta/rules/`, je `validate`): `ConditionBoostRule` (Trockenes Holz +1000 ms Brand,
+  Glutnest +15 % Brandschaden, Dauerstrom +2000 ms Schock, Überspannt +10 Punkte Schock-Krit-Zuschlag),
+  `BurnStackRule` (Scheiterhaufen), `BurningTargetDamageRule` (Brandbeschleuniger 10 %),
+  `BurningDeathExplosionRule` (Feuertod 10 % / 110 px / Lebensraub-Faktor 0,5), `ShockSpreadRule` (Sturmfront
+  2 Ziele / 180 px), `ThunderStrikeRule` (Donnerschlag jeder 10. Treffer / 150 % / 70 px / höchstens 2 je s),
+  `LowLifeRule` (Wundfieber +10 % Schaden, Zähne zeigen +20 % Lebensraub, je unter 50 % Leben),
+  `MissingLifeDamageRule` (Schmerzrausch +1 % je 2 % fehlendes Leben), `BarrierRechargeRule` (Gerinnung +20 %),
+  `OverhealBarrierRule` (Überfluss bis 30 % des Lebens).
+- `CharacterRules` fasst sie einmal zusammen (`boost_status`, `get_hit_damage_factor`, `get_lifesteal_factor`,
+  Barriere, Kernregeln). Dieselbe Instanz geht an `PlayerVitals` und an die Treffer.
+- Dungeon: `DungeonRuleEffects` (neu) hinter `DungeonHitApplier.attach_player`. Arena: `ArenaRuleEffects` (neu)
+  hinter `BossArenaConditions.attach_player`; `BossConditions.use_rules`. Neu: `ThunderStrikeCounter`,
+  `StatusParams.burn_stacks`/`shock_bonus_ms`, `EnemyBurn.mark_caught`/`get_remaining_damage`,
+  `AbilityHit.is_thunder_strike`. `dungeon_world.gd` 958 Zeilen (vorher 959), `boss_arena.gd` 959 (vorher 960).
+- `GameState`: Werte der Berufung gehen in `get_final_stats` (im Kampf), nicht in die neue
+  `get_measured_final_stats` (PRD 5.7); diese nutzen Stufen-Einschätzung im Dungeon, Stufen-Ansicht der
+  Boss-Auswahl und Debug-Balancing. Effekte gehen an die Fähigkeiten (auch tag-gefiltert), Regeln in
+  `get_character_rules`. Vergeben/Zurücknehmen/Wechseln meldet `stats_changed`.
+- Tests: `test_vocation_node_effects.gd` (6, lädt den Katalog), `test_character_rules_effects.gd` (7),
+  `test_thunder_strike_counter.gd` (3), `test_player_vitals_vocation_rules.gd` (6),
+  `test_dungeon_hit_applier_vocation_rules.gd` (15, je Kernregel; Scheiterhaufen mit 20 Treffern; Donnerschlag
+  60 Treffer in einem Frame = 2 Schläge), `test_boss_arena_vocation_rules.gd` (6, je Kernregel),
+  `test_game_state_vocation_effects.gd` (6), je ein Test in `test_dungeon_world_character_rules.gd` und
+  `test_boss_arena_character_rules.gd` (dieselbe Instanz an Leben und Treffern), `dungeon_rule_effects.gd` in
+  `HIT_SOURCES`. Ehrlich: Die Tests entstanden nach dem Code (Kontextwechsel mitten in der Etappe) und liefen
+  beim ersten Lauf grün; rot gesehen habe ich sie nicht.
+
+**Bewusst anders als im PRD:**
+
+- Feuertod in der Arena: Das maximale Leben der Adds kennt die Arena nicht. Ein brennendes Ziel (nicht der Boss),
+  das aus der Zielliste verschwindet (getötet oder geopfert/zurückgezogen), explodiert mit seinem **restlichen
+  Brandschaden** statt mit 10 % seines Lebens. Im Dungeon wie im PRD: 10 % des Lebens des Toten.
+- Sturmfront in der Arena springt nur zwischen Zielen des letzten Frames; mit dem Boss allein springt nichts.
+- Neue Barriere-Quellen (Blutschild, Überfluss) stehen noch nicht im Regeln-Fenster/`CorruptionInfoConfig` –
+  das gehört zur Fenster-Etappe (4) bzw. zur Regeln-Etappe (9).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Scheiterhaufen:** Neuer Brand addiert seinen Schaden je Takt auf den laufenden; Quelle, Lebensraub und Farbe
+  bleiben die des ersten Brands, die Dauer läuft nicht neu. Erlischt der Brand, beginnt der Stapel neu. Lauffeuer
+  (Überspringen) bleibt „der stärkere gewinnt“.
+- **Bedingte Schadensfaktoren** (Brandbeschleuniger, Wundfieber, Schmerzrausch) gelten für Treffer, nicht für
+  Takte (Brand, Pfützen, Aschefelder) – sonst würden sie doppelt wirken. In der Arena auch für Kunstwerk-Treffer.
+- **Trockenes Holz/Dauerstrom** kommen flach nach der Verlängerung durch Nachbrenner dazu.
+- **Feuertod im Dungeon:** jeder Tod eines brennenden Gegners (auch durch Gnadenstoß), Ketten möglich; die
+  Explosion ist Feuer (setzt in Brand), Lebensraub mit Faktor 0,5, Ansicht über die Flammenzunge vom Toten.
+- **Donnerschlag:** zählt jeden Treffer mit Schaden außer Takten und Schlägen selbst (also auch Explosionen,
+  Prägungen, Kunstwerke). Der Schlag trifft alle im Umkreis 70 um das Ziel (das Ziel eingeschlossen) mit 150 % des
+  rohen Treffers als Blitz (schockt). Fenster: 2 Schläge in jeden 1000 ms; ein fälliger Schlag wartet auf den
+  nächsten Treffer. Ansicht: Blitzeinschlag (Dungeon) bzw. Blitz-Höhepunkt (Arena).
+- **Überfluss:** jede Heilung über `PlayerVitals.heal` (Lebensraub, Regeneration …) füllt über volles Leben die Barriere bis
+  max(eigene Barriere, 30 % Leben); Regeneration läuft dafür bei vollem Leben weiter. Das Aufladen füllt nur bis
+  zur eigenen Barriere. Der Überschuss geht nicht ans Lebensraub-Budget zurück.
+- **Gerinnung:** nur schnelleres Aufladen (×1,2), die Wartezeit bleibt.
+- **Wolkenläufer** +5 Tempo (Basis 400; passt zum kleinen Tempo-Knoten im Passivbaum).
+- **Stärke-Anzeigen** (Stufen-Einschätzung, Boss-Stufen, Debug) nutzen die gemessenen Werte ohne Berufung.
+- Kein CHANGELOG-Eintrag: Ohne Fenster (Etappe 4) kann kein Spieler eine Berufung wählen; der Eintrag kommt mit
+  dem Fenster.
+
+**Erwartete Simulationswerte:** unverändert – die Berufung zählt nicht in die gemessene Stärke (Test
+`test_the_measured_power_is_the_same_with_and_without_vocation`); `PowerBudget` unberührt.
+
+**Prüfpunkte im Spiel:** noch nichts sichtbar, weil das Fenster zum Wählen erst in Etappe 4 kommt. Nach Etappe 4:
+Scheiterhaufen (Brandzahlen wachsen mit jedem Feuerball), Feuertod (Flammenzunge vom Toten zu den Nachbarn),
+Sturmfront (Schock auf Nachbarn), Donnerschlag (Blitzeinschlag, höchstens 2 je Sekunde), Überfluss (Barriere-Balken
+füllt sich bei vollem Leben), Stufen-Einschätzung ändert sich durch Knoten **nicht**.
+
+**Testlauf** (`check.ps1`, zweiter und letzter Lauf): 10 615 Tests, 10 601 grün, 4 Risky/Pending, 10 rot – die
+zwei bekannten Budget-Tests in `test_reference_builds.gd` und 8 neue Fehler, alle danach behoben und einzeln
+nachgeprüft (grün): Der Pool der Höhepunkte in der Arena wurde jeden Frame angelegt und zählte als Kind der
+Zahlen-Ebene (7 Asserts in `test_boss_arena_boss/_conditions/_hits/_stats_life/_targets`; jetzt nur, wenn
+es Blitzschläge oder Explosionen gibt), und `test_vocation_catalog.gd` kannte „bonus fehlt“ noch nicht.
+gdformat und gdlint (ganzer Baum) sauber. Der erste Lauf scheiterte nur an gdlint (Kommentarzeilen über 100
+Zeichen, `max-returns` in `_final_stats_may_have_changed`).
+
+**Hinweis:** Der Logik-Commit allein ist rot (die Katalog-Tests brauchen die Boni aus der `.tres` im
+Config-Commit).
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 4: Das Fenster sollte die Regeltexte aus den Knoten zeigen (`bonus.description` = Knotentext, doppelt
+  gepflegt) und einen CHANGELOG-Eintrag für alle drei Berufungen bekommen.
+- Etappe 9: Regeln-Fenster/Enzyklopädie brauchen Einträge für alle 24 Knoten und die neuen Barriere-Quellen.
+- Balancing: Scheiterhaufen ohne Obergrenze kann mit schnellen Feuer-Fähigkeiten sehr hoch stapeln; Donnerschlag
+  ist durch 2/s gedeckelt. Spieltest nötig.

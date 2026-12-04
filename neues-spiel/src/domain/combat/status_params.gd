@@ -27,6 +27,10 @@ var shock_crit_damage_bonus_percent: float = 0.0
 ## Faktor auf die Dauer von Schock, Einfrieren und Spröde (Nachbrenner); der Brand hat ihn schon in
 ## `duration_ms`. 1 = unverändert.
 var duration_factor: float = 1.0
+## Brand: Stapelt er auf einen laufenden Brand (Scheiterhaufen, `CharacterRules.boost_status`)?
+var burn_stacks: bool = false
+## Schock: so viele Millisekunden hält er länger (Dauerstrom), nach `duration_factor`.
+var shock_bonus_ms: float = 0.0
 ## Kälte und Schock: die übrigen Regeln aus der Config (Verlangsamung, Abklingen, Einfrieren, Dauer,
 ## Farbtöne), die keine Quelle verändert.
 var rules: StatusEffectConfig = null
