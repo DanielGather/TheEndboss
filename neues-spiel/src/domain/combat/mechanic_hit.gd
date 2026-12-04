@@ -55,7 +55,8 @@ func passes(hit_filter: PlayerHitFilter) -> bool:
 
 
 ## Zieht der Figur das Leben ab. `false`, wenn sie tot ist oder ihre Unverwundbarkeit schützt.
-## Ein Anteil des Lebens trifft zuerst die Barriere, ein tödlicher Treffer geht an ihr vorbei.
+## Ein Anteil des Lebens trifft zuerst die Barriere, ein tödlicher Treffer geht an ihr vorbei. Der
+## Anteil rechnet vom Leben vor Geisterhaut (`unconverted_max_hp`), sonst träfe er sie kaum.
 func apply_to(vitals: PlayerVitals) -> bool:
 	if not vitals.is_alive():
 		return false
@@ -64,7 +65,7 @@ func apply_to(vitals: PlayerVitals) -> bool:
 	if kind == Kind.LETHAL:
 		vitals.take_lethal_damage()
 	else:
-		vitals.take_damage(vitals.max_hp * percent_of_max_hp)
+		vitals.take_damage(vitals.unconverted_max_hp * percent_of_max_hp)
 	vitals.grant_invulnerability(invulnerability_after_ms)
 	return true
 

@@ -40,6 +40,18 @@ func test_invulnerability_protects_from_percent_unless_ignored() -> void:
 	assert_eq(vitals.hp, 120.0)
 
 
+# PRD Berufungen und Passivbaum 5.2, Etappe 6: Mit Geisterhaut (maximales Leben 1) rechnet der
+# Anteil vom Leben vor der Umwandlung und trifft die Barriere voll.
+func test_with_ghost_skin_a_percent_hit_counts_from_the_life_before() -> void:
+	var rules := CharacterRules.create([LifeToBarrierRule.new()] as Array[PassiveRuleDef])
+	var ghost := PlayerVitals.create(200.0, BarrierConfig.new(), rules)
+	ghost.set_maximums(200.0, 0.0)
+	var pool_before := ghost.barrier + ghost.hp
+
+	assert_true(_percent().apply_to(ghost))
+	assert_almost_eq(pool_before - (ghost.barrier + ghost.hp), 80.0, 0.0001)
+
+
 func test_a_lethal_hit_kills_an_invulnerable_player() -> void:
 	vitals.grant_invulnerability(500.0)
 

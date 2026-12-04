@@ -6184,6 +6184,9 @@ wie vorher (Endgear 1378, Talent-Anteil 0,171); `measure_ladder.gd` nicht eigens
    größer; nur ein Element: leicht kleiner.
 8. **Reine Lehre:** Stab mit leeren Plätzen – mehr Schaden je leerem Platz (nur im Kampf, keine Anzeige im
    Charakterfenster).
+9. **Geisterhaut gegen den Archivar:** seine Prozent-Treffer ziehen einen Anteil des Lebens vor der Umwandlung von der
+   Barriere ab. Heilungs-Karten heilen mit Geisterhaut praktisch nichts (gewollt?).
+10. **Am Abgrund im Dungeon-HUD:** reicht die Marke über der Figur, oder soll auch der HUD-Balken sie zeigen?
 
 **Testlauf** (`check.ps1`, einmal nach allen Änderungen): 1194 Skripte, 10 724 Tests, 10 718 grün, 4 Risky/Pending,
 2 rot – nur die zwei bekannten in `test_reference_builds.gd` mit denselben Zahlen wie vorher (Endgear 1378 statt 1490,
@@ -6191,6 +6194,21 @@ Talent-Anteil 0,171 > 0,15). gdformat und gdlint sauber.
 
 **Hinweis:** Der Logik-Commit allein ist rot (die Tests der neuen Schlüsselknoten laden sie aus der
 `passive_tree.tres` im folgenden Config-Commit).
+
+**Nachtrag (Prüfung nach den Commits):**
+
+- **Fehler behoben:** Prozent-Treffer des Archivars (`MechanicHit.apply_to`) rechneten vom `max_hp` – mit Geisterhaut
+  (`max_hp` = 1) wären sie fast wirkungslos gewesen. Sie rechnen jetzt vom Leben vor der Umwandlung
+  (`unconverted_max_hp`, ohne Geisterhaut gleich `max_hp`). Test `test_mechanic_hit.gd` (vorher rot gesehen).
+- Neue Tests in `test_dungeon_world_keystones.gd`: Zauberecho im Dungeon (dieselbe Salve nach 0,2 s noch einmal, ohne
+  Kosten) und Reine Lehre über `GameState.get_character_rules` (ohne Stab 0, Lehrlingsstab mit einer Rune: Plätze − 1).
+  Dungeon und Boss-Kampf holen die Regeln zu Beginn; Runen lassen sich im Lauf nicht tauschen.
+- Geprüft, bewusst so gelassen: Mit Geisterhaut heilen Heilungs-Karte, Blutquell und Lebensraub vom `max_hp` (= 1) –
+  Heilen des Lebens ist der Preis des Knotens (mit Überfluss füllt die Überheilung die Barriere). Gleichklang: Jeder
+  Treffer fragt `get_damage_factor` genau einmal (Dungeon `DungeonHitApplier`, Arena `BossArenaConditions.boost_hit`).
+- Die Marke von Am Abgrund steht nur in der Leiste über der Figur; der Lebensbalken im HUD des Dungeons zeigt 35 / 100
+  ohne Marke (Prüfpunkt).
+- Zweiter Gesamtlauf (`check.ps1`): 10 727 Tests, 10 721 grün, 2 rot – wieder nur die zwei bekannten Budget-Tests.
 
 **Risiken für die nächsten Etappen:**
 
