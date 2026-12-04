@@ -10,7 +10,8 @@ extends Control
 ##
 ## Über der Beute öffnen sich die eingesammelten Truhen nacheinander (`ChestRevealRow`, PRD 8.3);
 ## ein Klick oder die Leertaste öffnet alle übrigen sofort und drückt dabei keinen Knopf. Bei den
-## Zahlen steht, ob ein Schatz-Goblin erlegt wurde oder entkommen ist (PRD 9).
+## Zahlen steht, ob ein Schatz-Goblin erlegt wurde oder entkommen ist (PRD 9), und das Gold der
+## eingesammelten Gold-Kugeln (PRD Barriere/Schwarzglut/Verderben 6.5).
 ##
 ## Ein Baustein: Er zeigt das Ergebnis, das die Welt schon gebucht hat, und fasst den `GameState`
 ## nicht an (Namen und Symbole kommen aus dem `GameContent`, den die Welt mitgibt). Wiederholen und
@@ -42,6 +43,7 @@ var _shown_loot: Dictionary[String, int] = {}
 @onready var _kills_label: CountUpLabel = %KillsLabel
 @onready var _damage_label: CountUpLabel = %DamageLabel
 @onready var _goblin_label: Label = %GoblinLabel
+@onready var _orb_gold_label: Label = %OrbGoldLabel
 @onready var _chest_row: ChestRevealRow = %ChestRow
 @onready var _mastery_row: MasteryResultRow = %MasteryRow
 @onready var _level_up_row: LevelUpResultRow = %LevelUpRow
@@ -107,6 +109,11 @@ func get_goblin_text() -> String:
 	return _goblin_label.text if _goblin_label.visible else ""
 
 
+## Die Zeile zum Gold der Gold-Kugeln, die gerade zu sehen ist (leer ohne).
+func get_orb_gold_text() -> String:
+	return _orb_gold_label.text if _orb_gold_label.visible else ""
+
+
 ## Zeigt die Berichte nach der Buchung: Talentbaum, Level-up und den Einmal-Hinweis zur Beute.
 func show_reports(reports: CombatRunReports) -> void:
 	show_mastery(reports.mastery)
@@ -134,6 +141,8 @@ func show_result(result: DungeonRunResult, game_content: GameContent) -> void:
 	var is_victory := result.ending == DungeonRun.Ending.COMPLETED
 	_panel.title = ui_config.victory_title if is_victory else ui_config.defeat_title
 	_show_numbers(result)
+	_orb_gold_label.visible = result.orb_gold > 0
+	_orb_gold_label.text = ui_config.result_orb_gold_format.format({"gold": str(result.orb_gold)})
 	_show_loot(result.loot, game_content)
 	visible = true
 	_retry_button.grab_focus()

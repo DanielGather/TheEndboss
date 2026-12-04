@@ -320,6 +320,8 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var result_goblin_killed_text: String = "Schatz-Goblin erlegt"
 ## Zeile, wenn er entkommen ist.
 @export var result_goblin_escaped_text: String = "Schatz-Goblin entkommen"
+## Zeile mit dem Gold der eingesammelten Gold-Kugeln (Zusatzbonus Goldader); Platzhalter `{gold}`.
+@export var result_orb_gold_format: String = "Gold-Kugeln: +{gold} Gold"
 ## Schaden (neu); Platzhalter `{damage}` (ganze Zahl mit Tausenderpunkt).
 @export var damage_format: String = "Schaden: {damage}"
 ## Überschrift über der Beute. Referenz: "Beute:".
@@ -509,6 +511,7 @@ func validate() -> Array[String]:
 		"result_kills_format": PackedStringArray(["kills"]),
 		"result_goblin_killed_text": PackedStringArray(),
 		"result_goblin_escaped_text": PackedStringArray(),
+		"result_orb_gold_format": PackedStringArray(["gold"]),
 		"damage_format": PackedStringArray(["damage"]),
 		"loot_heading": PackedStringArray(),
 		"loot_entry_format": PackedStringArray(["quantity", "name"]),
