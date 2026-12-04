@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" path="res://src/config/meta/meta_progression_config.gd" id="1_config"]
 [ext_resource type="Resource" path="res://src/config/meta/meta_progression_reset_config.tres" id="4_reset"]
+[ext_resource type="Resource" path="res://src/config/meta/vocations/vocation_catalog.tres" id="5_vocations"]
 
 [resource]
 script = ExtResource("1_config")
 reset = ExtResource("4_reset")
+vocations = ExtResource("5_vocations")
