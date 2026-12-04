@@ -3508,9 +3508,11 @@ Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je T
 - **Licht nur bei Krits** (PRD: „kurzes `PointLight2D`“ bei jedem Blitz): Daniels Vorgabe „Licht nur
   für Höhepunkte“; bei 0,9 s Abklingzeit und Salven wäre sonst dauernd Licht. Höchstens
   `max_highlight_lights` (2) gleichzeitig je Zauber.
-- **Nachleuchten und Brandspur leuchten (additiv), sie dunkeln nicht ab.** Im Boss-Kampf liegen sie in
-  der Ebene des Zaubers (über dem Boss), weil der Boden der Arena auf z 0 liegt und eine Ebene
-  darunter unsichtbar wäre; im Dungeon unter den Gegnern.
+- **Nachleuchten und Brandspur leuchten (additiv), sie dunkeln nicht ab.** Im Dungeon liegen sie unter
+  den Gegnern (z −1). Im Boss-Kampf liegt die ganze Optik auf `arena_z_index` 10 (neu in beiden
+  Looks): über dem Körper des Bosses (er kommt erst nach dem Zaubernden in die Welt und läge sonst
+  darüber), unter den Überlagerungen des Archivars (Dunkelheit ab z 90); auch über den Schadenszahlen
+  der Arena (z 0), was additiv nur aufhellt. Eine Boden-Ebene gibt es dort nicht (Boden auf z 0).
 - **Schaden kommt sofort, nur das Bild ist versetzt** (30 ms je Glied): Treffer, Zahlen und
   Zustände sind wie in Etappe 3/4.
 - **Abpraller, Zielsuche, Strudel, Verweilen** (PRD 7) haben noch keine Optik: Die Runen gibt es erst
@@ -3527,8 +3529,11 @@ Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je T
   bzw. Blitzwechsel die Farben des Elements (z. B. Kettenblitz mit Frostwechsel türkis).
 - Zeiten und Größen: Blitz 22 breit, Kern 30 %, Knicke alle 18 mit höchstens 10 seitlich, Glied
   200 ms sichtbar, Funken 7 × 18 für 220 ms, Nachleuchten 30 für 650 ms; Blitz von oben aus 150
-  Höhe. Welle in 300 ms bis zum Rand, Ring 24 breit, Brechung 9 Bildpunkte, Kern 46 für 180 ms,
+  Höhe. Welle in 300 ms bis zum Rand, Ring 24 breit, Brechung 14 Bildpunkte, Kern 46 für 180 ms,
   28 Glutteilchen à 450 ms, Brandspur 10 breit für 900 ms. Pools: 12 Blitze, 4 Wellen.
+- **Brechung 14 Bildpunkte** (statt der zuerst gewählten 9): Mit 40 als Probe war klar zu sehen, dass
+  der Shader das Bild am Ring verschiebt (Zahlen und Gegner doppelt am Ring); 9 war auf dem Standbild
+  kaum zu erkennen, 14 ist sichtbar, ohne zu verwischen.
 - Im Boss-Kampf zeigt ein **Wurf ohne Ziel** trotzdem etwas: Der Blitz zuckt zum Mauszeiger (man sieht
   das Verfehlen), die Welle läuft auch ohne Boss im Kreis (man sieht die Reichweite). Im Dungeon wird
   nur gewirkt, wenn ein Gegner da ist.
@@ -3540,19 +3545,22 @@ Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je T
 ohne Zauber 6,58 / 6,76 / 6,63 ms (Median 6,63), Kettenblitz-Ersatzlast 6,93 / 6,81 / 6,82 ms
 (Median 6,82, **+2,9 %**), Pulsschlag-Ersatzlast 6,61 / 6,70 / 6,77 ms (Median 6,70, **+1,0 %**).
 GPU 1,20–1,28 ms in allen Läufen (die Brechung über die Bildschirm-Textur kostet nichts
-Messbares). Unter der Grenze von 10 %.
+Messbares). Unter der Grenze von 10 %. Gemessen mit Brechung 9 und ohne Bodenbild; bei 150 Gegnern
+sind die Glutteilchen aus (über `particle_enemy_limit` 100, wie im Spiel), sie gehen also nicht in
+die Messung ein.
 
 **Simulationswerte:** unverändert (nur Anzeige und Ton).
 
-**Bilder** (selbst angesehen, aus der Messszene mit echter Horde, ohne Figur):
+**Bilder** (selbst angesehen, aus der Messszene mit 60 Gegnern, kariertem Boden, ohne Figur):
 `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\etappe6_kettenblitz_pulsschlag\chain_1920.png`,
-`…\pulse_1920.png`, `…\chain_1280.png`, `…\pulse_1280.png` (die 1280er sind wegen Stretch
-`canvas_items` auf 1920×1080 hochgerechnet, der Inhalt ist derselbe). Urteil: Der Blitz ist als
-gelbe, gezackte Kette mit hellem Kern und Einschlag-Blitzen klar zu erkennen, auch zwischen
-Schadenszahlen; die Welle ist ein glutroter Ring mit hellem Kern und Glut, vorne kräftig. Schwächen:
-Die Brechung ist auf dem Standbild kaum zu sehen (nur in Bewegung), der Ring ist eher schmal; bei
-Bedarf `band_width_px`/`distortion_px` erhöhen. Den Boss-Kampf habe ich nicht fotografiert (die
-Optik ist dieselbe Klasse). **Daniels Blick (Prüfschritt dieser Etappe, vor den Runen-Etappen)
+`…\pulse_1920.png`, `…\pulse_1920_ausschnitt.png` (Ring vergrößert), `…\chain_1280.png`,
+`…\pulse_1280.png` (echte 1280×720; das Werkzeug setzt jetzt die Fenstergröße, `--resolution`
+allein wirkte nicht). Urteil: Der Blitz ist als gelbe, gezackte Kette mit hellem Kern und
+Einschlag-Blitzen klar zu erkennen, auch zwischen Schadenszahlen und auf 1280×720; die Welle ist ein
+glutroter Ring mit hellem Kern, Glutteilchen um die Mitte und leichter Brechung am Ring. Schwächen:
+Der Ring ist eher schmal, das Nachleuchten am Boden ist neben den Einschlag-Blitzen kaum zu sehen;
+bei Bedarf `band_width_px`/`afterglow_alpha` erhöhen. Den Boss-Kampf habe ich nicht fotografiert
+(dieselbe Klasse; die Ebene über dem Boss ist per Test geprüft). **Daniels Blick (Prüfschritt dieser Etappe, vor den Runen-Etappen)
 steht aus.**
 
 **Prüfpunkte im Spiel:**
@@ -3567,7 +3575,8 @@ steht aus.**
    Krit mit tiefem Knall. Mit „Weite Flammen“ wird der Ring größer.
 3. Boss-Kampf mit Kettenblitz: ins Leere zielen → der Blitz zuckt zum Mauszeiger; nur der Boss
    allein → nach dem ersten Einschlag kommen die weiteren als Blitze von oben. Pulsschlag ohne Boss
-   im Kreis: Der Ring ist trotzdem zu sehen (zeigt die Reichweite).
+   im Kreis: Der Ring ist trotzdem zu sehen (zeigt die Reichweite). Blitz und Welle liegen über dem
+   Boss, beim Archivar unter seiner Dunkelheit.
 4. Mit Frost- bzw. Blitzwechsel: Blitz und Welle in den Farben des Elements.
 5. Einstellungen → „Blitzen verringern“: Die Zacken zucken nicht mehr, Licht und Kern deutlich
    schwächer.
@@ -3576,5 +3585,7 @@ steht aus.**
    „Optik“) lassen sich im Inspector ändern.
 
 **Offen für die nächsten Etappen:** Daniels Blick auf beide Zauber; Neumessung mit den echten Runen
-(Etappe 7/8); Optik von Abpraller, Zielsuche, Strudel, Verweilen (Etappe 10); Regeln-Fenster und
+(Etappe 7/8); **Risiko:** Ist der Pool voll (12 Blitze, je etwa 0,85 s samt Nachleuchten), fällt
+das Bild eines ganzen Wurfs weg (der Schaden nicht) – mit Gabelblitz und Salven in Etappe 7
+`max_bolts` prüfen oder den ältesten Blitz wiederverwenden; Optik von Abpraller, Zielsuche, Strudel, Verweilen (Etappe 10); Regeln-Fenster und
 Enzyklopädie (Etappe 10).
