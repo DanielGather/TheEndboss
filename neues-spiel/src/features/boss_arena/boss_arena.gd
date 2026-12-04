@@ -697,7 +697,9 @@ func _on_effect_hit(
 			_show_deflection(at, deflection)
 			return
 	roll = _apply_offense(roll, target_id)
-	_deal_damage(at, _conditions.boost_hit(target_id, roll), lifesteal_factor, target_id)
+	_deal_damage(
+		at, _conditions.boost_hit(target_id, roll, is_artwork), lifesteal_factor, target_id
+	)
 	_conditions.register_hit(target_id, roll.damage, is_artwork)
 
 
@@ -717,12 +719,9 @@ func _deal_damage(
 			AudioService.play(SoundEvent.Id.BOSS_HIT)
 	elif _practice_target != null:
 		_practice_target.take_hit(roll, is_tick)
-	var number := damage_number_scene.instantiate() as DamageNumber
-	if is_tick:
-		number.show_number(at, dealt_roll.damage, DamageNumberKind.Kind.DUNGEON_BURN)
-	else:
-		number.show_hit(at, dealt_roll)
-	_damage_numbers.add_child(number)
+	_conditions.show_number(
+		damage_number_scene, _damage_numbers, at, dealt_roll, target_id, is_tick
+	)
 
 
 ## Ein abgewehrter Treffer: der Text des Bosses (z. B. „Immun“) an der Einschlagstelle, kein

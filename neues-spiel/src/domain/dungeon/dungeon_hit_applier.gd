@@ -56,6 +56,7 @@ func apply(
 			continue
 		var amount := hit.amount
 		var element_factor := 1.0
+		var shock_factor := 1.0
 		if enemy != null:
 			amount *= CloakVulnerability.get_damage_factor(
 				unlocked.vulnerability_percent,
@@ -70,14 +71,10 @@ func apply(
 					enemy.get_def().resistances, hit.element
 				)
 			amount *= element_factor
-			amount *= enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
+			shock_factor = enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
+			amount *= shock_factor
 		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
-			var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
-			_numbers.show_number(
-				head,
-				amount,
-				DamageNumberKind.for_dungeon_hit(hit.is_crit, hit.is_burn, element_factor)
-			)
+			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			pending.append_array(
 				_apply_talents(hit, enemy, amount, character.status_power + hit.status_power_bonus)
 			)
@@ -86,6 +83,7 @@ func apply(
 			amount, character.lifesteal, hit.lifesteal_coefficient, _content.lifesteal_rules
 		)
 	run.add_damage_dealt(total_damage)
+	_numbers.flush_tick_numbers(run.get_elapsed_seconds() * 1000.0)
 	return lifesteal_heal
 
 
@@ -104,6 +102,24 @@ func heal_by_lifesteal(amount: float, vitals: PlayerVitals, number_position: Vec
 	)
 	_numbers.show_number(number_position, healed, kind)
 	return true
+
+
+## Die Zahl am Kopf des Gegners: Takte gesammelt je Gegner (Laufzeit), Treffer mit ihrem Element und
+## dem Zeichen für einen Krit auf einen geschockten Gegner.
+func _show_number(
+	enemy: DungeonEnemy,
+	hit: AbilityHit,
+	amount: float,
+	element_factor: float,
+	is_shock_crit: bool,
+	run: DungeonRun
+) -> void:
+	var head := enemy.position - Vector2(0.0, enemy.get_def().size_px / 2.0)
+	if hit.is_burn:
+		_numbers.show_tick_number(enemy.id, head, amount, run.get_elapsed_seconds() * 1000.0)
+		return
+	var kind := DamageNumberKind.for_dungeon_hit(hit.is_crit, false, element_factor)
+	_numbers.show_hit_number(head, amount, kind, hit.element, is_shock_crit)
 
 
 ## Versengen, der Zustand des Elements (Brand und Kälte aus dem angerichteten Schaden `amount`,

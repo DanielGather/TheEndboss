@@ -31,6 +31,9 @@ extends Resource
 @export var chosen_text: String = "Gewählt"
 ## Status eines ausgewählten, noch nicht bestätigten Knotens im Detailbereich.
 @export var pending_text: String = "Ausgewählt, noch nicht bestätigt"
+## Hinweis an einem Talent, das nur mit einem Element wirkt, wenn eine Wechsel-Rune den Zauber in
+## ein anderes umwandelt (PRD Elemente und Zustände 6.2); Platzhalter `{element}` (z. B. Feuer).
+@export var element_mismatch_format: String = "Wirkt nicht: Dein Zauber ist nicht {element}."
 ## Hinweis, solange kein Knoten angeklickt ist.
 @export var pick_hint_text: String = "Linksklick wählt ein Talent aus, Rechtsklick wählt es ab."
 ## Hinweis zum Umskillen unter dem Baum; Platzhalter `{gold}` (Kosten).
@@ -166,6 +169,7 @@ func validate() -> Array[String]:
 		"pending_text": PackedStringArray(),
 		"chosen_text": PackedStringArray(),
 		"pick_hint_text": PackedStringArray(),
+		"element_mismatch_format": PackedStringArray(["element"]),
 		"respec_hint_text": PackedStringArray(["gold"]),
 		"master_card_format": PackedStringArray(["cards"]),
 		"not_loaded_text": PackedStringArray(),

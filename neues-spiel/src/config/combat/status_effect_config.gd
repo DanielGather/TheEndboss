@@ -85,6 +85,13 @@ extends Resource
 @export var frost_bar_gap: float = 3.0
 ## Füllfarbe der Leiste, solange der Boss spröde ist (sie zeigt dann die Restzeit).
 @export var brittle_bar_color: Color = Color(0.93, 0.99, 1.0)
+## Farbe der Eiskanten in der Füllung: schräge Facetten und die gezackte Kante, mit der die Leiste
+## zufriert (PRD 6.5).
+@export var frost_bar_crystal_color: Color = Color(0.95, 1.0, 0.99, 0.75)
+## Abstand der schrägen Facetten in der Füllung, in Arena-Einheiten (größer als 0). Beispiel: 7.
+@export var frost_bar_facet_spacing: float = 7.0
+## Farbe der Risse, die über die Leiste laufen, solange der Boss spröde ist.
+@export var brittle_crack_color: Color = Color(0.06, 0.16, 0.24, 0.9)
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -123,6 +130,9 @@ func _find_boss_frost_problems() -> Array[String]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, float(get(positive_name)))
 		)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("frost_bar_facet_spacing", frost_bar_facet_spacing)
+	)
 	for non_negative_name: String in ["brittle_immunity_ms", "frost_bar_gap"]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(

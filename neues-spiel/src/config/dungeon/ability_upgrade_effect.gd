@@ -56,6 +56,12 @@ func applies_to_tags(_ability_tags: int) -> bool:
 	return true
 
 
+## Das Element, das die Fähigkeit haben muss, damit der Effekt wirkt (PRD Elemente und Zustände
+## 6.2: Brand und Lauffeuer verstärken nur Feuer); `NONE` = wirkt bei jedem Element.
+func get_required_element() -> Element.Kind:
+	return Element.Kind.NONE
+
+
 ## Die Art des Effekts für die Auswahl: Verbesserung, außer ein Effekt sagt etwas anderes.
 func get_kind() -> UpgradeKind.Kind:
 	return UpgradeKind.Kind.IMPROVEMENT

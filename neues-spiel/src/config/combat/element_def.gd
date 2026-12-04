@@ -1,8 +1,7 @@
 class_name ElementDef
 extends Resource
 ## Ein Element für Oberfläche und Texte (PRD Elemente und Zustände 4.2): Name, Beschreibung, Symbol
-## und Akzentfarbe (Regel 14). Wie Geschoss, Einschlag und Zustand aussehen, steht später in einer
-## eigenen `ElementLook`, nicht hier.
+## und Akzentfarbe (Regel 14). Wie Geschoss, Einschlag und Zustand aussehen, steht in `look`.
 
 @export_group("Element")
 ## Welches Element das ist (Feuer, Frost oder Blitz; nie „ohne“).
@@ -18,6 +17,8 @@ extends Resource
 @export var accent_color: Color = Color.WHITE
 ## Symbol des Elements; leer, solange es keins gibt.
 @export var icon: Texture2D = null
+## Wie das Element im Kampf aussieht (Zustand am Körper, später Geschoss und Einschlag).
+@export var look: ElementLook = null
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -31,4 +32,9 @@ func validate() -> Array[String]:
 		problems.append("description fehlt.")
 	if accent_color.a <= 0.0:
 		problems.append("accent_color ist durchsichtig.")
+	if look == null:
+		problems.append("look fehlt.")
+	else:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	return problems

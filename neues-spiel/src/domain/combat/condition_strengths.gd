@@ -1,0 +1,57 @@
+class_name ConditionStrengths
+extends RefCounted
+## Wie stark jeder Zustand gerade zu sehen ist, je 0 bis 1 (PRD Elemente und Zustände 6.5): die
+## Werte, die der Shader der Zustände am Gegner und am Boss bekommt. Liest nur die Zustände
+## (`EnemyConditions`, `BossConditions.TargetConditions`); die Ansicht setzt sie um (Regel 5).
+
+## Brand: 1, solange er brennt.
+var burn: float = 0.0
+## Kälte, 0 bis 1 (volle Kälte = 1); eingefroren 1. Am Boss die Füllung der Frostleiste.
+var chill: float = 0.0
+## Eingefroren (nur im Dungeon): 1, sonst 0.
+var frozen: float = 0.0
+## Schock: 1, solange er wirkt.
+var shock: float = 0.0
+## Spröde (nur am Boss): 1, sonst 0.
+var brittle: float = 0.0
+## Wie weit die Zeit von Spröde gelaufen ist, 0 (eben spröde geworden) bis 1 (gleich vorbei); die
+## Risse im Eis wachsen damit.
+var brittle_progress: float = 0.0
+
+
+## Die Zustände eines Gegners im Dungeon.
+static func of_enemy(conditions: EnemyConditions) -> ConditionStrengths:
+	var strengths := ConditionStrengths.new()
+	strengths.burn = 1.0 if conditions.burn.is_burning() else 0.0
+	strengths.shock = 1.0 if conditions.shock.is_shocked() else 0.0
+	strengths.chill = clampf(conditions.chill.chill / EnemyChill.MAX_CHILL, 0.0, 1.0)
+	if conditions.chill.is_frozen():
+		strengths.frozen = 1.0
+		strengths.chill = 1.0
+	return strengths
+
+
+## Die Zustände eines Ziels im Boss-Kampf (`null` = keine): Frost zeigt die Füllung der Leiste als
+## Reif, spröde das Eis statt des Reifs.
+static func of_boss_target(target: BossConditions.TargetConditions) -> ConditionStrengths:
+	var strengths := ConditionStrengths.new()
+	if target == null:
+		return strengths
+	strengths.burn = 1.0 if target.burn.is_burning() else 0.0
+	strengths.shock = 1.0 if target.shock.is_shocked() else 0.0
+	if target.frost.is_brittle():
+		strengths.brittle = 1.0
+		strengths.brittle_progress = clampf(1.0 - target.frost.get_shown_fraction(), 0.0, 1.0)
+		return strengths
+	strengths.chill = clampf(target.frost.frost / BossFrostGauge.MAX_FROST, 0.0, 1.0)
+	return strengths
+
+
+## Ist nichts zu sehen?
+func is_empty() -> bool:
+	return burn <= 0.0 and chill <= 0.0 and frozen <= 0.0 and shock <= 0.0 and brittle <= 0.0
+
+
+## Brand, Kälte, eingefroren und Schock in einem Vektor (so bekommt sie der Shader).
+func get_conditions_vector() -> Vector4:
+	return Vector4(burn, chill, frozen, shock)

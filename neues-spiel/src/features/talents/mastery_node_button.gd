@@ -23,6 +23,7 @@ var is_pending: bool = false
 
 var _pulse: Tween = null
 var _badge: Label = null
+var _element_hint: String = ""
 
 
 func _ready() -> void:
@@ -40,14 +41,18 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Zeigt den Knoten `node` im Zustand `node_state`; `lock_text` sagt, warum er gesperrt ist.
 ## `is_selected` hebt den im Detailbereich gezeigten Knoten mit doppeltem Rahmen hervor.
+## `element_hint` (nicht leer): Das Talent wirkt mit dem Element des Zaubers nicht; der Knoten ist
+## grau und der Tooltip sagt es.
 func show_node(
 	node: MasteryNodeDef,
 	node_state: MasteryCalc.NodeState,
 	lock_text: String,
 	config: MasteryUiConfig,
-	is_selected: bool
+	is_selected: bool,
+	element_hint: String = ""
 ) -> void:
 	state = node_state
+	_element_hint = element_hint
 	custom_minimum_size = Vector2.ONE * config.node_size_px
 	focus_mode = Control.FOCUS_ALL
 	add_theme_font_size_override(&"font_size", config.node_font_size)
@@ -71,8 +76,9 @@ func get_badge_text() -> String:
 
 
 func _update_material() -> void:
-	var is_gray := not (
-		state == MasteryCalc.NodeState.AVAILABLE or state == MasteryCalc.NodeState.CHOSEN
+	var is_gray := (
+		not _element_hint.is_empty()
+		or not (state == MasteryCalc.NodeState.AVAILABLE or state == MasteryCalc.NodeState.CHOSEN)
 	)
 	if not is_gray:
 		material = null
@@ -113,9 +119,12 @@ func _update_badge(config: MasteryUiConfig) -> void:
 
 
 func _tooltip_for(node: MasteryNodeDef, lock_text: String) -> String:
+	var tooltip := "%s\n%s" % [node.display_name, node.description]
 	if not lock_text.is_empty():
-		return "%s\n%s" % [node.display_name, lock_text]
-	return "%s\n%s" % [node.display_name, node.description]
+		tooltip = "%s\n%s" % [node.display_name, lock_text]
+	if not _element_hint.is_empty():
+		tooltip += "\n" + _element_hint
+	return tooltip
 
 
 func _color_for(config: MasteryUiConfig) -> Color:

@@ -16,6 +16,11 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 	tally.fireball_talents.set_burn(bonus_damage_per_s_percent)
 
 
+## Verstärkt den Brand eines Feuerballs: wirkt nur, solange er Feuer ist.
+func get_required_element() -> Element.Kind:
+	return Element.Kind.FIRE
+
+
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
 	return texts.describe_burn(bonus_damage_per_s_percent)
 

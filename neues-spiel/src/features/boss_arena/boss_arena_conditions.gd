@@ -10,6 +10,10 @@ extends RefCounted
 ## Nur der Boss selbst (und das Übungsziel) hat eine Frostleiste: Von Dienern, Ankern, Käfig und
 ## Kette kennt die Arena kein volles Leben. Brand und Schock wirken an allen Zielen, die Schaden
 ## nehmen.
+##
+## Optik (Etappe 7): Der Körper des Bosses zeigt seine Zustände mit dem Shader der Zustände
+## (`ConditionLookMaterial`, größeres Muster); die Schadenszahlen haben die Farbe des Elements, ein
+## Krit auf den geschockten Boss ist größer, Brand-Takte erscheinen je Ziel zusammengefasst.
 
 var _conditions: BossConditions = BossConditions.create(null)
 var _config: StatusEffectConfig = null
@@ -19,21 +23,33 @@ var _fireball_element: Element.Kind = Element.Kind.FIRE
 var _fireball_status_bonus: float = 0.0
 ## Zustandsstärke der Figur beim Kampfstart (0,5 = +50 %).
 var _status_power: float = 0.0
-var _frost_bar: EntityHealthBar = null
+var _frost_bar: FrostGaugeBar = null
 ## Maße und Farben der Frostleiste (am Boss so breit wie seine Lebensleiste), dieselben mit der
 ## Farbe von Spröde.
 var _frost_bar_config: HealthBarConfig = null
 var _brittle_bar_config: HealthBarConfig = null
+## Material der Zustände am Körper des Bosses und sein Sprite (`null` = keine Optik).
+var _boss_material: ShaderMaterial = null
+var _body_sprite: CanvasItem = null
+## Kampfzeit für das Sammeln der Brand-Zahlen, die gesammelten Takte und wohin sie kommen.
+var _clock_ms: float = 0.0
+var _tick_numbers: TickNumberBatcher = null
+var _number_scene: PackedScene = null
+var _number_layer: Node = null
+## Element und Schock-Krit des Treffers, dessen Zahl als Nächstes erscheint (`boost_hit`).
+var _number_element: Element.Kind = Element.Kind.FIRE
+var _is_shock_crit: bool = false
 
 
 ## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
-## `practice_target` (eines davon, sonst keins) die Ziele.
+## `practice_target` (eines davon, sonst keins) die Ziele, `elements` das Aussehen der Zustände.
 static func create(
 	config: StatusEffectConfig,
 	boost: BossFireballBoost,
 	status_power: float,
 	boss: BossCharacter,
-	practice_target: PracticeTarget
+	practice_target: PracticeTarget,
+	elements: ElementConfig = null
 ) -> BossArenaConditions:
 	var arena_conditions := BossArenaConditions.new()
 	arena_conditions._conditions = BossConditions.create(config)
@@ -44,6 +60,9 @@ static func create(
 	arena_conditions._boss = boss
 	arena_conditions._practice_target = practice_target
 	arena_conditions._install_frost_bar()
+	arena_conditions._boss_material = ConditionLookMaterial.build(elements, true)
+	if boss != null:
+		arena_conditions._body_sprite = boss.get_body_sprite()
 	return arena_conditions
 
 
@@ -54,15 +73,23 @@ static func for_arena(
 ) -> BossArenaConditions:
 	var content := GameState.game_content
 	var config: StatusEffectConfig = null
+	var elements: ElementConfig = null
 	if content != null and content.dungeon != null:
 		config = content.dungeon.status_effects
+		elements = content.element_config
 	var status_power := GameState.get_final_stats().status_power.total
-	return create(config, boost, status_power, boss, practice_target)
+	return create(config, boost, status_power, boss, practice_target, elements)
 
 
 ## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel) und Spröde; der eigene Faktor
-## des Ziels kommt danach dazu (der Boss wendet ihn selbst an).
-func boost_hit(target_id: int, damage_roll: DamageRoll) -> DamageRoll:
+## des Ziels kommt danach dazu (der Boss wendet ihn selbst an). Merkt sich Element (Kunstwerke
+## Feuer) und Schock-Krit für die Zahl dieses Treffers (`show_number`).
+func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false) -> DamageRoll:
+	_number_element = Element.Kind.FIRE if is_artwork else _fireball_element
+	var target := _conditions.get_target(target_id)
+	_is_shock_crit = (
+		target != null and target.shock.get_crit_damage_factor(damage_roll.is_crit) > 1.0
+	)
 	var factor := _conditions.get_hit_factor(target_id, damage_roll.is_crit)
 	if factor == 1.0:
 		return damage_roll
@@ -98,7 +125,37 @@ func advance(delta_ms: float, targets: Array[CombatTarget]) -> Array[BossConditi
 			continue
 		due.append(tick)
 	_update_frost_bar()
+	_update_body_look()
+	_clock_ms += delta_ms
+	_flush_tick_numbers()
 	return due
+
+
+## Die Zahl am Ziel in `layer` (Szene `scene`): ein Treffer in der Farbe seines Elements (als Krit
+## auf den geschockten Boss größer), ein Brand-Takt gesammelt je Ziel (`tick_number_interval_ms`).
+func show_number(
+	scene: PackedScene,
+	layer: Node,
+	at: Vector2,
+	dealt_roll: DamageRoll,
+	target_id: int,
+	is_tick: bool
+) -> void:
+	_number_scene = scene
+	_number_layer = layer
+	if not is_tick:
+		var number := scene.instantiate() as DamageNumber
+		number.show_hit(at, dealt_roll, _number_element, _is_shock_crit)
+		layer.add_child(number)
+		return
+	if _tick_numbers == null:
+		var probe := scene.instantiate() as DamageNumber
+		_tick_numbers = TickNumberBatcher.create(
+			probe.config.tick_number_interval_ms, probe.config.get_smallest_shown_amount()
+		)
+		probe.free()
+	_tick_numbers.add(target_id, at, dealt_roll.damage, _clock_ms)
+	_flush_tick_numbers()
 
 
 ## Die Zustände (nur lesen).
@@ -109,6 +166,26 @@ func get_conditions() -> BossConditions:
 ## Die Frostleiste (`null` ohne Config der Leiste oder ohne Ziel mit Lebensleiste).
 func get_frost_bar() -> EntityHealthBar:
 	return _frost_bar
+
+
+## Die gesammelten Brand-Zahlen, deren Intervall um ist.
+func _flush_tick_numbers() -> void:
+	if _tick_numbers == null or _number_layer == null:
+		return
+	for batched in _tick_numbers.take_due(_clock_ms):
+		var number := _number_scene.instantiate() as DamageNumber
+		number.show_number(batched.position, batched.amount, DamageNumberKind.Kind.DUNGEON_BURN)
+		_number_layer.add_child(number)
+
+
+## Der Körper des Bosses zeigt Brand, Schock, Reif (Füllung der Frostleiste) und spröde.
+func _update_body_look() -> void:
+	if _body_sprite == null or not is_instance_valid(_body_sprite):
+		return
+	var strengths := ConditionStrengths.of_boss_target(
+		_conditions.get_target(BossCharacter.BOSS_TARGET_ID)
+	)
+	ConditionLookMaterial.apply(_body_sprite, _boss_material, strengths, 0.0)
 
 
 ## Das volle Leben für die Frostleiste: der Boss selbst oder das Übungsziel, sonst 0 (keine Leiste).
@@ -139,7 +216,8 @@ func _install_frost_bar() -> void:
 		return
 	_brittle_bar_config = _frost_bar_config.duplicate() as HealthBarConfig
 	_brittle_bar_config.fill_color = _config.brittle_bar_color
-	_frost_bar = EntityHealthBar.new()
+	_frost_bar = FrostGaugeBar.new()
+	_frost_bar.look = _config
 	_frost_bar.setup(_frost_bar_config)
 	_frost_bar.position = Vector2(0.0, top_y + _config.frost_bar_gap + _frost_bar_config.offset_y)
 	_frost_bar.visible = false
@@ -157,5 +235,6 @@ func _update_frost_bar() -> void:
 	_frost_bar.visible = is_shown
 	if not is_shown:
 		return
+	_frost_bar.is_brittle = gauge.is_brittle()
 	_frost_bar.setup(_brittle_bar_config if gauge.is_brittle() else _frost_bar_config)
 	_frost_bar.show_fraction(gauge.get_shown_fraction())

@@ -205,7 +205,8 @@ func test_burn_ticks_in_the_arena_go_through_the_factor_of_the_boss() -> void:
 
 	assert_almost_eq(boss.damage_by_target[BOSS], 100.0 + _tick_of(100.0), TOLERANCE)
 	assert_almost_eq(arena.get_damage_dealt(), (100.0 + _tick_of(100.0)) * 1.5, TOLERANCE)
-	assert_eq(numbers_of(arena).get_child_count(), 2, "Treffer und Takt")
+	# Der Takt erscheint erst gesammelt (Etappe 7: eine Zahl je `tick_number_interval_ms`).
+	assert_eq(numbers_of(arena).get_child_count(), 1, "nur der Treffer, der Takt wird gesammelt")
 
 
 func test_an_immune_boss_takes_no_burn_ticks() -> void:

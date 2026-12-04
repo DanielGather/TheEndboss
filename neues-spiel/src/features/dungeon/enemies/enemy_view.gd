@@ -7,8 +7,9 @@ extends Node2D
 ## Archetyp eine Szene mit einer Unterklasse (`skeleton_melee.tscn`, `skeleton_archer.tscn`,
 ## `ghostfire.tscn`), die sagt, welcher Clip gerade läuft.
 ##
-## Ein versengter oder brennender Gegner (Feuerball-Talente) trägt den Farbton des Talents
-## (`self_modulate`).
+## Zustände der Elemente (Brand, Kälte, eingefroren, Schock) zeigt der Shader der Zustände
+## (`ConditionLookMaterial`, PRD Elemente und Zustände 6.5); ohne dessen Material und für Versengen
+## bleibt der Farbton als Rückfall (`self_modulate`).
 ##
 ## Lage: Die Wurzel sitzt auf der Mitte der Hitbox (der Position der Logik), das Bild hängt mit
 ## seinem Anker am Fuß und wird um den Anker gespiegelt (negatives `scale.x`, wie bei der
@@ -18,11 +19,15 @@ extends Node2D
 
 ## Größter `z_index`, den Godot erlaubt (`RenderingServer.CANVAS_ITEM_Z_MAX`).
 const MAX_Z_INDEX: int = 4096
+## Nach so vielen Gegnern wiederholt sich der Versatz des Zustandsmusters.
+const SEED_CYCLE: int = 97
 
 ## Der Gegner der Domain, den diese Ansicht zeigt.
 var enemy: DungeonEnemy = null
 ## Ab welcher Höhe die Tiefe zählt (auf der unendlichen Karte die Oberkante des Spielbereichs).
 var depth_origin_y: float = 0.0
+## Das geteilte Material der Zustände (`null` = nur Farbton); vor dem Einhängen setzen.
+var condition_material: ShaderMaterial = null
 
 var _dungeon_config: DungeonConfig = null
 
@@ -71,7 +76,12 @@ func sync() -> void:
 	_sprite.texture = clip.sheet
 	var frame_number := clip.frames[enemy.get_frame_index()]
 	_sprite.region_rect = Rect2(SpriteSheetMath.get_frame_rect(frame_number, sprite_def.frame_size))
-	_sprite.self_modulate = enemy.get_condition_tint()
+	var strengths := ConditionStrengths.of_enemy(enemy.conditions)
+	var pattern_seed := float(enemy.id % SEED_CYCLE)
+	var is_shown := ConditionLookMaterial.apply(
+		_sprite, condition_material, strengths, pattern_seed
+	)
+	_sprite.self_modulate = Color.WHITE if is_shown else enemy.get_condition_tint()
 	if _debug_marks.visible:
 		_debug_marks.queue_redraw()
 

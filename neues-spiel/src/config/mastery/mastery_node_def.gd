@@ -44,6 +44,15 @@ enum Shape { ROUND, SQUARE }
 @export var power_ehp_factor: float = 1.0
 
 
+## Das Element, das die Fähigkeit für diesen Knoten haben muss (der erste Effekt, der eins
+## verlangt); `NONE` = wirkt bei jedem.
+func get_required_element() -> Element.Kind:
+	for effect in effects:
+		if effect != null and effect.get_required_element() != Element.Kind.NONE:
+			return effect.get_required_element()
+	return Element.Kind.NONE
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []

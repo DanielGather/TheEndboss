@@ -12,6 +12,9 @@ extends Node2D
 @export var view_scenes: Dictionary[String, PackedScene] = {}
 ## Die Szene eines Pfeils (`EnemyArrowView`).
 @export var arrow_scene: PackedScene
+## Die Elemente mit ihrem Aussehen (Zustände am Körper, `ConditionLookMaterial`); leer = nur
+## Farbton.
+@export var element_config: ElementConfig
 
 ## Ab welcher Höhe die Tiefe zählt (`DungeonArena.get_depth_origin_y`); die Welt setzt es je Bild.
 var depth_origin_y: float = 0.0
@@ -23,6 +26,7 @@ var _corpse_views: Dictionary[int, EnemyCorpseView] = {}
 var _explosion_views: Dictionary[DeathExplosion, ExplosionView] = {}
 var _is_debug_visible: bool = false
 var _slime_view: SlimeView = SlimeView.new()
+var _condition_material: ShaderMaterial = null
 
 @onready var _corpse_layer: Node2D = %Corpses
 @onready var _enemy_layer: Node2D = %Enemies
@@ -32,6 +36,7 @@ var _slime_view: SlimeView = SlimeView.new()
 
 func _ready() -> void:
 	add_child(_slime_view)
+	_condition_material = ConditionLookMaterial.build(element_config, false)
 
 
 ## Die Config des Laufs (Debug-Farben). Vor dem ersten `sync` aufrufen.
@@ -99,6 +104,7 @@ func _sync_enemies(enemies: Array[DungeonEnemy]) -> void:
 		view = view_scenes[enemy.get_def().id].instantiate() as EnemyView
 		view.setup(enemy, _dungeon_config)
 		view.depth_origin_y = depth_origin_y
+		view.condition_material = _condition_material
 		_enemy_layer.add_child(view)
 		view.set_debug_visible(_is_debug_visible)
 		_enemy_views[enemy.id] = view

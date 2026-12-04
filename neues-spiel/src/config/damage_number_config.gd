@@ -6,6 +6,13 @@ extends Resource
 ## Wackeln, Zufallsversatz und Pool gehören zur Politur (Phase 9). Die Art je Treffer entscheidet
 ## `DamageNumberKind`; alle Längen in Arena-Einheiten.
 
+## Die Arten, die die Farbe ihres Elements bekommen (normale Treffer und Treffer auf eine Schwäche).
+const ELEMENT_COLORED_KINDS: Array[DamageNumberKind.Kind] = [
+	DamageNumberKind.Kind.BOSS_NORMAL,
+	DamageNumberKind.Kind.DUNGEON_NORMAL,
+	DamageNumberKind.Kind.DUNGEON_WEAK,
+]
+
 @export_group("Normaler Treffer")
 ## Farbe. Referenzwert (bossFight.normal.color): #FFFFFF.
 @export var normal_color: Color = Color8(0xff, 0xff, 0xff)
@@ -77,6 +84,26 @@ extends Resource
 @export var dungeon_resisted_color: Color = Color8(0xa4, 0xa9, 0xb3)
 ## Gedämpfte Farbe eines kritischen Treffers auf eine Resistenz (Schriftgröße wie ein Krit).
 @export var dungeon_resisted_crit_color: Color = Color8(0xc2, 0x9e, 0x6a)
+## Farbe eines normalen Feuer-Treffers (Glut), im Dungeon und im Boss-Kampf (PRD 6.5). Krits
+## behalten ihre Krit-Farbe, Treffer auf eine Resistenz ihre gedämpfte; heller als die Brand-Takte.
+@export var fire_number_color: Color = Color8(0xff, 0xc4, 0x94)
+## Farbe eines normalen Frost-Treffers (Gletscher).
+@export var frost_number_color: Color = Color8(0xb4, 0xf4, 0xff)
+## Farbe eines normalen Blitz-Treffers (Sturmgelb), blasser als das Gelb der Krits.
+@export var lightning_number_color: Color = Color8(0xf4, 0xee, 0x9c)
+## Zeichen vor der Zahl eines Krits auf einen geschockten Gegner (PRD 6.5; die Schrift Inter muss es
+## kennen). Nie nur über Farbe unterscheiden.
+@export var shock_crit_marker: String = "★"
+## Faktor auf die Schriftgröße eines Krits auf einen geschockten Gegner (mindestens 1). Beispiel:
+## 1.3.
+@export var shock_crit_size_factor: float = 1.3
+
+@export_group("Takte")
+## So lange werden die Takte (Brand, Feuerpfützen, Aschefelder) eines Ziels gesammelt und als eine
+## Zahl gezeigt, in Millisekunden (0 = jeder Takt einzeln). Summen, die mit `decimals`
+## Nachkommastellen 0 wären, erscheinen nicht. Nur Anzeige: Der Schaden kommt je Takt an. Beispiel:
+## 1000.
+@export var tick_number_interval_ms: float = 1000.0
 
 @export_group("Bewegung")
 ## Wie weit die Zahl während ihrer Dauer nach oben steigt (Arena-Einheiten). Referenzwert
@@ -105,6 +132,31 @@ extends Resource
 func format_amount(amount: float) -> String:
 	var fixed := ("%." + str(decimals) + "f") % amount
 	return fixed.replace(".", decimal_separator)
+
+
+## Der Stil der Zahl eines Treffers: die Art `kind` mit der Farbe seines Elements (nur normale
+## Treffer und Treffer auf eine Schwäche) und als Krit auf einen geschockten Gegner größer mit
+## eigenem Zeichen.
+func get_hit_style(
+	kind: DamageNumberKind.Kind, element: Element.Kind, is_shock_crit: bool
+) -> DamageNumberStyle:
+	var style := get_style(kind)
+	var color := style.color
+	if kind in ELEMENT_COLORED_KINDS and element != Element.Kind.NONE:
+		color = _get_element_color(element)
+	var font_size_px := style.font_size_px
+	var prefix := style.prefix
+	if is_shock_crit:
+		font_size_px = roundi(font_size_px * shock_crit_size_factor)
+		prefix = shock_crit_marker + prefix
+	return DamageNumberStyle.create(
+		color, font_size_px, style.duration_ms, style.fade_start_fraction, prefix
+	)
+
+
+## Der kleinste Betrag, der mit `decimals` Nachkommastellen nicht 0 zeigt.
+func get_smallest_shown_amount() -> float:
+	return 0.5 / pow(10.0, decimals)
 
 
 ## Der Stil einer Art.
@@ -163,6 +215,19 @@ func validate() -> Array[String]:
 		problems.append("weakness_marker darf nicht leer sein.")
 	if resistance_marker.is_empty():
 		problems.append("resistance_marker darf nicht leer sein.")
+	if shock_crit_marker.is_empty():
+		problems.append("shock_crit_marker darf nicht leer sein.")
+	if not is_finite(shock_crit_size_factor) or shock_crit_size_factor < 1.0:
+		problems.append(
+			"shock_crit_size_factor muss mindestens 1 sein (ist %s)." % shock_crit_size_factor
+		)
+	if not is_finite(tick_number_interval_ms) or tick_number_interval_ms < 0.0:
+		problems.append(
+			(
+				"tick_number_interval_ms muss endlich und mindestens 0 sein (ist %s)."
+				% tick_number_interval_ms
+			)
+		)
 	_validate_kind(
 		"normal", normal_font_size_px, normal_duration_ms, normal_fade_start_fraction, problems
 	)
@@ -187,6 +252,15 @@ func validate() -> Array[String]:
 	if outline_size_px < 0:
 		problems.append("outline_size_px muss mindestens 0 sein (ist %d)." % outline_size_px)
 	return problems
+
+
+func _get_element_color(element: Element.Kind) -> Color:
+	match element:
+		Element.Kind.FROST:
+			return frost_number_color
+		Element.Kind.LIGHTNING:
+			return lightning_number_color
+	return fire_number_color
 
 
 func _dungeon_style(color: Color, font_size_px: int, prefix: String = "") -> DamageNumberStyle:

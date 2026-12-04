@@ -58,9 +58,9 @@ func test_a_missing_or_doubled_element_is_reported() -> void:
 	assert_false(problems.contains("FROST"))
 
 
-func test_an_element_needs_a_kind_a_name_a_text_and_a_visible_color() -> void:
+func test_an_element_needs_a_kind_a_name_a_text_a_visible_color_and_a_look() -> void:
 	var element_def := ElementDef.new()
 	element_def.element = Element.Kind.NONE
 	element_def.accent_color = Color(1, 1, 1, 0)
 
-	assert_eq(element_def.validate().size(), 4)
+	assert_eq(element_def.validate().size(), 5)

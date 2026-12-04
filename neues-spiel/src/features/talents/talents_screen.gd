@@ -49,6 +49,7 @@ var _is_message_error: bool = true
 @onready var _detail_description_label: Label = %DetailDescriptionLabel
 @onready var _detail_strength_label: Label = %DetailStrengthLabel
 @onready var _detail_status_label: Label = %DetailStatusLabel
+@onready var _detail_element_label: Label = %DetailElementLabel
 @onready var _pick_hint_label: Label = %PickHintLabel
 @onready var _cost_label: Label = %CostLabel
 @onready var _confirm_button: Button = %ConfirmButton
@@ -69,6 +70,9 @@ func _ready() -> void:
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.mastery_changed.connect(_discard_draft)
 	GameState.gold_changed.connect(refresh)
+	# Runen und Stab bestimmen, ob eine Wechsel-Rune den Zauber umwandelt (Hinweis an Brand und Co.).
+	GameState.meta_progression_changed.connect(refresh)
+	GameState.grid_changed.connect(refresh)
 	_build_ability_list()
 	_build_dev_row()
 	refresh()
@@ -86,6 +90,8 @@ func refresh() -> void:
 	var saved := GameState.get_mastery_progress(tree.ability_id)
 	var draft := _get_draft()
 	_show_header(tree, saved)
+	_glyph.converted_element = TalentElementHint.get_converted_element()
+	_glyph.elements = GameState.game_content.element_config
 	_glyph.show_tree(tree, draft, saved, ui_config, _selected)
 	_show_detail(tree, draft, saved)
 	_show_confirm(tree, draft, saved)
@@ -169,6 +175,7 @@ func _show_detail(
 	_detail_description_label.visible = has_selection
 	_detail_strength_label.visible = has_selection
 	_detail_status_label.visible = has_selection
+	_detail_element_label.visible = false
 	_message_label.text = _message
 	_message_label.visible = not _message.is_empty()
 	_message_label.theme_type_variation = &"DangerLabel" if _is_message_error else &"AccentLabel"
@@ -186,6 +193,10 @@ func _show_detail(
 	_detail_strength_label.text = _describe_effects(node)
 	# Ein Knoten ohne Werte (die Meisterkarte) lässt keine leere Zeile stehen.
 	_detail_strength_label.visible = not _detail_strength_label.text.is_empty()
+	_detail_element_label.text = TalentElementHint.describe(
+		node, _glyph.converted_element, _glyph.elements, ui_config
+	)
+	_detail_element_label.visible = not _detail_element_label.text.is_empty()
 	match state:
 		MasteryCalc.NodeState.LOCKED, MasteryCalc.NodeState.UNREACHABLE:
 			_detail_status_label.text = MasteryGlyph.describe_lock(
