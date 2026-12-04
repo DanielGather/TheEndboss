@@ -3653,7 +3653,9 @@ Enzyklopädie (Etappe 10).
   seine Glieder) und heißt `_impacts_of`.
 - `check.ps1`: 10082 Tests, 10076 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
   (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
-  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7).
+  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7). Der volle
+  Lauf war vor dem Nachtrag-Commit (Arena-Tiefe aus der Config, Anschluss-Tests); danach liefen die
+  drei betroffenen Testdateien grün, gdformat und gdlint sauber.
 
 **Bewusst anders als im PRD:**
 
@@ -3802,7 +3804,11 @@ Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing d
   den Configs nachgerechnet, Boden mit Element der Wechsel-Rune, Boden nie an Siegeln/Kristallen,
   kein Boden im Käfig, Untergrenze des Radius, Texte), `tests/config/runes/test_area_rune_effects.gd`
   (5), ein Test in `test_spell_rune_catalog.gd` (Werte der Tabelle) und einer in
-  `test_projectile_runes.gd` (Zielsuche und Siegel). Angepasste Zählungen (19 Runen):
+  `test_projectile_runes.gd` (Zielsuche und Siegel); Anschluss-Tests in
+  `test_player_spellcaster.gd` (Takte kommen zurück, Boden in Arena-Tiefe gezeigt),
+  `test_boss_arena_conditions.gd` (Boden-Takte wie Brand-Takte, kein Zustand, verschwundenes Ziel)
+  und `test_dungeon_world_start_spell.gd` (die Welt lässt den Boden brennen und zeigt ihn); Gegenprobe
+  rot ohne die Aufrufe. Angepasste Zählungen (19 Runen):
   `test_rune_catalog.gd`, `test_item_art.gd`, `test_debug_item_giver.gd`,
   `test_rune_info_builder.gd`.
 - **Reihenfolge Test/Code ehrlich:** Die Tests der Etappe sind zuerst geschrieben, der Code direkt
@@ -3811,7 +3817,9 @@ Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing d
   neue Prüfung 6 Fälle rot. Danach wieder grün.
 - `check.ps1`: 10104 Tests, 10098 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
   (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
-  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7).
+  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7). Der volle
+  Lauf war vor dem Nachtrag-Commit (Arena-Tiefe aus der Config, Anschluss-Tests); danach liefen die
+  drei betroffenen Testdateien grün, gdformat und gdlint sauber.
 
 **Bewusst anders als im PRD:**
 
@@ -3841,17 +3849,27 @@ Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing d
   der Mitte ≈ 91 %/s – Verweilen 3 fast verdoppelt den Schaden an stehenden Gruppen, ohne Preis
   (PRD: „–“). Balancing-Kandidat.
 - **Boden-Takte** tragen `is_burn` (keine Treffer: kein Blinkfeuer, keine Seelenernte-Stapel im
-  Boss-Kampf, keine Kunstwerk-Effekte „bei Treffer“, kein Zustand), aber das Element des Zaubers
-  (mit Frostwechsel ein Frost-Boden) und im Dungeon den Elementfaktor (wie Feuerpfützen). Kills
-  durch den Boden gehören dem Pulsschlag.
+  Boss-Kampf, kein Zustand), aber das Element des Zaubers (mit Frostwechsel ein Frost-Boden) und im
+  Dungeon den Elementfaktor (wie Feuerpfützen). Kills durch den Boden gehören dem Pulsschlag
+  (Glutsprung). **Ausnahme im Dungeon:** `ArtworkActives.on_hits` (Aschenwirbel) prüft nur die
+  Quelle, nicht `is_burn` – ein Takt startet den Aschenwirbel wie ein Treffer, genau wie die Takte
+  der Glutsamen-Pfützen des Feuerballs schon bisher. Nicht geändert (bestehendes Verhalten, der
+  Wirbel hat seine Wartezeit); für Etappe 9 merken: Blutmagie und Lebensquell „je Treffer“ dürfen
+  `is_burn`-Takte nicht mitzählen.
 - **Boss-Kampf:** Der Boden trifft nie Käfigwand, Siegel oder Kristalle; ein Puls im Käfig legt
   keinen Boden (durch die Wand brennt nichts). Lebensraub der Takte: Anteil 0,1 wie Glutsamen.
 - **Verweilen doppelt:** Es gilt der längste Boden. **Strudel doppelt:** Die Züge addieren sich.
   **Sammellinse/Pulsieren mehrfach:** Radius-Abzüge addieren sich bis zur Grenze −60 %.
 - **Tag Fläche statt „Fläche oder Aura“:** `required_tags` verlangt alle Bits; ein Aura-Zauber ohne
   Fläche gibt es noch nicht. Kommt einer (PRD 5), muss die Passt-Regel erweitert werden.
-- Die Arena zeichnet den Boden mit `z_offset` 1 (über dem Boden der Arena, der auf Tiefe 0 liegt);
-  er liegt damit halbdurchsichtig auch über der Figur, die im Baum vor dem Zaubernden steht.
+- Die Arena zeichnet den Boden in der Tiefe `FirePuddleParams.arena_z_index` (0, neu; der Boden der
+  Arena liegt auch auf 0, der Zaubernde steht im Baum danach). Er liegt damit halbdurchsichtig auch
+  über der Figur, die im Baum vor dem Zaubernden steht. **Im laufenden Spiel nicht angesehen.**
+- **Bildzeit nicht neu gemessen:** Die Ersatzlast aus Etappe 6 (ein Puls alle 300 ms, +1,0 %) ist
+  öfter als Pulsieren 3 ohne weitere Abklingzeit-Verringerung (605 ms) und fast so oft wie die
+  Grenze (25 % von 1100 ms = 275 ms). Eine Welle lebt 300 ms (Ausdehnen) plus 900 ms Brandspur, bei
+  275 ms also bis zu 4–5 zugleich; der Pool hat `max_waves` 4 und nimmt dann die älteste wieder
+  (nicht angehoben). Der Boden von Verweilen sind höchstens 4 gezeichnete Kreise.
 
 **Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
 Simulation würfelt keine Runen).
