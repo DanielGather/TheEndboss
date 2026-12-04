@@ -5429,3 +5429,125 @@ Barriere sind Shader, die Töne vorhandene Dateien (Etappe 9).
   bei ungefundener Rune zu „???“ (nicht neu, nur bemerkt).
 - PRD 4 (Berufung, Barriere im Baum) baut auf der Barriere und der Schwarzglut auf; die Texte der
   Barriere stehen in `CorruptionInfoConfig` und sollten dort ergänzt werden, wenn neue Quellen kommen.
+
+## Berufungen, Schlüsselknoten und Meisterschaften (PRD_Berufungen_Passivbaum, Build-Vielfalt Teil 4, ab 03.12.2026)
+
+### Etappe 0: Erstsiege, Themen der Cluster, Dopplungen der Meisterschaften, Vorher-Messung (04.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert.
+
+**Erstsiege je Boss und Stufe aus `boss_records`:**
+
+- `BossRecord` speichert je Boss nur `highest_cleared_tier` (0 = keine), keine Liste der Stufen.
+  Ein Sieg hebt den Wert auf `max(alt, Stufe)` (`BossRecord.add_result`).
+- Stufen lassen sich im Spiel nicht überspringen: Wählbar ist höchstens `highest_cleared_tier + 1`
+  (`BossTierCalc.get_highest_unlocked_tier`). Wer Stufe 3 geschafft hat, hat also auch 1 und 2
+  geschafft. **Daraus folgt: Berufungspunkte = Summe von `highest_cleared_tier` über alle Bosse.**
+  Einschränkung: `GameState.record_boss_result` selbst nimmt jede Stufe von 1 bis zur letzten an;
+  nur die Auswahl im Spiel (und kein Dev-Schalter, der Stufen bucht) sorgt für die Reihenfolge. Ein
+  übersprungener Sieg (nur denkbar über Code/Tests) würde als alle Stufen darunter zählen.
+- Der Archivar hat keine Stufen (`tiers` leer); `_get_boss_tier_count` gibt 1, ein Sieg bucht
+  Stufe 1 → `highest_cleared_tier` 1 → **ein Punkt**, wie im PRD.
+- Alte Spielstände: `SaveMigration` setzt `highest_cleared_tier = 1` für Bosse mit Sieg; sie
+  bekommen also je besiegtem Boss einen Punkt.
+- **Freischaltung:** „erster Sieg über den Deathknight“ = `boss_records["deathknight"].highest_cleared_tier > 0`
+  (wie `DungeonProgress` und `SkillRuneGrant`, nicht `wins`, siehe PRD 2 Etappe 0).
+- **Zahl für F1:** Warlock, Deathknight und Seelenhirte haben je 4 Stufen (`*_tiers.tres`), dazu der
+  Archivar: **höchstens 13 Punkte, 6 vergebbar**. Im Moment der Freischaltung hat der Spieler
+  mindestens 2 (Warlock 1 + Deathknight 1; nach dem Fahrplan kommt der Warlock vorher), meist 3–4
+  (Warlock-Stufen 2/3 sind vorher leichter als der Deathknight). 6 Punkte z. B. mit Warlock 1–4 und
+  Deathknight 1–2, oder Warlock 1–3, Deathknight 1–2, Archivar. Das passt zum Tempo „Kernregel nach
+  einigen Stufen“; F1 bleibt bei „je Boss und Stufe ein Punkt, höchstens 6 vergebbar“.
+- **Für Etappe 2:** „Neustart (Statistiken behalten)“ setzt die Stufen auf 0
+  (`BossRecord.without_cleared_tiers`) – die Punkte fallen dann unter die Vergabe. Die Vergabe muss
+  beim Lesen auf die verfügbaren Punkte gekürzt werden (wie `PassiveAllocation.keep_connected` beim
+  Baum), sonst wirkten Knoten ohne Punkte. Beide Resets sollten die Berufung mit zurücksetzen.
+
+**Zuordnung der 24 vorhandenen Cluster zu den Themen (5.4), geprüft gegen `passive_tree.tres`:**
+
+| Thema | Vorhandene Cluster (großer Knoten, Werte) | Neu (Etappe 5) |
+|---|---|---|
+| Angriff | glut (Glutkern: Angriff, Krit-Schaden), wucht (Wucht: Angriff, Krit-Schaden), inferno (Inferno: Angriff), opfer (Opfergabe: Angriff, Leben) | grosswild, schwarmbrecher |
+| Krit | krit (Scharfes Auge), henker (Henkersblick) | – |
+| Leben | leben (Zähes Blut), panzer (Dickes Fell), festung (Festung) | schutzwall |
+| Erneuerung | erneuerung (Regeneration, Leben), raub (Blutdurst: Lebensraub), blutrausch (Lebensraub, Krit-Chance), ausdauer (Langer Atem: Regeneration, Tempo), quell (Regeneration), seele (Seelenhunger: Lebensraub, Krit-Chance) | – |
+| Tempo | tempo (Leichtfuß), fokus (Abklingzeit), sammler (Aufsammelradius, Tempo), sturm (Sturmruf: Abklingzeit, Tempo), windlauf (Tempo, Geschosstempo) | – |
+| Geschosse | geschosse (Zielwasser), meisterschuetze (Meisterschütze) | – |
+| Flächen | flaechenglut (Flächenglut), feuersbrunst (Feuersbrunst) | weitblick |
+| Elemente | **keiner** | raureif, gewitter, siechtum |
+
+Alle 24 IDs kommen genau einmal vor (4 + 2 + 3 + 6 + 5 + 2 + 2 + 0 = 24), keiner
+fehlt. Grenzfälle, bewusst wie im PRD gelassen: wucht (Krit-Schaden) bei Angriff, blutrausch
+und seele (Krit-Chance) bei Erneuerung, ausdauer und windlauf (Tempo) bei Erneuerung bzw. Tempo – ihr
+Hauptwert entscheidet. **„Elemente“ hat bis Etappe 5 keinen Cluster**, die drei Meisterschaften dort sind
+vorher nicht wählbar. Krit und Geschosse haben nur je zwei Cluster (Krit innen und außen, Geschosse in der Mitte
+und außen) – erreichbar, aber eine schmale Auswahl.
+
+**Dopplungs-Prüfung der 24 Meisterschaften** gegen Talente (Feuerball-Baum), Kunstwerke (16), Karten
+(Lauf-Upgrades, Wandlungen, Verschmelzungen), Runen (PRD 2, auch Tausch-Runen), Zusatzboni verderbter Runen
+(PRD 3), Stab-Eigenschaften, Relikte, Schlüsselknoten, Rahmen-Typen, Zustände (PRD 1) und die
+Berufungen/Schlüsselknoten dieses PRDs. Maßstab: **Dopplung** = gleiche Wirkung mit gleichem Auslöser
+(→ ersetzen); **ähnlich** = gleiche Wirkung mit anderer Reichweite/Bedingung oder gleicher Auslöser mit
+anderer Wirkung (→ bleibt, notiert).
+
+| Thema | Meisterschaft | Urteil | Gegenstück |
+|---|---|---|---|
+| Angriff | A: jeder fünfte Wurf +50 % | ähnlich | Muster „jeder n-te“ wie Zwillingsfeuer/Glutkern/Zwillingsdocht, aber Schaden statt Zusatzschuss |
+| Angriff | B: +15 % bei vollem Leben | keine | Gegenteil von Letzte Glut/Schmerzrausch; Erstschlag meint das Leben des **Gegners** |
+| Angriff | C: +1 % je Gegner im Umkreis 200, ≤ 15 % | ähnlich | Flächen B (Gegner in der Fläche) – andere Zählung |
+| Krit | A: nach Krit nächster Wurf 20 % schneller | **Dopplung** | Kunstwerk **Krit-Glut** (Krit verkürzt laufende Abklingzeiten) |
+| Krit | B: Treffer ohne Krit +2 Punkte Krit-Chance bis zum Krit | keine | – |
+| Krit | C: +15 % Krit-Schaden gegen Gegner mit Zustand | ähnlich | Schock (mehr Krit-Schaden gegen Geschockte), Sturmrufer A2 – C gilt für jeden Zustand und stapelt |
+| Leben | A: unter 30 % Leben −20 % Schaden | ähnlich | Glutpanzer (−15 % immer), Letzter Funke (andere Wirkung unter Schwelle) |
+| Leben | B: Level-up im Lauf heilt 20 % | keine | Glutherz/Verschnaufpause heilen über Karten; **wirkt nur im Dungeon** (im Boss-Kampf gibt es keine Level-ups) |
+| Leben | C: 5 % des Lebens zusätzlich als Barriere | keine | Blutmagier B1, Rahmen Schutz geben flache Barriere |
+| Erneuerung | A: doppelte Regeneration nach 3 s ohne Schaden | ähnlich | Trollblut (immer doppelt, ohne Lebensraub), Auslöser wie Hitzestau |
+| Erneuerung | B: Brand-Takte mit vollem Lebensraub | keine | heute Faktor 0,1 (`StatusEffectConfig.burn_lifesteal_coefficient`) |
+| Erneuerung | C: Kill heilt 0,5 %, ≤ 5×/s | **Dopplung** | Zusatzbonus **Blutquell** (Kill heilt %, höchstens n-mal je Sekunde), Glutherz |
+| Tempo | A: nach Blink 2 s +20 % Tempo | keine | Blink-Effekte (Blinkfeuer, Spiegelbild, Phasenglut) wirken anders |
+| Tempo | B: EP-Kugel −2 % laufende Abklingzeit, ≤ 5×/s | ähnlich | Funkenseelen (EP-Kugel → Funken), Krit-Glut (Wirkung); **wirkt nur im Dungeon** |
+| Tempo | C: in Bewegung −5 % Abklingzeit, im Stand +5 % Schaden | **Dopplung** | Talente **Feuertanz** (in Bewegung −5 % Abklingzeit) und **Ruhige Hand** (im Stand mehr Schaden); dazu Rune Sturmschritt, Schlüsselknoten Ruhepol |
+| Geschosse | A: +20 % gegen das erste Ziel | keine | – |
+| Geschosse | B: nach 300 px Flug 30 % größer | ähnlich | Talent Sonnenwende (nur Sonnenfeuer, +10 % Größe), Weitschuss (Schaden je Flugstrecke) |
+| Geschosse | C: Fehlschuss erstattet 30 % Abklingzeit | keine | im Dungeon (Zielautomatik) selten, im Boss-Kampf spürbar |
+| Flächen | A: innere Hälfte +15 % | ähnlich | Pulsschlag (Mitte voll), Strudel/Sammellinse – passt dazu, keine Dopplung |
+| Flächen | B: +3 % je Gegner über dem dritten, ≤ 30 % | ähnlich | Angriff C |
+| Flächen | C: Auren ticken 10 % schneller | ähnlich | Rune Pulsieren (Fläche lädt schneller, kleiner), Karte Herzschlag |
+| Elemente | A: Zustände halten 30 % länger | ähnlich | Zusatzbonus Nachbrenner (nur ein Zauber, Zufall beim Verderben), Pyromant A1, Sturmrufer A1 |
+| Elemente | B: zwei verschiedene Zustände +15 % | keine | Talent Versengen (ein eigener Zustand) |
+| Elemente | C: erster Treffer auf Gegner ohne Zustand +25 % | **Dopplung (praktisch)** | Zusatzbonus **Erstschlag** (+% gegen Gegner mit vollem Leben): Jeder Feuer-Treffer legt Brand, „ohne Zustand“ heißt fast immer „noch nicht getroffen“ |
+
+**Von Claude Code entschieden (Ersatz für die vier Dopplungen, umgesetzt in Etappe 7; das PRD bleibt
+unverändert):**
+
+- **Krit A** → „Kritische Treffer legen ihren Zustand mit +50 % Zustandsstärke auf.“ Verbindet Krit-Builds
+  mit den Elementen, gibt es nirgends.
+- **Erneuerung C** → „+20 % erhaltene Heilung (Regeneration, Lebensraub, Kill-Heilungen); Heilungsreduktion
+  rechnet danach.“ Gilt in Dungeon und Boss-Kampf, gibt es nirgends.
+- **Tempo C** → „Die Abklingzeit des Blinks ist 20 % kürzer.“ Reine Beweglichkeit, wirkt überall; bisher
+  senkt nur die allgemeine Abklingzeit-Verringerung den Blink.
+- **Elemente C** → „+25 % Zustandsstärke gegen Elite und Bosse.“ Andere Größe als Großwild (Schaden), macht
+  Zustände dort stark, wo sie heute am wenigsten bringen.
+
+**Weitere Punkte für Etappe 7:**
+
+- Leben B und Tempo B wirken nur im Dungeon; die Wahl-Karte muss das sagen („Nur im Dungeon“), oder sie
+  bekommen im Boss-Kampf einen Ersatz. Vorschlag: so lassen und kennzeichnen.
+- Der Name **„Meisterschaft“ ist im Code schon vergeben**: `src/config/mastery/`, `MasteryNodeDef`,
+  `get_mastery_effects` sind die Feuerball-**Talente**. Die neuen Klassen brauchen einen eigenen Namen
+  (Vorschlag: `PassiveMasteryThemeDef` wie im PRD, Domain `PassiveMastery…`), und die Texte im Spiel
+  dürfen „Talent“ und „Meisterschaft“ nicht vermischen.
+
+**Vorher-Messung** (`godot --headless --path . -s res://tools/measure_ladder.gd -- 100 0`, nur die
+Stärke-Tabelle): Zeile für Zeile gleich der Messung aus PRD 3 Etappe 0:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+**Prüfpunkte im Spiel:** keine – nichts geändert.
