@@ -984,6 +984,7 @@ script = ExtResource("keystone")
 id = &"glaskanone"
 display_name = "Glaskanone"
 description = "Tauscht Leben gegen kritische Treffer."
+glyph = 1
 attach_cluster_id = &"inferno"
 bonus = SubResource("Keystone_bonus_glaskanone")
 
@@ -1007,6 +1008,7 @@ script = ExtResource("keystone")
 id = &"blinkfeuer"
 display_name = "Blinkfeuer"
 description = "Nach jedem Blink sind deine nächsten 2 Schüsse kritisch. Dafür hast du weniger Leben."
+glyph = 2
 attach_cluster_id = &"henker"
 bonus = SubResource("Keystone_bonus_blinkfeuer")
 
@@ -1030,6 +1032,7 @@ script = ExtResource("keystone")
 id = &"scharfschuetze"
 display_name = "Scharfschütze"
 description = "+16 % Schaden mit Geschossen. Dafür 16 % weniger Schaden mit Flächen und Auren."
+glyph = 3
 attach_cluster_id = &"meisterschuetze"
 bonus = SubResource("Keystone_bonus_scharfschuetze")
 
@@ -1058,6 +1061,7 @@ script = ExtResource("keystone")
 id = &"aschenmeer"
 display_name = "Aschenmeer"
 description = "+25 % Schaden und +15 % Radius mit Flächen und Auren. Dafür 20 % weniger Schaden mit Geschossen."
+glyph = 4
 attach_cluster_id = &"feuersbrunst"
 bonus = SubResource("Keystone_bonus_aschenmeer")
 
@@ -1080,6 +1084,7 @@ script = ExtResource("keystone")
 id = &"schnellzauber"
 display_name = "Schnellzauber"
 description = "Deine Abklingzeiten sind um 10 % kürzer. Dafür hast du weniger Leben."
+glyph = 5
 attach_cluster_id = &"sturm"
 bonus = SubResource("Keystone_bonus_schnellzauber")
 
@@ -1097,6 +1102,7 @@ script = ExtResource("keystone")
 id = &"windglut"
 display_name = "Windglut"
 description = "Deine Geschosse fliegen 30 % schneller."
+glyph = 6
 attach_cluster_id = &"windlauf"
 bonus = SubResource("Keystone_bonus_windglut")
 
@@ -1115,6 +1121,7 @@ script = ExtResource("keystone")
 id = &"trollblut"
 display_name = "Trollblut"
 description = "Deine Regeneration verdoppelt sich. Dafür versiegt dein Lebensraub."
+glyph = 7
 attach_cluster_id = &"quell"
 bonus = SubResource("Keystone_bonus_trollblut")
 
@@ -1133,6 +1140,7 @@ script = ExtResource("keystone")
 id = &"bollwerk"
 display_name = "Bollwerk"
 description = "Tauscht Angriffsschaden gegen Leben."
+glyph = 8
 attach_cluster_id = &"festung"
 bonus = SubResource("Keystone_bonus_bollwerk")
 
@@ -1151,6 +1159,7 @@ script = ExtResource("keystone")
 id = &"blutzoll"
 display_name = "Blutzoll"
 description = "Dein Lebensraub wächst. Dafür versiegt deine Regeneration."
+glyph = 9
 attach_cluster_id = &"seele"
 bonus = SubResource("Keystone_bonus_blutzoll")
 
@@ -1173,6 +1182,7 @@ script = ExtResource("keystone")
 id = &"seelenfeuer"
 display_name = "Seelenfeuer"
 description = "+15 % Schaden. Dafür hast du weniger Leben."
+glyph = 10
 attach_cluster_id = &"opfer"
 bonus = SubResource("Keystone_bonus_seelenfeuer")
 
@@ -1191,6 +1201,7 @@ script = ExtResource("keystone")
 id = &"kaltes_blut"
 display_name = "Kaltes Blut"
 description = "Erlittener Schaden trifft dich nicht sofort, sondern verteilt über 4 s. Dafür heilst du 30 % weniger. Tödliche Boss-Angriffe bleiben sofort tödlich."
+glyph = 11
 attach_cluster_id = &"raureif"
 bonus = SubResource("Keystone_bonus_kaltes_blut")
 
@@ -1209,6 +1220,7 @@ script = ExtResource("keystone")
 id = &"zauberecho"
 display_name = "Zauberecho"
 description = "Jeder Wurf deines Start-Zaubers kommt nach 0,2 s ein zweites Mal. Dafür ist seine Abklingzeit 80 % länger."
+glyph = 12
 attach_cluster_id = &"gewitter"
 bonus = SubResource("Keystone_bonus_zauberecho")
 
@@ -1228,6 +1240,7 @@ script = ExtResource("keystone")
 id = &"gleichklang"
 display_name = "Gleichklang"
 description = "Ein Treffer mit einem Element macht den Gegner 4 s lang 20 % anfälliger für die beiden anderen Elemente. Dafür nimmt er 10 % weniger Schaden vom selben Element."
+glyph = 13
 attach_cluster_id = &"siechtum"
 bonus = SubResource("Keystone_bonus_gleichklang")
 
@@ -1246,6 +1259,7 @@ script = ExtResource("keystone")
 id = &"ruhepol"
 display_name = "Ruhepol"
 description = "Stehst du still, sind die Flächen deines Start-Zaubers 50 % größer. Dafür sind sie in Bewegung 25 % kleiner."
+glyph = 14
 attach_cluster_id = &"weitblick"
 bonus = SubResource("Keystone_bonus_ruhepol")
 
@@ -1263,6 +1277,7 @@ script = ExtResource("keystone")
 id = &"reine_lehre"
 display_name = "Reine Lehre"
 description = "+12 % Schaden für jeden freien Platz für Unterstützungs-Runen in deinem Stab. Dafür fehlen dir dort die Runen."
+glyph = 15
 attach_cluster_id = &"grosswild"
 bonus = SubResource("Keystone_bonus_reine_lehre")
 
@@ -1281,6 +1296,7 @@ script = ExtResource("keystone")
 id = &"am_abgrund"
 display_name = "Am Abgrund"
 description = "+40 % Schaden. Dafür füllt sich dein Leben nie über 35 %."
+glyph = 16
 attach_cluster_id = &"schwarmbrecher"
 bonus = SubResource("Keystone_bonus_am_abgrund")
 
@@ -1299,6 +1315,7 @@ script = ExtResource("keystone")
 id = &"geisterhaut"
 display_name = "Geisterhaut"
 description = "60 % des Lebens, das du sonst hättest, werden zu Barriere. Dafür ist dein maximales Leben 1."
+glyph = 17
 attach_cluster_id = &"schutzwall"
 bonus = SubResource("Keystone_bonus_geisterhaut")
 
