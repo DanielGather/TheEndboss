@@ -4760,6 +4760,9 @@ erwarteten (`test_upgrade_limits`, `test_ability_stats_projectiles`, `test_staff
   mit Schema 27 bzw. handgebauten Meta-Blöcken (`test_save_data`, `test_staff_starter`,
   `test_save_meta_progression`, `test_save_loot_pity`, `test_save_first_iron`) und das Dokument in
   `test_rune_socketing`.
+- Nachtrag nach `check.ps1`: je ein Test für ein Stück im Erzbeutel (Einsetzen aus der Tasche mit
+  derselben ID; Speichern und Laden); nur `test_corrupted_rune_socketing` (9/9) und
+  `test_save_corrupted_runes` (16/16) einzeln gelaufen, gdformat/gdlint sauber.
 - Tests vor dem Code geschrieben; einen eigenen roten Lauf vorher gab es nicht (die fehlenden Klassen
   hätten nur Parse-Fehler gebracht). Volle Testsuite (`tools/check.ps1`): 10303 Tests, 10297 grün,
   4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`, Werte unverändert 1378/1490 und
@@ -4780,7 +4783,8 @@ erwarteten (`test_upgrade_limits`, `test_ability_stats_projectiles`, `test_staff
 **Von Claude Code entschieden (bitte prüfen):**
 
 - **Wo ein Stück liegen darf:** Kategorie Material wie die Runen-Stapel – Lager und Taschen, die
-  Material annehmen, nie das aktive Raster. Neue Stücke und herausgenommene kommen immer ins Lager
+  Material annehmen (Erzbeutel, Lederrucksack; Test mit dem Erzbeutel), nie das aktive Raster und
+  keine Stationsfächer (die nehmen nur bestimmte Items). Neue Stücke und herausgenommene kommen immer ins Lager
   (nicht in Taschen), wie Relikte.
 - **Zerlegen eines verderbten Stücks** folgt derselben Regel wie ein Stapel: ab Stufe 3, gibt 1
   Schwarzglut. Ein Stück der Stufe 1 oder 2 lässt sich stattdessen **zerstören** (`ItemDestruction`
@@ -4805,6 +4809,10 @@ Runen; `StaffLoadout.build` ohne `CorruptedRunes` rechnet wie vorher).
   Runen-Fenster geht wie bisher, Speichern und neu Laden ebenso.
 
 **Risiken für die nächsten Etappen:**
+
+- Noch erzeugt kein Code ein Stück (die Tests bauen sie von Hand); das Ablegen eines neuen Stücks im
+  Lager (`next_instance_id` + `add_equipment_to_storage` + `with_new_rune`) gehört zu Etappe 6.
+- `bonus_id` wird beim Laden noch nicht gegen einen Katalog geprüft (es gibt noch keine Boni).
 
 - Die Runenwahl (`rune_picker.gd`, `_find_current_rune`) und das Runen-Fenster (`rune_panel.gd`,
   Plätze) suchen das Item einer gesteckten Rune noch über `RuneItemDef.support_item_id`: Ein Stück

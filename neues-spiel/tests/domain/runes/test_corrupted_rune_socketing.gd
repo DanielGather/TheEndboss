@@ -226,3 +226,19 @@ func _loadout_with_active(
 	var outcome := StaffLoadout.from_active_grid(moved, staff_runes, NO_QUALITIES, _content, _store)
 	assert_true(outcome.is_ok, outcome.message)
 	return outcome as StaffLoadout
+
+
+func test_a_piece_in_an_ore_bag_goes_into_the_staff_with_its_instance_id() -> void:
+	_place("bag-1", "bag_ore")
+	var piece := _store.next_instance_id()
+	var bag_entries: Array[GridItemEntry] = [
+		GridItemEntry.create(piece, CorruptedRuneItemDef.item_id_for(&"pierce", 3), 0, 0, 0)
+	]
+	_holdings = _holdings.with_bag_entries("bag-1", bag_entries)
+	_store = _store.with_new_rune(&"pierce", 3)
+
+	var plan := _inserted(STAFF_ID, piece, 0)
+
+	assert_eq(_holdings.find_container_id(piece), "bag-1", "das Stück lag in der Tasche")
+	assert_false(plan.holdings.has_instance(piece))
+	assert_eq(plan.staff_runes.get_set(STAFF_ID).get_support(0).instance_id, piece)

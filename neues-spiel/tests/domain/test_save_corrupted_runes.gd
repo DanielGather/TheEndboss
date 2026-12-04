@@ -235,3 +235,23 @@ func test_both_resets_drop_the_pieces_with_the_inventory() -> void:
 
 	assert_eq(MetaProgressionReset.on_soft_reset(meta, config).corrupted_runes.runes.size(), 0)
 	assert_eq(MetaProgressionReset.on_hard_reset(meta, config).corrupted_runes.runes.size(), 0)
+
+
+func test_a_piece_in_the_ore_bag_survives_saving_and_loading() -> void:
+	var save_data := SaveFixture.rich_save()
+	var bag_id := "starter-bag-0-bag_ore"
+	var bag_entries: Array[GridItemEntry] = save_data.holdings.get_bag_entries(bag_id).duplicate()
+	bag_entries.append(GridItemEntry.create("corrupted-rune-0", "corrupted_rune_pierce_3", 1, 0, 0))
+	save_data = save_data.with_holdings(save_data.holdings.with_bag_entries(bag_id, bag_entries))
+	save_data = save_data.with_meta_progression(
+		save_data.meta_progression.with_corrupted_runes(
+			CorruptedRunes.create_empty().with_new_rune(&"pierce", 3)
+		)
+	)
+
+	var loaded := assert_loaded(
+		read_document(SaveFixture.through_json(save_data.to_dict()), _content)
+	)
+
+	assert_eq(loaded.holdings.find_container_id("corrupted-rune-0"), bag_id)
+	assert_not_null(loaded.meta_progression.corrupted_runes.get_rune("corrupted-rune-0"))
