@@ -2773,22 +2773,30 @@ gdformat und gdlint sauber.
   Blitz: 6,7 ms, Bild unauffällig).
 - `docs/asset-lizenzen.md`: Runenbilder 27 statt 22 (Frostwechsel, Blitzwechsel aus Etappe 6); die
   Töne aus 7a standen schon drin. `docs/sprites.md` führt nur Sprite-Sheets, keine Runenbilder (unverändert).
-- Tests: `test_element_info_builder.gd` (18, zuerst rot, Zahlen aus den Configs nachgerechnet: Brand
+- Tests: `test_element_info_builder.gd` (20, zuerst rot, Zahlen aus den Configs nachgerechnet: Brand
   3 s/5 %/0,5 s, Kälte 100/250 = 40 % des Lebens, 4 s Abklingen, Einfrieren 1,5 s/Elite 0,75 s,
   Sperre 4 s, Schock 4 s/+25 %, Frostleiste 100/1200 ≈ 8 %, spröde 5 s/+20 %/5 s, Skelett Frost
-  Stufe 4 = 25, Stufe 12 = 65, Stufe 16 = 75), `test_dungeon_dev_conditions.gd` (6),
+  Stufe 4 = 25, Stufe 12 = 65, Stufe 16 = 75; Ghul und Seuchen-Ghul im Friedhof; die
+  Enzyklopädie-Maske ungefundener Runen lässt Seite, Begriffe und Runen-Regel lesbar),
+  `test_dungeon_dev_conditions.gd` (6),
   `test_condition_look_material_flashing.gd` (2); `test_dungeon_info_pages.gd`: eine Seite mehr.
-- Volle Testsuite (`tools/check.ps1`): 9895 Tests, 9889 grün, 4 Risky/Pending, 2 rot (die bekannten in
+- Volle Testsuite (`tools/check.ps1`, vor den zwei Nachtrags-Tests): 9895 Tests, 9889 grün, 4 Risky/Pending, 2 rot (die bekannten in
   `test_reference_builds.gd`); gdformat und gdlint sauber. `dungeon_world.gd` 997, `boss_arena.gd` 982.
 
 **Bewusst anders als im PRD:**
 
 - **Schwäche und Resistenz in der Enzyklopädie nicht als „???“, bis der Gegner besiegt ist.** Der
   Spielstand kennt keine Kills je Gegnertyp; dafür bräuchte es ein neues Feld samt Schema-Wechsel
-  (A8, „kein Feld ohne Not“). Die Werte stehen da, sobald der Dungeon frei ist, wie Leben, Schaden und
+  (A8, „kein Feld ohne Not“). Billige Alternative ohne neues Feld, falls gewünscht: verdecken, bis
+  der Dungeon einmal geschafft ist (`DungeonProgressEntry.highest_cleared_tier` > 0). Jetzt stehen die
+  Werte da, sobald der Dungeon frei ist, wie Leben, Schaden und
   Tempo der Gegner auch. Für den Spieler ist das eher besser: Er soll vor dem Lauf wissen, dass
   Kultisten Feuer widerstehen, um eine Wechsel-Rune zu wählen.
 - Es gibt kein Kapitel „Kampf“ in der Enzyklopädie; die Seite steht im Kapitel „Fähigkeiten“.
+- Neue Texte nennen „Wechsel-Runen“ statt „Frostwechsel“/„Blitzwechsel“: Die Enzyklopädie verdeckt
+  ungefundene Runen überall mit „???“, sonst stünde dort „??? und ??? im Stab …“.
+- Der Schatz-Goblin steht auf der Seite „Beute“, nicht bei „Gegner“, und hat keine Werte; er bekommt
+  keine Zeile „Keine Schwäche, keine Resistenz“.
 - Die Zeichen „▲“/„▼“ stehen als Text in der `ElementInfoConfig` (die `DamageNumberConfig` hängt nicht
   am Spielinhalt); ein Test prüft, dass sie mit `weakness_marker`/`resistance_marker` übereinstimmen.
 - Der Dev-Schalter wirkt auf alle lebenden Gegner der Horde, nicht nur die im Bild (auf der Karte des
@@ -2806,8 +2814,10 @@ gdformat und gdlint sauber.
 - „Blitzen verringern“ gilt für die Zustände am Körper ab dem nächsten Lauf/Kampf (das geteilte
   Material wird einmal gebaut; ein Umbau mitten im Lauf wäre Rechnung je Gegner).
 
-**Nachher-Messung** (`tools/measure_ladder.gd -- 100 5`, Stand `d785380b` = Code vor dieser Etappe;
-gültig, weil Etappe 8 nur Texte, Dev-Werkzeug und Shader-Optik ändert, keinen Kampf-Code):
+**Nachher-Messung** (`tools/measure_ladder.gd -- 100 5`, gestartet auf `d785380b`, während die
+Etappe im Arbeitsbaum entstand; die Stärke-Tabelle stand vor der ersten Änderung fest, und Etappe 8
+ändert nur Texte, Dev-Werkzeug und Shader-Optik, keinen Kampf-Code, die Zahlen gelten also für den
+Stand nach der Etappe):
 
 Stärke-Tabelle: **Zeile für Zeile gleich** wie die Vorher-Messung in Etappe 0 (Kein Gear 100,
 Normales 177/186, Viel gegrindet 218/229, Mittleres 384/467, Deathknight-Gear 558/678, Endgear
