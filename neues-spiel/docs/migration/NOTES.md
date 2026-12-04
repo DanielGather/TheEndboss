@@ -2462,3 +2462,90 @@ sonst schon vor dem zweiten Treffer steigen ließ (`test_the_damage_booked_is_th
   Brand-Zahlen und kein Schaden; die Leiste des Kampfs zählt nichts dazu.
 - Übungsziel (Debug-Build, Arena ohne Boss): Brand-Zahlen, Frostleiste unter dem Kreis; die Anzeige
   oben links zählt Takte im Gesamtschaden, nicht bei „Treffer“.
+
+### Etappe 7: Optik der Zustände, Schadenszahlen je Element, Talent-Hinweis (03.12.2026)
+
+**Fertig (PRD 6.5, Teil 1):**
+
+- `ElementLook` je Element (`ElementDef.look`, Sub-Resources in `element_config.tres`): Farbe,
+  Lichtfarbe, Deckkraft, Mustergröße, Tempo, Randbreite und Faktor des Musters am Boss; `validate()`
+  mit Test.
+- Shader der Zustände `condition_look.gdshader` (ein geteiltes `ShaderMaterial`, je Sprite
+  `instance uniform`, `ConditionLookMaterial`): Brand = aufsteigende Flammenzungen über dem Umriss,
+  flackernder Rand und Glut; Kälte = Reif kriecht je nach Kälte von den Rändern nach innen, mit
+  Kristallzellen und Funkeln; eingefroren = Eispanzer mit Facetten und Eisschicht um den Umriss;
+  Schock = springende Blitzbögen in Stufen, knisternder Saum, der Körper zuckt um einen Bildpunkt;
+  spröde (nur Boss) = Eis mit wachsenden Rissen und Glanz. Form und Bewegung, nicht nur Farbe. Die
+  Muster liegen in Welt-Einheiten (kein Springen zwischen Atlas-Bildern).
+- `ConditionStrengths` (Domain) übersetzt Gegner-Zustände bzw. `BossConditions.TargetConditions` in
+  Stärken 0–1; am Boss ist Reif = Füllung der Frostleiste.
+- Gegner: `DungeonEnemies.element_config` (Szene), `EnemyView` setzt das Material nur, solange ein
+  Zustand wirkt; Versengen und ein fehlendes Material bleiben beim Farbton (`get_condition_tint`).
+- Boss: `BossCharacter.get_body_sprite()` (Knoten „Sprite“ bei allen vier Körpern),
+  `BossArenaConditions` setzt den Shader je Frame (Muster am Boss × `boss_pattern_factor`).
+- Frostleiste `FrostGaugeBar`: schräge Facetten und gezackte Eiskante, spröde mit Zickzack-Riss;
+  Werte in der `StatusEffectConfig` (`frost_bar_crystal_color`, `frost_bar_facet_spacing`,
+  `brittle_crack_color`).
+- Schadenszahlen je Element (`DamageNumberConfig.get_hit_style`, Gruppe „Elemente“): normale
+  Treffer, Schwäche und Boss-Treffer in der Farbe ihres Elements; Krit-Farbe und gedämpfte Resistenz
+  bleiben. Krit auf geschocktes Ziel: × 1,3 und „★“ vor der Zahl (Dungeon und Boss).
+- Takte (`TickNumberBatcher`, Domain): Brand, Feuerpfützen und Aschefelder erscheinen je Gegner als
+  eine Zahl je `tick_number_interval_ms` (1000); Summen, die auf 0 gerundet wären, entfallen. Der
+  Schaden kommt weiter je Takt an. Im Boss-Kampf ebenso (je Ziel, eigene Kampfuhr).
+- Talente-Fenster: `AbilityUpgradeEffect.get_required_element()` (`BurnEffect`,
+  `SpreadingFireEffect` → Feuer). Ist der Feuerball durch eine Wechsel-Rune Frost oder Blitz, sind
+  „Brand“ und „Lauffeuer“ grau, Tooltip und Detail zeigen „Wirkt nicht: Dein Zauber ist nicht Feuer.“
+  (`MasteryUiConfig.element_mismatch_format`, `TalentElementHint`).
+- `tools/benchmark_condition_render.gd`: Bildzeit von 150 Gegnern mit Zuständen im Fenster, mit
+  `tint` zum Vergleich ohne Shader.
+
+**Bewusst anders als im PRD:**
+
+- Die Farben der Zahlen stehen in der `DamageNumberConfig` (dort liegen alle Zahlenfarben), nicht im
+  `ElementLook`.
+- Zeichen des Schock-Krits ist „★“: Die Schrift (Inter) hat kein ϟ, ↯ oder ⚡.
+- Auch Feuerpfützen und Aschefelder werden gesammelt (alle Takte mit `is_burn`). Im Dungeon erscheint
+  ein Rest erst mit dem nächsten Treffer-Durchlauf, also nur, solange irgendetwas trifft; ein Rest
+  am Ende des Laufs verfällt. Im Boss-Kampf wird jeden Frame geleert.
+- Am Boss trägt nur der Körper den Shader; Diener, Anker, Käfig und das Übungsziel nicht (nur Zahlen
+  und Frostleiste). Die Frostleiste ist gezeichnet (Linien, Polygon), kein Shader.
+
+**Von Claude Code entschieden:**
+
+- Der Shader wirkt nur, solange ein Zustand wirkt (sonst kein Material, kein Mehraufwand).
+- Feuer `#ff6a1a`, Frost `#9ff3ea` (= Frost-Akzent), Blitz `#f4e04d`; am Boss Muster × 2,5. Frost
+  (Türkis, Farbton ≈ 174°) neben dem Deathknight-Eisblau (`#7dd3fc`, ≈ 199°) ist unterscheidbar; der
+  spröde Deathknight ist graublau mit dunklen Rissen.
+- Zahlenfarben Feuer `#ffc494`, Frost `#b4f4ff`, Blitz `#f4ee9c` (hell, auf dunklem Grund lesbar).
+- Muster nie feiner als drei Bildpunkte des Sprites.
+- Ein Test der Etappe 6a erwartet jetzt eine Zahl statt zwei (der Takt wird gesammelt):
+  `test_burn_ticks_in_the_arena_go_through_the_factor_of_the_boss`.
+
+**Leistung** (`benchmark_condition_render.gd`, 150 Gegner, 1920×1080, ohne VSync): vor der Etappe
+(HEAD) 6,35–6,48 ms; jetzt mit Shader 6,75–7,12 ms, im selben Lauf ohne Shader (`tint`) 6,73–6,87 ms.
+Mehraufwand rund 2 % (gegen HEAD gemessen höchstens rund 10 %, Streuung zwischen den Läufen).
+
+**Erwartete Simulationswerte:** unverändert (nur Anzeige).
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht (Etappe 8). Geschosse, Einschläge, Partikel,
+„Blitzen verringern“ und Töne: Etappe 7a.
+
+Volle Testsuite (`tools/check.ps1`): 9814 Tests, 9807 grün, 4 Risky/Pending, 3 rot: die zwei bekannten
+in `test_reference_builds.gd` und `test_chests_view.gd` (`DungeonDamageNumbers.create` ohne Szene);
+der dritte ist danach behoben (`create` ohne Szene sammelt keine Takte), die Datei einzeln grün.
+gdformat und gdlint sauber. Neue Tests zuerst rot (fehlende Klassen), dann grün.
+
+**Prüfpunkte im Spiel:**
+
+- Dungeon mit Feuerball: Brennende Gegner lodern (Flammen über dem Kopf, Glut), nach 3 s ohne Brand
+  wieder normal. Eine Brand-Zahl je Gegner und Sekunde statt vieler kleiner.
+- Mit Frostwechsel: Reif wächst von den Rändern, eingefrorene Gegner sind türkises Eis, aber noch
+  erkennbar. Mit Blitzwechsel: gelbe Bögen springen, der Gegner zuckt; Krits auf geschockte Gegner
+  sind größer mit „★“. Ist es zu unruhig (viele Gegner), Deckkraft/Tempo in `element_config.tres`
+  senken.
+- Boss mit Frostwechsel: Die Leiste hat Facetten und eine Eiskante, spröde Risse; der Boss überzieht
+  sich mit Reif und wird spröde zu Eis mit Rissen. Warlock: Sein Bild hat gerasterte Pixel, Reif und
+  Blitzsaum wirken daran körnig (prüfen).
+- Talente: Wechsel-Rune einsetzen, Talente öffnen: „Brand“ und „Lauffeuer“ grau mit Hinweis; ohne
+  Rune normal.
+- Bildrate in großen Horden (Friedhof) mit vielen Zuständen.
