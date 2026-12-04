@@ -71,6 +71,12 @@ var seek_target_id: String = ""
 var next_trail_drop_px: float = 0.0
 ## Nur im Dungeon (Rückenwind): bei dieser Flugstrecke ist er umgekehrt.
 var turned_at_px: float = 0.0
+## Wie oft er noch vom Rand abprallt (Rune Abpraller, `ProjectileCourse`); 0 = er verschwindet dort.
+var bounces_remaining: int = 0
+## Faktor auf seinen Schaden je Abprall (1 = kein Abzug).
+var bounce_damage_factor: float = 1.0
+## Wie weit er je Sekunde zum nächsten Ziel dreht, in Grad (Rune Zielsuche); 0 = fliegt gerade.
+var seek_turn_deg_per_s: float = 0.0
 ## Das Element seiner Treffer (Haupttreffer und Explosion), beim Abschuss fest; NONE = ohne Art.
 var element: Element.Kind = Element.Kind.NONE
 ## Zuschlag auf die Zustandsstärke seiner Treffer (Wechsel-Rune), 0,15 = +15 %.

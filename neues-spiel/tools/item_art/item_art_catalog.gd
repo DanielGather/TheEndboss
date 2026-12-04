@@ -52,6 +52,11 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"rapid_fire",
 	"frost_conversion",
 	"lightning_conversion",
+	"branching",
+	"fork_strike",
+	"surge",
+	"ricochet",
+	"seeking",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -337,6 +342,18 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.623529, 0.952941, 0.917647)
 		"lightning_conversion":
 			return Color(0.956863, 0.878431, 0.301961)
+		# Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6): Farbtöne, die die anderen
+		# Runen noch nicht haben (Limette, Orange, Magenta, Silber, Smaragd).
+		"branching":
+			return Color(0.62, 0.88, 0.25)
+		"fork_strike":
+			return Color(0.96, 0.5, 0.16)
+		"surge":
+			return Color(0.9, 0.28, 0.9)
+		"ricochet":
+			return Color(0.82, 0.85, 0.9)
+		"seeking":
+			return Color(0.15, 0.8, 0.62)
 	return Color(0.5, 0.52, 0.58)
 
 

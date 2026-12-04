@@ -114,6 +114,8 @@ static func compute(
 		effective.element = tally.converted_element
 	effective.status_power_bonus = tally.status_power_bonus_percent / 100.0
 	effective.area_factor = character_stats.get_area_factor(tally.area_bonus_percent)
+	effective.chain_shape = tally.chain_shape
+	effective.projectile_course = tally.projectile_course
 	return effective
 
 

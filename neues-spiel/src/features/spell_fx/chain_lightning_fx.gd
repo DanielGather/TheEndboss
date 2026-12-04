@@ -96,8 +96,9 @@ func advance(delta_s: float) -> void:
 
 
 ## Die Glieder eines Wurfs: von `origin` zum ersten Einschlag, dann von Einschlag zu Einschlag; ein
-## erneuter Einschlag kommt von oben (`strike_height_px` über dem Ziel, leicht seitlich). Ohne
-## Einschlag ein Glied ins Leere bis zum Zielpunkt, höchstens `range_px` weit.
+## erneuter Einschlag kommt von oben (`strike_height_px` über dem Ziel, leicht seitlich), eine Gabel
+## (Rune Gabelblitz, `SpellImpact.from_first`) vom ersten Einschlag. Ohne Einschlag ein Glied ins
+## Leere bis zum Zielpunkt, höchstens `range_px` weit.
 static func build_links(
 	origin: Vector2,
 	aim_point: Vector2,
@@ -113,7 +114,7 @@ static func build_links(
 		return links
 	var from := origin
 	for impact in impacts:
-		var start := from
+		var start := impacts[0].position if impact.from_first else from
 		if impact.is_repeat:
 			var sway := rng.randf_range(-0.15, 0.15) * look.strike_height_px
 			start = impact.position + Vector2(sway, -look.strike_height_px)

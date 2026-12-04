@@ -10,7 +10,9 @@ extends RefCounted
 ## Die Glyphen für die Fertigkeits-Rune sowie für Mehrfachprojektile, Durchbohren und Schnelle
 ## Geschosse stammen aus CFBTS; Feuerring, Glutbersten, Schwere Glut und Schnellfeuer sind neu,
 ## ebenso Frostwechsel (Schneeflocke), Blitzwechsel (Blitz), Kettenblitz (springender Blitz) und
-## Pulsschlag (Wellen um einen Kern).
+## Pulsschlag (Wellen um einen Kern), dazu Verzweigung (ein Strang, drei Äste), Gabelblitz (Blitz,
+## der sich am Einschlag gabelt), Überspannung (steigender Zickzack mit Pfeil), Abpraller (Bahn, die
+## an einer Wand umkehrt) und Zielsuche (gebogener Pfeil auf ein Ziel).
 
 const LINE: float = 0.0
 const AREA: float = 1.0
@@ -184,6 +186,42 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([DOT, 0, 0, 3.5]),
 				PackedFloat32Array([RING, 0, 0, 7.5]),
 				PackedFloat32Array([RING, 0, 0, 12.5]),
+			]
+		"branching":
+			return [
+				PackedFloat32Array([LINE, -12, 0, -2, 0]),
+				PackedFloat32Array([LINE, -2, 0, 9, -9]),
+				PackedFloat32Array([LINE, -2, 0, 11, 0]),
+				PackedFloat32Array([LINE, -2, 0, 9, 9]),
+				PackedFloat32Array([DOT, 9, -9, 2.4]),
+				PackedFloat32Array([DOT, 11, 0, 2.4]),
+				PackedFloat32Array([DOT, 9, 9, 2.4]),
+			]
+		"fork_strike":
+			return [
+				PackedFloat32Array([LINE, -9, -12, -2, -7, -5, -3, 0, 0]),
+				PackedFloat32Array([LINE, 0, 0, -4, 5, -10, 11]),
+				PackedFloat32Array([LINE, 0, 0, 5, 4, 11, 11]),
+				PackedFloat32Array([DOT, 0, 0, 3]),
+			]
+		"surge":
+			return [
+				PackedFloat32Array([LINE, -12, 10, -5, 2, -1, 6, 9, -6]),
+				PackedFloat32Array([LINE, 2, -7, 10, -7, 10, 1]),
+			]
+		"ricochet":
+			return [
+				PackedFloat32Array([LINE, 11, -12, 11, 12]),
+				PackedFloat32Array([LINE, -11, -9, 7, 0, -11, 9]),
+				PackedFloat32Array([LINE, -6, 11, -11, 9, -8, 4]),
+				PackedFloat32Array([DOT, -11, -9, 2.4]),
+			]
+		"seeking":
+			return [
+				PackedFloat32Array([RING, 6, -6, 5.5]),
+				PackedFloat32Array([DOT, 6, -6, 1.8]),
+				PackedFloat32Array([LINE, -12, 11, -9, 4, -4, 0, 1, -2]),
+				PackedFloat32Array([LINE, -3, -5, 1, -2, -1, 2]),
 			]
 	return []
 

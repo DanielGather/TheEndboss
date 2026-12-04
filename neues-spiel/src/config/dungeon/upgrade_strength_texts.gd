@@ -107,6 +107,20 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 	Element.Kind.LIGHTNING: "Blitz",
 }
 
+@export_group("Runen der Zauber")
+## Verzweigung; Platzhalter `{count}` (weitere Sprünge).
+@export var extra_jumps_format: String = "+{count} Sprünge"
+## Gabelblitz; Platzhalter `{count}` (weitere Gegner am ersten Einschlag).
+@export var fork_strike_format: String = "Erster Einschlag trifft {count} Gegner daneben mit"
+## Überspannung; Platzhalter `{growth}` (stärker je Sprung) und `{price}` (weniger beim ersten).
+@export
+var jump_growth_format: String = "Sprünge je +{growth} % stärker, erster Treffer −{price} % Schaden"
+## Abpraller; Platzhalter `{count}` (Abpraller) und `{percent}` (weniger je Abprall).
+@export
+var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{percent} % Schaden"
+## Zielsuche; Platzhalter `{degrees}` (Lenkung je Sekunde) und `{percent}` (weniger Tempo).
+@export var seeking_format: String = "Lenkt {degrees}° je s zum Ziel, −{percent} % Geschosstempo"
+
 @export_group("Talente")
 ## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
 @export var scorch_format: String = "Getroffene Gegner nehmen {seconds} s lang +{percent} % Schaden"
@@ -579,6 +593,30 @@ func describe_ember_seed(
 	)
 
 
+func describe_extra_jumps(count: int) -> String:
+	return extra_jumps_format.format({"count": str(count)})
+
+
+func describe_fork_strike(count: int) -> String:
+	return fork_strike_format.format({"count": str(count)})
+
+
+func describe_jump_growth(growth_percent: float, price_percent: float) -> String:
+	return jump_growth_format.format(
+		{"growth": format_number(growth_percent), "price": format_number(price_percent)}
+	)
+
+
+func describe_ricochet(bounces: int, loss_percent: float) -> String:
+	return ricochet_format.format({"count": str(bounces), "percent": format_number(loss_percent)})
+
+
+func describe_seeking(turn_deg_per_s: float, speed_price_percent: float) -> String:
+	return seeking_format.format(
+		{"degrees": format_number(turn_deg_per_s), "percent": format_number(speed_price_percent)}
+	)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
 ## Platzhalter.
 func validate() -> Array[String]:
@@ -646,6 +684,11 @@ func validate() -> Array[String]:
 		"wildfire_merge_suffix_format": PackedStringArray(["seconds"]),
 		"element_conversion_format": PackedStringArray(["element"]),
 		"status_power_bonus_format": PackedStringArray(["percent"]),
+		"extra_jumps_format": PackedStringArray(["count"]),
+		"fork_strike_format": PackedStringArray(["count"]),
+		"jump_growth_format": PackedStringArray(["growth", "price"]),
+		"ricochet_format": PackedStringArray(["count", "percent"]),
+		"seeking_format": PackedStringArray(["degrees", "percent"]),
 	}
 	for kind: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
 		if str(element_names.get(kind, "")).strip_edges().is_empty():

@@ -42,6 +42,10 @@ var status_power_bonus: float = 0.0
 ## Faktor auf Flächen des Zaubers (Radius des Pulsschlags): Wirkungsbereich plus Flächen-Zuschläge
 ## (`AbilityCharacterStats.get_area_factor`), 1 = unverändert.
 var area_factor: float = 1.0
+## Was die Ketten-Runen am Kettenblitz ändern; ohne Rune nichts.
+var chain_shape: ChainShape = ChainShape.new()
+## Was die Geschoss-Runen an der Bahn der Geschosse ändern; ohne Rune nichts.
+var projectile_course: ProjectileCourse = ProjectileCourse.new()
 
 
 static func create(
@@ -108,6 +112,8 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.element = element
 	adapted.status_power_bonus = status_power_bonus
 	adapted.area_factor = area_factor
+	adapted.chain_shape = chain_shape
+	adapted.projectile_course = projectile_course
 	return adapted
 
 

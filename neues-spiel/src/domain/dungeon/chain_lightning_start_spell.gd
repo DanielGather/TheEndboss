@@ -9,6 +9,8 @@ extends InstantStartSpell
 var _config: ChainLightningConfig
 ## Der Weg des letzten Wurfs (Mitten der getroffenen Gegner in ihrer Reihenfolge), für die Anzeige.
 var _last_path: PackedVector2Array = PackedVector2Array()
+## Die Glieder des letzten Wurfs (mit den Gabeln der Rune Gabelblitz), für die Anzeige.
+var _last_links: Array[SpellImpact] = []
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -34,11 +36,14 @@ func get_ability_def(abilities: DungeonAbilitiesConfig) -> AbilityDef:
 
 
 func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
-	return AbilityInfo.from_chain_lightning(stats, get_cooldown(), _config.jump_count)
+	return AbilityInfo.from_chain_lightning(
+		stats, get_cooldown(), stats.chain_shape.get_jump_count(_config)
+	)
 
 
 ## Ein Wurf: der erste Einschlag im Gegner `first_target_id` (ist er inzwischen tot, im nächsten
-## Gegner in Reichweite von `origin`), dann die Sprünge. Jeder Treffer würfelt seinen Krit selbst.
+## Gegner in Reichweite von `origin`), dann die Sprünge, mit den Ketten-Runen der Werte
+## (`EffectiveAbilityStats.chain_shape`). Jeder Treffer würfelt seinen Krit selbst.
 func strike(
 	stats: EffectiveAbilityStats,
 	origin: Vector2,
@@ -47,6 +52,7 @@ func strike(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityHit]:
 	_last_path = PackedVector2Array()
+	_last_links = []
 	var first_index := _find_index(first_target_id, origin, enemies, stats.range_px)
 	if first_index < 0:
 		return [] as Array[AbilityHit]
@@ -59,8 +65,18 @@ func strike(
 		jumpable.append(true)
 	var roll_stats := _take_roll_stats(stats)
 	var links := ChainLightningPath.link_chain(
-		first_index, centers, radii, jumpable, roll_stats.damage, _config, false, roll_stats, rng
+		first_index,
+		centers,
+		radii,
+		jumpable,
+		roll_stats.damage,
+		_config,
+		false,
+		roll_stats,
+		rng,
+		stats.chain_shape
 	)
+	_last_links = links
 	var hits: Array[AbilityHit] = []
 	for link in links:
 		hits.append(
@@ -75,6 +91,11 @@ func strike(
 ## Der Weg des letzten Wurfs: die Mitten der getroffenen Gegner in ihrer Reihenfolge.
 func get_last_path() -> PackedVector2Array:
 	return _last_path
+
+
+## Die Glieder des letzten Wurfs (Einschläge an den Mitten, Gabeln mit `from_first`).
+func get_last_links() -> Array[SpellImpact]:
+	return _last_links
 
 
 ## Der Index des Gegners mit dieser ID, sonst der des nächsten in Reichweite, sonst -1.

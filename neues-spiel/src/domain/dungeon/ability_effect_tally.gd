@@ -116,6 +116,10 @@ var focused_extra_damage_share: float = 1.0
 var converted_element: Element.Kind = Element.Kind.NONE
 ## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für diese Fähigkeit, in Prozent.
 var status_power_bonus_percent: float = 0.0
+## Was die Ketten-Runen am Kettenblitz ändern (Verzweigung, Gabelblitz, Überspannung).
+var chain_shape: ChainShape = ChainShape.new()
+## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
+var projectile_course: ProjectileCourse = ProjectileCourse.new()
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -286,6 +290,38 @@ func add_element_conversion(element: Element.Kind, bonus_percent: float) -> void
 		return
 	converted_element = element
 	status_power_bonus_percent = bonus_percent
+
+
+## Verzweigung: weitere Sprünge, additiv.
+func add_extra_jumps(count: int) -> void:
+	chain_shape.extra_jumps += count
+
+
+## Gabelblitz: weitere Gegner am ersten Einschlag, additiv.
+func add_fork_strikes(count: int) -> void:
+	chain_shape.fork_count += count
+
+
+## Überspannung: Es gilt der größte Zuschlag und der größte Abzug (zwei zählen nicht doppelt).
+func set_jump_growth(growth_percent: float, first_hit_price_percent: float) -> void:
+	chain_shape.jump_growth_percent = maxf(chain_shape.jump_growth_percent, growth_percent)
+	chain_shape.first_hit_price_percent = maxf(
+		chain_shape.first_hit_price_percent, first_hit_price_percent
+	)
+
+
+## Abpraller: Die Abpraller addieren sich, der Abzug je Abprall kommt vom ersten.
+func add_ricochet(bounces: int, damage_loss_percent: float) -> void:
+	if projectile_course.bounces == 0:
+		projectile_course.bounce_damage_loss_percent = damage_loss_percent
+	projectile_course.bounces += bounces
+
+
+## Zielsuche: Es gilt die stärkste Lenkung.
+func set_seeking(turn_deg_per_s: float) -> void:
+	projectile_course.seek_turn_deg_per_s = maxf(
+		projectile_course.seek_turn_deg_per_s, turn_deg_per_s
+	)
 
 
 func add_unlocked_ability(ability_id: DungeonAbility.Id) -> void:

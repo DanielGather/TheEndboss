@@ -270,6 +270,7 @@ func _advance_flight(
 	if flight.is_returning:
 		flight.steer_toward(player_position)
 	FireballShatter.seek(flight, enemies, delta_ms)
+	ProjectileCourse.seek_in_crowd(flight, enemies, delta_ms)
 	flight.advance(delta_ms / 1000.0)
 	_drop_trail(flight)
 	var is_caught := (
@@ -290,6 +291,8 @@ func _advance_flight(
 			return _turn_back_or_end(flight, flight.position, step)
 	if flight.can_turn_back() and flight.has_reached_range():
 		flight.turn_back()
+	if not flight.is_returning and ProjectileCourse.bounce(flight, world):
+		return true
 	var status := flight.get_status_in(null, config.hit_radius, world, config.arena_exit_margin)
 	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
 		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).

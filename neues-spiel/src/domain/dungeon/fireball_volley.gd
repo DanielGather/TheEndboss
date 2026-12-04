@@ -39,5 +39,6 @@ static func launch(
 		flight.max_range_px = stats.range_px
 		flight.hit_radius_scale = stats.talents.size_multiplier
 		flight.visual_scale = stats.talents.size_multiplier
+		stats.projectile_course.apply_to(flight)
 		flights.append(flight)
 	return flights

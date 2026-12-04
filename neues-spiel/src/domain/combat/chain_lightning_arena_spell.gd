@@ -98,22 +98,36 @@ func _strike_line(
 	if first_index < 0 or not jumpable[first_index]:
 		return [] as Array[SpellImpact]
 	var links := ChainLightningPath.link_chain(
-		first_index, centers, radii, jumpable, first_damage, _config, true, stats, rng
+		first_index,
+		centers,
+		radii,
+		jumpable,
+		first_damage,
+		_config,
+		true,
+		stats,
+		rng,
+		_boost.chain_shape
 	)
 	return _on_rims(links, origin, targets)
 
 
 ## Die Einschläge auf dem Rand der Ziele, jeweils auf der Seite, von der der Blitz kommt (die Bosse
 ## richten danach z. B. das Aufleuchten ihres Schilds aus); ein erneuter Einschlag am selben Punkt.
+## Eine Gabel (Gabelblitz) kommt vom ersten Einschlag.
 static func _on_rims(
 	links: Array[SpellImpact], origin: Vector2, targets: Array[CombatTarget]
 ) -> Array[SpellImpact]:
 	var placed: Array[SpellImpact] = []
 	var from := origin
 	for link in links:
+		if link.from_first:
+			from = placed[0].position
 		var hitbox := targets[link.target_index].hitbox
 		var rim := hitbox.center + (from - hitbox.center).normalized() * hitbox.radius
-		placed.append(SpellImpact.create(link.target_index, rim, link.damage_roll, link.is_repeat))
+		var impact := SpellImpact.create(link.target_index, rim, link.damage_roll, link.is_repeat)
+		impact.from_first = link.from_first
+		placed.append(impact)
 		from = rim
 	return placed
 

@@ -40,11 +40,18 @@ static func find_first_on_line(
 	return first_index
 
 
-## Die Glieder ab dem Ziel `first_index`: der erste Einschlag, dann bis zu `jump_count` Sprünge
-## zum nächsten noch nicht getroffenen Ziel, dessen Kreis höchstens `jump_radius_px` vom Kreis des
-## zuletzt getroffenen entfernt ist (`jumpable` false: nie ein Sprungziel). Ohne neues Ziel endet
-## die Kette, mit `repeats_on_last` schlägt der Blitz stattdessen für jeden übrigen Sprung erneut
-## im zuletzt getroffenen Ziel ein. `stats` geben Krit-Chance und Krit-Faktor.
+## Die Glieder ab dem Ziel `first_index`: der erste Einschlag, dann bis zu
+## `ChainShape.get_jump_count` Sprünge zum nächsten noch nicht getroffenen Ziel, dessen Kreis
+## höchstens `jump_radius_px` vom Kreis des zuletzt getroffenen entfernt ist (`jumpable` false: nie
+## ein Sprungziel). Ohne neues Ziel endet die Kette, mit `repeats_on_last` schlägt der Blitz
+## stattdessen für jeden übrigen Sprung erneut im zuletzt getroffenen Ziel ein. `stats` geben
+## Krit-Chance und Krit-Faktor.
+##
+## Mit den Ketten-Runen (`shape`, `null` = ohne): Gabeln treffen am ersten Einschlag die nächsten
+## Ziele daneben (im Sprung-Umkreis) mit dem Schaden des ersten Treffers und springen danach jede
+## für sich weiter; mit `repeats_on_last` schlägt eine Gabel ohne Ziel erneut im ersten ein. Kein
+## Ziel wird von zwei Zweigen getroffen. Reihenfolge der Glieder: erster Einschlag, seine Sprünge,
+## dann je Gabel ihr Einschlag (`SpellImpact.from_first`) und ihre Sprünge.
 static func link_chain(
 	first_index: int,
 	centers: Array[Vector2],
@@ -54,26 +61,105 @@ static func link_chain(
 	config: ChainLightningConfig,
 	repeats_on_last: bool,
 	stats: SpellCombatStats,
+	rng: RandomNumberGenerator,
+	shape: ChainShape = null
+) -> Array[SpellImpact]:
+	var chain_shape := shape if shape != null else ChainShape.new()
+	var area := ChainArea.new()
+	area.centers = centers
+	area.radii = radii
+	area.jumpable = jumpable
+	area.struck[first_index] = true
+	var first_hit_damage := first_damage * chain_shape.get_first_hit_factor()
+	var fork_indices: Array[int] = []
+	for _fork in chain_shape.fork_count:
+		var fork_index := _find_next(first_index, area, config.jump_radius_px)
+		fork_indices.append(fork_index)
+		if fork_index >= 0:
+			area.struck[fork_index] = true
+	var links: Array[SpellImpact] = [
+		_roll_link(first_index, centers[first_index], first_hit_damage, false, stats, rng)
+	]
+	var jumps := JumpRun.create(
+		chain_shape, config, first_damage, first_hit_damage, repeats_on_last
+	)
+	links.append_array(_jump_from(first_index, area, jumps, stats, rng))
+	for fork_index in fork_indices:
+		if fork_index < 0:
+			if repeats_on_last:
+				var repeat_damage := first_hit_damage * config.repeat_damage_percent / 100.0
+				links.append(
+					_roll_link(first_index, centers[first_index], repeat_damage, true, stats, rng)
+				)
+			continue
+		var fork := _roll_link(fork_index, centers[fork_index], first_hit_damage, false, stats, rng)
+		fork.from_first = true
+		links.append(fork)
+		links.append_array(_jump_from(fork_index, area, jumps, stats, rng))
+	return links
+
+
+## Die Ziele eines Wurfs und welche schon getroffen sind (alle Zweige teilen sie).
+class ChainArea:
+	var centers: Array[Vector2] = []
+	var radii: PackedFloat32Array = PackedFloat32Array()
+	var jumpable: Array[bool] = []
+	var struck: Dictionary[int, bool] = {}
+
+
+## Wie ein Zweig springt: wie oft, mit welchem Faktor je Sprung, ab welchem Schaden, und ob er ohne
+## neues Ziel erneut einschlägt.
+class JumpRun:
+	var count: int
+	var factor: float
+	var start_damage: float
+	var repeat_damage: float
+	var repeat_growth: float
+	var repeats_on_last: bool
+	var radius_px: float
+
+	static func create(
+		shape: ChainShape,
+		config: ChainLightningConfig,
+		first_damage: float,
+		first_hit_damage: float,
+		repeats: bool
+	) -> JumpRun:
+		var run := JumpRun.new()
+		run.count = shape.get_jump_count(config)
+		run.factor = shape.get_jump_factor(config)
+		run.start_damage = first_damage
+		run.repeat_damage = first_hit_damage * config.repeat_damage_percent / 100.0
+		run.repeat_growth = shape.get_repeat_growth()
+		run.repeats_on_last = repeats
+		run.radius_px = config.jump_radius_px
+		return run
+
+
+## Die Sprünge eines Zweigs ab dem Ziel `start_index` (sein Einschlag ist schon gewürfelt).
+static func _jump_from(
+	start_index: int,
+	area: ChainArea,
+	jumps: JumpRun,
+	stats: SpellCombatStats,
 	rng: RandomNumberGenerator
 ) -> Array[SpellImpact]:
-	var links: Array[SpellImpact] = [
-		_roll_link(first_index, centers[first_index], first_damage, false, stats, rng)
-	]
-	var struck: Dictionary[int, bool] = {first_index: true}
-	var current := first_index
-	var jump_damage := first_damage
-	for _jump in config.jump_count:
-		var next := _find_next(current, centers, radii, jumpable, struck, config.jump_radius_px)
+	var links: Array[SpellImpact] = []
+	var current := start_index
+	var jump_damage := jumps.start_damage
+	var repeat_damage := jumps.repeat_damage
+	for _jump in jumps.count:
+		jump_damage *= jumps.factor
+		repeat_damage *= jumps.repeat_growth
+		var next := _find_next(current, area, jumps.radius_px)
 		if next >= 0:
-			jump_damage *= config.jump_damage_percent / 100.0
-			links.append(_roll_link(next, centers[next], jump_damage, false, stats, rng))
-			struck[next] = true
+			links.append(_roll_link(next, area.centers[next], jump_damage, false, stats, rng))
+			area.struck[next] = true
 			current = next
 			continue
-		if not repeats_on_last:
+		if not jumps.repeats_on_last:
 			break
-		var repeat_damage := first_damage * config.repeat_damage_percent / 100.0
-		links.append(_roll_link(current, centers[current], repeat_damage, true, stats, rng))
+		links.append(_roll_link(current, area.centers[current], repeat_damage, true, stats, rng))
 	return links
 
 
@@ -92,20 +178,17 @@ static func _roll_link(
 
 
 ## Das nächste noch nicht getroffene Sprungziel (Abstand der Kreise, der Rand zählt mit), oder -1.
-static func _find_next(
-	current: int,
-	centers: Array[Vector2],
-	radii: PackedFloat32Array,
-	jumpable: Array[bool],
-	struck: Dictionary[int, bool],
-	jump_radius_px: float
-) -> int:
+static func _find_next(current: int, area: ChainArea, jump_radius_px: float) -> int:
 	var next := -1
 	var next_gap := INF
-	for index in centers.size():
-		if struck.has(index) or not jumpable[index]:
+	for index in area.centers.size():
+		if area.struck.has(index) or not area.jumpable[index]:
 			continue
-		var gap := centers[current].distance_to(centers[index]) - radii[current] - radii[index]
+		var gap := (
+			area.centers[current].distance_to(area.centers[index])
+			- area.radii[current]
+			- area.radii[index]
+		)
 		if gap <= jump_radius_px and gap < next_gap:
 			next_gap = gap
 			next = index

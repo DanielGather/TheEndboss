@@ -39,6 +39,10 @@ var status_power_bonus: float = 0.0
 ## Faktor auf Flächen des Zaubers (Radius des Pulsschlags): Flächen-Zuschläge der Runen und
 ## Schlüsselknoten plus Wirkungsbereich, wie `AbilityCharacterStats.get_area_factor` im Dungeon.
 var area_factor: float = 1.0
+## Was die Ketten-Runen am Kettenblitz ändern; ohne Rune nichts.
+var chain_shape: ChainShape = ChainShape.new()
+## Was die Geschoss-Runen an der Bahn der Feuerbälle ändern (Abpraller, Zielsuche).
+var projectile_course: ProjectileCourse = ProjectileCourse.new()
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -71,6 +75,8 @@ static func from_effects(
 		boost.element = tally.converted_element
 	boost.status_power_bonus = tally.status_power_bonus_percent / 100.0
 	boost.area_factor = 1.0 + tally.area_bonus_percent / 100.0 + area_of_effect
+	boost.chain_shape = tally.chain_shape
+	boost.projectile_course = tally.projectile_course
 	return boost
 
 
@@ -85,11 +91,12 @@ func apply_to_stats(stats: SpellCombatStats, is_forced_crit: bool = false) -> Sp
 	)
 
 
-## Tempo, Durchschlag und Explosion für einen eben abgeschossenen Feuerball (vor einem Kunstwerk
-## wie dem Glutkern, das seine eigene Explosion setzt).
+## Tempo, Durchschlag, Abpraller, Zielsuche und Explosion für einen eben abgeschossenen Feuerball
+## (vor einem Kunstwerk wie dem Glutkern, das seine eigene Explosion setzt).
 func apply_to_flight(flight: FireballFlight) -> void:
 	flight.velocity *= speed_factor
 	flight.pierce_hits_remaining = pierce_hits
+	projectile_course.apply_to(flight)
 	if explosion_radius <= 0.0:
 		return
 	flight.explosion_radius = explosion_radius

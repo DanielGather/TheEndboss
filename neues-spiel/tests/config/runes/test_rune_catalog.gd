@@ -14,6 +14,16 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"rapid_fire",
 	&"frost_conversion",
 	&"lightning_conversion",
+	&"branching",
+	&"fork_strike",
+	&"surge",
+	&"ricochet",
+	&"seeking",
+]
+## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7): Sie zählen vorerst
+## nicht zur Spielerstärke und fallen erst ab Etappe 9 als Beute.
+const SPELL_RUNE_IDS: Array[StringName] = [
+	&"branching", &"fork_strike", &"surge", &"ricochet", &"seeking"
 ]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
@@ -102,13 +112,13 @@ func test_projectile_runes_do_not_fit_the_chain_lightning() -> void:
 	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(chain_tags))
 
 
-func test_there_are_nine_support_runes_with_three_levels() -> void:
+func test_there_are_fourteen_support_runes_with_three_levels() -> void:
 	var ids: Array[StringName] = []
 	for rune in _catalog.support_runes:
 		ids.append(rune.id)
 		assert_eq(rune.effects_by_level.size(), 3, rune.id)
 		assert_true(rune.accent_color.a > 0.0, rune.id)
-		if CONVERSION_IDS.has(rune.id):
+		if CONVERSION_IDS.has(rune.id) or SPELL_RUNE_IDS.has(rune.id):
 			continue
 		# Etappe 9 (PRD 9.2): in der Simulation gemessen; jeder Faktor liegt höchstens 5 Punkte vom
 		# Zielwert seiner Stufe (1,10 / 1,18 / 1,28) und steigt mit der Stufe.
@@ -154,6 +164,8 @@ func test_the_conversion_runes_swap_the_element_and_strengthen_its_condition() -
 func test_the_conversion_runes_drop_as_often_as_the_others() -> void:
 	var weights := _catalog.drops.weights
 	for rune_id in SUPPORT_IDS:
+		if SPELL_RUNE_IDS.has(rune_id):
+			continue
 		assert_eq(weights.get(rune_id, 0.0), weights[&"pierce"], rune_id)
 
 

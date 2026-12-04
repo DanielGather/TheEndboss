@@ -146,11 +146,15 @@ func advance_in(
 
 	var still_flying: Array[FireballFlight] = []
 	for flight in _flights:
+		ProjectileCourse.seek_in_arena(flight, targets, delta_ms)
 		flight.advance(delta_ms / 1000.0)
 		var struck := flight.find_first_target(targets, config.hit_radius)
 		if struck != null:
 			if _resolve_hit(flight, struck, targets, step):
 				still_flying.append(flight)
+			continue
+		if ProjectileCourse.bounce(flight, play_rect):
+			still_flying.append(flight)
 			continue
 		var status := flight.get_status_in(
 			null, config.hit_radius, play_rect, config.arena_exit_margin

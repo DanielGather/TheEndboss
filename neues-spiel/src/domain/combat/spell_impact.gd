@@ -16,6 +16,8 @@ var damage_roll: DamageRoll
 ## Ist das ein erneuter Einschlag im selben Ziel (Kettenblitz im Boss-Kampf, kein neues Sprungziel)?
 ## Er zählt als Effekt-Treffer.
 var is_repeat: bool
+## Kommt der Blitz vom ersten Einschlag statt vom vorigen Glied (eine Gabel der Rune Gabelblitz)?
+var from_first: bool = false
 
 
 static func create(

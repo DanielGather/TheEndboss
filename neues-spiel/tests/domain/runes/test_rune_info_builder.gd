@@ -134,8 +134,11 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 
 	var hidden := FoundItems.get_hidden_rune_names(fresh, _content)
 
-	assert_eq(hidden.size(), 9)
+	# 14 Unterstützungs-Runen (seit PRD Kettenblitz/Pulsschlag 6 mit den Runen für Kette und
+	# Geschosse).
+	assert_eq(hidden.size(), 14)
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Durchbohren"))
+	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Zielsuche"))
 	assert_true(FoundItems.get_hidden_names(fresh, _content).has("Frostwechsel"))
 
 
@@ -158,4 +161,4 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 7)
+	assert_eq(hidden.size(), 12)

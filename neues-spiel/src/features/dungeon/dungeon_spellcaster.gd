@@ -185,23 +185,21 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 	if chain != null:
 		if hits.is_empty():
 			return
-		var path := chain.get_last_path()
 		var muzzle := _player.get_muzzle_position()
-		_fx.show_strike(muzzle, muzzle, _impacts_along(path, hits), 0.0, strike.stats.element)
+		_fx.show_strike(muzzle, muzzle, chain.get_last_links(), 0.0, strike.stats.element)
 		return
 	var pulse := (spell as PulseStartSpell).get_last_pulse()
-	var impacts := _impacts_along(PackedVector2Array(), hits)
-	_fx.show_strike(pulse.center, pulse.center, impacts, pulse.radius, strike.stats.element)
+	_fx.show_strike(
+		pulse.center, pulse.center, _impacts_of(hits), pulse.radius, strike.stats.element
+	)
 
 
-## Die Treffer als Einschläge für die Optik: an den Punkten des Wegs (ohne Weg an der Mitte), mit
-## ihrem Krit-Flag.
-static func _impacts_along(path: PackedVector2Array, hits: Array[AbilityHit]) -> Array[SpellImpact]:
+## Die Treffer eines Pulses als Einschläge für die Optik (nur Schaden und Krit-Flag zählen dort).
+static func _impacts_of(hits: Array[AbilityHit]) -> Array[SpellImpact]:
 	var impacts: Array[SpellImpact] = []
 	for index in hits.size():
-		var at := path[index] if index < path.size() else Vector2.ZERO
 		var roll := DamageRoll.create(hits[index].amount, hits[index].is_crit)
-		impacts.append(SpellImpact.create(index, at, roll))
+		impacts.append(SpellImpact.create(index, Vector2.ZERO, roll))
 	return impacts
 
 
