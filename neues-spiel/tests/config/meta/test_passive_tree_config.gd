@@ -88,8 +88,9 @@ func test_the_layout_has_the_values_of_the_model() -> void:
 	assert_eq(_config.start_name, "Ursprung")
 
 
-func test_the_24_clusters_are_those_of_the_prd() -> void:
-	assert_eq(_config.clusters.size(), 24)
+func test_the_31_clusters_are_those_of_the_prd() -> void:
+	# 24 aus PRD Stäbe/Runen/Passivbaum, 7 aus PRD Berufungen und Passivbaum 5.1 (Etappe 5).
+	assert_eq(_config.clusters.size(), 31)
 	for cluster_id in EXPECTED_CLUSTERS:
 		var cluster := _config.find_cluster(cluster_id)
 		assert_not_null(cluster, cluster_id)
@@ -220,7 +221,7 @@ func test_no_keystone_names_the_starting_spell() -> void:
 		assert_null(_keystone(former), "ist jetzt eine Rune")
 
 
-func test_the_four_sockets_are_those_of_the_prd() -> void:
+func test_the_five_sockets_are_those_of_the_prds() -> void:
 	var pairs: Array = []
 	for socket in _config.sockets:
 		pairs.append([socket.between_cluster_ids[0], socket.between_cluster_ids[1]])
@@ -232,6 +233,7 @@ func test_the_four_sockets_are_those_of_the_prd() -> void:
 			[&"fokus", &"sammler"],
 			[&"ausdauer", &"panzer"],
 			[&"panzer", &"blutrausch"],
+			[&"festung", &"schutzwall"],
 		]
 	)
 

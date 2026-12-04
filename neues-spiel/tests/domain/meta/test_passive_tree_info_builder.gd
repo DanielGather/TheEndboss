@@ -55,7 +55,10 @@ func test_the_sockets_explain_themselves_and_list_where_they_are() -> void:
 	assert_string_contains(" ".join(texts), "1×1-Relikt")
 	assert_has(texts, "Fassung: Wucht – Zielwasser")
 	assert_has(texts, "Fassung: Fokus – Sammler")
-	assert_eq(texts.size(), _content.passive_tree.info_socket_lines.size() + 4)
+	assert_eq(
+		texts.size(),
+		_content.passive_tree.info_socket_lines.size() + _content.passive_tree.sockets.size()
+	)
 
 
 func test_the_terms_have_their_explanation_as_a_tooltip() -> void:

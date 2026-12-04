@@ -6037,3 +6037,9 @@ Vorher-Messung aus Etappe 0 (Kein Gear 100 … Endgear 850 / 1378). Die Wege der
 
 **Hinweis:** Der Logik-Commit allein ist rot (die Tests der neuen Cluster und der großen Fassung brauchen die
 `passive_tree.tres` aus dem folgenden Config-Commit).
+
+**Gesamtlauf `check.ps1` nach beiden Commits:** 1184 Skripte, 10679 Tests, 10670 grün, 5 rot: die zwei bekannten in
+`test_reference_builds.gd` (Endgear 1378 statt 1490, Talent-Anteil 0,171 > 0,15) und drei ältere Tests, die noch
+24 Cluster und vier Fassungen erwarteten (`test_passive_tree_config.gd` zweimal, `test_passive_tree_info_builder.gd`).
+Die drei sind im Nachtrag-Commit auf 31 Cluster und fünf Fassungen gebracht (die Socket-Zeilen zählen jetzt die
+Fassungen der Config statt fest 4).
