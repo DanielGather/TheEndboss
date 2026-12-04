@@ -83,6 +83,9 @@ var element: Element.Kind = Element.Kind.NONE
 var status_power_bonus: float = 0.0
 ## Die Zusatzboni verderbter Runen für seine Treffer; `null` = keine.
 var corruption: CorruptionShape = null
+## Die Meisterschaften „Geschosse“ und „Flächen“ (PRD Berufungen und Passivbaum 5.4): mehr Schaden
+## am ersten Ziel, größer nach einer Flugstrecke, stärkere Explosionen; `null` = keine.
+var specialization: SpecializationRules = null
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -109,11 +112,23 @@ func advance(delta_s: float) -> void:
 	traveled_px += step.length()
 
 
-## Sonnenwende: Wie viel größer ist er durch seinen Flug schon (1 = normal)?
+## Sonnenwende und Meisterschaft „Anlauf“: Wie viel größer ist er durch seinen Flug schon (1 =
+## normal)? Ein Splitter wächst nicht.
 func get_size_growth() -> float:
-	if talents == null or talents.solstice == null:
+	var growth := 1.0
+	if talents != null and talents.solstice != null:
+		growth = get_growth_factor_of(talents.solstice.max_size_percent)
+	if specialization != null and not is_shard():
+		growth *= specialization.projectile.get_growth_factor(traveled_px)
+	return growth
+
+
+## Meisterschaft „Volltreffer“: Faktor auf den Treffer am ersten Ziel dieses Geschosses (vor dem
+## Merken des Ziels gefragt).
+func _get_first_target_factor() -> float:
+	if specialization == null or has_struck_a_target():
 		return 1.0
-	return get_growth_factor_of(talents.solstice.max_size_percent)
+	return specialization.projectile.get_first_target_factor()
 
 
 ## Sonnenwende: Faktor für einen Zuschlag, der am Ende `max_percent` erreicht; ein Splitter wächst
@@ -303,6 +318,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 	if struck == null:
 		return null
 
+	var first_target_factor := _get_first_target_factor()
 	_struck_target_ids[struck.id] = true
 	var damage := damage_roll.damage
 	if talents != null:
@@ -313,16 +329,18 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		damage *= get_growth_factor_of(
 			talents.solstice.max_damage_percent if talents.solstice != null else 0.0
 		)
-	var main_hit := AbilityHit.create(struck.id, damage, damage_roll.is_crit)
+	var main_hit := AbilityHit.create(struck.id, damage * first_target_factor, damage_roll.is_crit)
 	main_hit.lifesteal_coefficient = lifesteal_coefficient
 	if talents != null:
 		main_hit.push = velocity.normalized() * talents.knockback_px
 	var hits: Array[AbilityHit] = [main_hit]
 	if explosion_radius > 0.0:
 		var splash_damage := damage * explosion_damage_multiplier
-		for splash_id in Targeting.find_enemies_in_radius(position, candidates, explosion_radius):
+		var splash_ids := Targeting.find_enemies_in_radius(position, candidates, explosion_radius)
+		for splash_id in splash_ids:
 			if splash_id != struck.id:
-				var splash_hit := AbilityHit.create(splash_id, splash_damage)
+				var area_factor := _get_area_factor(splash_id, candidates, splash_ids.size())
+				var splash_hit := AbilityHit.create(splash_id, splash_damage * area_factor)
 				splash_hit.lifesteal_coefficient = explosion_lifesteal_coefficient
 				hits.append(splash_hit)
 	for hit in hits:
@@ -336,3 +354,17 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		pierce_hits_remaining -= 1
 		return CrowdStrike.create(hits, false)
 	return CrowdStrike.create(hits, true)
+
+
+## Meisterschaften „Brennpunkt“ und „Gedränge“ an der Explosion: Faktor für den Gegner `target_id`,
+## wenn `crowd_count` Gegner in ihr sind.
+func _get_area_factor(
+	target_id: String, candidates: Array[TargetCandidate], crowd_count: int
+) -> float:
+	if specialization == null or not specialization.area.is_active():
+		return 1.0
+	for candidate in candidates:
+		if candidate.id == target_id:
+			var distance := position.distance_to(candidate.position)
+			return specialization.area.get_factor(distance, explosion_radius, crowd_count)
+	return 1.0

@@ -4,7 +4,8 @@ extends RefCounted
 ## PRD_Blink): teleportiert sofort in die gehaltene Richtung, um Projektilen und Flächenangriffen
 ## auszuweichen. Die Abklingzeit kommt wie beim Feuerball aus `cooldown_reduction` der Endwerte
 ## (Regel 9, `AbilityCooldown` und `Cooldown`): Blink führt keine eigene Verringerung und kein
-## zweites Cap ein, das Cap steht allein in der `CharacterConfig`.
+## zweites Cap ein, das Cap steht allein in der `CharacterConfig`. Die Meisterschaft „Leichter
+## Sprung“ (PRD Berufungen und Passivbaum 5.4) verkürzt sie danach um ihren Anteil.
 ##
 ## Das Objekt hat Zustand (die Abklingzeit) und wird über die Frames des Echtzeit-Laufs geführt.
 
@@ -12,17 +13,25 @@ extends RefCounted
 var cooldown: AbilityCooldown = AbilityCooldown.new()
 
 var _config: BlinkConfig
+## Faktor der Meisterschaften auf die Abklingzeit (1 = unverändert).
+var _cooldown_factor: float = 1.0
 
 
-static func create(blink_config: BlinkConfig) -> BlinkAbility:
+## Mit den Regeln der Figur `rules` (`null` = keine).
+static func create(blink_config: BlinkConfig, rules: CharacterRules = null) -> BlinkAbility:
 	var ability := BlinkAbility.new()
 	ability._config = blink_config
+	if rules != null:
+		ability._cooldown_factor = rules.get_specialization().blink.get_cooldown_factor()
 	return ability
 
 
 ## Die volle Abklingzeit mit dieser Verringerung, in Millisekunden.
 func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
-	return Cooldown.calculate_cooldown_ms(_config.base_cooldown_s, cooldown_reduction)
+	return (
+		Cooldown.calculate_cooldown_ms(_config.base_cooldown_s, cooldown_reduction)
+		* _cooldown_factor
+	)
 
 
 ## Ist Blink bereit?
@@ -47,6 +56,6 @@ func use(
 	if normalized_direction == Vector2.ZERO:
 		return null
 
-	cooldown.start(_config.base_cooldown_s, cooldown_reduction)
+	cooldown.start_ms(get_cooldown_duration_ms(cooldown_reduction))
 	var target := Blink.calculate_target(from, normalized_direction, bounds, _config)
 	return BlinkJump.create(target, _config.invulnerability_duration_s * 1000.0)

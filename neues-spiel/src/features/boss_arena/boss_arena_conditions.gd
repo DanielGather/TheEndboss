@@ -43,6 +43,8 @@ var _corruption: CorruptionShape = CorruptionShape.new()
 var _rewards: CorruptionRewards = CorruptionRewards.new()
 ## Die Regeln der Figur in diesem Kampf (leer bis `attach_player`).
 var _rule_effects: ArenaRuleEffects = null
+## Die Figur (für Meisterschaften, die Ziele in ihrer Nähe zählen); `null` = keine.
+var _player: Node2D = null
 ## Zustandsstärke der Figur beim Kampfstart (0,5 = +50 %).
 var _status_power: float = 0.0
 var _frost_bar: FrostGaugeBar = null
@@ -112,9 +114,11 @@ static func for_arena(
 	return create(config, boost, status_power, boss, practice_target, elements)
 
 
-## Ab jetzt gelten das Leben und die Regeln dieser Figur (`ArenaRuleEffects`).
-func attach_player(vitals: PlayerVitals) -> void:
+## Ab jetzt gelten das Leben und die Regeln dieser Figur (`ArenaRuleEffects`); `player` ist die
+## Figur in der Arena (`null` = keine).
+func attach_player(vitals: PlayerVitals, player: Node2D = null) -> void:
 	_rule_effects.attach_player(vitals)
+	_player = player
 
 
 ## Der Wurf eines Treffers mit Schock (Krit auf das geschockte Ziel), Spröde, den Regeln der Figur
@@ -130,7 +134,9 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 	_is_brittle_hit = target != null and target.frost.is_brittle()
 	var factor := (
 		_conditions.get_hit_factor(target_id, damage_roll.is_crit)
-		* _rule_effects.get_damage_factor(target_id, _number_element, _clock_ms)
+		* _rule_effects.get_damage_factor(
+			target_id, _number_element, _clock_ms, damage_roll.is_crit
+		)
 	)
 	if not is_artwork:
 		factor *= _get_corruption_factor(target_id)
@@ -148,12 +154,14 @@ func register_hit(
 	target_id: int, roll: DamageRoll, is_artwork: bool, vitals: PlayerVitals = null
 ) -> void:
 	var max_hp := _get_max_hp(target_id)
+	var extra_power := _rule_effects.get_extra_status_power(target_id, roll.is_crit)
 	if is_artwork:
-		_conditions.apply(target_id, Element.Kind.FIRE, _status_power, roll.damage, max_hp)
+		var artwork_power := _status_power + extra_power
+		_conditions.apply(target_id, Element.Kind.FIRE, artwork_power, roll.damage, max_hp)
 		var fire: Array[Element.Kind] = [Element.Kind.FIRE]
-		_rule_effects.on_hit(target_id, roll.damage, fire, _status_power, _clock_ms)
+		_rule_effects.on_hit(target_id, roll.damage, fire, artwork_power, _clock_ms)
 		return
-	var power := _status_power + _fireball_status_bonus
+	var power := _status_power + _fireball_status_bonus + extra_power
 	var duration := _corruption.condition_duration_factor
 	_conditions.apply(target_id, _fireball_element, power, roll.damage, max_hp, duration)
 	var foreign := _corruption.get_foreign_imprints(_fireball_element)
@@ -186,6 +194,8 @@ func advance(
 		if target.target_id == BossCharacter.BOSS_TARGET_ID:
 			_show_boss_changes(target.hitbox.center)
 	_rule_effects.note_targets(targets, _status_power)
+	if _player != null and is_instance_valid(_player):
+		_rule_effects.note_player_position(_player.position)
 	_conditions.forget_all_except(kept_ids)
 	var due: Array[BossConditions.BurnTick] = []
 	var all_ticks := _conditions.advance(delta_ms)

@@ -29,6 +29,9 @@ var twin_wick_every_nth: int = 0
 var twin_wick_delay_ms: float = 0.0
 var twin_wick_angle_offset_rad: float = 0.0
 var mirror_shot_damage: float = 0.0
+## Die Meisterschaften der Figur (Geschosse, Flächen); die Feuerbälle der Figur tragen sie ab dem
+## Abschuss. `null` = keine.
+var specialization: SpecializationRules = null
 var _wick_shot_count: int = 0
 ## Talent Ruhige Hand: wie lange die Figur schon steht (ms) und wo sie zuletzt war.
 var _still_ms: float = 0.0
@@ -44,6 +47,8 @@ var _pending_twins: Array[PendingTwin] = []
 var _puddles: EmberPuddleField = EmberPuddleField.new()
 ## Splitter, die in diesem Schritt entstanden sind; sie starten nach der Schleife.
 var _new_shards: Array[FireballFlight] = []
+## Feuerbälle der Figur, die seit dem letzten Abholen nichts getroffen haben (`take_miss_count`).
+var _miss_count: int = 0
 
 
 ## Der zweite Feuerball des Zwillingsfeuers, der auf seinen Start wartet.
@@ -72,6 +77,7 @@ func launch_shot(
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	for flight in flights:
 		flight.lifesteal_coefficient *= _lifesteal_factor
+		flight.specialization = specialization
 	flights = _hold_back_delayed(flights)
 	var relic_flights := _launch_relic_shots(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	if not effects.has_any():
@@ -95,6 +101,7 @@ func launch_shot(
 	)
 	for twin_flight in twin.flights:
 		effects.mark_twin(twin_flight)
+		twin_flight.specialization = specialization
 	_pending_twins.append(twin)
 	return flights
 
@@ -246,6 +253,14 @@ func get_flights() -> Array[FireballFlight]:
 	return _flights
 
 
+## Wie viele Feuerbälle der Figur seit dem letzten Aufruf die Welt ohne Treffer verlassen haben
+## (Meisterschaft „Zweite Chance“); danach 0.
+func take_miss_count() -> int:
+	var count := _miss_count
+	_miss_count = 0
+	return count
+
+
 ## Die Feuerpfützen, die gerade brennen.
 func get_puddles() -> Array[EmberPuddle]:
 	return _puddles.get_puddles()
@@ -295,6 +310,8 @@ func _advance_flight(
 		return true
 	var status := flight.get_status_in(null, config.hit_radius, world, config.arena_exit_margin)
 	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
+		if not flight.is_twin and not flight.is_shard() and not flight.has_struck_a_target():
+			_miss_count += 1
 		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
 		return _turn_back_or_end(flight, flight.get_impact_position_in(world), step)
 	return true

@@ -32,6 +32,16 @@ extends Resource
 ## Die Fassungen für Relikte (1×1; eine große Fassung nimmt auch 1×2, `accepts_large`).
 @export var sockets: Array[PassiveSocketDef] = []
 
+@export_group("Meisterschaften")
+## Die Themen der Meisterschaften mit je drei Wahlen (PRD Berufungen und Passivbaum 5.4). Jeder
+## Cluster nennt sein Thema (`PassiveClusterDef.specialization_theme`).
+@export var specialization_themes: Array[PassiveSpecializationThemeDef] = []
+
+@export_group("Sektor-Schwellen")
+## Die Sektor-Schwellen (PRD Berufungen und Passivbaum 5.5): je Hauptsektor ein Bonus ab so vielen
+## Punkten; es gilt die höchste erreichte Schwelle eines Sektors.
+@export var zone_thresholds: Array[PassiveZoneThresholdDef] = []
+
 @export_group("Fassungen")
 ## Name einer Fassung.
 @export var socket_name: String = "Fassung"
@@ -155,6 +165,14 @@ func describe_socket(socket_id: StringName) -> String:
 	return ""
 
 
+## Das Thema der Meisterschaften mit dieser Kennung oder `null`.
+func find_specialization_theme(theme_id: StringName) -> PassiveSpecializationThemeDef:
+	for theme in specialization_themes:
+		if theme != null and theme.id == theme_id:
+			return theme
+	return null
+
+
 ## Die Fassung mit dieser Kennung oder `null`.
 func find_socket(socket_id: StringName) -> PassiveSocketDef:
 	for socket in sockets:
@@ -261,6 +279,53 @@ func validate() -> Array[String]:
 		)
 	problems.append_array(_find_zone_problems())
 	problems.append_array(_find_node_def_problems())
+	problems.append_array(_find_specialization_problems())
+	return problems
+
+
+## Themen und Meisterschaften: eindeutige Kennungen, jeder Cluster mit bekanntem Thema; Schwellen
+## gültig und je Sektor mit verschiedenen Punktzahlen.
+func _find_specialization_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var theme_ids: Dictionary[StringName, bool] = {}
+	var option_ids: Dictionary[StringName, bool] = {}
+	for theme in specialization_themes:
+		if theme == null:
+			problems.append("specialization_themes enthält einen leeren Eintrag.")
+			continue
+		if theme_ids.has(theme.id):
+			problems.append('specialization_themes: die id "%s" kommt doppelt vor.' % theme.id)
+		theme_ids[theme.id] = true
+		for problem in theme.validate():
+			problems.append("specialization_themes[%s]: %s" % [theme.id, problem])
+		for option in theme.options:
+			if option == null:
+				continue
+			if option_ids.has(option.id):
+				problems.append(
+					'specialization_themes: die Wahl "%s" kommt doppelt vor.' % option.id
+				)
+			option_ids[option.id] = true
+	for cluster in clusters:
+		if cluster != null and not specialization_themes.is_empty():
+			if not theme_ids.has(cluster.specialization_theme):
+				problems.append(
+					(
+						'clusters[%s]: das Thema "%s" gibt es nicht.'
+						% [cluster.id, cluster.specialization_theme]
+					)
+				)
+	var seen_steps: Dictionary[String, bool] = {}
+	for threshold in zone_thresholds:
+		if threshold == null:
+			problems.append("zone_thresholds enthält einen leeren Eintrag.")
+			continue
+		var key := "%d:%d" % [threshold.zone, threshold.min_points]
+		if seen_steps.has(key):
+			problems.append("zone_thresholds: eine Schwelle kommt doppelt vor (%s)." % key)
+		seen_steps[key] = true
+		for problem in threshold.validate():
+			problems.append("zone_thresholds[%s]: %s" % [key, problem])
 	return problems
 
 

@@ -9,7 +9,9 @@ extends RefCounted
 ## Ziele im Umkreis in Brand. - Donnerschlag zählt jeden Treffer (Zauber und Kunstwerke) und schlägt
 ## im Umkreis des Ziels ein. Explosionen und Blitzschläge kommen beim nächsten Bild als Takte zurück
 ## (`take_ticks`): Sie laufen durch Abwehr, Faktor des Ziels und Lebensraub wie Brand-Takte, legen
-## ihren Zustand aber hier auf. Zustand eines Kampfs.
+## ihren Zustand aber hier auf. Meisterschaften (PRD 5.4): mehr Schaden unter Bedingungen (volles
+## Leben, Ziele um die Figur, Krit gegen Ziele mit Zustand, zwei Zustände) und mehr Zustandsstärke
+## (Krit, Boss). Zustand eines Kampfs.
 
 var _conditions: BossConditions
 var _vitals: PlayerVitals = null
@@ -25,6 +27,8 @@ var _ticks: Array[BossConditions.BurnTick] = []
 ## Wo seit dem letzten Abholen etwas einschlug: Blitzschläge (Mitte) und Explosionen (von → zu).
 var _strike_centers: Array[Vector2] = []
 var _blast_lines: Array[PackedVector2Array] = []
+## Ziele um die Figur im letzten Bild (Meisterschaft).
+var _nearby_count: int = 0
 
 
 static func create(conditions: BossConditions) -> ArenaRuleEffects:
@@ -44,9 +48,13 @@ func attach_player(vitals: PlayerVitals) -> void:
 
 ## Faktor auf einen Treffer mit `element` am Ziel zur Kampfzeit `now_ms`: Brandbeschleuniger,
 ## Wundfieber, Schmerzrausch, Großwild (der Boss), Schwarmbrecher (Diener, Anker, Käfig), Am
-## Abgrund, Reine Lehre; dazu Gleichklang (liest das Zeichen des Ziels und zeichnet es neu).
+## Abgrund, Reine Lehre; dazu Gleichklang (liest das Zeichen des Ziels und zeichnet es neu) und die
+## Meisterschaften (`is_crit`: ein kritischer Treffer).
 func get_damage_factor(
-	target_id: int, element: Element.Kind = Element.Kind.NONE, now_ms: float = 0.0
+	target_id: int,
+	element: Element.Kind = Element.Kind.NONE,
+	now_ms: float = 0.0,
+	is_crit: bool = false
 ) -> float:
 	var target := _conditions.get_target(target_id)
 	var is_burning := target != null and target.burn.is_burning()
@@ -54,10 +62,34 @@ func get_damage_factor(
 	var kind := TargetKindDamageRule.TargetKind.NORMAL
 	if _boss_ids.has(target_id):
 		kind = TargetKindDamageRule.TargetKind.BOSS
+	var specialization := _rules.get_specialization().hit.get_factor(
+		_vitals == null or _vitals.is_life_full(), _nearby_count, is_crit, _count_conditions(target)
+	)
 	return (
 		_rules.get_hit_damage_factor(life_fraction, is_burning, kind)
 		* _resonance.take_factor(str(target_id), element, now_ms)
+		* specialization
 	)
+
+
+## Mehr Zustandsstärke für den Zustand eines Treffers am Ziel (Meisterschaften: Krit, Boss).
+func get_extra_status_power(target_id: int, is_crit: bool) -> float:
+	return _rules.get_specialization().conditions.get_extra_status_power(
+		is_crit, _boss_ids.has(target_id)
+	)
+
+
+## Wo die Figur steht (nach `note_targets`): zählt die Ziele in ihrer Nähe, wenn eine
+## Meisterschaft sie braucht.
+func note_player_position(player_position: Vector2) -> void:
+	var rule := _rules.get_specialization().hit
+	_nearby_count = 0
+	if not rule.counts_nearby_enemies():
+		return
+	for target_id in _hitboxes:
+		var hitbox := _hitboxes[target_id]
+		if player_position.distance_to(hitbox.center) - hitbox.radius <= rule.nearby_radius_px:
+			_nearby_count += 1
 
 
 ## Nach einem Treffer am Ziel mit dem Schaden `hit_damage` (vor Schock, Spröde und dem Faktor des
@@ -167,6 +199,16 @@ func _find_near(center: Vector2, radius_px: float, except_id: int) -> Array[int]
 			)
 	)
 	return near
+
+
+## Wie viele verschiedene Zustände das Ziel hat (Brand, Frost oder spröde, Schock).
+static func _count_conditions(target: BossConditions.TargetConditions) -> int:
+	if target == null:
+		return 0
+	var count := 1 if target.burn.is_burning() else 0
+	count += 1 if target.frost.frost > 0.0 or target.frost.is_brittle() else 0
+	count += 1 if target.shock.is_shocked() else 0
+	return count
 
 
 func _add_tick(target_id: int, damage: float, lifesteal_coefficient: float) -> void:

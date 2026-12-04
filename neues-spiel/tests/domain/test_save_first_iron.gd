@@ -58,6 +58,7 @@ func test_a_version_16_document_has_not_found_iron() -> void:
 			"staff_runes": {},
 			"corrupted_runes": CorruptedRunes.create_empty().to_dict(),
 			"vocation": VocationState.create_empty().to_dict(),
+			"passive_specializations": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

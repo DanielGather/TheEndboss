@@ -6,6 +6,8 @@ extends RefCounted
 ## – Feuertod (brennende Tote explodieren), Sturmfront (Schock springt über) und Donnerschlag (jeder
 ## n-te Treffer ruft einen Blitzschlag). Gleichklang (Schlüsselknoten) zeichnet die Gegner mit dem
 ## Element ihres letzten Treffers. Ohne Figur (Simulation) gelten leere Regeln und volles Leben.
+## Meisterschaften (PRD 5.4): mehr Schaden unter Bedingungen (volles Leben, Gegner um die Figur,
+## Krit gegen Ziele mit Zustand, zwei Zustände) und mehr Zustandsstärke (Krit, Elite).
 ## Zustand eines Laufs.
 
 var _horde: EnemyHorde
@@ -13,6 +15,8 @@ var _vitals: PlayerVitals = null
 var _rules: CharacterRules = CharacterRules.create_empty()
 var _thunder: ThunderStrikeCounter = ThunderStrikeCounter.create(null)
 var _resonance: ElementResonance = ElementResonance.create(null)
+## Lebende Gegner um die Figur bei der letzten Anwendung der Treffer (Meisterschaft).
+var _nearby_count: int = 0
 
 
 static func create(horde: EnemyHorde) -> DungeonRuleEffects:
@@ -29,6 +33,19 @@ func attach_player(vitals: PlayerVitals) -> void:
 	_resonance = ElementResonance.create(_rules.get_element_resonance())
 
 
+## Wo die Figur steht, bevor Treffer angewandt werden: zählt die Gegner in ihrer Nähe, wenn eine
+## Meisterschaft sie braucht.
+func note_player_position(player_position: Vector2) -> void:
+	var rule := _rules.get_specialization().hit
+	_nearby_count = 0
+	if not rule.counts_nearby_enemies():
+		return
+	for enemy in _horde.get_enemies():
+		var gap := enemy.position.distance_to(player_position) - enemy.get_hitbox_radius()
+		if not enemy.is_dying() and gap <= rule.nearby_radius_px:
+			_nearby_count += 1
+
+
 ## Faktor auf einen Treffer am Gegner zur Laufzeit `now_ms` (Takte: 1): Brandbeschleuniger,
 ## Wundfieber, Schmerzrausch, Großwild (Elite), Schwarmbrecher (alle anderen), Am Abgrund, Reine
 ## Lehre; dazu Gleichklang (liest das Zeichen des Gegners und zeichnet ihn neu).
@@ -38,9 +55,23 @@ func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float = 0.0
 	var kind := TargetKindDamageRule.TargetKind.NORMAL
 	if enemy.elite != null:
 		kind = TargetKindDamageRule.TargetKind.ELITE
+	var specialization := _rules.get_specialization().hit.get_factor(
+		_vitals == null or _vitals.is_life_full(),
+		_nearby_count,
+		hit.is_crit,
+		_count_conditions(enemy)
+	)
 	return (
 		_rules.get_hit_damage_factor(_get_life_fraction(), enemy.conditions.burn.is_burning(), kind)
 		* _resonance.take_factor(str(enemy.id), hit.element, now_ms)
+		* specialization
+	)
+
+
+## Mehr Zustandsstärke für den Zustand dieses Treffers (Meisterschaften: Krit, Elite).
+func get_extra_status_power(hit: AbilityHit, enemy: DungeonEnemy) -> float:
+	return _rules.get_specialization().conditions.get_extra_status_power(
+		hit.is_crit, enemy.elite != null
 	)
 
 
@@ -128,6 +159,15 @@ func _strike(hit: AbilityHit, enemy: DungeonEnemy) -> Array[AbilityHit]:
 		strike.lifesteal_coefficient = hit.lifesteal_coefficient
 		hits.append(strike)
 	return hits
+
+
+## Wie viele verschiedene Zustände der Gegner hat (Brand, Kälte oder Eis, Schock).
+static func _count_conditions(enemy: DungeonEnemy) -> int:
+	var conditions := enemy.conditions
+	var count := 1 if conditions.burn.is_burning() else 0
+	count += 1 if conditions.chill.is_chilled() or conditions.chill.is_frozen() else 0
+	count += 1 if conditions.shock.is_shocked() else 0
+	return count
 
 
 func _get_life_fraction() -> float:

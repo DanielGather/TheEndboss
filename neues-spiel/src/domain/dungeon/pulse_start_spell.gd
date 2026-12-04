@@ -10,6 +10,9 @@ extends InstantStartSpell
 ## wie der Puls, Takte mit dem Schaden der Mitte); mit Strudel zieht er jeden getroffenen Gegner
 ## zur Mitte (`AbilityHit.push`, die Welt verschiebt ihn nach dem Treffer). Zustand eines Laufs.
 
+## Meisterschaften „Flächen“ (innere Hälfte, Gedränge); `null` = keine.
+var specialization: AreaSpecializationRule = null
+
 var _config: PulseConfig
 ## Der letzte Puls (Mitte, Radius, Treffer), für die Anzeige; `null` vor dem ersten.
 var _last_pulse: AreaPulse = null
@@ -77,6 +80,8 @@ func strike(
 		for enemy in reached:
 			var gap := PulseWave.get_gap(origin, enemy.position, enemy.radius)
 			var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
+			if specialization != null:
+				factor *= specialization.get_factor(gap, radius, reached.size())
 			var hit := AbilityHit.create(enemy.id, roll.damage * factor, roll.is_crit)
 			var to_center := origin - enemy.position
 			if not to_center.is_zero_approx():

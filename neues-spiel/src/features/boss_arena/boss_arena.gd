@@ -183,7 +183,7 @@ func _ready() -> void:
 		_boss, blink_config.distance, _player.get_hitbox().radius, build_player_baseline()
 	)
 	apply_debug_availability()
-	_blink = BlinkAbility.create(blink_config)
+	_blink = BlinkAbility.create(blink_config, _character_rules)
 	GameState.stats_changed.connect(_refresh_stats)
 	_caster.hit_registered.connect(_on_fireball_hit)
 	_caster.effect_hit_registered.connect(_on_effect_hit)
@@ -192,7 +192,7 @@ func _ready() -> void:
 	_update_player_health_bar()
 	_install_practice_target()
 	_conditions = BossArenaConditions.for_arena(_caster.get_boost(), _boss, _practice_target)
-	_conditions.attach_player(_vitals)
+	_conditions.attach_player(_vitals, _player)
 	_encounter = BossEncounter.create(
 		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms
 	)

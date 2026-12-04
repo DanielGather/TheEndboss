@@ -67,6 +67,8 @@ const _VERSION_WITH_CORRUPTED_RUNES: int = 28
 const _VERSION_WITH_VOCATION: int = 29
 ## Die Version, auf die Dokumente der Version 29 gehoben werden (sieben neue Cluster im Passivbaum).
 const _VERSION_WITH_WIDER_PASSIVE_TREE: int = 30
+## Die Version, auf die Dokumente der Version 30 gehoben werden (Meisterschaften im Passivbaum).
+const _VERSION_WITH_PASSIVE_SPECIALIZATIONS: int = 31
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -138,7 +140,18 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_vocation(document)
 	while _read_version(document) == _VERSION_WITH_WIDER_PASSIVE_TREE - 1:
 		_upgrade_to_wider_passive_tree(document)
+	while _read_version(document) == _VERSION_WITH_PASSIVE_SPECIALIZATIONS - 1:
+		_upgrade_to_passive_specializations(document)
 	return document
+
+
+## Version 30 → 31 (PRD Berufungen und Passivbaum 5.4): noch keine Meisterschaft gewählt. Ein schon
+## vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_passive_specializations(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("passive_specializations"):
+		meta["passive_specializations"] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_PASSIVE_SPECIALIZATIONS
 
 
 ## Version 29 → 30 (PRD Berufungen und Passivbaum 5.8): Der äußere Ring hat sieben Cluster mehr,

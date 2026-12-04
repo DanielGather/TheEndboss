@@ -66,6 +66,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"staff_runes",
 	"corrupted_runes",
 	"vocation",
+	"passive_specializations",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -404,6 +405,11 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 			corrupted_runes if corrupted_runes != null else CorruptedRunes.create_empty()
 		)
 		. with_vocation(vocation if vocation != null else VocationState.create_empty())
+		. with_passive_specializations(
+			_read_string_map(
+				document["passive_specializations"], "%s.passive_specializations" % label
+			)
+		)
 	)
 
 

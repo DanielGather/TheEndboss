@@ -28,6 +28,11 @@ extends RefCounted
 ## (`unconverted_max_hp`) zu eigener Barriere; Aderlass zahlt dann mit der Barriere. Kaltes Blut
 ## verteilt erlittenen Schaden über Zeit (`tick` holt das Fällige ab, zuerst von der Barriere, ohne
 ## die Wartezeit neu zu setzen) und mindert jede Heilung außer Belohnungen.
+##
+## Meisterschaften (PRD Berufungen und Passivbaum 5.4, `LifeSpecializationRule`): weniger Schaden
+## mit wenig Leben, ein Anteil des Lebens (vor Geisterhaut) als eigene Barriere, schnellere
+## Regeneration nach einer Weile ohne erlittenen Schaden, mehr erhaltene Heilung außer Belohnungen
+## (Heilungsminderung rechnet danach).
 
 ## Quelle der Heilung durch Regeneration (`heal`).
 const SOURCE_REGEN: StringName = &"regen"
@@ -73,6 +78,8 @@ var _own_barrier: float = 0.0
 var _rules: CharacterRules = CharacterRules.create_empty()
 ## Erlittener Schaden, der noch kommt (Kaltes Blut).
 var _spread_damage: SpreadDamage = SpreadDamage.new()
+## Millisekunden seit dem letzten erlittenen Schaden (Meisterschaft „Ruhige Heilung“).
+var _ms_since_damage: float = 0.0
 
 
 ## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`), mit den Regeln
@@ -106,6 +113,11 @@ func get_hp_fraction() -> float:
 	return hp / max_hp
 
 
+## Ist das Leben voll (mit Am Abgrund: an seiner Grenze)?
+func is_life_full() -> bool:
+	return is_alive() and hp >= _get_life_cap() - 0.001
+
+
 ## Schaden an der Figur (`applyDamageToPlayer`): zuerst die Barriere, der Rest das Leben, höchstens
 ## bis 0. Jeder Treffer startet die Wartezeit der Barriere neu, auch einer, den sie ganz schluckt.
 ## Mit Kaltem Blut kommt der Schaden (mit Glaskern-Faktor) verteilt über die Zeit der Regel.
@@ -115,7 +127,9 @@ func take_damage(amount: float) -> void:
 	_barrier_delay_remaining_ms = (
 		_barrier_config.recharge_delay_ms if _barrier_config != null else 0.0
 	)
-	var taken := amount * damage_taken_factor
+	_ms_since_damage = 0.0
+	var life := _rules.get_specialization().life
+	var taken := amount * damage_taken_factor * life.get_damage_taken_factor(get_hp_fraction())
 	var intake := _rules.get_damage_intake()
 	if intake != null:
 		_spread_damage.add(taken, intake.spread_ms)
@@ -166,6 +180,9 @@ func set_maximums(new_max_hp: float, new_max_barrier: float) -> void:
 	var ghost_skin := _rules.get_life_to_barrier()
 	if ghost_skin != null:
 		_own_barrier += unconverted_max_hp * ghost_skin.barrier_share_percent / 100.0
+	_own_barrier += (
+		unconverted_max_hp * _rules.get_specialization().life.life_as_barrier_percent / 100.0
+	)
 	max_barrier = maxf(_own_barrier, unconverted_max_hp * _rules.get_overheal_barrier_ratio())
 	barrier = _own_barrier if not _has_barrier_maximum else minf(barrier, max_barrier)
 	_has_barrier_maximum = true
@@ -182,7 +199,8 @@ func heal(amount: float, source: StringName) -> float:
 		return 0.0
 	var reduced_amount := amount
 	if source != SOURCE_REWARD:
-		reduced_amount = HealingCalc.apply(amount, debuffs.get_active_reductions())
+		var boosted := amount * _rules.get_specialization().life.get_healing_factor()
+		reduced_amount = HealingCalc.apply(boosted, debuffs.get_active_reductions())
 		var intake := _rules.get_damage_intake()
 		if intake != null:
 			reduced_amount *= intake.get_healing_factor()
@@ -214,7 +232,8 @@ func regenerate(hp_regen_per_s: float, delta_ms: float, is_enabled: bool) -> voi
 		return
 	if hp <= 0.0 or (hp >= _get_life_cap() and not _can_overheal()):
 		return
-	heal(hp_regen_per_s * (delta_ms / 1000.0), SOURCE_REGEN)
+	var factor := _rules.get_specialization().life.get_regen_factor(_ms_since_damage)
+	heal(hp_regen_per_s * (delta_ms / 1000.0) * factor, SOURCE_REGEN)
 
 
 ## Lebensraub (`applyLifesteal`): "geheilt = verursachter Schaden mal lifesteal (nicht über
@@ -257,6 +276,7 @@ func get_invulnerability_remaining_ms() -> float:
 ## jetzt der fällige Teil des verteilten Schadens, auch tödlich.
 func tick(delta_ms: float) -> void:
 	_invulnerability_remaining_ms = maxf(0.0, _invulnerability_remaining_ms - delta_ms)
+	_ms_since_damage += delta_ms
 	debuffs.tick(delta_ms)
 	var due := _spread_damage.take_due(delta_ms)
 	if due > 0.0 and is_alive():

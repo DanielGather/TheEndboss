@@ -24,6 +24,9 @@ extends InstantArenaSpell
 ## nächste.
 const PUZZLE_KINDS: Array[CombatTarget.Kind] = [CombatTarget.Kind.SEAL, CombatTarget.Kind.CRYSTAL]
 
+## Meisterschaften „Flächen“ (innere Hälfte, Gedränge); `null` = keine.
+var specialization: AreaSpecializationRule = null
+
 var _config: PulseConfig
 ## Der liegende Boden der Rune Verweilen.
 var _ground: EmberPuddleField = EmberPuddleField.new()
@@ -82,6 +85,8 @@ func strike(
 		var gap := _gap_to(origin, targets[index])
 		gap -= shape.get_pull_distance(gap)
 		var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
+		if specialization != null:
+			factor *= specialization.get_factor(gap, radius, reached.size())
 		impacts.append(
 			SpellImpact.create(
 				index,

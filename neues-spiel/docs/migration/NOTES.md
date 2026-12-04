@@ -6217,3 +6217,110 @@ Talent-Anteil 0,171 > 0,15). gdformat und gdlint sauber.
 - Etappe 9: Regeln-Fenster/Enzyklopädie brauchen Begriffe für Kaltes Blut, Geisterhaut (Barriere-Quelle) usw.
 - Balancing: Geisterhaut (große, sich aufladende Barriere) und Zauberecho (doppelter Wurf bei ×1,8 Abklingzeit, also
   netto rund +11 % Würfe) im Spieltest prüfen.
+
+
+### Etappe 7: Meisterschaften und Sektor-Schwellen (04.12.2026)
+
+**Fertig:**
+
+- **Sektor-Schwellen** (PRD 5.5, `PassiveZoneThresholdDef`, `PassiveTreeConfig.zone_thresholds`, `PassiveZoneThresholds`):
+  Zerstörung +3/6/10 % Schaden, Beständigkeit +5/10/15 % Leben (beide als Prozent-Werte), Gewandtheit +2/4/6
+  Punkte Abklingzeitverringerung (flach), ab 10/20/30 Punkten. Gezählt wird in halben Punkten: Knoten eines
+  Hauptsektors 2, einer Mischzone 1 für beide Seiten; der Start zählt nicht. Je Sektor gilt nur die höchste Stufe
+  (die Werte der Tabelle sind Summen, keine Zuschläge). Sie wirken sofort.
+- **Meisterschaften** (PRD 5.4): `PassiveSpecializationThemeDef` (Thema mit Akzentfarbe und genau drei Wahlen),
+  `PassiveSpecializationDef` (Wahl mit `PassiveNodeBonus`, Text = `bonus.description`, `dungeon_only`),
+  `PassiveClusterDef.specialization_theme` (alle 31 Cluster nach der Zuordnung aus Etappe 0). Im Code
+  „Specialization“, weil „Mastery“ die Feuerball-Talente sind. `PassiveSpecializations`: offen mit einem großen
+  Knoten (`<cluster>:notable`) des Themas unter den verbundenen Knoten, `plan_choose` mit vier Fehlercodes
+  (`PASSIVE_SPECIALIZATION_UNKNOWN_THEME`, `_UNKNOWN_OPTION`, `_LOCKED`, `_ALREADY_CHOSEN`), Wahl kostenlos und
+  jederzeit neu; ohne großen Knoten ruht sie (bleibt gespeichert), eine unbekannte Wahl zählt als keine.
+- Sieben neue Regeln in `src/config/meta/rules/` (`HitConditionDamageRule`, `ConditionSpecializationRule`,
+  `LifeSpecializationRule`, `CastSpecializationRule`, `BlinkSpecializationRule`, `ProjectileSpecializationRule`,
+  `AreaSpecializationRule`) und ein Effekt (`AuraTickSpeedEffect`, Tag Aura). `CharacterRules` zählt sie je Art in
+  `SpecializationRules` (`get_specialization`, eine neue öffentliche Funktion, jetzt 19).
+- **GameState:** `choose_passive_specialization`, `get_passive_specialization_choices`,
+  `get_open_specialization_theme_ids`. `_get_combat_only_bonuses` = Berufung + wirkende Meisterschaften +
+  erreichte Schwellen: zählen in `get_final_stats`, den Effekten und `get_character_rules`, nicht in
+  `get_measured_final_stats`/`_measure_power` (PRD 5.7). Eine andere Wahl meldet `stats_changed`.
+- **Spielstand Schema 31:** `meta_progression.passive_specializations` (Thema → Wahl), Migration 30 → 31 ohne Wahl
+  (idempotent). `reset_character_level` und andere Änderungen behalten die Wahl; wird der Baum leer, ruht sie.
+- **Wo die 24 wirken:**
+
+| Thema | A | B | C |
+|---|---|---|---|
+| Angriff | Wuchtwurf: jeder 5. Wurf +50 % (D+A) | Unversehrt: +15 % bei vollem Leben (D+A) | Mitten im Getümmel: +1 %/Gegner in 200, max. +15 % (D+A) |
+| Krit | Offene Wunde: Krit-Zustand +50 % Zustandsstärke (D+A) | Geduld: +2 Punkte Krit-Chance je Treffer ohne Krit (D+A) | Tiefer Schnitt: Krit gegen Ziel mit Zustand +15 % (D+A) |
+| Leben | Letzte Bastion: unter 30 % −20 % Schaden (D+A) | Zweiter Atem: Level-up heilt 20 % (nur D) | Schutzschicht: 5 % Leben als Barriere (D+A) |
+| Erneuerung | Ruhige Heilung: Regeneration ×2 nach 3 s ohne Schaden (D+A) | Glutdurst: Brand-Takte voller Lebensraub (D+A) | Heilkraft: +20 % erhaltene Heilung (D+A) |
+| Tempo | Leichter Fuß: nach Blink 2 s +20 % Tempo (D+A) | Erfahrungsfluss: EP-Kugel −2 % Abklingzeit, max. 5/s (nur D) | Leichter Sprung: Blink-Abklingzeit −20 % (D+A) |
+| Geschosse | Volltreffer: erstes Ziel +20 % (D+A, Feuerball) | Anlauf: nach 300 Flug +30 % Größe (D+A, Feuerball) | Zweite Chance: Fehlschuss erstattet 30 %, einmal je Wurf (D+A, Feuerball) |
+| Flächen | Brennpunkt: innere Hälfte +15 % (D+A: Explosion, Puls) | Gedränge: +3 %/Gegner über dem 3., max. +30 % (D+A) | Taktgeber: Auren 10 % schneller (nur D) |
+| Elemente | Nachhall: Zustände 30 % länger (D+A) | Wechselwirkung: zwei Zustände +15 % (D+A) | Bezwinger: Elite/Boss +25 % Zustandsstärke (D+A) |
+
+**Bewusst anders:**
+
+- Vier Ersatz-Texte aus Etappe 0 statt der PRD-Tabelle: Krit A (Zustandsstärke statt „nächster Wurf schneller“),
+  Erneuerung C (+20 % erhaltene Heilung statt Kill-Heilung), Tempo C (Blink-Abklingzeit statt Bewegung/Stand),
+  Elemente C (Zustandsstärke gegen Elite und Bosse statt „erster Treffer ohne Zustand“).
+- Krit C ist „Krits gegen Gegner mit Zustand machen 15 % mehr Schaden“ (ein Faktor auf den Treffer, wie Schock),
+  nicht +15 Punkte Krit-Schaden.
+- Geschosse und Flächen wirken nur an Geschossen und Flächen des Start-Zaubers (wie Ruhepol): Feuerball (Haupttreffer
+  und Explosion) und Pulsschlag; der Kettenblitz hat keine. Volltreffer trifft nur den Haupttreffer, die Explosion
+  bekommt Brennpunkt/Gedränge (Abstand zur Mitte, alle Gegner in ihr zählen).
+- Nur im Dungeon (`dungeon_only`, Anzeige folgt in Etappe 8): Zweiter Atem (keine Level-ups im Boss-Kampf),
+  Erfahrungsfluss (keine EP-Kugeln), Taktgeber (Auren sind Dungeon-Karten).
+- PRD 5.4 nennt `PassiveMasteryThemeDef`/`mastery_theme`; die Namen heißen `PassiveSpecialization…` (siehe oben).
+- Die Meisterschaften sind noch nicht im Spiel wählbar: Leiste und Zeichen am großen Knoten kommen mit Etappe 8,
+  Regeln-Fenster und Enzyklopädie mit Etappe 9. Bis dahin wählt nur `GameState.choose_passive_specialization`
+  (Tests). Die Schwellen wirken schon.
+
+**Von Claude Code entschieden:**
+
+- Namen der 24 Wahlen und die acht Akzentfarben (Angriff Glutrot, Krit Gold, Leben Karmin, Erneuerung Grün, Tempo
+  Cyan, Geschosse Rosa, Flächen Bernstein, Elemente Indigo).
+- „Volles Leben“ = Leben an seiner Grenze (mit Am Abgrund bei 35 %; mit Geisterhaut das kleine feste Leben).
+- „Gegner im Umkreis“ zählt den Rand des Gegners (wie Sturmfront); im Dungeon einmal je Anwendung der Treffer, in
+  der Arena je Bild aus den Zielen (Boss und Diener).
+- Die Meisterschaften rechnen als eigener Faktor mal den übrigen Schadens-Regeln (nicht in deren Prozent-Summe).
+- Zustände: Bei Krit A zählt der Krit des Treffers, der den Zustand auflegt; Elemente C im Dungeon Elite, im
+  Boss-Kampf der Boss (nicht seine Diener). „Zwei Zustände“: Brand, Kälte/Einfrieren (Arena: Frost/Spröde), Schock.
+- Geduld: In der Arena zählt jeder Treffer des Zaubers einzeln; im Dungeon zählen alle Treffer eines Bildes
+  zusammen als einer (Explosion und Kette würfeln keinen eigenen Krit, sonst wüchse die Chance mit jeder Explosion).
+  Der Bonus endet beim nächsten Krit und geht nie über 100 %. Mit einer Tausch-Rune ohne Krit bleibt Krit verboten.
+- Wuchtwurf zählt freigegebene Würfe (Kopien von Instabil und das Zauberecho zählen nicht extra).
+- Zweite Chance: einmal je Wurf (sonst wäre ein Fächer aus Geschossen ein fast freier Neuwurf); Zwillinge,
+  Splitter und Geschosse mit Treffer zählen nicht.
+- Erfahrungsfluss: 2 % der vollen Abklingzeit des letzten Wurfs je Kugel, höchstens fünf Kugeln je Sekunde.
+- Zweiter Atem heilt 20 % des maximalen Lebens als Heilung (mit Heilkraft stärker, mit Heilungsminderung schwächer).
+- Schutzschicht: 5 % des Lebens vor Geisterhaut kommen zur eigenen Barriere (lädt sich mit der Barriere-Config auf).
+- Heilkraft wirkt auf jede Heilung außer Belohnungen, vor Heilungsminderung und Kaltem Blut.
+- Taktgeber als Abklingzeit-Verkürzung nur für Auren: 10 % schneller = Abstand / 1,1.
+- Glutdurst setzt den Lebensraub-Anteil des Brands auf 1 (Dungeon und Boss-Kampf).
+
+**Simulationswerte:** Meisterschaften und Schwellen zählen nicht in die gemessene Stärke (Test
+`test_game_state_passive_specializations.gd`), deshalb ändern sich die Budget-Tests nicht: weiter nur die zwei
+bekannten roten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). Keine neue
+Simulation gelaufen; die Stärke im Kampf steigt mit Schwellen um bis zu +10 % Schaden, +15 % Leben und +6 Punkte
+Abklingzeitverringerung.
+
+**Prüfpunkte im Spiel:**
+
+1. **Schwellen sofort:** Wer 10+ Punkte in Zerstörung hat, sieht im Charakterfenster mehr Schaden; Beständigkeit
+   mehr Leben, Gewandtheit mehr Abklingzeitverringerung. Die Wert-Vorschau des Baums zeigt sie nicht (gemessene
+   Stärke) – passt das, oder soll der Baum sie anzeigen (Etappe 8 bringt den Zähler)?
+2. Ein Spielstand der Version 30 lädt ohne Wahl, Baum und Berufung bleiben.
+3. Nach Etappe 8 (Wahl im Spiel): je Thema die drei Wahlen in Dungeon und Boss-Kampf; besonders Leichter Fuß (Tempo
+   nach Blink), Anlauf (größere Feuerbälle nach 300), Zweite Chance (Abklingzeit springt bei Fehlschuss),
+   Erfahrungsfluss, Zweiter Atem (Heilzahl beim Level-up), Schutzschicht (Barriere zu Kampfbeginn).
+4. Balancing: Bezwinger und Offene Wunde (Zustandsstärke) gegen die Bosse, Mitten im Getümmel in großen Horden.
+
+**Testlauf** (`check.ps1`): 1202 Skripte, 10 788 Tests, 10 782 grün, 4 Risky/Pending, 2 rot – nur die zwei
+bekannten in `test_reference_builds.gd` mit denselben Zahlen. gdformat und gdlint sauber. Der erste Lauf fand elf
+alte Spielstand-Tests mit von Hand geschriebenem `meta_progression`-Block ohne das neue Feld (nachgezogen). Die
+Tests entstanden zusammen mit dem Code, nicht vorher rot gesehen. Der Logik-Commit allein ist rot (die Tests der
+Meisterschaften laden sie aus der `passive_tree.tres` im folgenden Config-Commit).
+
+**Risiken:** `PlayerVitals` hat jetzt 20 öffentliche Funktionen (`is_life_full`, Grenze erreicht),
+`FireballFlight` ebenfalls 20, `CharacterRules` 19. `dungeon_world.gd` (956) und `boss_arena.gd` (959) sind
+nicht gewachsen.

@@ -25,7 +25,7 @@ static func create(
 	actives: ArtworkActives
 ) -> DungeonBlink:
 	var blink := DungeonBlink.new()
-	blink.ability = BlinkAbility.create(config)
+	blink.ability = BlinkAbility.create(config, vitals.get_rules() if vitals != null else null)
 	blink._player = player
 	blink._vitals = vitals
 	blink._world_size = world_size
@@ -47,6 +47,7 @@ func try_blink(movement_input: Vector2, cooldown_reduction: float) -> bool:
 	if _actives != null:
 		_actives.on_blink(_player.position, jump.target_position)
 	_player.position = jump.target_position
+	_player.boost_speed_after_blink(_vitals.get_rules() if _vitals != null else null)
 	# Wie im Boss-Kampf verkürzt ein Blink eine längere Unverwundbarkeit nicht.
 	_vitals.grant_invulnerability(jump.invulnerability_ms)
 	return true

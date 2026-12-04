@@ -1833,7 +1833,8 @@ func get_passive_pickup_radius_percent() -> float:
 
 
 ## Die Regeln der Figur außerhalb von Fähigkeiten (PRD Berufungen und Passivbaum 5.3) aus den
-## vergebenen Knoten des Passivbaums, danach die der vergebenen Knoten der Berufung. Dungeon und
+## vergebenen Knoten des Passivbaums, danach die der vergebenen Knoten der Berufung, dann die der
+## Meisterschaften und Sektor-Schwellen. Dungeon und
 ## Boss-Kampf holen sie zu Laufbeginn; leer ohne Spiel.
 func get_character_rules() -> CharacterRules:
 	if save_data == null:
@@ -1844,12 +1845,55 @@ func get_character_rules() -> CharacterRules:
 			get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
 		)
 	)
+	for bonus in _get_tree_combat_bonuses():
+		rules.append_array(bonus.rules)
 	# Reine Lehre zählt die leeren Plätze des Stabs im aktiven Raster (ohne Stab: keine).
 	var loadout := get_staff_loadout()
 	var empty_slots := (
 		(loadout as StaffLoadout).get_empty_support_slot_count() if loadout.is_ok else 0
 	)
 	return CharacterRules.create(rules, empty_slots)
+
+
+# Meisterschaften (PRD Berufungen und Passivbaum 5.4): je Thema eine Wahl, offen mit einem großen
+# Knoten des Themas, Regeln in `PassiveSpecializations`.
+
+
+## Die gespeicherten Meisterschaften (Thema -> Meisterschaft), auch ruhende; leer ohne Spiel.
+func get_passive_specialization_choices() -> Dictionary[String, String]:
+	return get_meta_progression().passive_specializations.duplicate()
+
+
+## Die Themen, in denen gerade eine Meisterschaft wählbar ist (ein großer Knoten vergeben).
+func get_open_specialization_theme_ids() -> Array[StringName]:
+	return PassiveSpecializations.get_open_theme_ids(
+		game_content.passive_tree, get_allocated_passive_nodes()
+	)
+
+
+## Wählt eine Meisterschaft eines offenen Themas (`PassiveSpecializations.plan_choose`), kostenlos.
+## Speichert.
+func choose_passive_specialization(theme_id: StringName, option_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := PassiveSpecializations.plan_choose(
+		game_content.passive_tree,
+		get_allocated_passive_nodes(),
+		get_meta_progression().passive_specializations,
+		theme_id,
+		option_id
+	)
+	if not plan.is_ok:
+		return plan
+	_commit(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_passive_specializations(
+				(plan as PassiveSpecializationPlan).choices_after
+			)
+		)
+	)
+	return plan
 
 
 # Berufungen (PRD Berufungen und Passivbaum 4.1): Punkte aus den geschafften Boss-Stufen, Regeln in
@@ -2414,9 +2458,10 @@ func _compute_percent_bonus(with_vocation: bool = true) -> StatBlock:
 	return loadout.with_percent_stats(passive_percent) if loadout != null else passive_percent
 
 
-## `block` plus die flachen (`percent` false) oder Prozent-Werte der vergebenen Berufungsknoten.
+## `block` plus die flachen (`percent` false) oder Prozent-Werte von allem, was nur im Kampf zählt
+## (`_get_combat_only_bonuses`).
 func _add_vocation_stats(block: StatBlock, percent: bool) -> StatBlock:
-	var vocation := VocationAllocation.sum_stats(_get_vocation_bonuses(), percent)
+	var vocation := VocationAllocation.sum_stats(_get_combat_only_bonuses(), percent)
 	for stat_key: Stats.StatKey in Stats.StatKey.values():
 		vocation.set_value(stat_key, vocation.get_value(stat_key) + block.get_value(stat_key))
 	return vocation
@@ -2431,10 +2476,34 @@ func _get_vocation_bonuses() -> Array[PassiveNodeBonus]:
 	)
 
 
-## Die Effekte der vergebenen Knoten der Berufung (ohne Filter nach Tags).
+## Was nur im Kampf zählt, nicht in der gemessenen Stärke (PRD Berufungen und Passivbaum 5.7): die
+## vergebenen Knoten der Berufung, die wirkenden Meisterschaften und die erreichten
+## Sektor-Schwellen.
+func _get_combat_only_bonuses() -> Array[PassiveNodeBonus]:
+	var bonuses := _get_vocation_bonuses()
+	bonuses.append_array(_get_tree_combat_bonuses())
+	return bonuses
+
+
+## Die wirkenden Meisterschaften und erreichten Sektor-Schwellen (leer ohne Spiel).
+func _get_tree_combat_bonuses() -> Array[PassiveNodeBonus]:
+	if save_data == null:
+		return [] as Array[PassiveNodeBonus]
+	var config := game_content.passive_tree
+	var bonuses := PassiveSpecializations.collect_bonuses(
+		config, get_allocated_passive_nodes(), get_meta_progression().passive_specializations
+	)
+	bonuses.append_array(
+		PassiveZoneThresholds.collect_bonuses(config, get_allocated_passive_node_list())
+	)
+	return bonuses
+
+
+## Die Effekte von allem, was nur im Kampf zählt (Berufung, Meisterschaften, Sektor-Schwellen;
+## ohne Filter nach Tags).
 func _get_vocation_effects() -> Array[AbilityUpgradeEffect]:
 	var effects: Array[AbilityUpgradeEffect] = []
-	for bonus in _get_vocation_bonuses():
+	for bonus in _get_combat_only_bonuses():
 		effects.append_array(bonus.effects)
 	return effects
 
@@ -2525,6 +2594,10 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 	if (
 		previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids
 		or _get_vocation_key(previous) != _get_vocation_key(current)
+		or (
+			previous.meta_progression.passive_specializations
+			!= current.meta_progression.passive_specializations
+		)
 	):
 		return true
 	# Die Runen im Stab ändern, wie die Fertigkeit wirkt (PRD Stäbe/Runen/Passivbaum 5.6).

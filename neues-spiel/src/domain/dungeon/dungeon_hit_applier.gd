@@ -64,6 +64,7 @@ func apply(
 	var lifesteal_heal := 0.0
 	# Ein Aufprall (Talent) hängt seine Treffer hinten an; die Schleife nimmt sie mit.
 	var pending: Array[AbilityHit] = hits.duplicate()
+	_rule_effects.note_player_position(player_position)
 	for hit in pending:
 		var enemy := _horde.get_enemy(int(hit.target_id))
 		if hit.amount <= 0.0:
@@ -100,9 +101,12 @@ func apply(
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			if shock_factor > 1.0:
 				enemy.conditions.shock.crits_taken += 1
-			pending.append_array(
-				_apply_talents(hit, enemy, amount, character.status_power + hit.status_power_bonus)
+			var status_power := (
+				character.status_power
+				+ hit.status_power_bonus
+				+ _rule_effects.get_extra_status_power(hit, enemy)
 			)
+			pending.append_array(_apply_talents(hit, enemy, amount, status_power))
 			pending.append_array(_apply_corruption(hit, enemy, hit.amount * bonus_factor, run))
 			pending.append_array(
 				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0)

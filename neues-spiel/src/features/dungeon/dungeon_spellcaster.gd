@@ -9,8 +9,12 @@ extends RefCounted
 ## (Call down, signal up per Rückgabe). Die zweischneidigen Zusatzboni wirken je freigegebenem Wurf
 ## (`CorruptionCast`): Aderlass kostet Leben, Instabil lässt ihn doppelt kommen oder ausfallen;
 ## Glaskern setzt den Schaden an der Figur. Schlüsselknoten: Zauberecho wiederholt jeden Wurf nach
-## kurzer Zeit (längere Abklingzeit), Ruhepol ändert die Flächen je nach Stillstand. Zustand eines
-## Laufs.
+## kurzer Zeit (längere Abklingzeit), Ruhepol ändert die Flächen je nach Stillstand. Meisterschaften
+## (PRD Berufungen und Passivbaum 5.4, `SpecializationCasting`): jeder n-te Wurf stärker,
+## Krit-Chance bis zum nächsten Krit (alle Treffer eines Bildes zählen zusammen als einer, weil
+## Explosion und Kette keinen eigenen Krit würfeln), Fehlschuss erstattet Abklingzeit, EP-Kugeln
+## verkürzen sie, ein Level-up heilt; Geschosse und Puls tragen „Geschosse“ und „Flächen“. Zustand
+## eines Laufs.
 
 ## Aderlass hat Leben gekostet (die Welt zeigt es wie jede andere Änderung des Lebens).
 signal life_paid(hp: float, max_hp: float)
@@ -39,6 +43,12 @@ var _last_player_position: Vector2 = Vector2.INF
 var _vitals: PlayerVitals = null
 ## Die zweiten Würfe des Zauberechos, die noch warten.
 var _echoes: SpellEchoQueue = SpellEchoQueue.new()
+## Die Meisterschaften der Figur (aus dem ersten `cast`) und was sie über den Lauf zählen.
+var _specialization: SpecializationRules = null
+var _casting: SpecializationCasting = SpecializationCasting.create(null)
+## Die volle Abklingzeit des letzten Wurfs (Erstattung, EP-Kugeln) und das zuletzt gesehene Level.
+var _full_cooldown_ms: float = 0.0
+var _last_level: int = 0
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -101,6 +111,17 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 		_view.add_child(_ground_view)
 	if _behaviors.actives != null:
 		_behaviors.actives.start_spell_source = spell.get_source_id()
+	_give_specialization()
+
+
+## Die Meisterschaften „Geschosse“ und „Flächen“ an die Feuerbälle und den Puls.
+func _give_specialization() -> void:
+	if _specialization == null:
+		return
+	_view.get_shots().specialization = _specialization
+	var pulse := spell as PulseStartSpell
+	if pulse != null:
+		pulse.specialization = _specialization.area
 
 
 ## Die Werte des Start-Zaubers: Charakterwerte, gewählte Talente, dann die Upgrades des Laufs.
@@ -126,6 +147,10 @@ func cast(
 	is_debug_build: bool
 ) -> void:
 	_vitals = vitals
+	if _specialization == null:
+		_specialization = vitals.get_rules().get_specialization()
+		_casting = SpecializationCasting.create(_specialization.casting)
+		_give_specialization()
 	_echoes.advance(delta_ms)
 	var is_standing := _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
@@ -138,12 +163,14 @@ func cast(
 	var standstill_factor := stats.trade_shape.get_standstill_factor(is_standing)
 	if standstill_factor != 1.0:
 		stats = stats.with_damage_factor(standstill_factor)
-	stats = _apply_keystones(stats, vitals.get_rules(), is_standing)
+	stats = _casting.adapt_ability_stats(_apply_keystones(stats, vitals.get_rules(), is_standing))
+	_full_cooldown_ms = stats.cooldown_ms
 	var target := spell.plan_cast(
 		delta_ms, _player.position, targets, stats, _content.dungeon_config.cooldown_while_no_target
 	)
 	if target == null:
 		return
+	_casting.count_cast()
 	var body_center := _player.position
 	_player.play_cast(
 		target.position.x - body_center.x, func() -> void: _release(stats, body_center, target)
@@ -174,10 +201,48 @@ func advance(
 ) -> Array[AbilityHit]:
 	var hits := _view.advance(delta_ms, targets, world_size, _player.position)
 	hits.append_array(_strike_pending(delta_ms, targets))
+	_note_specialization(hits)
 	if not with_lifesteal:
 		return hits
 	var lifesteal := spell.get_ability_def(_content.abilities).traits.lifesteal_coefficient
 	return AbilityHit.scale_lifesteal_all(hits, lifesteal)
+
+
+## Nach dem Einsammeln eines Bildes: `orb_count` EP-Kugeln verkürzen die laufende Abklingzeit
+## (Meisterschaft „Erfahrungsfluss“), ein neues Level im Lauf heilt (Meisterschaft „Zweiter
+## Atem“; die Welt zeigt es über `life_paid`). Gibt `orb_count` zurück.
+func on_loot_collected(orb_count: int, run: DungeonRun) -> int:
+	var now_ms := run.get_elapsed_seconds() * 1000.0
+	spell.get_cooldown().shorten(
+		_casting.take_orb_reduction_ms(orb_count, _full_cooldown_ms, now_ms)
+	)
+	var level := run.get_leveling().get_level()
+	var heal_percent := (
+		_specialization.life.level_up_heal_percent if _specialization != null else 0.0
+	)
+	if level > _last_level and _last_level > 0 and heal_percent > 0.0 and _vitals != null:
+		var healed := _vitals.heal(
+			_vitals.max_hp * heal_percent / 100.0, PlayerVitals.SOURCE_UPGRADE
+		)
+		if healed > 0.0:
+			life_paid.emit(_vitals.hp, _vitals.max_hp)
+	_last_level = level
+	return orb_count
+
+
+## Die Treffer eines Bildes für die Meisterschaften: Krit oder nicht (alle Treffer ohne Takte
+## zusammen) und Feuerbälle ohne Treffer (Erstattung der Abklingzeit).
+func _note_specialization(hits: Array[AbilityHit]) -> void:
+	var has_hit := false
+	var has_crit := false
+	for hit in hits:
+		if not hit.is_burn:
+			has_hit = true
+			has_crit = has_crit or hit.is_crit
+	if has_hit:
+		_casting.note_hit(has_crit)
+	for miss in _view.get_shots().take_miss_count():
+		spell.get_cooldown().shorten(_casting.take_miss_refund_ms(_full_cooldown_ms))
 
 
 ## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): ein Zauber ohne Flug

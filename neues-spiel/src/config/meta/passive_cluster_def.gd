@@ -11,6 +11,9 @@ extends Resource
 @export var zone: PassiveZone.Zone = PassiveZone.Zone.DESTRUCTION
 ## Farbe des Kerns des großen Knotens (und des Schlüsselknotens, der an ihm hängt).
 @export var color: Color = Color(0.3, 0.55, 1.0, 1.0)
+## Das Thema der Meisterschaften (`PassiveSpecializationThemeDef.id`), zu dem der große Knoten
+## gehört (PRD Berufungen und Passivbaum 5.4). Leer = keins.
+@export var specialization_theme: StringName = &""
 
 @export_group("Lage")
 ## Auf welchem Ring des Baums der Cluster liegt (1 = innen). Beispiel: 2.

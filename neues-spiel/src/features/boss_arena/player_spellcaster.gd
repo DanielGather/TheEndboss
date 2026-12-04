@@ -11,7 +11,10 @@ extends Node2D
 ## es per Signal; was sie anrichten, entscheidet die Arena (Regel 10: Call down, signal up). Es
 ## sitzt in der Welt der Arena (Arena-Koordinaten), damit spätere Zauber dort zeichnen können.
 ## Schlüsselknoten: Zauberecho wiederholt jeden Wurf nach kurzer Zeit (längere Abklingzeit), Ruhepol
-## ändert die Flächen je nach Stillstand.
+## ändert die Flächen je nach Stillstand. Meisterschaften (PRD Berufungen und Passivbaum 5.4,
+## `SpecializationCasting`): jeder n-te Wurf stärker, Krit-Chance bis zum nächsten Krit, ein
+## Fehlschuss erstattet Abklingzeit; Feuerbälle und Puls tragen „Geschosse“ und „Flächen“; nach
+## einem Blink läuft die Figur schneller.
 
 ## Ein Treffer des Zaubers: wo, mit welchem Wurf und welches Ziel (`CombatTarget.target_id`).
 signal hit_registered(hit_position: Vector2, damage_roll: DamageRoll, target_id: int)
@@ -47,6 +50,8 @@ var _vitals: PlayerVitals = null
 var _rules: CharacterRules = CharacterRules.create_empty()
 ## Die zweiten Würfe des Zauberechos, die noch warten.
 var _echoes: SpellEchoQueue = SpellEchoQueue.new()
+## Was die Meisterschaften über den Kampf zählen (aus `attach`).
+var _casting: SpecializationCasting = SpecializationCasting.create(null)
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -80,6 +85,8 @@ static func create(
 	weapon.hit_registered.connect(caster.hit_registered.emit)
 	weapon.effect_hit_registered.connect(caster.effect_hit_registered.emit)
 	weapon.fireball_missed.connect(caster.missed.emit)
+	caster.hit_registered.connect(caster._on_own_hit)
+	caster.missed.connect(caster._on_own_miss)
 	return caster
 
 
@@ -94,8 +101,28 @@ func attach(boss: BossCharacter, actives: ArtworkActives, vitals: PlayerVitals =
 		vitals.damage_taken_factor = CorruptionCast.get_damage_taken_factor(
 			get_boost().corruption_shape
 		)
+		_give_specialization(_rules.get_specialization())
 	actives.mirror_shot_requested.connect(_weapon.launch_echo)
 	_put_ground_below_bodies()
+
+
+## Die Meisterschaften an Würfe, Feuerbälle (Geschosse, Flächen) und Puls (Flächen).
+func _give_specialization(specialization: SpecializationRules) -> void:
+	_casting = SpecializationCasting.create(specialization.casting)
+	_weapon.get_volley().specialization = specialization
+	var pulse := _spell as PulseArenaSpell
+	if pulse != null:
+		pulse.specialization = specialization.area
+
+
+## Ein eigener Treffer des Zaubers (Meisterschaft „Geduld“).
+func _on_own_hit(_hit_position: Vector2, damage_roll: DamageRoll, _target_id: int) -> void:
+	_casting.note_hit(damage_roll.is_crit)
+
+
+## Ein eigener Fehlschuss (Meisterschaft „Zweite Chance“): Ein Teil der Abklingzeit kommt zurück.
+func _on_own_miss(_impact_position: Vector2) -> void:
+	shorten_cooldown(_casting.take_miss_refund_ms(get_cooldown_duration_ms()))
 
 
 ## Der Boden der Rune Verweilen liegt direkt über dem Boden der Arena (dem ersten Kind der Welt),
@@ -160,6 +187,7 @@ func launch_at(aim_point: Vector2) -> void:
 		CastFizzle.spawn(_player.get_parent(), _player.get_muzzle_position())
 		return
 	_launch_copies(aim_point, copies, shape)
+	_casting.count_cast()
 	var echo := _rules.get_spell_echo()
 	if echo != null:
 		_echoes.add(echo.echo_delay_ms, func() -> void: _launch_copies(aim_point, copies, shape))
@@ -183,6 +211,7 @@ func _launch_copy(aim_point: Vector2) -> void:
 	var area_rule := _rules.get_standstill_area()
 	if area_rule != null:
 		stats = stats.with_area_scale(area_rule.get_area_factor(_is_standing))
+	stats = _casting.adapt_combat_stats(stats, get_boost().trade_shape.allows_crit())
 	var instant := _spell as InstantArenaSpell
 	if instant != null:
 		var strike := PendingStrike.new()
@@ -215,9 +244,11 @@ func advance(
 	return ground_ticks
 
 
-## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch).
+## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch; Meisterschaft „Leichter
+## Fuß“: kurz schneller).
 func on_blink() -> void:
 	_spell.on_blink()
+	_player.boost_speed_after_blink(_rules)
 
 
 ## Letzter Funke: ein Treffer wird kritisch, mit dem Krit-Schaden der Endwerte (Regel 9).

@@ -13,6 +13,9 @@ extends RefCounted
 ## Etappe 6: die sieben Schlüsselknoten. Am Abgrund und Reine Lehre zählen zu den Schadens-Regeln
 ## je Treffer; Kaltes Blut, Geisterhaut, Zauberecho, Gleichklang, Ruhepol und die Grenze von Am
 ## Abgrund lesen Leben, Zaubernde und Treffer über ihre Regel (je die erste ihrer Art).
+##
+## Etappe 7: die Meisterschaften. Ihre Regeln zählt `SpecializationRules` je Art zusammen
+## (`get_specialization`); Zustände verstärkt `boost_status` mit.
 
 var _rules: Array[PassiveRuleDef] = []
 var _boost: ConditionBoostRule = ConditionBoostRule.new()
@@ -38,6 +41,7 @@ var _life_to_barrier: LifeToBarrierRule = null
 ## sind.
 var _empty_slot_damage_percent: float = 0.0
 var _empty_support_slots: int = 0
+var _specialization: SpecializationRules = SpecializationRules.new()
 
 
 ## Regeln in dieser Reihenfolge (die Liste wird kopiert). `empty_support_slots`: freie Plätze für
@@ -79,6 +83,7 @@ func boost_status(status: StatusParams) -> void:
 			status.duration_factor *= 1.0 + _boost.shock_duration_bonus_percent / 100.0
 			status.shock_bonus_ms += _boost.shock_duration_bonus_ms
 			status.shock_crit_damage_bonus_percent += _boost.shock_crit_damage_bonus_percent
+	_specialization.conditions.boost_status(status)
 
 
 ## Faktor auf einen Treffer (keinen Takt) der Figur mit diesem Leben (Anteil 0 bis 1) an einem
@@ -151,6 +156,11 @@ func get_life_to_barrier() -> LifeToBarrierRule:
 	return _life_to_barrier
 
 
+## Die zusammengezählten Meisterschaften (ohne Meisterschaft alles auf „nichts“).
+func get_specialization() -> SpecializationRules:
+	return _specialization
+
+
 ## Feuertod, oder `null`.
 func get_death_explosion() -> BurningDeathExplosionRule:
 	return _death_explosion
@@ -167,7 +177,7 @@ func get_thunder_strike() -> ThunderStrikeRule:
 
 
 func _sum_up(rule: PassiveRuleDef) -> void:
-	if _take_keystone_rule(rule):
+	if _take_keystone_rule(rule) or _specialization.take(rule):
 		return
 	if rule is ConditionBoostRule:
 		var boost := rule as ConditionBoostRule

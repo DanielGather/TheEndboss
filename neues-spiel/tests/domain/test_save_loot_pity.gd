@@ -29,6 +29,7 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"staff_runes": {},
 		"corrupted_runes": CorruptedRunes.create_empty().to_dict(),
 		"vocation": VocationState.create_empty().to_dict(),
+		"passive_specializations": {},
 	}
 	return document
 
@@ -96,6 +97,7 @@ func test_a_version_15_document_gets_empty_counters() -> void:
 			"staff_runes": {},
 			"corrupted_runes": CorruptedRunes.create_empty().to_dict(),
 			"vocation": VocationState.create_empty().to_dict(),
+			"passive_specializations": {},
 		}
 	)
 	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")

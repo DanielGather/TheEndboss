@@ -17,6 +17,9 @@ var effects: FireballEffects = FireballEffects.new()
 var boost: BossFireballBoost = BossFireballBoost.new()
 ## Blinkfeuer: die kritischen Schüsse nach einem Blink.
 var blink_crits: BlinkCritShots = BlinkCritShots.create(0)
+## Die Meisterschaften der Figur (Geschosse, Flächen); jeder Feuerball trägt sie ab dem Abschuss.
+## `null` = keine.
+var specialization: SpecializationRules = null
 
 ## Tempo, Basis-Abklingzeit, Trefferradius und Rand der Arena. Trefferradius und Rand gelten je
 ## Frame (die Abklingzeit nimmt die Basis beim Erzeugen).
@@ -151,7 +154,9 @@ func advance_in(
 	for flight in _flights:
 		ProjectileCourse.seek_in_arena(flight, targets, delta_ms)
 		flight.advance(delta_ms / 1000.0)
-		var struck := flight.find_first_target(targets, config.hit_radius)
+		var struck := flight.find_first_target(
+			targets, config.hit_radius * flight.get_size_growth()
+		)
 		if struck != null:
 			if _resolve_hit(flight, struck, targets, step):
 				still_flying.append(flight)
@@ -186,22 +191,27 @@ func _resolve_hit(
 	step: BossFireballVolleyStep
 ) -> bool:
 	step.add_impact(flight.position)
+	var first_target_factor := 1.0
+	if flight.specialization != null and not flight.has_struck_a_target():
+		first_target_factor = flight.specialization.projectile.get_first_target_factor()
 	var pierces := flight.pierce_hits_remaining > 0 and struck.kind != CombatTarget.Kind.CAGE
 	if pierces:
 		flight.pierce_hits_remaining -= 1
 		flight.register_strike(struck.target_id)
-	_report_hit(flight, struck, targets, step)
+	_report_hit(flight, struck, targets, step, first_target_factor)
 	return pierces
 
 
 ## Der zweite Feuerball des Zwillingsfeuers meldet sich als Effekt-Treffer; ein Treffer mit
 ## Explosion (Glutkern, Schlüsselknoten) meldet zusätzlich die Explosion an jedem Ziel, dessen
-## Kreis im Radius liegt (auch am getroffenen).
+## Kreis im Radius liegt (auch am getroffenen). `first_target_factor`: Meisterschaft „Volltreffer“
+## am Haupttreffer; die Explosion trifft mit „Brennpunkt“ und „Gedränge“.
 func _report_hit(
 	flight: FireballFlight,
 	struck: CombatTarget,
 	targets: Array[CombatTarget],
-	step: BossFireballVolleyStep
+	step: BossFireballVolleyStep,
+	first_target_factor: float = 1.0
 ) -> void:
 	if flight.is_twin:
 		step.add_effect_hit(
@@ -209,22 +219,33 @@ func _report_hit(
 		)
 		return
 
-	step.add_hit(flight.position, flight.damage_roll, struck.target_id)
+	var main_roll := flight.damage_roll
+	if first_target_factor != 1.0:
+		main_roll = DamageRoll.create(main_roll.damage * first_target_factor, main_roll.is_crit)
+	step.add_hit(flight.position, main_roll, struck.target_id)
 	_soul_harvest.add()
 	if flight.explosion_radius <= 0.0:
 		return
-	var explosion_roll := DamageRoll.create(
-		flight.damage_roll.damage * flight.explosion_damage_multiplier, false
-	)
+	var explosion_damage := flight.damage_roll.damage * flight.explosion_damage_multiplier
+	var reached: Array[CombatTarget] = []
 	for target in targets:
 		var reach := flight.explosion_radius + target.hitbox.radius
 		if flight.position.distance_to(target.hitbox.center) <= reach:
-			step.add_effect_hit(
-				flight.position,
-				explosion_roll,
-				flight.explosion_lifesteal_coefficient,
-				target.target_id
+			reached.append(target)
+	for target in reached:
+		var area_factor := 1.0
+		if flight.specialization != null:
+			area_factor = flight.specialization.area.get_factor(
+				flight.position.distance_to(target.hitbox.center),
+				flight.explosion_radius,
+				reached.size()
 			)
+		step.add_effect_hit(
+			flight.position,
+			DamageRoll.create(explosion_damage * area_factor, false),
+			flight.explosion_lifesteal_coefficient,
+			target.target_id
+		)
 
 
 ## Die Arena verlassen: Einschlag am Rand und ein Fehlschuss, außer beim zweiten Feuerball des
@@ -260,6 +281,7 @@ func _launch_boosted(
 ) -> FireballFlight:
 	var flight := _attack.launch(origin, direction_rad, stats, rng)
 	boost.apply_to_flight(flight)
+	flight.specialization = specialization
 	return flight
 
 
