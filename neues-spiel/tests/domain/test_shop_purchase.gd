@@ -59,6 +59,19 @@ func test_the_ember_spirits_are_sold_only_after_tier_5_of_the_graveyard() -> voi
 	assert_eq(after.holdings.count_of("skill_rune_ember_spirits"), 1)
 
 
+# PRD Zauber, Auslöser, Runenwörter 4.7 (Etappe 4): Die Runenmine hat keine Quelle; ein neuer
+# Spielstand hat sie nicht und kauft sie von Anfang an für 600 Gold.
+func test_the_rune_mine_is_sold_from_the_start_for_600_gold() -> void:
+	var fresh := _save(599)
+	assert_eq(fresh.holdings.count_of("skill_rune_rune_mine"), 0)
+	assert_ne(_code(fresh, "skill_rune_rune_mine"), ErrorCodes.SHOP_OFFER_LOCKED)
+
+	var after := _buy(_save(600), "skill_rune_rune_mine")
+
+	assert_eq(after.holdings.count_of("skill_rune_rune_mine"), 1)
+	assert_eq(after.meta_progression.economy.gold_amount, 0)
+
+
 func _with_graveyard(save_data: SaveData, cleared_tier: int) -> SaveData:
 	var progress := save_data.dungeon_progress.duplicate()
 	progress["graveyard"] = DungeonProgressEntry.create(cleared_tier, cleared_tier)

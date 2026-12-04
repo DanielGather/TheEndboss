@@ -80,20 +80,41 @@ static func pull_in_crowd(
 			pulls[enemy.id] = push
 
 
-## Sog im Boss-Kampf: Boss und Diener stehen fest; das Geschoss trifft sie stattdessen, wenn sie
-## höchstens um den Umkreis des Sogs neben seiner Bahn liegen. Das erste solche Ziel auf seinem Weg;
-## `null` ohne Sog oder ohne Ziel. Käfigwand, Siegel und Kristalle zieht der Sog nicht heran.
+## Sog im Boss-Kampf: Boss und Diener stehen fest; das Geschoss trifft sie stattdessen, wenn es
+## seitlich an ihnen vorbeifliegt, höchstens um den Umkreis des Sogs weiter als sonst. Gilt erst auf
+## Höhe des Ziels (seine Mitte liegt nicht mehr vor dem Geschoss, aber höchstens um die Summe der
+## Radien dahinter), damit der Einschlag neben dem Ziel liegt und nicht davor in der Luft. Das
+## nächste solche Ziel; `null` ohne Sog, ohne Ziel oder wenn das Geschoss in einem Käfig fliegt
+## (der Sog zieht nicht durch die Wand). Käfigwand, Siegel und Kristalle zieht er nicht heran.
 static func find_pulled_target(
 	flight: FireballFlight, targets: Array[CombatTarget], hit_radius: float
 ) -> CombatTarget:
 	var course := flight.rune_course
-	if course == null or not course.has_pull():
+	var direction := flight.velocity.normalized()
+	if course == null or not course.has_pull() or direction.is_zero_approx():
 		return null
-	var pullable: Array[CombatTarget] = []
 	for target in targets:
-		if target.kind == CombatTarget.Kind.BOSS or target.kind == CombatTarget.Kind.ADD:
-			pullable.append(target)
-	return flight.find_first_target(pullable, hit_radius + course.pull_radius_px)
+		var cage := target.hitbox
+		var is_inside := flight.position.distance_to(cage.center) <= cage.radius
+		if target.kind == CombatTarget.Kind.CAGE and is_inside:
+			return null
+	var pulled: CombatTarget = null
+	var nearest := INF
+	for target in targets:
+		if target.kind != CombatTarget.Kind.BOSS and target.kind != CombatTarget.Kind.ADD:
+			continue
+		if flight.has_struck(str(target.target_id)):
+			continue
+		var offset := target.hitbox.center - flight.position
+		var along := offset.dot(direction)
+		var reach := hit_radius + target.hitbox.radius
+		if along > 0.0 or along < -reach:
+			continue
+		var across := absf(direction.cross(offset))
+		if across <= reach + course.pull_radius_px and across < nearest:
+			pulled = target
+			nearest = across
+	return pulled
 
 
 ## Abpraller: Hat das Geschoss den Bereich `area` verlassen, fliegt es weiter nach außen und darf es

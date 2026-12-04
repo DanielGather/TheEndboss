@@ -231,6 +231,37 @@ func test_in_the_arena_the_pull_hits_a_boss_beside_the_path() -> void:
 	assert_almost_eq(hits[0].damage_roll.damage, 100.0, 0.0001)
 
 
+func test_in_the_arena_the_pull_does_not_burst_early_in_front_of_a_boss() -> void:
+	var boss := CombatTarget.create(
+		0, CircleHitbox.create(Vector2(600.0, 150.0), 20.0), CombatTarget.Kind.BOSS
+	)
+	var targets: Array[CombatTarget] = [boss]
+	var volley := _volley([[&"pull", 3]])
+	volley.launch(MUZZLE, 0.0, SpellCombatStats.create(100.0, 0.0, 2.0, 0.0), _rng())
+
+	var impacts := _events_of(_run_arena(volley, targets), BossFireballVolleyStep.Kind.IMPACT)
+
+	assert_eq(impacts.size(), 1)
+	assert_gt(impacts[0].position.x, 600.0 - 20.0 - 22.5 - 12.0, "am Boss, nicht davor in der Luft")
+
+
+func test_in_the_arena_the_pull_does_not_reach_through_the_cage_wall() -> void:
+	var cage := CombatTarget.create(9, CircleHitbox.create(MUZZLE, 120.0), CombatTarget.Kind.CAGE)
+	var boss := CombatTarget.create(
+		0,
+		CircleHitbox.create(Vector2(MUZZLE.x + 100.0, MUZZLE.y + 70.0), 20.0),
+		CombatTarget.Kind.BOSS
+	)
+	var targets: Array[CombatTarget] = [cage, boss]
+	var volley := _volley([[&"pull", 3]])
+	volley.launch(MUZZLE, 0.0, SpellCombatStats.create(100.0, 0.0, 2.0, 0.0), _rng())
+
+	var hits := _events_of(_run_arena(volley, targets), BossFireballVolleyStep.Kind.HIT)
+
+	assert_eq(hits.size(), 1)
+	assert_eq(hits[0].target_id, 9, "die Käfigwand, nicht der Boss dahinter")
+
+
 func test_in_the_arena_a_delayed_blast_counts_one_hit_on_the_boss_and_spills_onto_adds() -> void:
 	var effect := _rune(&"delayed_blast").get_effect(2) as DelayedBlastEffect
 	var targets: Array[CombatTarget] = [

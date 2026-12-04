@@ -6781,7 +6781,7 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 - Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
 - Kettenzündung fällt **nicht aus Truhen**, sondern liegt beim Händler (wie Rudel und Opferglut, Grund siehe Etappe 3: `test_rune_drop`). Sog und Zeitzünder passen zum Feuerball und heben die Chance eines Feuerball-Spielers auf eine passende Rune deshalb an, statt sie zu senken.
 - **Boss-Mechaniken je Treffer** (Spiegelschild, Laternen, Siegel, Kristalle): je Bild zählt nur der erste Einschlag der Minen, auch wenn eine Kette mehrere Minen zündet; die übrigen sind Effekt-Treffer mit vollem Schaden und Lebensraub (wie Glutstrahl und Glutgeister). PRD 4.5 sagt „jeder Gegner in der Explosion ist ein Treffer“; Schaden, Krit und Lebensraub gelten weiter je Gegner.
-- **Sog im Boss-Kampf:** Boss und Diener stehen fest (keine Verschiebung in der Arena); das Geschoss trifft sie stattdessen, wenn sie höchstens um den Umkreis des Sogs neben seiner Bahn liegen. Käfigwand, Siegel und Kristalle zieht der Sog nicht heran.
+- **Sog im Boss-Kampf:** Boss und Diener stehen fest (keine Verschiebung in der Arena); das Geschoss trifft sie stattdessen, wenn es seitlich an ihnen vorbeifliegt, höchstens um den Umkreis des Sogs weiter als sonst. Das gilt erst auf Höhe des Ziels (der Einschlag liegt neben ihm, nicht davor in der Luft) und nie, solange das Geschoss in einem Käfig fliegt (kein Treffer durch die Wand). Käfigwand, Siegel und Kristalle zieht der Sog nicht heran.
 - Optik vorläufig (Kreise und Linien), ohne Ton; die echte (einrastendes Runenzeichen, Aufblitzen, Bodenriss) kommt in Etappe 5. Steckende Zeitzünder-Ladungen haben noch kein eigenes Bild (nur Einschlag beim Stecken und beim Explodieren).
 
 **Von Claude Code entschieden:**
@@ -6796,11 +6796,14 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 - Die Beschreibung von Weltenbrand sagt „Der Puls zieht …“ statt „Der Sog des Pulses …“, weil die Enzyklopädie den Namen der noch nicht gefundenen Rune „Sog“ sonst darin verdeckte.
 - Grobe Stärke: 2,5 × Angriffsschaden je 1,6 s an jedem Gegner in der Explosion = 1,56 × je Sekunde und Gegner (Feuerball 2 × an einem); dafür muss der Gegner auf die Mine laufen.
 
-**Simulation:** keine geänderten Werte; Runenmine, Kettenzündung, Sog und Zeitzünder zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1). Die zwei bekannten roten Budget-Tests sind unverändert rot (1378 statt 1490, 17,1 % statt höchstens 15 %). Gold-Truhe: Chance eines Feuerball-Spielers auf eine passende Rune steigt durch Sog und Zeitzünder (`test_rune_drop`).
+**Simulation:** keine geänderten Werte; Runenmine, Kettenzündung, Sog und Zeitzünder zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1). Die zwei bekannten roten Budget-Tests sind unverändert rot (1378 statt 1490, 17,1 % statt höchstens 15 %). Gold-Truhe: Die Chance eines Feuerball-Spielers auf eine passende Rune steigt durch Sog und Zeitzünder von 47,4 % auf 48,8 % (0,7 × 13,8 / 19,8; Ziel 50 % ± 3, `test_rune_drop`).
 
 **Risiken für spätere Etappen:**
 - Etappe 10 („Runenmine eine Mine am Ziel“ als Auslöser) braucht ein Legen an einer fremden Stelle; `RuneMine.create` und `RuneMineField.lay` taugen dafür.
 - Fernkämpfer laufen selten auf Minen; im Dungeon zündet dann nur die Höchstzahl.
+- Eine Mine im Käfig des Bosses zündet meist erst nach ihrer Zündschnur (4 s), weil Käfigwände sie nicht auslösen; ob das gegen die Zeit des Käfigs reicht, zeigt erst das Spiel.
+- Die Runenmine hat keine Quelle und ist deshalb in der Enzyklopädie nie verdeckt; die Seite „Woher Runen kommen“ nennt sie nicht (sie liegt offen beim Händler).
+- Sog im Dungeon erzeugt je Bild einen Treffer ohne Schaden je gezogenem Gegner; `DungeonHitApplier` wendet ihn nur als Verschiebung an (keine Zahl, kein Auslöser), aber er läuft durch dieselben Listen wie echte Treffer.
 
 **Prüfpunkte im Spiel:**
 1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Runenmine: Alle 1,6 s erscheint ein blasses Runenzeichen unter der Figur, nach 0,4 s kräftig mit Kreuz; ein Gegner, der darüber läuft, löst einen Ring aus und nimmt Schaden. Beim siebten Legen explodiert die älteste.
