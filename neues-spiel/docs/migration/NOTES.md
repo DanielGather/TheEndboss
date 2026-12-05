@@ -7108,3 +7108,88 @@ Einfrieren und Frostleiste (die Frostlanze füllt doppelte Kälte). Tests in `te
 **Hinweise:** Die Kommentare in `twin_fire_effect_def.gd`, `ember_core_effect_def.gd` und `mirror_image_effect_def.gd`
 sagen noch „wirkt nur mit dem Feuerball“; die Logik (`needs_projectile`) lässt sie richtig auch mit der Frostlanze
 wirken. Nicht angefasst (nur Kommentare).
+
+### Etappe 9: Bindungsplatz und Auslöser-Platz – Config, Einsetzen, Spielstand, Runen-Fenster (03.12.2026)
+
+**Fertig:**
+- **Config:** `StaffItemDef.has_bound_spell_slots` (Gruppe „Runenplätze“); `true` nur in den vier Boss-Stäben
+  (Stab des Hexers, Knochenzepter, Runenzepter, Hirtenstab der Seelen; Annahme A3/F2). Neue Runen-Art
+  `TriggerRuneDef` (Kennung, Name, Beschreibung, Akzentfarbe, `kind` CRIT/KILL/BLINK/CADENCE/PAIN,
+  `lockout_ms_by_level`, `count_by_level`, `level_format`, `validate`) mit eigenem Item `TriggerRuneItemDef`
+  (stapelbar je Stufe, Item-ID `rune_<id>_<stufe>` wie Unterstützungs-Runen; `RuneCatalog` prüft, dass Kennungen über
+  alle Runen-Arten eindeutig sind). Die fünf Auslöser-Runen mit den Werten aus PRD 5.3 stehen in `rune_catalog.tres`
+  (`trigger_runes`): Krit- und Todes-Auslöser 1,5/1,2/1,0 s, Blink-Auslöser 2/3/4-mal, Takt-Auslöser jeder 6./5./4.
+  Wurf, Schmerz-Auslöser 3/2,5/2 s.
+- **Einsetzen** (`RuneSocketing`): neue Plätze `BOUND_SLOT = -2` und `TRIGGER_SLOT = -3` über dieselben Wege wie bisher
+  (`GameState.insert_rune`/`swap_rune`/`remove_rune`). Fehlercodes `RUNE_NO_BOUND_SLOT` (Stab ohne die Plätze, vor allem
+  anderen geprüft), `RUNE_BOUND_SAME_SPELL` (dieselbe Fertigkeits-Rune in Haupt- und Bindungsplatz, in beide Richtungen
+  und beim Tauschen), `RUNE_WRONG_TRIGGER_SLOT` (Auslöser-Rune außerhalb des Auslöser-Platzes oder andere Rune darin);
+  Unterstützungs-Rune im Bindungsplatz bleibt `RUNE_WRONG_KIND`. Herausnehmen gibt die Rune zurück.
+- **Spielstand Schema 33:** `StaffRuneSet` hat `bound_skill_rune_id`, `trigger_rune_id` und `trigger_level` (im Dokument
+  `bound_skill` und `trigger`, `{}` = frei; der Leser verlangt beide). Migration 32 → 33 ergänzt beide leer, alle Runen
+  bleiben. Alle `with_*` tragen die neuen Felder weiter. Ein Stab mit nur gebundenem Zauber oder nur Auslöser hat
+  Runen (`STAFF_HAS_RUNES` beim Verkaufen/Zerstören). Die gebundene Fertigkeits-Rune zählt als Besitz
+  (`RUNE_LAST_SKILL`, Nachreichen `SkillRuneGrant`, gefunden in `FoundItems`); Auslöser-Runen im Besitz gelten als
+  gefunden. `StaffRuneCleanup` gibt beim Laden Bindungs- und Auslöser-Rune zurück, wenn der Stab die Plätze nicht hat,
+  die Rune unbekannt ist oder (gebunden) dieselbe wie der Hauptzauber.
+- **Runen-Fenster:** neuer Baustein `BoundSpellRow` (im Code gebaut, keine Szenen-Änderung) unter den Plätzen, nur bei
+  Boss-Stäben (im Verbessern-Fenster bricht die Reihe um wie die übrigen Plätze, `test_rune_window_layout` hält das): Überschrift „Zweitzauber“, Auslöser-Platz ⟶ Bindungsplatz (Beschriftungen „Auslöser“, „Gebunden“, gleich
+  groß wie die anderen Plätze), darunter ein Satz: leer erklärt er den Bindungsplatz, mit gebundenem Zauber ohne
+  Auslöser rot „Pulsschlag ist gebunden, tut aber nichts: Es fehlt eine Auslöser-Rune.“, mit beiden „Krit-Auslöser
+  wirkt Pulsschlag.“ „Rune wählen“ zeigt für den Bindungsplatz die Fertigkeits-Runen außer dem Hauptzauber, für den
+  Auslöser-Platz nur Auslöser-Runen (Wirkung der Stufe, eigener Leertext). Auslöser-Runen sind als Raute gezeichnet
+  (Fertigkeit rund, Unterstützung eckig), damit man sie auch ohne Farbe unterscheidet. Texte in `RuneUiConfig`.
+- **Dev-Werkzeug:** Knöpfe „[Auslöser] +n …“ je Auslöser-Rune und Stufe im Item-Geber; `GameState.add_debug_runes` nimmt
+  sie an.
+- Tests: `test_bound_spell_slots.gd` (17: je Fehlercode, Herausnehmen, Weitertragen, Dokument, Aufräumen, Zählung),
+  `test_trigger_runes.gd` (7: Boss-Stäbe, Katalog, Werte, Farben, Validierung), `test_save_bound_spell_slots.gd` (5,
+  Migration), `test_rune_panel_bound_slots.gd` (8, Fenster und „Rune wählen“); alle vorher rot.
+
+**Bewusst anders als im PRD:**
+- Die Auslöser-Runen sind schon als Config da (Name, Art, Sperrzeiten/Zahlen), weil der Auslöser-Platz sonst nicht zu
+  füllen und `RUNE_WRONG_TRIGGER_SLOT` nicht zu prüfen wäre. Was sie auslösen, ihre Quelle und das Verschmelzen kommen in
+  Etappe 11; bis dahin gibt es sie **nur über das Dev-Werkzeug**. Sie fallen nirgends, der Händler hat sie nicht, die
+  Enzyklopädie nennt sie noch nicht.
+- Die Auslöser-Rune im Stab ist kein `SocketedRune` (dessen Item-ID wäre die einer Unterstützungs-Rune), sondern Kennung
+  und Stufe im `StaffRuneSet`.
+- Linie zwischen den Plätzen (5.5) vorerst als Pfeil „⟶“ in der Akzentfarbe des Fensters; der leuchtende Faden und das
+  Mitblitzen in der Fähigkeitsleiste gehören zu Etappe 12, ebenso Fähigkeitsleiste, Regeln-Fenster und der Infokasten
+  des Stabs (der nennt den gebundenen Zauber noch nicht).
+- Ein Test in `test_rune_socketing.gd` erwartete `RUNE_UNKNOWN_SLOT` für Platz -2; der ist jetzt der Bindungsplatz, der
+  Test prüft -4. Angepasst: das erwartete Dokument dort (neue Felder), `test_debug_item_giver.gd` (überspringt die
+  Auslöser-Knöpfe wie die Runen-Knöpfe), `test_save_data.gd`/`test_save_follower_tree.gd` (Schema 33).
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Reihenfolge im Fenster: links der Auslöser, Pfeil, rechts der gebundene Zauber („der Auslöser zündet den Zauber“).
+- Akzentfarben der Auslöser-Runen: Krit Goldgelb, Tod Dunkelrot, Blink Blauviolett, Takt Türkis, Schmerz Orangerot.
+- Eine verderbte Rune passt in keinen der beiden Plätze (`RUNE_WRONG_KIND` bzw. `RUNE_WRONG_TRIGGER_SLOT`).
+- Auslöser-Runen lassen sich wegwerfen (wie Unterstützungs-Runen).
+- Hat ein Stab beim Laden denselben Zauber in beiden Plätzen (nur durch eine kaputte Datei möglich), kommt der
+  gebundene zurück ins Lager.
+
+**Erwartete Simulationswerte:** unverändert. `StaffLoadout` und der Kampf kennen den gebundenen Zauber noch nicht
+(Etappe 10); er zählt nicht zur Spielerstärke.
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene, Runenzepter mit Feuerball, Durchbohren,
+Glutbersten, Pulsschlag gebunden; selbst angesehen), Ordner `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\zauber2_e9\`:
+`rune_missing_1280x720_130.png` (ohne Auslöser, roter Hinweis), `rune_ready_1280x720_130.png` (mit Krit-Auslöser),
+`rune_ready_1920x1080_100.png`, `rune_embedded_1280x720_130.png` (im Verbessern-Fenster). Alles passt ohne Scrollen.
+
+**Prüfpunkte im Spiel:**
+1. Dev-Werkzeug (Item-Geber): einen Boss-Stab (z. B. „[Stab] Runenzepter“), eine zweite Fertigkeits-Rune und eine
+   Auslöser-Rune („[Auslöser] +n Krit-Auslöser (Stufe 1)“) geben, den Stab ins aktive Raster legen.
+2. Charakter-Screen → „Runen im Stab“: Unter den Plätzen steht „ZWEITZAUBER“ mit „Auslöser ⟶ Gebunden“. Beim
+   Lehrlingsstab und den Eisenstäben fehlt die Reihe.
+3. Klick auf „Gebunden“: Liste ohne den Hauptzauber; Pulsschlag einsetzen → roter Satz „… tut aber nichts …“. Klick auf
+   „Auslöser“: nur Auslöser-Runen; einsetzen → „Krit-Auslöser wirkt Pulsschlag.“ Herausnehmen legt beide zurück.
+4. Im Kampf ändert sich noch nichts: Der gebundene Zauber wirkt erst ab Etappe 10/11.
+5. Ein alter Spielstand lädt ohne Verlust (alle Runen in den Stäben bleiben).
+
+**Gesamtlauf `check.ps1`:** 1261 Skripte, 11 171 Tests, 11 165 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+`test_reference_builds.gd`). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die
+`.tres` aus dem Config-Commit; Regel 7).
+
+**Hinweise für die nächsten Etappen:** `StaffLoadout.build` sieht den gebundenen Zauber nicht; Etappe 10 braucht einen
+eigenen Aufbau für ihn (ohne Unterstützungs-Runen, A4). Für Etappe 11: Verschmelzen von Auslöser-Runen (`RuneMerge`
+kennt nur `RuneItemDef`), Quelle festlegen, Enzyklopädie/`FoundItems.get_hidden_rune_names` um Auslöser-Runen erweitern,
+Tooltip im Raster (`item_grid_board` zeigt für sie bisher nur die allgemeinen Zeilen).

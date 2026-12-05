@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/config/runes/rune_config.gd" id="config"]
 [ext_resource type="Script" path="res://src/config/runes/skill_rune_def.gd" id="skill"]
 [ext_resource type="Script" path="res://src/config/runes/support_rune_def.gd" id="support"]
+[ext_resource type="Script" path="res://src/config/runes/trigger_rune_def.gd" id="trigger"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="effect"]
 [ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="ap"]
 [ext_resource type="Script" path="res://src/config/dungeon/directional_ring_effect.gd" id="ring"]
@@ -1634,6 +1635,61 @@ ability_id = 12
 dungeon_text = "Alle {cooldown} s legst du eine Mine an deine Position, solange Gegner da sind, höchstens {max_mines} zugleich (eine weitere lässt die älteste zünden). Nach {arm} s ist sie scharf und explodiert, sobald ein Gegner sie berührt: {damage_percent} % deines Angriffsschadens an jedem Gegner im Umkreis {mine_radius}, Krit beim Legen gewürfelt. Ein Wurf ist das Legen einer Mine, ein Treffer jeder Gegner in der Explosion. Flächen-Runen wirken auf die Explosion; Pulsieren verkürzt das Legen."
 boss_text = "Die Angriffstaste wirft eine Mine zum Mauszeiger, höchstens {throw_range} weit; sitzt du im Käfig, bleibt sie darin. Sie wird nach {arm} s scharf, explodiert bei Berührung durch Boss oder Diener und sonst von selbst nach {fuse} s. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen je Augenblick nur die erste Explosion, auch wenn eine Kette mehrere zündet. Minen verlassen die Arena nie."
 
+[sub_resource type="Resource" id="trigger_crit"]
+script = ExtResource("trigger")
+id = &"trigger_crit"
+display_name = "Krit-Auslöser"
+description = "Auslöser-Rune: Ein Krit des Hauptzaubers wirkt den gebundenen Zauber am getroffenen Gegner."
+accent_color = Color(1, 0.82, 0.3, 1)
+kind = 0
+lockout_ms_by_level = Array[int]([1500, 1200, 1000])
+count_by_level = Array[int]([0, 0, 0])
+level_format = "Sperrzeit {lockout} s"
+
+[sub_resource type="Resource" id="trigger_kill"]
+script = ExtResource("trigger")
+id = &"trigger_kill"
+display_name = "Todes-Auslöser"
+description = "Auslöser-Rune: Ein Kill durch den Hauptzauber wirkt den gebundenen Zauber am Ort des Todes. Im Boss-Kampf zählen Diener und Ziele."
+accent_color = Color(0.78, 0.25, 0.32, 1)
+kind = 1
+lockout_ms_by_level = Array[int]([1500, 1200, 1000])
+count_by_level = Array[int]([0, 0, 0])
+level_format = "Sperrzeit {lockout} s"
+
+[sub_resource type="Resource" id="trigger_blink"]
+script = ExtResource("trigger")
+id = &"trigger_blink"
+display_name = "Blink-Auslöser"
+description = "Auslöser-Rune: Jeder Blink wirkt den gebundenen Zauber am Startpunkt, mehrmals hintereinander."
+accent_color = Color(0.55, 0.62, 1, 1)
+kind = 2
+lockout_ms_by_level = Array[int]([0, 0, 0])
+count_by_level = Array[int]([2, 3, 4])
+level_format = "wirkt {count}-mal je Blink"
+
+[sub_resource type="Resource" id="trigger_cadence"]
+script = ExtResource("trigger")
+id = &"trigger_cadence"
+display_name = "Takt-Auslöser"
+description = "Auslöser-Rune: Jeder n-te Wurf des Hauptzaubers wirkt auch den gebundenen Zauber."
+accent_color = Color(0.3, 0.85, 0.72, 1)
+kind = 3
+lockout_ms_by_level = Array[int]([0, 0, 0])
+count_by_level = Array[int]([6, 5, 4])
+level_format = "bei jedem {count}. Wurf"
+
+[sub_resource type="Resource" id="trigger_pain"]
+script = ExtResource("trigger")
+id = &"trigger_pain"
+display_name = "Schmerz-Auslöser"
+description = "Auslöser-Rune: Nimmst du Schaden (auch auf die Barriere), wirkt der gebundene Zauber um deine Figur."
+accent_color = Color(1, 0.48, 0.28, 1)
+kind = 4
+lockout_ms_by_level = Array[int]([3000, 2500, 2000])
+count_by_level = Array[int]([0, 0, 0])
+level_format = "Sperrzeit {lockout} s"
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
@@ -1643,3 +1699,4 @@ corruption = ExtResource("corruption")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits"), SubResource("skill_rune_mine")])
 support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast")])
+trigger_runes = Array[ExtResource("trigger")]([SubResource("trigger_crit"), SubResource("trigger_kill"), SubResource("trigger_blink"), SubResource("trigger_cadence"), SubResource("trigger_pain")])
