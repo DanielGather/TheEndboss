@@ -198,3 +198,19 @@ func test_a_jumping_burn_takes_the_fire_resistance_of_its_new_target() -> void:
 		TOLERANCE,
 		"100 Schaden mit Faktor 0,75 statt 1,25"
 	)
+
+
+## Kettenblitz-Talent Breite Front (PRD Talentbäume der Zauber 5, Etappe 4): Ein Treffer mit
+## `status_duration_factor` legt seinen Schock so viel länger auf.
+func test_a_hit_with_a_status_duration_factor_shocks_longer() -> void:
+	var plain := _spawn(Vector2(500.0, 500.0))
+	var longer := _spawn(Vector2(900.0, 500.0))
+	var long_hit := _hit(longer, Element.Kind.LIGHTNING, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	long_hit.status_duration_factor = 2.0
+
+	_apply(_hit(plain, Element.Kind.LIGHTNING, AbilityHit.SOURCE_CHAIN_LIGHTNING))
+	_apply(long_hit)
+
+	var duration := _content.status_effects.shock_duration_ms
+	assert_almost_eq(plain.conditions.shock.remaining_ms, duration, TOLERANCE)
+	assert_almost_eq(longer.conditions.shock.remaining_ms, duration * 2.0, TOLERANCE)

@@ -27,6 +27,8 @@ var _reactions: Array[ChainReaction] = []
 var _is_standing: bool = false
 ## Ist die Figur seit dem letzten Wurf geblinkt (Talent Sturmlauf)?
 var _has_blinked: bool = false
+## Darf der nächste Einschlag die Abklingzeit verkürzen (Talent Restladung, einmal je Wurf)?
+var _is_residual_armed: bool = true
 ## Die Strecke, die die Figur seit dem letzten Wurf gelaufen ist (Talent Statik; ein Blink zählt
 ## mit), und wo sie zuletzt stand.
 var _walked_px: float = 0.0
@@ -74,7 +76,8 @@ func on_blink() -> void:
 	_has_blinked = true
 
 
-## Wie beim Basiszauber; mit Sturmlauf ist der Wurf nach einem Blink sofort bereit.
+## Wie beim Basiszauber; mit Sturmlauf ist der Wurf nach einem Blink sofort bereit. Ein neuer Wurf
+## darf die Abklingzeit wieder über Restladung verkürzen.
 func plan_cast(
 	delta_ms: float,
 	origin: Vector2,
@@ -85,7 +88,10 @@ func plan_cast(
 	if _has_blinked and stats.chain_talents.ready_after_blink:
 		auto_cast.cooldown.start_ms(0.0)
 	_has_blinked = false
-	return super(delta_ms, origin, enemies, stats, while_no_target)
+	var target := super(delta_ms, origin, enemies, stats, while_no_target)
+	if target != null:
+		_is_residual_armed = true
+	return target
 
 
 ## Ein Bild dessen, was ein Wurf nachwirken lässt: die fälligen Nachzuckungen und Sprünge des
@@ -167,14 +173,19 @@ func strike(
 	_add_form_strikes(links, centers, radii, stats, roll_stats, shape, rng)
 	if is_discharge and stats.trade_shape.allows_crit():
 		ChainLightningPath.force_first_crit(links, roll_stats.crit_damage)
-	var overload_factor := ChainLightningForms.get_overload_factor(links, talents)
-	if overload_factor != 1.0:
-		ChainLightningForms.scale_links(links, overload_factor)
-		roll_stats = roll_stats.with_damage_factor(overload_factor)
 	var thunder := ChainLightningForms.world_thunder_strikes(
 		links, centers, radii, talents, roll_stats, rng
 	)
 	var extra_hits := RuneWordHits.ball_lightning_in_crowd(links, enemies, stats.rune_words)
+	var overload_factor := ChainLightningForms.get_overload_factor(
+		_count_targets(links + thunder, extra_hits, enemies), talents
+	)
+	if overload_factor != 1.0:
+		ChainLightningForms.scale_links(links, overload_factor)
+		ChainLightningForms.scale_links(thunder, overload_factor)
+		for hit in extra_hits:
+			hit.amount *= overload_factor
+		roll_stats = roll_stats.with_damage_factor(overload_factor)
 	_last_blasts = RuneWordHits.ball_lightning_marks(links, stats.rune_words)
 	_last_blasts.append_array(_world_thunder_marks(links, talents))
 	var end_link := _get_main_end(links)
@@ -287,14 +298,28 @@ static func _get_main_end(links: Array[SpellImpact]) -> SpellImpact:
 	return links[main_end - 1]
 
 
+## Wie viele verschiedene Gegner diese Glieder und Treffer treffen (Überlast).
+static func _count_targets(
+	links: Array, hits: Array[AbilityHit], enemies: Array[TargetCandidate]
+) -> int:
+	var targets: Dictionary[String, bool] = {}
+	for link: SpellImpact in links:
+		targets[enemies[link.target_index].id] = true
+	for hit in hits:
+		targets[hit.target_id] = true
+	return targets.size()
+
+
 ## Restladung: Trifft kein Treffer des Wurfs kritisch, wird die laufende Abklingzeit um den Anteil
-## der vollen kürzer.
+## der vollen kürzer, einmal je geplantem Wurf (Kopien von Instabil und Zauberecho nicht noch
+## einmal).
 func _spend_residual_charge(
 	hits: Array[AbilityHit], extra_hits: Array[AbilityHit], stats: EffectiveAbilityStats
 ) -> void:
 	var percent := stats.chain_talents.residual_cooldown_percent
-	if percent <= 0.0:
+	if percent <= 0.0 or not _is_residual_armed:
 		return
+	_is_residual_armed = false
 	for hit in hits + extra_hits:
 		if hit.is_crit:
 			return

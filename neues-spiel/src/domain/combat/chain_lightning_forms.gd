@@ -129,15 +129,11 @@ static func world_thunder_strikes(
 	return strikes
 
 
-## Überlast: der Faktor auf jeden Treffer eines Wurfs mit diesen Gliedern (1 ohne das Talent oder
-## wenn er mehr als `overload_max_targets` verschiedene Gegner trifft).
-static func get_overload_factor(links: Array[SpellImpact], talents: ChainLightningTalents) -> float:
-	if talents.overload_percent <= 0.0:
-		return 1.0
-	var targets: Dictionary[int, bool] = {}
-	for link in links:
-		targets[link.target_index] = true
-	if targets.size() > talents.overload_max_targets:
+## Überlast: der Faktor auf jeden Treffer eines Wurfs, der `target_count` verschiedene Gegner trifft
+## (alle Treffer des Wurfs, auch Weltendonner und Kugelblitz; 1 ohne das Talent oder wenn es mehr
+## als `overload_max_targets` sind).
+static func get_overload_factor(target_count: int, talents: ChainLightningTalents) -> float:
+	if talents.overload_percent <= 0.0 or target_count > talents.overload_max_targets:
 		return 1.0
 	return 1.0 + talents.overload_percent / 100.0
 

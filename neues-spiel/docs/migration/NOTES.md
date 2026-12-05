@@ -8012,10 +8012,11 @@ keine Kettenblitz-Talente).
   `chain_meisterkarte`), mit neuer Geltung `AbilityUpgradeOption.Scope.CHAIN_LIGHTNING` (als Zahl 10 ans Ende des
   Enums, `START_SPELL` bleibt 9). Im Regeln-Fenster stehen sie von selbst auf der Seite der Upgrades mit „Nur mit den
   Talenten Wanderfunke, Meisterkarte“ (getestet), damit auch in der Enzyklopädie.
-- Tests: `test_chain_lightning_forms` (19: je Form, Vertiefung und Karte, Wanderfunke endet unter 20 % und an der
-  Obergrenze, Rückschlag je Form, Kettenreaktion samt Grenze, Überlast, Restladung, Sturmlauf, Auge des Sturms, längerer
-  Zustand), `test_chain_lightning_master_cards` (3: Bedingungen, nur die Karte der gewählten Form, nur mit dem
-  Kettenblitz als Start-Zauber), `test_chain_lightning_tree` (8 Ränge, Startwerte), `test_dungeon_info_talents` (+1),
+- Tests: `test_chain_lightning_forms` (12: je Form, Vertiefung und Karte, Wanderfunke endet unter 20 % und an der
+  Obergrenze, Rückschlag je Form), `test_chain_lightning_late_talents` (8: Kettenreaktion samt Grenze, Überlast auch mit
+  Weltendonner, Restladung einmal je Wurf, Sturmlauf, Auge des Sturms), `test_chain_lightning_master_cards` (4:
+  Bedingungen, nur die Karte der gewählten Form, nur mit dem Kettenblitz als Start-Zauber, Rang 7 auf dem echten Weg über
+  `MasteryCalc`), `test_dungeon_hit_applier_conditions` (+1: längerer Schock durch den `DungeonHitApplier`), `test_chain_lightning_tree` (8 Ränge, Startwerte), `test_dungeon_info_talents` (+1),
   `test_ability_upgrade_option` (Nummern der Geltungen). Rot vorher: die Klassen fehlten (Parse-Fehler), danach
   „Auge des Sturms“ rot, weil die Hilfsfunktion des Tests die Figur bewegte (Test korrigiert).
 
@@ -8062,6 +8063,17 @@ keine Kettenblitz-Talente).
 - Auge des Sturms: „im Stand“ = Figur seit dem letzten Bild nicht bewegt (dieselbe Regel wie Ruhepol und Sturmschritt).
 - Meisterkarten nur mit dem Kettenblitz als Start-Zauber (`Scope.CHAIN_LIGHTNING`): Die Karten des Laufs gelten für den
   gebundenen Zauber ohnehin nicht. Die Beschreibung der Meisterkarte im Baum sagt das.
+
+- Nachtrag nach dem Gesamtlauf (nur mit den betroffenen Testdateien geprüft): Überlast zählt alle Gegner des Wurfs,
+  auch die im Umkreis von Weltendonner und Kugelblitz (sonst gäbe ein Donnerkeil mit Weltendonner +20 % auf eine ganze
+  Gruppe). Restladung zählt einmal je geplantem Wurf (Kopien von Instabil und Zauberecho verkürzen nicht noch einmal).
+- Die Meisterkarte (Rang 7) braucht wie beim Feuerball eine Wahl in Rang 6, und Rang 6 eine in Rang 5 (die Pfeile);
+  auf dem echten Weg geprüft.
+- Die Obergrenze von 30 Sprüngen schneidet Dauerläufer mit Endlosfunke Stufe 2 (31 Sprünge bis unter 10 %) und
+  Dauerläufer mit Überspannung (×0,945 je Sprung, 40) ab; mit der Grenze bleibt die Zahl der Treffer je Wurf begrenzt.
+- Kugelblitz beim Donnerkeil: Die Kette endet im ersten Ziel (letzter Einschlag), dort explodiert er.
+- Nicht eigens getestet: der gebundene Kettenblitz mit einer Form (die Linie der Gewitterwand geht dann von der Figur
+  aus; Sturmlauf und Restladung wirken dort nicht).
 
 **Simulationswerte:** unverändert (die Simulation rechnet nur Feuerball-Talente; Kettenblitz-Talente zählen nicht
 zur Spielerstärke).
