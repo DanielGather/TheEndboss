@@ -635,7 +635,7 @@ func _collect_loot(delta_ms: float) -> int:
 	gain_xp(
 		_loot.collect(delta_ms, _run.get_elapsed_seconds(), _player.position, radius_factor, _run)
 	)
-	return _caster.on_loot_collected(_loot.get_exp_orbs().get_last_collected_count(), _run)
+	return _caster.on_loot_collected(_loot.get_exp_orbs().get_last_collected_count(), _run, _loot)
 
 
 ## "Funkenseelen": Jeder eingesammelte Orb schießt Funken auf die nächsten Gegner; ihre Treffer

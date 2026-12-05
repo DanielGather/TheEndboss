@@ -29,6 +29,8 @@ enum Scope {
 	FROST_LANCE,
 	## Nur für den Glutstrahl als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 7.2).
 	EMBER_BEAM,
+	## Nur für die Glutgeister als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.3).
+	EMBER_SPIRITS,
 }
 
 @export_group("Anzeige")
@@ -252,7 +254,7 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 		DungeonAbility.Id.EMBER_BEAM:
 			ability_scope = Scope.EMBER_BEAM
 		DungeonAbility.Id.EMBER_SPIRITS:
-			ability_scope = Scope.UNSET
+			ability_scope = Scope.EMBER_SPIRITS
 		DungeonAbility.Id.RUNE_MINE:
 			ability_scope = Scope.UNSET
 		_:

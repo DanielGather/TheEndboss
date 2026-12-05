@@ -102,6 +102,7 @@ func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
 		AbilityUpgradeOption.Scope.PULSE: DungeonAbility.Id.PULSE,
 		AbilityUpgradeOption.Scope.FROST_LANCE: DungeonAbility.Id.FROST_LANCE,
 		AbilityUpgradeOption.Scope.EMBER_BEAM: DungeonAbility.Id.EMBER_BEAM,
+		AbilityUpgradeOption.Scope.EMBER_SPIRITS: DungeonAbility.Id.EMBER_SPIRITS,
 	}
 
 	for option_scope in scopes:
@@ -133,6 +134,7 @@ func test_the_scopes_keep_their_numbers_because_the_configs_store_numbers() -> v
 	assert_eq(AbilityUpgradeOption.Scope.PULSE, 11)
 	assert_eq(AbilityUpgradeOption.Scope.FROST_LANCE, 12)
 	assert_eq(AbilityUpgradeOption.Scope.EMBER_BEAM, 13)
+	assert_eq(AbilityUpgradeOption.Scope.EMBER_SPIRITS, 14)
 	assert_eq(AbilityUpgradeOption.Scope.FIREBALL, 2)
 
 

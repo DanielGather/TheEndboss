@@ -105,10 +105,19 @@ func get_extra_spirit_count() -> int:
 	return _extra_spirits.get_count()
 
 
-## Die Toten eines Bildes: Eingefroren Gestorbene gebären Lanzen der gebundenen Frostlanze.
+## Die Toten eines Bildes: Eingefroren Gestorbene gebären Lanzen der gebundenen Frostlanze; Kills
+## der gebundenen Glutgeister zählen für ihre Talente.
 func note_deaths(deaths: Array[EnemyDeath]) -> void:
 	if _shots_view != null:
 		_shots_view.get_shots().lance_ground.note_deaths(deaths)
+	var spirits := get_spirits()
+	if spirits != null:
+		spirits.note_deaths(deaths)
+
+
+## Die gebundenen Glutgeister (`null` bei jedem anderen Zauber).
+func get_spirits() -> EmberSpiritsStartSpell:
+	return _spell as EmberSpiritsStartSpell
 
 
 ## Ein Bild, solange die Figur lebt: ausgelöste Würfe wirken, der Strahl brennt, die zusätzlichen
@@ -239,7 +248,10 @@ func _release(
 			_beam_left_ms = _bound.config.beam_duration_ms
 			_beam_target_id = pending.target_id
 		DungeonAbility.Id.EMBER_SPIRITS:
-			_extra_spirits.add(_bound.config.spirit_lifetime_ms, _bound.config.max_extra_spirits)
+			_extra_spirits.add(
+				_bound.config.spirit_lifetime_ms * stats.spirit_talents.get_lifetime_factor(),
+				_bound.config.max_extra_spirits
+			)
 		DungeonAbility.Id.PULSE:
 			_strike(stats, _player.position, "", targets)
 		_:

@@ -171,6 +171,7 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 		_beam_view = EmberBeamView.create(_content.abilities.ember_beam)
 		_view.add_child(_beam_view)
 	if spell is EmberSpiritsStartSpell:
+		(spell as EmberSpiritsStartSpell).is_main = true
 		_spirits_view = EmberSpiritsView.create(_content.abilities.ember_spirits)
 		_view.add_child(_spirits_view)
 	if spell is RuneMineStartSpell:
@@ -309,8 +310,10 @@ func advance(
 
 ## Nach dem Einsammeln eines Bildes: `orb_count` EP-Kugeln verkürzen die laufende Abklingzeit
 ## (Meisterschaft „Erfahrungsfluss“), ein neues Level im Lauf heilt (Meisterschaft „Zweiter
-## Atem“; die Welt zeigt es über `life_paid`). Gibt `orb_count` zurück.
-func on_loot_collected(orb_count: int, run: DungeonRun) -> int:
+## Atem“; die Welt zeigt es über `life_paid`); Sammelgeister ziehen die Kugeln am Ort ihrer Stöße
+## aus `loot` zur Figur. Gibt `orb_count` zurück.
+func on_loot_collected(orb_count: int, run: DungeonRun, loot: DungeonRunLoot = null) -> int:
+	_collect_with_spirits(loot)
 	var now_ms := run.get_elapsed_seconds() * 1000.0
 	spell.get_cooldown().shorten(
 		_casting.take_orb_reduction_ms(orb_count, _full_cooldown_ms, now_ms)
@@ -327,6 +330,22 @@ func on_loot_collected(orb_count: int, run: DungeonRun) -> int:
 			life_paid.emit(_vitals.hp, _vitals.max_hp)
 	_last_level = level
 	return orb_count
+
+
+## Sammelgeister (Glutgeister-Talent): EP- und Gold-Kugeln am Ort der Stöße (Haupt- und gebundene
+## Geister) ziehen zur Figur.
+func _collect_with_spirits(loot: DungeonRunLoot) -> void:
+	if loot == null:
+		return
+	var casters: Array[EmberSpiritsStartSpell] = [spell as EmberSpiritsStartSpell]
+	if _bound != null:
+		casters.append(_bound.get_spirits())
+	for spirits in casters:
+		if spirits == null or spirits.get_collect_points().is_empty():
+			continue
+		var radius := spirits.get_collect_radius()
+		loot.get_exp_orbs().pull_near(spirits.get_collect_points(), radius)
+		loot.get_gold_orbs().pull_near(spirits.get_collect_points(), radius)
 
 
 ## Die Treffer eines Bildes für die Meisterschaften: Krit oder nicht (alle Treffer ohne Takte
@@ -358,6 +377,9 @@ func on_blink() -> void:
 func _on_enemies_died(deaths: Array[EnemyDeath]) -> void:
 	_triggers.on_deaths(deaths, spell.get_source_id(), _last_stats)
 	_view.get_shots().lance_ground.note_deaths(deaths)
+	var spirits := spell as EmberSpiritsStartSpell
+	if spirits != null:
+		spirits.note_deaths(deaths)
 	if _bound != null:
 		_bound.note_deaths(deaths)
 
@@ -474,7 +496,9 @@ func _lead_spirits(
 	targets: Array[TargetCandidate],
 	stats: EffectiveAbilityStats
 ) -> void:
+	spirits.life_fraction = _vitals.get_hp_fraction()
 	var hits := spirits.lead(delta_ms, _player.position, targets, stats, _rng)
+	_heal_by_percent(spirits.take_heal_percent())
 	for _cast in spirits.take_started_casts():
 		var hp_before := _vitals.hp
 		var is_paid := CorruptionCast.pay_cost(stats.corruption_shape, _vitals)
@@ -584,11 +608,15 @@ func _heal_by_percent(heal_percent: float) -> void:
 
 
 ## Standhaft (Pulsschlag-Talent): Faktor auf den Schaden an der Figur mit den Gegnern im Radius;
-## Hitzeschild (Glutstrahl-Talent) bei voller Hitze; bei jedem anderen Zauber 1.
+## Hitzeschild (Glutstrahl-Talent) bei voller Hitze; Geisterwacht (Glutgeister-Talent) je lebendem
+## Geist, auch ausgelösten; bei jedem anderen Zauber 1.
 func _get_guard_factor(stats: EffectiveAbilityStats, targets: Array[TargetCandidate]) -> float:
 	var beam := spell as EmberBeamStartSpell
 	if beam != null:
 		return beam.get_damage_taken_factor()
+	var spirits := spell as EmberSpiritsStartSpell
+	if spirits != null:
+		return spirits.get_damage_taken_factor(_bound.get_extra_spirit_count() if _bound else 0)
 	var pulse := spell as PulseStartSpell
 	if pulse == null:
 		return 1.0

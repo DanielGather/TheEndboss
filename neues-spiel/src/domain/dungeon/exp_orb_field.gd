@@ -65,6 +65,16 @@ func pull_landed(speed_factor: float) -> void:
 			orb.pickup.force_magnet(speed_factor)
 
 
+## Sammelgeister (Glutgeister-Talent): Alle Orbs im Umkreis `radius_px` um einen der `points`
+## ziehen zur Figur, auch die, die gerade aufpoppen.
+func pull_near(points: PackedVector2Array, radius_px: float) -> void:
+	for orb in _orbs:
+		for point in points:
+			if orb.pickup.get_display_position().distance_to(point) <= radius_px:
+				orb.pickup.force_magnet(1.0)
+				break
+
+
 ## Wie viele Orbs der letzte Schritt (`advance`) eingesammelt hat (für "Funkenseelen").
 func get_last_collected_count() -> int:
 	return _last_collected_count
