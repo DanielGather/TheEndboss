@@ -124,6 +124,8 @@ var companion_shape: CompanionShape = CompanionShape.new()
 var trap_shape: TrapShape = TrapShape.new()
 ## Was die auslösenden Unterstützungs-Runen ändern (Widerhall, Todesfunke, Überladung).
 var support_triggers: SupportTriggerShape = SupportTriggerShape.new()
+## Was die Zusatzregeln der Runenwörter ändern (PRD Zauber, Auslöser, Runenwörter 6).
+var rune_words: RuneWordShape = RuneWordShape.new()
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).

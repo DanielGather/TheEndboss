@@ -19,6 +19,8 @@ extends Resource
 ## Optik der Auslöser: Lichtfaden, Widerhall, Nova, Überladung (PRD Zauber, Auslöser, Runenwörter
 ## 5.5, Etappe 12).
 @export var trigger_look: TriggerFxLook
+## Die Runenwörter: Runenfolgen mit Zusatzregel (PRD Zauber, Auslöser, Runenwörter 6).
+@export var words: RuneWordCatalog
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -160,6 +162,11 @@ func validate() -> Array[String]:
 	else:
 		for look_problem in trigger_look.validate():
 			problems.append("trigger_look: %s" % look_problem)
+	if words == null:
+		problems.append("words fehlt.")
+	else:
+		for word_problem in words.validate(self):
+			problems.append("words: %s" % word_problem)
 	if ui == null:
 		problems.append("ui fehlt.")
 	else:

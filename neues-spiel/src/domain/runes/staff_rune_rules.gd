@@ -18,7 +18,7 @@ var damage_price_factor: float = 1.0
 var extra_support_slots: int = 0
 ## Verlieren zweischneidige Zusatzboni ihren Nachteil (Gebändigte Glut)?
 var tames_corruption: bool = false
-## Um so viele Stufen höher zählen Runenwörter (wirkt, sobald es sie gibt).
+## Um so viele Stufen höher zählen Runenwörter (`RuneWords.find`).
 var rune_word_level_bonus: int = 0
 ## Erbe: Unterstützungs-Runen, die auch zu Begleitern passen.
 var inherited_rune_ids: Array[StringName] = []
@@ -65,6 +65,11 @@ static func from_save(save_data: SaveData, game_content: GameContent) -> StaffRu
 ## So viele Plätze mehr (0 ohne Regeln).
 static func get_extra_slots(staff_rules: StaffRuneRules) -> int:
 	return staff_rules.extra_support_slots if staff_rules != null else 0
+
+
+## Um so viele Stufen höher zählen Runenwörter (Wortgewalt; 0 ohne Regeln).
+static func get_rune_word_level_bonus(staff_rules: StaffRuneRules) -> int:
+	return staff_rules.rune_word_level_bonus if staff_rules != null else 0
 
 
 ## Der Zusatzbonus, wie er im Stab wirkt: gebändigt, wenn die Regeln es sagen.

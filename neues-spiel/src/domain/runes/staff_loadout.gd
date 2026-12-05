@@ -21,12 +21,16 @@ var trigger_rune: TriggerRuneDef = null
 var trigger_level: int = 0
 ## Alle Unterstützungs-Runen im Stab in der Reihenfolge ihrer Plätze, auch die, die nicht passen.
 var runes: Array[LoadoutRune] = []
+## Die Runenwörter im Stab von links nach rechts (PRD Zauber, Auslöser, Runenwörter 6.1); ihre
+## Zusatzregeln stehen in `effects`.
+var rune_words: Array[LoadoutRuneWord] = []
 ## Wie viele Plätze für Unterstützungs-Runen der Stab hat (mit Qualität und gewürfelten Plätzen).
 var support_slot_count: int = 0
 ## Was die wirkenden Runen an der Fertigkeit ändern, in fester Reihenfolge: die Wirkung jeder Rune
 ## nach Platz, dann die Schadens-Preise, dann die Zusatzboni verderbter Runen
-## (`CorruptionBonusEffect`), dann Schussrhythmus oder Bündelung der Stabeigenschaft, dann der
-## zusammengezählte Aufschlag auf die Abklingzeit. Eine entfesselte Rune bringt ihre Wirkung ohne
+## (`CorruptionBonusEffect`), dann die Zusatzregeln der Runenwörter (`RuneWordEffect`), dann
+## Schussrhythmus oder Bündelung der Stabeigenschaft, dann der zusammengezählte Aufschlag auf die
+## Abklingzeit. Eine entfesselte Rune bringt ihre Wirkung ohne
 ## Abzüge und keinen Preis mit. Die Boni wirken nur, wenn ihre Rune wirkt.
 ## Sie gelten nur für die Fähigkeit der Fertigkeits-Rune und stehen vor Schlüsselknoten und
 ## Talenten.
@@ -145,6 +149,12 @@ static func build(
 		if bonus != null and rune.get_effect(rune_level.effective_level).stacks_with_copies():
 			loadout_rune.copies = bonus.get_copies()
 		loadout.runes.append(loadout_rune)
+	loadout.rune_words = RuneWords.find(
+		loadout.runes,
+		catalog.words,
+		ability_tags,
+		StaffRuneRules.get_rune_word_level_bonus(staff_rune_rules)
+	)
 	loadout._collect_effects(ability_tags)
 	return loadout
 
@@ -369,6 +379,8 @@ func _collect_effects(ability_tags: int) -> void:
 			)
 	effects.append_array(prices)
 	effects.append_array(bonuses)
+	for rune_word in rune_words:
+		effects.append(rune_word.get_effect())
 	effects.append_array(build_trait_effects(staff))
 	if StaffRuneRules.inherits_any(staff_rune_rules, ability_tags):
 		effects.append(CompanionInheritEffect.create())

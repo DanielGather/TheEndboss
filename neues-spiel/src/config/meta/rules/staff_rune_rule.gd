@@ -34,7 +34,7 @@ extends PassiveRuleDef
 @export var tames_corruption: bool = false
 
 @export_group("Runenwörter")
-## Um so viele Stufen höher zählen Runenwörter (ab 0; wirkt, sobald es Runenwörter gibt, PRD 6).
+## Um so viele Stufen höher zählen Runenwörter (ab 0, PRD 6.1; `RuneWords.find`).
 ## Beispiel: 1.
 @export var rune_word_level_bonus: int = 0
 

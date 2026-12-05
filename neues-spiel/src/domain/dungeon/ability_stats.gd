@@ -131,6 +131,7 @@ static func compute(
 	effective.companion_shape = tally.companion_shape
 	effective.trap_shape = tally.trap_shape
 	effective.support_triggers = tally.support_triggers
+	effective.rune_words = tally.rune_words
 	effective.projectile_course = tally.projectile_course
 	effective.area_shape = tally.area_shape
 	effective.trade_shape = trade
