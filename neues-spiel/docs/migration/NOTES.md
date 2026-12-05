@@ -9130,9 +9130,13 @@ mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt).
 dorthin sind auch die Bilder aus 13a umgezogen: `e13a_forms.png`, `e13a_extra.png`): `e13b_forms.png` (die sechs
 Vorschauen im Maßstab ×1,1: Geisterschwarm mit violetten Geistern, Koloss mit Stampfring, Irrlichter; Springmine,
 Glyphenkreis mit verbundenem Ring, Zeitbomben mit Zündschnur und Explosion), `e13b_extra.png` (Irrlichter mit
-Lichterbrut, Koloss, Schwarm; Glyphenkreis mit Lockrune, Zeitbombe mit Pechfalle, Glyphenbann mit Sechsstern).
-Nicht als Bild gesehen: alles im echten Dungeon mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten
-nutzt), die Sprungspur (im Bild schon gezündet; durch Test belegt).
+Lichterbrut, Koloss, Schwarm; Glyphenkreis mit Lockrune, Zeitbombe mit Pechfalle, Glyphenbann mit Sechsstern),
+`e13b_action.png` (Glutkugeln der Irrlichter im Flug mit Leuchtspur; Springmine beim Absprung),
+`e13b_still.png` (die sechs stehenden Bilder mit „Animationen reduzieren“). Nicht als Bild gesehen: alles im echten
+Dungeon mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt), eine lange Sprungspur (der Sprung
+ist kurz; durch Test belegt), die Vorschau in echter Größe (272 × 150, Maßstab 0,5) im Talente-Screen.
+Nach dem ersten Bild geändert: Der fünfte Legeplatz der Vorschau liegt jetzt in der Mitte (der Ring des
+Glyphenkreises kommt beim fünften Legen und war am unteren Rand abgeschnitten).
 
 **Prüfpunkte im Spiel** (Stab mit Glutgeistern bzw. Runenmine, Talente-Screen, Debug „+200 Kills“ bis 3.500):
 1. Talente → Glutgeister → Rang 4: Über Geisterschwarm, Koloss und Irrlichter läuft je eine stumme Vorschau (violette
@@ -9146,7 +9150,9 @@ nutzt), die Sprungspur (im Bild schon gezündet; durch Test belegt).
    pochend kurz vor der Explosion; Pechfalle: dunkles Pech drumherum. Lockrune: Wellen laufen zu scharfen Minen.
 4. Ist der Koloss groß genug, das Pech zu dunkel, sind die Lockwellen zu unruhig? (Werte im Look der Configs.)
 5. Einstellungen „Blitzen verringern“: Ringe, Schein und Pochen schwächer; „Animationen reduzieren“: die Vorschau
-   steht still und zeigt schon die Form.
+   steht still nach dem Vorlauf. Das stehende Bild zeigt die Form bei Geisterschwarm, Koloss, Glyphenkreis und
+   Zeitbombe; bei Irrlichtern (Kugeln fliegen nur kurz) und Springmine (Sprünge sind kurz) zeigt es meist nur die
+   Geister bzw. eine Mine (`e13b_still.png`).
 6. Enzyklopädie bei einem neuen Spielstand: Geisterschwarm und Wärmequelle ausgeschrieben.
 7. Im Boss-Kampf ändert sich nichts.
 

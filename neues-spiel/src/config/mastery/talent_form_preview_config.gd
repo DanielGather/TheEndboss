@@ -90,9 +90,10 @@ extends Resource
 	[Vector2(110, -25), Vector2(120, 40), Vector2(190, 0), Vector2(215, -70)]
 )
 ## Die Plätze, an die die Runenmine reihum gelegt wird, relativ zur Figur (die Ziele berühren sie
-## nicht: Was zündet, zeigt die Form).
+## nicht: Was zündet, zeigt die Form). Der fünfte liegt in der Mitte: Dort legt der Glyphenkreis
+## seinen Ring, der so ganz ins Bild passt.
 @export var mine_lay_offsets: PackedVector2Array = PackedVector2Array(
-	[Vector2(0, 0), Vector2(-30, -50), Vector2(-30, 50), Vector2(40, -80), Vector2(40, 80)]
+	[Vector2(-30, -50), Vector2(-30, 50), Vector2(40, -80), Vector2(40, 80), Vector2(0, 0)]
 )
 ## Abstand zweier Minen in der Vorschau in Millisekunden (größer als 0; kürzer als die Würfe der
 ## anderen Zauber, damit der Ring des Glyphenkreises bald kommt).
