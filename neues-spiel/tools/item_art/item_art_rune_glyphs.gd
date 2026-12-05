@@ -439,6 +439,29 @@ static func get_strokes(glyph_id: String) -> Array[PackedFloat32Array]:
 				PackedFloat32Array([LINE, 0, 0, 4, 2]),
 				PackedFloat32Array([LINE, -12, 12, -6, 6]),
 			]
+		"reverb":
+			# Ein Treffer, von dem zwei Wellen ausgehen.
+			return [
+				PackedFloat32Array([DOT, -6, 0, 3]),
+				PackedFloat32Array([RING, -6, 0, 8]),
+				PackedFloat32Array([RING, -6, 0, 13]),
+			]
+		"death_spark":
+			# Ein Funkenstern: drei sich kreuzende Strahlen um einen hellen Kern.
+			return [
+				PackedFloat32Array([LINE, -9, -9, 9, 9]),
+				PackedFloat32Array([LINE, -9, 9, 9, -9]),
+				PackedFloat32Array([LINE, 0, -11, 0, 11]),
+				PackedFloat32Array([DOT, 0, 0, 3.5]),
+			]
+		"overcharge":
+			# Ein Blitz im Zickzack, der in einem Punkt endet.
+			return [
+				PackedFloat32Array([LINE, -4, -11, 3, -2]),
+				PackedFloat32Array([LINE, 3, -2, -3, 2]),
+				PackedFloat32Array([LINE, -3, 2, 5, 10]),
+				PackedFloat32Array([DOT, 5, 10, 2.5]),
+			]
 		"pack":
 			# Drei Glutpunkte nebeneinander, der mittlere größer.
 			return [

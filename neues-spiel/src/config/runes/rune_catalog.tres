@@ -36,6 +36,9 @@
 [ext_resource type="Script" path="res://src/config/runes/chain_fuse_effect.gd" id="trapchain"]
 [ext_resource type="Script" path="res://src/config/runes/projectile_pull_effect.gd" id="projpull"]
 [ext_resource type="Script" path="res://src/config/runes/delayed_blast_effect.gd" id="delayedblast"]
+[ext_resource type="Script" path="res://src/config/runes/reverb_effect.gd" id="reverb"]
+[ext_resource type="Script" path="res://src/config/runes/death_spark_effect.gd" id="deathspark"]
+[ext_resource type="Script" path="res://src/config/runes/overcharge_effect.gd" id="overcharge"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 [ext_resource type="Resource" path="res://src/config/runes/bound_spell_config.tres" id="bound_spell"]
@@ -1691,6 +1694,141 @@ lockout_ms_by_level = Array[int]([3000, 2500, 2000])
 count_by_level = Array[int]([0, 0, 0])
 level_format = "Sperrzeit {lockout} s"
 
+[sub_resource type="Resource" id="reverb_1"]
+script = ExtResource("reverb")
+damage_percent = 40.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_2"]
+script = ExtResource("reverb")
+damage_percent = 50.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_3"]
+script = ExtResource("reverb")
+damage_percent = 60.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_4"]
+script = ExtResource("reverb")
+damage_percent = 70.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_5"]
+script = ExtResource("reverb")
+damage_percent = 80.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_6"]
+script = ExtResource("reverb")
+damage_percent = 90.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="death_spark_1"]
+script = ExtResource("deathspark")
+damage_percent = 50.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_2"]
+script = ExtResource("deathspark")
+damage_percent = 65.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_3"]
+script = ExtResource("deathspark")
+damage_percent = 80.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_4"]
+script = ExtResource("deathspark")
+damage_percent = 95.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_5"]
+script = ExtResource("deathspark")
+damage_percent = 110.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_6"]
+script = ExtResource("deathspark")
+damage_percent = 125.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="overcharge_1"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 250.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_2"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 300.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_3"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 350.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_4"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 400.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_5"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 450.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_6"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 500.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="rune_reverb"]
+script = ExtResource("support")
+id = &"reverb"
+display_name = "Widerhall"
+description = "Ein Krit des Zaubers hallt wider: Er trifft dasselbe Ziel gleich noch einmal mit einem Teil seines Schadens. Ein Widerhall löst selbst nichts aus. Passt zu jedem Zauber."
+accent_color = Color(0.78, 0.7, 1, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("reverb_1"), SubResource("reverb_2"), SubResource("reverb_3"), SubResource("reverb_4"), SubResource("reverb_5"), SubResource("reverb_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_death_spark"]
+script = ExtResource("support")
+id = &"death_spark"
+display_name = "Todesfunke"
+description = "Tötet der Zauber einen Gegner, springt an dieser Stelle eine Nova auf alle Gegner in der Nähe. Eine Nova löst selbst nichts aus. Passt zu jedem Zauber."
+accent_color = Color(0.75, 0.92, 0.35, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("death_spark_1"), SubResource("death_spark_2"), SubResource("death_spark_3"), SubResource("death_spark_4"), SubResource("death_spark_5"), SubResource("death_spark_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_overcharge"]
+script = ExtResource("support")
+id = &"overcharge"
+display_name = "Überladung"
+description = "Regelmäßig ist ein Wurf überladen: Er macht ein Vielfaches seines Schadens, und seine Flächen sind größer. Passt zu jedem Zauber."
+accent_color = Color(0.96, 0.38, 0.82, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("overcharge_1"), SubResource("overcharge_2"), SubResource("overcharge_3"), SubResource("overcharge_4"), SubResource("overcharge_5"), SubResource("overcharge_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
@@ -1700,5 +1838,5 @@ corruption = ExtResource("corruption")
 bound_spell = ExtResource("bound_spell")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits"), SubResource("skill_rune_mine")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast"), SubResource("rune_reverb"), SubResource("rune_death_spark"), SubResource("rune_overcharge")])
 trigger_runes = Array[ExtResource("trigger")]([SubResource("trigger_crit"), SubResource("trigger_kill"), SubResource("trigger_blink"), SubResource("trigger_cadence"), SubResource("trigger_pain")])

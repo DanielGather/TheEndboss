@@ -7268,3 +7268,73 @@ Arena, Schwere Glut im Stab wirkt nicht), genau ein Treffer je Wurf beim gebunde
 weiteren Sprünge sind Effekt-Treffer), Fehlschuss eines ausgelösten Geschosses in der Arena (Signal `missed`, an dem
 der Warlock heilt) und Passivbaum-Knoten nach Tags (Gefolge stärkt gebundene Glutgeister, keinen gebundenen
 Pulsschlag). Kein Code geändert.
+
+### Etappe 11: Fünf Auslöser-Runen und drei auslösende Unterstützungs-Runen (03.12.2026)
+
+**Fertig:**
+- **Domain:** `TriggerRuneState` (Sperrzeit je Stufe, Takt-Zähler, Blink-Folge mit Abstand), `TriggerRuneDef.get_lockout_ms`/
+  `get_count`. Unterstützungs-Runen Widerhall, Todesfunke, Überladung (`ReverbEffect`, `DeathSparkEffect`,
+  `OverchargeEffect` → `SupportTriggerShape` in Tally, `EffectiveAbilityStats` und `BossFireballBoost`),
+  `SupportTriggerState` (gleitendes Fenster je Sekunde wie `CorruptionRewards`, jeder n-te Wurf wie
+  `SpecializationCasting`), `SupportTriggerHits` (Widerhall mit Element des Treffers, Nova mit Element des Zaubers;
+  neue Quellen `AbilityHit.SOURCE_REVERB`/`SOURCE_DEATH_SPARK`, in `HIT_SOURCES`). `PlayerVitals.damage_taken_count`
+  für den Schmerz-Auslöser, `SpellCombatStats.with_damage_factor`.
+- **Dungeon:** `DungeonTriggers` im `DungeonSpellcaster` (Krit und Widerhall an den Treffern, Kill und Funke über das neue
+  Signal `UpgradeBehaviors.enemies_died`, Takt und Überladung je Wurf, Blink über `DungeonSpellcaster.on_blink()`,
+  Schmerz je Bild). `dungeon_world.gd` bleibt bei 956 Zeilen (eine Zeile geändert).
+- **Boss-Kampf:** `ArenaTriggers` im `PlayerSpellcaster` (Signale `hit_registered`/`effect_hit_registered`; ein Kill ist
+  ein getroffenes Ziel außer dem Boss, das im nächsten Bild fehlt). Keine neue öffentliche Funktion im
+  `PlayerSpellcaster`, `boss_arena.gd` unverändert (959).
+- **Quellen, Verschmelzen, Enzyklopädie:** Auslöser-Runen beim Händler (Stufe 1, 250 Gold, Gruppe „Fähigkeiten“ mit
+  Stufen-Plakette), `RuneMerge` verschmilzt auch `TriggerRuneItemDef` (Knopf im Fenster „Rune wählen“), verdeckt in der
+  Enzyklopädie bis gefunden oder eingesetzt (`FoundItems.get_hidden_rune_names`), vollständiger Infokasten im Lager
+  (`RuneTexts.build_trigger_item_lines`: Art, Beschreibung, alle Stufen, eigene markiert, Verschmelzen). Die drei
+  neuen Runen im Katalog (6 Stufen, Akzentfarben Flieder/Gelbgrün/Magenta), aus Truhen und vom Boss mit Gewicht 0,6,
+  Item-Bilder (9 PNG). `BoundSpellConfig.blink_repeat_interval_ms` 150.
+- **Tests:** `test_trigger_rune_state`, `test_support_trigger_state`, `test_dungeon_triggers` (20 Krits zünden einmal,
+  Sperrzeit je Stufe, Krits/Kills des gebundenen Zaubers, des Widerhalls und der Nova zünden nichts, Blink zweimal,
+  Takt, Schmerz, Widerhall 2/s, Nova nur im Umkreis und 4/s, Überladung, Kill-Auslöser in der echten Welt mit Obergrenze
+  300 Bilder), `test_arena_triggers` (dieselben Fälle in der Arena, Ende zu Ende: Krit des Kettenblitzes zündet den
+  gebundenen Puls, der trifft; Obergrenze 400 Bilder), `test_trigger_support_runes`, `test_trigger_rune_sources`,
+  Verschmelzen im Fenster; Zähl-Tests nachgezogen.
+
+**Bewusst anders als im PRD:**
+- Überladung „doppelt so groß“ gilt für Flächen (`area_scale`), nicht für die Größe der Geschosse.
+- Widerhall ist ein einzelner Treffer am selben Ziel, kein zweiter Wurf (keine Runen-Formen, kein Sprung).
+- Arena: Widerhall und Nova treffen ein Bild später als Effekt-Treffer (Boss-Mechaniken zählen sie nicht als Treffer).
+  Nur Krits aus `hit_registered` zählen für Krit-Auslöser und Widerhall.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Auslöser-Runen gibt es nur beim Händler, Stufe 1 für 250 Gold; höhere Stufen nur durch Verschmelzen (3 → 1, Kupferbarren).
+- Widerhall, Todesfunke und Überladung fallen aus Truhen und vom Boss (Gewicht 0,6 wie die Runen der Zauber); passender
+  Anteil für einen Feuerball-Spieler im Gold-Truhen-Test 0,7 × 15,6 / 21,6 ≈ 50,6 % (Ziel 50 ± 3).
+- Stufen 4 bis 6 im Schritt der Tabelle weiter: Widerhall 70/80/90 %, Todesfunke 95/110/125 %, Überladung 400/450/500 %.
+- Ohne Ziel (Blink, Takt, Schmerz) zielt der ausgelöste Zauber auf den nächsten Gegner; Runenmine und Pulsschlag wirken
+  an der Stelle selbst (Tod: am toten Gegner, Blink: am Startpunkt, Schmerz/Takt: an der Figur).
+- Blink-Auslöser: die zusätzlichen Würfe im Abstand von 150 ms (`blink_repeat_interval_ms`).
+- Kills durch Widerhall und Nova zählen nicht für die Kill-Zuordnung der Talente und lösen nichts aus.
+- Überladung beim Glutstrahl zählt je volle Sekunde Kanal (wie die Meisterschaften).
+
+**Erwartete Simulationswerte:** unverändert. Die drei neuen Runen zählen mit Faktor 1,0 (Gewicht 0) zur Spielerstärke,
+keine Referenzfigur hat einen gebundenen Zauber. Die zwei bekannten roten Tests in `test_reference_builds.gd` (Endgear
+1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15) bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Händler, „Fähigkeiten“: fünf Auslöser-Runen mit Plakette „Stufe 1“ für 250 Gold; drei gleiche im Fenster „Rune wählen“
+   des Auslöser-Platzes verschmelzen.
+2. Boss-Stab mit gebundenem Zauber und Krit-Auslöser: Im Dungeon und im Boss-Kampf zündet ein Krit des Hauptzaubers den
+   gebundenen Zauber am Treffer, höchstens alle 1,5 s; Tod am toten Gegner, Blink zweimal, Takt jeder 6. Wurf, Schmerz
+   bei Schaden (3 s Sperrzeit).
+3. Widerhall: Krits treffen dasselbe Ziel ein zweites Mal (kleinere Zahl). Todesfunke: Kills lösen eine Nova aus (noch
+   ohne eigene Optik, Etappe 12). Überladung: jeder 10. Wurf mit großer Zahl und doppelter Fläche.
+4. Enzyklopädie, „Stäbe und Runen“: Auslöser-Runen und die drei neuen Runen als „???“, bis man eine hatte.
+5. Infokasten einer Auslöser-Rune im Lager: alle drei Stufen, die eigene markiert.
+
+**Gesamtlauf `check.ps1`:** 1273 Skripte, 11 256 Tests; rot waren die zwei bekannten und 14 Zähl-Tests (neue Runen und
+Waren), die danach einzeln grün liefen (Runen-, Händler-, Item-Bild-, Dev-Werkzeug-Tests; alle Tests unter
+`tests/domain/runes`, `tests/config/runes`, `tests/features/runes`). gdformat und gdlint sauber. Der Logik-Commit allein ist
+rot (die Tests brauchen die `.tres` aus dem Config-Commit; Regel 7).
+
+**Hinweise für Etappe 12:** Optik für Widerhall, Nova und Überladung fehlt noch (Zahlen sind zu sehen); Regeln-Fenster und
+Enzyklopädie-Abschnitte für die Auslöser und die drei Runen; die Fähigkeitsleiste kennt die Sperrzeit nicht
+(`TriggerRuneState._lockout_left_ms`).

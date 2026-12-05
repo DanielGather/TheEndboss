@@ -74,6 +74,9 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"chain_fuse",
 	"pull",
 	"delayed_blast",
+	"reverb",
+	"death_spark",
+	"overcharge",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -446,6 +449,14 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.4, 0.78, 0.85)
 		"delayed_blast":
 			return Color(0.88, 0.5, 0.28)
+		# Auslösende Runen (PRD Zauber, Auslöser, Runenwörter 5.4): Hall-Flieder, Funken-Gelbgrün und
+		# Überladungs-Magenta (die Akzentfarben der Runen).
+		"reverb":
+			return Color(0.78, 0.7, 1.0)
+		"death_spark":
+			return Color(0.75, 0.92, 0.35)
+		"overcharge":
+			return Color(0.96, 0.38, 0.82)
 	return Color(0.5, 0.52, 0.58)
 
 
