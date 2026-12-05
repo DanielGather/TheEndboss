@@ -2,11 +2,15 @@
 
 [ext_resource type="Script" path="res://src/config/dungeon/frost_lance_config.gd" id="1_lance"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+[ext_resource type="Script" path="res://src/config/combat/frost_lance_look.gd" id="3_look"]
 
 [sub_resource type="Resource" id="traits_frost_lance"]
 script = ExtResource("2_traits")
 tags = 33
 lifesteal_coefficient = 1.0
+
+[sub_resource type="Resource" id="look_frost_lance"]
+script = ExtResource("3_look")
 
 [resource]
 script = ExtResource("1_lance")
@@ -22,3 +26,4 @@ pierce_count = 2
 chill_factor = 2.0
 shatter_damage_percent = 60.0
 shatter_radius_px = 120.0
+look = SubResource("look_frost_lance")

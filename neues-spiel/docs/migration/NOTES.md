@@ -6812,3 +6812,58 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 4. Sog und Zeitzünder (Debug-Item-Geber) in einen Feuerball-Stab: Sog zieht Gegner neben der Bahn heran (Feuerball etwas langsamer); im Boss-Kampf trifft er den Boss knapp daneben. Zeitzünder: kein Treffer beim Einschlag, 1 s später eine Explosion mit größeren Zahlen.
 5. Archivar mit Runenmine und Kettenzündung: Beim Spiegelschild höchstens ein Rückwurf je Kette.
 6. Gefühl: Lohnt die Runenmine 600 Gold? Zünden die Minen im Dungeon oft genug (Fernkämpfer)? Bild der Rune und Symbol ansehen.
+
+### Etappe 5: Optik und Töne der vier Zauber, Bildzeit (05.12.2026)
+
+**Fertig:**
+- Vorab (eigener Commit 28a084a1): Im Boss-Kampf zündet die Käfigwand eine scharfe Runenmine (`RuneMineArenaSpell.TRIGGER_KINDS` mit `CAGE`), die Mine im Käfig wartet nicht mehr 4 s. Werkzeug (Commit 15f437d6): `tools/benchmark_spell_load.gd` für `benchmark_condition_render` mit den Argumenten `lance`, `beam`, `spirits`, `mines`.
+- Eigene Look-Resources je Zauber (Regel 8, alle Werte mit `##`, `validate()`, Test `tests/config/combat/test_spell_looks_zauber2.gd`): `FrostLanceLook`, `EmberBeamLook`, `EmberSpiritsLook`, `RuneMineLook` an `look` der vier Configs (die vorläufigen Optik-Felder von Etappe 2–4 sind entfernt); `ProjectileCourseLook` hat neu die Gruppen Sog und Zeitzünder.
+- **Frostlanze:** `FrostLanceShape` statt Feuerball (Kristall-Polygon mit Shader `frost_lance_crystal.gdshader`: Facetten, wandernder Glanz, Lichtbrechung des Hintergrunds; Schein; Nebelschleppe). Markiert über `FireballFlight.is_lance` (Dungeon `DungeonFireballShots._mark`, Boss-Kampf `BossFireballBoost.is_lance`); der zweite Feuerball des Zwillingsfeuers bleibt ein Feuerball. **Zersplittern** `FrostShatterFx`: Scherbenkranz bis zum Umkreis, Frostring, Aufblitzen, Licht, kurze Zeitlupe des Bildes (50 ms nach Beginn 220 ms lang ¼ Tempo; „Animationen reduzieren“ lässt sie weg), höchstens 6 gleichzeitig. Im Dungeon über `EnemyChill.shatter_count` → `ConditionSnapshot.Change.SHATTERED` → `DungeonEnemies` (statt des gewöhnlichen Auftau-Höhepunkts), im Boss-Kampf in `BossArenaConditions` am getroffenen Ziel.
+- **Glutstrahl:** `EmberBeamView` neu: Kern, Schein und Hitzeflimmern (Shader `ember_beam.gdshader` mit fließender Glut und Flackern, `ember_beam_haze.gdshader` verzerrt den Hintergrund), wird mit der Hitze von Orange zu Weiß und doppelt so breit; dünnere Nebenstrahlen (Streulicht); drei Lichter entlang des Strahls; Funken am Ziel (höchstens 60).
+- **Glutgeister:** `EmberSpiritsView` neu: Flammengestalten mit Augen und Schweif, schweben und wippen; vor dem Angriffstakt Anlauf (`EmberSpiritPack.get_ms_until_attack`), dann Sturz aufs Ziel (90 ms) und Rückkehr (240 ms); Erlöschen stiebt Funken, Neubildung sammelt sie; Opferglut als Glutring mit Funken und Licht (höchstens 2 Lichter).
+- **Runenmine:** `RuneMineView` neu: Runenzeichen (Kreis, Dreieck, Kerben) am Boden, dreht sich vergrößert bis zum Scharfwerden und rastet dann mit Aufblitzen ein, atmet danach; im Boss-Kampf blinkt es 0,7 s vor dem Ende der Zündschnur. Explosion mit Feuerschein, Ring, Glut und Licht (höchstens 3), Bodenriss (1,4 s); zünden Minen im selben Bild, läuft eine Zündschnur zwischen ihnen (Kette). Im Dungeon liegen Zeichen und Risse unter den Gegnern (`put_ground_at`), im Boss-Kampf über den Zielen.
+- **Sog:** Wirbel aus drei Bögen um das Geschoss (`ProjectileCourseMarks`, Umkreis = Sog-Umkreis). **Zeitzünder:** `DelayedChargeMarks` zeigt jede steckende Ladung als blinkende Kupferglut mit einem Ring, der sich bis zur Explosion schließt (kurz davor schneller).
+- Töne: zehn neue Ereignisse (`SoundEvent.Id` 84–93). Mit vorhandenen Dateien belegt: Zersplittern (`elements/shatter.wav`, tiefer), Anbrennen und Weißglut des Strahls und Opferglut (`elements/burn_spread.wav`, je anders gestimmt), Explosion der Mine (`hits/cage_blast.wav`). Still: Wurf der Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine.
+- Alles beachtet „Blitzen verringern“ (Lichter, Aufblitzen, Blinken gedämpft bzw. halbiert) und „Animationen reduzieren“ (Zeitlupe). Hilfsklasse `FxSparks` (Funken ohne Nodes, feste Obergrenze).
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion, `FireballFlight` nur die Variable `is_lance`.
+
+**Bildzeit** (`tools/benchmark_condition_render.tscn`, 150 Gegner, 600 Bilder, 1920×1080, Median aus 3 Läufen):
+
+| Last | vorher | nachher |
+|---|---|---|
+| ohne Zauber | 6,27 ms | 6,29 ms |
+| Frostlanze | 7,34 ms | 7,01 ms |
+| Glutstrahl | 7,00 ms | 7,37 ms (+5 %) |
+| Glutgeister | 7,01 ms | 7,18 ms (+2 %) |
+| Runenmine | 6,65 ms | 6,86 ms (+3 %) |
+
+Die Runenmine lag zuerst bei 7,53 ms (+13 %): Die Bodenrisse waren 14 kantengeglättete Linienzüge je Riss. Jetzt ein `draw_multiline` je Riss und Farbe ohne Kantenglättung. Die Lichter kosten kaum etwas (ohne: 7,49 ms). Die Frostlanze ist nicht genau vergleichbar: Das Werkzeug fror vorher Gegner ohne Regeln ein, `shatter()` brach mit Fehler ab; jetzt friert es über `EnemyConditions.apply` richtig ein.
+
+Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/after_lance.png` (Lanzen als Eiskristalle mit Nebel, zwei Zersplittern mit Ring und Scherben), `…/after_beam.png` (weißglühender Strahl mit zwei Nebenstrahlen und Schein), `…/after_spirits.png` (acht Flammengeister im Kreis, eine Opferglut), `…/after_mines.png` (zwei Runenzeichen; im letzten Bild keine Explosion, die prüfen die Tests). Vorher-Bilder: `…/before_*.png`.
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus den Configs nach.
+- Keine Reifspur am Boden hinter der Frostlanze, nur die Nebelschleppe in der Luft (eine Spur am Boden je Lanze kostet bei 12 Lanzen spürbar Bildzeit und verdeckt die Gegner).
+- Der Wurf der Lanze und vier weitere Ereignisse bleiben still (keine passende Datei; auch der Wurf des Feuerballs hat keinen Ton).
+
+**Von Claude Code entschieden:**
+- Eine Wechsel-Rune färbt die neuen Ansichten **nicht** um: Strahl, Geister und Minen behalten ihre Glut-Farben, die Lanze ihr Eis. Die Treffer selbst (Zahlen, Zustände) zeigen das gewechselte Element wie bisher.
+- Keine gemeinsame Funken-Obergrenze über alle Zauber, nur feste Obergrenzen je Ansicht (Strahl 60, Geister 160, Minen über `max_blasts`).
+- Im Dungeon ersetzt das Zersplittern den gewöhnlichen Auftau-Höhepunkt desselben Gegners (sonst zwei Effekte und zwei Töne übereinander).
+- Die Zeitlupe des Zersplitterns gilt nur für das Bild des Effekts, nie für das Spiel.
+- Bodenrisse ohne Kantenglättung (Bildzeit, siehe oben).
+
+**Simulationswerte:** keine geändert. Nur Bild und Ton; Schaden, Takte und Budget unverändert, `balancing_ladder.tres` nicht angefasst. Die zwei bekannten roten Budget-Tests bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Frostlanze: Das Geschoss ist ein blauer Eiskristall mit Nebelschleppe, kein Feuerball. Trifft es einen eingefrorenen Gegner, zerspringt er mit Scherbenkranz, Frostring, kurzem Licht und Ton (kurz in Zeitlupe). Mit „Animationen reduzieren“ ohne Zeitlupe.
+2. Boss-Kampf, Frostlanze gegen einen spröden Boss: Das Zersplittern erscheint am Boss. Mit Zwillingsfeuer ist der zweite Schuss weiter ein Feuerball (gewollt?).
+3. Glutstrahl: Beim Anbrennen ein leiser Ton; auf demselben Ziel wird der Strahl in ca. 5 s von Orange zu Weiß und breiter, dann ein heller Ton. Hitzeflimmern um den Strahl, Funken am Ziel. Mit Streulicht dünnere Nebenstrahlen. Mit „Blitzen verringern“ schwächeres Licht.
+4. Glutgeister: Flammen mit Augen kreisen um die Figur, holen kurz vor dem Angriff Schwung und stürzen sich auf den Gegner. Erlöschen und Neubildung mit Funken; Opferglut als Glutring mit Ton.
+5. Runenmine: Das Zeichen dreht sich groß, rastet nach 0,4 s mit Aufblitzen ein und atmet dann. Explosion mit Feuer, Ring, Licht, Ton und Riss im Boden, der langsam verblasst. Mit Kettenzündung Zündschnüre zwischen den Minen. Im Boss-Kampf blinkt die Mine 0,7 s vor dem Ende der Zündschnur.
+6. Sog: Wirbel um den Feuerball. Zeitzünder: Kupferglut im Ziel, die immer schneller blinkt, bis sie explodiert.
+7. Gefühl: Passen die vorläufigen Töne (Zersplittern, Strahl, Opferglut, Mine)? Sind Lanze und Minenzeichen groß genug? Fehlende Töne: Wurf der Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine.
+
+**Risiken:**
+- Lanze und Hitzeflimmern lesen den Bildschirm (`hint_screen_texture`) wie der Pulsschlag; auf schwacher Grafik im Spiel prüfen.
+- Die Bildzeit wurde nur mit je einem Zauber gemessen, nicht mit allen vier zugleich.

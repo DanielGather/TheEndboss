@@ -2,11 +2,15 @@
 
 [ext_resource type="Script" path="res://src/config/dungeon/ember_beam_config.gd" id="1_beam"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+[ext_resource type="Script" path="res://src/config/combat/ember_beam_look.gd" id="3_look"]
 
 [sub_resource type="Resource" id="traits_ember_beam"]
 script = ExtResource("2_traits")
 tags = 260
 lifesteal_coefficient = 1.0
+
+[sub_resource type="Resource" id="look_ember_beam"]
+script = ExtResource("3_look")
 
 [resource]
 script = ExtResource("1_beam")
@@ -24,7 +28,4 @@ heat_max_percent = 100.0
 move_slow_percent = 20.0
 arena_range_px = 600.0
 aim_width_px = 24.0
-beam_width_px = 6.0
-beam_color = Color(1, 0.55, 0.15, 0.9)
-hot_beam_color = Color(1, 0.97, 0.85, 1)
-split_width_factor = 0.5
+look = SubResource("look_ember_beam")

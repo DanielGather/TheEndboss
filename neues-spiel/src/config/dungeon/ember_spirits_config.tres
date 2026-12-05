@@ -2,11 +2,15 @@
 
 [ext_resource type="Script" path="res://src/config/dungeon/ember_spirits_config.gd" id="1_spirits"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+[ext_resource type="Script" path="res://src/config/combat/ember_spirits_look.gd" id="3_look"]
 
 [sub_resource type="Resource" id="traits_ember_spirits"]
 script = ExtResource("2_traits")
 tags = 516
 lifesteal_coefficient = 1.0
+
+[sub_resource type="Resource" id="look_ember_spirits"]
+script = ExtResource("3_look")
 
 [resource]
 script = ExtResource("1_spirits")
@@ -25,9 +29,4 @@ reform_ms = 3000.0
 arena_range_px = 600.0
 command_damage_bonus_percent = 25.0
 command_pick_radius_px = 60.0
-orbit_radius_px = 46.0
-orbit_turns_per_s = 0.35
-spirit_radius_px = 7.0
-spirit_color = Color(1, 0.6, 0.3, 0.95)
-trail_ms = 180.0
-burst_color = Color(1, 0.32, 0.18, 0.8)
+look = SubResource("look_ember_spirits")
