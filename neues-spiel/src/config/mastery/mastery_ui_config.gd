@@ -101,6 +101,11 @@ extends Resource
 ## Knopf zum Talente-Screen.
 @export var to_talents_button_text: String = "Zu den Talenten"
 
+@export_group("Vorschau der Formen")
+## Die kleine, laufende Vorschau eines Form-Talents im Infokasten (PRD Talentbäume der Zauber 8);
+## leer = keine Vorschau.
+@export var form_preview: TalentFormPreviewConfig
+
 @export_group("Dev-Werkzeuge")
 ## Kills je Klick auf den Dev-Knopf (nur im Debug-Build, größer als 0).
 @export var dev_kill_step: int = 200
@@ -303,6 +308,9 @@ func validate() -> Array[String]:
 		ConfigChecks.find_range_problems("pulse_min_alpha", pulse_min_alpha, 0.0, 1.0)
 	)
 	problems.append_array(_find_track_problems())
+	if form_preview != null:
+		for preview_problem in form_preview.validate():
+			problems.append("form_preview: %s" % preview_problem)
 	return problems
 
 

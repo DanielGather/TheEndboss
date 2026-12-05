@@ -36,6 +36,8 @@ var _draft: AbilityMasteryProgress = null
 var _message: String = ""
 ## Ist `_message` ein Fehler (rot) oder ein Hinweis (Akzentfarbe)?
 var _is_message_error: bool = true
+## Die laufende Vorschau einer Form über der Beschreibung (PRD Talentbäume der Zauber 8).
+var _form_preview: TalentFormPreview = null
 
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _content: HBoxContainer = %Content
@@ -85,6 +87,7 @@ func _ready() -> void:
 	# Ohne Baum bleibt sein Platz frei: Der Infokasten springt beim Wechsel nicht.
 	(_glyph.get_parent() as Control).custom_minimum_size.x = ui_config.glyph_min_size.x
 	_build_dev_row()
+	_build_form_preview()
 	refresh()
 
 
@@ -205,6 +208,7 @@ func _show_detail(
 	_message_label.visible = not _message.is_empty()
 	_message_label.theme_type_variation = &"DangerLabel" if _is_message_error else &"AccentLabel"
 	if not has_selection:
+		_show_form_preview(null, tree.ability_id)
 		return
 
 	var rank := tree.ranks[_selected.x]
@@ -215,6 +219,7 @@ func _show_detail(
 		% [ui_config.rank_label_format.format({"rank": _selected.x + 1}), node.display_name]
 	)
 	_detail_description_label.text = node.description
+	_show_form_preview(node, tree.ability_id)
 	_detail_strength_label.text = _describe_effects(node)
 	# Ein Knoten ohne Werte (die Meisterkarte) lässt keine leere Zeile stehen.
 	_detail_strength_label.visible = not _detail_strength_label.text.is_empty()
@@ -348,6 +353,7 @@ func _set_tree_parts_visible(has_tree: bool) -> void:
 ## Ein Zauber ohne Baum: Überschrift, Kills und dass seine Talente folgen.
 func _show_pending_tree(entry: TalentSpellEntry) -> void:
 	_backdrop.visible = false
+	_show_form_preview(null, &"")
 	for label: Control in [
 		_pick_hint_label,
 		_detail_separator,
@@ -366,6 +372,29 @@ func _show_pending_tree(entry: TalentSpellEntry) -> void:
 		{"kills": GermanNumberFormat.format_whole_number(entry.progress.total_kills)}
 	)
 	_next_rank_label.text = ui_config.pending_tree_format.format({"name": entry.display_name})
+
+
+## Die Vorschau der Formen steht im Infokasten über der Beschreibung des Talents (ohne Config
+## keine).
+func _build_form_preview() -> void:
+	if ui_config.form_preview == null:
+		return
+	_form_preview = TalentFormPreview.new()
+	_form_preview.setup(
+		ui_config.form_preview,
+		GameState.game_content.dungeon.abilities if GameState.game_content != null else null,
+		GameState.game_content.element_config if GameState.game_content != null else null
+	)
+	_detail_description_label.add_sibling(_form_preview)
+	_detail_description_label.get_parent().move_child(
+		_form_preview, _detail_description_label.get_index()
+	)
+
+
+## Zeigt die Vorschau, wenn `node` eine Form ist; sonst (auch `null`) ist sie weg.
+func _show_form_preview(node: MasteryNodeDef, ability_id: StringName) -> void:
+	if _form_preview != null:
+		_form_preview.show_node(node, ability_id, _detail_style.border_color)
 
 
 ## Dev-Werkzeuge (nur im Debug-Build, PRD 9): Kills gutschreiben, alle Ränge freischalten, den

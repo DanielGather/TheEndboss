@@ -52,7 +52,7 @@ func _play(
 	facing: Vector2,
 	inward: bool
 ) -> void:
-	StartSpellFx._play_strike_sounds(
+	_play_sounds(
 		impacts, SoundEvent.Id.PULSE_CAST, SoundEvent.Id.PULSE_HIT, SoundEvent.Id.PULSE_CRIT
 	)
 	var wave := _take_free()

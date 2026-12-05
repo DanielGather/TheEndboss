@@ -14,6 +14,9 @@ const GLOW_TEXTURE_SIZE_PX: int = 64
 
 static var _glow_texture: GradientTexture2D = null
 
+## Stumm (Vorschau der Formen im Talente-Screen): keine Töne je Wurf.
+var is_muted: bool = false
+
 ## Das Element, das der Zauber ohne Wechsel-Rune hat (dann gelten die eigenen Farben).
 var _native_element: Element.Kind = Element.Kind.NONE
 var _elements: ElementConfig = null
@@ -119,7 +122,18 @@ func _max_lights() -> int:
 	return _elements.max_highlight_lights if _elements != null else 1
 
 
-## Ein Ton für den Wurf, dazu einer für Krit (ein Einschlag kritisch) oder Treffer – einmal je Wurf.
+## Ein Ton für den Wurf, dazu einer für Krit (ein Einschlag kritisch) oder Treffer – einmal je Wurf;
+## stumm nichts.
+func _play_sounds(
+	impacts: Array[SpellImpact],
+	cast_event: SoundEvent.Id,
+	hit_event: SoundEvent.Id,
+	crit_event: SoundEvent.Id
+) -> void:
+	if not is_muted:
+		StartSpellFx._play_strike_sounds(impacts, cast_event, hit_event, crit_event)
+
+
 static func _play_strike_sounds(
 	impacts: Array[SpellImpact],
 	cast_event: SoundEvent.Id,

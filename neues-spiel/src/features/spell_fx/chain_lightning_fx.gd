@@ -61,7 +61,7 @@ func show_strike(
 	element: Element.Kind,
 	_pull_px: float = 0.0
 ) -> void:
-	StartSpellFx._play_strike_sounds(
+	_play_sounds(
 		impacts,
 		SoundEvent.Id.CHAIN_LIGHTNING_CAST,
 		SoundEvent.Id.CHAIN_LIGHTNING_HIT,
