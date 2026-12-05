@@ -74,6 +74,8 @@ class PendingStrike:
 	var origin: Vector2
 	var target_id: String
 	var stats: EffectiveAbilityStats
+	## Ein Puls des Dornenschlags (Pulsschlag-Talent), kein Wurf.
+	var is_thorn: bool = false
 
 
 ## `effects_for` liefert die Upgrade-Effekte, die für eine Fähigkeit gelten (die Welt kennt den
@@ -241,6 +243,7 @@ func cast(
 		_apply_keystones(stats, vitals.get_rules(), is_standing, beam == null and spirits == null)
 	)
 	_last_stats = stats
+	_queue_thorns(delta_ms, stats, vitals)
 	stats = _triggers.adapt_stats(stats, vitals.get_hp_fraction())
 	_full_cooldown_ms = stats.cooldown_ms
 	if beam != null:
@@ -519,13 +522,33 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 	if _fx != null:
 		_fx.set_crowd_size(targets.size())
 	for strike in strikes:
-		var struck := instant.strike(strike.stats, strike.origin, strike.target_id, targets, _rng)
+		var struck := (
+			(instant as PulseStartSpell).strike_thorns(strike.stats, strike.origin, targets, _rng)
+			if strike.is_thorn
+			else instant.strike(strike.stats, strike.origin, strike.target_id, targets, _rng)
+		)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
 	var mines := spell as RuneMineStartSpell
 	if mines != null:
 		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
 	return hits
+
+
+## Dornenschlag (Pulsschlag-Talent): Hat die Figur seit dem letzten Bild Schaden genommen, pulst der
+## Pulsschlag im nächsten Bild um sie, ohne Cast-Animation, ohne Abklingzeit und ohne als Wurf zu
+## zählen (kein Auslöser, keine Meisterschaft); höchstens einmal je Sperrzeit.
+func _queue_thorns(delta_ms: float, stats: EffectiveAbilityStats, vitals: PlayerVitals) -> void:
+	var pulse := spell as PulseStartSpell
+	if pulse == null:
+		return
+	if not pulse.take_thorn_pulse(delta_ms, vitals.damage_taken_count, stats.pulse_talents):
+		return
+	var strike := PendingStrike.new()
+	strike.origin = _player.position
+	strike.stats = stats
+	strike.is_thorn = true
+	_pending_strikes.append(strike)
 
 
 ## Die Optik des Start-Zaubers (`null` beim Feuerball).

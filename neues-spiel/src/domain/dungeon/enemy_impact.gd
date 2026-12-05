@@ -1,8 +1,9 @@
 class_name EnemyImpact
 extends RefCounted
-## Der Aufprall eines weggestoßenen Gegners auf einen anderen (Feuerball-Talent Aufprall): wen er
-## auf dem Weg berührt und die beiden Treffer daraus; der Aufrufer wendet sie an. Sie tragen keine
-## Talente und stoßen nicht, also löst ein Aufprall nie einen weiteren aus. Ein Aufprall ist Wucht,
+## Der Aufprall eines weggestoßenen Gegners auf einen anderen (Feuerball-Talent Aufprall,
+## Pulsschlag-Talent Brandung, `AbilityHit.get_impact`): wen er auf dem Weg berührt und die beiden
+## Treffer daraus; der Aufrufer wendet sie an. Sie tragen keine Talente und stoßen nicht, also löst
+## ein Aufprall nie einen weiteren aus. Ein Aufprall ist Wucht,
 ## kein Element (`Element.Kind.NONE`).
 
 
@@ -18,7 +19,7 @@ static func collide(
 	var partner := _find_partner(pushed, from, horde)
 	if partner == null:
 		return impact_hits
-	var effect := hit.talents.impact
+	var effect := hit.get_impact()
 	for enemy: DungeonEnemy in [pushed, partner]:
 		enemy.impact_cooldown_ms = effect.cooldown_ms
 		var impact_hit := AbilityHit.create(

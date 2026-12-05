@@ -46,6 +46,8 @@ var area_factor: float = 1.0
 var chain_shape: ChainShape = ChainShape.new()
 ## Die Sonderverhalten der Kettenblitz-Talente (nur im Dungeon); ohne Talent alle aus.
 var chain_talents: ChainLightningTalents = ChainLightningTalents.new()
+## Die Sonderverhalten der Pulsschlag-Talente (nur im Dungeon); ohne Talent alle aus.
+var pulse_talents: PulseTalents = PulseTalents.new()
 ## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
 var beam_shape: BeamShape = BeamShape.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern; ohne Rune nichts.
@@ -144,6 +146,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.area_factor = area_factor
 	adapted.chain_shape = chain_shape
 	adapted.chain_talents = chain_talents
+	adapted.pulse_talents = pulse_talents
 	adapted.beam_shape = beam_shape
 	adapted.companion_shape = companion_shape
 	adapted.trap_shape = trap_shape

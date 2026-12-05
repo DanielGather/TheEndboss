@@ -128,6 +128,7 @@ static func compute(
 	effective.area_factor = character_stats.get_area_factor(tally.area_bonus_percent)
 	effective.chain_shape = tally.chain_shape
 	effective.chain_talents = tally.chain_talents
+	effective.pulse_talents = tally.pulse_talents
 	effective.beam_shape = tally.beam_shape
 	effective.companion_shape = tally.companion_shape
 	effective.trap_shape = tally.trap_shape

@@ -191,7 +191,7 @@ func _apply_talents(
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:
 		enemy.marks.on_pushed(hit.talents)
-	if hit.talents == null or hit.talents.impact == null:
+	if hit.get_impact() == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
 

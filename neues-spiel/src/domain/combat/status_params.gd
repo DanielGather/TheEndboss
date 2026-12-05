@@ -98,13 +98,15 @@ func extend_duration(factor: float) -> void:
 ## 8.2): Sie vervielfacht den Brand-Schaden (Grundwert und Zuschlag), die Kälte je Treffer und den
 ## Krit-Zuschlag des Schocks, im Moment des Auflegens. Die Kälte wächst dazu mit dem Faktor des
 ## Treffers (`AbilityHit.chill_factor`, Frostlanze), dazu die feste Kälte des Treffers
-## (`AbilityHit.chill_fill`, Wintergrab).
+## (`AbilityHit.chill_fill`, Wintergrab). Der Faktor des Treffers (`AbilityHit.status_power_factor`,
+## Kernhitze) wirkt auf die ganze Zustandsstärke.
 static func for_hit(
 	config: StatusEffectConfig, hit: AbilityHit, status_power: float = 0.0
 ) -> StatusParams:
 	if hit.is_burn:
 		return null
-	var params := for_element(config, hit.element, status_power, hit.talents)
+	var power := (1.0 + status_power) * hit.status_power_factor - 1.0
+	var params := for_element(config, hit.element, power, hit.talents)
 	if params != null:
 		params.chill_buildup_factor *= hit.chill_factor
 		params.chill_flat = hit.chill_fill

@@ -76,6 +76,20 @@ var is_minor_tick: bool = false
 ## Faktor auf die Dauer des Zustands, den dieser Treffer auflegt (Talent Breite Front der
 ## Gewitterwand: der Schock hält länger); 1 = unverändert.
 var status_duration_factor: float = 1.0
+## Faktor auf die Zustandsstärke dieses Treffers nach allen Zuschlägen (Pulsschlag-Talent Kernhitze:
+## 1,5 = der Zustand ist 50 % stärker); 1 = unverändert.
+var status_power_factor: float = 1.0
+## Der Aufprall, wenn der Treffer den Gegner gegen einen anderen bewegt (Pulsschlag-Talent
+## Brandung); `null` = keiner. Den Aufprall des Feuerballs tragen seine `talents`.
+var impact: ImpactEffect = null
+
+
+## Der Aufprall dieses Treffers: Brandung des Pulsschlags oder Aufprall der Feuerball-Talente;
+## `null` = keiner.
+func get_impact() -> ImpactEffect:
+	if impact != null:
+		return impact
+	return talents.impact if talents != null else null
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

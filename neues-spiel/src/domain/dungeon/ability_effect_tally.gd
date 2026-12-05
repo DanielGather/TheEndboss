@@ -118,6 +118,8 @@ var status_power_bonus_percent: float = 0.0
 var chain_shape: ChainShape = ChainShape.new()
 ## Die Sonderverhalten der Kettenblitz-Talente; die Talent-Effekte tragen sich dort ein.
 var chain_talents: ChainLightningTalents = ChainLightningTalents.new()
+## Die Sonderverhalten der Pulsschlag-Talente; die Talent-Effekte tragen sich dort ein.
+var pulse_talents: PulseTalents = PulseTalents.new()
 ## Was die Kanal-Runen am Glutstrahl ändern (Bündelung, Streulicht).
 var beam_shape: BeamShape = BeamShape.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).

@@ -253,6 +253,8 @@ var shatter_format: String = "Zerfällt beim Treffer in {count} Splitter mit je 
 var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent} % je {tick} s"
 ## Die Texte der Kettenblitz-Talente (eigene Resource, damit dieser Katalog nicht weiter wächst).
 @export var chain_lightning_talents: ChainLightningTalentTexts = ChainLightningTalentTexts.new()
+## Die Texte der Pulsschlag-Talente (eigene Resource wie die des Kettenblitzes).
+@export var pulse_talents: PulseTalentTexts = PulseTalentTexts.new()
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -951,4 +953,6 @@ func validate() -> Array[String]:
 		)
 	for talent_problem in chain_lightning_talents.validate():
 		problems.append("chain_lightning_talents: %s" % talent_problem)
+	for talent_problem in pulse_talents.validate():
+		problems.append("pulse_talents: %s" % talent_problem)
 	return problems
