@@ -8,8 +8,8 @@ extends Resource
 @export_group("Item")
 ## Item-ID der Tafel; das Item selbst ist ein `StackableItemDef` in `GameContent.items`.
 @export var item_id: String = "rune_tablet"
-## Akzentfarbe der Tafel: Knopf und Hinweise im Runen-Fenster (Regel 14). Altes Messing, abgesetzt
-## vom Rot der Schwarzglut und den Farben der Runen.
+## Akzentfarbe der Tafel (Regel 14): altes Messing, abgesetzt vom Rot der Schwarzglut und den Farben
+## der Runen. Genutzt erst von der Optik in Etappe 15 (Knopf, Entdeckungs-Effekt).
 @export var accent_color: Color = Color(0.86, 0.68, 0.38)
 
 @export_group("Quellen")

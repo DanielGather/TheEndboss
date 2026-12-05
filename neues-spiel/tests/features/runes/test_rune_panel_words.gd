@@ -67,7 +67,7 @@ func test_the_tablet_button_reads_a_tablet_and_names_the_word_with_its_runes() -
 	var button := panel.get_tablet_button()
 	assert_true(button.visible)
 	assert_string_contains(button.text, "1")
-	assert_gte(button.get_combined_minimum_size().y, 24.0)
+	assert_gte(button.get_combined_minimum_size().y, 44.0, "groß genug zum Treffen")
 
 	button.pressed.emit()
 

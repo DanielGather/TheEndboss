@@ -7510,8 +7510,9 @@ gdformat und gdlint sauber.
 **Vorab (eigener Commit):** Querschläger-Teile sind keine eigenen Fehlschüsse mehr
 (`FireballFlight.is_split_part`, gesetzt in `RuneWordShots.split_on_bounce`). Im Boss-Kampf heilt nur das
 ursprüngliche Geschoss den Hexer, wenn es verfehlt. Über den Auftrag hinaus auch im Dungeon: Der
-Fehlschuss-Zähler (`DungeonFireballShots.take_miss_count`) zählt die Teile ebenfalls nicht mehr, sonst stünden dort
-mehr Fehlschüsse als Würfe. Tests in `test_rune_word_projectiles.gd` (Arena und Dungeon).
+Fehlschuss-Zähler (`DungeonFireballShots.take_miss_count`; er speist die Erstattung der Abklingzeit je Fehlschuss
+in `DungeonSpellcaster._note_specialization`) zählt die Teile ebenfalls nicht mehr, sonst gäbe jedes Teil eine
+Erstattung. Tests in `test_rune_word_projectiles.gd` (Arena und Dungeon).
 
 **Fertig:**
 - **Entdecken:** `RuneWordDiscovery.record_formed` baut jeden Stab mit Runen im Besitz (aktives Raster, Lager,
@@ -7541,7 +7542,10 @@ mehr Fehlschüsse als Würfe. Tests in `test_rune_word_projectiles.gd` (Arena un
   Tafel im Besitz) und darunter das Ergebnis. Texte in `RuneUiConfig` und `RuneTabletConfig`.
 - **Tests:** `test_rune_word_discovery`, `test_rune_tablets` (fester Seed, 20.000 Truhen-Würfe, Archivar, kein
   Platz), `test_rune_tablet_config`, `test_save_rune_words` (Schema, Migration, Datei, Resets),
-  `test_game_state_rune_words`, `test_rune_panel_words`; Schema-Erwartungen in den älteren Save-Tests auf 34.
+  `test_game_state_rune_words` (auch echter Sieg über den Archivar über `record_boss_result` und der Weg durch
+  JSON und `SaveData.from_dict`), `test_rune_panel_words` (Knopf mindestens 44 Pixel hoch),
+  `test_dungeon_world_rune_tablets` (Gold-Truhe in der echten Welt, Tafel in der Beute des Laufs; keine, wenn alle
+  Wörter bekannt sind); Schema-Erwartungen in den älteren Save-Tests auf 34.
   `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
 
 **Bewusst anders als im PRD:**
@@ -7557,7 +7561,7 @@ mehr Fehlschüsse als Würfe. Tests in `test_rune_word_projectiles.gd` (Arena un
   Besitz).
 - Bekannte Wörter gehen bei beiden Resets verloren wie die Funde der Enzyklopädie (dasselbe Wissen).
 - Spielstände, die den Archivar schon besiegt haben, bekommen die Tafel beim nächsten Laden.
-- Tafel: Stapel 20, Farbe Messing, Name „Runentafel“, kein Bild (farbiger Platzhalter `material-rune-tablet` in
+- Tafel: Stapel 20, Akzentfarbe Messing (in der Config, genutzt erst von der Optik in Etappe 15), Name „Runentafel“, kein Bild (farbiger Platzhalter `material-rune-tablet` in
   `item_icon_config.tres`, Bild in Etappe 15).
 - Entdeckt wird in jedem Stab im Besitz, nicht nur im aktiven (das Verbessern-Fenster bearbeitet auch Stäbe im
   Lager).
@@ -7581,5 +7585,10 @@ nicht auf; die zwei bekannten roten Tests in `test_reference_builds.gd` bleiben 
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint, Tests): 11394 Tests; im Lauf waren außer den zwei bekannten roten
 Tests in `test_reference_builds.gd` noch fünf Erwartungen an die Item-Liste rot (Zahl der Items, Platzhalter-Bild,
 Dev-Knöpfe); danach angepasst und die betroffenen Dateien einzeln grün (`test_game_content`, `test_item_icon_config`,
-`test_debug_item_giver`). Ergebnis: 11392 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor; gdformat und
-gdlint sauber.
+`test_debug_item_giver`), ebenso die Nachtrags-Tests einzeln. Nicht als ein Lauf gemessen, sondern hergeleitet:
+11398 Tests, davon 11396 grün und 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor; gdformat und gdlint sauber.
+
+**Für Etappe 15 offen:** Wortnamen und „Runentafel“ brauchen beim Verdecken ggf. `kept_names` (`InfoMask`); Bild der
+Tafel; Tafel-Zeilen in den Infos der Gold-Truhen und des Archivars; der Hinweis im Runen-Fenster bleibt stehen, bis
+ein neuer kommt; ohne Stab ist der Knopf „Runentafel lesen“ nicht zu sehen (er steht im Teil des Fensters, der einen
+Stab zeigt); das Entdecken rechnet bei jeder Änderung des Besitzes alle Stäbe neu (bisher unauffällig).

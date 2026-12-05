@@ -1,7 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
-- Neu: Runenwörter entdecken: Ein Wort, das zum ersten Mal in einem Stab entsteht, meldet das Runen-Fenster mit Namen und nennt danach jedes Wort des Stabs mit Stufe. Neues Item Runentafel (aus Gold-Truhen mit 5 %, solange ein Wort unbekannt ist, und sicher beim ersten Sieg über den Archivar): Im Runen-Fenster gelesen, verrät sie ein unbekanntes Wort samt Runenfolge. Behoben: Teile des Querschlägers heilen den Hexer nicht mehr als eigene Fehlschüsse.
+- Neu: Runenwörter entdecken: Ein Wort, das zum ersten Mal in einem Stab entsteht, meldet das Runen-Fenster mit Namen und nennt danach jedes Wort des Stabs mit Stufe. Neues Item Runentafel (aus Gold-Truhen mit 5 %, solange ein Wort unbekannt ist, und sicher beim ersten Sieg über den Archivar): Im Runen-Fenster gelesen, verrät sie ein unbekanntes Wort samt Runenfolge.
 - Neu: Runenwörter: Bestimmte Unterstützungs-Runen nebeneinander in der richtigen Reihenfolge geben dem Zauber eine Zusatzregel (zehn Wörter, wirken im Dungeon und im Boss-Kampf; Name und Anzeige folgen).
 - Neu: Ausgelöste Zauber sind zu sehen: Ein Lichtfaden läuft vom Auslöser zur Stabspitze, Widerhall, Todesfunke und Überladung haben eigene Effekte, und der Rechtsklick-Platz der Fähigkeitsleiste zeigt den gebundenen Zauber mit seiner Sperrzeit. Neue Seite „Zweitzauber und Auslöser“ im Regeln-Fenster und in der Enzyklopädie. Im Boss-Kampf zählen für Todes-Auslöser und Todesfunken nur die Diener.
 - Neu: Die fünf Auslöser-Runen zünden den gebundenen Zauber (Krit, Tod, Blink, Takt, Schmerz; je mit Sperrzeit, beim Händler, verschmelzbar), dazu aus Truhen die Runen Widerhall, Todesfunke und Überladung für jeden Zauber.

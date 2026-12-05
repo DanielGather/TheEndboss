@@ -96,6 +96,41 @@ func test_with_every_word_known_the_tablet_stays() -> void:
 	assert_eq(game_state.save_data.holdings.count_of(_tablet_id()), 1)
 
 
+func test_a_real_victory_over_the_archivist_gives_a_tablet_with_a_hint() -> void:
+	start_with(character_with_inventory({}))
+	var archivist := game_content.get_boss_encounter("archivist")
+	var tier := 1 if archivist.tiers == null else archivist.tiers.get_tier_count()
+	assert_true(game_state.record_boss_result("archivist", true, 60000, 1, "0.1.8", tier).is_ok)
+	repository.saved_documents.clear()
+
+	var tablet_grant := game_state.grant_owed_rune_tablets()
+
+	assert_eq(tablet_grant.granted_count, 1)
+	assert_string_contains(tablet_grant.describe(game_content), "Runentafel")
+	assert_eq(game_state.save_data.holdings.count_of(_tablet_id()), 1)
+	assert_saved_once()
+	assert_eq(game_state.grant_owed_rune_tablets().granted_count, 0, "nur beim ersten Sieg")
+
+
+func test_tablets_known_words_and_the_archivist_marker_survive_the_file() -> void:
+	var save_data := character_with_inventory({_tablet_id(): 2} as Dictionary[String, int])
+	var records := save_data.boss_records.duplicate()
+	records["archivist"] = BossRecord.create(1, 1, 60000, 1, "0.1.8", 1)
+	save_data = save_data.with_boss_records(records)
+	start_with(save_data)
+	assert_eq(game_state.save_data.holdings.count_of(_tablet_id()), 3)
+
+	var loaded := SaveData.from_dict(
+		SaveFixture.through_json(game_state.save_data.to_dict()), game_content
+	)
+
+	assert_true(loaded.is_ok, loaded.message)
+	var reloaded := (loaded as LoadedSave).save_data
+	assert_eq(reloaded.holdings.count_of(_tablet_id()), 3)
+	start_with(reloaded)
+	assert_eq(game_state.save_data.holdings.count_of(_tablet_id()), 3, "kein zweites Mal")
+
+
 func test_loading_after_a_victory_over_the_archivist_gives_one_tablet() -> void:
 	var save_data := character_with_inventory({})
 	var records := save_data.boss_records.duplicate()

@@ -226,7 +226,7 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 		_bound_row.show_pair(rune_set, game_content.runes, ui)
 	_keep_slots_in_one_row()
 	_show_rune_words(loadout, ui)
-	_show_tablet_button()
+	_show_tablet_button(ui)
 	_dps_label.visible = false
 	if loadout == null:
 		_summary_label.text = ui.no_skill_hint_text
@@ -354,7 +354,8 @@ func _show_rune_words(loadout: StaffLoadout, ui: RuneUiConfig) -> void:
 
 
 ## Der Knopf der Runentafel, wenn eine in Taschen oder Lager liegt.
-func _show_tablet_button() -> void:
+func _show_tablet_button(ui: RuneUiConfig) -> void:
+	_tablet_button.custom_minimum_size.y = ui.list_row_height_px
 	var tablet := GameState.game_content.runes.words.tablet
 	var count := GameState.save_data.holdings.count_of(tablet.item_id) if tablet != null else 0
 	_tablet_button.visible = count > 0
