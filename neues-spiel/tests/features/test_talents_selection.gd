@@ -104,3 +104,30 @@ func test_a_tree_without_a_skill_rune_gets_no_start_spell_hint() -> void:
 
 	assert_eq(TalentElementHint.describe_other_start_spell(&"firewave", ui), "")
 	assert_eq(TalentElementHint.describe_other_start_spell(FIREBALL, ui), "", "Feuerball im Stab")
+
+
+## Der Hinweis an den Feuerball-Talenten mit Pulsschlag als Hauptzauber und dem Feuerball im
+## Bindungsplatz eines Boss-Stabs, mit oder ohne Auslöser-Rune.
+func _hint_with_bound_fireball(with_trigger: bool) -> String:
+	var save := _with_fireball(2000)
+	var staff := GridItemEntry.create("staff-1", "warlock_staff", 0, 0, 0)
+	var no_supports: Dictionary[int, SocketedRune] = {}
+	var rune_set := StaffRuneSet.create(&"pulse", no_supports).with_bound_skill(FIREBALL)
+	if with_trigger:
+		rune_set = rune_set.with_trigger(&"trigger_crit", 1)
+	var rune_sets: Dictionary[String, StaffRuneSet] = {"staff-1": rune_set}
+	save = save.with_active_grid([staff] as Array[GridItemEntry])
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	return TalentElementHint.describe_other_start_spell(FIREBALL, MasteryUiConfig.new())
+
+
+# Neu (PRD Talentbäume der Zauber 4, Etappe 1): Steckt der Feuerball als gebundener Zauber im
+# Boss-Stab (mit Auslöser), wirken seine Talente im Dungeon; der Hinweis entfällt. Ohne Auslöser
+# wirkt der gebundene Zauber nicht, der Hinweis bleibt.
+func test_a_bound_fireball_with_a_trigger_gets_no_start_spell_hint() -> void:
+	assert_eq(_hint_with_bound_fireball(true), "", "mit Auslöser wirken die Talente")
+	assert_ne(_hint_with_bound_fireball(false), "", "ohne Auslöser wirkt er nicht")

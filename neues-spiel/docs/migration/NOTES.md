@@ -7741,7 +7741,11 @@ Baum einen Abschnitt (`DungeonInfoBuilder`).
 **Dopplungs-Prüfung (Abschnitte 5 und 6 gegen Runen, Runenwörter, Verderbnis-Boni, Kunstwerke, Karten,
 Schlüsselknoten, Meisterschaften, Berufungen, Stabeigenschaften, Feuerball-Talente, Relikte):** Die meisten Treffer
 sind dieselbe Idee auf einem anderen Zauber (z. B. Brandung nutzt bewusst den Aufprall des Feuerballs) und bleiben.
-Echte Dopplungen und was ich daraus mache (umgesetzt in Etappe 3 bis 6):
+Echte Dopplungen und was ich daraus mache (umgesetzt in Etappe 3 bis 6). **Die Etappen 3 bis 6 nehmen die vier
+geänderten Talente (Überlast, Kernhitze, Implosion, Schwerpunkt) aus dieser Tabelle, nicht aus dem PRD.** Die
+Ersatz-Talente sind Vorschläge, die vor Etappe 3/5 noch einmal gegen alle Inhalte und gegen die Formen des eigenen
+Baums zu prüfen sind. Zeilen mit „(*)“ beruhen nur auf der Suche eines Hilfs-Agenten, die Werte habe ich nicht selbst
+gelesen:
 
 | Talent | Dopplung mit | Entscheidung |
 |---|---|---|
@@ -7749,12 +7753,12 @@ Echte Dopplungen und was ich daraus mache (umgesetzt in Etappe 3 bis 6):
 | Kernhitze (P, Rang 2) | Meisterschaft Brennpunkt (+15 % innere Hälfte), Runenwort Mahlstrom | **ersetzt:** „Brand aus der inneren Hälfte ist 50 % stärker“ (Weg Kern bleibt) |
 | Implosion (P, Form) | Rune Strudel (Zug zur Mitte), Brennpunkt/Mahlstrom (innen mehr) | **angepasst:** läuft von außen nach innen, zieht 50 px zur Mitte (mit Strudel gilt der stärkere Zug, keine Summe), danach ein Mittelschlag (40 % des Radius) mit 50 % Schaden; kein Innen-Zuschlag |
 | Schwerpunkt (P, Rang 5) | Meisterschaft Gedränge (+3 % je Gegner über dem dritten) | **ersetzt:** „Der Mittelschlag der Implosion hat 25 Punkte mehr Krit-Chance“ |
-| Dornenschlag (P, Rang 3) | Schmerz-Auslöser mit gebundenem Pulsschlag | **bleibt:** Der Pulsschlag kann nicht zugleich Haupt- und gebundener Zauber sein (RUNE_BOUND_SAME_SPELL); der Dornenschlag-Puls zählt nicht als Wurf und löst nichts aus |
+| Dornenschlag (P, Rang 3) | Schmerz-Auslöser mit gebundenem Pulsschlag (*) | **bleibt:** Der Pulsschlag kann nicht zugleich Haupt- und gebundener Zauber sein (RUNE_BOUND_SAME_SPELL); der Dornenschlag-Puls zählt nicht als Wurf und löst nichts aus |
 | Zwillingspuls (P, Form) | Schlüsselknoten Zauberecho (Wurf zweimal, +80 % Abklingzeit) | **bleibt:** Form ohne Abklingzeit-Preis, dafür je Puls 60 %; mit Zauberecho vier Pulse, erlaubt |
 | Rollende Glut (P, Rang 5) | Rune Verweilen (brennender Boden), Glutsamen | **bleibt** (Spur statt Fläche am Ort); Zusammenspiel mit Verweilen in Etappe 6 festlegen |
-| Erdung (K, Rang 2) | Rune Überspannung (Gegenrichtung) | **bleibt;** beide Faktoren multiplizieren sich |
-| Restladung (K, Rang 6) | Runen ohne Krit (Kalte Präzision) | **bleibt;** in Etappe 4 prüfen, ob es dann zu stark ist |
-| Kettenreaktion (K, Rang 6) | Runenwort Gewitterzelle | **bleibt;** ein Kill gibt höchstens eins von beiden (Etappe 4) |
+| Erdung (K, Rang 2) | Rune Überspannung (Gegenrichtung) (*) | **bleibt;** beide Faktoren multiplizieren sich |
+| Restladung (K, Rang 6) | Runen ohne Krit (Kalte Präzision) (*) | **bleibt;** in Etappe 4 prüfen, ob es dann zu stark ist |
+| Kettenreaktion (K, Rang 6) | Runenwort Gewitterzelle (*) | **bleibt;** ein Kill gibt höchstens eins von beiden (Etappe 4) |
 
 Teilweise ähnlich, bleibt unverändert: Leitfähig, Statik (Sturmschritt zählt Tempo, nicht Strecke), Rückschlag
 (Bumerang), Nachzucken (Widerhall braucht Krit, Nachzucken nicht; löst selbst nichts aus), Entladung, Donnerkeil
@@ -7798,7 +7802,11 @@ Wanderfunke, Dauerläufer, Endlosfunke, Sturmwand, Glutdruck, Randglut, Feuerwal
 - Reihenfolge am gebundenen Zauber: Schlüsselknoten und Berufung, dann Talente (wie beim Start-Zauber Runen,
   Schlüsselknoten, Talente). Die 60 % des ausgelösten Wurfs gelten danach.
 - Die Ruhige Hand bleibt beim Haupt-Feuerball: Sie lädt im Rhythmus der eigenen Würfe, der gebundene Feuerball wirft
-  nur auf Auslöser. Alle übrigen Feuerball-Talente (auch die Formen) gehen mit dem gebundenen Feuerball.
+  nur auf Auslöser (die eigenen Geschosse des gebundenen Zaubers schalten sie wie bisher ab, `end_steady_hand`).
+  Die übrigen Feuerball-Talente gehen über dieselben Werte (`EffectiveAbilityStats.talents`) mit; geprüft sind
+  Glutkraft und Rückstoß, die Formen des vierten Rangs nicht eigens.
+- Der Hinweis „Wirkt nicht mit …: nur mit … im Stab“ im Talente-Screen entfällt, wenn der Zauber des Baums als
+  gebundener Zauber mit Auslöser im Stab steckt (`TalentElementHint.describe_other_start_spell`, Nachtrag).
 - Kills der Quellen `reverb`, `death_spark`, `storm_cell` und der Relikte zählen für keinen Zauber; ihre Quellen
   bleiben, weil Auslöser und Kunstwerke danach unterscheiden.
 
@@ -7807,9 +7815,14 @@ Wanderfunke, Dauerläufer, Endlosfunke, Sturmwand, Glutdruck, Randglut, Feuerwal
 **Prüfpunkte im Spiel:**
 1. Boss-Stab mit Pulsschlag als Hauptzauber, Feuerball im Bindungsplatz, Krit-Auslöser. Im Talente-Screen (Dev
    „+Kills“) beim Feuerball Windfeuer und Rückstoß wählen. Im Dungeon: Ausgelöste Feuerbälle stoßen Gegner zurück.
-2. Esc → Dungeon-Regeln → „Zweitzauber und Auslöser“: Der Satz zu Schlüsselknoten und Berufung nennt die Talente im
+2. Talente-Screen, Feuerball, mit dem Stab aus Punkt 1: kein Hinweis „Wirkt nicht mit Pulsschlag“ mehr; nimmt man
+   die Auslöser-Rune heraus, ist er wieder da.
+3. Esc → Dungeon-Regeln → „Zweitzauber und Auslöser“: Der Satz zu Schlüsselknoten und Berufung nennt die Talente im
    Dungeon; ebenso das „i“ des Begriffs „Bindungsplatz“.
-3. Sonst nichts Sichtbares: Kills je Zauber werden wie bisher gezählt, die Talente-Liste je Zauber kommt in Etappe 2.
+4. Sonst nichts Sichtbares: Kills je Zauber werden wie bisher gezählt, die Talente-Liste je Zauber kommt in Etappe 2.
 
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11441 Tests, 11435 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert.
+Nachtrag (Hinweis im Talente-Screen, ein Test in `test_talents_selection`) nur mit den betroffenen Testdateien
+geprüft (`test_talents_selection`, `test_dungeon_world_talents`, `test_upgrade_roller_start_spell` grün), kein
+voller Lauf.
