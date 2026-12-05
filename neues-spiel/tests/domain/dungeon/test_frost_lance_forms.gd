@@ -564,6 +564,7 @@ func test_ice_birth_throws_at_most_two_lances_per_second() -> void:
 	ground.advance(FRAME_MS, all)
 
 	ground.note_birth_kill("3")
+	ground.note_deaths(_deaths_of(frozen))
 	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
 	var births := ground.take_births()
 
@@ -588,9 +589,37 @@ func test_ice_birth_may_throw_again_a_second_later() -> void:
 		frozen.is_frozen = true
 		for _frame in 3:
 			ground.advance(FRAME_MS, [frozen, living] as Array[TargetCandidate])
+		ground.note_deaths(_deaths_of([frozen] as Array[TargetCandidate]))
 		ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
 		assert_eq(ground.take_births().size(), 1, "Welle %d" % wave)
 		ground.advance(1000.0, [living] as Array[TargetCandidate])
+
+
+## Nachtrag zu Etappe 9: Ein Eingefrorener, der verschwindet, ohne zu sterben (ein Schatz-Goblin
+## flieht), gebiert keine Lanze; nur ein Tod der Horde (`EnemyDeath`) zählt.
+func test_ice_birth_needs_a_real_death_not_a_fled_goblin() -> void:
+	var ground := FrostLanceGround.new()
+	ground.note_launch(_stats([IceBirthEffect.new()] as Array[AbilityUpgradeEffect]), _rng, _lance)
+	var goblin := TargetCandidate.create("1", Vector2.ZERO, 10.0)
+	goblin.is_frozen = true
+	var living := TargetCandidate.create("9", Vector2(900.0, 0.0), 10.0)
+	ground.advance(FRAME_MS, [goblin, living] as Array[TargetCandidate])
+
+	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
+	ground.note_deaths([] as Array[EnemyDeath])
+	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
+
+	assert_true(ground.take_births().is_empty())
+
+
+## Die Tode dieser Gegner, wie die Horde sie meldet.
+func _deaths_of(candidates: Array[TargetCandidate]) -> Array[EnemyDeath]:
+	var deaths: Array[EnemyDeath] = []
+	for candidate in candidates:
+		var death := EnemyDeath.create(candidate.position, EnemyFixture.build_melee())
+		death.enemy_id = candidate.id
+		deaths.append(death)
+	return deaths
 
 
 ## Notfrost (Rang 8): Unter 35 % Leben friert jede Lanze ihr erstes Ziel sofort ein; mit vollem

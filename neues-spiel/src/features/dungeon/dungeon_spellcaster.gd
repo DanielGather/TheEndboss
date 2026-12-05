@@ -352,9 +352,13 @@ func on_blink() -> void:
 	_triggers.on_blink(_player.position if start == Vector2.INF else start)
 
 
-## Die Toten eines Bildes: Kills des Start-Zaubers zünden den Todes-Auslöser und den Todesfunken.
+## Die Toten eines Bildes: Kills des Start-Zaubers zünden den Todes-Auslöser und den Todesfunken;
+## eingefroren Gestorbene gebären Lanzen (Eisgeburt, Haupt- und gebundener Zauber).
 func _on_enemies_died(deaths: Array[EnemyDeath]) -> void:
 	_triggers.on_deaths(deaths, spell.get_source_id(), _last_stats)
+	_view.get_shots().lance_ground.note_deaths(deaths)
+	if _bound != null:
+		_bound.note_deaths(deaths)
 
 
 ## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): ein Zauber ohne Flug

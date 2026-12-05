@@ -14,12 +14,14 @@ var _melting: Array[IceWall] = []
 var _crystals: Array[Crystal] = []
 var _bursts: Array[Burst] = []
 ## Eisgeburt: die Werte und der Generator des letzten Wurfs, die Eingefrorenen des letzten Bildes,
-## von Lanzen der Eisgeburt Getötete, die Zeiten der letzten Geburten und die neuen Lanzen.
+## von Lanzen der Eisgeburt Getötete, die Orte eingefroren Gestorbener (warten auf das nächste
+## Bild), die Zeiten der letzten Geburten und die neuen Lanzen.
 var _config: FrostLanceConfig = null
 var _stats: EffectiveAbilityStats = null
 var _rng: RandomNumberGenerator = null
 var _frozen_positions: Dictionary[String, Vector2] = {}
 var _birth_kills: Dictionary[String, bool] = {}
+var _pending_births: PackedVector2Array = PackedVector2Array()
 var _birth_times_ms: Array[float] = []
 var _elapsed_ms: float = 0.0
 var _births: Array[FireballFlight] = []
@@ -146,6 +148,16 @@ func queue_burst(position: Vector2, source_id: String, hit: AbilityHit) -> void:
 ## Eisgeburt: Eine Lanze der Eisgeburt hat diesen Gegner getötet (er gebiert keine).
 func note_birth_kill(enemy_id: String) -> void:
 	_birth_kills[enemy_id] = true
+
+
+## Eisgeburt: Die Horde meldet ihre Toten. Wer im letzten Bild eingefroren war, gebiert im nächsten
+## Bild eine Lanze (nicht, wer von einer Lanze der Eisgeburt starb). Wer verschwindet, ohne zu
+## sterben (ein fliehender Schatz-Goblin), steht in keiner Meldung und gebiert keine.
+func note_deaths(deaths: Array[EnemyDeath]) -> void:
+	for death in deaths:
+		if _frozen_positions.has(death.enemy_id) and not _birth_kills.has(death.enemy_id):
+			_pending_births.append(_frozen_positions[death.enemy_id])
+		_birth_kills.erase(death.enemy_id)
 
 
 ## Die Wände und Ringe, die gerade stehen.
@@ -296,22 +308,21 @@ func _burst(enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
 	return cold
 
 
-## Eisgeburt: Wer im letzten Bild eingefroren war und jetzt fehlt, ist gestorben; aus ihm fliegt
-## eine Lanze zum nächsten Gegner (höchstens so viele je Sekunde; nicht aus Toten einer Eisgeburt).
+## Eisgeburt: Aus jedem eingefroren Gestorbenen (`note_deaths`) fliegt eine Lanze zum nächsten
+## Gegner (höchstens so viele je Sekunde); danach merkt es sich, wer jetzt eingefroren ist. Wer
+## gerade eingefroren ist, behält seinen Ort, bis die Horde ihn als tot meldet.
 func _give_births(enemies: Array[TargetCandidate]) -> void:
+	var origins := _pending_births
+	_pending_births = PackedVector2Array()
 	if _stats == null or _stats.lance_talents.birth_damage_percent <= 0.0:
 		return
+	for origin in origins:
+		_give_birth(origin, enemies)
 	var frozen_now: Dictionary[String, Vector2] = {}
-	var alive: Dictionary[String, bool] = {}
 	for enemy in enemies:
-		alive[enemy.id] = true
 		if enemy.is_frozen:
 			frozen_now[enemy.id] = enemy.position
-	for enemy_id in _frozen_positions:
-		if not alive.has(enemy_id) and not _birth_kills.has(enemy_id):
-			_give_birth(_frozen_positions[enemy_id], enemies)
 	_frozen_positions = frozen_now
-	_birth_kills.clear()
 
 
 func _give_birth(origin: Vector2, enemies: Array[TargetCandidate]) -> void:

@@ -105,6 +105,12 @@ func get_extra_spirit_count() -> int:
 	return _extra_spirits.get_count()
 
 
+## Die Toten eines Bildes: Eingefroren Gestorbene gebären Lanzen der gebundenen Frostlanze.
+func note_deaths(deaths: Array[EnemyDeath]) -> void:
+	if _shots_view != null:
+		_shots_view.get_shots().lance_ground.note_deaths(deaths)
+
+
 ## Ein Bild, solange die Figur lebt: ausgelöste Würfe wirken, der Strahl brennt, die zusätzlichen
 ## Geister greifen an. Die Werte kommen aus den Endwerten (`character_stats`, Regel 9).
 func cast(

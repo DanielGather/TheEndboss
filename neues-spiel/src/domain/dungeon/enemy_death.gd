@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Wo er starb (Mitte seiner Hitbox).
 var position: Vector2
+## Seine Nummer als Text (wie `TargetCandidate.id`); leer, wo sie niemand braucht.
+var enemy_id: String = ""
 ## Seine Config (EXP, Drops, Farbe des Todes-Puffs).
 var enemy_def: EnemyDef
 ## Die Gegner, die der Tod abspaltet (Affix "Teilend"); leer bei einem normalen Gegner.
