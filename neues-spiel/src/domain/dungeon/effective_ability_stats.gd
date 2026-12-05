@@ -52,6 +52,8 @@ var pulse_talents: PulseTalents = PulseTalents.new()
 var lance_talents: FrostLanceTalents = FrostLanceTalents.new()
 ## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
 var beam_shape: BeamShape = BeamShape.new()
+## Die Sonderverhalten der Glutstrahl-Talente (nur im Dungeon); ohne Talent alle aus.
+var beam_talents: EmberBeamTalents = EmberBeamTalents.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern; ohne Rune nichts.
 var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Fallen-Runen an der Runenmine ändern; ohne Rune nichts.
@@ -151,6 +153,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.pulse_talents = pulse_talents
 	adapted.lance_talents = lance_talents
 	adapted.beam_shape = beam_shape
+	adapted.beam_talents = beam_talents
 	adapted.companion_shape = companion_shape
 	adapted.trap_shape = trap_shape
 	adapted.support_triggers = support_triggers

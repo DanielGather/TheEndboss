@@ -167,6 +167,7 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 		_ground_view = EmberPuddlesView.new()
 		_view.add_child(_ground_view)
 	if spell is EmberBeamStartSpell:
+		(spell as EmberBeamStartSpell).is_main = true
 		_beam_view = EmberBeamView.create(_content.abilities.ember_beam)
 		_view.add_child(_beam_view)
 	if spell is EmberSpiritsStartSpell:

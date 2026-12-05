@@ -124,6 +124,8 @@ var pulse_talents: PulseTalents = PulseTalents.new()
 var lance_talents: FrostLanceTalents = FrostLanceTalents.new()
 ## Was die Kanal-Runen am Glutstrahl ändern (Bündelung, Streulicht).
 var beam_shape: BeamShape = BeamShape.new()
+## Die Sonderverhalten der Glutstrahl-Talente; die Talent-Effekte tragen sich dort ein.
+var beam_talents: EmberBeamTalents = EmberBeamTalents.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).
 var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Fallen-Runen an der Runenmine ändern (Kettenzündung).
