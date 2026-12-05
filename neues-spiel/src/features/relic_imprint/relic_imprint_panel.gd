@@ -321,7 +321,10 @@ func _misfit_reason(relic_instance_id: String, relic: RelicDef) -> String:
 		return GameState.game_content.passive_tree.socket_only_small_text
 	if check.code != ErrorCodes.RELIC_IMPRINT_NO_SOCKET:
 		return ""
-	return _config().needs_sockets_format.format({"count": str(relic.socket_cost())})
+	var needs_format := CountText.pick(
+		relic.socket_cost(), _config().needs_sockets_one_format, _config().needs_sockets_format
+	)
+	return needs_format.format({"count": str(relic.socket_cost())})
 
 
 func _fill_detail() -> void:

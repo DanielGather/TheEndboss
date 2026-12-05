@@ -50,13 +50,16 @@ func show_info(
 	_show_tiers(config, skill_level, recipe_level)
 	_level_hint_label.text = config.info_level_hint.format({"levels": str(config.levels_to_max)})
 	_pity_label.visible = config.pity_enabled
+	var crafts_until_pity := QualityRoll.get_crafts_until_pity(config, pity_counter)
+	var pity_format := CountText.pick(
+		crafts_until_pity, config.info_pity_one_format, config.info_pity_format
+	)
 	_pity_label.text = (
-		config
-		. info_pity_format
+		pity_format
 		. format(
 			{
 				"quality": config.get_tier_def(ItemQuality.Tier.MASTERWORK).display_name,
-				"count": str(QualityRoll.get_crafts_until_pity(config, pity_counter)),
+				"count": str(crafts_until_pity),
 			}
 		)
 	)

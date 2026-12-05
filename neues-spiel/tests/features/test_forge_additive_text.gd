@@ -61,7 +61,7 @@ func test_glorious_essence_ends_with_refinement_and_socket_lines() -> void:
 		lines.slice(lines.size() - 3),
 		(
 			[
-				"Veredelung: 3 Wert(e) +20 %",
+				"Veredelung: 3 Werte +20 %",
 				"Extra-Sockel +2: Chance 25 %",
 				"Extra-Sockel +1: Chance 75 %",
 			]

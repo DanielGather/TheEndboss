@@ -27,7 +27,8 @@ func refresh() -> void:
 	if count == 0:
 		return
 	var visual := GameState.game_content.relics.visual
-	_label.text = visual.pending_format.format({"count": str(count)})
+	var pending_format := CountText.pick(count, visual.pending_one_format, visual.pending_format)
+	_label.text = pending_format.format({"count": str(count)})
 	_button.text = visual.pending_button_text
 
 

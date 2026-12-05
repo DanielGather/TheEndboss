@@ -355,9 +355,12 @@ func _on_destroy_button_pressed() -> void:
 	_confirm_destroy_label.text = ui_config.destroy_confirm_format % item.display_name
 	var relic_count := GameState.get_relics().get_sockets(selected_entry.instance_id).size()
 	if relic_count > 0:
-		_confirm_destroy_label.text += (
-			"\n" + ui_config.destroy_relics_warning_format.format({"count": str(relic_count)})
+		var warning_format := CountText.pick(
+			relic_count,
+			ui_config.destroy_relics_warning_one_format,
+			ui_config.destroy_relics_warning_format
 		)
+		_confirm_destroy_label.text += "\n" + warning_format.format({"count": str(relic_count)})
 	_hide_sale_confirmation()
 	_hide_salvage_confirmation()
 	_destroy_button.visible = false
@@ -405,7 +408,12 @@ func _on_salvage_button_pressed() -> void:
 		question_lines.append(salvage_ui_config.upgrade_not_refunded)
 	var relic_count := GameState.get_relics().get_sockets(ids[0]).size()
 	if relic_count > 0:
-		question_lines.append(salvage_ui_config.relics_lost_format.format({"count": relic_count}))
+		var lost_format := CountText.pick(
+			relic_count,
+			salvage_ui_config.relics_lost_one_format,
+			salvage_ui_config.relics_lost_format
+		)
+		question_lines.append(lost_format.format({"count": relic_count}))
 	_confirm_salvage_label.text = "\n".join(question_lines)
 	_hide_destroy_confirmation()
 	_hide_sale_confirmation()

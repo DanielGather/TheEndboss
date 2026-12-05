@@ -70,7 +70,15 @@ func test_the_pity_line_counts_down() -> void:
 
 	box.show_info(_game_content, 1, 1, 12)
 
-	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 18 Herstellung(en).")
+	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 18 Herstellungen.")
+
+
+func test_the_last_craft_before_the_pity_is_singular() -> void:
+	var box := _build_box()
+
+	box.show_info(_game_content, 1, 1, 29)
+
+	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 1 Herstellung.")
 
 
 func test_without_pity_there_is_no_pity_line() -> void:

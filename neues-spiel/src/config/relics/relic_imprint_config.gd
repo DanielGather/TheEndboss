@@ -48,6 +48,8 @@ extends Resource
 @export var choose_relic_text: String = "Wähle in der Mitte ein Relikt."
 ## Grund, warum ein Relikt nicht passt; Platzhalter `{count}` (nötige Sockel).
 @export var needs_sockets_format: String = "braucht {count} freie Sockel"
+## Derselbe Grund bei genau einem nötigen Sockel; Platzhalter `{count}`.
+@export var needs_sockets_one_format: String = "braucht {count} freien Sockel"
 ## Knopf Prägen, solange kein Relikt gewählt ist (ohne Kosten und XP).
 @export var imprint_button_text: String = "Prägen"
 ## Knopf Prägen; Platzhalter `{cost}` und `{xp}`.
@@ -142,6 +144,7 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht leer sein." % text_name)
 	var templates := {
 		"needs_sockets_format": ["count"],
+		"needs_sockets_one_format": ["count"],
 		"imprint_button_format": ["cost", "xp"],
 		"destroy_confirm_format": ["relic"],
 		"remint_hint_format": ["relic"],

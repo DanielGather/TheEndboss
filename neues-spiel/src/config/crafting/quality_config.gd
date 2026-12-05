@@ -93,7 +93,9 @@ extends Resource
 )
 ## Mitleids-Zeile (entfällt, wenn das Mitleid aus ist). Platzhalter: {quality} (Name der Stufe)
 ## und {count} (Herstellungen bis zur Garantie).
-@export var info_pity_format: String = "Garantiert {quality} in {count} Herstellung(en)."
+@export var info_pity_format: String = "Garantiert {quality} in {count} Herstellungen."
+## Dieselbe Zeile, wenn nur noch eine Herstellung fehlt; Platzhalter wie `info_pity_format`.
+@export var info_pity_one_format: String = "Garantiert {quality} in {count} Herstellung."
 ## Überschrift über der Liste der Kunstwerk-Effekte.
 @export var info_effects_heading: String = "Kunstwerk-Effekte"
 ## Name eines Effekts mit seiner Chance bei einer Ziehung; Platzhalter `{name}` und `{chance}`.
@@ -272,6 +274,7 @@ func _find_info_problems() -> Array[String]:
 		"info_effect_chance_format": [info_effect_chance_format, ["name", "chance"]],
 		"info_level_hint": [info_level_hint, ["levels"]],
 		"info_pity_format": [info_pity_format, ["quality", "count"]],
+		"info_pity_one_format": [info_pity_one_format, ["quality", "count"]],
 	}
 	for template_name in templates:
 		var template_parts: Array = templates[template_name]

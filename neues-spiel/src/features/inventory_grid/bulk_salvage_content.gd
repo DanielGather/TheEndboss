@@ -181,7 +181,10 @@ func _ask(question: String, candidate_ids: Array[String], asks_for_sale: bool) -
 	var question_lines: Array[String] = [question]
 	var valuable_count := _count_valuable(candidate_ids)
 	if valuable_count > 0:
-		question_lines.append(ui_config.bulk_valuable_format.format({"count": valuable_count}))
+		var valuable_format := CountText.pick(
+			valuable_count, ui_config.bulk_valuable_one_format, ui_config.bulk_valuable_format
+		)
+		question_lines.append(valuable_format.format({"count": valuable_count}))
 	_confirm_label.text = "\n".join(question_lines)
 	_confirm_button.text = (
 		sale_ui_config.confirm_button if asks_for_sale else ui_config.confirm_button

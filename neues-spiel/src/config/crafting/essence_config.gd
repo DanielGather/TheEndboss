@@ -66,10 +66,14 @@ extends Resource
 
 @export_group("Wirkung (Texte)")
 ## Wirkung einer Veredelung mit Chance; `{count}` Werte, `{percent}` Bonus in %, `{chance}` Chance.
+@export var effect_refine_format: String = "Veredelung: {count} Werte +{percent} %, Chance {chance}"
+## Dieselbe Wirkung für genau einen Wert; Platzhalter wie `effect_refine_format`.
 @export
-var effect_refine_format: String = "Veredelung: {count} Wert(e) +{percent} %, Chance {chance}"
+var effect_refine_one_format: String = "Veredelung: {count} Wert +{percent} %, Chance {chance}"
 ## Wirkung einer sicheren Veredelung (Chance 100 %); `{count}` Werte, `{percent}` Bonus in %.
-@export var effect_refine_sure_format: String = "Veredelung: {count} Wert(e) +{percent} %"
+@export var effect_refine_sure_format: String = "Veredelung: {count} Werte +{percent} %"
+## Dieselbe sichere Veredelung für genau einen Wert; Platzhalter wie `effect_refine_sure_format`.
+@export var effect_refine_sure_one_format: String = "Veredelung: {count} Wert +{percent} %"
 ## Wirkung der Extra-Sockel; `{count}` Sockel (+1 oder +2), `{chance}` Chance.
 @export var effect_socket_format: String = "Extra-Sockel +{count}: Chance {chance}"
 
@@ -98,7 +102,9 @@ func validate() -> Array[String]:
 		problems.append("tooltip_refined_format braucht %s und %d.")
 	if not tooltip_extra_sockets_format.contains("%d"):
 		problems.append("tooltip_extra_sockets_format braucht %d.")
-	for format_name: String in ["effect_refine_format", "effect_socket_format"]:
+	for format_name: String in [
+		"effect_refine_format", "effect_refine_one_format", "effect_socket_format"
+	]:
 		if not String(get(format_name)).contains("{chance}"):
 			problems.append("%s braucht {chance}." % format_name)
 	if info_heading.strip_edges().is_empty() or info_rules_lines.is_empty():

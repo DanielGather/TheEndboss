@@ -12,7 +12,9 @@ extends Resource
 ## Hinweis der Rückfrage, wenn das Stück verbessert ist.
 @export var upgrade_not_refunded: String = "Upgrade-Stufen werden nicht erstattet."
 ## Hinweis der Rückfrage, wenn das Stück geprägte Relikte trägt; Platzhalter `{count}`.
-@export var relics_lost_format: String = "Trägt {count} Relikt(e), die verloren gehen."
+@export var relics_lost_format: String = "Trägt {count} Relikte, die verloren gehen."
+## Derselbe Hinweis für genau ein Relikt; Platzhalter `{count}`.
+@export var relics_lost_one_format: String = "Trägt {count} Relikt, das verloren geht."
 ## Knopf der Rückfrage, der einschmilzt.
 @export var confirm_button: String = "Ja, einschmelzen"
 ## Knopf der Rückfrage, der das Stück behält.
@@ -50,16 +52,17 @@ var bulk_default_kinds: Array[ItemCategory.Kind] = [ItemCategory.Kind.GEAR, Item
 ## Hinweis, was nie dabei ist.
 @export var bulk_never_note: String = "Nie dabei: Stücke mit Relikt und das aktive Raster."
 ## Erste Zeile der Vorschau; Platzhalter `{count}` (Zahl der Stücke).
-@export var bulk_count_format: String = "{count} Stück(e) aus Lager und Taschen bringen:"
+@export var bulk_count_format: String = "{count} Stück aus Lager und Taschen bringen:"
 ## Vorschau, wenn kein Stück passt.
 @export var bulk_nothing: String = "Nichts zum Einschmelzen."
 ## Knopf, der nachfragt.
 @export var bulk_salvage_button: String = "Einschmelzen"
 ## Rückfrage; Platzhalter `{count}`.
-@export
-var bulk_confirm_format: String = "{count} Stück(e) wirklich einschmelzen? Das ist endgültig."
+@export var bulk_confirm_format: String = "{count} Stück wirklich einschmelzen? Das ist endgültig."
 ## Warnung der Rückfrage, wenn Meisterwerke oder Kunstwerke dabei sind; Platzhalter `{count}`.
-@export var bulk_valuable_format: String = "Darunter {count} Meisterwerk(e) oder Kunstwerk(e)!"
+@export var bulk_valuable_format: String = "Darunter {count} Meisterwerke oder Kunstwerke!"
+## Dieselbe Warnung für genau eins; Platzhalter `{count}`.
+@export var bulk_valuable_one_format: String = "Darunter {count} Meisterwerk oder Kunstwerk!"
 
 
 ## Der Name eines Berufs in der XP-Zeile.
@@ -94,12 +97,14 @@ func validate() -> Array[String]:
 	var templates: Dictionary[String, Array] = {
 		"confirm_format": [confirm_format, ["{name}"]],
 		"relics_lost_format": [relics_lost_format, ["{count}"]],
+		"relics_lost_one_format": [relics_lost_one_format, ["{count}"]],
 		"done_format": [done_format, ["{yield}"]],
 		"material_format": [material_format, ["{count}", "{name}"]],
 		"xp_format": [xp_format, ["{xp}", "{skill}"]],
 		"bulk_count_format": [bulk_count_format, ["{count}"]],
 		"bulk_confirm_format": [bulk_confirm_format, ["{count}"]],
 		"bulk_valuable_format": [bulk_valuable_format, ["{count}"]],
+		"bulk_valuable_one_format": [bulk_valuable_one_format, ["{count}"]],
 	}
 	for template_name in templates:
 		var template: String = templates[template_name][0]

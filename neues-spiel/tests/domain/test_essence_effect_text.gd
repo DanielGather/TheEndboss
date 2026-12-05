@@ -22,9 +22,7 @@ func test_the_small_essence_brings_nothing_beyond_quality() -> void:
 
 
 func test_the_medium_essence_refines_with_a_chance() -> void:
-	assert_eq(
-		_lines("essence_medium"), ["Veredelung: 1 Wert(e) +10 %, Chance 25 %"] as Array[String]
-	)
+	assert_eq(_lines("essence_medium"), ["Veredelung: 1 Wert +10 %, Chance 25 %"] as Array[String])
 
 
 func test_the_glorious_essence_names_both_socket_chances() -> void:
@@ -32,7 +30,7 @@ func test_the_glorious_essence_names_both_socket_chances() -> void:
 		_lines("essence_glorious"),
 		(
 			[
-				"Veredelung: 3 Wert(e) +20 %",
+				"Veredelung: 3 Werte +20 %",
 				"Extra-Sockel +2: Chance 25 %",
 				"Extra-Sockel +1: Chance 75 %",
 			]
