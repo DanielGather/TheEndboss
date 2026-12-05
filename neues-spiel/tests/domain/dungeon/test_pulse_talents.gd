@@ -297,9 +297,13 @@ func test_surf_in_a_crowd_hurts_each_enemy_once() -> void:
 	_apply(world, hits)
 
 	var largest_impact := _center_damage() * surf.damage_percent / 100.0
+	var impacted := 0
 	for index in enemies.size():
 		var extra := hp_before[index] - enemies[index].hp - hits[index].amount
 		assert_true(extra <= largest_impact + 0.01, "Gegner %d: %s" % [index, extra])
+		if extra > 0.01:
+			impacted += 1
+	assert_gt(impacted, 0, "in der Gruppe prallen Gegner aufeinander")
 
 
 func _thorns() -> ThornPulseEffect:

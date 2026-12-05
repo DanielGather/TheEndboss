@@ -8144,7 +8144,10 @@ ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
 
 **Von Claude Code entschieden:**
 - Schubwelle und Strudel zählen zusammen (Stoß 40 px nach außen minus Zug zur Mitte, der Zug höchstens der Abstand zur
-  Mitte); wer genau in der Mitte steht, wird nicht gestoßen; feste Gegner bleiben stehen (`push_by`).
+  Mitte); wer genau in der Mitte steht, wird nicht gestoßen; feste Gegner bleiben stehen (`push_by`). Strudel zieht
+  je Stufe 30/45/60/75/90/105 px: Mit Stufe 1 bleibt für entfernte Gegner ein Stoß von 10 px, ab Stufe 2 überwiegt
+  der Zug (Schubwelle schwächt ihn nur ab). Brandung wirkt trotzdem, weil auch gezogene Gegner bewegt werden. Bitte
+  prüfen, ob „der Stoß gewinnt“ besser wäre.
 - Brandung nutzt den Aufprall des Feuerballs: 30 % des stoßenden Treffers (vor den Faktoren des Gegners) für beide,
   jeder Gegner höchstens einmal je Sekunde, Lebensraub-Anteil 0,5 wie beim Aufprall, ohne Element (Entscheidung zu
   `EnemyImpact`). Es zählt jeder Gegner, den der Puls bewegt hat, mit Strudel also auch ein gezogener. Kills durch den
@@ -8161,7 +8164,8 @@ ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
   (mit allen Zuschlägen des Bildes und der Seelenernte), eigener Krit-Wurf ohne Blinkfeuer. Er kostet keine
   Abklingzeit und kein Aderlass, wird nicht von Instabil oder Zauberecho kopiert, und seine Treffer zählen nicht als
   Treffer für Auslöser (`is_minor_tick`: kein Krit-Auslöser, kein Widerhall, keine Meisterschaften, keine Stapel der
-  Kunstwerke). Schaden, Zustände, Stoß, Aufprall und Kills (auch für Tod-Auslöser) zählen wie bei jedem Puls; mit
+  Kunstwerke, kein Goldader-Krit). Wie die Nebentakte des Glutstrahls zählt er für Donnerschlag (Berufung) als
+  Treffer. Schaden, Zustände, Stoß, Aufprall und Kills (auch für Tod-Auslöser) zählen wie bei jedem Puls; mit
   Verweilen bleibt auch er als Boden liegen. Ohne Gegner im Kreis zeigt er nur den Ring (die Sperrzeit läuft trotzdem).
 - Mehrere gleiche Effekte (nur über Dev-Werkzeuge denkbar): der größte Wert gilt.
 - Talente zählen nicht zur Spielerstärke (Power-Faktoren 1). Bilder je Talent fehlen noch (Zeichen als Emoji), die
@@ -8189,3 +8193,13 @@ keine Pulsschlag-Talente).
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11528 Tests, 11522 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert,
 `dungeon_spellcaster.gd` 595/1000 Zeilen, `upgrade_strength_texts.gd` 958/1000.
+
+**Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):**
+- Leistung Brandung: Ein Puls stößt die ganze Gruppe, und `EnemyImpact._find_partner` baute je gestoßenem Gegner
+  `horde.get_targets()` neu. Gemessen (headless, Debug, mit einer danach gelöschten Hilfsdatei): 150 Gegner im Kreis,
+  ein `DungeonHitApplier.apply` 78 ms mit Brandung gegen 4,5 ms ohne. Jetzt läuft die Suche direkt über
+  `horde.get_enemies()` (dieselben Regeln: nicht sterbend, anvisierbar, ohne Sperre): 17 ms. Für realistische
+  Gruppen im Radius 150 (20 bis 40 Gegner) unkritisch; in Etappe 7 mit der Bildzeit noch einmal messen. Der Aufprall
+  des Feuerballs nutzt dieselbe Suche (Tests unverändert grün).
+- Test der dichten Gruppe prüft jetzt auch, dass überhaupt ein Aufprall geschieht.
+- Den Baum im Talente-Screen habe ich nicht als Bild angesehen (Hintergrund, Zeichen); Prüfpunkt 1 ist ungeprüft.

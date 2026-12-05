@@ -32,21 +32,26 @@ static func collide(
 
 
 ## Der Gegner, den der Stoß zuerst erreicht: unter denen, deren Kreis den Weg berührt, der nächste
-## am Start. Wer gerade keinen Aufprall nehmen kann, zählt nicht.
+## am Start. Wer gerade keinen Aufprall nehmen kann, stirbt oder nicht anvisierbar ist, zählt nicht.
+## Läuft direkt über die Gegner der Horde (ohne `get_targets`): Ein Puls mit Brandung stößt eine
+## ganze Gruppe auf einmal.
 static func _find_partner(pushed: DungeonEnemy, from: Vector2, horde: EnemyHorde) -> DungeonEnemy:
 	var partner: DungeonEnemy = null
 	var nearest := INF
-	for target in horde.get_targets():
-		var enemy_id := int(target.id)
-		var closest := Geometry2D.get_closest_point_to_segment(
-			target.position, from, pushed.position
-		)
-		var reach := pushed.get_hitbox_radius() + target.radius
-		if enemy_id == pushed.id or closest.distance_to(target.position) > reach:
+	var pushed_radius := pushed.get_hitbox_radius()
+	for enemy in horde.get_enemies():
+		if enemy == pushed or enemy.is_dying() or enemy.impact_cooldown_ms > 0.0:
 			continue
-		var enemy := horde.get_enemy(enemy_id)
-		var distance := from.distance_to(target.position)
-		if distance < nearest and enemy.impact_cooldown_ms <= 0.0:
+		var goblin := enemy as TreasureGoblinDungeonEnemy
+		if goblin != null and not goblin.is_targetable():
+			continue
+		var closest := Geometry2D.get_closest_point_to_segment(
+			enemy.position, from, pushed.position
+		)
+		if closest.distance_to(enemy.position) > pushed_radius + enemy.get_hitbox_radius():
+			continue
+		var distance := from.distance_to(enemy.position)
+		if distance < nearest:
 			nearest = distance
 			partner = enemy
 	return partner
