@@ -12,14 +12,54 @@ const FREE_SLOT: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 
 ## Die Wirkung dieser Rune auf dieser Stufe und dahinter ihr Preis, z. B. „+2 Geschosse im Fächer ·
-## Preis: −30 % Schaden“. `bonus` ist der Zusatzbonus einer verderbten Rune (`null` = keiner); mit
+## Preis: −30 % Schaden“. Die ersten Runen (Geschosse, Durchschlag, Explosion, Tempo, Schaden,
+## Abklingzeit) beschreibt die `RuneUiConfig`, alle anderen ihr Effekt selbst (`describe_strength`,
+## wie auf den Karten). `bonus` ist der Zusatzbonus einer verderbten Rune (`null` = keiner); mit
 ## Entfesselt steht die Wirkung ohne Abzüge da und statt des Preises, dass er entfällt.
 static func describe_level(
 	rune: SupportRuneDef, level: int, ui: RuneUiConfig, bonus: CorruptionBonusDef = null
 ) -> String:
 	var is_unleashed := bonus != null and bonus.removes_rune_price()
 	var effect := rune.get_effect(level)
-	var effects: Array[AbilityUpgradeEffect] = [effect.without_price() if is_unleashed else effect]
+	if is_unleashed:
+		effect = effect.without_price()
+	var parts: PackedStringArray = []
+	if _is_classic(effect):
+		parts = _describe_classic(effect, ui)
+	else:
+		parts.append(effect.describe_strength(UpgradeStrengthTexts.new()))
+	var price := describe_price(rune, level, ui)
+	if not price.is_empty() and is_unleashed:
+		parts.append(ui.waived_price_format.format({"bonus": bonus.display_name}))
+	elif not price.is_empty():
+		parts.append(ui.price_format.format({"price": price}))
+	return ui.part_separator.join(parts)
+
+
+## Hat der Effekt nur Teile, die `_describe_classic` kennt? Genau diese Klassen, keine Unterklassen
+## (Kalte Präzision ist ein Schadensbonus mit eigener Regel).
+static func _is_classic(effect: AbilityUpgradeEffect) -> bool:
+	var combined := effect as CombinedUpgradeEffect
+	if combined != null:
+		for part in combined.effects:
+			if not _is_classic(part):
+				return false
+		return true
+	var classic_scripts: Array[Script] = [
+		AdditionalProjectilesEffect,
+		DirectionalRingEffect,
+		PiercingEffect,
+		ExplosionOnImpactEffect,
+		ProjectileSpeedBonusEffect,
+		DamageBonusEffect,
+		CooldownReductionEffect,
+	]
+	return classic_scripts.has(effect.get_script())
+
+
+## Die Teile der Wirkung der ersten Runen aus ihrer Summe (Wortlaute aus der `RuneUiConfig`).
+static func _describe_classic(effect: AbilityUpgradeEffect, ui: RuneUiConfig) -> PackedStringArray:
+	var effects: Array[AbilityUpgradeEffect] = [effect]
 	var tally := AbilityEffectTally.from_effects(effects)
 	var parts: PackedStringArray = []
 	var fan_count := tally.extra_projectile_count
@@ -62,12 +102,7 @@ static func describe_level(
 				{"percent": format_number((1.0 - tally.cooldown_multiplier) * PERCENT)}
 			)
 		)
-	var price := describe_price(rune, level, ui)
-	if not price.is_empty() and is_unleashed:
-		parts.append(ui.waived_price_format.format({"bonus": bonus.display_name}))
-	elif not price.is_empty():
-		parts.append(ui.price_format.format({"price": price}))
-	return ui.part_separator.join(parts)
+	return parts
 
 
 ## Der Preis dieser Rune auf dieser Stufe (weniger Schaden, längere Abklingzeit); leer ohne Preis.
