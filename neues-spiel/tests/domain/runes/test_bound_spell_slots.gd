@@ -241,20 +241,34 @@ func test_changing_main_or_support_runes_keeps_bound_spell_and_trigger() -> void
 
 
 func test_a_corrupted_rune_fits_neither_new_slot() -> void:
-	var holdings := _holdings({})
-
-	var outcome := RuneSocketing.plan_insert_corrupted(
-		holdings,
-		StaffRunes.create_empty(),
-		CorruptedRunes.create_empty(),
-		NO_QUALITIES,
-		BOSS_STAFF,
-		"corrupted-0",
-		RuneSocketing.TRIGGER_SLOT,
-		_content
+	var save_data := SaveFixture.with_corrupted_piece(
+		SaveData.create_new(_content).with_holdings(_holdings({})), &"pierce", 1, _content
 	)
+	var store := save_data.meta_progression.corrupted_runes
+	var piece_id: String = store.runes.keys()[0]
 
-	assert_eq(outcome.code, ErrorCodes.RUNE_NOT_OWNED, "ohne Stück: wie bisher")
+	var codes: Array[String] = []
+	for slot_index: int in [RuneSocketing.BOUND_SLOT, RuneSocketing.TRIGGER_SLOT]:
+		codes.append(
+			(
+				RuneSocketing
+				. plan_insert_corrupted(
+					save_data.holdings,
+					StaffRunes.create_empty(),
+					store,
+					NO_QUALITIES,
+					BOSS_STAFF,
+					piece_id,
+					slot_index,
+					_content
+				)
+				. code
+			)
+		)
+
+	assert_eq(
+		codes, [ErrorCodes.RUNE_WRONG_KIND, ErrorCodes.RUNE_WRONG_TRIGGER_SLOT] as Array[String]
+	)
 
 
 func test_the_document_keeps_bound_spell_and_trigger() -> void:
@@ -355,5 +369,27 @@ func test_a_bound_skill_rune_counts_as_owned_for_the_grant_and_as_found() -> voi
 		FoundItems.get_hidden_rune_names(save_data, _content).has("Frostlanze"),
 		"eine gebundene Rune ist gefunden"
 	)
-	for owed in SkillRuneGrant.find_owed(save_data, _content):
-		assert_ne(owed.id, &"frost_lance")
+	var records := save_data.boss_records.duplicate()
+	records["soul_shepherd"] = BossRecord.create(1, 1, 60000, 1, "0.1.8", 1)
+	var reached := save_data.with_boss_records(records)
+	var owed_ids: Array[StringName] = []
+	for owed in SkillRuneGrant.find_owed(reached, _content):
+		owed_ids.append(owed.id)
+	assert_true(
+		SkillRuneGrant.is_source_reached(_content.runes.get_skill_rune(&"frost_lance"), reached)
+	)
+	assert_false(owed_ids.has(&"frost_lance"), "die gebundene Rune wird nicht nachgereicht")
+
+
+func test_a_trigger_rune_stack_may_be_thrown_away() -> void:
+	var holdings := _holdings({CRIT_TRIGGER: 2})
+	var stack_id := ""
+	for entry in holdings.get_all_entries():
+		if entry.item_id == CRIT_TRIGGER:
+			stack_id = entry.instance_id
+
+	var outcome := ItemDestruction.plan_item_destruction(
+		ItemUpgradeState.create(holdings, {} as Dictionary[String, int]), stack_id, _content
+	)
+
+	assert_true(outcome.is_ok, outcome.message)

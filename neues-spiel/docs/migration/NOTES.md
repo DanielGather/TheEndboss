@@ -7185,9 +7185,15 @@ Glutbersten, Pulsschlag gebunden; selbst angesehen), Ordner `C:\Users\gathe\AppD
 4. Im Kampf ändert sich noch nichts: Der gebundene Zauber wirkt erst ab Etappe 10/11.
 5. Ein alter Spielstand lädt ohne Verlust (alle Runen in den Stäben bleiben).
 
-**Gesamtlauf `check.ps1`:** 1261 Skripte, 11 171 Tests, 11 165 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+**Gesamtlauf `check.ps1`** (vor dem Nachtrag): 1261 Skripte, 11 171 Tests, 11 165 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
 `test_reference_builds.gd`). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die
 `.tres` aus dem Config-Commit; Regel 7).
+
+**Nachtrag (eigener Commit):** Tests für den echten Ladeweg (Schema-33-Dokument mit Boss-Stab, gebundenem Zauber,
+Auslöser und einem Stapel Auslöser-Runen durch JSON und `SaveData.from_dict` samt Inhaltsprüfung), einen Stapel
+Auslöser-Runen im Lager-Raster (`test_item_grid_board_trigger_runes.gd`), eine echte verderbte Rune gegen beide Plätze
+(`RUNE_WRONG_KIND`/`RUNE_WRONG_TRIGGER_SLOT`), das Nachreichen bei erreichter Quelle und das Wegwerfen eines
+Auslöser-Stapels. Alle grün (betroffene Testdateien einzeln), kein Code geändert.
 
 **Hinweise für die nächsten Etappen:** `StaffLoadout.build` sieht den gebundenen Zauber nicht; Etappe 10 braucht einen
 eigenen Aufbau für ihn (ohne Unterstützungs-Runen, A4). Für Etappe 11: Verschmelzen von Auslöser-Runen (`RuneMerge`
