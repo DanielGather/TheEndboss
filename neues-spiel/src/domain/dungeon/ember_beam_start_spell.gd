@@ -459,6 +459,7 @@ func _heal_by_beacon(delta_ms: float, has_hit: bool, talents: EmberBeamTalents) 
 ## Der Strahl hat kein Ziel mehr: Hitze der Nebenstrahlen, Kegel und gehaltenes Ziel vergessen.
 func _forget_target() -> void:
 	_side_heat.clear()
+	_cone_ids.clear()
 	_held_id = ""
 	_held_ms = 0.0
 	_has_beacon_hit = false
