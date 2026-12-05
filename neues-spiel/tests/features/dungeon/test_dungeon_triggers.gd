@@ -289,3 +289,74 @@ func test_the_world_fires_the_kill_trigger_when_the_fireball_kills() -> void:
 
 	assert_lt(frames, 300, "der Feuerball tötet, der Todes-Auslöser zündet (Sperrzeit läuft)")
 	assert_true(enemy.is_dying() or enemy.hp <= 0.0)
+
+
+## Ein Eisenstab mit dem Feuerball und `support_id` im ersten Platz (leer: keiner), ohne Wellen.
+func _world_with_support(support_id: StringName) -> DungeonWorld:
+	var staff := GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var supports: Dictionary[int, SocketedRune] = {}
+	if not support_id.is_empty():
+		supports[0] = SocketedRune.create(support_id, 1)
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_FIREBALL, supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	without_waves()
+	return build_world()
+
+
+## Wie viel Leben ein zäher Gegner beim ersten Treffer verliert (sicherer Krit, höchstens 300
+## Bilder).
+func _first_hit_loss(support_id: StringName) -> float:
+	var world := _world_with_support(support_id)
+	world._ability_character_stats.crit_chance = 1.0
+	var enemy := spawn_enemy(world, "skeleton_melee", world.get_player().position + Vector2(200, 0))
+	enemy.hp = 100000.0
+	var frames := 0
+	while enemy.hp >= 100000.0 and frames < 300:
+		world.run_frame(FRAME_S)
+		frames += 1
+	assert_lt(frames, 300, "der Feuerball trifft")
+	return 100000.0 - enemy.hp
+
+
+## In der echten Welt: Mit Widerhall verliert der Gegner beim ersten Krit 140 % statt 100 %
+## (derselbe Wurf, Stufe 1: 40 % mehr).
+func test_in_the_world_reverb_hits_the_target_again() -> void:
+	var plain := _first_hit_loss(&"")
+	var echoed := _first_hit_loss(&"reverb")
+
+	assert_almost_eq(echoed, plain * 1.4, plain * 0.01)
+
+
+## In der echten Welt: Der Feuerball tötet einen Gegner, die Nova tötet den daneben (Quelle
+## Todesfunke), bevor der nächste Feuerball ihn erreicht.
+func test_in_the_world_a_kill_sparks_a_nova_that_kills_the_neighbour() -> void:
+	var world := _world_with_support(&"death_spark")
+	var start := world.get_player().position + Vector2(200, 0)
+	var first := spawn_enemy(world, "skeleton_melee", start)
+	first.hp = 1.0
+	var neighbour := spawn_enemy(world, "skeleton_melee", start + Vector2(0, 50))
+	# Die Nova macht 50 % eines Treffers (ein neuer Charakter trifft mit etwa 1,15).
+	neighbour.hp = 0.1
+
+	var frames := 0
+	while (
+		(first.killed_by_ability_id.is_empty() or neighbour.killed_by_ability_id.is_empty())
+		and frames < 300
+	):
+		world.run_frame(FRAME_S)
+		frames += 1
+
+	# Beide laufen auf die Figur zu; welcher zuerst getroffen wird, ist offen.
+	assert_lt(frames, 300)
+	var sources: Array[StringName] = [first.killed_by_ability_id, neighbour.killed_by_ability_id]
+	sources.sort()
+	assert_eq(
+		sources, [AbilityHit.SOURCE_DEATH_SPARK, AbilityHit.SOURCE_FIREBALL] as Array[StringName]
+	)

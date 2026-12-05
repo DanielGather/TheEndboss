@@ -90,3 +90,26 @@ func test_a_bought_rune_lands_in_the_storage() -> void:
 	assert_true(outcome.is_ok, outcome.message)
 	assert_eq(game_state.save_data.holdings.count_of("rune_pierce_1"), 1)
 	assert_eq(game_state.get_gold_amount(), 380)
+
+
+# PRD Zauber, Auslöser, Runenwörter 5.3 (Etappe 11): Auslöser-Runen gibt es nur beim Händler; eine
+# gekaufte liegt danach im Lager (250 Gold).
+func test_a_bought_trigger_rune_lands_in_the_storage() -> void:
+	var save_data := character_with_inventory({})
+	start_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_economy(
+				save_data.meta_progression.economy.with_gold(500)
+			)
+		)
+	)
+	var trigger_offer: ShopOfferDef = null
+	for offer in game_content.shop_config.offers:
+		if offer.item_id == "rune_trigger_crit_1":
+			trigger_offer = offer
+
+	var outcome := game_state.buy_offer(trigger_offer)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_eq(game_state.save_data.holdings.count_of("rune_trigger_crit_1"), 1)
+	assert_eq(game_state.get_gold_amount(), 250)

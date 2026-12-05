@@ -168,6 +168,47 @@ func test_a_killed_add_sparks_a_nova_on_the_targets_around() -> void:
 	assert_signal_emit_count(arena._caster, "effect_hit_registered", 1, "die Nova trifft den Boss")
 
 
+## Echte Würfe über `PlayerSpellcaster.launch_at`: Der 6. Wurf zündet den Takt-Auslöser.
+func test_the_sixth_real_cast_fires_the_cadence_trigger() -> void:
+	var arena := _arena_with(&"trigger_cadence")
+	var center := target_of(arena).get_hitbox().center
+
+	for _cast in 5:
+		arena._caster.launch_at(center)
+	assert_eq(_pending_of(arena), 0, "fünf Würfe")
+	arena._caster.launch_at(center)
+
+	assert_eq(_pending_of(arena), 1, "der sechste")
+
+
+## Schaden an der echten Figur, ein echtes Bild: Der Schmerz-Auslöser zündet (Sperrzeit läuft).
+func test_damage_in_the_fight_fires_the_pain_trigger_in_the_next_frame() -> void:
+	var arena := _arena_with(&"trigger_pain")
+	var rune: TriggerRuneState = arena._caster._triggers._rune
+	run_frames(arena, 1, IDLE_AIM)
+	assert_eq(rune._lockout_left_ms, 0.0)
+
+	arena._vitals.take_damage(1.0)
+	run_frames(arena, 1, IDLE_AIM)
+
+	assert_gt(rune._lockout_left_ms, 0.0)
+
+
+## Echte Würfe: Der 10. Feuerball ist überladen (Stufe 1: 250 % Schaden), die übrigen nicht.
+func test_the_tenth_real_cast_is_overcharged() -> void:
+	use_base_stats({Stats.StatKey.CRIT_CHANCE: 0.0})
+	var arena := _arena_with(&"trigger_pain", AbilityHit.SOURCE_FIREBALL, &"overcharge")
+	var center := target_of(arena).get_hitbox().center
+	var damages: Array[float] = []
+
+	for _cast in 10:
+		arena._caster.launch_at(center)
+		damages.append(last_launch_damage(arena).damage)
+
+	assert_almost_eq(damages[8], damages[0], 0.0001)
+	assert_almost_eq(damages[9], damages[0] * 2.5, 0.0001)
+
+
 ## Ende zu Ende: Der Kettenblitz trifft das Übungsziel mit sicherem Krit, der Krit-Auslöser zündet
 ## den gebundenen Pulsschlag, der das Ziel neben der Figur trifft (im Boss-Kampf zu sehen).
 func test_in_the_fight_a_crit_of_the_main_spell_casts_the_bound_spell() -> void:

@@ -7314,6 +7314,10 @@ Pulsschlag). Kein Code geändert.
 - Blink-Auslöser: die zusätzlichen Würfe im Abstand von 150 ms (`blink_repeat_interval_ms`).
 - Kills durch Widerhall und Nova zählen nicht für die Kill-Zuordnung der Talente und lösen nichts aus.
 - Überladung beim Glutstrahl zählt je volle Sekunde Kanal (wie die Meisterschaften).
+- Schmerz zählt jeden Schaden über `PlayerVitals.take_damage` (Berührung, Boss-Angriffe, Mechaniken, auch auf die
+  Barriere); die Lebenskosten von Aderlass/Blutmagie (`pay_cast_cost`) lösen ihn nicht aus.
+- Boss-Kampf: Ein Kill ist ein vom Hauptzauber getroffenes Ziel außer dem Boss, das im nächsten Bild fehlt. Das gilt auch
+  für zerstörte Käfige, Siegel, Kristalle und Laternen (Risiko: vielleicht soll dort nur ein Diener zählen).
 
 **Erwartete Simulationswerte:** unverändert. Die drei neuen Runen zählen mit Faktor 1,0 (Gewicht 0) zur Spielerstärke,
 keine Referenzfigur hat einen gebundenen Zauber. Die zwei bekannten roten Tests in `test_reference_builds.gd` (Endgear
@@ -7330,11 +7334,18 @@ keine Referenzfigur hat einen gebundenen Zauber. Die zwei bekannten roten Tests 
 4. Enzyklopädie, „Stäbe und Runen“: Auslöser-Runen und die drei neuen Runen als „???“, bis man eine hatte.
 5. Infokasten einer Auslöser-Rune im Lager: alle drei Stufen, die eigene markiert.
 
-**Gesamtlauf `check.ps1`:** 1273 Skripte, 11 256 Tests; rot waren die zwei bekannten und 14 Zähl-Tests (neue Runen und
-Waren), die danach einzeln grün liefen (Runen-, Händler-, Item-Bild-, Dev-Werkzeug-Tests; alle Tests unter
-`tests/domain/runes`, `tests/config/runes`, `tests/features/runes`). gdformat und gdlint sauber. Der Logik-Commit allein ist
+**Gesamtlauf `check.ps1`:** 1273 Skripte, 11 256 Tests, 16 rot: die zwei bekannten und 14 Zähl-Tests (neue Runen und
+Waren). Diese sind danach nachgezogen und einzeln grün (Runen-, Händler-, Item-Bild-, Dev-Werkzeug-Tests; alle Tests unter
+`tests/domain/runes`, `tests/config/runes`, `tests/features/runes`); einen vollen grünen Lauf auf dem letzten Stand gibt
+es nicht (höchstens zwei `check.ps1`-Läufe). gdformat und gdlint sauber. Der Logik-Commit allein ist
 rot (die Tests brauchen die `.tres` aus dem Config-Commit; Regel 7).
 
 **Hinweise für Etappe 12:** Optik für Widerhall, Nova und Überladung fehlt noch (Zahlen sind zu sehen); Regeln-Fenster und
 Enzyklopädie-Abschnitte für die Auslöser und die drei Runen; die Fähigkeitsleiste kennt die Sperrzeit nicht
 (`TriggerRuneState._lockout_left_ms`).
+
+**Nachtrag (eigener Commit):** Tests über die echte Schleife: im Boss-Kampf Takt nach sechs echten Würfen
+(`PlayerSpellcaster.launch_at`), Schmerz nach Schaden an der Figur und einem echten Bild, Überladung des 10. Feuerballs
+(250 %); im Dungeon Widerhall am ersten Krit (140 % statt 100 % des Wurfs) und eine Nova, die den Nachbarn eines
+Feuerball-Kills tötet (Quelle `death_spark`); Kauf einer Auslöser-Rune beim Händler über `GameState.buy_offer`. Kein Code
+geändert. CHANGELOG auf eine Zeile gekürzt.
