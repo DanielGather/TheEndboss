@@ -53,6 +53,7 @@ func _ready() -> void:
 	_add_bag_buttons()
 	_add_relic_buttons()
 	_add_staff_and_rune_buttons()
+	_add_rune_word_buttons()
 	_add_corrupted_rune_row()
 
 
@@ -86,6 +87,33 @@ func _add_staff_and_rune_buttons() -> void:
 		trigger_button.theme_type_variation = &"SecondaryButton"
 		trigger_button.pressed.connect(_on_give_rune_pressed.bind(trigger_item))
 		_add_to_grid(trigger_button)
+
+
+## Zwei Knöpfe für die Runenwörter (PRD Zauber, Auslöser, Runenwörter 7): alle aufdecken (zeigt die
+## Seite „Runenwörter“ vollständig und den Entdeckungs-Effekt) oder alle vergessen (um das Entdecken
+## neu auszuprobieren).
+func _add_rune_word_buttons() -> void:
+	if GameState.game_content.runes == null or GameState.game_content.runes.words == null:
+		return
+	for reveal_all: bool in [true, false]:
+		var word_button := Button.new()
+		word_button.text = (
+			"[Runenwort] Alle aufdecken" if reveal_all else "[Runenwort] Alle vergessen"
+		)
+		word_button.theme_type_variation = &"SecondaryButton"
+		word_button.pressed.connect(_on_rune_words_pressed.bind(reveal_all))
+		_add_to_grid(word_button)
+
+
+func _on_rune_words_pressed(reveal_all: bool) -> void:
+	var outcome := GameState.set_debug_known_rune_words(reveal_all)
+	if outcome.is_ok:
+		_message_label.text = (
+			"Alle Runenwörter aufgedeckt." if reveal_all else "Alle Runenwörter vergessen."
+		)
+	else:
+		_message_label.text = outcome.message
+	_message_label.visible = true
 
 
 ## Eine Zeile für verderbte Runen (PRD Barriere/Schwarzglut/Verderben 7): Rune, Stufe (bis

@@ -18,6 +18,10 @@ var damage_roll: DamageRoll
 var is_repeat: bool
 ## Kommt der Blitz vom ersten Einschlag statt vom vorigen Glied (eine Gabel der Rune Gabelblitz)?
 var from_first: bool = false
+## Gehört der Einschlag zu einer Explosion (Runenwort Kugelblitz)? Dann ihr Umkreis (größer als 0)
+## und ihre Mitte; die Optik zeichnet dort eine Blitzkugel statt eines Glieds.
+var blast_radius_px: float = 0.0
+var blast_center: Vector2 = Vector2.ZERO
 
 
 static func create(

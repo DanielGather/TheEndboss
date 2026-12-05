@@ -66,6 +66,17 @@ extends Resource
 ## So lange leuchtet das Licht, in Millisekunden (größer als 0).
 @export var light_duration_ms: float = 130.0
 
+@export_group("Kugelblitz")
+## So lange wächst und verblasst die Blitzkugel des Runenworts Kugelblitz am Ende eines Zweigs, in
+## Millisekunden (größer als 0).
+@export var ball_blast_ms: float = 340.0
+## Breite ihres Rings in Einheiten (größer als 0).
+@export var ball_ring_width_px: float = 3.0
+## So viele Blitzarme zucken von der Mitte zum Ring (mindestens 0).
+@export var ball_arm_count: int = 7
+## Höchstens so viele Kugeln gleichzeitig (mindestens 1); weitere fallen weg.
+@export var max_ball_blasts: int = 12
+
 @export_group("Leistung und Ebene")
 ## Höchstens so viele Blitze gleichzeitig (mindestens 1); ein weiterer fällt weg. Sie kommen aus
 ## einem Pool und werden wiederverwendet.
@@ -92,6 +103,8 @@ func validate() -> Array[String]:
 		"strike_height_px",
 		"light_radius_px",
 		"light_duration_ms",
+		"ball_blast_ms",
+		"ball_ring_width_px",
 	]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_positive_problems(value_name, value))
@@ -109,6 +122,8 @@ func validate() -> Array[String]:
 			problems.append("%s muss über 0 und höchstens 1 sein (ist %s)." % [share_name, share])
 	if spark_count < 0:
 		problems.append("spark_count darf nicht negativ sein (ist %d)." % spark_count)
+	if ball_arm_count < 0 or max_ball_blasts < 1:
+		problems.append("ball_arm_count darf nicht negativ, max_ball_blasts nicht unter 1 sein.")
 	if max_bolts < 1:
 		problems.append("max_bolts muss mindestens 1 sein (ist %d)." % max_bolts)
 	return problems

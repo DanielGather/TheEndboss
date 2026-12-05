@@ -72,6 +72,7 @@ extends Resource
 	"Schwarzglut und Verderben",
 	"Berufungen",
 	"Zweitzauber und Auslöser",
+	"Runenwörter",
 ]
 
 @export_group("Fähigkeiten und Begriffe")

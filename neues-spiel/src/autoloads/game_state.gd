@@ -1211,6 +1211,29 @@ func read_rune_tablet() -> Outcome:
 	return read
 
 
+## Dev-Werkzeug (PRD Zauber, Auslöser, Runenwörter 7): Der Spieler kennt alle Runenwörter
+## (`reveal_all`) oder keins mehr. Neu bekannte meldet `rune_words_discovered` (mit dem
+## Entdeckungs-Effekt im Runen-Fenster). Wörter, die schon im Stab stehen, entdeckt erst die nächste
+## Änderung an den Runen wieder.
+func set_debug_known_rune_words(reveal_all: bool) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var known := PackedStringArray()
+	var new_word_ids: Array[StringName] = []
+	if reveal_all:
+		for word in game_content.runes.words.words:
+			known.append(String(word.id))
+			if not save_data.meta_progression.known_rune_word_ids.has(String(word.id)):
+				new_word_ids.append(word.id)
+	_commit(
+		save_data.with_meta_progression(save_data.meta_progression.with_known_rune_words(known))
+	)
+	if not new_word_ids.is_empty():
+		rune_words_discovered.emit(new_word_ids)
+	return Outcome.success()
+
+
 ## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn
 ## mindestens eins abgelegt wurde; sonst GRID_NO_SPACE.
 func place_pending_relics() -> Outcome:

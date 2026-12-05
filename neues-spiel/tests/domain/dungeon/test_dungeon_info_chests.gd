@@ -67,6 +67,8 @@ func test_the_gold_chest_contents() -> void:
 				"Startfunke – 1 Stück",
 				"Dazu mit 100 % ein Relikt: 70 % Selten, 30 % Legendär oder Verflucht",
 				"Mit 20 % liegen 100 Gold dabei.",
+				# PRD Zauber, Auslöser, Runenwörter 6.2, Etappe 15.
+				"Mit 5 % liegt eine Runentafel dabei, solange du ein Runenwort noch nicht kennst.",
 			]
 			as Array[String]
 		)

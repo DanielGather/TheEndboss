@@ -21,6 +21,8 @@ static func add_sections(
 		info.add_section(_build_material(encounter.material_loot, tier, content, texts))
 	if content.runes != null and content.runes.drops != null and content.runes.ui != null:
 		info.add_section(_build_rune(content.runes, tier))
+	if content.runes != null and content.runes.words != null:
+		info.add_section(_build_tablet(content.runes.words.tablet, encounter.boss_id, content))
 
 
 ## Die Rune, die jeder Boss mit etwas Glück zusätzlich gibt (PRD Stäbe/Runen/Passivbaum 5.8).
@@ -38,6 +40,21 @@ static func _build_rune(catalog: RuneCatalog, tier: int) -> InfoSection:
 		)
 	)
 	section.add(InfoLine.create(rune_text))
+	return section
+
+
+## Die Runentafel, die der erste Sieg über diesen Boss sicher gibt (PRD Zauber, Auslöser,
+## Runenwörter 6.2); ohne Zeile, wenn er keine gibt (`add_section` lässt leere Abschnitte weg).
+static func _build_tablet(
+	tablet: RuneTabletConfig, boss_id: String, content: GameContent
+) -> InfoSection:
+	if tablet == null:
+		return InfoSection.create("", InfoSection.Category.BOSS_LOOT)
+	var section := InfoSection.create(tablet.info_boss_heading, InfoSection.Category.BOSS_LOOT)
+	section.with_heading_color(tablet.accent_color)
+	if tablet.first_victory_boss_ids.has(boss_id):
+		var tablet_name := content.get_display_name(tablet.item_id)
+		section.add(InfoLine.create(tablet.info_boss_format.format({"name": tablet_name})))
 	return section
 
 

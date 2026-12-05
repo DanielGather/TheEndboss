@@ -25,6 +25,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.RUNES,
 	# Der gebundene Zauber eines Boss-Stabs und seine Auslöser wirken in diesem Lauf.
 	InfoSection.Category.TRIGGERS,
+	# Runenwörter im Stab wirken in diesem Lauf (unbekannte nur als „???“).
+	InfoSection.Category.RUNE_WORDS,
 	InfoSection.Category.TERMS,
 	InfoSection.Category.ENEMIES,
 	InfoSection.Category.ELITES,

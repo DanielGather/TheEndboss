@@ -9,14 +9,16 @@ extends RefCounted
 
 ## Der Inhalt für diesen Dungeon und diese Stufe. `full_stats` sind die Endwerte des Charakters mit
 ## Ausrüstung, `dungeon_stats` die im Dungeon (`DungeonStatCalc`), `ability_names` die Namen der
-## Fähigkeiten (aus `AbilityListUiConfig`).
+## Fähigkeiten (aus `AbilityListUiConfig`). `known_rune_word_ids` sind die Runenwörter, die der
+## Spieler kennt; die übrigen stehen auf ihrer Seite als „???“.
 static func build(
 	game_content: GameContent,
 	dungeon: DungeonDef,
 	tier: int,
 	full_stats: FinalStats,
 	dungeon_stats: FinalStats,
-	ability_list_ui: AbilityListUiConfig
+	ability_list_ui: AbilityListUiConfig,
+	known_rune_word_ids: PackedStringArray = PackedStringArray()
 ) -> DungeonInfoData:
 	var content := game_content.dungeon
 	var texts := content.info_ui
@@ -58,6 +60,8 @@ static func build(
 		data.add_section(corruption_section)
 	for trigger_section in TriggerInfoBuilder.build(game_content):
 		data.add_section(trigger_section)
+	for word_section in RuneWordInfoBuilder.build(game_content, known_rune_word_ids):
+		data.add_section(word_section)
 	for salvage_section in SalvageInfoBuilder.build(game_content):
 		data.add_section(salvage_section)
 	for essence_section in EssenceInfoBuilder.build(game_content):

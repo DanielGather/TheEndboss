@@ -77,6 +77,9 @@ enum Category {
 	## Unterstützungs-Runen (PRD Zauber, Auslöser, Runenwörter 7, `TriggerInfoBuilder`). Am Ende wie
 	## ELEMENTS.
 	TRIGGERS,
+	## Runenwörter: Regeln, Entdecken mit der Runentafel, je Wort Runenfolge und Stufen, unbekannte als
+	## „???“ (PRD Zauber, Auslöser, Runenwörter 6 und 7, `RuneWordInfoBuilder`). Am Ende wie ELEMENTS.
+	RUNE_WORDS,
 }
 
 ## Die Überschrift.

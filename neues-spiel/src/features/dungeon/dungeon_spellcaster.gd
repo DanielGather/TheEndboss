@@ -537,7 +537,7 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 		if hits.is_empty():
 			return
 		var muzzle := _player.get_muzzle_position()
-		_fx.show_strike(muzzle, muzzle, chain.get_last_links(), 0.0, strike.stats.element)
+		_fx.show_strike(muzzle, muzzle, chain.get_last_strike_impacts(), 0.0, strike.stats.element)
 		return
 	var pulse := (spell as PulseStartSpell).get_last_pulse()
 	_fx.show_strike(

@@ -72,8 +72,10 @@ var socket_colors: PackedColorArray = PackedColorArray()
 ## links (die Runenplätze eines Stabs, übereinander; bei einem gedrehten Stab nebeneinander)? So
 ## ragen sie auch bei einem ein Feld breiten Stab nicht über das Item hinaus.
 var socket_pips_along_shape: bool = false
-## Die Sockel, deren Punkt mit dem nächsten verbunden ist (1×2-Relikt).
+## Die Sockel, deren Punkt mit dem nächsten verbunden ist (1×2-Relikt, Runenwort am Stab).
 var socket_links: PackedInt32Array = PackedInt32Array()
+## Je Eintrag in `socket_links` die Farbe der Linie (Runenwort); leer = Farbe des Punkts.
+var socket_link_colors: PackedColorArray = PackedColorArray()
 ## Die Zeilen der Sockel im Infokasten, unter `extra_tooltip_lines`.
 var socket_lines: Array[String] = []
 ## Zeilen im Infokasten, die nur bei gehaltener Alt-Taste erscheinen (Relikte in den Sockeln).
@@ -391,7 +393,8 @@ func _draw_socket_pips(cell_edge: float) -> void:
 			SocketPips.get_rune_pip_radius(ui_config),
 			socket_colors,
 			socket_links,
-			ui_config
+			ui_config,
+			socket_link_colors
 		)
 		return
 	var pip_cell := _find_bottom_left_cell()

@@ -105,8 +105,10 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	# Dazu seit dem PRD Stäbe/Runen/Passivbaum die Seite „Stäbe und Runen“ und seit dem PRD Elemente
 	# und Zustände die Seite „Elemente und Zustände“, seit dem PRD Barriere/Schwarzglut/Verderben die
 	# Seite „Schwarzglut und Verderben“, seit dem PRD Berufungen die Seite „Berufungen“, seit dem PRD
-	# Zauber/Auslöser/Runenwörter (Etappe 12) die Seite „Zweitzauber und Auslöser“.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 15)
+	# Zauber/Auslöser/Runenwörter (Etappe 12) die Seite „Zweitzauber und Auslöser“, seit Etappe 15
+	# die Seite „Runenwörter“.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 16)
+	assert_has(data.get_categories(), InfoSection.Category.RUNE_WORDS)
 	assert_has(data.get_categories(), InfoSection.Category.TRIGGERS)
 	assert_has(data.get_categories(), InfoSection.Category.VOCATIONS)
 	assert_has(data.get_categories(), InfoSection.Category.CORRUPTION)

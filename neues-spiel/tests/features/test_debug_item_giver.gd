@@ -32,7 +32,7 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 	for button in _buttons(giver):
 		if button.text.begins_with("[Stab]") or button.text.begins_with("[Rune]"):
 			continue
-		if button.text.begins_with("[Auslöser]"):
+		if button.text.begins_with("[Auslöser]") or button.text.begins_with("[Runenwort]"):
 			continue
 		(relic_texts if button.text.begins_with("[Relikt]") else texts).append(button.text)
 	assert_eq(
@@ -329,3 +329,27 @@ func test_the_ring_item_of_the_artwork_buttons_comes_from_the_config() -> void:
 	config.artwork_ring_item_id = " "
 
 	assert_string_contains(" ".join(config.validate()), "artwork_ring_item_id")
+
+
+func _find_button(giver: DebugItemGiver, text: String) -> Button:
+	for button in _buttons(giver):
+		if button.text == text:
+			return button
+	return null
+
+
+# Neu (PRD Zauber, Auslöser, Runenwörter 7, Etappe 15): alle Runenwörter aufdecken und vergessen.
+func test_the_rune_word_buttons_reveal_and_forget_all_words() -> void:
+	start_game_with(SaveData.create_new(game_content))
+	var giver := _build_giver()
+	watch_signals(GameState)
+
+	_find_button(giver, "[Runenwort] Alle aufdecken").pressed.emit()
+
+	assert_eq(GameState.get_known_rune_word_ids().size(), game_content.runes.words.words.size())
+	assert_signal_emitted(GameState, "rune_words_discovered")
+	assert_eq(_message_text(giver), "Alle Runenwörter aufgedeckt.")
+
+	_find_button(giver, "[Runenwort] Alle vergessen").pressed.emit()
+
+	assert_eq(GameState.get_known_rune_word_ids().size(), 0)

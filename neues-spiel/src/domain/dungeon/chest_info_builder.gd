@@ -24,6 +24,8 @@ static func build(
 			_add_table(section, table, game_content, texts)
 		_add_relic_line(section, chest_tier, config.relics, game_content)
 		_add_gold_line(section, chest_tier, config.gold)
+		if chest_tier == ChestTier.Tier.GOLD:
+			_add_tablet_line(section, game_content)
 		sections.append(section)
 	return sections
 
@@ -58,6 +60,19 @@ static func _add_gold_line(
 		"gold": gold.gold_ui.format_gold(gold.gold_amount),
 	}
 	section.add(InfoLine.create(gold.info_format.format(values)))
+
+
+## „Mit 5 % liegt eine Runentafel dabei …“ (PRD Zauber, Auslöser, Runenwörter 6.2): nur Gold-Truhen.
+static func _add_tablet_line(section: InfoSection, game_content: GameContent) -> void:
+	var words := game_content.runes.words if game_content.runes != null else null
+	if words == null or words.tablet == null or words.tablet.gold_chest_chance <= 0.0:
+		return
+	var tablet := words.tablet
+	var values := {
+		"percent": UpgradeStrengthTexts.format_number(tablet.gold_chest_chance * 100.0),
+		"name": game_content.get_display_name(tablet.item_id),
+	}
+	section.add(InfoLine.create(tablet.info_chest_format.format(values)))
 
 
 ## Fallen in diesem Dungeon Truhen?

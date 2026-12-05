@@ -117,6 +117,8 @@ enum Id {
 	RUNE_MINE_LAID,
 	RUNE_MINE_ARMED,
 	RUNE_MINE_BLAST,
+	# Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.4, Etappe 15): ein Wort wird entdeckt
+	RUNE_WORD_DISCOVERED,
 }
 
 

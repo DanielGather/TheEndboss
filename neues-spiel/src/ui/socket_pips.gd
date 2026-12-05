@@ -168,18 +168,23 @@ static func draw(
 
 
 ## Zeichnet je Mitte einen Punkt mit diesem Radius: frei = Umriss, belegt = gefüllt in seiner Farbe.
+## `link_colors` (so viele wie `links`) färbt die Verbindungen, z. B. in der Farbe eines Runenworts
+## (PRD Zauber, Auslöser, Runenwörter 6.4); sonst in der Farbe des ersten Punkts.
 static func draw_at(
 	canvas: CanvasItem,
 	centers: PackedVector2Array,
 	radius: float,
 	colors: PackedColorArray,
 	links: PackedInt32Array,
-	ui_config: InventoryGridUiConfig
+	ui_config: InventoryGridUiConfig,
+	link_colors: PackedColorArray = PackedColorArray()
 ) -> void:
-	for link in links:
-		canvas.draw_line(
-			centers[link], centers[link + 1], colors[link], ui_config.socket_link_width_px
-		)
+	for link_index in links.size():
+		var link := links[link_index]
+		var color := colors[link]
+		if link_colors.size() == links.size():
+			color = link_colors[link_index]
+		canvas.draw_line(centers[link], centers[link + 1], color, ui_config.socket_link_width_px)
 	for index in colors.size():
 		var center := centers[index]
 		if colors[index].a > 0.0:

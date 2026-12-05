@@ -9,7 +9,7 @@ extends Resource
 ## Item-ID der Tafel; das Item selbst ist ein `StackableItemDef` in `GameContent.items`.
 @export var item_id: String = "rune_tablet"
 ## Akzentfarbe der Tafel (Regel 14): altes Messing, abgesetzt vom Rot der Schwarzglut und den Farben
-## der Runen. Genutzt erst von der Optik in Etappe 15 (Knopf, Entdeckungs-Effekt).
+## der Runen: Knopf „Runentafel lesen“, Überschrift in der Beute des Bosses.
 @export var accent_color: Color = Color(0.86, 0.68, 0.38)
 
 @export_group("Quellen")
@@ -38,6 +38,16 @@ var nothing_to_reveal_text: String = "Du kennst schon alle Runenwörter. Die Taf
 @export var granted_format: String = (
 	"Neu: {name}. Sie liegt in einer Tasche oder im Lager; " + "lies sie im Runen-Fenster."
 )
+## Zeile in den Infos der Gold-Truhen (Seite „Beute“); {percent} = Chance, {name} = Name der Tafel.
+@export var info_chest_format: String = (
+	"Mit {percent} % liegt eine {name} dabei, " + "solange du ein Runenwort noch nicht kennst."
+)
+## Überschrift in der Beute eines Bosses aus `first_victory_boss_ids` („i“ der Boss-Auswahl).
+@export var info_boss_heading: String = "Runentafel"
+## Zeile darunter; {name} = Name der Tafel.
+@export var info_boss_format: String = (
+	"Beim ersten Sieg sicher eine {name}. " + "Sie verrät ein Runenwort, das du noch nicht kennst."
+)
 ## Derselbe Hinweis, wenn kein Platz war; sie kommt beim nächsten Boss-Kampf oder Spielstart.
 @export var waiting_format: String = (
 	"{name} wartet: In Taschen und Lager ist kein Platz. Mach Platz, dann kommt sie nach dem "
@@ -65,6 +75,9 @@ func validate() -> Array[String]:
 		"nothing_to_reveal_text": PackedStringArray([]),
 		"granted_format": PackedStringArray(["name"]),
 		"waiting_format": PackedStringArray(["name"]),
+		"info_chest_format": PackedStringArray(["percent", "name"]),
+		"info_boss_heading": PackedStringArray([]),
+		"info_boss_format": PackedStringArray(["name"]),
 	}
 	for property_name in placeholders:
 		var template: String = get(property_name)

@@ -164,6 +164,31 @@ var tamed_bonus_hint_format: String = "Gebändigte Glut: Der Nachteil von „{bo
 @export var rune_word_line_format: String = "Runenwort: {name} (Stufe {level})"
 ## Hinweis im Runen-Fenster, wenn ein Wort zum ersten Mal im Stab entsteht; {name} = Name(n).
 @export var rune_word_discovered_format: String = "Neues Runenwort entdeckt: {name}!"
+## So lange steht der Hinweis nach dem Entdecken oder Lesen, in Sekunden (danach verschwindet er).
+@export var word_note_visible_s: float = 8.0
+## Der Hintergrund, gegen den Text in der Farbe eines Worts lesbar sein muss: die hellste Fläche der
+## Fenster im Theme (Regel 14).
+@export var text_background_color: Color = Color(0.14117648, 0.21960784, 0.18431373)
+## Mindestkontrast dieses Texts; reicht die Farbe des Worts nicht, wird sie aufgehellt.
+@export var min_text_contrast: float = 4.5
+## Breite der Linie, die die Plätze eines Worts verbindet, in Pixeln.
+@export var word_link_width_px: float = 3.0
+## Abstand des leuchtenden Rands um die Plätze eines Worts, in Pixeln.
+@export var word_link_halo_px: float = 3.0
+## Deckkraft des äußeren Scheins von Linie und Rand (0 bis 1); beim Entdecken stärker.
+@export_range(0.0, 1.0, 0.01) var word_link_glow_alpha: float = 0.3
+## So lange pulsiert der Schein eines neu entdeckten Worts, in Sekunden.
+@export var word_discovery_pulse_s: float = 1.4
+## Höchste Stärke des Pulses mit „Blitzen verringern“ (statt 1).
+@export_range(0.0, 1.0, 0.01) var word_discovery_reduced_pulse: float = 0.35
+## Funken des Entdeckungs-Effekts am Hinweis (ohne „Bewegung verringern“).
+@export var word_burst_amount: int = 36
+## Lebensdauer eines Funkens in Sekunden.
+@export var word_burst_lifetime_s: float = 0.9
+## Anfangstempo der Funken in Pixeln pro Sekunde (kleinstes und größtes).
+@export var word_burst_speed_px: Vector2 = Vector2(40.0, 110.0)
+## Ton beim Entdecken eines Worts.
+@export var word_discovered_sound: SoundEvent.Id = SoundEvent.Id.RUNE_WORD_DISCOVERED
 ## Hinweis nach dem ersten Sieg über den Boss einer Fertigkeits-Rune; {name} = Name der Rune.
 @export var skill_rune_granted_format: String = (
 	"Neue Fertigkeits-Rune: {name}. Sie liegt in einer Tasche oder im Lager; setz sie im "
@@ -467,6 +492,7 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("inactive_alpha", inactive_alpha, 0.0, 1.0)
 	)
+	problems.append_array(_find_word_look_problems())
 	if tag_names.size() != AbilityTag.Tag.size():
 		problems.append(
 			"tag_names braucht %d Namen (hat %d)." % [AbilityTag.Tag.size(), tag_names.size()]
@@ -479,6 +505,26 @@ func validate() -> Array[String]:
 				property_name, template, placeholders[property_name]
 			)
 		)
+	return problems
+
+
+## Die Werte der Optik der Runenwörter (Etappe 15).
+func _find_word_look_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var positives: Dictionary[String, float] = {
+		"word_note_visible_s": word_note_visible_s,
+		"min_text_contrast": min_text_contrast,
+		"word_link_width_px": word_link_width_px,
+		"word_discovery_pulse_s": word_discovery_pulse_s,
+		"word_burst_lifetime_s": word_burst_lifetime_s,
+	}
+	for property_name in positives:
+		if positives[property_name] <= 0.0:
+			problems.append("%s muss größer als 0 sein." % property_name)
+	if word_link_halo_px < 0.0 or word_burst_amount < 1:
+		problems.append("word_link_halo_px < 0 oder word_burst_amount < 1.")
+	if word_burst_speed_px.x < 0.0 or word_burst_speed_px.y < word_burst_speed_px.x:
+		problems.append("word_burst_speed_px: 0 ≤ kleinstes ≤ größtes.")
 	return problems
 
 

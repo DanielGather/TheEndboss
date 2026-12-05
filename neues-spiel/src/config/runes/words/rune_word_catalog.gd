@@ -13,6 +13,8 @@ extends Resource
 @export var words: Array[RuneWordDef] = []
 ## Die Runentafel, die ein unbekanntes Wort verrät, und woher sie kommt (PRD 6.2).
 @export var tablet: RuneTabletConfig
+## Die Texte der Seite „Runenwörter“ im Regeln-Fenster und in der Enzyklopädie (Etappe 15).
+@export var info: RuneWordInfoConfig
 
 
 ## Das Wort mit dieser Kennung, oder `null`.
@@ -36,6 +38,11 @@ func validate(runes: RuneCatalog) -> Array[String]:
 	else:
 		for tablet_problem in tablet.validate():
 			problems.append("tablet: %s" % tablet_problem)
+	if info == null:
+		problems.append("info fehlt.")
+	else:
+		for info_problem in info.validate():
+			problems.append("info: %s" % info_problem)
 	var seen_ids: Dictionary[StringName, bool] = {}
 	var seen_sequences: Dictionary[String, bool] = {}
 	for index in words.size():

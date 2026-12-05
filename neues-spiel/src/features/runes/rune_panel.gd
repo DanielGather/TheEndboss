@@ -23,11 +23,10 @@ var _support_slots: Array[RuneSlotButton] = []
 var _support_captions: Array[Label] = []
 ## Bindungs- und Auslöser-Platz (nur bei Boss-Stäben sichtbar; PRD Zauber, Auslöser, Runenwörter).
 var _bound_row: BoundSpellRow = null
-## Die Runenwörter des Stabs, der Hinweis beim Entdecken und der Knopf zum Lesen einer Runentafel
-## (PRD Zauber, Auslöser, Runenwörter 6.2; die eigene Optik folgt in Etappe 15).
-var _words_label: Label = null
-var _note_label: Label = null
-var _tablet_button: Button = null
+## Die Runenwörter des Stabs mit Linie und Entdeckungs-Effekt, der Hinweis und der Knopf zum Lesen
+## einer Runentafel (PRD Zauber, Auslöser, Runenwörter 6.2 und 6.4); steht unter dem Stab und ist
+## auch ohne Stab da (Knopf der Tafel).
+var _word_box: RuneWordBox = null
 
 @onready var _head_row: HBoxContainer = %HeadRow
 @onready var _no_staff_label: Label = %NoStaffLabel
@@ -52,8 +51,10 @@ func _ready() -> void:
 	_content.add_child(_bound_row)
 	_content.move_child(_bound_row, _slots_row.get_index() + 1)
 	_bound_row.slot_pressed.connect(_on_slot_pressed)
-	_build_rune_word_rows()
-	GameState.rune_words_discovered.connect(_on_rune_words_discovered)
+	_word_box = RuneWordBox.new()
+	add_child(_word_box)
+	move_child(_word_box, _content.get_index() + 1)
+	GameState.rune_words_discovered.connect(_word_box.announce)
 	_head_row.visible = not is_embedded
 	_encyclopedia_button.visible = not is_embedded
 	GameState.load_state_changed.connect(_on_load_state_changed)
@@ -78,10 +79,14 @@ func refresh() -> void:
 	_staff_name_label.visible = staff_entry != null and not is_embedded
 	if not GameState.has_game() or GameState.game_content.runes == null:
 		_no_staff_label.text = ""
+		_word_box.visible = false
 		return
+	_word_box.visible = true
 	var ui := GameState.game_content.runes.ui
 	_no_staff_label.text = ui.no_staff_text
+	_word_box.show_tablet_button()
 	if staff_entry == null:
+		_word_box.show_words(null, [] as Array[RuneSlotButton], _slots_row)
 		return
 	_show_texts(ui)
 	_show_staff(staff_entry, ui)
@@ -152,19 +157,9 @@ func get_slot_captions() -> Array[String]:
 	return captions
 
 
-## Die Zeilen der Runenwörter im Stab (leer, wenn keins steht).
-func get_rune_words_text() -> String:
-	return _words_label.text if _words_label.visible else ""
-
-
-## Der Hinweis nach dem Entdecken eines Worts oder dem Lesen einer Tafel.
-func get_note_text() -> String:
-	return _note_label.text if _note_label.visible else ""
-
-
-## Der Knopf „Runentafel lesen“ (nur sichtbar mit einer Tafel im Besitz).
-func get_tablet_button() -> Button:
-	return _tablet_button
+## Runenwörter, Hinweis und Knopf der Runentafel.
+func get_word_box() -> RuneWordBox:
+	return _word_box
 
 
 ## Das Fenster „Rune wählen“.
@@ -225,8 +220,7 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	if staff.has_bound_spell_slots:
 		_bound_row.show_pair(rune_set, game_content.runes, ui)
 	_keep_slots_in_one_row()
-	_show_rune_words(loadout, ui)
-	_show_tablet_button(ui)
+	_word_box.show_words(loadout, _support_slots, _slots_row)
 	_dps_label.visible = false
 	if loadout == null:
 		_summary_label.text = ui.no_skill_hint_text
@@ -320,82 +314,6 @@ func _rebuild_support_slots(
 			overridden_slots.get(slot_index, false),
 			guide_slots.get(slot_index, false)
 		)
-
-
-## Die Zeilen der Runenwörter, der Hinweis und der Knopf der Runentafel unter dem Satz des Stabs.
-func _build_rune_word_rows() -> void:
-	_words_label = Label.new()
-	_words_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_words_label.visible = false
-	_content.add_child(_words_label)
-	_note_label = Label.new()
-	_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_note_label.visible = false
-	_content.add_child(_note_label)
-	_tablet_button = Button.new()
-	_tablet_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_tablet_button.visible = false
-	_tablet_button.pressed.connect(_on_tablet_pressed)
-	_content.add_child(_tablet_button)
-
-
-## Je Runenwort im Stab eine Zeile mit Name und Stufe.
-func _show_rune_words(loadout: StaffLoadout, ui: RuneUiConfig) -> void:
-	var lines: PackedStringArray = []
-	if loadout != null:
-		for loadout_word in loadout.rune_words:
-			lines.append(
-				ui.rune_word_line_format.format(
-					{"name": loadout_word.word.display_name, "level": str(loadout_word.level)}
-				)
-			)
-	_words_label.text = "\n".join(lines)
-	_words_label.visible = not lines.is_empty()
-
-
-## Der Knopf der Runentafel, wenn eine in Taschen oder Lager liegt.
-func _show_tablet_button(ui: RuneUiConfig) -> void:
-	_tablet_button.custom_minimum_size.y = ui.list_row_height_px
-	var tablet := GameState.game_content.runes.words.tablet
-	var count := GameState.save_data.holdings.count_of(tablet.item_id) if tablet != null else 0
-	_tablet_button.visible = count > 0
-	if count <= 0:
-		return
-	_tablet_button.text = tablet.read_button_format.format({"count": str(count)})
-	_tablet_button.tooltip_text = tablet.read_button_tooltip
-
-
-func _on_rune_words_discovered(word_ids: Array[StringName]) -> void:
-	var words := GameState.game_content.runes.words
-	var names: PackedStringArray = []
-	for word_id in word_ids:
-		var word := words.get_word(word_id)
-		if word != null:
-			names.append(word.display_name)
-	if names.is_empty():
-		return
-	_show_note(
-		GameState.game_content.runes.ui.rune_word_discovered_format.format(
-			{"name": ", ".join(names)}
-		)
-	)
-
-
-func _on_tablet_pressed() -> void:
-	var read := GameState.read_rune_tablet()
-	var tablet := GameState.game_content.runes.words.tablet
-	if read.is_ok:
-		_show_note((read as RuneTabletRead).describe(GameState.game_content))
-	elif read.code == ErrorCodes.RUNE_TABLET_NOTHING_TO_REVEAL:
-		_show_note(tablet.nothing_to_reveal_text)
-	else:
-		_show_note(read.message)
-	refresh()
-
-
-func _show_note(text: String) -> void:
-	_note_label.text = text
-	_note_label.visible = not text.is_empty()
 
 
 ## Der Zusatzbonus der Rune in einem Platz (`null` = keine verderbte Rune oder ohne Bonus).

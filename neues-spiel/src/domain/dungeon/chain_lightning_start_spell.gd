@@ -11,6 +11,8 @@ var _config: ChainLightningConfig
 var _last_path: PackedVector2Array = PackedVector2Array()
 ## Die Glieder des letzten Wurfs (mit den Gabeln der Rune Gabelblitz), für die Anzeige.
 var _last_links: Array[SpellImpact] = []
+## Die Explosionen des Runenworts Kugelblitz im letzten Wurf (nur für die Optik).
+var _last_blasts: Array[SpellImpact] = []
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -53,6 +55,7 @@ func strike(
 ) -> Array[AbilityHit]:
 	_last_path = PackedVector2Array()
 	_last_links = []
+	_last_blasts = []
 	var first_index := _find_index(first_target_id, origin, enemies, stats.range_px)
 	if first_index < 0:
 		return [] as Array[AbilityHit]
@@ -86,6 +89,7 @@ func strike(
 		)
 		_last_path.append(link.position)
 	hits.append_array(RuneWordHits.ball_lightning_in_crowd(links, enemies, stats.rune_words))
+	_last_blasts = RuneWordHits.ball_lightning_marks(links, stats.rune_words)
 	return _attribute(hits, stats)
 
 
@@ -97,6 +101,18 @@ func get_last_path() -> PackedVector2Array:
 ## Die Glieder des letzten Wurfs (Einschläge an den Mitten, Gabeln mit `from_first`).
 func get_last_links() -> Array[SpellImpact]:
 	return _last_links
+
+
+## Die Explosionen des Kugelblitzes im letzten Wurf (Mitte und Umkreis), leer ohne das Wort.
+func get_last_blasts() -> Array[SpellImpact]:
+	return _last_blasts
+
+
+## Was die Optik vom letzten Wurf zeigt: die Glieder, dann die Explosionen.
+func get_last_strike_impacts() -> Array[SpellImpact]:
+	var impacts := _last_links.duplicate()
+	impacts.append_array(_last_blasts)
+	return impacts
 
 
 ## Der Index des Gegners mit dieser ID, sonst der des nächsten in Reichweite, sonst -1.

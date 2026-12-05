@@ -636,14 +636,18 @@ func _set_staff_runes(
 		return
 	var rune_set := GameState.get_staff_runes().get_set(grid_entry.instance_id)
 	var staff_rules := GameState.get_staff_rune_rules()
-	view.socket_colors = RuneTexts.build_pip_colors(
+	var pips := RuneWordPips.build(
 		staff,
 		quality_tier,
 		rune_set,
 		game_content,
 		grid_entry.instance_id,
-		StaffRuneRules.get_extra_slots(staff_rules)
+		GameState.get_corrupted_runes(),
+		staff_rules
 	)
+	view.socket_colors = pips.colors
+	view.socket_links = pips.links
+	view.socket_link_colors = pips.link_colors
 	view.socket_pips_along_shape = true
 	view.accent_tooltip_line = StaffTexts.describe_trait(staff, game_content.staff_config)
 	view.accent_tooltip_color = staff.accent_color

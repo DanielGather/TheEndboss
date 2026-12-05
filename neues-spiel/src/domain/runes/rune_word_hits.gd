@@ -43,12 +43,29 @@ static func ball_lightning_in_arena(
 			var reach := words.ball_radius_px + target.hitbox.radius
 			if center.distance_to(target.hitbox.center) > reach:
 				continue
-			blasts.append(
-				SpellImpact.create(
-					index, target.hitbox.center, DamageRoll.create(damage, false), true
-				)
+			var blast := SpellImpact.create(
+				index, target.hitbox.center, DamageRoll.create(damage, false), true
 			)
+			blast.blast_radius_px = words.ball_radius_px
+			blast.blast_center = center
+			blasts.append(blast)
 	return blasts
+
+
+## Kugelblitz im Dungeon für die Optik: je Zweig-Ende der Glieder `links` eine Marke mit Mitte und
+## Umkreis der Explosion (die Treffer selbst macht `ball_lightning_in_crowd`). Ohne das Wort keine.
+static func ball_lightning_marks(
+	links: Array[SpellImpact], words: RuneWordShape
+) -> Array[SpellImpact]:
+	var marks: Array[SpellImpact] = []
+	if words.ball_radius_px <= 0.0:
+		return marks
+	for link in _branch_ends(links):
+		var mark := SpellImpact.create(link.target_index, link.position, link.damage_roll, true)
+		mark.blast_radius_px = words.ball_radius_px
+		mark.blast_center = link.position
+		marks.append(mark)
+	return marks
 
 
 ## Gewitterzelle im Dungeon: der Blitz eines Gegners, der an `origin` starb (sein letzter Treffer
