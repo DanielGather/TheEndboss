@@ -31,9 +31,10 @@ static func build_all(
 			counter.step_count += 1
 			if points >= threshold.min_points * 2:
 				counter.reached_count += 1
-		counter.points_text = ui_config.sector_points_format.format(
-			{"points": format_half_points(points)}
+		var points_format := CountText.pick(
+			points / 2.0, ui_config.sector_points_one_format, ui_config.sector_points_format
 		)
+		counter.points_text = points_format.format({"points": format_half_points(points)})
 		var current: PassiveZoneThresholdDef = reached.get(zone_value, null)
 		if current != null:
 			counter.points_text += ui_config.sector_bonus_separator + describe(current, ui_config)

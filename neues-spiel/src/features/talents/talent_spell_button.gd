@@ -65,8 +65,12 @@ func show_entry(entry: TalentSpellEntry, is_selected: bool) -> void:
 		tooltip_text = _ui_config.unknown_spell_tooltip
 	else:
 		_name_label.text = entry.display_name
-		_kills_label.text = _ui_config.kills_format.format(
-			{"kills": GermanNumberFormat.format_whole_number(entry.progress.total_kills)}
+		var kills := entry.progress.total_kills
+		var kills_format := CountText.pick(
+			kills, _ui_config.kills_one_format, _ui_config.kills_format
+		)
+		_kills_label.text = kills_format.format(
+			{"kills": GermanNumberFormat.format_whole_number(kills)}
 		)
 		_rank_label.text = _describe_next_rank(entry)
 		tooltip_text = "%s\n%s · %s" % [entry.display_name, _kills_label.text, _rank_label.text]

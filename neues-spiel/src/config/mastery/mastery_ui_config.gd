@@ -8,8 +8,12 @@ extends Resource
 @export var tree_title_format: String = "{name}-Talente"
 ## Die Kills der Fähigkeit; Platzhalter `{kills}` (mit Tausenderpunkt).
 @export var kills_format: String = "{kills} Kills"
+## Dieselbe Zeile bei genau einem Kill; Platzhalter `{kills}`.
+@export var kills_one_format: String = "{kills} Kill"
 ## Weg zum nächsten Rang; Platzhalter `{remaining}` (fehlende Kills) und `{rank}` (Nummer).
 @export var next_rank_format: String = "Noch {remaining} Kills bis Rang {rank}"
+## Derselbe Weg, wenn nur noch ein Kill fehlt; Platzhalter wie `next_rank_format`.
+@export var next_rank_one_format: String = "Noch {remaining} Kill bis Rang {rank}"
 ## Text, wenn alle Ränge frei sind.
 @export var all_ranks_text: String = "Alle Ränge freigeschaltet"
 ## Beschriftung eines Rangs; Platzhalter `{rank}`.
@@ -212,7 +216,9 @@ func validate() -> Array[String]:
 	var templates: Dictionary[String, PackedStringArray] = {
 		"tree_title_format": PackedStringArray(["name"]),
 		"kills_format": PackedStringArray(["kills"]),
+		"kills_one_format": PackedStringArray(["kills"]),
 		"next_rank_format": PackedStringArray(["remaining", "rank"]),
+		"next_rank_one_format": PackedStringArray(["remaining", "rank"]),
 		"rank_label_format": PackedStringArray(["rank"]),
 		"locked_format": PackedStringArray(["kills"]),
 		"all_ranks_text": PackedStringArray(),

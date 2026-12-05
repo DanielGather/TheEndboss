@@ -157,6 +157,20 @@ func test_every_big_node_of_the_passive_tree_is_listed() -> void:
 			_assert_any_contains(InfoSection.Category.PASSIVE_NODES, node.description)
 
 
+# Wunsch von Daniel, 05.12.2026: „jedes Level 1 Punkt“, aber „2 Punkte“.
+func test_the_level_rule_names_its_points_in_the_right_number() -> void:
+	var content := _content.duplicate() as GameContent
+	content.passive_tree = _content.passive_tree.duplicate() as PassiveTreeConfig
+	for points: int in [1, 2]:
+		content.passive_tree.points_per_level = points
+		var texts: Array[String] = []
+		for section in EncyclopediaInfoBuilder.build(content, _texts, {}):
+			for line in section.lines:
+				texts.append(line.text)
+		var expected := "jedes Level 1 Punkt für" if points == 1 else "jedes Level 2 Punkte für"
+		assert_string_contains("\n".join(texts), expected)
+
+
 func test_the_small_nodes_of_a_cluster_list_every_variant() -> void:
 	# Neu (PRD Stäbe/Runen/Passivbaum 7.4): Kleine Knoten wechseln sich ab und geben auch Effekte.
 	_assert_any_contains(

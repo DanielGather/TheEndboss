@@ -67,6 +67,15 @@ func test_the_tree_grows_from_the_top_down() -> void:
 			previous_y = button.position.y
 
 
+# Wunsch von Daniel, 05.12.2026: ein Kill, aber zwei Kills.
+func test_one_kill_is_singular() -> void:
+	start_game_with(_with_fireball(1))
+	assert_eq(_text(_build_screen(), "KillsLabel"), "1 Kill")
+
+	start_game_with(_with_fireball(199))
+	assert_eq(_text(_build_screen(), "NextRankLabel"), "Noch 1 Kill bis Rang 1")
+
+
 func test_after_the_last_rank_the_header_says_so() -> void:
 	start_game_with(_with_fireball(1234567))
 	var screen := _build_screen()

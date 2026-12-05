@@ -173,17 +173,15 @@ func _show_header(tree: AbilityMasteryTreeDef, progress: AbilityMasteryProgress)
 	_backdrop.material = tree.glyph_layout.background_material
 	_backdrop.visible = _backdrop.material != null
 	_tree_title_label.text = ui_config.tree_title_format.format({"name": tree.display_name})
-	_kills_label.text = ui_config.kills_format.format(
-		{"kills": GermanNumberFormat.format_whole_number(progress.total_kills)}
-	)
+	_kills_label.text = _kills_text(progress.total_kills)
 	_next_rank_bar.value = MasteryCalc.get_fraction_to_next_rank(progress, tree)
 	var remaining := MasteryCalc.kills_to_next_rank(progress, tree)
 	if remaining <= 0:
 		_next_rank_label.text = ui_config.all_ranks_text
 		return
 	_next_rank_label.text = (
-		ui_config
-		. next_rank_format
+		CountText
+		. pick(remaining, ui_config.next_rank_one_format, ui_config.next_rank_format)
 		. format(
 			{
 				"remaining": GermanNumberFormat.format_whole_number(remaining),
@@ -368,10 +366,16 @@ func _show_pending_tree(entry: TalentSpellEntry) -> void:
 	if entry == null:
 		return
 	_tree_title_label.text = ui_config.tree_title_format.format({"name": entry.display_name})
-	_kills_label.text = ui_config.kills_format.format(
-		{"kills": GermanNumberFormat.format_whole_number(entry.progress.total_kills)}
-	)
+	_kills_label.text = _kills_text(entry.progress.total_kills)
 	_next_rank_label.text = ui_config.pending_tree_format.format({"name": entry.display_name})
+
+
+## Die Kills der Fähigkeit in der Zeile über dem Fortschritt („1 Kill“, „1.234 Kills“).
+func _kills_text(total_kills: int) -> String:
+	var kills_format := CountText.pick(
+		total_kills, ui_config.kills_one_format, ui_config.kills_format
+	)
+	return kills_format.format({"kills": GermanNumberFormat.format_whole_number(total_kills)})
 
 
 ## Die Vorschau der Formen steht im Infokasten über der Beschreibung des Talents (ohne Config

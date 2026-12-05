@@ -123,6 +123,8 @@ extends Resource
 ## Erste Zeile des Zählers je Sektor am Außenrand (PRD 5.5). Platzhalter: {points} (halbe Punkte
 ## als „12,5“).
 @export var sector_points_format: String = "{points} Punkte"
+## Dieselbe Zeile bei genau einem Punkt. Platzhalter: {points}.
+@export var sector_points_one_format: String = "{points} Punkt"
 ## Zwischen den Punkten und dem Bonus der erreichten Schwelle.
 @export var sector_bonus_separator: String = " · "
 ## Zweite Zeile: die nächste Schwelle. Platzhalter: {min} = Punkte, {bonus} = was sie gibt.
@@ -329,6 +331,7 @@ func validate() -> Array[String]:
 		"specialization_dormant_format": PackedStringArray(["name"]),
 		"specialization_notable_format": PackedStringArray(["theme"]),
 		"sector_points_format": PackedStringArray(["points"]),
+		"sector_points_one_format": PackedStringArray(["points"]),
 		"sector_next_format": PackedStringArray(["min", "bonus"]),
 		"threshold_preview_format": PackedStringArray(["zone", "min", "bonus"]),
 	}

@@ -252,3 +252,19 @@ func test_the_sector_counter_names_points_reached_bonus_and_the_next_step() -> v
 	assert_eq(agility.reached_count, 0)
 	assert_string_contains(agility.points_text, "0,5")
 	assert_string_contains(agility.next_text, "10")
+
+
+# Wunsch von Daniel, 05.12.2026: „1 Punkt“, aber „0,5 Punkte“.
+func test_the_sector_counter_says_one_point_in_the_singular() -> void:
+	var ui_config := PassiveTreeUiConfig.new()
+	var whole := PassiveNode.create("w", PassiveNode.Kind.SMALL, "", Vector2.ZERO, null)
+	whole.zone = PassiveZone.Zone.DESTRUCTION
+	var mixed := PassiveNode.create("m", PassiveNode.Kind.SMALL, "", Vector2.ZERO, null)
+	mixed.zone = PassiveZone.Zone.AGILITY_RESILIENCE
+	var nodes: Array[PassiveNode] = [whole, mixed]
+
+	var counters := PassiveSectorCounter.build_all(game_content.passive_tree, nodes, ui_config)
+
+	assert_string_starts_with(counters[PassiveZone.Zone.DESTRUCTION].points_text, "1 Punkt")
+	assert_false(counters[PassiveZone.Zone.DESTRUCTION].points_text.begins_with("1 Punkte"))
+	assert_string_starts_with(counters[PassiveZone.Zone.AGILITY].points_text, "0,5 Punkte")
