@@ -56,6 +56,38 @@ func applies_to_tags(_ability_tags: int) -> bool:
 	return true
 
 
+## Nur für die Anzeige „wirkt nicht mit …“ (`SpellFit`): die Tags, ohne die der Effekt nichts
+## bewirkt, obwohl `applies_to_tags` ihn zulässt (Geschoss-Eigenschaften brauchen Projektil). 0 =
+## keine.
+func get_needed_tags() -> int:
+	return 0
+
+
+## Nur für die Anzeige `SpellFit`: Ist der Effekt ein Preis (ein Abzug) statt eines Bonus?
+func is_price() -> bool:
+	return false
+
+
+## Dieser Effekt ohne seine Abzüge an Schaden, Abklingzeit, Radius und Tempo (Zusatzbonus
+## Entfesselt einer verderbten Rune). Die Basis hat keine und gibt sich selbst zurück; ein Effekt
+## mit Abzug gibt eine Kopie zurück, nie sich selbst verändert (er stammt aus einer `.tres`).
+func without_price() -> AbilityUpgradeEffect:
+	return self
+
+
+## Zählt dieser Effekt mehrfach, wenn er mehrfach wirkt (Zusatzboni Glaskern und Gefräßig)? Die
+## Basis ja; Effekte, bei denen „mehrere nicht doppelt zählen“, sagen nein – dann zahlt die Rune
+## ihren Preis auch nur einmal.
+func stacks_with_copies() -> bool:
+	return true
+
+
+## Das Element, das die Fähigkeit haben muss, damit der Effekt wirkt (PRD Elemente und Zustände
+## 6.2: Brand und Lauffeuer verstärken nur Feuer); `NONE` = wirkt bei jedem Element.
+func get_required_element() -> Element.Kind:
+	return Element.Kind.NONE
+
+
 ## Die Art des Effekts für die Auswahl: Verbesserung, außer ein Effekt sagt etwas anderes.
 func get_kind() -> UpgradeKind.Kind:
 	return UpgradeKind.Kind.IMPROVEMENT

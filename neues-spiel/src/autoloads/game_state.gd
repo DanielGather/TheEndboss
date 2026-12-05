@@ -60,6 +60,9 @@ signal dungeon_progress_changed
 signal mastery_changed
 ## Level oder Passivbaum haben sich geändert (Gesamt-Kills oder vergebene Knoten).
 signal meta_progression_changed
+## Runenwörter wurden entdeckt: zum ersten Mal in einem Stab gebildet oder von einer Runentafel
+## verraten (PRD Zauber, Auslöser, Runenwörter 6.2). `word_ids` nennt nur die neuen.
+signal rune_words_discovered(word_ids: Array[StringName])
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
@@ -95,6 +98,11 @@ var events: Array[GameEvent] = []
 var quality_rng := RandomNumberGenerator.new()
 ## Zufall der Würfe gefundener Relikte (PRD_Sockel_Praegen 4.2); Tests setzen einen festen Seed.
 var relic_rng := RandomNumberGenerator.new()
+## Zufall des Verderbens einer Rune (PRD Barriere/Schwarzglut/Verderben 6.2); Tests setzen einen
+## festen Seed.
+var corruption_rng := RandomNumberGenerator.new()
+## Zufall der Runentafel, welches unbekannte Wort sie verrät; Tests setzen einen festen Seed.
+var tablet_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
 ## Dev: die nächste Qualität erzwingen (siehe `debug_force_next_quality`).
@@ -143,6 +151,8 @@ func load_game() -> void:
 	if outcome.is_ok:
 		_adopt((outcome as LoadedSave).save_data)
 		_release_unfit_relics()
+		grant_owed_skill_runes()
+		grant_owed_rune_tablets()
 		return
 
 	save_data = null
@@ -191,6 +201,15 @@ func get_final_stats() -> FinalStats:
 	if save_data == null:
 		return CharacterStats.compute_final_stats([], {}, game_content)
 	return _compute_final_stats(_compute_meta_bonus(), _compute_percent_bonus())
+
+
+## Die Endwerte für die gemessene Stärke (PRD Berufungen und Passivbaum 5.7): wie
+## `get_final_stats`, aber ohne die Berufung. Stärke-Anzeigen und Einschätzungen lesen diese, bis
+## das Budget die Berufung einrechnet.
+func get_measured_final_stats() -> FinalStats:
+	if save_data == null:
+		return CharacterStats.compute_final_stats([], {}, game_content)
+	return _compute_final_stats(_compute_meta_bonus(false), _compute_percent_bonus(false))
 
 
 ## Die Endwerte mit diesen Boni des Passivbaums (flach und in Prozent).
@@ -476,11 +495,13 @@ func check_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 ## `debug-<n>`). Nur der Debug-Item-Geber ruft das, und der gibt es nur im Debug-Build. Ein volles
 ## Lager ändert nichts (GRID_NO_SPACE). Mit einer Qualität über Normal steht sie samt Effekt
 ## (`artwork_effect_id`, nur bei Kunstwerk) an der Instanz; eine unbekannte Effekt-ID ändert nichts
-## (SAVE_INVALID_ARTWORK_EFFECT).
+## (SAVE_INVALID_ARTWORK_EFFECT). Ein Rahmen bekommt mit `frame_type_id` diesen Typ statt des festen
+## Wurfs (z. B. „Schutz“ für die Barriere, PRD Barriere/Schwarzglut/Verderben 7).
 func add_debug_equipment_to_storage(
 	item_id: String,
 	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
-	artwork_effect_id: String = ""
+	artwork_effect_id: String = "",
+	frame_type_id: String = ""
 ) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -504,13 +525,22 @@ func add_debug_equipment_to_storage(
 	)
 	if not addition.is_ok:
 		return addition
-	_commit(
-		save_data.with_holdings((addition as HoldingsAddition).holdings).with_quality_data(
+	var updated := (
+		save_data
+		. with_holdings((addition as HoldingsAddition).holdings)
+		. with_quality_data(
 			_with_debug_quality(save_data.item_qualities, instance_id, quality),
 			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id),
 			save_data.quality_pity
 		)
 	)
+	if not frame_type_id.is_empty():
+		var frame_types := updated.meta_progression.frame_types.duplicate()
+		frame_types[instance_id] = frame_type_id
+		updated = updated.with_meta_progression(
+			updated.meta_progression.with_frame_types(frame_types)
+		)
+	_commit(updated)
 	return Outcome.success()
 
 
@@ -634,6 +664,7 @@ func destroy_item(instance_id: String) -> Outcome:
 					. with_relics(relics)
 					. without_refinements_of([instance_id])
 					. with_economy(save_data.meta_progression.economy.without_bag(instance_id))
+					. with_corrupted_runes(get_corrupted_runes().without_rune(instance_id))
 				)
 			)
 		)
@@ -831,7 +862,8 @@ func add_debug_runes(rune_item_id: String, quantity: int) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	if not game_content.get_item(rune_item_id) is RuneItemDef:
+	var rune_item := game_content.get_item(rune_item_id)
+	if not (rune_item is RuneItemDef or rune_item is TriggerRuneItemDef):
 		return Outcome.failure(ErrorCodes.GRID_UNKNOWN_ITEM, "Das ist keine Rune.")
 	var insertion := save_data.holdings.with_material_added(rune_item_id, quantity, game_content)
 	if insertion.leftover_count > 0:
@@ -845,7 +877,9 @@ func check_rune_merge(rune_item_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	return RuneMerge.plan_merge(save_data.holdings, rune_item_id, game_content)
+	return RuneMerge.plan_merge(
+		save_data.holdings, rune_item_id, game_content, get_staff_rune_rules().free_merge
+	)
 
 
 ## Verschmilzt einmal gleiche Runen zu einer der nächsten Stufe; kostet Barren und gibt
@@ -870,6 +904,117 @@ func merge_runes(rune_item_id: String) -> Outcome:
 	return plan
 
 
+## Ob sich diese Rune (Item-ID) zu Schwarzglut zerlegen lässt (`RuneDismantle.plan_dismantle`).
+func check_rune_dismantle(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneDismantle.plan_dismantle(save_data.holdings, rune_item_id, game_content)
+
+
+## Zerlegt eine Unterstützungs-Rune ab Stufe 3 aus dem Besitz zu Schwarzglut (PRD
+## Barriere/Schwarzglut/Verderben 5.1). Erfolg: der `RuneDismantlePlan`.
+func dismantle_rune(rune_item_id: String) -> Outcome:
+	var plan := check_rune_dismantle(rune_item_id)
+	if not plan.is_ok:
+		return plan
+	_replace_save_data(save_data.with_holdings((plan as RuneDismantlePlan).holdings_after))
+	_request_save()
+	return plan
+
+
+## Ob sich diese verderbte Rune (Instanz-ID im Besitz) zu Schwarzglut zerlegen lässt
+## (`RuneDismantle.plan_dismantle_corrupted`).
+func check_corrupted_rune_dismantle(rune_instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneDismantle.plan_dismantle_corrupted(
+		save_data.holdings, get_corrupted_runes(), rune_instance_id, game_content
+	)
+
+
+## Zerlegt eine verderbte Rune aus dem Besitz zu Schwarzglut; ihre Daten verschwinden mit ihr (PRD
+## Barriere/Schwarzglut/Verderben 5.1, 6.6). Erfolg: der `RuneDismantlePlan`.
+func dismantle_corrupted_rune(rune_instance_id: String) -> Outcome:
+	var plan := check_corrupted_rune_dismantle(rune_instance_id)
+	if not plan.is_ok:
+		return plan
+	var dismantle_plan := plan as RuneDismantlePlan
+	_replace_save_data(
+		save_data.with_holdings(dismantle_plan.holdings_after).with_meta_progression(
+			save_data.meta_progression.with_corrupted_runes(dismantle_plan.corrupted_runes_after)
+		)
+	)
+	_request_save()
+	return plan
+
+
+## Ob sich diese Rune (Item-ID) verderben lässt, ohne zu würfeln (`RuneCorruption.check_corrupt`).
+func check_rune_corruption(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneCorruption.check_corrupt(save_data.holdings, rune_item_id, game_content)
+
+
+## Verdirbt eine Unterstützungs-Rune aus dem Besitz mit Schwarzglut (PRD Barriere/Schwarzglut/
+## Verderben 6.1): genau einer von fünf Ausgängen, nicht rückgängig zu machen. Erfolg: der
+## `RuneCorruptionPlan` (Ausgang und Instanz-ID der verderbten Rune, leer wenn sie zerbrach).
+func corrupt_rune(rune_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := RuneCorruption.plan_corrupt(
+		save_data.holdings,
+		get_corrupted_runes(),
+		rune_item_id,
+		game_content,
+		corruption_rng,
+		get_staff_rune_rules().corruption_never_shatters
+	)
+	if not plan.is_ok:
+		return plan
+	var corruption_plan := plan as RuneCorruptionPlan
+	_replace_save_data(
+		save_data.with_holdings(corruption_plan.holdings_after).with_meta_progression(
+			save_data.meta_progression.with_corrupted_runes(corruption_plan.corrupted_runes_after)
+		)
+	)
+	_request_save()
+	return plan
+
+
+## Dev-Geber (nur Debug-Build, PRD Barriere/Schwarzglut/Verderben 7): eine verderbte Rune mit
+## gewählter Stufe, Bonus und Element ins Lager (`RuneCorruption.plan_debug_piece`).
+func add_debug_corrupted_rune(
+	rune_id: StringName, level: int, bonus_id: StringName, element: Element.Kind
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := RuneCorruption.plan_debug_piece(
+		save_data.holdings, get_corrupted_runes(), rune_id, level, bonus_id, element, game_content
+	)
+	if not plan.is_ok:
+		return plan
+	var piece_plan := plan as RuneCorruptionPlan
+	_replace_save_data(
+		save_data.with_holdings(piece_plan.holdings_after).with_meta_progression(
+			save_data.meta_progression.with_corrupted_runes(piece_plan.corrupted_runes_after)
+		)
+	)
+	_request_save()
+	return plan
+
+
+## Die verderbten Runen im Lager und in den Stäben (ohne Spiel keine).
+func get_corrupted_runes() -> CorruptedRunes:
+	if not has_game():
+		return CorruptedRunes.create_empty()
+	return save_data.meta_progression.corrupted_runes
+
+
 ## Die Runen in den Stäben (ohne Spiel keine).
 func get_staff_runes() -> StaffRunes:
 	if not has_game():
@@ -890,7 +1035,9 @@ func check_insert_rune(staff_instance_id: String, rune_item_id: String, slot_ind
 		staff_instance_id,
 		rune_item_id,
 		slot_index,
-		game_content
+		game_content,
+		get_corrupted_runes(),
+		get_staff_rune_rules()
 	)
 
 
@@ -913,7 +1060,61 @@ func swap_rune(staff_instance_id: String, rune_item_id: String, slot_index: int)
 			staff_instance_id,
 			rune_item_id,
 			slot_index,
-			game_content
+			game_content,
+			get_corrupted_runes(),
+			get_staff_rune_rules()
+		)
+	)
+
+
+## Ob sich diese verderbte Rune (Instanz-ID im Besitz) in diesen Platz des Stabs einsetzen lässt
+## (`RuneSocketing.plan_insert_corrupted`).
+func check_insert_corrupted_rune(
+	staff_instance_id: String, rune_instance_id: String, slot_index: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return RuneSocketing.plan_insert_corrupted(
+		save_data.holdings,
+		save_data.meta_progression.staff_runes,
+		get_corrupted_runes(),
+		save_data.item_qualities,
+		staff_instance_id,
+		rune_instance_id,
+		slot_index,
+		game_content,
+		get_staff_rune_rules()
+	)
+
+
+## Setzt eine verderbte Rune aus dem Besitz in den Platz des Stabs; sie behält ihre Instanz-ID.
+func insert_corrupted_rune(
+	staff_instance_id: String, rune_instance_id: String, slot_index: int
+) -> Outcome:
+	return _commit_rune_plan(
+		check_insert_corrupted_rune(staff_instance_id, rune_instance_id, slot_index)
+	)
+
+
+## Wie `swap_rune`, aber mit einer verderbten Rune aus dem Besitz.
+func swap_corrupted_rune(
+	staff_instance_id: String, rune_instance_id: String, slot_index: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_rune_plan(
+		RuneSocketing.plan_swap_corrupted(
+			save_data.holdings,
+			save_data.meta_progression.staff_runes,
+			get_corrupted_runes(),
+			save_data.item_qualities,
+			staff_instance_id,
+			rune_instance_id,
+			slot_index,
+			game_content,
+			get_staff_rune_rules()
 		)
 	)
 
@@ -944,6 +1145,93 @@ func _commit_rune_plan(plan: Outcome) -> Outcome:
 		)
 	)
 	return plan
+
+
+## Legt die Fertigkeits-Runen der besiegten Bosse ab, die der Spieler noch nicht bekommen hat (PRD
+## Kettenblitz/Pulsschlag 5.3; aus einem Dungeon-Abschluss PRD Zauber, Auslöser, Runenwörter 4.7):
+## nach dem Laden (alte Spielstände), nach jedem Boss-Kampf und nach jedem Dungeon-Lauf. Ohne
+## Platz wartet die Rune bis zum nächsten Versuch. Speichert nur, wenn etwas abgelegt wurde.
+func grant_owed_skill_runes() -> SkillRuneGrant:
+	if not has_game():
+		var no_game := SkillRuneGrant.new()
+		no_game.save_data = save_data
+		return no_game
+	var skill_grant := SkillRuneGrant.grant(save_data, game_content)
+	if not skill_grant.granted_names.is_empty():
+		_commit(skill_grant.save_data)
+	return skill_grant
+
+
+## Legt die Runentafel des ersten Siegs über den Archivar ab, wenn der Spieler sie noch nicht bekam
+## (PRD Zauber, Auslöser, Runenwörter 6.2): nach dem Laden und nach jedem Boss-Kampf. Ohne Platz
+## wartet sie bis zum nächsten Versuch. Speichert nur, wenn etwas abgelegt wurde.
+func grant_owed_rune_tablets() -> RuneTabletGrant:
+	if not has_game():
+		var no_game := RuneTabletGrant.new()
+		no_game.save_data = save_data
+		return no_game
+	var tablet_grant := RuneTabletGrant.grant(save_data, game_content)
+	if tablet_grant.granted_count > 0:
+		_commit(tablet_grant.save_data)
+	return tablet_grant
+
+
+## Die Kennungen der Runenwörter, die der Spieler kennt (leer ohne Spiel).
+func get_known_rune_word_ids() -> PackedStringArray:
+	if save_data == null:
+		return PackedStringArray()
+	return save_data.meta_progression.known_rune_word_ids.duplicate()
+
+
+## Gibt es noch ein Runenwort, das der Spieler nicht kennt? Ohne Spiel nein (dann fallen auch keine
+## Runentafeln).
+func has_unknown_rune_words() -> bool:
+	if not has_game() or game_content.runes == null:
+		return false
+	return not (
+		RuneWordDiscovery
+		. find_unknown(save_data.meta_progression.known_rune_word_ids, game_content.runes.words)
+		. is_empty()
+	)
+
+
+## Liest eine Runentafel (PRD Zauber, Auslöser, Runenwörter 6.2): Sie verrät ein zufälliges
+## unbekanntes Wort und ist danach verbraucht. Ohne Tafel RUNE_NOT_OWNED, ohne unbekanntes Wort
+## RUNE_TABLET_NOTHING_TO_REVEAL (nichts ändert sich). Erfolg: `RuneTabletRead` (Wort, Hinweis).
+func read_rune_tablet() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var read := RuneTabletRead.plan(save_data, game_content, tablet_rng)
+	if not read.is_ok:
+		return read
+	var tablet_read := read as RuneTabletRead
+	_commit(tablet_read.apply(save_data))
+	rune_words_discovered.emit([tablet_read.word.id] as Array[StringName])
+	return read
+
+
+## Dev-Werkzeug (PRD Zauber, Auslöser, Runenwörter 7): Der Spieler kennt alle Runenwörter
+## (`reveal_all`) oder keins mehr. Neu bekannte meldet `rune_words_discovered` (mit dem
+## Entdeckungs-Effekt im Runen-Fenster). Wörter, die schon im Stab stehen, entdeckt erst die nächste
+## Änderung an den Runen wieder.
+func set_debug_known_rune_words(reveal_all: bool) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var known := PackedStringArray()
+	var new_word_ids: Array[StringName] = []
+	if reveal_all:
+		for word in game_content.runes.words.words:
+			known.append(String(word.id))
+			if not save_data.meta_progression.known_rune_word_ids.has(String(word.id)):
+				new_word_ids.append(word.id)
+	_commit(
+		save_data.with_meta_progression(save_data.meta_progression.with_known_rune_words(known))
+	)
+	if not new_word_ids.is_empty():
+		rune_words_discovered.emit(new_word_ids)
+	return Outcome.success()
 
 
 ## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn
@@ -1433,7 +1721,7 @@ func preview_passive_nodes(node_ids: PackedStringArray) -> PassivePowerPreview:
 
 ## Die Spielerstärke mit diesen vergebenen Knoten (sonst alles wie jetzt).
 func _measure_power(allocated_ids: PackedStringArray) -> PlayerPowerResult:
-	var loadout := get_staff_loadout() as StaffLoadout
+	var loadout := get_staff_loadout(false) as StaffLoadout
 	var percent := PassiveAllocation.compute_percent_bonus(_passive_tree, allocated_ids)
 	var final_stats := _compute_final_stats(
 		PassiveAllocation.compute_bonus(_passive_tree, allocated_ids),
@@ -1538,20 +1826,30 @@ func build_mastery_report(ability_id: StringName, kills_before: int) -> MasteryR
 	return MasteryRunReport.create(tree, kills_before, get_mastery_progress(ability_id).total_kills)
 
 
-## Die Effekte der gewählten Talente dieser Fähigkeit (vor den Upgrades eines Laufs); leer ohne
-## Baum oder ohne Spiel.
+## Die Effekte der gewählten Talente dieser Fähigkeit (vor den Upgrades eines Laufs); für den
+## Start-Zauber davor die Runen im Stab und die Schlüsselknoten, auch ohne Talentbaum. Leer ohne
+## Spiel.
 func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
-	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
-	if tree == null:
+	if game_content == null:
 		return [] as Array[AbilityUpgradeEffect]
-	var talent_effects := MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
-	if ability_id != AbilityHit.SOURCE_FIREBALL:
+	var talent_effects := get_talent_effects(ability_id)
+	# Runen und Schlüsselknoten gelten für den Start-Zauber, auch ohne Talentbaum (Kettenblitz).
+	if ability_id != DungeonAbility.get_source_id(get_start_ability_id()):
 		return talent_effects
 	# Erst die Runen im Stab, dann die Schlüsselknoten des Passivbaums, dann die Talente (PRD
 	# Stäbe/Runen/Passivbaum 5.5).
 	var effects := get_boss_ability_effects()
 	effects.append_array(talent_effects)
 	return effects
+
+
+## Nur die Effekte der gewählten Talente dieser Fähigkeit aus ihrem eigenen Baum (PRD Talentbäume
+## der Zauber 4: auch für den gebundenen Zauber im Dungeon). Leer ohne Baum oder ohne Spiel.
+func get_talent_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
+	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
+	if tree == null:
+		return [] as Array[AbilityUpgradeEffect]
+	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 
 
 ## Was im Boss-Kampf auf die Fertigkeit des Stabs wirkt: die Runen im Stab, dann die Features der
@@ -1561,13 +1859,15 @@ func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
 	var loadout := get_staff_loadout() as StaffLoadout
 	if loadout != null:
 		effects.append_array(loadout.effects)
-	effects.append_array(_get_start_ability_passive_effects())
+	effects.append_array(_get_start_ability_passive_effects(loadout))
 	return effects
 
 
 ## Der Aufbau des Stabs im aktiven Raster (`StaffLoadout`); ohne Stab oder Fertigkeits-Rune ein
-## Fehlschlag mit RUN_NO_STAFF oder RUN_NO_SKILL_RUNE.
-func get_staff_loadout() -> Outcome:
+## Fehlschlag mit RUN_NO_STAFF oder RUN_NO_SKILL_RUNE. `with_vocation`: mit den Regeln der
+## Berufung am Stab (`get_staff_rune_rules`; im Kampf ja, in der gemessenen Stärke nicht, PRD
+## Berufungen und Passivbaum 5.7).
+func get_staff_loadout(with_vocation: bool = true) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
@@ -1575,8 +1875,18 @@ func get_staff_loadout() -> Outcome:
 		save_data.holdings,
 		save_data.meta_progression.staff_runes,
 		save_data.item_qualities,
-		game_content
+		game_content,
+		save_data.meta_progression.corrupted_runes,
+		get_staff_rune_rules() if with_vocation else null
 	)
+
+
+## Die Regeln der Figur am Stab und an den Runen aus den vergebenen Knoten der Berufung
+## (Runenmeister, Erbe des Seelenrufers; `StaffRuneRules`); ohne Spiel keine.
+func get_staff_rune_rules() -> StaffRuneRules:
+	if save_data == null or game_content == null:
+		return StaffRuneRules.new()
+	return StaffRuneRules.from_save(save_data, game_content)
 
 
 ## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen: die der Fertigkeits-Rune im Stab; ohne
@@ -1584,6 +1894,28 @@ func get_staff_loadout() -> Outcome:
 func get_start_ability_id() -> DungeonAbility.Id:
 	var loadout := get_staff_loadout() as StaffLoadout
 	return loadout.get_start_ability_id() if loadout != null else DungeonAbility.BASE_ABILITY
+
+
+## Der gebundene Zauber des Stabs im aktiven Raster (PRD Zauber, Auslöser, Runenwörter 5.2), mit den
+## Schlüsselknoten und Knoten der Berufung, die zu seinen Tags passen, ohne die Runen des Stabs;
+## `null` ohne Fertigkeits-Rune im Bindungsplatz oder ohne Auslöser-Rune.
+func get_bound_spell() -> BoundSpell:
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout == null or not loadout.has_bound_spell() or game_content.runes.bound_spell == null:
+		return null
+	var ability_id := loadout.bound_skill_rune.ability_id
+	var tags := _get_ability_tags(ability_id)
+	var effects := PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), tags
+	)
+	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	return BoundSpell.create(
+		ability_id,
+		loadout.trigger_rune,
+		loadout.trigger_level,
+		effects,
+		game_content.runes.bound_spell
+	)
 
 
 ## Die Grenzen der Upgrades (kürzeste Abklingzeit, kleinster Schaden); `null` ohne Inhalt.
@@ -1601,9 +1933,12 @@ func check_run_start() -> Outcome:
 	return get_staff_loadout()
 
 
-## Alle Effekte der vergebenen Knoten des Passivbaums, ohne Filter nach Tags; leer ohne Spiel.
+## Alle Effekte der vergebenen Knoten des Passivbaums und der Berufung, ohne Filter nach Tags; leer
+## ohne Spiel.
 func get_passive_effects() -> Array[AbilityUpgradeEffect]:
-	return PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+	var effects := PassiveAllocation.active_effects(_passive_tree, get_allocated_passive_nodes())
+	effects.append_array(_get_vocation_effects())
+	return effects
 
 
 ## Was der Passivbaum einer Fähigkeit des Laufs gibt, die NICHT die Fertigkeit des Stabs ist (vor
@@ -1612,9 +1947,12 @@ func get_passive_effects() -> Array[AbilityUpgradeEffect]:
 func get_passive_effects_for(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
 	if save_data == null or ability_id == get_start_ability_id():
 		return [] as Array[AbilityUpgradeEffect]
-	return PassiveAllocation.active_effects_for_tags(
-		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(ability_id)
+	var tags := _get_ability_tags(ability_id)
+	var effects := PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), tags
 	)
+	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	return effects
 
 
 ## Um wie viel Prozent die vergebenen Knoten den Aufsammelradius im Lauf vergrößern.
@@ -1624,11 +1962,255 @@ func get_passive_pickup_radius_percent() -> float:
 	return PassiveAllocation.get_pickup_radius_percent(_passive_tree, get_allocated_passive_nodes())
 
 
-## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt).
-func _get_start_ability_passive_effects() -> Array[AbilityUpgradeEffect]:
-	return PassiveAllocation.active_effects_for_tags(
-		_passive_tree, get_allocated_passive_nodes(), _get_ability_tags(get_start_ability_id())
+## Die Regeln der Figur außerhalb von Fähigkeiten (PRD Berufungen und Passivbaum 5.3) aus den
+## vergebenen Knoten des Passivbaums, danach die der vergebenen Knoten der Berufung, dann die der
+## Meisterschaften und Sektor-Schwellen. Dungeon und
+## Boss-Kampf holen sie zu Laufbeginn; leer ohne Spiel.
+func get_character_rules() -> CharacterRules:
+	if save_data == null:
+		return CharacterRules.create_empty()
+	var rules := PassiveAllocation.collect_rules(_passive_tree, get_allocated_passive_nodes())
+	rules.append_array(
+		VocationAllocation.collect_rules(
+			get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+		)
 	)
+	for bonus in _get_tree_combat_bonuses():
+		rules.append_array(bonus.rules)
+	# Reine Lehre zählt die leeren Plätze des Stabs im aktiven Raster (ohne Stab: keine), der
+	# Runenmeister die wirkenden Runen.
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout == null:
+		return CharacterRules.create(rules)
+	return CharacterRules.create(
+		rules, loadout.get_empty_support_slot_count(), loadout.get_active_runes().size()
+	)
+
+
+# Meisterschaften (PRD Berufungen und Passivbaum 5.4): je Thema eine Wahl, offen mit einem großen
+# Knoten des Themas, Regeln in `PassiveSpecializations`.
+
+
+## Die gespeicherten Meisterschaften (Thema -> Meisterschaft), auch ruhende; leer ohne Spiel.
+func get_passive_specialization_choices() -> Dictionary[String, String]:
+	return get_meta_progression().passive_specializations.duplicate()
+
+
+## Die Themen, in denen gerade eine Meisterschaft wählbar ist (ein großer Knoten vergeben).
+func get_open_specialization_theme_ids() -> Array[StringName]:
+	return PassiveSpecializations.get_open_theme_ids(
+		game_content.passive_tree, get_allocated_passive_nodes()
+	)
+
+
+## Wählt eine Meisterschaft eines offenen Themas (`PassiveSpecializations.plan_choose`), kostenlos.
+## Speichert.
+func choose_passive_specialization(theme_id: StringName, option_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := PassiveSpecializations.plan_choose(
+		game_content.passive_tree,
+		get_allocated_passive_nodes(),
+		get_meta_progression().passive_specializations,
+		theme_id,
+		option_id
+	)
+	if not plan.is_ok:
+		return plan
+	_commit(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_passive_specializations(
+				(plan as PassiveSpecializationPlan).choices_after
+			)
+		)
+	)
+	return plan
+
+
+# Berufungen (PRD Berufungen und Passivbaum 4.1): Punkte aus den geschafften Boss-Stufen, Regeln in
+# `VocationAllocation`. Gelesen wird immer die gekürzte Vergabe (`get_allocated_vocation_nodes`).
+
+
+## Sind die Berufungen freigeschaltet (erster Sieg über den Deathknight)? false ohne Spiel.
+func is_vocation_unlocked() -> bool:
+	if save_data == null:
+		return false
+	return VocationAllocation.is_unlocked(save_data.boss_records, _get_vocation_catalog())
+
+
+## Die gewählte Berufung, oder null (keine gewählt, ohne Spiel).
+func get_vocation() -> VocationDef:
+	if save_data == null:
+		return null
+	return VocationAllocation.find_vocation(
+		get_meta_progression().vocation, _get_vocation_catalog()
+	)
+
+
+## Die vergebenen Knoten der Berufung, die zählen (gekürzt auf die Punkte), in der Reihenfolge der
+## Vergabe.
+func get_allocated_vocation_nodes() -> PackedStringArray:
+	if save_data == null:
+		return PackedStringArray()
+	return VocationAllocation.get_allocated(
+		get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+	)
+
+
+## Freie Berufungspunkte (0 ohne Spiel oder ohne Freischaltung).
+func get_available_vocation_points() -> int:
+	if save_data == null:
+		return 0
+	return VocationAllocation.get_available_points(
+		get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+	)
+
+
+## Die erste Wahl einer Berufung (kostenlos, `VocationAllocation.plan_choose`). Speichert.
+func choose_vocation(vocation_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_vocation_plan(
+		VocationAllocation.plan_choose(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			vocation_id
+		)
+	)
+
+
+## Vergibt einen Knoten der Berufung (`VocationAllocation.plan_allocate`). Speichert.
+func allocate_vocation_node(node_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_vocation_plan(
+		VocationAllocation.plan_allocate(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			node_id
+		)
+	)
+
+
+## Nimmt einen Knoten der Berufung kostenlos zurück (`VocationAllocation.plan_refund`). Speichert.
+func refund_vocation_node(node_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_vocation_plan(
+		VocationAllocation.plan_refund(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			node_id
+		)
+	)
+
+
+## Wechselt die Berufung gegen Schwarzglut aus Taschen und Lager; die Punkte bleiben, die Vergabe
+## ist leer (`VocationAllocation.plan_change`). Speichert.
+func change_vocation(vocation_id: StringName) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var ember_id := game_content.runes.black_ember.item_id
+	return _commit_vocation_plan(
+		VocationAllocation.plan_change(
+			get_meta_progression().vocation,
+			_get_vocation_catalog(),
+			save_data.boss_records,
+			vocation_id,
+			save_data.holdings.count_of(ember_id)
+		)
+	)
+
+
+## Dev (Berufungs-Fenster, Debug-Build): der erste Sieg über den Boss der Freischaltung, als echter
+## Sieg ohne Bestzeit in seinem Rekord (`VocationDebug`). Ist schon frei: nichts. Speichert.
+func debug_unlock_vocation() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if is_vocation_unlocked():
+		return Outcome.success()
+	var boss_id := _get_vocation_catalog().unlock_boss_id
+	_commit(
+		save_data.with_boss_records(
+			VocationDebug.with_cleared_tier(save_data.boss_records, boss_id, 1)
+		)
+	)
+	return Outcome.success()
+
+
+## Dev: der Sieg, der den nächsten Berufungspunkt gibt (`VocationNextPoint`, auch bei einem noch
+## gesperrten Boss), als echter Sieg ohne Bestzeit. Fehlschlag VOCATION_DEBUG_NO_POINT_LEFT, wenn
+## alle vergebbaren Punkte verdient sind. Speichert.
+func debug_add_vocation_point() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var next_point := VocationNextPoint.find(
+		save_data.boss_records,
+		game_content.boss_encounters,
+		_get_vocation_catalog(),
+		get_open_boss_ids()
+	)
+	if next_point == null:
+		return Outcome.failure(
+			ErrorCodes.VOCATION_DEBUG_NO_POINT_LEFT, "Alle Berufungspunkte sind schon verdient."
+		)
+	_commit(
+		save_data.with_boss_records(
+			VocationDebug.with_cleared_tier(
+				save_data.boss_records, next_point.boss_id, next_point.tier
+			)
+		)
+	)
+	return Outcome.success()
+
+
+func _get_vocation_catalog() -> VocationCatalog:
+	return game_content.meta_progression.vocations
+
+
+## Übernimmt den Plan: Schwarzglut aus dem Besitz, der neue Stand der Berufung, ein Speichern.
+func _commit_vocation_plan(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	var vocation_plan := plan as VocationPlan
+	var holdings := save_data.holdings
+	if vocation_plan.black_ember_cost > 0:
+		holdings = holdings.with_taken(
+			game_content.runes.black_ember.item_id, vocation_plan.black_ember_cost, game_content
+		)
+	# Ohne Fünften Platz oder Gebändigte Glut kommen Runen aus Plätzen zurück, die es nicht mehr gibt.
+	_commit(
+		StaffRuneCleanup.clean(
+			save_data.with_holdings(holdings).with_meta_progression(
+				save_data.meta_progression.with_vocation(vocation_plan.vocation_after)
+			),
+			game_content
+		)
+	)
+	return plan
+
+
+## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt; eine
+## Wechsel-Rune im `loadout` tauscht ihr Element-Tag). Ohne Aufbau (`null`) die Start-Fähigkeit.
+func _get_start_ability_passive_effects(loadout: StaffLoadout) -> Array[AbilityUpgradeEffect]:
+	var tags := _get_ability_tags(DungeonAbility.BASE_ABILITY)
+	if loadout != null:
+		tags = loadout.get_skill_tags(_get_ability_tags(loadout.get_start_ability_id()))
+	var effects := PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), tags
+	)
+	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	return effects
 
 
 func _get_ability_tags(ability_id: DungeonAbility.Id) -> int:
@@ -1718,6 +2300,19 @@ func record_boss_result(
 		)
 	)
 	return Outcome.success()
+
+
+## Die Bosse, die der Spieler betreten darf (für „Nächster Punkt“ der Berufungen). Heute alle der
+## Inhalte: Eine Boss-Sperre gibt es noch nicht (PRD Freischaltungen 6.1); kommt sie, gehört ihre
+## Prüfung hierher. Leer ohne Inhalte.
+func get_open_boss_ids() -> PackedStringArray:
+	var boss_ids := PackedStringArray()
+	if game_content == null:
+		return boss_ids
+	for encounter in game_content.boss_encounters:
+		if encounter != null:
+			boss_ids.append(encounter.boss_id)
+	return boss_ids
 
 
 ## Die höchste wählbare Stufe dieses Bosses (PRD Balancing-Leiter 7.1): eine über der höchsten
@@ -2024,19 +2619,73 @@ func _commit_passive_plan(plan: Outcome) -> Outcome:
 	return Outcome.success()
 
 
-## Die flachen Boni der vergebenen Knoten des Passivbaums.
-func _compute_meta_bonus() -> StatBlock:
-	return PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
+## Die flachen Boni der vergebenen Knoten des Passivbaums, mit `with_vocation` auch die der
+## Berufung (PRD Berufungen und Passivbaum 5.7: im Kampf ja, in der gemessenen Stärke nicht).
+func _compute_meta_bonus(with_vocation: bool = true) -> StatBlock:
+	var bonus := PassiveAllocation.compute_bonus(_passive_tree, get_allocated_passive_nodes())
+	return _add_vocation_stats(bonus, false) if with_vocation else bonus
 
 
-## Die Prozent-Werte der Endwerte: die Schlüsselknoten des Passivbaums und der Lebenspreis des
-## Stabs im aktiven Raster (Stabeigenschaft Blutpakt).
-func _compute_percent_bonus() -> StatBlock:
+## Die Prozent-Werte der Endwerte: die Schlüsselknoten des Passivbaums (mit `with_vocation` auch
+## die Berufung) und der Lebenspreis des Stabs im aktiven Raster (Stabeigenschaft Blutpakt).
+func _compute_percent_bonus(with_vocation: bool = true) -> StatBlock:
 	var passive_percent := PassiveAllocation.compute_percent_bonus(
 		_passive_tree, get_allocated_passive_nodes()
 	)
-	var loadout := get_staff_loadout() as StaffLoadout
+	if with_vocation:
+		passive_percent = _add_vocation_stats(passive_percent, true)
+	var loadout := get_staff_loadout(with_vocation) as StaffLoadout
 	return loadout.with_percent_stats(passive_percent) if loadout != null else passive_percent
+
+
+## `block` plus die flachen (`percent` false) oder Prozent-Werte von allem, was nur im Kampf zählt
+## (`_get_combat_only_bonuses`).
+func _add_vocation_stats(block: StatBlock, percent: bool) -> StatBlock:
+	var vocation := VocationAllocation.sum_stats(_get_combat_only_bonuses(), percent)
+	for stat_key: Stats.StatKey in Stats.StatKey.values():
+		vocation.set_value(stat_key, vocation.get_value(stat_key) + block.get_value(stat_key))
+	return vocation
+
+
+## Was die vergebenen Knoten der Berufung geben (leer ohne Spiel).
+func _get_vocation_bonuses() -> Array[PassiveNodeBonus]:
+	if save_data == null:
+		return [] as Array[PassiveNodeBonus]
+	return VocationAllocation.collect_bonuses(
+		get_meta_progression().vocation, _get_vocation_catalog(), save_data.boss_records
+	)
+
+
+## Was nur im Kampf zählt, nicht in der gemessenen Stärke (PRD Berufungen und Passivbaum 5.7): die
+## vergebenen Knoten der Berufung, die wirkenden Meisterschaften und die erreichten
+## Sektor-Schwellen.
+func _get_combat_only_bonuses() -> Array[PassiveNodeBonus]:
+	var bonuses := _get_vocation_bonuses()
+	bonuses.append_array(_get_tree_combat_bonuses())
+	return bonuses
+
+
+## Die wirkenden Meisterschaften und erreichten Sektor-Schwellen (leer ohne Spiel).
+func _get_tree_combat_bonuses() -> Array[PassiveNodeBonus]:
+	if save_data == null:
+		return [] as Array[PassiveNodeBonus]
+	var config := game_content.passive_tree
+	var bonuses := PassiveSpecializations.collect_bonuses(
+		config, get_allocated_passive_nodes(), get_meta_progression().passive_specializations
+	)
+	bonuses.append_array(
+		PassiveZoneThresholds.collect_bonuses(config, get_allocated_passive_node_list())
+	)
+	return bonuses
+
+
+## Die Effekte von allem, was nur im Kampf zählt (Berufung, Meisterschaften, Sektor-Schwellen;
+## ohne Filter nach Tags).
+func _get_vocation_effects() -> Array[AbilityUpgradeEffect]:
+	var effects: Array[AbilityUpgradeEffect] = []
+	for bonus in _get_combat_only_bonuses():
+		effects.append_array(bonus.effects)
+	return effects
 
 
 func _commit(updated_save_data: SaveData) -> void:
@@ -2048,6 +2697,8 @@ func _commit(updated_save_data: SaveData) -> void:
 ## gemeldet, damit sich eine Ansicht komplett neu füllt.
 func _adopt(adopted_save_data: SaveData) -> void:
 	save_data = FoundItems.record(adopted_save_data.with_growth(game_content), game_content)
+	var discovery := _discover_rune_words(save_data)
+	save_data = discovery.save_data
 	load_failure = null
 	if not events.is_empty():
 		events = []
@@ -2065,6 +2716,8 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	meta_progression_changed.emit()
 	gold_changed.emit()
 	stats_changed.emit()
+	if not discovery.new_word_ids.is_empty():
+		rune_words_discovered.emit(discovery.new_word_ids)
 
 
 func _set_load_state(new_state: LoadState) -> void:
@@ -2081,6 +2734,11 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 	updated_save_data = updated_save_data.with_growth(game_content)
 	if previous.holdings != updated_save_data.holdings:
 		updated_save_data = FoundItems.record(updated_save_data, game_content)
+	var new_word_ids: Array[StringName] = []
+	if _may_form_rune_words(previous, updated_save_data):
+		var discovery := _discover_rune_words(updated_save_data)
+		updated_save_data = discovery.save_data
+		new_word_ids = discovery.new_word_ids
 	save_data = updated_save_data
 
 	for skill_type: Skills.SkillType in Skills.SkillType.values():
@@ -2111,6 +2769,26 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 			gold_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
+	if not new_word_ids.is_empty():
+		rune_words_discovered.emit(new_word_ids)
+
+
+## Kann seit `previous` ein Runenwort entstanden sein? Nur, wenn sich Runen in Stäben, die Stäbe
+## selbst (Besitz) oder die Berufung (mehr Plätze des Runenmeisters) geändert haben.
+func _may_form_rune_words(previous: SaveData, current: SaveData) -> bool:
+	return (
+		previous.meta_progression.staff_runes != current.meta_progression.staff_runes
+		or previous.holdings != current.holdings
+		or previous.meta_progression.vocation != current.meta_progression.vocation
+	)
+
+
+## Merkt die Runenwörter, die in einem Stab stehen und noch unbekannt sind (PRD Zauber, Auslöser,
+## Runenwörter 6.2), mit den Regeln der Figur am Stab aus diesem Stand.
+func _discover_rune_words(data: SaveData) -> RuneWordDiscovery:
+	return RuneWordDiscovery.record_formed(
+		data, game_content, StaffRuneRules.from_save(data, game_content)
+	)
 
 
 ## Die Endwerte hängen nur am aktiven Raster und an den Upgrade-Stufen seiner Items: Ein anderes
@@ -2121,7 +2799,15 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 		return true
 	if previous.holdings.growth.active_rows != current.holdings.growth.active_rows:
 		return true
-	if previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids:
+	# Dazu die Knoten der Berufung (PRD Berufungen und Passivbaum 4.2–4.4), gekürzt nach den Stufen.
+	if (
+		previous.meta_progression.passive_node_ids != current.meta_progression.passive_node_ids
+		or _get_vocation_key(previous) != _get_vocation_key(current)
+		or (
+			previous.meta_progression.passive_specializations
+			!= current.meta_progression.passive_specializations
+		)
+	):
 		return true
 	# Die Runen im Stab ändern, wie die Fertigkeit wirkt (PRD Stäbe/Runen/Passivbaum 5.6).
 	if previous.meta_progression.staff_runes != current.meta_progression.staff_runes:
@@ -2136,6 +2822,13 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 		if level_before != level_after:
 			return true
 	return false
+
+
+## Die gewählte Berufung und ihre wirksamen Knoten dieses Spielstands als Text (zum Vergleichen).
+func _get_vocation_key(data: SaveData) -> String:
+	var state := data.meta_progression.vocation
+	var nodes := VocationAllocation.get_allocated(state, _get_vocation_catalog(), data.boss_records)
+	return "%s:%s" % [state.vocation_id, ",".join(nodes)]
 
 
 ## Hängt neue Ereignisse vorn an (neueste zuerst) und kappt die Liste auf `MAX_KEPT_EVENTS`.

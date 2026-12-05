@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/rune_corruption/rune_corruption_panel.gd" id="1_panel"]
+[ext_resource type="Resource" path="res://src/config/runes/corruption/rune_corruption_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="3_enc"]
+[ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="4_tabs"]
+[ext_resource type="Script" path="res://src/features/rune_corruption/rune_corruption_show.gd" id="5_show"]
+
+[node name="RuneCorruptionPanel" type="VBoxContainer"]
+theme_override_constants/separation = 10
+script = ExtResource("1_panel")
+ui_config = ExtResource("2_config")
+
+[node name="HeadRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Tabs" type="Container" parent="HeadRow"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4_tabs")
+
+[node name="Spacer" type="Control" parent="HeadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("3_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 36
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="ListColumn" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListHeading" type="Label" parent="Columns/ListColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="EmptyLabel" type="Label" parent="Columns/ListColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="ListScroll" type="ScrollContainer" parent="Columns/ListColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RuneList" type="VBoxContainer" parent="Columns/ListColumn/ListScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DetailColumn" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Stage" type="Control" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_show")
+ui_config = ExtResource("2_config")
+
+[node name="DetailName" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryTitleLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="InfoLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="ChancesHeading" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="ChancesBox" type="VBoxContainer" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ResultLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="DetailSpacer" type="Control" parent="Columns/DetailColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FeedbackLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="Confirm" type="VBoxContainer" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmLabel" type="Label" parent="Columns/DetailColumn/Confirm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="Columns/DetailColumn/Confirm"]
+layout_mode = 2
+
+[node name="CancelButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="ConfirmButton" type="Button" parent="Columns/DetailColumn/Confirm/ConfirmButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="WarningLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="BlockLabel" type="Label" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ActionButton" type="Button" parent="Columns/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+autowrap_mode = 3

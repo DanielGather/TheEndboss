@@ -83,3 +83,57 @@ func test_a_new_run_starts_with_zero_time() -> void:
 
 	assert_eq((hud.get_node("%TimeLabel") as Label).text, "Zeit 0:00")
 	assert_eq(_caption(hud, "XpBar"), "Level 1 · 0 / 10 EXP")
+
+
+# PRD Barriere 4.3 (Etappe 2): Die Barriere steht als eigener Balken über dem Leben, mit Symbol und
+# eigener Zahl (aufgerundet wie das Leben); ohne Barriere bleibt er weg (kein Platz im HUD).
+func test_the_barrier_bar_sits_above_the_life_with_symbol_and_number() -> void:
+	var hud := _build_hud()
+
+	hud.show_barrier(15.2, 20.0)
+
+	var icon := Stats.get_definition(Stats.StatKey.BARRIER).icon
+	assert_true(hud.get_node("%BarrierBar").visible)
+	assert_eq(_caption(hud, "BarrierBar"), icon + " Barriere: 16 / 20")
+	assert_almost_eq(_fill(hud, "BarrierBar"), 15.2 / 20.0, 0.001)
+	assert_lt(
+		hud.get_node("%BarrierBar").get_index(),
+		hud.get_node("%HpBar").get_index(),
+		"über dem Leben"
+	)
+
+
+func test_without_barrier_the_barrier_bar_is_hidden() -> void:
+	var hud := _build_hud()
+
+	assert_false(hud.get_node("%BarrierBar").visible, "beim Start")
+	hud.show_barrier(20.0, 20.0)
+	hud.show_barrier(0.0, 0.0)
+
+	assert_false(hud.get_node("%BarrierBar").visible)
+
+
+func test_the_barrier_bar_has_the_accent_color_and_a_slanted_edge() -> void:
+	var hud := _build_hud()
+	var accent := (
+		(load("res://src/config/combat/barrier_config.tres") as BarrierConfig).accent_color
+	)
+
+	hud.show_barrier(20.0, 20.0)
+
+	var bar := hud.get_node("%BarrierBar").get_node("%Bar") as ProgressBar
+	var fill := bar.get_theme_stylebox(&"fill") as StyleBoxFlat
+	assert_eq(Color(fill.bg_color, 1.0), accent)
+	assert_ne(fill.skew.x, 0.0, "Rauten-Kante")
+	assert_true(bar.material is ShaderMaterial, "Schimmer")
+
+
+func test_the_shimmer_runs_over_the_laid_out_width_of_the_barrier_bar() -> void:
+	var hud := _build_hud()
+	hud.show_barrier(20.0, 20.0)
+	await wait_process_frames(3)
+
+	var barrier_bar := hud.get_node("%BarrierBar") as LabeledProgressBar
+	var shimmer := (barrier_bar.get_node("%Bar") as ProgressBar).material as ShaderMaterial
+	assert_gt(barrier_bar.size.x, 100.0)
+	assert_almost_eq(shimmer.get_shader_parameter(&"bar_width") as float, barrier_bar.size.x, 0.5)

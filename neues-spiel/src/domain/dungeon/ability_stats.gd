@@ -83,13 +83,25 @@ static func compute(
 		ability_def.get_base_damage(character_stats.attack_damage_baseline)
 		+ tally.flat_damage_bonus
 	)
-	var base_damage_per_hit := effective_base_damage * character_stats.get_damage_scale()
+	# Tausch-Runen (PRD Kettenblitz/Pulsschlag 6): Leben und Regeneration zählen als
+	# Angriffsschaden, bevor er skaliert; Sturmschritt und Alles auf Krit sind ein Faktor.
+	var trade := tally.trade_shape
+	var attack_damage := trade.get_attack_damage(
+		character_stats.attack_damage, character_stats.max_hp, character_stats.hp_regen
+	)
+	var base_damage_per_hit := (
+		effective_base_damage * attack_damage / character_stats.attack_damage_baseline
+	)
 
 	# Gilt für jeden Schuss gleichermaßen (auch für die zusätzlichen Projektile), weil deren
 	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
-	var damage_per_hit := base_damage_per_hit * tally.get_damage_factor()
+	var damage_per_hit := (
+		base_damage_per_hit
+		* tally.get_damage_factor()
+		* trade.get_damage_factor(character_stats.move_speed, character_stats.move_speed_baseline)
+	)
 
-	return EffectiveAbilityStats.create(
+	var effective := EffectiveAbilityStats.create(
 		damage_per_hit,
 		maxf(0.0, cooldown_ms),
 		ability_def.base_range_px,
@@ -98,39 +110,57 @@ static func compute(
 			* (1.0 + tally.projectile_speed_bonus_percent / 100.0)
 			* tally.projectile_speed_multiplier
 		),
-		character_stats.crit_chance,
-		character_stats.crit_damage,
+		trade.get_crit_chance(character_stats.crit_chance),
+		trade.get_crit_damage(character_stats.crit_damage),
 		character_stats.lifesteal,
 		build_projectile_plans(tally),
 		tally.pierce_hit_limit,
-		tally.explosion_radius_px,
+		tally.explosion_radius_px * character_stats.get_area_factor(),
 		tally.explosion_damage_multiplier,
 		tally.fireball_talents,
 		tally.volley_shots,
 		tally.volley_interval_ms
 	)
+	effective.element = ability_def.traits.get_element()
+	if tally.converted_element != Element.Kind.NONE:
+		effective.element = tally.converted_element
+	effective.status_power_bonus = tally.status_power_bonus_percent / 100.0
+	effective.area_factor = character_stats.get_area_factor(tally.area_bonus_percent)
+	effective.chain_shape = tally.chain_shape
+	effective.chain_talents = tally.chain_talents
+	effective.pulse_talents = tally.pulse_talents
+	effective.lance_talents = tally.lance_talents
+	effective.beam_shape = tally.beam_shape
+	effective.beam_talents = tally.beam_talents
+	effective.spirit_talents = tally.spirit_talents
+	effective.mine_talents = tally.mine_talents
+	effective.companion_shape = tally.companion_shape
+	effective.trap_shape = tally.trap_shape
+	effective.support_triggers = tally.support_triggers
+	effective.rune_words = tally.rune_words
+	effective.projectile_course = tally.projectile_course
+	effective.area_shape = tally.area_shape
+	effective.trade_shape = trade
+	if tally.corruption_shape.has_any():
+		effective.corruption_shape = tally.corruption_shape
+	return effective
 
 
-## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings (mit Grenzen
-## höchstens `UpgradeLimits.max_additional_projectiles` zusätzliche Geschosse).
+## Der Standard-Schuss, dann die Fächer des Mehrfachschusses, dann die des Rings. Die Zahl hat keine
+## Grenze (PRD Barriere/Schwarzglut/Verderben 6.3, Daniel); der Ring nur so viele Stufen, wie seine
+## Tabelle hat.
 static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityProjectilePlan]:
 	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
-	var remaining_extra_projectiles := tally.extra_projectile_count
 	for fan in tally.extra_projectile_fans:
-		var fan_count := mini(fan.count, remaining_extra_projectiles)
-		remaining_extra_projectiles -= fan_count
-		for angle_deg in _distribute_additional_projectile_angles(fan_count, fan.angle_deg):
+		for angle_deg in _distribute_additional_projectile_angles(fan.count, fan.angle_deg):
 			plans.append(
 				AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
 			)
-	# Die Grenze der zusätzlichen Geschosse gilt für Fächer und Ring zusammen (PRD
-	# Stäbe/Runen/Passivbaum 9.5): erst der Fächer, dann der Ring, bis sie erreicht ist.
-	var limit := tally.max_additional_projectiles
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
-			if limit >= 0 and plans.size() - 1 >= limit:
-				return _focused(plans, tally)
-			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
+			plans.append(
+				AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier, 0.0, true)
+			)
 	return _focused(plans, tally)
 
 

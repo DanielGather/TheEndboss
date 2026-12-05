@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "rune_tablet"
+display_name = "Runentafel"
+icon_ref = "material-rune-tablet"
+stack_max = 20
+short_name = "Tafel"
+color = Color(0.41960785, 0.32941177, 0.18039216, 1)
+description = "Eine Steintafel voller Runenzeichen. Im Runen-Fenster gelesen, verrät sie ein Runenwort, das du noch nicht kennst."

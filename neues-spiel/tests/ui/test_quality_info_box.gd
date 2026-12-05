@@ -70,7 +70,15 @@ func test_the_pity_line_counts_down() -> void:
 
 	box.show_info(_game_content, 1, 1, 12)
 
-	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 18 Herstellung(en).")
+	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 18 Herstellungen.")
+
+
+func test_the_last_craft_before_the_pity_is_singular() -> void:
+	var box := _build_box()
+
+	box.show_info(_game_content, 1, 1, 29)
+
+	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 1 Herstellung.")
 
 
 func test_without_pity_there_is_no_pity_line() -> void:
@@ -115,17 +123,22 @@ func test_the_effect_note_explains_random_stacking_and_scope() -> void:
 
 
 # Neu (Daniel 23.11.2026): Beim Juwelier erklärt das "i" auch die Rahmen-Typen. Von Hand aus
-# frame_types.tres: 8 Typen mit einem Wert (Gewicht 10) und 5 mit zwei Werten (Gewicht 5), Summe
-# 105; Leben also 10 / 105 = 9,5 %, Krit 5 / 105 = 4,8 %. Ein Wert +25 %, zwei Werte je +15 %.
+# frame_types.tres: 8 Typen mit einem Wert (Gewicht 10), 5 mit zwei Werten (Gewicht 5), seit PRD
+# Elemente und Zustände (Etappe 5) Weite und Nachwirkung und seit PRD Barriere (Etappe 1) Schutz (je
+# Gewicht 10), Summe 135; Leben also 10 / 135 = 7,4 %, Krit 5 / 135 = 3,7 %. Ein Wert +25 %, zwei
+# Werte je +15 %; Weite +2,5 % je Feld, Schutz +5 Barriere je Feld.
 func test_the_frame_types_show_chance_and_effect() -> void:
 	var box := _build_box()
 
 	box.show_info(_game_content, 1, 1, 0, null, _game_content.frame_types)
 
 	var entries := box.get_frame_type_entries()
-	assert_eq(entries.size(), 13)
-	assert_eq(entries[0], ["Leben (9,5 %)", "Leben +25 %"])
-	assert_eq(entries[8], ["Krit (4,8 %)", "Kritische Trefferchance und Kritischer Schaden +15 %"])
+	assert_eq(entries.size(), 16)
+	assert_eq(entries[0], ["Leben (7,4 %)", "Leben +25 %"])
+	assert_eq(entries[8], ["Krit (3,7 %)", "Kritische Trefferchance und Kritischer Schaden +15 %"])
+	assert_eq(entries[13], ["Weite (7,4 %)", "Wirkungsbereich +2,5 % je belegtes Feld"])
+	assert_eq(entries[14], ["Nachwirkung (7,4 %)", "Zustandsstärke +5 % je belegtes Feld"])
+	assert_eq(entries[15], ["Schutz (7,4 %)", "Barriere +5 je belegtes Feld"])
 	assert_string_contains(box.get_frame_rules_text(), "+10 %")
 
 

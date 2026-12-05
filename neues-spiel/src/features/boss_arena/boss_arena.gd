@@ -21,8 +21,8 @@ extends FullscreenFeature
 ## `cooldown_reduction`; die Arena liest sie neu, wenn `GameState.stats_changed` kommt, statt Werte
 ## festzuhalten.  Der Feuerball: `fire` gehalten ist Dauerfeuer in Richtung der Mausposition. Der
 ## Befehl startet die Abklingzeit und die Cast-Animation; die Figur gibt den Feuerball an der
-## Stabspitze frei, er fliegt von dort gerade auf den Zielpunkt (`Aim`). Die Waffe
-## (`FireballWeapon`) meldet Treffer und Fehlschüsse; die Arena zählt den verursachten Schaden
+## Stabspitze frei, er fliegt von dort gerade auf den Zielpunkt (`Aim`). Das Zaubern
+## (`PlayerSpellcaster`) meldet Treffer und Fehlschüsse; die Arena zählt den verursachten Schaden
 ## (`get_damage_dealt`) und zeigt die Schadenszahl. Das Fadenkreuz (`AimCursor`) ersetzt den
 ## Mauszeiger.  Blink (`BlinkAbility`): Die Action `blink` (Leertaste) springt in die gehaltene
 ## Bewegungsrichtung um die Sprungweite der `BlinkConfig`, begrenzt auf die Arena, startet die
@@ -67,13 +67,6 @@ signal boss_defeated
 
 ## Die Nummer des Übungsziels in der Zielliste (es ist das einzige Ziel einer Arena ohne Boss).
 const PRACTICE_TARGET_ID: int = 0
-## Die Debug-Tasten des Warlock (Actions der InputMap) und was sie auslösen.
-const WARLOCK_DEBUG_ACTIONS: Dictionary[StringName, WarlockBoss.DebugTrigger] = {
-	&"debug_warlock_orb": WarlockBoss.DebugTrigger.ORB,
-	&"debug_warlock_wall": WarlockBoss.DebugTrigger.WALL,
-	&"debug_warlock_beams": WarlockBoss.DebugTrigger.BEAMS,
-	&"debug_warlock_enrage": WarlockBoss.DebugTrigger.ENRAGE,
-}
 
 ## Die Stufe des nächsten Kampfs (PRD Balancing-Leiter 7); die Boss-Auswahl setzt sie, bevor sie
 ## die Arena öffnet. Sie bleibt für "Nochmal" stehen. Außerhalb der Stufen des Bosses gilt die
@@ -126,10 +119,9 @@ var _encounter: BossEncounter = null
 
 ## Das Tempo der Figur in Einheiten pro Sekunde, aus den Endwerten.
 var _move_speed: float = 0.0
-## Schaden, Krit und Abklingzeit des Feuerballs, aus den Endwerten.
-var _fireball_stats: FireballCombatStats = null
-## Die Abklingzeit-Verringerung aus den Endwerten, für Blink (der Feuerball hat sie in
-## `_fireball_stats`).
+## Das Zaubern der Figur (Start-Zauber, seine Werte und Abklingzeit; entsteht in `_ready`).
+var _caster: PlayerSpellcaster = null
+## Die Abklingzeit-Verringerung aus den Endwerten, für Blink.
 var _cooldown_reduction: float = 0.0
 ## Blink mit seiner Abklingzeit (entsteht in `_ready` aus der `BlinkConfig`).
 var _blink: BlinkAbility = null
@@ -138,6 +130,7 @@ var _hp_regen: float = 0.0
 var _lifesteal: float = 0.0
 ## Das Leben der Spielfigur in diesem Lauf (entsteht in `_refresh_stats`).
 var _vitals: PlayerVitals = null
+var _character_rules: CharacterRules = GameState.get_character_rules()
 ## Die Schutz-Effekte der Kunstwerke (Funkenschild, Phönixfeder); stehen zu Kampfbeginn fest.
 var _defense: ArtworkDefense = ArtworkDefense.new()
 ## Die Schadens-Effekte der Kunstwerke (Krit-Glut, Schmelzpunkt); stehen ebenfalls fest.
@@ -156,11 +149,12 @@ var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
 ## Zählt die Ansagen; nur die zuletzt gezeigte blendet ihr Timer aus.
 var _announcement_serial: int = 0
+## Brand, Schock und Frostleiste an den Zielen (entsteht in `_ready`).
+var _conditions: BossArenaConditions = null
 
 @onready var _camera: DungeonCamera = %Camera
 @onready var _player: PlayerCharacter = %Player
-@onready var _player_health_bar: EntityHealthBar = %PlayerHealthBar
-@onready var _weapon: FireballWeapon = %Fireballs
+@onready var _player_health_bar: PlayerHealthBar = %PlayerHealthBar
 @onready var _aim_cursor: AimCursor = %AimCursor
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _floor: ColorRect = %Floor
@@ -173,6 +167,9 @@ var _announcement_serial: int = 0
 
 
 func _ready() -> void:
+	var weapon := %Fireballs as FireballWeapon
+	_caster = PlayerSpellcaster.create(weapon, _player)
+	weapon.add_sibling(_caster)
 	_floor.position = Vector2.ZERO
 	_floor.size = arena_config.get_size()
 	_floor.color = arena_config.background_color
@@ -186,14 +183,16 @@ func _ready() -> void:
 		_boss, blink_config.distance, _player.get_hitbox().radius, build_player_baseline()
 	)
 	apply_debug_availability()
-	_blink = BlinkAbility.create(blink_config)
+	_blink = BlinkAbility.create(blink_config, _character_rules)
 	GameState.stats_changed.connect(_refresh_stats)
-	_weapon.hit_registered.connect(_on_fireball_hit)
-	_weapon.effect_hit_registered.connect(_on_effect_hit)
-	_weapon.fireball_missed.connect(_on_fireball_missed)
+	_caster.hit_registered.connect(_on_fireball_hit)
+	_caster.effect_hit_registered.connect(_on_effect_hit)
+	_caster.missed.connect(_on_fireball_missed)
 	_player_health_bar.setup(player_combat_config.boss_fight_health_bar)
 	_update_player_health_bar()
 	_install_practice_target()
+	_conditions = BossArenaConditions.for_arena(_caster, _boss, _practice_target)
+	_conditions.attach_player(_vitals, _player)
 	_encounter = BossEncounter.create(
 		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms
 	)
@@ -210,7 +209,7 @@ func _ready() -> void:
 	_damage_numbers.get_parent().add_child(_actives)
 	_actives.get_parent().move_child(_actives, _damage_numbers.get_index())
 	_actives.shake_requested.connect(_camera.shake)
-	_actives.mirror_shot_requested.connect(_weapon.launch_echo)
+	_caster.attach(_boss, _actives, _vitals)
 	_artwork_effect_bar.show_effects(artwork_effects)
 	_show_defense()
 	_result_screen.retry_requested.connect(restart_requested.emit)
@@ -258,17 +257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		toggle_debug()
 	else:
-		_handle_warlock_debug_input(event)
-
-
-## Die Debug-Tasten des Warlock (7 Kugel, 8 Feuerwand, 9 Strahlenkreuz, 0 Wut): Sie lösen im
-## Debug-Build den jeweiligen Angriff aus.
-func _handle_warlock_debug_input(event: InputEvent) -> void:
-	for action in WARLOCK_DEBUG_ACTIONS:
-		if event.is_action_pressed(action):
-			get_viewport().set_input_as_handled()
-			trigger_warlock_debug(WARLOCK_DEBUG_ACTIONS[action])
-			return
+		BossArenaDebug.handle_warlock_input(self, event)
 
 
 ## Löst einen Angriff oder die Wut des Warlock aus (nur im Debug-Build, nur im laufenden Kampf gegen
@@ -310,7 +299,7 @@ func run_frame_with_aim(raw_delta_s: float, aim_point: Vector2) -> void:
 		BossEncounter.Phase.VICTORY, BossEncounter.Phase.DEFEAT:
 			_run_aftermath_frame(delta_ms)
 		BossEncounter.Phase.RESULT:
-			_weapon.advance_in(delta_ms, _space.get_play_rect(), [])
+			_caster.advance(delta_ms, _space.get_play_rect(), [])
 	_space.update_camera(_camera)
 
 
@@ -334,7 +323,7 @@ func try_blink() -> void:
 		return
 	var landing := _space.resolve_blink(_player, jump.target_position)
 	_actives.on_blink(_player.position, landing)
-	_weapon.blink_crits.on_blink()
+	_caster.on_blink()
 	_player.position = landing
 	# Ein Blink verkürzt eine laufende Unverwundbarkeit nicht (`grant_invulnerability`).
 	_vitals.grant_invulnerability(jump.invulnerability_ms)
@@ -380,7 +369,7 @@ func forfeit() -> void:
 	resume()
 	if not _encounter.report_defeat():
 		return
-	_vitals.take_damage(_vitals.hp)
+	_vitals.take_lethal_damage()
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_finish_fight_as_defeat()
 
@@ -447,23 +436,22 @@ func get_encounter() -> BossEncounter:
 	return _encounter
 
 
-## Alle Zahlen stehen in den Endwerten (Regel 9): Ausrüstung im aktiven Raster zählt. Ändern sie
-## sich bei offener Arena (`stats_changed`), gelten die neuen ab dem nächsten Frame; ein höheres
-## maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben darauf.
+## Alle Zahlen aus den Endwerten (Regel 9); ändern sie sich (`stats_changed`), gelten die neuen ab
+## dem nächsten Frame: Ein höheres maximales Leben heilt nicht, ein niedrigeres begrenzt das Leben.
 func _refresh_stats() -> void:
 	var final_stats := GameState.get_final_stats()
 	_move_speed = final_stats.move_speed.total
-	_fireball_stats = FireballCombatStats.from_final_stats(final_stats)
+	_caster.refresh_stats(final_stats)
 	_cooldown_reduction = final_stats.cooldown_reduction.total
-	_hp_regen = final_stats.hp_regen.total
+	_hp_regen = final_stats.hp_regen.total * _caster.get_regen_heal_factor()
 	_lifesteal = final_stats.lifesteal.total
 	if _vitals == null:
-		_vitals = PlayerVitals.create(final_stats.max_hp.total)
-		return
+		_vitals = PlayerVitals.create(
+			final_stats.max_hp.total, player_combat_config.barrier, _character_rules
+		)
 	var max_hp_before := _vitals.max_hp
-	_vitals.set_max_hp(final_stats.max_hp.total)
-	# Ändert sich das Leben dabei (ein niedrigeres Maximum begrenzt es), hat sich auch das Maximum
-	# geändert; ein höheres Maximum allein ändert das Leben nicht, die Leiste braucht es trotzdem.
+	_vitals.set_maximums(final_stats.max_hp.total, final_stats.barrier.total)
+	# Ein neues Maximum (höher oder niedriger) braucht die Leiste, auch wenn das Leben gleich bleibt.
 	if _vitals.max_hp != max_hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 
@@ -487,9 +475,12 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_update_life(delta_ms)
 	_advance_artwork(delta_ms)
 	_advance_boss(delta_ms)
-	_weapon.advance_in(delta_ms, _space.get_play_rect(), _get_targets())
+	var ground_ticks := _caster.advance(delta_ms, _space.get_play_rect(), _get_targets())
+	for tick in _conditions.advance(delta_ms, _get_targets(), ground_ticks):
+		var tick_roll := DamageRoll.create(tick.damage, false)
+		_deal_damage(tick.position, tick_roll, tick.lifesteal_coefficient, tick.target_id, true)
 	if Input.is_action_pressed(&"fire") and _is_fighting():
-		_try_fire_at(aim_point)
+		_caster.try_cast_at(aim_point)
 	_update_player_health_bar()
 	_update_aim_cursor(aim_point)
 	_update_ability_bar()
@@ -542,7 +533,7 @@ func _run_aftermath_frame(delta_ms: float) -> void:
 				_player.get_hitbox(),
 				arena_config.get_size()
 			)
-		_weapon.advance_in(delta_ms, _space.get_play_rect(), [])
+		_caster.advance(delta_ms, _space.get_play_rect(), [])
 	_update_player_health_bar()
 	if _encounter.advance(delta_ms):
 		_enter_result()
@@ -574,8 +565,7 @@ func _enter_result() -> void:
 		_result_screen.show_defeat()
 
 
-## Zeit vergeht für das Leben: Die Unverwundbarkeit läuft ab, `hp_regen` heilt, und die Figur
-## flackert, solange sie unverwundbar ist (jeder zweite Abschnitt abgeblendet).
+## Zeit fürs Leben: Unverwundbarkeit, Kaltes Blut (mit Phönixfeder), `hp_regen`, Flackern.
 func _update_life(delta_ms: float) -> void:
 	var hp_before := _vitals.hp
 	var charges_before := _defense.get_charges()
@@ -591,7 +581,7 @@ func _update_life(delta_ms: float) -> void:
 	)
 	if _vitals.hp != hp_before:
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-
+	_revive_with_feather()
 	var is_flickering_out := _vitals.is_flickering_out(
 		player_combat_config.invulnerability_flicker_period_ms
 	)
@@ -600,40 +590,18 @@ func _update_life(delta_ms: float) -> void:
 	)
 
 
-## Der Schussbefehl: Die Abklingzeit startet sofort, die Cast-Animation gibt den Feuerball frei.
-## Der Zielpunkt gilt wie beim Klick, die Stabspitze wie beim Abschuss.
-func _try_fire_at(aim_point: Vector2) -> void:
-	if not _weapon.can_throw():
-		return
-	_weapon.start_cooldown(_fireball_stats.cooldown_reduction)
-	_player.play_cast(aim_point.x - _player.position.x, func() -> void: _launch_fireball(aim_point))
-
-
-## Der Feuerball startet an der Stabspitze und fliegt von dort GERADE auf den Zielpunkt (nicht
-## parallel zur Linie Körpermitte-Ziel). Sitzt die Figur in einem Käfig (Bewegungsgrenze des
-## Boss), startet er höchstens auf dessen Rand: Ihre Feuerbälle treffen die Käfigwand.
-func _launch_fireball(aim_point: Vector2) -> void:
-	var muzzle := _player.get_muzzle_position()
-	var direction_rad := Aim.launch_angle_rad(_player.position, muzzle, aim_point)
-	var constraint := _boss.get_player_constraint() if _boss != null else null
-	if constraint != null and constraint.contains(_player.get_hitbox().center):
-		muzzle = constraint.clamp_point(muzzle)
-	_weapon.launch(muzzle, direction_rad, _fireball_stats)
-	_actives.on_fireball_launched(aim_point, _fireball_stats)
-
-
-## Fadenkreuz auf den Zielpunkt, höchstens am Rand der Arena (die Linie beginnt trotzdem an der
-## echten Figur); weiß, wenn der Feuerball bereit ist.
+## Fadenkreuz auf den Zielpunkt, höchstens am Arenarand (Linie ab der Figur); weiß, wenn bereit.
 func _update_aim_cursor(aim_point: Vector2) -> void:
 	var play_rect := _space.get_play_rect()
 	var crosshair_position := aim_point.clamp(play_rect.position, play_rect.end)
-	_aim_cursor.show_aim(_player.position, crosshair_position, _weapon.can_throw())
+	_aim_cursor.show_aim(_player.position, crosshair_position, _caster.can_cast())
 
 
-## Die Abklingzeiten von Feuerball und Blink auf ihren Plätzen der Fähigkeitenleiste.
+## Die Abklingzeiten von Start-Zauber und Blink und die Sperrzeit des gebundenen Zaubers.
 func _update_ability_bar() -> void:
-	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.FIREBALL, _weapon.get_cooldown())
+	_ability_bar.show_start_spell(_caster.get_ability_id(), _caster.get_cooldown())
 	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.cooldown)
+	_ability_bar.show_bound_spell(_caster.trigger_state)
 
 
 ## Die Ziele des Feuerballs: die des Boss (ein besiegter oder ausgeblendeter Boss hat keine), ohne
@@ -676,22 +644,13 @@ func _install_practice_target() -> void:
 func _update_practice_readout() -> void:
 	if _practice_readout == null:
 		return
-	var fireball_duration_ms := (
-		Cooldown.calculate_cooldown_ms(
-			_weapon.fireball_config.base_cooldown_s, _fireball_stats.cooldown_reduction
-		)
-		* _weapon.boost.cooldown_multiplier
-	)
-	var blink_duration_ms := Cooldown.calculate_cooldown_ms(
-		blink_config.base_cooldown_s, _cooldown_reduction
-	)
 	var lines := PracticeReport.build_lines(
 		_practice_target.state,
 		_vitals,
-		_weapon.get_cooldown(),
-		fireball_duration_ms,
+		_caster.get_cooldown(),
+		_caster.get_cooldown_duration_ms(),
 		_blink.cooldown,
-		blink_duration_ms
+		_blink.get_cooldown_duration_ms(_cooldown_reduction)
 	)
 	_practice_readout.show_report(lines)
 
@@ -705,31 +664,43 @@ func _on_fireball_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id:
 
 
 ## Ein Treffer des Feuerballs oder eines Kunstwerk-Effekts (zweiter Feuerball, Explosion des
-## Glutkerns) auf das Ziel `target_id`: Schaden, Lebensraub (mal `lifesteal_factor`) und
-## Schadenszahl.
+## Glutkerns; `is_artwork`: Glutorbit, Rachefeuer, Phönixfeder, immer Feuer) auf das Ziel
+## `target_id`: Schock und Spröde, Schaden, Lebensraub (mal `lifesteal_factor`), Zahl, danach der
+## Zustand seines Elements.
 func _on_effect_hit(
-	hit_position: Vector2, damage_roll: DamageRoll, lifesteal_factor: float, target_id: int
+	at: Vector2, roll: DamageRoll, lifesteal_factor: float, target_id: int, is_artwork := false
 ) -> void:
 	if _boss != null:
-		var deflection := _boss.deflect_hit(target_id, hit_position)
+		var deflection := _boss.deflect_hit(target_id, at)
 		if deflection != "":
-			_show_deflection(hit_position, deflection)
+			_show_deflection(at, deflection)
 			return
-	damage_roll = _apply_offense(damage_roll, target_id)
-	# Was beim Ziel ankommt (erschöpft mehr, im Strahlenkreuz weniger): zählt als Schaden, für den
-	# Lebensraub und steht in der Zahl. Der Boss wendet den Faktor beim Treffer selbst an.
+	roll = _apply_offense(roll, target_id)
+	_deal_damage(
+		at, _conditions.boost_hit(target_id, roll, is_artwork), lifesteal_factor, target_id
+	)
+	_conditions.register_hit(target_id, roll, is_artwork, _vitals)
+
+
+## Schaden am Ziel aus einem Treffer oder einem Brand-Takt (`is_tick`: kein Ton, kleine Brand-Zahl).
+## Was beim Ziel ankommt (erschöpft mehr, im Strahlenkreuz weniger), zählt als Schaden, für den
+## Lebensraub und steht in der Zahl; der Boss wendet seinen Faktor beim Treffer selbst an.
+func _deal_damage(
+	at: Vector2, roll: DamageRoll, lifesteal_factor: float, target_id: int, is_tick := false
+) -> void:
 	var taken_multiplier := _boss.get_damage_taken_multiplier(target_id) if _boss != null else 1.0
-	var dealt_roll := DamageRoll.create(damage_roll.damage * taken_multiplier, damage_roll.is_crit)
+	var dealt_roll := DamageRoll.create(roll.damage * taken_multiplier, roll.is_crit)
 	_damage_dealt += dealt_roll.damage
 	_heal_by_lifesteal(dealt_roll.damage, lifesteal_factor)
 	if _boss != null:
-		_boss.take_damage_on(target_id, damage_roll.damage)
-		AudioService.play(SoundEvent.Id.BOSS_HIT)
+		_boss.take_damage_on(target_id, roll.damage)
+		if not is_tick:
+			AudioService.play(SoundEvent.Id.BOSS_HIT)
 	elif _practice_target != null:
-		_practice_target.take_hit(damage_roll)
-	var number := damage_number_scene.instantiate() as DamageNumber
-	number.show_hit(hit_position, dealt_roll)
-	_damage_numbers.add_child(number)
+		_practice_target.take_hit(roll, is_tick)
+	_conditions.show_number(
+		damage_number_scene, _damage_numbers, at, dealt_roll, target_id, is_tick
+	)
 
 
 ## Ein abgewehrter Treffer: der Text des Bosses (z. B. „Immun“) an der Einschlagstelle, kein
@@ -746,17 +717,16 @@ func _show_deflection(hit_position: Vector2, text: String) -> void:
 func _apply_offense(damage_roll: DamageRoll, target_id: int) -> DamageRoll:
 	if not _offense.has_any():
 		return damage_roll
-	damage_roll = _offense.force_crit(damage_roll, _fireball_stats.crit_damage)
-	var amount := _offense.amplify(str(target_id), damage_roll.damage, damage_roll.is_crit)
+	damage_roll = _caster.force_crit(damage_roll, _offense)
+	var amount := _offense.amplify_roll(str(target_id), damage_roll)
 	var reduction_ms := _offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
-		_weapon.get_cooldown().shorten(reduction_ms)
+		_caster.shorten_cooldown(reduction_ms)
 		_blink.cooldown.shorten(reduction_ms)
-	return DamageRoll.create(amount, damage_roll.is_crit)
+	return damage_roll.with_damage(amount)
 
 
-## Lebensraub: Der verursachte Schaden mal `lifesteal` heilt, vor dem Überlauf, nicht über das
-## maximale Leben.
+## Lebensraub: verursachter Schaden mal `lifesteal` heilt (vor dem Überlauf, bis zum vollen Leben).
 func _heal_by_lifesteal(damage_dealt: float, lifesteal_factor: float = 1.0) -> void:
 	var hp_before := _vitals.hp
 	_vitals.apply_lifesteal(damage_dealt, _lifesteal * lifesteal_factor * _get_healing_multiplier())
@@ -802,7 +772,7 @@ func _on_viewport_size_changed() -> void:
 func build_player_baseline() -> PlayerBaseline:
 	return PlayerBaseline.from_configs(
 		GameState.game_content.character_config,
-		_weapon.fireball_config.base_cooldown_s,
+		_caster.get_base_cooldown_s(),
 		blink_config.distance,
 		_player.get_hitbox().radius,
 		arena_config.get_size()
@@ -864,7 +834,7 @@ func _build_player_profile() -> PlayerCombatProfile:
 	return PlayerCombatProfile.from_stats(
 		GameState.get_final_stats(),
 		GameState.game_content.character_config,
-		_weapon.fireball_config.base_cooldown_s
+		_caster.get_base_cooldown_s()
 	)
 
 
@@ -920,7 +890,7 @@ func _damage_player(boss_damage: float) -> void:
 	if boss_damage <= 0.0 or player_debug_invulnerable:
 		return
 	var amount := (
-		boss_damage
+		_conditions.weaken_player_damage(boss_damage)
 		* _tier_modifiers.get_damage_multiplier_at(_encounter.get_fight_time_ms() / 1000.0)
 	)
 	if _defense.absorb_hit():
@@ -944,27 +914,27 @@ func _advance_artwork(delta_ms: float) -> void:
 	if _actives == null:
 		return
 	var targets := ArtworkActives.to_candidates(_get_targets())
-	for hit in _actives.advance(delta_ms, _player.position, targets, _fireball_stats.damage):
+	for hit in _actives.advance(delta_ms, _player.position, targets, _caster.get_stats().damage):
 		var hit_roll := DamageRoll.create(hit.amount, false)
 		var hit_position := _actives.get_target_position(hit.target_id)
-		_on_effect_hit(hit_position, hit_roll, hit.lifesteal_coefficient, int(hit.target_id))
+		_on_effect_hit(hit_position, hit_roll, hit.lifesteal_coefficient, int(hit.target_id), true)
 
 
 ## Die Phönixfeder fängt den Tod ab: Leben und Unverwundbarkeit setzt `ArtworkDefense`, die
 ## Explosion gibt jedem Ziel Zusatzschaden, das im Radius ist (mit Lebensraub nach Config).
 func _revive_with_feather() -> void:
-	var revive := _defense.try_revive(_vitals, _fireball_stats.damage)
+	var revive := _defense.try_revive(_vitals, _caster.get_stats().damage)
 	if revive == null:
 		return
 	AudioService.play(SoundEvent.Id.PLAYER_REVIVED)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_show_defense()
 	var explosion_roll := DamageRoll.create(revive.explosion_damage, false)
+	var coefficient := revive.lifesteal_coefficient
 	for target in _get_targets():
 		if revive.reaches(_player.position, target.hitbox):
-			_on_effect_hit(
-				target.hitbox.center, explosion_roll, revive.lifesteal_coefficient, target.target_id
-			)
+			var center := target.hitbox.center
+			_on_effect_hit(center, explosion_roll, coefficient, target.target_id, true)
 
 
 ## Die Leiste zeigt Ladungen des Funkenschilds und die verbrauchte Feder.
@@ -972,15 +942,14 @@ func _show_defense() -> void:
 	_artwork_effect_bar.show_defense(_defense, GameState.game_content.quality_config)
 
 
-## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben.
+## Die Leiste über der Figur: auf der Körpermitte, gefüllt zum Leben, darüber die Barriere.
 func _update_player_health_bar() -> void:
-	_player_health_bar.position = _player.position
-	_player_health_bar.show_health(_vitals.hp, _vitals.max_hp)
+	_player_health_bar.follow(_player, _vitals)
 
 
 func _set_debug_visible(should_show: bool) -> void:
 	_player.set_debug_visible(should_show)
-	_weapon.set_debug_visible(should_show)
+	_caster.set_debug_visible(should_show)
 	if _boss != null:
 		_boss.set_debug_visible(should_show)
 

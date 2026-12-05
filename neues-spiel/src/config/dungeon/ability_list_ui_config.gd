@@ -20,6 +20,18 @@ extends Resource
 @export var ember_quake: AbilityDisplay
 ## Der Weltenbrand.
 @export var world_blaze: AbilityDisplay
+## Der Kettenblitz (Start-Zauber, PRD Kettenblitz/Pulsschlag 5.1).
+@export var chain_lightning: AbilityDisplay
+## Der Pulsschlag (Start-Zauber, PRD Kettenblitz/Pulsschlag 5.2).
+@export var pulse: AbilityDisplay
+## Die Frostlanze (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.1).
+@export var frost_lance: AbilityDisplay
+## Der Glutstrahl (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.2).
+@export var ember_beam: AbilityDisplay
+## Die Glutgeister (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.3).
+@export var ember_spirits: AbilityDisplay
+## Die Runenmine (Start-Zauber, PRD Zauber, Auslöser, Runenwörter 4.4).
+@export var rune_mine: AbilityDisplay
 
 @export_group("Begriffe")
 ## Die Begriffe der Werte, die die Dungeon-Regeln erklären (AOE-Radius, Schaden, ...).
@@ -58,9 +70,15 @@ extends Resource
 @export var projectiles_format: String = "Projektile {count}"
 ## Durchschlag (Feuerball); Platzhalter `{hits}` (weitere Gegner).
 @export var pierce_format: String = "Durchschlag {hits} weitere Gegner"
+## Dasselbe für genau einen Gegner; Platzhalter `{hits}`.
+@export var pierce_one_format: String = "Durchschlag {hits} weiterer Gegner"
 ## Explosion beim Einschlag (Feuerball); Platzhalter `{radius}` und `{percent}` (Schaden relativ
 ## zum Treffer).
 @export var explosion_format: String = "Explosionsradius {radius}, {percent} % Schaden"
+## Sprünge zu weiteren Gegnern (Kettenblitz); Platzhalter `{count}`.
+@export var jumps_format: String = "Springt zu {count} weiteren Gegnern"
+## Dasselbe für genau einen Gegner; Platzhalter `{count}`.
+@export var jumps_one_format: String = "Springt zu {count} weiteren Gegner"
 ## Meteore je Schwung (Meteorschauer); Platzhalter `{count}`.
 @export var strikes_format: String = "Meteore je Schauer {count}"
 ## Schaden der Welle je Einschlag (Glutbeben); Platzhalter `{damage}`.
@@ -87,6 +105,12 @@ func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 		DungeonAbility.Id.FIRESTORM: firestorm,
 		DungeonAbility.Id.EMBER_QUAKE: ember_quake,
 		DungeonAbility.Id.WORLD_BLAZE: world_blaze,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning,
+		DungeonAbility.Id.PULSE: pulse,
+		DungeonAbility.Id.FROST_LANCE: frost_lance,
+		DungeonAbility.Id.EMBER_BEAM: ember_beam,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits,
+		DungeonAbility.Id.RUNE_MINE: rune_mine,
 	}
 	return displays.get(ability_id, meteor_shower)
 
@@ -140,7 +164,13 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 	if info.projectile_count > 0:
 		lines.append(projectiles_format.format({"count": str(info.projectile_count)}))
 	if info.pierce_hit_limit > 0:
-		lines.append(pierce_format.format({"hits": str(info.pierce_hit_limit)}))
+		var pierce_template := CountText.pick(
+			info.pierce_hit_limit, pierce_one_format, pierce_format
+		)
+		lines.append(pierce_template.format({"hits": str(info.pierce_hit_limit)}))
+	if info.jump_count > 0:
+		var jumps_template := CountText.pick(info.jump_count, jumps_one_format, jumps_format)
+		lines.append(jumps_template.format({"count": str(info.jump_count)}))
 	if info.radius_px > 0.0:
 		lines.append(format_radius(info))
 	if info.vulnerability_percent > 0.0:
@@ -182,6 +212,12 @@ func validate() -> Array[String]:
 		"firestorm": firestorm,
 		"ember_quake": ember_quake,
 		"world_blaze": world_blaze,
+		"chain_lightning": chain_lightning,
+		"pulse": pulse,
+		"frost_lance": frost_lance,
+		"ember_beam": ember_beam,
+		"ember_spirits": ember_spirits,
+		"rune_mine": rune_mine,
 	}
 	for display_name in displays:
 		var display := displays[display_name]
@@ -204,6 +240,9 @@ func validate() -> Array[String]:
 		"range_format": PackedStringArray(["range"]),
 		"projectiles_format": PackedStringArray(["count"]),
 		"pierce_format": PackedStringArray(["hits"]),
+		"pierce_one_format": PackedStringArray(["hits"]),
+		"jumps_format": PackedStringArray(["count"]),
+		"jumps_one_format": PackedStringArray(["count"]),
 		"explosion_format": PackedStringArray(["radius", "percent"]),
 		"strikes_format": PackedStringArray(["count"]),
 		"ring_damage_format": PackedStringArray(["damage"]),

@@ -1707,3 +1707,7476 @@ wären das rund 400 bis 900 Läufe.
 **Nicht gemessen:** die vier Fassungen (PRD 7.7). Die Simulation kennt keine Relikte (weder
 `RunModifiers` noch die Verhalten der Relikte); dafür müsste sie erst alle Relikt-Wirkungen
 nachbauen.
+
+## Elemente und Zustände (PRD_Elemente_Zustaende, ab 03.12.2026)
+
+### Etappe 0: Abschnitt 2 gegen den Code, Vorher-Messung (03.12.2026)
+
+Branch `feat/elemente-zustaende` ab `91d8485f`. Nichts am Code geändert.
+
+**Abschnitt 2 stimmt mit dem Code**, mit diesen Ergänzungen:
+
+- **Tags:** `AbilityTag` liegt in `src/config/dungeon/ability_tag.gd` (PROJECTILE 1, AREA 2, FIRE 4,
+  AURA 8, MOVEMENT 16). Die Liste `@export_flags("Projektil:1", …)` steht wörtlich in den fünf
+  genannten Dateien. Filter-Masken in den `.tres`: `affected_tags` 1 und 10, `required_tags` 0, 1
+  und 10; kein Filter nutzt Feuer.
+- **Treffer und Anwendung:** wie beschrieben (Mantel × Versengen × Brennpunkt, dann Schadenszahl, dann
+  Versengen, Talent-Marken, Brand, Rückstoß, Aufprall). `ignite` bekommt den Schaden nach allen
+  Faktoren.
+- **`is_burn = true` setzen vier Stellen, nicht nur die Brand-Takte:** Brand-Takte
+  (`enemy_horde.gd`), Takte der Feuerpfützen und die Nachglut-Explosion (`ember_puddle_field.gd`)
+  und die Aschefelder (Relikt Aschekrone, `ash_fields.gd`). Nur die Brand-Takte rechnen mit dem
+  Schaden **nach** den Gegner-Faktoren. Pfützen und Nachglut rechnen mit dem gewürfelten
+  Feuerball-Schaden, die Aschefelder mit dem Schaden der Feuerwelle, beide **vor** den Faktoren. Die
+  Begründung in PRD 5.1 („ihr Schaden stammt aus einem Treffer, der ihn schon hatte“) gilt also nur für
+  die Brand-Takte. Offene Frage für Etappe 2.
+- **Trefferquellen, die PRD 4.1 nicht nennt:** Funkenseelen (`spark_field.gd`), Seelenkette (Relikt,
+  `spark_chain.gd`), Explosion von Phönixasche und Phönixfeder (`phoenix_revive.gd`,
+  `phoenix_feather_revive.gd`), Aufprall (Talent, `enemy_impact.gd`), Dornen der Glutrüstung
+  (`unlocked_abilities.gd`), Kunstwerk-Nova und der Zug des Wirbels (Treffer mit 0 Schaden,
+  `artwork_actives.gd`). „Splitter“ aus 4.1 hat keine eigene Erzeugung; vermutlich ist die
+  Explosion des Glutbersten (`fireball_flight.gd`) gemeint. Offene Frage für Etappe 1.
+- **Gegner:** Die Anzeigenamen heißen „Skelett“ (`skeleton_melee.tres`), „Skelett-Schütze“
+  (`goblin_ranged.tres`) und „Schatz-Goblin“ (`treasure_goblin.tres`). `EliteMultipliers` hat
+  `hp` 4, `damage` 1,5, `size_scale` 1,75 und `xp_reward` 5.
+- **Talentwerte:** Brand 3000 ms, 15 %/s, Takt 500 ms, Lebensraub 0,1; Versengen 3000 ms, 10 %;
+  Gegenwind 30 %, 1500 ms; Lauffeuer 2 Ziele.
+- **Runen und Händler:** sieben Unterstützungs-Runen plus die Fertigkeits-Rune `fireball`. Der Händler
+  hat Durchbohren, Schnelle Geschosse und Schwere Glut der Stufe 1 für je 120 Gold.
+- **Zeilen:** `dungeon_world.gd` 997, `boss_arena.gd` 990.
+- **Spielstand (A8):** Werte stehen dort als Namen (`ItemRefinement` speichert `StatKey`-Namen), nur
+  `frame_types.tres` speichert Zahlen. Neue Werte am Ende von `StatKey` sind damit sicher. **Aber:**
+  Rahmen ohne gespeicherten Typ bekommen ihn über `FrameTypeRoll.resolve` fest aus der Instanz-ID
+  (`hash(instance_id)` als Seed, Wurf über die Gewichte aller Typen). Kommen die Typen „Weite“ und
+  „Nachwirkung“ mit Gewicht dazu, wechseln solche Rahmen ihren Typ. Offene Frage für Etappe 5.
+- **Abschnitt 10:** `PlayerPower`, `ReferenceCharacterCalc`, `LadderRow` und die Budget-Tests kennen
+  weder `DungeonHitApplier` noch `EnemyDef`, `EnemyHorde` oder die Simulationen. Die Stärke ändert
+  sich durch Resistenzen und Zustände also nicht. Die Dungeon-Simulation nutzt dagegen denselben
+  `DungeonHitApplier` und wendet auch die Brand-Takte an (`dungeon_run_simulation.gd`), ihre Zahlen
+  werden sich ändern.
+- **Tests, die die echte `DungeonRunSimulation` laufen lassen:** `test_dungeon_simulation_runner.gd`,
+  `test_simulation_damage.gd`, `test_simulation_rules.gd`, `test_simulation_column.gd`. Sie prüfen
+  fast nur Verhältnisse und Wiederholbarkeit. Feste Zahlen hat nur
+  `test_a_strong_figure_survives_the_short_crypt_reproducibly` (Laufzeit 20 s).
+- **PRD-intern:** Abschnitt 8 sagt „vor Etappe 4 prüfen“, die Werte kommen aber erst in Etappe 5.
+  Die Prüfung steht oben unter A8.
+
+**Ausgangslage der Tests (`91d8485f`, `tools/run_tests.ps1`):** 9606 Tests, 9600 grün, 4
+Risky/Pending, **2 rot**, beide in `test_reference_builds.gd`, bewusst seit dem Hirtenstab (30.11.):
+`test_the_budget_figure_carries_the_strongest_staff` (1378 statt 1490) und
+`test_no_three_runes_in_any_staff_break_the_budget_of_staff_and_runes` (17,1 % statt höchstens
+15 %). Sie warten auf Daniels Werte für die neuen Stäbe. Grenzen und Budget-Figur bleiben unberührt.
+
+**Vorher-Messung** mit Godot 4.7.2, `godot --headless --path . -s res://tools/measure_ladder.gd -- 100 5`
+(100 Boss-Kämpfe und 5 Dungeon-Läufe je Zelle, Seeds ab 0, Dauer rund 23 Minuten), wie Etappe 0 und 9
+der Stäbe:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (98 s) | 0 % (107 s) | 0 % (73 s) | 0 % (89 s) | 0 % (96 s) | 0 % (98 s) | 0 % (107 s) | 0 % (88 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 0 % (145 s) | 0 % (136 s) | 0 % (135 s) | 0 % (122 s) | 0 % (210 s) | 0 % (152 s) | 0 % (180 s) | 0 % (103 s) | 19 % · 53 s · 16 % | 0 % · 57 s · 0 % | 0 % · 46 s · 0 % | 0 % · 46 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 69 s · 0 % | 0 % · 64 s · 0 % | 0 % · 52 s · 0 % | 0 % · 44 s · 0 % |
+| Viel gegrindet | 0 % (173 s) | 0 % (154 s) | 0 % (119 s) | 0 % (97 s) | 20 % (152 s) | 20 % (137 s) | 0 % (196 s) | 0 % (106 s) | 52 % · 41 s · 33 % | 4 % · 49 s · 17 % | 0 % · 45 s · 0 % | 0 % · 42 s · 0 % | 1 % · 75 s · 19 % | 0 % · 64 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 55 s · 0 % | 0 % · 64 s · 0 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % |
+| Mittleres Gear | 20 % (222 s) | 20 % (274 s) | 60 % (202 s) | 40 % (222 s) | 100 % | 100 % | 80 % (270 s) | 100 % | 99 % · 26 s · 70 % | 83 % · 41 s · 44 % | 17 % · 48 s · 34 % | 5 % · 46 s · 15 % | 77 % · 111 s · 42 % | 17 % · 81 s · 17 % | 1 % · 54 s · 2 % | 3 % · 59 s · 21 % | 9 % · 74 s · 15 % | 0 % · 69 s · 0 % | 0 % · 67 s · 0 % | 0 % · 60 s · 0 % |
+| Deathknight-Gear | 0 % (105 s) | 0 % (136 s) | 0 % (159 s) | 20 % (161 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 16 s · 87 % | 98 % · 23 s · 68 % | 84 % · 26 s · 47 % | 59 % · 27 s · 41 % | 100 % · 48 s · 90 % | 97 % · 51 s · 78 % | 84 % · 55 s · 60 % | 74 % · 59 s · 53 % | 99 % · 45 s · 65 % | 77 % · 71 s · 25 % | 3 % · 53 s · 11 % | 0 % · 39 s · 0 % |
+| Endgear | 20 % (186 s) | 20 % (152 s) | 20 % (171 s) | 0 % (161 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 7 s · 100 % | 100 % · 18 s · 91 % | 100 % · 20 s · 82 % | 100 % · 24 s · 74 % | 100 % · 40 s · 86 % | 99 % · 42 s · 77 % | 96 % · 44 s · 66 % | 89 % · 47 s · 68 % | 100 % · 35 s · 91 % | 100 % · 57 s · 71 % | 90 % · 70 s · 40 % | 25 % · 84 s · 19 % |
+
+Boss-Zellen: Erfolgsquote · Median der Kampfdauer · Restleben bei Sieg. Dungeon-Zellen: Erfolgsquote
+(erreichte Zeit bei Niederlage).
+
+**Gegenüber der Nachher-Messung der Stäbe (30.11.):** Kein Gear, Normales Gear, Viel gegrindet und
+Endgear sind Zeile für Zeile gleich, die Messung lässt sich also wiederholen. Mittleres Gear (383 →
+384) und Deathknight-Gear (499 → 558) haben sich durch `5493a7e9` geändert (Angriffsschaden vom Stab,
+Deathknight-Gear ohne „Schnelle Geschosse“).
+
+**Für die Nachher-Messung:** Mit 5 Läufen je Zelle schwanken die Dungeon-Quoten um 20 Punkte je Lauf.
+Ob ±25 % Resistenz oder der Basis-Brand dort sichtbar werden, ist offen.
+
+### Etappe 1: Element, Tags Frost und Blitz, ElementConfig, Element jedes Treffers (03.12.2026)
+
+**Fertig:**
+
+- `Element.Kind` (`NONE`, `FIRE`, `FROST`, `LIGHTNING`) in `src/domain/combat/element.gd` mit
+  `from_tags`, `count_tags`, `get_tag`. `AbilityTag.Tag` hat `FROST = 32` und `LIGHTNING = 64`; die
+  fünf `@export_flags`-Listen nennen „Frost:32“ und „Blitz:64“, `test_ability_tag_flags.gd` vergleicht
+  jede Liste mit dem Enum. `AbilityTraits.get_element()` liest das Element aus den Tags,
+  `AbilityTraits.validate()` lehnt zwei Element-Tags ab.
+- `AbilityHit.element` (Vorgabe `NONE`) und `AbilityHit.set_element_all`. Wer welches Element setzt:
+  - **Fähigkeiten mit Tags** aus ihren `traits`: Feuerball über `AbilityStats.compute` →
+    `EffectiveAbilityStats.element` (auch in `with_damage_factor`, also Seelenernte, Ruhige Hand,
+    Rückwärtsschuss) → `FireballVolley` → `FireballFlight.element` → Haupttreffer und Explosion;
+    Splitter erben das Element ihres Feuerballs (`FireballShatter`). Feuerwelle, Flammenmantel
+    (samt Leichenzünder und Glutpanzer-Dornen), Meteorschauer, Feuersturm (Takt und Puls),
+    Glutbeben (Meteore und Ring) und Weltenbrand in `UnlockedAbilities.advance` (`_with_element`).
+  - **Quellen ohne Tags** setzen Feuer im Code: Brand-Takte (`EnemyHorde`), Feuerpfützen und
+    Nachglut, Funkenseelen, Phönixasche und Phönixfeder, Aschefelder, Herz des Vulkans,
+    Kunstwerk-Treffer (Glutorbit, Rachefeuer, Feuernova, Glutsprung, Phasenglut, alle über
+    `ArtworkActives._build_hits`). Die Seelenkette übernimmt das Element ihres Funkens.
+  - **Ohne Element:** Aufprall (`EnemyImpact`) und der Zug des Aschenwirbels (Treffer ohne Schaden).
+- `ElementConfig` mit drei `ElementDef` (Name, Beschreibung, Akzentfarbe, Symbol) in
+  `src/config/combat/element_config.tres`, Feld `element_config` im `GameContent` (Gruppe „Kampf“).
+  Farben wie im PRD: Feuer `#ff7a2f`, Frost `#9ff3ea`, Blitz `#f4e04d`.
+- `RuneUiConfig.tag_names` nennt auch „Frost“ und „Blitz“: `validate()` verlangt einen Namen je Tag.
+- Kein Verhalten geändert: Nichts liest `AbilityHit.element`, die Tags der Fähigkeiten und alle
+  Filter-Masken der `.tres` sind gleich geblieben.
+
+**Bewusst anders als im PRD:**
+
+- **„Splitter“ aus 4.1** (offene Frage aus Etappe 0): Gemeint sind die Splitter der Splitterglut
+  (`FireballShatter`) und die Explosion des Glutbersten (`FireballFlight.explosion_radius`). Beide
+  haben das Element ihres Feuerballs, nicht fest Feuer, damit eine Wechsel-Rune (Etappe 6) sie
+  mitnimmt.
+- **Quellen ohne Tags** (Pfützen, Brand, Relikte, Funken, Phönix, Kunstwerke) setzen `Element.Kind.FIRE`
+  im Code, nicht über ein Config-Feld. Sie sind dem Bild nach Feuer; ein Feld kommt, sobald eine von
+  ihnen ein anderes Element braucht.
+- **Symbol (`icon`)** der `ElementDef` ist leer und darf es sein: Es gibt noch keine Bilder. Sie
+  kommen mit der Optik (Etappe 7/8).
+- `element_config` darf im `GameContent` `null` sein (wie `shop_config` oder `runes`), damit die
+  kleinen Test-Inhalte gültig bleiben; der echte Inhalt hat sie (Test).
+- `test_ability_hit_elements.gd` vergleicht die Dateien in `src/`, die `AbilityHit.create(`
+  aufrufen, mit einer festen Liste (16 Dateien). Eine neue Trefferquelle macht ihn rot, bis sie ihr
+  Element setzt und dort eingetragen ist.
+
+**Von Claude Code entschieden:**
+
+- Ein Treffer ohne gesetztes Element ist `NONE` (Vorgabe in `AbilityHit`), nicht Feuer. So fällt eine
+  vergessene Quelle in Etappe 2 durch „kein Elementfaktor“ auf, statt still als Feuer zu zählen.
+- Die Beschreibungen der drei Elemente (noch nirgends zu sehen; erst im Regeln-Fenster, Etappe 8):
+  Feuer „Getroffene Gegner geraten in Brand …“, Frost „… werden langsamer und frieren schließlich
+  ein“, Blitz „Kritische Treffer auf geschockte Gegner machen mehr Schaden“.
+- Die Feuerbälle der Boss-Arena (`FireballAttack`) tragen noch kein Element (`NONE`); die Arena
+  baut keine `AbilityHit`. Das gehört zu Etappe 6a (Zustände im Boss-Kampf).
+
+**Risiken:** Teile des Querschlägers zählen im Boss-Kampf als eigene Fehlschüsse, wenn sie nichts treffen; die
+Explosionen des Kugelblitzes zeigt die Kettenblitz-Optik im Boss-Kampf als erneute Einschläge (eigene Optik:
+Etappe 15). `dungeon_hit_applier.gd`, `FireballFlight` und die Spellcaster liegen nahe an ihren Grenzen.
+
+**Erwartete Simulationswerte:** unverändert (kein Verhalten geändert).
+
+**Prüfpunkte im Spiel:** Nichts sichtbar. Wer will, prüft im Godot-Inspector an einer Fähigkeit
+(`traits.tags`) oder einer Unterstützungs-Rune (`required_tags`), dass die Liste jetzt auch „Frost“
+und „Blitz“ zeigt, und öffnet `src/config/combat/element_config.tres` (drei Elemente mit Farbe).
+
+### Etappe 2: Schwächen und Resistenzen (03.12.2026)
+
+**Fertig:**
+
+- `ElementResistances` (`src/config/combat/element_resistances.gd`): `fire_percent`, `frost_percent`,
+  `lightning_percent`, positiv = Resistenz, negativ = Schwäche, erlaubt -100 bis 75; Faktor eines
+  Treffers `1 - Prozent / 100`, ohne Element oder ohne Werte 1. `EnemyDef.resistances` (Gruppe
+  „Elemente“, leer = alles 0).
+- Werte der Gegner wie PRD 5.2 in den `.tres` (`src/config/dungeon/enemies/`): Skelett und
+  Skelett-Schütze Frost +25 / Blitz -25, Kultist Feuer +25 / Frost -25, Ghul Feuer -25 / Blitz +25,
+  Seuchen-Ghul Feuer -25 / Frost +25, Schatz-Goblin ohne Werte.
+- Stufe, Elite, Obergrenze: `EnemyScalingConfig` bekommt die Gruppe „Elemente“
+  (`resistance_start_tier` 5, `resistance_per_tier_percent` 5, `resistance_cap_percent` 75),
+  `EliteMultipliers.resistance_factor` 2,0. Gerechnet wird in `EnemyResistanceScaling.resolve`:
+  `min(Deckel, (Grundwert + max(0, Stufe - 5 + 1) × 5) × Elite-Faktor)`, nur für positive Werte.
+  Die Beispiele aus PRD 5.1 (Skelett gegen Frost 25/30/75, Elite 50/60/75) stehen als Test.
+- `RunEnemyScaling.scale` schreibt die Resistenzen der Stufe (und als Elite mit Faktor) ins Abbild
+  des Gegners beim Spawnen; der Gegner behält sie wie seine übrigen Werte. Der Gegnertyp bleibt
+  unverändert (neues Objekt, kein Schreiben in die geteilte Sub-Resource).
+- `DungeonHitApplier.apply`: Schaden × Mantel × Versengen × Brennpunkt × **Elementfaktor**. Brand,
+  Lebensraub und der gezählte Schaden des Laufs rechnen mit dem Schaden danach.
+- Schadenszahlen: vier neue Arten `DUNGEON_WEAK`, `DUNGEON_WEAK_CRIT`, `DUNGEON_RESISTED`,
+  `DUNGEON_RESISTED_CRIT`. Schwäche: „▲“ vor der Zahl, Farbe und Größe wie Treffer bzw. Krit.
+  Resistenz: „▼“ und gedämpfte Farbe, Größe wie Treffer bzw. Krit. Zeichen und Farben in der
+  `DamageNumberConfig` (Gruppe „Elemente“); `DamageNumberStyle.prefix` trägt das Zeichen. Die
+  Schrift (Inter) hat beide Zeichen (Test mit `has_char`).
+
+**Bewusst anders als im PRD:**
+
+- **Nur Brand-Takte sind vom Elementfaktor ausgenommen** (Entscheidung vom 03.12.2026, offene Frage
+  aus Etappe 0). Feuerpfützen, Nachglut und Aschefelder setzen ebenfalls `is_burn`, rechnen aber mit
+  dem Schaden vor den Gegner-Faktoren und bekommen ihn. Dafür gibt es ein eigenes Merkmal
+  `AbilityHit.has_element_factor`, das nur `EnemyHorde` an Brand-Takten setzt; `is_burn` bleibt
+  nur für Zahl und Ton zuständig.
+- Die Grenzen des Grundwerts (-100 und 75) stehen als Konstanten in `ElementResistances`, nicht in
+  einer Config: Sie sind die Regel aus PRD 5.1, kein Spielwert. Die Obergrenze nach Stufe und Elite
+  steht in der Config (`resistance_cap_percent`, 0 bis unter 100).
+- Die Werte der Skalierung stehen als Vorgaben im Skript; `enemy_scaling.tres` und `elite.tres`
+  sind unverändert, weil Godot Vorgabewerte nicht speichert (wie die übrigen Elite-Werte).
+
+**Von Claude Code entschieden:**
+
+- **Takte zeigen kein Zeichen.** Pfützen und Aschefelder bekommen den Elementfaktor, ihre Zahlen
+  bleiben aber im kleinen Brand-Stil ohne „▲“/„▼“. Sonst flackern bei vielen Takten überall
+  Zeichen; die Schwäche sieht man an den direkten Treffern.
+- **Ein Krit bleibt als Krit erkennbar**, auch auf Schwäche oder Resistenz (eigene Arten mit
+  Krit-Größe), damit der Schock (Etappe 4) sichtbar bleibt.
+- Gedämpfte Farben: Treffer auf Resistenz `#a4a9b3` (Grau), Krit auf Resistenz `#c29e6a`
+  (gedämpftes Gold); beide mit schwarzem Rand gut lesbar.
+- **Teilungen** (Affix „Teilend“) sind normale Gegner: Sie bekommen den Stufen-Zuschlag, aber nicht
+  den Elite-Faktor. Der Seuchen-Ghul kann kein Elite werden, der Elite-Faktor trifft ihn also nie.
+- Die Grundwerte gelten für jeden Gegner des Typs; Stufen-Zuschlag und Elite-Faktor kommen über
+  `RunEnemyScaling.scale` (alle Gegner, die der `RunSpawner` erzeugt). Der Schatz-Goblin hat keine
+  Werte.
+- **Lauffeuer:** Springt ein Brand von einem Toten auf einen Nachbarn, nimmt er seinen Takt-Schaden
+  mit, also mit dem Elementfaktor des Toten; die Resistenz des neuen Ziels wirkt nicht. Folgt aus
+  „Brand-Takte ohne zweiten Faktor“; Etappe 3 baut den Brand ohnehin neu und prüft es dort.
+- Treffer auf Schwäche oder Resistenz spielen denselben Trefferton wie jeder Treffer
+  (`DungeonAudioCues`).
+
+**Erwartete Simulationswerte:** Kein Test mit festen Zahlen hat sich geändert; die Tests der
+Lauf-Simulation (`test_dungeon_simulation_runner.gd`, `test_simulation_damage.gd`,
+`test_simulation_rules.gd`, `test_simulation_column.gd`) sind ohne Anpassung grün. Die Läufe
+selbst ändern sich (Ghule nehmen 25 % mehr, Kultisten 25 % weniger Feuerschaden); die
+Nachher-Messung kommt mit Etappe 8. Spielerstärke und Budget-Tests kennen keine Gegner und sind
+unverändert.
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht, das ist Etappe 8 (PRD 11).
+
+**Prüfpunkte im Spiel:**
+
+- Krypta Stufe 1 mit Feuerball: Zahlen an Kultisten (Geisterfeuer) haben „▼“ und sind grau bzw.
+  gedämpft gold, an Skeletten und Schützen normal (Feuer 0).
+- Friedhof: Zahlen an Ghulen und Seuchen-Ghulen haben „▲“ in normaler Farbe; sie sterben spürbar
+  schneller als vorher.
+- Ein Elite-Kultist hält deutlich mehr aus (50 % Feuer-Resistenz). Auf Stufe 5 und höher werden
+  Kultisten weiter zäher (Stufe 5: 30 %, Elite 60 %; ab Stufe 14 75 %, Elite ab Stufe 7).
+- Die Zeichen „▲“/„▼“ sind in der Schrift gut zu erkennen und nicht zu klein.
+
+### Etappe 3: Brand für jede Feuerquelle, StatusEffectConfig, StatusParams, EnemyConditions (03.12.2026)
+
+**Fertig:**
+
+- `StatusEffectConfig` (`src/config/combat/status_effect_config.gd/.tres`), Gruppe „Brand“:
+  `burn_duration_ms` 3000, `burn_tick_ms` 500, `burn_base_damage_per_s_percent` 5,
+  `burn_lifesteal_coefficient` 0,1, `burn_tint` (Farbton wie bisher beim Talent). Mit `validate()`
+  und Test, der die `.tres` lädt.
+- `StatusParams` (`src/domain/combat/status_params.gd`): die fertigen Zahlen des Brands eines Treffers.
+  `StatusParams.for_hit(config, hit)` gibt für jeden Feuer-Treffer den Brand zurück (Grundwert plus
+  Zuschlag des Talents „Brand“, Lauffeuer aus dem Talent), sonst `null`: andere Elemente, ohne
+  Element und Takte (`is_burn`: Brand, Feuerpfützen, Nachglut, Aschefelder) legen nichts auf.
+- `EnemyConditions` (`src/domain/dungeon/enemy_conditions.gd`) ersetzt `DungeonEnemy.burn`
+  (`enemy.conditions.burn`) und läuft in `advance_conditions`. Kälte und Schock kommen in Etappe 4
+  dazu. `EnemyBurn.ignite` nimmt `StatusParams`, nicht mehr `FireballTalents`.
+- `DungeonHitApplier`: Jeder Feuer-Treffer, der Schaden macht und den Gegner leben lässt, legt den
+  Brand aus dem Schaden nach allen Faktoren auf (`_apply_talents`). Damit brennen Gegner durch
+  Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm, Glutbeben, Weltenbrand, Funken, Phönix,
+  Kunstwerke, Relikte (Herz des Vulkans) und den Feuerball ohne Talent.
+- Talent „Brand“: `BurnEffect.bonus_damage_per_s_percent` = 10 statt `damage_per_s_percent` = 15;
+  Dauer, Takt, Lebensraub und Farbton kommen jetzt aus der `StatusEffectConfig`. Mit Talent 5 + 10 =
+  15 % wie vorher (Test gegen die echten `.tres`: Summe 15 und dreimal der Grundwert).
+- Neue Texte: „Brand“ = „Der Brand deiner Feuerbälle ist dreimal so stark: Gegner nehmen jede Sekunde
+  15 % statt 5 % des Treffers als Schaden.“ (PRD 6.2); Stärke-Text „Brand der Feuerbälle +10 % des
+  Treffers pro s“. „Lauffeuer“ = „Stirbt ein Gegner, den dein Feuerball in Brand gesetzt hat,
+  springt sein Brand …“.
+- Lauffeuer springt nur beim Brand eines Feuerballs mit dem Talent (Test: Brand der Feuerwelle springt
+  nicht).
+- **Offener Punkt aus Etappe 2 gelöst:** Ein überspringender Brand nimmt die Feuer-Resistenz des neuen
+  Ziels statt der des Toten (`EnemyHorde._spread_burns`: Schaden je Takt × Faktor des Nachbarn /
+  Faktor des Toten). Test Ghul (−25) → Kultist (+25): Takt × 0,75 / 1,25.
+
+**Bewusst anders als im PRD:**
+
+- **Kein `AbilityHit.status`.** Der `DungeonHitApplier` rechnet die `StatusParams` beim Auflegen aus
+  Element und Talenten des Treffers (`StatusParams.for_hit`), statt dass alle 16 Trefferquellen ein
+  Feld setzen. Grund: eine Stelle statt 16, und die Quellen setzen ihr Element schon (Etappe 1).
+  Kommt in Etappe 5/6 ein Zuschlag je Zauber dazu (Zustandsstärke der Wechsel-Runen), braucht der
+  Treffer dafür ein Feld (z. B. über `FireballTalents` oder `EffectiveAbilityStats`).
+- **`StatusEffectConfig` hängt am `DungeonContent`** (Feld `status_effects`, Gruppe „Zustände“), nicht
+  am `GameContent`: Der Applier hält den `DungeonContent` schon, `dungeon_world.gd` und die
+  Simulation bleiben unverändert, und `game_content.gd` (986 Zeilen) wächst nicht. Die Boss-Arena
+  (Etappe 6a) erreicht sie über `game_content.dungeon.status_effects`.
+- Die Config hat nur die Gruppe „Brand“; Unterkühlung, Einfrieren und Schock kommen mit Etappe 4.
+- Die Feldnamen tragen das Präfix `burn_` (`burn_duration_ms` statt `duration_ms`), weil später
+  mehrere Zustände in derselben Config stehen.
+
+**Von Claude Code entschieden:**
+
+- **Der stärkere Brand gilt:** Schaden je Takt, Quelle (Kill für den Talentbaum), Lebensraub und
+  Farbton kommen vom stärkeren Brand; ein schwächerer Treffer frischt nur die Zeit auf. Vorher
+  übernahm jeder Treffer die Quelle, auch der schwächere. Ein Meteor, der stärker brennt als der
+  Feuerball, bekommt also den Kill durch den Brand.
+- **Lauffeuer bleibt am laufenden Brand,** sobald ein Feuerball mit dem Talent ihn entzündet oder
+  aufgefrischt hat, auch wenn gerade der stärkere Brand einer anderen Quelle (z. B. Meteorschauer)
+  gilt. Dann springt dieser stärkere Brand. Sonst würden große Treffer anderer Fähigkeiten das
+  Lauffeuer abschalten, was sich für den Spieler wie ein Fehler anfühlt. Ein Gegner, den nur andere
+  Quellen in Brand gesetzt haben, gibt nichts weiter.
+- Ein neuer Brand nach einem erloschenen springt nicht mehr von selbst (vorher blieb `spread_count`
+  stehen; harmlos, solange nur der Feuerball brannte).
+- Der Lebensraub des Basis-Brands ist 0,1 wie beim Talent (PRD 6.2).
+- Ein Brand-Takt zeigt weiter die kleine Brand-Zahl. Beim Basis-Brand sind die Takte klein (2,5 %
+  des Treffers je Takt): Früh im Lauf (Feuerwelle trifft mit rund 1,25) zeigen sie Zahlen wie
+  „0,03“ (zwei Nachkommastellen, `DamageNumberConfig.decimals`). Nicht geändert; Prüfpunkt unten.
+
+**Erwartete Simulationswerte:** Kein Test der Lauf-Simulation und kein Budget-Test hat sich geändert
+(die Simulation läuft durch denselben Applier und brennt jetzt, ihre Tests prüfen keine festen
+Schadenszahlen). Geändert hat sich nur `test_dungeon_world_stage_five.gd`
+(`test_the_firewave_has_no_second_pulse_below_stage_five`): Die Feuerwelle legt jetzt Brand auf, in
+der halben Sekunde fällt ein Takt (5 % × 0,5 s des ersten Pulses); erwartet wird genau dieser Takt
+statt 0. Die Nachher-Messung kommt mit Etappe 8.
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht, das ist Etappe 8 (PRD 11). Die neuen Talent-Texte
+stehen schon im Talente-Screen und in der Talent-Seite des Regeln-Fensters.
+
+**Prüfpunkte im Spiel:**
+
+- Krypta mit Feuerwelle oder Flammenmantel (ohne Feuerball-Talent „Brand“): Getroffene Gegner färben
+  sich orange und zeigen kleine Brand-Zahlen, etwa 3 s lang nach dem letzten Treffer.
+- Talente-Screen, Feuerball Rang 4: „Brand“ hat den neuen Text („dreimal so stark … 15 % statt 5 %“),
+  der Stärke-Text darunter „Brand der Feuerbälle +10 % des Treffers pro s“. „Lauffeuer“ (Rang 5)
+  sagt jetzt „den dein Feuerball in Brand gesetzt hat“.
+- Mit Talent „Brand“: Feuerball-Brand fühlt sich an wie vorher (15 %). Mit „Lauffeuer“: Stirbt ein
+  vom Feuerball brennender Gegner, brennen zwei Nachbarn; stirbt einer, der nur durch die Feuerwelle
+  brennt, springt nichts.
+- **Wichtig:** Früh im Lauf zeigen Feuerwelle und Flammenmantel je Gegner sechs winzige Brand-Zahlen
+  („0,03“ bis „0,1“). Prüfen, ob das stört; falls ja, in Etappe 7 (Optik) kleine Brand-Zahlen
+  zusammenfassen oder ausblenden.
+- Spürbar: Feuer-Builds machen insgesamt etwas mehr Schaden (PRD Abschnitt 0, F4 erlaubt).
+
+### Etappe 4: Unterkühlung, Einfrieren und Schock (03.12.2026)
+
+**Fertig** (noch ohne Quelle im Spiel; getestet über gebaute Frost- und Blitz-Treffer):
+
+- `StatusEffectConfig` hat die Gruppen „Unterkühlung“ (`chill_buildup_factor` 250,
+  `chill_max_slow_percent` 40, `chill_decay_delay_ms` 1000, `chill_decay_per_s` 25, `chill_tint`),
+  „Einfrieren“ (`freeze_duration_ms` 1500, `freeze_elite_duration_factor` 0,5, `freeze_immunity_ms`
+  4000, `freeze_tint`) und „Schock“ (`shock_duration_ms` 4000, `shock_crit_damage_bonus_percent` 25,
+  `shock_tint`), alle mit `validate()` und Test gegen die `.tres`.
+- `StatusParams.for_hit` gibt für Frost-Treffer die Kälte (`create_chill`), für Blitz-Treffer den
+  Schock (`create_shock`) zurück; Takte (`is_burn`) und Treffer ohne Element weiter nichts.
+- `EnemyChill` (`src/domain/dungeon/enemy_chill.gd`): Kälte 0 bis 100, je Frost-Treffer
+  `Schaden nach allen Faktoren / maximales Leben × 250`. Unterkühlt: `Kälte / 100 × 40 %` langsamer.
+  Nach 1 s ohne Frost-Treffer sinkt sie um 25 je Sekunde. Bei 100 eingefroren (1,5 s, Elite 0,75 s):
+  Der Gegner bewegt sich nicht, greift nicht an (`EnemyHorde` ruft `attack` nicht auf, ein laufender
+  Angriff oder Strahl pausiert) und der Takt des Affixes „Teleportierend“ pausiert. Danach ist die
+  Kälte 0 und er nimmt 4 s keine an. Ein langes Bild taut auf und zählt den Rest schon für die Sperre.
+- `EnemyShock` (`src/domain/dungeon/enemy_shock.gd`): 4 s geschockt, ein neuer Blitz-Treffer frischt
+  auf. Im `DungeonHitApplier` steht der Faktor direkt nach dem Elementfaktor: Krits jedes Elements
+  (auch ohne Element) auf einen geschockten Gegner machen 25 % mehr; Treffer ohne Krit nicht; der
+  auflegende Treffer nicht (der Zustand kommt erst nach dem Schaden).
+- `DungeonEnemy.move`: Von Kälte und Gegenwind gilt die stärkere Verlangsamung (`minf` der Faktoren),
+  eingefroren steht er. Keine neue öffentliche Funktion an `DungeonEnemy` (gdlint-Grenze 20).
+- `EnemyConditions` hält `burn`, `chill` und `shock`; `apply` bekommt dazu das maximale Leben und ob
+  der Gegner Elite ist.
+- Tests: `test_enemy_chill.gd` (20 schwache Treffer = einer gleich groß, Verlangsamung, Pause und
+  Abklingen, Einfrieren, Sperre nach dem Auftauen, Elite halb so lang), `test_dungeon_hit_applier_cold_shock.gd`
+  (Kälte nach Elementfaktor, stärkere Verlangsamung gegen Gegenwind, eingefroren kein Schritt und kein
+  Angriff, Schock-Krit +25 %, ohne Krit und auflegender Treffer nicht, Ablauf, Farbtöne),
+  `test_status_effect_config.gd` erweitert.
+
+**Bewusst anders als im PRD:**
+
+- **Kein `AbilityHit.status`** (wie Etappe 3): `StatusParams.for_hit` baut Kälte und Schock aus dem
+  Element des Treffers. Die Zustandsstärke (`× Zustandsstärke` in PRD 6.3/6.4) gibt es erst ab
+  Etappe 5; bis dahin wirken die Grundwerte.
+- `StatusParams` trägt für Kälte und Schock nur die Werte, die eine Quelle später verstärken kann
+  (`chill_buildup_factor`, `shock_crit_damage_bonus_percent`), und für den Rest die Config selbst
+  (`rules`: Verlangsamung, Abklingen, Einfrieren, Dauer, Farbtöne). Sonst bräuchte `create_chill`
+  neun Parameter mit Werten, die keine Quelle ändert.
+- **Die Boss-Werte aus PRD 6.6** (`boss_buildup_factor`, `brittle_*`) kommen erst mit Etappe 6a, wo sie
+  jemand liest; jetzt wären es Felder ohne Verbraucher.
+- `MAX_CHILL` (100) ist eine Konstante in `EnemyChill`: die Skala der Kälte aus PRD 6.3, kein
+  Spielwert. Wie schnell sie sich füllt, steht in der Config.
+
+**Von Claude Code entschieden:**
+
+- **Farbtöne als Rückfall schon jetzt** (PRD 6.5 nennt sie für die Optik): eingefroren `#8ceaff`,
+  unterkühlt `#c7f7ff`, geschockt `#fff280`, Reihenfolge eingefroren → Brand → Schock → unterkühlt →
+  versengt (`EnemyConditions.get_tint`). Sonst sähe man ab Etappe 6 (Wechsel-Runen) an Gegnern nur
+  die Verlangsamung. Die richtige Optik kommt in Etappe 7.
+- **Während des Einfrierens nimmt der Gegner keine Kälte an**, sie wäre nach dem Auftauen ohnehin 0.
+- **Teleportierende Elite springen eingefroren nicht** (ihr Takt pausiert), sonst würde ein Eisblock
+  durch die Arena springen. **Rückstoß** und das Auseinanderschieben bewegen einen eingefrorenen
+  Gegner weiter (ein gestoßener Eisblock wirkt nicht falsch, und Gegenwind/Aufprall bleiben nutzbar).
+- **Maximales Leben = Leben aus der Config des Gegners** (`get_def().hp`, mit Stufe, Elite und
+  Relikten). Kopien des Affixes „Teilend“ starten mit weniger Leben als ihr Gegnertyp und füllen ihre
+  Kälte daher etwas langsamer; sie tragen den Elite-Ring (`elite` gesetzt) und sind wie Elite nur halb
+  so lang eingefroren (wie sie auch sonst als Elite-Tod zählen).
+- **Schild-Affix:** Kälte (wie der Brand) rechnet mit dem Schaden des Treffers vor dem Schild. Ein
+  Elite mit Schild lässt sich also einfrieren, während der Schild die Treffer schluckt.
+- Bei einem neuen Blitz-Treffer gilt der stärkere Schock-Zuschlag (wie beim Brand); heute haben alle
+  denselben, ab Etappe 5/6 (Zustandsstärke) kann er sich unterscheiden.
+- Ein geschockter Krit zeigt dieselbe Schadenszahl-Art wie sonst (Krit, Schwäche-Krit,
+  Resistenz-Krit); ein eigenes Zeichen für den Schock-Krit kommt mit der Optik (Etappe 7, PRD 6.5).
+- `test_dungeon_hit_applier_elements.gd` (`test_a_neutral_element_and_a_hit_without_element_deal_full_damage`):
+  Reihenfolge der zwei Treffer getauscht (erst der Krit ohne Element, dann der Blitz-Treffer), weil der
+  Krit nach dem Blitz-Treffer jetzt den Schock-Zuschlag bekäme. Die geprüfte Aussage bleibt gleich.
+
+**Erwartete Simulationswerte:** unverändert. Kein Treffer im Spiel und in der Simulation ist Frost
+oder Blitz, die neuen Zustände greifen also nirgends. Volle Testsuite: 9700 Tests, 9694 grün, 4
+Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`).
+
+**Regeln-Fenster, Enzyklopädie, CHANGELOG:** nichts, es ist nichts spielersichtbar. Regeln-Fenster und
+Begriffe kommen in Etappe 8, der CHANGELOG-Eintrag mit den Wechsel-Runen (Etappe 6).
+
+**Prüfpunkte im Spiel:** Nichts sichtbar, weil noch keine Quelle Frost- oder Blitzschaden macht (erst
+die Wechsel-Runen in Etappe 6). Wer will, öffnet im Inspector
+`src/config/combat/status_effect_config.tres` und sieht die neuen Gruppen „Unterkühlung“,
+„Einfrieren“ und „Schock“ mit ihren Tooltips. Im Spiel darf sich nichts geändert haben (Gegner laufen
+und greifen an wie vorher, Teleport-Elite springen wie vorher).
+
+### Etappe 5: Wirkungsbereich und Zustandsstärke, Rahmen-Typen Weite und Nachwirkung (03.12.2026)
+
+**Fertig:**
+
+- Zwei neue Charakterwerte am Ende von `Stats.StatKey`: `AREA_OF_EFFECT` „Wirkungsbereich“ (◎,
+  „Vergrößert den Radius von Flächen, Auren und Explosionen.“) und `STATUS_POWER` „Zustandsstärke“
+  (✺, „Verstärkt Brand, Unterkühlung und Schock.“), beide Prozent als Dezimalzahl (0,2 = 20 %).
+  Felder in `StatBlock`, `FinalStats`, `CharacterConfig` (Bereich 0 bis 200 %, Start 0,
+  `character_config.tres`) und `DungeonStatWeights`. Der Charakter-Screen, das Verbessern-Fenster,
+  die Item-Anzeige und der Passivbaum zählen die Werte über `Stats.get_definitions()` von selbst auf.
+- `AbilityCharacterStats` trägt `area_of_effect` und `status_power` (aus den Endwerten, bleiben in
+  `with_run_bonuses` erhalten) und `get_area_factor(bonus_percent)` = 1 + Zuschläge / 100 +
+  Wirkungsbereich.
+- **Verbraucher Wirkungsbereich** (addiert zu `area_bonus_percent` und den Radius-Zuschlägen der
+  Fähigkeit): Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm (Wirbel), Weltenbrand (über
+  Feuersturm und Meteore), Glutbeben (Meteore; der Ring über den Radius der Welle, also genau einmal),
+  Explosion des Glutbersten im Dungeon (`AbilityStats`) und im Boss-Kampf
+  (`BossFireballBoost.from_effects(..., area_of_effect)` aus `fireball_weapon.gd` und der
+  Boss-Simulation; `boss_arena.gd` unverändert).
+- **Verbraucher Zustandsstärke:** `StatusParams.for_hit(config, hit, status_power)` multipliziert den
+  Brand-Schaden je Sekunde (Grundwert plus Zuschlag des Talents „Brand“), die Kälte je Treffer und
+  den Krit-Zuschlag des Schocks mit (1 + Zustandsstärke). `DungeonHitApplier.apply` nimmt statt
+  `lifesteal: float` die `AbilityCharacterStats` der Figur (Lebensraub und Zustandsstärke);
+  `dungeon_world.gd` bleibt bei 997 Zeilen. Lauffeuer übernimmt den Takt-Schaden des Toten und
+  rechnet die Zustandsstärke nicht ein zweites Mal ein.
+- **Rahmen-Typen** in `frame_types.tres`: „Weite“ (Wirkungsbereich, `#ffd23f`) und „Nachwirkung“
+  (Zustandsstärke, `#f4ecdc`), Gewicht 10 wie die Typen mit einem Wert. Neue Felder an
+  `FrameTypeDef`: `flat_bonus_per_cell` (fester Bonus je belegtem Bonusfeld; Weite 0,025, Nachwirkung
+  0,05) und `in_fixed_roll` (beide neuen Typen `false`). `FrameBonusCalc` sammelt den festen Bonus in
+  `FrameBonusResult.flat_bonus`, `StatCalculator.compute_stats` zählt ihn als flachen Bonus und als
+  Rahmenbonus der Aufschlüsselung. Texte: `FrameTypeConfig.info_type_flat_format` („… je belegtes
+  Feld“), eine neue Regel-Zeile auf der Seite „Rahmen“, `FrameUiConfig.tooltip_type_flat_format`.
+- **Alte Rahmen behalten ihren Typ:** `FrameTypeRoll.resolve` würfelt den festen Typ nur unter den
+  Typen mit `in_fixed_roll`. Test mit einer Tabelle von 34 Instanz-IDs, aufgenommen mit dem Code vor
+  der Etappe. Beim Herstellen würfelt der Juwelier alle 15 Typen.
+- Tests: `test_area_of_effect.gd` (Feuerwelle mit 20 % = Radius × 1,2, zusammen mit „Weite
+  Flammen“, Mantel, Meteore, Feuersturm, Glutbeben-Ring nur einmal, Glutbersten im Dungeon und im
+  Boss-Kampf), `test_dungeon_hit_applier_status_power.gd` (Brand mit 50 % = Takt × 1,5, auch mit
+  Talent; Kälte, Schock-Zuschlag), `test_character_stats_frame_flat.gd` (Weite-Rahmen im aktiven
+  Raster → Endwerte → Dungeon-Gewichtung → Lauf → Radius der Feuerwelle), `test_player_power_new_stats.gd`,
+  `test_frame_tooltip_lines.gd`, Erweiterungen in `test_frame_type_roll.gd`,
+  `test_frame_type_config.gd`, `test_frame_bonus_calc.gd`, `test_stats.gd`,
+  `test_character_config.gd`, `test_quality_info_box.gd`, `test_frame_info_builder.gd` (Chancen
+  8 % statt 9,5 %, 15 Typen), `test_stat_list.gd` (zehn Zeilen).
+- Volle Testsuite (`tools/run_tests.ps1`): 9730 Tests, 9724 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **`DungeonStatWeights` mit Gewicht 1, nicht 0** (PRD 8.3). Das Gewicht dort bestimmt, wie viel
+  Ausrüstungs- und Rahmenbonus im Dungeon zählt; mit 0 wären beide Werte im Dungeon immer 0 und die
+  Rahmen nutzlos. „Zählt nicht zur Spielerstärke“ ist trotzdem erfüllt: `PlayerPower` liest keinen der
+  beiden Werte (Test: Stärke mit 100 % Wirkungsbereich und 200 % Zustandsstärke = ohne).
+- **Rahmen-Typen mit festem Bonus statt Prozent auf Items.** Rahmen verstärken sonst die Werte der
+  Items in ihrer Fläche um 25 %; kein Item trägt Wirkungsbereich oder Zustandsstärke (das kommt mit
+  PRD 4), „Weite“ gäbe also +25 % von 0. Deshalb gibt jedes belegte Bonusfeld den Wert direkt.
+- **Kein Feld `AbilityHit.status` / kein Zuschlag je Treffer.** Die Zustandsstärke der Figur kommt
+  über `DungeonHitApplier.apply` (eine Stelle statt 16 Trefferquellen). Etappe 6 (Wechsel-Runen,
+  +15/+30 % nur für diesen Zauber) legt dafür ein Feld neben `AbilityHit.element` an und reicht
+  `character.status_power + hit.<Zuschlag>` an `StatusParams.for_hit` weiter.
+- Der Wirkungsbereich wirkt (wie PRD 8.1) nur auf Fähigkeiten mit Fläche/Aura und den Glutbersten.
+  **Nicht** vergrößert: Feuerpfützen, Explosionen des Leichenzünders, Relikte (Aschefelder, Herz des
+  Vulkans, Seelenkette), Funkenseelen, Phönixasche, Kunstwerke (Feuernova, Glutkern, Phasenglut,
+  Phönixfeder), Splitter, Aufprall, Sprungweite des Lauffeuers.
+- Im Boss-Kampf wirkt die Zustandsstärke noch nicht: Brand, Schock und Frostleiste am Boss kommen erst
+  mit Etappe 6a (sie soll dann `final_stats.status_power` lesen).
+
+**Von Claude Code entschieden:**
+
+- **Stärke der Rahmen-Typen** (Startwerte): Weite +2,5 % Wirkungsbereich, Nachwirkung +5 %
+  Zustandsstärke je belegtem Bonusfeld; eine volle Fläche macht diesen Bonus um `complete_bonus` (10 %)
+  höher, also mal 1,1 (bei den übrigen Typen kommen 10 Prozentpunkte dazu). Der Infokasten sagt dafür
+  „Volle Fläche: Bonus um 10 % höher“ (`FrameUiConfig.tooltip_complete_flat_format`).
+  Der Keilrahmen (9 Bonusfelder) gibt voll also 24,75 % Wirkungsbereich bzw. 49,5 % Zustandsstärke.
+  Je Feld statt je Item, damit die Größe der Items keine Rolle spielt.
+- Bereich beider Werte 0 bis 200 % (PRD 8.3), Startwert 0.
+- Symbole ◎ (Wirkungsbereich) und ✺ (Zustandsstärke); wie die übrigen Wert-Symbole liegen sie nicht in
+  der Inter-Schrift und kommen aus der Ersatzschrift des Systems.
+- Akzentfarben: Weite Sonnengelb `#ffd23f`, Nachwirkung Aschweiß `#f4ecdc` (beide über 4,5 : 1 auf dem
+  Griff und deutlich anders als die 13 übrigen, Test). Die Chancen der alten Typen sinken dadurch
+  (Leben 8 % statt 9,5 %, Krit 4 % statt 4,8 %).
+- Der Infokasten eines Items in einem Weite-/Nachwirkung-Rahmen zeigt, was der ganze Rahmen gerade gibt
+  („Keilrahmen (Weite): Wirkungsbereich +10 %“), weil das Item selbst nichts bekommt.
+- Die Zeile „Fläche +X %“ im Lauf-Werte-Fenster zeigt weiter nur die Karten, nicht den Wirkungsbereich
+  (der steht im Charakter-Screen); das Fähigkeiten-Fenster zeigt den fertigen Radius.
+
+**Erwartete Simulationswerte:** unverändert. Die Referenzfiguren haben weder Wirkungsbereich noch
+Zustandsstärke, ihre Rahmen haben gespeicherte oder feste alte Typen; Spielerstärke und Budget-Tests
+lesen die Werte nicht.
+
+**Regeln-Fenster und Enzyklopädie:** Die Seite „Rahmen“ und das „i“ des Juweliers nennen die neuen Typen
+und die Regel „je belegtes Feld“ von selbst (aus der Config). Begriffe „Wirkungsbereich“ und
+„Zustandsstärke“ mit „i“ kommen in Etappe 8.
+
+**Prüfpunkte im Spiel:**
+
+- Charakter-Screen: zwei neue Zeilen „Wirkungsbereich ◎ 0 %“ und „Zustandsstärke ✺ 0 %“ unter
+  „Abklingzeitverringerung“; Symbole lesbar, Beschreibung im Tooltip.
+- Juwelier, „i“ und Regeln-Fenster Seite „Rahmen“: „Weite (8 %) – Wirkungsbereich +2,5 % je belegtes
+  Feld“ und „Nachwirkung (8 %) – Zustandsstärke +5 % je belegtes Feld“, neue Regel-Zeile.
+- Vorhandene Rahmen im Spielstand haben denselben Typ wie vorher (Farbe des Griffs prüfen).
+- Rahmen herstellen, bis Weite oder Nachwirkung kommt (je rund 8 %; einen Dev-Schalter dafür gibt es
+  nicht). Im aktiven Raster Items in die Fläche legen: Der Wert im Charakter-Screen steigt je belegtem
+  Feld, der Infokasten des Rahmens sagt „je belegtes Feld der Fläche“, die Griff-Farbe ist gelb bzw.
+  aschweiß.
+- Mit Weite: im Dungeon sind Feuerwelle, Flammenmantel, Meteore und Feuersturm sichtbar größer; mit dem
+  Schlüsselknoten Glutbersten ist die Explosion größer, auch im Boss-Kampf.
+- Mit Nachwirkung: Brand-Zahlen an Gegnern sind größer (z. B. +20 % bei 4 belegten Feldern).
+
+### Etappe 6: Wechsel-Runen Frostwechsel und Blitzwechsel (03.12.2026)
+
+**Fertig:**
+
+- `ElementConversionEffect` (`src/config/runes/element_conversion_effect.gd`, `AbilityUpgradeEffect`):
+  `element` und `status_power_bonus_percent`. Er trägt sich über `AbilityEffectTally.add_element_conversion`
+  ein (`converted_element`, `status_power_bonus_percent`; die erste Wechsel-Rune in der Summe gewinnt).
+  `AbilityStats.compute` setzt `EffectiveAbilityStats.element` auf das neue Element und
+  `status_power_bonus` (Anteil, 0,15 = +15 %). Der Zuschlag läuft wie das Element weiter:
+  `with_damage_factor`/`with_cooldown_factor` → `FireballVolley` → `FireballFlight.status_power_bonus` →
+  Haupttreffer und Explosion → `AbilityHit.status_power_bonus`; Splitter (`FireballShatter`) und
+  Seelenkette (`SparkChain`) übernehmen ihn. `DungeonHitApplier` reicht
+  `character.status_power + hit.status_power_bonus` an `StatusParams.for_hit`.
+- Katalog (`rune_catalog.tres`): `frost_conversion` „Frostwechsel“ und `lightning_conversion`
+  „Blitzwechsel“, passen zu allen, Stufe 1 nur der Wechsel, Stufe 2 +15 %, Stufe 3 +30 %
+  Zustandsstärke, kein Preis, `power_dps_factor_by_level` 1,0 (zählen nicht zur Spielerstärke),
+  Akzentfarbe = Farbe ihres Elements aus der `ElementConfig`. Beute-Pool (`rune_drop_config.tres`)
+  Gewicht 1 wie alle anderen; Händler Stufe 1 für je 120 Gold (`shop_config.tres`).
+- **Nur die vordere wirkt:** `StaffLoadout.build` setzt bei einer zweiten (passenden) Wechsel-Rune
+  `LoadoutRune.is_overridden` und `is_active = false` (kein Effekt, keine Stärke, kein Lebenspreis des
+  Blutpakts). Das gilt auch für zweimal dieselbe Wechsel-Rune. Das Runen-Fenster zeigt sie ausgegraut
+  wie eine unpassende Rune, der Tooltip sagt aber „Wirkt nicht: Die Wechsel-Rune davor wechselt das
+  Element schon“ (`RuneUiConfig.overridden_text`) statt „Passt nicht zu Feuerball“.
+- **Tags:** `Element.replace_tag` und `StaffLoadout.get_skill_tags(base_tags)` tauschen das Element-Tag
+  der Fertigkeit (Feuer → Frost/Blitz). Genutzt im `GameState` für die Effekte des Passivbaums der
+  Fertigkeit (`_get_start_ability_passive_effects`).
+- Texte: `UpgradeStrengthTexts.element_conversion_format` („{element}schaden statt des eigenen
+  Elements“), `status_power_bonus_format` („+{percent} % Zustandsstärke“), `element_names`. Die Seite
+  „Stäbe und Runen“ im Regeln-Fenster und in der Enzyklopädie nennt die zwei Runen von selbst (aus dem
+  Katalog); bis zum ersten Fund stehen sie dort als „???“ (`FoundItems`).
+- **Aussehen (vorläufig, Tönung):** `FireballEffectLookConfig.tinted(tint)` macht eine Kopie, deren
+  Farben den Farbton der Akzentfarbe und ihre Sättigung mal die der Akzentfarbe bekommen; Helligkeit und
+  Deckkraft bleiben. `DungeonFireball.get_sprite_config_for(element)` gibt Feuer die Config, Frost und
+  Blitz eine getönte Kopie (Kern, Glühen, Funkenspur, Einschlag).
+- **Shop:** In jeder Gruppe des Reiters „Kaufen“ stehen höchstens `ShopUiConfig.max_cards_per_row` (3)
+  Karten nebeneinander (`HFlowContainer` statt `HBoxContainer`, Mindestbreite drei Karten). Vorher
+  hätten die fünf Runen eine Zeile von über 1500 Einheiten gebraucht; das passt bei 130 % UI-Größe
+  neben der Navigation nicht mehr (`PanelScroll` in `main.tscn` scrollt nur nach unten). Der Preis:
+  eine Kartenzeile mehr, die Seite wird höher und scrollt.
+- Tests: `test_element_conversion.gd` (Element und Zuschlag über Werte, Salve, Treffer samt Explosion,
+  Splitter; Kälte mit Zuschlag ohne Brand, Schock ohne Brand; zwei Wechsel-Runen: die vordere wirkt;
+  zweimal dieselbe stapelt nicht; Tags; Boss-Kampf unverändert; Texte),
+  `test_dungeon_fireball_element_look.gd`, Erweiterungen in `test_rune_catalog.gd`, `test_rune_drop.gd`
+  (9 Runen, je 1/9), `test_rune_info_builder.gd`, `test_rune_panel.gd`, `test_game_state_rune_sources.gd`,
+  `test_shop_panel_layout.gd` (Gruppen 3/3/1/5, keine Gruppe breiter als drei Karten, Seite unter
+  1280 px; gleiche Höhe je Zeile jetzt nach Position der Karte), `test_item_art.gd`,
+  `test_debug_item_giver.gd`, `test_shop_config.gd` (27 Runen-Items, Händler).
+- Volle Testsuite (`tools/check.ps1`): 9753 Tests, 9747 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`, unverändert 1378 statt 1490 und 17,1 %); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **Aussehen nur als Tönung im Dungeon** (Auftrag der Etappe): Kein eigenes Geschoss, kein eigener
+  Einschlag (Etappe 7a). Die Einschläge nehmen das Element des zuletzt abgeschossenen Feuerballs, weil
+  `DungeonFireballStep` nur Positionen liefert; in einem Lauf haben alle Feuerbälle dasselbe Element.
+- **Boss-Arena:** Die Rune ändert dort noch nichts, weder Element noch Aussehen;
+  `BossFireballBoost` ignoriert die neuen Felder (Test). Das kommt mit Etappe 6a.
+- **Tag-Tausch nur für den Passivbaum der Fertigkeit.** Auf den rohen Tags der Config bleiben:
+  Karten-Pool und `_applicable_effects` im Lauf (`dungeon_world.gd`, `RunUpgradeState.configure`),
+  `PlayerPower`, `SimulatedFighter`/`DungeonRunSimulation`, `SkillDamagePanel`, `RunStatsWindow` und
+  `fits_tags` der Runen im selben Stab. Heute filtert kein Effekt und keine Rune nach einem
+  Element-Tag, es ändert sich also nichts. Sobald PRD 2/4 Element-Filter bringt, müssen diese Stellen
+  `StaffLoadout.get_skill_tags` nutzen (`dungeon_world.gd` darf dabei nicht länger werden).
+- Der Hinweis „wirkt nicht“ ist ein eigener Text statt des vorhandenen „Passt nicht zu {skill}“, weil die
+  Rune ja passt.
+
+**Von Claude Code entschieden:**
+
+- **Was beim Wechsel Feuer bleibt:** Nur die Treffer des Feuerballs selbst (Haupttreffer, Explosion des
+  Glutbersten, Splitter, Zwillings- und Spiegelschüsse) wechseln das Element. Feuerpfützen
+  (Glutsaat, Korona, Nachglut), Aschefelder, Funkenseelen, Phönix, Kunstwerke und die Fähigkeiten aus
+  den Karten (Feuerwelle, Flammenmantel, Meteore …) bleiben Feuer und legen weiter Brand auf.
+- **Folge für die Feuerball-Talente:** „Brand“ und „Lauffeuer“ wirken nur auf den Brand eines
+  Feuer-Treffers; mit einer Wechsel-Rune sind sie für den Feuerball wirkungslos. Versengen, Rückstoß,
+  Aufprall und die übrigen Talente wirken weiter. Das ist der Preis des Wechsels (die Beschreibung sagt
+  „brennen aber nicht“). Daniel sollte entscheiden, ob die Brand-Talente später auf Kälte/Schock
+  umgemünzt werden.
+- Zwei Wechsel-Runen: Auch der Zuschlag der hinteren zählt nicht (sie wirkt ganz nicht), ebenso bei
+  zweimal derselben Rune.
+- Beschreibungen der Runen, kurz, damit die Shop-Karte nicht zu hoch wird: „Die Fertigkeit macht
+  Frostschaden statt Feuerschaden: Gegner werden langsamer und frieren ein, brennen aber nicht.“ und
+  „… Blitzschaden statt Feuerschaden: Krits auf geschockte Gegner treffen härter, Gegner brennen aber
+  nicht.“ „Feuerschaden“, weil heute nur der Feuerball eine Fertigkeits-Rune hat; mit PRD 2 prüfen.
+  Dass nur die vordere Wechsel-Rune wirkt, sagt der Tooltip des Platzes (Regeln-Seite in Etappe 8).
+- Tönung: Farbton und Sättigung der Akzentfarbe (Frost helles Türkis, Blitz Gelb), damit Kern und
+  Spur hell bleiben. Frost sollte dadurch blass-türkis wirken, Blitz hellgelb – nur berechnet und per
+  Test geprüft, **im Spiel nicht angesehen** (kein Bild im Lauf möglich ohne Spielstand mit Rune); noch
+  kein „Highend“.
+- **Shop:** höchstens drei Karten je Gruppe nebeneinander (Gruppe „Fähigkeiten“ jetzt 3 + 2; geprüft
+  mit `tools/screenshot.gd` in 1920 × 1080).
+- **Bilder der Runen:** Frostwechsel als Schneeflocke, Blitzwechsel als Blitz auf einem Stein in der
+  Farbe des Elements (`tools/item_art`, gebacken mit `bake_item_icons.gd`, nur die sechs neuen PNGs
+  übernommen). Die
+  Reihenfolge der Runen-Karten: Durchbohren, Schnelle Geschosse, Schwere Glut, Frostwechsel,
+  Blitzwechsel.
+
+**Erwartete Simulationswerte:** unverändert. Keine Referenzfigur trägt eine Wechsel-Rune, ihre
+Stärke-Faktoren sind 1,0, und die Simulation würfelt keine Runen. Die Beute-Würfe verteilen sich auf 9
+statt 7 Runen (je 1/9); geseedete Tests mit festen Runen-Drops gab es außer `test_rune_drop.gd` nicht.
+
+**Prüfpunkte im Spiel:**
+
+- Händler, Reiter „Kaufen“: In „Fähigkeiten“ stehen fünf Runen, drei oben, Frostwechsel und Blitzwechsel
+  darunter, je 120 Gold; in 1280 × 720 und 1920 × 1080 läuft nichts über den Rand, Karten einer Zeile
+  sind gleich hoch.
+- Frostwechsel kaufen und in den Stab stecken (Runen-Fenster): Tooltip „Frostschaden statt des eigenen
+  Elements“ (Stufe 2: „…, +15 % Zustandsstärke“). Im Dungeon: Feuerbälle und Einschläge sind
+  hell-türkis, getroffene Gegner werden langsamer und frieren nach einer Weile ein, kein Brand an ihnen;
+  Skelette zeigen „▼“ (Frost-Resistenz), Kultisten „▲“ (Frost-Schwäche).
+- Blitzwechsel: Feuerbälle gelb, Krits auf getroffene Gegner sind größer (+25 %); Skelette zeigen „▲“,
+  Ghule „▼“.
+- Beide Runen in einen Stab mit zwei Plätzen: Die hintere ist ausgegraut, ihr Tooltip sagt „Wirkt nicht:
+  Die Wechsel-Rune davor wechselt das Element schon“; Tauschen der Plätze tauscht das Element.
+- Feuerwelle, Flammenmantel und Meteore aus den Karten brennen weiter (orange, Brand).
+- Boss-Kampf mit Wechsel-Rune: Feuerbälle sehen aus und wirken wie bisher (erst Etappe 6a).
+- Regeln-Fenster/Enzyklopädie, Seite „Stäbe und Runen“: die zwei Runen mit Text je Stufe; vor dem ersten
+  Fund „???“.
+
+### Etappe 6a: Brand, Schock und Frostleiste im Boss-Kampf (03.12.2026)
+
+**Fertig:**
+
+- `StatusEffectConfig` hat die Gruppe „Frostleiste (Boss)“ (`boss_buildup_factor` 1200,
+  `brittle_duration_ms` 5000, `brittle_damage_taken_percent` 20, `brittle_immunity_ms` 5000) und
+  „Frostleiste (Anzeige)“ (`frost_bar` als `HealthBarConfig`, `frost_bar_gap`, `brittle_bar_color`),
+  mit `validate()` und Test gegen die `.tres`. Das Abklingen der Leiste nutzt die Werte der Kälte
+  (`chill_decay_delay_ms`, `chill_decay_per_s`).
+- Domain: `BossConditions` (`src/domain/combat/`) hält je Ziel (`target_id`) Brand (`EnemyBurn`),
+  Schock (`EnemyShock`) und die Frostleiste `BossFrostGauge`. `StatusParams.for_element` (aus
+  `for_hit` herausgezogen) und `StatusParams.for_boss_hit` (Frost mit `boss_buildup_factor`, Brand
+  ohne Talente). Brand: dieselben Werte wie im Dungeon; Takte kommen mit dem Faktor von Spröde, den
+  eigenen Faktor des Ziels rechnet die Arena. Schock: Krits auf das geschockte Ziel × (1 + 25 % ×
+  (1 + Zustandsstärke)). Frostleiste: `Schaden / maximales Leben × 1200 × (1 + Zustandsstärke)`;
+  voll → 5 s spröde (× 1,2 auf jeden Schaden, auch Brand-Takte), danach leer und 5 s gesperrt; ein
+  Frost-Treffer während Spröde verlängert nichts. Kein Verlangsamen, kein Einfrieren (die Klasse
+  bietet dafür nichts an).
+- `BossFireballBoost` trägt `element` (Feuer, außer eine Wechsel-Rune wechselt es) und
+  `status_power_bonus` aus `AbilityEffectTally`; Schaden und alles andere bleiben gleich.
+- `BossArenaConditions` (`src/features/boss_arena/`) verbindet Arena und Domain: Element der Treffer
+  (Feuerball nach dem Boost, Kunstwerke immer Feuer ohne Zuschlag), Zustandsstärke aus den Endwerten
+  plus Zuschlag der Rune, volles Leben der Ziele, Brand-Takte nur an Zielen, die es noch gibt und die
+  gerade nicht abwehren (`deflect_hit`), Zustände verschwundener Diener werden vergessen.
+- Arena: `_on_effect_hit` wendet nach den Kunstwerk-Effekten Schock und Spröde an (auf den Wurf, den
+  der Boss bekommt, so multipliziert sich Spröde mit seinem eigenen Faktor), danach legt der Treffer
+  seinen Zustand auf. Neu `_deal_damage` für Treffer und Brand-Takte: Takte laufen durch
+  `get_damage_taken_multiplier`, lösen Lebensraub mit dem Brand-Koeffizienten (0,1) aus, zeigen die
+  kleine Brand-Zahl (`DUNGEON_BURN`) und spielen keinen Trefferton. Zustände laufen nur im laufenden
+  Kampf (`_run_fight_frame`), nicht im Nachlauf.
+- **`boss_arena.gd` 990 → 983 Zeilen.** Ausgelagert: die Debug-Tasten des Warlock
+  (`WARLOCK_DEBUG_ACTIONS`, `BossArenaDebug.handle_warlock_input`), die Abklingzeiten der
+  Übungsanzeige (`FireballWeapon.get_cooldown_duration_ms`, `BlinkAbility.get_cooldown_duration_ms`)
+  und die Zustände selbst (`BossArenaConditions`).
+- Übungsziel: nimmt alle Zustände an; Brand-Takte zählen als Schaden, aber nicht als Treffer und nicht
+  als „letzter Schaden“ (`PracticeTargetState.take_tick`).
+- Frostleiste (schlicht, Etappe 7 macht die Optik): ein `EntityHealthBar` aus Code, als Kind der
+  Lebensleiste des Bosses (`BossCharacter.get_health_bar` sucht `%HealthBar`, alle vier Bosse haben
+  ihn), so breit wie diese und 3 Einheiten darunter (beim Deathknight liegen Schild- und Zauberleiste
+  darüber, nichts überlappt); beim Übungsziel unter dem Kreis. Sichtbar, solange Frost drin ist, der
+  Boss spröde ist (Eisweiß mit der Restzeit: die Leiste läuft leer statt voll, also nicht nur Farbe)
+  oder die Sperre danach läuft (leer). Keine Szene geändert.
+- Tests: `test_boss_conditions.gd` (Brand-Takte aus der Config, Dauer, Zustandsstärke; Schock-Krit,
+  ohne Krit nichts, Ablauf; Frostleiste relativ zum Leben, schneller mit Zustandsstärke, spröde
+  ×1,2 für 5 s, Sperre 5 s, Abklingen nach der Pause, Spröde verstärkt Brand-Takte, Ziel ohne Leben
+  ohne Leiste), `test_boss_arena_conditions.gd` (Blitz-Feuerball schockt, Kunstwerke bleiben Feuer,
+  Zuschlag der Rune, Frost macht spröde, Diener ohne Leiste, Takte fallen bei Abwehr und
+  verschwundenen Zielen weg, Leiste unter Übungsziel und unter der Lebensleiste des Warlock, Takt in
+  der Arena durch den Faktor 1,5 des Bosses, immun = kein Takt, Übungsziel zählt Takte nicht als
+  Treffer; durchgehend über `GameState.insert_rune`: Blitzwechsel im Stab → Krit am Boss × 1,25,
+  Frostwechsel → spröde × 1,2 und der Boss bekommt dasselbe Delta (kein Verlangsamen); der Schild des
+  Deathknight schluckt den Takt), `test_element_conversion.gd` (Boost trägt Element und Zuschlag),
+  `test_status_effect_config.gd` erweitert.
+
+**Bewusst anders als im PRD:**
+
+- **Spröde nicht in `get_damage_taken_multiplier` der Bosse,** sondern als Faktor auf den Wurf, bevor
+  der Boss ihn bekommt. Ergebnis gleich (multipliziert sich mit seinem Faktor), aber kein Eingriff in
+  vier Boss-Klassen und ihre Domain-Zustände.
+- **Frostleiste nur am Boss selbst und am Übungsziel.** Von Dienern, Ankern, Käfig und Kette kennt die
+  Arena kein volles Leben; Frost-Treffer auf sie machen nur Schaden. Brand und Schock wirken an allen
+  Zielen, die Schaden nehmen.
+- **Grundlage von Brand und Frostleiste** ist der Wurf nach den Kunstwerk-Effekten, aber vor Schock,
+  Spröde und dem Faktor des Bosses (im Dungeon: nach allen Faktoren). Sonst rechneten die Takte den
+  Faktor des Bosses doppelt.
+- **Element über den Boost, nicht über jeden Treffer:** Alle Feuerbälle eines Kampfs (Haupttreffer,
+  Zwilling, Fächer, Explosion) haben dasselbe Element. Die Signale der Waffe sind unverändert.
+- **Zustandsstärke** wird beim Kampfstart gelesen (wie der Boost), nicht bei jedem Treffer neu.
+- **Aussehen in der Arena:** Der Feuerball sieht mit Wechsel-Rune weiter wie Feuer aus; die
+  Sprite-Animation lässt sich nicht sinnvoll tönen (orange × türkis = braun). Kommt mit Etappe 7a.
+  Am Boss sieht man Brand nur an den kleinen Brand-Zahlen, Schock nur an größeren Krits; Tönung bzw.
+  Optik am Boss kommt mit Etappe 7.
+
+**Von Claude Code entschieden:**
+
+- **Kunstwerke im Boss-Kampf sind Feuer** (Glutorbit, Rachefeuer, Phönixfeder-Explosion), wie im
+  Dungeon, und setzen auch mit Wechsel-Rune in Brand. Der Zwilling des Zwillingsfeuers und die
+  Explosion des Glutkerns sind Feuerbälle und haben das Element der Rune.
+- **Ohne Wechsel-Rune brennt der Boss jetzt** durch jeden Feuerball: rund 5 % des Treffers je Sekunde,
+  stapelt nicht. Bei zwei Schuss je Sekunde sind das grob +2–3 % Schaden. Die Boss-Simulation rechnet
+  weiter ohne Zustände (PRD 6.6), die gemessene Spielerstärke ändert sich nicht; echte Kämpfe werden
+  minimal leichter.
+- **Brand-Takte an einem gerade immunen Boss** (Seelenhirte in der Seelenernte, Archivar in den
+  Zwischenphasen) machen keinen Schaden und zeigen keine „Immun“-Zahl; der Seelenhirte zeigt seine
+  Funken am Schutzring je Takt. Ein Schild (Deathknight) schluckt Takte wie Treffer (läuft über
+  `take_damage`, Test). Takte an Dienern wirken wie kleine Treffer: Ein Schildträger zeigt je Takt
+  sein Abblocken, ein Seelenanker setzt seine Erholung zurück.
+- Ein ausgeblendeter Boss (Warlock im Strahlenkreuz) brennt weiter, die Takte in dieser Zeit verfallen.
+- Brand-Takte zählen als verursachter Schaden des Kampfs (Buchung, Lebensraub mit 0,1).
+- Maße der Frostleiste: 5 Einheiten hoch, Ecken 2, 3 Einheiten unter der Lebensleiste, Hintergrund
+  dunkles Blau (55 %), Füllung Frost-Akzentfarbe `#9ff3ea`, spröde `#eefcff`.
+
+Volle Testsuite (`tools/check.ps1`): 9783 Tests, 9777 grün, 4 Risky/Pending, 2 rot (die bekannten in
+`test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Hinweis zum Ablauf:** Die Tests dieser Etappe sind nach der Umsetzung geschrieben, nicht rot vorweg.
+Einzelne Testdateien lassen sich so filtern: `"$GODOT_BIN" --headless --path . -s addons/gut/gut_cmdln.gd
+-gconfig= -gdir=res://tests/features -gprefix=test_ -gselect=boss_arena_conditions -gexit` (das leere
+`-gconfig=` hebelt `.gutconfig.json` aus). Ein Test auf `ArenaCombatTestCase` mit eigenem
+`before_all` muss `super.before_all()` rufen.
+
+**Erwartete Simulationswerte:** unverändert (Boss-Simulation und Spielerstärke kennen keine Zustände).
+Geändert hat sich nur die Test-Hilfe `hit_the_boss_once` (`arena_encounter_test_case.gd`): Sie
+wartet jetzt, bis kein Feuerball mehr fliegt, weil ein Brand-Takt des vorigen Treffers den Schaden
+sonst schon vor dem zweiten Treffer steigen ließ (`test_the_damage_booked_is_the_whole_damage_of_the_fight`).
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht (Etappe 8). Die Boss-Seiten nennen die Zustände nicht.
+
+**Prüfpunkte im Spiel:**
+
+- Warlock (oder ein anderer Boss) ohne Wechsel-Rune: Nach Treffern steigen kleine orange Brand-Zahlen
+  über dem Boss auf, etwa alle 0,5 s, bis 3 s nach dem letzten Treffer. Stört das, sind sie in Etappe 7
+  zusammenzufassen.
+- Mit Frostwechsel: Unter der Lebensleiste erscheint eine türkise Leiste, die sich mit Treffern füllt
+  und ohne Treffer nach 1 s sinkt. Voll wird sie eisweiß und läuft in 5 s leer; in dieser Zeit sind die
+  Schadenszahlen 20 % größer. Danach bleibt sie 5 s leer. Der Boss bewegt sich normal. Prüfen: Breite
+  und Abstand bei allen vier Bossen (Seelenhirte, Archivar mit großen Leisten), Lesbarkeit.
+- Mit Blitzwechsel: Krits sind nach dem ersten Blitz-Treffer rund 25 % größer, keine Brand-Zahlen
+  mehr vom Feuerball (Glutorbit/Rachefeuer brennen weiter).
+- Seelenhirte in der Seelenernte (immun) oder Archivar in der Zwischenphase: Brennt er, kommen keine
+  Brand-Zahlen und kein Schaden; die Leiste des Kampfs zählt nichts dazu.
+- Übungsziel (Debug-Build, Arena ohne Boss): Brand-Zahlen, Frostleiste unter dem Kreis; die Anzeige
+  oben links zählt Takte im Gesamtschaden, nicht bei „Treffer“.
+
+### Etappe 7: Optik der Zustände, Schadenszahlen je Element, Talent-Hinweis (03.12.2026)
+
+**Fertig (PRD 6.5, Teil 1):**
+
+- `ElementLook` je Element (`ElementDef.look`, Sub-Resources in `element_config.tres`): Farbe,
+  Lichtfarbe, Deckkraft, Mustergröße, Tempo, Randbreite und Faktor des Musters am Boss; `validate()`
+  mit Test.
+- Shader der Zustände `condition_look.gdshader` (ein geteiltes `ShaderMaterial`, je Sprite
+  `instance uniform`, `ConditionLookMaterial`): Brand = aufsteigende Flammenzungen über dem Umriss,
+  flackernder Rand und Glut; Kälte = Reif kriecht je nach Kälte von den Rändern nach innen, mit
+  Kristallzellen und Funkeln; eingefroren = Eispanzer mit Facetten und Eisschicht um den Umriss;
+  Schock = springende Blitzbögen in Stufen, knisternder Saum, der Körper zuckt um einen Bildpunkt;
+  spröde (nur Boss) = Eis mit wachsenden Rissen und Glanz. Form und Bewegung, nicht nur Farbe. Die
+  Muster liegen in Welt-Einheiten (kein Springen zwischen Atlas-Bildern).
+- `ConditionStrengths` (Domain) übersetzt Gegner-Zustände bzw. `BossConditions.TargetConditions` in
+  Stärken 0–1; am Boss ist Reif = Füllung der Frostleiste.
+- Gegner: `DungeonEnemies.element_config` (Szene), `EnemyView` setzt das Material nur, solange ein
+  Zustand wirkt; Versengen und ein fehlendes Material bleiben beim Farbton (`get_condition_tint`).
+- Boss: `BossCharacter.get_body_sprite()` (Knoten „Sprite“ bei allen vier Körpern),
+  `BossArenaConditions` setzt den Shader je Frame (Muster am Boss × `boss_pattern_factor`).
+- Frostleiste `FrostGaugeBar`: schräge Facetten und gezackte Eiskante, spröde mit Zickzack-Riss;
+  Werte in der `StatusEffectConfig` (`frost_bar_crystal_color`, `frost_bar_facet_spacing`,
+  `brittle_crack_color`).
+- Schadenszahlen je Element (`DamageNumberConfig.get_hit_style`, Gruppe „Elemente“): normale
+  Treffer, Schwäche und Boss-Treffer in der Farbe ihres Elements; Krit-Farbe und gedämpfte Resistenz
+  bleiben. Krit auf geschocktes Ziel: × 1,3 und „★“ vor der Zahl (Dungeon und Boss).
+- Takte (`TickNumberBatcher`, Domain): Brand, Feuerpfützen und Aschefelder erscheinen je Gegner als
+  eine Zahl je `tick_number_interval_ms` (1000); Summen, die auf 0 gerundet wären, entfallen. Der
+  Schaden kommt weiter je Takt an. Im Boss-Kampf ebenso (je Ziel, eigene Kampfuhr).
+- Talente-Fenster: `AbilityUpgradeEffect.get_required_element()` (`BurnEffect`,
+  `SpreadingFireEffect` → Feuer). Ist der Feuerball durch eine Wechsel-Rune Frost oder Blitz, sind
+  „Brand“ und „Lauffeuer“ grau, Tooltip und Detail zeigen „Wirkt nicht: Dein Zauber ist nicht Feuer.“
+  (`MasteryUiConfig.element_mismatch_format`, `TalentElementHint`).
+- `tools/benchmark_condition_render.gd`: Bildzeit von 150 Gegnern mit Zuständen im Fenster, mit
+  `tint` zum Vergleich ohne Shader.
+
+**Bewusst anders als im PRD:**
+
+- Die Farben der Zahlen stehen in der `DamageNumberConfig` (dort liegen alle Zahlenfarben), nicht im
+  `ElementLook`.
+- Zeichen des Schock-Krits ist „★“: Die Schrift (Inter) hat kein ϟ, ↯ oder ⚡.
+- Auch Feuerpfützen und Aschefelder werden gesammelt (alle Takte mit `is_burn`). Im Dungeon erscheint
+  ein Rest erst mit dem nächsten Treffer-Durchlauf, also nur, solange irgendetwas trifft; ein Rest
+  am Ende des Laufs verfällt. Im Boss-Kampf wird jeden Frame geleert.
+- Am Boss trägt nur der Körper den Shader; Diener, Anker, Käfig und das Übungsziel nicht (nur Zahlen
+  und Frostleiste). Die Frostleiste ist gezeichnet (Linien, Polygon), kein Shader.
+
+**Von Claude Code entschieden:**
+
+- Der Shader wirkt nur, solange ein Zustand wirkt (sonst kein Material, kein Mehraufwand).
+- Feuer `#ff6a1a`, Frost `#9ff3ea` (= Frost-Akzent), Blitz `#f4e04d`; am Boss Muster × 2,5. Frost
+  (Türkis, Farbton ≈ 174°) neben dem Deathknight-Eisblau (`#7dd3fc`, ≈ 199°) ist unterscheidbar; der
+  spröde Deathknight ist graublau mit dunklen Rissen.
+- Zahlenfarben Feuer `#ffc494`, Frost `#b4f4ff`, Blitz `#f4ee9c` (hell, auf dunklem Grund lesbar).
+- Muster nie feiner als drei Bildpunkte des Sprites.
+- Ein Test der Etappe 6a erwartet jetzt eine Zahl statt zwei (der Takt wird gesammelt):
+  `test_burn_ticks_in_the_arena_go_through_the_factor_of_the_boss`.
+
+**Leistung** (`benchmark_condition_render.gd`, 150 Gegner, 1920×1080, ohne VSync): vor der Etappe
+(HEAD) 6,35–6,48 ms; jetzt mit Shader 6,75–7,12 ms, im selben Lauf ohne Shader (`tint`) 6,73–6,87 ms.
+Mehraufwand rund 2 % (gegen HEAD gemessen höchstens rund 10 %, Streuung zwischen den Läufen).
+
+**Erwartete Simulationswerte:** unverändert (nur Anzeige).
+
+**Regeln-Fenster und Enzyklopädie:** noch nicht (Etappe 8). Geschosse, Einschläge, Partikel,
+„Blitzen verringern“ und Töne: Etappe 7a.
+
+Volle Testsuite (`tools/check.ps1`): 9814 Tests, 9807 grün, 4 Risky/Pending, 3 rot: die zwei bekannten
+in `test_reference_builds.gd` und `test_chests_view.gd` (`DungeonDamageNumbers.create` ohne Szene);
+der dritte ist danach behoben (`create` ohne Szene sammelt keine Takte), die Datei einzeln grün.
+gdformat und gdlint sauber. Neue Tests zuerst rot (fehlende Klassen), dann grün.
+
+**Prüfpunkte im Spiel:**
+
+- Dungeon mit Feuerball: Brennende Gegner lodern (Flammen über dem Kopf, Glut), nach 3 s ohne Brand
+  wieder normal. Eine Brand-Zahl je Gegner und Sekunde statt vieler kleiner.
+- Mit Frostwechsel: Reif wächst von den Rändern, eingefrorene Gegner sind türkises Eis, aber noch
+  erkennbar. Mit Blitzwechsel: gelbe Bögen springen, der Gegner zuckt; Krits auf geschockte Gegner
+  sind größer mit „★“. Ist es zu unruhig (viele Gegner), Deckkraft/Tempo in `element_config.tres`
+  senken.
+- Boss mit Frostwechsel: Die Leiste hat Facetten und eine Eiskante, spröde Risse; der Boss überzieht
+  sich mit Reif und wird spröde zu Eis mit Rissen. Warlock: Sein Bild hat gerasterte Pixel, Reif und
+  Blitzsaum wirken daran körnig (prüfen).
+- Talente: Wechsel-Rune einsetzen, Talente öffnen: „Brand“ und „Lauffeuer“ grau mit Hinweis; ohne
+  Rune normal.
+- Bildrate in großen Horden (Friedhof) mit vielen Zuständen.
+
+### Etappe 7a: Geschosse, Einschläge, Höhepunkte, Blitzen verringern, Töne (03.12.2026)
+
+**Fertig (PRD 6.5, Teil 2):**
+
+- Geschosse je Element: `ElementLook.projectile` (eine `FireballEffectLookConfig` je Element mit
+  Kern, Glühen, Schweif und Einschlag-Funken) und `projectile_detail`: Frost = Eiskristalle drehen
+  sich um den Kern, Blitz = zuckende Entladungen springen ruckartig vom Kern ab
+  (`ElementProjectileDetail`). Feuer bleibt der Feuerball von heute. Fehlt einem Element das
+  Geschoss, wird der Feuerball wie bisher in der Akzentfarbe getönt. `ElementFireballLooks` wählt
+  das Aussehen für Dungeon (`DungeonFireball`) und Boss-Arena (`FireballWeapon`).
+- Einschläge je Element: Das Element reist mit (`DungeonFireballStep.impact_elements`,
+  `add_impact`); Pfützen-Explosionen bleiben Feuer. Frost = Reifring am Boden, Blitz = Verästelung
+  nach außen und hellerer Lichtblitz (`impact_ring_*`, `impact_fork_*`, `impact_flash_factor`).
+  Im Boss-Kampf sieht der Feuerball mit Wechsel-Rune wie sein Element aus (Geschoss und Einschlag).
+- Höhepunkte (`ElementHighlight`, gesammelt im `ElementHighlightPool`): Lauffeuer = Flammenzunge im
+  Bogen vom toten Gegner zum neuen Ziel; Frost = der Eisblock zerspringt in Scherben, wenn ein
+  Gegner auftaut oder eingefroren stirbt; Blitz = Blitzeinschlag von oben bei jedem Krit auf ein
+  geschocktes Ziel. Kurzes Licht (`PointLight2D`) bei Frost und Blitz, Partikel (Glut, Eisstaub,
+  Funken). Am Boss: Blitzeinschlag beim Schock-Krit, kleine Scherben bei Treffern auf den spröden
+  Boss, große Scherben, wenn er nicht mehr spröde ist.
+- Auslöser ohne neue Ereignislisten: `ConditionSnapshot` (Domain) vergleicht die Zustände eines
+  Gegners mit dem letzten Bild (nur steigende Flanken); dafür zählen `EnemyShock.crits_taken` und
+  `EnemyBurn.catch_count`/`caught_from` mit. `ConditionSnapshot.key_of_enemy` ist ein billiger
+  Schlüssel je Bild, erst bei einer Änderung wird verglichen (150 Gegner je Bild).
+- Der Eisblock wächst beim Einfrieren in `freeze_grow_s` zu (`ConditionStrengths.of_enemy`).
+- Obergrenzen (`ElementConfig`, Gruppe „Höhepunkte und Leistung“): höchstens
+  `max_highlights_per_element` (6) gleichzeitig je Element, ein weiterer fällt weg; höchstens
+  `max_highlight_lights` (2) Lichter, das Licht leuchtet nur `highlight_light_duration_s`; ab
+  `particle_enemy_limit` (100) Gegnern im Bild keine Partikel der Höhepunkte.
+- „Blitzen verringern“ (Einstellungen, direkt unter „Animationen reduzieren“;
+  `UiSettings.reduce_flashing`, `InterfaceService.is_flashing_reduced()`): Lichtblitz der
+  Einschläge, Licht und Helligkeit der Höhepunkte × `reduced_flash_factor` (0,25), der
+  Blitzeinschlag flackert nicht mehr. Nicht gedämpft: das Flackern des Blitz-Geschosses selbst
+  (`flicker_amount` 0,35 bei 14 je Sekunde, Entladungen 18 je Sekunde) und die Shader der Zustände.
+  Fehlt der Schlüssel im gespeicherten Stand, gilt
+  `InterfaceConfig.default_reduce_flashing` (aus), keine Migration.
+- Töne (`SoundEvent.Id` 62–68, `audio_config.tres`): `CONDITION_BURN`, `CONDITION_CHILL`,
+  `CONDITION_SHOCK` beim Anlegen, `ENEMY_FROZEN`, `FREEZE_SHATTER`, `SHOCK_STRIKE`,
+  `BURN_SPREAD` bei den Höhepunkten (`ConditionCues`, `ElementHighlightPool`). Kleine Höhepunkte
+  (Treffer auf den spröden Boss) ohne Ton und Licht.
+- `tools/benchmark_condition_render.gd` läuft jetzt als Szene (`benchmark_condition_render.tscn`,
+  damit die Autoloads da sind), mit Geschossen, Element, Höhepunkten und Bildschirmfoto.
+
+**Bewusst anders als im PRD:**
+
+- Kein Leuchten über `WorldEnvironment`-Glow (das Projekt hat keins); Geschosse, Einschläge und
+  Höhepunkte leuchten durch additives Zeichnen und kurzes `PointLight2D`.
+- Der Schweif von Frost und Blitz bleibt wie beim Feuerball (`CPUParticles2D`), nur mit eigenen
+  Werten; Partikel der Höhepunkte sind `GPUParticles2D`.
+- Ein Höhepunkt über der Obergrenze fällt weg, statt den ältesten zu ersetzen (kein Flackern, wenn
+  viele gleichzeitig kommen).
+- Boss-Arena: Zwillings-Feuerbälle und Glutkern-Explosionen schlagen im Aussehen der Wechsel-Rune
+  ein (die Einschlag-Ereignisse kennen ihr Geschoss nicht), ihr Schaden bleibt Feuer.
+- `CONDITION_BURN` hat keine Datei (Brand ist häufig, ein Ton je Gegner wäre zu viel).
+
+**Von Claude Code entschieden:**
+
+- Werte in `element_config.tres`: Frost Kern 7, Schweif 28 Teilchen / 0,4 s, 3 Kristalle, Reifring
+  44, Zerspringen 0,6 s mit 10 Scherben, Licht 0,9 für 0,2 s; Blitz 3 Entladungen 18 lang, 18 neue
+  je Sekunde, 5 Äste à 46, Lichtblitz × 1,6, Einschlag 0,35 s, 160 hoch, Licht 1,6 für 0,15 s;
+  Flammenzunge 0,5 s, 30 hoch, ohne Licht. Der Eisblock wächst in 0,25 s zu.
+- Töne aus Daniels Auswahl `SoundEffekte/_Auswahl_Spiel_Godot/02_Zauber` nach `assets/audio/elements/`
+  kopiert: `freeze.wav` (eis_zauber_freeze, `ENEMY_FROZEN`), `shatter.wav` (eis_treffer_crush,
+  `FREEZE_SHATTER`), `chill.wav` (eis_treffer_crack, `CONDITION_CHILL`), `shock.wav` (blitz_arc,
+  `CONDITION_SHOCK` und `SHOCK_STRIKE`), `burn_spread.wav` (feuerball_whoosh, `BURN_SPREAD`).
+  Vorschlag, Daniel hört sie sich an.
+- Schock-Krit „★“ jetzt × 1,12 statt × 1,3 (`shock_crit_size_factor`): fällt auf, verdeckt die
+  Nachbarzahlen aber nicht mehr.
+- Für die Leistung: Linien ohne Kantenglättung, Scherben, Äste und Kristalle je ein Zeichenaufruf,
+  ein gemeinsames Material, Kristalle drehen den Knoten statt neu zu zeichnen.
+
+**Leistung** (`benchmark_condition_render.tscn`, 150 Gegner mit Zuständen, 20 Geschosse, alle 6
+Bilder ein Höhepunkt, 1920×1080, ohne VSync, Läufe abwechselnd; im Hintergrund liefen Editor und
+Spiel): Gegen den echten Stand vor Etappe 7 (Worktree auf `221e4f70`, dieselbe Messung ohne
+Höhepunkte) 7,66–8,07 ms. Jetzt: ohne Shader und Höhepunkte (`tint`) 8,30–8,50 ms (rund +5 %), mit
+Shader ohne Höhepunkte (`nohl`) 8,43–8,96 ms (rund +9 %), mit Shader und Höhepunkten Feuer
+8,60–8,96 ms, Frost 8,55–9,00 ms, Blitz 8,97–9,14 ms (rund +11 bis +16 %). **Die Grenze von 10 % ist
+in dieser Dauerlast überschritten**, vor allem durch Etappe 7 (Shader) plus die Höhepunkte; zehn
+Höhepunkte je Sekunde bei 20 ständig fliegenden Geschossen ist mehr als im Spiel. Bereits gespart:
+Linien ohne Kantenglättung, ein Zeichenaufruf je Form, gemeinsames Material, Licht nur 0,15–0,2 s,
+Schnappschuss nur bei geändertem Schlüssel, leichterer Frost-Schweif. Weitere Stellschrauben, falls
+es im Spiel ruckelt: `max_highlights_per_element`, `particle_enemy_limit`, `trail_amount`.
+
+**Erwartete Simulationswerte:** unverändert (nur Anzeige und Ton; die Zähler zählen nur mit).
+
+**Regeln-Fenster und Enzyklopädie:** Etappe 8.
+
+Volle Testsuite (`tools/check.ps1`): 9861 Tests, 9855 grün, 4 Risky/Pending, 2 rot (die bekannten in
+`test_reference_builds.gd`). gdformat und gdlint sauber. Neue Tests zuerst rot, dann grün.
+`dungeon_world.gd` (997) und `boss_arena.gd` (982) unverändert.
+
+**Prüfpunkte im Spiel:**
+
+- Dungeon mit Frostwechsel: Geschoss türkis mit kreisenden Kristallen und Reifschweif, Reifring beim
+  Einschlag; ein Gegner friert sichtbar zu, beim Auftauen oder Tod springt der Block in Scherben (mit
+  Ton).
+- Mit Blitzwechsel: gelbes, zuckendes Geschoss mit Entladungen, Verästelung beim Einschlag; Krit auf
+  geschockt → Blitzeinschlag von oben mit kurzem Licht, „★“-Zahl nicht mehr zu groß.
+- Feuerball mit Lauffeuer: Flammenzunge springt im Bogen vom toten zum neuen Gegner.
+- Boss-Kampf mit Wechsel-Rune: Geschoss und Einschlag im Element; Blitz-Krits schlagen ein; spröder
+  Boss: kleine Scherben je Treffer, große beim Ende von spröde.
+- Einstellungen → „Blitzen verringern“ an: Lichtblitze und Blitzeinschlag deutlich dunkler, kein
+  Flackern; bleibt nach Neustart gespeichert.
+- Töne anhören (Lautstärke, nicht zu oft); große Friedhof-Horde mit Blitz: Bildrate (Messung über
+  10 %, siehe Leistung), wirkt es zu unruhig?
+- Mit „Blitzen verringern“: Ist das flackernde Blitz-Geschoss noch zu unruhig? Dann auch dort dämpfen.
+
+### Nachbesserung 7b: Leistung unter 10 %, Blitz-Geschoss bei „Blitzen verringern“ (04.12.2026)
+
+**Fertig:**
+
+- **Leistung.** Die Messung zerlegt jetzt jedes Bild (`benchmark_condition_render.gd` gibt dazu
+  den Abgleich `DungeonEnemies.sync`, Zeichnen-CPU und GPU aus). Ergebnis: GPU (1,4–1,6 ms) und
+  Zeichnen-CPU (2,8–3,1 ms) sind mit und ohne Optik gleich, der Shader der Zustände kostet auf der
+  GPU nichts Messbares. Die Mehrkosten lagen fast ganz im GDScript je Gegner und Bild: Der Abgleich
+  stieg von 1,21 ms (vor Etappe 7) auf 1,98–2,09 ms (ein neues `ConditionStrengths`-Objekt, die
+  globale Transformation und zwei `set_instance_shader_parameter` je Gegner und Bild).
+  Jetzt fragt die Ansicht je Bild nur einen Vektor ab (`ConditionStrengths.vector_of_enemy`, ohne
+  neues Objekt) und setzt Material und Shader-Parameter nur, wenn sich Zustände oder Größe ändern
+  (`EnemyView`). Der Abgleich liegt bei 1,46–1,50 ms. Am Aussehen ändert sich nichts.
+- **„Blitzen verringern“ dämpft das Blitz-Geschoss.** Mit der Einstellung flackert das Glühen
+  jedes Geschosses nur mit `reduced_flash_factor` (0,25) seiner Stärke und höchstens
+  `reduced_flicker_max_per_s` (neu in `ElementConfig`, 3) je Sekunde: Blitz 0,35 bei 14/s →
+  0,0875 bei 3/s; die Entladungen um den Blitz-Kern springen höchstens 3- statt 18-mal je Sekunde
+  neu. Frost (0,04 bei 1,5/s) und der Feuerball (0,12 bei 3/s) flackern nur schwächer, im selben
+  Takt. `ElementFireballLooks` hält dafür gedämpfte Kopien bereit; die Configs bleiben unverändert,
+  und jedes neue Geschoss fragt die Einstellung (umschalten mitten im Lauf wirkt ab dem nächsten
+  Geschoss).
+
+**Messung** (gleicher Aufbau wie 7a: 150 Gegner mit Zuständen, 20 Geschosse, alle 6 Bilder ein
+Höhepunkt, 1920×1080, ohne VSync; Vergleichsbasis wieder ein Worktree auf `221e4f70` mit derselben
+Messung ohne Höhepunkte; fünf Runden abwechselnd, Editor und Spiel liefen im Hintergrund):
+
+| Lauf | Bildzeit min–max (Median) | gegenüber der Basis (Median) | Abgleich (Median) |
+|---|---|---|---|
+| Basis vor Etappe 7 | 7,79–8,28 ms (8,08) | – | 1,23 ms |
+| Feuer mit Höhepunkten | 8,02–8,36 ms (8,23) | +1,9 % | 1,46 ms |
+| Frost mit Höhepunkten | 8,37–8,51 ms (8,44) | +4,4 % | 1,50 ms |
+| Blitz mit Höhepunkten | 8,27–8,58 ms (8,34) | +3,3 % | 1,46 ms |
+
+Vorher (dieselbe Sitzung, vor der Änderung, Einzelläufe): Feuer 8,99, Frost 8,72, Blitz 8,87–9,27 ms
+bei einer Basis von 7,62–8,11 ms (+11 bis +16 %, wie in 7a). Die Grenze von 10 % hält jetzt mit Abstand.
+
+**Bewusst anders als vorgeschlagen:**
+
+- Keine Partikel-Schwelle gesenkt, keine Höhepunkte oder Lichter stärker gedeckelt, kein Shader
+  vereinfacht und kein „Shader nur bei sichtbaren Gegnern“: Die Messung zeigt, dass weder GPU noch
+  Partikel (bei 150 Gegnern ohnehin aus, `particle_enemy_limit` 100) die Mehrkosten verursachen.
+  Die Optik bleibt deshalb genau wie in 7a, und `element_config.tres` behält alle Werte aus 7a.
+- Die Messung schmeichelt dem Zwischenspeicher: Die Horde läuft im Messaufbau nicht, die Zustände
+  bleiben gleich. Im Spiel sinkt die Kälte jedes Bild, unterkühlte Gegner setzen das Material dann
+  weiter je Bild (wie vor 7b; die Zustände werden dabei einmal gelesen, ohne zweites Objekt). Brand,
+  Schock und Eingefroren ändern sich selten und sparen voll. Eine große Frost-Horde spart also am
+  wenigsten.
+- Die Shader der Zustände (Zucken des Schocks, Flackern des Brands am Körper) dämpft „Blitzen
+  verringern“ weiter nicht; das stand nicht im Auftrag und bleibt offen.
+
+**Von Claude Code entschieden:**
+
+- Grenze 3 Wechsel je Sekunde (`reduced_flicker_max_per_s`) nach der Lichtblitz-Grenze aus WCAG
+  2.3.1; die Stärke des Flackerns sinkt mit demselben Faktor wie die Lichtblitze (0,25).
+- Die Dämpfung gilt für alle Geschosse, auch den Feuerball (0,12 → 0,03), damit „Blitzen
+  verringern“ überall gleich wirkt.
+
+**Erwartete Simulationswerte:** unverändert (nur Anzeige).
+
+Neue Tests zuerst rot (4 von 6 in `test_element_fireball_looks_flashing.gd`), dann grün; dazu
+`test_enemy_view_condition_material.gd` (Material folgt jeder Änderung), `vector_of_enemy` in
+`test_condition_strengths.gd`, die neue Grenze in `test_element_look_7a.gd`.
+`dungeon_world.gd` (997) und `boss_arena.gd` (982) unverändert. Volle Testsuite (`tools/check.ps1`):
+9869 Tests, 9863 grün, 4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`);
+gdformat und gdlint sauber.
+
+**Prüfpunkte im Spiel:**
+
+- Einstellungen → „Blitzen verringern“ an, Dungeon mit Blitzwechsel: Das gelbe Geschoss pulsiert
+  nur noch leicht und langsam, die Entladungen springen etwa dreimal je Sekunde statt zu flirren.
+  Ohne die Einstellung: wie bisher.
+- Große Friedhof-Horde mit Frost oder Blitz: läuft es flüssig? Die Zustände an den Gegnern
+  (Flammen, Reif, Eispanzer, Blitzbögen) sehen aus wie vorher; Reif wächst und schwindet weiter
+  sichtbar mit der Kälte, ein Gegner verliert seine Zustandsoptik, wenn sie endet.
+
+### Etappe 8: Regeln-Fenster, Enzyklopädie, Begriffe, Dev-Schalter, Abschluss (03.12.2026)
+
+**Fertig:**
+
+- **Seite „Elemente und Zustände“** (`InfoSection.Category.ELEMENTS`, am Ende des Enums, weil die
+  Enzyklopädie Seiten als Zahl speichert; Beschriftung in `DungeonInfoUiConfig.category_labels`, im
+  Regeln-Fenster über `DungeonInfoData.RULES_CATEGORIES`). `ElementInfoBuilder`
+  (`src/domain/combat/element_info_builder.gd`) baut sechs Abschnitte: Elemente (Einleitung, je
+  Element Name und Beschreibung mit Farbpunkt), Schwächen und Resistenzen (Regel; Stufe, Elite-Faktor
+  und Deckel aus `EnemyScalingConfig`/`EliteMultipliers`; „▲“/„▼“; Reihenfolge der Faktoren in
+  einem Satz), Brand, Unterkühlung und Einfrieren, Schock (je Überschrift in der Akzentfarbe des
+  Elements, alle Zahlen aus der `StatusEffectConfig`, dazu Feuerball-Talente und Zustandsstärke),
+  Zustände gegen Bosse (Brand und Schock wirken; Frost nur Frostleiste, „spröde“, Sperre; kein
+  Verlangsamen, kein Einfrieren). Texte in `ElementInfoConfig` (`element_info_config.gd/.tres`,
+  Feld `ElementConfig.info`, mit `validate()`), nie im Builder.
+- **Seite „Gegner“:** Jede Karte nennt Schwäche und Resistenz mit den Werten der gewählten Stufe
+  (`EnemyResistanceScaling.resolve` ohne Elite), Schwäche grün („besser“), Resistenz rot
+  („schlechter“), Farbpunkt des Elements; ohne Werte „Keine Schwäche, keine Resistenz“. **„Elite-Gegner“:**
+  „Resistenzen: 2-fach (Schwächen bleiben), höchstens 75 %“. **„Stärke und Stufen“:** „Ab
+  Dungeon-Stufe 5 steigt jede Resistenz der Gegner um 5 Prozentpunkte je Stufe, höchstens auf 75 %.“
+  **„Stäbe und Runen“:** neue Regel-Zeile „Stecken zwei Wechsel-Runen im Stab, wirkt nur die vordere“
+  (`RuneUiConfig.info_rules_lines`); die zwei Runen selbst standen dort schon seit Etappe 6.
+- **Begriffe** (`StatTermDef` in `ability_list_ui_config.tres`, Seite „Begriffe“ mit „i“): Element,
+  Schwäche, Resistenz, Brand, Unterkühlung, Einfrieren, Frostleiste, Spröde, Schock, Wirkungsbereich,
+  Zustandsstärke (ohne Zahlen, die stehen auf der Seite).
+- **Enzyklopädie:** Die Seite steht im Kapitel „Fähigkeiten“ (neben Fähigkeiten, Upgrades,
+  Wandlungen), die Gegner-Karten mit Schwäche/Resistenz im Kapitel „Dungeons“ je Dungeon und Stufe.
+- **Dev-Schalter** (F7, nur Debug-Build): Auswahl Brand / Unterkühlung / Einfrieren / Schock und
+  Knopf „Zustand auf alle Gegner“ legen den Zustand auf alle lebenden Gegner
+  (`EnemyConditionDevTool`, Domain; Stärke in `DungeonDevConfig`, Gruppe „Dev-Panel: Zustände“:
+  Brand wie nach einem Treffer über 20 % des Lebens, Kälte 50). `DevUpgradePanel.setup` nimmt jetzt
+  `DungeonContent`, Horde und `is_debug_build`; `dungeon_world.gd` bleibt bei 997 Zeilen.
+- **Offen aus 7b erledigt:** „Blitzen verringern“ dämpft auch die Zustände am Körper. Der Shader hat
+  `flash_factor` (Flackern des Brands, Aufhellen des Schocks × `reduced_flash_factor` 0,25) und
+  `max_changes_per_s` (Zucken, Entladungen, Brand-Flackern und Frost-Glitzern höchstens
+  `reduced_flicker_max_per_s` = 3 Wechsel je Sekunde, sonst 18 bzw. 24). Gesetzt einmal im geteilten
+  Material (`ConditionLookMaterial.build`), keine Rechnung je Gegner und Bild; wirkt ab dem nächsten
+  Lauf oder Kampf. Shader mit echtem Renderer geprüft (`benchmark_condition_render.tscn`, 150 Gegner,
+  Blitz: 6,7 ms, Bild unauffällig).
+- `docs/asset-lizenzen.md`: Runenbilder 27 statt 22 (Frostwechsel, Blitzwechsel aus Etappe 6); die
+  Töne aus 7a standen schon drin. `docs/sprites.md` führt nur Sprite-Sheets, keine Runenbilder (unverändert).
+- Tests: `test_element_info_builder.gd` (20, zuerst rot, Zahlen aus den Configs nachgerechnet: Brand
+  3 s/5 %/0,5 s, Kälte 100/250 = 40 % des Lebens, 4 s Abklingen, Einfrieren 1,5 s/Elite 0,75 s,
+  Sperre 4 s, Schock 4 s/+25 %, Frostleiste 100/1200 ≈ 8 %, spröde 5 s/+20 %/5 s, Skelett Frost
+  Stufe 4 = 25, Stufe 12 = 65, Stufe 16 = 75; Ghul und Seuchen-Ghul im Friedhof; die
+  Enzyklopädie-Maske ungefundener Runen lässt Seite, Begriffe und Runen-Regel lesbar),
+  `test_dungeon_dev_conditions.gd` (6),
+  `test_condition_look_material_flashing.gd` (2); `test_dungeon_info_pages.gd`: eine Seite mehr.
+- Volle Testsuite (`tools/check.ps1`, vor den zwei Nachtrags-Tests): 9895 Tests, 9889 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber. `dungeon_world.gd` 997, `boss_arena.gd` 982.
+
+**Bewusst anders als im PRD:**
+
+- **Schwäche und Resistenz in der Enzyklopädie nicht als „???“, bis der Gegner besiegt ist.** Der
+  Spielstand kennt keine Kills je Gegnertyp; dafür bräuchte es ein neues Feld samt Schema-Wechsel
+  (A8, „kein Feld ohne Not“). Billige Alternative ohne neues Feld, falls gewünscht: verdecken, bis
+  der Dungeon einmal geschafft ist (`DungeonProgressEntry.highest_cleared_tier` > 0). Jetzt stehen die
+  Werte da, sobald der Dungeon frei ist, wie Leben, Schaden und
+  Tempo der Gegner auch. Für den Spieler ist das eher besser: Er soll vor dem Lauf wissen, dass
+  Kultisten Feuer widerstehen, um eine Wechsel-Rune zu wählen.
+- Es gibt kein Kapitel „Kampf“ in der Enzyklopädie; die Seite steht im Kapitel „Fähigkeiten“.
+- Neue Texte nennen „Wechsel-Runen“ statt „Frostwechsel“/„Blitzwechsel“: Die Enzyklopädie verdeckt
+  ungefundene Runen überall mit „???“, sonst stünde dort „??? und ??? im Stab …“.
+- Der Schatz-Goblin steht auf der Seite „Beute“, nicht bei „Gegner“, und hat keine Werte; er bekommt
+  keine Zeile „Keine Schwäche, keine Resistenz“.
+- Die Zeichen „▲“/„▼“ stehen als Text in der `ElementInfoConfig` (die `DamageNumberConfig` hängt nicht
+  am Spielinhalt); ein Test prüft, dass sie mit `weakness_marker`/`resistance_marker` übereinstimmen.
+- Der Dev-Schalter wirkt auf alle lebenden Gegner der Horde, nicht nur die im Bild (auf der Karte des
+  Friedhofs sind die übrigen ohnehin nah). Das Dev-Panel ruft dafür selbst `EnemyConditionDevTool`
+  auf, statt ein Signal an die Welt zu schicken: Eine Verbindung mehr hätte `dungeon_world.gd` über
+  997 Zeilen gebracht.
+
+**Von Claude Code entschieden:**
+
+- Texte der Seite und der elf Begriffe (Wortlaut in `element_info_config.gd` bzw.
+  `ability_list_ui_config.tres`); Schwäche auf der Gegner-Karte als „besser“ (grün), Resistenz als
+  „schlechter“ (rot), aus Sicht des Spielers.
+- Farben der Begriffe: Elemente in ihrer Akzentfarbe, Schwäche Grün `#73d980`, Resistenz das Grau der
+  Resistenz-Zahl, Wirkungsbereich und Zustandsstärke in den Farben ihrer Rahmen-Typen.
+- „Blitzen verringern“ gilt für die Zustände am Körper ab dem nächsten Lauf/Kampf (das geteilte
+  Material wird einmal gebaut; ein Umbau mitten im Lauf wäre Rechnung je Gegner).
+
+**Nachher-Messung** (`tools/measure_ladder.gd -- 100 5`, gestartet auf `d785380b`, während die
+Etappe im Arbeitsbaum entstand; die Stärke-Tabelle stand vor der ersten Änderung fest, und Etappe 8
+ändert nur Texte, Dev-Werkzeug und Shader-Optik, keinen Kampf-Code, die Zahlen gelten also für den
+Stand nach der Etappe):
+
+Stärke-Tabelle: **Zeile für Zeile gleich** wie die Vorher-Messung in Etappe 0 (Kein Gear 100,
+Normales 177/186, Viel gegrindet 218/229, Mittleres 384/467, Deathknight-Gear 558/678, Endgear
+850/1378, gleiche DPS, EHP und Anteile). Akzeptanzkriterium 7 erfüllt.
+
+| Figur | Krypta 1 | Krypta 2 | Krypta 3 | Krypta 4 | Friedhof 1 | Friedhof 2 | Friedhof 3 | Friedhof 4 | Warlock 1 | Warlock 2 | Warlock 3 | Warlock 4 | Deathknight 1 | Deathknight 2 | Deathknight 3 | Deathknight 4 | Der Seelenhirte 1 | Der Seelenhirte 2 | Der Seelenhirte 3 | Der Seelenhirte 4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 0 % (98 s) | 0 % (124 s) | 0 % (73 s) | 0 % (89 s) | 0 % (131 s) | 0 % (113 s) | 0 % (108 s) | 0 % (97 s) | 0 % · 39 s · 0 % | 0 % · 45 s · 0 % | 0 % · 32 s · 0 % | 0 % · 30 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 41 s · 0 % | 0 % · 38 s · 0 % | 0 % · 29 s · 0 % | 0 % · 32 s · 0 % |
+| Normales Gear | 20 % (221 s) | 0 % (157 s) | 0 % (155 s) | 0 % (110 s) | 20 % (216 s) | 0 % (195 s) | 0 % (152 s) | 0 % (148 s) | 19 % · 53 s · 16 % | 0 % · 57 s · 0 % | 0 % · 46 s · 0 % | 0 % · 46 s · 0 % | 0 % · 25 s · 0 % | 0 % · 24 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 69 s · 0 % | 0 % · 64 s · 0 % | 0 % · 52 s · 0 % | 0 % · 44 s · 0 % |
+| Viel gegrindet | 0 % (195 s) | 0 % (173 s) | 0 % (157 s) | 0 % (103 s) | 80 % (156 s) | 0 % (223 s) | 0 % (144 s) | 0 % (162 s) | 52 % · 41 s · 33 % | 4 % · 49 s · 17 % | 0 % · 45 s · 0 % | 0 % · 42 s · 0 % | 1 % · 75 s · 19 % | 0 % · 64 s · 0 % | 0 % · 21 s · 0 % | 0 % · 20 s · 0 % | 0 % · 55 s · 0 % | 0 % · 64 s · 0 % | 0 % · 51 s · 0 % | 0 % · 44 s · 0 % |
+| Mittleres Gear | 20 % (264 s) | 0 % (260 s) | 60 % (277 s) | 20 % (244 s) | 100 % | 100 % | 100 % | 100 % | 99 % · 26 s · 70 % | 83 % · 41 s · 44 % | 17 % · 48 s · 34 % | 5 % · 46 s · 15 % | 77 % · 111 s · 42 % | 17 % · 81 s · 17 % | 1 % · 54 s · 2 % | 3 % · 59 s · 21 % | 9 % · 74 s · 15 % | 0 % · 69 s · 0 % | 0 % · 67 s · 0 % | 0 % · 60 s · 0 % |
+| Deathknight-Gear | 0 % (107 s) | 0 % (135 s) | 0 % (129 s) | 20 % (152 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 16 s · 87 % | 98 % · 23 s · 68 % | 84 % · 26 s · 47 % | 59 % · 27 s · 41 % | 100 % · 48 s · 90 % | 97 % · 51 s · 78 % | 84 % · 55 s · 60 % | 74 % · 59 s · 53 % | 99 % · 45 s · 65 % | 77 % · 71 s · 25 % | 3 % · 53 s · 11 % | 0 % · 39 s · 0 % |
+| Endgear | 40 % (144 s) | 20 % (153 s) | 80 % (148 s) | 0 % (150 s) | 100 % | 100 % | 100 % | 100 % | 100 % · 7 s · 100 % | 100 % · 18 s · 91 % | 100 % · 20 s · 82 % | 100 % · 24 s · 74 % | 100 % · 40 s · 86 % | 99 % · 42 s · 77 % | 96 % · 44 s · 66 % | 89 % · 47 s · 68 % | 100 % · 35 s · 91 % | 100 % · 57 s · 71 % | 90 % · 70 s · 40 % | 25 % · 84 s · 19 % |
+
+Unterschiede zur Vorher-Tabelle:
+
+- **Boss-Zellen sind alle gleich.** Die Boss-Simulation (`BossFightSimulation`) kennt keine Zustände
+  (`BossConditions` steckt nur in der Arena); der Basis-Brand am Boss fehlt dort also. Die echten
+  Boss-Kämpfe sind dadurch etwas leichter als die Simulation sagt (rund 5 % des Treffers je Sekunde
+  für 3 s, nicht stapelnd).
+- **Dungeon-Zellen** (je 5 Läufe, ±20 Punkte Rauschen): überwiegend längere Laufzeiten und einige
+  höhere Quoten, wie vom Basis-Brand und den Feuer-Schwächen der Ghule erwartet: Krypta 1 Normales
+  Gear 0 % (145 s) → 20 % (221 s), Friedhof 1 Viel gegrindet 20 % → 80 %, Friedhof 3 Mittleres Gear
+  80 % → 100 %, Krypta 3 Endgear 20 % → 80 %, Krypta 1 Endgear 20 % → 40 %. Etwas schlechter:
+  Krypta 2 Mittleres Gear 20 % → 0 %, Friedhof 2 Viel gegrindet 20 % → 0 % (Rauschen bei 5
+  Läufen). Zielstärken und Gegner-Skalierung bleiben, wie PRD 10
+  sagt, für das Feintuning.
+
+**Akzeptanzkriterien (PRD 12):**
+
+1. Jeder Treffer hat ein Element, alles Heutige ist Feuer: **erfüllt** (Etappe 1,
+   `test_ability_hit_elements.gd`; Aufprall und Zug des Wirbels bewusst ohne Element).
+2. Ghul „▲“, Kultist „▼“, Elite-Kultist weniger, Stufe 5+ je +5 bis 75 %, Bosse gleich: **erfüllt**
+   (Etappe 2).
+3. Jede Feuerquelle setzt in Brand, Talent „Brand“ dreimal so stark = 15 % wie vorher: **erfüllt**
+   (Etappe 3).
+4. Frostwechsel verlangsamt und friert ein, nicht dauerhaft: **erfüllt** (Etappen 4 und 6, Sperre 4 s).
+5. Blitzwechsel schockt, Krits sichtbar stärker („★“, Blitzeinschlag): **erfüllt** (Etappen 4, 6, 7a).
+5a. Bosse brennen, lassen sich schocken, Frostleiste mit 5 s +20 %, kein Einfrieren: **erfüllt**
+   (Etappe 6a). Die Boss-Simulation rechnet die Zustände nicht ein (siehe oben).
+5b. Ohne Farbe an Form und Bewegung erkennbar, Bildzeit höchstens +10 %: **erfüllt** nach Messung 7b
+   (+1,9 bis +4,4 %); ob die Formen ohne Farbe reichen, ist Daniels Blick (offen).
+6. Wirkungsbereich und Zustandsstärke im Charakter-Screen, über „Weite“/„Nachwirkung“, messbar:
+   **erfüllt** (Etappe 5).
+7. Stärke unverändert, Budget-Grenzen unberührt: **erfüllt** (Tabelle oben gleich). Die zwei roten
+   Tests in `test_reference_builds.gd` sind die bekannten aus dem Hirtenstab (seit 30.11., nicht
+   durch dieses PRD); `test_power_budget*` sind grün.
+8. `dungeon_world.gd` und `boss_arena.gd` nicht länger: **erfüllt** (997 → 997, 990 → 982).
+9. Alles im Regeln-Fenster und in der Enzyklopädie, jedes Element mit Akzentfarbe: **erfüllt** mit
+   dieser Etappe; **bewusst anders:** Schwäche/Resistenz ohne „???“-Maske (siehe oben).
+
+**Erwartete Simulationswerte:** unverändert (nur Texte, Dev-Werkzeug und Optik).
+
+**Prüfpunkte im Spiel:**
+
+- Im Dungeon Esc → „Dungeon-Regeln“: In der linken Leiste ganz unten „Elemente und Zustände“. Sechs
+  Abschnitte, Überschriften von Brand/Frost/Schock in Orange/Türkis/Gelb gut lesbar, Zahlen stimmen
+  mit dem Spiel überein (3 s, 5 %, 40 %, 1,5 s, 25 %, Frostleiste rund 8 %, 5 s, 20 %).
+- Seite „Gegner“ (Krypta Stufe 1): Skelett „Resistenz gegen Frost: 25 % weniger Schaden“ (rot) und
+  „Schwäche gegen Blitz: 25 % mehr Schaden“ (grün), Kultist Feuer-Resistenz; auf Stufe 12 Frost
+  65 %. Seiten „Elite-Gegner“ und „Stärke und Stufen“ mit der neuen Zeile.
+- Seite „Begriffe“: elf neue Begriffe, „i“-Tooltip mit „Betrifft“ und „Erhöht durch“. Texte gegenlesen.
+- Enzyklopädie → „Fähigkeiten“: neuer Reiter „Elemente und Zustände“; Suche „Schock“ findet ihn.
+- „Stäbe und Runen“: Regel-Zeile zu zwei Wechsel-Runen.
+- Debug-Build, im Lauf F7: unten „Brand/Unterkühlung/Einfrieren/Schock“ und „Zustand auf alle
+  Gegner“ – jede Wahl einmal probieren (Einfrieren: alle Gegner im Eisblock, danach 4 s immun).
+- Einstellungen → „Blitzen verringern“ an, **neuer Lauf**, dann per F7 Schock und Brand auf alle:
+  Schock zuckt und springt nur noch ruhig (etwa dreimal je Sekunde), kaum Aufhellen; Brand flackert
+  schwächer. Ohne die Einstellung wie bisher.
+
+## Zauber: Kettenblitz und Pulsschlag, neue Runen (PRD_Zauber_Kettenblitz_Pulsschlag, Build-Vielfalt Teil 2, ab 03.12.2026)
+
+### Etappe 0: Tabelle 4.4 am Code geprüft, Kunstwerk-Effekte, Erstsiege (03.12.2026)
+
+**Stand:** nur gelesen und geprüft, kein Code geändert. Die Tabelle unten ist der **Ist-Stand** (was
+heute mit dem Feuerball verdrahtet ist) und das **Ziel** für Kettenblitz und Pulsschlag; „Ziel“
+heißt: Die Etappen 2 bis 5 müssen es bauen, heute wirkt es nur, weil es nur den Feuerball gibt.
+
+**Tabelle 4.4, Zeile für Zeile am Code:**
+
+| Bestand | Ist-Stand im Code | Feuerball | Kettenblitz | Pulsschlag |
+|---|---|---|---|---|
+| Runen mit Tag Projektil (Mehrfachprojektile, Durchbohren, Feuerring, Glutbersten, Schnelle Geschosse) | `required_tags = 1` (Projektil) im `rune_catalog.tres` | ja | nein | nein |
+| Schwere Glut, Schnellfeuer, Wechsel-Runen | `required_tags = 0`; Schaden/Abklingzeit über `DamageBonusEffect`/`CooldownReductionEffect` | ja | ja | ja |
+| Stab Salve | `CastPattern` sitzt in `FireballAutoCast` (Dungeon) und `BossFireballVolley` (Arena) | ja | Ziel (Etappe 2/3: in den Start-Zauber heben) | Ziel |
+| Stab Brennglas | `FocusedProjectilesEffect`, bündelt nur zusätzliche Geschosse | ja | nein | nein |
+| Stäbe Lehrmeister, Resonanz, Blutpakt, Runengeflecht | wirken auf Runen-Stufen und Preise (`StaffLoadout`), zauberunabhängig | ja | ja | ja |
+| Stab Seelenernte | Stapel in `SoulHarvestStacks`, gezählt in `DungeonFireballShots`/`BossFireballVolley`; im Boss-Kampf je **Treffer** | ja | Ziel; Achtung: je Treffer zählt jeder Sprung | Ziel; zählt jeden Gegner im Puls |
+| Schlüsselknoten Blinkfeuer | `BlinkCritShots` in `BossFireballVolley` (Arena) bzw. im Feuerball des Dungeons | ja | Ziel: die 2 Würfe nach einem Blink | Ziel: die 2 Pulse |
+| Schlüsselknoten Scharfschütze | **+16 % Geschosse, −16 % Flächen und Auren** | Bonus ja | weder Bonus noch Preis (weder Projektil noch Fläche) | **nur der Preis (−16 %)** |
+| Schlüsselknoten Windglut | +30 % Geschosstempo | ja | nein | nein |
+| Schlüsselknoten Aschenmeer | **+25 % Schaden, +15 % Radius mit Flächen und Auren, −20 % Geschosse** | **nur der Preis (−20 %)** | weder noch | Bonus ja |
+| Flächen-Cluster des Passivbaums | Tag Fläche/Aura | nein | nein | ja |
+| Feuerball-Talente | `get_mastery_effects(SOURCE_FIREBALL)` | ja | nein (PRD 6) | nein (PRD 6) |
+| Karten mit `Scope.FIREBALL` | | ja | nicht angeboten | nicht angeboten |
+| Karten Feuerwelle, Flammenmantel, Meteorschauer, Verschmelzungen | eigene Fähigkeiten, rechnen aus den Endwerten | ja | ja | ja |
+| Funkenseelen, Phönixasche (Lauf-Upgrades) | Schaden aus `_compute_fireball_stats().damage_per_hit`, also **mit** Feuerball-Talenten und Projektil-Runen-Preisen | ja | Ziel: Basis wird der Treffer-Schaden des Start-Zaubers (Etappe 2) | wie Kettenblitz |
+| Relikte Zwillingsdocht, Spiegelscherbe | im Feuerball-Code | ja | nein | nein |
+
+Gegenüber dem PRD korrigiert: Scharfschütze und Aschenmeer haben einen **Preis**, der den anderen
+Zauber trifft. Das ist gewollt (Schlüsselknoten sind Entscheidungen), muss aber in der Anzeige
+„wirkt nicht mit …“ (Etappe 5) getrennt stehen: „Bonus wirkt nicht mit Pulsschlag, Preis schon“.
+
+**Die 16 Kunstwerk-Effekte** (Auslöser, Schadensbasis, wo verdrahtet). `on_hits`/`on_deaths` von
+`ArtworkActives` ruft **nur der Dungeon** (so entschieden, Kommentar in `artwork_actives.gd`);
+Effekte mit diesen Auslösern wirken im Boss-Kampf heute nicht – unabhängig vom Zauber.
+
+| Effekt | Auslöser | Schadensbasis | Dungeon / Arena | Feuerball | Kettenblitz | Pulsschlag |
+|---|---|---|---|---|---|---|
+| Zwillingsfeuer | jeder n-te **Schuss** | eigenes Geschoss | beide | ja | nein (Geschoss) | nein |
+| Glutkern | jeder n-te **Feuerball** explodiert | Geschoss | beide | ja | nein (Geschoss) | nein |
+| Spiegelbild | Blink, schießt **jeden Feuerball** mit | Geschoss | beide | ja | nein (Geschoss) | nein |
+| Krit-Glut | jeder kritische **Treffer** | – (verkürzt Abklingzeiten) | beide | ja | ja | ja |
+| Schmelzpunkt | jeder **Treffer** je Ziel | Faktor auf jeden Treffer | beide | ja | ja (jeder Sprung stapelt) | ja |
+| Hitzestau | Zeit ohne Schaden | Faktor auf jeden Treffer | beide | ja | ja | ja |
+| Letzter Funke | Leben unter Schwelle | jeder Treffer kritisch (`crit_damage` der Endwerte) | beide | ja | ja | ja |
+| Funkenschild | Treffer gegen die Figur | – | beide | ja | ja | ja |
+| Phönixfeder | Tod der Figur | Explosion aus `attack_damage` | beide | ja | ja | ja |
+| Glutorbit | Zeit | Anteil am Treffer-Schaden (Arena: `attack_damage`) | beide | ja | ja | ja |
+| Rachefeuer | Leben unter Schwellen | wie Glutorbit | beide | ja | ja | ja |
+| Phasenglut | Blink | wie Glutorbit | beide | ja | ja | ja |
+| Feuernova | jeder n-te **Kill** (alle Quellen) | wie Glutorbit | nur Dungeon | ja | ja | ja |
+| Glutherz | **Kill** (alle Quellen) | – (heilt) | nur Dungeon | ja | ja | ja |
+| Glutsprung | **Kill durch den Feuerball** (filtert `SOURCE_FIREBALL`) | Anteil am Treffer-Schaden | nur Dungeon | ja | Ziel: Kill des Start-Zaubers (A7) | wie Kettenblitz |
+| Aschenwirbel | erster **Treffer des Feuerballs** (filtert `SOURCE_FIREBALL`) | – (zieht) | nur Dungeon | ja | Ziel: Treffer des Start-Zaubers (A7) | wie Kettenblitz |
+
+Regel daraus (A7): Was an einem **Treffer** oder **Kill** hängt, gilt für jeden Start-Zauber; was am
+**Geschoss** hängt (Zwillingsfeuer, Glutkern, Spiegelbild), nur für den Feuerball. Glutsprung und
+Aschenwirbel filtern heute fest auf `SOURCE_FIREBALL`; Etappe 2 ersetzt den Filter durch „Quelle ist
+der Start-Zauber“. Wo „Treffer-Schaden des Feuerballs“ die Basis ist (Glutorbit, Rachefeuer,
+Phasenglut, Feuernova, Glutsprung), wird es der Treffer-Schaden des Start-Zaubers.
+
+**Erstsiege aus `boss_records`:**
+
+- „Boss besiegt“ heißt `boss_records[boss_id].highest_cleared_tier > 0`. Das nutzt schon
+  `DungeonProgress` für Freischaltungen. Alte Spielstände ohne Stufen bekommen bei der Migration
+  `highest_cleared_tier = 1`, wenn sie einen Sieg hatten (`SaveMigration`); der Leser verlangt
+  `highest_cleared_tier > 0` nur mit `wins > 0`.
+- `wins` taugt **nicht**: „Neustart (Statistiken behalten)“ (`restarted_keeping_records`) behält
+  Versuche, Siege und Bestzeiten, setzt aber die Stufen auf 0 und leert Inventar, Runen in den
+  Stäben und die Funde der Enzyklopädie. „Fortschritt zurücksetzen“ beginnt ganz neu.
+- „Schon bekommen“ ohne neues Spielstand-Feld: Die Rune steht in `found_item_ids`
+  (`FoundItems.record` merkt **jede** `RuneItemDef`, die in einem Container liegt, also auch
+  Fertigkeits-Runen) oder steckt in einem Stab. Beide Resets leeren beides zusammen mit den Stufen,
+  die Regel bleibt also stimmig: nach einem Neustart gibt es die Rune beim nächsten Sieg wieder.
+- Regel für Etappe 5: Beim Laden und nach jedem gebuchten Sieg bekommt der Spieler die
+  Fertigkeits-Rune des Bosses, wenn der Boss besiegt ist (oben) und die Rune weder gefunden noch in
+  einem Stab ist. Lücke: Wartet sie bei vollem Lager (Regel wie bei Relikten), ist sie noch nicht
+  „gefunden“; Etappe 5 muss die Warteschlange mitprüfen, sonst käme sie doppelt. Und
+  `FoundItems.get_hidden_rune_names` geht heute nur über Unterstützungs-Runen – für die Enzyklopädie
+  in Etappe 10 erweitern.
+- **Von Claude Code entschieden:** `highest_cleared_tier > 0` statt `wins > 0`, damit ein Neustart
+  den Zauber nicht vor dem Sieg schenkt.
+
+**Offene Punkte für die nächsten Etappen:** Salve, Seelenernte und Blinkfeuer sitzen im Feuerball-Code
+(Etappe 2 für den Dungeon, Etappe 3 für die Arena); Kunstwerk-Basis „Treffer-Schaden des
+Start-Zaubers“ (Etappe 2); Anzeige von Bonus und Preis der Schlüsselknoten getrennt (Etappe 5). Neue
+Fehlercodes braucht es nicht.
+
+**Prüfpunkte im Spiel:** keine – nichts geändert.
+
+### Etappe 1: Zaubern der Arena in PlayerSpellcaster/ArenaSpell, SpellCombatStats (03.12.2026)
+
+**Fertig (reiner Umbau, kein geändertes Verhalten):**
+
+- `FireballCombatStats` heißt `SpellCombatStats` (eigener Commit, Datei, `.uid` und Test mit
+  umbenannt; der Name aus TheIdle steht im Kopfkommentar).
+- `ArenaSpell` (`src/domain/combat/arena_spell.gd`, `@abstract` wie `SaveRepository`): bereit?,
+  Abklingzeit starten, Abklingzeit, volle Dauer, Basis-Abklingzeit. `FireballArenaSpell` liest alles
+  bei jedem Aufruf aus der `BossFireballVolley` der Waffe (Config, Schlüsselknoten bleiben live,
+  auch wenn ein Test sie nach dem Erzeugen tauscht). Die Formel der vollen Abklingzeit sitzt jetzt in
+  `BossFireballVolley.get_cooldown_duration_ms`; `FireballWeapon` gibt nur weiter.
+- `PlayerSpellcaster` (`src/features/boss_arena/player_spellcaster.gd`, `Node2D`): hält Waffe,
+  `ArenaSpell` und `SpellCombatStats`; Wurfbefehl (Abklingzeit sofort, Abschuss beim Freigeben der
+  Cast-Animation mit Stabspitze, Käfig-Rand und Werten von diesem Moment), `advance`, Blinkfeuer,
+  Krit-Erzwingen (Letzter Funke), Verkürzen (Krit-Glut), Spiegelbild, Debug-Overlay. Treffer,
+  Effekt-Treffer und Fehlschüsse reicht er als eigene Signale weiter.
+- `boss_arena.gd`: **982 → 961 Zeilen**; hält weder `_weapon` noch `_fireball_stats`. Ein öffentlicher
+  Getter für den Zaubernden geht nicht (gdlint: höchstens 20 öffentliche Funktionen); Tests greifen
+  wie bei `_blink` auf `_caster` zu.
+- Tests: `test_fireball_arena_spell.gd` (4) und `test_player_spellcaster.gd` (6). Vorher/nachher
+  gleiche Zahlen: Arena-Tests 44 Skripte / 468 Tests / 1147 Asserts, `FireballWeapon` 7 / 46 / 116,
+  `tests/domain/combat` 124 / 1283 / 20947 (danach 125 / 1287 mit dem neuen Test).
+
+**Bewusst anders als im PRD:**
+
+- Der `PlayerSpellcaster` steht nicht in `boss_arena.tscn`, sondern entsteht in `_ready` aus
+  `%Fireballs` und wird direkt hinter die Waffe in die Welt gehängt (`add_sibling`). So braucht der
+  reine Umbau keine Szenenänderung (Regel 7), `%Fireballs` bleibt, wo es ist, und das Fadenkreuz
+  bleibt das letzte Kind der Welt.
+- `ArenaSpell` umfasst nur Bereitschaft und Abklingzeit. Wurf und Treffer bleiben für den Feuerball
+  in `BossFireballVolley`/`FireballWeapon`; die Schnittstelle für Würfe anderer Zauber kommt mit dem
+  Kettenblitz (Etappe 3), damit sie an einem echten zweiten Zauber entsteht.
+- `test_boss_arena_artwork_offense.gd`: zwei Zugriffe auf private Teile der Arena gehen jetzt über
+  `_caster` (`get_stats().crit_damage` statt `_fireball_stats.crit_damage`,
+  `launch_at` statt `_launch_fireball`); die Prüfungen sind unverändert.
+- `boss_fight_simulation.gd` nutzt die neuen Klassen nicht (nur die Umbenennung): Die Messung bleibt
+  beim Feuerball (A5, Akzeptanzkriterium 7).
+
+**Von Claude Code entschieden:** nichts Spielerisches.
+
+**Simulationswerte:** unverändert (kein Rechenweg geändert).
+
+**Prüfpunkte im Spiel:** Nichts Neues zu sehen. Kurzer Gegentest im Boss-Kampf (Übungsziel oder
+Warlock): Dauerfeuer mit gehaltener Maustaste, Fadenkreuz weiß/grau mit der Abklingzeit, Abklingzeit
+auf der Fähigkeitenleiste; mit Krit-Glut verkürzen Krits Feuerball und Blink; mit Spiegelbild schießt
+das Abbild nach einem Blink mit; im Käfig des Seelenhirten treffen die Feuerbälle die Käfigwand.
+
+### Etappe 2: Dungeon: StartSpell, Feuerball als erste Unterklasse, Scope.START_SPELL (03.12.2026)
+
+**Fertig (reiner Umbau, mit dem Feuerball verhält sich nichts anders):**
+
+- `AbilityUpgradeOption.Scope.START_SPELL` (am Ende des Enums, Wert 9, weil die `.tres` Zahlen
+  speichern). Gilt für jede Fähigkeit, die als Start-Zauber taugt (`DungeonAbility.can_be_start_spell`,
+  heute nur der Feuerball); ein Lauf hat genau einen. `UpgradeRoller` bietet solche Karten mit jedem
+  Start-Zauber an, `FIREBALL`-Karten weiter nur, wenn der Feuerball aktiv ist (Test mit einem
+  anderen Start-Zauber).
+- Karte „Grundschaden erhöhen“ (`fireball_base_damage_boost`, ID unverändert) hat jetzt
+  `START_SPELL` (eigener Commit). Die drei Meisterkarten (Korona, Splitterregen, Flächenbrand)
+  bleiben `FIREBALL`: Sie verlangen Feuerball-Talente.
+- `StartSpell` (`src/domain/dungeon/start_spell.gd`, `@abstract`): Ability-ID, Quelle der Treffer,
+  `AbilityDef`, Blink melden, Werte anpassen; der Takt (`FireballAutoCast`: nächster Gegner,
+  Abklingzeit, Schussrhythmus `CastPattern`) sitzt in der Basisklasse, die **Salve gilt damit für
+  jeden Start-Zauber**. `FireballStartSpell` umschließt `DungeonFireballShots` der Szene.
+- `DungeonSpellcaster` (`src/features/dungeon/dungeon_spellcaster.gd`, RefCounted wie
+  `DungeonBlink`): Werte des Zaubers (Talente über `get_source_id`), Dev-Schalter, Wurf mit
+  Cast-Animation, Abschuss an der Stabspitze samt Spiegelbild, Flug mit Lebensraub-Anteil aus der
+  `AbilityDef` des Zaubers. Er setzt `ArtworkActives.start_spell_source`.
+- `ArtworkActives`: Glutsprung und Aschenwirbel hören auf `start_spell_source` statt fest auf
+  `SOURCE_FIREBALL` (A7). Funkenseelen, Phönixasche, Phönixfeder, Glutorbit, Rachefeuer und die
+  Relikte rechnen mit `_compute_spell_stats()`, also dem Treffer-Schaden des Start-Zaubers.
+- `dungeon_world.gd`: **997 → 960 Zeilen**; kein `_auto_cast`, `_fire_fireball`,
+  `_launch_volley` mehr. `DungeonFireball.adapt` entfällt (nur die Welt rief es), dafür
+  `get_shots`.
+- Tests neu: `test_fireball_start_spell.gd` (4, u. a. gleiche Ziele und Abklingzeit wie ein nackter
+  `FireballAutoCast`, Letzte Glut über `adapt`; ohne die Weitergabe rot gesehen), `test_upgrade_roller_start_spell.gd` (2), `test_artwork_actives_start_spell.gd`
+  (3), `test_dungeon_world_start_spell.gd` (1), je einer in `test_ability_upgrade_option.gd` (2)
+  und `test_dungeon_ability.gd`.
+
+**Bewusst anders als im PRD (und als vom Koordinator verlangt):**
+
+- **Blinkfeuer und Seelenernte bleiben in `DungeonFireballShots`**; in die Basisklasse `StartSpell`
+  zieht nur die Salve. Grund: Die Balancing-Simulation und rund zehn Domain-Tests lassen dieselben
+  Feuerbälle ohne Start-Zauber fliegen; zöge der Start-Zauber die beiden heraus, liefen sie in der
+  Simulation nicht mehr oder doppelt, und der reine Umbau müsste Simulation und Tests ändern. Folgen
+  für Etappe 3: `StartSpell` hat für Seelenernte **gar keine** Schnittstelle; die Zahl der
+  Blinkfeuer-Würfe liest die Szene des Feuerballs (`DungeonFireball._ready`), `StartSpell.on_blink`
+  meldet nur weiter. Der Kettenblitz bekommt beides also **nicht** geschenkt: Etappe 3 muss
+  Blinkfeuer (`BlinkCritShots` aus dem Passivbaum) und Seelenernte (`SoulHarvestStacks`, Kills aus
+  der Gegnerliste) in die Basisklasse heben und dabei Simulation und `DungeonFireballShots` mit
+  umstellen, oder der Kettenblitz zählt sie selbst.
+- Kein einzelnes `advance(delta_ms, origin, enemies, stats, rng) -> Array[AbilityHit]`: Ein Wurf hat
+  zwei Schritte (Entscheidung startet die Abklingzeit, die Cast-Animation gibt ihn später an der
+  Stabspitze frei). `StartSpell.plan_cast` entscheidet, `DungeonSpellcaster.launch_volley` und
+  `advance` führen aus – wie in Etappe 1 für die Arena.
+- `START_SPELL` wird über `DungeonAbility.can_be_start_spell` aufgelöst, nicht über die
+  Start-Fähigkeit des Laufs (kein neuer Parameter durch `AbilityStats`/`UpgradeRoller`). Das reicht,
+  weil ein Lauf genau einen Start-Zauber hat. `AbilityDef.can_be_start_spell` (PRD 4.1) kommt mit
+  den neuen `DungeonAbility.Id`s in Etappe 3; dann beide abgleichen.
+- Die Simulation (`dungeon_run_simulation.gd`) nutzt den Start-Zauber nicht, sie bleibt beim
+  Feuerball (A5, Akzeptanzkriterium 7).
+- Tests mit Zugriff auf private Teile der Welt gehen jetzt über die neuen Namen, Prüfungen
+  unverändert: `_compute_fireball_stats` → `_compute_spell_stats` (blink, spark_souls, run_stats,
+  relics), `_launch_volley` → `_caster.launch_volley` (blink), `_auto_cast.cooldown` →
+  `_caster.spell.get_cooldown()` (artwork_offense). `test_dungeon_abilities_config.gd` erwartet für
+  „Grundschaden erhöhen“ jetzt `START_SPELL`.
+
+**Von Claude Code entschieden:** nichts Spielerisches. Im Sterben der Figur fliegen die Geschosse
+weiter **ohne** Lebensraub-Anteil wie bisher (vielleicht ein altes Versehen; nicht geprüft, ob es im
+Sterben etwas ausmacht); nicht geändert, weil reiner Umbau.
+
+**Simulationswerte:** unverändert (kein Rechenweg geändert).
+
+**Offen für die nächsten Etappen:** neue `DungeonAbility.Id`s und `AbilityDef.can_be_start_spell`;
+`GameState.get_start_ability_id` → Wahl der `StartSpell`-Unterklasse im `DungeonSpellcaster` (heute
+fest `FireballStartSpell`); Kills je Zauber (`dungeon_run_booking.gd`/`boss_run_booking.gd` zählen
+fest `SOURCE_FIREBALL`); `AbilityInfo.from_fireball` in der Fähigkeitsleiste; Stellen mit rohen Tags
+(`_applicable_effects` liest `get_ability_tags()[ability_id]`) auf `StaffLoadout.get_skill_tags`.
+
+**Prüfpunkte im Spiel:** Nichts Neues zu sehen. Kurzer Gegentest in einem Dungeon-Lauf: Der
+Feuerball schießt von selbst auf den nächsten Gegner; mit dem Stab „Salve“ kommen die Schüsse im
+Salventakt; nach einem Blink mit Blinkfeuer sind die nächsten Schüsse kritisch; mit den Kunstwerken
+Glutsprung/Aschenwirbel springen Glutkugeln nach Feuerball-Kills bzw. zieht ein Wirbel nach einem
+Treffer; die Karte „Grundschaden erhöhen“ erscheint wie bisher in der Level-up-Auswahl.
+
+### Etappe 3: Kettenblitz: Config, Domain für Dungeon und Arena, Fertigkeits-Rune, Tag Kette (03.12.2026)
+
+**Fertig:**
+
+- Tag `AbilityTag.Tag.CHAIN = 128` („Kette“ in `RuneUiConfig.tag_names` und allen `@export_flags`).
+- `DungeonAbility.Id.CHAIN_LIGHTNING` (am Ende, Wert 7). `DungeonAbility.START_SPELL_SOURCES` ist die
+  eine Quelle für „taugt als Start-Zauber“ und „wem gehören seine Treffer/Kills“
+  (`can_be_start_spell`, neu `get_source_id`); `AbilityHit.SOURCE_CHAIN_LIGHTNING = &"chain_lightning"`
+  (zugleich ID der Fertigkeits-Rune und künftiger Schlüssel des Talentbaums). `SkillRuneDef.validate`
+  lässt jeden Start-Zauber zu.
+- `ChainLightningConfig` (`src/config/dungeon/`, erweitert `AbilityDef`) + `chain_lightning_config.tres`
+  mit den Startwerten aus 5.1 (erster Treffer 0,8 × Angriffsschaden, 900 ms, Reichweite 520, 3 Sprünge
+  im Umkreis 200, je 75 % des vorigen; Arena: Linienbreite 24, erneuter Einschlag 30 % des ersten);
+  Tags Blitz + Kette, Lebensraub-Koeffizient 1. Hängt an `DungeonAbilitiesConfig.chain_lightning`.
+- Domain: `ChainLightningPath` (erstes Ziel auf einer Linie, Sprünge zum nächsten noch nicht
+  getroffenen Ziel; Schaden vor Krit, jeder Treffer würfelt seinen Krit selbst), `ChainLightningLink`,
+  `ChainLightningStartSpell` (Dungeon, Unterklasse von `StartSpell`, zählt Blinkfeuer und Seelenernte
+  selbst), `ChainLightningArenaSpell` (Arena, Unterklasse von `ArenaSpell`: eigene Abklingzeit mit
+  Salve, Blinkfeuer, Seelenernte je Treffer, `BossFireballBoost` für Schaden/Abklingzeit/Element).
+- Verdrahtet: `DungeonSpellcaster` und `PlayerSpellcaster` wählen den Zauber aus
+  `GameState.get_start_ability_id()`. Der freigegebene Wurf (Ende der Cast-Animation) trifft im
+  nächsten Bild mit dessen Gegnern; `dungeon_world.gd` (962) und `boss_arena.gd` (961) unverändert.
+- Fertigkeits-Rune „Kettenblitz“ im `rune_catalog.tres` (Akzent Sturmgelb `#FFD647`, Regel 14), mit
+  Bild `skill_rune_chain_lightning.png` (gebacken mit `tools/bake_item_icons.gd`, neue Glyphe
+  „springender Blitz“; nur dieses eine PNG übernommen). Keine Quelle (Etappe 5), nur der Dev-Geber.
+- `GameState.get_mastery_effects`: Der Start-Zauber bekommt Runen und Schlüsselknoten auch ohne
+  Talentbaum (vorher gab es ohne Baum gar nichts – der Kettenblitz hätte Stab und Runen verloren).
+- **Kills je Zauber (F1):** `BossRunBooking` bucht die besiegten Ziele auf die Quelle des Start-Zaubers
+  statt fest auf den Feuerball; im Dungeon zählten Kills schon je Trefferquelle. Der Bericht für den
+  Ergebnis-Bildschirm fragt den Start-Zauber (ohne Baum: kein Talent-Bericht). Kein neues
+  Spielstand-Feld: `ability_mastery` nimmt jede ID an.
+- `BossFireballBoost.from_effects(…, base_element)`: Element des Zaubers ohne Wechsel-Rune (Kettenblitz:
+  Blitz, also Schock im Boss-Kampf); eine Wechsel-Rune wechselt es wie beim Feuerball.
+- Nebenbei nötig: `RelicVisualConfig.ability_names` braucht einen Namen je `DungeonAbility.Id`
+  („Kettenblitz“); `AbilityUpgradeOption._scope_of` kennt die neue ID (sonst Assert in der
+  Karten-Ziehung, die über alle IDs läuft).
+- Tests neu: `test_chain_lightning_path.gd` (8), `test_chain_lightning_arena_spell.gd` (9),
+  `test_chain_lightning_start_spell.gd` (7), `test_chain_lightning_config.gd` (6), dazu je einer in
+  `test_player_spellcaster.gd`, `test_game_state_runes.gd` (Runen/Salve ohne Baum, Projektil-Rune
+  wirkt nicht), `test_dungeon_ability.gd`, drei in `test_rune_catalog.gd`; angepasst: Zahl der IDs (8),
+  Zahl der Runen-Bilder, „alles ist Feuer außer dem Kettenblitz“, Start-Zauber-Karten mit dem
+  Kettenblitz statt der Feuerwelle. Neue Trefferquelle in `HIT_SOURCES`. Dazu Tests über den echten
+  Weg mit der Rune im Stab: ein Lauf (`test_dungeon_world_start_spell.gd`: kein Feuerball, der Blitz
+  trifft), ein Boss-Kampf mit Übungsziel und die Kills je Zauber (`test_player_spellcaster.gd`).
+- Der Logik-Commit allein läuft nicht: `get_ability_tags()` braucht `chain_lightning` aus der `.tres`
+  des folgenden Commits (Regel 7 trennt beide).
+
+**Bewusst anders als im PRD:**
+
+- Kein Feld `AbilityDef.can_be_start_spell` (PRD 4.1): Die Tabelle `DungeonAbility.START_SPELL_SOURCES`
+  ist die einzige Stelle; ein zweites Feld in der `.tres` könnte ihr widersprechen.
+- Kein `advance(delta_ms, origin, enemies, stats, rng) -> Array[AbilityHit]` im `StartSpell`: Der
+  Kettenblitz hat `strike(…)`, der `DungeonSpellcaster` unterscheidet Feuerball und Kettenblitz an zwei
+  Stellen (`_release`, `_strike_pending`), der `PlayerSpellcaster` ebenso. Die gemeinsame Schnittstelle
+  für „Wurf ohne Flug“ entsteht mit dem Pulsschlag (Etappe 4), wenn es zwei Beispiele gibt.
+- Reichweite in der Arena eigenes Feld `arena_range_px` (1200) statt der 520 des Dungeons: Die Arena
+  ist ein fester Raum, in dem man selbst zielt; 520 hätte Würfe auf einen fernen Boss ins Leere
+  geschickt.
+- Keine Optik und keine Töne (Etappe 6): Der Blitz ist unsichtbar, man sieht nur Schadenszahlen und den
+  Schock am Gegner. `ChainLightningStartSpell.get_last_path` und `ChainLightningLink.position` liefern
+  den Weg für die spätere Anzeige.
+- Die Fähigkeitsleiste (Arena: Platz `fire`) und die Fähigkeitsliste des Laufs zeigen weiter den
+  Feuerball (Bild, Name), mit der Abklingzeit des Kettenblitzes; `SkillDamagePanel` rechnet mit
+  `abilities.fireball`. Beides ist Etappe 5.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Sprung-Umkreis von Rand zu Rand der Trefferkreise (ein großer Boss ist leichter zu erreichen als
+  von Mitte zu Mitte).
+- Im **Dungeon** endet die Kette ohne neues Ziel (kein erneuter Einschlag; den gibt es laut PRD nur in
+  der Arena). Ist das erste Ziel bis zum Ende der Cast-Animation gestorben, trifft der Blitz den
+  nächsten Gegner in Reichweite statt ins Leere.
+- **Arena:** Erneute Einschläge im selben Ziel zählen als Effekt-Treffer (voller Lebensraub), nur
+  erster Einschlag und Sprünge als Treffer. So wirft der Spiegelschild des Archivars einen Wurf nur
+  einmal zurück statt viermal. Im Käfig des Seelenhirten trifft der Blitz nur die Käfigwand, ohne zu
+  springen (wie der Feuerball). Die Einschläge liegen auf dem Rand der Ziele, auf der Seite, von der
+  der Blitz kommt (Schild-Aufleuchten des Seelenhirten zeigt in die richtige Richtung).
+- Blinkfeuer macht alle Treffer eines Wurfs kritisch (ein Wurf = eine Kette, PRD 4.3). Seelenernte:
+  im Dungeon je Kill (wie der Feuerball), in der Arena je Treffer, also bis zu 4 Stapel je Wurf.
+- Lebensraub-Koeffizient 1 je Treffer (wie der Feuerball); eine Kette macht bei 3 Sprüngen rund
+  2,2 × den Schaden eines Treffers, alle 900 ms.
+- Spiegelbild, Zwillingsfeuer, Glutkern, Zwillingsdocht, Spiegelscherbe und alle Geschoss-Features
+  der Schlüsselknoten (Durchschlag, weitere Geschosse, Explosion, Tempo, Brennglas) wirken mit dem
+  Kettenblitz nicht (Tabelle 4.4: Geschoss).
+
+**Simulationswerte:** unverändert (Simulation und `PlayerPower` messen weiter den Feuerball, A5).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber → „[Rune] … Kettenblitz“; im Runen-Fenster den Feuerball aus dem Stab nehmen
+   und den Kettenblitz einsetzen (Bild: gelber Stein mit Zacken). Projektil-Runen (Durchbohren,
+   Mehrfachprojektile …) sind im Stab inaktiv, Schwere Glut/Schnellfeuer wirken.
+2. Dungeon-Lauf: Es fliegen keine Feuerbälle; Gegner in Reichweite bekommen gelbe Schadenszahlen,
+   bis zu 4 Gegner je Wurf mit abnehmendem Schaden, geschockte Gegner zucken. **Der Blitz selbst ist
+   noch unsichtbar** (Etappe 6). Die Fähigkeitsliste zeigt noch „Feuerball“ (Etappe 5).
+3. Boss-Kampf (Übungsziel oder Warlock): auf den Boss zielen → eine Zahl für den Einschlag und drei
+   kleinere (30 %) für die erneuten Einschläge; daneben zielen → nichts, die Abklingzeit läuft. Der
+   Warlock heilt sich nicht an verfehlten Blitzen. Der Boss wird geschockt (nicht gebrannt).
+4. Regeln-Fenster (Esc) → Runen: Die Fertigkeits-Rune Kettenblitz steht dort schon mit ihrer
+   Beschreibung (die eigentlichen Abschnitte kommen in Etappe 10).
+
+**Offen für die nächsten Etappen:** gemeinsame Schnittstelle „Wurf ohne Flug“ mit dem Pulsschlag;
+Fähigkeitsleiste, `AbilityInfo.from_fireball`, `SkillDamagePanel` (Etappe 5); Quelle der Rune und
+Nachreichen (Etappe 5); Optik/Töne (Etappe 6); Seiten „Elemente und Zustände“/„Element“ sagen noch
+„alles ist Feuer“ (spätestens Etappe 10). `DungeonFireball` liest weiter die Feuerball-Talente: Mit
+dem Kettenblitz kann das Zeichen der Ruhigen Hand erscheinen, obwohl es nichts bewirkt (Etappe 5).
+
+### Etappe 4: Pulsschlag: Config, Domain für Dungeon und Arena, Fertigkeits-Rune, Krit-Flag am Puls (03.12.2026)
+
+**Fertig:**
+
+- **Umbau vorab (eigener Commit, kein geändertes Verhalten): „Wurf ohne Flug“** als gemeinsame
+  Schnittstelle. `InstantStartSpell` (Dungeon, Unterklasse von `StartSpell`): `strike(…)`, Blinkfeuer,
+  Seelenernte je Kill, Zuordnen der Treffer (Quelle, Element, Zustandsstärke). `InstantArenaSpell`
+  (Arena, Unterklasse von `ArenaSpell`): `strike(…)`, Abklingzeit mit Salve, Blinkfeuer, Seelenernte
+  je Treffer, Ausgangspunkt `get_origin` (Stabspitze oder Mitte der Figur). `SpellImpact` ersetzt
+  `ChainLightningLink`. `DungeonSpellcaster` und `PlayerSpellcaster` unterscheiden nur noch
+  „fliegt“ (Feuerball) und „ohne Flug“; welcher Zauber, wählt je ein `match` an einer Stelle. Der
+  Kettenblitz erbt beides; seine Tests liefen unverändert grün.
+- `DungeonAbility.Id.PULSE` (am Ende, Wert 8), `AbilityHit.SOURCE_PULSE = &"pulse"` (zugleich ID der
+  Fertigkeits-Rune und künftiger Schlüssel des Talentbaums), Eintrag in `START_SPELL_SOURCES`.
+- `PulseConfig` (`src/config/dungeon/`, erweitert `AbilityDef`) + `pulse_config.tres` mit den
+  Startwerten aus 5.2: Schaden in der Mitte 1,3 × Angriffsschaden, 1100 ms, Radius 150, am Rand 50 %;
+  Tags Feuer + Fläche, Lebensraub-Koeffizient 1. Hängt an `DungeonAbilitiesConfig.pulse`.
+- Domain: `PulseWave` (Verteilung Mitte → Rand, gleich für Dungeon und Arena), `PulseStartSpell`
+  (Dungeon: pulst nur mit einem Gegner im Kreis, trifft jeden darin; `get_last_pulse` liefert den
+  Puls als `AreaPulse` für die Optik in Etappe 6), `PulseArenaSpell` (Arena: Kreis um die Mitte der
+  Figur, der Boss muss hineinragen).
+- **Krit-Flag am Puls:** Ein Puls würfelt seinen Krit einmal; alle seine Treffer tragen das Flag (für
+  Schock, Krit-Glut, Krit-Zahlen). `AreaPulseAbility` (Feuerwelle, Flammenmantel) bleibt, wie sie
+  ist – ihre Treffer tragen weiter kein Flag.
+- **Radius mit Wirkungsbereich:** `EffectiveAbilityStats.area_factor` (aus `AbilityStats.compute`:
+  Wirkungsbereich + Flächen-Zuschläge, `AbilityCharacterStats.get_area_factor`) und
+  `BossFireballBoost.area_factor` (Runen/Schlüsselknoten + Wirkungsbereich). Der Feuerball liest
+  beide nicht. Mit dem Pulsschlag kommt die Karte „Weite Flammen“ in die Auswahl (Tag Fläche) und
+  vergrößert ihn (Test über den echten Weg der Welt).
+- Fertigkeits-Rune „Pulsschlag“ im `rune_catalog.tres` (Akzent tiefes Glutrot `#C71F1A`, Regel 14;
+  deutlich anders als das Orange des Feuerballs und das Gelb des Kettenblitzes), Bild
+  `skill_rune_pulse.png` (gebacken mit `tools/bake_item_icons.gd` in einen Temp-Ordner, neue Glyphe
+  „Kern mit zwei Wellen“; nur dieses PNG übernommen). Keine Quelle (Etappe 5), nur der Dev-Geber.
+- Kills je Zauber: Boss-Kampf und Dungeon buchen auf `pulse` (Test im Boss-Kampf).
+- Nebenbei nötig: `RelicVisualConfig.ability_names` („Pulsschlag“), `AbilityUpgradeOption._scope_of`.
+- Tests neu: `test_pulse_config.gd` (5), `test_pulse_start_spell.gd` (9: nur mit Gegner im Kreis,
+  großer Gegner mit Rand im Kreis, Radius mit Wirkungsbereich und mit Flächen-Zuschlag, Schaden in
+  der Mitte/halbem Radius/am Rand aus der Config, ein Krit-Wurf je Puls über 40 Pulse, Element und
+  Quelle, Blinkfeuer, letzter Puls), `test_pulse_arena_spell.gd` (9: Boss muss hineinragen, voller
+  Schaden bei Berührung, Adds, ein Krit-Wurf, Mitte der Figur statt Stabspitze, Radius, Käfigwand,
+  Abklingzeit, Feuer, Blinkfeuer); dazu in `test_player_spellcaster.gd` (Puls trifft im nächsten
+  Frame um die Figur, nie ein Fehlschuss; Rune im Stab → `PulseArenaSpell`, Kills für `pulse`),
+  `test_dungeon_world_start_spell.gd` (Lauf mit der Rune: kein Feuerball, der Puls trifft; „Weite
+  Flammen“ vergrößert den Radius), `test_upgrade_roller_start_spell.gd` (Flächen-Karten mit dem
+  Pulsschlag, nicht mit dem Kettenblitz), `test_rune_catalog.gd`, `test_dungeon_ability.gd`;
+  angepasst: Zahl der IDs (9), Zahl der Runen-Bilder und Dev-Geber-Knöpfe, `HIT_SOURCES`, Fixtures.
+- Der Logik-Commit allein läuft nicht: `get_ability_tags()` braucht `pulse` aus der `.tres` des
+  folgenden Commits (Regel 7 trennt beide, wie in Etappe 3).
+
+**Bewusst anders als im PRD:**
+
+- **Takt nicht über `AreaPulseAbility`** (PRD 5.2: „Nutzt `AreaPulseAbility` als Takt“), sondern
+  über den Takt jedes Start-Zaubers (`StartSpell.auto_cast` im Dungeon, `InstantArenaSpell` in der
+  Arena). Nur so gelten Salve, Krit-Glut, Abklingzeit-Anzeige und Cast-Animation wie bei Feuerball
+  und Kettenblitz; `AreaPulseAbility` bliebe sonst ein zweiter, eigener Takt.
+- Eigenes Feld `base_radius_px`; `base_range_px` aus `AbilityDef` liest der Pulsschlag nicht (in der
+  `.tres` auf 150 gesetzt, damit nichts Falsches dasteht). Die Zielsuche des Dungeons ist der
+  (wachsende) Radius selbst, derselbe Test wie der Treffer.
+- Die gemeinsame Schnittstelle heißt `strike(…)` (Wurf ohne Flug), nicht
+  `advance(delta_ms, origin, enemies, stats, rng)`: Ein Wurf hat zwei Schritte (Entscheidung,
+  Freigabe durch die Cast-Animation), wie seit Etappe 2.
+- Keine Optik, keine Töne (Etappe 6): Der Puls ist unsichtbar, man sieht nur Schadenszahlen.
+  Fähigkeitsleiste und Fähigkeitsliste zeigen weiter den Feuerball (Etappe 5).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Abstand für den Abfall zum Rand:** vom nächsten Punkt des Ziels (Rand seines Trefferkreises),
+  nicht von seiner Mitte. Voller Schaden heißt: Der Trefferkreis des Ziels reicht bis an die Mitte der
+  Figur (ein Gegner, der nur Körper an Körper steht, liegt knapp darunter); wer gerade noch
+  hineinragt, nimmt 50 %. Von der Mitte des Ziels gemessen bekäme ein großer Boss nie den vollen
+  Schaden.
+- **Boss-Kampf mit demselben Radius 150** wie im Dungeon (PRD „derselbe Kreis“): Man muss nah an den
+  Boss. Ob das gegen Nahkampf-Angriffe der Bosse spielbar ist, zeigt erst der Spieltest; ein eigenes
+  `arena_radius_px` wie beim Kettenblitz wäre ein Feld mehr.
+- Der Puls geht in der Arena von der **Mitte der Figur** aus (nicht von der Stabspitze), der
+  Zielpunkt der Maus zählt nicht. Er verfehlt nie (kein Fehlschuss: der Warlock heilt sich nie an ihm).
+  Jeder Einschlag ist ein Treffer (voller Lebensraub), sein Punkt liegt auf dem Rand des Ziels zur
+  Figur hin.
+- **Käfig des Seelenhirten:** Sitzt die Figur darin, trifft der Puls nur die Käfigwand, und nur, wenn
+  sie im Radius liegt (der Abstand zur Wand zählt für den Abfall); durch die Wand trifft er nichts.
+  Von außen trifft er einen Käfig nie.
+- **Siegel und Kristalle des Archivars** (müssen in einer Reihenfolge getroffen werden, ein falsches
+  setzt zurück bzw. tötet): Ein Puls trifft von ihnen nur das nächste zur Figur. Man stellt sich also
+  neben das richtige. Alle anderen Ziele im Kreis (Boss, Adds, Seelenanker, Glieder des Todesgriffs,
+  Laternen) trifft er wie sonst, ohne Zielen.
+- Ein **leerer Puls** (zum Einschlag niemand mehr im Kreis) verbraucht keinen Wurf des Blinkfeuers;
+  die Abklingzeit läuft trotzdem.
+- **Lebensraub-Koeffizient 1** (wie Feuerball und Kettenblitz; die Feuerwelle hat 0,3): Wer
+  Pulsschlag spielt, steht im Nahkampf, Lebensraub ist sein Ausgleich (PRD 5.2). In großen Horden
+  heilt jeder Puls an vielen Gegnern – im Spieltest beobachten, ggf. senken.
+- **Blinkfeuer:** Die nächsten Pulse nach einem Blink sind ganz kritisch. **Seelenernte:** im Dungeon
+  je Kill, in der Arena je Treffer (bis zu ein Stapel je Ziel im Puls).
+- Über das Tag Fläche wirken die Flächen-Teile des Passivbaums (z. B. Aschenmeer-Bonus,
+  Scharfschütze-Preis −16 %) und die Flächen-Karten des Laufs; einzeln getestet ist nur „Weite
+  Flammen“ (Radius) und der Flächen-Zuschlag allgemein.
+- Symbol der Fähigkeit „💥“ (`AbilityDef.icon`), Bild der Rune: roter Stein mit Kern und zwei Ringen.
+
+**Simulationswerte:** unverändert (Simulation und `PlayerPower` messen weiter den Feuerball, A5).
+
+**Risiken:** Krit-Glut verkürzt Abklingzeiten je kritischem Treffer; ein kritischer Puls zählt
+einmal je Gegner im Kreis, die Verkürzung wächst also mit der Größe der Horde. Lebensraub ebenso
+(Koeffizient 1 je Treffer). Die Pulsschlag-Logik wurde vor ihren Tests geschrieben (nur die Tests des
+Umbaus liefen vorher und nachher); rot gesehen wurden nur zwei Testfehler, keine Logikfehler.
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber → „[Rune] … Pulsschlag“; im Runen-Fenster die Fertigkeits-Rune aus dem
+   Stab nehmen und den Pulsschlag einsetzen (Bild: roter Stein mit hellem Kern und zwei Ringen).
+   Projektil-Runen sind im Stab inaktiv, Schwere Glut/Schnellfeuer wirken.
+2. Dungeon-Lauf: Es fliegen keine Feuerbälle. Sobald ein Gegner nah an der Figur ist (etwa 150),
+   bekommen alle Gegner im Umkreis etwa alle 1,1 s orange Schadenszahlen; Gegner direkt an der Figur
+   deutlich mehr als am Rand. Ist ein Puls kritisch, sind alle seine Zahlen kritisch. **Der Puls
+   selbst ist noch unsichtbar** (Etappe 6); die Fähigkeitsliste zeigt noch „Feuerball“ (Etappe 5).
+   Mit der Karte „Weite Flammen“ reicht er weiter. Leben und Lebensraub im Nahkampf beobachten.
+3. Boss-Kampf (Übungsziel oder Warlock): linke Maustaste halten – Zahlen gibt es nur, wenn der Boss in
+   den Kreis um die Figur ragt; weit weg passiert nichts, der Warlock heilt sich nie. Der Boss brennt
+   (Feuer). Seelenhirte: im Käfig trifft der Puls die Wand nur, wenn sie nah genug ist. Archivar:
+   Siegel und Kristalle trifft der Puls nur einzeln (das nächste) – neben das richtige stellen;
+   Laternen zündet er mit, wenn sie im Kreis sind. Deathknight: Glieder des Todesgriffs im Kreis
+   werden mit getroffen.
+4. Mit einer Frost-/Blitz-Wechsel-Rune wird der Puls Frost bzw. Blitz (Zahlenfarbe).
+
+**Offen für die nächsten Etappen:** Fähigkeitsleiste, `AbilityInfo`, `SkillDamagePanel`, Anzeige
+„wirkt nicht mit …“ (Etappe 5); Quelle der Rune (Deathknight) und Nachreichen (Etappe 5); Optik und
+Töne (Etappe 6, `PulseStartSpell.get_last_pulse`; für die Arena fehlt noch ein Weg, den Puls an die
+Ansicht zu geben); Regeln-Fenster und Enzyklopädie (Etappe 10). Die Seiten „Elemente und Zustände“
+und „Element“ sagen weiter „alles ist Feuer“ (spätestens Etappe 10).
+
+### Etappe 5: Fertigkeits-Runen aus dem ersten Boss-Sieg, Leiste und Liste mit dem Start-Zauber, „wirkt nicht mit …“ (03.12.2026)
+
+**Fertig:**
+
+- **Quelle der Fertigkeits-Runen:** `SkillRuneDef.first_victory_boss_id` (Gruppe „Quelle“) im
+  `rune_catalog.tres`: Warlock → Kettenblitz, Deathknight → Pulsschlag; der Feuerball hat keine
+  Quelle (jeder Spielstand hat ihn). `SkillRuneGrant` (Domain) leitet die geschuldete Rune aus dem
+  Spielstand ab: Boss mit `highest_cleared_tier > 0`, Rune weder in `found_item_ids` noch im Besitz
+  noch in einem Stab. Kein neues Spielstand-Feld; dieselbe Ableitung ist zugleich die Warteschlange.
+- **Nachreichen:** `GameState.grant_owed_skill_runes()` läuft beim Laden (nach dem Ablegen
+  unpassender Relikte) und nach jedem gebuchten Boss-Kampf (`BossRunBooking`). Gespeichert wird nur,
+  wenn eine Rune dazukam. Die Rune geht wie Beute erst in die Taschen (der Erzbeutel nimmt Runen),
+  dann ins Lager. **Kein Platz:** Sie wird nicht verbucht und nicht als gefunden markiert, bleibt
+  also geschuldet und kommt beim nächsten Boss-Kampf oder Spielstart – nie doppelt, nie verloren.
+- Ergebnisfenster des Boss-Kampfs: dritte Zeile unter „Neuer Dungeon freigeschaltet“ („Neue
+  Fertigkeits-Rune: Kettenblitz. Sie liegt im Lager; …“ bzw. „… wartet: Im Lager ist kein Platz …“).
+  Regeln-Fenster, Seite Runen, Abschnitt Quellen: „Kettenblitz: sicher beim ersten Sieg über …“
+  (Regel 12, Text in `RuneUiConfig`).
+- **Leiste im Boss-Kampf:** Der Platz `FIREBALL` heißt jetzt `START_SPELL` (gleicher Wert 1) und
+  zeigt das Bild des Zaubers aus `AbilityBarConfig.start_spell_icons` (Kettenblitz, Pulsschlag; ohne
+  Eintrag das Bild des Platzes, also der Feuerball). `ArenaSpell.get_ability_id`,
+  `PlayerSpellcaster.get_ability_id`; `boss_arena.gd` 1:1-Tausch einer Zeile (961 Zeilen).
+- **Fähigkeitenliste im Dungeon:** `StartSpell.build_info` je Zauber (`AbilityInfo.from_chain_lightning`
+  mit Reichweite und Sprüngen, `from_pulse` mit Radius inkl. Wirkungsbereich); eigene Einträge
+  Kettenblitz/Pulsschlag in `ability_list_ui_config.tres` (Name, Beschreibung, Farbe, Zeile
+  „Springt zu {count} weiteren Gegnern“), eigene Symbole in `ability_icon.gd` (Zickzack, Wellen).
+  `dungeon_world.gd` 962 → 960 Zeilen.
+- **Schadenszeile (Charakter) und Runen-Fenster** rechnen mit dem Start-Zauber im Stab
+  (`DungeonAbilitiesConfig.get_start_spell_def`); der Satz des Stabs nennt ohne Geschosse nur die
+  Abklingzeit („Kettenblitz: Abklingzeit … s“).
+- **„Wirkt nicht mit …“:**
+  - Runen: Infokasten im Lager, Runen-Fenster und „Rune wählen“ sagen „Wirkt nicht mit Kettenblitz
+    (braucht Projektil)“; im Auswahlfenster ist die Zeile abgeblendet (Bild halbtransparent, Grund als
+    zweite Zeile, nicht nur Farbe). Überschrift der Liste „Runen im Lager“ (statt „Passende …“).
+  - Schlüsselknoten: `SpellFit` (Domain) trennt Bonus und Preis über `applies_to_tags`, das Element und
+    das neue `get_needed_tags` (Geschoss-Effekte brauchen Projektil). Tooltip im Passivbaum:
+    Scharfschütze mit Pulsschlag „Mit Pulsschlag wirkt nur der Preis, nicht der Bonus“, Aschenmeer mit
+    Pulsschlag „… nur der Bonus, nicht der Preis“, beide mit dem Kettenblitz „Wirkt nicht mit
+    Kettenblitz“, Windglut mit Kettenblitz/Pulsschlag ebenso.
+  - Stabeigenschaft: Brennglas sagt im Runen-Fenster „Wirkt nicht mit …“ (`StaffLoadout.build_trait_effects`).
+  - Talente: Mit einem anderen Zauber im Stab sagt jedes Feuerball-Talent „Wirkt nicht mit
+    Pulsschlag: nur mit Feuerball im Stab.“
+  - **Ruhige Hand:** Das Zeichen über der Figur erscheint nur noch, wenn der Feuerball der
+    Start-Zauber ist (vorher auch mit dem Kettenblitz, ohne Wirkung).
+- **Krit-Glut einmal je Wurf** (Entscheidung): schon so, weil alle Treffer eines Wurfs im selben
+  Frame ankommen und Krit-Glut 100 ms innere Abklingzeit hat (`crit_ember.tres`); neuer Test: sechs
+  kritische Treffer eines Wurfs verkürzen nur einmal. **Lebensraub** bleibt je Treffer; im Dungeon
+  deckelt das Heilbudget (`LifestealBudget` über `DungeonHitApplier`) auch den Start-Zauber.
+- Tests: 34 neue (`test_skill_rune_grant.gd` 11, `test_game_state_skill_rune_grant.gd` 4,
+  `test_spell_fit.gd` 3, Leiste, Liste, Schadenszeile, Runen-Texte, Picker, Runen-Fenster mit
+  Brennglas, Schlüsselknoten-Tooltip, Talente, Ruhige Hand, Krit-Glut); angepasst: `FIREBALL` →
+  `START_SPELL`, Hinweis nach dem Warlock-Sieg. `check.ps1`: 10025 Tests, 10023 grün, rot nur die
+  zwei bekannten Budget-Tests (`test_reference_builds.gd`).
+- Die Logik-Commits allein laufen nicht: Quelle der Runen, Bilder der Leiste und Einträge der Liste
+  stehen in den `.tres` des folgenden Commits (Regel 7 trennt beide, wie in Etappe 3 und 4).
+
+**Bewusst anders als im PRD:**
+
+- Ein Platz `START_SPELL` in der Leiste statt eigener Enum-Werte je Zauber (PRD 4.2): Es gibt immer
+  genau einen Start-Zauber, sein Bild wechselt.
+- Als Bild der Leiste dienen vorläufig die Bilder der Fertigkeits-Runen (eigene Symbole mit der Optik
+  in Etappe 6).
+- **Händler verkauft die Fertigkeits-Runen noch nicht** (PRD 5.3 „danach beim Händler“): Das
+  Händler-Angebot (`ShopOfferDef`) kennt keine Sperre „nach dem ersten Sieg“; verschoben auf Etappe 9
+  (Preise und Freischaltung zusammen). Wer die Rune verkauft oder einschmilzt, bekommt sie bis dahin
+  nicht wieder (sie gilt als gefunden).
+- Kein Hinweis beim Laden eines alten Spielstands (`GameEvent` hat keine Anzeige); der Hinweis steht
+  in den Patchnotes, die Rune liegt einfach im Lager.
+- Kunstwerke (Zwillingsfeuer, Glutkern, Spiegelbild) und Relikte (Zwillingsdocht, Spiegelscherbe), die
+  nur mit Geschossen wirken, sagen noch **nicht** „wirkt nicht mit …“ (Rest von PRD 4.4, offen).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Ein „Neustart (Statistiken behalten)“ setzt die Stufen auf 0: Die Rune kommt erst mit dem nächsten
+  Sieg wieder (Erstsieg = `highest_cleared_tier > 0`, wie in Etappe 0 festgelegt).
+- Pulsschlag-Farbe in der Fähigkeitenliste heller (`#FF7366`) als der Akzent der Rune (`#C71F1A`),
+  damit der Name auf dunklem Grund lesbar ist (4,5 : 1).
+- Talent-Hinweis kurz gehalten: „Wirkt nicht mit {skill}: nur mit {ability} im Stab.“
+
+**Simulationswerte:** unverändert (neue Inhalte zählen nicht zur Spielerstärke; Budget-Grenzen nicht
+angefasst).
+
+**Risiken:** Krit-Glut „einmal je Wurf“ hängt an `internal_cooldown_ms` ≥ eine Bildzeit; wird sie auf
+0 gesetzt, zählt ein kritischer Puls wieder je Gegner. Im Boss-Kampf gibt es kein Heilbudget für
+Lebensraub (`_heal_by_lifesteal`); ein Puls auf Boss und viele Diener heilt je Treffer.
+
+**Prüfpunkte im Spiel:**
+
+1. Alten Spielstand mit Warlock- bzw. Deathknight-Sieg laden: Kettenblitz bzw. Pulsschlag liegen in
+   einer Tasche (der Erzbeutel nimmt Runen) oder im Lager – ohne eigene Meldung; erneut laden gibt sie nicht doppelt. Volles Lager: kommt nach dem
+   nächsten Boss-Kampf, wenn Platz ist.
+2. Neuer Spielstand, Warlock zum ersten Mal besiegen: Ergebnisfenster nennt die neue Rune.
+3. Regeln-Fenster → Runen: Quellen-Zeilen für Kettenblitz und Pulsschlag.
+4. Boss-Kampf mit Kettenblitz/Pulsschlag im Stab: Leiste unten zeigt dessen Bild statt Feuerball.
+5. Dungeon (Esc/Fähigkeitenliste): Eintrag Kettenblitz (Sprünge) bzw. Pulsschlag (Radius) statt Feuerball.
+6. Runen-Fenster mit Kettenblitz: Durchbohren/Mehrfachprojektile abgeblendet mit Grund, Schwere Glut
+   normal; Infokasten im Lager ebenso; Satz des Stabs ohne „Geschosse“.
+7. Passivbaum mit Pulsschlag: Tooltip von Scharfschütze/Aschenmeer/Windglut. Brennglas-Stab mit
+   Kettenblitz: Hinweis unter der Eigenschaft. Talente-Fenster: Hinweis an jedem Feuerball-Talent.
+8. Mit Ruhiger Hand gewählt und Kettenblitz im Stab: kein Zeichen über der Figur.
+9. Charakter → Schadenszeile mit Pulsschlag/Kettenblitz: andere Zahl als mit dem Feuerball.
+
+**Offen für die nächsten Etappen:** Optik und Töne (Etappe 6), Händler und Preise (Etappe 9),
+„wirkt nicht mit …“ an Kunstwerken und Relikten, Regeln-Fenster/Enzyklopädie der Zauber (Etappe 10).
+
+### Etappe 6: Optik und Töne von Kettenblitz und Pulsschlag (03.12.2026)
+
+**Fertig:**
+
+- **Looks (Regel 8):** `ChainLightningLook` und `PulseLook` (`src/config/combat/`, je mit
+  `validate()`), angehängt als `look` (Gruppe „Optik“) an `ChainLightningConfig`/`PulseConfig`
+  und deren `.tres`; die Configs melden Fehler des Looks mit „look: …“. Leer = unsichtbar.
+- **Gemeinsame Optik** `src/features/spell_fx/`: `StartSpellFx` (Basis, `create_for` je Zauber,
+  `null` beim Feuerball; Farben des eigenen Looks, mit einer Wechsel-Rune die des neuen Elements
+  aus `ElementLook`; „Blitzen verringern“ über `ElementFireballLooks.get_flash_factor`; ein Ton je
+  Wurf plus einer für Treffer **oder** Krit, nicht je Ziel; Boden-Ebene für Nachleuchten/Brandspur).
+- **Kettenblitz** (`ChainLightningFx` + Pool aus `ChainLightningBolt`): je Glied eine `Line2D` mit
+  Shader `chain_lightning_bolt.gdshader` (Kern und Halo getrennt, Flackern in Stufen, additiv);
+  Zacken je Bild neu in den ersten 80 ms, danach steht die Form; Glieder um 30 ms versetzt; am
+  Einschlag Funken und ein heller Fleck, am Boden ein Nachleuchten (Dungeon unter den Gegnern, z −1
+  wie die Feuerpfützen), bei einem Krit ein kurzes `PointLight2D`. Erneuter Einschlag im selben Ziel
+  (Arena) = Blitz von oben. Ein Wurf ins Leere (Arena) zuckt bis zum Zielpunkt, höchstens
+  `arena_range_px`, ohne Funken.
+- **Pulsschlag** (`PulseFx` + Pool aus `PulseWaveEffect`): Druckwelle als Viereck mit Shader
+  `pulse_wave.gdshader` (leuchtender Ring, bricht das Bild dahinter über die Bildschirm-Textur;
+  nach `expand_ms` unsichtbar, kostet dann nichts), heller Kern an der Figur, Glut nach außen
+  (`GPUParticles2D`, ab `particle_enemy_limit` Gegnern keine), Brandspur als glimmender Ring mit
+  Glutpunkten, die über 0,9 s verblasst. **Stärke der Welle folgt dem Schaden:**
+  `PulseWave.get_damage_factor` an der Front (Mitte 1, Rand `edge_damage_percent` = 50 %).
+- **Anschluss ohne Zeile in `dungeon_world.gd` (961) und `boss_arena.gd` (962):** Der
+  `DungeonSpellcaster` hängt die Optik an die Feuerball-Szene und zeigt jeden Wurf direkt nach
+  `strike` (Weg aus `get_last_path`, Puls aus `get_last_pulse`); der `PlayerSpellcaster` zeigt
+  jeden Wurf in `_release_strikes`, auch ohne Treffer, mit `PulseArenaSpell.get_radius` (damit ist
+  die Lücke aus Etappe 4 „Puls an die Ansicht geben“ geschlossen). `get_fx()` an beiden.
+- **Töne** (`SoundEvent.Id` 69–74, `audio_config.tres`): `CHAIN_LIGHTNING_HIT` = `archivist/seal_hit.wav`
+  (treffer_leicht, höher), `CHAIN_LIGHTNING_CRIT` = `archivist/plate_crack.wav` (boss_treffer_schwer,
+  höher), `PULSE_CAST` = `elements/burn_spread.wav` (feuerball_whoosh, tief: dumpfes „Wumm“),
+  `PULSE_CRIT` = `hits/cage_blast.wav` (gegner_tod_explosion, tiefer). **Ohne Datei:**
+  `CHAIN_LIGHTNING_CAST` (`blitz_arc` klingt schon als `CONDITION_SHOCK`/`SHOCK_STRIKE` im selben
+  Moment) und `PULSE_HIT` (der Wurf-Ton reicht, ein Puls ist ein Ereignis). Keine neuen Dateien
+  kopiert, nur vorhandene wiederverwendet (`docs/asset-lizenzen.md`).
+- `tools/benchmark_condition_render.gd`: neues Argument `Zauber` (`chain`/`pulse`/`none`),
+  Bildschirmfoto mit sichtbarem Wurf; `-` statt Pfad = kein Bild.
+- Tests: `test_spell_looks.gd` (6), `test_chain_lightning_fx.gd` (15: Pool und Obergrenze,
+  Versatz der Glieder, Verblassen, Zacken mit Enden und Ausschlag, Zacken nur in `jitter_ms`,
+  „Blitzen verringern“ hält die Zacken und dämpft das Licht, Licht nur bei Krit und gedeckelt, Blitz
+  von oben, Wurf ins Leere bis höchstens `arena_range_px`, Farben mit Wechsel-Rune, Boden-Ebene, Töne
+  einmal je Wurf, Krit statt Treffer), `test_pulse_fx.gd` (11: Welle mit Mitte und Radius, auch
+  ohne Treffer, Front, Stärke aus der Config, Brechung danach aus, Kern und Licht mit „Blitzen
+  verringern“, Glut bei großer Horde aus, Pool, Farben, Töne); dazu in
+  `test_dungeon_world_start_spell.gd` (Lauf mit Kettenblitz: Blitz zum Gegner; Pulsschlag: Welle mit
+  Mitte und Radius des Pulses, Boden absolut; Feuerball: keine Optik) und `test_player_spellcaster.gd`
+  (3: Blitz ins Leere bis zum Zielpunkt, Welle ohne Ziel mit dem Radius des Zaubers, Feuerball ohne);
+  `test_audio_config.gd` (Liste der Ereignisse mit Datei).
+- **Reihenfolge Test/Code ehrlich:** Die Optik wurde vor ihren Tests geschrieben (Grafik-Code, den
+  ich erst bauen musste, um zu wissen, was sich prüfen lässt); rot gesehen habe ich nur einen echten
+  Fehler über einen Integrationstest (`AbilityHit.amount` statt `damage` im `DungeonSpellcaster`,
+  der Blitz wäre im Dungeon ins Leere gezuckt).
+- `check.ps1`: 10060 Tests, 10054 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
+  (Looks und Ton-Einträge stehen in den `.tres` des folgenden Commits, Regel 7).
+
+**Bewusst anders als im PRD:**
+
+- **Fähigkeitsleiste ohne neues Symbol:** Kettenblitz und Pulsschlag zeigen weiter das Bild ihrer
+  Fertigkeits-Rune (Etappe 5). Es ist je Zauber eigen und „gezeichnet wie die Runen-Bilder“ (PRD 7);
+  ein zweites Symbol für denselben Zauber würde Leiste und Runen-Fenster auseinanderziehen.
+- **Licht nur bei Krits** (PRD: „kurzes `PointLight2D`“ bei jedem Blitz): Daniels Vorgabe „Licht nur
+  für Höhepunkte“; bei 0,9 s Abklingzeit und Salven wäre sonst dauernd Licht. Höchstens
+  `max_highlight_lights` (2) gleichzeitig je Zauber.
+- **Nachleuchten und Brandspur leuchten (additiv), sie dunkeln nicht ab.** Im Dungeon liegen sie unter
+  den Gegnern (z −1). Im Boss-Kampf liegt die ganze Optik auf `arena_z_index` 10 (neu in beiden
+  Looks): über dem Körper des Bosses (er kommt erst nach dem Zaubernden in die Welt und läge sonst
+  darüber), unter den Überlagerungen des Archivars (Dunkelheit ab z 90); auch über den Schadenszahlen
+  der Arena (z 0), was additiv nur aufhellt. Eine Boden-Ebene gibt es dort nicht (Boden auf z 0).
+- **Schaden kommt sofort, nur das Bild ist versetzt** (30 ms je Glied): Treffer, Zahlen und
+  Zustände sind wie in Etappe 3/4.
+- **Abpraller, Zielsuche, Strudel, Verweilen** (PRD 7) haben noch keine Optik: Die Runen gibt es erst
+  ab Etappe 7/8, ihre Optik steht in Etappe 10.
+- **Leistung mit Ersatzlast:** Verzweigung, Gabelblitz und Pulsieren gibt es noch nicht. Gemessen
+  wurde stattdessen: alle 450 ms drei Ketten zu je sieben Gliedern (= 3 Sprünge + Verzweigung 3,
+  Gabelblitz 3), jeder dritte Wurf kritisch; Pulsschlag alle 300 ms (doppelt so oft wie mit
+  Pulsieren 3). **In Etappe 7/8 mit den echten Runen neu messen.**
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Farben: Kettenblitz Halo Goldgelb `#FFD14D`, Kern fast Weiß `#FFFAE0` (passt zur gelben Rune);
+  Pulsschlag Welle Glutrot `#FF4D29`, Kern `#FFDBA3`, Glut `#FF8F33`, Brandspur dunkelrot. Mit Frost-
+  bzw. Blitzwechsel die Farben des Elements (z. B. Kettenblitz mit Frostwechsel türkis).
+- Zeiten und Größen: Blitz 22 breit, Kern 30 %, Knicke alle 18 mit höchstens 10 seitlich, Glied
+  200 ms sichtbar, Funken 7 × 18 für 220 ms, Nachleuchten 30 für 650 ms; Blitz von oben aus 150
+  Höhe. Welle in 300 ms bis zum Rand, Ring 24 breit, Brechung 14 Bildpunkte, Kern 46 für 180 ms,
+  28 Glutteilchen à 450 ms, Brandspur 10 breit für 900 ms. Pools: 12 Blitze, 4 Wellen.
+- **Brechung 14 Bildpunkte** (statt der zuerst gewählten 9): Mit 40 als Probe war klar zu sehen, dass
+  der Shader das Bild am Ring verschiebt (Zahlen und Gegner doppelt am Ring); 9 war auf dem Standbild
+  kaum zu erkennen, 14 ist sichtbar, ohne zu verwischen.
+- Im Boss-Kampf zeigt ein **Wurf ohne Ziel** trotzdem etwas: Der Blitz zuckt zum Mauszeiger (man sieht
+  das Verfehlen), die Welle läuft auch ohne Boss im Kreis (man sieht die Reichweite). Im Dungeon wird
+  nur gewirkt, wenn ein Gegner da ist.
+- Töne: siehe oben (Wiederverwendung, zwei Einträge still). Lautstärken −9 bis −12 dB, höchstens
+  zwei Stimmen, Mindestabstand 60–150 ms.
+
+**Leistung** (`benchmark_condition_render.tscn`, 150 Gegner mit Zuständen, Schadenszahlen,
+1920×1080, ohne VSync, 600 Bilder, drei Runden abwechselnd; Editor und Spiel liefen im Hintergrund):
+ohne Zauber 6,58 / 6,76 / 6,63 ms (Median 6,63), Kettenblitz-Ersatzlast 6,93 / 6,81 / 6,82 ms
+(Median 6,82, **+2,9 %**), Pulsschlag-Ersatzlast 6,61 / 6,70 / 6,77 ms (Median 6,70, **+1,0 %**).
+GPU 1,20–1,28 ms in allen Läufen (die Brechung über die Bildschirm-Textur kostet nichts
+Messbares). Unter der Grenze von 10 %. Gemessen mit Brechung 9 und ohne Bodenbild; bei 150 Gegnern
+sind die Glutteilchen aus (über `particle_enemy_limit` 100, wie im Spiel), sie gehen also nicht in
+die Messung ein.
+
+**Simulationswerte:** unverändert (nur Anzeige und Ton).
+
+**Bilder** (selbst angesehen, aus der Messszene mit 60 Gegnern, kariertem Boden, ohne Figur):
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\etappe6_kettenblitz_pulsschlag\chain_1920.png`,
+`…\pulse_1920.png`, `…\pulse_1920_ausschnitt.png` (Ring vergrößert), `…\chain_1280.png`,
+`…\pulse_1280.png` (echte 1280×720; das Werkzeug setzt jetzt die Fenstergröße, `--resolution`
+allein wirkte nicht). Urteil: Der Blitz ist als gelbe, gezackte Kette mit hellem Kern und
+Einschlag-Blitzen klar zu erkennen, auch zwischen Schadenszahlen und auf 1280×720; die Welle ist ein
+glutroter Ring mit hellem Kern, Glutteilchen um die Mitte und leichter Brechung am Ring. Schwächen:
+Der Ring ist eher schmal, das Nachleuchten am Boden ist neben den Einschlag-Blitzen kaum zu sehen;
+bei Bedarf `band_width_px`/`afterglow_alpha` erhöhen. Den Boss-Kampf habe ich nicht fotografiert
+(dieselbe Klasse; die Ebene über dem Boss ist per Test geprüft). **Daniels Blick (Prüfschritt dieser Etappe, vor den Runen-Etappen)
+steht aus.**
+
+**Prüfpunkte im Spiel:**
+
+1. Dungeon mit Kettenblitz im Stab: gelbe Blitze springen von der Stabspitze von Gegner zu Gegner,
+   die Glieder erscheinen kurz nacheinander; an jedem Gegner Funken und ein heller Fleck, am Boden
+   glimmt es kurz nach; bei Krits blitzt die Umgebung kurz auf. Ton: leichter Treffer je Wurf,
+   kräftiger Knall bei Krit; der Wurf selbst ist still (absichtlich, siehe oben).
+2. Dungeon mit Pulsschlag: Ein glutroter Ring läuft in 0,3 s von der Figur nach außen, das Bild
+   dahinter verzieht sich leicht, an der Figur leuchtet ein Kern auf, Glut fliegt nach außen, ein
+   glimmender Ring bleibt kurz am Boden. Innen kräftiger als am Rand. Ton: dumpfes „Wumm“ je Puls,
+   Krit mit tiefem Knall. Mit „Weite Flammen“ wird der Ring größer.
+3. Boss-Kampf mit Kettenblitz: ins Leere zielen → der Blitz zuckt zum Mauszeiger; nur der Boss
+   allein → nach dem ersten Einschlag kommen die weiteren als Blitze von oben. Pulsschlag ohne Boss
+   im Kreis: Der Ring ist trotzdem zu sehen (zeigt die Reichweite). Blitz und Welle liegen über dem
+   Boss, beim Archivar unter seiner Dunkelheit.
+4. Mit Frost- bzw. Blitzwechsel: Blitz und Welle in den Farben des Elements.
+5. Einstellungen → „Blitzen verringern“: Die Zacken zucken nicht mehr, Licht und Kern deutlich
+   schwächer.
+6. Große Friedhof-Horde: Bildrate mit beiden Zaubern; Lautstärke und Häufigkeit der Töne.
+7. Bilder oben ansehen; Farben/Breiten in `chain_lightning_config.tres`/`pulse_config.tres` (Gruppe
+   „Optik“) lassen sich im Inspector ändern.
+
+**Offen für die nächsten Etappen:** Daniels Blick auf beide Zauber; Neumessung mit den echten Runen
+(Etappe 7/8); **Risiko:** Ist der Pool voll (12 Blitze, je etwa 0,85 s samt Nachleuchten), fällt
+das Bild eines ganzen Wurfs weg (der Schaden nicht) – mit Gabelblitz und Salven in Etappe 7
+`max_bolts` prüfen oder den ältesten Blitz wiederverwenden; Optik von Abpraller, Zielsuche, Strudel, Verweilen (Etappe 10); Regeln-Fenster und
+Enzyklopädie (Etappe 10).
+
+### Etappe 7: Runen für Kette und Geschosse (03.12.2026)
+
+**Fertig:**
+
+- **Fünf Unterstützungs-Runen** im `rune_catalog.tres`, je drei Stufen, Stärke-Faktor 1,0 (zählen
+  nicht zur Spielerstärke), **noch nicht im Beute-Pool** (`rune_drop_config.tres` unverändert,
+  Etappe 9); erreichbar nur über den Dev-Item-Geber, der alle Runen des Katalogs kennt:
+  - **Verzweigung** (`branching`, Tag Kette): +1 / +2 / +3 Sprünge, Preis −10 / −15 / −20 % Schaden
+    je Treffer (Schadens-Preis der Rune wie bei den alten Runen).
+  - **Gabelblitz** (`fork_strike`, Kette): Der erste Einschlag trifft zusätzlich 1 / 1 / 2 Gegner
+    daneben (die nächsten im Sprung-Umkreis) mit dem Schaden des ersten Treffers; jeder Zweig springt
+    für sich weiter. Preis +20 / +15 / +25 % Abklingzeit.
+  - **Überspannung** (`surge`, Kette): Sprünge +5 / +10 / +15 % stärker als der vorige statt 75 %,
+    erster Treffer −30 %.
+  - **Abpraller** (`ricochet`, Projektil): Geschosse prallen 1 / 2 / 3-mal vom Rand ab, je Abprall
+    −10 % Schaden.
+  - **Zielsuche** (`seeking`, Projektil): Geschosse lenken 60 / 90 / 120 Grad je Sekunde zum
+    nächsten Ziel vor ihnen, −25 / −20 / −15 % Geschosstempo.
+- Effekte (`src/config/runes/`): `ExtraJumpsEffect`, `ForkStrikeEffect`, `JumpGrowthEffect`,
+  `RicochetEffect`, `SeekingEffect` (je `validate()`, `describe_strength`, `get_needed_tags` für
+  „wirkt nicht mit …“). Die Summe (`AbilityEffectTally`) füllt zwei kleine Wertobjekte:
+  `ChainShape` (Sprünge, Gabeln, Wachstum, Preis des ersten Treffers) und `ProjectileCourse`
+  (Abpraller, Abzug je Abprall, Lenkung; dazu die statischen Rechnungen `bounce`, `seek_in_crowd`,
+  `seek_in_arena`). Beide hängen an `EffectiveAbilityStats` (Dungeon, auch in
+  `with_damage_factor` mitkopiert) und `BossFireballBoost` (Arena).
+- **Kette:** `ChainLightningPath.link_chain` nimmt die `ChainShape`; Dungeon
+  (`ChainLightningStartSpell`) und Arena (`ChainLightningArenaSpell`) rechnen dieselbe Kette. Die
+  Fähigkeitenliste nennt die Sprünge mit Verzweigung.
+- **Geschosse:** `FireballFlight` hat `bounces_remaining`, `bounce_damage_factor`,
+  `seek_turn_deg_per_s` (gesetzt beim Abschuss: `FireballVolley` im Dungeon,
+  `BossFireballBoost.apply_to_flight` in der Arena); `DungeonFireballShots` und
+  `BossFireballVolley` lenken vor dem Flug und prallen am Rand ab, bevor ein Geschoss als
+  „verlassen“ zählt.
+- **Lesbarkeit der Gabeln:** `SpellImpact.from_first`; `ChainLightningFx.build_links` zeichnet eine
+  Gabel vom ersten Einschlag aus statt vom vorigen Glied (sonst liefe der Blitz sichtbar vom Ende
+  des einen Zweigs zum nächsten). Der Dungeon zeigt dafür die Glieder (`get_last_links`) statt des
+  Wegs.
+- Texte der Stärke je Stufe in `UpgradeStrengthTexts` (Gruppe „Runen der Zauber“, Vorgaben im
+  Skript, `dungeon_ui_config.tres` unverändert), z. B. „+2 Sprünge“, „Prallt 2-mal vom Rand ab, je
+  Abprall −10 % Schaden“.
+- Bilder der 15 Runen-Items (`tools/item_art`: neue Glyphen Ast, Gabel, steigender Zickzack,
+  Abprall an der Wand, Pfeil auf Ziel; gebacken mit `bake_item_icons.gd` in einen Temp-Ordner, nur die
+  15 neuen PNGs übernommen) und in `item_art_icons.tres`. Akzentfarben (Regel 14): Limette, Orange,
+  Magenta, Silber, Smaragd – Farbtöne, die keine andere Rune hat (Test: keine Farbe doppelt).
+- Tests neu: `tests/domain/runes/test_chain_runes.gd` (12, davon einer für Siegel/Kristalle: je Stufe Dungeon und Arena für alle drei
+  Ketten-Runen, Gabel zum nächsten Nachbarn mit eigenem Weitersprung, kein Gegner zweimal je Wurf,
+  Abklingzeit-Preis, Arena mit Adds und mit Boss allein, Überspannung auch bei erneuten
+  Einschlägen, Gabel vom ersten Einschlag gezeichnet, Texte), `test_projectile_runes.gd` (9, davon einer für den mitlaufenden Bereich des Friedhofs: je Stufe
+  Abpraller im Dungeon und in der Arena samt Schaden je Abprall, kein Fehlschuss vor dem letzten
+  Abprall, Treffer am Boss hinter der Figur nach dem Abprall, Zielsuche je Stufe mit Tempo-Preis und
+  Lenkwinkel, kein Umkehren für Ziele dahinter, in der Arena je Stufe nie zu Siegeln/Kristallen), `tests/config/runes/test_spell_rune_catalog.gd`
+  (3); angepasst `test_rune_catalog.gd` (14 Runen, neue Runen ohne Zielwert der Stärke und ohne
+  Beute-Gewicht). Alle Runen kommen über `StaffLoadout` in den Stab (derselbe Weg wie im Spiel) und
+  der Feuerball über `launch_shot` (der Weg mit `with_damage_factor`).
+- **Reihenfolge Test/Code ehrlich:** Logik und Tests sind in einem Zug entstanden; rot gesehen habe
+  ich die Tests über eine Gegenprobe (Kopie der Geschossbahn in `with_damage_factor` und die
+  `ChainShape` im Dungeon-Kettenblitz entfernt: 6 von 19 Tests rot), danach wieder grün.
+- Angepasste Zählungen: `test_item_art.gd` und `test_debug_item_giver.gd` (3 + 14 × 3 Runen-Items),
+  `test_rune_info_builder.gd` (14 bzw. 12 verborgene Runen in der Enzyklopädie).
+- Nebenbei: `DungeonSpellcaster._impacts_along` brauchte keinen Weg mehr (der Kettenblitz zeigt jetzt
+  seine Glieder) und heißt `_impacts_of`.
+- `check.ps1`: 10082 Tests, 10076 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
+  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7). Der volle
+  Lauf war vor dem Nachtrag-Commit (Arena-Tiefe aus der Config, Anschluss-Tests); danach liefen die
+  drei betroffenen Testdateien grün, gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **Gabelblitz-Preis +20 / +15 / +25 % statt +15 / +20 / +25 %:** Mit 1 / 1 / 2 Gabeln wäre Stufe 2
+  (eine Gabel, +20 %) schlechter als Stufe 1 (eine Gabel, +15 %) gewesen – Verschmelzen hätte die
+  Rune verschlechtert. Jetzt ist jede Stufe besser als die vorige. Die Zahl der Gabeln bleibt wie im
+  PRD (3 Gabeln je Wurf wären in Horden sehr stark gewesen).
+- **Preise von Überspannung, Abpraller und Zielsuche stehen im Effekt**, nicht in
+  `damage_cost_percent_by_level`: Der Schadens-Preis der Rune träfe jeden Treffer, Überspannung
+  kostet aber nur den ersten; Abpraller kostet nur je Abprall; Zielsuche kostet Tempo. Die Oberfläche
+  nennt sie über `describe_strength` in derselben Zeile.
+- Effekt-Klassen in `src/config/runes/` (wie Wechsel-Runen); `JumpGrowthEffect` heißt wie im PRD,
+  dazu kein eigener `CritOnlyEffect` usw. (Etappe 9).
+- **Optik** der neuen Runen (Funke am Abprallpunkt, gebogener Schweif) kommt in Etappe 10; hier nur
+  die Gabel am richtigen Ausgangspunkt. Das Geschoss dreht sich schon jetzt sichtbar mit seiner
+  Flugrichtung.
+- **Bildzeit nicht neu gemessen:** Die Ersatzlast aus Etappe 6 (alle 450 ms drei Ketten zu je sieben
+  Gliedern) ist schwerer als die echte schwerste Kette: Verzweigung 3 und Gabelblitz 3 geben je Wurf
+  3 Zweige zu 7 Gliedern = 21 Glieder, mit Gabelblitz-Preis aber erst alle 1125 ms (ohne
+  Abklingzeit-Verringerung) – rund 19 Glieder je Sekunde statt 47. Die Messung (+2,9 %) deckt das
+  ab. Der Pool zählt Würfe, nicht Glieder (ein Blitz je Wurf); ein Wurf mit 21 Gliedern läuft
+  30 ms × 20 + 850 ms ≈ 1,45 s, bei der kleinsten Abklingzeit (25 % von 900 ms) sind das höchstens
+  etwa 7 gleichzeitig, mit Salve etwas mehr – unter `max_bolts` 12. Nicht angehoben.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Gabeln** nehmen die nächsten Gegner am ersten Ziel (im Sprung-Umkreis 200, Rand zu Rand) und
+  werden vor den Sprüngen gewählt; kein Gegner wird von zwei Zweigen getroffen. Erst springt die
+  Hauptkette, dann jede Gabel. Die Gabeln haben den Schaden des ersten Treffers (mit dem Preis der
+  Überspannung, wenn sie steckt).
+- **Boss allein (Arena):** Eine Gabel ohne Ziel daneben schlägt einmal erneut im ersten Ziel ein
+  (30 % des ersten Treffers, wie jeder erneute Einschlag); so wirkt die Rune auch gegen einen Boss
+  allein, ungefähr ohne Gewinn (Stufe 1: 2,2 Treffer-Anteile je Wurf bei +20 % Abklingzeit gegen 1,9
+  ohne Rune). Mit Adds trifft die Gabel ein Add und springt/schlägt dort weiter ein.
+- **Überspannung** im Boss-Kampf: Auch die erneuten Einschläge im selben Ziel wachsen je Sprung
+  (sonst bliebe gegen einen Boss allein nur der Preis). Trotzdem verliert sie gegen einen Boss ohne
+  Adds (Stufe 1: 1,40 statt 1,9 Anteile je Wurf, Stufe 3: 1,54) und gewinnt in Mengen stark
+  (Dungeon, 3 Sprünge: 4,0 / 4,4 / 4,7 statt 2,7). Das ist die Entscheidung der Rune: Horde statt
+  Boss.
+- **Abpraller:** im Dungeon am Rand des Spielbereichs (Krypta: Rand der Karte; Friedhof: Rand des
+  mitlaufenden Bereichs, also am Bild), in der Arena am Rand der Arena; Einfallswinkel = Ausfallswinkel;
+  Abzug multiplikativ (nach 3 Abprallern 72,9 %). Mit Bumerang: Er kehrt wie bisher an seiner
+  Reichweite um; erreicht er vorher den Rand, prallt er dort ab; auf dem Rückweg prallt er nicht ab.
+  Abgeprallt wird nur, wenn das Geschoss nach außen fliegt (auf dem Friedhof kann der mitlaufende
+  Bereich ein Geschoss überholen; das kostet keinen Abprall). Splitter prallen nicht ab; schon getroffene Gegner trifft er nach dem Abprall
+  nicht noch einmal (sonst würde Durchbohren mit Abpraller dieselben Gegner mehrfach treffen). Kein
+  Fehlschuss, solange er abprallen darf (der Warlock heilt sich erst nach dem letzten).
+- **Zielsuche:** lenkt zum nächsten Ziel **vor** dem Geschoss (höchstens 90 Grad neben der
+  Flugrichtung, kein Umkehren), jedes Bild neu gewählt, ohne schon getroffene. Im Boss-Kampf nie zur
+  Käfigwand und nie zu Siegeln und Kristallen des Archivars (dort zählt die Reihenfolge; ein falsch
+  gelenktes Geschoss würde den Spieler bestrafen) – wer sie treffen will, zielt. **Risiko:** Ein
+  Geschoss, das auf ein Siegel zielt, kann zum Boss daneben abgelenkt werden. Nicht für Splitter und
+  den Rückweg des Bumerangs.
+- **Siegel und Kristalle des Archivars** sind kein Sprung- und kein Gabelziel mehr (seit Etappe 3
+  sprang der Blitz auch zu ihnen und konnte so ein falsches Siegel treffen); getroffen werden sie nur
+  als erstes Ziel, also durch Zielen. Wie Zielsuche und Pulsschlag (Etappe 4). Test.
+- **Blutpakt und Runengeflecht** erlassen nur den Schadens- und Abklingzeit-Preis der Rune
+  (`damage_cost_percent_by_level`/`cooldown_cost_percent_by_level`): Mit Blutpakt sind Verzweigung
+  und Gabelblitz ohne Preis, Überspannung, Abpraller und Zielsuche behalten ihren (er steckt im
+  Effekt). Gleiches Muster droht bei den Tausch-Runen (Etappe 9) – dort entscheiden, ob der Preis in
+  die Rune oder in den Effekt gehört.
+- Stapel (zwei gleiche Runen in einem Stab): Sprünge, Gabeln und Abpraller addieren sich;
+  Überspannung und Zielsuche zählen nur einmal (größter Wert).
+- Beschreibungen ohne Zahlen (die nennt die Stufe): z. B. „Der Blitz springt zu mehr Gegnern. Jeder
+  Treffer macht dafür weniger Schaden.“
+
+**Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
+Simulation würfelt keine Runen).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber: die neuen Runen „Verzweigung“, „Gabelblitz“, „Überspannung“ (Kettenblitz)
+   und „Abpraller“, „Zielsuche“ (Feuerball) je Stufe; Bilder im Lager (Ast, Gabel, steigender Pfeil,
+   Abprall, Pfeil auf Ziel) in eigener Farbe. Im Runen-Fenster passen die drei Ketten-Runen nur zum
+   Kettenblitz, die zwei Geschoss-Runen nur zum Feuerball; Tooltip nennt je Stufe die Stärke.
+2. Dungeon mit Kettenblitz + Verzweigung: mehr Sprünge (Fähigkeitenliste nennt die Zahl), kleinere
+   Zahlen. Mit Gabelblitz: Der erste Einschlag verzweigt sich sichtbar zu Gegnern daneben, jeder
+   Zweig springt weiter; die Abklingzeit ist länger. Mit Überspannung: Die Zahlen werden entlang der
+   Kette größer, die erste ist kleiner.
+3. Boss-Kampf mit Kettenblitz: Boss allein → mit Gabelblitz ein zusätzlicher Einschlag von oben; mit
+   Adds (Warlock-Seelen, Schildträger) → die Gabel trifft ein Add.
+4. Feuerball + Abpraller: im Dungeon prallen Feuerbälle am Rand ab und kommen zurück (Friedhof: am
+   Bildrand); im Boss-Kampf daneben schießen → der Feuerball kommt zurück, der Warlock heilt sich
+   erst, wenn er nach dem letzten Abprall die Arena verlässt.
+5. Feuerball + Zielsuche: Feuerbälle biegen zu Gegnern, fliegen sichtbar langsamer; beim Archivar
+   biegen sie nicht zu Siegeln/Kristallen (Daniel: ob sie zum Boss abgelenkt werden und das stört).
+6. Regeln-Fenster → Runen: Die fünf Runen stehen schon mit Beschreibung dort (die eigenen
+   Abschnitte zu „Was wirkt mit welchem Zauber“ kommen in Etappe 10).
+
+**Risiken:** Mehr Glieder je Wurf heißt mehr Treffer: Seelenernte im Boss-Kampf (ein Stapel je
+Treffer), Krit-Glut (je kritischem Treffer), Lebensraub (Koeffizient 1 je Treffer) und Schock wachsen
+mit Verzweigung und Gabelblitz mit. Die Bildzeit ist nur für den Fall ohne Abklingzeit-Verringerung
+abgeschätzt; mit Schnellfeuer und viel Abklingzeit-Verringerung kommen mehr Glieder je Sekunde (bis
+zur Grenze 25 % der Abklingzeit, 225 ms: rund 90 Glieder je Sekunde, fast das Doppelte der
+Ersatzlast) – im Spieltest auf
+die Bildrate achten.
+
+**Offen für die nächsten Etappen:** Beute-Pool und Händler (Etappe 9); Optik von Abpraller und
+Zielsuche (Etappe 10); Regeln-Fenster und Enzyklopädie (Etappe 10); Balancing der Stärke
+(Überspannung und Gabelblitz sind in Horden sehr stark).
+
+### Etappe 8: Runen für Flächen und Auren (03.12.2026)
+
+**Fertig:**
+
+- **Fünf Unterstützungs-Runen** im `rune_catalog.tres`, je drei Stufen, Tag **Fläche** (passen
+  heute nur zum Pulsschlag), Stärke-Faktor 1,0, **noch nicht im Beute-Pool** (Etappe 9; erreichbar
+  über den Dev-Item-Geber):
+  - **Sammellinse** (`lens`): +25 / +35 / +45 % Schaden (`DamageBonusEffect`), −25 % Radius
+    (`AreaBonusEffect` mit Abzug), beides in einem `CombinedUpgradeEffect`.
+  - **Ausdehnung** (`expansion`): +30 / +45 / +60 % Radius, Preis −15 / −20 / −25 % Schaden
+    (Schadens-Preis der Rune).
+  - **Verweilen** (`lingering`, `LingeringAreaEffect` mit `FirePuddleParams`): Jeder Puls bleibt
+    2 / 3 / 4 s als brennender Boden liegen, so groß wie der Puls, Takt 500 ms mit 10 % des
+    Schadens der Mitte (= 20 % je Sekunde), Lebensraub-Anteil 0,1, höchstens 4 Böden zugleich.
+  - **Pulsieren** (`pulsing`): −25 / −35 / −45 % Abklingzeit (`CooldownReductionEffect`,
+    multiplikativ, Grenze 25 % wie immer), −20 % Radius.
+  - **Strudel** (`vortex`, `PullEffect`): zieht jeden getroffenen Gegner 30 / 45 / 60 px zur Mitte,
+    Preis +10 % Abklingzeit (Abklingzeit-Preis der Rune).
+- `AreaShape` (Boden, Zug) hängt wie `ChainShape` an `AbilityEffectTally`,
+  `EffectiveAbilityStats` (auch in `with_damage_factor` kopiert) und `BossFireballBoost`.
+- `AreaBonusEffect` kennt Abzüge (−90 bis 100, nicht 0; `is_price`, Text „−25 % AOE-Radius“).
+  Neue Grenze `UpgradeLimits.min_area_factor` (0,4, Vorgabe im Skript, `dungeon_config.tres`
+  unverändert): Radius-Abzüge zusammen höchstens −60 % (vier Plätze voller Sammellinsen würden den
+  Kreis sonst auf 0 schrumpfen).
+- **Dungeon:** `PulseStartSpell` legt den Boden (`EmberPuddleField.spawn_sized`, neu mit dem
+  Element des Zaubers; `EmberPuddle.element`) und setzt den Zug als `AbilityHit.push` zur Mitte
+  (nie über die Mitte hinaus; die Welt schiebt wie beim Rückstoß, feste Gegner bleiben stehen).
+  `InstantStartSpell.advance_ground`/`get_ground`; der `DungeonSpellcaster` ruft sie neben
+  `track_kills` und zeigt den Boden mit dem vorhandenen `EmberPuddlesView`.
+- **Arena:** `PulseArenaSpell` legt denselben Boden; seine Takte kommen über
+  `PlayerSpellcaster.advance` (gibt sie jetzt zurück) in `BossArenaConditions.advance` und laufen
+  dort wie Brand-Takte (Faktor von Spröde, Abwehr/Immun, kleine gesammelte Zahl, kein Ton, kein
+  Zustand, keine Kunstwerk-Effekte). `boss_arena.gd` hat dafür nur zwei geänderte Zeilen (961
+  Zeilen wie vorher), `dungeon_world.gd` ist unverändert (960).
+- **Zielsuche (Rest aus Etappe 7):** Fliegt ein Feuerball geradeaus auf ein noch nicht getroffenes
+  Siegel oder einen Kristall des Archivars, lenkt die Zielsuche ihn nicht ab
+  (`ProjectileCourse._flies_at_puzzle`); fliegt er daran vorbei, lenkt sie wie bisher. Test.
+- Texte der Stärke je Stufe in `UpgradeStrengthTexts` (`area_penalty_format`, `lingering_format`
+  „Boden brennt 4 s, 20 % des Treffers je s“, `pull_format` „Zieht Gegner 60 px zur Mitte“).
+- Bilder der 15 Runen-Items (Glyphen Linse mit gebündelten Strahlen, Ring mit Pfeilen nach außen,
+  Flammen auf dem Boden, Herzschlag, Spirale; gebacken in einen Temp-Ordner, nur die 15 neuen PNGs
+  übernommen) in `item_art_icons.tres`. Akzentfarben (Regel 14): Sand, Bronze, Lachs, Karminrosa,
+  Stahlblau (keine doppelt, Test).
+- Tests neu: `tests/domain/runes/test_area_runes.gd` (13: je Rune und Stufe Dungeon und Arena aus
+  den Configs nachgerechnet, Boden mit Element der Wechsel-Rune, Boden nie an Siegeln/Kristallen,
+  kein Boden im Käfig, Untergrenze des Radius, Texte), `tests/config/runes/test_area_rune_effects.gd`
+  (5), ein Test in `test_spell_rune_catalog.gd` (Werte der Tabelle) und einer in
+  `test_projectile_runes.gd` (Zielsuche und Siegel); Anschluss-Tests in
+  `test_player_spellcaster.gd` (Takte kommen zurück, Boden in Arena-Tiefe gezeigt),
+  `test_boss_arena_conditions.gd` (Boden-Takte wie Brand-Takte, kein Zustand, verschwundenes Ziel)
+  und `test_dungeon_world_start_spell.gd` (die Welt lässt den Boden brennen und zeigt ihn); Gegenprobe
+  rot ohne die Aufrufe. Angepasste Zählungen (19 Runen):
+  `test_rune_catalog.gd`, `test_item_art.gd`, `test_debug_item_giver.gd`,
+  `test_rune_info_builder.gd`.
+- **Reihenfolge Test/Code ehrlich:** Die Tests der Etappe sind zuerst geschrieben, der Code direkt
+  danach, ohne Lauf dazwischen. Rot gesehen über eine Gegenprobe: Ohne Zug in der Arena, ohne
+  Boden im Dungeon und ohne Untergrenze des Radius waren 4 von 13 Tests rot; die Zielsuche ohne die
+  neue Prüfung 6 Fälle rot. Danach wieder grün.
+- `check.ps1`: 10104 Tests, 10098 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Der Logik-Commit allein läuft nicht
+  (die Tests lesen die Runen aus dem `rune_catalog.tres` des folgenden Commits, Regel 7). Der volle
+  Lauf war vor dem Nachtrag-Commit (Arena-Tiefe aus der Config, Anschluss-Tests); danach liefen die
+  drei betroffenen Testdateien grün, gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- **Strudel im Boss-Kampf zieht niemanden:** In der Arena bewegt kein Code Bosse oder Diener von
+  außen (Boss, Seelen, Schildträger, Anker, Siegel haben eigene Bahnen). Stattdessen zählt jedes
+  Ziel für den Schaden des Pulses um den Zug näher an der Mitte (Boss 100 px vom Rand: mit Stufe 3
+  wie 40 px). Erreichen tut der Puls dadurch niemanden zusätzlich. Im Dungeon wirkt der Zug erst
+  nach dem Treffer (der nächste Puls trifft den Gegner näher an der Mitte), in der Arena schon beim
+  selben Puls.
+- **Radius-Preise stehen im Effekt** (Sammellinse, Pulsieren), weil die Rune nur Schadens- und
+  Abklingzeit-Preise kennt. Blutpakt und Runengeflecht erlassen sie also nicht – wie die Preise im
+  Effekt aus Etappe 7. Die Preise von Ausdehnung (Schaden) und Strudel (Abklingzeit) sind
+  Runen-Preise (Regel aus Etappe 7: an keine Bedingung gebunden) und werden erlassen.
+- **Optik** von Verweilen und Strudel (glühender Boden, eingezogene Partikel) kommt in Etappe 10;
+  hier zeigt der vorhandene `EmberPuddlesView` den Boden als verblassende orange Scheibe, damit der
+  Schaden nicht unsichtbar ist. Der Zug ist im Dungeon an den Gegnern selbst zu sehen.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Boden-Schaden = 20 % des Schadens in der Mitte je Sekunde** (der Wurf des Pulses mit Krit), auch
+  für Gegner, die der Puls nur am Rand traf. Er liegt da, wo der Puls war (unter der Figur), nicht
+  bei den Gegnern.
+- **Höchstens 4 Böden zugleich** (`max_puddles`): Wer stehen bleibt, stapelt die Böden. Ohne
+  Grenze wären mit Stufe 3 (4 s) und Pulsieren 3 (605 ms) sechs bis sieben Böden übereinander
+  (≈ 130 % des Mitte-Schadens je Sekunde). Mit 4 sind es höchstens 80 % je Sekunde; ohne Pulsieren
+  bei 1100 ms: Stufe 1 ≈ 2 Böden (40 %/s), Stufe 3 ≈ 3,6 (≈ 73 %/s). Der Pulsschlag selbst macht in
+  der Mitte ≈ 91 %/s – Verweilen 3 fast verdoppelt den Schaden an stehenden Gruppen, ohne Preis
+  (PRD: „–“). Balancing-Kandidat.
+- **Boden-Takte** tragen `is_burn` (keine Treffer: kein Blinkfeuer, keine Seelenernte-Stapel im
+  Boss-Kampf, kein Zustand), aber das Element des Zaubers (mit Frostwechsel ein Frost-Boden) und im
+  Dungeon den Elementfaktor (wie Feuerpfützen). Kills durch den Boden gehören dem Pulsschlag
+  (Glutsprung). **Ausnahme im Dungeon:** `ArtworkActives.on_hits` (Aschenwirbel) prüft nur die
+  Quelle, nicht `is_burn` – ein Takt startet den Aschenwirbel wie ein Treffer, genau wie die Takte
+  der Glutsamen-Pfützen des Feuerballs schon bisher. Nicht geändert (bestehendes Verhalten, der
+  Wirbel hat seine Wartezeit); für Etappe 9 merken: Blutmagie und Lebensquell „je Treffer“ dürfen
+  `is_burn`-Takte nicht mitzählen.
+- **Boss-Kampf:** Der Boden trifft nie Käfigwand, Siegel oder Kristalle; ein Puls im Käfig legt
+  keinen Boden (durch die Wand brennt nichts). Lebensraub der Takte: Anteil 0,1 wie Glutsamen.
+- **Verweilen doppelt:** Es gilt der längste Boden. **Strudel doppelt:** Die Züge addieren sich.
+  **Sammellinse/Pulsieren mehrfach:** Radius-Abzüge addieren sich bis zur Grenze −60 %.
+- **Tag Fläche statt „Fläche oder Aura“:** `required_tags` verlangt alle Bits; ein Aura-Zauber ohne
+  Fläche gibt es noch nicht. Kommt einer (PRD 5), muss die Passt-Regel erweitert werden.
+- Die Arena zeichnet den Boden in der Tiefe `FirePuddleParams.arena_z_index` (0, neu; der Boden der
+  Arena liegt auch auf 0, der Zaubernde steht im Baum danach). Er liegt damit halbdurchsichtig auch
+  über der Figur, die im Baum vor dem Zaubernden steht. **Im laufenden Spiel nicht angesehen.**
+- **Bildzeit nicht neu gemessen:** Die Ersatzlast aus Etappe 6 (ein Puls alle 300 ms, +1,0 %) ist
+  öfter als Pulsieren 3 ohne weitere Abklingzeit-Verringerung (605 ms) und fast so oft wie die
+  Grenze (25 % von 1100 ms = 275 ms). Eine Welle lebt 300 ms (Ausdehnen) plus 900 ms Brandspur, bei
+  275 ms also bis zu 4–5 zugleich; der Pool hat `max_waves` 4 und nimmt dann die älteste wieder
+  (nicht angehoben). Der Boden von Verweilen sind höchstens 4 gezeichnete Kreise.
+
+**Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
+Simulation würfelt keine Runen).
+
+**Prüfpunkte im Spiel:**
+
+1. Dev-Panel → Item-Geber: „Sammellinse“, „Ausdehnung“, „Verweilen“, „Pulsieren“, „Strudel“ je
+   Stufe; Bilder im Lager (Linse, Ring mit Pfeilen, Flammen, Herzschlag, Spirale) in eigener Farbe.
+   Im Runen-Fenster passen sie nur zum Pulsschlag; mit Feuerball/Kettenblitz abgeblendet. Tooltip
+   je Stufe, z. B. „+25 % Schaden, −25 % AOE-Radius“.
+2. Dungeon mit Pulsschlag: Sammellinse → kleinerer Ring, größere Zahlen; Ausdehnung → größerer Ring
+   (Fähigkeitenliste nennt den Radius), kleinere Zahlen; Pulsieren → pulst sichtbar öfter, kleiner.
+3. Dungeon mit Verweilen: Nach jedem Puls bleibt eine orange Scheibe 2–4 s liegen und verblasst;
+   Gegner darin bekommen kleine gesammelte Brandzahlen. Stehen bleiben stapelt bis zu 4 Scheiben.
+4. Dungeon mit Strudel: Gegner rücken nach jedem Puls zur Figur (Bosse und feste Gegner nicht);
+   die Abklingzeit ist etwas länger.
+5. Boss-Kampf mit Pulsschlag + Verweilen: Boden unter der Figur, der Boss nimmt Brandzahlen, solange
+   er hineinragt; Archivar: keine Takte an Siegeln/Kristallen; Deathknight-Käfig: kein Boden.
+   Bitte schauen, ob der Boden über der Figur stört.
+6. Boss-Kampf mit Strudel: höhere Zahlen am Boss, wenn er am Rand des Rings steht.
+7. Archivar mit Feuerball + Zielsuche: Direkt auf ein Siegel/einen Kristall zielen → der Feuerball
+   fliegt geradeaus dorthin, nicht zum Boss.
+
+**Risiken / offen für die nächsten Etappen:** Verweilen ist stark (siehe oben); Beute-Pool und
+Händler (Etappe 9, dort auch Blutmagie/Lebensquell: Preis im Effekt oder in der Rune); Optik von
+Verweilen/Strudel und Regeln-Fenster-Abschnitte (Etappe 10). Lebensquell soll nur zu „Fläche und
+Aura“ passen – mit `required_tags` geht nur Fläche (siehe oben).
+
+### Etappe 9: Tausch-Runen, Händler, Beute-Pool (03.12.2026)
+
+**Fertig:**
+
+- **Fünf Tausch-Runen** im `rune_catalog.tres`, je drei Stufen, Stärke-Faktor 1,0 (zählen nicht zur
+  Spielerstärke), Effekte in `src/config/runes/` (je `validate()`, `describe_strength`):
+  - **Blutmagie** (`blood_magic`, `LifeScalingDamageEffect`, passt zu allen): 2 / 3 / 4 % des
+    maximalen Lebens zählen als Angriffsschaden, der eigene Angriffsschaden zählt −40 %.
+  - **Sturmschritt** (`storm_step`, `SpeedScalingDamageEffect`, alle): +1 / +1,5 / +2 % Schaden je
+    10 Bewegungstempo über dem Grundwert (`CharacterConfig.move_speed`, 400; anteilig, darunter
+    nichts), ein Wurf im Stillstand −20 %.
+  - **Kalte Präzision** (`cold_precision`, `NoCritEffect`, alle): +20 / +30 / +40 % Schaden, Krit-Chance 0,
+    auch Blinkfeuer macht den Zauber nicht kritisch.
+  - **Alles auf Krit** (`all_on_crit`, `CritOnlyEffect`, alle): +40 / +60 / +80 Punkte Krit-Schaden,
+    Treffer ohne Krit −30 %.
+  - **Lebensquell** (`life_spring`, `RegenScalingDamageEffect`, Tag Fläche): 100 / 150 / 200 % der
+    Regeneration je Sekunde zählen als Angriffsschaden, die Regeneration heilt nur halb (Dungeon und
+    Boss-Kampf).
+  - Passende Runen je Zauber jetzt wie im PRD: Feuerball 15, Kettenblitz 11, Pulsschlag 14 (Test).
+- **`TradeShape`** (`src/domain/combat/`) hängt wie `ChainShape`/`AreaShape` an
+  `AbilityEffectTally`, `EffectiveAbilityStats` (in `with_damage_factor` mitkopiert) und
+  `BossFireballBoost`. Leben und Regeneration kommen **zum Angriffsschaden dazu, bevor der Zauber
+  rechnet** (Dungeon: `AbilityStats.compute`, Arena: `PlayerSpellcaster.refresh_stats` über
+  `TradeShape.apply_to_combat_stats` aus den Endwerten). So nimmt jeder Treffer den Anteil mit
+  seinem eigenen Schadensfaktor mit (Sprung 75 %, Rand des Pulses, zusätzliches Geschoss; PRD 4.3),
+  ohne Sonderfall je Zauber. „Ohne Krit −30 %“ steckt als Faktor im Schaden und als Ausgleich im
+  Krit-Schaden ((Krit-Schaden + Zuschlag) / 0,7): Jede Stelle, die würfelt, rechnet damit richtig.
+  Sturmschritt ist ein Faktor aus dem Tempo; den Stillstand erkennen die Zaubernden selbst
+  (`DungeonSpellcaster.cast`, `PlayerSpellcaster.advance`: Position wie im vorigen Bild).
+- Blinkfeuer an drei Stellen gesperrt mit Kalter Präzision (`InstantStartSpell`, `FireballVolley`,
+  `BossFireballBoost.apply_to_stats`). `AbilityCharacterStats.move_speed_baseline` neu (aus der
+  `CharacterConfig`, in `with_run_bonuses` mitkopiert).
+- Regeneration halb: je **eine geänderte Zeile** in `dungeon_world.gd` (960 Zeilen) und
+  `boss_arena.gd` (961), über `get_regen_heal_factor()` der Zaubernden. Beide Dateien nicht länger.
+- **Beute-Pool:** alle 15 neuen Runen der Etappen 7–9 mit Gewicht 0,6 (die neun älteren 1,0);
+  Chancen ×1,4: Silber-Truhe 21 % (vorher 15), Gold-Truhe 70 % (50), Boss-Sieg 35 % (25).
+- **Händler:** Verzweigung, Ausdehnung, Blutmagie auf Stufe 1 je 120 Gold (PRD), dazu die
+  Fertigkeits-Runen Kettenblitz und Pulsschlag je 300 Gold (höchstens 1 in Taschen/Lager), **erst
+  nach dem ersten Sieg über ihren Boss** (`ShopPurchase.find_locking_boss` liest
+  `SkillRuneDef.first_victory_boss_id` und `highest_cleared_tier` wie `SkillRuneGrant`; neuer
+  Fehlercode `SHOP_OFFER_LOCKED`, Knopf „Erst nach Sieg gegen Warlock“). Kein neues Feld in
+  `ShopOfferDef`, kein Spielstand-Feld.
+- Regeln-Fenster (Runen-Seite, „Woher Runen kommen“): die Händler-Zeile nennt die neuen Waren; die
+  Chancen kommen schon aus der Config.
+- Texte der Stärke in `UpgradeStrengthTexts` (z. B. „+4 % Leben als Schaden, −40 %
+  Angriffsschaden“, „+1,5 % je 10 Tempo über Basis, im Stand −20 %“, „+20 % Schaden, keine Krits“).
+- Bilder der 15 Runen-Items (Glyphen Blutstropfen, Pfeil mit Tempo-Strichen, Fadenkreuz, Stern,
+  Quelle; gebacken in einen Temp-Ordner, nur die 15 neuen PNGs übernommen). Akzentfarben (Regel 14):
+  Blutrot, Himmelscyan, Lavendel, Gold, Frühlingsgrün.
+- Tests neu: `tests/domain/runes/test_trade_runes.gd` (11: je Rune und Stufe Dungeon und Arena aus der
+  Config nachgerechnet, Blutmagie mit den Endwerten, Stillstand, Krit nach Blink gesperrt, die vordere
+  Krit-Rune wirkt in beiden Reihenfolgen, Lebensquell mit dem Feuerball ohne Preis, ein Takt des
+  Bodens bekommt nur seinen Anteil, Texte, Prüfungen); in `test_player_spellcaster.gd` (Endwerte,
+  Stand/Bewegung, Heilfaktor), `test_shop_purchase.gd` (2), `test_rune_catalog.gd` (Gewichte);
+  angepasst `test_rune_drop.gd` (Chancen, 24 Runen nach Gewicht, Feuerball-Anteil),
+  `test_rune_info_builder.gd`, `test_item_art.gd`, `test_debug_item_giver.gd`,
+  `test_shop_panel_layout.gd` (Gruppe Fähigkeiten 10 Karten).
+- **Reihenfolge Test/Code ehrlich:** Tests und Code in einem Zug geschrieben; rot gesehen über eine
+  Gegenprobe (ohne `TradeShape` in `AbilityStats.compute` und `PlayerSpellcaster.refresh_stats`:
+  6 von 11 bzw. 1 von 17 Tests rot), danach wieder grün.
+- `check.ps1`: 10121 Tests, 10115 grün, 4 Risky/Pending, rot nur die zwei bekannten Budget-Tests
+  (`test_reference_builds.gd`); gdformat und gdlint sauber. Im ersten Lauf waren vier ältere Tests
+  rot, die die alten Chancen, das alte Händler-Angebot und „fällt noch nicht“ festschrieben
+  (`test_game_state_rune_sources`, `test_spell_rune_catalog`, `test_shop_config`,
+  `test_boss_loot_info_builder`); angepasst. Der Logik-Commit allein läuft nicht (die Tests lesen
+  die Runen, Gewichte und Waren aus den `.tres` des folgenden Commits, Regel 7).
+
+**Bewusst anders als im PRD:**
+
+- **Preise im Effekt, nicht in der Rune:** Alle fünf Preise stehen im Effekt (Blutmagie trifft nur den
+  Anteil aus dem Angriffsschaden, Sturmschritt nur den Stillstand, Alles auf Krit nur Treffer ohne
+  Krit, Lebensquell die Heilung). Blutpakt und Runengeflecht erlassen sie also nicht (Regel aus
+  Etappe 7).
+- **Lebensquell passt nur zu Fläche**, nicht „Fläche oder Aura“: Es gibt noch keinen Aura-Zauber im
+  Stab (der Pulsschlag hat die Tags Fläche + Feuer). Die Passt-Regel um „eines von mehreren Tags“ zu
+  erweitern (vier Text-Stellen plus `SpellFit`) lohnt erst mit einem Aura-Zauber (PRD 5).
+- **„Je Treffer“ als Anteil am Angriffsschaden:** Das PRD sagt „jeder Treffer macht zusätzlich x %
+  deines Lebens als Schaden, mal dem Schadensfaktor des Treffers“. Umgesetzt als Anteil am
+  Angriffsschaden vor allen Faktoren: Damit wirken auch Schadens-Zuschläge (Karten, Runen) und Krit
+  auf den Anteil, und Takte (Brand, liegender Boden) bekommen nur ihren Anteil am Treffer, nie einen
+  festen Betrag je Takt (Test).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Kalte Präzision sperrt auch Blinkfeuer** (PRD: „kann nicht kritisch treffen“). **Ausnahme:** Das
+  Kunstwerk „Letzter Funke“ macht weiterhin jeden Treffer kritisch (es wirkt auf alle Fähigkeiten,
+  nicht nur auf den Zauber); ebenso rechnet es im Dungeon mit dem Krit-Schaden der Endwerte, nicht mit
+  dem von Alles auf Krit.
+- **Krit-Anzeige mit Alles auf Krit:** Schaden je Treffer in Fähigkeitenliste und Schadenszeile ist
+  der Schaden ohne Krit (−30 %), der Krit-Schaden ist relativ dazu angezeigt (z. B. 343 % statt
+  240 %). Rechnerisch richtig, sieht aber ungewohnt aus – Etappe 10 kann es schöner zeigen.
+- **Stapel:** Blutmagie, Sturmschritt, Lebensquell doppelt zählen einmal (größter Wert); zwei Alles
+  auf Krit addieren ihren Zuschlag (Abzug einmal), zwei Kalte Präzision ihren Schaden.
+- **Stillstand** = die Figur hat sich seit dem vorigen Bild nicht bewegt (auch: gegen die Wand
+  gelaufen). Gilt für den Wurf (Zeitpunkt des Wurfbefehls im Dungeon, der Freigabe im Boss-Kampf).
+- **Beute-Gewichte und Chancen:** 15 neue Runen mit Gewicht 1 hätten jede alte Rune von 1/9 auf 1/24
+  gedrückt und den passenden Anteil eines Feuerball-Spielers von 100 % auf 62 %. Mit Gewicht 0,6 und
+  Chancen ×1,4 findet ein Feuerball-Spieler genauso oft eine passende Rune wie vorher (Gold-Truhe:
+  0,7 × 12,6/18 ≈ 0,49 statt 0,50, Test), jede ältere Rune fällt 30 % seltener (dafür 6 neue
+  passende). Kettenblitz-Spieler: 46 % der Runen passen, Pulsschlag: 56 %. Mehr Runen gesamt
+  (+40 %) helfen beim Verschmelzen (3 gleiche), das bei 24 Sorten länger dauert.
+- **Fertigkeits-Runen beim Händler 300 Gold**, höchstens 1 im Lager/den Taschen (eine im Stab zählt
+  nicht mit – wer zwei Stäbe mit Kettenblitz will, kann eine zweite kaufen). Vor dem ersten Sieg ist
+  die Karte zu sehen, der Knopf gesperrt mit dem Boss im Text (Neugier statt Versteckspiel).
+- Händler-Gruppe „Fähigkeiten“ hat jetzt 10 Karten (3 je Reihe, 4 Reihen); die Breite bei 130 % UI
+  deckt der vorhandene Layout-Test ab (höchstens 3 Karten breit), **nicht im Spiel angesehen**.
+
+**Simulationswerte:** unverändert (keine Referenzfigur trägt die neuen Runen, Faktoren 1,0; die
+Simulation würfelt keine Runen und kennt die Tausch-Runen nicht).
+
+**Prüfpunkte im Spiel:**
+
+1. Shop → Kaufen → Gruppe „Fähigkeiten“: Verzweigung, Ausdehnung, Blutmagie (je 120 Gold), dazu
+   Kettenblitz und Pulsschlag (300 Gold); ohne Warlock-Sieg zeigt der Knopf „Erst nach Sieg gegen
+   Warlock“, mit Sieg ist er kaufbar (nur wenn die Rune nicht schon in Tasche/Lager liegt). Bitte bei
+   130 % UI-Größe schauen, ob die Gruppe gut aussieht.
+2. Dev-Panel → Item-Geber: „Blutmagie“, „Sturmschritt“, „Kalte Präzision“, „Alles auf Krit“,
+   „Lebensquell“ je Stufe; Bilder (Tropfen, Pfeil, Fadenkreuz, Stern, Quelle) in eigener Farbe.
+   Lebensquell ist mit Feuerball/Kettenblitz abgeblendet.
+3. Dungeon mit Blutmagie: mit viel Leben (Ausrüstung) größere Zahlen; mit Sturmschritt: Zahlen im
+   Laufen größer als im Stehen; mit Kalter Präzision: nie gelbe Krit-Zahlen, auch nach dem Blink; mit
+   Alles auf Krit: kleine normale, sehr große Krit-Zahlen; beide Krit-Runen im Stab → die vordere wirkt.
+4. Pulsschlag mit Lebensquell: Leben füllt sich sichtbar langsamer (Regeneration halb).
+5. Boss-Kampf: dieselben Runen; Sturmschritt im Stehen schießen → kleinere Zahlen.
+6. Silber-/Gold-Truhen: es fallen öfter Runen, auch die neuen.
+
+**Risiken / offen für Etappe 10:** Regeln-Fenster und Enzyklopädie zu den Runen (Abschnitte „was wirkt
+womit“, Begriffe), Optik der Runen, CHANGELOG-Zusammenfassung; Anzeige des Krit-Schadens mit Alles auf
+Krit; die Seite „Elemente und Zustände“ sagt noch „alles ist Feuer“ (Etappe 10). Blutmagie ist mit viel
+Leben sehr stark (4 % von 2000 Leben = 80 Angriffsschaden) – Balancing-Kandidat, sobald die Stärke-Faktoren
+gemessen werden.
+
+**Nachtrag nach der Prüfung (04.12.2026):**
+
+- **Fehler behoben:** Lebensquell im Stab halbierte die Regeneration im Dungeon nicht –
+  `DungeonSpellcaster.get_regen_heal_factor` las nur die Effekte des Laufs, die Runen im Stab kommen
+  aber über `GameState.get_mastery_effects` (wie in `compute_stats`). Der neue Test war vorher rot.
+- **Anschluss-Tests** neu, je mit Gegenprobe (Zeile entfernt → Test rot): Regeneration halb in
+  `dungeon_world.gd` und `boss_arena.gd`, Stillstand in `DungeonSpellcaster.cast` (erster Wurf zählt
+  als Bewegung, zweiter am selben Ort als Stillstand, dritter nach einem Schritt wieder voll),
+  Blinkfeuer gesperrt in `FireballVolley`, `trade_shape` in `with_damage_factor`.
+- **Kunstwerke im Boss-Kampf** (Glutorbit, Rachefeuer, Phönixfeder) rechnen mit dem Schaden des
+  Zaubernden, jetzt also mit den Tausch-Runen (Blutmagie mehr, Alles auf Krit −30 %, sie würfeln
+  keinen Krit). Im Dungeon rechneten sie schon immer mit dem Schaden des Zaubers; beide Kämpfe sind
+  damit gleich. Funkenseelen nehmen Schaden und Krit-Werte des Zaubers zusammen: passt.
+- Händler bei Standardgröße (1920×1080) per `tools/screenshot.gd` angesehen: Gruppe Fähigkeiten mit
+  3 Karten je Reihe, sauber. **Nicht angesehen:** 130 % UI-Größe und der gesperrte Knopf der
+  Fertigkeits-Runen (unter dem Bildrand).
+- **Nicht geprüft:** ob es einen Moment gibt, in dem der erste Sieg gezählt, die Fertigkeits-Rune
+  aber noch nicht geschenkt ist; dort ließe sie sich für 300 Gold kaufen (`owned_limit` zählt nur
+  Taschen und Lager).
+- Der volle `check.ps1` lief vor diesem Nachtrag; danach nur die betroffenen Testdateien
+  (`test_dungeon_world_start_spell` 8, `test_player_spellcaster` 18, `test_fireball_volley` 7, alle
+  grün), gdformat und gdlint sauber.
+
+### Etappe 10: Optik der Runen, Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, Abschluss (03.12.2026)
+
+**Fertig:**
+
+- **Optik der Runen** (nur Darstellung, Werte in Configs, Regel 8): Abpraller – Funke aus 7 Strichen
+  und kurzes Aufblitzen am Abprallpunkt (240 ms); Zielsuche – gebogener, spitz auslaufender Schweif
+  aus höchstens 18 Punkten (`ProjectileCourseLook` in `FireballSpriteConfig.course_look`,
+  `ProjectileCourseMarks` am `FireballProjectile`, also Dungeon und Arena, Farben vom Geschoss und
+  damit auch in Frost/Blitz); Strudel – 16 Glutstriche wirbeln 420 ms vom Rand zur Mitte
+  (`PulseLook`, Gruppe „Strudel“, `PulseWaveEffect`; `show_strike` bekommt `pull_px`); Verweilen –
+  der Boden glüht und pulsiert (`FirePuddleParams.glow_*`, nur die drei Stufen von Verweilen,
+  Glutsamen unverändert mit `glow_alpha` 0). „Blitzen verringern“ dämpft das Aufblitzen (Faktor 0,3).
+- **Arena:** Der Boden von Verweilen hängt jetzt in der Welt direkt über dem Boden-Bild, unter Übungsziel,
+  Boss und Figur (`PlayerSpellcaster._put_ground_below_bodies`, Test).
+- **Regeln-Fenster / Enzyklopädie, Seite „Runen“:** je Fertigkeits-Rune ein eigener Abschnitt in ihrer
+  Akzentfarbe: Art, Beschreibung, „Im Dungeon: …“, „Im Boss-Kampf: …“ (Texte mit Platzhaltern in
+  `SkillRuneDef.dungeon_text`/`boss_text`, Zahlen aus den Zauber-Configs), Tags und Zahl der
+  passenden Unterstützungs-Runen (Feuerball 15, Kettenblitz 11, Pulsschlag 14). Abschnitt „Was wirkt
+  mit welchem Zauber“ (10 Zeilen in `RuneUiConfig.info_fit_lines`). Begriffe Start-Zauber, Kette,
+  Sprung, Tausch-Rune als `StatTermDef`.
+- **„Alles ist Feuer“ korrigiert:** Einleitung der Elemente-Seite und Begriff „Element“; Frost- und
+  Blitzwechsel sagen „statt ihres eigenen Elements“ (nicht mehr „statt Feuer“).
+- **Enzyklopädie:** `FoundItems.get_hidden_rune_names` verbirgt auch Fertigkeits-Runen (Kettenblitz,
+  Pulsschlag), bis sie gefunden oder gesockelt sind; der Feuerball nie.
+- **„Wirkt nicht mit …“:** Kunstwerke Zwillingsfeuer, Glutkern, Spiegelbild (`ArtworkEffectDef.needs_projectile`,
+  `SpellFit.describe_artwork_limit`, Infokasten und Regeln-Fenster); Relikte Zwillingsdocht und
+  Spiegelscherbe über das vorhandene `requires_ability` → „Benötigt: Feuerball“.
+- **Händler-Lücke geschlossen:** Eine geschuldete Fertigkeits-Rune (Sieg gezählt, Lager voll) ist
+  gesperrt mit „Kommt geschenkt, sobald Platz ist.“ (`ShopPurchase`, `SkillRuneGrant.find_owed`).
+  Die Lücke bestand wirklich: Platz freiräumen → Rune für 300 Gold kaufbar, danach zusätzlich geschenkt.
+- **Dev:** Dev-Panel im Lauf hat „Start-Zauber wechseln“ (Auswahl aus den Fertigkeits-Runen, nur im
+  Debug-Build; `DungeonSpellcaster.switch_start_spell`). Der Item-Geber bot alle 15 Runen und beide
+  Fertigkeits-Runen schon (er liest den Runen-Katalog), keine Änderung nötig.
+- `docs/sprites.md`: keine neuen Dateien in dieser Etappe (alles im Code gezeichnet), unverändert.
+  `docs/asset-lizenzen.md`: Zählung in `assets/items/equipment/` war seit Etappe 7–9 veraltet, jetzt
+  34 Ausrüstungsteile, 8 Stäbe, 72 Runenbilder (24 Runen × 3 Stufen).
+
+**Bewusst anders als im PRD:**
+
+- Die Optik ist im Code gezeichnet (Linien, Glow, Shader des Pulses), keine Partikel-Assets.
+- Die Enzyklopädie maskiert Namen seitenweit (`InfoMask`): Solange der Kettenblitz nicht gefunden ist,
+  steht „???“ auch in anderen Texten der Enzyklopädie, die ihn nennen (Spoiler-Schutz). Im
+  Regeln-Fenster steht alles offen.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Relikte über `requires_ability` statt eines neuen Felds: zeigt „Benötigt: Feuerball“;
+  `ActiveRelic.is_waiting` wird nirgends genutzt, das Spiel ändert sich also nicht.
+- Sperrtext der geschuldeten Rune: „Kommt geschenkt, sobald Platz ist.“
+- Werte der Optik (nach Bild eingestellt): Funke 7 Striche × 36 px, Blitz 26 px; Schweif 18 Punkte
+  × 9 px, 11 px breit; Strudel 16 Striche, 4 px, 80° Drehung; Glühen des Bodens 0,35 Deckkraft, 1,5
+  Pulse je Sekunde, ±35 %.
+- „Start-Zauber wechseln“ behält Stab-Runen und Karten des Laufs; das Bild in der Fähigkeitenleiste
+  kann veralten (nur Dev-Werkzeug).
+- Rohe Tag-Namen (Projektil, Kette, Fläche) stehen in den Abschnitten wie auf den Runen.
+
+**Ehrlich zur Reihenfolge:** Der Code entstand meist vor den Tests; die Tests liefen danach auf Anhieb
+grün (außer den in dieser Etappe behobenen Testfehlern selbst). Die Händler-Lücke ist durch Nachlesen
+belegt (`owned_limit` zählt nur Taschen und Lager, `find_owed` schenkt danach trotzdem); der Test kam
+mit der Korrektur.
+
+**Simulationswerte:** unverändert (nur Optik, Texte, Sperre beim Händler).
+
+**Akzeptanzkriterien (PRD 10):**
+
+1. Kettenblitz ohne Feuerball, Sprünge sichtbar, Arena-Zielen/Mehrfacheinschlag – per Test (Etappen 3–6)
+   und im Bild (Etappe 6); hier nicht erneut angesehen.
+2. Pulsschlag-Ring, Mitte stärker als Rand – per Test (Etappe 4/6), im Bild (Etappe 6).
+3. Mindestens acht passende Unterstützungs-Runen je Zauber (15 / 11 / 14), Rest ausgegraut mit Grund –
+   per Test (`test_rune_info_builder`, `test_spell_fit`).
+4. Jede neue Rune wirkt im Dungeon und in der Arena – per Test (Etappen 7–9).
+5. Feuerball wie vorher – per Test (`check.ps1`, alle alten Tests grün außer den 2 bekannten roten
+   Budget-Tests in `test_reference_builds.gd`).
+6. `dungeon_world.gd` 997 → 960 Zeilen, `boss_arena.gd` 982 → 961 (vor Etappe 1 gemessen) – erfüllt.
+7. Stärke der Referenzfiguren unverändert – per Test (Faktoren 1,0, Gewichte 0).
+8. Beide Zauber und alle Runen in Regeln-Fenster und Enzyklopädie, eigene Akzentfarbe – per Test
+   (Abschnitte, Begriffe, `???`); das Regeln-Fenster selbst **nicht im Bild** angesehen.
+
+**Bilder** (`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\`):
+`etappe10_runen_optik.png` (Verweilen-Boden, Strudel, Zielsuche-Schweif, Abpraller-Funke, Hilfsszene),
+`etappe10_shop_130_lang.png` (Händler bei 130 %: Fertigkeits-Runen mit „Erst nach Sieg gegen
+Warlock/Deathknight“, Knopf bricht beim Deathknight in zwei Zeilen, passt).
+
+**Prüfpunkte im Spiel:**
+
+1. Esc → Dungeon-Regeln → „Runen“: Abschnitte Feuerball, Kettenblitz, Pulsschlag (Farbe, Zahlen,
+   Texte), „Was wirkt mit welchem Zauber“; „i“ bei Start-Zauber, Kette, Sprung, Tausch-Rune.
+2. Enzyklopädie ohne gefundene Fertigkeits-Rune: Kettenblitz/Pulsschlag als „???“.
+3. Dungeon mit Abpraller/Zielsuche: Funke am Rand, Schweif hinter dem Geschoss (auch mit Frostwechsel).
+4. Pulsschlag mit Strudel: Striche wirbeln nach innen; mit Verweilen: Boden glüht und pulsiert.
+5. Boss-Kampf mit Pulsschlag + Verweilen: Boden unter Figur und Boss.
+6. Infokasten von Zwillingsfeuer/Glutkern/Spiegelbild und Relikt Zwillingsdocht/Spiegelscherbe.
+7. Dev-Panel im Lauf: „Start-Zauber wechseln“ auf Kettenblitz/Pulsschlag und zurück.
+8. Lager voll, Warlock zum ersten Mal besiegt → Händler-Knopf „Kommt geschenkt, sobald Platz ist.“
+
+**Tests:** `check.ps1` 10143 Tests, 10136 grün, 3 rot, 4 Risky/Pending; rot die 2 bekannten Budget-Tests
+in `test_reference_builds.gd` und `test_dungeon_info_artwork` (erwartete die neue Zeile „Wirkt nicht mit
+Kettenblitz, Pulsschlag“ beim Zwillingsfeuer noch nicht). Test angepasst und einzeln grün (5/5);
+`check.ps1` danach nicht erneut gelaufen (höchstens zweimal je Etappe), gdformat und gdlint sauber.
+
+**Risiken / offen:** Krit-Anzeige mit „Alles auf Krit“ weiter relativ (Etappe 9); Glow und Funke nach
+Bild eingestellt, im echten Gewimmel nicht gesehen; Bild im Regeln-Fenster nicht angesehen; **Boden
+in der Arena unter der Figur nur per Test, nicht im Bild** (Prüfpunkt 5). Im Händler bei 130 % sind
+die beiden Fertigkeits-Runen-Karten breiter als die übrigen und stehen in einer eigenen Reihe (Prüfpunkt).
+Nach dem zweiten `check.ps1`: Farbe der Strudel-Striche als `PulseLook.vortex_core_blend` in die
+Config verschoben (Regel 8), dazu ein Prüftest; nur `test_pulse_config` (6/6) und `test_pulse_fx`
+(12/12) einzeln gelaufen.
+
+
+## Barriere, Schwarzglut und Verderben (PRD_Barriere_Schwarzglut_Verderben, Build-Vielfalt Teil 3, ab 03.12.2026)
+
+### Etappe 0: Schaden an der Figur, Relikt-Einzelstücke, Vorher-Messung (03.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert.
+
+**Jede Stelle, die der Figur Schaden macht** (geht alles durch `PlayerVitals.take_damage`?):
+
+| Stelle | Weg | Vor dem Leben greift |
+|---|---|---|
+| Dungeon: Treffer der Gegner (Nahkampf, Pfeile, Strahl) | `DungeonWorld._damage_player` aus `HordeStep.damage_to_player` × `player_damage_taken_factor` → `take_damage` | Unverwundbarkeit, Funkenschild (`_behaviors.absorb_hit`); danach Phönixfeder/Phönixasche |
+| Arena: Schaden aus dem Frame des Bosses (Kugeln, Wand, Strahlen, Ansturm, Griff, Nova, Ernte …) | `BossArena._damage_player` mal Faktor der Stufe → `take_damage` | `player_debug_invulnerable`, Funkenschild (`_defense.absorb_hit`); danach Phönixfeder |
+| Arena: Kontaktschaden | `_apply_contact_damage` → `_damage_player` | nur verwundbar, danach 1 s Unverwundbarkeit |
+| Arena: Boss-Mechaniken mit Anteil des Lebens | `MechanicHit.apply_to` → `take_damage(max_hp × Anteil)` | Unverwundbarkeit (außer `ignores_invulnerability`) |
+| Arena: tödliche Mechanik und Schadens-Check der Wut | `MechanicHit.apply_to` → **`take_damage(vitals.hp)`** | ein tödlicher Treffer ignoriert Unverwundbarkeit |
+| Arena: Aufgeben | `BossArena.forfeit` → **`take_damage(_vitals.hp)`** | – |
+| Simulationen | `DungeonRunSimulation._damage_player`, `BossFightSimulation._damage_player` und `MechanicHit.apply_to` | wie im Spiel |
+
+Sonst ändert nichts das Leben nach unten: `set_max_hp` begrenzt es nur, Blutpakt senkt das maximale
+Leben (Prozent-Bonus), Blutmagie und Lebensquell rechnen Leben nur in Schaden um, Geisterbrand
+mindert nur Heilung. **Ja, alles geht durch `take_damage`** – aber die zwei fett markierten Stellen
+meinen „tot“ und rufen `take_damage(hp)`. Mit Barriere davor würde die Figur überleben; Etappe 1
+gibt ihnen einen eigenen Weg an der Barriere vorbei.
+
+Für später: Aderlass (Etappe 8, „die Barriere zahlt nicht“, nie tödlich) braucht einen Abzug nur vom
+Leben, nicht `take_damage`.
+
+**Muster der Relikt-Einzelstücke** (Vorlage für die verderbten Runen, Etappe 5):
+
+- Item im Lager: `RelicItemDef` steht in keiner `.tres`, sondern entsteht aus dem Katalog
+  (`RelicCatalog.get_item`); die Item-ID ist die ID des Relikts, die **Instanz-ID** des Rasters
+  (`relic-N`) unterscheidet die Exemplare.
+- Die Daten je Exemplar stehen in `RelicHoldings` (Instanz-ID → Würfe, geprägte Relikte je Item,
+  wartende Funde `pending` bei vollem Lager, Zähler `next_relic_number`), unveränderlich, mit
+  `from_dict`/`to_dict`, im `MetaProgressionState` statt in `SaveData` (die ist an der
+  gdlint-Grenze). Prüfung bekannter IDs in `SaveContentCheck`, Aufräumen in
+  `RelicSocketCleanup`/`MetaProgressionReset`, Zerlegen über `ItemSalvage`.
+- Spielstand heute Schema 27; Etappe 5 zählt hoch.
+
+**Enzyklopädie der Boni (PRD 7, „Etappe 0 entscheidet“):** `found_item_ids` wird nicht gegen den
+Inhalt geprüft. Ein gefundener Bonus kommt dort als eigene Kennung hinein
+(`corruption_bonus_<id>`), kein neues Feld; beide Resets leeren sie mit den übrigen Funden.
+**Von Claude Code entschieden**, umgesetzt in Etappe 6/10.
+
+**Vorher-Messung** (`godot --headless --path . -s res://tools/measure_ladder.gd -- 100 0`, nur die
+Stärke-Tabelle, ohne Simulation): Zeile für Zeile gleich der Tabelle aus Etappe 0 von PRD 1 (Kein Gear
+100 / EHP 100, Normales Gear 177 / 180, Viel gegrindet 218 / 180, Mittleres Gear 384 / 327,
+Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit Talenten / 555).
+
+**Prüfpunkte im Spiel:** keine – nichts geändert.
+
+### Etappe 1: Wert Barriere, BarrierConfig, PlayerVitals, Rahmen-Typ „Schutz“ (03.12.2026)
+
+**Fertig:**
+
+- Neuer Charakterwert `BARRIER` „Barriere“ (◈, Zahl wie das Leben, „Fängt Schaden vor dem Leben ab
+  und lädt sich nach kurzer Zeit ohne Treffer wieder auf.“) am Ende von `Stats.StatKey`; Felder in
+  `StatBlock`, `FinalStats`, `CharacterConfig` (Start 0, Untergrenze 0, ohne Obergrenze) und
+  `DungeonStatWeights`. Charakter-Screen und Item-Anzeigen zählen ihn von selbst auf.
+- `BarrierConfig` (`src/config/combat/barrier_config.tres`): `recharge_delay_ms` 4000,
+  `recharge_per_s_percent` 25, mit `validate()`. Sie hängt an der `PlayerCombatConfig`
+  (`barrier`), die Dungeon, Arena und die Simulations-Annahmen schon haben.
+- `PlayerVitals`: `max_barrier`, `barrier`; `take_damage` trifft zuerst die Barriere, der Rest das
+  Leben, und startet die Wartezeit neu (auch wenn die Barriere alles schluckt); `tick` lädt nach der
+  Wartezeit 25 % der vollen Barriere je Sekunde (ein Frame über das Ende lädt nur den Rest, eine tote
+  Figur lädt nicht). `heal`, Regeneration, Lebensraub füllen nur das Leben; Heilungsreduktion
+  betrifft die Barriere nicht. Neu `take_lethal_damage` (Leben auf 0 an der Barriere vorbei) und
+  `set_maximums(max_hp, max_barrier)`.
+- `MechanicHit`: „Anteil des Lebens“ trifft zuerst die Barriere, tödliche Treffer und der
+  Schadens-Check der Wut gehen über `take_lethal_damage`; ebenso `BossArena.forfeit`.
+- Angeschlossen in Dungeon und Arena (`_refresh_stats`, Barriere aus den Endwerten bzw. den
+  gewichteten Dungeon-Endwerten) und in beiden Simulationen. `dungeon_world.gd` 960 → 959,
+  `boss_arena.gd` 961 → 960 Zeilen.
+- Rahmen-Typ „Schutz“ in `frame_types.tres`: Barriere +5 je belegtem Bonusfeld (`flat_bonus_per_cell`,
+  volle Fläche mal 1,1), Gewicht 10, `in_fixed_roll = false` (alte Rahmen behalten ihren Typ),
+  Farbe Arkan-Cyan `#00f0ff`. Texte für Typen mit Zahl statt Prozent:
+  `FrameTypeConfig.info_type_flat_number_format` („Barriere +5 je belegtes Feld“),
+  `FrameUiConfig.tooltip_type_number_format`, `tooltip_in_frame_number_format` und
+  `…_complete_format` („Keilrahmen (Schutz): Barriere +20“), gewählt über
+  `FrameTypeDef.is_flat_number()`.
+- Tests: `test_player_vitals_barrier.gd` (16: erst Barriere, dann Leben; Wartezeit; Aufladen aus der
+  Config nachgerechnet; jeder Treffer setzt neu; Heilung/Regeneration/Lebensraub füllen nicht;
+  Heilungsreduktion stört das Aufladen nicht; tödlich ignoriert sie; Anteil am Leben zählt nur das
+  Leben; Maximum steigt ohne Auffüllen/sinkt), `test_barrier_config.gd`, `test_boss_arena_barrier.gd`
+  (Endwert → Arena, Treffer, Aufladen über Frames der Arena, Aufgeben tötet durch die Barriere), `test_dungeon_world_barrier.gd` (Endwert →
+  Dungeon, Treffer, Aufladen mit der echten Config), Erweiterungen in `test_mechanic_hit.gd`,
+  `test_player_combat_config.gd`, `test_stats.gd`, `test_character_config.gd`, `test_stat_list.gd`,
+  `test_frame_type_config.gd`, `test_frame_tooltip_lines.gd`, `test_frame_info_builder.gd` und
+  `test_quality_info_box.gd` (16 Typen, Leben 7,4 % statt 8 %), `test_character_stats_frame_flat.gd`
+  (Schutz → Endwerte → Dungeon-Gewichtung), `test_player_power_new_stats.gd` (Stärke und EHP mit
+  500 Barriere unverändert).
+- Volle Testsuite (`tools/check.ps1`): 10180 Tests, 10174 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `BarrierConfig` hängt an der `PlayerCombatConfig`, nicht am `GameContent` (der steht bei 986 von
+  1000 Zeilen); Dungeon, Arena und Simulationen erreichen sie so ohne neue Wege.
+- `DungeonStatWeights.barrier` = 1, nicht 0: Das Gewicht dort bestimmt, wie viel vom Rahmen im
+  Dungeon ankommt (wie bei Weite/Nachwirkung). Zur Spielerstärke zählt die Barriere trotzdem nicht:
+  `PlayerPower` liest sie nicht (Test).
+- Die Simulationen kennen die Barriere schon (gleicher Code wie im Spiel); die Referenzfiguren haben
+  keine, ihre Zahlen ändern sich nicht.
+- Die Akzentfarbe der Barriere selbst (Leiste, Hülle, „helles Arkanblau“) kommt mit der Optik in
+  Etappe 2. Für den Rahmen-Typ ist **Cyan `#00f0ff` statt „helles Arkanblau“** gewählt, weil das
+  Blau zwischen Eile (`#4cc9f0`), Fluss (`#4d88ff`) und Tempo (`#9fb0ff`) voll ist: Kein helleres Blau
+  hält den Abstand über 0,2 zu allen 15 Typen (Test). Kontrast auf dem Griff rund 12 : 1, klar
+  anders als Frost (blasses Türkis `#9ff3ea`). Der Skill `ui-ux-pro-max` hatte keine passende
+  Palette (Treffer nur für Brett-/Arcade-Spiele); angewandt sind seine Regeln Kontrast über 4,5 : 1 und
+  „nicht nur über Farbe“ (der Typ steht im Infokasten mit Namen).
+
+**Von Claude Code entschieden:**
+
+- **Schutz = +5 Barriere je belegtem Bonusfeld** (Keilrahmen mit 4 belegten Feldern 20, voll
+  9 × 5 × 1,1 = 49,5). Rund ein halbes Grund-Leben bei voller großer Fläche, das sich alle paar
+  Sekunden erneuert; bewusst spürbar, damit sich der Typ lohnt.
+- **Neue Figur beginnt mit voller Barriere.** Steigt die volle Barriere später (neue Endwerte, z. B.
+  Ausrüstung bei offener Arena umgesteckt), füllt das nichts auf – das macht das Aufladen; so lässt
+  sich die Barriere nicht durch Umstecken sofort nachfüllen. Sinkt sie, wird die Barriere darauf
+  begrenzt.
+- **Was die Wartezeit nicht neu startet:** Treffer, die Unverwundbarkeit oder Funkenschild abfangen
+  (sie erreichen `take_damage` nicht), und tödliche Treffer.
+- **Hitzestau, Letzter Funke, Rachefeuer** hören weiter auf jeden Treffer und bekommen den Anteil des
+  Lebens: Ein Treffer, den die Barriere ganz schluckt, setzt Hitzestau also zurück, löst aber keine
+  Lebens-Schwelle aus. Die Schadenszahl im Dungeon zeigt den ganzen Treffer.
+- **Phönixfeder/Phönixasche** füllen nur das Leben; die Barriere bleibt, wie sie ist (meist leer), und
+  lädt nach der Wartezeit wieder auf.
+- Beim Tod lädt die Barriere nicht.
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` nachher Zeile für Zeile
+gleich der Vorher-Messung (Etappe 0).
+
+**Prüfpunkte im Spiel:**
+
+- Charakter-Screen: neue Zeile „Barriere ◈ 0“ unter „Zustandsstärke“, Beschreibung im Tooltip.
+- Juwelier, „i“ und Regeln-Fenster Seite „Rahmen“: „Schutz (7,4 %) – Barriere +5 je belegtes Feld“;
+  die übrigen Chancen sind etwas kleiner (Leben 7,4 % statt 8 %).
+- Vorhandene Rahmen behalten Typ und Griff-Farbe.
+- Rahmen herstellen, bis „Schutz“ kommt (rund 7 %; kein Dev-Schalter): Griff cyan, Infokasten
+  „Barriere +5 je belegtes Feld der Fläche“, ein Item darin „… (Schutz): Barriere +20“; im aktiven
+  Raster steigt „Barriere“ im Charakter-Screen je belegtem Feld.
+- **Im Kampf ist die Barriere noch unsichtbar** (Leiste und Hülle kommen in Etappe 2). Spürbar ist
+  sie so: Mit Schutz-Rahmen sinkt das Leben bei den ersten Treffern nicht (Dungeon: Schadenszahl
+  erscheint, Lebensleiste bleibt voll), nach 4 s ohne Treffer ist sie wieder da. Im Boss-Kampf eine
+  tödliche Mechanik (z. B. Archivar) tötet trotz Barriere; Aufgeben im Pause-Menü beendet den Kampf
+  wie bisher.
+
+Nachtrag nach dem zweiten `check.ps1`: Höhere volle Barriere füllt nicht mehr auf (nur der erste
+Aufruf), Test für das Aufladen im Boss-Kampf über echte Frames; nur `test_player_vitals_barrier`
+(16/16), `test_boss_arena_barrier` (4/4), `test_dungeon_world_barrier` (3/3),
+`test_boss_arena_stats_life` (25/25) und `test_mechanic_hit` (7/7) einzeln gelaufen.
+
+### Etappe 2: Barriere-Optik – Leiste und Figur, im Dungeon und in der Arena (03.12.2026)
+
+**Fertig:**
+
+- `BarrierDisplay` (`src/domain/combat/`, ohne Node): liest je Bild Barriere, Maximum und Leben und
+  sagt, was passiert ist: `HIT` (Barriere gesunken, nicht leer), `BROKEN` (auf 0 gesunken), sonst
+  `NONE`; danach „baut sich auf“, bis sie wieder voll ist. Ein niedrigeres Maximum, das sie nur
+  begrenzt, ist kein Treffer; eine tote Figur zeigt keine Barriere (ein tödlicher Treffer geht an
+  ihr vorbei, sie zerspringt dabei nicht).
+- `BarrierConfig` bekommt die Gruppe „Aussehen“: `accent_color` (Regel 14, `#00f0ff` wie der
+  Rahmen-Typ „Schutz“) und `look` (`BarrierLook`, neue Sub-Resource mit `validate()`: Balken,
+  Schimmer, Hülle, Welle, Brechen, alles mit `##`-Kommentar).
+- **Balken über der Figur:** `PlayerHealthBar` (`player_health_bar.tscn`, erbt von `EntityHealthBar`)
+  ersetzt in Dungeon und Arena die Lebensleiste der Figur. `follow(player, vitals)` setzt Lage, Leben,
+  den `BarrierStrip` darüber (so breit wie die Leiste, 85 % ihrer Höhe, Füllung mit Rauten-Spitze,
+  Symbol ◈ aus der Stat-Definition und eigene Zahl, aufgerundet) und die Hülle. Die Zahl steht nur,
+  wo auch die Lebensleiste ihre Zahl zeigt (`HealthBarConfig.shows_value`: Arena ja, Dungeon nein).
+- **Schimmer:** `barrier_shimmer.gdshader` (canvas_item): ein weiches Lichtband wandert alle 2,4 s über
+  den Balken und hellt nur helle Pixel auf (Füllung, Zahl), den dunklen Hintergrund kaum. Mit
+  „Animationen reduzieren“ Stärke 0.
+- **HUD im Dungeon:** neuer Balken `BarrierBar` direkt über „HP“ („◈ Barriere: 16 / 20“,
+  `DungeonUiConfig.barrier_format`), Füllung in der Akzentfarbe mit schräger Kante (StyleBox-Skew) und
+  demselben Schimmer; ohne Barriere unsichtbar. Er hört auf das neue Signal
+  `PlayerHealthBar.barrier_changed` (Verbindung in `dungeon_world.tscn`, keine Code-Zeile in der Welt),
+  das nur bei geänderter gezeigter Zahl kommt. `LabeledProgressBar` kann dafür `show_fill` und
+  `set_bar_material`.
+- **Hülle:** `BarrierShell` als Kind der `PlayerCharacter` (Tiefe wie die Figur, im Dungeon und in der
+  Arena): Ring (Radius 44) mit weichem Schein, Dicke und Deckkraft folgen dem Füllstand; additiv,
+  zeichnet nur bei Änderung neu. Treffer: Welle läuft 300 ms nach außen. Brechen: 12 Scherben fliegen
+  550 ms drehend nach außen, Lichtblitz in der Hülle (160 ms) und `PointLight2D` (vorgebaut, nur in
+  diesen 160 ms an); mit „Blitzen verringern“ beides mal 0,3. Ton `BARRIER_BROKEN` (neu am Ende von
+  `SoundEvent.Id`, Datei `shatter.wav` des Frost-Zerspringens, höher gestimmt 1,2–1,32). Wiederaufladen
+  nach dem Brechen: Die Hülle steht nur unten bis zur Höhe des Füllstands, oben eine helle Kante.
+- `dungeon_world.gd` 959 → 958, `boss_arena.gd` 960 → 959 Zeilen (je ein Aufruf
+  `_player_health_bar.follow(_player, _vitals)` statt zwei Zeilen); keine neue öffentliche Funktion in
+  `BossArena`.
+- Tests: `test_barrier_display.gd` (9), `test_player_health_bar_barrier.gd` (12: Lage, Balken über der
+  Leiste, Zahl nur wo die Leiste eine hat, Rauten-Spitze, Shader, Hülle folgt dem Füllstand, Welle,
+  Scherben und Aufbauen von unten aus der Config nachgerechnet, Ende der Scherben, „Blitzen
+  verringern“, Signal nur bei Änderung, Tod), `test_barrier_config.gd` (+5: Farbe = Schutz, Abstand zu
+  Frost und Deathknight-Eisblau, `look` gültig/fehlt/ungültig), `test_dungeon_hud.gd` (+4, auch: Lichtband über die Breite nach dem Layout),
+  `test_dungeon_world_barrier.gd` und `test_boss_arena_barrier.gd` (je +1: Balken, Hülle, HUD im
+  echten Lauf), `test_audio_config.gd` (Ton hat eine Datei).
+- Volle Testsuite (`tools/check.ps1`, Lauf nach dem Nachtrag): 10213 Tests, 10207 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`); gdformat und gdlint sauber. (Der erste Lauf hatte 3 rote Tests in
+  `test_player_combat_config.gd`: eine neue `BarrierConfig` hat jetzt ein Standard-Aussehen statt `null`.)
+
+**Bewusst anders als im PRD:**
+
+- **Farbe:** Cyan `#00f0ff` (wie „Schutz“) statt „helles Arkanblau“ – Begründung in Etappe 1; so ist
+  die Barriere überall dieselbe Farbe wie der Rahmen-Typ, der sie gibt. Test: Abstand über 0,2 zu
+  Frost (`#9ff3ea`) und zum Deathknight-Eisblau (`#73d9cc`, Stab).
+- **Balken „über dem Leben“** heißt hier: eigener Balken direkt darüber (nicht über die Lebensleiste
+  gelegt). In der Arena ist die Leiste über der Figur die einzige Lebensleiste (kein HUD-Leben); im
+  Dungeon steht die Zahl im HUD, über der Figur nur der Balken (wie die Lebensleiste dort ohne Zahl).
+- **Keine Partikel** (`GPUParticles2D`) beim Brechen: die gezeichneten Scherben, der Lichtblitz und das
+  Licht reichen als Höhepunkt und kosten fast nichts.
+- Die Rauten-Kante im HUD ist eine schräge Kante (StyleBox-Skew 1,0 mit eckigen Ecken), über der Figur
+  eine echte Spitze.
+
+**Von Claude Code entschieden:**
+
+- Ton beim Brechen ist das vorhandene Eis-Zerspringen, höher gestimmt (kein neues Asset). Lauter als
+  die Treffer-Töne (−6 dB), höchstens einmal je 300 ms.
+- Die Hülle liegt über dem Bild der Figur (sie „umhüllt“ sie), Radius 44 – sichtbar um den ganzen
+  Zauberer, im Dungeon (weiter herausgezoomt) ein kleiner Ring.
+- Welle nur bei Treffern, die Barriere übrig lassen; der Treffer, der sie bricht, zeigt nur Scherben.
+- Kein Ton bei Welle oder Wiederaufladen (nur das Brechen ist ein Höhepunkt; der Treffer-Ton der Figur
+  bleibt wie bisher).
+- Werte zum Nachjustieren in `barrier_config.tres` → `look`: Höhe des Balkens, Hülle (Radius, Dicke,
+  Deckkraft), Welle, Scherben (Zahl, Tempo, Größe, Breite, Streuung), Lichtblitz, Licht, Schimmer.
+
+**Erwartete Simulationswerte:** unverändert (nur Optik).
+
+**Bilder** (`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\barriere_etappe2\`, mit `tools/screenshot.gd` und einer danach gelöschten Hilfsszene, die die
+Barriere direkt setzt; alle mit dem eingecheckten Stand): `arena_full_1920x1080.png` (40/40, Lichtband
+im Balken), `arena_partial_1280x720.png` (14/40 kurz nach dem Treffer: Welle), `arena_broken_1920x1080.png`
+und `arena_broken_1280x720.png` (Scherben, Lichtblitz, Licht), `arena_rebuild_1920x1080.png` (16/40 von
+unten), `dungeon_full_1920x1080.png`, `dungeon_partial_1280x720.png` (HUD 15/40 mit schräger Kante),
+`dungeon_broken_1280x720.png`; dazu jeweils `*_crop.png` (Ausschnitt vergrößert). Selbst beurteilt: Zahl
+im Balken ab 1280×720 lesbar (nach Anheben auf 85 % Höhe und Schrift 13), Hülle klar erkennbar, aber
+nicht deckend; die Kante beim Aufbauen lief zuerst zu kräftig durch die Figur und ist jetzt dünner und
+blasser; die Schräge im HUD war mit runden Ecken nicht zu sehen und hat jetzt eckige Ecken. Der Shader
+läuft ohne Fehlermeldung (nur im Fenster-Modus prüfbar). `dungeon_full_1920x1080.png` und
+`dungeon_broken_1280x720.png` stammen vom Stand vor dem Nachtrag (HUD noch mit runden Ecken).
+
+**Prüfpunkte im Spiel** (Rahmen „Schutz“ ins aktive Raster, Charakter-Screen zeigt „Barriere“ > 0):
+
+- **Boss-Kampf** (z. B. Warlock): über der Lebensleiste der Figur ein cyanfarbener Balken mit „◈ 20“,
+  ein Lichtband wandert darüber; um den Zauberer ein leuchtender Ring.
+- Einen Treffer nehmen: Balken kürzer, Ring dünner und blasser, eine Welle läuft nach außen; das Leben
+  bleibt voll, solange die Barriere reicht.
+- Mehrere Treffer, bis sie bricht: Ring zerspringt in Scherben mit Klirren und kurzem Aufleuchten.
+  4 s ohne Treffer: Ring baut sich von unten nach oben wieder auf (helle Kante), Balken füllt sich.
+- **Dungeon:** oben links über „HP“ der Balken „◈ Barriere: 20 / 20“, über der Figur der schmale
+  Balken ohne Zahl, Ring um die Figur; Verhalten wie oben.
+- Einstellungen: „Blitzen verringern“ an → Aufleuchten beim Brechen deutlich schwächer;
+  „Animationen reduzieren“ an → kein wanderndes Licht im Balken (Kampf neu starten).
+- Ohne Barriere: nichts davon sichtbar, HUD unverändert.
+- Gefühl prüfen: Ist der Ring zu groß/zu kräftig? Die Scherben zu klein? (Werte in
+  `barrier_config.tres` → `look`.)
+
+### Etappe 3: Schwarzglut – Item, Quellen, Rune zerlegen (03.12.2026)
+
+**Fertig:**
+
+- Item `black_ember` „Schwarzglut“ (`src/config/items/black_ember.tres`, `StackableItemDef`, Stapel 99,
+  Kurzname „Glut“, Beschreibung „Glut, die nicht wärmt, sondern frisst.“, Hintergrund Dunkelkarmesin
+  `#400a12`) mit eigenem Bild `assets/items/black_ember.png` (24 × 24 px, dunkler Klumpen mit
+  karmesinroten Glutrissen, selbst gezeichnet mit `tools/material_art/black_ember_icon.py`), Eintrag in
+  `item_icon_config.tres` und `game_content.tres`. Kategorie Material: landet wie Erz und Runen im
+  Lager bzw. in der Erz-Tasche.
+- `BlackEmberConfig` (`src/config/runes/black_ember_config.tres`, an `RuneCatalog.black_ember`, mit
+  `validate()`): Item-ID, Akzentfarbe Dunkelkarmesin `#8c1021` (Regel 14), Boss-Sieg (ab Stufe 3: 1,
+  ab Stufe 4: 2, Boss ohne Stufen: 1), Elite 1 %, Schatz-Goblin 10 %, Zerlegen ab Stufe 3 → 1.
+  `RuneContentCheck` prüft, dass die Item-ID ein Material ist.
+- `BlackEmberDrop` (`src/domain/runes/`, Muster `RuneDrop`): `for_boss` ohne Zufall, `roll_elite` und
+  `roll_goblin` verbrauchen je genau einen Zufallswert.
+- **Boss-Sieg:** `BossRunBooking._roll_material` legt die Schwarzglut nach der Rune zum Material; sie
+  steht im Ergebnis-Bildschirm bei der Beute und liegt sofort im Lager. Ohne Wurf, die Auswahl, das
+  Material und die Rune bleiben, wie sie waren. Ein Boss ohne Stufen (`encounter.tiers == null`, der
+  Archivar) gibt bei jedem Sieg 1.
+- **Dungeon:** `DungeonRunLoot.drop_from` würfelt je erlegtem Elite und für den erlegten Schatz-Goblin
+  mit eigenem Zufall (Seed des Laufs + 8; die übrigen Würfe verschieben sich nicht, Test). Die
+  Schwarzglut fällt wie ein Drop ins Feld, blitzt als seltener Fund auf (Klang `RARE_DROP`,
+  „Schwarzglut!“ in der Seltenheitsfarbe) und zählt nach dem Einsammeln zur Beute des Laufs (am Ende
+  gebucht wie alles andere). `dungeon_world.gd` und `boss_arena.gd` unverändert (958/959 Zeilen).
+- **Rune zerlegen:** `RuneDismantle.plan_dismantle` → `RuneDismantlePlan` (Besitz danach,
+  Schwarzglut), `GameState.check_rune_dismantle`/`dismantle_rune` (übernimmt und speichert). Codes
+  `RUNE_DISMANTLE_NOT_POSSIBLE`, `RUNE_DISMANTLE_LEVEL_TOO_LOW`, `RUNE_DISMANTLE_NO_SPACE`.
+- Kein neues Spielstand-Feld: Schwarzglut ist ein gewöhnlicher Stapel im Besitz (Schema bleibt 27).
+- Tests: `test_black_ember_config.gd` (7: echte .tres gültig und am Katalog, Startwerte, Item mit Bild,
+  Farbe, ungültige Werte, Reihenfolge der Boss-Stufen, Katalog ohne Config), `test_black_ember_drop.gd`
+  (6: Boss je Stufe 1–6 (0, 0, 1, 2, 2, 2), ohne Stufen, fester Seed für Elite und Goblin, genau ein Zufallswert je Wurf,
+  Verteilung über 20 000 Würfe, ohne Config), `test_rune_dismantle.gd` (5: Stufe 3 → 1, Stufe 1/2,
+  keine Unterstützungs-Rune im Besitz, kein Platz, letzte Rune eines Stapels macht Platz),
+  `test_game_state_rune_dismantle.gd` (2), `test_dungeon_world_black_ember.gd` (5: Elite im Feld mit
+  Aufblitzen und Beute, normaler Gegner nie, Chance 0, Goblin, übrige Drops unverschoben),
+  `test_boss_victory_loot.gd` (+2: Warlock-Stufen 1–4, Archivar; zwei alte Tests rechnen die Schwarzglut eines
+  Bosses ohne Stufen mit), `test_item_defs.gd` (Item in der Liste der Materialien),
+  `test_game_content.gd` (81 Items), `test_item_icon_config.gd` (Eintrag `material-black-ember`),
+  `test_debug_item_giver.gd` (neuer Knopf „+10 Schwarzglut“, der Rahmen-Knopf rückt einen Platz).
+- Der Debug-Item-Geber hat von selbst einen Knopf „+10 Schwarzglut“ (er zeigt jedes Material).
+- Volle Testsuite (`tools/check.ps1`, zweiter Lauf): 10240 Tests, 10229 grün, 4 Risky/Pending, 7 rot –
+  die 2 bekannten in `test_reference_builds.gd` und 5, die nur Listen zählten (Items, Symbole, Knöpfe
+  des Debug-Item-Gebers); diese danach angepasst und einzeln grün (`test_game_content` 70/70,
+  `test_item_icon_config` 14/14, `test_debug_item_giver` 17/17, `test_item_defs` 16/16). gdformat und
+  gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `BlackEmberConfig` statt `BlackEmberDropConfig`: Sie trägt auch Item-ID, Akzentfarbe und das
+  Zerlegen, damit alles zur Schwarzglut an einer Stelle steht. Sie hängt am `RuneCatalog` (neben
+  `drops`), nicht am `GameContent` (986 von 1000 Zeilen).
+- **Zwei Schwarzglut schon ab Boss-Stufe 4 statt 5** (`boss_higher_from_tier = 4` in der .tres): Warlock,
+  Deathknight und Seelenhirte haben heute nur 4 Stufen, „ab Stufe 5“ wäre nie erreichbar. So lohnt
+  sich die höchste Stufe wie gedacht; kommen mehr Stufen dazu, lässt sich der Wert dort hochsetzen.
+- Zwei zusätzliche Fehlercodes: `RUNE_DISMANTLE_NOT_POSSIBLE` (keine Unterstützungs-Rune im Besitz,
+  auch Fertigkeits-Runen) und `RUNE_DISMANTLE_NO_SPACE` (Muster des Verschmelzens).
+- Zerlegt wird eine Rune aus dem Besitz (Lager und Taschen, wie beim Verschmelzen), nie aus einem Stab.
+  Verderbte Runen gibt es erst ab Etappe 5; deren Zerlegen kommt mit ihnen.
+- Noch nicht im Spiel bedienbar: Das Zerlegen bekommt sein Fenster im Juwelier in Etappe 9; Regeln-Fenster,
+  Enzyklopädie und die übrigen Dev-Werkzeuge kommen in Etappe 10.
+
+**Von Claude Code entschieden:**
+
+- **Chancen wie im PRD** (Elite 1 %, Goblin 10 %). Begründung mit der Messung unten: Aus Funden kommen
+  0,13 bis 0,22 Runen je Lauf, eine Rune der Stufe 3 (9 Runen der Stufe 1) also etwa alle 40 bis 70
+  Läufe (mit Händler-Runen zu 120 Gold schneller). Schwarzglut aus dem Dungeon kommt etwa alle 3 bis 11
+  Läufe – das Verderben wartet also nicht auf die Glut, sondern auf die Rune. Dazu kommt der feste
+  Boss-Sieg ab Stufe 3. Die Elite-Zahlen sind eher eine Untergrenze, weil die Figuren der Messung die
+  meisten Läufe verlieren (ein geschaffter Lauf hat mehr Elites).
+- Jeder Sieg zählt, auch wiederholte; der Archivar gibt bei jedem Sieg 1.
+- Schwarzglut fällt in jedem Dungeon und auf jeder Stufe, auch ohne Truhen-Tabellen; ein Fund im Dungeon
+  ist immer „selten“ (Aufblitzen, Klang).
+- Zerlegen gibt keine Juwelier-EP und kostet nichts außer der Rune.
+- Stapel 99 (wie Runen), Bild selbst gezeichnet (kein Asset mit offener Lizenz).
+
+**Erwartungswerte** (`tools/measure_rune_supply.gd -- 10 200`, Krypta, Elites je Lauf: Stufe 1 6,4,
+Stufe 2 24,1, Stufe 3 11,1, Stufe 4 25,5):
+
+| Quelle | Schwarzglut |
+|---|---|
+| Boss-Sieg Stufe 1–2 | 0 |
+| Boss-Sieg Stufe 3 | 1 je Sieg |
+| Boss-Sieg Stufe 4 (höchste) | 2 je Sieg |
+| Archivar | 1 je Sieg |
+| Elites im Dungeon | 0,06 bis 0,26 je Lauf (1 % × Elites) |
+| Schatz-Goblin | rund 0,03 je Lauf (Krypta: erscheint in etwa 34 % der Läufe, dann 10 %) |
+| Rune der Stufe 3 zerlegen | 1 (kostet 9 Runen der Stufe 1 und 4 Kupferbarren) |
+
+Ein Dungeon-Lauf bringt also im Mittel 0,09 bis 0,29 (etwa alle 3 bis 11 Läufe eine), ein Boss-Sieg ab
+Stufe 3 sicher 1 bis 2.
+
+**Erwartete Simulationswerte:** unverändert (die Simulationen kennen keine Beute).
+
+**Prüfpunkte im Spiel:**
+
+- Einen Boss mit Stufen (Warlock, Deathknight, Seelenhirte) auf **Stufe 3** besiegen: Im
+  Ergebnis-Bildschirm steht bei der Beute „Schwarzglut ×1“ (schwarzer Klumpen mit roten Rissen), auf
+  **Stufe 4** ×2, auf Stufe 1–2 keine. Danach liegt sie im Lager (bzw. in der Erz-Tasche): Bild,
+  dunkelroter Hintergrund, Kurzname „Glut“, im Infokasten „Glut, die nicht wärmt, sondern frisst.“
+- **Archivar** besiegen: 1 Schwarzglut bei jedem Sieg.
+- **Dungeon:** selten (1 % je Elite, 10 % beim erlegten Schatz-Goblin) fällt eine Schwarzglut: sie
+  blitzt mit Klang auf, „Schwarzglut!“ steht darüber, nach dem Einsammeln steht sie in der Beuteliste
+  am Ende. Gezielt prüfen lässt sich das nicht (Zufall).
+- **Debug-Item-Geber** (Debug-Build): Knopf „+10 Schwarzglut“ legt 10 ins Lager – Bild, Stapel und
+  Infokasten ansehen.
+- **Zerlegen ist im Spiel noch nicht erreichbar** (Juwelier-Fenster in Etappe 9); nur die Logik und
+  ihre Tests sind fertig.
+
+Nachtrag nach dem zweiten `check.ps1`: Boss-Stufen geprüft (alle drei Bosse mit Stufen haben 4) – zwei
+Schwarzglut jetzt ab Stufe 4; Begründung der Chancen mit der Messung statt mit dem Händler-freien
+Weg; nur `test_black_ember_config` (7/7), `test_black_ember_drop` (6/6) und `test_boss_victory_loot`
+(8/8) einzeln gelaufen. Nur der Archivar hat keine Stufen (geprüft: alle `BossEncounterConfig`), nur
+`BossArena` ruft `book_victory_loot`.
+
+### Etappe 4: Runenstufen 4 bis 6 – Config, Werte aller Runen, wirkende Stufe, Lehrmeister ohne Deckel, keine Geschoss-Grenze (04.12.2026)
+
+**Fertig:**
+
+- `RuneConfig`: `max_item_level` (4, höchste Stufe als Item, erst durch Überladen ab Etappe 6) und
+  `max_effective_level` (6, höchste wirkende Stufe); `max_level` (3) bleibt die Grenze für
+  Verschmelzen, Beute, Händler und die Items im Lager. `validate()` verlangt
+  `max_level ≤ max_item_level ≤ max_effective_level`. `SupportRuneDef.validate` und der Katalog
+  verlangen sechs Einträge in Wirkung, beiden Preis-Listen und den Faktoren der Spielerstärke.
+- **Werte für Stufe 4 bis 6 aller 24 Unterstützungs-Runen** in `rune_catalog.tres` (Tabelle unten),
+  Faktoren der Spielerstärke für Stufe 4 bis 6 = Stufe 3.
+- **Wirkende Stufe mit Herleitung:** `RuneLevel` (Stufe des Items, Zuschläge, Summe ohne Deckel,
+  wirkende Stufe, `is_capped()`) und `RuneLevelBonus` (Quelle, Stufen; heute nur
+  `Source.STAFF_TRAIT` = Lehrmeister). `StaffLoadout.derive_level` baut sie; `get_effective_level`
+  (Infokasten des Stabs, Runen-Fenster) und `StaffLoadout.build` gehen alle darüber.
+  `LoadoutRune.level_derivation` trägt sie. Zuschläge stapeln frei, Deckel bei 6.
+- **Lehrmeister ohne Deckel:** Eine Rune der Stufe 3 wirkt im Kupferstab des Lehrmeisters als Stufe 4.
+  Text der Eigenschaft: „… wirken um 1 Stufe höher.“ (ohne „höchstens auf der höchsten Stufe“).
+- **Grenze der Geschosszahl entfällt:** `UpgradeLimits.max_additional_projectiles` gestrichen (Feld,
+  Prüfung, Kappung in `AbilityEffectTally.apply_limits`, Abbruch in
+  `AbilityStats.build_projectile_plans`). Gilt überall: Runen, Karten, Stab der Resonanz,
+  Kunstwerke. Die Grenzen für Abklingzeit (25 %), Schaden (10 %) und Fläche (40 %) bleiben (Test:
+  Schnellfeuer 6 = 30 %, mit weiteren −20 % bei 25 % gehalten).
+- **Leistung mit vielen Geschossen:** `ElementConfig.projectile_trail_limit` (24): Ab 24 Geschossen des
+  Feuerballs in der Luft bekommen neue Geschosse keine Funkenspur und keine Element-Verzierung (Kern,
+  Glühen und Bahn-Marken bleiben), im Dungeon und in der Arena (`ElementFireballLooks.is_simple_at`,
+  `FireballProjectile.setup(..., is_simple)`, `FireballEffectView.create(..., with_trail)`). Die Zahl
+  der Geschosse bleibt ungedeckelt. `tools/benchmark_condition_render.gd` hat dafür das Argument
+  `hits` (Treffer gegen die ganze Horde) und misst die Zeit der Geschosse je Bild.
+- `dungeon_world.gd` und `boss_arena.gd` unverändert.
+
+**Werte für Stufe 4 bis 6** (Regel: jede Zahl setzt die Reihe mit dem Schritt von Stufe 2 auf 3 fort,
+Wirkung und beide Preise; ein Schritt 0 hält den Wert):
+
+| Rune | Stufe 3 | Stufe 4 | Stufe 5 | Stufe 6 |
+|---|---|---|---|---|
+| Mehrfachprojektile* | +4 (±20°, ±40°), −55 % Schaden | +6 (bis ±60°), −60 % | +8 (bis ±80°), −65 % | +10 (bis ±100°), −70 % |
+| Durchbohren | +3 Gegner, −21 % | +4, −18 % | +5, −15 % | +6, −12 % |
+| Feuerring* | +7 (8 Richtungen), −45 % | +11, −46 % | +15 (16 Richtungen), −47 % | +19, −48 % |
+| Glutbersten | 90 px (50 %), −30 % | 105 px, −27 % | 120 px, −24 % | 135 px, −21 % |
+| Schnelle Geschosse | +60 % Tempo, +20 % Schaden | +75 %, +26 % | +90 %, +32 % | **+100 %** (statt 105), +38 % |
+| Schwere Glut | +60 %, +25 % Abklingzeit | +75 %, +30 % | +90 %, +35 % | +105 %, +40 % |
+| Schnellfeuer | −40 % Abklingzeit, −16 % Schaden | −50 %, −22 % | −60 %, −28 % | −70 %, −34 % |
+| Frost-/Blitzwechsel | +30 % Zustandsstärke | +45 % | +60 % | +75 % |
+| Verzweigung | +3 Sprünge, −20 % | +4, −25 % | +5, −30 % | +6, −35 % |
+| Gabelblitz | 2 Zweige, +25 % Abklingzeit | 3, +35 % | 4, +45 % | 5, +55 % |
+| Überspannung | +15 % je Sprung (erster −30 %) | +20 % | +25 % | +30 % |
+| Abpraller | 3 (−10 % je Abprall) | 4 | 5 | 6 |
+| Zielsuche | 120°/s, −15 % Tempo | 150°/s, −10 % | 180°/s, −5 % | 210°/s, kein Preis |
+| Sammellinse | +45 % Schaden, −25 % Radius | +55 % | +65 % | +75 % |
+| Ausdehnung | +60 % Radius, −25 % Schaden | +75 %, −30 % | +90 %, −35 % | +105 %, −40 % |
+| Verweilen | 4 s brennender Boden | 5 s | 6 s | 7 s |
+| Pulsieren | −45 % Abklingzeit, −20 % Radius | −55 % | −65 % | −75 % |
+| Strudel | 60 px Zug, +10 % Abklingzeit | 75 px | 90 px | 105 px |
+| Blutmagie | 4 % Leben als Angriff (−40 %) | 5 % | 6 % | 7 % |
+| Sturmschritt | +2 % je 10 Tempo (−20 % im Stehen) | +2,5 % | +3 % | +3,5 % |
+| Kalte Präzision | +40 % | +50 % | +60 % | +70 % |
+| Alles auf Krit | +80 % Krit-Schaden (−30 % ohne) | +100 % | +120 % | +140 % |
+| Lebensquell | 200 % Regeneration als Schaden | 250 % | 300 % | 350 % |
+
+\* eigene Regel, siehe unten. Ein Test (`test_rune_levels_above_three.gd`) prüft die Regel für jede
+Zahl jeder Rune (auch in Unter-Resources wie dem Boden von Verweilen) und beide Preis-Listen.
+
+**Bewusst anders als im PRD:**
+
+- **Schnellfeuer kostet auf Stufe 4 bis 6 22/28/34 % Schaden** statt −25/−30/−35 %: Die Config hat auf
+  Stufe 3 16 % (Etappe 9 der Stäbe), nicht 20 % wie im PRD; der Schritt ist 6 (Code gewinnt).
+- **Die Grenzen von `DamageBonusEffect` und `AreaBonusEffect` steigen von +100 auf +200 %:** Das PRD
+  verlangt Schwere Glut Stufe 6 mit +105 % (Ausdehnung kommt ebenfalls auf +105 %). Die Grenze war
+  nur eine Plausibilitätsprüfung der Config, keine Spielregel.
+- Die Herleitung der Stufe steht in der Domain; der Text im Spiel bleibt „Stufe 3, wirkt als Stufe 4“
+  (eine Quelle, der Lehrmeister, steht ohnehin am Stab). Die Gründe je Platz zeigt das Runen-Fenster
+  ab Etappe 8/9, wenn Aderlass, Leitrune und Einzelgängerin dazukommen.
+- `StaffRuneCleanup` und `RuneContentCheck` prüfen gesteckte Runen weiter gegen `max_level`
+  (Stufe 4 als Item gibt es erst mit den Einzelstücken, Etappe 5/6; dort auf `max_item_level`).
+- Infokasten einer Rune im Lager und die Runen-Seite listen weiter Stufe 1 bis 3; Stufe 4 bis 6 erklärt
+  das Regeln-Fenster in Etappe 10. Was eine Rune im Stab auf Stufe 4 tut, zeigt schon jetzt ihr
+  Platz-Tooltip im Runen-Fenster (Wirkung der wirkenden Stufe).
+- Statt „gebündelt zeichnen“ (PRD) nur weniger Optik je Geschoss ab 24 (siehe Messung): Gebündeltes
+  Zeichnen hätte die Geschoss-Ansichten in Dungeon und Arena umgebaut.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Mehrfachprojektile 4 bis 6:** je Stufe ein Paar mehr (+6/+8/+10 wie im PRD), im gleichen Abstand
+  von 20° wie Stufe 3 weiter außen (±60°, ±80°, ±100°). Ein enger werdender Fächer hätte gegen Bosse
+  mehr Geschosse ins selbe Ziel gebracht; so wird die Rune eher breiter als stärker auf einen Punkt.
+  Preis −60/−65/−70 %. Kehrseite: Gegen Warlock und Deathknight fliegen mehr Geschosse vorbei und
+  heilen sie (jedes Geschoss, das die Arena verlässt); ein enger Fächer (z. B. 10°-Abstand bis ±50°)
+  wäre dort besser. Bitte im Spiel abwägen.
+- **Feuerring 4 bis 6:** Stufe 3 deckt mit 4 Ring-Stufen schon alle 8 Richtungen ab, mehr Stapel der
+  alten Tabelle bringen nichts. Neue Tabelle `ring_step_fine` mit 10 Ring-Stufen; Schritt wie von 2
+  auf 3 (+2 Ring-Stufen): Stufe 4 füllt die Lücken vorn (±22,5°, ±67,5°), Stufe 5 den Rest
+  (alle 16 Richtungen, 15 zusätzlich), Stufe 6 verdichtet vorn (±11,25°, ±33,75°): 11/15/19
+  zusätzliche Geschosse, Preis −46/−47/−48 %. Stufe 1 bis 3 und Karten-Feuerringe unverändert.
+- **Schnelle Geschosse Stufe 6: +100 % Tempo statt +105 %** (Grenze von `ProjectileSpeedBonusEffect`
+  bleibt, sie gilt für alle Prozent-Effekte dieser Art): Ein Feuerball prüft Treffer nur an seiner
+  Position je Schritt (Abstand zur Mitte, `fireball_flight.gd`), nicht entlang der Strecke; noch
+  schnellere könnten kleine Gegner überspringen. Der Schaden folgt der Regel (+38 %).
+- **Zielsuche Stufe 6 ohne Tempo-Preis** (die Reihe 25/20/15 läuft auf 0) – folgt der Regel.
+- **Gabelblitz** folgt der Regel aus 1/1/2 Zweigen und 20/15/25 % Abklingzeit: 3/4/5 Zweige, +35/45/55 %.
+- **Durchbohren, Glutbersten:** Preise sinken weiter (Reihe fällt schon von 2 auf 3): −18/−15/−12 % bzw.
+  −27/−24/−21 %.
+- Pulsieren Stufe 6 senkt die Abklingzeit um 75 % = genau die Grenze der Upgrades (25 %).
+- Ab 24 Geschossen in der Luft ohne Funkenspur (Wert in `element_config.tres`).
+
+**Leistung** (`benchmark_condition_render.tscn -- 150 600 shader N fire hl - none 1920x1080 hits`,
+150 Gegner mit Zuständen, Feuer mit Höhepunkten, ohne VSync, je zwei Runden, vorher = vor der Spur-Grenze; Editor und Spiel waren
+möglicherweise im Hintergrund offen):
+
+| Geschosse in der Luft | ohne Treffer | mit Treffern gegen die Horde | davon Geschosse (Flug, Treffer, Einschläge) |
+|---|---|---|---|
+| 0 | 6,5–6,9 ms | – | 0,03 ms |
+| 20 | – | 10,2 ms | 1,0 ms |
+| 30 | 9,3–9,6 ms | 11,2–11,7 ms (vorher 11,4–11,7) | 1,3–1,4 ms |
+| 60 | 11,2–11,4 ms (vorher 11,6–11,7) | 14,9–15,4 ms (vorher 15,6) | 2,5 ms |
+
+Dazu kommt im Spiel die Rechnung der Horde (`benchmark_horde.gd`, 150 Gegner: 2,5 ms je Schritt).
+30 Geschosse laufen also mit rund 14 ms (über 60 Bilder/s), 60 Geschosse mit Treffern in der größten
+Horde mit rund 17,5 ms knapp darunter (auf diesem Rechner). Die Funkenspur macht nur 0,3–0,7 ms aus;
+der Rest liegt in Treffern gegen 150 Gegner, im Erzeugen der Geschoss- und Einschlag-Szenen und im
+Zeichnen je Geschoss. Nächster Schritt, falls es im Spiel ruckelt: Geschoss-Szenen wiederverwenden
+(Pool) und alle Geschosse in einem Knoten zeichnen. Die Zahl wird nicht gedeckelt (Daniel).
+
+**Erwartete Simulationswerte:** nicht neu gemessen (`measure_ladder.gd` nicht gelaufen); alle
+festgeschriebenen Tests der Balancing-Leiter und Referenzfiguren unverändert (auch die zwei bekannt
+roten mit denselben Werten). Die Referenzfiguren mit dem Lehrmeister-Stab tragen Schwere Glut 1 und 2
+(wirken als 2 und 3, wie vorher); keine Figur trägt Mehrfachprojektile oder Feuerring. Stufe 4 bis 6
+tragen den Faktor von Stufe 3 (Test: Schwere Glut 3 im Lehrmeister-Stab misst 1,24 wie vorher).
+Möglich ist eine Abweichung in der Dungeon-Simulation, wenn sie Karten mit zusätzlichen Geschossen über
+8 hinaus wählt (die Grenze fehlt jetzt auch dort).
+
+Neue Tests zuerst rot (fehlende Felder und Klassen, drei Einträge statt sechs, Spur ohne Grenze), dann
+grün: `test_rune_levels_above_three.gd` (9: Config, Reihenfolge der Stufen, sechs Stufen, Faktoren, Regel für jede Zahl und
+jeden Preis, Beispiele des PRDs, Mehrfachprojektile, Feuerring), `test_rune_level.gd` (6: Stufe 3 +
+Lehrmeister = 4 mit Herleitung, Zuschläge stapeln bis zum Deckel 6, ohne Zuschlag, Text ohne „höchstens“,
+Stärke wie vorher, Grenze der Abklingzeit), `test_dungeon_fireball_many_projectiles.gd` (3). Angepasst:
+Tests, die die Grenze von 8 Geschossen, den Deckel des Lehrmeisters bei 3 oder Listen mit drei Einträgen
+erwarteten (`test_upgrade_limits`, `test_ability_stats_projectiles`, `test_staff_loadout`,
+`test_staff_traits`, `test_rune_texts`, `test_rune_catalog`, `test_spell_rune_catalog`,
+`test_trade_runes`, `test_damage_bonus_effect`, `test_area_rune_effects`). Volle Testsuite
+(`tools/check.ps1`): 10258 Tests, 10252 grün, 4 Risky/Pending, 2 rot (die bekannten in
+`test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber.
+
+**Prüfpunkte im Spiel:**
+
+- **Lehrmeister:** Kupferstab des Lehrmeisters mit einer Rune der Stufe 3 (z. B. Schwere Glut 3; drei
+  Runen der Stufe 2 beim Juwelier verschmelzen) ins aktive Raster legen. Infokasten des Stabs:
+  „◆ Schwere Glut (Stufe 3, wirkt als Stufe 4)“; Tooltip des Platzes im Runen-Fenster: „+75 % Schaden ·
+  Preis: +30 % Abklingzeit“. Text der Eigenschaft: „… wirken um 1 Stufe höher.“ (ohne „höchstens“).
+  Im Dungeon trifft der Feuerball spürbar härter als mit derselben Rune in einem anderen Stab.
+- **Keine Geschoss-Grenze:** Stab mit zwei Plätzen, Mehrfachprojektile 3 und Feuerring 3: Ein Wurf
+  schießt 12 Feuerbälle (vorher 9: der Ring war hinten abgeschnitten, jetzt fliegen auch ±135° und 180°).
+  Mit Doppelschuss-Karten im Lauf werden es mehr.
+- **Leistung:** Friedhof mit großer Horde und vielen Geschossen (Mehrfachprojektile + Feuerring + Karten):
+  läuft es flüssig? Ab 24 Feuerbällen in der Luft fliegen weitere ohne Funkenspur – fällt das auf?
+  Bei Ruckeln bitte melden (dann Pool/gebündeltes Zeichnen, siehe oben). Offen: In einem der
+  Messläufe (30 Geschosse mit Treffern) stand zweimal „Invalid polygon data, triangulation failed“
+  (Godot-Fehler beim Zeichnen eines Polygons); nicht untersucht, nicht wiederholbar im zweiten Lauf.
+  Die Spur-Grenze im Boss-Kampf (`fireball_weapon.gd`) hat keinen eigenen Test (gleiche Zeile wie
+  im Dungeon).
+- Stufe 5 und 6 und Runen der Stufe 4 als Item sind im Spiel noch nicht erreichbar (Überladen, Leitrune,
+  Aderlass kommen in Etappe 6 und 8); nur die Werte und Tests sind fertig.
+
+### Etappe 5: Einzelstücke – CorruptedRune, Lager, SocketedRune.instance_id, Spielstand 28 (04.12.2026)
+
+**Fertig:**
+
+- `CorruptedRune` (`src/domain/runes/`, unveränderlich, `create(...)` gibt bei leerer Instanz-ID,
+  leerer Rune oder Stufe unter 1 `null`): Instanz-ID, Rune, Stufe, Zusatzbonus (`bonus_id`, leer bei
+  Überladen, Umformung, „Nichts“) und das gewürfelte Element des Bonus (`bonus_element`, für
+  „Elementgeprägt“; im Spielstand als Name `"fire"`/`"none"`).
+- `CorruptedRunes` (Muster `RelicHoldings`): alle Stücke unter ihrer Instanz-ID
+  (`corrupted-rune-N`) mit Zähler `next_rune_number`; die Daten bleiben gleich, egal ob das Stück im
+  Lager oder in einem Runenplatz liegt, und verschwinden erst mit dem Stück. Steht in der
+  `MetaProgressionState` (`corrupted_runes`, auch in `_copy`), beide Resets leeren sie mit dem
+  Inventar.
+- **Item im Lager:** `CorruptedRuneItemDef` (`src/config/runes/`, erbt von `ItemDef`, nicht
+  stapelbar, ein Feld) je Unterstützungs-Rune und Stufe 1 bis `max_item_level` (4), Item-ID
+  `corrupted_rune_<rune>_<stufe>`, Name aus `RuneConfig.corrupted_item_name_format`
+  („Verderbte Rune: Durchbohren (Stufe 4)“), Bild der Rune (Stufe 4 zeigt das Bild der Stufe 3),
+  Farbe der Rune. `RuneCatalog.get_corrupted_item`/`find_item`/`get_item_shapes`; `GameContent`
+  findet sie über `runes.find_item` (`game_content.gd` 986 → 985 Zeilen). `get_item_ids()` bleibt
+  ohne sie (Debug-Item-Geber, Runenwahl, Bilder-Test zählen nur die Stapel).
+- `SocketedRune.instance_id` (leer = gewöhnliche Rune), `is_corrupted()`, `get_item_id()`;
+  `StaffRuneSet` schreibt und verlangt `instance_id` je Platz. `LoadoutRune.corrupted` trägt das
+  Stück samt Bonus; `StaffLoadout.build`/`from_active_grid` bekommen `CorruptedRunes` als letzten,
+  freiwilligen Parameter (GameState und Runen-Fenster geben sie mit). Die Stufe eines Stücks läuft
+  durch dieselbe Herleitung (Stufe 4 im Lehrmeister-Stab wirkt als 5, Test).
+- **Einsetzen, Herausnehmen, Tauschen:** `RuneSocketing.plan_insert_corrupted` und
+  `plan_swap_corrupted` (gemeinsame Prüfung der Plätze in `_plan_support`); `plan_remove` legt ein
+  Stück mit seiner Instanz-ID ins Lager (`add_equipment_to_storage`), sonst wie bisher den Stapel.
+  Dieselben Fehlercodes; verderbte und gewöhnliche Runen derselben Art zählen zusammen
+  (`RUNE_DUPLICATE_SUPPORT`, im Stab der Resonanz zwei Exemplare erlaubt). `GameState`:
+  `get_corrupted_runes`, `check_insert_corrupted_rune`/`insert_corrupted_rune`,
+  `swap_corrupted_rune`; `remove_rune` unverändert.
+- **Zerlegen verderbter Runen:** `RuneDismantle.plan_dismantle_corrupted` (Stück aus dem Besitz,
+  dieselbe Mindeststufe 3, dieselben Codes), der Plan trägt `corrupted_runes_after`;
+  `GameState.check_corrupted_rune_dismantle`/`dismantle_corrupted_rune`.
+- **Zerstören:** `ItemDestruction` lässt ein Stück immer zu, `GameState.destroy_item` vergisst seine
+  Daten.
+- **Spielstand Schema 28:** `meta_progression.corrupted_runes` (`{"runes": {…}, "next_rune_number"}`)
+  und `instance_id` in jedem Runenplatz. Migration 27 → 28: leerer Block, jeder Platz bekommt
+  `instance_id: ""`; idempotent, sonst ändert sich nichts. Leser: `SAVE_INVALID_CORRUPTED_RUNES`
+  (Form) bzw. `SAVE_INVALID_STAFF_RUNES` (Platz ohne Text-ID). Prüfung gegen den Inhalt
+  (`SaveContentCheck._check_corrupted_runes`, `SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE`): jedes Stück im
+  Container und jede verderbte Rune im Platz hat Daten mit derselben Rune und Stufe, kein Stück liegt
+  an zwei Stellen, die Nummer ist vergeben.
+- **Aufräumen beim Laden (`StaffRuneCleanup`):** gesteckte Runen gelten als bekannt, wenn es ihr Item
+  gibt – gewöhnliche bis `max_level` (3), verderbte bis `max_item_level` (4). Ein Stück aus einem
+  verschwundenen Stab kommt mit seiner Instanz-ID ins Lager; Daten ohne Stück (nirgends im Besitz,
+  in keinem Platz) werden entfernt, der Zähler bleibt. `RuneContentCheck`: Referenzfiguren dürfen
+  Runen bis `max_item_level` tragen.
+- `dungeon_world.gd` (958) und `boss_arena.gd` (959) unverändert; keine Szene, keine `.tres`
+  geändert (der Name des Items steht als Standardwert im Skript wie die übrigen Namensformate).
+- Tests: `test_corrupted_runes.gd` (7: Daten, ungültige Werte, Zähler, Entfernen, JSON-Rundweg,
+  kaputte Dokumente), `test_corrupted_rune_items.gd` (9: Items je Rune und Stufe 1–4, Name, Bild auch
+  auf Stufe 4, ein Feld/nicht stapelbar, Inhalt und Formen, `get_item_ids` ohne sie, Lager ja/aktives
+  Raster nein, Namensformat, Referenzfigur bis Stufe 4), `test_corrupted_rune_socketing.gd` (8:
+  Einsetzen mit Instanz-ID, Herausnehmen mit derselben ID, kein Platz, Tausch in beide Richtungen,
+  unbekanntes Stück/Fertigkeits-Platz/unbekannter Stab, Resonanz, Aufbau mit Stück und Lehrmeister,
+  **Stabwechsel**: das Stück bleibt in seinem Stab, der andere Stab hat es nicht),
+  `test_save_corrupted_runes.gd` (15: Schema 28, **alter Spielstand der Version 27 lädt unverändert**
+  (Rundweg über JSON, idempotent), Rundweg mit Stück im Lager und im Stab, Leser- und Inhaltsfehler,
+  Stück aus verschwundenem Stab mit und ohne Platz, Daten ohne Stück, `_copy` behält die Stücke,
+  Resets), `test_game_state_corrupted_runes.gd` (6: Einsetzen/Herausnehmen speichert, Tauschen,
+  Zerlegen, zu niedrige Stufe, Zerlegen nur aus dem Besitz, Zerstören). Angepasst: Spielstand-Tests
+  mit Schema 27 bzw. handgebauten Meta-Blöcken (`test_save_data`, `test_staff_starter`,
+  `test_save_meta_progression`, `test_save_loot_pity`, `test_save_first_iron`) und das Dokument in
+  `test_rune_socketing`.
+- Nachtrag nach `check.ps1`: je ein Test für ein Stück im Erzbeutel (Einsetzen aus der Tasche mit
+  derselben ID; Speichern und Laden); nur `test_corrupted_rune_socketing` (9/9) und
+  `test_save_corrupted_runes` (16/16) einzeln gelaufen, gdformat/gdlint sauber.
+- Tests vor dem Code geschrieben; einen eigenen roten Lauf vorher gab es nicht (die fehlenden Klassen
+  hätten nur Parse-Fehler gebracht). Volle Testsuite (`tools/check.ps1`): 10303 Tests, 10297 grün,
+  4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`, Werte unverändert 1378/1490 und
+  0,171); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `CorruptedRunes` statt eines Feldes direkt im `SaveData`: steht wie die Relikte in der
+  Meta-Progression (`SaveData` ist an der gdlint-Grenze), Schlüssel `meta_progression.corrupted_runes`.
+- `SocketedRune` behält neben `instance_id` auch Rune und Stufe (Kopie der Daten des Stücks): So
+  bleiben Herleitung der Stufe, Kopien-Zählung (Resonanz) und alle Leser ohne Nachschlagen gleich;
+  `SaveContentCheck` prüft, dass beides zusammenpasst.
+- Der Bonus-Teil des Namens („… – <Bonus>“) und der eigene Rahmen kommen mit den Boni (Etappe 6/7)
+  bzw. dem Fenster (Etappe 9); heute heißt ein Stück „Verderbte Rune: <Name> (Stufe X)“.
+- `RUNE_MERGE_CORRUPTED`/`RUNE_ALREADY_CORRUPTED` bleiben in Etappe 6. Verschmelzen kann ein Stück
+  schon heute nicht (es ist kein Stapel, `RUNE_MERGE_NOT_POSSIBLE`).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Wo ein Stück liegen darf:** Kategorie Material wie die Runen-Stapel – Lager und Taschen, die
+  Material annehmen (Erzbeutel, Lederrucksack; Test mit dem Erzbeutel), nie das aktive Raster und
+  keine Stationsfächer (die nehmen nur bestimmte Items). Neue Stücke und herausgenommene kommen immer ins Lager
+  (nicht in Taschen), wie Relikte.
+- **Zerlegen eines verderbten Stücks** folgt derselben Regel wie ein Stapel: ab Stufe 3, gibt 1
+  Schwarzglut. Ein Stück der Stufe 1 oder 2 lässt sich stattdessen **zerstören** (`ItemDestruction`
+  lässt Stücke immer zu), damit es nicht ewig im Lager liegt.
+- **Verkaufen** lässt sich ein Stück nicht (`ItemSale` nimmt nur Ausrüstung; unverändert gelassen) –
+  ein verderbtes Stück wäre für den Händlerpreis zu schade.
+- **Ein Stück aus einem verschwundenen Stab ohne Platz im Lager geht verloren** (wie gewöhnliche
+  Runen bisher), mit seinen Daten; das passiert nur, wenn sich der Inhalt ändert.
+- **Daten ohne Stück** lehnt das Laden nicht ab, sondern räumt sie still auf: Eine Lücke in der
+  Buchhaltung soll nie einen Spielstand unladbar machen. Ein Stück **ohne** Daten (nur durch
+  Bearbeiten der Datei möglich) lehnt das Laden ab.
+
+**Erwartete Simulationswerte:** unverändert (Referenzfiguren und Simulationen kennen keine verderbten
+Runen; `StaffLoadout.build` ohne `CorruptedRunes` rechnet wie vorher).
+
+**Prüfpunkte im Spiel:**
+
+- **Im Spiel ist nichts Neues zu sehen:** Verderbte Runen entstehen erst mit dem Verderben (Etappe 6),
+  ihr Fenster und Rahmen kommen in Etappe 9, ein Dev-Knopf in Etappe 10.
+- **Spielstand:** Das Spiel mit dem vorhandenen Spielstand starten. Es lädt ohne Fehler (Schema 27 →
+  28), alle Stäbe tragen ihre Runen wie vorher, Runen einsetzen/herausnehmen/tauschen im
+  Runen-Fenster geht wie bisher, Speichern und neu Laden ebenso.
+
+**Risiken für die nächsten Etappen:**
+
+- Noch erzeugt kein Code ein Stück (die Tests bauen sie von Hand); das Ablegen eines neuen Stücks im
+  Lager (`next_instance_id` + `add_equipment_to_storage` + `with_new_rune`) gehört zu Etappe 6.
+- `bonus_id` wird beim Laden noch nicht gegen einen Katalog geprüft (es gibt noch keine Boni).
+
+- Die Runenwahl (`rune_picker.gd`, `_find_current_rune`) und das Runen-Fenster (`rune_panel.gd`,
+  Plätze) suchen das Item einer gesteckten Rune noch über `RuneItemDef.support_item_id`: Ein Stück
+  der Stufe 4 hätte dort kein Item (leerer Platz bzw. Fehler im Tooltip), eines der Stufe 1–3 zeigt
+  das Bild des Stapels. Das Fenster sieht verderbte Runen im Lager auch noch nicht. Spätestens mit dem
+  Überladen (Etappe 6) bzw. dem Fenster (Etappe 9) auf `SocketedRune.get_item_id()` und
+  `RuneCatalog.find_item` umstellen.
+
+### Etappe 6: Verderben – RuneCorruption, fünf Ausgänge, Fehlercodes; Boni noch ohne Wirkung (04.12.2026)
+
+**Fertig:**
+
+- **`RuneCorruptionConfig`** (`src/config/runes/corruption/`, `.tres` dort, am Katalog als
+  `RuneCatalog.corruption`): Kosten 1 Schwarzglut (`black_ember_cost`), Gewichte der fünf Ausgänge
+  (Zusatzbonus 40, Überladen 15, Umformung 10, Nichts 25, Zerbricht 10), Anteile der Bonus-Gruppen
+  (gewöhnlich 60, zweischneidig 40, innerhalb der Gruppe gleich wahrscheinlich), die Liste der Boni,
+  `bonus_name_format` („{name} – {bonus}“) und `bonus_line_format` („Zusatzbonus: {bonus}“).
+  `validate(catalog)`: Kosten ≥ 1, Gewichte ≥ 0 und mindestens eines > 0, Umformung braucht zwei
+  Unterstützungs-Runen, Zusatzbonus braucht einen würfelbaren Bonus, keine doppelte Kennung,
+  Platzhalter.
+- **`CorruptionBonusDef`** (Basis der späteren Unterklassen): Kennung, Name, Beschreibung,
+  Akzentfarbe (Regel 14, je Bonus eine eigene), `is_double_edged`, `rolled_elements` (nur
+  „Elementgeprägt“: Feuer, Frost, Blitz). Alle 15 Boni des PRD (9 gewöhnliche, 6 zweischneidige)
+  stehen mit Kennung, Name, Text und Farbe in der `.tres`, **ohne Wirkung**.
+- **`RuneCorruption`** (Domain, Regel 5): `check_corrupt` (ohne Zufall, für das Fenster in Etappe 9),
+  `roll` (Ausgang, beim Zusatzbonus Bonus und Element, bei der Umformung die neue Rune) und
+  `plan_corrupt` (Prüfung, Wurf, Besitz danach; `RuneCorruptionPlan` mit `RuneCorruptionRoll`).
+  Überladen hebt die Stufe um 1 bis `max_item_level` (3 → 4), Umformung wählt gleich wahrscheinlich
+  unter den übrigen Unterstützungs-Runen derselben Stufe, „Nichts“ gibt ein Stück ohne Bonus,
+  „Zerbricht“ nimmt Rune und Schwarzglut ohne Stück. Jedes Stück kommt unter
+  `CorruptedRunes.next_instance_id()` ins Lager.
+- **Fehlercodes:** `RUNE_ALREADY_CORRUPTED` (eine verderbte Rune als Eingang),
+  `RUNE_CORRUPT_NOT_SUPPORT` (Fertigkeits-Rune, kein Runen-Item), `RUNE_NOT_OWNED` (vorhandener
+  Code), `RUNE_CORRUPT_NO_CURRENCY`, `RUNE_CORRUPT_NO_SPACE`; `RUNE_MERGE_CORRUPTED` als erste
+  Prüfung in `RuneMerge.plan_merge`. Bei jedem Fehlschlag wird nicht gewürfelt (Test: Zustand des
+  Zufallsgenerators unverändert).
+- **`GameState`:** `corruption_rng` (wie `relic_rng`), `check_rune_corruption`, `corrupt_rune`
+  (übernimmt Besitz und verderbte Runen, speichert einmal).
+- **Laden:** `SaveContentCheck` prüft je Stück, dass der Bonus in der Liste steht und das Element
+  dazu passt (ohne Bonus kein Element); sonst `SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS` (neu).
+- **Name mit Bonus:** `RuneTexts.describe_corrupted_name` („Verderbte Rune: Durchbohren (Stufe 4) –
+  Entfesselt“), `find_bonus`, `build_corrupted_item_lines` (wozu sie passt, Wirkung auf ihrer
+  Stufe).
+- **Runen-Fenster (Übergabe aus Etappe 5):** `RunePicker` listet hinter den Stapeln jede verderbte
+  Rune als eigene Zeile (Name mit Bonus, Wirkung ihrer Stufe, kein Verschmelzen, nicht im Platz der
+  Fertigkeits-Rune); ein Klick setzt genau dieses Stück ein (`swap_corrupted_rune`). Platz und
+  „Rune im Platz“ suchen das Item über `SocketedRune.get_item_id()`/`RuneCatalog.find_item`; ein
+  Stück der Stufe 4 zeigt Bild (das der Stufe 3) und Tooltip. `RuneIcon`, `RuneSlotButton`,
+  `RuneListRow` nehmen jedes `ItemDef` (Stapel oder Stück). Im Lager zeigt der Infokasten eines
+  Stücks „Zusatzbonus: …“ in der Akzentfarbe des Bonus und die Wirkung seiner Stufe
+  (`ItemGridBoard._set_corrupted_rune`, 962 → 980 Zeilen).
+- `dungeon_world.gd` (958) und `boss_arena.gd` (959) unverändert, `game_content.gd` unverändert
+  (985); kein Spielstand-Feld (die Art des Ausgangs trägt nur der Plan).
+- Tests: `test_rune_corruption_config.gd` (9: `.tres` gültig und am Katalog, Startwerte, 9 + 6 Boni
+  in der Reihenfolge des PRD, eigene Farben, nur Elementgeprägt würfelt ein Element, ungültige Werte,
+  alle Gewichte 0, Zusatzbonus ohne würfelbaren Bonus, Katalog ohne Config),
+  `test_rune_corruption.gd` (14: je Ausgang mit festem Seed – die Config lässt nur ihn zu –,
+  Umformung über 40 Seeds, **Verteilung über 10 000 Würfe** je Ausgang ±1,5 Prozentpunkte und Anteil
+  zweischneidig ±2,5 Prozentpunkte, jeder Bonus kommt vor, alle drei Elemente, jeder Fehlercode,
+  kein Platz bei „Nichts“ und „Zerbricht“, die letzte Rune eines Stapels macht Platz,
+  `RUNE_MERGE_CORRUPTED`), `test_game_state_rune_corruption.gd` (5: jeder Ausgang über den
+  `GameState` mit Speichern, Prüfung beim Laden und JSON-Rundweg; überladenes Stück der Stufe 4 lässt
+  sich einsetzen und wirkt als 4; ohne Schwarzglut keine Änderung; die Prüfung würfelt nicht),
+  `test_save_corrupted_runes.gd` (+1: unbekannter Bonus, fehlendes/überzähliges/falsches Element),
+  `test_rune_texts.gd` (+1: Name mit und ohne Bonus, Zeilen), `test_rune_picker.gd` (+1: Zeile des
+  Stücks, Einsetzen mit derselben Instanz-ID, Tooltip und Name im Platz, nicht im Fertigkeits-Platz),
+  `test_item_grid_board_corrupted_runes.gd` (2: Bonus-Zeile in der Farbe, ohne Bonus keine).
+  Angepasst: `test_save_corrupted_runes.gd` nutzt statt der erfundenen Kennung `imbued` den echten
+  Bonus `element_imprint`. `SaveFixture.with_corrupted_piece` als gemeinsame Hilfe.
+- Reihenfolge ehrlich: Config, Domain, `GameState` und Fenster entstanden jeweils kurz vor ihren
+  Tests, nicht nach einem roten Lauf. Nachgeholt: Ohne die Prüfung `RUNE_MERGE_CORRUPTED` in
+  `RuneMerge` wird `test_rune_corruption.gd` rot (1 von 14), mit ihr grün. Volle Testsuite (`tools/check.ps1`): 10338 Tests, 10332 grün,
+  4 Risky/Pending, 2 rot (die bekannten in `test_reference_builds.gd`, Werte unverändert 1378/1490
+  und 0,171); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `RuneCorruption.Result` statt eines Ausgangs im Spielstand: Der Ausgang steht nur im Plan; das
+  Stück selbst trägt Rune, Stufe und Bonus (Etappe 5), mehr braucht es nicht.
+- „Rune nicht im Besitz“ meldet den vorhandenen Code `RUNE_NOT_OWNED` statt eines neuen.
+- Die Beschreibungen der Boni stehen noch mit festen Zahlen (aus der PRD-Tabelle) in der `.tres`;
+  Etappe 7/8 ersetzt sie durch Platzhalter aus den Werten der Unterklassen.
+- Juwelier-EP gibt das Verderben nicht (das PRD nennt keine).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Platz vor dem Wurf:** Ohne freies Feld im Lager für das Stück lehnt das Verderben ab
+  (`RUNE_CORRUPT_NO_SPACE`), auch wenn der Wurf „Zerbricht“ ergeben hätte. So hängt die Antwort nie
+  vom Zufall ab, und es wird nichts verbraucht. Das Stück kommt immer ins Lager (nicht in Taschen),
+  wie herausgenommene Stücke.
+- **Elementgeprägt würfelt aus allen drei Elementen** (Feuer, Frost, Blitz, gleich wahrscheinlich):
+  Beim Verderben ist der Zauber noch unbekannt (die Rune liegt im Lager). Was passiert, wenn das
+  Element gleich dem des Zaubers ist, entscheidet Etappe 7 (Vorschlag: dann wirken die 20 % als
+  Schaden desselben Elements ohne zweiten Zustand).
+- **Unbekannter Bonus beim Laden lehnt den Spielstand ab** (wie ein unbekanntes Relikt), statt ihn
+  still zu entfernen. Folge: Eine Bonus-Kennung darf nie umbenannt oder gelöscht werden ohne
+  Spielstand-Migration (steht am Feld `CorruptionBonusDef.id`).
+- **Umformung** kann jede andere Unterstützungs-Rune ergeben, auch eine, die zur Fertigkeit des
+  Stabs nicht passt (der Stab ist beim Verderben unbekannt).
+- **Akzentfarben der 15 Boni** (Regel 14, Kontrastregel aus `ui-ux-pro-max`): z. B. Entfesselt
+  Orange, Gnadenstoß Rot, Blutquell Rosa, Aderlass Magenta (bewusst nicht Dunkelrot wie die
+  Schwarzglut), Elementgeprägt Türkis, Goldader Gold, Instabil Violett, Leitrune Grün. Jede hat
+  mindestens 4,5 : 1 zum Hintergrund des Infokastens (kleinster Wert rund 6 : 1) und liegt deutlich
+  von den anderen weg (Test wie bei den Rahmen-Typen).
+- Ein Stück in einer Tasche (Erzbeutel) erscheint ebenfalls in „Rune wählen“:
+  `ItemHoldings.get_all_entries()` liest aktives Raster, Lager und alle Taschen (im Code geprüft,
+  kein eigener Fenster-Test).
+
+**Erwartete Simulationswerte:** unverändert (Boni ohne Wirkung; Referenzfiguren und Simulationen
+kennen keine verderbten Runen).
+
+**Prüfpunkte im Spiel:**
+
+- **Verderben selbst ist im Spiel noch nicht auslösbar:** Das Fenster „Verderben“ beim Juwelier kommt
+  in Etappe 9, der Dev-Knopf in Etappe 10. Deshalb **keine CHANGELOG-Zeile**.
+- Mit dem vorhandenen Spielstand: Spiel startet, Runen-Fenster („Rune wählen“) zeigt die Stapel wie
+  bisher, Einsetzen, Tauschen, Herausnehmen und Verschmelzen gehen wie vorher.
+
+**Risiken für die nächsten Etappen:**
+
+- `item_grid_board.gd` hat jetzt 980/1000 Zeilen; der Rahmen der verderbten Runen (Etappe 9) gehört
+  in `GridItemView` bzw. eine eigene Hilfsklasse.
+- Die Boni haben noch die Basisklasse; Etappe 7/8 tauscht in der `.tres` das Skript je Bonus gegen
+  die Unterklasse (Kennungen bleiben gleich, sonst lehnt das Laden Stücke ab).
+- Der Stufen-Tooltip im Runen-Fenster rechnet weiter mit `StaffLoadout.get_effective_level` (nur
+  Lehrmeister); die Zuschläge der zweischneidigen Boni (Etappe 8) müssen dort die Herleitung aus
+  `LoadoutRune.level_derivation` zeigen.
+
+### Etappe 7: Die neun gewöhnlichen Zusatzboni und die Gold-Kugeln, im Dungeon und in der Arena (04.12.2026)
+
+**Fertig:**
+
+- **Unterklassen je Bonus** (`src/config/runes/corruption/`): `UnleashedBonusDef` (Entfesselt),
+  `ElementImprintBonusDef` (20 %), `AfterburnerBonusDef` (+50 % Dauer), `CoupDeGraceBonusDef`
+  (Schwelle 10 %, gegen Bosse +30 %), `FirstStrikeBonusDef` (+40 %), `BigGameHunterBonusDef`
+  (+25 % / −15 %), `ShieldSparkBonusDef` (2 % der Barriere, 5 je Sekunde), `BloodSpringBonusDef`
+  (1 % Leben, 5 je Sekunde), `GoldVeinBonusDef` (5 %). Jede mit eigener `@export_group`,
+  `##`-Kommentaren und `validate()`. In der `.tres` ist nur das Skript getauscht, **Kennungen
+  unverändert**; die Beschreibungen nehmen ihre Zahlen über Platzhalter (`describe()`,
+  `get_placeholder_values()`), `validate()` meldet fehlende oder unbekannte Platzhalter.
+- **Weg in den Zauber:** `StaffLoadout` setzt `LoadoutRune.bonus` und hängt je wirkender Rune mit
+  Bonus einen `CorruptionBonusEffect` an die Effekte (nach den Preisen). Er trägt den Bonus in
+  `AbilityEffectTally.corruption_shape` (`CorruptionShape`, Domain) ein; daraus lesen
+  `EffectiveAbilityStats.corruption_shape` (Dungeon) und `BossFireballBoost.corruption_shape`
+  (Arena). Treffer tragen die Form als `AbilityHit.corruption` (Sofort-Zauber, Feuerball-Salve,
+  Flug, Splitter), so wie `status_power_bonus`.
+- **Dungeon** (`DungeonHitApplier`, 228 Zeilen): Erstschlag, Großwildjäger und Elementgeprägt
+  (eigenes Element) als Faktor vor Mantel und Element; Gnadenstoß nach dem Treffer; Nachbrenner über
+  `StatusParams.extend_duration` (Brand, Schock, Einfrieren); Elementgeprägt mit fremdem Element als
+  eigener Treffer dieses Elements (legt seinen Zustand auf, dieselbe Quelle, derselbe
+  Lebensraub-Anteil); Schildfunke und Blutquell über `CorruptionRewards` (gleitendes Fenster
+  1000 ms) beim Kill, ausgezahlt mit dem Lebensraub; Goldader merkt jeden Krit für die Beute vor.
+- **Gold-Kugeln:** `GoldOrbLootConfig` (erbt `ExpOrbLootConfig`; 3 Gold, +1 je Dungeon-Stufe über 1,
+  Bild `gold_coin.png`, höchstens 30 sichtbar) an der `RuneCorruptionConfig` (`gold_orb`).
+  `DungeonRun.queue_gold_roll`/`take_gold_rolls`/`add_orb_gold`, `DungeonRunResult.orb_gold`;
+  `DungeonRunLoot` würfelt mit eigenem Zufall (Seed + 9), lässt die Kugel als `ExpOrbField` mit
+  eigener Ansicht „GoldOrbs“ fallen, ein Magnet zieht sie mit. Am Ende bucht `DungeonRunBooking`
+  Truhen-Gold und Kugel-Gold zusammen (`run_gold`).
+- **Arena** (`BossArenaConditions`): Faktor der Boni in `boost_hit` (nicht bei Kunstwerken),
+  Nachbrenner und fremde Prägung in `register_hit` (neuer Parameter `vitals`; `boss_arena.gd` gibt
+  `_vitals` mit, Zeilenzahl gleich), Schildfunke und Blutquell bei jedem Krit, Heilung mit dem
+  Heilfaktor des Bosses und seiner Stufe. Spröde (Frost) hält mit Nachbrenner länger, die Anzeige
+  bleibt voll (`BossFrostGauge._brittle_full_ms`).
+- **Entfesselt:** `AbilityUpgradeEffect.without_price()` (Basis: sich selbst) gibt eine Kopie ohne
+  Abzug; überschrieben in `CombinedUpgradeEffect` (Preis-Teile fallen weg, z. B. Radius der
+  Sammellinse) und in Zielsuche, Abprall, Sprungwachstum, Tempo-Schaden, Nur-Krit und
+  Leben-Schaden. Schadens- und Abklingzeit-Preis der Rune entfallen. Die `.tres` wird nie verändert
+  (Test).
+- `dungeon_world.gd` (958), `boss_arena.gd` (959), `game_content.gd` (985) unverändert lang; kein
+  Spielstand-Feld. Neue Trefferquelle `dungeon_hit_applier.gd` steht in `HIT_SOURCES`.
+- Tests: `test_corruption_common_bonuses.gd` (6: Klassen und Kennungen, Startwerte, Texte aus den
+  Feldern, ungültige Werte, Gold-Kugel), `test_corruption_bonus_loadout.gd` (11: Bonus nur bei
+  wirkender Rune, zwei Prägungen, Entfesselt für Schaden, Radius, Tempo, Abklingzeit, Katalog
+  unverändert, Arena liest dieselben Effekte, Obergrenze je Sekunde, Schildfunke ohne Barriere),
+  `test_dungeon_hit_applier_corruption.gd` (12: je Bonus im Dungeon, Brand-Takte ohne Boni),
+  `test_boss_arena_conditions_corruption.gd` (10: je Bonus in der Arena, Kunstwerke ohne Boni,
+  Goldader wirkungslos), `test_dungeon_world_gold_orbs.gd` (3: Kugel fällt, wird eingesammelt und
+  gebucht; ohne Glück keine; liegen gelassen verfällt). Angepasst: `register_hit` in
+  `test_boss_arena_conditions.gd`/`test_boss_arena_highlights.gd` mit `DamageRoll`.
+- Reihenfolge ehrlich: Die Umsetzung entstand vor den Tests (Kontextwechsel mitten in der Etappe).
+  Nachgeholt: Gibt der Bonus-Faktor in `DungeonHitApplier` und `BossArenaConditions` immer 1 zurück,
+  werden 3 von 12 bzw. 4 von 10 Tests rot; zurückgesetzt grün. Nachtrag: `test_corruption_hit_propagation.gd` (5: der Weg
+  vom Effekt bis zum Treffer für Salve, Explosion, Splitter, Kettenblitz und Pulsschlag; ohne die
+  Zeile in `InstantStartSpell._attribute` 2 von 5 rot). Volle Testsuite (`tools/check.ps1`):
+  10385 Tests, 10379 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- Gnadenstoß gegen Bosse gibt es im Dungeon nicht (dort gibt es keine Bosse); Elite und
+  Schatz-Goblin sterben wie normale Gegner sofort, auch an Schilden vorbei.
+- Elementgeprägt mit demselben Element wie der Zauber: +20 % Schaden dieses Elements, kein zweiter
+  Zustand (Vorschlag aus Etappe 6 umgesetzt).
+- In der Arena ist der Anteil von Elementgeprägt Teil des Treffers (eine Zahl), nicht ein zweiter
+  Treffer; der fremde Zustand kommt trotzdem auf das Ziel.
+- Entfesselt erlässt Schaden, Abklingzeit, Radius und Tempo (bei „Alles auf Krit“ auch den Abzug von
+  Treffern ohne Krit). Was eine Rune als Regel hat, bleibt: Kalte Präzision verbietet weiter Krits
+  (`NoCritEffect`), die Rune mit Schaden aus der Regeneration heilt weiter nur halb
+  (`regen_heal_factor`). Die Stärke-Faktoren der Rune bleiben unverändert.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Ein Bonus wirkt nur, wenn seine Rune wirkt (passt zur Fertigkeit, nicht überdeckt).
+- Gleiche Boni zählen zusammen (zwei Erstschläge +80 %), Obergrenzen je Sekunde nehmen den größten
+  Wert; verschiedene Schadens-Boni multiplizieren sich.
+- Im Boss-Kampf zählt jedes Ziel als Boss (Großwildjäger +25 % auch gegen Diener). Erstschlag und
+  Gnadenstoß richten sich nur beim Boss und beim Übungsziel nach dem Leben (bei Dienern ist es
+  unbekannt, dort wirken sie nicht).
+- Brand-Takte lösen keine Boni aus (kein Erstschlag, kein Kill für Schildfunke/Blutquell), der
+  Treffer von Elementgeprägt auch nicht (sonst Kettenreaktion).
+- Gold-Kugeln, die am Ende des Laufs noch liegen, verfallen wie EXP; ein Magnet zieht sie mit.
+  Gold-Kugeln geben keine EXP.
+- Blutquell in der Arena zeigt keine Heilzahl (der Lebensbalken folgt jeden Frame).
+
+**Erwartete Simulationswerte:** unverändert. Referenzfiguren und Simulationen kennen keine verderbten
+Runen; die Boni zählen in der Stärke mit Faktor 1,0 (Budget-Gewicht 0), wie vorgegeben.
+
+**Prüfpunkte im Spiel:**
+
+- **Noch nicht auslösbar:** Verderben kommt mit dem Fenster in Etappe 9, der Dev-Knopf in Etappe 10.
+  Deshalb **keine CHANGELOG-Zeile**. Mit dem vorhandenen Spielstand: Dungeon und Boss-Kampf laufen
+  wie vorher (Schaden, Zustände, Lebensraub, Truhen-Gold am Ende).
+- Sobald Stücke erhältlich sind: Gold-Kugel (Münze) sichtbar und vom Magnet gezogen; Gold im
+  Ergebnis; Schildfunke füllt die Barriere sichtbar; Nachbrenner verlängert die Zustands-Anzeigen;
+  Elementgeprägt zeigt zwei Schadenszahlen im Dungeon.
+
+**Risiken für die nächsten Etappen:**
+
+- Die zweischneidigen Boni (Etappe 8) brauchen den Stufen-Zuschlag in `LoadoutRune`; die neuen
+  Unterklassen haben `add_to` und `removes_rune_price` als Haken, mehr nicht.
+- Das Gold der Kugeln wird gebucht, der Ergebnis-Bildschirm zeigt aber nur das Gold der Truhen
+  (Truhen-Karten). Etappe 9/10 sollte eine Zeile „Gold-Kugeln: n“ ergänzen.
+- Erstschlag und Gnadenstoß messen das Leben am Höchstwert des skalierten Gegners
+  (`get_def().hp`, wie die Kälte). Abspaltungen (`split_spawn`) starten mit weniger Leben und
+  bekommen deshalb nie Erstschlag.
+- Die Stärke (`power_dps_factor`) kennt die Boni nicht; Etappe 10 muss entscheiden, ob sie zählen.
+- `dungeon_hit_applier.gd` wächst mit jeder weiteren Trefferart; Etappe 8 sollte Neues in
+  `CorruptionShape` oder eine eigene Hilfsklasse legen.
+
+### Etappe 8: Die sechs zweischneidigen Zusatzboni – Stufen-Zuschläge, Leitrune, Gefräßig, Einzelgängerin, Aderlass, Instabil, Glaskern (04.12.2026)
+
+**Fertig:**
+
+- **Unterklassen** (`src/config/runes/corruption/`, je eigene `@export_group`, `##`-Kommentare,
+  `validate()`): `BloodlettingBonusDef` (Aderlass: +1 Stufe, 1 % Leben je Wurf),
+  `UnstableBonusDef` (Instabil: 15 % doppelt, 10 % Ausfall, zweite Kopie um 8° gedreht),
+  `GlassCoreBonusDef` (Glaskern: 2 Kopien, +15 % Schaden an der Figur), `LonerBonusDef`
+  (Einzelgängerin: +2 allein, −1 sonst), `GuideRuneBonusDef` (Leitrune: rechter Nachbar +1),
+  `VoraciousBonusDef` (Gefräßig: 2 Kopien, 2 Plätze). In `rune_corruption_config.tres` ist nur das
+  Skript getauscht, **Kennungen unverändert**, Texte mit Platzhaltern aus den Feldern.
+- **Haken an `CorruptionBonusDef`:** `get_own_level_bonus(is_only_rune)`, `get_neighbor_level_bonus()`,
+  `acts_itself()`, `get_copies()`, `get_slot_span()` (Basis: 0/0/ja/1/1).
+- **Stufen-Zuschläge:** `RuneLevelBonus` hat die Quellen `CORRUPTION` (eigener Bonus) und
+  `GUIDE_RUNE` und einen Namen (`source_name`, für die Herleitung); `amount` darf negativ sein.
+  `RuneLevel` deckelt bei 6 und hält mindestens Stufe 1; neu `power_level` (nur Lehrmeister, für die
+  Stärke). `StaffLoadout.derive_slot_levels` rechnet die wirkende Stufe je Platz ohne
+  Fertigkeits-Rune (Aufbau, Runen-Fenster, Infokasten des Stabs), `StaffLoadout.find_bonus` findet den
+  Bonus eines Platzes. `build` nimmt sie; eine Leitrune wirkt nicht (`LoadoutRune.is_guide`,
+  `is_active` falsch, kein Elementwechsel, kein Preis, kein Blutpakt-Preis).
+- **Zwei Kopien (Glaskern, Gefräßig):** `LoadoutRune.copies`; `_collect_effects` hängt Wirkung und
+  Schadens-Preis je Kopie an, Abklingzeit-Preis und Blutpakt-Lebenspreis zählen je Kopie. Neu
+  `AbilityUpgradeEffect.stacks_with_copies()` (Basis ja, `CombinedUpgradeEffect`: alle Teile):
+  Effekte, die mehrfach nicht mehr bringen, sagen nein – dann bleibt es bei einer Kopie, auch beim
+  Preis. Das sind die Runen Zielsuche, Verweilen, Überspannung, Blutmagie, Lebensquell, Sturmschritt,
+  Glutbersten (eine Explosion) und Frost-/Blitzwechsel (es gilt die vordere). Ein Test geht alle
+  Runen auf Stufe 1, 3 und 6 durch: Wo zwei Kopien gelten, ändert die zweite die Summe.
+- **Gefräßig im Stab:** `VoraciousSlots` (Domain) leitet den zweiten Platz aus dem Stück ab (kein
+  Spielstand-Feld). `RuneSocketing`: neu `RUNE_VORACIOUS_NO_SPACE` (rechter Platz fehlt oder ist
+  belegt) und `RUNE_SLOT_BLOCKED` (Platz gehört zur gefräßigen Rune links); `plan_insert`/`plan_swap`
+  bekommen `CorruptedRunes` als freiwilligen letzten Parameter (`GameState` gibt sie mit).
+  Herausnehmen der gefräßigen Rune gibt beide Plätze frei.
+- **Je Wurf (`CorruptionCast`, Domain):** `pay_life` (Aderlass, über neues
+  `PlayerVitals.pay_life`: nur Leben, nie unter 1, Barriere und ihre Wartezeit unberührt),
+  `roll_copies` (Instabil: 0/1/2, Zufall nur mit dem Bonus aus dem übergebenen RNG),
+  `aim_of_copy` (zweite Kopie gedreht). Dungeon: `DungeonSpellcaster._release`, Arena:
+  `PlayerSpellcaster.launch_at` (alter Inhalt jetzt `_launch_copy`). Glaskern:
+  `PlayerVitals.damage_taken_factor` (in `take_damage`), gesetzt vom Zaubernden.
+- **Zeilen der großen Dateien unverändert:** `dungeon_world.gd` 958 (statt `hp_fraction` gibt die
+  Welt `_vitals` an `_caster.cast`, dafür eine Zeile `_caster.life_paid.connect(player_hp_changed.emit)`,
+  damit die HP-Leiste im HUD den Aderlass zeigt), `boss_arena.gd` 959 (`attach` bekommt `_vitals`),
+  keine neue öffentliche Funktion in `BossArena`.
+- **Runen-Fenster (Übergabe aus Etappe 6):** Der Tooltip eines Platzes zeigt die Herleitung
+  („Stufe 3 + 1 Lehrmeister + 1 Aderlass + 1 Leitrune = Stufe 6“, über 6 der Hinweis „Mehr als Stufe 6
+  gibt es nicht: Sie wirkt als Stufe 6.“), an einer Leitrune „Wirkt selbst nicht: Sie hebt die Rune im
+  Platz rechts daneben.“; der von Gefräßig mitbelegte Platz zeigt die Rune blass mit „Belegt von …
+  (Gefräßig: zwei Plätze)“ und öffnet beim Klick den Platz der gefräßigen Rune. Der Infokasten des
+  Stabs rechnet die Stufen mit allen Zuschlägen und zeigt „◆ belegt (Gefräßig)“. Texte in
+  `RuneUiConfig` (Standardwerte im Skript, wie die übrigen Formate).
+- Tests: `test_corruption_double_edged_bonuses.gd` (6), `test_corruption_rune_levels.gd` (15: Aderlass,
+  **Leitrune hebt nur den rechten Nachbarn**, Leitrune im letzten Platz, Leitrune wechselt kein
+  Element, Einzelgängerin allein/mit anderen/mindestens 1/mit Leitrune, **Rechenbeispiele Stufe 6**
+  (3 + Aderlass + Leitrune + Lehrmeister, 4 + Leitrune + Lehrmeister, Einzelgängerin 3 + 2 +
+  Lehrmeister), **7 wirkt als 6**, Stärke unverändert, doppelte Wirkung und Preis, Zielsuche nur
+  einmal, Herleitung ohne Fertigkeits-Rune, Tooltip-Text, Infokasten), `test_voracious_socketing.gd`
+  (5: **Gefräßig braucht zwei freie Plätze**, letzter Platz, belegter Nachbar, gesperrter Platz für
+  gewöhnliche und verderbte Runen, Herausnehmen gibt frei), `test_corruption_cast.gd` (7),
+  `test_dungeon_world_double_edged_bonuses.gd` (2: Aderlass im echten Lauf samt Signal an das HUD,
+  Glaskern-Faktor), `test_player_spellcaster_corruption.gd` (3: Aderlass und Instabil in der Arena,
+  die Arena gibt ihr Leben an den Zaubernden). Angepasst:
+  `test_dungeon_world_start_spell.gd` (`cast` mit `PlayerVitals`).
+- Reihenfolge: Tests vor dem Code geschrieben; der erste Lauf scheiterte an den fehlenden Klassen
+  (Parse-Fehler), daher als roter Nachweis eine Gegenprobe: Leitrune ohne Zuschlag und Instabil ohne
+  Wurf machen 9 von 58 Tests in `tests/domain/runes` (Auswahl „corruption“) rot, zurückgesetzt grün;
+  ohne die Zeile `life_paid.connect` in der Welt wird der HUD-Test rot.
+- Nachtrag nach `check.ps1`: Test über alle Runen (zwei Kopien ändern wirklich etwas) fand Glutbersten
+  und die Wechsel-Runen; beide sagen jetzt `stacks_with_copies() = false`. Danach nur einzeln
+  gelaufen: `tests/domain/runes` Auswahl „corruption“ (59/59), `test_dungeon_world_double_edged_bonuses`
+  (2/2), `test_player_spellcaster_corruption` (3/3), Patchnotes-Tests (17/17); gdformat/gdlint sauber.
+- **Ergebnis-Bildschirm (Übergabe aus Etappe 7, eigene Commits für Szene und Logik):** neue Zeile
+  „Gold-Kugeln: +42 Gold“ (`DungeonUiConfig.result_orb_gold_format`, Label `OrbGoldLabel` unter der
+  Goblin-Zeile, Akzentfarbe), nur wenn Kugel-Gold eingesammelt wurde; Test
+  `test_dungeon_result_orb_gold.gd` (2, ohne eigenen roten Lauf).
+- Volle Testsuite (`tools/check.ps1`): 10424 Tests, 10418 grün, 4 Risky/Pending, 2 rot (die bekannten in
+  `test_reference_builds.gd`, Werte unverändert 1378/1490 und 0,171); gdformat und gdlint sauber (der
+  erste Lauf brach an gdlint ab: Zeilenlängen und mehr als 20 öffentliche Funktionen in
+  `test_player_spellcaster.gd` – die Arena-Tests stehen deshalb in
+  `test_player_spellcaster_corruption.gd`).
+
+**Bewusst anders als im PRD:**
+
+- **Instabil, zweite Kopie:** um 8° gedreht (`double_angle_deg`), sonst lägen beide Feuerbälle genau
+  übereinander und der Doppelwurf wäre unsichtbar. Beim Kettenblitz zielt sie im Boss-Kampf ebenfalls
+  leicht gedreht, im Dungeon springt sie vom selben Ziel aus; der Puls pulst zweimal.
+- **Glaskern wirkt in `PlayerVitals.take_damage`:** auf jeden Schaden an der Figur, auch auf Boss-
+  Mechaniken mit Anteil des Lebens; tödliche Treffer bleiben tödlich. Die Schadenszahl im Dungeon
+  zeigt weiter den Treffer **vor** dem Glaskern-Zuschlag.
+- Die Simulationen (Dungeon, Boss-Kampf) kennen die Wurf-Boni nicht (Referenzfiguren tragen keine
+  verderbten Runen); Stufen und Kopien laufen über denselben `StaffLoadout` wie im Spiel.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Wer zahlt bei Instabil?** Aderlass kostet je Wurf einmal – auch, wenn Instabil ihn ausfallen lässt,
+  und nur einmal, wenn er doppelt kommt. Ein ausgefallener Wurf verbraucht die Abklingzeit (die
+  Animation läuft, es kommt nichts). Zwei Instabil-Runen addieren ihre Chancen.
+- **Ein doppelter Wurf zählt als ein Wurf** (eine Abklingzeit, ein Blinkfeuer-Schuss); seine Kopie
+  bringt die ganze Salve des Stabs (Schussrhythmus) noch einmal mit.
+- **Aderlass** hält das Leben bei mindestens 1 (bei weniger als 1 Leben kostet er nichts), löst keine
+  Treffer-Folgen aus (Hitzestau, Letzter Funke, Rachefeuer, Wartezeit der Barriere) und zeigt keine
+  Schadenszahl.
+- **Leitrune** wirkt auch, wenn ihre eigene Rune nicht zum Zauber passt (sie wirkt ja selbst nicht);
+  eine Leitrune hebt auch eine Leitrune rechts daneben (die dann trotzdem nichts tut), es gibt keine
+  Kette. Eine Wechsel-Rune als Leitrune wechselt kein Element.
+- **Einzelgängerin:** „im Stab“ heißt in den Plätzen, die der Stab hat; Gefräßig zählt als eine Rune.
+- **Glaskern/Gefräßig bei Runen, die nicht doppelt zählen** (Zielsuche, Verweilen, Überspannung,
+  Blutmagie, Lebensquell, Sturmschritt, Glutbersten, Frost-/Blitzwechsel): eine Kopie, also auch nur ein Preis – sonst zahlte der
+  Spieler doppelt für nichts. Bei Gefräßig bleibt dann nur der Nachteil, zwei Plätze zu belegen.
+- **Blutpakt** nimmt seinen Lebenspreis je Kopie (Gefräßig/Glaskern zählen zweimal), eine Leitrune
+  kostet nichts.
+- **Spielerstärke:** Zuschläge aus Boni und Leitrune zählen nicht (`RuneLevel.power_level` nur mit
+  Lehrmeister), doppelte Kopien auch nicht (Faktor einmal). Die Zeile „Schaden pro Sekunde“ im
+  Runen-Fenster rechnet dagegen mit der wirkenden Stufe samt Zuschlägen.
+- Ein Stab, der durch Bearbeiten der Datei eine Rune im von Gefräßig belegten Platz hat, wird nicht
+  abgelehnt; dann wirken beide.
+
+**Erwartete Simulationswerte:** unverändert (Referenzfiguren tragen keine verderbten Runen; die
+Stärke einer Rune rechnet wie vorher mit Item-Stufe + Lehrmeister).
+
+**Prüfpunkte im Spiel:**
+
+- **Die Boni sind noch nicht erhältlich** (Verderben im Fenster: Etappe 9, Dev-Knopf: Etappe 10).
+  Sichtbar ist jetzt nur: Im **Runen-Fenster** zeigt der Tooltip eines Platzes im **Kupferstab des
+  Lehrmeisters** zusätzlich „Stufe 3 + 1 Lehrmeister = Stufe 4“ (bzw. „Stufe 1 + 1 Lehrmeister =
+  Stufe 2“). Im Infokasten des Stabs im Lager unverändert „Stufe 3, wirkt als Stufe 4“.
+- Mit dem vorhandenen Spielstand: Runen einsetzen, tauschen, herausnehmen wie bisher; Dungeon und
+  Boss-Kampf wie vorher (Leben, Schaden, Abklingzeit).
+- Sobald Stücke erhältlich sind: Aderlass – die HP sinken bei jedem Wurf um 1 %, nie unter 1;
+  Instabil – etwa jeder siebte Wurf schießt zwei leicht gefächerte Feuerbälle, etwa jeder zehnte gar
+  keinen; Glaskern – Treffer kosten sichtbar mehr Leben; Gefräßig – belegt zwei Plätze (der zweite
+  blass mit Hinweis); Leitrune – der Tooltip der Rune rechts nennt „+ 1 Leitrune“.
+
+**Risiken für die nächsten Etappen:**
+
+- Glaskern in der Arena ist nur über die Domain (`PlayerVitals`) und die Übergabe des Lebens an den
+  Zaubernden getestet (`attach`), nicht über einen ganzen Kampf mit Stück im Stab.
+- Das Runen-Fenster (gesperrter Platz, Klick auf den Platz der gefräßigen Rune, Text der Leitrune)
+  hat keinen eigenen Fenster-Test; ein misslungenes Einsetzen meldet „Rune wählen“ wie jeden anderen
+  Fehlercode (im Code geprüft, nicht im Spiel).
+- Etappe 9 (Fenster/Rahmen): Ein ausgefallener Instabil-Wurf hat noch kein eigenes Zeichen (kein
+  „Verpuffen“); die Animation läuft, es kommt nichts. Ein kleiner Effekt würde helfen.
+- Etappe 10 (Regeln-Fenster): Die sechs Boni, Herleitung und „Gefräßig belegt zwei Plätze“ erklären;
+  die Schadenszahl unter Glaskern zeigt den Wert vor dem Zuschlag.
+- `staff_loadout.gd` wächst (rund 300 Zeilen), `rune_socketing.gd` rund 320; beide weit unter der Grenze.
+
+### Etappe 9: Juwelier-Fenster „Schwarzglut“ – Verderben und Zerlegen, Schauspiel je Ausgang, Rahmen der verderbten Runen, Töne, Verpuffen (04.12.2026)
+
+Vorher `ui-ux-pro-max` befragt (Bestätigung vor unumkehrbaren Aktionen mit „Abbrechen“ im Fokus,
+Animation mit Bedeutung und überspringbar, „Animationen reduzieren“ beachten, Kontrast 4,5 : 1).
+
+**Fertig:**
+
+- **`RuneCorruptionUiConfig`** (`src/config/runes/corruption/rune_corruption_ui_config.gd` + `.tres`,
+  Gruppen Fenster, Ergebnis, Schauspiel, Rahmen, Verpuffen, `validate()` mit Platzhalter-, Dauer- und
+  Anteil-Prüfung, Test): alle Texte, Zeiten, Farben und Maße des Fensters, des Schauspiels, des
+  Rahmens und des Verpuffens. Akzentfarbe Glutrot `(0.95, 0.32, 0.36)` (rund 5,4 : 1 auf dem
+  Fenstergrund; Regel 14).
+- **Fenster „Schwarzglut“** (`src/features/rune_corruption/rune_corruption_panel.gd/.tscn`): öffnet
+  aus dem Juwelier über die Nebenaktion „Schwarzglut…“ (links in der Knopfzeile) als `UiModal` wie das
+  Prägen. Zwei Reiter (`UiTabs`) „Verderben“ und „Zerlegen“, oben rechts der Enzyklopädie-Knopf.
+  Links die Runen im Lager (beim Zerlegen auch die verderbten mit Bonus im Namen, Runen unter Stufe 3
+  gesperrt mit „(ab Stufe 3)“), rechts die Bühne, Schwarzglut-Stand, beim Verderben die fünf Ausgänge
+  mit Chancen (aus den Gewichten, „Zerbricht“ in Gefahrenfarbe), die Warnung und die einzige
+  Hauptaktion. Gesperrt nennt sie ihren Grund (Meldung aus `check_rune_corruption` bzw.
+  `check_rune_dismantle`). Beides fragt nach („Abbrechen“ im Fokus, „Verderben“/„Zerlegen“ als
+  DangerButton). Esc: erst Schauspiel überspringen, dann Rückfrage schließen, dann Fenster, dann Juwelier.
+- **Schauspiel** (`RuneCorruptionShow`, rund 2,1 s, Klick oder Esc überspringt): Glut fließt ein,
+  Risse laufen von der Mitte nach außen (Shader), die Rune pulsiert, dann je Ausgang:
+  Zusatzbonus – Risse nehmen die Farbe des Bonus an, am Ende Rahmen mit Zeichen;
+  Überladen – weißes Aufleuchten, die Stufenzahl springt auf die neue;
+  Umformung – die alte Rune verblasst, die neue erscheint;
+  Nichts – die Risse werden aschgrau und erlöschen fast;
+  Zerbricht – die Rune zerspringt in Scherben, die fallen. Danach steht das Ergebnis als Text da
+  (beim Bonus Name und Wirkung in seiner Akzentfarbe). Mit „Animationen reduzieren“ springt es sofort
+  ans Ende, mit „Blitze reduzieren“ ist das Aufleuchten gedämpft.
+- **Rahmen verderbter Runen** (`CorruptedRuneMark` + `corrupted_cracks.gdshader`): Rand in
+  Dunkelkarmesin, glimmende Risse am Rand (Mitte mit dem Runenbild frei), unten rechts eine Raute in
+  der Akzentfarbe des Bonus, bei zweischneidigen Boni zur Hälfte Glutrot. Ohne Bonus nur Rand und
+  Risse. Zu sehen im Lager-Raster (`GridItemView`), in den Plätzen und der Auswahl des
+  Runen-Fensters (`RuneIcon`, `RuneSlotButton`, `RuneListRow`, `RunePicker`) und auf der Bühne.
+  Glimmen aus bei „Animationen reduzieren“.
+- **Töne** (`SoundEvent.Id` angehängt, `audio_config.tres`): `RUNE_CORRUPTION_START`, je Ausgang
+  `RUNE_CORRUPTION_BONUS/OVERLOAD/TRANSFORM/NOTHING/SHATTER`, `RUNE_DISMANTLED` (UI-Bus) und
+  `CAST_FIZZLED` (SFX-Bus).
+- **Verpuffen** (Nachtrag aus Etappe 8): Fällt ein Wurf durch Instabil aus, verpufft an der Stabspitze
+  ein kleiner violetter Ring mit Rauch und Funken (`CastFizzle`, 0,5 s, Ton `CAST_FIZZLED`), im Dungeon
+  (`DungeonSpellcaster`) und in der Arena (`PlayerSpellcaster`). `dungeon_world.gd` und
+  `boss_arena.gd` unverändert.
+
+**Bewusst anders als im PRD:**
+
+- Das Fenster ist ein `UiModal` über dem Juwelier (wie „Prägen“), kein dritter Reiter im
+  Juwelier-Fenster: Das Juwelier-Fenster ist bei 130 % schon voll, und Verderben braucht Platz für
+  Bühne und Chancen.
+- Der Enzyklopädie-Knopf zeigt bis Etappe 10 auf die Seite „Runen“ (eine eigene Seite
+  „Schwarzglut“ kommt mit dem Regeln-Fenster).
+- Das Zeichen des Bonus ist eine gezeichnete Raute in seiner Akzentfarbe (zweischneidig geteilt), kein
+  Schriftsymbol: Ob die Schrift alle Symbole hat, ließ sich nicht prüfen.
+
+**Von Claude Code entschieden:**
+
+- Töne vorläufig aus vorhandenen Dateien: Start `a_rune_reverse`, Bonus `16_rare_drop`, Überladen der
+  Level-Aufstieg, Umformung `a_rune_lit`, Nichts `e_chill`, Zerbricht `e_shatter`, Zerlegen
+  `a_plate_crack`, Verpuffen `e_chill` – eigene Töne später nur in `audio_config.tres` eintragen.
+- Auch Zerlegen fragt vorher nach (eine verderbte Rune mit gutem Bonus soll nicht aus Versehen weg sein).
+- Nach dem Schauspiel bleibt das Ergebnis auf der Bühne stehen, bis der Spieler eine andere Rune
+  wählt; die Liste aktualisiert sich trotzdem.
+- Verpuffen in Violett (Farbe der Instabilität, deutlich anders als Feuer), klein, damit es im Kampf
+  nicht stört.
+
+**Prüfpunkte im Spiel:**
+
+- Juwelier öffnen, „Schwarzglut…“: Reiter, Chancen-Zeilen, Warnung, gesperrte Hauptaktion ohne
+  Schwarzglut mit Grund.
+- Eine Rune verderben: Rückfrage („Abbrechen“ im Fokus), Schauspiel ansehen (Länge, Wirkung je
+  Ausgang, Töne), einmal per Klick und einmal per Esc überspringen; danach den Rahmen der neuen Rune
+  im Lager und im Runen-Fenster.
+- Zerlegen: Runen unter Stufe 3 gesperrt, eine verderbte Rune zerlegen, „+1 Schwarzglut“.
+- Einstellungen „Animationen reduzieren“ und „Blitze reduzieren“ mit dem Schauspiel.
+- Instabil im Stab: ein ausgefallener Wurf verpufft sichtbar an der Stabspitze (Dungeon und Arena).
+- Bei 130 % Oberfläche: Fenster passt, nichts abgeschnitten.
+
+**Screenshots** (`%TEMP%\theendboss_screenshots\barriere_etappe9\`): `corrupt_*`, `confirm_*`,
+`dismantle_*`, `show_bonus_*`, `show_overload_*`, `show_transform_1.85_*`, `show_nothing_2.0_*`,
+`show_shatter_*`, `storage_1920x1080.png` (Rahmen im Lager), `mark_test.png` (Rahmen groß), je
+1920×1080, teils 1280×720 und 130 %.
+
+Hinweis zu den `show_*`-Bildern: Dort spielt ein Hilfsskript die Bühne mit „Durchbohren (Stufe 3)“,
+während links Stufe 1 gewählt ist – daher „Stufe 3“ über „Durchbohren (Stufe 1)“ und am Ende kein
+Name. Der echte Ablauf (Verderben → Rückfrage → Schauspiel → Ergebnis) steht in `real_bonus_*`
+(1920×1080 bei 130 % und 1280×720) und `real_shatter_1920x1080.png`; `dismantle_1920x1080_ui130.png`
+zeigt die längsten Zeilen beim Zerlegen. Nachtrag: Das Ergebnis „Zerbrochen“ steht in der
+Gefahrenfarbe statt im grünen Akzent (Test).
+
+**Risiken für die nächsten Etappen:**
+
+- Der Rahmen ist im Lager bei 1×1-Feldern kräftig (viel Rot); ggf. `frame_width_share` oder
+  `crack_clear_share` in der Config senken.
+- Shader-Fehler zeigen sich nur in einem Lauf mit Fenster (headless nicht); im Screenshot-Lauf ohne
+  Fehler.
+- Etappe 10: Regeln-Fenster und eigene Enzyklopädie-Seite für Schwarzglut/Verderben.
+- Töne vorläufig; bei schnellem Werfen mit Instabil kommt der Verpuff-Ton etwa bei jedem zehnten Wurf.
+- Die Höhe des Fensters ist nur im Bild geprüft (130 % passt), nicht in einem Test.
+
+### Etappe 10: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, CHANGELOG, Abschluss (04.12.2026)
+
+Vorher `check.ps1` voll laufen lassen (nach Etappe 9 fehlte ein ganzer Lauf): 10 464 Tests, 10 458 grün,
+rot nur die zwei bekannten Budget-Tests in `test_reference_builds.gd`.
+
+**Fertig:**
+
+- **Neue Seite `InfoSection.Category.CORRUPTION` „Schwarzglut und Verderben“** (am Ende des Enums,
+  Wert 36; Beschriftung in `DungeonInfoUiConfig.category_labels`; in `RULES_CATEGORIES`, also auch im
+  Regeln-Fenster des Dungeons). `CorruptionInfoBuilder` (`src/domain/runes/`) baut: Schwarzglut
+  (Beschreibung des Items, Boss-Sieg ab Stufe 3: 1, ab Stufe 4: 2, ohne Stufen 1; Elite 1 %, Goblin 10 %),
+  Rune zerlegen (ab Stufe 3 → 1), Verderben (Regeln und die fünf Ausgänge mit Chance aus den Gewichten,
+  „Zerbricht“ als Warnung), Zusatzboni (Anteil der Gruppen, Zahl der Boni und Chance eines bestimmten
+  Bonus je Verderben: 40 % × 60 % ÷ 9 = 40 % × 40 % ÷ 6 ≈ 2,7 %), **je Bonus ein Abschnitt** unter seinem
+  Namen in seiner Akzentfarbe („Gewöhnlich: …“/„Zweischneidig: …“ mit `describe()`, bei Elementgeprägt
+  die Elemente), Runenstufen über 3 (Regeln und Rechenbeispiel aus `StaffLoadout.derive_level` und
+  `RuneTexts.describe_level_derivation`: „Stufe 4 + 1 Lehrmeister + 1 Leitrune = Stufe 6“), Gold-Kugeln
+  (3 Gold + 1 je Stufe).
+- **Abschnitt „Barriere“** auf der Seite „Begriffe“ (Regeln-Fenster und Enzyklopädie-Kapitel
+  „Begriffe“) und auf „Charakterwerte“ der Enzyklopädie: Schicht vor dem Leben, nach 4 s ohne Treffer
+  25 % je Sekunde (in 4 s voll), Heilung füllt sie nicht, tödliche Mechaniken gehen vorbei, Quellen
+  „Schutz“ (+5 je Feld, aus `frame_types.tres`) und Schildfunke.
+- **Texte** in der neuen `CorruptionInfoConfig` (`src/config/runes/corruption/`, `.gd` + `.tres`,
+  `validate()` mit Platzhalter-Prüfung, Akzentfarbe Glutrot wie das Fenster), angehängt an
+  `RuneCorruptionConfig.info` (deren `validate()` meldet „info fehlt.“); sie verweist auf
+  `barrier_config.tres` für Zahlen und Farbe der Barriere.
+- **Sechs Begriffe** mit „i“ in `ability_list_ui_config.tres`: Barriere, Schwarzglut, Verderbt,
+  Überladen, Wirkende Stufe, Leitrune.
+- **Runen-Seite:** Jede Unterstützungs-Rune nennt auch Stufe 4 bis 6 („Stufe 4 (über Verderben und
+  Zuschläge): …“, `RuneUiConfig.effective_level_line_format`), wie in Etappe 4 versprochen. Stufe 4
+  gibt es durch Überladen als Item, 5 und 6 nur mit Zuschlägen.
+- **Enzyklopädie:** Seite im Kapitel „Stäbe und Runen“ (`[34, 36]`). Ein Bonus gilt als gefunden,
+  sobald ein Stück ihn trägt: `FoundItems.record` liest die Daten der verderbten Runen
+  (`corruption_bonus_<id>` in `found_item_ids`, kein neues Feld) – so zählt auch ein Stück im Stab und
+  ein vorhandener Spielstand beim Laden. Ungefundene Boni: nur ihr Abschnitt wird geschlossen
+  (`FoundItems.get_hidden_corruption_bonus_names` als geschlossene Überschriften in
+  `EncyclopediaScreen`), ihr Name wird **nicht** überall ersetzt.
+- **Enzyklopädie-Knopf** im Fenster „Schwarzglut…“ zeigt auf die neue Seite.
+- **Dev-Werkzeuge** im Debug-Item-Geber (Debug-Schublade, F2): Zeile „verderbte Rune“ mit Rune, Stufe 1–4
+  und Bonus (Elementgeprägt je Element, auch „Kein Bonus“) → `GameState.add_debug_corrupted_rune` →
+  `RuneCorruption.plan_debug_piece` (prüft Rune, Stufe bis `max_item_level`, Bonus und Element wie das
+  Laden; `SAVE_INVALID_CORRUPTED_RUNES` sonst). Auswahl „Rahmen-Typ“ für die Rahmen-Knöpfe
+  (`add_debug_equipment_to_storage(..., frame_type_id)`), z. B. „Schutz“ für die Barriere. „+10
+  Schwarzglut“ gab es schon (Knopf je Stapel-Item).
+- Tests: `test_corruption_info_builder.gd` (18), `test_game_state_corruption_dev.gd` (7), angepasst
+  `test_dungeon_info_pages` (ARTWORK + 13), `test_rune_info_builder` (Stufe 4–6),
+  `test_rune_corruption_window` (Knopf auf CORRUPTION). Rot gesehen nur für
+  `test_corruption_info_builder` (Parse-Fehler: Seite, Config und `FoundItems`-Funktion fehlten), dann
+  alle grün.
+
+**Bewusst anders als im PRD:**
+
+- **„Ausgang erzwingen“ nicht gebaut.** Der Geber legt jedes Ergebnis direkt ins Lager (Bonus,
+  Überladen = Stufe 4, Nichts = ohne Bonus); nur das Schauspiel von Umformung und Zerbricht sieht man
+  ausschließlich beim echten Verderben (10 Schwarzglut je Klick, Chancen 10 %). Ein erzwungener Wurf
+  hätte `plan_corrupt` und das Fenster um einen Dev-Pfad erweitert.
+- **„Barriere setzen“ als Rahmen-Typ-Auswahl** statt eines Schalters an der Figur: Die Barriere kommt
+  aus den Endwerten (Regel 9); ein Schalter in Dungeon oder Arena hätte `dungeon_world.gd`/`boss_arena.gd`
+  berührt. Mit „Schutz“-Rahmen läuft sie über den echten Weg.
+- Der Abschnitt „Barriere“ steht auf „Begriffe“ (Regeln-Fenster) und „Charakterwerte“ (Enzyklopädie),
+  nicht auf einer eigenen Seite „Figur“ (die es im Regeln-Fenster nicht gibt).
+- Die Texte hängen an `RuneCorruptionConfig.info`, nicht am `GameContent` (985 von 1000 Zeilen).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Die Zusatzboni zählen nicht zur Spielerstärke** (Faktor 1,0, Gewicht 0; offen aus Etappe 7). Wie
+  vorgegeben: Neues zählt vorerst nicht; die Budget-Grenzen sind unberührt.
+- Die Seite steht auch im **Regeln-Fenster des Dungeons** (Esc), weil verderbte Runen im Lauf wirken.
+- Die Seite nennt die **Chance je Bonus** (rund 2,7 %), damit klar ist, wie selten ein bestimmter ist.
+- Ungefundene Boni: **nur ihr Abschnitt ist „???“**; ihre Namen bleiben in Regeln und Begriffen lesbar
+  (sonst würde z. B. der Begriff „Leitrune“ und das Rechenbeispiel unlesbar). Das Regeln-Fenster im
+  Dungeon verdeckt wie bisher nichts.
+- Farben der Begriffe: Barriere Arkan-Cyan, Schwarzglut/Verderbt/Überladen Glutrot, Wirkende Stufe und
+  Leitrune Runen-Gold.
+
+**Erwartete Simulationswerte:** unverändert (nur Texte, Enzyklopädie und Dev-Werkzeuge).
+
+**Akzeptanzkriterien (PRD 9):**
+
+1. Barriere mit „Schutz“, fängt vor dem Leben ab, bricht, lädt nach 4 s – per Test
+   (`test_player_vitals_barrier`, Etappen 1/2, Dungeon und Arena); im Bild Etappe 2. **Daniels Blick.**
+2. Schwarzglut aus vier Quellen, stapelbar – per Test (`test_black_ember_drop`, `test_rune_dismantle`,
+   Etappe 3).
+3. Verderben kostet 1 Schwarzglut, Chancen vorher, genau ein Ausgang – per Test (`test_rune_corruption`,
+   `test_rune_corruption_window`, Etappen 6/9).
+4. Einzelstück: einsetzen, herausnehmen, zerlegen, nicht verschmelzen/verderben – per Test
+   (`test_corrupted_rune_socketing`, `test_rune_dismantle`, `test_rune_merge`, Etappen 5/6).
+5. Stufe 4 neben Leitrune wirkt als 5, Herleitung im Runen-Fenster – per Test
+   (`test_corruption_double_edged_bonuses`, `test_corruption_rune_levels`, Etappe 8). **Daniels Blick**
+   auf den Tooltip.
+6. Jeder der 15 Boni tut, was sein Text sagt – per Test je Bonus (Etappen 7/8); im Spiel nicht
+   durchgespielt. **Daniels Spieltest** (jetzt mit dem Dev-Geber möglich).
+7. Gold-Kugeln fallen, fliegen, werden am Ende gebucht – per Test (Etappen 7/8). **Daniels Blick.**
+8. Alter Spielstand lädt ohne Verlust – per Test (Migration 27 → 28, Etappe 5).
+9. Stärke der Referenzfiguren unverändert – `measure_ladder.gd -- 100 0` nach dieser Etappe Zeile für
+   Zeile wie die Vorher-Messung aus Etappe 0 (Kein Gear 100 / EHP 100, Normales Gear 177 / 180, Viel
+   gegrindet 218 / 180, Mittleres Gear 384 / 327, Deathknight-Gear 558 / 306, Endgear 850 / 1378 mit
+   Talenten / 555); `dungeon_world.gd` 960 → 958, `boss_arena.gd` 961 → 959 Zeilen – erfüllt.
+10. Alles Neue im Regeln-Fenster und in der Enzyklopädie – per Test (`test_corruption_info_builder`);
+    die Seite selbst **nicht im Bild** angesehen. **Daniels Blick.**
+
+`docs/sprites.md` und `docs/asset-lizenzen.md`: nichts nachzutragen – einziges neues Bild ist
+`black_ember.png` (eingetragen in Etappe 3); Gold-Kugel nutzt `gold_coin.png` (Gold-PRD), Rahmen und
+Barriere sind Shader, die Töne vorhandene Dateien (Etappe 9).
+
+**Prüfpunkte im Spiel:**
+
+- Dungeon, Esc → Regeln-Fenster: links die Seite „Schwarzglut und Verderben“ (ganz unten); Chancen,
+  15 Boni in ihren Farben, Rechenbeispiel „Stufe 4 + 1 Lehrmeister + 1 Leitrune = Stufe 6“. Seite
+  „Begriffe“: Abschnitt „Barriere“ und die sechs neuen Begriffe mit „i“. Seite „Stäbe und Runen“: je
+  Rune die Zeilen „Stufe 4 bis 6 (über Verderben und Zuschläge)“. Bei 130 % Oberfläche: nichts
+  abgeschnitten.
+- Enzyklopädie → „Stäbe und Runen“: zweiter Reiter „Schwarzglut und Verderben“, alle Boni als „???“;
+  dann mit dem Dev-Geber eine Rune mit „Leitrune“ geben → Abschnitt „Leitrune“ erscheint.
+  „Charakter und Werte“: Abschnitt „Barriere“.
+- Juwelier → „Schwarzglut…“ → Knopf „Enzyklopädie“ oben rechts öffnet die neue Seite.
+- Debug-Schublade (F2), Debug-Item-Geber: Zeile mit drei Auswahlen und „[Verderbt] ins Lager“ (z. B.
+  Schwere Glut, Stufe 4, Gefräßig) → Stück im Lager mit Rahmen, im Runen-Fenster einsetzen. Auswahl
+  „Rahmen-Typ: Schutz“, dann einen Rahmen-Knopf → Rahmen im Lager mit Typ „Schutz“, ins aktive Raster
+  um Items legen → Barriere im Charakter-Screen und als Balken im Kampf.
+
+**Testlauf** (`check.ps1`): 10 489 Tests, 10 483 grün, rot nur die zwei bekannten Budget-Tests in
+`test_reference_builds.gd`; gdformat und gdlint sauber.
+
+**Risiken / offen:**
+
+- Der Debug-Item-Geber hat für die neue Zeile keinen eigenen Fenster-Test (die Logik dahinter ist
+  getestet); die Zeile steht über dem Knopf-Raster.
+- Offen aus Etappe 8: Die Schadenszahl an der Figur unter Glaskern zeigt den Wert vor dem Zuschlag
+  (+15 %); die Seite erklärt den Zuschlag, die Zahl nicht.
+- Der Text des Begriffs „Wirkungsbereich“ (älter) nennt „Glutbersten“; in der Enzyklopädie wird das
+  bei ungefundener Rune zu „???“ (nicht neu, nur bemerkt).
+- PRD 4 (Berufung, Barriere im Baum) baut auf der Barriere und der Schwarzglut auf; die Texte der
+  Barriere stehen in `CorruptionInfoConfig` und sollten dort ergänzt werden, wenn neue Quellen kommen.
+
+## Berufungen, Schlüsselknoten und Meisterschaften (PRD_Berufungen_Passivbaum, Build-Vielfalt Teil 4, ab 03.12.2026)
+
+### Etappe 0: Erstsiege, Themen der Cluster, Dopplungen der Meisterschaften, Vorher-Messung (04.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert.
+
+**Erstsiege je Boss und Stufe aus `boss_records`:**
+
+- `BossRecord` speichert je Boss nur `highest_cleared_tier` (0 = keine), keine Liste der Stufen.
+  Ein Sieg hebt den Wert auf `max(alt, Stufe)` (`BossRecord.add_result`).
+- Stufen lassen sich im Spiel nicht überspringen: Wählbar ist höchstens `highest_cleared_tier + 1`
+  (`BossTierCalc.get_highest_unlocked_tier`). Wer Stufe 3 geschafft hat, hat also auch 1 und 2
+  geschafft. **Daraus folgt: Berufungspunkte = Summe von `highest_cleared_tier` über alle Bosse.**
+  Einschränkung: `GameState.record_boss_result` selbst nimmt jede Stufe von 1 bis zur letzten an;
+  nur die Auswahl im Spiel sorgt für die Reihenfolge. Geprüft: Einziger Aufrufer ist
+  `BossRunBooking` mit der Stufe des Kampfs; kein Dev-Schalter schreibt `highest_cleared_tier`. Ein
+  übersprungener Sieg (nur denkbar über Code/Tests) würde als alle Stufen darunter zählen.
+- Der Archivar hat keine Stufen (`tiers` leer); `_get_boss_tier_count` gibt dann 1, ein Sieg bucht
+  Stufe 1 → `highest_cleared_tier` 1 → **ein Punkt**, wie im PRD.
+- Alte Spielstände: `SaveMigration` setzt `highest_cleared_tier = 1` für Bosse mit Sieg; sie
+  bekommen also je besiegtem Boss einen Punkt.
+- **Freischaltung:** „erster Sieg über den Deathknight“ = `boss_records["deathknight"].highest_cleared_tier > 0`
+  (`boss_id` „deathknight“ laut `deathknight_encounter_config.tres`; wie `DungeonProgress` und
+  `SkillRuneGrant`, nicht `wins`, siehe PRD 2 Etappe 0).
+- **Zahl für F1:** Warlock, Deathknight und Seelenhirte haben je 4 Stufen (`*_tiers.tres`), dazu der
+  Archivar: **höchstens 13 Punkte, 6 vergebbar**. Im Moment der Freischaltung hat der Spieler
+  mindestens 2 (Warlock 1 + Deathknight 1; nach dem Fahrplan kommt der Warlock vorher), geschätzt
+  3–4, wenn er vorher schon Warlock-Stufen 2/3 geschafft hat (Schätzung, nicht gemessen). 6 Punkte z. B. mit Warlock 1–4 und
+  Deathknight 1–2, oder Warlock 1–3, Deathknight 1–2, Archivar. Das passt zum Tempo „Kernregel nach
+  einigen Stufen“; F1 bleibt bei „je Boss und Stufe ein Punkt, höchstens 6 vergebbar“.
+- **Für Etappe 2:** „Neustart (Statistiken behalten)“ setzt die Stufen auf 0
+  (`BossRecord.without_cleared_tiers`) – die Punkte fallen dann unter die Vergabe. Die Vergabe muss
+  beim Lesen auf die verfügbaren Punkte gekürzt werden (wie `PassiveAllocation.keep_connected` beim
+  Baum), sonst wirkten Knoten ohne Punkte. Beide Resets sollten die Berufung mit zurücksetzen.
+
+**Zuordnung der 24 vorhandenen Cluster zu den Themen (5.4), geprüft gegen `passive_tree.tres`:**
+
+| Thema | Vorhandene Cluster (großer Knoten, Werte) | Neu (Etappe 5) |
+|---|---|---|
+| Angriff | glut (Glutkern: Angriff, Krit-Schaden), wucht (Wucht: Angriff, Krit-Schaden), inferno (Inferno: Angriff), opfer (Opfergabe: Angriff, Leben) | grosswild, schwarmbrecher |
+| Krit | krit (Scharfes Auge), henker (Henkersblick) | – |
+| Leben | leben (Zähes Blut), panzer (Dickes Fell), festung (Festung) | schutzwall |
+| Erneuerung | erneuerung (Regeneration, Leben), raub (Blutdurst: Lebensraub), blutrausch (Lebensraub, Krit-Chance), ausdauer (Langer Atem: Regeneration, Tempo), quell (Regeneration), seele (Seelenhunger: Lebensraub, Krit-Chance) | – |
+| Tempo | tempo (Leichtfuß), fokus (Abklingzeit), sammler (Aufsammelradius, Tempo), sturm (Sturmruf: Abklingzeit, Tempo), windlauf (Tempo, Geschosstempo) | – |
+| Geschosse | geschosse (Zielwasser), meisterschuetze (Meisterschütze) | – |
+| Flächen | flaechenglut (Flächenglut), feuersbrunst (Feuersbrunst) | weitblick |
+| Elemente | **keiner** | raureif, gewitter, siechtum |
+
+Alle 24 IDs kommen genau einmal vor (4 + 2 + 3 + 6 + 5 + 2 + 2 + 0 = 24), keiner
+fehlt. Grenzfälle, bewusst wie im PRD gelassen: wucht (Krit-Schaden) bei Angriff, blutrausch
+und seele (Krit-Chance) bei Erneuerung, ausdauer und windlauf (Tempo) bei Erneuerung bzw. Tempo – ihr
+Hauptwert entscheidet. **„Elemente“ hat bis Etappe 5 keinen Cluster**, die drei Meisterschaften dort sind
+vorher nicht wählbar. Krit und Geschosse haben nur je zwei Cluster (Krit innen und außen, Geschosse in der Mitte
+und außen) – erreichbar, aber eine schmale Auswahl.
+
+**Dopplungs-Prüfung der 24 Meisterschaften** gegen Talente (Feuerball-Baum), Kunstwerke (16), Karten
+(Lauf-Upgrades, Wandlungen, Verschmelzungen), Runen (PRD 2, auch Tausch-Runen), Zusatzboni verderbter Runen
+(PRD 3), Stab-Eigenschaften, Relikte, Schlüsselknoten, Rahmen-Typen, Zustände (PRD 1) und die
+Berufungen/Schlüsselknoten dieses PRDs. Maßstab: **Dopplung** = gleiche Wirkung mit gleichem Auslöser
+(→ ersetzen); **ähnlich** = gleiche Wirkung mit anderer Reichweite/Bedingung oder gleicher Auslöser mit
+anderer Wirkung (→ bleibt, notiert).
+
+| Thema | Meisterschaft | Urteil | Gegenstück |
+|---|---|---|---|
+| Angriff | A: jeder fünfte Wurf +50 % | ähnlich | Muster „jeder n-te“ wie Zwillingsfeuer/Glutkern/Zwillingsdocht, aber Schaden statt Zusatzschuss |
+| Angriff | B: +15 % bei vollem Leben | keine | Gegenteil von Letzte Glut/Schmerzrausch; Erstschlag meint das Leben des **Gegners** |
+| Angriff | C: +1 % je Gegner im Umkreis 200, ≤ 15 % | ähnlich | Flächen B (Gegner in der Fläche) – andere Zählung |
+| Krit | A: nach Krit nächster Wurf 20 % schneller | **Dopplung** | Kunstwerk **Krit-Glut** (Krit verkürzt laufende Abklingzeiten) |
+| Krit | B: Treffer ohne Krit +2 Punkte Krit-Chance bis zum Krit | keine | – |
+| Krit | C: +15 % Krit-Schaden gegen Gegner mit Zustand | ähnlich | Schock (mehr Krit-Schaden gegen Geschockte), Sturmrufer A2 – C gilt für jeden Zustand und stapelt |
+| Leben | A: unter 30 % Leben −20 % Schaden | ähnlich | Glutpanzer (−15 % immer), Letzter Funke (andere Wirkung unter Schwelle) |
+| Leben | B: Level-up im Lauf heilt 20 % | keine | Glutherz/Verschnaufpause heilen über Karten; **wirkt nur im Dungeon** (im Boss-Kampf gibt es keine Level-ups) |
+| Leben | C: 5 % des Lebens zusätzlich als Barriere | keine | Blutmagier B1, Rahmen Schutz geben flache Barriere |
+| Erneuerung | A: doppelte Regeneration nach 3 s ohne Schaden | ähnlich | Trollblut (immer doppelt, ohne Lebensraub), Auslöser wie Hitzestau |
+| Erneuerung | B: Brand-Takte mit vollem Lebensraub | keine | heute Faktor 0,1 (`StatusEffectConfig.burn_lifesteal_coefficient`) |
+| Erneuerung | C: Kill heilt 0,5 %, ≤ 5×/s | **Dopplung** | Zusatzbonus **Blutquell** (Kill heilt %, höchstens n-mal je Sekunde), Glutherz |
+| Tempo | A: nach Blink 2 s +20 % Tempo | keine | Blink-Effekte (Blinkfeuer, Spiegelbild, Phasenglut) wirken anders |
+| Tempo | B: EP-Kugel −2 % laufende Abklingzeit, ≤ 5×/s | ähnlich | Funkenseelen (EP-Kugel → Funken), Krit-Glut (Wirkung); **wirkt nur im Dungeon** |
+| Tempo | C: in Bewegung −5 % Abklingzeit, im Stand +5 % Schaden | **Dopplung** | Talente **Feuertanz** (in Bewegung −5 % Abklingzeit) und **Ruhige Hand** (im Stand mehr Schaden); dazu Rune Sturmschritt, Schlüsselknoten Ruhepol |
+| Geschosse | A: +20 % gegen das erste Ziel | keine | – |
+| Geschosse | B: nach 300 px Flug 30 % größer | ähnlich | Talent Sonnenwende (nur Sonnenfeuer, +10 % Größe), Weitschuss (Schaden je Flugstrecke) |
+| Geschosse | C: Fehlschuss erstattet 30 % Abklingzeit | keine | im Dungeon (Zielautomatik) selten, im Boss-Kampf spürbar |
+| Flächen | A: innere Hälfte +15 % | ähnlich | Pulsschlag (Mitte voll), Strudel/Sammellinse – passt dazu, keine Dopplung |
+| Flächen | B: +3 % je Gegner über dem dritten, ≤ 30 % | ähnlich | Angriff C |
+| Flächen | C: Auren ticken 10 % schneller | ähnlich | Rune Pulsieren (Fläche lädt schneller, kleiner), Karte Herzschlag |
+| Elemente | A: Zustände halten 30 % länger | ähnlich | Zusatzbonus Nachbrenner (nur ein Zauber, Zufall beim Verderben), Pyromant A1, Sturmrufer A1 |
+| Elemente | B: zwei verschiedene Zustände +15 % | ähnlich | Schlüsselknoten Gleichklang (gleiches Thema: Elemente mischen macht anfälliger), Talent Versengen |
+| Elemente | C: erster Treffer auf Gegner ohne Zustand +25 % | **Dopplung (praktisch)** | Zusatzbonus **Erstschlag** (+% gegen Gegner mit vollem Leben): Jeder Feuer-Treffer legt Brand, „ohne Zustand“ heißt fast immer „noch nicht getroffen“ |
+
+**Von Claude Code entschieden (Ersatz für die vier Dopplungen, umgesetzt in Etappe 7; das PRD bleibt
+unverändert):**
+
+- **Krit A** → „Kritische Treffer legen ihren Zustand mit +50 % Zustandsstärke auf.“ Verbindet Krit-Builds
+  mit den Elementen, gibt es nirgends.
+- **Erneuerung C** → „+20 % erhaltene Heilung (Regeneration, Lebensraub, Kill-Heilungen); Heilungsreduktion
+  rechnet danach.“ Gilt in Dungeon und Boss-Kampf, gibt es nirgends.
+- **Tempo C** → „Die Abklingzeit des Blinks ist 20 % kürzer.“ Reine Beweglichkeit, wirkt überall; bisher
+  senkt nur die allgemeine Abklingzeit-Verringerung den Blink.
+- **Elemente C** → „+25 % Zustandsstärke gegen Elite und Bosse.“ Andere Größe als Großwild (Schaden), macht
+  Zustände dort stark, wo sie heute am wenigsten bringen.
+
+**Weitere Punkte für Etappe 7:**
+
+- Leben B und Tempo B wirken nur im Dungeon; die Wahl-Karte muss das sagen („Nur im Dungeon“), oder sie
+  bekommen im Boss-Kampf einen Ersatz. Vorschlag: so lassen und kennzeichnen.
+- Der Name **„Meisterschaft“ ist im Code schon vergeben**: `src/config/mastery/`, `MasteryNodeDef`,
+  `get_mastery_effects` sind die Feuerball-**Talente**. Die neuen Klassen brauchen einen eigenen Namen
+  (Vorschlag: `PassiveMasteryThemeDef` wie im PRD, Domain `PassiveMastery…`), und die Texte im Spiel
+  dürfen „Talent“ und „Meisterschaft“ nicht vermischen.
+
+**Vorher-Messung** (`godot --headless --path . -s res://tools/measure_ladder.gd -- 100 0`, nur die
+Stärke-Tabelle): Zeile für Zeile gleich der Messung aus PRD 3 Etappe 0:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+**Prüfpunkte im Spiel:** keine – nichts geändert.
+
+### Etappe 1: PassiveRuleDef, CharacterRules, Weitergabe an Lauf und Arena (04.12.2026)
+
+**Fertig:**
+
+- `PassiveRuleDef` (`src/config/meta/passive_rule_def.gd`): Basisklasse einer Regel der Figur
+  außerhalb von Fähigkeiten, ohne eigene Wirkung, mit `validate()`. Die Regeln selbst
+  (`DamageOverTimeIntakeRule`, `LifeCapRule`, `LifeToBarrierRule`, `EmptySlotDamageRule`, die
+  Kernregeln der Berufungen) kommen als Unterklassen in Etappe 3 und 6.
+- `PassiveNodeBonus.rules: Array[PassiveRuleDef]` (Gruppe „Regeln“): zählt für `is_empty`,
+  `validate` meldet leere Einträge und die Probleme jeder Regel, eine Beschreibung ist mit Regeln
+  Pflicht (wie mit Effekten). `PassiveNode.rules` übernimmt sie in `apply_bonus` – für kleine,
+  große, Schlüssel- und Wegknoten.
+- `PassiveAllocation.collect_rules` sammelt die Regeln der vergebenen (mit dem Start verbundenen)
+  Knoten; `CharacterRules` (`src/domain/meta/character_rules.gd`, unveränderlich: `create`,
+  `create_empty`, `is_empty`, `get_rules`) hält sie. `GameState.get_character_rules()` baut es
+  (leer ohne Spiel).
+- Weitergabe: `DungeonWorld` und `BossArena` holen die Regeln einmal beim Anlegen
+  (`_character_rules`, je Lauf bzw. Kampf eine neue Instanz: `Main` instanziiert die Vollbild-Szene
+  beim Öffnen und ersetzt sie bei „Wiederholen“; zum Passivbaum wird sie geschlossen), nicht bei
+  `stats_changed`. Noch liest sie niemand. Die Simulationen und `PlayerPower` bekommen vorerst keine
+  Regeln (**von Claude Code entschieden**; PRD 5.7 nimmt nur Berufung, Schwellen und
+  Meisterschaften aus der Messung – ob Schlüsselknoten mit Regeln in die Simulation gehören, klärt
+  Etappe 6).
+- Tests: `test_passive_node_bonus_rules.gd` (5), `test_character_rules.gd` (5, darunter: kein Knoten
+  des echten Baums gibt eine Regel), `test_game_state_character_rules.gd` (4),
+  `test_dungeon_world_character_rules.gd` (2) und `test_boss_arena_character_rules.gd` (2) – die
+  beiden letzten tragen eine Test-Regel (`CharacterRulesFixture.MarkerRule` am großen Knoten von
+  „glut“) über den echten `GameState` bis in Lauf und Arena. Rot gesehen hat nur
+  `test_game_state_character_rules.gd` (`get_character_rules` fehlte); Bonus, Knoten und Sammeln waren
+  vor ihren Tests geschrieben, die Tests für Lauf und Arena liefen erst nach dem Anschluss.
+- Volle Testsuite (`tools/check.ps1`): 10507 Tests, 10501 grün, 4 Risky/Pending, 2 rot (die bekannten
+  in `test_reference_builds.gd`); gdformat und gdlint sauber.
+
+**Bewusst anders als im PRD:**
+
+- `CharacterRules` sammelt heute nur den Passivbaum; die Berufung kommt mit ihrem Zustand in Etappe 2
+  dazu (`create` nimmt eine einfache Liste, an die sie angehängt wird).
+- Die Regeln liegen in Lauf und Arena als eigenes Feld, nicht an `PlayerVitals` oder dem
+  Treffer-Rechner: Wer sie in Etappe 3/6 braucht (Leben, Treffer, Zustände, Zaubern), bekommt dieselbe
+  Instanz von der Welt gereicht.
+- Keine Abfragen je Regel-Art: Die kommen mit den Regeln, die sie brauchen.
+- Zeilen: `dungeon_world.gd` bleibt bei 958 (Kopf-Kommentar mit verwaister Zeile „dünn:“ neu
+  umbrochen), `boss_arena.gd` bei 959 (eine Leerzeile in `_update_life` entfernt);
+  das neue Feld hat deshalb keinen eigenen `##`-Kommentar. `BossArena` hat keine neue öffentliche
+  Funktion.
+
+**Von Claude Code entschieden:** keine Spielentscheidung in dieser Etappe. Technisch: Regeln wirken nur
+von vergebenen und mit dem Start verbundenen Knoten (wie Werte und Effekte), in der Reihenfolge der
+Vergabe; gleiche Regeln zweier Knoten bleiben beide in der Liste.
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` nachher Zeile für Zeile
+gleich der Vorher-Messung (Etappe 0).
+
+**Prüfpunkte im Spiel:** keine – im Spiel ist nichts sichtbar und nichts ändert sich (kein Knoten
+gibt bisher eine Regel). Höchstens: Dungeon und Boss-Kampf starten wie bisher.
+
+### Etappe 2: Berufungen Logik – Katalog, Stand, Punkte, Wählen, Vergeben, Wechseln, Spielstand (04.12.2026)
+
+**Fertig:**
+
+- Config (`src/config/meta/vocations/`): `VocationCatalog` (Berufungen, `unlock_boss_id` "deathknight",
+  `max_allocatable_points` 6, `change_cost_black_ember` 3), `VocationDef` (ID, Name, Satz für die Karte,
+  `accent_color`, `portrait` leer bis Etappe 4, Knoten) und `VocationNodeDef` (ID, Name, Text,
+  `parent_id`, `is_core`, `bonus: PassiveNodeBonus`). `validate()` prüft Werte und den Baum (IDs
+  eindeutig, genau ein Anfang, Vorgänger vorhanden, keine Schleife, mindestens eine Kernregel, an einer
+  Kernregel hängt nichts). Der Katalog hängt an `MetaProgressionConfig.vocations` (nicht am `GameContent`,
+  985 von 1000 Zeilen).
+- `vocation_catalog.tres`: Pyromant, Sturmrufer, Blutmagier mit je 8 Knoten (Namen und Texte aus PRD 4.2–4.4,
+  Stamm → Stamm → Gabel A/B → Kernregel). **Die Knoten wirken noch nicht** (`bonus` leer, kommt in Etappe 3).
+- Domain: `VocationState` (gewählte Berufung + Knoten in Vergabe-Reihenfolge, `to_dict`/`from_dict`),
+  `VocationAllocation` (`count_earned_points` = Summe `highest_cleared_tier`, `is_unlocked`,
+  `get_allocated` = gekürzte Vergabe, `get_available_points`, `collect_rules`, `plan_choose`,
+  `plan_allocate`, `plan_refund`, `plan_change`), `VocationPlan` (Stand danach, Schwarzglut-Kosten).
+- Fehlercodes: die fünf aus dem PRD (`VOCATION_LOCKED`, `VOCATION_NO_POINTS`, `VOCATION_NODE_NOT_REACHABLE`,
+  `VOCATION_CORE_EXCLUSIVE`, `VOCATION_CHANGE_NO_CURRENCY`) und sechs weitere: `VOCATION_UNKNOWN`,
+  `VOCATION_NOT_CHOSEN`, `VOCATION_ALREADY_CHOSEN`, `VOCATION_NODE_ALREADY_ALLOCATED`,
+  `VOCATION_NODE_NOT_ALLOCATED`, `VOCATION_REFUND_DISCONNECTS`. Reihenfolge der Prüfungen steht an jeder
+  `plan_*`-Funktion.
+- `GameState`: `is_vocation_unlocked`, `get_vocation`, `get_allocated_vocation_nodes`,
+  `get_available_vocation_points`, `choose_vocation`, `allocate_vocation_node`, `refund_vocation_node`,
+  `change_vocation` (nimmt 3 Schwarzglut aus Taschen und Lager, ein `_commit` mit Besitz und Berufung).
+  Alles liest die gekürzte Vergabe. `get_character_rules()` hängt die Regeln der vergebenen Berufungsknoten
+  hinter die des Passivbaums. Kein eigenes Signal: `meta_progression_changed` meldet die Änderung.
+- Spielstand **Schema 29**: `meta_progression.vocation` = `{"vocation": "", "nodes": []}`, Migration 28 → 29
+  (idempotent), falsche Form → `SAVE_INVALID_META_PROGRESSION`. `MetaProgressionState._copy` trägt die
+  Berufung mit (sonst hätte jedes `with_kill_count` nach einem Lauf sie gelöscht; Test).
+- Tests (alle rot gesehen – Klassen fehlten –, dann grün): `test_vocation_allocation.gd` (18),
+  `test_vocation_change.gd` (10), `test_vocation_state.gd` (4), `test_vocation_catalog.gd` (7, lädt die
+  .tres, 6 Punkte erreichen in jeder Berufung genau eine Kernregel, jede Kernregel 5 Knoten tief),
+  `test_save_vocation.gd` (7), `test_game_state_vocations.gd` (12). Nachgezogen: Schema-Zahl in
+  `test_save_data.gd` (der Schema-28-Test in `test_save_corrupted_runes.gd` ist entfallen, wie beim Schritt
+  27 → 28), Feld `vocation` in den Dokument-Erwartungen von `test_save_meta_progression/_loot_pity/_first_iron`,
+  `test_meta_progression_configs.gd` (meldet fehlende `vocations`).
+
+**Bewusst anders als im PRD:**
+
+- Mehr Fehlercodes als die fünf im PRD (siehe oben): sonst hätten z. B. „schon vergeben“ und „unbekannter
+  Knoten“ keinen eigenen Code.
+- `VocationNodeDef` hat eigenen Namen und Text; der `bonus` (`PassiveNodeBonus`) ist bis Etappe 3 leer
+  erlaubt. Etappe 3 sollte ihn zur Pflicht machen.
+- Neu ist `plan_refund` (das PRD nennt nur „Umverteilen kostet nichts“ und „Zurücknehmen wie im Passivbaum“).
+- Der Katalog hängt an der `MetaProgressionConfig`, nicht direkt am `GameContent` (Zeilengrenze).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Beide Resets im Profil leeren die Berufung ganz** (Wahl und Knoten), auch wenn die Config das Level
+  behalten ließe: Die Boss-Stufen beginnen dort wieder bei 0, die Berufung ist danach wieder gesperrt und die
+  erste Wahl wieder kostenlos. Das weicht von der Vorgabe „Wahl der Berufung bleibt“ für den Neustart ab und
+  folgt der Notiz aus Etappe 0 („beide Resets sollten die Berufung mit zurücksetzen“). Grund: Der Neustart
+  leert auch das Inventar samt Schwarzglut – eine behaltene Wahl säße fest, bis der Spieler wieder 3
+  Schwarzglut findet; so ist die neue Wahl nach dem Deathknight kostenlos. „Wahl bleibt“ gilt nur fürs Kürzen
+  (fehlende Punkte nehmen Knoten zurück, nicht die Wahl). „Charakter-Level zurücksetzen“ lässt die Berufung stehen (sie hängt nicht am
+  Level).
+- **Kürzen beim Lesen:** Fehlen Punkte, fallen die zuletzt vergebenen Knoten zuerst weg, die Wahl bleibt. Ohne
+  Freischaltung (Deathknight-Stufe 0) gibt es 0 Punkte, also wirkt kein Knoten.
+- **Eine Berufung, die es im Inhalt nicht mehr gibt,** zählt als keine (der Spielstand lädt trotzdem, keine
+  Ablehnung in `SaveContentCheck`); die nächste Wahl ist dann kostenlos.
+- **Wechsel auf dieselbe Berufung** wird abgelehnt (`VOCATION_ALREADY_CHOSEN`) und kostet nichts. Eine zweite
+  „erste Wahl“ wird ebenso abgelehnt; der Wechsel geht nur über `change_vocation` (mit Preis).
+- **Punkte über 6** (bis 13 möglich) bringen nichts mehr; der Spielstand speichert keine Punkte.
+- **IDs** (stehen ab jetzt im Spielstand, nie umbenennen): Berufungen `pyromant`, `sturmrufer`, `blutmagier`;
+  Knoten deutsch wie die Cluster, z. B. `zuendfunke`, `scheiterhaufen`, `feuertod`, `sturmfront`,
+  `donnerschlag`, `schmerzrausch`, `ueberfluss`.
+- **Akzentfarben** (Regel 14): Pyromant Zinnoberrot `(0.89, 0.26, 0.2)`, Sturmrufer Stahlblau
+  `(0.33, 0.52, 0.78)` (dunkler als das Eisblau des Deathknight; das Gelb kommt im Fenster dazu), Blutmagier
+  Dunkelrot `(0.62, 0.1, 0.16)`. Das Dunkelrot taugt auf dunklem Grund nicht als Textfarbe (Kontrast) – das
+  Fenster (Etappe 4) nutzt es nur für Schein und Rahmen.
+- Die Schwarzglut für den Wechsel kommt wie beim Verderben aus Taschen und Lager (`ItemHoldings.with_taken`).
+
+**Erwartete Simulationswerte:** unverändert – kein Knoten gibt Werte, nichts fließt in die Endwerte oder
+`PlayerPower` (nicht neu gemessen; die Referenzfiguren-Tests laufen unverändert).
+
+**Prüfpunkte im Spiel:** nichts sichtbar (Fenster und Navigation kommen in Etappe 4). Einziger Punkt: Ein
+vorhandener Spielstand lädt wie bisher (er wird beim nächsten Speichern als Schema 29 geschrieben).
+
+**Testlauf** (`check.ps1`, zweiter Lauf nach allen Änderungen): 10 564 Tests, 10 558 grün, 4 Risky/Pending, rot nur die
+zwei bekannten Budget-Tests in `test_reference_builds.gd`; gdformat und gdlint sauber. (Der erste Lauf fand noch
+`test_game_content.gd`, das die neue Meldung „vocations fehlt.“ nicht kannte.)
+
+**Hinweis:** Der Logik-Commit allein ist rot (Katalog-Tests und „vocations fehlt.“ brauchen die `.tres` aus dem
+folgenden Config-Commit), wie bei Barriere Etappe 10.
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 3: Werte der Berufungsknoten müssen in die Endwerte „im Kampf“, aber nicht in die gemessene Stärke
+  (PRD 5.7); `_final_stats_may_have_changed` kennt die Berufung noch nicht – ein Vergeben löst bisher kein
+  `stats_changed` aus.
+- Etappe 4: Das Fenster braucht noch „Nächster Punkt: <Boss> Stufe n“ (eine Abfrage über die Stufen-Configs)
+  und den Sperrgrund mit Boss-Namen; die Fehlermeldung „Berufungen sind noch gesperrt.“ nennt ihn nicht.
+- Etappe 9: Dev-Werkzeuge (freischalten, Punkte setzen) fehlen noch; Punkte kommen nur aus `boss_records`.
+
+### Etappe 3: Die 24 Knoten wirken – Werte, Effekte, zehn Regeln, Kernregeln in Dungeon und Arena (04.12.2026)
+
+**Fertig:**
+
+- Jeder Knoten hat jetzt einen Pflicht-`bonus` (`VocationNodeDef.validate`: „bonus fehlt“) mit den Startwerten aus
+  PRD 4.2–4.4. Werte: Zündfunke `status_power` +0,1, Funkenflug `area_of_effect` +0,15, Wolkenläufer
+  `move_speed` +5, Wetterleuchten `crit_chance` +0,03, Schneller Schlag `cooldown_reduction` +0,05, Dickes Blut
+  +8 % Leben (Prozent-Wert), Durst `lifesteal` +0,005, Blutschild `barrier` +10. Effekte: Heiße Hand +8 % Schaden
+  für Feuer-Fähigkeiten, Aufgeladen +8 % für Blitz (`DamageBonusEffect` mit Tags).
+- Zehn neue Regeln (`src/config/meta/rules/`, je `validate`): `ConditionBoostRule` (Trockenes Holz +1000 ms Brand,
+  Glutnest +15 % Brandschaden, Dauerstrom +2000 ms Schock, Überspannt +10 Punkte Schock-Krit-Zuschlag),
+  `BurnStackRule` (Scheiterhaufen), `BurningTargetDamageRule` (Brandbeschleuniger 10 %),
+  `BurningDeathExplosionRule` (Feuertod 10 % / 110 px / Lebensraub-Faktor 0,5), `ShockSpreadRule` (Sturmfront
+  2 Ziele / 180 px), `ThunderStrikeRule` (Donnerschlag jeder 10. Treffer / 150 % / 70 px / höchstens 2 je s),
+  `LowLifeRule` (Wundfieber +10 % Schaden, Zähne zeigen +20 % Lebensraub, je unter 50 % Leben),
+  `MissingLifeDamageRule` (Schmerzrausch +1 % je 2 % fehlendes Leben), `BarrierRechargeRule` (Gerinnung +20 %),
+  `OverhealBarrierRule` (Überfluss bis 30 % des Lebens).
+- `CharacterRules` fasst sie einmal zusammen (`boost_status`, `get_hit_damage_factor`, `get_lifesteal_factor`,
+  Barriere, Kernregeln). Dieselbe Instanz geht an `PlayerVitals` und an die Treffer.
+- Dungeon: `DungeonRuleEffects` (neu) hinter `DungeonHitApplier.attach_player`. Arena: `ArenaRuleEffects` (neu)
+  hinter `BossArenaConditions.attach_player`; `BossConditions.use_rules`. Neu: `ThunderStrikeCounter`,
+  `StatusParams.burn_stacks`/`shock_bonus_ms`, `EnemyBurn.mark_caught`/`get_remaining_damage`,
+  `AbilityHit.is_thunder_strike`. `dungeon_world.gd` 958 Zeilen (vorher 959), `boss_arena.gd` 959 (vorher 960).
+- `GameState`: Werte der Berufung gehen in `get_final_stats` (im Kampf), nicht in die neue
+  `get_measured_final_stats` (PRD 5.7); diese nutzen Stufen-Einschätzung im Dungeon, Stufen-Ansicht der
+  Boss-Auswahl und Debug-Balancing. Effekte gehen an die Fähigkeiten (auch tag-gefiltert), Regeln in
+  `get_character_rules`. Vergeben/Zurücknehmen/Wechseln meldet `stats_changed`.
+- Tests: `test_vocation_node_effects.gd` (6, lädt den Katalog), `test_character_rules_effects.gd` (7),
+  `test_thunder_strike_counter.gd` (3), `test_player_vitals_vocation_rules.gd` (6),
+  `test_dungeon_hit_applier_vocation_rules.gd` (15, je Kernregel; Scheiterhaufen mit 20 Treffern; Donnerschlag
+  60 Treffer in einem Frame = 2 Schläge), `test_boss_arena_vocation_rules.gd` (8, je Kernregel, Donnerschlag 2/s, kein Schlag am abwehrenden
+  Ziel), `test_game_state_vocation_effects.gd` (9, gemessene Stärke auch mit Feuer-Effekten unverändert;
+  `stats_changed` bei Vergeben, Zurücknehmen und Wechsel), je ein Test in `test_dungeon_world_character_rules.gd` und
+  `test_boss_arena_character_rules.gd` (dieselbe Instanz an Leben und Treffern), `dungeon_rule_effects.gd` in
+  `HIT_SOURCES`. Ehrlich: Die Tests entstanden nach dem Code (Kontextwechsel mitten in der Etappe) und liefen
+  beim ersten Lauf grün; rot gesehen habe ich sie nicht.
+
+**Bewusst anders als im PRD:**
+
+- Feuertod in der Arena: Das maximale Leben der Adds kennt die Arena nicht. Ein brennendes Ziel (nicht der Boss),
+  das aus der Zielliste verschwindet (getötet oder geopfert/zurückgezogen), explodiert mit seinem **restlichen
+  Brandschaden** statt mit 10 % seines Lebens. Im Dungeon wie im PRD: 10 % des Lebens des Toten.
+- Sturmfront in der Arena springt nur zwischen Zielen des letzten Frames; mit dem Boss allein springt nichts.
+- Neue Barriere-Quellen (Blutschild, Überfluss) stehen noch nicht im Regeln-Fenster/`CorruptionInfoConfig` –
+  das gehört zur Fenster-Etappe (4) bzw. zur Regeln-Etappe (9).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Scheiterhaufen:** Neuer Brand addiert seinen Schaden je Takt auf den laufenden; Quelle, Lebensraub und Farbe
+  bleiben die des ersten Brands, die Dauer läuft nicht neu. Erlischt der Brand, beginnt der Stapel neu. Lauffeuer
+  (Überspringen) bleibt „der stärkere gewinnt“.
+- **Bedingte Schadensfaktoren** (Brandbeschleuniger, Wundfieber, Schmerzrausch) gelten für Treffer, nicht für
+  Takte (Brand, Pfützen, Aschefelder) – sonst würden sie doppelt wirken. In der Arena auch für Kunstwerk-Treffer.
+- **Trockenes Holz/Dauerstrom** kommen flach nach der Verlängerung durch Nachbrenner dazu.
+- **Feuertod im Dungeon:** jeder Tod eines brennenden Gegners (auch durch Gnadenstoß), Ketten möglich; die
+  Explosion ist Feuer (setzt in Brand), Lebensraub mit Faktor 0,5, Ansicht über die Flammenzunge vom Toten.
+- **Donnerschlag:** zählt jeden Treffer mit Schaden außer Takten und Schlägen selbst (also auch Explosionen,
+  Prägungen, Kunstwerke). Der Schlag trifft alle im Umkreis 70 um das Ziel (das Ziel eingeschlossen) mit 150 % des
+  rohen Treffers als Blitz (schockt). Fenster: 2 Schläge in jeden 1000 ms; ein fälliger Schlag wartet auf den
+  nächsten Treffer. Ansicht: Blitzeinschlag (Dungeon) bzw. Blitz-Höhepunkt (Arena).
+- **Überfluss:** jede Heilung über `PlayerVitals.heal` (Lebensraub, Regeneration …) füllt über volles Leben die Barriere bis
+  max(eigene Barriere, 30 % Leben); Regeneration läuft dafür bei vollem Leben weiter. Das Aufladen füllt nur bis
+  zur eigenen Barriere. Der Überschuss geht nicht ans Lebensraub-Budget zurück.
+- **Gerinnung:** nur schnelleres Aufladen (×1,2), die Wartezeit bleibt.
+- **Wolkenläufer** +5 Tempo (Basis 400; passt zum kleinen Tempo-Knoten im Passivbaum).
+- **Stärke-Anzeigen** (Stufen-Einschätzung, Boss-Stufen, Debug) nutzen die gemessenen Werte ohne Berufung.
+- Kein CHANGELOG-Eintrag: Ohne Fenster (Etappe 4) kann kein Spieler eine Berufung wählen; der Eintrag kommt mit
+  dem Fenster.
+
+**Erwartete Simulationswerte:** unverändert – die Berufung zählt nicht in die gemessene Stärke (Test
+`test_the_measured_power_is_the_same_with_and_without_vocation`); `PowerBudget` unberührt.
+
+**Prüfpunkte im Spiel:** noch nichts sichtbar, weil das Fenster zum Wählen erst in Etappe 4 kommt. Nach Etappe 4:
+Scheiterhaufen (Brandzahlen wachsen mit jedem Feuerball), Feuertod (Flammenzunge vom Toten zu den Nachbarn),
+Sturmfront (Schock auf Nachbarn), Donnerschlag (Blitzeinschlag, höchstens 2 je Sekunde), Überfluss (Barriere-Balken
+füllt sich bei vollem Leben), Stufen-Einschätzung ändert sich durch Knoten **nicht**.
+
+**Testlauf** (`check.ps1`, zweiter und letzter Lauf): 10 615 Tests, 10 601 grün, 4 Risky/Pending, 10 rot – die
+zwei bekannten Budget-Tests in `test_reference_builds.gd` und 8 neue Fehler, alle danach behoben und einzeln
+nachgeprüft (grün): Der Pool der Höhepunkte in der Arena wurde jeden Frame angelegt und zählte als Kind der
+Zahlen-Ebene (7 Asserts in `test_boss_arena_boss/_conditions/_hits/_stats_life/_targets`; jetzt nur, wenn
+es Blitzschläge oder Explosionen gibt), und `test_vocation_catalog.gd` kannte „bonus fehlt“ noch nicht.
+gdformat und gdlint (ganzer Baum) sauber. Nach diesem Lauf kamen 5 Tests dazu (einzeln grün); die ganze Suite lief danach nicht noch einmal. Der erste Lauf scheiterte nur an gdlint (Kommentarzeilen über 100
+Zeichen, `max-returns` in `_final_stats_may_have_changed`).
+
+**Hinweis:** Der Logik-Commit allein ist rot (die Katalog-Tests brauchen die Boni aus der `.tres` im
+Config-Commit).
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 4: Das Fenster sollte die Regeltexte aus den Knoten zeigen (`bonus.description` = Knotentext, doppelt
+  gepflegt) und einen CHANGELOG-Eintrag für alle drei Berufungen bekommen.
+- Etappe 9: Regeln-Fenster/Enzyklopädie brauchen Einträge für alle 24 Knoten und die neuen Barriere-Quellen.
+- Balancing: Scheiterhaufen ohne Obergrenze kann mit schnellen Feuer-Fähigkeiten sehr hoch stapeln; Donnerschlag
+  ist durch 2/s gedeckelt. Spieltest nötig.
+
+### Etappe 4: Berufungs-Fenster, Navigation, Wahl-Moment (04.12.2026)
+
+**Fertig:**
+
+- **Navigation:** neues Feature `FeatureFlags.Feature.VOCATIONS` (am Ende des Enums, Flag `vocations`), Eintrag
+  „Berufung“ in `feature_registry.tres` (Gruppe Figur, nach dem Passivbaum, Lucide-Symbol `crown.svg`), öffnet ein
+  Vollbild wie der Passivbaum. `FeatureLock` (`src/features/main/feature_lock.gd`) sagt, ob ein Eintrag gesperrt ist
+  und warum; `Main._refresh_nav_locks` (bei Laden, `boss_records_changed`, `meta_progression_changed`): gesperrt =
+  blass (`NavigationUiConfig.locked_alpha`), Schloss-Symbol (`lock.svg`), Grund als Tooltip; der Knopf bleibt
+  anklickbar und das Fenster zeigt den Grund groß. Frei, aber noch keine Berufung gewählt: ein Punkt rechts im
+  Eintrag (`SideNavigation.set_attention`). Der Grund steht in `VocationCatalog.locked_format` und nennt den Boss
+  über dessen Config („Schaltet sich mit dem ersten Sieg über den Boss Deathknight frei.“).
+- **Fenster** (`src/features/vocations/`): `VocationScreen` (Vollbild, Hintergrund-Shader
+  `vocation_backdrop.gdshader`, Schicht des Wahl-Moments), `VocationPage` (Kopfzeile: Zurück + Titel mit Akzentlinie
+  der Berufung, in der Mitte freie Punkte, „n von höchstens 6 verdient“ und „Nächster Punkt: <Boss> Stufe n“,
+  rechts Enzyklopädie-Knopf; Fußzeile: Hinweis links, Hauptaktion rechts). Zustände: gesperrt / Auswahl / Baum /
+  Wechsel.
+- **Auswahl:** drei Karten (`VocationCard`, eine `UiTile`) mit gezeichnetem Zeichen (`VocationEmblem`: Flamme, Blitz,
+  Blutstropfen in Akzent- und Zweitfarbe; ein `portrait` ersetzt es), Name, Satz der Berufung und beiden Kernregeln in
+  je einem Satz (`VocationNodeDef.get_summary`: Text bis zum ersten Doppelpunkt/Punkt, kein zweiter Text in der Config).
+  Klick/Pfeiltasten/Enter wählt, die Hauptaktion (oder ein zweiter Klick auf die gewählte Karte) bestätigt; eine
+  gewählte Karte färbt den Hintergrund leicht in ihrer Akzentfarbe.
+- **Wahl-Moment** (`VocationChoiceShow`, nach dem Muster von `RuneCorruptionShow`: `advance`, `skip`, `finished`):
+  gewählte Karte wächst (×1,12), die anderen verblassen (auf 12 %), Licht hinter der Karte, 90 Funken in Akzent- und
+  Zweitfarbe, der Hintergrund nimmt die Akzentfarbe an, Ton. 2,2 s, Klick oder Esc überspringt, „Animationen
+  reduzieren“ springt ans Ende (Hintergrund steht still), „Blitzen verringern“ dämpft das Licht. Gespeichert wird
+  sofort beim Bestätigen; das Neuzeichnen wartet, bis der Moment vorbei ist, dann blendet der Baum ein.
+- **Baum** (`VocationTreeView` + `VocationNodeButton`): Stamm unten, Gabel nach oben, die zwei Kernregeln groß oben links
+  und rechts, Beschriftung (Name, Wirkung) neben den Knoten, über den Kernregeln. Vergeben (Klick/Enter) und
+  Zurücknehmen (Rechtsklick/Entf) sofort ohne Rückfrage wie im Passivbaum; Linien zwischen vergebenen Knoten leuchten.
+  Ob ein Knoten vergebbar ist und warum nicht, fragt das Fenster `VocationAllocation.plan_allocate` (Tooltip). Ist eine
+  Kernregel vergeben, ist die andere durchgestrichen mit „Gesperrt: Du hast schon die Kernregel „…“. Nur eine
+  Kernregel ist möglich.“
+- **Wechsel:** Hauptaktion im Baum „Berufung wechseln (3 Schwarzglut)“ → dieselben Karten mit Marke „Aktuell“; der
+  Knopf nennt „<Name> wählen · 3 Schwarzglut“, gesperrt mit Grund („Du hast 1 von 3 Schwarzglut.“ als Tooltip und im
+  Hinweis) oder „Das ist deine Berufung“; danach Rückfrage (`UiModal` mit Akzentlinie), dann wieder der Wahl-Moment.
+  Esc: erst Moment überspringen, dann Wechsel verlassen, dann Fenster schließen (die Rückfrage schließt sich selbst).
+- `VocationNextPoint` (Domain): niedrigste offene Stufe über alle Bosse, bei Gleichstand der Boss, der in den Inhalten
+  zuerst steht; Archivar ohne Stufen = „<Boss> besiegen“; keiner, wenn 6 Punkte verdient oder alles geschafft ist
+  („Alle Berufungspunkte verdient.“).
+- Config: `VocationUiConfig` (`vocation_ui_config.tres`, alle Texte, Maße, Farben, Zeiten, Ton, `validate`);
+  `VocationDef.glow_color` (Zweitfarbe) und `VocationDef.emblem` (Zeichen); `NavigationUiConfig.locked_icon`,
+  `locked_alpha`, `attention_color`, `attention_dot_radius_px`.
+- **Nebenbei behoben:** Der Enzyklopädie-Knopf in einer Vollbild-Szene tat nichts (`Main._on_node_added` verdrahtete
+  nur Knöpfe unter den Panels) – betraf auch den Passivbaum. Jetzt schließt er das Vollbild und öffnet die Seite.
+- Tests: `test_vocation_next_point.gd` (6), `test_vocation_ui_config.gd` (5, auch: jede Kernregel passt in einen Satz,
+  Akzent und Zeichen je Berufung verschieden), `test_vocation_page.gd` (11: Eintrag, gesperrt nennt den Boss, Karten mit
+  Kernregeln, Kopfzeile, Wahl mit Moment, zweiter Klick, Vergeben/Zurücknehmen, durchgestrichene Kernregel, Wechsel
+  ohne Schwarzglut mit Grund, Wechsel mit Rückfrage und Kosten, Esc-Reihenfolge), `test_main_vocations.gd` (3: gesperrt
+  mit Grund und Schloss, Punkt bis zur Wahl, Vollbild und Enzyklopädie-Knopf); nachgezogen (ein Feature und ein
+  Navigationseintrag mehr): `test_feature_flags.gd`, `test_feature_registry.gd`, `test_feature_entry.gd`,
+  `test_game_content.gd`, `test_main.gd`, `test_main_sidebar.gd` (gesperrter Eintrag zeigt das Schloss). Ehrlich: Die Tests entstanden zusammen mit dem Code und liefen beim ersten Lauf grün; rot
+  gesehen habe ich sie nicht.
+
+**Bewusst anders als im PRD:**
+
+- **Keine gezeichnete Figur:** Es gibt keine Bilder; die Karten zeigen ein im Code gezeichnetes Zeichen (Flamme, Blitz,
+  Blutstropfen). `VocationDef.portrait` ersetzt es, sobald es Bilder gibt.
+- **Enzyklopädie-Knopf** führt vorerst auf die Seite „Passivbaum“: Die Seite „Berufungen“ (`InfoSection.Category.VOCATIONS`)
+  kommt mit Etappe 9.
+- **Ton:** vorläufig `LEGENDARY_CARD` (`VocationUiConfig.chosen_sound`), kein eigener Ton (keine Datei).
+- **Gesperrter Eintrag** bleibt anklickbar (statt deaktiviert): So behält er den Tastaturfokus, und das Fenster nennt
+  den Grund groß; die Navigation zeigt ihn blass mit Schloss und Tooltip.
+- Die Fehlermeldung der Domain „Berufungen sind noch gesperrt.“ blieb; sichtbar wird sie nicht mehr (das Fenster zeigt
+  im gesperrten Zustand keine Aktion), der sichtbare Grund nennt den Boss.
+- Keine Aufnahme (Video) möglich; Bilder statt dessen (unten).
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Eintrag heißt **„Berufung“** (Einzahl), Gruppe Figur nach dem Passivbaum, Symbol Krone.
+- **Hinweis-Punkt** in der Navigation, solange die Berufung frei, aber keine gewählt ist (Farbe Bernstein) – damit der
+  Spieler nach dem ersten Deathknight-Sieg merkt, dass etwas wartet. Kein Hinweis im Siegbildschirm der Arena
+  (`boss_arena.gd` an der Grenze).
+- **Zweitfarben** (Regel 14, nur Schein): Pyromant Bernstein `(1, 0.72, 0.28)`, Sturmrufer Gelb `(1, 0.86, 0.3)` (das
+  „mit Gelb“ aus dem PRD), Blutmagier helles Rot `(0.95, 0.38, 0.42)`. Text bleibt in der Textfarbe (Kontrast), die
+  Akzentfarbe nur in Rand, Schein, Linien, Hintergrund und Titel-Linie.
+- **Bestätigen:** erst Karte wählen, dann Hauptaktion unten rechts – oder die gewählte Karte ein zweites Mal anklicken.
+  Die erste Wahl hat keine Rückfrage (kostenlos, und ein Wechsel ist möglich), der Wechsel schon (kostet).
+- **„Nächster Punkt“:** die niedrigste offene Stufe über alle Bosse (das ist meist der leichteste Weg), bei Gleichstand
+  die Reihenfolge der Boss-Auswahl. Ob der Boss schon freigespielt ist, prüft die Anzeige nicht.
+- **„n von höchstens 6 verdient“** zeigt höchstens 6, auch wenn mehr Stufen geschafft sind.
+- Im Wechsel zeigt der Kopf weiter die Punkte; der Wechsel lässt sie (nur die Vergabe wird frei).
+- Wahl-Moment: 2,2 s, Funken mit festem Startwert (immer gleich, nur Optik).
+
+**Erwartete Simulationswerte:** unverändert (nur Oberfläche; keine Werte, keine Messung berührt).
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene; selbst angesehen), Ordner
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\berufung_e4\`: `choose_1920x1080.png`,
+`choose_1280x720.png`, `choose_1920x1080_130.png` (Auswahl, Pyromant gewählt), `moment_1920x1080.png` (Wahl-Moment bei
+0,75 s), `tree_1920x1080.png`, `tree_1920x1080_130.png` (Blutmagier mit Schmerzrausch, Überfluss durchgestrichen),
+`change_1920x1080.png` (Wechsel ohne Schwarzglut), `locked_1920x1080.png` (Fenster gesperrt),
+`locked_nav_1920x1080.png` und `unlocked_nav_1920x1080.png` (Navigation: Schloss bzw. Punkt). Befund: bei 130 % passen
+Karten und Baum; erster Entwurf hatte überlappende Beschriftungen im Baum (behoben: Kernregeln mit Beschriftung oben,
+Abstand aus der Höhe).
+
+**Prüfpunkte im Spiel:**
+
+1. Vor dem ersten Deathknight-Sieg: Navigation → „Berufung“ ist blass mit Schloss, Tooltip nennt den Deathknight; ein
+   Klick zeigt „Noch gesperrt“ mit Grund.
+2. Deathknight einmal besiegen: Der Eintrag wird hell und hat einen Punkt. Öffnen: Kopf „n Berufungspunkte frei“ und
+   „Nächster Punkt: …“ – stimmt der Boss für dich?
+3. Karten ansehen (Zeichen, Texte, Kernregeln in einem Satz), eine Karte anklicken (Hintergrund färbt sich leicht),
+   unten rechts bestätigen: Wirkt der Wahl-Moment (Karte, Licht, Funken, Ton, Hintergrund)? Ist der Ton (vorläufig der
+   der legendären Karte) passend? Klick während des Moments überspringt.
+4. Im Baum Knoten vergeben (Klick) und zurücknehmen (Rechtsklick); eine Kernregel nehmen und prüfen, dass die andere
+   durchgestrichen ist und im Tooltip den Grund nennt. Tastatur: Tab/Pfeile, Enter, Entf.
+5. „Berufung wechseln (3 Schwarzglut)“: ohne Schwarzglut gesperrt mit Grund; mit 3 Schwarzglut (Dev-Item-Geber F2)
+   Rückfrage, dann Moment, Vergabe leer, Punkte da.
+6. Einstellungen „UI-Größe 130 %“, „Animationen reduzieren“ und „Blitzen verringern“ einmal durchprobieren; Esc in jedem
+   Zustand.
+7. Enzyklopädie-Knopf oben rechts (auch im Passivbaum): schließt das Vollbild und öffnet die Seite.
+
+**Testlauf** (`check.ps1`, zweiter und letzter Lauf; der erste scheiterte nur an gdlint, zwei Kommentarzeilen über
+100 Zeichen): 10 645 Tests, 10 629 grün, 4 Risky/Pending, 12 rot – die zwei bekannten Budget-Tests in
+`test_reference_builds.gd` und 10 alte Tests, die die Zahl und Reihenfolge der Features/Navigationseinträge fest
+erwarteten (`test_feature_flags`, `test_feature_registry`, `test_feature_entry`, `test_game_content`, `test_main`,
+`test_main_sidebar`). Danach nachgezogen und die zehn betroffenen Dateien einzeln geprüft: 110 von 110 grün; gdformat
+und gdlint sauber. Die ganze Suite lief danach nicht noch einmal.
+
+**Hinweis:** Der Logik-Commit allein ist rot (Registry-, Flag- und Fenster-Tests brauchen `.tres`/`.tscn` aus dem
+Szenen-Commit).
+
+**Risiken für die nächsten Etappen:**
+
+- Knotentexte stehen weiter doppelt (`VocationNodeDef.description` und `bonus.description`); das Fenster liest nur
+  `VocationNodeDef.description`. Etappe 9 (Regeln-Fenster) sollte dieselbe Quelle nehmen.
+- Etappe 9: Seite `VOCATIONS` anlegen und den Enzyklopädie-Knopf des Fensters darauf umstellen (`page` im
+  `vocation_page.tscn`); Barriere-Quellen Blutschild/Überfluss in `CorruptionInfoConfig`; Dev-Werkzeuge.
+- `main.gd` verdrahtet jetzt Enzyklopädie-Knöpfe auch in Vollbildern und schließt dabei das Vollbild – bekommt eine
+  Kampf-Szene (Arena, Dungeon) je so einen Knopf, würde er den Kampf beenden.
+
+### Etappe 5: Baum – sieben neue Cluster, TargetKindDamageRule, große Fassung, Generator-Tests, Migration (04.12.2026)
+
+**Fertig:**
+
+- **Sieben neue Cluster** im äußeren Ring (`passive_tree.tres`), je 6 kleine Knoten (Varianten reihum) und ein großer
+  Knoten mit den Startwerten aus PRD 5.1: Raureif (+1 % Frostschaden / +1 % Zustandsstärke; groß +5 % / +5 %),
+  Gewitter (+1 % Blitzschaden / Schock hält 2 % länger; groß +5 % / 10 %), Siechtum (+1,5 % Zustandsstärke; groß +8 %),
+  Weitblick (+1 % Wirkungsbereich; groß +6 %), Großwild (+1 % gegen Elite und Bosse; groß +6 %), Schwarmbrecher (+1 %
+  gegen normale Gegner; groß +6 %), Schutzwall (+1 Barriere; groß +6 Barriere und Barriere lädt 10 % schneller).
+  Elementschaden über `DamageBonusEffect` mit Tag Frost/Blitz, Zustandsstärke, Wirkungsbereich und Barriere als Werte,
+  Schutzwall-Aufladen über die vorhandene `BarrierRechargeRule`. Sektoren wie im PRD: Zerstörung 2, Gewandtheit 1,
+  Beständigkeit 1, Mischzonen 3. Stärke-Faktoren aller neuen Knoten 1.
+- **`TargetKindDamageRule`** (`src/config/meta/rules/`): Zuschlag in Prozent je Art des Ziels (normal, Elite, Boss),
+  zusammengefasst in `CharacterRules` und dort zu den anderen Schadens-Regeln addiert
+  (`get_hit_damage_factor(life, burning, target_kind)`). Dungeon (`DungeonRuleEffects`): Elite = Gegner mit
+  Elite-Affixen, sonst normal. Arena (`ArenaRuleEffects`): der Boss = Boss, Diener, Anker und Käfig = normal.
+- **Schock in Prozent:** `ConditionBoostRule.shock_duration_bonus_percent`; `CharacterRules.boost_status` multipliziert
+  `StatusParams.duration_factor` des Schocks (wie der Nachbrenner, auf die Grunddauer), die Millisekunden von Dauerstrom
+  kommen danach dazu. Wirkt im Dungeon und in der Arena (beide lesen `duration_factor`).
+- **Große Fassung** `festung_schutzwall` (`PassiveSocketDef.accepts_large`): auf dem Weg zwischen Festung und Schutzwall
+  im äußeren Ring, Sektor Beständigkeit, 16 Punkte vom Start. Name „Große Fassung“, eigener Text
+  (`PassiveTreeConfig.large_socket_name/description`, auch in der Liste des Juweliers: „Große Fassung: Festung –
+  Schutzwall“). `TreeSockets`: Sockelzahl je Fassung (`socket_count_of`: 2 für die große, sonst 1),
+  `check_target` kennt jetzt die Config (`RELIC_TOO_LARGE_FOR_TREE_SOCKET` nur, wenn das Relikt größer ist als die
+  Fassung). `ItemSockets.max_relics`: Jede Fassung trägt höchstens ein Relikt – auch die große nimmt nie zwei
+  1×1-Relikte; ein 1×1 darin lässt sich mit einem 1×2 überprägen.
+- **Generator:** `PassiveTree._connect` bekommt die `PassiveSocketDef` statt nur der ID. Baum jetzt 310 Knoten
+  (vorher 253): 31 große Knoten, 182 kleine, 81 Wegknoten, 5 Fassungen, 10 Schlüsselknoten. Keine Überlappung, alles
+  erreichbar, Schlüsselknoten 18–19 Punkte vom Start (unverändert), neue große Knoten 17–18.
+- **Spielstand Schema 30:** Migration 29 → 30 leert `meta_progression.passive_nodes` (alle Punkte frei). Relikte in den
+  Fassungen bleiben in `RelicHoldings.item_sockets` (die vier alten Fassungen gibt es weiter) und wirken wieder,
+  sobald die Fassung vergeben ist; Berufung, Level, Kills bleiben. Den Hinweis gibt der CHANGELOG (das Spiel zeigt
+  die Patchnotes bei einer neuen Version, `last_seen_version`); einen eigenen Hinweis-Mechanismus gibt es nicht.
+- Texte im Regeln-Fenster, die sonst falsch wären: Begriff „Cluster“ (31 statt 24), „Fassung“ (die große auch 1×2),
+  Fassungs-Regeln mit einer Zeile zur großen Fassung (`PassiveTreeConfig`). Die neuen Cluster selbst kommen mit
+  Etappe 9 ins Regeln-Fenster und die Enzyklopädie.
+- Tests: `test_passive_tree_real.gd` nachgezogen (31 Cluster, 17 im äußeren Ring, 5 Fassungen, 280–320 Knoten, neue
+  IDs, alte Cluster auf ihrem Winkel, Reihenfolge im Ring, große Fassung zwischen Festung und Schutzwall in
+  Beständigkeit), `test_passive_tree_new_clusters.gd` (9, Werte gegen das PRD), `test_target_kind_damage_rule.gd` (6,
+  auch Schock in Prozent), `test_dungeon_hit_applier_tree_rules.gd` (3), `test_boss_arena_tree_rules.gd` (2),
+  `test_tree_socket_large.gd` (8: 1×2 passt in die große und in keine andere, nie zwei Relikte, Überprägen, Umprägen,
+  nur vergeben, lädt), `test_save_wider_passive_tree.gd` (4: Schema 30, Punkte frei, Relikte und Berufung bleiben);
+  nachgezogen: `test_character_rules.gd` (nur die neuen Cluster geben Regeln), `test_save_data.gd`,
+  `test_save_vocation.gd` (Schema 30). Ehrlich: Die Tests entstanden nach dem Code derselben Etappe und liefen beim
+  ersten Lauf grün; rot gesehen habe ich nur die Layout-Probe (ein Hilfsskript vor dem Umbau, das die Knotenzahl,
+  Abstände und die Wege der Referenzfiguren am geplanten Baum prüfte).
+
+**Bewusst anders als im PRD:**
+
+- **`TargetKindDamageRule` statt `TargetKindDamageEffect`:** eine Regel der Figur (`PassiveRuleDef`), kein
+  Fähigkeits-Effekt. So wirkt sie auf jeden Treffer (alle Zauber, im Boss-Kampf auch Kunstwerke) an einer Stelle, die es
+  in Dungeon und Arena schon gibt, und bleibt wie alle Regeln aus Simulation und gemessener Stärke. Wie die anderen
+  bedingten Schadens-Regeln (Etappe 3) gilt sie für Treffer, nicht für Takte (Brand, Pfützen, Felder).
+- **Neue Cluster nicht gleichmäßig verteilt:** Die zehn alten Cluster des äußeren Rings bleiben auf ihren Winkeln
+  (18°, 54° … 342°), die sieben neuen liegen je in der Mitte zwischen zwei alten (36°, 72°, 144°, 216°, 252°, 288°, 324°).
+  Grund: Bei gleichmäßigen 21,2° hätten sich die Wege der Referenzfiguren (`way:fokus:meisterschuetze:*`,
+  `way:wucht:inferno:0`) und damit die gemessene Stärke geändert. Folge: drei Lücken bleiben 36° breit (Meisterschütze
+  – Sturmruf, Quell – Festung, Seelenhunger – Opfergabe, je ein Wegknoten), die übrigen 18° ohne Wegknoten.
+- Die Schlüsselknoten der neuen Cluster kommen mit Etappe 6; bis dahin hat der äußere Ring 17 Cluster, aber 10
+  Schlüsselknoten.
+- Die Optik der großen Fassung (größer, länglich, eigener Präge-Effekt) und Element-Schimmer der Cluster kommen mit
+  Etappe 8 (Baum-Ansicht); bis dahin sieht sie aus wie eine normale Fassung, nur mit eigenem Namen und Text.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Lage der neuen Cluster:** Raureif zwischen Sturmruf und Windlauf, Schwarmbrecher zwischen Windlauf und Quell,
+  Schutzwall zwischen Festung und Seelenhunger, Siechtum zwischen Opfergabe und Feuersbrunst, Weitblick zwischen
+  Feuersbrunst und Inferno (Flächen neben Flächen), Großwild zwischen Inferno und Henkersblick, Gewitter zwischen
+  Henkersblick und Meisterschütze.
+- **Farben** (Kern des großen Knotens): Raureif Eisblau, Gewitter Blitzgelb, Siechtum fahles Grün, Weitblick
+  Orange, Großwild Rostrot, Schwarmbrecher Grün, Schutzwall helles Blausilber.
+- **Was ist „normal“, „Elite“, „Boss“:** Im Dungeon zählt jeder Gegner mit Elite-Affixen als Elite (auch Kopien des
+  Affixes „Teilend“, die den Elite-Look tragen), alle anderen als normal. Im Boss-Kampf ist nur der Boss ein Boss;
+  seine Diener, Seelenanker und die Käfigwand gelten als normale Gegner (Schwarmbrecher wirkt dort). Abweichend vom
+  Zusatzbonus Großwildjäger, der in der Arena alles als „stark“ zählt.
+- **Schock in Prozent** rechnet auf die Grunddauer (mit dem Nachbrenner multipliziert), Dauerstrom (+2 s) kommt danach
+  flach dazu: Gewitter macht Dauerstrom also nicht länger.
+- **Große Fassung trägt genau ein Relikt** (auch nur ein 1×1, wenn eines drin ist); ein 1×1 darin lässt sich direkt mit
+  einem 1×2 überprägen. Die Liste des Juweliers zeigt sie mit zwei Sockel-Punkten.
+- **Kein eigener Hinweis im Spiel** für das Zurücksetzen: Der CHANGELOG-Eintrag (Patchnotes beim Versionswechsel)
+  erklärt es, wie beim Stäbe-PRD (Schema 27).
+- Etappe 6 wird mit den sieben Schlüsselknoten (je Knoten + ein Wegknoten) bei rund 324 Knoten landen, knapp über der
+  PRD-Spanne 280–320; der Test müsste dann auf 330 erweitert werden (oder Wege werden kürzer).
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` nachher Zeile für Zeile gleich der
+Vorher-Messung aus Etappe 0 (Kein Gear 100 … Endgear 850 / 1378). Die Wege der Referenzfiguren gibt es alle noch
+(`keep_connected` behält 0/14/28/35/35/50), die Build-Suche in `test_reference_builds.gd` findet nichts Stärkeres.
+
+**Prüfpunkte im Spiel:**
+
+1. Spiel mit vorhandenem Spielstand starten: Die Patchnotes nennen das Zurücksetzen; im Passivbaum sind alle Punkte
+   frei, Relikte in den Fassungen sind noch da (im Juwelier unter „Fassung … (nicht
+   vergeben, wirkt nicht)“).
+2. Passivbaum öffnen, zum äußeren Ring scrollen: sieben neue Cluster zwischen den alten (Raureif, Schwarmbrecher,
+   Schutzwall, Siechtum, Weitblick, Großwild, Gewitter). Sehen die Abstände gut aus (manche Lücken 18°, drei 36°)?
+   Tooltips der Knoten lesen (z. B. „+1 % Schaden gegen Elite und Bosse“, „Schock hält 2 % länger“).
+3. Die große Fassung zwischen Festung und Schutzwall vergeben (Tooltip „Große Fassung“), beim Juwelier ein
+   legendäres oder verfluchtes 1×2-Relikt hineinprägen; in eine normale Fassung geht es nicht („passt nicht in eine
+   Fassung“). Ein zweites Relikt geht nicht hinein.
+4. Charakter-Screen: Schutzwall-Knoten geben Barriere, Weitblick Wirkungsbereich, Siechtum/Raureif Zustandsstärke.
+5. Großwild/Schwarmbrecher und Gewitter wirken nur im Kampf (keine Anzeige außer dem Tooltip); die Stufen-Einschätzung
+   ändert sich durch die neuen Cluster nicht.
+
+**Hinweis:** Der Logik-Commit allein ist rot (die Tests der neuen Cluster und der großen Fassung brauchen die
+`passive_tree.tres` aus dem folgenden Config-Commit).
+
+**Gesamtlauf `check.ps1` nach beiden Commits:** 1184 Skripte, 10679 Tests, 10670 grün, 5 rot: die zwei bekannten in
+`test_reference_builds.gd` (Endgear 1378 statt 1490, Talent-Anteil 0,171 > 0,15) und drei ältere Tests, die noch
+24 Cluster und vier Fassungen erwarteten (`test_passive_tree_config.gd` zweimal, `test_passive_tree_info_builder.gd`).
+Die drei sind im Nachtrag-Commit auf 31 Cluster und fünf Fassungen gebracht (die Socket-Zeilen zählen jetzt die
+Fassungen der Config statt fest 4).
+
+### Nachbesserung 4: Nächster Punkt, Wahl-Moment, Knotentext an einer Stelle (04.12.2026)
+
+**Fertig:**
+- **„Nächster Punkt“** zählt nur Bosse, die der Spieler betreten darf (`VocationNextPoint.find(…, open_boss_ids)`); hat
+  keiner von ihnen eine offene Stufe, nennt er den ersten gesperrten Boss mit `is_locked` und dem Text
+  `next_point_locked_format` („Nächster Punkt: <Boss> (noch gesperrt, erst freischalten)“). Die Liste kommt aus
+  `GameState.get_open_boss_ids()`.
+- **Wahl-Moment:** Die gewählte Karte wächst von der Mitte ihrer Oberkante aus (`GROW_PIVOT_RATIO`), deckt die Unterzeile
+  über ihr also nicht mehr zu; danach bekommt sie ihren alten Drehpunkt zurück (Hover-Wachsen der `UiTile`). Funken
+  starten am Rand der Karte in ihrer Richtung (ganzer Kreis statt nur nach oben) und fliegen nach außen; ein Funke über
+  der Karte wird nicht gezeichnet (`get_spark_places`). `chosen_card_scale` 1,12 → 1,08: Bei UI-Größe 130 % stieß
+  die nach unten wachsende Karte sonst an die Hinweiszeile unten (Bilder 1920×1080 bei 100 % und 130 %, 1280×720 geprüft).
+- **Knotentext an einer Stelle:** `VocationNodeDef.description` ist weg; `get_description()` liest den Text des Bonus
+  (`PassiveNodeBonus.description`, wie die Knoten des Passivbaums). Vorher standen alle 24 Texte doppelt und gleich im
+  Katalog (vor dem Löschen geprüft). `validate()` meldet einen Bonus ohne Text („bonus.description fehlt“).
+- Tests: `test_vocation_choice_show.gd` (3, neu), `test_vocation_next_point.gd` (8, zwei neu),
+  `test_vocation_catalog.gd` (9, zwei neu), `test_vocation_ui_config.gd` (der gesperrte Text ist Pflicht).
+
+**Bewusst anders / offen:** Eine Boss-Sperre gibt es noch nicht (PRD Freischaltungen 6.1: alle Bosse ab Start offen),
+`get_open_boss_ids()` liefert deshalb alle Bosse, und im Spiel ändert sich an „Nächster Punkt“ heute nichts. Kommt die
+Boss-Sperre, gehört ihre Prüfung in diese eine Funktion; die gesperrte Zeile ist getestet. Die Kette
+Warlock → Deathknight → … steht bewusst nicht im Berufungs-Code. Das Licht hinter der Karte liegt weiter über ihr (wie
+vorher, schwach); nur die Funken sind von der Karte genommen.
+
+**Prüfpunkte im Spiel:** Berufung wählen: Die Karte wächst nach unten, die Zeile „Die erste Wahl ist kostenlos…“ bleibt
+lesbar, keine Funken auf Name und Text; bei UI-Größe 130 % bleibt die Hinweiszeile unten frei.
+
+**Hinweis:** Der Logik-Commit allein lädt den Katalog noch mit den alten `description`-Zeilen der Knoten (Godot
+übergeht sie); der Config-Commit entfernt sie und setzt `chosen_card_scale`.
+
+### Etappe 6: Sieben neue Schlüsselknoten (04.12.2026)
+
+**Fertig:**
+
+- **Sieben Regeln** (`src/config/meta/rules/`, je `validate`, Startwerte aus PRD 5.2) an sieben neuen Schlüsselknoten
+  in `passive_tree.tres`, je hinter einem neuen Cluster: Kaltes Blut (`DamageOverTimeIntakeRule`, Raureif), Zauberecho
+  (`SpellEchoRule`, Gewitter), Gleichklang (`ElementResonanceRule`, Siechtum), Ruhepol (`StandstillAreaRule`,
+  Weitblick), Reine Lehre (`EmptySlotDamageRule`, Großwild), Am Abgrund (`LifeCapRule`, Schwarmbrecher), Geisterhaut
+  (`LifeToBarrierRule`, Schutzwall). Keine Werte, keine Effekte, Stärke-Faktoren 1.
+- `CharacterRules`: je eine Abfrage für Kaltes Blut, Zauberecho, Gleichklang, Ruhepol, Am Abgrund, Geisterhaut (je die
+  erste Regel ihrer Art); Am Abgrund (+40 %) und Reine Lehre (+12 % je freiem Platz) zählen in
+  `get_hit_damage_factor` zu den anderen Schadens-Regeln. `create(rules, empty_support_slots)`; `GameState` zählt die
+  freien Plätze des Stabs im aktiven Raster (`StaffLoadout.support_slot_count`/`get_empty_support_slot_count`).
+- `PlayerVitals`: Am Abgrund deckelt Start, Heilung, Regeneration, Wiederbelebung und `set_max_hp` (Überheilung darüber
+  füllt mit Überfluss die Barriere); Geisterhaut (`unconverted_max_hp`, `max_hp` = 1, eigene Barriere + 60 % des
+  Lebens aus den Endwerten); Kaltes Blut (`SpreadDamage`: Treffer werden zu Posten über 4 s, `tick` zieht das Fällige
+  zuerst von der Barriere ab, ohne die Wartezeit neu zu setzen; Heilung × 0,7 außer Belohnungen; `revive` vergisst den
+  Rest). `pay_life` → `pay_cast_cost(share) -> bool` (`CorruptionCast.pay_cost`): mit Geisterhaut zahlt die Barriere
+  den ganzen Aderlass-Betrag (Anteil des Lebens **vor** der Umwandlung), sonst fällt der Wurf aus (verpufft).
+- Zaubernde: `SpellEchoQueue` (Dungeon und Arena, je Bild weitergezählt, beim Zauberwechsel geleert); Abklingzeit ×1,8
+  (`EffectiveAbilityStats.with_cooldown_factor` bzw. `AbilityCooldown.start_ms` und `get_cooldown_duration_ms`);
+  Ruhepol über `EffectiveAbilityStats.with_area_scale` (Dungeon: `area_factor` und Explosion) bzw.
+  `SpellCombatStats.area_scale` (Arena: Explosionen der Feuerbälle in `BossFireballVolley.launch`, Radius des
+  Pulsschlags).
+- Gleichklang: `ElementResonance` (Zeichen je Ziel: Element des letzten Treffers mit Element, Ablaufzeit) in
+  `DungeonRuleEffects` und `ArenaRuleEffects`; `get_damage_factor` bekommt dafür Element und Zeit.
+- Tod durch die Takte von Kaltem Blut: Dungeon – `_damage_player` prüft den Tod jetzt in jedem Bild (auch ohne neuen
+  Treffer), `_update_life` (vorher `_regenerate`) tickt das Leben und meldet die Änderung; Arena – `_update_life` ruft
+  die Phönixfeder, `_decide_encounter` merkt den Tod wie bisher. `dungeon_world.gd` 956 Zeilen (vorher 958),
+  `boss_arena.gd` 959 (unverändert; ein Doc-Kommentar kürzer), keine neue öffentliche Funktion in `BossArena`.
+- **Marke für Am Abgrund (F4):** `EntityHealthBar.show_life_cap`: senkrechte helle Marke an der Grenze und
+  abgedunkelter Rest dahinter (Form statt nur Farbe), Werte in `HealthBarConfig` (Gruppe „Grenze des Lebens“, Standard
+  im Skript, keine `.tres` geändert). `PlayerHealthBar.follow` setzt sie aus den Regeln – Leiste über der Figur in
+  Dungeon und Arena.
+- Baum: 324 Knoten (17 Schlüsselknoten, je mit einem Wegknoten), alle erreichbar, keine Überlappung.
+- Tests: `test_player_vitals_keystones.gd` (12; Kaltes Blut gegen `take_lethal_damage`, Geisterhaut mit Glaskanone und
+  Blutpakt aus der Config, Aderlass mit Barriere), `test_keystone_helpers.gd` (6), `test_passive_keystones_new.gd` (5),
+  `test_staff_loadout_empty_slots.gd` (2), `test_dungeon_hit_applier_keystones.gd` (3), `test_boss_arena_keystones.gd`
+  (4; Gleichklang, Zauberecho, Ruhepol, Geisterhaut + Aderlass in der Arena), `test_dungeon_world_keystones.gd` (1; Tod
+  über die Takte), `test_dungeon_spellcaster_keystones.gd` (3), `test_player_health_bar_life_cap.gd` (2); nachgezogen:
+  `test_corruption_cast.gd` (`pay_cost`), `test_passive_tree_real.gd` (17 Schlüsselknoten, 280–330 Knoten),
+  `test_passive_tree_config.gd`, `test_dungeon_info_passive_tree.gd` (17), `test_character_rules.gd` (Cluster mit
+  Regeln, als Strings sortiert). Ehrlich: Die Tests entstanden nach dem Code und liefen beim ersten Lauf grün; rot gesehen
+  habe ich nur die drei alten Zähl-Tests (324 Knoten, 10 Schlüsselknoten, Cluster mit Regeln).
+
+**Bewusst anders als im PRD:**
+
+- **Alle sieben sind Regeln** (`PassiveRuleDef`), auch Zauberecho, Gleichklang und Ruhepol, die PRD 5.3 als
+  Fähigkeits-Effekte sah. Grund: Regeln stehen nie in Simulation und gemessener Stärke (Vorgabe „zählen vorerst nicht“) –
+  ein Effekt-Vorteil mit einem Regel-Preis hätte der Build-Suche freie Stärke gegeben.
+- **Ruhepol wirkt auf die Flächen des Start-Zaubers** (Explosionen der Feuerbälle samt Glutkern, Radius und Boden des
+  Pulsschlags), nicht auf Lauf-Fähigkeiten aus Karten (Feuerwelle, Feuersturm, Flammenmantel, Meteorregen) und
+  Kunstwerke. Die bekommen ihre Werte nur bei `stats_changed` aus der Welt, und `dungeon_world.gd` darf nicht wachsen.
+  Der Knotentext sagt deshalb „Flächen deines Start-Zaubers“.
+- **Knotenzahl 324 statt höchstens 320:** Die Spanne im Test ist auf 280–330 erweitert. Wege kürzen hätte die Abstände
+  der Schlüsselknoten (18–19 Punkte) und die Wege der Referenzfiguren verändert; 50 Punkte bleiben, mehr Knoten heißt nur
+  mehr Auswahl.
+- Die Marke von Am Abgrund steht in der Lebensleiste über der Figur, nicht im Lebensbalken des Dungeon-HUDs.
+- Geisterhaut als Barriere-Quelle in `CorruptionInfoConfig`/Begriffen und eigene Texte der Knoten im Regeln-Fenster kommen
+  mit Etappe 9 (wie Blutschild und Überfluss). Die Seite „Passivbaum“ listet die sieben schon jetzt automatisch mit Name
+  und Text.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- **Kaltes Blut:** „Tödliche Boss-Treffer“ = die Boss-Mechaniken, die sofort töten (`take_lethal_damage`: Schadens-Check
+  der Wut, Sofort-Tod-Mechaniken, Aufgeben). Normale Treffer – auch sehr große vom Boss – werden verteilt. Die Takte
+  laufen auch während der Unverwundbarkeit (Blink) weiter, der Treffer ist ja schon passiert. Glaskern rechnet beim
+  Treffer. Die Heilungsminderung gilt für alles außer der Ersatzkarte „Heilung“. Eine Wiederbelebung (Phönixasche,
+  Phönixfeder) lässt den noch ausstehenden Schaden verfallen.
+- **Zauberecho:** Das Echo wiederholt die Kopien des Wurfs (Instabil wird nicht neu gewürfelt), kostet nichts (kein
+  zweiter Aderlass) und kommt nicht, wenn der Wurf ausfiel. Es zielt auf denselben Punkt bzw. dasselbe Ziel, startet aber
+  an der aktuellen Stabspitze. Sonst geht es den Weg eines normalen Wurfs. ×1,8 kommt nach
+  allen Verringerungen; die Untergrenzen der `UpgradeLimits` gelten weiter, das Echo macht nie kürzer.
+- **Gleichklang:** Es zählt das Element des letzten Treffers mit Element (auch Explosionen, Donnerschlag, Kunstwerke =
+  Feuer); Takte und Treffer ohne Element zeichnen nicht und werden nicht verändert. Der Faktor kommt multiplikativ zu
+  den anderen Regeln. Folge: Reine Ein-Element-Builds verlieren 10 % auf jeden Treffer nach dem ersten (das ist der
+  Preis), auch Kettenblitz-Sprünge zurück aufs selbe Ziel.
+- **Ruhepol:** „Stillstand“ wie bei der Rune Sturmschritt – die Figur hat sich seit dem letzten Bild nicht bewegt,
+  entschieden beim Wurf. Die −25 % gehen auch unter `min_area_factor`.
+- **Reine Lehre:** zählt die freien Plätze des Stabs zu Beginn des Laufs bzw. Kampfs; ohne Stab 0. Wie die anderen
+  Schadens-Regeln für Treffer, nicht für Takte; additiv mit Am Abgrund, Großwild usw.
+- **Am Abgrund:** Das Leben beginnt bei 35 %; Wiederbelebungen enden höchstens dort. +40 % additiv zu den anderen
+  Treffer-Regeln (mit Schmerzrausch: 65 % fehlendes Leben zählen voll).
+- **Geisterhaut:** Maximales Leben 1 (Config `remaining_max_hp`); die Barriere aus Geisterhaut ist „eigene“ Barriere und
+  lädt sich nach der Wartezeit wie jede andere auf (25 % je Sekunde). Das ist stark – **Balancing im Spiel prüfen.**
+  Überfluss bezieht sich auf das Leben vor der Umwandlung. Aderlass zahlt den vollen Betrag aus der Barriere; reicht sie
+  nicht, fällt der Wurf aus (kein Teilzahlen).
+- **Marke:** hell-cremefarbene Linie (1,5 breit) plus 50 % Abdunklung hinter der Grenze.
+
+**Erwartete Simulationswerte:** unverändert – Regeln stehen nicht in Simulation und `PlayerPower`; die neuen
+Schlüsselknoten haben keine Werte, keine Effekte und Faktoren 1. Belegt durch den Gesamtlauf: Die zwei bekannten Budget-Tests zeigen dieselben Zahlen
+wie vorher (Endgear 1378, Talent-Anteil 0,171); `measure_ladder.gd` nicht eigens neu gelaufen.
+
+**Prüfpunkte im Spiel:**
+
+1. Passivbaum, äußerer Ring: hinter Raureif, Gewitter, Siechtum, Weitblick, Großwild, Schwarmbrecher und Schutzwall je
+   ein neuer Schlüsselknoten (Tooltip mit Text). Rund 19 Punkte vom Start.
+2. **Am Abgrund** vergeben, Dungeon starten: Leben steht bei 35 %, über der Figur eine helle Marke mit abgedunkeltem Rest;
+   Lebensraub füllt nur bis zur Marke. Mehr Schaden sichtbar an den Zahlen.
+3. **Geisterhaut:** Lebensleiste zeigt „1 / 1“, großer Barriere-Balken; nach Treffern lädt die Barriere wieder. Mit einer
+   Aderlass-Rune: jeder Wurf kostet Barriere; ist sie leer, verpufft der Wurf an der Stabspitze. Ist das zu stark?
+4. **Kaltes Blut:** ein Treffer senkt das Leben langsam über 4 s statt sofort; im Boss-Kampf tötet der Wut-Check
+   trotzdem sofort; Tod durch nachlaufenden Schaden beendet den Lauf normal (Dungeon) bzw. die Phönixfeder fängt ihn ab
+   (Arena).
+5. **Zauberecho:** jeder Wurf kommt kurz danach ein zweites Mal; die Abklingzeit in der Leiste ist deutlich länger.
+6. **Ruhepol:** Pulsschlag oder Feuerball mit Explosion – stehen bleiben (größere Kreise) und laufen (kleinere).
+7. **Gleichklang:** mit Elementgeprägt/Wechsel-Rune Feuer und Blitz mischen – die Zahlen nach einem Elementwechsel sind
+   größer; nur ein Element: leicht kleiner.
+8. **Reine Lehre:** Stab mit leeren Plätzen – mehr Schaden je leerem Platz (nur im Kampf, keine Anzeige im
+   Charakterfenster).
+9. **Geisterhaut gegen den Archivar:** seine Prozent-Treffer ziehen einen Anteil des Lebens vor der Umwandlung von der
+   Barriere ab. Heilungs-Karten heilen mit Geisterhaut praktisch nichts (gewollt?).
+10. **Am Abgrund im Dungeon-HUD:** reicht die Marke über der Figur, oder soll auch der HUD-Balken sie zeigen?
+
+**Testlauf** (`check.ps1`, einmal nach allen Änderungen): 1194 Skripte, 10 724 Tests, 10 718 grün, 4 Risky/Pending,
+2 rot – nur die zwei bekannten in `test_reference_builds.gd` mit denselben Zahlen wie vorher (Endgear 1378 statt 1490,
+Talent-Anteil 0,171 > 0,15). gdformat und gdlint sauber.
+
+**Hinweis:** Der Logik-Commit allein ist rot (die Tests der neuen Schlüsselknoten laden sie aus der
+`passive_tree.tres` im folgenden Config-Commit).
+
+**Nachtrag (Prüfung nach den Commits):**
+
+- **Fehler behoben:** Prozent-Treffer des Archivars (`MechanicHit.apply_to`) rechneten vom `max_hp` – mit Geisterhaut
+  (`max_hp` = 1) wären sie fast wirkungslos gewesen. Sie rechnen jetzt vom Leben vor der Umwandlung
+  (`unconverted_max_hp`, ohne Geisterhaut gleich `max_hp`). Test `test_mechanic_hit.gd` (vorher rot gesehen).
+- Neue Tests in `test_dungeon_world_keystones.gd`: Zauberecho im Dungeon (dieselbe Salve nach 0,2 s noch einmal, ohne
+  Kosten) und Reine Lehre über `GameState.get_character_rules` (ohne Stab 0, Lehrlingsstab mit einer Rune: Plätze − 1).
+  Dungeon und Boss-Kampf holen die Regeln zu Beginn; Runen lassen sich im Lauf nicht tauschen.
+- Geprüft, bewusst so gelassen: Mit Geisterhaut heilen Heilungs-Karte, Blutquell und Lebensraub vom `max_hp` (= 1) –
+  Heilen des Lebens ist der Preis des Knotens (mit Überfluss füllt die Überheilung die Barriere). Gleichklang: Jeder
+  Treffer fragt `get_damage_factor` genau einmal (Dungeon `DungeonHitApplier`, Arena `BossArenaConditions.boost_hit`).
+- Die Marke von Am Abgrund steht nur in der Leiste über der Figur; der Lebensbalken im HUD des Dungeons zeigt 35 / 100
+  ohne Marke (Prüfpunkt).
+- Zweiter Gesamtlauf (`check.ps1`): 10 727 Tests, 10 721 grün, 2 rot – wieder nur die zwei bekannten Budget-Tests.
+
+**Risiken für die nächsten Etappen:**
+
+- Etappe 7 (Meisterschaften): `CharacterRules` hat jetzt 18 öffentliche Funktionen (Grenze 20); neue Abfragen besser
+  als Methoden an den Regel-Objekten oder in einer Hilfsklasse. `PlayerVitals` steht bei 19, `PlayerSpellcaster` bei 19.
+- Etappe 9: Regeln-Fenster/Enzyklopädie brauchen Begriffe für Kaltes Blut, Geisterhaut (Barriere-Quelle) usw.
+- Balancing: Geisterhaut (große, sich aufladende Barriere) und Zauberecho (doppelter Wurf bei ×1,8 Abklingzeit, also
+  netto rund +11 % Würfe) im Spieltest prüfen.
+
+
+### Etappe 7: Meisterschaften und Sektor-Schwellen (04.12.2026)
+
+**Fertig:**
+
+- **Sektor-Schwellen** (PRD 5.5, `PassiveZoneThresholdDef`, `PassiveTreeConfig.zone_thresholds`, `PassiveZoneThresholds`):
+  Zerstörung +3/6/10 % Schaden, Beständigkeit +5/10/15 % Leben (beide als Prozent-Werte), Gewandtheit +2/4/6
+  Punkte Abklingzeitverringerung (flach), ab 10/20/30 Punkten. Gezählt wird in halben Punkten: Knoten eines
+  Hauptsektors 2, einer Mischzone 1 für beide Seiten; der Start zählt nicht. Je Sektor gilt nur die höchste Stufe
+  (die Werte der Tabelle sind Summen, keine Zuschläge). Sie wirken sofort.
+- **Meisterschaften** (PRD 5.4): `PassiveSpecializationThemeDef` (Thema mit Akzentfarbe und genau drei Wahlen),
+  `PassiveSpecializationDef` (Wahl mit `PassiveNodeBonus`, Text = `bonus.description`, `dungeon_only`),
+  `PassiveClusterDef.specialization_theme` (alle 31 Cluster nach der Zuordnung aus Etappe 0). Im Code
+  „Specialization“, weil „Mastery“ die Feuerball-Talente sind. `PassiveSpecializations`: offen mit einem großen
+  Knoten (`<cluster>:notable`) des Themas unter den verbundenen Knoten, `plan_choose` mit vier Fehlercodes
+  (`PASSIVE_SPECIALIZATION_UNKNOWN_THEME`, `_UNKNOWN_OPTION`, `_LOCKED`, `_ALREADY_CHOSEN`), Wahl kostenlos und
+  jederzeit neu; ohne großen Knoten ruht sie (bleibt gespeichert), eine unbekannte Wahl zählt als keine.
+- Sieben neue Regeln in `src/config/meta/rules/` (`HitConditionDamageRule`, `ConditionSpecializationRule`,
+  `LifeSpecializationRule`, `CastSpecializationRule`, `BlinkSpecializationRule`, `ProjectileSpecializationRule`,
+  `AreaSpecializationRule`) und ein Effekt (`AuraTickSpeedEffect`, Tag Aura). `CharacterRules` zählt sie je Art in
+  `SpecializationRules` (`get_specialization`, eine neue öffentliche Funktion, jetzt 19).
+- **GameState:** `choose_passive_specialization`, `get_passive_specialization_choices`,
+  `get_open_specialization_theme_ids`. `_get_combat_only_bonuses` = Berufung + wirkende Meisterschaften +
+  erreichte Schwellen: zählen in `get_final_stats`, den Effekten und `get_character_rules`, nicht in
+  `get_measured_final_stats`/`_measure_power` (PRD 5.7). Eine andere Wahl meldet `stats_changed`.
+- **Spielstand Schema 31:** `meta_progression.passive_specializations` (Thema → Wahl), Migration 30 → 31 ohne Wahl
+  (idempotent). `reset_character_level` und andere Änderungen behalten die Wahl; wird der Baum leer, ruht sie.
+- **Wo die 24 wirken:**
+
+| Thema | A | B | C |
+|---|---|---|---|
+| Angriff | Wuchtwurf: jeder 5. Wurf +50 % (D+A) | Unversehrt: +15 % bei vollem Leben (D+A) | Mitten im Getümmel: +1 %/Gegner in 200, max. +15 % (D+A) |
+| Krit | Offene Wunde: Krit-Zustand +50 % Zustandsstärke (D+A) | Geduld: +2 Punkte Krit-Chance je Treffer ohne Krit (D+A) | Tiefer Schnitt: Krit gegen Ziel mit Zustand +15 % (D+A) |
+| Leben | Letzte Bastion: unter 30 % −20 % Schaden (D+A) | Zweiter Atem: Level-up heilt 20 % (nur D) | Schutzschicht: 5 % Leben als Barriere (D+A) |
+| Erneuerung | Ruhige Heilung: Regeneration ×2 nach 3 s ohne Schaden (D+A) | Glutdurst: Brand-Takte voller Lebensraub (D+A) | Heilkraft: +20 % erhaltene Heilung (D+A) |
+| Tempo | Leichter Fuß: nach Blink 2 s +20 % Tempo (D+A) | Erfahrungsfluss: EP-Kugel −2 % Abklingzeit, max. 5/s (nur D) | Leichter Sprung: Blink-Abklingzeit −20 % (D+A) |
+| Geschosse | Volltreffer: erstes Ziel +20 % (D+A, Feuerball) | Anlauf: nach 300 Flug +30 % Größe (D+A, Feuerball) | Zweite Chance: Fehlschuss erstattet 30 %, einmal je Wurf (D+A, Feuerball) |
+| Flächen | Brennpunkt: innere Hälfte +15 % (D+A: Explosion, Puls) | Gedränge: +3 %/Gegner über dem 3., max. +30 % (D+A) | Taktgeber: Auren 10 % schneller (nur D) |
+| Elemente | Nachhall: Zustände 30 % länger (D+A) | Wechselwirkung: zwei Zustände +15 % (D+A) | Bezwinger: Elite/Boss +25 % Zustandsstärke (D+A) |
+
+**Bewusst anders:**
+
+- Vier Ersatz-Texte aus Etappe 0 statt der PRD-Tabelle: Krit A (Zustandsstärke statt „nächster Wurf schneller“),
+  Erneuerung C (+20 % erhaltene Heilung statt Kill-Heilung), Tempo C (Blink-Abklingzeit statt Bewegung/Stand),
+  Elemente C (Zustandsstärke gegen Elite und Bosse statt „erster Treffer ohne Zustand“).
+- Krit C ist „Krits gegen Gegner mit Zustand machen 15 % mehr Schaden“ (ein Faktor auf den Treffer, wie Schock),
+  nicht +15 Punkte Krit-Schaden.
+- Geschosse und Flächen wirken nur an Geschossen und Flächen des Start-Zaubers (wie Ruhepol): Feuerball (Haupttreffer
+  und Explosion) und Pulsschlag; der Kettenblitz hat keine. Volltreffer trifft nur den Haupttreffer, die Explosion
+  bekommt Brennpunkt/Gedränge (Abstand zur Mitte, alle Gegner in ihr zählen).
+- Nur im Dungeon (`dungeon_only`, Anzeige folgt in Etappe 8): Zweiter Atem (keine Level-ups im Boss-Kampf),
+  Erfahrungsfluss (keine EP-Kugeln), Taktgeber (Auren sind Dungeon-Karten).
+- PRD 5.4 nennt `PassiveMasteryThemeDef`/`mastery_theme`; die Namen heißen `PassiveSpecialization…` (siehe oben).
+- Die Meisterschaften sind noch nicht im Spiel wählbar: Leiste und Zeichen am großen Knoten kommen mit Etappe 8,
+  Regeln-Fenster und Enzyklopädie mit Etappe 9. Bis dahin wählt nur `GameState.choose_passive_specialization`
+  (Tests). Die Schwellen wirken schon.
+
+**Von Claude Code entschieden:**
+
+- Namen der 24 Wahlen und die acht Akzentfarben (Angriff Glutrot, Krit Gold, Leben Karmin, Erneuerung Grün, Tempo
+  Cyan, Geschosse Rosa, Flächen Bernstein, Elemente Indigo).
+- „Volles Leben“ = Leben an seiner Grenze (mit Am Abgrund bei 35 %; mit Geisterhaut das kleine feste Leben).
+- „Gegner im Umkreis“ zählt den Rand des Gegners (wie Sturmfront); im Dungeon einmal je Anwendung der Treffer, in
+  der Arena je Bild aus den Zielen (Boss und Diener).
+- Die Meisterschaften rechnen als eigener Faktor mal den übrigen Schadens-Regeln (nicht in deren Prozent-Summe).
+- Zustände: Bei Krit A zählt der Krit des Treffers, der den Zustand auflegt; Elemente C im Dungeon Elite, im
+  Boss-Kampf der Boss (nicht seine Diener). „Zwei Zustände“: Brand, Kälte/Einfrieren (Arena: Frost/Spröde), Schock.
+- Geduld: In der Arena zählt jeder Treffer des Zaubers einzeln; im Dungeon zählen alle Treffer eines Bildes
+  zusammen als einer (Explosion und Kette würfeln keinen eigenen Krit, sonst wüchse die Chance mit jeder Explosion).
+  Der Bonus endet beim nächsten Krit und geht nie über 100 %. Mit einer Tausch-Rune ohne Krit bleibt Krit verboten.
+- Wuchtwurf zählt freigegebene Würfe (Kopien von Instabil und das Zauberecho zählen nicht extra).
+- Zweite Chance: einmal je Wurf (sonst wäre ein Fächer aus Geschossen ein fast freier Neuwurf); Zwillinge,
+  Splitter und Geschosse mit Treffer zählen nicht.
+- Erfahrungsfluss: 2 % der vollen Abklingzeit des letzten Wurfs je Kugel, höchstens fünf Kugeln je Sekunde.
+- Zweiter Atem heilt 20 % des maximalen Lebens als Heilung (mit Heilkraft stärker, mit Heilungsminderung schwächer).
+- Schutzschicht: 5 % des Lebens vor Geisterhaut kommen zur eigenen Barriere (lädt sich mit der Barriere-Config auf).
+- Heilkraft wirkt auf jede Heilung außer Belohnungen, vor Heilungsminderung und Kaltem Blut.
+- Taktgeber als Abklingzeit-Verkürzung nur für Auren: 10 % schneller = Abstand / 1,1.
+- Glutdurst setzt den Lebensraub-Anteil des Brands auf 1 (Dungeon und Boss-Kampf).
+
+**Simulationswerte:** Meisterschaften und Schwellen zählen nicht in die gemessene Stärke (Test
+`test_game_state_passive_specializations.gd`), deshalb ändern sich die Budget-Tests nicht: weiter nur die zwei
+bekannten roten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). Keine neue
+Simulation gelaufen; die Stärke im Kampf steigt mit Schwellen um bis zu +10 % Schaden, +15 % Leben und +6 Punkte
+Abklingzeitverringerung.
+
+**Prüfpunkte im Spiel:**
+
+1. **Schwellen sofort:** Wer 10+ Punkte in Zerstörung hat, sieht im Charakterfenster mehr Schaden; Beständigkeit
+   mehr Leben, Gewandtheit mehr Abklingzeitverringerung. Die Wert-Vorschau des Baums zeigt sie nicht (gemessene
+   Stärke) – passt das, oder soll der Baum sie anzeigen (Etappe 8 bringt den Zähler)?
+2. Ein Spielstand der Version 30 lädt ohne Wahl, Baum und Berufung bleiben.
+3. Nach Etappe 8 (Wahl im Spiel): je Thema die drei Wahlen in Dungeon und Boss-Kampf; besonders Leichter Fuß (Tempo
+   nach Blink), Anlauf (größere Feuerbälle nach 300), Zweite Chance (Abklingzeit springt bei Fehlschuss),
+   Erfahrungsfluss, Zweiter Atem (Heilzahl beim Level-up), Schutzschicht (Barriere zu Kampfbeginn).
+4. Balancing: Bezwinger und Offene Wunde (Zustandsstärke) gegen die Bosse, Mitten im Getümmel in großen Horden.
+
+**Testlauf** (`check.ps1`): 1202 Skripte, 10 788 Tests, 10 782 grün, 4 Risky/Pending, 2 rot – nur die zwei
+bekannten in `test_reference_builds.gd` mit denselben Zahlen. gdformat und gdlint sauber. Der erste Lauf fand elf
+alte Spielstand-Tests mit von Hand geschriebenem `meta_progression`-Block ohne das neue Feld (nachgezogen). Die
+Tests entstanden zusammen mit dem Code, nicht vorher rot gesehen. Der Logik-Commit allein ist rot (die Tests der
+Meisterschaften laden sie aus der `passive_tree.tres` im folgenden Config-Commit).
+
+**Nachtrag (Prüfung nach den Commits):** Leben und Barriere geprüft: `set_maximums` setzt die eigene Barriere jedes
+Mal neu, Schutzschicht stapelt sich also nicht. Neuer Test `test_dungeon_spellcaster_specializations.gd` für
+Zweiter Atem über `DungeonSpellcaster.on_loot_collected` (die Welt ruft es jedes Bild auf). Nur auf Ebene der Regeln
+getestet, nicht über Szene/Spellcaster: Geduld, Zweite Chance, Erfahrungsfluss (`_note_specialization`,
+`PlayerSpellcaster._on_own_hit/_on_own_miss`) und Leichter Fuß (`PlayerCharacter.boost_speed_after_blink`) – im
+Spieltest nach Etappe 8 prüfen.
+
+**Risiken:** `PlayerVitals` hat jetzt 20 öffentliche Funktionen (`is_life_full`, Grenze erreicht),
+`FireballFlight` ebenfalls 20, `CharacterRules` 19. `dungeon_world.gd` (956) und `boss_arena.gd` (959) sind
+nicht gewachsen.
+
+### Etappe 8: Baum-Ansicht – Zeichen, Meisterschafts-Leiste, Sektor-Zähler, Effekte (04.12.2026)
+
+**Fertig:**
+
+- **Leiste der Meisterschaften** (`passive_specialization_bar.tscn/.gd`, `PassiveSpecializationBar`) rechts neben dem Baum
+  (`TreeRow` in `passive_tree_page.tscn`, Mindestbreite 340): je Thema eine Karte mit Streifen in der Akzentfarbe des
+  Themas, Zustand (gesperrt mit Grund und den großen Knoten des Themas im Infokasten / offen / „Gewählt: …“ / „Ruht: …“)
+  und den drei Meisterschaften als Knöpfe mit Name, Text und „Nur im Dungeon“. Die gewählte hat einen Rahmen in der
+  Akzentfarbe; ein Klick auf die gewählte tut nichts. Die Kopfzeile klappt eine Karte auf und zu (Lucide chevron);
+  offene Themen und solche mit Wahl stehen offen, gesperrte zu. Die Seite wählt über `GameState.choose_passive_specialization`
+  (Meldung bei Fehlschlag wie beim Vergeben). Die neu gewählte Karte leuchtet kurz auf (nicht mit „Animationen
+  reduzieren“ oder „Blitzen verringern“).
+- **Zeichen „Wahl offen“:** vergebene große Knoten, deren Thema noch keine (gültige) Wahl hat
+  (`PassiveSpecializations.get_pending_notable_ids`), tragen oben rechts eine Raute in der Akzentfarbe des Themas mit
+  hellem Punkt (pulsiert, steht mit „Animationen reduzieren“). Der Infokasten eines großen Knotens nennt sein Thema und,
+  ob eine Wahl wartet.
+- **Sektor-Zähler** (`PassiveSectorCounter`, `PassiveZoneThresholds.get_next`): unter jedem Sektornamen (beim oberen
+  Sektor darüber, immer vom Baum weg) drei Rauten (gefüllt = Schwelle erreicht), „12,5 Punkte · +3 % Angriffsschaden“ und
+  „Ab 20: +6 % Angriffsschaden“ bzw. „Alle Schwellen erreicht“. Das Einpassen beim Öffnen rechnet den Zähler mit (zwei
+  Durchgänge, weil seine Schrift eine Mindestgröße in Pixeln hat).
+- **Wert-Vorschau mit Schwellen** (Wunsch aus Etappe 7): Erreicht der Weg zum überfahrenen Knoten eine neue Schwelle,
+  steht sie grün im Infokasten („Sektor-Schwelle Zerstörung ab 10: +3 % Angriffsschaden“) mit dem Hinweis „Wirkt im
+  Kampf, zählt aber nicht zur Stärke.“ (`PassiveZoneThresholds.get_newly_reached`). Stärke/DPS/EHP der Vorschau bleiben
+  die gemessene Stärke (PRD 5.7, Akzeptanzkriterium 8).
+- **Zeichen der Schlüsselknoten:** `PassiveKeystoneDef.glyph` (Pflicht, `validate`), über `PassiveTree` an
+  `PassiveNode.glyph`; `PassiveGlyphPainter` zeichnet 17 Linien-Zeichen mit dunklem Rand: Glaskanone Kristall mit Riss,
+  Blinkfeuer Pfeil mit Strichen, Scharfschütze Fadenkreuz, Aschenmeer Wellen, Schnellzauber Doppelwinkel, Windglut
+  Wirbel, Trollblut Tropfen mit Plus, Bollwerk Schild, Blutzoll Tropfen mit Minus, Seelenfeuer Flamme, Kaltes Blut
+  Schneeflocke, Zauberecho Bögen, Gleichklang drei verbundene Punkte, Ruhepol Punkt in zwei Ringen, Reine Lehre drei
+  leere Plätze, Am Abgrund Kante mit Pfeil, Geisterhaut Geist. Unter 9 px Radius bleibt das Zeichen weg.
+- **Vergabe-Effekt der Schlüsselknoten:** zusätzlich zum Lichtring aller Knoten zwei Wellen in der Farbe des Knotens bis
+  zum 4-fachen Radius, das Zeichen wächst auf das 2,6-fache und verblasst. „Animationen reduzieren“: nichts (wie bisher
+  der Lichtring); „Blitzen verringern“: nur der normale Ring.
+- **Aus Etappe 5 nachgeholt:** Raureif, Gewitter und Siechtum (Thema „Elemente“, `shimmer_theme_ids`) schimmern: zwei
+  Bögen in der Kernfarbe laufen langsam um die Scheibe (stehen mit „Animationen reduzieren“). Die große Fassung ist
+  länglich (1,7-fach, ihr Stein ebenso).
+- Neue Hilfsklassen, damit `passive_tree_view.gd` unter 1000 Zeilen bleibt: `PassiveTreeMarks` (Zeichnen der Zeichen,
+  Effekte, Zähler), `PassiveSectorCounter`, `PassiveGlyphPainter`. Die Ansicht hat jetzt 923 Zeilen und 20 öffentliche
+  Funktionen (`show_open_choices`, `get_open_choice_ids`; Grenze erreicht). Alle Werte und Texte in
+  `PassiveTreeUiConfig` (Gruppen „Meisterschaften“, „Sektor-Zähler“, dazu Größen/Farben/Rückmeldung).
+- Tests: `test_passive_tree_view_rules.gd` (7: wartende große Knoten, nächste/neu erreichte Schwelle, Mischzonen),
+  `test_passive_keystone_glyphs.gd` (3), `test_passive_tree_specializations.gd` (10: acht Karten, gesperrt mit Grund,
+  offen, Wahl per Klick kostenlos, ruhend, „Nur im Dungeon“, Raute bis zur Wahl, Infokasten, Schwelle in der Vorschau,
+  Zähler mit halben Punkten); `passive_tree_fixture.gd` mit Zeichen. Ehrlich: Die Domain-Tests habe ich rot gesehen (Parse-
+  Fehler, Funktionen fehlten), die Feature-Tests liefen erst nach dem Code und waren gleich grün.
+
+**Bildzeit** (`tools/benchmark_passive_tree.tscn`, eigener Commit vor der Etappe; 1920×1080 mit Fenster, echter Baum mit
+324 Knoten, jeder zweite vergeben, 10 freie Punkte, 600 Bilder nach 60 Anlauf, ohne Bildsynchronisierung, RTX 5060 Ti):
+
+| Fall | vorher | nachher |
+|---|---|---|
+| Ganzer Baum im Bild | 53,2 / 53,4 / 54,4 ms (Zeichnen CPU 11,5 ms) | 56,5 / 56,8 / 56,4 / 56,4 ms (CPU 12,4–12,6 ms), ein Ausreißer 62,4 |
+| Hineingezoomt (×4) | 14,7 ms bei 61 Knoten im Bild | 15,7 ms bei 79 Knoten im Bild |
+
+Achtung, beide Fälle nicht ganz gleich: Die Zähler vergrößern die eingepasste Fläche, der Zoom ist nachher 0,273 statt
+0,306 (ganzer Baum) bzw. 1,09 statt 1,22 (hineingezoomt, deshalb mehr Knoten im Bild).
+
+Nachher mit Zeichen, Schimmer, Zählern und der Raute an **allen** vergebenen großen Knoten (schlimmster Fall): **rund +6 %**,
+unter der 10-%-Grenze früherer PRDs. Der Baum zeichnet weiter nur, was im Fenster liegt; neue Zeichnungen hängen an den
+vorhandenen Prüfungen. **Auffällig schon vorher:** Der ganze Baum braucht rund 53 ms je Bild (rund 18 Bilder/s), zum
+größten Teil im Skript (`_draw` rund 40 ms, Zeichnen 11,5 ms). Ein Versuch, die Listen-Suchen (`is_allocated`/
+`is_reachable`) je Bild durch einen Nachschlag zu ersetzen, brachte nichts messbares und ist wieder raus; die Zeit steckt
+in den vielen Zeichenbefehlen (Scheine aus sechs Kreisen, Ringe mit 48 Punkten). Mögliche spätere Verbesserung: Hintergrund und
+ruhende Knoten in eine Textur zwischenspeichern und nur Bewegtes je Bild zeichnen. Im Spiel sind meist weniger Knoten
+vergeben als im Benchmark (162).
+
+**Bewusst anders als im PRD:**
+
+- **Geisterhaut:** PRD 5.9 wünscht, dass sich „die Lebensleiste im Kopf des Fensters“ in Barriere verwandelt. Die Seite
+  des Passivbaums hat keine Lebensleiste; dafür eine eigene einzubauen wäre ein neues Element nur für einen Knoten.
+  Geisterhaut bekommt wie alle Schlüsselknoten den Vergabe-Effekt mit ihrem Zeichen (Geist) in ihrer Farbe.
+- „Eigener Effekt je Schlüsselknoten“: Der Effekt ist für alle derselbe Ablauf, eigen sind Zeichen und Farbe.
+- Die große Fassung hat noch keinen eigenen Präge-Effekt beim Juwelier (Etappe 5 nannte ihn); nur die längliche Form im Baum.
+- Die Wahl steht nicht als „kleine Karte mit drei Optionen“ über dem Baum, sondern in der Leiste am Rand (PRD 5.4 nennt
+  die Leiste): kein Fenster über dem Baum, also kein Konflikt mit Esc und mit Ziehen/Zoomen.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Leiste immer sichtbar rechts (340 px), der Baum wird dadurch schmaler und beim Öffnen etwas kleiner eingepasst (Zoom
+  0,27 statt 0,31 bei 1920×1080). Gesperrte Themen zugeklappt, aufklappbar zum Nachlesen.
+- Akzentfarben der Themen nur als Streifen, Rahmen und Raute, nie als Text (Kontrast der acht Farben auf Navy nicht
+  gemessen, deshalb nie als Text); Zustand steht als Text da, nicht nur als Farbe.
+- Die Raute „Wahl offen“ sitzt an jedem vergebenen großen Knoten eines Themas ohne Wahl (nicht nur am ersten).
+- Sektor-Zähler: Schrift mindestens 15 px (darunter kaum lesbar), Bonus der erreichten Stufe in der ersten Zeile.
+- Element-Schimmer am Thema „Elemente“ festgemacht (`shimmer_theme_ids`), nicht an einem neuen Feld am Cluster.
+- Ein Klick auf die schon gewählte Meisterschaft tut nichts (statt der Meldung „schon gewählt“).
+
+**Simulationswerte:** keine Änderung (nur Anzeige); die gemessene Stärke und die Budget-Tests bleiben wie in Etappe 7.
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene, Level 51, Wege zu Glutkern, Raureif, Kaltes Blut und
+Zähes Blut, Angriff = Wuchtwurf; selbst angesehen), Ordner `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\berufung_e8\`:
+`tree_1920x1080.png`, `tree_1280x720.png`, `tree_130_1920x1080.png` (UI-Größe 130 %), `tree_zoom_1920x1080.png` (×3,2 um
+Raureif: Zeichen, Raute, Schimmer). Befund: Leiste und Kopfzeile stoßen nicht zusammen, auch bei 130 % nicht; bei 130 %
+und am Rand liegt der Zähler von Gewandtheit teils hinter einem großen Knoten des äußeren Rings (Knoten zeichnen über dem
+Hintergrund).
+
+**Prüfpunkte im Spiel:**
+
+1. Passivbaum öffnen (Figur → Passivbaum): Rechts die Leiste „Meisterschaften“ mit acht Themen; ohne großen Knoten alle
+   „Gesperrt“, Infokasten über einer gesperrten Karte nennt die großen Knoten.
+2. Einen großen Knoten vergeben (z. B. Glutkern): Raute am Knoten, Thema „Angriff“ in der Leiste „Offen“; eine
+   Meisterschaft anklicken → „Gewählt: …“, Rahmen, Karte leuchtet kurz, Raute weg, Punkte unverändert. Andere wählen geht
+   sofort. Großen Knoten zurücknehmen → „Ruht: …“.
+3. Zweiter Atem / Erfahrungsfluss / Taktgeber zeigen „Nur im Dungeon“.
+4. Sektor-Zähler an den drei Sektornamen: Punkte (halbe bei Mischzonen), Rauten, nächste Schwelle. Einen Knoten
+   überfahren, dessen Weg 10 Punkte in einem Sektor erreicht: grüne Zeile „Sektor-Schwelle …“ und der Hinweis.
+5. Hineinzoomen: Zeichen in allen 17 Schlüsselknoten lesbar? Einen Schlüsselknoten vergeben: Welle und großes Zeichen;
+   mit „Blitzen verringern“ nur der Ring, mit „Animationen reduzieren“ nichts.
+6. Raureif/Gewitter/Siechtum schimmern; große Fassung zwischen Festung und Schutzwall länglich.
+7. Flüssigkeit beim Ziehen und Zoomen im ganzen Baum (vorher schon rund 18 Bilder/s in der Messung).
+
+**Testlauf:** `check.ps1`: 1206 Skripte, 10 809 Tests, 10 803 grün, 4 Risky/Pending, 2 rot – nur die zwei bekannten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Seite braucht die Leiste aus `passive_tree_page.tscn`, die Zeichen stehen in `passive_tree.tres`, die Icons in `passive_tree_ui_config.tres`; alles im folgenden Szenen-/Config-Commit).
+
+**Nachtrag (Prüfung nach den Commits):**
+
+- **Fehler behoben:** Das Aufleuchten der gewählten Karte kam nie an. Eine Wahl baut die Leiste im selben Aufruf zweimal neu
+  (`meta_progression_changed` und die Meldung der Seite); die erste leuchtete und vergaß das Thema, die zweite baute eine
+  Karte ohne Leuchten. Das Thema wird jetzt erst nach dem Bild vergessen (`call_deferred`). Test
+  `test_the_chosen_card_lights_up_unless_motion_or_flashing_is_reduced` (vorher rot gesehen) prüft auch, dass mit
+  „Animationen reduzieren“ und „Blitzen verringern“ nichts leuchtet.
+- Der Infokasten einer gesperrten Karte steht auch an ihrer Kopfzeile (ein Knopf fängt die Maus); Test dazu.
+- Nicht getestet: dass der Vergabe-Effekt der Schlüsselknoten mit „Blitzen verringern“ entfällt (nur im Code geprüft).
+- Bei UI-Größe 130 % ist der Zoom der Übersicht so klein, dass die Schlüsselknoten unter 9 Einheiten Radius fallen: dort
+  stehen die Zeichen erst nach etwas Hineinzoomen (Absicht, kleiner sind sie nicht lesbar).
+
+**Risiken für Etappe 9:** `PassiveTreeView` hat 20 öffentliche Funktionen (Grenze); Neues dort über Hilfsklassen. Regeln-
+Fenster/Enzyklopädie sollen die Meisterschaften und Sektor-Schwellen erklären; die Texte der Leiste stehen in
+`PassiveTreeUiConfig`, die der Meisterschaften in `passive_tree.tres`.
+
+### Etappe 9: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, Abschluss (04.12.2026)
+
+**Fertig:**
+
+- **Neue Seite `InfoSection.Category.VOCATIONS` „Berufungen“** (am Ende des Enums, Wert 37; Beschriftung in
+  `DungeonInfoUiConfig.category_labels`). `VocationInfoBuilder` (`src/domain/meta/`) baut: Abschnitt „Regeln der
+  Berufung“ (wo, Freischaltung mit dem Boss aus `unlock_boss_id`, ein Punkt je erstmals geschaffter Stufe, höchstens
+  `max_allocatable_points` = 6, Stamm/zwei Äste/eine Kernregel, Wechsel `change_cost_black_ember` = 3 Schwarzglut,
+  „zählt noch nicht zur angezeigten Stärke“), dann je Berufung ein Abschnitt in ihrer Akzentfarbe mit ihrem Satz und
+  allen acht Knoten, jeder als „Stamm · …“ (führt zu beiden Kernregeln), „Ast zu <Kernregel> · …“ oder
+  „Kernregel · …“ mit dem Text des Bonus. Texte im `VocationCatalog` (Gruppe „Regeln-Fenster“, `validate()` prüft
+  die Platzhalter).
+- **Seite „Passivbaum“** (`PassiveTreeInfoBuilder`, Texte in `PassiveTreeConfig`, Gruppe „Regeln-Fenster“):
+  neuer Abschnitt **„Sektor-Schwellen“** (Regeln: halbe Punkte der Mischzonen, Ursprung zählt nicht, nur die höchste
+  Schwelle, nicht in der Stärke; je Hauptsektor eine Zeile „Zerstörung: ab 10 Punkten +3 % Angriffsschaden · ab 20
+  … · ab 30 …“ aus `zone_thresholds`) und **„Meisterschaften“** (Regeln) mit je Thema einem Abschnitt
+  „Meisterschaft: <Thema>“ in seiner Akzentfarbe: „Geöffnet von: <große Knoten der Cluster des Themas>“ und die drei
+  Meisterschaften mit Text, „Nur im Dungeon.“ bei Zweiter Atem, Erfahrungsfluss und Taktgeber. Die 31 Cluster (Seite
+  „Passivbaum-Knoten“), 17 Schlüsselknoten und die große Fassung standen schon da (aus der Config gebaut); dafür jetzt
+  Tests.
+- **Vier Begriffe** mit „i“ in `ability_list_ui_config.tres`: Berufung, Kernregel, Meisterschaft, Sektor-Schwelle.
+- **Barriere:** Die Quellen-Zeile (`CorruptionInfoConfig.barrier_lines`) und der Begriff „Barriere“ nennen die neuen
+  Quellen Schutzwall, Schutzschicht, Geisterhaut, Blutschild und Überfluss.
+- **Enzyklopädie:** neues Kapitel „Berufungen“ (`[37]`, Akzent Magenta `(0.86, 0.42, 0.78)`, nach „Talente und
+  Passivbaum“). **Vor der Freischaltung** sind die drei Berufungen „???“: ihre Abschnitte geschlossen, ihre Namen
+  überall verdeckt (`VocationInfoBuilder.get_hidden_names` in `EncyclopediaScreen`); die Regeln bleiben lesbar.
+- **`InfoMask.apply(..., kept_names)`:** Namen, die lesbar bleiben sollen, auch wenn ein verdeckter Name in ihnen
+  steckt. Gefunden beim Testen: Die Rune „Blutmagie“ ist bis zum Fund verdeckt, das Verdecken ersetzt Text ohne
+  Wortgrenzen – aus „Blutmagier“ wurde „???r“. Nach der Freischaltung sind die Namen der Berufungen `kept_names`;
+  vorher werden sie vor den Runen verdeckt. Texte für den Spieler außerhalb der Seite „Berufungen“ nennen keine
+  Berufung (geprüft: `rg` über `src/config` außerhalb von `vocation_catalog.tres` findet nur Code-Kommentare).
+- **Enzyklopädie-Knopf** im Berufungs-Fenster zeigt auf „Berufungen“ (vorher „Passivbaum“).
+- **Dev-Werkzeuge** im Berufungs-Fenster (Knopf „Debug-Werkzeuge“ unter der Kopfzeile, nur im Debug-Build, auch im
+  gesperrten Fenster): „Dev: Berufung freischalten“ (`GameState.debug_unlock_vocation`), „Dev: +1 Berufungspunkt“
+  (`debug_add_vocation_point`, die Stufe aus `VocationNextPoint`; bei 6 Punkten Fehler
+  `VOCATION_DEBUG_NO_POINT_LEFT`), „Dev: +3 Schwarzglut“ (so viel wie ein Wechsel, über `collect_dungeon_loot`).
+  Die Punkte stehen nicht im Spielstand, deshalb schreiben die ersten beiden **echte Siege in die Boss-Rekorde**
+  (`VocationDebug.with_cleared_tier`: ein Versuch und ein Sieg mehr, Bestzeit bleibt, Stufe steigt nie sinkend).
+- Tests: neu `test_vocation_info_builder.gd` (8), `test_vocation_debug.gd` (2), `test_game_state_vocation_dev.gd`
+  (6); erweitert `test_passive_tree_info_builder` (Schwellen, Themen, 17 Schlüsselknoten, große Fassung),
+  `test_dungeon_info_pages` (ARTWORK + 14, Berufungen nicht im Regeln-Fenster des Dungeons, 17 Schlüsselknoten),
+  `test_info_mask` (`kept_names`), `test_corruption_info_builder` (Barriere-Quellen), `test_encyclopedia_screen`
+  (gesperrt „???“, frei mit Namen, auch „Blutmagier“ neben ungefundener „Blutmagie“), `test_vocation_page` (Knopf,
+  Dev-Werkzeuge). **Ehrlich:** Die Tests habe ich diesmal nach dem Code geschrieben, nicht rot gesehen; rot waren nur
+  ein Parse-Fehler im Test und der Barriere-Test mit „???r“ (daraus die Korrektur oben).
+
+**Bewusst anders als im PRD:**
+
+- **„Berufungen“ steht nicht im Regeln-Fenster des Dungeons (Esc), nur in der Enzyklopädie**, wie schon die Seite
+  „Passivbaum“. Das Regeln-Fenster zeigt seit dem 24.11. nur Seiten des Laufs und verdeckt nichts; die Berufungen
+  stünden dort vor dem Deathknight offen da. Gebaut wird die Seite mit den übrigen (`DungeonInfoBuilder`).
+- **Kein eigenes „Schwarzglut geben“:** Das gibt es schon im Debug-Item-Geber (+10 je Klick); im Berufungs-Fenster
+  kommt dazu der Knopf „+3 Schwarzglut“.
+- „Berufungspunkte setzen“ als **„+1 Punkt“** (der nächste echte Punkt), nicht als freie Zahl: Punkte sind die Summe
+  der Boss-Stufen; eine Zahl zu setzen hieße Stufen auszudenken oder zu senken.
+- Die neuen Cluster stehen wie die alten auf der Seite „Passivbaum-Knoten“ (eine Karte je Cluster), nicht noch einmal
+  auf „Passivbaum“.
+
+**Von Claude Code entschieden (bitte prüfen):**
+
+- Die Dev-Knöpfe schreiben echte Boss-Siege (`highest_cleared_tier`, `wins`). Im Code nachgesehen, was daran hängt:
+  die nächste Boss-Stufe wird frei (`BossTierCalc`), Dungeons mit Boss-Bedingung (`DungeonProgress`), das aktive
+  Raster wächst mit Boss-Stufen (`ActiveGridGrowth`), Fertigkeits-Runen aus dem ersten Sieg kommen beim nächsten Start
+  bzw. stehen beim Händler (`SkillRuneGrant`, `ShopPurchase`), die Siege zählen in der Profil-Statistik
+  (`AccountSummary`). Umgekehrt gibt ein Dev-Sieg **keine** Beute und keine Schwarzglut (er geht nicht über
+  `record_boss_result`). Für Tests eines frischen Spielstands also einen Test-Spielstand nehmen.
+- Kapitel-Farbe Magenta (unterscheidet sich von allen anderen Kapiteln); Begriffe Berufung/Kernregel in derselben
+  Farbe, Meisterschaft/Sektor-Schwelle im Gold des Kapitels „Talente und Passivbaum“. Ohne den Skill `ui-ux-pro-max`
+  gewählt (nur Farbpunkte und Reiter-Marker, nie Text in der Farbe) – bitte ansehen.
+- Knoten der Berufung als „Stamm“/„Ast zu …“/„Kernregel“ beschriftet (nicht als Baum gezeichnet).
+
+**Erwartete Simulationswerte:** unverändert (nur Texte, Enzyklopädie, Dev-Werkzeuge).
+
+**Akzeptanzkriterien (PRD 8):**
+
+1. Wahl nach dem ersten Deathknight-Sieg, vorher gesperrt mit Grund – per Test (`test_vocation_page`,
+   `test_game_state_vocations`, `test_main_vocations`, Etappen 2/4). **Daniels Blick.**
+2. Punkte aus Erstsiegen je Stufe, mit 6 genau eine Kernregel – per Test (`test_vocation_allocation`,
+   `test_vocation_catalog` „six points reach exactly one core rule“, Etappe 2).
+3. Jede der sechs Kernregeln ändert das Spiel im Dungeon und im Boss-Kampf – per Test
+   (`test_dungeon_hit_applier_vocation_rules`, `test_dungeon_world_character_rules`, `test_boss_arena_vocation_rules`,
+   `test_player_vitals_vocation_rules`, Etappe 3). „Sichtbar anders spielen“: **Daniels Spieltest.**
+4. Wechsel kostet Schwarzglut, behält die Punkte – per Test (`test_vocation_change`, `test_game_state_vocations`,
+   `test_vocation_page`).
+5. 31 Cluster, 17 Schlüsselknoten, große Fassung mit 1×2-Relikt, Generator-Tests grün – per Test
+   (`test_passive_tree_config`, `test_tree_socket_large`, Generator-Tests, Etappe 5).
+6. Alter Spielstand: Punkte frei, Hinweis, Relikte bleiben – per Test (`test_save_wider_passive_tree`, Etappe 5).
+7. Je Thema genau eine Meisterschaft, sobald ein großer Knoten vergeben ist – per Test
+   (`test_passive_specializations`, `test_game_state_passive_specializations`, `test_passive_tree_specializations`,
+   Etappen 7/8). **Daniels Blick** auf die Leiste.
+8. Gemessene Stärke unverändert – `measure_ladder.gd -- 100 0` nach dieser Etappe **Zeile für Zeile gleich** der
+   Vorher-Messung aus Etappe 0 (Kein Gear 100/100, Normales Gear 177/186, Viel gegrindet 218/229, Mittleres Gear
+   384/467, Deathknight-Gear 558/678, Endgear 850/1378); dazu `test_game_state_passive_specializations` (gemessen ohne
+   Meisterschaften/Schwellen). Budget-Tests: weiter nur die zwei bekannten roten.
+9. Alles Neue im Regeln-Fenster/in der Enzyklopädie, jede Berufung mit eigener Akzentfarbe – per Test
+   (`test_vocation_info_builder`, `test_passive_tree_info_builder`, `test_vocation_catalog` Akzentfarben); die
+   Seiten selbst **nicht im Bild** angesehen. **Daniels Blick.**
+
+`docs/asset-lizenzen.md`: Lucide `crown` und `lock` (Etappe 4) in die Lucide-Zeile nachgetragen. Sonst keine neuen
+Bilder oder Töne in diesem PRD (Emblem, Zeichen, Effekte sind gezeichnet; der Wahl-Moment nutzt den vorhandenen Ton
+LEGENDARY_CARD). `docs/sprites.md`: nichts nachzutragen.
+
+**Prüfpunkte im Spiel:**
+
+1. Enzyklopädie → Kapitel „Berufungen“ (nach „Talente und Passivbaum“): mit einem Spielstand ohne Deathknight-Sieg
+   „Regeln der Berufung“ lesbar, die drei Berufungen als „???“. Nach dem Sieg: Pyromant, Sturmrufer, Blutmagier in
+   ihren Farben, je acht Zeilen „Stamm · …“, „Ast zu … · …“, „Kernregel · …“. Bei 130 % Oberfläche: nichts
+   abgeschnitten?
+2. Enzyklopädie → „Talente und Passivbaum“ → „Passivbaum“: Abschnitte „Sektor-Schwellen“ (drei Zeilen mit Farbpunkt)
+   und „Meisterschaften“ mit acht Themen in ihren Farben, je „Geöffnet von: …“ und drei Meisterschaften.
+3. Seite „Begriffe“ (auch im Esc-Fenster des Dungeons): Berufung, Kernregel, Meisterschaft, Sektor-Schwelle mit „i“;
+   Abschnitt „Barriere“ nennt die neuen Quellen.
+4. Berufungs-Fenster → Knopf „Enzyklopädie“ oben rechts öffnet „Berufungen“.
+5. Berufungs-Fenster (Debug-Build) → „Debug-Werkzeuge“ aufklappen: „Berufung freischalten“ (Fenster wechselt zur
+   Auswahl), „+1 Berufungspunkt“ (Kopfzeile zählt hoch, „Nächster Punkt“ springt weiter), „+3 Schwarzglut“ (Wechsel
+   wird möglich). Achtung: schreibt echte Boss-Siege (siehe oben). Die Zeile „Debug-Werkzeuge“ steht im Debug-Build
+  zwischen Kopfzeile und Karten (rund 44 px): Passt bei UI-Größe 130 % die vergrößerte gewählte Karte noch über die
+  Hinweiszeile (Nachbesserung 4)? Nicht im Bild geprüft.
+
+**Testlauf** (`check.ps1`): 1209 Skripte, 10 837 Tests, 10 831 grün, 4 Risky/Pending, 2 rot – nur die zwei
+bekannten in `test_reference_builds.gd` mit denselben Zahlen (1378 statt 1490, 0,171 > 0,15). gdformat und gdlint
+sauber; danach im Nachtrag ein Test mehr (Dev-Knöpfe ohne Spiel, `test_vocation_page` einzeln 14/14 grün). Der
+Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapitel in
+`encyclopedia_config.tres`, Begriffe in `ability_list_ui_config.tres` kommen im folgenden Szenen-/Config-Commit).
+
+**Risiken / offen:**
+
+- `VocationPage` hat jetzt die Dev-Zeile im Code (wie der Passivbaum); Fenster-Tests prüfen sie mit und ohne Spiel.
+- Das Verdecken der Enzyklopädie ersetzt weiter ohne Wortgrenzen; `kept_names` behebt nur den bekannten Fall. Neue
+  Namen, in denen ein verdeckbarer Name steckt, brauchen dasselbe.
+- Offen aus früheren Etappen: Spieltest der Kernregeln, Meisterschaften und Schwellen; Bildzeit des ganzen Baums
+  (rund 18 Bilder/s schon vorher).
+
+
+## Zauber, Auslöser und Runenwörter (PRD_Zauber2_Ausloeser_Runenwoerter, Build-Vielfalt Teil 5, ab 03.12.2026)
+
+### Etappe 0: Stand nach PRD 4, Warlock-Heilung je Geschoss, Vorher-Messung (04.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert.
+
+**Stand nach PRD 4 (für Block A wichtig):**
+- Start-Zauber: Im Dungeon `StartSpell` (Feuerball über `DungeonFireballShots`, Kettenblitz und Pulsschlag als `InstantStartSpell`), im Boss-Kampf `ArenaSpell` (`FireballArenaSpell` über die Salve der `FireballWeapon`, Kettenblitz und Pulsschlag als `InstantArenaSpell`). Neue Zauber hängen sich an `DungeonAbility.START_SPELL_SOURCES`, `DungeonSpellcaster._create_start_spell` und `PlayerSpellcaster._create_start_spell`.
+- Fertigkeits-Runen: Feuerball, Kettenblitz (Warlock), Pulsschlag (Deathknight); die Sperre im Händler bis zum ersten Sieg (`SkillRuneDef.first_victory_boss_id`) und das Nachreichen an alte Spielstände (`SkillRuneGrant`) sind allgemein, ein neuer Eintrag im Katalog genügt.
+- Fähigkeitsleiste wie im PRD beschrieben: `ability_secondary` und `ability_1` bis `ability_3` sind leer.
+- Große Dateien: `dungeon_world.gd` 956, `boss_arena.gd` 959 Zeilen (Grenze 1000).
+- Spielstand Schema 31.
+
+**Warlock-Heilung je Geschoss (PRD 2, Vorgabe: ja):** stimmt schon. Jedes Geschoss der Salve, das die Arena verlässt, ohne etwas getroffen zu haben, ist ein eigener Fehlschuss (`_resolve_miss` → `fireball_missed` → `heal_on_player_miss(1)`); mehrere Geschosse (Mehrfachschuss, Feuerring) heilen also je Geschoss. Zwillinge (Zwillingsfeuer) zählen nicht, Geschosse von Spiegelbild (`launch_echo`) sind gewöhnliche Flüge und zählen. Der Deathknight heilt auf demselben Weg. Was über diese Salve fliegt, erbt das ohne eigenen Code (die Frostlanze in Etappe 1).
+
+**Vorher-Messung** (`measure_ladder.gd -- 100 0`), gleich der von PRD 4 Etappe 0:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+**Prüfpunkte im Spiel:** keine.
+
+### Etappe 1: Frostlanze in Dungeon und Boss-Kampf, Fertigkeits-Rune, Quelle (04.12.2026)
+
+**Fertig:**
+- `FrostLanceConfig` (`src/config/dungeon/frost_lance_config.tres`, an `DungeonAbilitiesConfig.frost_lance`): Schaden 2,2 × Angriffsschaden, Abklingzeit 1400 ms, Reichweite 750, Tempo 420, Durchschlag 2, Kälte × 2, Zersplittern 60 % im Umkreis 120; Tags Projektil und Frost; `validate()` mit Test.
+- `DungeonAbility.Id.FROST_LANCE` (Quelle `frost_lance`), `AbilityHit.chill_factor`/`shatter_share`/`shatter_radius_px`.
+- Dungeon: `FrostLanceStartSpell` fliegt mit `DungeonFireballShots` (Quelle und Marken je Flug, `_mark`), `StatusParams.for_hit` vervielfacht die Kälte, `EnemyChill.shatter()` und `FrostShatter.shards_in_crowd` in `DungeonHitApplier`.
+- Boss-Kampf: `FrostLanceArenaSpell` baut eine eigene `BossFireballVolley` (Tempo, Abklingzeit aus der Config) und setzt sie in die `FireballWeapon` (`use_volley`); `BossFireballBoost` trägt Kälte-Faktor und Zersplittern, `BossConditions.apply` den Faktor, `BossArenaConditions.note_direct_hit` (am `hit_registered` des Zaubernden) und `FrostShatter.ticks_in_arena` das Zersplittern.
+- Fertigkeits-Rune „Frostlanze“ (Akzent Gletscherweiß `Color(0.86, 0.95, 1)`) im Katalog, erster Sieg über den Seelenhirten, danach beim Händler für 300 Gold; alte Spielstände mit Seelenhirte-Sieg bekommen sie nachgereicht. Item-Bild (Eislanze mit zwei Splittern), Symbol in der Fähigkeitsleiste und im Lauf, Name für Relikte („Benötigt: Frostlanze“), Platzhalter `{speed}`, `{pierce}`, `{chill_factor}`, `{shatter_percent}`, `{shatter_radius}` für die Runen-Texte.
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht länger; in `boss_arena.gd` nur der Aufruf `BossArenaConditions.for_arena(_caster, …)` geändert.
+
+**Bewusst anders als im PRD:**
+- Zersplittern im Dungeon trifft auch den getroffenen Gegner selbst (das PRD sagt „im Umkreis“; so lohnt es auch gegen einzelne Gegner).
+- Im Boss-Kampf kommen die Scherben im nächsten Bild als Takte (wie Brand: kein Trefferton, gesammelte Zahl), nicht als eigener Treffer. Der Treffer, der den Boss erst spröde macht, zersplittert noch nicht.
+- Die Optik ist vorläufig: die Frostlanze sieht aus wie ein Frost-Feuerball, nutzt dessen Ton, beim Zersplittern im Boss-Kampf nur ein Frost-Aufleuchten, im Dungeon keins. Echte Optik in Etappe 5.
+
+**Von Claude Code entschieden:**
+- Die Lanze fliegt mit den Geschossen des Feuerballs. Dadurch wirken alle Projektil-Runen, Kunstwerke der Geschosse (Zwillingsfeuer, Glutkern, Spiegelbild), Relikte und Schlüsselknoten für Geschosse auch mit ihr; das weicht von der Regel aus PRD 2 („Geschoss-Kunstwerke nur Feuerball“) bewusst ab, weil der Spieler sonst sein Geschoss-Gear verliert. Die Talente des Feuerballs wirken nicht.
+- „Durchschlägt 2“ = fliegt durch zwei Gegner und trifft bis zu drei; Durchbohren-Runen kommen dazu.
+- Doppelte Kälte bei allen Treffern der Lanze (auch Explosion, Zwilling), Zersplittern nur beim direkten Treffer, nicht bei Zwillingen und Explosionen.
+- Scherben im Dungeon: 60 % des Treffers vor den Faktoren des Gegners, Frost, ohne Krit und ohne Zusatzboni verderbter Runen, mit Lebensraub-Anteil und Zustandsstärke des Treffers; sie zersplittern nicht weiter. Das Einfrieren endet wie beim Auftauen (Kälte 0, danach Immunität). Ob eingefroren, zählt vor dem Treffer; auch ein tödlicher Treffer zersplittert.
+- Scherben im Boss-Kampf: Anteil vom Schaden des Treffers nach den Angriffs-Regeln der Figur (erzwungener Krit, Verstärkung) und vor Spröde, an jedem Ziel mal dessen Faktor (Spröde am Boss), voller Lebensraub-Anteil. Ein Test lässt eine echte Lanze auf das spröde Übungsziel fliegen und prüft die Scherbe (60 % des Treffers).
+- Die Beschreibung der Rune nennt „die Frostlanze“, nicht „Frostlanzen“, damit die Enzyklopädie den Namen vor dem Fund sauber als „???“ zeigt.
+- Reichweite 750 wie der Feuerball.
+
+**Simulation:** `measure_ladder.gd -- 100 0` unverändert (Tabelle wie in Etappe 0); die Frostlanze zählt wie vorgegeben nicht zur Spielerstärke.
+
+**Prüfpunkte im Spiel:**
+1. Nach dem ersten Sieg über den Seelenhirten liegt die Rune „Frostlanze“ im Lager (ältere Spielstände mit Sieg bekommen sie beim Laden); danach ist sie beim Händler für 300 Gold.
+2. Dungeon: Die Lanze fliegt sichtbar langsamer als der Feuerball, durchschlägt zwei Gegner, Gegner frieren schneller ein; trifft sie einen eingefrorenen Gegner, nehmen er und Gegner im Umkreis Schaden, und er taut auf.
+3. Boss-Kampf: Die Frostleiste füllt sich schnell; ist der Boss spröde, kommt zu jedem Lanzentreffer eine zweite Zahl dazu, nahe Diener nehmen mit Schaden. Lanzen, die beim Warlock danebengehen, heilen ihn.
+4. Fühlt sich 2,2 × Schaden bei 1,4 s Abklingzeit gut an (Abstand zum Feuerball)?
+5. Bild der Rune im Lager und Symbol in der Fähigkeitsleiste.
+
+### Etappe 2: Glutstrahl samt Tag Kanal, Bündelung, Streulicht (04.12.2026)
+
+**Fertig:**
+- Tag `AbilityTag.Tag.CHANNEL` (256, „Kanal“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
+- `EmberBeamConfig` (`src/config/dungeon/ember_beam_config.tres`, an `DungeonAbilitiesConfig.ember_beam`): 0,22 × Angriffsschaden je Takt, Takt = `base_cooldown_ms` 150, Reichweite 380, Aufheizen +10 % je 500 ms bis +100 %, 20 % langsamer, Strahl im Boss-Kampf 600 lang und 24 breit, vorläufige Optik (Breite, Grundfarbe, Weißglut, Breite der Nebenstrahlen); Tags Feuer und Kanal; `validate()` mit Test.
+- `EmberBeamChannel` (Domain, Dungeon und Arena gleich): erster Takt sofort beim Anbrennen, danach je Takt mit Restzeit (der Takt bleibt bei 16-ms-Bildern genau); ein Wurf beim Anbrennen und je volle Sekunde; Aufheizen in Stufen, neues Ziel = 0, Ausgehen setzt alles zurück.
+- Dungeon: `EmberBeamStartSpell` (ein `InstantStartSpell`, der nie wirft) brennt über `DungeonSpellcaster._channel_beam` in `cast`, die Takte kommen mit `advance` zurück (Lebensraub-Anteil, Meisterschaften wie bisher). Er bleibt am Ziel, solange es lebt und in Reichweite ist; der Takt ist `stats.cooldown_ms` (Abklingzeitverringerung, Schnellfeuer, Runen-Preise).
+- Boss-Kampf: `EmberBeamArenaSpell` (ein `InstantArenaSpell`) brennt über `PlayerSpellcaster._channel_beam` in `advance`; `try_cast_at` merkt sich nur „gehalten“ und das Ziel; wer im nächsten Frame nicht mehr hält, lässt los. Takt = `get_cooldown_duration_ms` (Verringerung aus den Endwerten mal Runen).
+- Langsamer: `PlayerCharacter.channel_speed_factor`, von beiden Zaubernden je Bild gesetzt (Dungeon und Arena laufen über `advance_in`).
+- Runen Bündelung (`focus_beam`, `BeamFocusEffect`) und Streulicht (`split_beam`, `SplitBeamEffect`) mit `BeamShape` an `AbilityEffectTally`, `EffectiveAbilityStats` und `BossFireballBoost`; Stärke-Texte; Item-Bilder (je 3 Stufen) und Glyphen; Beute-Pool mit Gewicht 0,3.
+- Fertigkeits-Rune „Glutstrahl“ (Akzent Weißglut `Color(1, 0.88, 0.6)`), erster Sieg über den Archivar, danach beim Händler für 300 Gold; alte Spielstände mit Archivar-Sieg bekommen sie nachgereicht (`SkillRuneGrant`, ohne neuen Code). Platzhalter `{tick}`, `{heat_step}`, `{heat_percent}`, `{heat_max}`, `{slow_percent}`, `{beam_length}` für die Runen-Texte; Symbol in Fähigkeitsleiste und Lauf; Name für Relikte.
+- Vorläufige Optik `EmberBeamView`: Linie von der Stabspitze zum Ziel, mit dem Aufheizen von Orange zu Weiß und doppelt so dick; Nebenstrahlen dünner vom Ziel aus.
+- `dungeon_world.gd` und `boss_arena.gd` nicht angefasst. `PlayerSpellcaster` bleibt bei 19 öffentlichen Funktionen (nur private dazu; Stabspitze im Käfig und Werte eines Wurfs als `_clamp_to_cage`/`_adapt_stats` herausgezogen, vom Feuerball mitbenutzt).
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind in diesem Durchgang zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
+- Die Optik ist vorläufig (Linie statt Shader, Funken, Licht, Hitzeflimmern) und ohne eigenen Ton; die echte kommt in Etappe 5.
+
+**Von Claude Code entschieden:**
+- **Wurf** = beim Anbrennen und danach je volle Sekunde (nicht erst am Ende der Sekunde): Auch kurzes Antippen kostet Aderlass einmal. Aderlass zahlt je Wurf; kann er nicht zahlen (Geisterhaut ohne Barriere), geht der Strahl aus. Meisterschaften „jeder n-te Wurf“ zählen Würfe, der stärkere n-te Wurf gilt die ganze Sekunde. Blinkfeuer macht ganze Würfe kritisch.
+- **Instabil** (doppelt/ausfallen) und **Zauberecho** wirken auf den Strahl nicht; das Zauberecho verlängert dafür auch seinen Takt nicht (sonst nur ein Nachteil).
+- **Aufheizen** in Stufen (+10 % erst nach vollen 0,5 s), Bündelung beschleunigt die Zeit des Aufheizens (30 % schneller = Stufe nach 0,385 s).
+- **Ziel im Dungeon** bleibt, solange es lebt und seine Mitte in Reichweite ist (sonst würde das Aufheizen in der Horde dauernd neu beginnen). Ohne Gegner in Reichweite ist der Strahl aus, die Figur schnell.
+- **Boss-Kampf:** Länge des Strahls 600 (das PRD nennt keine; die Arena ist breiter, der Strahl soll Nähe verlangen, aber nicht in den Nahkampf zwingen), Breite der Ziel-Linie 24 wie der Kettenblitz. Hält man `fire` ohne Ziel auf der Strecke, ist der Strahl bis zu seinem Ende sichtbar, macht aber nichts und verlangsamt nicht. Im Käfig trifft er die Wand.
+- **Boss-Mechaniken je Treffer:** Nur der erste Takt je Wurf ist ein Treffer (`hit_registered`: Spiegelschild des Archivars, Laternen, Siegel, Kristalle, Meisterschaft „Geduld“), die übrigen Takte und alle Nebenstrahlen sind Effekt-Treffer mit vollem Lebensraub (wie die erneuten Einschläge des Kettenblitzes). Sonst würfe der Spiegelschild sieben Treffer je Sekunde zurück. Schilde (deflect) wirken auf jeden Takt.
+- **Streulicht:** Nebenziele sind die Gegner, die dem Ziel am nächsten sind (Dungeon: in Reichweite der Figur; Arena: höchstens eine Strahllänge vom Ziel, nie Käfig, Siegel, Kristalle); je Nebenziel ein eigener Krit-Wurf, Schaden vom Takt ohne Aufheizen. Zwei Streulicht-Runen zählen nicht doppelt (es gelten die meisten Ziele und der höchste Anteil); zwei Bündelungen addieren das Aufheizen, die Reichweiten-Abzüge multiplizieren sich. Bündelung kürzt auch den Strahl im Boss-Kampf.
+- **Stufen 4–6** nach der Regel „Schritt von Stufe 2 auf 3 fortsetzen“ (`test_rune_levels_above_three`): Bündelung 75 / 90 / 105 % schneller (immer −20 % Reichweite), Streulicht 2 Ziele mit 70 / 85 / 100 %.
+- **Herkunft:** Beide Runen fallen mit Gewicht 0,3 (halb so oft wie die übrigen Runen der Zauber): Mit 0,6 fände ein Feuerball-Spieler aus der Gold-Truhe nur noch zu 46 % eine passende Rune statt der festgelegten 50 % ± 3 (`test_rune_drop`), mit 0,3 zu gut 47 %. Die Truhen-Chancen bleiben; beim Händler gibt es nur die Fertigkeits-Rune (300 Gold wie die Frostlanze, nicht 600 wie die Runenmine).
+- **Farben:** Glutstrahl Weißglut `(1, 0.88, 0.6)` (warm, deutlich vom kalten Gletscherweiß der Frostlanze getrennt), Bündelung Glutgold `(1, 0.78, 0.35)`, Streulicht Rosa `(0.98, 0.55, 0.75)`; Strahlfarbe Orange `(1, 0.55, 0.15)` bis Weiß `(1, 0.97, 0.85)`. Ohne `ui-ux-pro-max` (vorläufige Optik, Etappe 5 macht sie neu).
+- Lebensraub-Anteil 1 (der Lebensraub folgt ohnehin dem Schaden). Feuerball-Talente und Geschoss-Kunstwerke wirken nicht; Kunstwerke, die auf Treffer und Kills des Start-Zaubers hören, hören auf ihn.
+- Grobe Stärke: kalt 0,22 / 0,15 s ≈ 1,47 × Angriffsschaden je Sekunde, voll aufgeheizt (nach 5 s auf einem Ziel) ≈ 2,93 × gegen den Feuerball mit 2 × je Sekunde – ein Einzelziel-Zauber, der Geduld belohnt.
+
+**Simulation:** keine geänderten Werte; der Glutstrahl und die zwei Runen zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1, kein Gewicht).
+
+**Risiken für spätere Etappen:**
+- Alles, was je Treffer auslöst (Kunstwerke wie Glutsprung, Zusatzboni verderbter Runen wie Schildfunke, Donnerschlag, Krit-Glut), bekommt beim Strahl rund sieben Treffer je Sekunde. Wo es keine Obergrenze je Sekunde gibt, sollte Etappe 5 oder 6 sie nachziehen (PRD 4.2 verlangt sie).
+- Die Meisterschaft „Geduld“ sieht im Boss-Kampf nur den ersten Takt je Wurf, im Dungeon jeden Takt.
+- Etappe 10 (ausgelöstes Wirken „1 s Strahl auf das Ziel“) kann `EmberBeamChannel` wiederverwenden; `strike` des Strahls ist heute leer.
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Glutstrahl (oder Rune per Debug-Item-Geber in den Stab): Der Strahl haftet am nächsten Gegner, wird in etwa 5 s von Orange zu Weiß und dicker, bleibt am Gegner, auch wenn ein anderer näher kommt; die Figur läuft spürbar langsamer, solange er brennt, und wieder normal, wenn kein Gegner in Reichweite (380) ist.
+2. Boss-Kampf mit der Rune im Stab: linke Maustaste halten → Strahl zur Maus (bis 600 weit), Boss nimmt viele kleine Zahlen; Loslassen und neu drücken beginnt wieder kalt. Beim Archivar mit aktivem Spiegelschild darf nur ungefähr ein Rückwurf je Sekunde kommen, nicht sieben.
+3. Runen „Bündelung“ und „Streulicht“ (Debug-Item-Geber, Stufen 1–3) in den Stab: Bündelung heizt schneller, der Strahl reicht kürzer; Streulicht zeigt dünnere Linien vom Ziel zu den nächsten Gegnern, im Boss-Kampf zu Dienern, nie zu Siegeln oder Kristallen.
+4. Nach dem ersten Sieg über den Archivar liegt die Rune „Glutstrahl“ im Lager (ältere Spielstände mit Sieg bekommen sie beim Laden), danach beim Händler für 300 Gold. Bild der Rune und Symbol in der Fähigkeitsleiste ansehen.
+5. Gefühl: 20 % langsamer gegen bis zu doppelten Schaden – lohnt sich das Stehenbleiben auf einem Ziel? Ist 600 als Strahllänge im Boss-Kampf gut?
+
+### Nachbesserung 2: Glutstrahl – Auslöser je Treffer einmal je Sekunde (04.12.2026)
+
+**Fertig:** Beim Glutstrahl zählt für alles, was je Treffer auslöst, nur ein Takt je Wurf (der erste Takt am Ziel nach dem Beginn jeder vollen Sekunde); die übrigen Takte und alle Nebenstrahlen (Streulicht) tragen das Merkmal `AbilityHit.is_minor_tick` (Dungeon) bzw. `DamageRoll.is_minor_tick` (Boss-Kampf, gesetzt in `EmberBeamArenaSpell` an jedem Effekt-Treffer). Der Schaden, der Lebensraub und die Zustände der Takte bleiben unverändert.
+- Übersprungen werden: Goldader (Krit, Zusatzbonus verderbter Runen, `DungeonHitApplier`), Schildfunke/Blutquell aus Krits im Boss-Kampf (`BossArenaConditions.register_hit`), Krit-Glut und die Stapel des Schmelzpunkts (`ArtworkOffense.amplify` mit `counts_as_hit`, im Boss-Kampf `amplify_roll`), die Meisterschaft „Geduld“ im Dungeon (`DungeonSpellcaster._note_specialization`), die Seelenernte im Boss-Kampf (nur gezählte Takte geben Stapel). Im Boss-Kampf zählten Boss-Mechaniken je Treffer und „Geduld“ schon seit Etappe 2 nur den ersten Takt.
+- Dungeon und Arena gleich. `boss_arena.gd` nicht länger (zwei Zeilen geändert: `amplify_roll`, `with_damage`).
+
+**Von Claude Code entschieden:**
+- Weiter je Takt wirken: der Zuschlag des Schmelzpunkts (nur kein neuer Stapel), der Letzte Funke (macht jeden Takt kritisch), Gnadenstoß, Erstschlag, Großwildjäger und Elementgeprägt (Schadensfaktoren bzw. Anteil, keine Auslöser), Schildfunke/Blutquell aus Kills (je Kill, schon je Sekunde gedeckelt), Donnerschlag (je Sekunde gedeckelt, PRD 4.5 „zählt Takte“), Aschenwirbel (eigene Wartezeit).
+- Tests sind zusammen mit dem Code entstanden (nicht erst rot gesehen).
+
+**Prüfpunkte im Spiel:**
+1. Dungeon mit Glutstrahl und einer verderbten Rune „Goldader“ im Stab: Goldwürfe kommen höchstens etwa einmal je Sekunde, nicht bei jedem kritischen Takt.
+2. Boss-Kampf mit Kunstwerk „Schmelzpunkt“: Die Stapel am Boss wachsen beim Strahl um etwa einen je Sekunde.
+
+### Etappe 3: Glutgeister samt Tag Begleiter, Rudel, Opferglut (04.12.2026)
+
+**Fertig:**
+- Tag `AbilityTag.Tag.COMPANION` (512, „Begleiter“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
+- `EmberSpiritsConfig` (`src/config/dungeon/ember_spirits_config.tres`, an `DungeonAbilitiesConfig.ember_spirits`): 2 Geister (höchstens 8), 0,6 × Angriffsschaden je Stoß, Angriffstakt 1200 ms, Umkreis 320, Lebensdauer 12 s, Neubildung 3 s, im Boss-Kampf Umkreis 600, Befehl +25 % mit 60 Spielraum am Mauszeiger, vorläufige Optik; Tags Feuer und Begleiter; `validate()` mit Test.
+- `EmberSpiritPack` (Domain, Dungeon und Arena gleich): Lebensdauer, Erlöschen, Neubildung und der gemeinsame Angriffstakt; beim ersten Bild sind die Lebenszeiten versetzt (Geist i von n hat i/n seiner Zeit hinter sich). Ohne Ziel bleibt der Takt bereit.
+- Dungeon: `EmberSpiritsStartSpell` (ein `InstantStartSpell`, der nie wirft) führt die Geister über `DungeonSpellcaster._lead_spirits`; die Stöße kommen mit `advance` zurück (Lebensraub, Meisterschaften, Element und Zusatzboni wie jeder Treffer). Geist k stößt auf den k-nächsten Gegner im Umkreis.
+- Boss-Kampf: `EmberSpiritsArenaSpell` über `PlayerSpellcaster._lead_spirits`: von selbst Boss und Diener im Umkreis 600, im Käfig die Käfigwand; `fire` gehalten = Befehl auf das Ziel am Mauszeiger (jede Art außer Käfigwand, jede Entfernung) mit +25 %. Stöße sind Treffer (`hit_registered`), Explosionen der Opferglut Effekt-Treffer.
+- Runen Rudel (`pack`, `PackEffect`) und Opferglut (`burnout`, `BurnoutEffect`) über `CompanionShape` an `AbilityEffectTally`, `EffectiveAbilityStats` und `BossFireballBoost`; Stärke-Texte; Item-Bilder (je 3 Stufen) und Glyphen.
+- Fertigkeits-Rune „Glutgeister“ (Akzent Geisterorange `Color(1, 0.6, 0.3)`): neue Quelle `SkillRuneDef.first_clear_dungeon_id`/`first_clear_dungeon_tier` („graveyard“, Stufe 5). `SkillRuneGrant.is_source_reached` prüft Boss-Sieg oder Dungeon-Stufe; `DungeonRunBooking` ruft nach jedem Lauf `GameState.grant_owed_skill_runes()` und zeigt den Hinweis mit den Freischaltungen. Händler sperrt sie bis dahin („Erst nach Stufe 5 in Friedhof.“, `ShopPurchase.find_lock_text` statt `find_locking_boss`), danach 300 Gold. Enzyklopädie und Runen-Seite nennen die Quelle (`RuneUiConfig.skill_rune_dungeon_source_format`), `FoundItems` verdeckt sie bis zum Fund. Kein neues Spielstand-Feld (Schema 31).
+- Vorläufige Optik `EmberSpiritsView`: Glutkugeln kreisen um die Figur (erloschene fehlen), kurze Spur zu jedem Stoß, Ring bei einer Explosion; Symbol in Fähigkeitsleiste und Lauf; Name für Relikte.
+- `dungeon_world.gd` und `boss_arena.gd` nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion (`_beam_aim`/`_is_beam_held` heißen jetzt `_held_aim`/`_is_fire_held`, Glutstrahl und Glutgeister teilen sie). `DungeonAbilitiesConfig.get_start_spell_def` als Tabelle (gdlint: höchstens 6 `return`).
+
+**Bewusst anders als im PRD:**
+- Rudel und Opferglut fallen **nicht aus Truhen und Bossen**, sondern liegen beim Händler (je Stufe 1 für 120 Gold wie die übrigen Runen). Die Chance eines Feuerball-Spielers auf eine passende Rune aus der Gold-Truhe liegt heute bei 47,4 %, knapp über der festgelegten Untergrenze von 47 % (50 % ± 3, `test_rune_drop`). Ein Gewicht, das sich lohnt, bricht sie (0,3 für beide: 45,9 %, 0,1: 46,9 %); nur winzige Gewichte unter etwa 0,08 je Rune blieben knapp darüber, ohne Spielraum für weitere Runen. Die Toleranz bleibt; höhere Stufen entstehen durch Verschmelzen.
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
+- Optik vorläufig (Kreise und Linien), ohne Ton; die echte (Flammengestalten, Anlauf, Aufstieben, Neubildung aus Funken) kommt in Etappe 5.
+
+**Von Claude Code entschieden:**
+- **Verteilung:** Geist 1 auf den nächsten Gegner, Geist 2 auf den zweitnächsten usw.; bei weniger Gegnern teilen sie sich (alle auf einen Einzelgegner). Jeder Stoß hat einen eigenen Krit-Wurf; Blinkfeuer macht einen ganzen Angriffstakt kritisch.
+- **Wurf** = ein Angriffstakt aller lebenden Geister (PRD 4.5): Aderlass zahlt je Takt (reicht es nicht, fällt der Angriff dieses Bildes aus), Meisterschaften zählen Takte. Instabil und Zauberecho wirken nicht (wie beim Glutstrahl).
+- **Lebensdauer versetzt**, damit nicht alle Geister zugleich erlöschen und die Figur 3 s ohne Schaden dasteht. Neue Geister aus Rudel (Runenwechsel) kommen sofort lebend dazu. Feste Obergrenze 8 Geister (Übersicht und Takt).
+- **Opferglut:** Lebensdauer 6 s für alle Stufen, Explosion an dem Gegner im Umkreis, der der Figur am nächsten ist (ohne Gegner an der Figur), trifft alle Gegner im Umkreis 90 (Rand zählt) mit eigenem Krit; Schaden = Anteil eines Stoßes (mit Rudel-Preis und Seelenernte). Zwei Opferglut-Runen zählen nicht doppelt (stärkste Explosion, kürzeste Lebensdauer); Glaskern/Gefräßig verdoppeln sie nicht.
+- **Rudel:** mehrere addieren sich; Preis „jeder Geist −x % Schaden“ über den Schadens-Preis der Rune. **Stufen 4–6** nach „Schritt von Stufe 2 auf 3 fortsetzen“: Rudel +3/+4/+5 Geister für −20/−25/−30 %, Opferglut 300/350/400 %.
+- **Boss-Kampf:** Umkreis 600 (das PRD nennt keinen; 320 wäre in der großen Arena fast Nahkampf). Der Befehl wählt das Ziel, dessen Rand dem Mauszeiger höchstens 60 nah ist; so erreichen die Geister Siegel, Kristalle, Anker und Ketten nur auf Befehl. Zeigt der gehaltene Befehl auf kein Ziel, **halten die Geister inne** (so hat der Spieler sie in der Hand, etwa vor dem Spiegelschild). Im Käfig greifen sie die Wand an, auch gegen den Befehl. Geister verfehlen nie (kein Heilen des Warlocks durch Fehlschüsse); ist die Figur tot, greifen sie nicht mehr an.
+- **Boss-Mechaniken je Treffer** (Spiegelschild des Archivars, Laternen, Siegel, Kristalle): wie beim Glutstrahl zählt nur der erste Stoß je Angriffstakt (`hit_registered`), die übrigen sind Effekt-Treffer mit vollem Schaden und Lebensraub. Sonst würfe der Spiegelschild (10 % des Lebens je Rückwurf) mit Rudel bis zu acht Treffer je Takt zurück. Weicht für Boss-Mechaniken von PRD 4.5 „jeder Stoß ist ein Treffer“ ab; Schaden, Krit und Lebensraub gelten je Stoß.
+- **Takt:** Der Rest eines Angriffstakts bleibt erhalten (wie beim Glutstrahl), damit kurze Takte bei 16-ms-Bildern nicht langsamer werden.
+- **Quelle:** sicher beim ersten Abschluss der Friedhof-Stufe 5 (`highest_cleared_tier >= 5`; ältere Spielstände bekommen sie beim Laden). Ein Neustart setzt den Dungeon-Fortschritt zurück, die Rune kommt dann erneut mit Stufe 5.
+- **Farben:** Glutgeister Geisterorange `(1, 0.6, 0.3)` (zwischen Feuerball-Rot und Glutstrahl-Weißglut, weit vom Geistergrün des Seelenhirten), Rudel Rost `(0.9, 0.5, 0.42)`, Opferglut Rot `(1, 0.32, 0.18)`. Ohne `ui-ux-pro-max` (vorläufige Optik).
+- Lebensraub-Anteil 1, Feuerball-Talente und Geschoss-Kunstwerke wirken nicht; Kunstwerke auf Treffer und Kills des Start-Zaubers hören auf die Geister.
+- Grobe Stärke: 2 × 0,6 / 1,2 s = 1 × Angriffsschaden je Sekunde (Feuerball 2 ×); dafür läuft die Figur frei und zielt nicht. Mit Rudel Stufe 3 (4 Geister, −15 %) 1,7 ×.
+
+**Simulation:** keine geänderten Werte; Glutgeister, Rudel und Opferglut zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1, kein Gewicht). Die zwei bekannten roten Budget-Tests sind unverändert rot (1378 statt 1490, 17,1 % statt höchstens 15 %).
+
+**Risiken für spätere Etappen:**
+- Etappe 6 (Seelenrufer, „Erbe“, „Wiederkehr“) kann `CompanionShape` und `EmberSpiritPack` erweitern (Wiederkehr = Neubildung 0 plus Explosion); „Erbe“ braucht Geschoss- und Flächen-Runen an Geistern, heute passen sie nicht.
+- Etappe 10 („ein zusätzlicher Geist für 6 s“) braucht befristete Geister im `EmberSpiritPack`.
+- Die Seelenernte im Boss-Kampf zählt jeden Stoß (bis 8 je Takt mit Rudel).
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Glutgeister (oder Rune per Debug-Item-Geber in den Stab): zwei Glutkugeln kreisen um die Figur, alle 1,2 s Linien zu den zwei nächsten Gegnern im Umkreis; die Figur wirft keinen Feuerball und läuft normal schnell. Nach 6 s erlischt eine Kugel und ist 3 s später wieder da, nach 12 s die andere.
+2. Boss-Kampf mit der Rune: Die Geister greifen den Boss von selbst an, sobald er nah genug ist (600); linke Maustaste halten → sie greifen das Ziel am Mauszeiger an (auch Siegel/Kristalle des Archivars), mit höheren Zahlen.
+3. Runen „Rudel“ und „Opferglut“ beim Händler kaufen (120 Gold) und in den Stab: mehr Kugeln; mit Opferglut erlöschen sie nach 6 s mit einem roten Ring am nächsten Gegner. Beide sind schon vor den Glutgeistern kaufbar (wirkungslos ohne sie) – stört das? Die Seite „Woher Runen kommen“ erwähnt noch nicht, dass sie nur beim Händler liegen (Regeln-Fenster ist Etappe 8).
+6. Archivar mit Glutgeistern: Beim Spiegelschild höchstens ein Rückwurf je Angriffstakt; linke Maustaste auf eine leere Stelle halten lässt die Geister innehalten.
+4. Friedhof Stufe 5 erstmals schaffen → Hinweis „Glutgeister“ am Ende des Laufs, Rune im Lager; vorher beim Händler gesperrt („Erst nach Stufe 5 in Friedhof.“).
+5. Gefühl: Reicht 1 × Angriffsschaden je Sekunde ohne Zielen? Ist 600 als Umkreis im Boss-Kampf gut? Bild der Rune und Symbol in der Fähigkeitsleiste ansehen.
+
+### Etappe 4: Runenmine samt Tag Falle, Kettenzündung; Sog und Zeitzünder (05.12.2026)
+
+**Fertig:**
+- Vorab (eigener Commit): Glutgeister im Boss-Kampf geben einen Stapel der Seelenernte je Angriffstakt statt je Stoß (der Risikopunkt aus Etappe 3).
+- Tag `AbilityTag.Tag.TRAP` (1024, „Falle“) in allen fünf `@export_flags`-Listen und in `RuneUiConfig.tag_names`.
+- `RuneMineConfig` (`src/config/dungeon/rune_mine_config.tres`, an `DungeonAbilitiesConfig.rune_mine`, `DungeonAbility.Id.RUNE_MINE` = 12): Legen alle 1600 ms, höchstens 6 Minen, scharf nach 400 ms, Kontaktkreis 22, Explosion 2,5 × Angriffsschaden im Umkreis 110, Wurfweite 350 und Zündschnur 4 s im Boss-Kampf, vorläufige Optik; Tags Feuer, Fläche, Falle; `validate()` mit Test.
+- `RuneMine` und `RuneMineField` (Domain, Dungeon und Arena gleich): Höchstzahl, Scharfwerden, Berührung, Zündschnur, Kettenzündung (Breitensuche über alle liegenden Minen, scharf oder nicht). Schaden und Krit werden beim Legen gewürfelt.
+- Dungeon: `RuneMineStartSpell` (ein `InstantStartSpell`): legt im Takt an die Figur, solange es Gegner gibt; `advance_ground` lässt Minen altern und zünden. Explosion trifft jeden Gegner, dessen Kreis in den Umkreis ragt; Strudel zieht zur Mitte, Verweilen legt Boden, Meisterschaften „Flächen“ wirken.
+- Boss-Kampf: `RuneMineArenaSpell` (ein `InstantArenaSpell`), `fire` wirft zum Mauszeiger (höchstens 350, im Käfig bleibt die Mine darin); `PlayerSpellcaster._tend_mines` lässt sie jedes Bild altern und meldet die Einschläge. Ziele wie beim Pulsschlag (`PulseArenaSpell.find_reached`/`gap_to`/`rim_towards`/`tick_ground` sind dafür statisch und öffentlich geworden).
+- Runen Kettenzündung (`chain_fuse`, `ChainFuseEffect` → `TrapShape`), Sog (`pull`, `ProjectilePullEffect`; `PullEffect` heißt schon die Rune Strudel) und Zeitzünder (`delayed_blast`, `DelayedBlastEffect` → `DelayedBlastCharges`) über `AbilityEffectTally`, `EffectiveAbilityStats`, `BossFireballBoost` und `ProjectileCourse` (an `FireballFlight.rune_course`, neue Variable statt neuer Funktion). Stärke-Texte, Item-Bilder (je 3 Stufen) und Glyphen.
+- Fertigkeits-Rune „Runenmine“ (Akzent Bernsteinrot `Color(0.85, 0.3, 0.15)`), keine Quelle, beim Händler für 600 Gold (PRD 4.7). Kettenzündung beim Händler für 120 Gold; Sog und Zeitzünder fallen aus Truhen (Gewicht 0,6 wie die übrigen Zauber-Runen).
+- Vorläufige Optik `RuneMineView` (Dungeon und Boss-Kampf): Runenzeichen je Mine, blass bis scharf, Ring je Explosion; Symbol in Fähigkeitsleiste und Lauf; Name für Relikte.
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion, `FireballFlight` nur eine neue Variable.
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus der Config nach.
+- Kettenzündung fällt **nicht aus Truhen**, sondern liegt beim Händler (wie Rudel und Opferglut, Grund siehe Etappe 3: `test_rune_drop`). Sog und Zeitzünder passen zum Feuerball und heben die Chance eines Feuerball-Spielers auf eine passende Rune deshalb an, statt sie zu senken.
+- **Boss-Mechaniken je Treffer** (Spiegelschild, Laternen, Siegel, Kristalle): je Bild zählt nur der erste Einschlag der Minen, auch wenn eine Kette mehrere Minen zündet; die übrigen sind Effekt-Treffer mit vollem Schaden und Lebensraub (wie Glutstrahl und Glutgeister). PRD 4.5 sagt „jeder Gegner in der Explosion ist ein Treffer“; Schaden, Krit und Lebensraub gelten weiter je Gegner.
+- **Sog im Boss-Kampf:** Boss und Diener stehen fest (keine Verschiebung in der Arena); das Geschoss trifft sie stattdessen, wenn es seitlich an ihnen vorbeifliegt, höchstens um den Umkreis des Sogs weiter als sonst. Das gilt erst auf Höhe des Ziels (der Einschlag liegt neben ihm, nicht davor in der Luft) und nie, solange das Geschoss in einem Käfig fliegt (kein Treffer durch die Wand). Käfigwand, Siegel und Kristalle zieht der Sog nicht heran.
+- Optik vorläufig (Kreise und Linien), ohne Ton; die echte (einrastendes Runenzeichen, Aufblitzen, Bodenriss) kommt in Etappe 5. Steckende Zeitzünder-Ladungen haben noch kein eigenes Bild (nur Einschlag beim Stecken und beim Explodieren).
+
+**Von Claude Code entschieden:**
+- **Quelle der Runenmine:** 600 Gold beim Händler laut PRD 4.7 (die Aufgabe nannte 300 wie bei den übrigen Fertigkeits-Runen); `owned_limit` 1.
+- **Legen im Dungeon:** im Takt, sobald irgendwo ein Gegner lebt, gleich wie weit (die Figur ist die Falle); ein Legen ist ein Wurf (Aderlass, Instabil, Zauberecho, „jeder n-te Wurf“, Salve). Ohne Gegner legt sie nicht.
+- **Höchstzahl:** Wäre die neue Mine die siebte, zündet vorher die älteste (samt Kette unter den liegenden); die neue zündet sie nicht mit, sonst ginge beim Stehenbleiben mit Kettenzündung der ganze Haufen samt der neuen hoch.
+- **Kettenzündung** zündet auch Minen, die noch nicht scharf sind; der Zuschlag gilt für jede gezündete Mine (nicht für die erste); zwei Runen zählen nicht doppelt (größter Umkreis, größter Zuschlag). Stufen 4–6: Umkreis 300/350/400, Zuschlag 25/30/35 %.
+- **Minen im Boss-Kampf:** zünden bei Berührung durch Boss oder Diener (Kontaktkreis 22 plus deren Kreis); Käfigwand, Siegel und Kristalle zünden sie nicht. Liegt die Mine in einem Käfig, trifft sie nur dessen Wand. Minen verlassen die Arena nie (kein Heilen des Warlocks durch Fehlschüsse). Seelenernte: ein Stapel je gezähltem Treffer.
+- **Sog im Dungeon:** Gegner, deren Kreis in den Umkreis um das Geschoss ragt und die nicht hinter ihm liegen, rücken quer zur Flugrichtung auf die Bahn zu, höchstens 700 je Sekunde und nie über die Bahn hinaus; zieht mehr als ein Geschoss, gilt der stärkere Zug. Der Zug ist ein Treffer ohne Schaden (ohne Element, ohne Lebensraub, für Auslöser wie ein kleiner Takt), wie der Zug von Aschenwirbel. Splitter ziehen nicht. Preis −15 % Geschosstempo auf allen Stufen; Stufen 4–6: Umkreis 120/140/160.
+- **Zeitzünder:** Das Geschoss steckt im ersten Ziel (wandert mit ihm, bleibt nach dessen Tod liegen) und explodiert nach 1 s mit Anteil × Schaden des Treffers im Umkreis 70 (Rand zählt). Dafür kein sofortiger Treffer, kein Durchschlag, keine Explosion von Glutbersten, kein Zerfallen in Splitter, keine Feuerpfütze, kein Bumerang. Der Treffer am steckenden Ziel zählt wie der direkte Treffer (Lebensraub, Zersplittern der Frostlanze), die übrigen wie eine Explosion. Im Boss-Kampf ist der am steckenden Ziel ein Treffer (Boss-Mechaniken, Seelenernte), die an Boss oder Dienern im Umkreis Effekt-Treffer; der zweite Feuerball des Zwillingsfeuers meldet nur Effekt-Treffer. Ohne Sog und Zeitzünder bleibt jede Bahn genau wie vorher (keine zusätzlichen Zufallswürfe). Stufen 4–6: 230/260/290 %.
+- **Farben:** Runenmine Bernsteinrot `(0.85, 0.3, 0.15)`, Kettenzündung Lunten-Gelb `(1, 0.72, 0.25)`, Sog Türkis `(0.4, 0.78, 0.85)`, Zeitzünder Kupfer `(0.88, 0.5, 0.28)`. Ohne `ui-ux-pro-max` (vorläufige Optik).
+- Die Beschreibung von Weltenbrand sagt „Der Puls zieht …“ statt „Der Sog des Pulses …“, weil die Enzyklopädie den Namen der noch nicht gefundenen Rune „Sog“ sonst darin verdeckte.
+- Grobe Stärke: 2,5 × Angriffsschaden je 1,6 s an jedem Gegner in der Explosion = 1,56 × je Sekunde und Gegner (Feuerball 2 × an einem); dafür muss der Gegner auf die Mine laufen.
+
+**Simulation:** keine geänderten Werte; Runenmine, Kettenzündung, Sog und Zeitzünder zählen wie vorgegeben nicht zur Spielerstärke (Faktoren 1). Die zwei bekannten roten Budget-Tests sind unverändert rot (1378 statt 1490, 17,1 % statt höchstens 15 %). Gold-Truhe: Die Chance eines Feuerball-Spielers auf eine passende Rune steigt durch Sog und Zeitzünder von 47,4 % auf 48,8 % (0,7 × 13,8 / 19,8; Ziel 50 % ± 3, `test_rune_drop`).
+
+**Risiken für spätere Etappen:**
+- Etappe 10 („Runenmine eine Mine am Ziel“ als Auslöser) braucht ein Legen an einer fremden Stelle; `RuneMine.create` und `RuneMineField.lay` taugen dafür.
+- Fernkämpfer laufen selten auf Minen; im Dungeon zündet dann nur die Höchstzahl.
+- Eine Mine im Käfig des Bosses zündet meist erst nach ihrer Zündschnur (4 s), weil Käfigwände sie nicht auslösen; ob das gegen die Zeit des Käfigs reicht, zeigt erst das Spiel.
+- Die Runenmine hat keine Quelle und ist deshalb in der Enzyklopädie nie verdeckt; die Seite „Woher Runen kommen“ nennt sie nicht (sie liegt offen beim Händler).
+- Sog im Dungeon erzeugt je Bild einen Treffer ohne Schaden je gezogenem Gegner; `DungeonHitApplier` wendet ihn nur als Verschiebung an (keine Zahl, kein Auslöser), aber er läuft durch dieselben Listen wie echte Treffer.
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Dev-Leiste „Start-Zauber wechseln“ → Runenmine: Alle 1,6 s erscheint ein blasses Runenzeichen unter der Figur, nach 0,4 s kräftig mit Kreuz; ein Gegner, der darüber läuft, löst einen Ring aus und nimmt Schaden. Beim siebten Legen explodiert die älteste.
+2. Boss-Kampf: Linke Maustaste wirft eine Mine zum Mauszeiger (höchstens 350 weit); sie explodiert, wenn der Boss sie berührt, sonst nach 4 s von selbst. Im Käfig bleibt sie darin und trifft die Wand.
+3. Kettenzündung beim Händler (120 Gold) in den Stab der Runenmine: Mehrere Minen nebeneinander gehen zusammen hoch, die gezündeten mit höheren Zahlen.
+4. Sog und Zeitzünder (Debug-Item-Geber) in einen Feuerball-Stab: Sog zieht Gegner neben der Bahn heran (Feuerball etwas langsamer); im Boss-Kampf trifft er den Boss knapp daneben. Zeitzünder: kein Treffer beim Einschlag, 1 s später eine Explosion mit größeren Zahlen.
+5. Archivar mit Runenmine und Kettenzündung: Beim Spiegelschild höchstens ein Rückwurf je Kette.
+6. Gefühl: Lohnt die Runenmine 600 Gold? Zünden die Minen im Dungeon oft genug (Fernkämpfer)? Bild der Rune und Symbol ansehen.
+
+### Etappe 5: Optik und Töne der vier Zauber, Bildzeit (05.12.2026)
+
+**Fertig:**
+- Vorab (eigener Commit 28a084a1): Im Boss-Kampf zündet die Käfigwand eine scharfe Runenmine (`RuneMineArenaSpell.TRIGGER_KINDS` mit `CAGE`), die Mine im Käfig wartet nicht mehr 4 s. Werkzeug (Commit 15f437d6): `tools/benchmark_spell_load.gd` für `benchmark_condition_render` mit den Argumenten `lance`, `beam`, `spirits`, `mines`.
+- Eigene Look-Resources je Zauber (Regel 8, alle Werte mit `##`, `validate()`, Test `tests/config/combat/test_spell_looks_zauber2.gd`): `FrostLanceLook`, `EmberBeamLook`, `EmberSpiritsLook`, `RuneMineLook` an `look` der vier Configs (die vorläufigen Optik-Felder von Etappe 2–4 sind entfernt); `ProjectileCourseLook` hat neu die Gruppen Sog und Zeitzünder.
+- **Frostlanze:** `FrostLanceShape` statt Feuerball (Kristall-Polygon mit Shader `frost_lance_crystal.gdshader`: Facetten, wandernder Glanz, Lichtbrechung des Hintergrunds; Schein; Nebelschleppe). Markiert über `FireballFlight.is_lance` (Dungeon `DungeonFireballShots._mark`, Boss-Kampf `BossFireballBoost.is_lance`); der zweite Feuerball des Zwillingsfeuers bleibt ein Feuerball. **Zersplittern** `FrostShatterFx`: Scherbenkranz bis zum Umkreis, Frostring, Aufblitzen, Licht, kurze Zeitlupe des Bildes (50 ms nach Beginn 220 ms lang ¼ Tempo; „Animationen reduzieren“ lässt sie weg), höchstens 6 gleichzeitig. Im Dungeon über `EnemyChill.shatter_count` → `ConditionSnapshot.Change.SHATTERED` → `DungeonEnemies` (statt des gewöhnlichen Auftau-Höhepunkts), im Boss-Kampf in `BossArenaConditions` am getroffenen Ziel.
+- **Glutstrahl:** `EmberBeamView` neu: Kern, Schein und Hitzeflimmern (Shader `ember_beam.gdshader` mit fließender Glut und Flackern, `ember_beam_haze.gdshader` verzerrt den Hintergrund), wird mit der Hitze von Orange zu Weiß und doppelt so breit; dünnere Nebenstrahlen (Streulicht); drei Lichter entlang des Strahls; Funken am Ziel (höchstens 60).
+- **Glutgeister:** `EmberSpiritsView` neu: Flammengestalten mit Augen und Schweif, schweben und wippen; vor dem Angriffstakt Anlauf (`EmberSpiritPack.get_ms_until_attack`), dann Sturz aufs Ziel (90 ms) und Rückkehr (240 ms); Erlöschen stiebt Funken, Neubildung sammelt sie; Opferglut als Glutring mit Funken und Licht (höchstens 2 Lichter).
+- **Runenmine:** `RuneMineView` neu: Runenzeichen (Kreis, Dreieck, Kerben) am Boden, dreht sich vergrößert bis zum Scharfwerden und rastet dann mit Aufblitzen ein, atmet danach; im Boss-Kampf blinkt es 0,7 s vor dem Ende der Zündschnur. Explosion mit Feuerschein, Ring, Glut und Licht (höchstens 3), Bodenriss (1,4 s); zünden Minen im selben Bild, läuft eine Zündschnur zwischen ihnen (Kette). Im Dungeon liegen Zeichen und Risse unter den Gegnern (`put_ground_at`), im Boss-Kampf über den Zielen.
+- **Sog:** Wirbel aus drei Bögen um das Geschoss (`ProjectileCourseMarks`, Umkreis = Sog-Umkreis). **Zeitzünder:** `DelayedChargeMarks` zeigt jede steckende Ladung als blinkende Kupferglut mit einem Ring, der sich bis zur Explosion schließt (kurz davor schneller).
+- Töne: zehn neue Ereignisse (`SoundEvent.Id` 84–93). Mit vorhandenen Dateien belegt: Zersplittern (`elements/shatter.wav`, tiefer), Anbrennen und Weißglut des Strahls und Opferglut (`elements/burn_spread.wav`, je anders gestimmt), Explosion der Mine (`hits/cage_blast.wav`). Still: Wurf der Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine.
+- Alles beachtet „Blitzen verringern“ (Lichter, Aufblitzen, Blinken gedämpft bzw. halbiert) und „Animationen reduzieren“ (Zeitlupe); mit Test belegt sind das gedämpfte Licht des Strahls und die Zeitlupe, der Rest ist im Spiel zu prüfen. Hilfsklasse `FxSparks` (Funken ohne Nodes, feste Obergrenze).
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion, `FireballFlight` nur die Variable `is_lance`.
+
+**Bildzeit** (`tools/benchmark_condition_render.tscn`, 150 Gegner, 600 Bilder, 1920×1080, Median aus 3 Läufen):
+
+| Last | vorher | nachher |
+|---|---|---|
+| ohne Zauber | 6,27 ms | 6,29 ms |
+| Frostlanze | 7,34 ms | 7,01 ms |
+| Glutstrahl | 7,00 ms | 7,37 ms (+5 %) |
+| Glutgeister | 7,01 ms | 7,18 ms (+2 %) |
+| Runenmine | 6,65 ms | 6,86 ms (+3 %) |
+
+Die Runenmine lag zuerst bei 7,53 ms (+13 %): Die Bodenrisse waren 14 kantengeglättete Linienzüge je Riss. Jetzt ein `draw_multiline` je Riss und Farbe ohne Kantenglättung. Die Lichter kosten kaum etwas (ohne: 7,49 ms). Die Frostlanze ist nicht genau vergleichbar: Das Werkzeug fror vorher Gegner ohne Regeln ein, `shatter()` brach mit Fehler ab; jetzt friert es über `EnemyConditions.apply` richtig ein.
+
+Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/after_lance.png` (Lanzen als Eiskristalle mit Nebel, zwei Zersplittern mit Ring und Scherben), `…/after_beam.png` (weißglühender Strahl mit zwei Nebenstrahlen und Schein), `…/after_spirits.png` (acht Flammengeister im Kreis, eine Opferglut), `…/after_mines_chain.png` (Kettenzündung dreier Minen: Feuerschein, Ringe, glühende Bodenrisse, Zündschnüre; für das Bild zündete die Kette vorübergehend vor dem Ende des Aufwärmens), `…/after_lance_runes.png` (Lanzen mit Sog: schwacher Wirbel um die Geschosse). Vorher-Bilder: `…/before_*.png`. Shader ohne Fehler (Ausgabe der Läufe nach `ERROR`/`SHADER` durchsucht).
+
+**Nicht auf dem Bildschirm gesehen** (nur Tests): die Ladung des Zeitzünders (das Werkzeug erzeugt keine), alles im Boss-Kampf (Lanze, Zersplittern am Boss, Strahl, Geister und Minen über den Zielen, Blinken der Mine vor der Zündschnur). Das gehört in Daniels Prüfung (Prüfpunkte 2–6).
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus den Configs nach.
+- Keine Reifspur am Boden hinter der Frostlanze, nur die Nebelschleppe in der Luft (eine Spur am Boden je Lanze kostet bei 12 Lanzen spürbar Bildzeit und verdeckt die Gegner).
+- Der Wurf der Lanze und vier weitere Ereignisse bleiben still (keine passende Datei; auch der Wurf des Feuerballs hat keinen Ton).
+
+**Von Claude Code entschieden:**
+- Eine Wechsel-Rune färbt die neuen Ansichten **nicht** um: Strahl, Geister und Minen behalten ihre Glut-Farben, die Lanze ihr Eis. Die Treffer selbst (Zahlen, Zustände) zeigen das gewechselte Element wie bisher.
+- Keine gemeinsame Funken-Obergrenze über alle Zauber, nur feste Obergrenzen je Ansicht (Strahl 60, Geister 160, Minen über `max_blasts`).
+- Im Dungeon ersetzt das Zersplittern den gewöhnlichen Auftau-Höhepunkt desselben Gegners (sonst zwei Effekte und zwei Töne übereinander), auch wenn die Lanze ihn im selben Bild tötet (dann statt des zerspringenden Eisblocks).
+- Im Boss-Kampf sitzt das Zersplittern auf der Mitte des getroffenen Ziels und reicht bis an den Umkreis samt Trefferkreis (wie die Regel).
+- Die Ladungen des Zeitzünders werden im Dungeon über allen Gegnern gezeichnet (sie stecken im Gegner, sonst verdeckt ihn sein Bild).
+- Die Zeitlupe des Zersplitterns gilt nur für das Bild des Effekts, nie für das Spiel.
+- Bodenrisse ohne Kantenglättung (Bildzeit, siehe oben).
+
+**Simulationswerte:** keine geändert. Nur Bild und Ton; Schaden, Takte und Budget unverändert, `balancing_ladder.tres` nicht angefasst. Die zwei bekannten roten Budget-Tests bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Dungeon, Frostlanze: Das Geschoss ist ein blauer Eiskristall mit Nebelschleppe, kein Feuerball. Trifft es einen eingefrorenen Gegner, zerspringt er mit Scherbenkranz, Frostring, kurzem Licht und Ton (kurz in Zeitlupe). Mit „Animationen reduzieren“ ohne Zeitlupe.
+2. Boss-Kampf, Frostlanze gegen einen spröden Boss: Das Zersplittern erscheint am Boss. Mit Zwillingsfeuer ist der zweite Schuss weiter ein Feuerball (gewollt?).
+3. Glutstrahl: Beim Anbrennen ein leiser Ton; auf demselben Ziel wird der Strahl in ca. 5 s von Orange zu Weiß und breiter, dann ein heller Ton. Hitzeflimmern um den Strahl, Funken am Ziel. Mit Streulicht dünnere Nebenstrahlen. Mit „Blitzen verringern“ schwächeres Licht.
+4. Glutgeister: Flammen mit Augen kreisen um die Figur, holen kurz vor dem Angriff Schwung und stürzen sich auf den Gegner. Erlöschen und Neubildung mit Funken; Opferglut als Glutring mit Ton.
+5. Runenmine: Das Zeichen dreht sich groß, rastet nach 0,4 s mit Aufblitzen ein und atmet dann. Explosion mit Feuer, Ring, Licht, Ton und Riss im Boden, der langsam verblasst. Mit Kettenzündung Zündschnüre zwischen den Minen. Im Boss-Kampf blinkt die Mine 0,7 s vor dem Ende der Zündschnur.
+6. Sog: Wirbel um den Feuerball. Zeitzünder: Kupferglut im Ziel, die immer schneller blinkt, bis sie explodiert.
+7. Gefühl: Passen die vorläufigen Töne (Zersplittern, Strahl, Opferglut, Mine)? Sind Lanze und Minenzeichen groß genug? Fehlende Töne: Wurf der Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine.
+
+**Risiken:**
+- Lanze und Hitzeflimmern lesen den Bildschirm (`hint_screen_texture`) wie der Pulsschlag; auf schwacher Grafik im Spiel prüfen.
+- Die Bildzeit wurde nur mit je einem Zauber gemessen, nicht mit allen vier zugleich.
+- Der Sog-Wirbel ist eher schwach (`vortex_alpha` 0,45); bei Bedarf in `fireball_sprite_config`/`course_look` anheben.
+
+### Etappe 6: Drei Berufungen – Frostweber, Runenmeister, Seelenrufer (05.12.2026)
+
+**Fertig:**
+- Drei neue Berufungen mit je acht Knoten in `vocation_catalog.tres` (PRD 4.8), Zeichen `VocationDef.Emblem` FROST, RUNE, SOUL (`VocationEmblem`: Eiskristall, Rune, Seelenflamme), Akzentfarben Gletschertürkis `(0.2, 0.8, 0.72)`, Bernsteingold `(0.85, 0.6, 0.17)`, Nebelviolett `(0.66, 0.5, 0.86)` (Regel 14; nur Schein, Text bleibt in der Textfarbe).
+- **Frostweber:** Raureif (+8 % Frostschaden) → Zäher Frost (Kälte verfällt 30 % langsamer, `EnemyChill._decay_factor`) → Langer Winter (Einfrieren +0,5 s) → Eisbrecher (+15 % gegen eingefrorene Gegner, im Boss-Kampf gegen den spröden Boss) → Kern **Scherbenregen** (`ShatterRainRule`, `ShatterRain.hits_around`: stirbt oder taut ein eingefrorener Gegner, 15 % seines maximalen Lebens als Frostschaden im Umkreis 120; im Boss-Kampf endet „spröde“ → 300 % des letzten Treffers als Frostschaden). Zäher Frost → Frostmantel (+10 Barriere) → Klamme Glieder (unterkühlte Gegner machen 8 % weniger Schaden, auch Pfeile und Schleim) → Kern **Eispanzer** (`IceArmor`: jedes Einfrieren 5 % der vollen Barriere, höchstens 4 je Sekunde; ein Boss, der spröde wird, 30 %).
+- **Runenmeister** (`StaffRuneRule` → `StaffRuneRules`, durchgereicht an `StaffLoadout`, `StaffRules`, `VoraciousSlots`, `RuneSocketing`, `RuneMerge`, `RuneCorruption`, `StaffRuneCleanup`): Schmelztiegel (Verschmelzen kostet kein Material) → Runenchor (+5 % Schaden je wirkender Unterstützungs-Rune, `CharacterRules.create(..., active_support_runes)`) → Leichte Last / Fairer Handel (Runen-Preise auf Abklingzeit bzw. Schaden um ein Fünftel kleiner) → Kern **Fünfter Platz** (+1 Platz in jedem Stab, auch über 4). Runenchor → Ruhige Hand (Verderben zerbricht keine Rune, „Zerbrechen“ wird „Nichts“) → Wortgewalt (Runenwörter eine Stufe höher) → Kern **Gebändigte Glut** (`CorruptionBonusDef.tamed()`: Aderlass ohne Lebenskosten, Instabil fällt nie aus, Glaskern ohne Mehrschaden, Einzelgängerin nie schwächer, Leitrune wirkt auch selbst, Gefräßig belegt einen Platz; je Bonus ein Test).
+- **Seelenrufer** (`CompanionShape` mit neuen Feldern, `CompanionBoostEffect`, `CompanionReturnEffect`, `CompanionInheritEffect`): Seelenband (+10 % Schaden der Begleiter) → Rastlose Geister (10 % schnellerer Angriff) → Geisterschar (+1 Geist) → Weiter Ruf (+20 % Reichweite) → Kern **Erbe**. Rastlose Geister → Rascher Atem (Neubildung 1 s schneller) → Weite Seele (+15 % Wirkungsbereich) → Kern **Wiederkehr** (erlöschende Geister explodieren mit 200 % eines Stoßes im Umkreis 100 und kehren sofort zurück).
+- Alles wirkt im Dungeon und im Boss-Kampf; Tests je Kernregel in beiden (`test_dungeon_hit_applier_frostweber.gd`, `test_boss_arena_frostweber.gd`, `test_seelenrufer_spirits.gd`, `test_staff_rune_rules.gd`, `test_game_state_staff_rune_rules.gd`, `test_vocation_node_effects_zauber2.gd`). Boss-Mechaniken zählen weiter nur den ersten Stoß je Takt (Erbe-Treffer und Explosionen sind Effekt-Treffer).
+- Gemessene Stärke (PRD Berufungen 5.7): ohne Berufung, auch am Stab (`GameState.get_staff_loadout(false)` für `_measure_power`, Wert-Vorschau, Dungeon- und Boss-Auswahl). Wird ein Knoten mit Platz zurückgenommen oder die Berufung gewechselt, räumt `StaffRuneCleanup` die Runen aus nicht mehr vorhandenen Plätzen ins Lager.
+- Regeln-Fenster und Enzyklopädie (Seite „Berufungen“) zeigen die drei neuen Abschnitte von selbst (`VocationInfoBuilder` aus dem Katalog); die Barriere-Quellen nennen Frostmantel und Eispanzer (`CorruptionInfoConfig.barrier_lines`). Kein neuer verdeckbarer Name steckt in einem anderen (geprüft gegen alle `display_name`; „Frost“, „Zäh“ und „Weite“ sind Element, Boss-Affix und Rahmen-Typ, nie verdeckt), deshalb keine neuen `kept_names`.
+- Auswahlfenster mit sechs Karten: Karten teilen sich die Breite (`VocationCard` mit `SIZE_EXPAND_FILL`, `card_min_size.x` 380 → 270), die Auswahl liegt in einem `ScrollContainer` (`vocation_page.tscn`). Bildschirmfotos selbst angesehen: 1280×720 bei 100 % wie vorher in einer Reihe, bei 130 % passt die Reihe in die Breite, die Karten scrollen senkrecht (Kopf und Hinweiszeile bleiben stehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/voc_100d.png`, `…/voc_130d.png` (vorher bei 130 % ragte die Reihe links und rechts hinaus: `…/voc_130.png`).
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht länger; in `boss_arena.gd` nur eine Zeile geändert (`_conditions.weaken_player_damage(boss_damage)` für Klamme Glieder). Kein neues Spielstand-Feld (Schema 31).
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus den Configs nach.
+- Erbe übernimmt nur Sammellinse und Ausdehnung als Flächen-Runen (Größe und Schaden der Explosionen). Verweilen, Pulsieren, Strudel und Lebensquell legen Bodenflächen des Feuerballs und passen weiter nicht zu Glutgeistern; Sog und Zeitzünder (PRD 4.4, nicht in der Erbe-Liste) auch nicht. Abpraller und Zielsuche passen mit Erbe nicht (statt „passen, tun nichts“: sonst belegt eine wirkungslose Rune einen Platz).
+- „Runenwörter zählen eine Stufe höher“ (Wortgewalt) ist eingetragen (`StaffRuneRule.rune_word_level_bonus`), wirkt aber erst mit den Runenwörtern (Etappe 13).
+
+**Von Claude Code entschieden:**
+- Scherbenregen: Das Zersplittern der Frostlanze zählt als Auftauen. Stirbt ein Gegner an dem Treffer, der ihn auftaut, regnet es trotzdem (er war eingefroren). Der Regen trifft nie den Gegner selbst. Tötet er weitere eingefrorene Gegner, regnet es auch um sie (Kette; jeder Tote regnet einmal).
+- Boss-Kampf: Scherbenregen und Eispanzer gelten nur für Bosse (Diener haben keine Frostleiste). Der Regen ist 300 % des letzten Treffers vor Faktoren, ein Effekt-Treffer; „spröde“ wird ein Bild später über die Zähler der Frostleiste erkannt. Ein spröder Boss zählt für Eisbrecher als eingefroren.
+- Klamme Glieder im Boss-Kampf: Der Boss macht 8 % weniger Schaden, solange er Kälte trägt oder spröde ist.
+- Opferglut und Wiederkehr wachsen mit dem Wirkungsbereich (`area_factor`), sonst täte „+15 % Wirkungsbereich“ den Geistern nichts. Das ändert Opferglut aus Etappe 3 (vorher fester Umkreis).
+- Erbe mit Mehrfachprojektilen/Feuerring: je 2 zusätzliche Geschosse ein Geist, höchstens `max_spirits`; der Schadens-Preis kommt über den gewöhnlichen Preis der Rune.
+- Runenchor zählt die wirkenden Unterstützungs-Runen des aktiven Stabs (nicht die Fertigkeits-Rune).
+- Auswahlfenster: Bei großer UI scrollt die Kartenreihe senkrecht statt zwei Reihen (zwei Reihen à drei Karten wären noch höher).
+
+**Simulationswerte:** keine erwarteten Werte geändert. Die gemessene Stärke zählt keine Berufung (auch nicht den Fünften Platz); `balancing_ladder.tres` nicht angefasst. Die zwei bekannten roten Budget-Tests bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Berufungs-Fenster: sechs Karten in einer Reihe, Zeichen und Akzentfarben der neuen drei (Türkis, Bernstein, Violett) gut unterscheidbar; bei 130 % UI scrollen die Karten, nichts ragt hinaus. Der Wahl-Moment bei 130 %: wächst die Karte unten leicht ins Abgeschnittene?
+2. Frostweber im Dungeon: Eingefrorene Gegner, die auftauen oder sterben, lassen Frostschaden um sich regnen (Zahlen in Frost-Farbe). Mit Eispanzer füllt Einfrieren die Barriere sichtbar. Unterkühlte Gegner treffen schwächer (schwer zu sehen).
+3. Frostweber im Boss-Kampf: Endet „spröde“, ein großer Frost-Treffer am Boss; wird er spröde, füllt sich die Barriere um 30 %.
+4. Runenmeister: ein fünfter Platz im Runen-Fenster des Stabs; Verschmelzen ohne Barren; Verderben zerbricht nichts. Fünften Platz zurücknehmen → die Rune darin liegt im Lager. Gebändigte Glut: Aderlass kostet kein Leben mehr (Lebensbalken).
+5. Seelenrufer: Geister greifen schneller und weiter an, mit Wiederkehr explodieren erlöschende Geister und sind sofort wieder da (kein Loch in der Geisterzahl). Mit Erbe passen Durchbohren, Glutbersten, Schnelle Geschosse, Mehrfachprojektile und Feuerring in den Stab der Glutgeister.
+6. Nicht sichtbar: Runenchor, Leichte Last, Fairer Handel und Wortgewalt (Wortgewalt wirkt erst mit Etappe 13).
+
+**Risiken:**
+- Die Texte gebändigter Zusatzboni (`describe()` der gezähmten Kopie) sind nicht angepasst; die Runen-Ansicht zeigt weiter den Nachteil an, auch wenn er nicht mehr wirkt.
+- Erbe macht die Glutgeister mit vielen Runen deutlich stärker; die Stärke ist ungemessen, weil Berufungen nicht in die gemessene Stärke zählen.
+- Der Wahl-Moment kann bei 130 % UI und 720 Pixeln Höhe den unteren Rand der wachsenden Karte abschneiden (`ScrollContainer` schneidet ab); bei 100 % ist Platz.
+
+### Etappe 7: Cluster Gefolge, Herdenführer, zweites Zurücksetzen des Baums (05.12.2026)
+
+**Fertig:**
+- **Cluster „Gefolge“** im äußeren Ring (`passive_tree.tres`): 180°, Sektor Beständigkeit und Zerstörung (Zone 5),
+  Thema Angriff, 6 kleine Knoten „+1 % Schaden der Begleiter“ (`DamageBonusEffect` mit Tag Begleiter 512, wie Seelenband),
+  großer Knoten „Gefolge“ +6 % Schaden der Begleiter und 10 % schnellerer Angriff (`CompanionBoostEffect`). Farbe
+  Geisterorange-Gold `(1, 0.74, 0.4)` (Regel 14; Nachbarn Seelenhunger violett, Opfergabe magenta, Blutrausch rot).
+- **Schlüsselknoten Herdenführer** (`CompanionLeaderRule`, `src/config/meta/rules/`, mit `validate`): Treffer der
+  Begleiter ×2, alle anderen Treffer ×0,3. Der Faktor multipliziert die übrigen Schadens-Regeln
+  (`CharacterRules.get_hit_damage_factor(..., is_companion_hit)`, neuer Parameter statt neuer öffentlicher Funktion –
+  `CharacterRules` steht an der gdlint-Grenze). Dungeon: Begleiter = `AbilityHit.SOURCE_EMBER_SPIRITS` (Stöße, Erbe,
+  Opferglut, Wiederkehr). Boss-Kampf: `BossArenaConditions._is_companion_spell` (aus den Tags des Zaubers in
+  `for_arena`), Kunstwerke zählen nie als Begleiter. Zeichen `PassiveKeystoneDef.Glyph.HERD` (großer Punkt mit Winkel,
+  drei kleine dahinter), am Ende der Liste angehängt (die `.tres` speichert Zahlen).
+- **Baum:** 32 Cluster, 18 im äußeren Ring, 18 Schlüsselknoten, 333 Knoten (vorher 324). Gefolge hängt nach innen an
+  Blutrausch (gleicher Winkel), der Wegknoten `way:seele:opfer:0` entfällt (Seelenhunger und Opfergabe sind jetzt je 18°
+  vom Gefolge entfernt, ohne Wegknoten). Herdenführer 18 Punkte vom Start, der große Knoten 17. Keine Überlappung, alles
+  erreichbar.
+- **Spielstand Schema 32:** Migration 31 → 32 leert `meta_progression.passive_nodes` (wie 29 → 30). Relikte in Fassungen,
+  Meisterschaften (ruhen bis zum nächsten großen Knoten ihres Themas), Berufung, Level und Kills bleiben. Hinweis über
+  den CHANGELOG (Patchnotes beim Versionswechsel), kein eigener Hinweis-Mechanismus (wie Schema 30).
+- Text „Cluster“ im Regeln-Fenster: 32 statt 31 (`PassiveTreeConfig.info_terms`). Die Liste der Schlüsselknoten und der
+  Themen im Regeln-Fenster und in der Enzyklopädie baut sich aus der Config und zeigt Herdenführer/Gefolge von selbst;
+  ein eigener Eintrag zu Begleiter-Knoten kommt mit Etappe 8. „Gefolge“ und „Herdenführer“ stecken in keinem anderen
+  Namen und umgekehrt (geprüft gegen alle `display_name`/`notable_name`), keine `kept_names`.
+- Tests: `test_companion_leader_rule.gd` (6, vorher rot gesehen: Klasse und Parameter fehlten), `test_passive_tree_gefolge.gd`
+  (6: Lage, Werte, Farbe gegen die Nachbarn, Zeichen, Effekte erreichen die Glutgeister in Dungeon und Arena und ändern
+  am Feuerball nichts), `test_save_follower_tree.gd` (5), je ein Test in `test_dungeon_hit_applier_keystones.gd` und
+  `test_boss_arena_keystones.gd`; nachgezogen: `test_passive_tree_real.gd` (32/18/18, 280–340 Knoten, Ring-Reihenfolge,
+  IDs), `test_passive_tree_config.gd`, `test_passive_specialization_config.gd` (Angriff 7 Cluster),
+  `test_passive_keystone_glyphs.gd`, `test_passive_tree_info_builder.gd`, `test_dungeon_info_passive_tree.gd`,
+  `test_character_rules.gd`, `test_save_data.gd`, `test_save_passive_specializations.gd` (ein Dokument der Version 30
+  läuft jetzt auch durch die Stufe 32, der Baum ist danach leer; geprüft wird stattdessen, dass die Berufung bleibt).
+
+**Bewusst anders als im PRD:**
+- **Knotenzahl 333:** Die Spanne im Test ist auf 280–340 erweitert (vorher 330). Gefolge braucht 7 Knoten, den
+  Schlüsselknoten samt Weg und einen Wegknoten nach innen; ein Wegknoten entfällt.
+- **Herdenführer gilt für Treffer, nicht für Takte** (Brand, Pfützen, Felder, Explosionen aus Regeln im Boss-Kampf), wie
+  alle Schadens-Regeln (Am Abgrund, Reine Lehre). Im Dungeon rechnet der Brand vom schon veränderten Treffer, im
+  Boss-Kampf vom Wurf davor – das gilt für alle Schadens-Regeln gleich und bleibt so.
+- Herdenführer ist eine Regel (`PassiveRuleDef`), kein Effekt: Regeln zählen nie zur gemessenen Stärke.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- **Lage 180°** in der 36°-Lücke zwischen Seelenhunger und Opfergabe (die einzige freie Lücke im Sektor
+  Beständigkeit/Zerstörung); Zone 5 wie Opfergabe und Blutrausch.
+- **Farbe** Geisterorange-Gold, passend zu den Glutgeistern, deutlich anders als die violetten/roten Nachbarn.
+- **Herdenführer ×2 / ×0,3 multiplikativ** nach den anderen Schadens-Regeln (additiv hätten −70 % und +40 % Am Abgrund
+  sich fast aufgehoben). Text: „Begleiter machen doppelten Schaden. Dafür machen alle deine anderen Zauber und
+  Fähigkeiten 70 % weniger.“
+- **Was „Begleiter“ ist:** Dungeon – jeder Treffer der Glutgeister, auch Erbe, Opferglut und Wiederkehr; nicht: Karten
+  (Feuerwelle …), Kunstwerke, Donnerschlag, Feuertod, Scherbenregen (je ×0,3). Boss-Kampf – jeder Treffer des Zaubers,
+  wenn er das Tag Begleiter hat; Kunstwerke (Glutorbit, Rachefeuer, Phönixfeder) ×0,3. Randfall: Treffer, die über die
+  Feuerball-Waffe kommen (zweiter Feuerball, Glutkern-Explosion), unterscheidet die Arena nicht vom Zauber – mit
+  Glutgeistern würden sie als Begleiter zählen (selten, die Figur zaubert mit Glutgeistern keinen Feuerball).
+- **Meisterschaften bleiben** beim Zurücksetzen (sie ruhen, bis wieder ein großer Knoten ihres Themas vergeben ist).
+- Die kleinen Knoten haben nur eine Variante (+1 % Schaden der Begleiter), wie im PRD.
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` vorher und nachher Zeile für Zeile gleich
+(Kein Gear 100 … Endgear 850 / 1378). Die Effekte des Gefolges passen nur zu Begleitern (am Feuerball kommt nur die Form
+der Begleiter an, die er nicht nutzt), Herdenführer ist eine Regel.
+
+**Prüfpunkte im Spiel:**
+1. Spiel mit vorhandenem Spielstand starten: Die Patchnotes nennen das Zurücksetzen; im Passivbaum sind alle Punkte frei,
+   Relikte in den Fassungen sind noch da, gewählte Meisterschaften erscheinen wieder, sobald ein großer Knoten ihres
+   Themas vergeben ist.
+2. Passivbaum, äußerer Ring ganz links (zwischen Seelenhunger und Opfergabe): Cluster „Gefolge“ in Orange-Gold, dahinter
+   Herdenführer mit dem neuen Zeichen (großer Punkt mit Winkel, drei kleine Punkte). Passen Abstände und Wege
+   (Gefolge hängt direkt an Blutrausch)? Tooltips lesen.
+3. Mit Glutgeistern und Herdenführer in den Friedhof: Die Zahlen der Geister sind doppelt so groß; Kartenfähigkeiten
+   (Feuerwelle, Meteorschauer) und Kunstwerke treffen deutlich schwächer. Im Boss-Kampf ebenso.
+4. Mit einem anderen Zauber (Feuerball) und Herdenführer: alles trifft mit 30 % – der Knoten soll sich nur für Begleiter
+   lohnen.
+5. Charakterfenster und Stufen-Einschätzung ändern sich durch Gefolge/Herdenführer nicht (zählen nicht zur Stärke).
+
+**Gesamtlauf `check.ps1`** (nach Etappe 7 und Nachbesserung 6): 1256 Skripte, 11 124 Tests, 11 117 grün, 4 Risky/Pending,
+3 rot: die zwei bekannten in `test_reference_builds.gd` (Endgear 1378 statt 1490, Talent-Anteil 0,171 > 0,15) und ein
+übersehener Zähl-Test (`test_dungeon_info_pages.gd`: 17 Schlüsselknoten), im Nachtrag-Commit auf 18 gebracht und
+einzeln grün. gdformat und gdlint sauber.
+
+**Hinweis:** Der Logik-Commit `c0c985d3` allein ist rot (die Tests des Gefolges und von Herdenführer laden beide aus der
+`passive_tree.tres` im folgenden Config-Commit). Ein Test prüft seit dem Nachtrag, dass `BossArenaConditions.for_arena`
+den Begleiter-Zauber an seinen Tags erkennt (Glutgeister ja, Kettenblitz nein); im Dungeon prüft
+`test_ember_spirits_start_spell.gd` schon, dass alle Treffer der Geister `SOURCE_EMBER_SPIRITS` tragen.
+
+**Risiken für die nächsten Etappen:** Herdenführer gilt nur für Treffer, nicht für Takte. Etappe 8 (Regeln-Fenster/Enzyklopädie) sollte Gefolge/Herdenführer und den Begriff
+„Begleiter“ erklären; `CharacterRules` hat weiter 20 öffentliche Funktionen (neue Abfragen als Parameter oder an den
+Regel-Objekten). Die Arena unterscheidet Treffer der Feuerball-Waffe (Kunstwerk zweiter Feuerball, Glutkern) nicht vom
+Zauber; kommt in Block B ein gebundener Zweitzauber dazu, braucht Herdenführer dort eine Quelle je Treffer.
+
+### Nachbesserung 6: Hinweis bei Gebändigter Glut, kompaktere Berufungs-Karten (05.12.2026)
+
+**Fertig:**
+- **Gebändigte Glut im Runen-Fenster:** Der Tooltip eines Runenplatzes mit einer verderbten Rune, deren Zusatzbonus
+  zweischneidig ist, nennt jetzt „Gebändigte Glut: Der Nachteil von „<Bonus>“ wirkt nicht.“, sobald der Runenmeister die
+  Kernregel hat (`RuneTexts.describe_tamed_hint`, Text `RuneUiConfig.tamed_bonus_hint_format`). Was wirkt, rechnete
+  der Stab schon gebändigt (Etappe 6); nur der Hinweis fehlte. Das Zeichen der Rune (Raute mit Markierung
+  „zweischneidig“) bleibt, weil es die Art des Bonus zeigt. Test `test_rune_texts_tamed_hint.gd` (3; mit der Umsetzung
+  geschrieben, nicht vorher rot gesehen).
+- **Berufungs-Karten kompakter:** Zeichen 170 → 90 Pixel, Mindesthöhe der Karte 560 → 440 (`VocationUiConfig`,
+  Standard im Skript, keine `.tres` geändert). Bilder 1280×720 selbst angesehen:
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/voc_130f.png` (130 %) und
+  `…/voc_100f.png` (100 %).
+
+**Bewusst so gelassen:** Bei 1280×720 und 130 % UI sind jetzt bei vier Karten beide Kernregeln ganz zu sehen; bei
+Runenmeister (Gebändigte Glut, der längste Text) und Seelenrufer (Wiederkehr) fehlen die letzten zwei bis drei Zeilen
+ohne Scrollen (vorher fehlte bei allen die zweite Regel fast ganz). In der Debug-Version kostet die Zeile
+„Debug-Werkzeuge“ dort rund 45 Pixel. Mehr ginge nur mit kürzeren Kernregel-Texten oder zwei Reihen (noch höher);
+beides nicht gemacht.
+
+**Von Claude Code entschieden:** Zeichen 90 Pixel auch bei 100 % (kleiner als vorher, die Karte wirkt ruhiger; bei
+Bedarf in `VocationUiConfig.emblem_size_px` wieder größer stellen).
+
+**Prüfpunkte im Spiel:** Runenmeister mit Gebändigter Glut, verderbte Rune mit Aderlass (oder Glaskern, Gefräßig …) in
+den Stab: Tooltip des Platzes zeigt den Hinweis; ohne die Kernregel nicht. Berufungs-Fenster bei 100 % und 130 %:
+Gefallen die kleineren Zeichen?
+
+### Etappe 8: Regeln-Fenster und Enzyklopädie für Block A (05.12.2026)
+
+**Fertig:**
+- **Zauber auf der Seite „Stäbe und Runen“:** Die vier Zauber standen schon mit Dungeon, Boss-Kampf, Tags und passenden
+  Runen da (`RuneInfoBuilder._build_skill` aus dem Katalog, seit Etappe 1–4). Neu geprüft: Jeder der sieben Zauber hat
+  mindestens acht passende Unterstützungs-Runen (Akzeptanz 2: Feuerball 17, Kettenblitz 11, Pulsschlag 14, Frostlanze
+  17, Glutstrahl 10, Glutgeister 10, Runenmine 15), Zahlen aus den Configs, Überschrift in der Akzentfarbe.
+- **„Woher Runen kommen“** baut die Händler-Zeilen jetzt aus `ShopConfig.offers` (`RuneInfoBuilder._add_shop_lines`,
+  `_describe_skill_source`) statt aus einer festen Zeile: alle Unterstützungs-Runen des Händlers in seiner Reihenfolge,
+  dazu „Nur beim Händler, nie aus Truhen oder von Bossen: Rudel, Opferglut, Kettenzündung.“ (= nicht in
+  `RuneDropConfig.weights`). Jede Fertigkeits-Rune mit Quelle bekommt „Danach liegt sie beim Händler für 300 Gold.“,
+  die Runenmine „von Anfang an beim Händler für 600 Gold“. Neue Texte `RuneUiConfig.info_shop_runes_format`,
+  `info_shop_only_format`, `skill_rune_shop_after_format`, `skill_rune_shop_only_format` (mit Platzhalter-Prüfung).
+- **„Was wirkt mit welchem Zauber“** gilt für alle sieben Zauber: Brennglas, Windglut, Geschoss-Kunstwerke und die
+  Relikte Zwillingsdocht/Spiegelscherbe mit Feuerball und Frostlanze; Scharfschütze/Aschenmeer mit Frostlanze und
+  Runenmine (Bonus bzw. Preis), mit Kettenblitz, Glutstrahl oder Glutgeister nichts; Flächen-Knoten mit der Runenmine;
+  Heilung von Warlock/Deathknight nur durch Feuerball und Frostlanze. Neu: Salve gibt Glutstrahl und Glutgeistern nur
+  ihren Schadensbonus; Zauberecho und Instabil wirken auf beide nicht; Gefolge, Herdenführer und die Knoten des
+  Seelenrufers stärken nur Begleiter, Herdenführer schwächt alles andere, Takte ändert er nicht.
+- **Begriffe** (`ability_list_ui_config.tres`, Seite „Begriffe“ mit „i“): Kanal, Aufheizen, Begleiter, Falle. Nachgezogen:
+  Element (Frostlanze Frost, die anderen neuen Zauber Feuer), Start-Zauber (ohne feste Liste, verweist auf „Stäbe und
+  Runen“), Berufung und Kernregel (Frost und Kälte, Stab und Runen, Begleiter).
+- **Passivbaum-Seite:** Begriff „Begleiter-Knoten“ (Gefolge, Herdenführer; `PassiveTreeConfig.info_terms`), der in
+  Etappe 7 angekündigte Eintrag. Cluster Gefolge und Herdenführer standen seit Etappe 7 von selbst in Themen und
+  Schlüsselknoten, die drei Berufungen seit Etappe 6 auf der Seite „Berufungen“.
+- **Enzyklopädie:** Die Kapitel „Stäbe und Runen“ und „Berufungen“ zeigen dieselben Abschnitte; Ungefundenes bleibt
+  „???“ (Abschnitt „Glutstrahl“ zu, die Runenmine ohne Quelle offen). Ein Test verdeckt die Seiten Runen, Begriffe,
+  Berufungen und Passivbaum mit den Namen eines neuen Spielstands und verlangt, dass kein „???“ an einem Buchstaben
+  klebt. Er fand einen Fehler aus Etappe 6: „Eispanzer des Frostwebers“ (Barriere-Quellen) wurde vor der Freischaltung
+  zu „des ???s“; jetzt „Eispanzer (Frostweber: …)“ (`CorruptionInfoConfig`).
+- Tests: `test_rune_info_block_a.gd` (7; 5 vorher rot: Quellen, Tabelle, Tabelle gegen `SpellFit`, Begleiter-Knoten,
+  verdeckte Namen), `test_ability_list_ui_config.gd` (+1, vorher rot), `test_rune_info_builder.gd` (Händler-Zeile).
+
+**Bewusst anders als im PRD:**
+- Die Tabelle „Was wirkt mit welchem Zauber“ bleibt eine Liste von Sätzen (wie seit PRD 2), keine Tabelle mit einer
+  Spalte je Zauber: `InfoSection` kennt nur Zeilen, eine echte Tabelle wäre ein neues Bauteil für Regeln-Fenster und
+  Enzyklopädie. Jeder Satz nennt die Zauber, für die er gilt; ein Test hält die Sätze zu Scharfschütze, Aschenmeer, Windglut und Brennglas mit `SpellFit` übereinander.
+- Die Begriffe Bindungsplatz, Auslöser, Sperrzeit, Runenwort, Runentafel und die Seiten „Zweitzauber und Auslöser“ /
+  „Runenwörter“ gehören zu Block B und C (Etappen 12 und 15), nicht hierher.
+- Keine neue Akzentfarbe: Kanal, Begleiter und Falle tragen die Farbe ihres Zaubers (wie Kette die des Kettenblitzes),
+  Aufheizen ein helles Orange `(1, 0.74, 0.42)`.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- **Salve mit Glutstrahl und Glutgeistern:** Sie werfen nicht, darum fehlt der Rhythmus (mehrere Würfe schnell, dann
+  längeres Laden); den Schadensbonus der Salve (heute +15 %, `trait_volley.tres`) bekommen sie trotzdem; im Boss-Kampf ebenso (der Rhythmus
+  steckt in `InstantArenaSpell.start_cooldown`, Strahl und Geister nehmen ihren Takt aus `get_cooldown_duration_ms`), also ein Vorteil ohne Preis. So steht es
+  jetzt im Regeln-Fenster; die Logik ist unverändert. `SpellFit` meldet die Salve mit ihnen als „wirkt ganz“, das
+  Runen-Fenster zeigt also keinen Hinweis. Soll die Salve ihnen den Bonus lassen?
+- Boss-Quelle heißt jetzt „sicher beim ersten Sieg im Boss-Kampf „Der Seelenhirte““ statt „über Der Seelenhirte“ (die
+  Namen der neuen Bosse haben einen Artikel).
+- „Start-Zauber“ zählt keine Zauber mehr auf: fünf noch ungefundene Namen würden in der Enzyklopädie eine Reihe „???“.
+- „auf Stufe 1“ steht fest im Text der Händler-Zeile (alle Waren sind Stufe 1).
+- Berufungs-Karten bei 1280×720 und 130 % UI (zwei bis drei Zeilen bei Runenmeister und Seelenrufer nur mit Scrollen)
+  bleiben wie nach Nachbesserung 6: Kürzer ginge nur mit gekürzten Kernregel-Texten, ohne Bild nicht sauber prüfbar.
+
+**Erwartete Simulationswerte:** unverändert (nur Texte und Begriffe).
+
+**Prüfpunkte im Spiel:**
+1. Esc im Dungeon → Dungeon-Regeln → Seite „Stäbe und Runen“: Abschnitte Frostlanze, Glutstrahl, Glutgeister und
+   Runenmine; „Woher Runen kommen“ mit den zwei Händler-Zeilen und „Danach liegt sie beim Händler …“; „Was wirkt mit
+   welchem Zauber“ mit den neuen Sätzen (Salve, Zauberecho/Instabil, Begleiter). Stimmt alles mit dem Spielgefühl?
+2. Seite „Begriffe“: Kanal, Aufheizen, Begleiter, Falle; Maus auf das „i“ zeigt, was sie betreffen und womit man sie
+   verbessert. Seite „Passivbaum“: Begriff „Begleiter-Knoten“.
+3. Enzyklopädie, Kapitel „Stäbe und Runen“, mit einem Spielstand ohne Glutstrahl: Abschnitt „???“, die Runenmine ist
+   lesbar. Vor dem Sieg über den Deathknight: Barriere-Quellen zeigen „Eispanzer (???: …)“ ohne Wortreste.
+
+**Nachtrag (eigene Commits):** Weitere veraltete Texte nachgezogen: Einleitung der Seite „Elemente und Zustände“ (die
+Frostlanze macht Frostschaden), Begriffe Projektile und Durchschlag (Geschosse, auch die Frostlanze), Unterkühlung,
+Einfrieren und Frostleiste (die Frostlanze füllt doppelte Kälte). Tests in `test_element_info_spells.gd` und
+`test_ability_list_ui_config.gd` (vorher rot), betroffene Testdateien einzeln grün.
+
+**Gesamtlauf `check.ps1`** (vor dem Nachtrag): 1257 Skripte, 11 133 Tests, 11 127 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+`test_reference_builds.gd`: Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15). gdformat und gdlint sauber.
+
+**Hinweise:** Die Kommentare in `twin_fire_effect_def.gd`, `ember_core_effect_def.gd` und `mirror_image_effect_def.gd`
+sagen noch „wirkt nur mit dem Feuerball“; die Logik (`needs_projectile`) lässt sie richtig auch mit der Frostlanze
+wirken. Nicht angefasst (nur Kommentare).
+
+### Etappe 9: Bindungsplatz und Auslöser-Platz – Config, Einsetzen, Spielstand, Runen-Fenster (03.12.2026)
+
+**Fertig:**
+- **Config:** `StaffItemDef.has_bound_spell_slots` (Gruppe „Runenplätze“); `true` nur in den vier Boss-Stäben
+  (Stab des Hexers, Knochenzepter, Runenzepter, Hirtenstab der Seelen; Annahme A3/F2). Neue Runen-Art
+  `TriggerRuneDef` (Kennung, Name, Beschreibung, Akzentfarbe, `kind` CRIT/KILL/BLINK/CADENCE/PAIN,
+  `lockout_ms_by_level`, `count_by_level`, `level_format`, `validate`) mit eigenem Item `TriggerRuneItemDef`
+  (stapelbar je Stufe, Item-ID `rune_<id>_<stufe>` wie Unterstützungs-Runen; `RuneCatalog` prüft, dass Kennungen über
+  alle Runen-Arten eindeutig sind). Die fünf Auslöser-Runen mit den Werten aus PRD 5.3 stehen in `rune_catalog.tres`
+  (`trigger_runes`): Krit- und Todes-Auslöser 1,5/1,2/1,0 s, Blink-Auslöser 2/3/4-mal, Takt-Auslöser jeder 6./5./4.
+  Wurf, Schmerz-Auslöser 3/2,5/2 s.
+- **Einsetzen** (`RuneSocketing`): neue Plätze `BOUND_SLOT = -2` und `TRIGGER_SLOT = -3` über dieselben Wege wie bisher
+  (`GameState.insert_rune`/`swap_rune`/`remove_rune`). Fehlercodes `RUNE_NO_BOUND_SLOT` (Stab ohne die Plätze, vor allem
+  anderen geprüft), `RUNE_BOUND_SAME_SPELL` (dieselbe Fertigkeits-Rune in Haupt- und Bindungsplatz, in beide Richtungen
+  und beim Tauschen), `RUNE_WRONG_TRIGGER_SLOT` (Auslöser-Rune außerhalb des Auslöser-Platzes oder andere Rune darin);
+  Unterstützungs-Rune im Bindungsplatz bleibt `RUNE_WRONG_KIND`. Herausnehmen gibt die Rune zurück.
+- **Spielstand Schema 33:** `StaffRuneSet` hat `bound_skill_rune_id`, `trigger_rune_id` und `trigger_level` (im Dokument
+  `bound_skill` und `trigger`, `{}` = frei; der Leser verlangt beide). Migration 32 → 33 ergänzt beide leer, alle Runen
+  bleiben. Alle `with_*` tragen die neuen Felder weiter. Ein Stab mit nur gebundenem Zauber oder nur Auslöser hat
+  Runen (`STAFF_HAS_RUNES` beim Verkaufen/Zerstören). Die gebundene Fertigkeits-Rune zählt als Besitz
+  (`RUNE_LAST_SKILL`, Nachreichen `SkillRuneGrant`, gefunden in `FoundItems`); Auslöser-Runen im Besitz gelten als
+  gefunden. `StaffRuneCleanup` gibt beim Laden Bindungs- und Auslöser-Rune zurück, wenn der Stab die Plätze nicht hat,
+  die Rune unbekannt ist oder (gebunden) dieselbe wie der Hauptzauber.
+- **Runen-Fenster:** neuer Baustein `BoundSpellRow` (im Code gebaut, keine Szenen-Änderung) unter den Plätzen, nur bei
+  Boss-Stäben (im Verbessern-Fenster bricht die Reihe um wie die übrigen Plätze, `test_rune_window_layout` hält das): Überschrift „Zweitzauber“, Auslöser-Platz ⟶ Bindungsplatz (Beschriftungen „Auslöser“, „Gebunden“, gleich
+  groß wie die anderen Plätze), darunter ein Satz: leer erklärt er den Bindungsplatz, mit gebundenem Zauber ohne
+  Auslöser rot „Pulsschlag ist gebunden, tut aber nichts: Es fehlt eine Auslöser-Rune.“, mit beiden „Krit-Auslöser
+  wirkt Pulsschlag.“ „Rune wählen“ zeigt für den Bindungsplatz die Fertigkeits-Runen außer dem Hauptzauber, für den
+  Auslöser-Platz nur Auslöser-Runen (Wirkung der Stufe, eigener Leertext). Auslöser-Runen sind als Raute gezeichnet
+  (Fertigkeit rund, Unterstützung eckig), damit man sie auch ohne Farbe unterscheidet. Texte in `RuneUiConfig`.
+- **Dev-Werkzeug:** Knöpfe „[Auslöser] +n …“ je Auslöser-Rune und Stufe im Item-Geber; `GameState.add_debug_runes` nimmt
+  sie an.
+- Tests: `test_bound_spell_slots.gd` (17: je Fehlercode, Herausnehmen, Weitertragen, Dokument, Aufräumen, Zählung),
+  `test_trigger_runes.gd` (7: Boss-Stäbe, Katalog, Werte, Farben, Validierung), `test_save_bound_spell_slots.gd` (5,
+  Migration), `test_rune_panel_bound_slots.gd` (8, Fenster und „Rune wählen“); alle vorher rot.
+
+**Bewusst anders als im PRD:**
+- Die Auslöser-Runen sind schon als Config da (Name, Art, Sperrzeiten/Zahlen), weil der Auslöser-Platz sonst nicht zu
+  füllen und `RUNE_WRONG_TRIGGER_SLOT` nicht zu prüfen wäre. Was sie auslösen, ihre Quelle und das Verschmelzen kommen in
+  Etappe 11; bis dahin gibt es sie **nur über das Dev-Werkzeug**. Sie fallen nirgends, der Händler hat sie nicht, die
+  Enzyklopädie nennt sie noch nicht.
+- Die Auslöser-Rune im Stab ist kein `SocketedRune` (dessen Item-ID wäre die einer Unterstützungs-Rune), sondern Kennung
+  und Stufe im `StaffRuneSet`.
+- Linie zwischen den Plätzen (5.5) vorerst als Pfeil „⟶“ in der Akzentfarbe des Fensters; der leuchtende Faden und das
+  Mitblitzen in der Fähigkeitsleiste gehören zu Etappe 12, ebenso Fähigkeitsleiste, Regeln-Fenster und der Infokasten
+  des Stabs (der nennt den gebundenen Zauber noch nicht).
+- Ein Test in `test_rune_socketing.gd` erwartete `RUNE_UNKNOWN_SLOT` für Platz -2; der ist jetzt der Bindungsplatz, der
+  Test prüft -4. Angepasst: das erwartete Dokument dort (neue Felder), `test_debug_item_giver.gd` (überspringt die
+  Auslöser-Knöpfe wie die Runen-Knöpfe), `test_save_data.gd`/`test_save_follower_tree.gd` (Schema 33).
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Reihenfolge im Fenster: links der Auslöser, Pfeil, rechts der gebundene Zauber („der Auslöser zündet den Zauber“).
+- Akzentfarben der Auslöser-Runen: Krit Goldgelb, Tod Dunkelrot, Blink Blauviolett, Takt Türkis, Schmerz Orangerot.
+- Eine verderbte Rune passt in keinen der beiden Plätze (`RUNE_WRONG_KIND` bzw. `RUNE_WRONG_TRIGGER_SLOT`).
+- Auslöser-Runen lassen sich wegwerfen (wie Unterstützungs-Runen).
+- Hat ein Stab beim Laden denselben Zauber in beiden Plätzen (nur durch eine kaputte Datei möglich), kommt der
+  gebundene zurück ins Lager.
+
+**Erwartete Simulationswerte:** unverändert. `StaffLoadout` und der Kampf kennen den gebundenen Zauber noch nicht
+(Etappe 10); er zählt nicht zur Spielerstärke.
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene, Runenzepter mit Feuerball, Durchbohren,
+Glutbersten, Pulsschlag gebunden; selbst angesehen), Ordner `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\zauber2_e9\`:
+`rune_missing_1280x720_130.png` (ohne Auslöser, roter Hinweis), `rune_ready_1280x720_130.png` (mit Krit-Auslöser),
+`rune_ready_1920x1080_100.png`, `rune_embedded_1280x720_130.png` (im Verbessern-Fenster). Alles passt ohne Scrollen.
+
+**Prüfpunkte im Spiel:**
+1. Dev-Werkzeug (Item-Geber): einen Boss-Stab (z. B. „[Stab] Runenzepter“), eine zweite Fertigkeits-Rune und eine
+   Auslöser-Rune („[Auslöser] +n Krit-Auslöser (Stufe 1)“) geben, den Stab ins aktive Raster legen.
+2. Charakter-Screen → „Runen im Stab“: Unter den Plätzen steht „ZWEITZAUBER“ mit „Auslöser ⟶ Gebunden“. Beim
+   Lehrlingsstab und den Eisenstäben fehlt die Reihe.
+3. Klick auf „Gebunden“: Liste ohne den Hauptzauber; Pulsschlag einsetzen → roter Satz „… tut aber nichts …“. Klick auf
+   „Auslöser“: nur Auslöser-Runen; einsetzen → „Krit-Auslöser wirkt Pulsschlag.“ Herausnehmen legt beide zurück.
+4. Im Kampf ändert sich noch nichts: Der gebundene Zauber wirkt erst ab Etappe 10/11.
+5. Ein alter Spielstand lädt ohne Verlust (alle Runen in den Stäben bleiben).
+
+**Gesamtlauf `check.ps1`** (vor dem Nachtrag): 1261 Skripte, 11 171 Tests, 11 165 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+`test_reference_builds.gd`). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die
+`.tres` aus dem Config-Commit; Regel 7).
+
+**Nachtrag (eigener Commit):** Tests für den echten Ladeweg (Schema-33-Dokument mit Boss-Stab, gebundenem Zauber,
+Auslöser und einem Stapel Auslöser-Runen durch JSON und `SaveData.from_dict` samt Inhaltsprüfung), einen Stapel
+Auslöser-Runen im Lager-Raster (`test_item_grid_board_trigger_runes.gd`), eine echte verderbte Rune gegen beide Plätze
+(`RUNE_WRONG_KIND`/`RUNE_WRONG_TRIGGER_SLOT`), das Nachreichen bei erreichter Quelle und das Wegwerfen eines
+Auslöser-Stapels. Alle grün (betroffene Testdateien einzeln), kein Code geändert.
+
+**Hinweise für die nächsten Etappen:** `StaffLoadout.build` sieht den gebundenen Zauber nicht; Etappe 10 braucht einen
+eigenen Aufbau für ihn (ohne Unterstützungs-Runen, A4). Für Etappe 11: Verschmelzen von Auslöser-Runen (`RuneMerge`
+kennt nur `RuneItemDef`), Quelle festlegen, Enzyklopädie/`FoundItems.get_hidden_rune_names` um Auslöser-Runen erweitern,
+Tooltip im Raster (`item_grid_board` zeigt für sie bisher nur die allgemeinen Zeilen).
+
+### Etappe 10: Ausgelöstes Wirken je Zauber (03.12.2026)
+
+**Fertig:**
+- **Config:** `BoundSpellConfig` (`src/config/runes/bound_spell_config.gd/.tres`, im `RuneCatalog` als `bound_spell`):
+  `triggered_damage_percent` 60, `beam_duration_ms` 1000, `spirit_lifetime_ms` 6000, `max_extra_spirits` 2, mit
+  `validate()` und Test.
+- **Domain:** `StaffLoadout` liest den Bindungs- und den Auslöser-Platz (`bound_skill_rune`, `trigger_rune`,
+  `trigger_level`, `has_bound_spell()`: nur Boss-Stab, beide Runen, nicht derselbe Zauber wie der Hauptzauber).
+  `BoundSpell` (Fähigkeit, Auslöser, Stufe, passende Effekte, Config) baut `GameState.get_bound_spell()`.
+  `TriggeredSpirits` führt die zusätzlichen Glutgeister auf Zeit (höchstens 2).
+- **Dungeon:** `DungeonBoundCaster` neben dem Start-Zauber im `DungeonSpellcaster` (eigene Instanz des Zaubers, eigene
+  Geschosse/Minen/Geister/Optik). `fire(at, target_id)` / `fire_at_figure()`; Treffer laufen über
+  `DungeonSpellcaster.advance` mit eigener Quelle (`AbilityHit.source_ability_id`), eigenem Element und eigenem
+  Lebensraub-Anteil. `dungeon_world.gd` unverändert.
+- **Boss-Kampf:** `ArenaBoundCaster` als Kind des `PlayerSpellcaster`; eigene `FireballWeapon` für Feuerball und
+  Frostlanze. Treffer gehen über die Signale des `PlayerSpellcaster` (Boss-Mechaniken je Treffer bleiben: je Wurf nur
+  der erste Einschlag ein Treffer, die weiteren Effekt-Treffer). `BossArenaConditions` schaltet für seine Treffer Element,
+  Zuschlag, Verderbnis, Frostlanze und Begleiter um (`use_bound_spell`). Ein ausgelöstes Geschoss, das die Arena
+  verlässt, heilt den Warlock wie ein Fehlschuss. `boss_arena.gd` unverändert.
+- **Dev-Werkzeug:** Knopf „Zweitzauber auslösen“ im Dev-Panel des Dungeons (Text in `DungeonDevConfig`), nur mit
+  gebundenem Zauber und Auslöser-Rune zu sehen; löst an der Figur aus.
+- **Tests:** je Zauber ein Test im Dungeon und in der Arena (Quelle, Ziel, Element; Strahl 1 s, Geister bis 2 und
+  Ablauf, Mine am Ziel), „wirkt nie von selbst“, „ohne Auslöser kein gebundener Zauber“, 60 % ohne Runen des Stabs
+  (Schwere Glut Stufe 3 im Stab wirkt nur auf den Hauptzauber), Dev-Knopf.
+
+**Bewusst anders als im PRD:**
+- Ohne Ziel (Dev-Knopf, später Schmerz-Auslöser) fliegen Feuerball und Frostlanze auf den nächsten Gegner (das PRD
+  sagt nur „an der Figur“).
+- Arena: Die ausgelöste Mine liegt am Ziel ohne die Reichweiten-Grenze des Hauptzaubers.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Für den gebundenen Zauber gelten Knoten des Passivbaums und Berufung nach seinen Tags, aber keine Talente, keine
+  Stabeigenschaft, keine Meisterschaften/Spezialisierung, kein Blinkfeuer, kein Zauberecho und keine Kunstwerke.
+  Schlüsselknoten, die als Regel wirken: Zauberecho (Abklingzeit, Echo) und Ruhepol (Flächen im Stillstand) gelten
+  nicht für ihn, weil er keine Abklingzeit hat und einmal wirkt; Herdenführer wirkt über die Quelle seiner Treffer.
+- Der ausgelöste Glutstrahl bremst die Figur nicht.
+- Ein dritter Auslöser bei zwei zusätzlichen Geistern erneuert den, der am kürzesten lebt.
+- Ausgelöste Geschosse starten an der Stabspitze (im Käfig auf seinem Rand) und fliegen zum Ziel.
+- Treffer und Kills tragen die Quelle des gebundenen Zaubers (Statistik; ausgelöste Glutgeister zählen für
+  Herdenführer als Begleiter).
+- Treffer des gebundenen Zaubers zählen nicht für die Meisterschaften des Hauptzaubers („Geduld“, „Zweite Chance“).
+
+**Erwartete Simulationswerte:** unverändert. Keine Referenzfigur und keine Simulation hat einen gebundenen Zauber; er
+wirkt nur über Auslöser (Etappe 11). Die zwei bekannten roten Budget-Tests in `test_reference_builds.gd` bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Boss-Stab mit Fertigkeits-Rune im Bindungsplatz und Auslöser-Rune (Dev-Knöpfe) anlegen, Dungeon starten: Der
+   gebundene Zauber wirkt nie von selbst.
+2. Dev-Panel, „Zweitzauber auslösen“: Der Zauber wirkt einmal an der Figur, mit seiner eigenen Optik und Farbe
+   (z. B. Frostlanze blau, während der Hauptzauber Feuerball ist). Strahl 1 s, Geist 6 s, höchstens 2 zusätzliche.
+3. Ohne Auslöser-Rune ist der Knopf nicht zu sehen.
+4. Im Boss-Kampf ist noch nichts zu sehen: Es gibt dort keinen Dev-Knopf, die Auslöser kommen in Etappe 11 (dort nur
+   per Test geprüft).
+
+**Gesamtlauf `check.ps1`:** 1267 Skripte, 11 208 Tests, 11 202 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+`test_reference_builds.gd`). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die
+`.tres` aus dem Config-Commit; Regel 7).
+
+**Hinweise für die nächsten Etappen:** Etappe 11 ruft `DungeonSpellcaster.get_bound().fire(...)` /
+`PlayerSpellcaster.get_bound().fire(...)` aus den Auslösern; Sperrzeit und Stufe stehen in `BoundSpell.trigger` /
+`trigger_level`. `PlayerSpellcaster` hat jetzt 20 öffentliche Funktionen (gdlint-Grenze erreicht). Ein Kill des
+gebundenen Zaubers selbst sollte den Tod-Auslöser nicht erneut zünden (Schleife).
+
+**Nachtrag (eigener Commit):** Tests für den gebundenen Feuerball mit 60 % und genau einem Geschoss (Dungeon und
+Arena, Schwere Glut im Stab wirkt nicht), genau ein Treffer je Wurf beim gebundenen Kettenblitz in der Arena (die
+weiteren Sprünge sind Effekt-Treffer), Fehlschuss eines ausgelösten Geschosses in der Arena (Signal `missed`, an dem
+der Warlock heilt) und Passivbaum-Knoten nach Tags (Gefolge stärkt gebundene Glutgeister, keinen gebundenen
+Pulsschlag). Kein Code geändert.
+
+### Etappe 11: Fünf Auslöser-Runen und drei auslösende Unterstützungs-Runen (03.12.2026)
+
+**Fertig:**
+- **Domain:** `TriggerRuneState` (Sperrzeit je Stufe, Takt-Zähler, Blink-Folge mit Abstand), `TriggerRuneDef.get_lockout_ms`/
+  `get_count`. Unterstützungs-Runen Widerhall, Todesfunke, Überladung (`ReverbEffect`, `DeathSparkEffect`,
+  `OverchargeEffect` → `SupportTriggerShape` in Tally, `EffectiveAbilityStats` und `BossFireballBoost`),
+  `SupportTriggerState` (gleitendes Fenster je Sekunde wie `CorruptionRewards`, jeder n-te Wurf wie
+  `SpecializationCasting`), `SupportTriggerHits` (Widerhall mit Element des Treffers, Nova mit Element des Zaubers;
+  neue Quellen `AbilityHit.SOURCE_REVERB`/`SOURCE_DEATH_SPARK`, in `HIT_SOURCES`). `PlayerVitals.damage_taken_count`
+  für den Schmerz-Auslöser, `SpellCombatStats.with_damage_factor`.
+- **Dungeon:** `DungeonTriggers` im `DungeonSpellcaster` (Krit und Widerhall an den Treffern, Kill und Funke über das neue
+  Signal `UpgradeBehaviors.enemies_died`, Takt und Überladung je Wurf, Blink über `DungeonSpellcaster.on_blink()`,
+  Schmerz je Bild). `dungeon_world.gd` bleibt bei 956 Zeilen (eine Zeile geändert).
+- **Boss-Kampf:** `ArenaTriggers` im `PlayerSpellcaster` (Signale `hit_registered`/`effect_hit_registered`; ein Kill ist
+  ein getroffenes Ziel außer dem Boss, das im nächsten Bild fehlt). Keine neue öffentliche Funktion im
+  `PlayerSpellcaster`, `boss_arena.gd` unverändert (959).
+- **Quellen, Verschmelzen, Enzyklopädie:** Auslöser-Runen beim Händler (Stufe 1, 250 Gold, Gruppe „Fähigkeiten“ mit
+  Stufen-Plakette), `RuneMerge` verschmilzt auch `TriggerRuneItemDef` (Knopf im Fenster „Rune wählen“), verdeckt in der
+  Enzyklopädie bis gefunden oder eingesetzt (`FoundItems.get_hidden_rune_names`), vollständiger Infokasten im Lager
+  (`RuneTexts.build_trigger_item_lines`: Art, Beschreibung, alle Stufen, eigene markiert, Verschmelzen). Die drei
+  neuen Runen im Katalog (6 Stufen, Akzentfarben Flieder/Gelbgrün/Magenta), aus Truhen und vom Boss mit Gewicht 0,6,
+  Item-Bilder (9 PNG). `BoundSpellConfig.blink_repeat_interval_ms` 150.
+- **Tests:** `test_trigger_rune_state`, `test_support_trigger_state`, `test_dungeon_triggers` (20 Krits zünden einmal,
+  Sperrzeit je Stufe, Krits/Kills des gebundenen Zaubers, des Widerhalls und der Nova zünden nichts, Blink zweimal,
+  Takt, Schmerz, Widerhall 2/s, Nova nur im Umkreis und 4/s, Überladung, Kill-Auslöser in der echten Welt mit Obergrenze
+  300 Bilder), `test_arena_triggers` (dieselben Fälle in der Arena, Ende zu Ende: Krit des Kettenblitzes zündet den
+  gebundenen Puls, der trifft; Obergrenze 400 Bilder), `test_trigger_support_runes`, `test_trigger_rune_sources`,
+  Verschmelzen im Fenster; Zähl-Tests nachgezogen.
+
+**Bewusst anders als im PRD:**
+- Überladung „doppelt so groß“ gilt für Flächen (`area_scale`), nicht für die Größe der Geschosse.
+- Widerhall ist ein einzelner Treffer am selben Ziel, kein zweiter Wurf (keine Runen-Formen, kein Sprung).
+- Arena: Widerhall und Nova treffen ein Bild später als Effekt-Treffer (Boss-Mechaniken zählen sie nicht als Treffer).
+  Nur Krits aus `hit_registered` zählen für Krit-Auslöser und Widerhall.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Auslöser-Runen gibt es nur beim Händler, Stufe 1 für 250 Gold; höhere Stufen nur durch Verschmelzen (3 → 1, Kupferbarren).
+- Widerhall, Todesfunke und Überladung fallen aus Truhen und vom Boss (Gewicht 0,6 wie die Runen der Zauber); passender
+  Anteil für einen Feuerball-Spieler im Gold-Truhen-Test 0,7 × 15,6 / 21,6 ≈ 50,6 % (Ziel 50 ± 3).
+- Stufen 4 bis 6 im Schritt der Tabelle weiter: Widerhall 70/80/90 %, Todesfunke 95/110/125 %, Überladung 400/450/500 %.
+- Ohne Ziel (Blink, Takt, Schmerz) zielt der ausgelöste Zauber auf den nächsten Gegner; Runenmine und Pulsschlag wirken
+  an der Stelle selbst (Tod: am toten Gegner, Blink: am Startpunkt, Schmerz/Takt: an der Figur).
+- Blink-Auslöser: die zusätzlichen Würfe im Abstand von 150 ms (`blink_repeat_interval_ms`).
+- Kills durch Widerhall und Nova zählen nicht für die Kill-Zuordnung der Talente und lösen nichts aus.
+- Überladung beim Glutstrahl zählt je volle Sekunde Kanal (wie die Meisterschaften).
+- Schmerz zählt jeden Schaden über `PlayerVitals.take_damage` (Berührung, Boss-Angriffe, Mechaniken, auch auf die
+  Barriere); die Lebenskosten von Aderlass/Blutmagie (`pay_cast_cost`) lösen ihn nicht aus.
+- Boss-Kampf: Ein Kill ist ein vom Hauptzauber getroffenes Ziel außer dem Boss, das im nächsten Bild fehlt. Das gilt auch
+  für zerstörte Käfige, Siegel, Kristalle und Laternen (Risiko: vielleicht soll dort nur ein Diener zählen).
+
+**Erwartete Simulationswerte:** unverändert. Die drei neuen Runen zählen mit Faktor 1,0 (Gewicht 0) zur Spielerstärke,
+keine Referenzfigur hat einen gebundenen Zauber. Die zwei bekannten roten Tests in `test_reference_builds.gd` (Endgear
+1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15) bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Händler, „Fähigkeiten“: fünf Auslöser-Runen mit Plakette „Stufe 1“ für 250 Gold; drei gleiche im Fenster „Rune wählen“
+   des Auslöser-Platzes verschmelzen.
+2. Boss-Stab mit gebundenem Zauber und Krit-Auslöser: Im Dungeon und im Boss-Kampf zündet ein Krit des Hauptzaubers den
+   gebundenen Zauber am Treffer, höchstens alle 1,5 s; Tod am toten Gegner, Blink zweimal, Takt jeder 6. Wurf, Schmerz
+   bei Schaden (3 s Sperrzeit).
+3. Widerhall: Krits treffen dasselbe Ziel ein zweites Mal (kleinere Zahl). Todesfunke: Kills lösen eine Nova aus (noch
+   ohne eigene Optik, Etappe 12). Überladung: jeder 10. Wurf mit großer Zahl und doppelter Fläche.
+4. Enzyklopädie, „Stäbe und Runen“: Auslöser-Runen und die drei neuen Runen als „???“, bis man eine hatte.
+5. Infokasten einer Auslöser-Rune im Lager: alle drei Stufen, die eigene markiert.
+
+**Gesamtlauf `check.ps1`:** 1273 Skripte, 11 256 Tests, 16 rot: die zwei bekannten und 14 Zähl-Tests (neue Runen und
+Waren). Diese sind danach nachgezogen und einzeln grün (Runen-, Händler-, Item-Bild-, Dev-Werkzeug-Tests; alle Tests unter
+`tests/domain/runes`, `tests/config/runes`, `tests/features/runes`); einen vollen grünen Lauf auf dem letzten Stand gibt
+es nicht (höchstens zwei `check.ps1`-Läufe). gdformat und gdlint sauber. Der Logik-Commit allein ist
+rot (die Tests brauchen die `.tres` aus dem Config-Commit; Regel 7).
+
+**Hinweise für Etappe 12:** Optik für Widerhall, Nova und Überladung fehlt noch (Zahlen sind zu sehen); Regeln-Fenster und
+Enzyklopädie-Abschnitte für die Auslöser und die drei Runen; die Fähigkeitsleiste kennt die Sperrzeit nicht
+(`TriggerRuneState._lockout_left_ms`).
+
+**Nachtrag (eigener Commit):** Tests über die echte Schleife: im Boss-Kampf Takt nach sechs echten Würfen
+(`PlayerSpellcaster.launch_at`), Schmerz nach Schaden an der Figur und einem echten Bild, Überladung des 10. Feuerballs
+(250 %); im Dungeon Widerhall am ersten Krit (140 % statt 100 % des Wurfs) und eine Nova, die den Nachbarn eines
+Feuerball-Kills tötet (Quelle `death_spark`); Kauf einer Auslöser-Rune beim Händler über `GameState.buy_offer`. Kein Code
+geändert. CHANGELOG auf eine Zeile gekürzt.
+
+### Etappe 12: Optik, Fähigkeitsleiste, Regeln-Fenster und Enzyklopädie für Block B (03.12.2026)
+
+**Fertig:**
+- **Vorab (eigener Commit a04f2cc3):** Im Boss-Kampf zählen für Todes-Auslöser und Todesfunken nur Diener (Adds),
+  keine Käfige, Siegel, Kristalle oder Anker (`ArenaTriggers._note_kills`; Entscheidung des Koordinators). Der Text des
+  Todes-Auslösers im Katalog sagt das jetzt.
+- **Optik (`TriggerFxView`, Werte in `TriggerFxLook` = `RuneCatalog.trigger_look`):** Ein Lichtfaden läuft in einem
+  leichten Bogen vom Auslöser (Krit-Treffer, Ort des Kills, Blink-Startpunkt, Figur) zur Stabspitze, in der
+  Akzentfarbe des gebundenen Zaubers (Schein + heller Kern + Kopf, additiv), und lässt die Stabspitze aufleuchten
+  (Ring, Funken, kurzes `PointLight2D`). Widerhall: zwei Echo-Ringe am Ziel; Todesfunke: Nova bis an ihren Umkreis
+  mit Funken; Überladung: Entladung mit gezackten Blitzen an der Stabspitze beim überladenen Wurf. Farben aus den
+  Akzentfarben der drei Runen. Höchstens 24 Effekte und 120 Funken zugleich. Dungeon über den Gegnern
+  (`EnemyView.MAX_Z_INDEX`), Arena am `PlayerSpellcaster` (z 10). `DungeonBoundCaster.fire` und
+  `ArenaBoundCaster.fire(at, source)` zeigen den Faden; der Ursprung (Leiche, Blink-Start, Figur) wird in der Arena
+  getrennt vom Ziel übergeben.
+- **Fähigkeitsleiste:** Platz `ability_secondary` (Rechtsklick) ist `AbilityBarSlotDef.Ability.BOUND_SPELL`: Bild des
+  gebundenen Zaubers (`AbilityBarConfig.get_spell_icon`), Sperrzeit der Auslöser-Rune wie eine Abklingzeit
+  (`TriggerRuneState.get_lockout_progress`/`get_lockout_left_ms`), Aufblitzen bei jeder Auslösung (`get_fire_count`
+  steigt; `AbilitySlot.flash`, Farbe/Dauer in der Config, bei „Blitzen verringern“ ×0,3). Ohne gebundenen Zauber im
+  Boss-Kampf ein freier Platz, im Dungeon ausgeblendet (`hide_unused_bound_slot`); die Dungeon-Leiste hat dafür jetzt
+  die Bilder aller sieben Zauber. Beide Spellcaster tragen `trigger_state` als Feld (`PlayerSpellcaster` steht bei 20
+  öffentlichen Funktionen). `boss_arena.gd` bleibt bei 959, `dungeon_world.gd` bei 956 Zeilen.
+- **Regeln-Fenster und Enzyklopädie:** neue Seite `InfoSection.Category.TRIGGERS` „Zweitzauber und Auslöser“
+  (`TriggerInfoBuilder`, Texte in `TriggerInfoConfig` an `BoundSpellConfig.info`): Regeln mit den vier Boss-Stäben aus
+  den Items und 60 % aus der Config, „Was ein ausgelöster Zauber tut“ für alle sieben Zauber (1 s, 6 s, höchstens 2 aus
+  der Config), je Auslöser-Rune ein Abschnitt mit allen Stufen und 250 Gold aus dem Händler, „Auslösende
+  Unterstützungs-Runen“ mit Widerhall, Todesfunke, Überladung. Auch im Regeln-Fenster des Dungeons
+  (`RULES_CATEGORIES`) und im Enzyklopädie-Kapitel „Stäbe und Runen“ (zwischen Runen und Verderben); ungefundene
+  Auslöser-Runen bleiben dort „???“. Begriffe mit „i“: Bindungsplatz, Auslöser, Sperrzeit.
+- **Tests:** `test_trigger_fx_look`, `test_trigger_fx_view`, `test_trigger_info_builder`, `test_ability_bar_bound_spell`,
+  `test_dungeon_trigger_fx` (Faden ab dem Krit-Ziel, Dev-Knopf, Widerhall/Nova/Überladung, Leiste mit Sperrzeit und
+  Blitz in der echten Welt), `test_arena_triggers` (Faden ab dem Ort des Kills, Leiste der Arena), Zähl-Tests (Seiten,
+  Leiste, `BoundSpellConfig.validate`) nachgezogen.
+
+**Bewusst anders als im PRD:**
+- „Zum Ursprung des Zaubers“ heißt immer zur Stabspitze, auch bei Pulsschlag und Runenmine, die am Ziel wirken.
+- Takt- und Blink-Auslöser haben keine Sperrzeit; ihr Platz zeigt nur das Bild und blitzt (kein Zähler bis zum n-ten Wurf).
+- Runen-Fenster: Die Verbindung von Bindungs- und Auslöser-Platz bleibt der Pfeil „⟶“ aus Etappe 9, keine gezeichnete Linie.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Im Dungeon steht der Platz nur da, wenn ein gebundener Zauber im Stab steckt; im Boss-Kampf immer (wie die freien
+  Plätze 1–3).
+- Der Dev-Knopf „Zweitzauber auslösen“ zeigt den Faden ab der Figur, lässt den Platz aber nicht blitzen (er ist kein
+  Auslöser).
+- Akzentfarbe der Seite: helles Türkis (0,56; 0,9; 0,84), anders als Zauber und Auslöser-Runen. Abschnitte der
+  Auslöser-Runen in deren eigener Farbe.
+- „Blitzen verringern“: Licht und helle Flächen der Optik ×0,35, Aufblitzen des Platzes ×0,3; Bewegung bleibt.
+- Faden 150 ms Lauf + 170 ms Nachlauf, Aufleuchten 240 ms, Echo 300 ms, Nova 320 ms, Entladung 300 ms.
+
+**Erwartete Simulationswerte:** unverändert (nur Darstellung und Texte). Die zwei bekannten roten Tests in
+`test_reference_builds.gd` (Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15) bleiben rot.
+
+**Bildzeit (grob):** Hilfsszene mit `tools/screenshot.gd`, eine `TriggerFxView` dauerhaft an der Obergrenze (24 Effekte,
+jedes Bild nachgefüllt): Bildabstand 1,9 ms statt 0,24 ms ohne Effekte; vier Ansichten zugleich 6,8 ms. Im Spiel gibt es
+eine Ansicht je Kampf.
+
+**Bilder** (`tools/screenshot.gd` mit danach gelöschten Hilfsszenen; selbst angesehen), Ordner
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\zauber2_e12\`: `fx_1920x1080.png` (Frostlanzen-Faden im Lauf,
+Feuerball-Faden angekommen, Widerhall, Nova, Überladung; Leiste der Arena mit Pulsschlag in der Sperrzeit, Leiste des
+Dungeons mit Blitz), `fx_1280x720.png`, `fx_1920x1080_blitzen_verringern.png`, `regeln_1920x1080.png`,
+`regeln_1280x720_130.png` (Seite „Zweitzauber und Auslöser“), `begriffe_1920x1080_unten.png` (die drei neuen Begriffe).
+In der Hilfsszene ist das Bild der Figur nicht skaliert (ohne `place_at`, das `config.scale` setzt), die Stabspitze aber schon,
+deshalb liegt sie dort ein Stück neben dem Stab. In der echten Arena und Welt per Einmal-Test geprüft: Die Optik ist
+sichtbar und liegt im Koordinatenraum der Figur.
+
+**Prüfpunkte im Spiel (Daniels Blick):**
+1. Boss-Stab mit gebundenem Zauber und Krit-Auslöser im Boss-Kampf: Bei einem Krit läuft ein Faden in der Farbe des
+   gebundenen Zaubers vom Ziel zur Stabspitze, die Stabspitze leuchtet auf, der Rechtsklick-Platz zeigt den Zauber,
+   blitzt und läuft 1,5 s wie eine Abklingzeit ab.
+2. Todes-Auslöser in der Arena: Nur getötete Diener zünden, keine Käfige oder Siegel.
+3. Im Dungeon erscheint der Platz links neben Blink nur mit gebundenem Zauber.
+4. Widerhall (Ringe am Ziel), Todesfunke (Nova), Überladung (Entladung am Stab) gut zu erkennen, aber nicht zu grell;
+   mit „Blitzen verringern“ deutlich ruhiger. Der Faden endet an der Stabspitze.
+5. Rechtsklick-Platz: Im Bild wirkt er neben den runden Nachbarn eckig (Sperrzeit-Abdeckung); bei 130 % UI wurden nur die
+   Regeln-Seiten fotografiert, nicht Leiste und Effekte.
+6. Regeln-Fenster (Esc) und Enzyklopädie: Seite „Zweitzauber und Auslöser“, Begriffe Bindungsplatz, Auslöser, Sperrzeit;
+   ungefundene Auslöser-Runen in der Enzyklopädie „???“.
+
+**Gesamtlauf `check.ps1`:** 1278 Skripte, 11 301 Tests, 11 295 grün, 2 rot (die bekannten), 4 riskant/ausstehend.
+gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die `.tres` aus dem Config-Commit;
+Regel 7).
+
+### Etappe 13: Runenwörter – Katalog, Erkennen im Stab, zehn Zusatzregeln (03.12.2026)
+
+**Fertig:**
+- **Katalog:** `RuneWordDef` (Kennung, Name, Beschreibung ohne Runenfolge, Akzentfarbe, Tags, Runenfolge, Zusatzregel je
+  Stufe) und `RuneWordCatalog` (`max_word_level` 3, `level_count` 4 wegen Wortgewalt, `validate` gegen die Runen: Rune
+  fehlt, unter zwei Runen, doppelte Kennung oder Folge) in `src/config/runes/words/`, `rune_word_catalog.tres` am
+  Runen-Katalog (`RuneCatalog.words`, in `RuneCatalog.validate`). Die zehn Wörter mit den Folgen und Stufe-1-Werten aus
+  PRD 6.3, Stufen 2–4 selbst gesetzt (siehe unten). Jede Zusatzregel ist eine eigene Klasse (`RuneWordEffect` +
+  zehn Unterklassen, `strength_format` für den Text, `validate`).
+- **Erkennen:** `RuneWords.find` beim Bauen des Stabs (`StaffLoadout.rune_words`, Effekte nach den Zusatzboni):
+  benachbarte Platznummern, genau die Reihenfolge, nur wirkende Runen (Leitrune, unpassende und überstimmte
+  Wechsel-Runen unterbrechen wie ein leerer Platz), verderbte zählen als ihre Rune, Stufe = niedrigste wirkende Stufe
+  gedeckelt auf 3, plus Wortgewalt (`StaffRuneRules.rune_word_level_bonus`, jetzt verdrahtet). Jede Rune in höchstens
+  einem Wort, links gewinnt; dasselbe Wort zählt einmal. Funktioniert mit fünf Plätzen (Weltenherz + Mahlstrom).
+  Hinter einer gefräßigen Rune ist der Platz nach dem mitbelegten ihr Nachbar (`VoraciousSlots`).
+- **Zusatzregeln** (`RuneWordShape` in `AbilityEffectTally`, `EffectiveAbilityStats`, `BossFireballBoost`), je Dungeon
+  und Boss-Kampf: Sperrfeuer (`RuneWordCasting` zählt Würfe, `multiply_plans`; Arena über
+  `SpellCombatStats.projectile_factor`), Sonnenrad (Ring-Pläne tragen `is_ring`, `RuneWordShots.steer` hält 55° zur
+  Richtung weg vom Abschussort, +2 Durchschlag), Jägerinstinkt (`hunt_in_crowd`/`hunt_in_arena` nach jedem
+  Durchschlag), Querschläger (`split_on_bounce`, Kopie mit allen Werten), Wintergrab (`chill_fill` an Explosions-
+  treffern → `StatusParams.chill_flat` → `EnemyChill`/`BossFrostGauge`; `DamageRoll.chill_fill` in der Arena),
+  Gewitterzelle (`EnemyDeath.was_shocked`/`last_hit_damage`, Blitz im nächsten Bild, Quelle `SOURCE_STORM_CELL`,
+  höchstens 4/s), Kugelblitz (`RuneWordHits` am Ende jedes Zweigs, Arena als erneute Einschläge), Herzfeuer (Zuschlag in
+  `DungeonTriggers`/`ArenaTriggers.adapt_stats`, Kosten über `CorruptionShape.cast_life_cost_share`), Mahlstrom (Faktor
+  in Pulsschlag und Runenmine, beide Modi), Weltenherz (`EmberPuddle.growth_px_per_s`, alle vier `spawn_sized`).
+- **Tests:** `test_rune_word_catalog`, `test_rune_words` (Erkennen), `test_rune_word_projectiles` und
+  `test_rune_word_areas` (jede Regel im Dungeon und im Boss-Kampf, Vergleich mit der umgekehrten Folge),
+  `test_arena_rune_words` (Sperrfeuer über den echten Wurf im Boss-Kampf);
+  `HIT_SOURCES` um `rune_word_hits.gd` ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
+
+**Bewusst anders als im PRD:**
+- Gewitterzelle im Boss-Kampf prüft keinen Schock: Die Blitzwechsel-Rune im Wort macht jeden Treffer zum Blitz, jeder
+  getroffene Diener gilt als geschockt. Wie bei Todes-Auslöser und Todesfunke zählen nur Diener.
+- Gewitterzelle zündet nur bei Kills des Hauptzaubers (wie die anderen Todes-Regeln), sonst entstünde eine Kette.
+  Im Dungeon zählt auch ein Gegner, den ein Blitz-Treffer tötet (der tödliche Treffer schockt nicht mehr,
+  `DungeonEnemy.killed_by_lightning`); sonst täte das Wort gegen schwache Gegner nichts.
+- Wintergrab im Boss-Kampf: Bosse frieren nicht ein (PRD Elemente 6.6), die Explosion füllt die Frostleiste um 6
+  (statt 30 Kälte).
+- Herzfeuer misst das Leben im Dungeon vor den Kosten des Wurfs, im Boss-Kampf danach (1 % Unterschied an der Schwelle).
+- Sonnenrad: Die Zielsuche lenkt Ring-Geschosse nicht mehr, die Spirale hat Vorrang. Die Spirale endet auf dem
+  Rückweg (Bumerang), nach einem Abprallen und wenn Jägerinstinkt ein neues Ziel wählt. „Trifft mehrfach“ ist hier
+  zusätzlicher Durchschlag: Gegen einen einzelnen Boss bringt das Wort nichts.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Stufen 2/3/4: Sperrfeuer jeder 4./3./2. Wurf; Sonnenrad +3/+4/+5 Durchschlag; Jägerinstinkt 15/20/25 %; Querschläger
+  3/3/4 Teile; Wintergrab 40/50/60 Kälte (Boss 8/10/12); Gewitterzelle 65/80/95 %; Kugelblitz 65/80/95 % mit Umkreis
+  90/100/110 (Stufe 1: 50 %, 80); Herzfeuer +30/40/50 %; Mahlstrom +40/50/60 %; Weltenherz 25/30/35 % je Sekunde.
+- Werte ohne Zahl im PRD: Spirale 55°, Sonnenrad +2 Durchschlag auf Stufe 1, Querschläger-Fächer 30°, Sperrfeuer-Versatz
+  7°, Sprungweite der Gewitterzelle 250, Kugelblitz 50 % des letzten Treffers, nie kritisch.
+- Wörter mit Tags: Sperrfeuer, Sonnenrad, Jägerinstinkt, Querschläger, Wintergrab nur mit Geschossen; Kugelblitz mit
+  Kette; Mahlstrom, Weltenherz mit Fläche (sonst täte die Regel nichts).
+- Herzfeuer-Kosten erlässt Gebändigte Glut nicht (sie gilt nur für verderbte Boni).
+- Akzentfarben je Wort (für Etappe 14/15 schon in der Config).
+
+**Erwartete Simulationswerte:** unverändert. Kein Referenz-Aufbau in `balancing_ladder.tres` bildet ein Wort, und die
+Wörter ändern keine Summe der Spielerstärke (Faktor 1, Gewicht 0). Die zwei bekannten roten Tests in
+`test_reference_builds.gd` (Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15) bleiben rot.
+
+**Prüfpunkte im Spiel:** Außer den Wirkungen im Kampf ist nichts zu sehen: kein Name im Runen-Fenster, keine eigene
+Optik, keine Regeln-Seite (Etappen 14 und 15). Prüfen: Feuerball mit Mehrfachprojektile → Schnellfeuer (jeder 5. Wurf
+doppelt), Feuerring → Schnelle Geschosse (Ring dreht ein), Zielsuche → Durchbohren (springt von Gegner zu Gegner),
+Abpraller → Mehrfachprojektile (teilt sich am Rand), Frostwechsel → Glutbersten (friert Gruppen schneller ein),
+Blitzwechsel → Durchbohren (Blitze bei Kills), Blutmagie → Schwere Glut (mehr Schaden bei vollem Leben, Leben sinkt je
+Wurf); Kettenblitz mit Überspannung → Gabelblitz (Explosion am Ende); Pulsschlag mit Strudel → Sammellinse (innen
+mehr) und Ausdehnung → Verweilen → Pulsieren (Boden wächst). Umgekehrte Reihenfolge: nichts davon.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint, Tests): 11359 Tests, 11353 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor;
+gdformat und gdlint sauber.
+
+### Etappe 14: Entdecken, Runentafel, Spielstand (03.12.2026)
+
+**Vorab (eigener Commit):** Querschläger-Teile sind keine eigenen Fehlschüsse mehr
+(`FireballFlight.is_split_part`, gesetzt in `RuneWordShots.split_on_bounce`). Im Boss-Kampf heilt nur das
+ursprüngliche Geschoss den Hexer, wenn es verfehlt. Über den Auftrag hinaus auch im Dungeon: Der
+Fehlschuss-Zähler (`DungeonFireballShots.take_miss_count`; er speist die Erstattung der Abklingzeit je Fehlschuss
+in `DungeonSpellcaster._note_specialization`) zählt die Teile ebenfalls nicht mehr, sonst gäbe jedes Teil eine
+Erstattung. Tests in `test_rune_word_projectiles.gd` (Arena und Dungeon).
+
+**Fertig:**
+- **Entdecken:** `RuneWordDiscovery.record_formed` baut jeden Stab mit Runen im Besitz (aktives Raster, Lager,
+  Taschen; mit den Regeln der Berufung, also auch dem fünften Platz des Runenmeisters) und merkt jedes Wort, das
+  noch unbekannt ist. Der `GameState` prüft das beim Laden und bei jedem Ersetzen des Stands, in dem sich Runen in
+  Stäben, der Besitz oder die Berufung geändert haben (`_may_form_rune_words`), und meldet neue Wörter mit dem
+  Signal `rune_words_discovered(word_ids)` (daran hängen in Etappe 15 Effekt und Ton). Wirken tut ein Wort weiter
+  auch unentdeckt.
+- **Runentafel:** `RuneTabletConfig` am Wort-Katalog (`RuneWordCatalog.tablet`, in `validate`): Item-ID,
+  Akzentfarbe (altes Messing), 5 % je Gold-Truhe, sichere Tafel beim ersten Sieg über die Bosse in
+  `first_victory_boss_ids` (Archivar), Wortlaute. Das Item `rune_tablet` (`StackableItemDef`, „Runentafel“,
+  Stapel 20) in `GameContent.items`.
+  - Lesen: `RuneTabletRead.plan/apply` wählt gleichverteilt ein unbekanntes Wort (Zufall `GameState.tablet_rng`),
+    verbraucht die Tafel und macht das Wort bekannt; der Hinweis nennt Name und Runenfolge. Ohne Tafel
+    RUNE_NOT_OWNED, ohne unbekanntes Wort RUNE_TABLET_NOTHING_TO_REVEAL (neuer Fehlercode, die Tafel bleibt).
+  - Truhen: `RuneTabletDrop.rolls_chest` in `DungeonRunLoot._drop_chest`, nur Gold-Truhen, eigener Zufall
+    (Seed + 10, genau ein Wurf je Truhe): Die übrigen Würfe der Truhen (Stufe, Inhalt, Relikt, Rune, Gold) bleiben
+    gleich, der Truhen-Test für Feuerball-Spieler ist unberührt.
+  - Archivar: `RuneTabletGrant` wie `SkillRuneGrant` (nach dem Laden und nach jedem Boss-Kampf, Hinweis im
+    Ergebnis; ohne Platz wartet sie). Dass die Tafel gegeben wurde, steht als `rune_tablet_from_archivist` in
+    `found_item_ids` (kein eigenes Feld); eine Tafel aus einer Truhe zählt dafür nicht.
+- **Spielstand Schema 34:** `meta_progression.known_rune_words` (`MetaProgressionState.known_rune_word_ids`),
+  Migration 33 → 34 legt eine leere Liste an; Wörter, die schon im Stab stehen, entdeckt das Laden. Beide Resets
+  leeren die Liste mit den Funden (`MetaProgressionReset._without_finds`).
+- **Runen-Fenster** (nur Funktion, Optik in Etappe 15): eine Zeile je Wort des Stabs („Runenwort: Sperrfeuer
+  (Stufe 1)“), ein Hinweis „Neues Runenwort entdeckt: …“ beim ersten Bilden, der Knopf „Runentafel lesen (N)“ (nur mit
+  Tafel im Besitz) und darunter das Ergebnis. Texte in `RuneUiConfig` und `RuneTabletConfig`.
+- **Tests:** `test_rune_word_discovery`, `test_rune_tablets` (fester Seed, 20.000 Truhen-Würfe, Archivar, kein
+  Platz), `test_rune_tablet_config`, `test_save_rune_words` (Schema, Migration, Datei, Resets),
+  `test_game_state_rune_words` (auch echter Sieg über den Archivar über `record_boss_result` und der Weg durch
+  JSON und `SaveData.from_dict`), `test_rune_panel_words` (Knopf mindestens 44 Pixel hoch),
+  `test_dungeon_world_rune_tablets` (Gold-Truhe in der echten Welt, Tafel in der Beute des Laufs; keine, wenn alle
+  Wörter bekannt sind); Schema-Erwartungen in den älteren Save-Tests auf 34.
+  `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
+
+**Bewusst anders als im PRD:**
+- Kein eigener „Benutzen“-Befehl im Inventar: Gelesen wird die Tafel im Runen-Fenster (dort steht auch, was
+  ein Wort ist). Ein allgemeines Benutzen von Items gibt es im Spiel noch nicht.
+- Gold-Truhen haben nur dann eine Tafel, wenn beim Start des Laufs noch ein Wort unbekannt war; sonst wäre sie
+  nutzlos. Der Archivar gibt seine Tafel trotzdem immer (PRD: „sicher“).
+- „???“ mit Runenzahl in Regeln-Fenster und Enzyklopädie, eigener Entdeckungs-Effekt und Ton, Dev-Knöpfe sowie
+  Tafel-Zeilen in den Infos von Truhen und Archivar folgen in Etappe 15.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Lesen wählt gleichverteilt unter allen unbekannten Wörtern (keine Gewichte, keine Rücksicht auf die Runen im
+  Besitz).
+- Bekannte Wörter gehen bei beiden Resets verloren wie die Funde der Enzyklopädie (dasselbe Wissen).
+- Spielstände, die den Archivar schon besiegt haben, bekommen die Tafel beim nächsten Laden.
+- Tafel: Stapel 20, Akzentfarbe Messing (in der Config, genutzt erst von der Optik in Etappe 15), Name „Runentafel“, kein Bild (farbiger Platzhalter `material-rune-tablet` in
+  `item_icon_config.tres`, Bild in Etappe 15).
+- Entdeckt wird in jedem Stab im Besitz, nicht nur im aktiven (das Verbessern-Fenster bearbeitet auch Stäbe im
+  Lager).
+
+**Erwartete Simulationswerte:** unverändert. Die Tafel hat keine Kampfwirkung und taucht in `LootSimulation`
+nicht auf; die zwei bekannten roten Tests in `test_reference_builds.gd` bleiben rot.
+
+**Prüfpunkte im Spiel:**
+- Runen-Fenster eines Stabs mit Feuerball: Mehrfachprojektile in Platz 1, dann Schnellfeuer in Platz 2 → unter
+  dem Satz „Neues Runenwort entdeckt: Sperrfeuer!“ und „Runenwort: Sperrfeuer (Stufe 1)“. Umgekehrte Reihenfolge:
+  nichts.
+- Dev-Fenster „Items geben“: „+10 Runentafel“ (der Knopf entsteht von selbst für jedes Material) → im
+  Runen-Fenster Knopf „Runentafel lesen (10)“ → jeder Klick nennt ein neues Wort mit Runenfolge; nach zehn Klicks
+  „Du kennst schon alle Runenwörter …“, die Tafel bleibt.
+- Archivar zum ersten Mal besiegen (oder einen Spielstand mit Sieg laden) → Hinweis im Ergebnis, eine Tafel im
+  Lager; ein zweiter Sieg gibt keine weitere.
+- Dungeon mit Truhen: Gold-Truhen bringen gelegentlich (5 %) eine Runentafel.
+- Boss-Kampf gegen den Hexer mit Querschläger (Abpraller → Mehrfachprojektile) und Fehlschüssen: Er heilt sich
+  je verfehltem Geschoss nur einmal, nicht je Teil.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint, Tests): 11394 Tests; im Lauf waren außer den zwei bekannten roten
+Tests in `test_reference_builds.gd` noch fünf Erwartungen an die Item-Liste rot (Zahl der Items, Platzhalter-Bild,
+Dev-Knöpfe); danach angepasst und die betroffenen Dateien einzeln grün (`test_game_content`, `test_item_icon_config`,
+`test_debug_item_giver`), ebenso die Nachtrags-Tests einzeln. Nicht als ein Lauf gemessen, sondern hergeleitet:
+11398 Tests, davon 11396 grün und 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor; gdformat und gdlint sauber.
+
+**Für Etappe 15 offen:** Wortnamen und „Runentafel“ brauchen beim Verdecken ggf. `kept_names` (`InfoMask`); Bild der
+Tafel; Tafel-Zeilen in den Infos der Gold-Truhen und des Archivars; der Hinweis im Runen-Fenster bleibt stehen, bis
+ein neuer kommt; ohne Stab ist der Knopf „Runentafel lesen“ nicht zu sehen (er steht im Teil des Fensters, der einen
+Stab zeigt); das Entdecken rechnet bei jeder Änderung des Besitzes alle Stäbe neu (bisher unauffällig).
+
+### Etappe 15: Optik, Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge (03.12.2026)
+
+**Fertig:**
+- **Runen-Fenster:** Die Wortzeilen, der Entdeckungs-Hinweis und der Knopf „Runentafel lesen“ stehen jetzt in einem eigenen
+  Baustein `RuneWordBox` (`src/features/runes/rune_word_box.gd`; `RunePanel` war an der Grenze von 20 öffentlichen
+  Funktionen, jetzt 455 Zeilen). Unter den Plätzen verbindet eine leuchtende Linie die Runen jedes Worts (Halo um die
+  Plätze, Linie mit Schein), der Name steht in der Farbe des Worts darunter. Beim Entdecken: Ton
+  (`SoundEvent.RUNE_WORD_DISCOVERED`), Puls der Linie und Funken (`CPUParticles2D`) am Hinweis und an den Plätzen des
+  Worts; „Animationen reduzieren“ schaltet die Funken ab und verkürzt den Puls. Der Hinweis verschwindet nach 8 s.
+  „Runentafel lesen“ steht auch ohne Stab da, in Messing (Akzent der Tafel) und mit dem Bild der Tafel.
+- **Raster:** `RuneWordPips` verbindet die Punkte eines Worts am Stab in seiner Farbe (`SocketPips.draw_at` mit
+  `link_colors`, `ItemGridBoard` 997 Zeilen).
+- **Seite „Runenwörter“** (`InfoSection.Category.RUNE_WORDS` = 39, hinten angehängt) im Regeln-Fenster und in der
+  Enzyklopädie (Kapitel der Runen: `[34, 38, 39, 36]`): `RuneWordInfoBuilder` mit Texten aus `RuneWordInfoConfig`
+  (`RuneWordCatalog.info`): Regeln, Entdecken (Tafel, 5 %, Archivar aus den Configs), je Wort ein Abschnitt; bekannte
+  mit Beschreibung, Runenfolge, Tags und Stufe 1–4, unbekannte als „???“ mit der Zahl der Runen (F4). Die bekannten
+  Wörter kommen über `DungeonInfoSource` (`GameState.get_known_rune_word_ids()`). Begriffe „Runenwort“ und
+  „Runentafel“ mit „i“.
+- **Enzyklopädie:** Name der Tafel sowie Name und Runen jedes bekannten Worts bleiben beim Verdecken lesbar
+  (`kept_names`); ein Name, der in einem längeren verdeckten Namen steckt, bleibt verdeckt.
+- **Infos:** Gold-Truhen nennen die Tafel (5 %, nur solange ein Wort unbekannt ist), das „i“ des Archivars einen
+  Abschnitt „Runentafel“ (erster Sieg) in Messing.
+- **Kugelblitz:** Die Explosionen tragen Umkreis und Mitte (`SpellImpact.blast_radius_px`, `blast_center`); im
+  Dungeon als eigene Marken (`RuneWordHits.ball_lightning_marks`, `ChainLightningStartSpell.get_last_strike_impacts`),
+  im Boss-Kampf an den Getroffenen. `ChainLightningFx` zeichnet je Explosion eine wachsende Blitzkugel (Schein, Ring,
+  sieben Arme, 340 ms, höchstens 12 zugleich; Config-Gruppe „Kugelblitz“ in `ChainLightningLook`) statt eines Blitzes
+  von oben.
+- **Bild der Runentafel** `assets/items/rune_tablet.png` (24×24, `tools/material_art/rune_tablet_icon.py`), in
+  `docs/sprites.md` und `docs/asset-lizenzen.md`.
+- **Dev:** im Fenster „Items geben“ „[Runenwort] Alle aufdecken“ und „[Runenwort] Alle vergessen“
+  (`GameState.set_debug_known_rune_words`); das Aufdecken meldet die neuen Wörter wie ein echtes Entdecken.
+- `ColorContrast` (`src/domain/color_contrast.gd`): WCAG-Kontrast und Aufhellen bis 4,5 : 1.
+- Neue Tests: `test_rune_word_info_builder` (11), `test_color_contrast` (3), `test_rune_word_pips` (3),
+  `test_ball_lightning_blasts` (4); erweitert `test_rune_panel_words`, `test_debug_item_giver`, `test_item_icon_config`.
+
+**Bewusst anders als im PRD:**
+- 6.4 „Im Kampf hat jede Zusatzregel ein sichtbares Merkmal“: Ein eigenes neues Merkmal bekommt nur Kugelblitz. Durch
+  ihre Wirkung selbst zu sehen sind Sperrfeuer (mehr Geschosse), Sonnenrad (Spirale), Querschläger (Teilung),
+  Jägerinstinkt (Zielwechsel) und Weltenherz (wachsende Fläche). **Ohne eigenes Merkmal:** Wintergrab (Kälte nur über
+  die üblichen Kälte-Anzeigen), Gewitterzelle (der Sprung nutzt den gewöhnlichen Blitz), Herzfeuer (kein Zeichen für
+  den Bonus oder die Lebenskosten) und Mahlstrom (keine Markierung der inneren Hälfte). Das wäre eine eigene Etappe.
+- Wortfarben werden für Text aufgehellt (`ColorContrast.readable`), weil Sperrfeuer (4,34), Mahlstrom (4,03) und
+  Herzfeuer (3,58) auf dem Fenster unter 4,5 : 1 liegen. Linien und Punkte nutzen die Originalfarbe.
+- Der Name der Runentafel bleibt in der Enzyklopädie immer lesbar (sie ist eine Regel, kein Fund).
+- Die Wortzeilen stehen unter dem Inhalt des Stabs (eigener Baustein), nicht zwischen den Plätzen.
+
+**Von Claude Code entschieden:**
+- Hinweis sichtbar 8 s (`RuneUiConfig.word_note_visible_s`); Puls 1,4 s; 36 Funken, 0,9 s.
+- Akzentfarbe der Seite helles Runenblau `Color(0.7, 0.76, 1)` (anders als das Türkis der Auslöser und das Messing der
+  Tafel); Begriff „Runentafel“ in Messing.
+- Ton des Entdeckens: vorhandene `archivist/rune_lit.wav` (selbst erzeugt), höher gestimmt (Tonhöhe 1,2, −4 dB,
+  höchstens alle 400 ms). Eigener Ton später nur in `audio_config.tres`.
+- In der Enzyklopädie bleiben auch die Namen der Runen eines bekannten Worts lesbar.
+- Dev-Knopf „Alle vergessen“ zusätzlich zu „Alle aufdecken“, damit sich das Entdecken mehrfach prüfen lässt.
+
+**Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` am 05.12. **Zeile für Zeile gleich** der
+Vorher-Messung aus Etappe 0 (Kein Gear 100/100, Normales Gear 177/186, Viel gegrindet 218/229, Mittleres Gear 384/467,
+Deathknight-Gear 558/678, Endgear 850/1378). `balancing_ladder.tres` nicht angefasst; nur Optik, Texte und Dev.
+
+**Bildschirmfotos (selbst angesehen):**
+`C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/rune_panel.png` (Runen-Fenster mit Sperrfeuer:
+Linie, Name, Hinweis, Tafel-Knopf), `…/rune_panel3.png` (dasselbe während der Funken, nur über dem Text und den
+Plätzen des Worts), `…/rune_words_page.png` (Seite „Runenwörter“ mit drei bekannten und sieben unbekannten Wörtern),
+`…/tablet_big2.png` (Bild der Tafel vergrößert), `…/ball_lightning.png` (Hilfsszene: `ChainLightningFx` mit den Marken
+aus `RuneWordHits.ball_lightning_marks`, Zeit angehalten nach 80 ms: an beiden Zweig-Enden eine Blitzkugel mit
+Schein, Ring und Armen, deutlich anders als die Glieder des Blitzes; keine Fehler in der Ausgabe). **Nicht auf dem
+Bildschirm gesehen** (nur Tests): Kugelblitz in einem echten Lauf und Boss-Kampf, verbundene Punkte im Raster, Puls bei
+„Animationen reduzieren“.
+
+**Prüfpunkte im Spiel:**
+1. Runen-Fenster eines Feuerball-Stabs: Mehrfachprojektile in Platz 1, Schnellfeuer in Platz 2 → Ton, Funken, Linie
+   zwischen den Plätzen, „Runenwort: Sperrfeuer (Stufe 1)“ in Orange; der Hinweis verschwindet nach 8 s.
+2. Inventar: Am Stab sind die zwei Punkte des Worts in Orange verbunden.
+3. Dev „Items geben“: „[Runenwort] Alle vergessen“, dann „+10 Runentafel“ → Runen-Fenster ohne Stab: Knopf
+   „Runentafel lesen (10)“ mit Bild; Klick nennt ein Wort, die Seite „Runenwörter“ (Esc → Dungeon-Regeln) zeigt es mit
+   Runenfolge und Stufen, die übrigen als „???“.
+4. „[Runenwort] Alle aufdecken“ → alle zehn Wörter auf der Seite und in der Enzyklopädie (Kapitel der Runen) lesbar.
+5. Infos einer Gold-Truhe und „i“ des Archivars: Zeile bzw. Abschnitt „Runentafel“.
+6. Kettenblitz mit Kugelblitz-Wort im Dungeon und im Boss-Kampf: Am Ende jedes Zweigs eine wachsende Blitzkugel.
+7. Ton des Entdeckens: passt rune_lit (höher) oder braucht es einen eigenen?
+
+**Akzeptanzkriterien (Ende des PRD):**
+- [x] 1. Vier neue Zauber mit eigenem Verhalten in Lauf und Boss-Kampf – per Test (`test_dungeon_world_ember_beam`,
+  `test_dungeon_world_ember_spirits`, `test_dungeon_world_rune_mine`, `test_dungeon_hit_applier_frost_lance`,
+  `test_ember_beam_arena_spell`, `test_ember_spirits_arena_spell`, `test_boss_arena_conditions_frost_lance` u. a.,
+  Etappen 1–5). **Daniels Blick** auf „sichtbar anders“.
+- [x] 2. Jeder Zauber mindestens acht passende Unterstützungs-Runen (Feuerball 17, Kettenblitz 11, Pulsschlag 14,
+  Frostlanze 17, Glutstrahl 10, Glutgeister 10, Runenmine 15; Etappe 8).
+- [x] 3. Gebundener Zauber nur über Auslöser und Sperrzeit – per Test (`test_dungeon_triggers`, `test_arena_triggers`,
+  `test_dungeon_bound_spell`, `test_arena_bound_spell`, Etappen 10–11).
+- [x] 4. Wort nur in richtiger Reihenfolge und Nachbarschaft, Entdecken beim ersten Bilden – per Test
+  (`test_rune_words`, `test_rune_word_discovery`, `test_game_state_rune_words`, Etappen 13–14).
+- [x] 5. Sechs Berufungen wählbar, je zwei Kernregeln, eine erreichbar – per Test (`test_vocation_catalog`,
+  `test_vocation_node_effects_zauber2`, `test_game_state_vocations`, Etappe 6).
+- [x] 6. Alte Spielstände ohne Verlust, Baum zurückgesetzt, Relikte bleiben – per Test (`test_save_wider_passive_tree`,
+  `test_save_migration`, `test_save_rune_words`; Zurücksetzen Etappe 7, Schema 34).
+- [ ] 7. Bildzeit höchstens 10 % schlechter – **teilweise gemessen**: Etappe 5 (Frostlanze −4 %, Glutstrahl +5 %,
+  Glutgeister +2 %, Runenmine +3 %); Kettenblitz, Pulsschlag, Auslöser-Effekte (nur grob, Etappe 11) und die
+  Kugelblitz-Kugeln dieser Etappe **nicht gemessen** (höchstens 12 Kugeln, je ein Kreis, ein Ring, sieben Linien).
+- [x] 8. Stärke unverändert (siehe Simulationswerte); `dungeon_world.gd` 956 und `boss_arena.gd` 959 Zeilen, gleich
+  wie beim Commit von Etappe 0 (5616b5fa).
+- [x] 9. Alles Neue im Regeln-Fenster und in der Enzyklopädie mit Akzentfarbe (Zauber, Runen, Auslöser, Berufungen bis
+  Etappe 14, Runenwörter und Tafel jetzt); Einschränkung siehe „Bewusst anders“ (Kampf-Merkmale je Wort).
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11429 Tests, 11418 grün, 7 rot, 4 riskant/ausstehend.
+Rot außer den zwei bekannten in `test_reference_builds.gd` waren fünf Erwartungen, die die neue Seite und Texte
+betreffen: Zahl der Seiten (`test_dungeon_info_pages`), Gold-Truhe mit Tafel-Zeile (`test_dungeon_info_chests`),
+Ton-Liste (`test_audio_config`), „???“ und „Runenmeisters“ im neuen Begriff (`test_element_info_builder`,
+`test_rune_info_block_a`; der Begriff und die Regel-Zeile nennen jetzt „Wortgewalt (Berufung Runenmeister)“ und
+„ohne Namen“). Danach angepasst und diese fünf Dateien sowie `test_rune_word_info_builder` und
+`test_rune_panel_words` einzeln grün. Nicht als ein Lauf gemessen, sondern hergeleitet: 11429 Tests, 11427 grün,
+2 rot (die bekannten), 4 riskant/ausstehend.
+
+
+## Talentbäume der neuen Zauber (PRD_Talentbaeume_Zauber, Build-Vielfalt Teil 6, ab 03.12.2026)
+
+### Etappe 0: Feuerball-Baum, Zählung, Talente-Screen, Dopplungs-Prüfung (03.12.2026)
+
+**Stand:** nur gelesen, kein Code geändert. Voller `tools/check.ps1` mit dem Endstand von PRD 5 vorab: 11429 Tests,
+11423 grün, 2 rot (die bekannten in `test_reference_builds.gd`), 4 riskant/ausstehend; gdformat und gdlint sauber.
+
+**Feuerball-Baum und Pool:** `MasteryPoolConfig.trees` ist schon eine Liste, `get_tree`/`find_node` suchen über
+alle Bäume, `AbilityMasteryTreeDef` ist generisch (neuer Baum = neue .tres). Acht Ränge 200 bis 15.000 Kills,
+Optionen mit `required_node_ids` im Rang davor (Rückstoß verlangt Windfeuer), Rang 7 Meisterkarte mit einer Option
+(gilt als gewählt). `find_node` liefert den ersten Treffer: Knoten-IDs müssen im ganzen Pool einmalig sein (bisher
+nur je Baum geprüft, Etappe 1).
+
+**Zählung:** Jeder Treffer trägt `AbilityHit.source_ability_id`, der Gegner merkt sich die Quelle des tödlichen
+Treffers (`DungeonHitApplier`), `DungeonRun.record_deaths` zählt je Quelle, `GameState.record_combat_totals` bucht
+über `MasteryCalc.add_kills` auch für Zauber ohne Baum (Annahme A5 ist also seit PRD 2 erfüllt; ein späterer Baum
+hat ihre Geschichte). Brand-Takte tragen die Quelle des Brandes (`EnemyHorde._create_burn_hit`), Zersplittern,
+Aufprall, Funkenkette und Folgetreffer übernehmen die Quelle des auslösenden Treffers. Der gebundene Zauber hat seine
+eigene Quelle (`BoundSpell.get_source_id`). Eigene Quellen ohne Baum: `reverb`, `death_spark`, `storm_cell`,
+Relikte (Aschefelder, Vulkanherz); ihre Kills zählen für keinen Zauber. Im Boss-Kampf bucht `BossRunBooking` alle
+besiegten Ziele auf den Start-Zauber; die Arena merkt sich nicht, wessen Treffer getötet hat.
+
+**Wirkung:** `GameState.get_mastery_effects` gibt für den Start-Zauber Runen, Schlüsselknoten, Talente; für jeden
+anderen Zauber nur die Talente. Der gebundene Zauber bekam bisher keine Talente (`DungeonBoundCaster` nur
+`BoundSpell.effects`), Etappe 1. Die Ruhige Hand gilt nur am Haupt-Feuerball.
+
+**Talente-Screen:** zeigt die Liste der Bäume links schon, sobald es mehr als einen gibt (`_ability_list`), aber
+alle Bäume, nicht nur die mit besessener Fertigkeits-Rune; Dev-Knöpfe (+Kills, Zurücksetzen, alle Ränge) je
+gewähltem Baum. Ergebnis-Bildschirm: nur ein `MasteryRunReport` (Start-Zauber). Regeln-Seite `TALENTS` baut je
+Baum einen Abschnitt (`DungeonInfoBuilder`).
+
+**Dopplungs-Prüfung (Abschnitte 5 und 6 gegen Runen, Runenwörter, Verderbnis-Boni, Kunstwerke, Karten,
+Schlüsselknoten, Meisterschaften, Berufungen, Stabeigenschaften, Feuerball-Talente, Relikte):** Die meisten Treffer
+sind dieselbe Idee auf einem anderen Zauber (z. B. Brandung nutzt bewusst den Aufprall des Feuerballs) und bleiben.
+Echte Dopplungen und was ich daraus mache (umgesetzt in Etappe 3 bis 6). **Die Etappen 3 bis 6 nehmen die vier
+geänderten Talente (Überlast, Kernhitze, Implosion, Schwerpunkt) aus dieser Tabelle, nicht aus dem PRD.** Die
+Ersatz-Talente sind Vorschläge, die vor Etappe 3/5 noch einmal gegen alle Inhalte und gegen die Formen des eigenen
+Baums zu prüfen sind. Zeilen mit „(*)“ beruhen nur auf der Suche eines Hilfs-Agenten, die Werte habe ich nicht selbst
+gelesen:
+
+| Talent | Dopplung mit | Entscheidung |
+|---|---|---|
+| Überlast (K, Rang 6) | Verderbnis-Bonus Erstschlag (+% gegen volles Leben) | **ersetzt:** „+20 % Schaden, solange ein Wurf höchstens zwei Gegner trifft“ (Gegenstück zu Gedränge) |
+| Kernhitze (P, Rang 2) | Meisterschaft Brennpunkt (+15 % innere Hälfte), Runenwort Mahlstrom | **ersetzt:** „Brand aus der inneren Hälfte ist 50 % stärker“ (Weg Kern bleibt) |
+| Implosion (P, Form) | Rune Strudel (Zug zur Mitte), Brennpunkt/Mahlstrom (innen mehr) | **angepasst:** läuft von außen nach innen, zieht 50 px zur Mitte (mit Strudel gilt der stärkere Zug, keine Summe), danach ein Mittelschlag (40 % des Radius) mit 50 % Schaden; kein Innen-Zuschlag |
+| Schwerpunkt (P, Rang 5) | Meisterschaft Gedränge (+3 % je Gegner über dem dritten) | **ersetzt:** „Der Mittelschlag der Implosion hat 25 Punkte mehr Krit-Chance“ |
+| Dornenschlag (P, Rang 3) | Schmerz-Auslöser mit gebundenem Pulsschlag (*) | **bleibt:** Der Pulsschlag kann nicht zugleich Haupt- und gebundener Zauber sein (RUNE_BOUND_SAME_SPELL); der Dornenschlag-Puls zählt nicht als Wurf und löst nichts aus |
+| Zwillingspuls (P, Form) | Schlüsselknoten Zauberecho (Wurf zweimal, +80 % Abklingzeit) | **bleibt:** Form ohne Abklingzeit-Preis, dafür je Puls 60 %; mit Zauberecho vier Pulse, erlaubt |
+| Rollende Glut (P, Rang 5) | Rune Verweilen (brennender Boden), Glutsamen | **bleibt** (Spur statt Fläche am Ort); Zusammenspiel mit Verweilen in Etappe 6 festlegen |
+| Erdung (K, Rang 2) | Rune Überspannung (Gegenrichtung) (*) | **bleibt;** beide Faktoren multiplizieren sich |
+| Restladung (K, Rang 6) | Runen ohne Krit (Kalte Präzision) (*) | **bleibt;** in Etappe 4 prüfen, ob es dann zu stark ist |
+| Kettenreaktion (K, Rang 6) | Runenwort Gewitterzelle (*) | **bleibt;** ein Kill gibt höchstens eins von beiden (Etappe 4) |
+
+Teilweise ähnlich, bleibt unverändert: Leitfähig, Statik (Sturmschritt zählt Tempo, nicht Strecke), Rückschlag
+(Bumerang), Nachzucken (Widerhall braucht Krit, Nachzucken nicht; löst selbst nichts aus), Entladung, Donnerkeil
+(Arena-Wiederholung des Kettenblitzes; Talente gibt es dort nicht), Gewitterwand, Hammerschlag, Breite Front,
+Weltendonner (Kugelblitz zündet am Kettenende), Auge des Sturms (gemeinsame Regel „im Stand“ nutzen), Sturmlauf,
+Weiter Atem, Schubwelle, Taktgefühl, Dreiklang, Nachdruck, Glutstau, Zähes Feuer, Schwarzes Loch, Lawine, Standhaft,
+Letzter Schlag (mit „Am Abgrund“ immer aktiv, beim Wert beachten). Ohne Überschneidung: Hochspannung, Weitsprung,
+Wanderfunke, Dauerläufer, Endlosfunke, Sturmwand, Glutdruck, Randglut, Feuerwalze, Vielklang.
+
+**Für spätere Etappen:**
+- Meisterkarten der neuen Bäume: `AbilityUpgradeOption._scope_of` kennt keinen Scope für Kettenblitz/Pulsschlag;
+  `START_SPELL` gälte für jeden Start-Zauber. Die Karten brauchen einen Scope je Zauber (Etappe 4).
+- Je Baum eine eigene Talent-Sammlung im Tally (heute nur `fireball_talents`).
+- Ergebnis-Bildschirm: Bericht je Zauber mit Kills (Etappe 2/7); heute nur der Start-Zauber.
+
+### Etappe 1: Kill-Zählung je Zauber, mehrere Bäume, Talente auf Start- und Zweitzauber (03.12.2026)
+
+**Fertig:**
+- `MasteryPoolConfig.validate`: jeder Baum gehört einem Zauber (`DungeonAbility.START_SPELL_SOURCES`), Knoten-IDs
+  sind im ganzen Pool einmalig.
+- `GameState.get_talent_effects(ability_id)`: nur die Talente eines Baums (auch `get_mastery_effects` nutzt sie).
+- Der gebundene Zauber bekommt im Dungeon nach Schlüsselknoten und Berufung die Talente seines eigenen Baums
+  (`DungeonBoundCaster.create_for`, `DungeonSpellcaster`); `BoundSpell` (auch für die Arena) bleibt ohne Talente.
+- Texte: Seite „Zweitzauber und Auslöser“ und Begriff „Bindungsplatz“ nennen die Talente im Dungeon.
+- Tests: `test_mastery_pool_trees` (Pool mit zwei Bäumen, IDs, Zauber; eigene Datei, weil `test_mastery_configs` an
+  der Grenze von 20 öffentlichen Funktionen steht), `test_mastery_spell_trees` (Kills je Zauber
+  schalten nur den eigenen Baum frei, Wahl und Bericht je Baum, Knoten aller Bäume für die Meisterkarten),
+  `test_dungeon_spell_trees` (Brand-Kill beim entzündenden Pulsschlag, Kill des gebundenen Kettenblitzes bei ihm,
+  gebundener Feuerball mit Glutkraft-Schaden und Rückstoß, Arena ohne Talente). Rot vorher: Pool-Prüfungen und die
+  Talente des gebundenen Feuerballs. Sofort grün (die Zählung gab es seit PRD 2): Brand-Kill, Kill des gebundenen
+  Zaubers, Kills und Bericht je Baum.
+
+**Bewusst anders als im PRD:**
+- Boss-Kills: alle besiegten Ziele zählen weiter für den Start-Zauber, auch wenn der gebundene Zauber den letzten
+  Treffer setzt. Die Arena merkt sich die Quelle des tödlichen Treffers nicht, und `boss_arena.gd` darf nicht
+  wachsen; es geht um wenige Kills je Kampf (ein Boss, beim Seelenhirten ein paar Ziele).
+- Keine Bäume für Kettenblitz und Pulsschlag in dieser Etappe: Ein gültiger Baum braucht Knoten mit Bild und
+  Wirkung (Etappe 3/4). Mehrere Bäume sind mit Test-Bäumen geprüft.
+
+**Von Claude Code entschieden:**
+- Reihenfolge am gebundenen Zauber: Schlüsselknoten und Berufung, dann Talente (wie beim Start-Zauber Runen,
+  Schlüsselknoten, Talente). Die 60 % des ausgelösten Wurfs gelten danach.
+- Die Ruhige Hand bleibt beim Haupt-Feuerball: Sie lädt im Rhythmus der eigenen Würfe, der gebundene Feuerball wirft
+  nur auf Auslöser (die eigenen Geschosse des gebundenen Zaubers schalten sie wie bisher ab, `end_steady_hand`).
+  Die übrigen Feuerball-Talente gehen über dieselben Werte (`EffectiveAbilityStats.talents`) mit; geprüft sind
+  Glutkraft und Rückstoß, die Formen des vierten Rangs nicht eigens.
+- Der Hinweis „Wirkt nicht mit …: nur mit … im Stab“ im Talente-Screen entfällt, wenn der Zauber des Baums als
+  gebundener Zauber mit Auslöser im Stab steckt (`TalentElementHint.describe_other_start_spell`, Nachtrag).
+- Kills der Quellen `reverb`, `death_spark`, `storm_cell` und der Relikte zählen für keinen Zauber; ihre Quellen
+  bleiben, weil Auslöser und Kunstwerke danach unterscheiden.
+
+**Simulationswerte:** unverändert (die Simulation hat keinen gebundenen Zauber; Talente des Feuerballs wie bisher).
+
+**Prüfpunkte im Spiel:**
+1. Boss-Stab mit Pulsschlag als Hauptzauber, Feuerball im Bindungsplatz, Krit-Auslöser. Im Talente-Screen (Dev
+   „+Kills“) beim Feuerball Windfeuer und Rückstoß wählen. Im Dungeon: Ausgelöste Feuerbälle stoßen Gegner zurück.
+2. Talente-Screen, Feuerball, mit dem Stab aus Punkt 1: kein Hinweis „Wirkt nicht mit Pulsschlag“ mehr; nimmt man
+   die Auslöser-Rune heraus, ist er wieder da.
+3. Esc → Dungeon-Regeln → „Zweitzauber und Auslöser“: Der Satz zu Schlüsselknoten und Berufung nennt die Talente im
+   Dungeon; ebenso das „i“ des Begriffs „Bindungsplatz“.
+4. Sonst nichts Sichtbares: Kills je Zauber werden wie bisher gezählt, die Talente-Liste je Zauber kommt in Etappe 2.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11441 Tests, 11435 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert.
+Nachtrag (Hinweis im Talente-Screen, ein Test in `test_talents_selection`) nur mit den betroffenen Testdateien
+geprüft (`test_talents_selection`, `test_dungeon_world_talents`, `test_upgrade_roller_start_spell` grün), kein
+voller Lauf.
+
+### Etappe 2: Talente-Screen mit Leiste je Zauber (03.12.2026)
+
+**Fertig:**
+- Links im Talente-Screen steht immer die Zauber-Leiste (Überschrift „Zauber“), ein Eintrag je Fertigkeits-Rune in
+  der Reihenfolge des Runen-Katalogs (Feuerball, Kettenblitz, Pulsschlag, Frostlanze, Glutstrahl, Glutgeister,
+  Runenmine). Ein Eintrag zeigt Name, Kills und den nächsten Rang („Rang 4 ab 3.500“, „Alle Ränge frei“, ohne Baum
+  „Talente folgen“), links einen Streifen in der Akzentfarbe der Fertigkeits-Rune (gewählt doppelt so breit),
+  mindestens 60 px hoch, Texte brechen um. Neue Klassen `TalentSpellEntry` (Domain: welche Zauber, bekannt, Baum,
+  nächster Rang) und `TalentSpellButton` (Eintrag); Texte und Maße in `MasteryUiConfig` (Gruppe „Zauber-Leiste“,
+  mit `validate()`).
+- Unbekannte Zauber: gesperrter Eintrag mit Schloss, „???“ und „Rune noch nicht gefunden“, grauer Streifen statt der
+  Akzentfarbe, Tooltip ohne Namen.
+- Ein Zauber ohne Baum (heute alle außer dem Feuerball): Überschrift „Kettenblitz-Talente“, Kills im Infokasten und
+  „Die Talente für Kettenblitz folgen. Deine Kills zählen schon jetzt für seinen Baum.“; Baum, Balken, Umskill-Regel
+  und Bestätigen sind ausgeblendet, der Infokasten bleibt an seinem Platz. Dev „+200 Kills“ und „zurücksetzen“ gehen
+  auch dort (für die Prüfung der Bäume in Etappe 3 bis 6).
+- Der Infokasten hat einen Rahmen in der Akzentfarbe des gezeigten Zaubers (Regel 14; beim Feuerball orange statt
+  bisher braun).
+- Die Leiste wird bei jedem `refresh()` neu beschriftet (neue Kills, gefundene Runen).
+- Tests: `test_talent_spell_entry` (8, Domain), `test_talents_spell_list` (11, Screen). Rot vorher (Klassen fehlten).
+  `test_talents_screen`: „eine einzige Liste braucht keine Leiste“ ersetzt durch „die Leiste zeigt jeden Zauber“.
+
+**Bewusst anders als im PRD:**
+- „Besitzt“ heißt: hatte die Rune schon einmal (in `found_item_ids` oder in einem Stab als Fertigkeit oder gebunden),
+  dazu die Start-Rune jedes Spielstands und jeder Zauber mit Kills. Wer eine Rune wieder abgibt, behält den Eintrag,
+  weil Kills und Talente bleiben. `FoundItems.get_hidden_rune_names` taugt nicht, weil es Runen ohne Quelle (Runenmine
+  beim Händler) nie verdeckt.
+- Verdeckte Einträge nennen ihre Quelle nicht: Die Quellen-Texte der Runen (`skill_rune_source_format`) enthalten den
+  Namen und würden „???“ verraten.
+- Der Ergebnis-Bildschirm zeigt weiter nur den Bericht des Start-Zaubers; den Hinweis „neuer Rang“ je Zauber
+  (PRD 8, letzter Punkt) lasse ich für Etappe 7, wie die übrige Optik der Bäume (Hintergrund, Zeichen, Vorschau).
+
+**Von Claude Code entschieden:**
+- Platz: Die Leiste ist 170 px breit, der Infokasten 300 statt 380 px, Abstände 12/16 statt 24 (`talents_screen.tscn`).
+  Mit der alten Breite ragte die Seite bei 130 % UI-Größe links und rechts aus dem Fenster (Navigation abgeschnitten).
+  Der Baum selbst (`glyph_min_size` 960) ist unverändert.
+- Beim Öffnen ist der erste bekannte Zauber mit Baum gewählt (Feuerball), nicht der Zauber im Stab: So bleibt der
+  Screen wie bisher, solange nur der Feuerball einen Baum hat.
+- Verdeckte Zauber stehen an ihrem festen Platz in der Leiste (nicht ans Ende sortiert), damit sich die Reihenfolge
+  beim Finden nicht verschiebt.
+- Ein Klick auf den schon gezeigten Zauber verwirft eine unbestätigte Auswahl nicht (Nachtrag, Test).
+
+**Für spätere Etappen:** Die Farben der Glyphe (`chosen_color`, Linien) sind feste Feuerfarben in `MasteryUiConfig`;
+ein Kettenblitz-Baum sähe bis Etappe 7 orange aus. Die Tests für „Zauber ohne Baum“ nutzen die Runenmine (Baum erst in
+Etappe 12).
+
+**Simulationswerte:** unverändert (nur Oberfläche).
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene: Hauptszene, Feuerball 2.500, Kettenblitz
+1.234, Pulsschlag 87 Kills, Frostlanze-Rune im Lager; selbst angesehen), Ordner
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\talente_e2\`: `fb_1920x1080.png`, `fb_1280x720.png`,
+`fb_1920x1080_130.png` (UI 130 %, passt jetzt wieder ohne Abschneiden), `respec_1920x1080_130.png` (130 %, Talent
+gewählt, Umwählen kostet 1 Gold: die Kostenzeile neben dem Knopf bricht im schmaleren Infokasten auf vier Zeilen um,
+lesbar, aber eng), `chain_1280x720.png` (Kettenblitz ohne Baum;
+noch mit 180 px Leiste), `before_1920x1080_130.png` (vorher, ohne Leiste).
+
+**Prüfpunkte im Spiel:**
+1. Talente öffnen: Links die Leiste „Zauber“ mit sieben Einträgen. Feuerball gewählt (breiter oranger Streifen),
+   darunter Kills und „Rang n ab …“; der Infokasten rechts hat einen orangen Rahmen.
+2. Zauber, deren Rune du nie hattest: Schloss, „???“, nicht anklickbar, Tooltip ohne Namen. Runenmine erst nach dem
+   Kauf beim Händler sichtbar.
+3. Kettenblitz/Pulsschlag (Rune vorhanden) anklicken: „Kettenblitz-Talente“, Kills, „Die Talente für … folgen“, kein
+   Baum; Infokasten bleibt an derselben Stelle, Rahmen gelb bzw. rot. Debug-Werkzeuge → „+200 Kills“ zählt beim
+   gewählten Zauber hoch, Leiste und Kasten zeigen es sofort.
+4. Einstellungen → UI-Größe 130 %: Navigation, Leiste, Baum und Infokasten passen nebeneinander.
+5. Zurück zum Feuerball: Baum, Bestätigen und Umskillen wie bisher.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11461 Tests, 11455 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert.
+
+### Etappe 3: Kettenblitz Ränge 1 bis 3 (03.12.2026)
+
+**Fertig:**
+- Baum `chain_lightning_mastery.tres` (im Pool nach dem Feuerball) mit drei Rängen und den Schwellen des Feuerballs
+  (200 / 1.000 / 2.000 Kills): Rang 1 Hochspannung (+10 % Schaden, `DamageBonusEffect`), Weitsprung (+25 %
+  Sprungradius); Rang 2 Leitfähig, Erdung (+25 % erster Einschlag, Sprünge −10 %), Statik (eckig; je 100 px +4 %,
+  höchstens +20 %); Rang 3 Rückschlag (nach Leitfähig, 50 %), Nachzucken (nach Erdung, 1 s, 20 %), Entladung (nach
+  Statik). Eigene Glyphe `chain_lightning_glyph_layout.tres` mit 2/3/3 Plätzen, den Plätzen der Ränge 4 bis 8 als
+  leere Kreise und dem Glut-Hintergrund in Blau/Gelb.
+- Eigene Talent-Sammlung je Baum: `ChainLightningTalents` (`AbilityEffectTally.chain_talents`,
+  `EffectiveAbilityStats.chain_talents`, geht in `with_damage_factor` und damit in jeder Abwandlung mit). Sieben
+  neue Effekte in `src/config/mastery/effects/` (`ChainJumpRadiusEffect`, `ConductiveEffect`, `GroundingEffect`,
+  `StaticChargeEffect`, `ReturnStrikeEffect`, `TwitchEffect`, `DischargeEffect`); ihre Texte in einer eigenen
+  Resource `ChainLightningTalentTexts` an `UpgradeStrengthTexts.chain_lightning_talents` (der Katalog stand bei
+  951/1000 Zeilen).
+- Kette: `ChainShape.with_talents` gibt die Talente und die geschockten Ziele eines Wurfs in den Weg
+  (`get_jump_radius` für Sprünge und Gabeln, `get_jump_factor_onto` je Ziel, Erdung im Faktor des ersten Treffers
+  und des Sprungs). Im Boss-Kampf ist `talents` leer, dort ändert sich nichts.
+- `TargetCandidate.is_shocked` (aus `EnemyHorde.get_targets`), `StartSpell.note_figure_position` (einmal je
+  Bild vom `DungeonSpellcaster` und vom `DungeonBoundCaster`), `ChainLightningPath.add_return_strike` und
+  `force_first_crit`, `ChainTwitches` (wartende Takte, über `advance_ground` ausgegeben, auch beim gebundenen
+  Kettenblitz).
+- Tests: `test_chain_lightning_talents` (11, je Talent einer aus den Feldern der Effekte und der echten Config
+  nachgerechnet, dazu Erdung mit Überspannung, Talente in `with_damage_factor`, Schock in den Zielen der Horde),
+  `test_chain_lightning_tree` (6, Baum, Schwellen, Voraussetzungen, Startwerte des PRD, Power-Faktoren 1, Texte),
+  `test_dungeon_spell_trees` (+1: der gebundene Kettenblitz bekommt Hochspannung, Erdung und zuckt nach),
+  `test_dungeon_info_talents` (die Seite Talente hat jetzt drei Abschnitte). Die Tests standen vor dem Code; einen
+  eigenen roten Lauf habe ich nicht gemacht (die Klassen fehlten).
+
+**Bewusst anders als im PRD:**
+- Leitfähig: „Geschockt“ heißt geschockt **vor** dem Wurf. Der Schock eines Treffers wirkt erst nach dessen Schaden
+  (PRD Elemente 6.4), also schockt der erste Wurf die Gruppe, ab dem zweiten verlieren Sprünge in einer stehenden
+  Gruppe praktisch keinen Schaden. Ist der normale Sprung stärker (Überspannung), gilt er.
+- Nachzucken ist ein Takt (`AbilityHit.is_burn` und `is_minor_tick`): Elementfaktor ja, aber kein Schock, kein
+  Krit, zählt nicht als Treffer für Auslöser je Treffer (Widerhall, Donnerschlag, Krit-Auslöser, Meisterschaften,
+  Stapel der Kunstwerke), gesammelte Schadenszahl, keine Zuschläge der Berufung (wie Feuerpfützen). „Löst nichts aus“
+  (Etappe 0) gilt also für Treffer, nicht für Kills: Ein Kill durch Zucken ist ein Kettenblitz-Kill und kann wie
+  jeder andere den Tod-Auslöser, den Todesfunken, die Gewitterzelle und den Glutsprung zünden; wie ein Brand-Takt
+  kann es den Aschenwirbel starten (Nachtrag).
+
+**Von Claude Code entschieden:**
+- Rückschlag: einmal je Wurf, nur am Ende der Hauptkette (nicht je Gabel), nur wenn sie mindestens einmal gesprungen
+  ist; 50 % des ersten Einschlags vor Krit (mit Statik und Erdung), mit eigenem Krit-Wurf. Der Kugelblitz zündet
+  weiter am echten Kettenende (vor dem Rückschlag berechnet), die Optik zieht den Blitz sichtbar zurück.
+- Nachzucken: je Treffer der Kette (auch der Rückschlag zuckt), 20 % des Treffers **nach** Krit, nicht noch einmal.
+  Lebt der Gegner nach 1 s nicht mehr, entfällt es. Kugelblitz-Explosionen zucken nicht.
+- Statik: Es zählt die Strecke seit dem letzten Wurf, der ein Ziel fand (in vollen Stufen, wie Weitschuss); ein Blink
+  zählt als Strecke. Die Ladung gilt beim Einschlag (ein Bild nach der Cast-Animation), Zauberecho und die Kopie von
+  Instabil haben dann keine mehr. Der gebundene Kettenblitz lädt sich selbst über dieselbe Strecke auf und verbraucht
+  seine Ladung bei jedem ausgelösten Wurf.
+- Entladung: volle Ladung = Höchstwert der Statik (+20 %, 500 px); nur der erste Einschlag ist sicher kritisch, nicht
+  mit Kalter Präzision (wie Blinkfeuer).
+- Erdung mit Überspannung (Zeile mit „(*)“ aus Etappe 0, jetzt selbst geprüft und getestet): beide Faktoren
+  multiplizieren sich, am ersten Einschlag (×0,7 × 1,25) und an jedem Sprung (×1,05 × 0,9).
+- Mehrere gleiche Effekte (nur über Dev-Werkzeuge denkbar): Weitsprung addiert, sonst gilt der größte Wert.
+- Talente zählen nicht zur Spielerstärke (Power-Faktoren 1). Bilder je Talent fehlen noch (Zeichen als Emoji), die
+  Farben der Glyphe sind die Feuerfarben aus `MasteryUiConfig`: beides Etappe 7.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; die Referenzfiguren haben
+keine Kettenblitz-Talente).
+
+**Prüfpunkte im Spiel:**
+1. Talente → Kettenblitz: Baum mit Rang 1 bis 3 und leeren Kreisen darunter, blau-gelber Hintergrund; Debug „+200
+   Kills“ bis 2.000, dann „Alle Ränge frei“ in der Leiste (bis Etappe 4 nur drei Ränge). Tooltips nennen die Werte
+   („+4 % je 100 px gelaufen, höchstens +20 %“).
+2. Stab mit Kettenblitz, Hochspannung + Leitfähig + Rückschlag: Im Dungeon springt der Blitz am Ende sichtbar zum
+   ersten Ziel zurück; in einer Gruppe schrumpfen die Zahlen ab dem zweiten Wurf kaum noch.
+3. Erdung + Nachzucken: erster Einschlag sichtbar größer, 1 s nach jedem Wurf kleine Sammelzahlen (wie Brand-Takte) an den Getroffenen.
+4. Statik + Entladung: Eine Weile laufen ohne Gegner in Reichweite, dann trifft der erste Einschlag kritisch; im Stand
+   werfen bringt keinen Zuschlag.
+5. Esc → Dungeon-Regeln → Talente: neuer Abschnitt „Kettenblitz-Talente“ mit drei Rängen (kommt von selbst aus dem
+   Baum). Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11480 Tests, 11474 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert,
+`upgrade_strength_texts.gd` 955/1000 Zeilen.
+
+**Nachtrag (nach dem Gesamtlauf):**
+- Bild `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\talente_e3_chain.png` (1920×1080, mit einer
+  danach gelöschten Hilfsszene: Kettenblitz 2.500 Kills, Hochspannung, Statik, Entladung gewählt, Statik angeklickt),
+  selbst angesehen: Die Emoji-Zeichen der acht Talente erscheinen in den Knoten, die leeren Plätze der Ränge 4 bis 8
+  stehen darunter, der Hintergrund ist blau, Leiste „Alle Ränge frei“, Tooltip mit Beschreibung und grüner
+  Stärkezeile. Die Glyphe selbst (Kreise, gewählte Knoten, Pfeile) ist noch orange (Etappe 7).
+- Spielerstärke geprüft: `PlayerPower` und die Vorschau der Stufen lesen nur die Talente des Feuerballs
+  (`GameState.get_mastery_nodes(SOURCE_FIREBALL)`), Kettenblitz-Talente zählen also nicht. Das Schadens-Fenster der
+  Fertigkeit (`SkillDamagePanel`) zeigt mit Kettenblitz im Stab dessen Talente (Hochspannung), wie beim Feuerball.
+- Nachzucken: `is_minor_tick` dazu (Kunstwerke zählen es nicht als Treffer); Text im Baum genauer.
+- Noch nicht verdeckt: Die Regeln-Seite „Talente“ (und die Enzyklopädie) zeigt den Abschnitt „Kettenblitz-Talente“
+  auch Spielern, die die Rune nie hatten. Das Verdecken je Zauber ist Teil von Etappe 7 (PRD 9).
+
+### Etappe 4: Kettenblitz Ränge 4 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+**Fertig:**
+- Baum `chain_lightning_mastery.tres` mit allen acht Rängen (3.500 / 5.500 / 8.000 / 11.500 / 15.000 Kills für Rang
+  4 bis 8), Glyphe ohne leere Plätze (3/3/3/1/2 Knoten). Rang 4 Formwahl Wanderfunke, Donnerkeil, Gewitterwand
+  (eckig, Pfeile von allen drei Talenten aus Rang 3); Rang 5 Dauerläufer, Hammerschlag, Breite Front (je nur mit ihrer
+  Form); Rang 6 Kettenreaktion, Überlast, Restladung; Rang 7 Meisterkarte (einzige Option, gilt als gewählt); Rang 8
+  Sturmlauf, Auge des Sturms. Startwerte aus dem PRD, Power-Faktoren 1.
+- 14 neue Effekte in `src/config/mastery/effects/` (11 Talente, 3 Meisterkarten), ihre Texte in
+  `ChainLightningTalentTexts` (Gruppen „Ränge 4 bis 8“, „Meisterkarten“), Felder in `ChainLightningTalents`
+  (`Form`-Enum).
+- Wanderfunke: `ChainShape.get_jump_factor` nimmt statt des Sprung-Anteils der Config den Verlust (Überspannung und
+  Erdung multiplizieren darauf), `ChainLightningPath.JumpRun` springt bis unter das Ende, danach noch die Sprünge von
+  Verzweigung und Auge des Sturms, höchstens `max_jumps` (30); Endlosfunke über `_find_struck`. Die Sprünge landen
+  je Schritt (0,15 s) später: Sie warten als fertige Treffer in einer zweiten `ChainTwitches`-Warteschlange und
+  kommen über `advance_ground` (Nachzucken wartet ab der Landung).
+- Donnerkeil, Gewitterwand, Weltendonner, Überlast: neue reine Klasse `ChainLightningForms` (Kreis-Mathematik).
+  Breite Front: neues Feld `AbilityHit.status_duration_factor`, das `DungeonHitApplier` auf die Dauer des Zustands
+  legt. Kettenreaktion: neue Klasse `ChainReaction` (wartet, bis der letzte Treffer gelandet ist, zählt im nächsten
+  Bild die Toten unter den Getroffenen). Restladung, Sturmlauf (`plan_cast`), Auge des Sturms (Stillstand aus
+  `note_figure_position`) im `ChainLightningStartSpell`.
+- Meisterkarten Endlosfunke, Weltendonner, Sturmwand in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `chain_meisterkarte`), mit neuer Geltung `AbilityUpgradeOption.Scope.CHAIN_LIGHTNING` (als Zahl 10 ans Ende des
+  Enums, `START_SPELL` bleibt 9). Im Regeln-Fenster stehen sie von selbst auf der Seite der Upgrades mit „Nur mit den
+  Talenten Wanderfunke, Meisterkarte“ (getestet), damit auch in der Enzyklopädie.
+- Tests: `test_chain_lightning_forms` (12: je Form, Vertiefung und Karte, Wanderfunke endet unter 20 % und an der
+  Obergrenze, Rückschlag je Form), `test_chain_lightning_late_talents` (8: Kettenreaktion samt Grenze, Überlast auch mit
+  Weltendonner, Restladung einmal je Wurf, Sturmlauf, Auge des Sturms), `test_chain_lightning_master_cards` (4:
+  Bedingungen, nur die Karte der gewählten Form, nur mit dem Kettenblitz als Start-Zauber, Rang 7 auf dem echten Weg über
+  `MasteryCalc`), `test_dungeon_hit_applier_conditions` (+1: längerer Schock durch den `DungeonHitApplier`), `test_chain_lightning_tree` (8 Ränge, Startwerte), `test_dungeon_info_talents` (+1),
+  `test_ability_upgrade_option` (Nummern der Geltungen). Rot vorher: die Klassen fehlten (Parse-Fehler), danach
+  „Auge des Sturms“ rot, weil die Hilfsfunktion des Tests die Figur bewegte (Test korrigiert).
+
+**Bewusst anders als im PRD:**
+- **Dauerläufer** neu gefasst: „Sprünge auf geschockte Gegner zählen nicht als Sprung“ ist mit dem Wanderfunken genau
+  Leitfähig (kein Verlust). Jetzt: „Der Wanderfunke endet erst unter 10 % statt unter 20 %“ (21 statt 15 Sprünge).
+- **Überlast** wie in Etappe 0 ersetzt (+20 %, wenn ein Wurf höchstens zwei verschiedene Gegner trifft), noch einmal
+  gegen die Formen geprüft: Mit dem Donnerkeil gilt es fast immer (ein Ziel), das ist gewollt (Weg „Einschlag“,
+  Gegenstück zu Gedränge); mit Wanderfunke und Gewitterwand selten.
+- **Kettenreaktion und Gewitterzelle** (Etappe 0: „höchstens eins von beiden“): Beide wirken. Jeder Kill des
+  Kettenblitzes zählt für die Gewitterzelle als geschockt (`killed_by_lightning`), die Regel hätte Kettenreaktion mit
+  diesem Runenwort also ganz abgeschaltet. Beide haben eigene Grenzen (+3 je Wurf, 4 Blitze je Sekunde).
+- **Restladung mit Kalter Präzision**: bleibt; ohne Krits gilt sie bei jedem Wurf, das sind 15 % kürzere Abklingzeit
+  (gut +17 % Schaden je Sekunde), so viel wie die anderen Talente des Rangs (Überlast +20 %). Nicht zu stark.
+- Kettenreaktion „springt“ vom Ende der Hauptkette aus, auch bei Donnerkeil und Gewitterwand (dort ist es der einzige
+  Sprung); die Sprünge kommen ein Bild nach der Landung des Wurfs, ohne eigene Optik (Etappe 7).
+
+**Von Claude Code entschieden:**
+- Wanderfunke: Das Ende rechnet vom Schaden vor dem Zuschlag des ersten Einschlags (Erdung verkürzt ihn nicht);
+  Obergrenze 30 Sprünge (Leitfähig in einer geschockten Gruppe oder Endlosfunke verlieren sonst nie). Verzweigung und
+  Auge des Sturms geben Sprünge **nach** dem Ende (sonst wären sie mit dem Wanderfunken wertlos). Überspannung
+  multipliziert ihr Wachstum auf den Verlust (×1,05 × 0,9). Ist ein Ziel tot, bevor sein Sprung landet, fällt der
+  Sprung weg. Kugelblitz-Explosionen landen mit dem letzten Sprung. Die Optik zeigt die ganze Kette noch sofort
+  (Etappe 7). Zählt die Meisterschaft „Krit-Chance bis zum nächsten Krit“ je Bild, zählen die Sprünge in mehreren
+  Bildern; Widerhall und Krit-Auslöser haben eigene Sperrzeiten.
+- Endlosfunke springt nur auf schon Getroffene, wenn kein neues Ziel in Reichweite ist, nie auf das Ziel, auf dem er ist.
+- Donnerkeil: so viele Einschläge, wie die Kette Sprünge hätte (Config 3 + Verzweigung + Auge des Sturms), je 50 % des
+  ersten Einschlags, als erneuter Einschlag gezeichnet. Gabeln (Gabelblitz) treffen weiter, springen aber nicht.
+  Weitsprung und Leitfähig wirken mit Donnerkeil und Gewitterwand nicht (keine Sprünge).
+- Hammerschlag zählt den ersten Einschlag als nullten (der erste weitere hat +10, der zweite +20 Punkte); nicht mit
+  Kalter Präzision.
+- Weltendonner: Jeder Einschlag des Donnerkeils (auch der erste) trifft alle anderen im Umkreis mit seinem Schaden vor
+  Krit (eigener Krit-Wurf); die Optik zeigt eine Blitzkugel wie beim Kugelblitz.
+- Gewitterwand: Linie von der Figur (beim gebundenen Kettenblitz von ihr, nicht vom Auslöser) durch das Ziel, 40 px
+  breit (ein Gegner zählt, wenn sein Kreis sie berührt), bis zur Reichweite des Zaubers (520). Jeder nimmt 70 % des
+  ersten Einschlags. Verzweigung und Auge des Sturms wirken mit ihr nicht. Sturmwand: die ganze Linie von 520 hinter
+  bis 520 vor der Figur (auch zwischen Figur und Ziel). Breite Front verlängert jeden Zustand der Treffer der Wand
+  (beim Blitz den Schock), auch des ersten Einschlags.
+- Rückschlag: nur, wenn die Kette das erste Ziel verlassen hat, also nicht beim Donnerkeil, wohl bei der Gewitterwand
+  (vom Ende der Linie zurück).
+- Restladung: verkürzt die gerade laufende Abklingzeit (die beim Planen des Wurfs begann) um 15 % der vollen, wenn kein
+  Treffer des Wurfs (auch Weltendonner, Kugelblitz) kritisch war. Sturmlauf: Der Blink beendet die Abklingzeit beim
+  nächsten Planen. Beide wirken beim gebundenen Kettenblitz nicht (er hat keine eigene Abklingzeit).
+- Auge des Sturms: „im Stand“ = Figur seit dem letzten Bild nicht bewegt (dieselbe Regel wie Ruhepol und Sturmschritt).
+- Meisterkarten nur mit dem Kettenblitz als Start-Zauber (`Scope.CHAIN_LIGHTNING`): Die Karten des Laufs gelten für den
+  gebundenen Zauber ohnehin nicht. Die Beschreibung der Meisterkarte im Baum sagt das.
+
+- Nachtrag nach dem Gesamtlauf (nur mit den betroffenen Testdateien geprüft): Überlast zählt alle Gegner des Wurfs,
+  auch die im Umkreis von Weltendonner und Kugelblitz (sonst gäbe ein Donnerkeil mit Weltendonner +20 % auf eine ganze
+  Gruppe). Restladung zählt einmal je geplantem Wurf (Kopien von Instabil und Zauberecho verkürzen nicht noch einmal).
+- Die Meisterkarte (Rang 7) braucht wie beim Feuerball eine Wahl in Rang 6, und Rang 6 eine in Rang 5 (die Pfeile);
+  auf dem echten Weg geprüft.
+- Die Obergrenze von 30 Sprüngen schneidet Dauerläufer mit Endlosfunke Stufe 2 (31 Sprünge bis unter 10 %) und
+  Dauerläufer mit Überspannung (×0,945 je Sprung, 40) ab; mit der Grenze bleibt die Zahl der Treffer je Wurf begrenzt.
+- Kugelblitz beim Donnerkeil: Die Kette endet im ersten Ziel (letzter Einschlag), dort explodiert er.
+- Nicht eigens getestet: der gebundene Kettenblitz mit einer Form (die Linie der Gewitterwand geht dann von der Figur
+  aus; Sturmlauf und Restladung wirken dort nicht).
+
+**Simulationswerte:** unverändert (die Simulation rechnet nur Feuerball-Talente; Kettenblitz-Talente zählen nicht
+zur Spielerstärke).
+
+**Prüfpunkte im Spiel:**
+1. Talente → Kettenblitz, Debug „+200 Kills“ bis 15.000: Baum mit acht Rängen, keine leeren Kreise mehr; Rang 7
+   „Meisterkarte“ ist mit der Freischaltung gewählt. Tooltips nennen die Werte. Bilder je Talent und die Farbe der
+   Glyphe folgen in Etappe 7.
+2. Wanderfunke (Stab mit Kettenblitz, große Gruppe): Die Zahlen erscheinen nacheinander (alle 0,15 s eine), bis zu 15
+   Sprünge; mit Dauerläufer länger. Die Linie des Blitzes erscheint noch auf einmal.
+3. Donnerkeil: Nur das erste Ziel wird getroffen, viermal (mit Verzweigung öfter); mit Hammerschlag mehr gelbe
+   Krit-Zahlen bei den späteren Einschlägen. Mit Weltendonner (Karte nach Meisterkarte) eine Blitzkugel um das Ziel.
+4. Gewitterwand: Alle Gegner hinter dem Ziel in Blickrichtung werden getroffen; mit Breite Front auch etwas seitlich,
+   Schock hält länger. Mit Sturmwand auch Gegner hinter der Figur.
+5. Kettenreaktion: In einer Gruppe, die stirbt, springt der Blitz danach zu weiteren Gegnern (Zahlen ohne Blitzlinie).
+6. Sturmlauf: nach einem Blink sofort ein Wurf. Auge des Sturms: stehen bleiben, ein Sprung mehr.
+7. Level-ups im Dungeon: Die Meisterkarte der gewählten Form erscheint als seltene Karte, nur mit dem Kettenblitz als
+   Hauptzauber; Esc → Dungeon-Regeln → Upgrades: die drei Karten mit „Nur mit den Talenten …“.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11505 Tests, 11499 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Der erste Lauf fand zwei Listen mit allen Karten
+(`test_dungeon_abilities_config`, `test_upgrade_strength_texts`), die die drei Meisterkarten noch nicht kannten;
+ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
+
+### Etappe 5: Pulsschlag Ränge 1 bis 3 (03.12.2026)
+
+**Fertig:**
+- Baum `pulse_mastery.tres` (im Pool nach dem Kettenblitz) mit drei Rängen und den Schwellen des Feuerballs
+  (200 / 1.000 / 2.000 Kills): Rang 1 Glutdruck (+10 % Schaden, `DamageBonusEffect`), Weiter Atem (+12 % Radius,
+  `AreaBonusEffect`); Rang 2 Schubwelle (eckig, 40 px weg), Kernhitze (Ersatz aus Etappe 0, Zustand aus der inneren
+  Hälfte +50 %), Taktgefühl (eckig, jeder dritte Puls +50 % Radius); Rang 3 Brandung (nach Schubwelle, 30 %, eckig),
+  Randglut (nach Kernhitze, Rand 75 % statt 50 %), Dornenschlag (nach Taktgefühl, 50 %, höchstens einmal je Sekunde,
+  eckig). Eigene Glyphe `pulse_glyph_layout.tres` mit 2/3/3 Plätzen, den Plätzen der Ränge 4 bis 8 als leere Kreise
+  und dem Glut-Hintergrund in Dunkelrot/Rosa (Akzent der Pulsschlag-Rune).
+- Eigene Talent-Sammlung `PulseTalents` (`AbilityEffectTally.pulse_talents`, `EffectiveAbilityStats.pulse_talents`,
+  geht in `with_damage_factor` und damit in jeder Abwandlung mit). Fünf neue Effekte in `src/config/mastery/effects/`
+  (`PulsePushEffect`, `CoreHeatEffect`, `PulseBeatEffect`, `EdgeGlowEffect`, `ThornPulseEffect`) und
+  `SurfImpactEffect` (erbt von `ImpactEffect`, dem Aufprall des Feuerballs); Texte in `PulseTalentTexts` an
+  `UpgradeStrengthTexts.pulse_talents` (Katalog jetzt 958/1000 Zeilen).
+- `AbilityHit.impact` und `get_impact()` (Brandung oder der Aufprall der Feuerball-Talente; `EnemyImpact` und
+  `DungeonHitApplier` lesen nur noch `get_impact()`), `AbilityHit.status_power_factor` (wirkt in
+  `StatusParams.for_hit` auf die ganze Zustandsstärke). `PulseStartSpell`: gemeinsamer `_pulse` für Wurf und
+  Dornenschlag, `take_thorn_pulse`/`strike_thorns`; `DungeonSpellcaster` reiht den Puls des Dornenschlags als
+  `PendingStrike.is_thorn` ein (Optik wie jeder Puls). Im Boss-Kampf ändert sich nichts.
+- Tests: `test_pulse_talents` (12, je Talent einer aus den Feldern der Effekte und der echten Config, dazu Schubwelle
+  mit Strudel, Brandung über den `DungeonHitApplier` einzeln und in einer dichten Gruppe, Dornenschlag mit Sperrzeit
+  und ohne Wurf, Talente in jeder Abwandlung), `test_pulse_tree` (6: Baum, Schwellen, Voraussetzungen, Formen,
+  Startwerte, Power-Faktoren 1, Texte), `test_dungeon_spell_trees` (+2: gebundener Pulsschlag mit Weiter Atem und
+  Schubwelle; Dornenschlag in der Welt nach Schaden an der Figur), `test_dungeon_info_talents` (vierter Abschnitt
+  „Pulsschlag-Talente“). Rot vorher: `test_pulse_talents` (Klassen fehlten).
+
+**Bewusst anders als im PRD:**
+- **Kernhitze** wie in Etappe 0 ersetzt und noch einmal am Code geprüft: „+20 % Schaden in der inneren Hälfte“ wäre
+  weiter die Meisterschaft Brennpunkt (+15 %) und der Mahlstrom des Runenworts. Jetzt: Was der Puls in der inneren
+  Hälfte auflegt, ist 50 % stärker. Statt nur „Brand“ gilt es für den Zustand des Treffers (mit einer Wechsel-Rune
+  Kälte oder Schock), damit das Talent mit einem anderen Element nicht wertlos wird. Es ist ein Faktor auf die ganze
+  Zustandsstärke ((1 + Zustandsstärke) × 1,5), kein Zuschlag, damit „50 % stärker“ auch mit hoher Zustandsstärke
+  stimmt. Feuerball-Talent „Brand“ (nur Feuerball) und Wechsel-Rune (Zuschlag auf alle Treffer) doppeln es nicht.
+- **Weiter Atem** ist ein Zuschlag auf Flächen (`AreaBonusEffect`), also additiv mit Wirkungsbereich, Weite Flammen
+  und den Flächen-Runen, nicht ein eigener Faktor; so wirkt es wie jede andere Vergrößerung (auch auf den Boden von
+  Verweilen).
+- **Dornenschlag** wirkt nur am Pulsschlag als Hauptzauber: Der gebundene Zauber bekommt kein Leben der Figur, und für
+  „getroffen werden“ hat er den Schmerz-Auslöser. Die Etappe-0-Zeile „(*)“ selbst geprüft: Haupt- und Bindungsplatz
+  können nicht dieselbe Rune tragen (`RuneSocketing`, RUNE_BOUND_SAME_SPELL). Die übrigen Talente des Baums wirken
+  am gebundenen Pulsschlag (getestet mit Weiter Atem und Schubwelle).
+- Die Prüfung „Dornenschlag höchstens einmal je Sekunde“ (PRD-Etappe 6) steht schon hier, weil das Talent in Rang 3
+  liegt.
+
+**Von Claude Code entschieden:**
+- Schubwelle und Strudel zählen zusammen (Stoß 40 px nach außen minus Zug zur Mitte, der Zug höchstens der Abstand zur
+  Mitte); wer genau in der Mitte steht, wird nicht gestoßen; feste Gegner bleiben stehen (`push_by`). Strudel zieht
+  je Stufe 30/45/60/75/90/105 px: Mit Stufe 1 bleibt für entfernte Gegner ein Stoß von 10 px, ab Stufe 2 überwiegt
+  der Zug (Schubwelle schwächt ihn nur ab). Brandung wirkt trotzdem, weil auch gezogene Gegner bewegt werden. Bitte
+  prüfen, ob „der Stoß gewinnt“ besser wäre.
+- Brandung nutzt den Aufprall des Feuerballs: 30 % des stoßenden Treffers (vor den Faktoren des Gegners) für beide,
+  jeder Gegner höchstens einmal je Sekunde, Lebensraub-Anteil 0,5 wie beim Aufprall, ohne Element (Entscheidung zu
+  `EnemyImpact`). Es zählt jeder Gegner, den der Puls bewegt hat, mit Strudel also auch ein gezogener. Kills durch den
+  Aufprall sind Pulsschlag-Kills. In einer dichten Gruppe nimmt jeder höchstens einen Aufprall (getestet).
+- Taktgefühl zählt Pulse mit Treffern (auch Kopien von Instabil und Zauberecho); leere Pulse und der Dornenschlag zählen
+  nicht. Den großen Puls löst schon ein Gegner im großen Kreis aus. Die Fähigkeitsleiste zeigt den normalen Radius.
+  Der gebundene Pulsschlag zählt für sich.
+- Kernhitze: „innere Hälfte“ wie bei Brennpunkt (nächster Punkt des Gegners höchstens den halben Radius von der
+  Mitte), am Radius des jeweiligen Pulses (mit Taktgefühl der große).
+- Randglut: Es gilt der größere Rand aus Config und Talent.
+- Dornenschlag: Es zählt jeder Schaden, der das Leben oder die Barriere der Figur trifft (`PlayerVitals.take_damage`,
+  auch Geschosse und Flächen der Gegner); nicht Aderlass, nicht unverwundbar, nicht der vom Kunstwerk-Schild
+  geschluckte. Der Puls kommt im nächsten Bild an der Figur: Radius ohne Taktgefühl, 50 % des Schadens eines Wurfs
+  (mit allen Zuschlägen des Bildes und der Seelenernte), eigener Krit-Wurf ohne Blinkfeuer. Er kostet keine
+  Abklingzeit und kein Aderlass, wird nicht von Instabil oder Zauberecho kopiert, und seine Treffer zählen nicht als
+  Treffer für Auslöser (`is_minor_tick`: kein Krit-Auslöser, kein Widerhall, keine Meisterschaften, keine Stapel der
+  Kunstwerke, kein Goldader-Krit). Wie die Nebentakte des Glutstrahls zählt er für Donnerschlag (Berufung) als
+  Treffer. Schaden, Zustände, Stoß, Aufprall und Kills (auch für Tod-Auslöser) zählen wie bei jedem Puls; mit
+  Verweilen bleibt auch er als Boden liegen. Ohne Gegner im Kreis zeigt er nur den Ring (die Sperrzeit läuft trotzdem).
+- Mehrere gleiche Effekte (nur über Dev-Werkzeuge denkbar): der größte Wert gilt.
+- Talente zählen nicht zur Spielerstärke (Power-Faktoren 1). Bilder je Talent fehlen noch (Zeichen als Emoji), die
+  Farben der Glyphe sind die Feuerfarben aus `MasteryUiConfig`, Schubwelle und Dornenschlag haben keine eigene Optik:
+  alles Etappe 7.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; die Referenzfiguren haben
+keine Pulsschlag-Talente).
+
+**Prüfpunkte im Spiel:**
+1. Talente → Pulsschlag: Baum mit Rang 1 bis 3 und leeren Kreisen darunter, dunkelroter Hintergrund; in der Leiste
+   „Rang 1 ab 200“ statt „Talente folgen“. Debug „+200 Kills“ bis 2.000, dann „Alle Ränge frei“. Tooltips nennen die
+   Werte („Jeder 3. Puls: +50 % Radius“).
+2. Stab mit Pulsschlag, Schubwelle + Brandung: Getroffene fliegen ein Stück weg; prallen sie in einer Gruppe auf
+   andere, erscheinen kleine graue Zahlen (Aufprall) an beiden.
+3. Kernhitze: Brand-Zahlen an Gegnern nahe der Figur sind sichtbar größer als am Rand.
+4. Taktgefühl: Jeder dritte Ring ist deutlich größer und trifft auch etwas weiter entfernte Gegner.
+5. Randglut: Zahlen am Rand des Rings kaum kleiner als in der Mitte.
+6. Dornenschlag: Lass dich von Gegnern treffen: Ein Ring um die Figur, auch wenn mehrere gleichzeitig treffen höchstens
+   einer je Sekunde; ohne Gegner in Reichweite nur der Ring.
+7. Boss-Stab mit Feuerball als Hauptzauber und Pulsschlag im Bindungsplatz: Ausgelöste Pulse stoßen mit Schubwelle.
+8. Esc → Dungeon-Regeln → Talente: neuer Abschnitt „Pulsschlag-Talente“ mit drei Rängen. Im Boss-Kampf ändert sich
+   nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11528 Tests, 11522 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert,
+`dungeon_spellcaster.gd` 595/1000 Zeilen, `upgrade_strength_texts.gd` 958/1000.
+
+**Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):**
+- Leistung Brandung: Ein Puls stößt die ganze Gruppe, und `EnemyImpact._find_partner` baute je gestoßenem Gegner
+  `horde.get_targets()` neu. Gemessen (headless, Debug, mit einer danach gelöschten Hilfsdatei): 150 Gegner im Kreis,
+  ein `DungeonHitApplier.apply` 78 ms mit Brandung gegen 4,5 ms ohne. Jetzt läuft die Suche direkt über
+  `horde.get_enemies()` (dieselben Regeln: nicht sterbend, anvisierbar, ohne Sperre): 17 ms. Für realistische
+  Gruppen im Radius 150 (20 bis 40 Gegner) unkritisch; in Etappe 7 mit der Bildzeit noch einmal messen. Der Aufprall
+  des Feuerballs nutzt dieselbe Suche (Tests unverändert grün).
+- Test der dichten Gruppe prüft jetzt auch, dass überhaupt ein Aufprall geschieht.
+- Den Baum im Talente-Screen habe ich nicht als Bild angesehen (Hintergrund, Zeichen); Prüfpunkt 1 ist ungeprüft.
+
+### Etappe 6: Pulsschlag Ränge 4 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+**Fertig:**
+- Baum `pulse_mastery.tres` mit allen acht Rängen (3.500 / 5.500 / 8.000 / 11.500 / 15.000 Kills für Rang 4 bis 8),
+  Glyphe ohne leere Plätze (Positionen wie beim Kettenblitz). Rang 4 Formwahl Feuerwalze, Implosion, Zwillingspuls
+  (eckig, Pfeile von allen drei Talenten aus Rang 3); Rang 5 Rollende Glut, Schwerpunkt, Dreiklang (je nur mit ihrer
+  Form); Rang 6 Nachdruck, Glutstau, Zähes Feuer; Rang 7 Meisterkarte (einzige Option, gilt als gewählt); Rang 8
+  Standhaft, Letzter Schlag. Startwerte aus dem PRD bzw. der Tabelle aus Etappe 0, Power-Faktoren 1.
+- 14 neue Effekte in `src/config/mastery/effects/` (11 Talente, 3 Meisterkarten), Felder und Rechenregeln in
+  `PulseTalents` (`Form`-Enum). Ihre Texte in der neuen Resource `PulseFormTexts` an `PulseTalentTexts.forms`
+  (`PulseTalentTexts` wäre sonst über die Grenze von 20 öffentlichen Funktionen gewachsen).
+- `PulseStartSpell`: Halbkreis der Walze in `_find_reached` (gleich für Planen, Wurf und Standhaft), Laufrichtung aus
+  `note_figure_position`; wartende Pulse (`WaitingPulse`: weitere Pulse des Zwillingspulses, Mittelschlag der
+  Implosion), beim Wurf gewürfelt und über `advance_pulses` ausgegeben (Haupt- und gebundener Zauber zeigen je einen
+  Ring); Glutstau, Zähes Feuer (`take_heal_percent`, der `DungeonSpellcaster` heilt und meldet `life_paid`),
+  Standhaft (`get_damage_taken_factor`, im selben Faktor wie Glaskern), Letzter Schlag (`adapt`).
+- Gegner: `AbilityHit.slow_percent/slow_ms/hold_ms/held_damage_bonus_percent`, `EnemyTalentMarks.on_pulse_hit`
+  (Verlangsamung im Feld von Gegenwind, die stärkere bleibt; Festhalten), `DungeonEnemy.move` steht festgehalten
+  still, `DungeonHitApplier` legt den Zuschlag an Festgehaltenen an.
+- Meisterkarten Lawine, Schwarzes Loch, Vielklang in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `pulse_meisterkarte`), neue Geltung `AbilityUpgradeOption.Scope.PULSE` (Zahl 11 am Ende). Im Regeln-Fenster
+  stehen sie von selbst auf der Seite der Upgrades mit „Nur mit den Talenten …“ (getestet), damit auch in der
+  Enzyklopädie.
+- Tests: `test_pulse_forms` (12: je Form, Vertiefung und Karte, Walze beim Planen, Dornenschlag ohne Form),
+  `test_pulse_late_talents` (7: Nachdruck auch gegen stärkere Verlangsamung, Glutstau mit Obergrenze, Zähes Feuer,
+  Standhaft, Letzter Schlag, festgehaltener Gegner über den `DungeonHitApplier`), `test_pulse_master_cards` (4),
+  `test_pulse_tree` (8 Ränge, Pfeile, Startwerte), `test_dungeon_info_talents` (+1), `test_ability_upgrade_option`
+  (Geltung PULSE), Kartenlisten in `test_dungeon_abilities_config` und `test_upgrade_strength_texts`. Rot vorher:
+  Parse-Fehler (Klassen und `Scope.PULSE` fehlten). Prüfschritt „Dornenschlag höchstens einmal je Sekunde“ steht seit
+  Etappe 5 (`test_thorn_strike_answers_damage_at_most_once_per_second`); neu: der Dornenschlag nimmt keine Form an.
+
+**Bewusst anders als im PRD:**
+- **Implosion** wie in Etappe 0 angepasst: Zug 50 px zur Mitte (höchstens bis dorthin; mit Strudel der stärkere Zug,
+  keine Summe), danach ein **Mittelschlag** (Radius 40 % des Pulses, 50 % Schaden) statt „+50 % in der inneren Hälfte“
+  (das wären Brennpunkt und Mahlstrom). Der Mittelschlag kommt 150 ms nach dem Puls (Config `center_delay_ms`), damit er
+  die Gegner dort trifft, wo der Zug sie hingebracht hat (auch feste Gegner, die nicht gezogen werden, bleiben außen).
+  „Läuft von außen nach innen“ ist nur Optik (Etappe 7); die Schadensverteilung des Pulses bleibt.
+- **Schwerpunkt** wie in Etappe 0 ersetzt: +25 Punkte Krit-Chance für den Mittelschlag (nicht mit Kalter Präzision).
+- **Schwarzes Loch** hält die Gegner fest, die der **Mittelschlag** trifft („in der Mitte“), nicht jeden Getroffenen
+  des Pulses. Stufe 2 (+25 %) gilt für jeden Treffer des Pulsschlags (Puls, Mittelschlag, weitere Pulse) an einem gerade
+  Festgehaltenen.
+- „Nachdruck und Unterkühlung multiplizieren sich nicht“: Die Welt nimmt wie bisher die stärkere aus Kälte und dem
+  Feld von Gegenwind (Feuerball-Talent), das Nachdruck mitnutzt. Nachdruck überschreibt dort keine stärkere noch
+  laufende Verlangsamung; eine stärkere neue übernimmt die längere Restzeit. Gegenwind überschreibt (unverändert)
+  immer, auch einen stärkeren Nachdruck (nur mit einem gebundenen Feuerball denkbar).
+
+**Von Claude Code entschieden:**
+- Feuerwalze: „Laufrichtung“ = die Richtung des letzten Schritts der Figur; im Stand bleibt sie, vor dem ersten Schritt
+  zeigt sie nach rechts. Ein Gegner zählt, wenn sein Kreis in den Radius und vor die Figur reicht. Das Planen nutzt
+  denselben Halbkreis: Wer wegläuft, pulst nicht nach hinten (das ist die Form; dafür reicht sie 60 % weiter). Kernhitze
+  und Brennpunkt („innere Hälfte“) und Randglut rechnen am Radius der Walze (1,6-fach, mit Lawine 3,2-fach). Die
+  Fähigkeitsleiste zeigt weiter den Kreis-Radius.
+- Rollende Glut: eine Feuerpfütze je Wurf mit Treffern, in der Mitte des Halbkreises (halbe Reichweite vor der Figur),
+  Radius 50 % der Reichweite, 2 s, Takt 0,5 s mit 10 % des Treffers (= 20 % je Sekunde), Element des Zaubers, eigene
+  Farben (Rosa-Rot). Aus vielen Würfen wird eine Spur. Mit Verweilen liegen beide Böden (keine Verrechnung).
+- Lawine: Reichweite ×2 auf die Walze (also 3,2-fach des Kreises); Stufe 2 stößt jeden Getroffenen bis an den Rand der
+  Walze (mit Schubwelle gilt der weitere Stoß, Strudel zieht wie bisher dagegen). Mit Brandung prallen dann ganze
+  Gruppen: Leistung in Etappe 7 mit der Bildzeit messen.
+- Zwillingspuls: Der zweite (mit Dreiklang dritte) Puls kommt 0,25 s (0,5 s) nach dem Wurf um die Figur, wo sie dann
+  steht, als voller Kreis; gewürfelt beim Wurf (Blinkfeuer gilt für alle Pulse des Wurfs, wird aber nur einmal
+  verbraucht). Jeder Puls mit Treffern zählt für Taktgefühl (der große Puls kommt also öfter, mit je 60 %), Vielklang
+  multipliziert mit Taktgefühl. Dreiklang zählt Würfe mit Treffern (wie Taktgefühl). Instabil und Zauberecho kopieren
+  den ganzen Wurf samt seiner weiteren Pulse.
+- Glutstau zählt leere Pulse eines Wurfs, auch leere weitere Pulse des Zwillingspulses; der Dornenschlag zählt nicht und
+  verbraucht nichts. Der Zuschlag gilt für den nächsten Puls mit Treffern, danach beginnt die Zählung neu. Im Dungeon
+  selten (der Zauber pulst nur mit Gegnern im Radius), mit dem Zwillingspuls häufiger. Bitte prüfen, ob es sich lohnt.
+- Zähes Feuer: je Puls mit Treffern (auch weitere Pulse und Dornenschlag; nicht der Mittelschlag) 0,2 % des Lebens je
+  Gegner, höchstens 2 % je Puls. Mit dem Zwillingspuls also bis 4 % je Wurf. Nur am Hauptzauber (der gebundene Zauber
+  kennt das Leben der Figur nicht), Quelle wie die Heilung der Upgrades.
+- Standhaft zählt Gegner im Kreis-Radius des Pulses (ohne Walze, Taktgefühl), jedes Bild neu, nur am Hauptzauber;
+  multipliziert mit dem Faktor von Glaskern.
+- Letzter Schlag: unter 35 % Leben Abklingzeit ÷ 1,25 (25 % mehr Pulse je Sekunde). Mit dem Schlüsselknoten Am Abgrund
+  (Leben höchstens 35 %) gilt es, sobald ein Punkt Leben fehlt. Nur am Hauptzauber (der gebundene hat keine Abklingzeit).
+- Der Dornenschlag nimmt keine Form an: voller Kreis, kein weiterer Puls, kein Mittelschlag, keine Rollende Glut;
+  Schubwelle, Strudel und der Zug der Implosion wirken wie bei jedem Puls, ebenso Nachdruck und Zähes Feuer.
+- Schwarzes Loch: Festgehaltene laufen nicht, greifen aber an und lassen sich stoßen; auch Elite-Gegner. Festhalten
+  und Verlangsamung legt nur ein Treffer an einen überlebenden Gegner.
+- Gebundener Pulsschlag: Formen, weitere Pulse und Mittelschlag wirken (eigener Ring). Rollende Glut und Verweilen legen
+  dort keinen Boden, der wirkt (der gebundene Zauber lässt Böden wie bisher nicht laufen); Zähes Feuer, Standhaft,
+  Letzter Schlag und Dornenschlag nur am Hauptzauber.
+- Mehrere gleiche Effekte (Stufe 1 und 2 der Karten zählen beide): der größte Wert gilt.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Pulsschlag-Talente zählen
+nicht zur Spielerstärke).
+
+**Prüfpunkte im Spiel** (Stab mit Pulsschlag als Hauptzauber, Talente → Pulsschlag, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen, keine leeren Kreise mehr; Rang 7 „Meisterkarte“ ist mit der Freischaltung gewählt. Tooltips
+   nennen die Werte. Bilder je Talent und eigene Farben der Glyphe folgen in Etappe 7.
+2. Feuerwalze: Lauf auf eine Gruppe zu: Gegner vor dir werden weiter weg getroffen, hinter dir nicht. Die Optik zeigt
+   noch einen **vollen Ring** (größer), obwohl nur der Halbkreis trifft (Etappe 7). Mit Rollende Glut: rosa
+   Feuerflecken vor dir, die eine Spur bilden.
+3. Implosion: Gegner rücken zur Figur, kurz darauf ein kleiner Ring und Zahlen an den Gegnern ganz nah (Mittelschlag);
+   mit Schwerpunkt dort öfter gelbe Krit-Zahlen. Mit Schwarzes Loch (Karte im Level-up) bleiben sie kurz stehen.
+4. Zwillingspuls: zwei Ringe kurz nacheinander, jeder mit kleineren Zahlen; jeder vierte Wurf drei (Dreiklang). Mit
+   Vielklang wird jeder Ring größer.
+5. Nachdruck: getroffene Gegner langsamer. Zähes Feuer: Leben steigt in großen Gruppen sichtbar. Standhaft: in der
+   Gruppe weniger Schaden. Letzter Schlag: unter einem Drittel Leben pulst es merklich schneller.
+6. Level-ups: die Meisterkarte der gewählten Form erscheint als seltene Karte, nur mit dem Pulsschlag als Hauptzauber;
+   Esc → Dungeon-Regeln → Upgrades: Lawine, Schwarzes Loch, Vielklang mit „Nur mit den Talenten …“.
+7. Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11554 Tests, 11548 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
+`dungeon_spellcaster.gd` 637/1000, `pulse_start_spell.gd` 450/1000 (18 öffentliche Funktionen).
+
+**Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):**
+- Wartende Pulse laufen jetzt **vor** den neuen Würfen des Bildes (Haupt- und gebundener Zauber): Sonst lief ein eben
+  gelegter Puls schon im Bild des Wurfs ab, und bei einem langen Bild (Deckel `max_frame_delta_ms` 1000) käme der
+  Mittelschlag vor dem Zug. Zähes Feuer heilt nach den Würfen des Bildes.
+- Weg durch die Welt getestet (`test_dungeon_pulse_forms`, 4): zweiter Puls des Zwillingspulses am Hauptzauber erst nach
+  0,25 s, Zähes Feuer heilt die Figur, Standhaft im Schadensfaktor der Figur, Mittelschlag des gebundenen Pulsschlags.
+- Festgehaltene Elite-Gegner teleportieren nicht (wie eingefroren, `TeleportRuntime`); der Magier hält über
+  `super.move` mit. Andere Bewegungen außerhalb von `DungeonEnemy.move` gibt es nicht.
+- Von Claude Code entschieden: Weitere Pulse des Zwillingspulses und der Mittelschlag sind **volle Treffer** (nicht
+  `is_minor_tick` wie der Dornenschlag): Sie zählen für Krit-Auslöser, Widerhall, Meisterschaften und Kunstwerke.
+  Zwillingspuls und Implosion geben also mehr Gelegenheiten je Wurf. Bitte prüfen.
+- Für Etappe 7: Leistung von Lawine Stufe 2 mit Brandung (die Walze deckt gut das Fünffache der Kreisfläche, Etappe 5
+  maß 17 ms für 150 gestoßene Gegner) mit der Bildzeit messen; Optik der Walze (noch voller Ring) und des Zugs der
+  Implosion.
+
+### Etappe 7: Optik der Formen, Vorschau, Farben je Baum, Regeln-Fenster, Enzyklopädie, Ergebnis je Zauber (03.12.2026)
+
+**Fertig:**
+- **Optik der sechs Formen** (Dungeon, Haupt- und gebundener Zauber):
+  - Wanderfunke und Kettenreaktion: Jeder verzögerte Sprung wird erst gezeichnet, wenn er landet, vom vorigen
+    Einschlag zum Gegner, wo er *dann* steht (`ChainLateStrikes`, Kanal über `get_late_strikes()` und
+    `ChainLightningFx.show_late_strikes`); tote Ziele fallen weg. Explosionen am Ende des Wanderfunkens kommen mit dem
+    letzten Sprung. `SpellImpact.delay_ms` trägt die Verzögerung.
+  - Donnerkeil: mehrere Einschläge im Ziel (wie in Etappe 4 gebaut, unverändert).
+  - Gewitterwand: leuchtende Bahn (Halo-Band, zwei Kanten, gezackter Kernblitz, wächst in der ersten Viertelzeit zur
+    vollen Länge, verblasst über `ball_blast_ms`; `SpellImpact.wall_from/wall_width_px`).
+  - Feuerwalze: Halbkreis in Laufrichtung – Shader-Maske (`instance uniform vec2 facing`), halbe Brandspur und Glut,
+    Partikel nur nach vorn (`AreaPulse.facing`).
+  - Implosion: Welle läuft von außen zur Mitte, Glutstriche zeigen nach innen, keine Partikel nach außen
+    (`AreaPulse.runs_inward`, `PulseFx.show_pulse`).
+  - Zwillingspuls: zwei volle Ringe (wartende Pulse aus Etappe 6), Optik wie der Grundpuls.
+  - Mit „Blitzen verringern“ gelten die bestehenden Dämpfungen (Flash-Faktor auch für die Bahn der Gewitterwand).
+- **Vorschau im Talente-Screen** (`TalentFormPreview`, `TalentFormPreviewConfig` mit `validate()`,
+  `MasteryUiConfig.form_preview`): über der Beschreibung eines Form-Talents wirkt der echte Zauber mit diesem Talent
+  in einem `SubViewport` alle 1,8 s auf stille Übungsziele, mit seiner echten Optik, stumm (`StartSpellFx.is_muted`),
+  Bildzeit je Bild auf 50 ms gedeckelt; mit „Animationen reduzieren“ ein stehendes Bild 120 ms nach dem Wurf. Die
+  Feuerwalze pendelt dabei langsam hin und her (sie braucht eine Laufrichtung). Andere Talente: keine Vorschau. Die
+  Zeit der Optik gibt nur die Vorschau vor (`_fx.set_process(false)` erst nach dem Einhängen – vorher schaltet Godot
+  `_process` beim Eintreten wieder ein, die Optik lief dann doppelt so schnell und das stehende Bild verblasste;
+  in den Bildern gefunden, mit Test).
+- **Farben je Baum** (Regel 14): `MasteryGlyphLayout` hat eine Gruppe „Farben“ (gewählt, wählbar, Pfeil offen/aktiv),
+  `MasteryUiConfig.with_tree_colors` setzt sie für die Glyphe ein. Feuerball unverändert (Standardwerte = bisherige
+  Farben).
+- **Regeln-Fenster und Enzyklopädie:** Die Talente stehen weiter auf der Seite `TALENTS`, jetzt aus dem neuen
+  `TalentInfoBuilder` (aus dem `DungeonInfoBuilder` ausgelagert, der damit kleiner wird). Ein Zauber, dessen Rune
+  der Spieler nie hatte (`TalentSpellEntry.list_hidden_tree_ids`), zeigt nur „???-Talente“ und einen Satz; seine
+  Meisterkarten stehen auf der Seite der Upgrades als „??? – Meisterkarte eines unbekannten Zaubers“. Da die
+  Enzyklopädie dieselbe Quelle (`DungeonInfoSource`) nutzt, verdeckt sie gleich.
+- **Ergebnis je Zauber:** `MasteryRunReport.kills_by_tree/list_others`, `CombatRunReports.other_masteries`; der
+  Ergebnis-Bildschirm des Dungeons zeigt unter dem Fortschritt des Hauptzaubers je weiterem Zauber mit Kills eine
+  Zeile (Kills dieses Laufs, bei neuem Rang „Pulsschlag: neuer Rang 4 verfügbar!“ in der Akzentfarbe).
+- Pools der Optik größer: Kettenblitz `max_bolts` 12 → 24, Pulsschlag `max_waves` 4 → 8.
+- Tests: `test_mastery_run_report_spells`, `test_mastery_result_row` (+3), `test_dungeon_info_talents_hidden`,
+  `test_mastery_glyph_colors`, `test_chain_lightning_form_views`, `test_pulse_form_views`,
+  `test_chain_lightning_wall_fx`, `test_talent_form_preview` (7).
+
+**Bewusst anders als im PRD:**
+- Enzyklopädie: keine eigene Seite je Zauber, sondern die eine Seite `TALENTS` mit einem Abschnitt je Zauber (wie
+  im Regeln-Fenster). Grund: `InfoSection.Category` ist ein festes Enum; sieben Zauber-Seiten bräuchten sieben neue
+  Kategorien und Kapitel-Einträge, die mit Block B wieder wachsen. Ein Abschnitt je Zauber ist für den Spieler
+  gleich gut auffindbar.
+- „Eigene gezeichnete Zeichen je Talent“ (Abschnitt 8) sind **nicht** gemacht; die Talente nutzen weiter die
+  bisherigen Symbole. Grund: Zeit; 40 eigene Zeichen sind eine eigene Aufgabe (offen, siehe unten).
+- Die Vorschau zeigt den Zauber nicht „wie `steady_hand_view`“ als Zeichen, sondern als echte, verkleinerte Szene
+  mit der Kampf-Optik – der Spieler sieht genau, was er im Kampf bekommt.
+- Der Ergebnis-Bildschirm des Boss-Kampfs bleibt, wie er ist (Talente wirken dort nicht, Boss-Kills gehen an den
+  Feuerball).
+
+**Von Claude Code entschieden:**
+- Farben: Kettenblitz gelb (gewählt `(1, 0.84, 0.28)`) mit hellblauen wählbaren Talenten und Pfeilen
+  `(0.62, 0.84, 1)` (Gewitter), Pulsschlag rosenrot (gewählt `(1, 0.28, 0.46)`) – klar getrennt vom orangen Feuerball.
+- Wanderfunke wird beim Landen gezeichnet statt beim Wurf vorausgezeichnet (sonst zeigte der Blitz auf Stellen, an
+  denen der Gegner längst nicht mehr steht).
+- Implosion als nach innen laufende Welle statt eines eigenen Shaders; Zwillingspuls behält die Optik des Grundpulses
+  (zwei Ringe sind die Form).
+- Ein Zauber gilt als „bekannt“, sobald der Spieler seine Rune einmal hatte (wie die Leiste im Talente-Screen).
+- Vorschau-Werte: 272 × 150 px (passt in den Infokasten auch bei 130 % UI-Größe), Maßstab 0,5.
+
+**Simulationswerte:** keine geändert (nur Optik, Texte, Anzeige). Budget-Grenzen unberührt.
+
+**Bildzeit** (`benchmark_condition_render`, 150 Gegner, 600 Bilder, 1920×1080): Kettenblitz vorher 6,71 ms, nachher
+7,26 und 7,02 ms (zwei Läufe); Pulsschlag vorher 7,02 ms, nachher 7,40 und 7,36 ms. Der Zuwachs (bis +0,5 ms) liegt im
+Abgleich, weit unter 16,6 ms. Der Benchmark wirkt den Grundzauber, nicht die Formen; Lawine und Brandung nicht eigens
+gemessen.
+
+**Bilder** (selbst angesehen, Temp-Ordner `%TEMP%/theendboss_screenshots/`): Talente-Screen mit Farben je Baum und
+laufender Vorschau `e7_final_donnerkeil.png`, `e7_final_wanderfunke.png` (zwei einzeln gelandete Sprünge),
+`e7_final_feuerwalze.png` (Halbkreis), `e7_final_implosion.png`, `e7_final_zwillingspuls.png`, stehendes Bild mit
+„Animationen reduzieren“ `e7_still_gewitterwand.png` (Bahn); Ausschnitte der Vorschau je `crop_*.png`.
+Regeln-Seite (verdeckt/offen) und Ergebnis-Bildschirm nur über Tests geprüft, nicht als Bild.
+
+**Prüfpunkte im Spiel:**
+1. Talente-Screen, Kettenblitz → Rang 4 anklicken: Über der Beschreibung läuft die Vorschau (Wanderfunke springt
+   einzeln, Donnerkeil schlägt mehrmals ein, Gewitterwand zieht eine Bahn); kein Ton. Dasselbe beim Pulsschlag
+   (Feuerwalze als Halbkreis, Implosion nach innen, Zwillingspuls zwei Ringe).
+2. Einstellungen „Animationen reduzieren“: Die Vorschau steht still.
+3. Glyphen: Kettenblitz gelb/hellblau, Pulsschlag rosenrot, Feuerball wie bisher.
+4. Dungeon mit Kettenblitz + Wanderfunke gegen laufende Gegner: Die Sprünge treffen sichtbar dort, wo der Gegner
+   gerade steht. Gewitterwand: leuchtende Bahn. Pulsschlag + Feuerwalze beim Laufen: Halbkreis zeigt nach vorn.
+5. Regeln-Fenster (Esc) → Talente: Ein Zauber ohne je gefundene Rune zeigt „???-Talente“; seine Meisterkarten auf der
+   Upgrade-Seite als „??? – Meisterkarte …“. Enzyklopädie gleich.
+6. Lauf mit Feuerball als Hauptzauber und Kettenblitz/Pulsschlag im Stab: Am Ende stehen deren Kills, bei neuem Rang
+   „…: neuer Rang N verfügbar!“.
+
+**Akzeptanzkriterien Block A (PRD Abschnitt 11):**
+- [x] 1. Kills mit Kettenblitz und Pulsschlag schalten Ränge im eigenen Baum frei, Feuerball unverändert
+  (Etappe 1, Tests `test_mastery_*`).
+- [x] 2. Beide Bäume haben acht Ränge, drei sichtbar verschiedene Formen (diese Etappe: eigene Optik je Form) und je
+  Form Vertiefung und Meisterkarte (Etappen 4 und 6).
+- [x] 3. Je Rang genau eine Option, Umskillen kostet Gold (Etappe 1, `MasteryCalc`).
+- [x] 4. Der Talente-Screen zeigt je besessenem Zauber einen Baum mit eigener Akzentfarbe (Etappe 2 + Farben je Baum
+  hier).
+- [x] 5. Gemessene Stärke der Referenzfiguren unverändert (Power-Faktoren 1); der Budget-Test ist so grün wie vor
+  Block A – rot sind nur die zwei bekannten Stab-Tests aus `test_reference_builds.gd` (Stab-Schaden, vor diesem PRD).
+
+**Offen / Risiken für die nächsten Etappen:**
+- Eigene Zeichen je Talent (40 + 2 Wurzeln) fehlen noch.
+- `dungeon_world.gd`/`boss_arena.gd` unverändert; `dungeon_info_builder.gd` 901 Zeilen (vorher größer).
+- Block B (Etappe 13) kann `TalentFormPreview` übernehmen, braucht aber je Zauber einen Zweig in `_build` und
+  `_find_ability`.
+
+### Etappe 8: Version 2 – Block B ausgeschrieben, Dopplungs-Prüfung, Etappen 9 bis 13 (05.12.2026)
+
+**Stand:** reine Dokument-Etappe, kein Code. `docs/PRD_Talentbaeume_Zauber.md` ist auf **Version 2** gehoben und als
+**„vorläufig freigegeben durch Claude Code im Auftrag, Daniels Prüfung steht aus“** markiert (Daniel hat die
+Spielentscheidungen für die Nacht übertragen).
+
+**Fertig:**
+- Abschnitt 7 schreibt die vier Bäume aus: Frostlanze (Wege Kälte, Scherben, Wucht), Glutstrahl (Hitze, Schwenk,
+  Standfest), Glutgeister (Meute, Opfer, Wächter), Runenmine (Sprengkraft, Minenfeld, Köder). Je Baum 20 Talente mit ID,
+  Form, Voraussetzung, Startwerten und der Angabe, ob sie am gebundenen Zweitzauber wirken; Schwellen wie Block A
+  (200 bis 15.000 Kills); je Form eine Meisterkarte mit zwei Stufen und eine neue Geltung (`Scope` 12 bis 15).
+  Je Baum ein Abschnitt „Zusammenspiel“ mit den PRD-5-Runen, Runenwörtern, Berufungen (Frostweber, Seelenrufer,
+  Runenmeister, Pyromant, Sturmrufer), Herdenführer und dem Zweitzauber.
+- 7.0 gemeinsame Regeln: Rang 1 als Werte-Rang, IDs, eine Talent-Sammlung und eine Text-Resource je Baum, „nur Haupt“
+  für Talente mit Abklingzeit, Leben, Blink, Stand oder Bewegung der Figur, „Nebentakt“ = `is_minor_tick` (neben dem Takt des Glutstrahls), Obergrenzen,
+  Wechsel-Runen, Glyphen-Farben je Baum (Vorschlag).
+- Mechaniken, die vor der Umsetzung am Code zu prüfen sind, tragen „(*)“ (Kälte ohne Schaden, Festhalten ohne
+  Dungeon-Bosse, Laufziel der Lockrune, Erbe für Irrlicht-Kugeln, Beute für Sammelgeister). 7.5 ist an Namen und Texten
+  der Configs geprüft, nicht am Code.
+- 7.5 Dopplungs-Prüfung gegen Runen, Runenwörter, Verderbnis-Boni, Kunstwerke, Karten (`label`), Schlüsselknoten,
+  Meisterschaften, Berufungen, Stabeigenschaften, Relikte, Feuerball- und Block-A-Talente.
+- Namen per Skript gegen alle `display_name`, `notable_name`, `label`, `name`, `title` und `term` der Configs geprüft (88 neue Namen, keine
+  Gleichheit, keine Überschneidung außer nie verdeckten Elementen, Tags und Begriffen und „Schwarm“/„Quell“, siehe Risiken;
+  dabei „Kühlung“ in „Kühler Kopf“ umbenannt, weil es in „Unterkühlung“ steckt). Je Baum per
+  Skript gezählt: 2/3/3/3/3/3/1/2 Optionen.
+- Abschnitt 10: Etappen 9 bis 12 (je Zauber ein Baum, je in zwei Teilen: Ränge 1–3, dann 4–8 mit Karten) und 13 (Optik,
+  Vorschau, Farben, Regeln-Fenster/Enzyklopädie) mit Klassen, Dateien, Grenzen und Prüfschritten. Abschnitte 0, 3,
+  11 (neues Kriterium 7), 12 (A4 erledigt), 13 (Prüfliste für Daniel) angepasst; Abschnitt 5 hat einen Hinweis, dass
+  die Block-A-Tabellen der Text von Version 1 sind und NOTES gilt.
+
+**Bewusst anders als im PRD (Version 1):**
+- **Fünf Formen geschärft**, weil sie Runen aus PRD 5 doppelten (Abschnitt 0 verbietet das): Eisspeer-Fächer läuft im
+  Ziel zusammen statt auseinander (Mehrfachprojektile), Frostkern platzt in Kälte ohne Schaden (Glutbersten,
+  Wintergrab), Prisma heizt je Nebenstrahl auf (Streulicht heizt nicht), Schweißbrenner ist ein Kegel (Bündelung macht
+  nur schneller), Schwarm wächst mit Kills auf Zeit (Rudel, Geisterschar geben fest mehr Geister).
+- **„Schwarm“ heißt „Geisterschwarm“:** „Schwarm“ ist schon ein Dungeon-Modifikator (`modifiers/swarm.tres`).
+- **Leuchtfeuer** trifft je Runde einmal mit 5 Takten statt mit Dauer-Takten: Ein kreisender Strahl streift jeden
+  Gegner nur etwa eine Zehntelsekunde, mit gewöhnlichen Takten käme kaum Schaden an.
+- Zwei Talente beim Schreiben verworfen: „Fluchtspeer“ (Lanze beim Blink) und „Fluchtmine“ (Mine am Blink-Startpunkt)
+  täten, was der Blink-Auslöser mit gebundenem Zauber schon tut; ersetzt durch Eisgeburt und Letzte Reserve. Vier reine
+  Zahlen-Talente des Entwurfs (Scherben 90 %, Umkreis des Zersplitterns +50 %, Wand länger, Kegel breiter) ersetzt durch
+  Glaseis, Frostsaat, Bruchkante und Vorgewärmt (Vorgabe: keine Talente, die nur Zahlen sind).
+- Neuer Begriff **Nebentakt** (`is_minor_tick`) neben dem Takt des Glutstrahls; je Quelle steht, ob er kritisch sein
+  kann und einen Zustand auflegt. Die Eiswand legt als einzige Fläche Kälte auf (Feuerpfützen legen keinen Brand).
+- **Kälte ohne Schaden** (Reifbahn, Frostkern, Frostkaskade) trägt Frost statt NONE (Ausnahme zur Entscheidung „0 Schaden
+  ist NONE“); die Kälte-Formel ist dafür noch nicht gelesen ((*), Etappe 9 prüft zuerst).
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Rang 1 behält je Baum ein „+10 % Schaden“ (wie Glutkraft, Hochspannung, Glutdruck); alle anderen Talente ändern
+  Verhalten. Glutkrallen (+10 %) steht damit neben Seelenband (+10 % Begleiter), wie Hochspannung neben Aufgeladen.
+- Frostlanze: Wucht-Weg über das erste Ziel (Eisnagel hält 0,8 s, Nachsetzen gibt die halbe Abklingzeit bei schnellem
+  Tod); Kälte-Talente tun mit Blitzwechsel nichts (Hinweis im Talente-Screen); Dampfstoß löscht Brand in einem Schlag
+  (+50 %, zählt für die Frostlanze); Gletscher hält auch Elite fest, Dungeon-Bosse nie.
+- Glutstrahl: Überhitzen bis +150 %, Plasmaflamme bis +200 % (+250 % mit Überhitzen); Kühler Kopf halbiert die
+  Verlangsamung (Antwort auf „20 % langsamer“ aus PRD 5); Spektrum gibt den Nebenstrahlen die beiden fehlenden
+  Elemente.
+- Glutgeister: Koloss rechnet den Schaden aller Geister (Rudel macht ihn stärker statt zahlreicher); Irrlichter
+  schießen mit +25 % Umkreis; Sammelgeister sammeln EP und Gold am Ort der Geister; Feuertaufe 200 % für den ersten
+  Stoß jedes neuen Geists.
+- Runenmine: Drei Antworten auf „Fernkämpfer laufen nicht auf Minen“ (Minenwurf, Lockrune, Fernzünder), je eine in
+  einem Weg; Lockrune ist ein Laufziel, kein Zug (Strudel gewinnt); Dungeon-Bosse folgen ihr nicht.
+- Unter-35-%-Talente (Notfrost, Letztes Geleit, Letzte Reserve) nutzen dieselbe Schwelle wie Letzter Schlag; mit „Am
+  Abgrund“ gelten sie immer (gewollt, beim Balancing beachten).
+- „Im Stand“ heißt wie bei der Ruhigen Hand „seit 0,5 s nicht bewegt“ (Verankert, Festbrennen, Eingegraben).
+- Glyphen-Farben (Vorschlag, Etappe 13 mit `ui-ux-pro-max`): Frostlanze Eisweiß/Eisblau, Glutstrahl Weißglut/Orangerot,
+  Glutgeister Geisterorange/Nebelviolett, Runenmine Bernsteinrot/Patina – jeweils mit einer zweiten Farbe weg vom
+  Orange des Feuerballs.
+
+**Simulationswerte:** keine geändert (kein Code; neue Talente zählen später mit Power-Faktoren 1 nicht zur Stärke).
+
+**Prüfpunkte im Spiel:** keine – im Spiel ist nichts sichtbar. Zu prüfen ist das Dokument: `docs/PRD_Talentbaeume_Zauber.md`,
+Abschnitt 7 (Tabellen 7.1 bis 7.4, Dopplungen 7.5) und Abschnitt 13 (Prüfliste). Die Zauber kann Daniel vorab über
+die Dev-Leiste „Start-Zauber wechseln“ anspielen, um die Richtung der Wege zu beurteilen.
+
+**Gesamtlauf:** kein `tools/check.ps1` (nur Dokumente geändert, kein Skript, keine `.tres`).
+
+**Risiken für die nächsten Etappen:**
+- Gdlint-Grenzen: `FireballFlight` (die Lanze fliegt mit ihm) und `PlayerVitals` stehen an der Grenze von 20 öffentlichen
+  Funktionen und bekommen keine neue; Frostlanzen-Formen und Eiswand als eigene Klassen. `DungeonSpellcaster` 639 Zeilen,
+  `UpgradeStrengthTexts` 958 (je Baum eine eigene Text-Resource), `dungeon_world.gd` 956 – Sammelgeister braucht die
+  EP-/Gold-Kugeln über eine Hilfsklasse.
+- Lockrune und Gletscher/Eiskerker greifen in die Bewegung der Gegner (`DungeonEnemy.move`, wie das Festhalten).
+- Viele Treffer: Schweißbrenner (bis 8 je Takt), Geisterschwarm (bis 12 Geister), Lichterbrut, Kernsplitter – Grenzen
+  stehen im PRD; Bildzeit in Etappe 13 mit den Formen messen.
+- Enzyklopädie: „Schwarm“ (Modifikator) steckt in Geisterschwarm, „Quell“ (Knoten des Passivbaums) in Wärmequelle;
+  in Etappe 13 gegen `kept_names` prüfen.
+- Die Tests „Zauber ohne Baum“ laufen auf der Runenmine; ab Etappe 12 hat jeder Zauber einen Baum (Test-Pool nötig).
+- Die Werte sind Startwerte ohne Spieltest der vier Zauber; Stärke ungemessen (zählen nicht zum Budget).
+
+### Etappe 9: Frostlanze Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätzen; Teil 2: Ränge 4–8 und Karten).
+
+**Fertig:**
+- Baum `frost_lance_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000
+  Kills), Startwerte aus PRD 7.1, Power-Faktoren 1, im `MasteryPoolConfig` nach dem Pulsschlag; Glyphe
+  `frost_lance_glyph_layout.tres` in Eisweiß/Eisblau auf Nachtblau (Regel 14), ohne leere Plätze.
+- Rang 1–3 (Teil 1): Eisdorn, Klirrkälte; Reifbahn, Glaseis, Eisnagel; Schockfrost, Splitterkette, Nachsetzen.
+  `FrostLanceTalents` am Tally und an `EffectiveAbilityStats`; jede Lanze trägt eine `FrostLanceMark` an Geschoss
+  und Treffern (`AbilityHit.lance`), `FrostLanceShots` (aus `DungeonFireballShots` herausgelöst) und
+  `FrostLanceHitRules` (aus dem `DungeonHitApplier`) werten sie aus. Kälte ohne Schaden über
+  `AbilityHit.cold_only_amount` (eigener Weg im Applier), Einfrieren ohne Kälte über `EnemyChill.freeze_now`,
+  `freeze_count` erkennt ein neues Einfrieren, Eisnagel über `EnemyTalentMarks.nail` (mit Sperre), Nachsetzen über
+  `FrostLanceFollowUp` im `FrostLanceStartSpell`.
+- Rang 4–8 (Teil 2): Formen Eisspeer-Fächer (`FrostLanceForms.fan_plans` im `adapt` des Start-Zaubers), Gletscher
+  und Frostkern; Sternfächer, Bruchkante, Kernsplitter; Ewiges Eis (`EnemyChill.immunity_override_ms`), Dampfstoß,
+  Frostsaat; Meisterkarte; Eisgeburt, Notfrost. Wände, Ringe, Kristalle, Frostkaskaden und Lanzen der Eisgeburt liegen
+  in `FrostLanceGround` (Feld neben `EmberPuddleField`, öffentliche Variable `DungeonFireballShots.lance_ground`);
+  der Wurf mit seinen Grenzen ist `FrostLanceMark.Cast`. `TargetCandidate.is_frozen`, `AbilityHit.is_core_cold`
+  und `freezes_now` sind neu.
+- Meisterkarten Polarwind, Eiskerker, Frostkaskade in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `lance_meisterkarte`), Geltung `AbilityUpgradeOption.Scope.FROST_LANCE` (12, am Ende).
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`, Frost-Talente mit
+  `get_required_element` → Talente-Screen „Wirkt nicht mit …“). Texte in `FrostLanceTalentTexts` (Ränge 1–3) und
+  `FrostLanceFormTexts` an `FrostLanceTalentTexts.forms` (Grenze von 20 öffentlichen Funktionen).
+- Regeln-Fenster und Enzyklopädie: fünfter Abschnitt „Frostlanze-Talente“ kommt aus dem `TalentInfoBuilder`, die
+  Karten stehen von selbst bei den Upgrades; verdeckt ohne Rune wie die anderen Bäume.
+- Tests: `test_frost_lance_talents` (14), `test_frost_lance_forms` (18: je Form, Grenzen Fächer 15/25, Wände 3,
+  Kernsplitter 6, Kaskade 4, Eisgeburt 2/s, Frostsaat 3, Blitzwechsel), `test_frost_lance_tree` (13),
+  `test_frost_lance_master_cards` (5), gebundene Lanze in `test_dungeon_spell_trees` (+2: Klirrkälte ohne
+  Nachsetzen; Form ohne Notfrost), `test_dungeon_info_talents*` (fünf Abschnitte), `test_ability_upgrade_option`
+  (Geltung 12), Kartenlisten in `test_dungeon_abilities_config` und `test_upgrade_strength_texts`, `HIT_SOURCES`
+  (`frost_lance_ground.gd`, `frost_lance_hit_rules.gd`). Teil 1 rot vorher (fehlende Klassen); in Teil 2 entstanden
+  die Tests neben der Logik und liefen beim ersten Lauf grün, rot war nur das Festhalten nach einem langen Bild
+  (Nachtrag, siehe unten). Geprüft ist Teil 2 an `DungeonFireballShots` und `DungeonHitApplier`; einen Test durch die
+  Welt gibt es nur für die gebundene Lanze.
+
+**Bewusst anders als im PRD:**
+- Eisspeer-Fächer fliegt nicht „im Bogen“: Die Lanzen fliegen nacheinander (0,1 s) auf derselben Bahn und treffen so
+  dasselbe Ziel; der Bogen ist Optik für Etappe 13.
+- Zeitzünder mit Form: Die steckende Lanze wirkt beim Explodieren ohne Form (keine Wand am Ort, kein Frostkern mit der
+  Explosion). Grund: Die Ladung kennt die Form nicht; ein eigener Weg hätte `DungeonFireballShots` vergrößert. Offen.
+- „Dungeon-Bosse nie“ (Eisnagel, Gletscher): Der Dungeon hat keine Bosse (`EnemyDef` kennt keine), also keine Ausnahme.
+- Geteilte Teile (Querschläger, Splitter des Feuerballs) tragen keine Lanzen-Talente (`split_on_bounce` kopiert die
+  Marke nicht).
+- Frostweber, Eispanzer: Er füllt sich, wenn ein Treffer mit Schaden sein Ziel einfriert (`on_landed`). Notfrost tut
+  das (es friert am Lanzentreffer ein); Schockfrost (Mitgefrorene), Frostkern und Frostkaskade (Kälte ohne Schaden) und
+  die Kristalle der Frostsaat füllen ihn **nicht** (PRD: sie sollen). Grund: Der Weg ohne Schaden läuft nicht durch die
+  Regeln der Figur; anbinden in einer späteren Etappe.
+- Bruchkante: Die Festgehaltenen sind nicht eingefroren; ihr Zersplittern ist kein Auftauen und löst daher keinen
+  Scherbenregen aus (PRD: soll). Die Scherben selbst, Splitterkette und Frostsaat wirken.
+
+**Von Claude Code entschieden:**
+- Kälte ohne Schaden (Reifbahn, Frostkern, Frostkaskade) rechnet vom Schaden des Lanzentreffers vor den Faktoren des
+  Gegners, danach Versengen und Elementfaktor, ohne Krit und Zuschläge; Frost, `is_minor_tick`, kein Lebensraub.
+- Reifbahn zählt nur Gegner seitlich der schon geflogenen Strecke (wer vor der Lanze steht, noch nicht), einmal je Lanze.
+- Glaseis nur an vollen Treffern ohne Lanzen-Marke und nur für dieselbe Einfrierung (`freeze_count`); Mitgefrorene des
+  Schockfrosts zählen als von der Lanze eingefroren. Glaseis-Scherben gehören der Frostlanze und teilen das Budget der
+  Splitterkette der einfrierenden Lanze. Eisnagel ist kein Frost-Talent (wirkt auch mit Blitzwechsel).
+- Nachsetzen kürzt die halbe **restliche** Abklingzeit, einmal je Wurf, nur am Hauptzauber; Zeitzünder-Explosionen
+  setzen kein erstes Ziel.
+- Fächer: 45 % je Lanze (ein Fächer 135 %), kein Durchschlag auch mit Durchbohren; mit Mehrfachprojektilen/Feuerring
+  je Geschoss ein Fächer, die Obergrenze schneidet hinten ab. Jede Lanze hat ihr eigenes erstes Ziel (Eisnagel mit
+  Sperre, Notfrost). Zwillingsfeuer und Relikte schießen ebenfalls Fächer, aber ohne Polarwind-Verbund.
+- Gletscher: Mit der Form endet die Lanze an ihrer Reichweite (750; sonst fliegt sie bis zum Rand der Welt), am letzten
+  Durchschlag oder am Rand. Festhalten über `EnemyTalentMarks.hold_remaining_ms` (laufen nicht, greifen an, Elite auch)
+  bis die Wand schmilzt, jedes Bild neu für alle, deren Kreis sie berührt (die Horde lässt das Festhalten vor den
+  Treffern des Bildes ablaufen; ein kürzeres Halten ließ sie nach einem langen Bild einen Schritt gehen). Wer
+  weggestoßen wird, bleibt bis zum Schmelzen stehen. Der erste Nebentakt kommt im ersten Bild, dann alle 0,5 s; 15 % des
+  gewürfelten Lanzentreffers (ein Krit der Lanze steckt also drin, der Takt würfelt keinen), Element der Lanze.
+- Eiskerker: Ring um das Ende der Bahn (beim letzten Durchschlag das Ziel), hält jeden im Ring oder am Rand.
+- Bruchkante: Anteil des Zersplitterns der Config (60 %) vom Lanzentreffer, Scherben im Umkreis 120.
+- Frostkern: nur am ersten Treffer, nur als Frost. Kernsplitter nur an Gegnern, die **vor** der Kälte schon eingefroren
+  waren (Schaden = Treffer am Ziel × 60 %); Frostkaskade-Kerne zählen auch als Frostkern (Kernsplitter, weitere
+  Kaskaden), beides innerhalb der Grenzen je Wurf.
+- Ewiges Eis gilt für jede Einfrierung durch die Lanze (auch Schockfrost, Notfrost, Kristall); friert eine andere Quelle
+  ihn ein, gilt wieder der Schutz der Regeln.
+- Dampfstoß nur an vollen Treffern der Lanze (nicht Scherben, Takte, Kälte ohne Schaden), als Brand-Takt mit Element
+  Frost, Lebensraub-Anteil des Brandes.
+- Frostsaat: Umkreis des Kristalls 16 (PRD nennt keinen); jedes Zersplittern mit Marke der Lanze legt einen (auch Glaseis,
+  Splitterkette, Kernsplitter, Bruchkante); der Zersplitterte selbst und Eingefrorene lösen ihn nicht aus.
+- Eisgeburt: erkannt an den Toten, die die Horde meldet (`EnemyDeath.enemy_id`, `FrostLanceGround.note_deaths`; ein
+  fliehender Schatz-Goblin zählt nicht, Nachtrag vom 05.12.), wenn er im letzten Bild eingefroren war. Lanze mit 50 %
+  von `damage_per_hit` des letzten Wurfs, eigener Krit-Wurf, ohne Form, ohne Projektil-Runen, Durchschlag der Config,
+  ohne Reichweitengrenze zum nächsten Gegner; ihre Kills zählen für die Frostlanze.
+- Notfrost: die Schwelle gilt beim Wurf; Elite halb so lang über die Regeln der Zustände.
+- Polarwind: Drehrate 720 °/s (PRD nennt keine); die übrigen Lanzen suchen nur Gegner vor sich, das zersplitterte Ziel
+  gilt für sie als getroffen (kein „Fehlschuss“, keine Meisterschaft „Volltreffer“).
+- Stufe 1 und 2 der Karten zählen beide; der größere Wert gilt.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Frostlanzen-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Frostlanze als Hauptzauber, Talente → Frostlanze, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Eisweiß/Eisblau, keine leeren Kreise; Rang 7 „Meisterkarte“ ist mit der Freischaltung
+   gewählt. Tooltips nennen die Werte; mit Blitzwechsel zeigen die Frost-Talente „Wirkt nicht mit …“.
+2. Klirrkälte/Reifbahn: Gegner frieren schneller ein, auch neben der Bahn. Glaseis: von der Lanze Eingefrorene
+   zersplittern an Karten-Treffern. Eisnagel: das erste Ziel bleibt kurz stehen. Schockfrost: Gruppen frieren mit ein.
+3. Eisspeer-Fächer: drei Lanzen kurz nacheinander auf dasselbe Ziel; die zweite zersplittert es oft.
+4. Gletscher und Eiskerker: Gegner bleiben am Ende der Bahn stehen und nehmen Takte – **die Wand und der Ring sind noch
+   unsichtbar** (Optik in Etappe 13), ebenso die Kristalle der Frostsaat. Die Lanze fliegt mit Gletscher nur 750 weit.
+5. Frostkern: um das Ziel werden Gegner blau (Kälte), ohne Zahlen. Kernsplitter/Frostkaskade: Ketten aus Splittern.
+6. Dampfstoß: mit einem brennenden Gegner (Feuer-Karte) eine große Brandzahl, das Feuer erlischt.
+7. Eisgeburt: aus sterbenden Eingefrorenen fliegen Lanzen. Notfrost: unter einem Drittel Leben friert jede Lanze ein.
+8. Level-ups: die Meisterkarte der Form (Polarwind, Eiskerker, Frostkaskade) nur mit der Frostlanze als Hauptzauber.
+9. Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11652 Tests, 11646 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
+`dungeon_fireball_shots.gd` 486 → 506 Zeilen (nur Aufrufe der Hilfsklassen), `FireballFlight` und `PlayerVitals` ohne
+neue Funktion, kein neues Spielstand-Feld.
+
+**Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):** Die Wand hält bis zu ihrem Schmelzen
+statt zwei Bilder (Test: Festhalten übersteht ein dreifach langes Bild). Der gebundene Zauber lässt seine Geschosse
+jedes Bild laufen (`DungeonBoundCaster.advance`), seine Wände, Kristalle und Eisgeburt wirken also auch.
+
+### Etappe 10: Glutstrahl Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätzen; Teil 2: Ränge 4–8 und Karten).
+
+**Fertig:**
+- Baum `ember_beam_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000
+  Kills), Startwerte aus PRD 7.2, Power-Faktoren 1, im `MasteryPoolConfig` nach der Frostlanze; Glyphe
+  `ember_beam_glyph_layout.tres` in Weißglut/Orangerot auf dunkler Glut (Regel 14), ohne leere Plätze.
+- Rang 1–3 (Teil 1): Glutfaden, Fernglut; Überhitzen, Übersprung, Verankert; Glutausbruch, Streifglut, Festbrennen.
+  `EmberBeamTalents` am Tally und an `EffectiveAbilityStats` (auch in `with_damage_factor`). Die Hitze des
+  `EmberBeamChannel` zählt jetzt Stufen mit Grenzen für die Talente (`max_heat_percent`, `overheat_percent`,
+  `overheat_rate`, `switch_keep_share`, `is_heat_full`, `add_heat_step`, `fill_heat`); ohne Talent wie vorher, der
+  Boss-Kampf ist unverändert. Geometrie in `EmberBeamForms` (Linie, Umkreis, Kegel, kreisender Strahl).
+- Rang 4–8 (Teil 2): Formen Prisma, Schweißbrenner, Leuchtfeuer (`EmberBeamBeacon`); Brechung, Vorgewärmt, Gegenlicht;
+  Hitzeschild, Kühler Kopf, Funkenhitze; Meisterkarte; Funkenschritt, Wärmequelle. Talente der Figur wirken nur am
+  Hauptzauber (`EmberBeamStartSpell.is_main`, setzt der `DungeonSpellcaster`). Hitzeschild geht in den Schadensfaktor
+  der Figur (`_get_guard_factor`), die Wärmequelle heilt über den `DungeonSpellcaster` (`take_heal_percent`).
+- Meisterkarten Spektrum, Plasmaflamme, Feuermühle in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `beam_meisterkarte`), Geltung `AbilityUpgradeOption.Scope.EMBER_BEAM` (13, am Ende).
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`). Texte in `EmberBeamTalentTexts` (Ränge 1–3) und
+  `EmberBeamFormTexts` an `EmberBeamTalentTexts.forms`; `upgrade_strength_texts.gd` 962 → 966 Zeilen.
+- Der gebundene Strahl bekommt alle Gegner (Prisma, Brenner, Streifglut, Glutausbruch und Leuchtfeuer brauchen sie) und
+  hält sein Ziel über `EmberBeamStartSpell.focus_id` (vorher: Liste nur mit dem Ziel); das Verhalten ohne Talente ist
+  dasselbe.
+- Regeln-Fenster und Enzyklopädie: sechster Abschnitt „Glutstrahl-Talente“ aus dem `TalentInfoBuilder`, die Karten stehen
+  von selbst bei den Upgrades; verdeckt ohne Rune wie die anderen Bäume.
+- Tests: `test_ember_beam_talents` (8), `test_ember_beam_forms` (13: Prisma mit eigener Hitze, Grenzen 4/5 mit
+  Streulicht, Spektrum, Kegel und Grenze 8, Vorgewärmt, Plasmaflamme, Leuchtfeuer einmal je Runde, Gegenlicht,
+  Feuermühle, Hitzeschild, Kühler Kopf, Funkenhitze 2/s, Funkenschritt, Wärmequelle), `test_ember_beam_tree` (13),
+  `test_ember_beam_master_cards` (5), `test_dungeon_ember_beam_forms` (2, durch Spellcaster und gebundenen Caster),
+  `test_dungeon_spell_trees` (+2: gebundener Strahl mit Glutfaden ohne Verankert; Fernglut durch die Welt),
+  `test_dungeon_info_talents*` (sechs Abschnitte), `test_ability_upgrade_option` (Geltung 13), Kartenlisten. Rot vorher
+  waren `test_ember_beam_talents` und `test_ember_beam_forms` (fehlende Klassen) und `test_dungeon_ember_beam_forms`
+  (Ränge 4–8 fehlten in der `.tres`); die Config-Tests (Baum, Karten, Regeln-Seite) entstanden nach den `.tres` und
+  liefen beim ersten Lauf grün.
+
+**Bewusst anders als im PRD:**
+- Der Hinweis im Talente-Screen „mit Leuchtfeuer kürzt Bündelung nur die Reichweite“ fehlt noch (Etappe 13, mit der
+  Vorschau der Formen). Bündelung wirkt mit Leuchtfeuer wie beschrieben (nur Reichweite).
+- Kegel und Leuchtfeuer haben keine eigene Optik: Die Anzeige zieht je Gegner im Kegel bzw. je kreisendem Strahl eine
+  Linie wie bisher (Shader und Partikel in Etappe 13).
+- Mit Leuchtfeuer wirken die Talente, die ein Ziel oder Hitze brauchen, nicht (Überhitzen, Übersprung, Verankert,
+  Glutausbruch, Streifglut, Festbrennen, Hitzeschild, Funkenhitze, Funkenschritt); der Talente-Screen sagt das nicht.
+  Folge aus dem PRD: Mit Leuchtfeuer hat Rang 6 keine wirksame Wahl (Hitzeschild und Funkenhitze brauchen Hitze,
+  Kühler Kopf ist ohne Verlangsamung leer), in Rang 8 wirkt nur die Wärmequelle. Vorschlag für Daniel: Verankert
+  verkürzt mit Leuchtfeuer die Runde, Hitzeschild/Funkenhitze bekommen eine Leuchtfeuer-Fassung.
+- Schweißbrenner mit Streulicht: Die Nebenstrahlen der Rune nehmen die Gegner am Ziel, die fast immer auch im Kegel
+  stehen; sie nehmen dann einen Nebentakt der Rune und einen des Kegels (Dopplung mit der Rune, nicht abgefangen).
+
+**Von Claude Code entschieden:**
+- „Volle Hitze“ (Glutausbruch, Hitzeschild, Wärmequelle) heißt +100 % der Config, auch mit Überhitzen und Plasmaflamme.
+  Funkenschritt füllt bis dorthin; mehr bleibt.
+- Überhitzen: über der vollen Hitze eine Stufe je 1 s (Tempo × 500/1000, mit Bündelung und Brenner multipliziert).
+  Übersprung halbiert die Stufen (gedeckelt, also halbe Hitze). Vorgewärmt behält 100 % und wählt beim Wechsel zuerst
+  den nächsten Gegner aus dem Kegel des letzten Bilds.
+- Stand (Verankert, Festbrennen): die Figur stand im letzten Bild an derselben Stelle, seit 0,5 s. Festbrennen setzt
+  an jedem Takt im Stand 40 % für 300 ms (`AbilityHit.slow_percent`, die stärkere Verlangsamung gilt).
+- Glutausbruch: Umkreis 90 plus Radius des Gegners, das Ziel mit, Schaden = Takt mit Hitze × 5, eigener Krit-Wurf, voller
+  Treffer, einmal je Ziel und Lauf.
+- Streifglut: Gegner, deren Kreis die 24 px breite Linie berührt (ohne Ziel), die nächsten zuerst, höchstens 6; Takt
+  ohne Hitze × 30 %, Nebentakt ohne Krit; wirkt auch mit Prisma und Brenner.
+- Prisma: Die Nebenstrahlen des Prismas nehmen die nächsten Gegner am Ziel, danach die der Rune Streulicht (ohne
+  Hitze, eigener Anteil). Hitze je Nebenziel bis +100 % (kein Überhitzen, keine Plasmaflamme); ein neues Nebenziel
+  beginnt bei 0. Spektrum färbt nur die Nebenstrahlen des Prismas (Reihenfolge: die beiden fremden Elemente, dann das
+  eigene), Stufe 2 hebt sie auf 50 %.
+- Schweißbrenner: Kegel nach dem Winkel zum Ziel plus dem halben Winkel des Gegnerkreises, in Reichweite plus Radius,
+  die nächsten zuerst, höchstens 7 neben dem Ziel. Bündelung und Fernglut gelten auch für ihn.
+- Leuchtfeuer: Ein Strahl trifft denselben Gegner frühestens nach ¾ Runde wieder (`EmberBeamBeacon.LOCKOUT_SHARE`, kein
+  Spielwert). Die Runde wird mit `cooldown_ms / base_cooldown_ms` kürzer, Feuermühle Stufe 2 nimmt die kürzere. Er
+  brennt, solange ein Gegnermittelpunkt in Reichweite ist; Würfe (jede volle Sekunde) laufen weiter (Aderlass,
+  Auslöser), jeder Treffer ist voll. Feuermühle stößt quer zum Strahl in Drehrichtung.
+- Funkenhitze: nach einer Stufe 500 ms Sperre (2 je Sekunde). Wärmequelle zählt ab dem zweiten Bild auf demselben Ziel;
+  mit Leuchtfeuer jede Sekunde, in der mindestens ein Treffer fiel.
+- Stufe 1 und 2 der Karten zählen beide; der größere Wert gilt (wie bei der Frostlanze).
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Glutstrahl-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Glutstrahl als Hauptzauber, Talente → Glutstrahl, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Weißglut/Orangerot, keine leeren Kreise; Rang 7 „Meisterkarte“ ist mit der Freischaltung
+   gewählt; Tooltips nennen die Werte.
+2. Fernglut: der Strahl greift weiter. Überhitzen: die Zahlen steigen nach voller Hitze langsam weiter. Übersprung: nach
+   einem Kill beginnt der nächste Gegner nicht kalt. Verankert/Festbrennen: still stehen → schnellere Zahlen, das Ziel
+   wird langsam.
+3. Glutausbruch: bei voller Hitze einmal eine große Zahl um das Ziel. Streifglut: kleine Zahlen an Gegnern zwischen dir
+   und dem Ziel.
+4. Prisma: zwei (Brechung drei) weitere Strahlen, deren Zahlen eigenständig steigen; Spektrum färbt deren Zustände
+   (Kälte, Schock).
+5. Schweißbrenner: kurze Reichweite, Gegner im Kegel nehmen Zahlen wie das Ziel; die Hitze steigt doppelt so schnell;
+   Plasmaflamme bis +200 %.
+6. Leuchtfeuer: Strahlen kreisen um die Figur, die Figur ist nicht langsamer; Gegenlicht zwei Strahlen; Feuermühle
+   schiebt Gegner im Kreis. **Optik ist nur die bisherige Linie.**
+7. Hitzeschild (weniger Schaden bei voller Hitze), Kühler Kopf (schneller beim Strahlen), Funkenschritt (nach Blink sofort
+   heiß), Wärmequelle (Lebensbalken steigt beim Halten).
+8. Level-ups: die Meisterkarte der Form (Spektrum, Plasmaflamme, Feuermühle) nur mit dem Glutstrahl als Hauptzauber.
+9. Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11695 Tests, 11689 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
+`ember_beam_start_spell.gd` 212 → 598 Zeilen, `dungeon_spellcaster.gd` 645 → 652, kein neues Spielstand-Feld. Der
+erste Lauf brach an gdlint ab (Testdatei der Frostlanze mit 21 öffentlichen Funktionen nach dem Nachtrag zur
+Eisgeburt); behoben im Commit „Etappe 9: Nachtrag – Test der Eisgeburt … zusammengelegt“.
+
+
+### Etappe 11: Glutgeister Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+Vorweg ein eigener kleiner Commit **Nachbesserung 10** (Glutstrahl, Logik und Config getrennt):
+- (a) Schweißbrenner mit Streulicht: Ein Gegner im Kegel nimmt je Takt nur noch einen Treffer (der Nebenstrahl der Rune
+  überspringt Gegner im Kegel; der Kegel-Nebentakt mit der Hitze des Ziels bleibt).
+- (b) Teilweise: Hitzeschild wirkt mit Leuchtfeuer, solange es kreist (Leuchtfeuer kennt keine Hitze); die Beschreibung
+  nennt das. Damit hat Rang 6 mit jeder Form eine wirksame Wahl. **Offen (Prüfpunkt für Daniel):** Kühler Kopf,
+  Funkenhitze und Funkenschritt bleiben mit Leuchtfeuer wirkungslos, Rang 8 hat mit Leuchtfeuer weiter nur die
+  Wärmequelle; der Vorschlag „Verankert verkürzt mit Leuchtfeuer die Runde“ ist nicht umgesetzt (eigene Mechanik, nicht
+  klein).
+
+**Fertig:**
+- Baum `ember_spirits_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000
+  Kills), Startwerte, Formen (rund/eckig) und Voraussetzungen aus PRD 7.3, Power-Faktoren 1, im `MasteryPoolConfig` nach
+  dem Glutstrahl; Glyphe `ember_spirits_glyph_layout.tres` in Geisterorange (gewählt) / Nebelviolett (wählbar) auf
+  dunklem Violett (Regel 14), ohne leere Plätze.
+- Ränge 1–3: Glutkrallen (`DamageBonusEffect`), Langlebig; Jagdfieber, Brandopfer, Schutzgeist; Weiterjagen, Trauerglut,
+  Geisterwacht. `EmberSpiritsTalents` am Tally und an `EffectiveAbilityStats` (auch in `with_damage_factor`).
+- Ränge 4–8: Formen Geisterschwarm, Koloss, Irrlichter; Übermacht, Stampfen, Zwielicht; Sammelgeister, Feuertaufe,
+  Glutfährte; Meisterkarte; Geistersprung, Letztes Geleit. Meisterkarten Funkenmeer, Titan, Lichterbrut in
+  `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form + `spirits_meisterkarte`), Geltung
+  `AbilityUpgradeOption.Scope.EMBER_SPIRITS` (14, am Ende).
+- `EmberSpiritPack` (geteilt mit dem Boss-Kampf, neue Teile ohne Talent aus): Geister auf Zeit für den Schwarm, „frisch“
+  für die Feuertaufe, `shorten` (Brandopfer), `bring_forward` (Jagdfieber), `ready_now` (Geistersprung).
+  `EmberSpiritOrbs` (neu): Glutkugeln der Irrlichter mit Zielsuche, Irrlichter der Lichterbrut.
+  `EmberSpiritsStartSpell` 218 → 663 Zeilen; ohne Talente verhält er sich wie vorher (alte Tests grün).
+- Kills kommen über `note_deaths` an (Spellcaster und gebundener Caster reichen `_on_enemies_died` weiter).
+  Geisterwacht im Schadensfaktor der Figur (`_get_guard_factor`), Letztes Geleit heilt über `take_heal_percent`.
+  Sammelgeister: `ExpOrbField.pull_near` für EP- und Gold-Kugeln; `dungeon_world.gd` gibt nur die Beute mit (eine
+  Zeile an Ort und Stelle geändert, 956 Zeilen bleiben).
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`), Texte in `EmberSpiritsTalentTexts` und
+  `EmberSpiritsFormTexts`; `upgrade_strength_texts.gd` 966 → 970 Zeilen.
+- Regeln-Fenster und Enzyklopädie: siebter Abschnitt „Glutgeister-Talente“ aus dem `TalentInfoBuilder`, Karten bei den
+  Upgrades, verdeckt ohne Rune wie die anderen Bäume. Die neuen Namen kommen in den übrigen Texten der Configs nicht
+  vor (per Suche). Nicht geprüft: ob ein verdeckbarer Name (z. B. der Dungeon-Modifikator „Schwarm“) in
+  „Geisterschwarm“ verdeckt würde; die Prüfung von „Schwarm“/„Quell“ (`kept_names`) bleibt wie im PRD bei Etappe 13.
+- Tests: `test_ember_spirits_talents` (9), `test_ember_spirits_forms` (14), `test_ember_spirits_tree` (10),
+  `test_ember_spirits_master_cards` (5), `test_dungeon_world_ember_spirits_forms` (3: echter Kill ruft einen Geist
+  des Schwarms, Koloss kreist allein, Kugeln treffen), `test_dungeon_spell_trees` (+2: gebundener Geist mit Langlebig
+  6 → 8 s; gebundener Geist als Koloss trifft im Umkreis), `test_dungeon_info_talents*` (sieben Abschnitte, Glutgeister verdeckt), `test_ability_upgrade_option`
+  (Geltung 14), Kartenlisten. **Reihenfolge ehrlich:** Die Domain-Tests der Etappe 11 entstanden nach der Logik (nicht
+  rot vorher gesehen); die Config-Tests nach den `.tres`. Rot vorher waren nur die Tests der Nachbesserung 10.
+
+**Bewusst anders als im PRD:**
+- Weiterjagen: einmal je Kill eines Stoßes (PRD: einmal je Geist und Takt); praktisch gleich, weil ein Geist je Takt
+  einmal stößt, nur der Koloss kann mit einem Stoß mehrere töten und dann mehrfach weiterjagen.
+- Glutfährte: Linie von der Figur zum Ziel (PRD: Geist → Ziel); die Bahn der Geister ist nur Anzeige.
+- Sammelgeister: Kugeln im Umkreis 80 um den **Ort jedes Stoßes**, 0,6 s lang (neuer Wert `hold_ms`), statt um die
+  kreisenden Geister (die kreisen eng um die Figur, das wäre fast der Magnet).
+- Irrlichter: Die Kugeln starten an der Figur, nicht aus der Bahn, und sind **unsichtbar** (nur Schadenszahlen; Optik
+  in Etappe 13). Die Lichterbrut-Irrlichter sind ebenfalls unsichtbar.
+- Gebundener Koloss: Schaden mal Zahl der ausgelösten Geister (bis 2), nicht „kleiner Koloss mit 1 Geist“.
+- Commits: die Logik der Ränge 1–8 in einem Commit, nicht in Teil 1 und Teil 2 getrennt (die Formen hängen am selben
+  Umbau des Start-Zaubers).
+
+**Von Claude Code entschieden:**
+- Kill-Reaktionen (Jagdfieber, Weiterjagen, Schwarm, Zwielicht) kommen ein Bild später: Ein Kill zählt, wenn diese
+  Geister den Gegner zuletzt getroffen haben und der Tod den Glutgeistern gehört (Brand-Kills eingeschlossen).
+- Geisterschwarm: Jeder Kill irgendeines Treffers aus dem Baum ruft einen Geist auf Zeit; er stößt mit dem Takt der
+  übrigen, lebt 6 s × Langlebig (Opferglut kürzt diese eigenen 6 s nicht), Brandopfer kostet auch ihn je Stoß Zeit; beim
+  Erlöschen gelten Explosionen, Trauerglut, Funkenmeer.
+- Koloss: Schaden = Zahl der Geister × Stoß (der Preis von Rudel steckt schon im Stoß); Umkreis mit dem AOE-Faktor; Erbe
+  wirkt weiter um das Ziel. Titan = Neubildung ohne Wartezeit.
+- Irrlichter: Kugeln suchen ihr Ziel, treffen den ersten Gegner auf dem Weg; Erbe (Durchbohren, Glutbersten) wirkt am
+  Aufschlag, Schnelle Geschosse erhöhen das Tempo; nach dem Doppelten der Startstrecke verlöschen sie (kein Spielwert).
+  Zwielicht-Kugeln fliegen im Umkreis der Geister weiter. Lichterbrut-Kugeln sind volle Treffer mit eigenem
+  Krit-Wurf, lösen aber nichts aus (kein Erbe, kein Zwielicht, keine weitere Brut).
+- Glutfährte: Nebentakte ohne Krit. Die Faktoren Brandopfer, Trauerglut, Feuertaufe (×2) und Übermacht
+  multiplizieren sich alle.
+- Sammelgeister gilt auch für gebundene Geister. Brandopfer kostet gebundene Geister keine Zeit (die verwaltet
+  `TriggeredSpirits`), Trauerglut zählt ihr Erlöschen nicht.
+- Funkenmeer Stufe 2 und Titan Stufe 2: beide Stufen zählen, der größere Wert gilt (wie bei den anderen Bäumen).
+- Geisterwacht zählt die Geister im Pack plus die ausgelösten des gebundenen Zaubers.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Glutgeister-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Glutgeistern als Hauptzauber, Talente → Glutgeister, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Geisterorange/Nebelviolett, keine leeren Kreise; Tooltips nennen die Werte.
+2. Langlebig: Geister bleiben länger; Brandopfer: größere Zahlen, Geister verschwinden früher; Trauerglut: danach
+   größere Zahlen; Schutzgeist: nahe Gegner werden weggestoßen; Geisterwacht: weniger Schaden an der Figur.
+3. Jagdfieber/Weiterjagen: nach einem Kill schneller bzw. eine zweite kleinere Zahl beim nächsten Gegner.
+4. Geisterschwarm: im Gedränge mehr Geister (sichtbar), die nach 6 s verschwinden; Übermacht: steigende Zahlen am Ziel.
+5. Koloss: nur ein Geist, große Zahl, Treffer im Umkreis; Stampfen schiebt weg; Titan: kein Verschwinden.
+6. Irrlichter: **Kugeln sind nicht zu sehen**, nur die Zahlen; Zwielicht, Lichterbrut ebenso.
+7. Sammelgeister: Kugeln am Ort der Stöße fliegen zur Figur. Feuertaufe: erster Stoß groß. Glutfährte: kleine Zahlen
+   zwischen Figur und Ziel.
+8. Geistersprung: nach dem Blink sofort Stöße; Letztes Geleit: unter 35 % Leben steigt der Balken beim Stoßen.
+9. Level-ups: die Meisterkarte der Form nur mit den Glutgeistern als Hauptzauber. Boss-Kampf unverändert.
+10. Glutstrahl mit Leuchtfeuer: Hitzeschild wirkt jetzt; Kühler Kopf, Funkenhitze, Funkenschritt weiter wirkungslos.
+
+**Zeilen:** `dungeon_world.gd` 956 und `boss_arena.gd` 959 unverändert, `dungeon_spellcaster.gd` 652 → 680,
+`dungeon_bound_caster.gd` 351 → 363, `ember_spirit_pack.gd` 122 → 206; kein neues Spielstand-Feld.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11737 Tests, 11731 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Danach nur noch NOTES korrigiert und der Test „gebundener
+Geist als Koloss“ ergänzt (einzeln grün, 14/14 in `test_dungeon_spell_trees`, gdformat/gdlint sauber).
+
+### Etappe 12: Runenmine Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+Vorweg ein eigener kleiner Commit **Vorbereitung**: Die Tests für „Zauber ohne Baum“ (`test_talents_spell_list`,
+`test_talent_spell_entry`) nahmen bisher die Runenmine als Beispiel; sie nehmen ihr jetzt den Baum aus einer Kopie des
+Pools.
+
+**Fertig:**
+- Baum `rune_mine_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000 Kills),
+  Startwerte, Formen (rund/eckig) und Voraussetzungen aus PRD 7.4, Power-Faktoren 1, im `MasteryPoolConfig` nach den
+  Glutgeistern; Glyphe `rune_mine_glyph_layout.tres` in Bernsteinrot (gewählt) / Patina (wählbar) auf dunklem
+  Braun-Grün (Regel 14), ohne leere Plätze. Damit hat jeder Zauber einen Baum.
+- Ränge 1–3: Schwarzpulver (`DamageBonusEffect`), Stolperdraht; Hohlladung, Minenwurf, Lockrune; Nachbeben, Nachschub,
+  Fesselrune. Ränge 4–8: Formen Springmine, Glyphenkreis, Zeitbombe; Doppelsprung, Runenzirkel, Pechfalle; Fernzünder,
+  Minenläufer, Dichtes Feld; Meisterkarte; Letzte Reserve, Eingegraben. `RuneMineTalents` am Tally und an
+  `EffectiveAbilityStats` (auch in `with_damage_factor`).
+- Meisterkarten Bombardement, Glyphenbann, Zweitzündung in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen
+  Form + `mine_meisterkarte`), Geltung `AbilityUpgradeOption.Scope.RUNE_MINE` (15, am Ende).
+- Neu in `domain/dungeon`: `RuneMineBlasts` (Explosionen an einem Ort, auch verzögert: Nachbeben, Doppelsprung),
+  `RuneMineMarks` (Treffer ohne Schaden für Lockrune, Pechfalle, Glyphenbann), `RuneMineTalentState` (Zustand einer
+  Mine: Sprungziel, geteilt, Folgemine, Ring). `RuneMine` kennt Gruppe und Berührer, `RuneMineField` zählt die
+  Höchstzahl je Gruppe und kennt den Berührer (Boss-Kampf: alles aus, alte Tests grün). `RuneMineStartSpell`
+  151 → 453 Zeilen.
+- Lockrune am Gegner: `AbilityHit.lure_to`/`lure_ms` → `EnemyTalentMarks` (Laufziel mit 300 ms Gedächtnis) →
+  `DungeonEnemy.move` läuft auf das Ziel statt auf die Figur. Fesselrune: `AbilityHit.elite_hold_ms`, die Treffer ohne
+  Schaden gehen über `on_pulse_hit(hit, is_elite)`.
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`), Texte in `RuneMineTalentTexts` und
+  `RuneMineFormTexts`; `upgrade_strength_texts.gd` 970 → 974 Zeilen.
+- Regeln-Fenster und Enzyklopädie: achter Abschnitt „Runenmine-Talente“ aus dem `TalentInfoBuilder`, Karten bei den
+  Upgrades, verdeckt ohne Rune wie die anderen Bäume.
+- Tests: `test_rune_mine_talents` (14), `test_rune_mine_forms` (11: Sprung, Ring mit höchstens 8 kleinen Minen,
+  Zeitbombe 3 s, Kettenzündung zündet sie früher, Doppelsprung, Pechfalle, drei Meisterkarten),
+  `test_dungeon_hit_applier_rune_mine` (3: Lock-, Pech- und Bann-Zeichen wirken, zählen aber für nichts; Lockrune
+  und Strudel zusammen: der Zug gewinnt), `test_rune_mine_tree` (11, mit Akzeptanzkriterium 6: jeder der sieben Zauber
+  hat einen Baum), `test_rune_mine_master_cards` (5), `test_dungeon_world_rune_mine_forms` (2: Ring und
+  Minenläufer auf dem echten Weg), `test_dungeon_spell_trees` (+1: gebundene Mine als Zeitbombe),
+  `test_dungeon_info_talents*` (acht Abschnitte, Runenmine verdeckt), `test_ability_upgrade_option` (Geltung 15),
+  Kartenlisten. Lockrune am Fernkämpfer (läuft auf die Mine, danach nicht mehr) steht in `test_rune_mine_talents`.
+  **Reihenfolge ehrlich:** Die Domain-Tests entstanden nach der Logik (rot waren nur drei Tests, die echte Fehler
+  zeigten: Reihenfolge Fernzünder/Feld, Minenläufer vor dem Scharfwerden, Nachbeben im selben Bild); die Config-Tests
+  nach den `.tres`.
+
+**Bewusst anders als im PRD:**
+- „Dungeon-Bosse nicht“ (Lockrune, Fesselrune): Der Dungeon hat noch keine Bosse, es gibt keine Ausnahme. Elite stehen bei
+  der Fesselrune 0,5 s.
+- Lockrune ist kein Zug, sondern ein Laufziel über Treffer ohne Schaden (je Bild, mit 300 ms Gedächtnis, neuer Wert
+  `memory_ms`). Zieht Strudel, gilt der Zug (der Stoß kommt mit dem Treffer). Auch der Schatzgoblin wird gelockt.
+- Pechfalle und Glyphenbann wirken ebenfalls über Treffer ohne Schaden (Glyphenbann hält in Schritten von 150 ms,
+  neuer Wert `step_ms`), damit die Verlangsamung/das Festhalten über die bestehenden Gegner-Zeichen läuft.
+- Commits: die Logik der Ränge 1–8 in einem Commit (wie Etappe 11), die Formen hängen am selben Umbau.
+- Die Sprünge der Springmine und des Doppelsprungs sind nur als bewegte Mine bzw. Explosion zu sehen; Lock-, Pech- und
+  Bannwirkung haben keine eigene Optik (Etappe 13).
+
+**Von Claude Code entschieden:**
+- Hohlladung: Berührer ist der erste Gegner im Kontaktkreis; bei Zündung über die Höchstzahl, Kette, Zeit oder
+  Fernzünder gibt es keinen.
+- Nachbeben: eigener Krit-Wurf aus denselben Werten; Flächen-Meisterschaft, Mahlstrom und Strudel wirken, aber kein
+  Verweilen-Boden und keine Fesselrune am Beben.
+- Nachschub nur am Hauptzauber, Sperre 1 s (neuer Wert `lockout_ms`).
+- Springmine springt ab dem Bild nach dem Scharfwerden; ohne Ziel in 160 bleibt sie liegen. Doppelsprung trifft den
+  nächsten **anderen** Gegner nach der Flugzeit (Abstand / 300 px/s), nur einmal; Folgeminen springen nicht weiter.
+- Bombardement teilt nur, wenn ein zweiter Gegner in Reichweite ist; sonst springt die Mine ungeteilt mit 100 %.
+- Glyphenkreis: kleine Minen mit Umkreis 60 × AOE-Faktor, eigene Gruppe mit Grenze 8 (die älteste zündet); der Ring
+  zählt als ganz, solange alle vier liegen, Glyphenbann gilt innerhalb des Abstands 70.
+- Zeitbombe: Berührung zündet nie, Kettenzündung schon; Letzte Reserve macht Bomben nicht sofort scharf (sie ticken),
+  der Zuschlag gilt. Zweitzündung: die neue Bombe zählt nicht zur Höchstzahl und legt keine weitere.
+- Fernzünder: Die Explosion reicht den doppelten Umkreis, damit der Auslöser auch getroffen wird; mit der Zeitbombe aus.
+- Minenläufer zählt nur scharfe Minen im Kontaktkreis; die Mine zündet nicht (die Figur ist kein Gegner).
+- Eingegraben: Stand = gleiche Position beim Planen; wirkt als Faktor auf die Abklingzeit (1 / 1,3).
+- Dichtes Feld, Letzte Reserve, Eingegraben, Nachschub, Minenläufer, Runenzirkel und der Ring nur am Hauptzauber.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Runenminen-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Runenmine als Hauptzauber, Talente → Runenmine, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Bernsteinrot/Patina, keine leeren Kreise; Tooltips nennen die Werte.
+2. Stolperdraht: Minen zünden früher; Hohlladung: eine große Zahl am Auslöser; Minenwurf: Minen landen vor dir.
+3. Lockrune: Gegner (auch Bogenschützen) laufen auf scharfe Minen zu; Fesselrune: Überlebende bleiben 1 s stehen.
+4. Nachbeben: eine zweite, kleinere Explosion etwas größer; Nachschub: nach einer Berührung sofort die nächste Mine.
+5. Springmine: Minen springen Gegner an; Doppelsprung: zweite Explosion beim Nachbarn; Bombardement: zwei Minen.
+6. Glyphenkreis: jedes 5. (mit Runenzirkel 3.) Legen ein Ring aus vier kleinen Minen; Glyphenbann: Gegner im Ring
+   stehen still.
+7. Zeitbombe: Minen zünden nach 3 s statt bei Berührung; Pechfalle: Gegner um sie langsamer; Zweitzündung: eine
+   zweite Bombe am selben Ort.
+8. Fernzünder, Minenläufer (schneller über eigener Mine), Dichtes Feld (8 Minen), Letzte Reserve, Eingegraben.
+9. Level-ups: die Meisterkarte der Form nur mit der Runenmine als Hauptzauber. Boss-Kampf unverändert.
+
+**Zeilen:** `dungeon_world.gd` 956 und `boss_arena.gd` 959 unverändert, `dungeon_spellcaster.gd` 680 → 682,
+`dungeon_enemy.gd` 247 → 255, `rune_mine_field.gd` 82 → 103; kein neues Spielstand-Feld.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11783 Tests, 11777 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Danach nur noch zwei Tests ergänzt (Lockrune mit Strudel,
+Akzeptanzkriterium 6) und ein Testkommentar berichtigt (einzeln grün, gdformat/gdlint sauber).
+
+**Nicht durch Tests belegt:** Der Schatzgoblin wird gelockt; die Kettenzündung zündet auch die kleinen Minen des Rings;
+die Zeichen ohne Schaden (jedes Bild) ändern nicht, wem ein Kill zählt (geprüft sind nur Leben, Schadenszahl und
+Kill-Zähler).
+
+### Etappe 13a: Optik und Vorschau der Formen von Frostlanze und Glutstrahl (03.12.2026)
+
+Etappe 13 ist zweigeteilt: 13a (diese) macht die Formen und sichtbaren Talente von Frostlanze und Glutstrahl
+sichtbar, 13b dasselbe für Glutgeister und Runenmine samt Regeln-Fenster, Enzyklopädie, Glyphen-Farben,
+Bildzeit aller zwölf Formen und Abschluss des PRDs.
+
+**Fertig:**
+- **Frostlanze** (Dungeon, Haupt- und gebundener Zauber; neue Ansicht `FrostLanceGroundView` in
+  `DungeonFireball`, neben den Feuerpfützen, Shader `frost_ice_wall.gdshader`):
+  - Gletscher: Die Eiswand wächst aus dem Boden (zackiges Eis mit Facetten, Rissen und wanderndem Glanz,
+    Frostschein), wird vor dem Schmelzen durchsichtig und zerspringt dann in Eisbrocken (auch mit Bruchkante).
+  - Eiskerker: Ring aus schräg nach außen stehenden Eiszacken, Reif am Boden im Ring.
+  - Frostkern und Frostkaskade: Kältewelle (Ring läuft bis zum Umkreis, Kältenebel, Schneeflocken). Die
+    Domain meldet das Platzen (`FrostLanceGround.note_flash/take_flashes`, nur Anzeige, höchstens 32 offen).
+  - Frostsaat: Eiskristalle pulsieren, wo sie liegen, und vergehen am Ende.
+  - Reifbahn: Reifspur mit Reifkristallen hinter jeder Lanze mit dem Talent; vergeht nach ihrem Ende.
+  - Eisspeer-Fächer: Die äußeren Lanzen fliegen im Bogen zu ihrer Seite (`FrostLanceMark.fan_side`, -1 bis 1)
+    und laufen am Ziel zusammen (`FrostLanceMark.Fan.reach_px`: Entfernung zum Ziel beim Wurf, die
+    `DungeonSpellcaster` und `DungeonBoundCaster` an `DungeonFireball.launch_shot` geben). Nur das Bild
+    (`FireballProjectile._bend_into_fan`): Getroffen wird weiter auf der geraden Bahn.
+- **Glutstrahl** (`EmberBeamPicture` je Bild aus `EmberBeamStartSpell.get_picture`; `EmberBeamView` zeichnet
+  danach, neue Kind-Ansicht `EmberBeamFormFx`, Shader `ember_beam_torch.gdshader`):
+  - Prisma: Jeder Nebenstrahl zeigt seine eigene Hitze (kalt orange bis weiß, eigene Breite); am Ziel kreist
+    ein Kristall, dessen Kanten die Farben der Nebenstrahlen haben. Spektrum färbt die Nebenstrahlen in den
+    Farben ihrer Elemente (`ElementLook.condition_color`).
+  - Schweißbrenner: Flammenkegel mit der Öffnung des Talents und der Reichweite des Brenners (blauweißer Kern an
+    der Düse, orangerote Flammenzungen, die nach außen ziehen); keine Linie mehr je Gegner im Kegel, Funken auch
+    an ihnen.
+  - Leuchtfeuer (und Gegenlicht): Die Strahlen gehen von der Mitte der Figur aus, je mit einer Leuchtspur, die
+    nach hinten verblasst, und dem Kreis ihrer Spitzen. Vorher zeichnete die Ansicht den zweiten Strahl des
+    Gegenlichts als Linie vom Ende des ersten quer durch die Figur, und Funken sprühten ins Leere.
+  - Bis zu 5 Nebenstrahlen werden gezeigt (vorher 4; Prisma mit Brechung und Streulicht hat 5).
+- **Vorschau im Talente-Screen** (`TalentFormPreview` mit `TalentPreviewSpell`, `TalentPreviewLance`,
+  `TalentPreviewBeam`): über Eisspeer-Fächer, Gletscher, Frostkern, Prisma, Schweißbrenner und Leuchtfeuer läuft
+  der echte Zauber mit seiner Kampf-Optik, stumm. Die Lanze wirft alle 1,8 s über eine eigene
+  `DungeonFireball`-Szene ohne Kunstwerke, Relikte und Blinkfeuer des Spielers; der Strahl brennt ohne Pause und
+  heizt sichtbar auf. Neue Felder `lance_figure_position/lance_target_offsets` und
+  `beam_figure_position/beam_target_offsets` im `TalentFormPreviewConfig` (mit `validate()`).
+- Alle Optik-Werte im Look (Regel 8): `FrostLanceLook` mit den Gruppen „Eisspeer-Fächer“, „Eiswand und
+  Eisring“, „Frostkern“, „Frostsaat“, „Reifbahn“; `EmberBeamLook` mit „Prisma“, „Schweißbrenner“, „Leuchtfeuer“
+  (je mit `##` und `validate()`; die `.tres` nutzen die Standardwerte, daher kein Szenen-/Config-Commit).
+- „Blitzen verringern“ dämpft Kältewelle, Frostschein, Kristallschein, Leuchtspuren, Prisma-Schein und den Kegel.
+- Stumm-Schalter: `DungeonFireball.is_muted`, `EmberBeamView.is_muted` (für die Vorschau).
+- `StartSpellFx.white_texture()`: Ein `Polygon2D` ohne Textur bekommt im Kompatibilitäts-Renderer kein UV
+  (die Shader der Formen sahen dann einfarbig aus bzw. der Kegel war unsichtbar; in den Bildern gefunden).
+- Tests: `test_spell_form_pictures` (10: Bild des Strahls ohne Form, Prisma mit eigener Hitze, Spektrum, Kegel,
+  Leuchtfeuer mit Gegenlicht, gelöschtes Bild; Platz im Fächer und Entfernung, Sternfächer, Meldung von Frostkern
+  und Kaskade), `test_ember_beam_form_fx` (6), `test_frost_lance_ground_view` (7: Wand steht und zerspringt,
+  Ring, Kältewelle, Kristalle, Reifspur mit und ohne Talent, Fächer-Bogen läuft am Ziel zusammen),
+  `test_talent_form_preview_lance_beam` (6). Rot vorher: alle (fehlende Klassen und Funktionen).
+
+**Bewusst anders als im PRD:**
+- Der Bogen des Fächers ist reine Optik (die Domain fliegt gerade, wie in Etappe 9 entschieden) und flach
+  (höchstens 14 Einheiten bzw. 12 % der Strecke), damit Bild und Treffer zusammenpassen.
+- Der Hinweis „mit Leuchtfeuer kürzt Bündelung nur die Reichweite“ steht schon seit Etappe 10 in der
+  Beschreibung des Leuchtfeuers („Bündelung kürzt nur die Reichweite.“); kein eigener Hinweis im Screen.
+- Die Bildzeit der Formen wird in 13b für alle zwölf Formen zusammen gemessen (Plan der Etappe).
+- Ohne eigenen Ton: Eiswand, Zerspringen der Wand, Kältewelle, Kegel und Leuchtfeuer (keine passende Datei;
+  Ziel war die Optik).
+
+**Von Claude Code entschieden:**
+- Fächer-Bogen: Die Lanzen laufen an der Entfernung zum Ziel beim Wurf zusammen; kennt der Wurf kein Ziel
+  (Spiegelschuss), nach 220 Einheiten. Die mittlere Lanze fliegt gerade, die äußeren zu beiden Seiten.
+- Leuchtfeuer sieht immer „mittelheiß“ aus (`beacon_heat` 0,6), weil es keine Hitze kennt.
+- Spektrum färbt nur die Nebenstrahlen des Prismas; der Hauptstrahl behält seine Glut (wie bei Wechsel-Runen
+  seit PRD 5).
+- Kältewelle auch, wenn keine Gegner im Umkreis stehen (der Spieler sieht, dass die Lanze geplatzt ist).
+- Eiswände, Ringe, Kristalle, Kältewelle und Reifspur liegen im Dungeon unter den Gegnern (absolute Tiefe -1 wie
+  der Boden der anderen Zauber, `FrostLanceLook.dungeon_ground_z_index`): Festgehaltene bleiben sichtbar.
+- „Animationen reduzieren“: Die Vorschau bleibt wie bisher 120 ms nach dem Wurf stehen (bei der Lanze also kurz
+  nach dem Abflug); die Shader (Flammenzungen, Eisglanz) laufen über `TIME` weiter, wie schon beim Pulsschlag.
+- Vorschau-Ziele so gesetzt, dass jede Form sichtbar wird: Lanze mit drei Zielen in einer Reihe (der Gletscher
+  endet am dritten mitten im Bild) und zwei im Umkreis des Frostkerns; Strahl mit dem nächsten Ziel vorn, zwei
+  daneben (Prisma, Kegel) und zwei weiter weg.
+
+**Simulationswerte:** keine geändert (nur Optik, Anzeige-Felder und Vorschau). Budget-Grenzen unberührt.
+`dungeon_world.gd` und `boss_arena.gd` nicht angefasst; kein neues Spielstand-Feld; keine neue Trefferquelle.
+
+**Bilder** (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/theendboss_screenshots/talente_e13/e13a_forms.png` (die sechs Vorschauen im Talente-Screen-Maßstab ×1,1:
+Fächer im Flug, Eiswand, Kältewelle des Frostkerns, Prisma mit eigener Hitze, Flammenkegel, Leuchtfeuer mit
+Spur), `C:/Users/gathe/AppData/Local/Temp/theendboss_screenshots/talente_e13/e13a_extra.png` (Eiskerker mit Reifbahn und zwei Kristallen der Frostsaat, Sternfächer mit
+Reifbahn, schmelzende Wand mit Bruchkante, Prisma mit Brechung und Spektrum, Schweißbrenner mit Plasmaflamme,
+Leuchtfeuer mit Gegenlicht). Nicht als Bild gesehen: das Zerspringen der Wand in Brocken, alles im echten Dungeon
+mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt).
+
+**Prüfpunkte im Spiel** (Stab mit Frostlanze bzw. Glutstrahl, Talente-Screen, Debug „+200 Kills“ bis 3.500):
+1. Talente → Frostlanze → Rang 4: Über Eisspeer-Fächer, Gletscher und Frostkern läuft je eine stumme Vorschau
+   (Lanzen im Bogen, Eiswand am dritten Ziel, Kältewelle um das erste Ziel). Dasselbe beim Glutstrahl (Prisma mit
+   Kristall und eigenen Nebenstrahlen, Flammenkegel, kreisender Strahl mit Leuchtspur).
+2. Dungeon, Frostlanze + Gletscher: Am Ende der Bahn wächst eine Eiswand, Gegner bleiben an ihr stehen; nach 3 s
+   wird sie durchsichtig und zerspringt. Mit Eiskerker ein Ring aus Eiszacken.
+3. Frostkern: Beim ersten Treffer läuft eine hellblaue Welle mit Schneeflocken bis 110 hinaus. Reifbahn: Reifspur
+   hinter der Lanze. Frostsaat: kleine Kristalle, wo Gegner zersplittert sind.
+4. Eisspeer-Fächer: Die äußeren Lanzen fliegen in einem flachen Bogen und treffen das Ziel zusammen – reicht der
+   Bogen, oder soll er stärker sein (`fan_arc_px`)?
+5. Glutstrahl + Prisma: zwei (Brechung drei) Nebenstrahlen, ein neues Nebenziel beginnt orange und wird weiß;
+   Spektrum: Nebenstrahlen in Eisblau und Blitzgelb. Schweißbrenner: kurzer Flammenkegel statt einzelner Linien.
+   Leuchtfeuer: Strahl kreist um die Figur mit nachglühender Spur; mit Gegenlicht zwei gegenüber.
+6. Einstellungen „Blitzen verringern“: Wellen, Spuren und Kegel sind schwächer.
+7. Im Boss-Kampf ändert sich nichts.
+
+**Offen / Risiken für 13b:**
+- Bildzeit (`tools/benchmark_spell_load.gd`) für die sechs Formen dieser Etappe steht aus; die Kältewelle und die
+  Reifspur zeichnen in `_draw` (billig), Wände und Kristalle sind je ein `Polygon2D` mit Shader.
+- `TalentFormPreview` hat jetzt zwei Wege (`StartSpellFx` für Kettenblitz/Pulsschlag, `TalentPreviewSpell` für
+  Frostlanze/Glutstrahl); Glutgeister und Runenmine passen besser in den zweiten (je eine Unterklasse).
+- `EmberBeamStartSpell` hat 19 öffentliche Funktionen (Grenze 20).
+
+### Etappe 13b: Optik und Vorschau der Formen von Glutgeistern und Runenmine, Abschluss des PRDs (03.12.2026)
+
+**Fertig:**
+- **Glutgeister** (Dungeon, Haupt- und gebundener Zauber; `EmberSpiritsPicture` je Bild aus Zauber und Werten,
+  neue Kind-Ansicht `EmberSpiritsFormFx` im additiven Schein):
+  - Koloss: ein großer Geist (`colossus_body_scale` 2,6, Gesicht und Schweif wachsen mit) und je Stoß ein
+    Stampfring im echten Umkreis seines Stoßes (Glut am Boden, Ring läuft hinaus, Stoßlinien nach außen).
+  - Geisterschwarm: Die Geister auf Zeit sind kleiner und nebelviolett (Farbe des Baums) und stieben beim Erlöschen
+    als Funken auseinander (vorher verschwanden sie ohne Spur); sie spielen keinen eigenen Neubildungs-Ton.
+  - Irrlichter: Glutkugeln mit hellem Kern, Schein und Leuchtspur gegen die Flugrichtung (vorher unsichtbar;
+    `EmberSpiritOrbs.get_orb_directions`). Lichterbrut: schwebende, pulsierende violette Irrlichter.
+- **Runenmine** (`RuneMinePicture` aus `RuneMineStartSpell.get_picture`, Kind-Ansicht `RuneMineFormFx` hinter den
+  Zeichen am Boden, im Dungeon unter den Gegnern):
+  - Springmine (auch Bombardement, Doppelsprung): Glutspur hinter jeder springenden Mine.
+  - Glyphenkreis: kleine Minen mit kleinerem Zeichen (`small_glyph_scale`), die Minen eines Rings sind durch eine
+    Linie und einen blassen Kreis verbunden. Glyphenbann: leuchtende Fläche mit kreisendem Sechsstern, solange der
+    Ring bannt (`RuneMineMarks.get_ring_centers`).
+  - Zeitbombe: Zündschnur-Ring, der abbrennt, sich von Bernstein zu Rot färbt und immer schneller pocht.
+    Pechfalle: dunkle, gewellte Pechfläche im Umkreis mit aufsteigenden Blasen.
+  - Lockrune: Lockwellen laufen vom Rand des Lockkreises (140) zu jeder scharfen Mine.
+- Alle Werte im Look (Regel 8): `EmberSpiritsLook` Gruppen „Koloss“, „Geisterschwarm“, „Irrlichter“;
+  `RuneMineLook` „Lockrune“, „Zeitbombe und Pechfalle“, „Springmine“, „Glyphenkreis“ (je `##` und `validate()`;
+  die `.tres` nutzen die Standardwerte, daher kein Config-Commit). „Blitzen verringern“ dämpft Stampfring,
+  Kugelschein, Pochen und Bann. Im Boss-Kampf (ohne Bild der Talente) bleibt alles wie bisher.
+- **Vorschau im Talente-Screen** (`TalentPreviewSpirits`, `TalentPreviewMine`; `TalentFormPreview` mit je einem
+  Zweig in `_find_ability`, `_build`, `_has_form`): über allen sechs Formen läuft der echte Zauber, stumm
+  (`is_muted` an beiden Ansichten). Neu im `TalentFormPreviewConfig`: Figur/Ziele für Glutgeister und Runenmine,
+  `mine_lay_offsets` (die Mine wird reihum an fünf Plätze gelegt), `mine_cast_interval_ms` 900 und `warmup_ms`
+  4000 (beide Zauber laufen vor dem ersten Bild still vor, damit Ring, Schwarm und tickende Bomben sofort zu sehen
+  sind – auch im stehenden Bild mit „Animationen reduzieren“). Im Geisterschwarm zählt jedes getroffene Übungsziel
+  als Kill (es steht sofort wieder da), damit der Schwarm wächst.
+- **Regeln-Fenster und Enzyklopädie:** kommen seit den Etappen 9 bis 12 aus dem `TalentInfoBuilder` (je Baum ein
+  Abschnitt, Karten bei den Upgrades, verdeckt ohne Rune). Geprüft (Test `test_block_b_talent_names_masking`): Kein
+  verdeckbarer Name (ungefundene Gegenstände, gesperrte Berufungen) steckt in einem der 80 Talente oder 12 Karten von
+  Block B; „Schwarm“ (Dungeon-Modifikator) und „Quell“ (Knoten des Passivbaums) werden nie verdeckt – die
+  Enzyklopädie verdeckt nur Gegenstände, Berufungen, Dungeon- und Boss-Titel –, Geisterschwarm und Wärmequelle bleiben
+  also ganz. Kein `kept_names`-Eintrag nötig.
+- **Glyphen-Farben** mit `ui-ux-pro-max` geprüft (Kontrast der Glyphe auf ihrem Hintergrund, Grafik braucht 3:1,
+  Text 4,5:1): Frostlanze gewählt 15,8 / wählbar 10,2; Glutstrahl 17,2 / 7,3; Glutgeister 9,4 / 8,1; Runenmine
+  4,7 / 10,3. Alle über 4,5; unverändert. Die Akzentfarben der Zauber erscheinen im Talente-Screen nur als Streifen
+  und Rahmen, nicht als Text.
+- **Bildzeit aller zwölf Formen** (`benchmark_condition_render`, 150 Gegner, 600 Bilder, 1920×1080; neue Last
+  `form:<zauber>:<talent>` in `tools/benchmark_spell_load.gd`: der echte Zauber über die Vorschau-Klassen, ganze Horde
+  als Ziele, alle 400 ms ein Wurf). Zwei Durchgänge (ms; Form gegen ohne Form im selben Durchgang):
+
+  | Zauber | ohne | Form 1 | Form 2 | Form 3 |
+  |---|---|---|---|---|
+  | Frostlanze | 7,34 / 8,00 | Fächer 7,53 / 8,21 | Gletscher 7,47 / 8,14 | Frostkern 7,35 / 7,82 |
+  | Glutstrahl | 7,22 / 7,79 | Prisma 7,47 / 7,95 | Schweißbrenner 7,64 / 8,08 | Leuchtfeuer 7,78 / 8,13 |
+  | Glutgeister | 7,32 / 7,90 | Geisterschwarm 8,15 / 8,04 | Koloss 8,18 / 7,99 | Irrlichter 7,35 / 7,69 |
+  | Runenmine | 8,76 / 8,52 | Springmine 8,65 / 8,49 | Glyphenkreis 9,08 / 8,91 | Zeitbombe 9,16 / 8,76 |
+
+  Im Mittel höchstens +7,8 % (Leuchtfeuer im ersten Durchgang); Geisterschwarm und Koloss lagen im ersten Durchgang
+  bei +11 %, im zweiten bei +2 %, ein dritter Durchgang (ohne 7,68 / 7,72, Schwarm 8,25, Koloss 7,80) ergab +7 % bzw.
+  +1 %: Rauschen (Editor und Spiel liefen nebenher), im Mittel unter 10 %. Nichts vereinfacht. Die alten Lasten ohne
+  Talente: Glutgeister vorher 7,81 / 7,65, nachher 8,12 / 8,05; Runenmine vorher 6,67 / 6,99, nachher 7,46 / 7,25
+  (+5 bzw. +8 %; alle späteren Läufe der Sitzung lagen höher, ohne Talente zeichnet die neue Kind-Ansicht nichts).
+- Tests: `test_spell_form_pictures_spirits_mines` (6), `test_ember_spirits_form_fx` (5), `test_rune_mine_form_fx`
+  (6), `test_talent_form_preview_spirits_mine` (10), `test_block_b_talent_names_masking` (3). **Reihenfolge
+  ehrlich:** Tests und Code entstanden zusammen; rot vorher nicht gesehen (fehlende Klassen).
+
+**Bewusst anders als im PRD:**
+- Glutkugeln der Irrlichter starten im Bild wie in der Rechnung an der Figur, nicht aus der Bahn der Geister (seit
+  Etappe 11 so entschieden); die Geister kreisen eng um die Figur, der Unterschied ist klein.
+- „Eigene Hintergrundmotive“ je Baum: weiter nur Farben des Glyphen-Shaders (`base_color`/`ember_color`/`glow_color`
+  je Glyphe), kein eigenes Motiv; „eigene gezeichnete Zeichen je Talent“ bleiben offen (seit Etappe 7).
+- Ohne eigenen Ton: Stampfring, Glutkugeln, Zündschnur, Lockwellen, Bann (keine passende Datei; Ziel war die Optik).
+- Die Bildzeit misst die Formen über die Vorschau-Klassen (echter Zauber, echte Ansicht), nicht im echten Dungeon.
+
+**Von Claude Code entschieden:**
+- Geisterschwarm in Nebelviolett (zweite Farbe des Baums) und kleiner (0,72), damit man die Geister auf Zeit von den
+  eigenen unterscheidet; Koloss 2,6-mal so groß.
+- Lockwellen am Rand fast durchsichtig, an der Mine hell (sechs Minen mit Lockrune überdeckten sich sonst zu einem
+  Netz aus Kreisen; im Bild gefunden).
+- Pech als gewellte Fläche über den ganzen Umkreis der Bombe (das ist der Bereich, in dem es bremst).
+- Vorschau der Runenmine: alle 0,9 s eine Mine an einen von fünf Plätzen, 4 s Vorlauf; die Übungsziele berühren
+  die Minen nicht (Springmine springt sie an, die Zeitbombe zündet nach ihrer Zeit, beim Glyphenkreis zündet die
+  älteste über der Höchstzahl).
+
+**Simulationswerte:** keine geändert (nur Optik, Anzeige-Felder, Vorschau, Werkzeug). Budget-Grenzen unberührt.
+`dungeon_world.gd` 956 und `boss_arena.gd` 959 unverändert; `dungeon_spellcaster.gd` 686 → 688,
+`dungeon_bound_caster.gd` 369 → 371; kein neues Spielstand-Feld; keine neue Trefferquelle.
+
+**Bilder** (selbst angesehen, dauerhafter Ordner `C:/Users/gathe/AppData/Local/Temp/theendboss_screenshots/talente_e13/`;
+dorthin sind auch die Bilder aus 13a umgezogen: `e13a_forms.png`, `e13a_extra.png`): `e13b_forms.png` (die sechs
+Vorschauen im Maßstab ×1,1: Geisterschwarm mit violetten Geistern, Koloss mit Stampfring, Irrlichter; Springmine,
+Glyphenkreis mit verbundenem Ring, Zeitbomben mit Zündschnur und Explosion), `e13b_extra.png` (Irrlichter mit
+Lichterbrut, Koloss, Schwarm; Glyphenkreis mit Lockrune, Zeitbombe mit Pechfalle, Glyphenbann mit Sechsstern),
+`e13b_action.png` (Glutkugeln der Irrlichter im Flug mit Leuchtspur; Springmine beim Absprung),
+`e13b_still.png` (die sechs stehenden Bilder mit „Animationen reduzieren“). Nicht als Bild gesehen: alles im echten
+Dungeon mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt), eine lange Sprungspur (der Sprung
+ist kurz; durch Test belegt), die Vorschau in echter Größe (272 × 150, Maßstab 0,5) im Talente-Screen.
+Nach dem ersten Bild geändert: Der fünfte Legeplatz der Vorschau liegt jetzt in der Mitte (der Ring des
+Glyphenkreises kommt beim fünften Legen und war am unteren Rand abgeschnitten).
+
+**Prüfpunkte im Spiel** (Stab mit Glutgeistern bzw. Runenmine, Talente-Screen, Debug „+200 Kills“ bis 3.500):
+1. Talente → Glutgeister → Rang 4: Über Geisterschwarm, Koloss und Irrlichter läuft je eine stumme Vorschau (violette
+   Zusatzgeister; ein großer Geist mit Glutring am Ziel; fliegende Glutkugeln). Dasselbe bei der Runenmine
+   (springende Minen, Ring aus vier kleinen Minen, Zeitbomben mit abbrennendem Ring).
+2. Dungeon, Glutgeister + Koloss: ein großer Geist, bei jedem Stoß ein Ring im Umkreis. Geisterschwarm im Gedränge:
+   kleine violette Geister kommen dazu und stieben nach 6 s auseinander. Irrlichter: sichtbare Kugeln mit Spur;
+   mit Lichterbrut (Karte) bleiben kleine violette Irrlichter stehen.
+3. Dungeon, Runenmine + Springmine: Minen springen mit Glutspur. Glyphenkreis: jedes 5. Legen ein verbundener Ring;
+   mit Glyphenbann leuchtet sein Inneres mit Sechsstern, solange er hält. Zeitbombe: Ring brennt ab, rot und schnell
+   pochend kurz vor der Explosion; Pechfalle: dunkles Pech drumherum. Lockrune: Wellen laufen zu scharfen Minen.
+4. Ist der Koloss groß genug, das Pech zu dunkel, sind die Lockwellen zu unruhig? (Werte im Look der Configs.)
+5. Einstellungen „Blitzen verringern“: Ringe, Schein und Pochen schwächer; „Animationen reduzieren“: die Vorschau
+   steht still nach dem Vorlauf. Das stehende Bild zeigt die Form bei Geisterschwarm, Koloss, Glyphenkreis und
+   Zeitbombe; bei Irrlichtern (Kugeln fliegen nur kurz) und Springmine (Sprünge sind kurz) zeigt es meist nur die
+   Geister bzw. eine Mine (`e13b_still.png`).
+6. Enzyklopädie bei einem neuen Spielstand: Geisterschwarm und Wärmequelle ausgeschrieben.
+7. Im Boss-Kampf ändert sich nichts.
+
+**Akzeptanzkriterien des ganzen PRDs (Abschnitt 11):**
+- [x] 1. Kills mit Kettenblitz und Pulsschlag schalten Ränge im eigenen Baum frei; Feuerball unverändert (Etappe 1).
+- [x] 2. Kettenblitz und Pulsschlag: acht Ränge, drei sichtbar verschiedene Formen, je Form Vertiefung und
+  Meisterkarte (Etappen 4, 6, 7).
+- [x] 3. Je Rang genau eine Option, Umskillen kostet Gold (Etappe 1, `MasteryCalc`).
+- [x] 4. Der Talente-Screen zeigt je besessenem Zauber einen Baum mit eigener Akzentfarbe (Etappen 2, 7, 9–12;
+  Farben hier geprüft).
+- [x] 5. Gemessene Stärke der Referenzfiguren unverändert (Power-Faktoren 1, keine Gewichte); der Budget-Test ist so
+  grün wie vor dem PRD – rot sind nur die zwei bekannten Stab-Tests in `test_reference_builds.gd` (vor diesem PRD).
+- [x] 6. Nach Block B hat jeder der sieben Zauber einen Baum (Etappe 12, Test).
+- [x] 7. Frostlanze, Glutstrahl, Glutgeister, Runenmine: acht Ränge, drei sichtbar verschiedene Formen (Optik 13a/13b),
+  je Form Vertiefung und Meisterkarte (Etappen 9–12); Dopplungs-Prüfung in Etappe 8 (7.5), Namen hier gegen das
+  Verdecken geprüft.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11844 Tests, 11838 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend.
+
+**Offen nach dem PRD (für Daniel):**
+- Daniels Blick auf alle zwölf Formen (13a und 13b) und die Werte im Look.
+- Eigene Zeichen je Talent und eigene Hintergrundmotive je Baum (Abschnitt 8) fehlen weiter.
+- Glutstrahl mit Leuchtfeuer: Kühler Kopf, Funkenhitze, Funkenschritt bleiben wirkungslos (Etappe 11).
+- Glutgeister: Gewählt (Geisterorange) und wählbar (Nebelviolett) sind gleich hell (1,2 : 1), sie unterscheiden sich
+  nur im Farbton. Ob gewählte Talente im Baum auch ohne den Farbton klar zu erkennen sind, bitte im Spiel ansehen
+  (nicht geändert).

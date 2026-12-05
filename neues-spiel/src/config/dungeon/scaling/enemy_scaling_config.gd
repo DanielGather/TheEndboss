@@ -28,6 +28,17 @@ extends Resource
 ## Minute schwieriger, ohne dass jeder Endlos-Dungeon es selbst einschalten muss.
 @export var time_scaling_always_in_endless: bool = true
 
+@export_group("Elemente")
+## Ab dieser Dungeon-Stufe wächst jede positive Resistenz der Gegner (mindestens 1; PRD Elemente
+## und Zustände 5.1). Beispiel: 5 = Stufe 5 gibt den ersten Zuschlag.
+@export var resistance_start_tier: int = 5
+## Prozentpunkte Resistenz mehr je Stufe ab `resistance_start_tier` (mindestens 0). Schwächen und
+## Werte von 0 wachsen nicht. Beispiel: 5 = Stufe 5 gibt +5, Stufe 6 +10.
+@export var resistance_per_tier_percent: float = 5.0
+## Höchste Resistenz nach Grundwert, Stufe und Elite zusammen, in Prozent (0 bis unter 100).
+## Beispiel: 75 = ein Treffer kommt immer mit mindestens einem Viertel an.
+@export var resistance_cap_percent: float = 75.0
+
 @export_group("Grenzen")
 ## Die harten Grenzen nach allen Multiplikatoren.
 @export var limits: EnemyScalingLimits
@@ -52,9 +63,37 @@ func validate() -> Array[String]:
 		for scaling_problem in scaling.validate():
 			problems.append("%s: %s" % [scaling_name, scaling_problem])
 
+	problems.append_array(_find_element_problems())
 	if limits == null:
 		problems.append("limits fehlt.")
 		return problems
 	for limit_problem in limits.validate():
 		problems.append("limits: %s" % limit_problem)
+	return problems
+
+
+func _find_element_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if resistance_start_tier < 1:
+		problems.append(
+			"resistance_start_tier muss mindestens 1 sein (ist %d)." % resistance_start_tier
+		)
+	if not is_finite(resistance_per_tier_percent) or resistance_per_tier_percent < 0.0:
+		problems.append(
+			(
+				"resistance_per_tier_percent muss endlich und mindestens 0 sein (ist %s)."
+				% resistance_per_tier_percent
+			)
+		)
+	if (
+		not is_finite(resistance_cap_percent)
+		or resistance_cap_percent < 0.0
+		or resistance_cap_percent >= 100.0
+	):
+		problems.append(
+			(
+				"resistance_cap_percent muss mindestens 0 und kleiner als 100 sein (ist %s)."
+				% resistance_cap_percent
+			)
+		)
 	return problems

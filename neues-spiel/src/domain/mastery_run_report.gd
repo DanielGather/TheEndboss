@@ -32,6 +32,37 @@ static func create(
 	return report
 
 
+## Die Kills jedes Baums im Pool aus dem Fortschritt im Spielstand (0 ohne Eintrag), zum Merken vor
+## dem Buchen.
+static func kills_by_tree(
+	pool: MasteryPoolConfig, mastery: Dictionary[StringName, AbilityMasteryProgress]
+) -> Dictionary[StringName, int]:
+	var kills: Dictionary[StringName, int] = {}
+	for tree in pool.trees:
+		var progress: AbilityMasteryProgress = mastery.get(tree.ability_id, null)
+		kills[tree.ability_id] = progress.total_kills if progress != null else 0
+	return kills
+
+
+## Je weiterem Zauber mit Baum (nicht `skip_id`, der Start-Zauber hat seinen eigenen Bericht), der
+## im Lauf Kills bekam, ein Bericht (PRD Talentbäume der Zauber 8: neuer Rang je Zauber); in der
+## Reihenfolge des Pools.
+static func list_others(
+	pool: MasteryPoolConfig,
+	kills_before: Dictionary[StringName, int],
+	kills_after: Dictionary[StringName, int],
+	skip_id: StringName
+) -> Array[MasteryRunReport]:
+	var reports: Array[MasteryRunReport] = []
+	for tree in pool.trees:
+		var before: int = kills_before.get(tree.ability_id, 0)
+		var after: int = kills_after.get(tree.ability_id, 0)
+		if tree.ability_id == skip_id or after <= before:
+			continue
+		reports.append(create(tree, before, after))
+	return reports
+
+
 ## Wurde in diesem Lauf ein Rang frei?
 func has_new_rank() -> bool:
 	return new_rank > 0

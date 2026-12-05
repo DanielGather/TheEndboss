@@ -5,6 +5,9 @@ extends RefCounted
 ## Welt herausgelöst, damit sie Platz behält. Die Welt gibt den Stand des Bildes und wendet die
 ## gelieferten Treffer an; die Klasse kennt weder Welt noch Spielstand. Zustand eines Laufs.
 
+## Die Toten eines Bildes (aus `on_deaths`); die Auslöser des Start-Zaubers hören darauf.
+signal enemies_died(deaths: Array[EnemyDeath])
+
 ## Die Schutz-Effekte der Kunstwerke im aktiven Raster (Funkenschild, Phönixfeder), zu Laufbeginn
 ## aus dem `GameState`; ihr Zustand gehört zu diesem Lauf.
 var defense: ArtworkDefense = ArtworkDefense.new()
@@ -67,7 +70,7 @@ func advance_sparks(
 			run_bonuses.spark_pierce,
 			params,
 			targets,
-			FireballCombatStats.create(
+			SpellCombatStats.create(
 				fireball.damage_per_hit * params.damage_ratio,
 				fireball.crit_chance,
 				fireball.crit_damage,
@@ -94,6 +97,7 @@ func on_player_damaged(hp_fraction: float) -> void:
 func on_deaths(deaths: Array[EnemyDeath]) -> void:
 	if actives != null:
 		actives.on_deaths(deaths)
+	enemies_died.emit(deaths)
 
 
 ## Spiegelbild: Steht das Abbild, schießt es die Salve des Feuerballs (`stats`) mit seinem Anteil am
@@ -151,7 +155,9 @@ func apply_offense(
 			DamageRoll.create(hit.amount, hit.is_crit), character_stats.crit_damage
 		)
 		hit.is_crit = roll.is_crit
-		hit.amount = offense.amplify(hit.target_id, roll.damage, roll.is_crit)
+		hit.amount = offense.amplify(
+			hit.target_id, roll.damage, roll.is_crit, not hit.is_minor_tick
+		)
 	var reduction_ms := offense.consume_cooldown_reduction_ms()
 	if reduction_ms > 0.0:
 		fireball.shorten(reduction_ms)

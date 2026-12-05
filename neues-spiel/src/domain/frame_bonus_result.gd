@@ -17,6 +17,9 @@ var framed_cell_count: int = 0
 var is_grid_full: bool = false
 ## Bonus des voll umrahmten Rasters auf alle Werte (0 = nicht voll).
 var full_grid_bonus: float = 0.0
+## Fester Bonus der Typen mit Bonus je Feld (Weite, Nachwirkung) auf die Werte des Charakters
+## (0,2 = +20 %), über alle Rahmen zusammengezählt.
+var flat_bonus: StatBlock = StatBlock.new()
 
 
 ## Der Bonus dieser Instanz je Wert; `null` = kein Rahmenbonus.

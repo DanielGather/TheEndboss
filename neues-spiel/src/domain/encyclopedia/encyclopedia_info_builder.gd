@@ -71,13 +71,23 @@ static func _build_stats(content: GameContent, texts: EncyclopediaInfoConfig) ->
 		"points": str(tree.points_per_level),
 		"max": str(tree.max_level),
 	}
-	level.add(InfoLine.create(texts.level_format.format(level_values)))
+	var level_format := CountText.pick(
+		tree.points_per_level, texts.level_one_format, texts.level_format
+	)
+	level.add(InfoLine.create(level_format.format(level_values)))
 	level.add(
 		InfoLine.create(
 			texts.level_xp_format.format({"list": join_numbers(tree.xp_per_level, texts)})
 		)
 	)
-	return [stats, _create_list(texts.stat_rules_heading, category, texts.stat_rules_lines), level]
+	var sections: Array[InfoSection] = [
+		stats, _create_list(texts.stat_rules_heading, category, texts.stat_rules_lines), level
+	]
+	# Die Barriere als zweite Schicht vor dem Leben (PRD Barriere/Schwarzglut/Verderben 7).
+	var barrier := CorruptionInfoBuilder.build_barrier(content, category)
+	if barrier != null:
+		sections.append(barrier)
+	return sections
 
 
 static func _format_stat(definition: StatDefinition, value: float) -> String:
@@ -154,7 +164,10 @@ static func _build_passive_nodes(
 		var values := {
 			"count": str(small_count), "bonus": texts.small_variants_separator.join(small_bonuses)
 		}
-		section.add(InfoLine.create(texts.small_nodes_format.format(values)))
+		var small_format := CountText.pick(
+			small_count, texts.small_nodes_one_format, texts.small_nodes_format
+		)
+		section.add(InfoLine.create(small_format.format(values)))
 		for line in big_lines:
 			section.add(line)
 		sections.append(section)

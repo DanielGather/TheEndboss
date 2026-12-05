@@ -1,0 +1,350 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Resource" path="res://src/config/mastery/ember_beam_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/beam_range_effect.gd" id="e_range"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/overheat_effect.gd" id="e_overheat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/heat_carry_effect.gd" id="e_carry"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/anchored_beam_effect.gd" id="e_anchored"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/heat_outburst_effect.gd" id="e_outburst"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/grazing_ember_effect.gd" id="e_grazing"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/burn_in_effect.gd" id="e_burn_in"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/prism_effect.gd" id="e_prism"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/welding_torch_effect.gd" id="e_torch"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/beacon_effect.gd" id="e_beacon"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/refraction_effect.gd" id="e_refraction"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/preheat_effect.gd" id="e_preheat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/counter_light_effect.gd" id="e_counter"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/heat_shield_effect.gd" id="e_shield"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/cool_head_effect.gd" id="e_cool"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/spark_heat_effect.gd" id="e_spark_heat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/spark_step_effect.gd" id="e_spark_step"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/heat_source_effect.gd" id="e_heat_source"]
+
+[sub_resource type="Resource" id="glutfaden_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="glutfaden"]
+script = ExtResource("3_node")
+id = &"beam_glutfaden"
+display_name = "Glutfaden"
+description = "Der Glutstrahl brennt heißer: +10 % Schaden."
+icon = "🧵"
+effects = Array[ExtResource("7_effect")]([SubResource("glutfaden_damage")])
+
+[sub_resource type="Resource" id="fernglut_range"]
+script = ExtResource("e_range")
+range_percent = 15.0
+
+[sub_resource type="Resource" id="fernglut"]
+script = ExtResource("3_node")
+id = &"beam_fernglut"
+display_name = "Fernglut"
+description = "Der Strahl reicht 15 % weiter (380 → 437). Mit Bündelung multiplizieren sich beide."
+icon = "🔭"
+effects = Array[ExtResource("7_effect")]([SubResource("fernglut_range")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("glutfaden"), SubResource("fernglut")])
+
+[sub_resource type="Resource" id="ueberhitzen_effect"]
+script = ExtResource("e_overheat")
+extra_percent = 50.0
+step_ms = 1000.0
+
+[sub_resource type="Resource" id="ueberhitzen"]
+script = ExtResource("3_node")
+id = &"beam_ueberhitzen"
+shape = 1
+display_name = "Überhitzen"
+description = "Bei voller Hitze (+100 %) steigt sie weiter bis +150 %, eine Stufe (+10 %) je 1 s statt je 0,5 s. Der gebundene Strahl brennt zu kurz dafür."
+icon = "🌡"
+effects = Array[ExtResource("7_effect")]([SubResource("ueberhitzen_effect")])
+
+[sub_resource type="Resource" id="uebersprung_effect"]
+script = ExtResource("e_carry")
+keep_percent = 50.0
+
+[sub_resource type="Resource" id="uebersprung"]
+script = ExtResource("3_node")
+id = &"beam_uebersprung"
+display_name = "Übersprung"
+description = "Wechselt der Strahl das Ziel (auch weil es stirbt), behält er die Hälfte seiner Hitze. Geht er aus, beginnt er wieder bei 0."
+icon = "↪"
+effects = Array[ExtResource("7_effect")]([SubResource("uebersprung_effect")])
+
+[sub_resource type="Resource" id="verankert_effect"]
+script = ExtResource("e_anchored")
+standing_ms = 500.0
+tick_speed_percent = 20.0
+
+[sub_resource type="Resource" id="verankert"]
+script = ExtResource("3_node")
+id = &"beam_verankert"
+shape = 1
+display_name = "Verankert"
+description = "Stehst du 0,5 s still, kommt der Takt 20 % schneller (150 → 125 ms), bis du dich bewegst. Nur mit dem Glutstrahl als Hauptzauber."
+icon = "⚓"
+effects = Array[ExtResource("7_effect")]([SubResource("verankert_effect")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("ueberhitzen"), SubResource("uebersprung"), SubResource("verankert")])
+
+[sub_resource type="Resource" id="glutausbruch_effect"]
+script = ExtResource("e_outburst")
+radius_px = 90.0
+tick_count = 5
+
+[sub_resource type="Resource" id="glutausbruch"]
+script = ExtResource("3_node")
+id = &"beam_glutausbruch"
+required_node_ids = Array[StringName]([&"beam_ueberhitzen"])
+shape = 1
+display_name = "Glutausbruch"
+description = "Erreicht der Strahl an einem Ziel die volle Hitze (+100 %), bricht sie einmal je Ziel aus: Alle Gegner im Umkreis 90 um das Ziel nehmen den Schaden von 5 Takten mit Hitze als vollen Treffer (eigener Krit-Wurf)."
+icon = "🌋"
+effects = Array[ExtResource("7_effect")]([SubResource("glutausbruch_effect")])
+
+[sub_resource type="Resource" id="streifglut_effect"]
+script = ExtResource("e_grazing")
+width_px = 24.0
+damage_percent = 30.0
+max_targets = 6
+
+[sub_resource type="Resource" id="streifglut"]
+script = ExtResource("3_node")
+id = &"beam_streifglut"
+required_node_ids = Array[StringName]([&"beam_uebersprung"])
+shape = 1
+display_name = "Streifglut"
+description = "Gegner, die die Linie zwischen dir und dem Ziel berühren (24 px breit), nehmen je Takt 30 % eines Takts ohne Hitze (kein Krit, legt den Zustand des Strahls auf), höchstens 6 Gegner je Takt."
+icon = "〰"
+effects = Array[ExtResource("7_effect")]([SubResource("streifglut_effect")])
+
+[sub_resource type="Resource" id="festbrennen_effect"]
+script = ExtResource("e_burn_in")
+standing_ms = 500.0
+slow_percent = 40.0
+slow_ms = 300.0
+
+[sub_resource type="Resource" id="festbrennen"]
+script = ExtResource("3_node")
+id = &"beam_festbrennen"
+required_node_ids = Array[StringName]([&"beam_verankert"])
+shape = 1
+display_name = "Festbrennen"
+description = "Stehst du 0,5 s still, hält der Strahl sein Ziel: Es ist 40 % langsamer, solange er es trifft (mit einer stärkeren Verlangsamung gilt die). Nur mit dem Glutstrahl als Hauptzauber."
+icon = "📍"
+effects = Array[ExtResource("7_effect")]([SubResource("festbrennen_effect")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("glutausbruch"), SubResource("streifglut"), SubResource("festbrennen")])
+
+[sub_resource type="Resource" id="prisma_effect"]
+script = ExtResource("e_prism")
+beam_count = 2
+damage_percent = 35.0
+max_beams = 4
+
+[sub_resource type="Resource" id="prisma"]
+script = ExtResource("3_node")
+id = &"beam_prisma"
+required_node_ids = Array[StringName]([&"beam_glutausbruch", &"beam_streifglut", &"beam_festbrennen"])
+shape = 1
+display_name = "Prisma"
+description = "Zwei Nebenstrahlen mit je 35 % auf die zwei Gegner, die dem Ziel am nächsten sind (in deiner Reichweite). Anders als Streulicht heizt jeder Nebenstrahl auf seinem eigenen Ziel mit eigener Hitze auf. Nebentakte mit eigenem Krit-Wurf, die den Zustand des Strahls auflegen. Mit Streulicht höchstens 4 Nebenstrahlen."
+icon = "🔺"
+effects = Array[ExtResource("7_effect")]([SubResource("prisma_effect")])
+
+[sub_resource type="Resource" id="schweissbrenner_effect"]
+script = ExtResource("e_torch")
+range_percent = 50.0
+cone_deg = 30.0
+heat_factor = 2.0
+max_targets = 8
+
+[sub_resource type="Resource" id="schweissbrenner"]
+script = ExtResource("3_node")
+id = &"beam_schweissbrenner"
+required_node_ids = Array[StringName]([&"beam_glutausbruch", &"beam_streifglut", &"beam_festbrennen"])
+shape = 1
+display_name = "Schweißbrenner"
+description = "Der Strahl wird zur Stichflamme: halbe Reichweite (190), ein Kegel von 30° zum Ziel, doppeltes Aufheizen (eine Stufe je 0,25 s). Jeder Gegner im Kegel nimmt den Takt mit der Hitze des Ziels als Nebentakt (eigener Krit-Wurf, Zustand des Strahls), höchstens 8 Gegner je Takt mit dem Ziel."
+icon = "🔥"
+effects = Array[ExtResource("7_effect")]([SubResource("schweissbrenner_effect")])
+
+[sub_resource type="Resource" id="leuchtfeuer_effect"]
+script = ExtResource("e_beacon")
+round_ms = 2000.0
+tick_count = 5
+
+[sub_resource type="Resource" id="leuchtfeuer"]
+script = ExtResource("3_node")
+id = &"beam_leuchtfeuer"
+required_node_ids = Array[StringName]([&"beam_glutausbruch", &"beam_streifglut", &"beam_festbrennen"])
+shape = 1
+display_name = "Leuchtfeuer"
+description = "Der Strahl löst sich vom Ziel und kreist um dich (eine Runde in 2 s, mit Abklingzeitverringerung schneller), mit voller Reichweite. Jeder Gegner, den er überstreicht, nimmt einen vollen Treffer mit dem Schaden von 5 Takten (ohne Hitze, eigener Krit-Wurf), höchstens einmal je Runde. Er brennt, solange ein Gegner in Reichweite ist; du bist dabei nicht langsamer. Bündelung kürzt nur die Reichweite."
+icon = "🗼"
+effects = Array[ExtResource("7_effect")]([SubResource("leuchtfeuer_effect")])
+
+[sub_resource type="Resource" id="rank_4"]
+script = ExtResource("2_rank")
+required_kills = 3500
+options = Array[ExtResource("3_node")]([SubResource("prisma"), SubResource("schweissbrenner"), SubResource("leuchtfeuer")])
+
+[sub_resource type="Resource" id="brechung_effect"]
+script = ExtResource("e_refraction")
+beam_count = 3
+max_beams = 5
+
+[sub_resource type="Resource" id="brechung"]
+script = ExtResource("3_node")
+id = &"beam_brechung"
+required_node_ids = Array[StringName]([&"beam_prisma"])
+display_name = "Brechung"
+description = "Drei statt zwei Nebenstrahlen des Prismas (mit Streulicht höchstens 5)."
+icon = "🔻"
+effects = Array[ExtResource("7_effect")]([SubResource("brechung_effect")])
+
+[sub_resource type="Resource" id="vorgewaermt_effect"]
+script = ExtResource("e_preheat")
+keep_percent = 100.0
+
+[sub_resource type="Resource" id="vorgewaermt"]
+script = ExtResource("3_node")
+id = &"beam_vorgewaermt"
+required_node_ids = Array[StringName]([&"beam_schweissbrenner"])
+display_name = "Vorgewärmt"
+description = "Verliert der Brenner sein Ziel, wechselt er zuerst auf einen Gegner, der schon im Kegel war, und behält dort die volle Hitze (mit Übersprung sonst die Hälfte)."
+icon = "♨"
+effects = Array[ExtResource("7_effect")]([SubResource("vorgewaermt_effect")])
+
+[sub_resource type="Resource" id="gegenlicht_effect"]
+script = ExtResource("e_counter")
+beam_count = 2
+
+[sub_resource type="Resource" id="gegenlicht"]
+script = ExtResource("3_node")
+id = &"beam_gegenlicht"
+required_node_ids = Array[StringName]([&"beam_leuchtfeuer"])
+display_name = "Gegenlicht"
+description = "Ein zweiter Strahl des Leuchtfeuers kreist dir gegenüber."
+icon = "🌗"
+effects = Array[ExtResource("7_effect")]([SubResource("gegenlicht_effect")])
+
+[sub_resource type="Resource" id="rank_5"]
+script = ExtResource("2_rank")
+required_kills = 5500
+options = Array[ExtResource("3_node")]([SubResource("brechung"), SubResource("vorgewaermt"), SubResource("gegenlicht")])
+
+[sub_resource type="Resource" id="hitzeschild_effect"]
+script = ExtResource("e_shield")
+percent = 15.0
+
+[sub_resource type="Resource" id="hitzeschild"]
+script = ExtResource("3_node")
+id = &"beam_hitzeschild"
+required_node_ids = Array[StringName]([&"beam_brechung", &"beam_vorgewaermt", &"beam_gegenlicht"])
+display_name = "Hitzeschild"
+description = "Hat der Strahl die volle Hitze (+100 %), nimmst du 15 % weniger Schaden (im selben Faktor wie Glaskern und Standhaft). Mit Leuchtfeuer, das keine Hitze kennt: solange es kreist. Nur mit dem Glutstrahl als Hauptzauber."
+icon = "🛡"
+effects = Array[ExtResource("7_effect")]([SubResource("hitzeschild_effect")])
+
+[sub_resource type="Resource" id="kuehler_kopf_effect"]
+script = ExtResource("e_cool")
+slow_percent = 10.0
+
+[sub_resource type="Resource" id="kuehler_kopf"]
+script = ExtResource("3_node")
+id = &"beam_kuehler_kopf"
+required_node_ids = Array[StringName]([&"beam_brechung", &"beam_vorgewaermt", &"beam_gegenlicht"])
+display_name = "Kühler Kopf"
+description = "Beim Strahlen bist du 10 % statt 20 % langsamer. Nur mit dem Glutstrahl als Hauptzauber."
+icon = "🧊"
+effects = Array[ExtResource("7_effect")]([SubResource("kuehler_kopf_effect")])
+
+[sub_resource type="Resource" id="funkenhitze_effect"]
+script = ExtResource("e_spark_heat")
+max_per_s = 2
+
+[sub_resource type="Resource" id="funkenhitze"]
+script = ExtResource("3_node")
+id = &"beam_funkenhitze"
+required_node_ids = Array[StringName]([&"beam_brechung", &"beam_vorgewaermt", &"beam_gegenlicht"])
+shape = 1
+display_name = "Funkenhitze"
+description = "Jeder kritische Takt am Ziel bringt sofort eine Stufe Hitze (+10 %), höchstens 2 je Sekunde. Nebenstrahlen und Kegel nicht."
+icon = "✨"
+effects = Array[ExtResource("7_effect")]([SubResource("funkenhitze_effect")])
+
+[sub_resource type="Resource" id="rank_6"]
+script = ExtResource("2_rank")
+required_kills = 8000
+options = Array[ExtResource("3_node")]([SubResource("hitzeschild"), SubResource("kuehler_kopf"), SubResource("funkenhitze")])
+
+[sub_resource type="Resource" id="meisterkarte"]
+script = ExtResource("3_node")
+id = &"beam_meisterkarte"
+required_node_ids = Array[StringName]([&"beam_hitzeschild", &"beam_kuehler_kopf", &"beam_funkenhitze"])
+shape = 1
+display_name = "Meisterkarte"
+description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deiner Form in Rang 4: Spektrum nach Prisma, Plasmaflamme nach Schweißbrenner, Feuermühle nach Leuchtfeuer. Nur mit dem Glutstrahl als Hauptzauber. Wählst du dort um, wechselt auch die Karte."
+icon = "👑"
+effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="rank_7"]
+script = ExtResource("2_rank")
+required_kills = 11500
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+
+[sub_resource type="Resource" id="funkenschritt_effect"]
+script = ExtResource("e_spark_step")
+
+[sub_resource type="Resource" id="funkenschritt"]
+script = ExtResource("3_node")
+id = &"beam_funkenschritt"
+required_node_ids = Array[StringName]([&"beam_meisterkarte"])
+shape = 1
+display_name = "Funkenschritt"
+description = "Nach einem Blink beginnt der Strahl am nächsten Ziel mit voller Hitze (einmal je Blink). Nur mit dem Glutstrahl als Hauptzauber."
+icon = "👣"
+effects = Array[ExtResource("7_effect")]([SubResource("funkenschritt_effect")])
+
+[sub_resource type="Resource" id="waermequelle_effect"]
+script = ExtResource("e_heat_source")
+heal_percent = 0.5
+full_heat_heal_percent = 1.0
+
+[sub_resource type="Resource" id="waermequelle"]
+script = ExtResource("3_node")
+id = &"beam_waermequelle"
+required_node_ids = Array[StringName]([&"beam_meisterkarte"])
+shape = 1
+display_name = "Wärmequelle"
+description = "Jede volle Sekunde, die der Strahl dasselbe Ziel hält, heilt dich um 0,5 % deines Lebens, bei voller Hitze um 1 %. Mit Leuchtfeuer: je Sekunde mit mindestens einem Treffer 0,5 %. Nur mit dem Glutstrahl als Hauptzauber."
+icon = "💗"
+effects = Array[ExtResource("7_effect")]([SubResource("waermequelle_effect")])
+
+[sub_resource type="Resource" id="rank_8"]
+script = ExtResource("2_rank")
+required_kills = 15000
+options = Array[ExtResource("3_node")]([SubResource("funkenschritt"), SubResource("waermequelle")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"ember_beam"
+display_name = "Glutstrahl"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5"), SubResource("rank_6"), SubResource("rank_7"), SubResource("rank_8")])
+glyph_layout = ExtResource("6_layout")

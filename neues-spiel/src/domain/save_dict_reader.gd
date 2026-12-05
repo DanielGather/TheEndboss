@@ -64,6 +64,10 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"economy",
 	"found_items",
 	"staff_runes",
+	"corrupted_runes",
+	"vocation",
+	"passive_specializations",
+	"known_rune_words",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -379,10 +383,37 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		ErrorCodes.SAVE_INVALID_STAFF_RUNES,
 		"%s.staff_runes: je Stab eine Fertigkeits-Rune und eine Liste von Plätzen erwartet." % label
 	)
+	var corrupted_runes := CorruptedRunes.from_dict(document["corrupted_runes"])
+	_require(
+		corrupted_runes != null,
+		ErrorCodes.SAVE_INVALID_CORRUPTED_RUNES,
+		(
+			"%s.corrupted_runes: je Stück Rune, Stufe, Bonus und Element und ein Zähler erwartet."
+			% label
+		)
+	)
+	var vocation := VocationState.from_dict(document["vocation"])
+	_require(
+		vocation != null,
+		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
+		"%s.vocation: eine Berufung (Text) und eine Liste von Knoten (Texte) erwartet." % label
+	)
 	return (
 		meta
 		. with_found_items(_read_passive_nodes(document["found_items"], "%s.found_items" % label))
 		. with_staff_runes(staff_runes if staff_runes != null else StaffRunes.create_empty())
+		. with_corrupted_runes(
+			corrupted_runes if corrupted_runes != null else CorruptedRunes.create_empty()
+		)
+		. with_vocation(vocation if vocation != null else VocationState.create_empty())
+		. with_passive_specializations(
+			_read_string_map(
+				document["passive_specializations"], "%s.passive_specializations" % label
+			)
+		)
+		. with_known_rune_words(
+			_read_passive_nodes(document["known_rune_words"], "%s.known_rune_words" % label)
+		)
 	)
 
 

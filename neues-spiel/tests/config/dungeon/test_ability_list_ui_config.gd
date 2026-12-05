@@ -15,6 +15,12 @@ func _build_valid_config() -> AbilityListUiConfig:
 	config.firestorm = _display("Feuersturm")
 	config.ember_quake = _display("Glutbeben")
 	config.world_blaze = _display("Weltenbrand")
+	config.chain_lightning = _display("Kettenblitz")
+	config.pulse = _display("Pulsschlag")
+	config.frost_lance = _display("Frostlanze")
+	config.ember_beam = _display("Glutstrahl")
+	config.ember_spirits = _display("Glutgeister")
+	config.rune_mine = _display("Runenmine")
 	return config
 
 
@@ -49,10 +55,12 @@ func test_every_ability_has_its_own_display() -> void:
 	assert_eq(config.get_display(DungeonAbility.Id.METEOR_SHOWER).display_name, "Meteorschauer")
 
 
+func _load_real_config() -> AbilityListUiConfig:
+	return load("res://src/config/dungeon/ability_list_ui_config.tres") as AbilityListUiConfig
+
+
 func test_the_real_config_names_all_four_abilities() -> void:
-	var config := (
-		load("res://src/config/dungeon/ability_list_ui_config.tres") as AbilityListUiConfig
-	)
+	var config := _load_real_config()
 	if config == null:
 		return
 
@@ -196,3 +204,85 @@ func test_the_detail_lines_of_the_meteor_shower_have_radius_and_strikes_but_no_r
 	assert_true(lines.has("AOE-Radius 120"))
 	assert_true(lines.has("Meteore je Schauer 4"))
 	assert_false(" ".join(lines).contains("Reichweite"))
+
+
+# PRD Kettenblitz/Pulsschlag, Etappe 5: Kettenblitz und Pulsschlag haben Name, Beschreibung und
+# Farbe in der Leiste (nicht mehr der Rückfall auf den Meteorschauer); die Sprünge stehen im
+# Infokasten.
+func test_the_start_spells_have_their_own_display_and_lines() -> void:
+	var config := _load_real_config()
+	var plans: Array[AbilityProjectilePlan] = [AbilityProjectilePlan.create(0.0, 1.0)]
+	var stats := EffectiveAbilityStats.create(
+		8.0, 900.0, 520.0, 700.0, 0.1, 1.5, 0.0, plans, 0, 0.0, 0.0
+	)
+	var info := AbilityInfo.from_chain_lightning(stats, AbilityCooldown.new(), 3)
+
+	assert_eq(config.get_display(DungeonAbility.Id.CHAIN_LIGHTNING).display_name, "Kettenblitz")
+	assert_eq(config.get_display(DungeonAbility.Id.PULSE).display_name, "Pulsschlag")
+	assert_has(config.build_detail_lines(info), config.jumps_format.format({"count": "3"}))
+
+
+# Wunsch von Daniel, 05.12.2026: Durchschlag und Sprünge passen zur Zahl.
+func test_one_pierce_and_one_jump_are_singular() -> void:
+	var config := _load_real_config()
+	var info := _fireball_info()
+	info.pierce_hit_limit = 1
+	info.jump_count = 1
+	var lines := config.build_detail_lines(info)
+	assert_has(lines, "Durchschlag 1 weiterer Gegner")
+	assert_has(lines, "Springt zu 1 weiteren Gegner")
+
+	info.jump_count = 3
+	assert_has(config.build_detail_lines(info), "Springt zu 3 weiteren Gegnern")
+
+
+# PRD Kettenblitz/Pulsschlag 8, Etappe 10: die neuen Begriffe als Zeile mit „i“, und das Element
+# nennt den Kettenblitz als Blitz (nicht mehr „alles ist Feuer“).
+func test_the_terms_of_the_new_spells_and_runes_are_there() -> void:
+	var config := _load_real_config()
+	var by_term: Dictionary[String, StatTermDef] = {}
+	for term in config.terms:
+		by_term[term.term] = term
+
+	for term_name: String in ["Start-Zauber", "Kette", "Sprung", "Tausch-Rune"]:
+		assert_true(by_term.has(term_name), term_name)
+	assert_string_contains(by_term["Element"].affected_abilities, "Kettenblitz: Blitz")
+
+
+# PRD Zauber, Auslöser, Runenwörter 7, Etappe 8: die Begriffe der Tags Kanal, Begleiter und Falle
+# und das Aufheizen, je mit dem Zauber, den sie betreffen; die Tags tragen die Akzentfarbe ihres
+# Zaubers.
+# Element nennt die Frostlanze als Frost, der Start-Zauber zählt keine feste Liste mehr auf.
+func test_the_terms_of_block_a_are_there() -> void:
+	var config := _load_real_config()
+	var by_term: Dictionary[String, StatTermDef] = {}
+	for term in config.terms:
+		by_term[term.term] = term
+	var accent_by_name: Dictionary[String, Color] = {}
+	for skill_rune in SaveFixture.load_content().runes.skill_runes:
+		accent_by_name[skill_rune.display_name] = skill_rune.accent_color
+
+	var spell_by_term := {
+		"Kanal": "Glutstrahl",
+		"Aufheizen": "Glutstrahl",
+		"Begleiter": "Glutgeister",
+		"Falle": "Runenmine"
+	}
+	for term_name: String in spell_by_term:
+		assert_true(by_term.has(term_name), term_name)
+		if not by_term.has(term_name):
+			continue
+		assert_eq(by_term[term_name].validate(), [] as Array[String], term_name)
+		assert_string_contains(by_term[term_name].affected_abilities, spell_by_term[term_name])
+	for tag_term: String in ["Kanal", "Begleiter", "Falle"]:
+		if by_term.has(tag_term):
+			assert_eq(by_term[tag_term].color, accent_by_name[spell_by_term[tag_term]], tag_term)
+	assert_string_contains(by_term["Begleiter"].explanation, "Kunstwerke")
+	assert_string_contains(by_term["Begleiter"].boosted_by, "Herdenführer")
+	assert_string_contains(by_term["Element"].affected_abilities, "Frostlanze: Frost")
+	assert_string_contains(by_term["Start-Zauber"].affected_abilities, "Fertigkeits-Rune")
+	# Die Frostlanze fliegt mit den Geschossen des Feuerballs und füllt doppelte Kälte.
+	for projectile_term: String in ["Projektile", "Durchschlag"]:
+		assert_string_contains(by_term[projectile_term].affected_abilities, "Frostlanze")
+	for frost_term: String in ["Unterkühlung", "Einfrieren", "Frostleiste"]:
+		assert_string_contains(by_term[frost_term].boosted_by, "Frostlanze")

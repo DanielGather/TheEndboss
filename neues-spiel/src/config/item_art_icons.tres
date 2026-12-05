@@ -62,7 +62,94 @@
 [ext_resource type="Texture2D" path="res://assets/items/equipment/rune_swift_projectiles_1.png" id="tex_rune_swift_projectiles_1"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/rune_swift_projectiles_2.png" id="tex_rune_swift_projectiles_2"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/rune_swift_projectiles_3.png" id="tex_rune_swift_projectiles_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_frost_conversion_1.png" id="tex_rune_frost_conversion_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_frost_conversion_2.png" id="tex_rune_frost_conversion_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_frost_conversion_3.png" id="tex_rune_frost_conversion_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lightning_conversion_1.png" id="tex_rune_lightning_conversion_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lightning_conversion_2.png" id="tex_rune_lightning_conversion_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lightning_conversion_3.png" id="tex_rune_lightning_conversion_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_branching_1.png" id="tex_rune_branching_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_branching_2.png" id="tex_rune_branching_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_branching_3.png" id="tex_rune_branching_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_fork_strike_1.png" id="tex_rune_fork_strike_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_fork_strike_2.png" id="tex_rune_fork_strike_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_fork_strike_3.png" id="tex_rune_fork_strike_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_surge_1.png" id="tex_rune_surge_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_surge_2.png" id="tex_rune_surge_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_surge_3.png" id="tex_rune_surge_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_ricochet_1.png" id="tex_rune_ricochet_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_ricochet_2.png" id="tex_rune_ricochet_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_ricochet_3.png" id="tex_rune_ricochet_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_seeking_1.png" id="tex_rune_seeking_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_seeking_2.png" id="tex_rune_seeking_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_seeking_3.png" id="tex_rune_seeking_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lens_1.png" id="tex_rune_lens_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lens_2.png" id="tex_rune_lens_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lens_3.png" id="tex_rune_lens_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_expansion_1.png" id="tex_rune_expansion_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_expansion_2.png" id="tex_rune_expansion_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_expansion_3.png" id="tex_rune_expansion_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lingering_1.png" id="tex_rune_lingering_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lingering_2.png" id="tex_rune_lingering_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_lingering_3.png" id="tex_rune_lingering_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pulsing_1.png" id="tex_rune_pulsing_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pulsing_2.png" id="tex_rune_pulsing_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pulsing_3.png" id="tex_rune_pulsing_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_vortex_1.png" id="tex_rune_vortex_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_vortex_2.png" id="tex_rune_vortex_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_vortex_3.png" id="tex_rune_vortex_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_blood_magic_1.png" id="tex_rune_blood_magic_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_blood_magic_2.png" id="tex_rune_blood_magic_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_blood_magic_3.png" id="tex_rune_blood_magic_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_storm_step_1.png" id="tex_rune_storm_step_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_storm_step_2.png" id="tex_rune_storm_step_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_storm_step_3.png" id="tex_rune_storm_step_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_cold_precision_1.png" id="tex_rune_cold_precision_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_cold_precision_2.png" id="tex_rune_cold_precision_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_cold_precision_3.png" id="tex_rune_cold_precision_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_all_on_crit_1.png" id="tex_rune_all_on_crit_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_all_on_crit_2.png" id="tex_rune_all_on_crit_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_all_on_crit_3.png" id="tex_rune_all_on_crit_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_life_spring_1.png" id="tex_rune_life_spring_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_life_spring_2.png" id="tex_rune_life_spring_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_life_spring_3.png" id="tex_rune_life_spring_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_ember_beam.png" id="tex_skill_rune_ember_beam"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_focus_beam_1.png" id="tex_rune_focus_beam_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_focus_beam_2.png" id="tex_rune_focus_beam_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_focus_beam_3.png" id="tex_rune_focus_beam_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_split_beam_1.png" id="tex_rune_split_beam_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_split_beam_2.png" id="tex_rune_split_beam_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_split_beam_3.png" id="tex_rune_split_beam_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_ember_spirits.png" id="tex_skill_rune_ember_spirits"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pack_1.png" id="tex_rune_pack_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pack_2.png" id="tex_rune_pack_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pack_3.png" id="tex_rune_pack_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_burnout_1.png" id="tex_rune_burnout_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_burnout_2.png" id="tex_rune_burnout_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_burnout_3.png" id="tex_rune_burnout_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_rune_mine.png" id="tex_skill_rune_rune_mine"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_chain_fuse_1.png" id="tex_rune_chain_fuse_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_chain_fuse_2.png" id="tex_rune_chain_fuse_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_chain_fuse_3.png" id="tex_rune_chain_fuse_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pull_1.png" id="tex_rune_pull_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pull_2.png" id="tex_rune_pull_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_pull_3.png" id="tex_rune_pull_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_delayed_blast_1.png" id="tex_rune_delayed_blast_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_delayed_blast_2.png" id="tex_rune_delayed_blast_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_delayed_blast_3.png" id="tex_rune_delayed_blast_3"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_fireball.png" id="tex_skill_rune_fireball"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_chain_lightning.png" id="tex_skill_rune_chain_lightning"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_pulse.png" id="tex_skill_rune_pulse"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/skill_rune_frost_lance.png" id="tex_skill_rune_frost_lance"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_reverb_1.png" id="tex_rune_reverb_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_reverb_2.png" id="tex_rune_reverb_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_reverb_3.png" id="tex_rune_reverb_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_death_spark_1.png" id="tex_rune_death_spark_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_death_spark_2.png" id="tex_rune_death_spark_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_death_spark_3.png" id="tex_rune_death_spark_3"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_overcharge_1.png" id="tex_rune_overcharge_1"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_overcharge_2.png" id="tex_rune_overcharge_2"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/rune_overcharge_3.png" id="tex_rune_overcharge_3"]
 
 [sub_resource type="Resource" id="Icon_copper_boots"]
 script = ExtResource("def")
@@ -469,6 +556,528 @@ icon_ref = "skill_rune_fireball"
 texture = ExtResource("tex_skill_rune_fireball")
 spans_shape = true
 
+[sub_resource type="Resource" id="Icon_skill_rune_chain_lightning"]
+script = ExtResource("def")
+icon_ref = "skill_rune_chain_lightning"
+texture = ExtResource("tex_skill_rune_chain_lightning")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_skill_rune_pulse"]
+script = ExtResource("def")
+icon_ref = "skill_rune_pulse"
+texture = ExtResource("tex_skill_rune_pulse")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_skill_rune_frost_lance"]
+script = ExtResource("def")
+icon_ref = "skill_rune_frost_lance"
+texture = ExtResource("tex_skill_rune_frost_lance")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_frost_conversion_1"]
+script = ExtResource("def")
+icon_ref = "rune_frost_conversion_1"
+texture = ExtResource("tex_rune_frost_conversion_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_frost_conversion_2"]
+script = ExtResource("def")
+icon_ref = "rune_frost_conversion_2"
+texture = ExtResource("tex_rune_frost_conversion_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_frost_conversion_3"]
+script = ExtResource("def")
+icon_ref = "rune_frost_conversion_3"
+texture = ExtResource("tex_rune_frost_conversion_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lightning_conversion_1"]
+script = ExtResource("def")
+icon_ref = "rune_lightning_conversion_1"
+texture = ExtResource("tex_rune_lightning_conversion_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lightning_conversion_2"]
+script = ExtResource("def")
+icon_ref = "rune_lightning_conversion_2"
+texture = ExtResource("tex_rune_lightning_conversion_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lightning_conversion_3"]
+script = ExtResource("def")
+icon_ref = "rune_lightning_conversion_3"
+texture = ExtResource("tex_rune_lightning_conversion_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_branching_1"]
+script = ExtResource("def")
+icon_ref = "rune_branching_1"
+texture = ExtResource("tex_rune_branching_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_branching_2"]
+script = ExtResource("def")
+icon_ref = "rune_branching_2"
+texture = ExtResource("tex_rune_branching_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_branching_3"]
+script = ExtResource("def")
+icon_ref = "rune_branching_3"
+texture = ExtResource("tex_rune_branching_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_fork_strike_1"]
+script = ExtResource("def")
+icon_ref = "rune_fork_strike_1"
+texture = ExtResource("tex_rune_fork_strike_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_fork_strike_2"]
+script = ExtResource("def")
+icon_ref = "rune_fork_strike_2"
+texture = ExtResource("tex_rune_fork_strike_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_fork_strike_3"]
+script = ExtResource("def")
+icon_ref = "rune_fork_strike_3"
+texture = ExtResource("tex_rune_fork_strike_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_surge_1"]
+script = ExtResource("def")
+icon_ref = "rune_surge_1"
+texture = ExtResource("tex_rune_surge_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_surge_2"]
+script = ExtResource("def")
+icon_ref = "rune_surge_2"
+texture = ExtResource("tex_rune_surge_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_surge_3"]
+script = ExtResource("def")
+icon_ref = "rune_surge_3"
+texture = ExtResource("tex_rune_surge_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_ricochet_1"]
+script = ExtResource("def")
+icon_ref = "rune_ricochet_1"
+texture = ExtResource("tex_rune_ricochet_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_ricochet_2"]
+script = ExtResource("def")
+icon_ref = "rune_ricochet_2"
+texture = ExtResource("tex_rune_ricochet_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_ricochet_3"]
+script = ExtResource("def")
+icon_ref = "rune_ricochet_3"
+texture = ExtResource("tex_rune_ricochet_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_seeking_1"]
+script = ExtResource("def")
+icon_ref = "rune_seeking_1"
+texture = ExtResource("tex_rune_seeking_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_seeking_2"]
+script = ExtResource("def")
+icon_ref = "rune_seeking_2"
+texture = ExtResource("tex_rune_seeking_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_seeking_3"]
+script = ExtResource("def")
+icon_ref = "rune_seeking_3"
+texture = ExtResource("tex_rune_seeking_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lens_1"]
+script = ExtResource("def")
+icon_ref = "rune_lens_1"
+texture = ExtResource("tex_rune_lens_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lens_2"]
+script = ExtResource("def")
+icon_ref = "rune_lens_2"
+texture = ExtResource("tex_rune_lens_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lens_3"]
+script = ExtResource("def")
+icon_ref = "rune_lens_3"
+texture = ExtResource("tex_rune_lens_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_expansion_1"]
+script = ExtResource("def")
+icon_ref = "rune_expansion_1"
+texture = ExtResource("tex_rune_expansion_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_expansion_2"]
+script = ExtResource("def")
+icon_ref = "rune_expansion_2"
+texture = ExtResource("tex_rune_expansion_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_expansion_3"]
+script = ExtResource("def")
+icon_ref = "rune_expansion_3"
+texture = ExtResource("tex_rune_expansion_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lingering_1"]
+script = ExtResource("def")
+icon_ref = "rune_lingering_1"
+texture = ExtResource("tex_rune_lingering_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lingering_2"]
+script = ExtResource("def")
+icon_ref = "rune_lingering_2"
+texture = ExtResource("tex_rune_lingering_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_lingering_3"]
+script = ExtResource("def")
+icon_ref = "rune_lingering_3"
+texture = ExtResource("tex_rune_lingering_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pulsing_1"]
+script = ExtResource("def")
+icon_ref = "rune_pulsing_1"
+texture = ExtResource("tex_rune_pulsing_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pulsing_2"]
+script = ExtResource("def")
+icon_ref = "rune_pulsing_2"
+texture = ExtResource("tex_rune_pulsing_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pulsing_3"]
+script = ExtResource("def")
+icon_ref = "rune_pulsing_3"
+texture = ExtResource("tex_rune_pulsing_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_vortex_1"]
+script = ExtResource("def")
+icon_ref = "rune_vortex_1"
+texture = ExtResource("tex_rune_vortex_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_vortex_2"]
+script = ExtResource("def")
+icon_ref = "rune_vortex_2"
+texture = ExtResource("tex_rune_vortex_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_vortex_3"]
+script = ExtResource("def")
+icon_ref = "rune_vortex_3"
+texture = ExtResource("tex_rune_vortex_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_blood_magic_1"]
+script = ExtResource("def")
+icon_ref = "rune_blood_magic_1"
+texture = ExtResource("tex_rune_blood_magic_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_blood_magic_2"]
+script = ExtResource("def")
+icon_ref = "rune_blood_magic_2"
+texture = ExtResource("tex_rune_blood_magic_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_blood_magic_3"]
+script = ExtResource("def")
+icon_ref = "rune_blood_magic_3"
+texture = ExtResource("tex_rune_blood_magic_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_storm_step_1"]
+script = ExtResource("def")
+icon_ref = "rune_storm_step_1"
+texture = ExtResource("tex_rune_storm_step_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_storm_step_2"]
+script = ExtResource("def")
+icon_ref = "rune_storm_step_2"
+texture = ExtResource("tex_rune_storm_step_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_storm_step_3"]
+script = ExtResource("def")
+icon_ref = "rune_storm_step_3"
+texture = ExtResource("tex_rune_storm_step_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_cold_precision_1"]
+script = ExtResource("def")
+icon_ref = "rune_cold_precision_1"
+texture = ExtResource("tex_rune_cold_precision_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_cold_precision_2"]
+script = ExtResource("def")
+icon_ref = "rune_cold_precision_2"
+texture = ExtResource("tex_rune_cold_precision_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_cold_precision_3"]
+script = ExtResource("def")
+icon_ref = "rune_cold_precision_3"
+texture = ExtResource("tex_rune_cold_precision_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_all_on_crit_1"]
+script = ExtResource("def")
+icon_ref = "rune_all_on_crit_1"
+texture = ExtResource("tex_rune_all_on_crit_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_all_on_crit_2"]
+script = ExtResource("def")
+icon_ref = "rune_all_on_crit_2"
+texture = ExtResource("tex_rune_all_on_crit_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_all_on_crit_3"]
+script = ExtResource("def")
+icon_ref = "rune_all_on_crit_3"
+texture = ExtResource("tex_rune_all_on_crit_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_life_spring_1"]
+script = ExtResource("def")
+icon_ref = "rune_life_spring_1"
+texture = ExtResource("tex_rune_life_spring_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_life_spring_2"]
+script = ExtResource("def")
+icon_ref = "rune_life_spring_2"
+texture = ExtResource("tex_rune_life_spring_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_life_spring_3"]
+script = ExtResource("def")
+icon_ref = "rune_life_spring_3"
+texture = ExtResource("tex_rune_life_spring_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_skill_rune_ember_beam"]
+script = ExtResource("def")
+icon_ref = "skill_rune_ember_beam"
+texture = ExtResource("tex_skill_rune_ember_beam")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_focus_beam_1"]
+script = ExtResource("def")
+icon_ref = "rune_focus_beam_1"
+texture = ExtResource("tex_rune_focus_beam_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_focus_beam_2"]
+script = ExtResource("def")
+icon_ref = "rune_focus_beam_2"
+texture = ExtResource("tex_rune_focus_beam_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_focus_beam_3"]
+script = ExtResource("def")
+icon_ref = "rune_focus_beam_3"
+texture = ExtResource("tex_rune_focus_beam_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_split_beam_1"]
+script = ExtResource("def")
+icon_ref = "rune_split_beam_1"
+texture = ExtResource("tex_rune_split_beam_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_split_beam_2"]
+script = ExtResource("def")
+icon_ref = "rune_split_beam_2"
+texture = ExtResource("tex_rune_split_beam_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_split_beam_3"]
+script = ExtResource("def")
+icon_ref = "rune_split_beam_3"
+texture = ExtResource("tex_rune_split_beam_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_skill_rune_ember_spirits"]
+script = ExtResource("def")
+icon_ref = "skill_rune_ember_spirits"
+texture = ExtResource("tex_skill_rune_ember_spirits")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pack_1"]
+script = ExtResource("def")
+icon_ref = "rune_pack_1"
+texture = ExtResource("tex_rune_pack_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pack_2"]
+script = ExtResource("def")
+icon_ref = "rune_pack_2"
+texture = ExtResource("tex_rune_pack_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pack_3"]
+script = ExtResource("def")
+icon_ref = "rune_pack_3"
+texture = ExtResource("tex_rune_pack_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_burnout_1"]
+script = ExtResource("def")
+icon_ref = "rune_burnout_1"
+texture = ExtResource("tex_rune_burnout_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_burnout_2"]
+script = ExtResource("def")
+icon_ref = "rune_burnout_2"
+texture = ExtResource("tex_rune_burnout_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_burnout_3"]
+script = ExtResource("def")
+icon_ref = "rune_burnout_3"
+texture = ExtResource("tex_rune_burnout_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_skill_rune_rune_mine"]
+script = ExtResource("def")
+icon_ref = "skill_rune_rune_mine"
+texture = ExtResource("tex_skill_rune_rune_mine")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_chain_fuse_1"]
+script = ExtResource("def")
+icon_ref = "rune_chain_fuse_1"
+texture = ExtResource("tex_rune_chain_fuse_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_chain_fuse_2"]
+script = ExtResource("def")
+icon_ref = "rune_chain_fuse_2"
+texture = ExtResource("tex_rune_chain_fuse_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_chain_fuse_3"]
+script = ExtResource("def")
+icon_ref = "rune_chain_fuse_3"
+texture = ExtResource("tex_rune_chain_fuse_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pull_1"]
+script = ExtResource("def")
+icon_ref = "rune_pull_1"
+texture = ExtResource("tex_rune_pull_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pull_2"]
+script = ExtResource("def")
+icon_ref = "rune_pull_2"
+texture = ExtResource("tex_rune_pull_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_pull_3"]
+script = ExtResource("def")
+icon_ref = "rune_pull_3"
+texture = ExtResource("tex_rune_pull_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_delayed_blast_1"]
+script = ExtResource("def")
+icon_ref = "rune_delayed_blast_1"
+texture = ExtResource("tex_rune_delayed_blast_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_delayed_blast_2"]
+script = ExtResource("def")
+icon_ref = "rune_delayed_blast_2"
+texture = ExtResource("tex_rune_delayed_blast_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_delayed_blast_3"]
+script = ExtResource("def")
+icon_ref = "rune_delayed_blast_3"
+texture = ExtResource("tex_rune_delayed_blast_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_reverb_1"]
+script = ExtResource("def")
+icon_ref = "rune_reverb_1"
+texture = ExtResource("tex_rune_reverb_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_reverb_2"]
+script = ExtResource("def")
+icon_ref = "rune_reverb_2"
+texture = ExtResource("tex_rune_reverb_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_reverb_3"]
+script = ExtResource("def")
+icon_ref = "rune_reverb_3"
+texture = ExtResource("tex_rune_reverb_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_death_spark_1"]
+script = ExtResource("def")
+icon_ref = "rune_death_spark_1"
+texture = ExtResource("tex_rune_death_spark_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_death_spark_2"]
+script = ExtResource("def")
+icon_ref = "rune_death_spark_2"
+texture = ExtResource("tex_rune_death_spark_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_death_spark_3"]
+script = ExtResource("def")
+icon_ref = "rune_death_spark_3"
+texture = ExtResource("tex_rune_death_spark_3")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_overcharge_1"]
+script = ExtResource("def")
+icon_ref = "rune_overcharge_1"
+texture = ExtResource("tex_rune_overcharge_1")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_overcharge_2"]
+script = ExtResource("def")
+icon_ref = "rune_overcharge_2"
+texture = ExtResource("tex_rune_overcharge_2")
+spans_shape = true
+
+[sub_resource type="Resource" id="Icon_rune_overcharge_3"]
+script = ExtResource("def")
+icon_ref = "rune_overcharge_3"
+texture = ExtResource("tex_rune_overcharge_3")
+spans_shape = true
+
 [resource]
 script = ExtResource("config")
-icons = Array[ExtResource("def")]([SubResource("Icon_copper_boots"), SubResource("Icon_copper_gloves"), SubResource("Icon_copper_legs"), SubResource("Icon_copper_necklace"), SubResource("Icon_copper_ring"), SubResource("Icon_copper_signet_ring"), SubResource("Icon_copper_staff"), SubResource("Icon_deathknight_amulet"), SubResource("Icon_deathknight_boots"), SubResource("Icon_deathknight_gauntlets"), SubResource("Icon_deathknight_greaves"), SubResource("Icon_deathknight_harness"), SubResource("Icon_deathknight_helm"), SubResource("Icon_deathknight_pauldrons"), SubResource("Icon_deathknight_signet"), SubResource("Icon_deathknight_staff"), SubResource("Icon_iron_boots"), SubResource("Icon_iron_gloves"), SubResource("Icon_iron_greaves"), SubResource("Icon_iron_hat"), SubResource("Icon_iron_helmet"), SubResource("Icon_iron_pauldrons"), SubResource("Icon_iron_shoulders"), SubResource("Icon_iron_staff_resonance"), SubResource("Icon_iron_staff_volley"), SubResource("Icon_novice_staff"), SubResource("Icon_warlock_boots"), SubResource("Icon_warlock_chestplate"), SubResource("Icon_warlock_claws"), SubResource("Icon_warlock_gloves"), SubResource("Icon_warlock_helm"), SubResource("Icon_warlock_necklace"), SubResource("Icon_warlock_pauldrons"), SubResource("Icon_warlock_ring"), SubResource("Icon_warlock_staff"), SubResource("Icon_deathknight_rune_staff"), SubResource("Icon_soul_shepherd_staff"), SubResource("Icon_warlock_treads"), SubResource("Icon_warlock_trousers"), SubResource("Icon_rune_burst_1"), SubResource("Icon_rune_burst_2"), SubResource("Icon_rune_burst_3"), SubResource("Icon_rune_fire_ring_1"), SubResource("Icon_rune_fire_ring_2"), SubResource("Icon_rune_fire_ring_3"), SubResource("Icon_rune_heavy_ember_1"), SubResource("Icon_rune_heavy_ember_2"), SubResource("Icon_rune_heavy_ember_3"), SubResource("Icon_rune_multi_projectile_1"), SubResource("Icon_rune_multi_projectile_2"), SubResource("Icon_rune_multi_projectile_3"), SubResource("Icon_rune_pierce_1"), SubResource("Icon_rune_pierce_2"), SubResource("Icon_rune_pierce_3"), SubResource("Icon_rune_rapid_fire_1"), SubResource("Icon_rune_rapid_fire_2"), SubResource("Icon_rune_rapid_fire_3"), SubResource("Icon_rune_swift_projectiles_1"), SubResource("Icon_rune_swift_projectiles_2"), SubResource("Icon_rune_swift_projectiles_3"), SubResource("Icon_skill_rune_fireball")])
+icons = Array[ExtResource("def")]([SubResource("Icon_copper_boots"), SubResource("Icon_copper_gloves"), SubResource("Icon_copper_legs"), SubResource("Icon_copper_necklace"), SubResource("Icon_copper_ring"), SubResource("Icon_copper_signet_ring"), SubResource("Icon_copper_staff"), SubResource("Icon_deathknight_amulet"), SubResource("Icon_deathknight_boots"), SubResource("Icon_deathknight_gauntlets"), SubResource("Icon_deathknight_greaves"), SubResource("Icon_deathknight_harness"), SubResource("Icon_deathknight_helm"), SubResource("Icon_deathknight_pauldrons"), SubResource("Icon_deathknight_signet"), SubResource("Icon_deathknight_staff"), SubResource("Icon_iron_boots"), SubResource("Icon_iron_gloves"), SubResource("Icon_iron_greaves"), SubResource("Icon_iron_hat"), SubResource("Icon_iron_helmet"), SubResource("Icon_iron_pauldrons"), SubResource("Icon_iron_shoulders"), SubResource("Icon_iron_staff_resonance"), SubResource("Icon_iron_staff_volley"), SubResource("Icon_novice_staff"), SubResource("Icon_warlock_boots"), SubResource("Icon_warlock_chestplate"), SubResource("Icon_warlock_claws"), SubResource("Icon_warlock_gloves"), SubResource("Icon_warlock_helm"), SubResource("Icon_warlock_necklace"), SubResource("Icon_warlock_pauldrons"), SubResource("Icon_warlock_ring"), SubResource("Icon_warlock_staff"), SubResource("Icon_deathknight_rune_staff"), SubResource("Icon_soul_shepherd_staff"), SubResource("Icon_warlock_treads"), SubResource("Icon_warlock_trousers"), SubResource("Icon_rune_burst_1"), SubResource("Icon_rune_burst_2"), SubResource("Icon_rune_burst_3"), SubResource("Icon_rune_fire_ring_1"), SubResource("Icon_rune_fire_ring_2"), SubResource("Icon_rune_fire_ring_3"), SubResource("Icon_rune_heavy_ember_1"), SubResource("Icon_rune_heavy_ember_2"), SubResource("Icon_rune_heavy_ember_3"), SubResource("Icon_rune_multi_projectile_1"), SubResource("Icon_rune_multi_projectile_2"), SubResource("Icon_rune_multi_projectile_3"), SubResource("Icon_rune_pierce_1"), SubResource("Icon_rune_pierce_2"), SubResource("Icon_rune_pierce_3"), SubResource("Icon_rune_rapid_fire_1"), SubResource("Icon_rune_rapid_fire_2"), SubResource("Icon_rune_rapid_fire_3"), SubResource("Icon_rune_swift_projectiles_1"), SubResource("Icon_rune_swift_projectiles_2"), SubResource("Icon_rune_swift_projectiles_3"), SubResource("Icon_rune_frost_conversion_1"), SubResource("Icon_rune_frost_conversion_2"), SubResource("Icon_rune_frost_conversion_3"), SubResource("Icon_rune_lightning_conversion_1"), SubResource("Icon_rune_lightning_conversion_2"), SubResource("Icon_rune_lightning_conversion_3"), SubResource("Icon_rune_branching_1"), SubResource("Icon_rune_branching_2"), SubResource("Icon_rune_branching_3"), SubResource("Icon_rune_fork_strike_1"), SubResource("Icon_rune_fork_strike_2"), SubResource("Icon_rune_fork_strike_3"), SubResource("Icon_rune_surge_1"), SubResource("Icon_rune_surge_2"), SubResource("Icon_rune_surge_3"), SubResource("Icon_rune_ricochet_1"), SubResource("Icon_rune_ricochet_2"), SubResource("Icon_rune_ricochet_3"), SubResource("Icon_rune_seeking_1"), SubResource("Icon_rune_seeking_2"), SubResource("Icon_rune_seeking_3"), SubResource("Icon_rune_lens_1"), SubResource("Icon_rune_lens_2"), SubResource("Icon_rune_lens_3"), SubResource("Icon_rune_expansion_1"), SubResource("Icon_rune_expansion_2"), SubResource("Icon_rune_expansion_3"), SubResource("Icon_rune_lingering_1"), SubResource("Icon_rune_lingering_2"), SubResource("Icon_rune_lingering_3"), SubResource("Icon_rune_pulsing_1"), SubResource("Icon_rune_pulsing_2"), SubResource("Icon_rune_pulsing_3"), SubResource("Icon_rune_vortex_1"), SubResource("Icon_rune_vortex_2"), SubResource("Icon_rune_vortex_3"), SubResource("Icon_rune_blood_magic_1"), SubResource("Icon_rune_blood_magic_2"), SubResource("Icon_rune_blood_magic_3"), SubResource("Icon_rune_storm_step_1"), SubResource("Icon_rune_storm_step_2"), SubResource("Icon_rune_storm_step_3"), SubResource("Icon_rune_cold_precision_1"), SubResource("Icon_rune_cold_precision_2"), SubResource("Icon_rune_cold_precision_3"), SubResource("Icon_rune_all_on_crit_1"), SubResource("Icon_rune_all_on_crit_2"), SubResource("Icon_rune_all_on_crit_3"), SubResource("Icon_rune_life_spring_1"), SubResource("Icon_rune_life_spring_2"), SubResource("Icon_rune_life_spring_3"), SubResource("Icon_skill_rune_ember_beam"), SubResource("Icon_rune_focus_beam_1"), SubResource("Icon_rune_focus_beam_2"), SubResource("Icon_rune_focus_beam_3"), SubResource("Icon_rune_split_beam_1"), SubResource("Icon_rune_split_beam_2"), SubResource("Icon_rune_split_beam_3"), SubResource("Icon_skill_rune_ember_spirits"), SubResource("Icon_rune_pack_1"), SubResource("Icon_rune_pack_2"), SubResource("Icon_rune_pack_3"), SubResource("Icon_rune_burnout_1"), SubResource("Icon_rune_burnout_2"), SubResource("Icon_rune_burnout_3"), SubResource("Icon_skill_rune_rune_mine"), SubResource("Icon_rune_chain_fuse_1"), SubResource("Icon_rune_chain_fuse_2"), SubResource("Icon_rune_chain_fuse_3"), SubResource("Icon_rune_pull_1"), SubResource("Icon_rune_pull_2"), SubResource("Icon_rune_pull_3"), SubResource("Icon_rune_delayed_blast_1"), SubResource("Icon_rune_delayed_blast_2"), SubResource("Icon_rune_delayed_blast_3"), SubResource("Icon_skill_rune_fireball"), SubResource("Icon_skill_rune_chain_lightning"), SubResource("Icon_skill_rune_pulse"), SubResource("Icon_skill_rune_frost_lance"), SubResource("Icon_rune_reverb_1"), SubResource("Icon_rune_reverb_2"), SubResource("Icon_rune_reverb_3"), SubResource("Icon_rune_death_spark_1"), SubResource("Icon_rune_death_spark_2"), SubResource("Icon_rune_death_spark_3"), SubResource("Icon_rune_overcharge_1"), SubResource("Icon_rune_overcharge_2"), SubResource("Icon_rune_overcharge_3")])

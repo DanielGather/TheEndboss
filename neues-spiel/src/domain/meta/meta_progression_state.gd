@@ -12,7 +12,11 @@ extends RefCounted
 ## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10),
 ## seit Schema 21 die gewürfelten Typen der Rahmen (PRD_Rahmen_Umrandung 5), seit Schema 22 die
 ## Veredelung und Extra-Sockel je Stück (PRD Essenzen 5), seit Schema 23 Gold und Ausbauten
-## (`EconomyState`, PRD Gold 5), seit Schema 27 die Runen in den Stäben (`StaffRunes`).
+## (`EconomyState`, PRD Gold 5), seit Schema 27 die Runen in den Stäben (`StaffRunes`), seit
+## Schema 28 die verderbten Runen (`CorruptedRunes`, PRD Barriere/Schwarzglut/Verderben 6.6), seit
+## Schema 29 die Berufung (`VocationState`, PRD Berufungen und Passivbaum 4.1), seit Schema 31 die
+## Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4), seit Schema 34 die bekannten
+## Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.2).
 ## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
@@ -43,6 +47,16 @@ var economy: EconomyState = EconomyState.create_empty()
 var found_item_ids: PackedStringArray = PackedStringArray()
 ## Die Runen in den Stäben (PRD Stäbe/Runen/Passivbaum 6, seit Schema 27).
 var staff_runes: StaffRunes = StaffRunes.create_empty()
+## Die verderbten Runen, im Lager und in den Stäben (seit Schema 28).
+var corrupted_runes: CorruptedRunes = CorruptedRunes.create_empty()
+## Die gewählte Berufung und ihre vergebenen Knoten (seit Schema 29).
+var vocation: VocationState = VocationState.create_empty()
+## Die gewählten Meisterschaften des Passivbaums (Kennung des Themas -> Kennung der Meisterschaft,
+## seit Schema 31). Ob es sie gibt und ob sie wirken, prüft `PassiveSpecializations` beim Lesen.
+var passive_specializations: Dictionary[String, String] = {}
+## Die Kennungen der Runenwörter, die der Spieler kennt (`RuneWordDiscovery`, seit Schema 34). Eine
+## Kennung, die es nicht mehr gibt, bleibt stehen und wird übergangen.
+var known_rune_word_ids: PackedStringArray = PackedStringArray()
 
 
 static func create(
@@ -151,6 +165,34 @@ func with_staff_runes(runes: StaffRunes) -> MetaProgressionState:
 	return state
 
 
+## Dieser Stand mit diesen verderbten Runen.
+func with_corrupted_runes(runes: CorruptedRunes) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.corrupted_runes = runes
+	return state
+
+
+## Dieser Stand mit dieser Berufung.
+func with_vocation(vocation_state: VocationState) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.vocation = vocation_state
+	return state
+
+
+## Dieser Stand mit diesen Meisterschaften des Passivbaums.
+func with_passive_specializations(choices: Dictionary[String, String]) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.passive_specializations = choices.duplicate()
+	return state
+
+
+## Dieser Stand mit diesen bekannten Runenwörtern.
+func with_known_rune_words(word_ids: PackedStringArray) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.known_rune_word_ids = word_ids.duplicate()
+	return state
+
+
 ## Dieser Stand ohne die Veredelung dieser Stücke (eingeschmolzen, zerstört).
 func without_refinements_of(instance_ids: Array[String]) -> MetaProgressionState:
 	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
@@ -197,4 +239,8 @@ func _copy(
 	)
 	state.found_item_ids = found_item_ids.duplicate()
 	state.staff_runes = staff_runes
+	state.corrupted_runes = corrupted_runes
+	state.vocation = vocation
+	state.passive_specializations = passive_specializations.duplicate()
+	state.known_rune_word_ids = known_rune_word_ids.duplicate()
 	return state

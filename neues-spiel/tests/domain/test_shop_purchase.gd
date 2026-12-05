@@ -33,6 +33,79 @@ func _code(save_data: SaveData, id: String) -> String:
 	return ShopPurchase.plan_purchase(save_data, _offer(id), _content).code
 
 
+# PRD Kettenblitz/Pulsschlag 5.3 und 6 (Etappe 9): Der Händler verkauft je eine Rune für jeden
+# Zauber (Stufe 1, 120 Gold) und die Fertigkeits-Runen, diese erst nach dem ersten Sieg über ihren
+# Boss (wer sie verkauft oder eingeschmolzen hat, kauft sie zurück).
+func test_the_merchant_sells_a_rune_for_every_spell() -> void:
+	for rune_id: String in ["rune_branching_1", "rune_expansion_1", "rune_blood_magic_1"]:
+		assert_not_null(_offer(rune_id), rune_id)
+		assert_eq(_offer(rune_id).price, 120, rune_id)
+	var after := _buy(_save(120), "rune_blood_magic_1")
+	assert_eq(after.holdings.count_of("rune_blood_magic_1"), 1)
+
+
+# PRD Zauber, Auslöser, Runenwörter 4.7 (Etappe 3): Die Glutgeister gibt es erst nach dem ersten
+# Abschluss des Friedhofs auf Stufe 5; Stufe 4 reicht nicht.
+func test_the_ember_spirits_are_sold_only_after_tier_5_of_the_graveyard() -> void:
+	var tier_4 := _with_graveyard(_save(1000), 4)
+	var locked := ShopPurchase.plan_purchase(tier_4, _offer("skill_rune_ember_spirits"), _content)
+	assert_eq(locked.code, ErrorCodes.SHOP_OFFER_LOCKED)
+	assert_eq(locked.message, "Erst nach Stufe 5 in Friedhof.")
+
+	var tier_5 := _with_graveyard(_save(1000), 5)
+	var had_it := SaveFixture.with_materials(tier_5, {"skill_rune_ember_spirits": 1}, _content)
+	tier_5 = FoundItems.record(had_it, _content).with_holdings(tier_5.holdings)
+	var after := _buy(tier_5, "skill_rune_ember_spirits")
+	assert_eq(after.holdings.count_of("skill_rune_ember_spirits"), 1)
+
+
+# PRD Zauber, Auslöser, Runenwörter 4.7 (Etappe 4): Die Runenmine hat keine Quelle; ein neuer
+# Spielstand hat sie nicht und kauft sie von Anfang an für 600 Gold.
+func test_the_rune_mine_is_sold_from_the_start_for_600_gold() -> void:
+	var fresh := _save(599)
+	assert_eq(fresh.holdings.count_of("skill_rune_rune_mine"), 0)
+	assert_ne(_code(fresh, "skill_rune_rune_mine"), ErrorCodes.SHOP_OFFER_LOCKED)
+
+	var after := _buy(_save(600), "skill_rune_rune_mine")
+
+	assert_eq(after.holdings.count_of("skill_rune_rune_mine"), 1)
+	assert_eq(after.meta_progression.economy.gold_amount, 0)
+
+
+func _with_graveyard(save_data: SaveData, cleared_tier: int) -> SaveData:
+	var progress := save_data.dungeon_progress.duplicate()
+	progress["graveyard"] = DungeonProgressEntry.create(cleared_tier, cleared_tier)
+	return save_data.with_dungeon_progress(progress)
+
+
+func test_a_skill_rune_is_sold_only_after_the_first_victory_over_its_boss() -> void:
+	var fresh := _save(1000)
+	var outcome := ShopPurchase.plan_purchase(fresh, _offer("skill_rune_chain_lightning"), _content)
+	assert_eq(outcome.code, ErrorCodes.SHOP_OFFER_LOCKED)
+	assert_eq(outcome.message, "Erst nach Sieg gegen Warlock.")
+	assert_eq(_code(fresh, "skill_rune_pulse"), ErrorCodes.SHOP_OFFER_LOCKED)
+
+	var records := fresh.boss_records.duplicate()
+	records["warlock"] = BossRecord.create(1, 1, 60000, 1, "0.1.8", 1)
+	var won := fresh.with_boss_records(records)
+	# Etappe 10: Solange die Rune geschuldet ist (Lager voll), verkauft der Händler sie nicht; sie
+	# kommt geschenkt. Gekauft wird sie, nachdem sie einmal da war (verkauft oder eingeschmolzen).
+	var owed := ShopPurchase.plan_purchase(won, _offer("skill_rune_chain_lightning"), _content)
+	assert_eq(owed.code, ErrorCodes.SHOP_OFFER_LOCKED)
+	assert_eq(owed.message, "Kommt geschenkt, sobald Platz ist.")
+	var had_it := SaveFixture.with_materials(won, {"skill_rune_chain_lightning": 1}, _content)
+	won = FoundItems.record(had_it, _content).with_holdings(won.holdings)
+
+	var after := _buy(won, "skill_rune_chain_lightning")
+	assert_eq(after.holdings.count_of("skill_rune_chain_lightning"), 1)
+	assert_eq(
+		after.meta_progression.economy.gold_amount,
+		1000 - _offer("skill_rune_chain_lightning").price
+	)
+	assert_eq(_code(after, "skill_rune_chain_lightning"), ErrorCodes.SHOP_LIMIT_REACHED)
+	assert_eq(_code(after, "skill_rune_pulse"), ErrorCodes.SHOP_OFFER_LOCKED)
+
+
 func test_a_bag_lands_in_the_storage_with_its_own_id() -> void:
 	var before := _save(1000)
 

@@ -11,6 +11,11 @@ signal node_selected(rank_index: int, option_index: int)
 ## Ein Knoten wurde mit Rechtsklick abgewählt.
 signal node_deselected(rank_index: int, option_index: int)
 
+## In welches Element eine Wechsel-Rune den Zauber umwandelt (`NONE` = keins) und die Namen der
+## Elemente: Talente, die so nicht wirken, sind grau und sagen es im Tooltip (`TalentElementHint`).
+var converted_element: Element.Kind = Element.Kind.NONE
+var elements: ElementConfig = null
+
 var _tree: AbilityMasteryTreeDef = null
 var _config: MasteryUiConfig = null
 var _buttons: Array[MasteryNodeButton] = []
@@ -26,7 +31,7 @@ func show_tree(
 	config: MasteryUiConfig,
 	selected: Vector2i
 ) -> void:
-	_config = config
+	_config = config.with_tree_colors(tree.glyph_layout)
 	if tree != _tree:
 		_tree = tree
 		_build_buttons()
@@ -39,12 +44,14 @@ func show_tree(
 			button_state == MasteryCalc.NodeState.CHOSEN
 			and MasteryCalc.is_rank_changed(saved, progress, button.rank_index)
 		)
+		var node := rank.options[button.option_index]
 		button.show_node(
-			rank.options[button.option_index],
+			node,
 			button_state,
 			describe_lock(tree, button.rank_index, button.option_index, button_state, config),
-			config,
-			selected == Vector2i(button.rank_index, button.option_index)
+			_config,
+			selected == Vector2i(button.rank_index, button.option_index),
+			TalentElementHint.describe(node, converted_element, elements, config)
 		)
 	update_minimum_size()
 	queue_sort()

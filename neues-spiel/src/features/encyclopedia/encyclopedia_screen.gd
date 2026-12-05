@@ -228,12 +228,43 @@ func _build_masked_info(subject: EncyclopediaSubject) -> DungeonInfoData:
 	var hidden_item_names := FoundItems.get_hidden_names(
 		GameState.save_data, GameState.game_content
 	)
+	# Ungefundene Zusatzboni: nur ihr Abschnitt ist zu, ihr Name bleibt in den Regeln lesbar.
+	var hidden_bonus_names := FoundItems.get_hidden_corruption_bonus_names(
+		GameState.save_data, GameState.game_content
+	)
+	# Berufungen vor der Freischaltung: Name verdeckt (vor den Runen, „Blutmagie“ steckt in
+	# „Blutmagier“), Abschnitt zu; danach bleibt ihr Name lesbar, auch neben einer ungefundenen Rune.
+	var hidden_vocations := VocationInfoBuilder.get_hidden_names(
+		GameState.game_content, GameState.is_vocation_unlocked()
+	)
+	var kept_vocations: Array[String] = []
+	if hidden_vocations.is_empty():
+		kept_vocations = VocationInfoBuilder.get_names(GameState.game_content)
+	var hidden_names := hidden_vocations + _get_hidden_names() + hidden_item_names
 	return InfoMask.apply(
 		subject.build_info(_get_tier(subject)),
-		_get_hidden_names() + hidden_item_names,
+		hidden_names,
 		config.hidden_text,
-		hidden_item_names
+		hidden_item_names + hidden_bonus_names + hidden_vocations,
+		kept_vocations + _get_kept_word_names(hidden_names)
 	)
+
+
+## Runentafel und bekannte Runenwörter mit ihren Runen bleiben lesbar (PRD Zauber, Auslöser,
+## Runenwörter 6.2): Das Wort oder die Tafel hat die Runen schon verraten. Steckt ein solcher Name
+## in einem längeren verdeckten (Rune „Blutmagie“ in der gesperrten Berufung „Blutmagier“), bleibt
+## er verdeckt, sonst würde der längere sichtbar.
+func _get_kept_word_names(hidden_names: Array[String]) -> Array[String]:
+	var kept: Array[String] = []
+	for kept_name in RuneWordInfoBuilder.get_kept_names(
+		GameState.game_content, GameState.get_known_rune_word_ids()
+	):
+		var is_inside_hidden := hidden_names.any(
+			func(hidden: String) -> bool: return hidden != kept_name and hidden.contains(kept_name)
+		)
+		if not is_inside_hidden:
+			kept.append(kept_name)
+	return kept
 
 
 func _on_search_changed(query: String) -> void:

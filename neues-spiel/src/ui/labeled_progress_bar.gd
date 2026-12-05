@@ -27,6 +27,26 @@ func show_border(color: Color, width_px: int) -> void:
 	_bar.add_theme_stylebox_override(&"background", bordered)
 
 
+## Färbt die Füllung (eine Kopie der Theme-Füllung) und schrägt sie um `skew` (StyleBox-Skew,
+## waagerecht; dann mit eckigen Ecken, damit die Schräge zu sehen ist), z. B. für die Barriere im
+## HUD.
+func show_fill(color: Color, skew: float) -> void:
+	var fill := _bar.get_theme_stylebox(&"fill")
+	if not fill is StyleBoxFlat:
+		return
+	var styled := (fill as StyleBoxFlat).duplicate() as StyleBoxFlat
+	styled.bg_color = color
+	styled.skew = Vector2(skew, 0.0)
+	if skew != 0.0:
+		styled.set_corner_radius_all(0)
+	_bar.add_theme_stylebox_override(&"fill", styled)
+
+
+## Ein Material für den Balken selbst (z. B. bewegtes Licht), ohne die Beschriftung.
+func set_bar_material(bar_material: Material) -> void:
+	_bar.material = bar_material
+
+
 func clear_border() -> void:
 	_bar.remove_theme_stylebox_override(&"background")
 

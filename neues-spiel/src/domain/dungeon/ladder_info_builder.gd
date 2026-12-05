@@ -16,6 +16,11 @@ static func build(content: GameContent, texts: DungeonInfoUiConfig) -> Array[Inf
 	var dungeons := InfoSection.create(texts.ladder_dungeon_heading, category)
 	for dungeon in content.dungeon.get_dungeons_sorted():
 		dungeons.add(InfoLine.create(_describe_dungeon(dungeon, texts)))
+	var resistance_text := ElementInfoBuilder.describe_tiers(
+		content.dungeon.scaling, content.element_config
+	)
+	if not resistance_text.is_empty():
+		dungeons.add(InfoLine.create(resistance_text))
 
 	return [power, dungeons] as Array[InfoSection]
 

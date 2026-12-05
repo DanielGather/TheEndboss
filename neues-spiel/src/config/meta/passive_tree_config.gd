@@ -29,8 +29,18 @@ extends Resource
 @export var clusters: Array[PassiveClusterDef] = []
 ## Die Schlüsselknoten am Außenrand.
 @export var keystones: Array[PassiveKeystoneDef] = []
-## Die Fassungen für 1×1-Relikte.
+## Die Fassungen für Relikte (1×1; eine große Fassung nimmt auch 1×2, `accepts_large`).
 @export var sockets: Array[PassiveSocketDef] = []
+
+@export_group("Meisterschaften")
+## Die Themen der Meisterschaften mit je drei Wahlen (PRD Berufungen und Passivbaum 5.4). Jeder
+## Cluster nennt sein Thema (`PassiveClusterDef.specialization_theme`).
+@export var specialization_themes: Array[PassiveSpecializationThemeDef] = []
+
+@export_group("Sektor-Schwellen")
+## Die Sektor-Schwellen (PRD Berufungen und Passivbaum 5.5): je Hauptsektor ein Bonus ab so vielen
+## Punkten; es gilt die höchste erreichte Schwelle eines Sektors.
+@export var zone_thresholds: Array[PassiveZoneThresholdDef] = []
 
 @export_group("Fassungen")
 ## Name einer Fassung.
@@ -39,8 +49,16 @@ extends Resource
 @export_multiline var socket_description: String = (
 	"Gibt selbst nichts. In eine vergebene Fassung prägt " + "der Juwelier ein 1×1-Relikt."
 )
+## Name der großen Fassung (`PassiveSocketDef.accepts_large`).
+@export var large_socket_name: String = "Große Fassung"
+## Was die große Fassung ist, für den Spieler.
+@export_multiline var large_socket_description: String = (
+	"Gibt selbst nichts. In die vergebene große Fassung prägt der Juwelier ein Relikt, "
+	+ "auch ein 1×2-Relikt."
+)
 
-## Wie eine Fassung in der Liste des Juweliers heißt. Platzhalter: {name} = `socket_name`, {first}
+## Wie eine Fassung in der Liste des Juweliers heißt. Platzhalter: {name} = `socket_name` (bei der
+## großen Fassung `large_socket_name`), {first}
 ## und {second} = die großen Knoten der beiden Cluster. Beispiel: "Fassung: Wucht – Zielwasser".
 @export var socket_label_format: String = "{name}: {first} – {second}"
 ## Zusatz hinter einer Fassung, die nicht vergeben ist, aber noch ein Relikt trägt.
@@ -67,6 +85,10 @@ extends Resource
 		+ "mit denselben Kosten wie auf ein Item. Größere Relikte passen nicht."
 	),
 	(
+		"Die große Fassung im äußeren Ring zwischen Festung und Schutzwall nimmt ein Relikt "
+		+ "auf, auch ein 1×2-Relikt, aber nie zwei."
+	),
+	(
 		"Das Relikt wirkt wie alle Relikte nur im Dungeon. Gleiche Relikte wirken einmal, "
 		+ "es zählt der beste Wurf, auch über Items und Fassungen hinweg."
 	),
@@ -75,6 +97,49 @@ extends Resource
 		+ "Es wirkt erst wieder, wenn die Fassung vergeben ist."
 	),
 ]
+## Überschrift des Abschnitts über die Sektor-Schwellen.
+@export var info_thresholds_heading: String = "Sektor-Schwellen"
+## Die Regeln der Sektor-Schwellen, eine Zeile je Eintrag; darunter je Hauptsektor seine Schwellen.
+@export var info_threshold_lines: Array[String] = [
+	(
+		"Je mehr Punkte du in einem Sektor vergibst, desto mehr Bonus gibt er. Gezählt werden "
+		+ "vergebene Knoten nach ihrem Sektor; ein Knoten einer Mischzone zählt für beide Seiten "
+		+ "halb, der Ursprung zählt nicht."
+	),
+	(
+		"Je Sektor gilt nur die höchste erreichte Schwelle. Die Schwellen wirken im Kampf, zählen "
+		+ "aber noch nicht zur angezeigten Stärke. Den Stand zeigt der Zähler am Sektornamen."
+	),
+]
+## Eine Zeile je Hauptsektor. Platzhalter: {zone} = Name, {steps} = die Schwellen.
+@export var info_threshold_zone_format: String = "{zone}: {steps}"
+## Eine Schwelle in dieser Zeile. Platzhalter: {min} = ab so vielen Punkten, {bonus} = was sie gibt.
+@export var info_threshold_step_format: String = "ab {min} Punkten {bonus}"
+## Trennt die Schwellen eines Sektors.
+@export var info_threshold_separator: String = " · "
+## Überschrift des Abschnitts mit den Regeln der Meisterschaften.
+@export var info_specializations_heading: String = "Meisterschaften"
+## Die Regeln der Meisterschaften, eine Zeile je Eintrag.
+@export var info_specialization_lines: Array[String] = [
+	(
+		"Jeder Cluster gehört zu einem von acht Themen. Hast du einen großen Knoten eines Themas "
+		+ "vergeben, wählst du dort eine von drei Meisterschaften (Leiste rechts neben dem Baum)."
+	),
+	(
+		"Die Wahl kostet keinen Punkt und lässt sich jederzeit ändern. Ohne großen Knoten des "
+		+ "Themas ruht sie: Sie bleibt gespeichert und wirkt wieder, sobald einer vergeben ist."
+	),
+	"Meisterschaften wirken im Kampf, zählen aber noch nicht zur angezeigten Stärke.",
+]
+## Überschrift je Thema. Platzhalter: {theme}.
+@export var info_specialization_theme_format: String = "Meisterschaft: {theme}"
+## Erste Zeile je Thema: welche großen Knoten es öffnen. Platzhalter: {notables}.
+@export var info_specialization_notables_format: String = "Geöffnet von: {notables}"
+## Eine Meisterschaft. Platzhalter: {name}, {description}, {dungeon_only} (leer oder
+## `info_dungeon_only_suffix`).
+@export var info_specialization_option_format: String = "{name}: {description}{dungeon_only}"
+## Zusatz hinter einer Meisterschaft, die nur im Dungeon wirkt.
+@export var info_dungeon_only_suffix: String = " Nur im Dungeon."
 ## Überschrift der Begriffe.
 @export var info_terms_heading: String = "Begriffe des Baums"
 ## Eine Zeile je Begriff. Platzhalter: {term}, {explanation}.
@@ -82,7 +147,7 @@ extends Resource
 ## Die Begriffe (Begriff -> Erklärung); die Erklärung steht auch im „i“ der Zeile.
 @export var info_terms: Dictionary[String, String] = {
 	"Cluster":
-	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 24 davon auf drei Ringen.",
+	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 32 davon auf drei Ringen.",
 	"Wegknoten":
 	"Ein Knoten auf dem Weg zwischen zwei Clustern. Er gibt den Leitwert seines Sektors.",
 	"Schlüsselknoten":
@@ -90,8 +155,17 @@ extends Resource
 		"Ein Knoten am Außenrand, der viel ändert: ein starker Vorteil gegen einen Preis. "
 		+ "Er wirkt im Dungeon und im Boss-Kampf."
 	),
-	"Fassung": "Ein Knoten, der selbst nichts gibt, aber ein 1×1-Relikt aufnimmt.",
+	"Fassung":
+	(
+		"Ein Knoten, der selbst nichts gibt, aber ein 1×1-Relikt aufnimmt "
+		+ "(die große Fassung auch ein 1×2-Relikt)."
+	),
 	"Sektor": "Ein Drittel des Baums mit einem Thema: Zerstörung, Gewandtheit oder Beständigkeit.",
+	"Begleiter-Knoten":
+	(
+		"Knoten, die nur Begleiter stärken: der Cluster Gefolge und der Schlüsselknoten "
+		+ "Herdenführer. Ohne Zauber mit dem Tag Begleiter im Stab nützen sie nichts."
+	),
 }
 
 @export_group("Anordnung")
@@ -130,13 +204,29 @@ func describe_socket(socket_id: StringName) -> String:
 			socket_label_format
 			. format(
 				{
-					"name": socket_name,
+					"name": large_socket_name if socket.accepts_large else socket_name,
 					"first": first.notable_name if first != null else "",
 					"second": second.notable_name if second != null else "",
 				}
 			)
 		)
 	return ""
+
+
+## Das Thema der Meisterschaften mit dieser Kennung oder `null`.
+func find_specialization_theme(theme_id: StringName) -> PassiveSpecializationThemeDef:
+	for theme in specialization_themes:
+		if theme != null and theme.id == theme_id:
+			return theme
+	return null
+
+
+## Die Fassung mit dieser Kennung oder `null`.
+func find_socket(socket_id: StringName) -> PassiveSocketDef:
+	for socket in sockets:
+		if socket != null and socket.id == socket_id:
+			return socket
+	return null
 
 
 ## Der Sektor oder `null`.
@@ -208,6 +298,8 @@ func validate() -> Array[String]:
 		problems.append("start_name darf nicht leer sein.")
 	if socket_name.strip_edges().is_empty():
 		problems.append("socket_name darf nicht leer sein.")
+	if large_socket_name.strip_edges().is_empty():
+		problems.append("large_socket_name darf nicht leer sein.")
 	for value_name: String in [
 		"cluster_radius", "keystone_radius", "path_spacing", "radial_path_spacing"
 	]:
@@ -218,7 +310,13 @@ func validate() -> Array[String]:
 	for radius in ring_radius:
 		problems.append_array(ConfigChecks.find_positive_problems("ring_radius", radius))
 	for text_name: String in [
-		"info_zones_heading", "info_zones_intro_text", "info_sockets_heading", "info_terms_heading"
+		"info_zones_heading",
+		"info_zones_intro_text",
+		"info_sockets_heading",
+		"info_terms_heading",
+		"info_thresholds_heading",
+		"info_specializations_heading",
+		"info_dungeon_only_suffix",
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
@@ -226,6 +324,12 @@ func validate() -> Array[String]:
 		"socket_label_format": PackedStringArray(["name", "first", "second"]),
 		"info_zone_line_format": PackedStringArray(["zone", "bonus"]),
 		"info_term_line_format": PackedStringArray(["term", "explanation"]),
+		"info_threshold_zone_format": PackedStringArray(["zone", "steps"]),
+		"info_threshold_step_format": PackedStringArray(["min", "bonus"]),
+		"info_specialization_theme_format": PackedStringArray(["theme"]),
+		"info_specialization_notables_format": PackedStringArray(["notables"]),
+		"info_specialization_option_format":
+		PackedStringArray(["name", "description", "dungeon_only"]),
 	}
 	for template_name in templates:
 		problems.append_array(
@@ -235,6 +339,53 @@ func validate() -> Array[String]:
 		)
 	problems.append_array(_find_zone_problems())
 	problems.append_array(_find_node_def_problems())
+	problems.append_array(_find_specialization_problems())
+	return problems
+
+
+## Themen und Meisterschaften: eindeutige Kennungen, jeder Cluster mit bekanntem Thema; Schwellen
+## gültig und je Sektor mit verschiedenen Punktzahlen.
+func _find_specialization_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var theme_ids: Dictionary[StringName, bool] = {}
+	var option_ids: Dictionary[StringName, bool] = {}
+	for theme in specialization_themes:
+		if theme == null:
+			problems.append("specialization_themes enthält einen leeren Eintrag.")
+			continue
+		if theme_ids.has(theme.id):
+			problems.append('specialization_themes: die id "%s" kommt doppelt vor.' % theme.id)
+		theme_ids[theme.id] = true
+		for problem in theme.validate():
+			problems.append("specialization_themes[%s]: %s" % [theme.id, problem])
+		for option in theme.options:
+			if option == null:
+				continue
+			if option_ids.has(option.id):
+				problems.append(
+					'specialization_themes: die Wahl "%s" kommt doppelt vor.' % option.id
+				)
+			option_ids[option.id] = true
+	for cluster in clusters:
+		if cluster != null and not specialization_themes.is_empty():
+			if not theme_ids.has(cluster.specialization_theme):
+				problems.append(
+					(
+						'clusters[%s]: das Thema "%s" gibt es nicht.'
+						% [cluster.id, cluster.specialization_theme]
+					)
+				)
+	var seen_steps: Dictionary[String, bool] = {}
+	for threshold in zone_thresholds:
+		if threshold == null:
+			problems.append("zone_thresholds enthält einen leeren Eintrag.")
+			continue
+		var key := "%d:%d" % [threshold.zone, threshold.min_points]
+		if seen_steps.has(key):
+			problems.append("zone_thresholds: eine Schwelle kommt doppelt vor (%s)." % key)
+		seen_steps[key] = true
+		for problem in threshold.validate():
+			problems.append("zone_thresholds[%s]: %s" % [key, problem])
 	return problems
 
 

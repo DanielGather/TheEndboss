@@ -137,5 +137,5 @@ func _progress(duration_ms: float) -> float:
 	return clampf(_phase_elapsed_ms / maxf(duration_ms, 1.0), 0.0, 1.0)
 
 
-func _combat(damage: float, stats: FirestormStats) -> FireballCombatStats:
-	return FireballCombatStats.create(damage, stats.crit_chance, stats.crit_damage, 0.0)
+func _combat(damage: float, stats: FirestormStats) -> SpellCombatStats:
+	return SpellCombatStats.create(damage, stats.crit_chance, stats.crit_damage, 0.0)

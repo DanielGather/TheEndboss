@@ -35,13 +35,19 @@ categories = Array[int]([26])
 script = ExtResource("2_chapter")
 title = "Fähigkeiten"
 accent_color = Color(1, 0.5, 0.2, 1)
-categories = Array[int]([1, 2, 19])
+categories = Array[int]([1, 2, 19, 35])
 
 [sub_resource type="Resource" id="talents"]
 script = ExtResource("2_chapter")
 title = "Talente und Passivbaum"
 accent_color = Color(0.98, 0.8, 0.35, 1)
 categories = Array[int]([14, 16, 33])
+
+[sub_resource type="Resource" id="vocations"]
+script = ExtResource("2_chapter")
+title = "Berufungen"
+accent_color = Color(0.86, 0.42, 0.78, 1)
+categories = Array[int]([37])
 
 [sub_resource type="Resource" id="crafting"]
 script = ExtResource("2_chapter")
@@ -53,7 +59,7 @@ categories = Array[int]([27, 28, 29, 30, 31, 8, 22, 21, 18, 20])
 script = ExtResource("2_chapter")
 title = "Stäbe und Runen"
 accent_color = Color(0.91, 0.63, 0.23, 1)
-categories = Array[int]([34])
+categories = Array[int]([34, 38, 39, 36])
 
 [sub_resource type="Resource" id="shop"]
 script = ExtResource("2_chapter")
@@ -69,6 +75,6 @@ categories = Array[int]([3])
 
 [resource]
 script = ExtResource("1_config")
-chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("runes"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
+chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("vocations"), SubResource("runes"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
 info = ExtResource("3_info")
 search_icon = ExtResource("4_search")

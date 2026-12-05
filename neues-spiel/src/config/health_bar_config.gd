@@ -25,6 +25,17 @@ extends Resource
 ## Füllung für das verbliebene Leben. Referenzwert (fillColor): 0xb33a3a.
 @export var fill_color: Color = Color8(0xb3, 0x3a, 0x3a)
 
+@export_group("Grenze des Lebens")
+## Farbe der senkrechten Marke an der Grenze, bis zu der sich das Leben füllt (Schlüsselknoten Am
+## Abgrund, PRD Berufungen und Passivbaum F4). Hell, damit sie auf Hintergrund und Füllung sichtbar
+## ist; nur Leisten mit Grenze zeigen sie.
+@export var life_cap_mark_color: Color = Color(1.0, 0.92, 0.75, 1.0)
+## Breite dieser Marke in Arena-Einheiten.
+@export var life_cap_mark_width: float = 1.5
+## Abdunklung des Teils der Leiste hinter der Grenze, den das Leben nie erreicht (zeigt die Grenze
+## auch ohne Farbe). Das Alpha ist die Deckkraft.
+@export var life_cap_blocked_color: Color = Color(0.0, 0.0, 0.0, 0.5)
+
 @export_group("Zahl")
 ## Steht das Leben als Zahl ("aktuell / maximal") mittig im Balken? Nur Leisten, deren Aufrufer
 ## `show_health` benutzt, zeigen sie. Neu gegenüber der Referenz (dort ohne Zahl).
@@ -55,6 +66,10 @@ func validate() -> Array[String]:
 	if not is_finite(corner_radius) or corner_radius < 0.0:
 		problems.append(
 			"corner_radius muss endlich und mindestens 0 sein (ist %s)." % corner_radius
+		)
+	if not is_finite(life_cap_mark_width) or life_cap_mark_width < 0.0:
+		problems.append(
+			"life_cap_mark_width muss endlich und mindestens 0 sein (ist %s)." % life_cap_mark_width
 		)
 	if not is_finite(offset_y):
 		problems.append("offset_y muss eine endliche Zahl sein (ist %s)." % offset_y)

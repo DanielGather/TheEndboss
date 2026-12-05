@@ -78,6 +78,47 @@ enum Id {
 	ARCHIVIST_MAZE_EXIT,
 	ARCHIVIST_LANTERN_LIT,
 	ARCHIVIST_ENRAGE_TICK,
+	# Elemente und Zustände (PRD Elemente und Zustände 6.5): je Zustand ein Auflege-Ton, je
+	# Höhepunkt einer
+	CONDITION_BURN,
+	CONDITION_CHILL,
+	CONDITION_SHOCK,
+	ENEMY_FROZEN,
+	FREEZE_SHATTER,
+	SHOCK_STRIKE,
+	BURN_SPREAD,
+	# Start-Zauber (PRD Kettenblitz/Pulsschlag 7): je Zauber Wurf, Treffer und Krit, einmal je Wurf
+	CHAIN_LIGHTNING_CAST,
+	CHAIN_LIGHTNING_HIT,
+	CHAIN_LIGHTNING_CRIT,
+	PULSE_CAST,
+	PULSE_HIT,
+	PULSE_CRIT,
+	# Barriere (PRD Barriere, Schwarzglut und Verderben 4.3): sie bricht und zerspringt
+	BARRIER_BROKEN,
+	# Verderben beim Juwelier (PRD Barriere, Schwarzglut und Verderben 6.7): Glut fließt ein, je
+	# Ausgang ein Ende, Zerlegen; ein ausgefallener Wurf (Instabil) verpufft
+	RUNE_CORRUPTION_START,
+	RUNE_CORRUPTION_BONUS,
+	RUNE_CORRUPTION_OVERLOAD,
+	RUNE_CORRUPTION_TRANSFORM,
+	RUNE_CORRUPTION_NOTHING,
+	RUNE_CORRUPTION_SHATTER,
+	RUNE_DISMANTLED,
+	CAST_FIZZLED,
+	# Zauber aus PRD Zauber, Auslöser, Runenwörter 4.10 (Etappe 5): je Zauber Wurf und Höhepunkt
+	FROST_LANCE_CAST,
+	FROST_LANCE_SHATTER,
+	EMBER_BEAM_IGNITE,
+	EMBER_BEAM_WHITE_HOT,
+	EMBER_SPIRITS_STRIKE,
+	EMBER_SPIRIT_REFORM,
+	EMBER_SPIRITS_BURST,
+	RUNE_MINE_LAID,
+	RUNE_MINE_ARMED,
+	RUNE_MINE_BLAST,
+	# Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.4, Etappe 15): ein Wort wird entdeckt
+	RUNE_WORD_DISCOVERED,
 }
 
 

@@ -1,0 +1,354 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Resource" path="res://src/config/mastery/rune_mine_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="e_damage"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/mine_trigger_radius_effect.gd" id="e_trigger"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/shaped_charge_effect.gd" id="e_charge"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/mine_throw_effect.gd" id="e_throw"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/lure_rune_effect.gd" id="e_lure"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/aftershock_effect.gd" id="e_quake"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/resupply_effect.gd" id="e_resupply"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/binding_rune_effect.gd" id="e_binding"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/leaping_mine_effect.gd" id="e_leap"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/glyph_ring_effect.gd" id="e_ring"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/time_bomb_effect.gd" id="e_bomb"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/double_leap_effect.gd" id="e_dleap"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/rune_circle_effect.gd" id="e_circle"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/tar_trap_effect.gd" id="e_tar"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/remote_detonator_effect.gd" id="e_remote"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/mine_runner_effect.gd" id="e_runner"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/dense_field_effect.gd" id="e_dense"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/last_reserve_effect.gd" id="e_reserve"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/dug_in_effect.gd" id="e_dug"]
+
+[sub_resource type="Resource" id="schwarzpulver_effect"]
+script = ExtResource("e_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="schwarzpulver"]
+script = ExtResource("3_node")
+id = &"mine_schwarzpulver"
+display_name = "Schwarzpulver"
+description = "Die Minen explodieren heftiger: +10 % Schaden."
+icon = "💥"
+effects = Array[ExtResource("7_effect")]([SubResource("schwarzpulver_effect")])
+
+[sub_resource type="Resource" id="stolperdraht_effect"]
+script = ExtResource("e_trigger")
+percent = 50.0
+
+[sub_resource type="Resource" id="stolperdraht"]
+script = ExtResource("3_node")
+id = &"mine_stolperdraht"
+display_name = "Stolperdraht"
+description = "Der Kontaktkreis der Minen ist 50 % größer (22 → 33): Gegner lösen sie schon im Vorbeigehen aus."
+icon = "🪢"
+effects = Array[ExtResource("7_effect")]([SubResource("stolperdraht_effect")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("schwarzpulver"), SubResource("stolperdraht")])
+
+[sub_resource type="Resource" id="hohlladung_effect"]
+script = ExtResource("e_charge")
+damage_percent = 200.0
+
+[sub_resource type="Resource" id="hohlladung"]
+script = ExtResource("3_node")
+id = &"mine_hohlladung"
+shape = 1
+display_name = "Hohlladung"
+description = "Der Gegner, der die Mine durch Berührung auslöst, nimmt doppelten Schaden (200 %). Zündet sie über die Höchstzahl oder die Kettenzündung, gibt es keinen solchen Gegner."
+icon = "🎯"
+effects = Array[ExtResource("7_effect")]([SubResource("hohlladung_effect")])
+
+[sub_resource type="Resource" id="minenwurf_effect"]
+script = ExtResource("e_throw")
+range_px = 120.0
+
+[sub_resource type="Resource" id="minenwurf"]
+script = ExtResource("3_node")
+id = &"mine_minenwurf"
+shape = 1
+display_name = "Minenwurf"
+description = "Die Mine landet nicht unter dir, sondern bis 120 px weit zum nächsten Gegner hin (ein näherer: unter ihm)."
+icon = "🤾"
+effects = Array[ExtResource("7_effect")]([SubResource("minenwurf_effect")])
+
+[sub_resource type="Resource" id="lockrune_effect"]
+script = ExtResource("e_lure")
+radius_px = 140.0
+memory_ms = 300.0
+
+[sub_resource type="Resource" id="lockrune"]
+script = ExtResource("3_node")
+id = &"mine_lockrune"
+shape = 1
+display_name = "Lockrune"
+description = "Scharfe Minen locken Gegner im Umkreis 140 an: Sie laufen auf die nächste Mine zu statt auf dich, auch Fernkämpfer. Zieht Strudel, gilt der Zug."
+icon = "🧲"
+effects = Array[ExtResource("7_effect")]([SubResource("lockrune_effect")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("hohlladung"), SubResource("minenwurf"), SubResource("lockrune")])
+
+[sub_resource type="Resource" id="nachbeben_effect"]
+script = ExtResource("e_quake")
+delay_ms = 500.0
+radius_factor = 1.5
+damage_percent = 40.0
+
+[sub_resource type="Resource" id="nachbeben"]
+script = ExtResource("3_node")
+id = &"mine_nachbeben"
+required_node_ids = Array[StringName]([&"mine_hohlladung"])
+shape = 1
+display_name = "Nachbeben"
+description = "0,5 s nach der Explosion bebt der Boden im 1,5-fachen Umkreis noch einmal mit 40 % (eigener Krit-Wurf, ein voller Treffer)."
+icon = "🌋"
+effects = Array[ExtResource("7_effect")]([SubResource("nachbeben_effect")])
+
+[sub_resource type="Resource" id="nachschub_effect"]
+script = ExtResource("e_resupply")
+lockout_ms = 1000.0
+
+[sub_resource type="Resource" id="nachschub"]
+script = ExtResource("3_node")
+id = &"mine_nachschub"
+required_node_ids = Array[StringName]([&"mine_minenwurf"])
+shape = 1
+display_name = "Nachschub"
+description = "Zündet eine Mine durch Berührung, ist die nächste sofort bereit (die Abklingzeit endet), höchstens einmal je Sekunde. Nur am Hauptzauber."
+icon = "📦"
+effects = Array[ExtResource("7_effect")]([SubResource("nachschub_effect")])
+
+[sub_resource type="Resource" id="fesselrune_effect"]
+script = ExtResource("e_binding")
+hold_ms = 1000.0
+elite_hold_ms = 500.0
+
+[sub_resource type="Resource" id="fesselrune"]
+script = ExtResource("3_node")
+id = &"mine_fesselrune"
+required_node_ids = Array[StringName]([&"mine_lockrune"])
+shape = 1
+display_name = "Fesselrune"
+description = "Gegner, die die Explosion überleben, stehen 1 s still (Elite 0,5 s)."
+icon = "⛓"
+effects = Array[ExtResource("7_effect")]([SubResource("fesselrune_effect")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("nachbeben"), SubResource("nachschub"), SubResource("fesselrune")])
+
+[sub_resource type="Resource" id="springmine_effect"]
+script = ExtResource("e_leap")
+radius_px = 160.0
+speed_px = 300.0
+
+[sub_resource type="Resource" id="springmine"]
+script = ExtResource("3_node")
+id = &"mine_springmine"
+required_node_ids = Array[StringName]([&"mine_nachbeben", &"mine_nachschub", &"mine_fesselrune"])
+shape = 1
+display_name = "Springmine"
+description = "Form: Scharfe Minen springen den nächsten Gegner im Umkreis 160 an (300 px/s) und explodieren an ihm; ohne Gegner in Reichweite bleiben sie liegen."
+icon = "🦘"
+effects = Array[ExtResource("7_effect")]([SubResource("springmine_effect")])
+
+[sub_resource type="Resource" id="glyphenkreis_effect"]
+script = ExtResource("e_ring")
+every_nth = 5
+count = 4
+distance_px = 70.0
+damage_percent = 40.0
+radius_px = 60.0
+max_mines = 8
+
+[sub_resource type="Resource" id="glyphenkreis"]
+script = ExtResource("3_node")
+id = &"mine_glyphenkreis"
+required_node_ids = Array[StringName]([&"mine_nachbeben", &"mine_nachschub", &"mine_fesselrune"])
+shape = 1
+display_name = "Glyphenkreis"
+description = "Form: Jedes fünfte Legen legt zusätzlich einen Ring aus vier kleinen Minen (Abstand 70, je 40 % Schaden, Umkreis 60, höchstens 8, zählen nicht zur Höchstzahl). Der ausgelöste Zweitzauber legt eine Mine ohne Ring."
+icon = "🔯"
+effects = Array[ExtResource("7_effect")]([SubResource("glyphenkreis_effect")])
+
+[sub_resource type="Resource" id="zeitbombe_effect"]
+script = ExtResource("e_bomb")
+fuse_ms = 3000.0
+damage_percent = 250.0
+
+[sub_resource type="Resource" id="zeitbombe"]
+script = ExtResource("3_node")
+id = &"mine_zeitbombe"
+required_node_ids = Array[StringName]([&"mine_nachbeben", &"mine_nachschub", &"mine_fesselrune"])
+shape = 1
+display_name = "Zeitbombe"
+description = "Form: Minen zünden nicht bei Berührung, sondern 3 s nach dem Legen, mit 250 % Schaden. Die Kettenzündung zündet sie früher."
+icon = "⏲"
+effects = Array[ExtResource("7_effect")]([SubResource("zeitbombe_effect")])
+
+[sub_resource type="Resource" id="rank_4"]
+script = ExtResource("2_rank")
+required_kills = 3500
+options = Array[ExtResource("3_node")]([SubResource("springmine"), SubResource("glyphenkreis"), SubResource("zeitbombe")])
+
+[sub_resource type="Resource" id="doppelsprung_effect"]
+script = ExtResource("e_dleap")
+radius_px = 160.0
+damage_percent = 60.0
+
+[sub_resource type="Resource" id="doppelsprung"]
+script = ExtResource("3_node")
+id = &"mine_doppelsprung"
+required_node_ids = Array[StringName]([&"mine_springmine"])
+display_name = "Doppelsprung"
+description = "Nach der Explosion springt die Mine noch einmal zum nächsten anderen Gegner im Umkreis 160 und explodiert dort mit 60 %."
+icon = "⏭"
+effects = Array[ExtResource("7_effect")]([SubResource("doppelsprung_effect")])
+
+[sub_resource type="Resource" id="runenzirkel_effect"]
+script = ExtResource("e_circle")
+every_nth = 3
+
+[sub_resource type="Resource" id="runenzirkel"]
+script = ExtResource("3_node")
+id = &"mine_runenzirkel"
+required_node_ids = Array[StringName]([&"mine_glyphenkreis"])
+display_name = "Runenzirkel"
+description = "Jedes dritte statt jedes fünfte Legen legt den Ring. Nur am Hauptzauber."
+icon = "🌀"
+effects = Array[ExtResource("7_effect")]([SubResource("runenzirkel_effect")])
+
+[sub_resource type="Resource" id="pechfalle_effect"]
+script = ExtResource("e_tar")
+slow_percent = 30.0
+memory_ms = 300.0
+
+[sub_resource type="Resource" id="pechfalle"]
+script = ExtResource("3_node")
+id = &"mine_pechfalle"
+required_node_ids = Array[StringName]([&"mine_zeitbombe"])
+display_name = "Pechfalle"
+description = "Gegner im Umkreis einer tickenden Zeitbombe sind 30 % langsamer (die stärkere Verlangsamung gilt)."
+icon = "🛢"
+effects = Array[ExtResource("7_effect")]([SubResource("pechfalle_effect")])
+
+[sub_resource type="Resource" id="rank_5"]
+script = ExtResource("2_rank")
+required_kills = 5500
+options = Array[ExtResource("3_node")]([SubResource("doppelsprung"), SubResource("runenzirkel"), SubResource("pechfalle")])
+
+[sub_resource type="Resource" id="fernzuender_effect"]
+script = ExtResource("e_remote")
+idle_ms = 3000.0
+radius_factor = 2.0
+
+[sub_resource type="Resource" id="fernzuender"]
+script = ExtResource("3_node")
+id = &"mine_fernzuender"
+required_node_ids = Array[StringName]([&"mine_doppelsprung", &"mine_runenzirkel", &"mine_pechfalle"])
+shape = 1
+display_name = "Fernzünder"
+description = "Liegt eine scharfe Mine 3 s unberührt, zündet sie, sobald ein Gegner im doppelten Explosionsumkreis ist, und trifft ihn (der Umkreis verdoppelt sich). Mit der Zeitbombe wirkungslos."
+icon = "📡"
+effects = Array[ExtResource("7_effect")]([SubResource("fernzuender_effect")])
+
+[sub_resource type="Resource" id="minenlaeufer_effect"]
+script = ExtResource("e_runner")
+speed_percent = 25.0
+duration_ms = 1500.0
+
+[sub_resource type="Resource" id="minenlaeufer"]
+script = ExtResource("3_node")
+id = &"mine_minenlaeufer"
+required_node_ids = Array[StringName]([&"mine_doppelsprung", &"mine_runenzirkel", &"mine_pechfalle"])
+display_name = "Minenläufer"
+description = "Läufst du über eine eigene scharfe Mine, bist du 1,5 s lang 25 % schneller (sie zündet nicht). Nur am Hauptzauber."
+icon = "🏃"
+effects = Array[ExtResource("7_effect")]([SubResource("minenlaeufer_effect")])
+
+[sub_resource type="Resource" id="dichtes_feld_effect"]
+script = ExtResource("e_dense")
+extra_mines = 2
+
+[sub_resource type="Resource" id="dichtes_feld"]
+script = ExtResource("3_node")
+id = &"mine_dichtes_feld"
+required_node_ids = Array[StringName]([&"mine_doppelsprung", &"mine_runenzirkel", &"mine_pechfalle"])
+display_name = "Dichtes Feld"
+description = "+2 Minen gleichzeitig (6 → 8). Nur am Hauptzauber."
+icon = "🧱"
+effects = Array[ExtResource("7_effect")]([SubResource("dichtes_feld_effect")])
+
+[sub_resource type="Resource" id="rank_6"]
+script = ExtResource("2_rank")
+required_kills = 8000
+options = Array[ExtResource("3_node")]([SubResource("fernzuender"), SubResource("minenlaeufer"), SubResource("dichtes_feld")])
+
+[sub_resource type="Resource" id="meisterkarte"]
+script = ExtResource("3_node")
+id = &"mine_meisterkarte"
+required_node_ids = Array[StringName]([&"mine_fernzuender", &"mine_minenlaeufer", &"mine_dichtes_feld"])
+shape = 1
+display_name = "Meisterkarte"
+description = "Schaltet die seltene Karte deiner Form frei: Bombardement (Springmine), Glyphenbann (Glyphenkreis) oder Zweitzündung (Zeitbombe)."
+icon = "👑"
+effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="rank_7"]
+script = ExtResource("2_rank")
+required_kills = 11500
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+
+[sub_resource type="Resource" id="letzte_reserve_effect"]
+script = ExtResource("e_reserve")
+life_percent = 35.0
+damage_percent = 25.0
+
+[sub_resource type="Resource" id="letzte_reserve"]
+script = ExtResource("3_node")
+id = &"mine_letzte_reserve"
+required_node_ids = Array[StringName]([&"mine_meisterkarte"])
+shape = 1
+display_name = "Letzte Reserve"
+description = "Unter 35 % Leben ist jede neue Mine sofort scharf und macht 25 % mehr Schaden (Zeitbomben ticken trotzdem). Nur am Hauptzauber."
+icon = "🩸"
+effects = Array[ExtResource("7_effect")]([SubResource("letzte_reserve_effect")])
+
+[sub_resource type="Resource" id="eingegraben_effect"]
+script = ExtResource("e_dug")
+standing_ms = 500.0
+speed_percent = 30.0
+
+[sub_resource type="Resource" id="eingegraben"]
+script = ExtResource("3_node")
+id = &"mine_eingegraben"
+required_node_ids = Array[StringName]([&"mine_meisterkarte"])
+shape = 1
+display_name = "Eingegraben"
+description = "Stehst du 0,5 s still, legst du Minen 30 % schneller, bis du dich bewegst. Nur am Hauptzauber."
+icon = "⛏"
+effects = Array[ExtResource("7_effect")]([SubResource("eingegraben_effect")])
+
+[sub_resource type="Resource" id="rank_8"]
+script = ExtResource("2_rank")
+required_kills = 15000
+options = Array[ExtResource("3_node")]([SubResource("letzte_reserve"), SubResource("eingegraben")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"rune_mine"
+display_name = "Runenmine"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5"), SubResource("rank_6"), SubResource("rank_7"), SubResource("rank_8")])
+glyph_layout = ExtResource("6_layout")

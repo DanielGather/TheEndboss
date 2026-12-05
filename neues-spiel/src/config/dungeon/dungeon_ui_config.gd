@@ -127,6 +127,9 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var tier_format: String = "{dungeon} · Stufe {tier}"
 ## Leben; Platzhalter `{hp}` (aufgerundet) und `{max_hp}` (gerundet). Referenz: "HP: 87 / 100".
 @export var hp_format: String = "HP: {hp} / {max_hp}"
+## Barriere über dem Leben (PRD Barriere 4.3); Platzhalter `{icon}` (Symbol des Charakterwerts),
+## `{barrier}` (aufgerundet) und `{max_barrier}` (gerundet).
+@export var barrier_format: String = "{icon} Barriere: {barrier} / {max_barrier}"
 ## EXP-Leiste; Platzhalter `{level}`, `{xp}` und `{threshold}`. Referenz: "Level 2 · 3 / 15 EXP".
 @export var xp_format: String = "Level {level} · {xp} / {threshold} EXP"
 ## Laufzeit; Platzhalter `{time}` (m:ss). Referenz: "⏱ 1:05" (das Symbol fehlt der Schrift).
@@ -317,6 +320,8 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var result_goblin_killed_text: String = "Schatz-Goblin erlegt"
 ## Zeile, wenn er entkommen ist.
 @export var result_goblin_escaped_text: String = "Schatz-Goblin entkommen"
+## Zeile mit dem Gold der eingesammelten Gold-Kugeln (Zusatzbonus Goldader); Platzhalter `{gold}`.
+@export var result_orb_gold_format: String = "Gold-Kugeln: +{gold} Gold"
 ## Schaden (neu); Platzhalter `{damage}` (ganze Zahl mit Tausenderpunkt).
 @export var damage_format: String = "Schaden: {damage}"
 ## Überschrift über der Beute. Referenz: "Beute:".
@@ -464,6 +469,7 @@ func validate() -> Array[String]:
 		"modifier_choice_tooltip_format": PackedStringArray(["description", "bonus"]),
 		"modifiers_loot_format": PackedStringArray(["bonus"]),
 		"hp_format": PackedStringArray(["hp", "max_hp"]),
+		"barrier_format": PackedStringArray(["icon", "barrier", "max_barrier"]),
 		"xp_format": PackedStringArray(["level", "xp", "threshold"]),
 		"time_format": PackedStringArray(["time"]),
 		"kills_format": PackedStringArray(["kills"]),
@@ -505,6 +511,7 @@ func validate() -> Array[String]:
 		"result_kills_format": PackedStringArray(["kills"]),
 		"result_goblin_killed_text": PackedStringArray(),
 		"result_goblin_escaped_text": PackedStringArray(),
+		"result_orb_gold_format": PackedStringArray(["gold"]),
 		"damage_format": PackedStringArray(["damage"]),
 		"loot_heading": PackedStringArray(),
 		"loot_entry_format": PackedStringArray(["quantity", "name"]),

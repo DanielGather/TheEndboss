@@ -3,8 +3,8 @@ extends Resource
 ## Die Regeln der Level-up-Auswahl (`UpgradePoolConfig` in PRD Fähigkeiten-Upgrades 4.5): wie viele
 ## Karten, wie wahrscheinlich welche Seltenheit, Mitleids-Zähler (Pity), Limits und die Farben der
 ## Rahmen. Die Upgrades selbst stehen in `DungeonAbilitiesConfig.upgrades` (eine Liste, kein
-## zweiter Pool). Abweichung vom PRD: Die Grenzen der Werte (`min_cooldown_multiplier`,
-## `max_additional_projectiles`) bleiben in `UpgradeLimits`, wo sie schon sind.
+## zweiter Pool). Abweichung vom PRD: Die Grenzen der Werte (z. B. `min_cooldown_multiplier`)
+## bleiben in `UpgradeLimits`, wo sie schon sind.
 
 @export_group("Karten")
 ## Karten pro Level-up (1 bis 6). Beispiel: 3.

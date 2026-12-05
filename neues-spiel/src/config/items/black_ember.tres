@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "black_ember"
+display_name = "Schwarzglut"
+icon_ref = "material-black-ember"
+stack_max = 99
+short_name = "Glut"
+color = Color(0.2509804, 0.039215688, 0.07058824, 1)
+description = "Glut, die nicht wärmt, sondern frisst."

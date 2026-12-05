@@ -89,7 +89,7 @@ func test_the_play_rect_bounds_player_crosshair_and_fireball() -> void:
 	assert_eq(crosshair, Vector2(2500.0, 1400.0))
 
 	weapon_of(arena).launch(
-		Vector2(2500.0, 1600.0), 0.0, FireballCombatStats.create(1.0, 0.0, 1.0, 0.0)
+		Vector2(2500.0, 1600.0), 0.0, SpellCombatStats.create(1.0, 0.0, 1.0, 0.0)
 	)
 	arena.run_frame_with_aim(FRAME_S, AIM)
 	assert_eq(weapon_of(arena).get_projectiles().size(), 1, "noch im Bereich")

@@ -98,6 +98,12 @@ func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
 		AbilityUpgradeOption.Scope.FIREWAVE: DungeonAbility.Id.FIREWAVE,
 		AbilityUpgradeOption.Scope.FLAME_CLOAK: DungeonAbility.Id.FLAME_CLOAK,
 		AbilityUpgradeOption.Scope.METEOR_SHOWER: DungeonAbility.Id.METEOR_SHOWER,
+		AbilityUpgradeOption.Scope.CHAIN_LIGHTNING: DungeonAbility.Id.CHAIN_LIGHTNING,
+		AbilityUpgradeOption.Scope.PULSE: DungeonAbility.Id.PULSE,
+		AbilityUpgradeOption.Scope.FROST_LANCE: DungeonAbility.Id.FROST_LANCE,
+		AbilityUpgradeOption.Scope.EMBER_BEAM: DungeonAbility.Id.EMBER_BEAM,
+		AbilityUpgradeOption.Scope.EMBER_SPIRITS: DungeonAbility.Id.EMBER_SPIRITS,
+		AbilityUpgradeOption.Scope.RUNE_MINE: DungeonAbility.Id.RUNE_MINE,
 	}
 
 	for option_scope in scopes:
@@ -106,6 +112,32 @@ func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
 			var expected := ability_id == scopes[option_scope]
 			assert_eq(option.applies_to(ability_id), expected, "%s" % option_scope)
 			assert_eq(option.is_scoped_to(ability_id), expected, "%s" % option_scope)
+
+
+func test_an_option_for_the_start_spell_applies_to_each_ability_that_can_be_one() -> void:
+	# Neu (PRD Kettenblitz 4.1): `START_SPELL` gilt für den Start-Zauber des Laufs, was immer er ist.
+	var option := _build_option(AbilityUpgradeOption.Scope.START_SPELL)
+
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		var expected := DungeonAbility.can_be_start_spell(ability_id)
+		assert_eq(option.applies_to(ability_id), expected, DungeonAbility.get_key_name(ability_id))
+		assert_eq(
+			option.is_scoped_to(ability_id), expected, DungeonAbility.get_key_name(ability_id)
+		)
+	assert_true(option.applies_to(DungeonAbility.Id.FIREBALL))
+	assert_false(option.applies_to(DungeonAbility.Id.FIREWAVE))
+
+
+func test_the_scopes_keep_their_numbers_because_the_configs_store_numbers() -> void:
+	# Neue Geltungen kommen ans Ende (Kettenblitz: PRD Talentbäume der Zauber, Etappe 4).
+	assert_eq(AbilityUpgradeOption.Scope.START_SPELL, 9)
+	assert_eq(AbilityUpgradeOption.Scope.CHAIN_LIGHTNING, 10)
+	assert_eq(AbilityUpgradeOption.Scope.PULSE, 11)
+	assert_eq(AbilityUpgradeOption.Scope.FROST_LANCE, 12)
+	assert_eq(AbilityUpgradeOption.Scope.EMBER_BEAM, 13)
+	assert_eq(AbilityUpgradeOption.Scope.EMBER_SPIRITS, 14)
+	assert_eq(AbilityUpgradeOption.Scope.RUNE_MINE, 15)
+	assert_eq(AbilityUpgradeOption.Scope.FIREBALL, 2)
 
 
 # Seltenheit, Voraussetzungen und Verschmelzung (PRD Fähigkeiten-Upgrades 4.2)

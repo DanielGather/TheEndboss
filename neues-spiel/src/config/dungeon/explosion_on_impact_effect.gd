@@ -28,3 +28,14 @@ func validate() -> Array[String]:
 		ConfigChecks.find_positive_problems("damage_multiplier", damage_multiplier)
 	)
 	return problems
+
+
+## Wirkt nur mit Geschossen (Anzeige `SpellFit`).
+func get_needed_tags() -> int:
+	return AbilityTag.Tag.PROJECTILE
+
+
+## Mehrere zählen nicht doppelt (es gilt eine Explosion): Glaskern und Gefräßig verdoppeln weder
+## Wirkung noch Preis.
+func stacks_with_copies() -> bool:
+	return false

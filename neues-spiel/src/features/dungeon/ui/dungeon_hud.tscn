@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/labeled_progress_bar.tscn" id="3_bar"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/debuff_indicator.tscn" id="34_debuff"]
+[ext_resource type="Resource" path="res://src/config/combat/barrier_config.tres" id="35_barrier"]
 
 [node name="DungeonHud" type="Control"]
 layout_mode = 3
@@ -15,6 +16,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
+barrier_config = ExtResource("35_barrier")
 
 [node name="BannerLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -55,6 +57,13 @@ custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"TightVBox"
+
+[node name="BarrierBar" parent="Margin/Column/Top/Left" instance=ExtResource("3_bar")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+bar_theme_variation = &"HpProgressBar"
 
 [node name="HpBar" parent="Margin/Column/Top/Left" instance=ExtResource("3_bar")]
 unique_name_in_owner = true

@@ -169,7 +169,7 @@ func test_a_blink_with_phase_ember_explodes_and_leaves_a_burning_trail() -> void
 
 func test_after_a_blink_the_mirror_image_shoots_along_from_the_start() -> void:
 	var actives := _actives(["mirror_image"] as Array[String])
-	var stats := FireballCombatStats.create(40.0, 0.0, 2.0, 0.0)
+	var stats := SpellCombatStats.create(40.0, 0.0, 2.0, 0.0)
 	watch_signals(actives)
 
 	actives.on_fireball_launched(Vector2(500.0, 0.0), stats)
@@ -185,7 +185,7 @@ func test_after_a_blink_the_mirror_image_shoots_along_from_the_start() -> void:
 	assert_almost_eq(
 		shot[1] as float, (Vector2(100.0, 500.0) - origin).angle(), 0.0001, "auf den Zielpunkt"
 	)
-	assert_eq((shot[2] as FireballCombatStats).damage, 20.0, "50 %")
+	assert_eq((shot[2] as SpellCombatStats).damage, 20.0, "50 %")
 
 
 func test_the_mirror_image_is_a_smaller_copy_of_the_figure_that_casts() -> void:
@@ -199,7 +199,7 @@ func test_the_mirror_image_is_a_smaller_copy_of_the_figure_that_casts() -> void:
 	assert_eq(figure.position, Vector2(300.0, 100.0))
 	assert_almost_eq(figure.get_figure_scale().y, look.scale * 0.7, 0.0001, "0,7 der Figur")
 	assert_lt(figure.get_figure_scale().x, 0.0, "schaut nach links, in Richtung des Blinks")
-	actives.on_fireball_launched(Vector2(900.0, 100.0), FireballCombatStats.create(1, 0, 2, 0))
+	actives.on_fireball_launched(Vector2(900.0, 100.0), SpellCombatStats.create(1, 0, 2, 0))
 
 	assert_eq(figure.get_animation_name(), &"cast")
 	assert_gt(figure.get_figure_scale().x, 0.0, "dreht sich zum Ziel")
@@ -217,3 +217,42 @@ func test_combat_targets_become_candidates_with_their_id_as_text() -> void:
 	assert_eq(candidates[0].id, "7")
 	assert_eq(candidates[0].position, Vector2(5.0, 6.0))
 	assert_eq(candidates[0].radius, 30.0)
+
+
+# Neu (PRD Elemente und Zustände 4.1, Etappe 1): Die Kunstwerk-Treffer sind Feuer, der Zug des
+# Aschenwirbels (ohne Schaden) hat kein Element.
+
+
+func test_artwork_hits_are_fire_and_a_pull_has_no_element() -> void:
+	var orbit := _actives(["ember_orbit"] as Array[String])
+	var orbit_hits := orbit.advance(0.0, Vector2.ZERO, _enemy_at(Vector2(140.0, 0.0)), 10.0)
+	var vortex := _actives(["ash_vortex"] as Array[String])
+	var targets: Array[TargetCandidate] = [
+		TargetCandidate.create("hit", Vector2(300.0, 0.0), 10.0),
+		TargetCandidate.create("other", Vector2(400.0, 0.0), 10.0),
+	]
+	vortex.advance(0.0, Vector2.ZERO, targets, 10.0)
+	var fireball_hit := AbilityHit.create("hit", 5.0)
+	fireball_hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+	vortex.on_hits([fireball_hit] as Array[AbilityHit])
+	var pulls := vortex.advance(100.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(orbit_hits.size(), 1)
+	assert_eq(orbit_hits[0].element, Element.Kind.FIRE)
+	assert_eq(pulls.size(), 1)
+	assert_eq(pulls[0].element, Element.Kind.NONE)
+
+
+func test_the_fire_nova_is_fire() -> void:
+	var actives := _actives(["fire_nova"] as Array[String])
+	var targets := _enemy_at(Vector2(200.0, 0.0))
+	actives.advance(0.0, Vector2.ZERO, targets, 10.0)
+	var deaths: Array[EnemyDeath] = []
+	for _kill in 20:
+		deaths.append(EnemyDeath.create(Vector2(100.0, 0.0), null))
+	actives.on_deaths(deaths)
+
+	var hits := actives.advance(500.0, Vector2.ZERO, targets, 10.0)
+
+	assert_eq(hits.size(), 1)
+	assert_eq(hits[0].element, Element.Kind.FIRE)

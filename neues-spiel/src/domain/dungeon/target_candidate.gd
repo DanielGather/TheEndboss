@@ -11,14 +11,19 @@ var id: String
 var position: Vector2
 ## Radius der Hitbox des Gegners in Einheiten; zählt nur in `Targeting.find_enemies_in_radius`.
 var radius: float
+## Ist der Gegner gerade geschockt (Talent Leitfähig des Kettenblitzes)?
+var is_shocked: bool = false
+## Ist der Gegner gerade eingefroren (Talente der Frostlanze: Frostsaat, Eisgeburt)?
+var is_frozen: bool = false
 
 
 static func create(
-	target_id: String, target_position: Vector2, target_radius: float = 0.0
+	target_id: String, target_position: Vector2, target_radius: float = 0.0, shocked: bool = false
 ) -> TargetCandidate:
 	assert(target_radius >= 0.0, "Ein Ziel hat keinen negativen Radius: %f" % target_radius)
 	var candidate := TargetCandidate.new()
 	candidate.id = target_id
 	candidate.position = target_position
 	candidate.radius = target_radius
+	candidate.is_shocked = shocked
 	return candidate

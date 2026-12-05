@@ -267,3 +267,38 @@ func test_boss_gear_is_a_secret_until_it_is_found() -> void:
 	assert_string_contains(text, "???")
 	for item in hidden:
 		assert_false(text.contains(item.display_name), item.display_name)
+
+
+# Neu (PRD Berufungen und Passivbaum 6, Etappe 9): Das Kapitel „Berufungen“ zeigt die Regeln immer,
+# die drei Berufungen erst nach dem ersten Sieg über den Deathknight (vorher „???“). Danach bleibt
+# „Blutmagier“ lesbar, auch solange die Rune „Blutmagie“ noch nicht gefunden ist.
+func test_the_vocations_are_a_secret_until_the_deathknight_is_beaten() -> void:
+	start_game_with(SaveData.create_new(game_content))
+	var screen := _build_screen()
+
+	screen.open_page(InfoSection.Category.VOCATIONS)
+	var headings := screen.get_info_panel().get_section_headings()
+	assert_has(headings, "Regeln der Berufung")
+	assert_has(headings, "???")
+	var page_text := " ".join(headings)
+	for heading in headings:
+		page_text += " ".join(screen.get_info_panel().get_line_texts(heading))
+	for vocation_name: String in ["Pyromant", "Sturmrufer", "Blutmagier", "Scheiterhaufen"]:
+		assert_false(page_text.contains(vocation_name), vocation_name)
+
+
+func test_after_the_deathknight_the_vocations_stand_with_their_names() -> void:
+	var save_data := SaveData.create_new(game_content).with_boss_records(
+		VocationFixture.records({"deathknight": 1})
+	)
+	start_game_with(save_data)
+	assert_has(FoundItems.get_hidden_names(save_data, game_content), "Blutmagie")
+	var screen := _build_screen()
+
+	screen.open_page(InfoSection.Category.VOCATIONS)
+	var headings := screen.get_info_panel().get_section_headings()
+	assert_eq(screen.get_page_titles(), ["Berufungen"] as Array[String])
+	for vocation_name: String in ["Pyromant", "Sturmrufer", "Blutmagier"]:
+		assert_has(headings, vocation_name)
+	var chapter := screen.config.find_chapter(InfoSection.Category.VOCATIONS)
+	assert_eq(chapter.title, "Berufungen")

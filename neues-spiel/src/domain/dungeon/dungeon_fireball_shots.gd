@@ -29,6 +29,25 @@ var twin_wick_every_nth: int = 0
 var twin_wick_delay_ms: float = 0.0
 var twin_wick_angle_offset_rad: float = 0.0
 var mirror_shot_damage: float = 0.0
+## Die Meisterschaften der Figur (Geschosse, Flächen); die Feuerbälle der Figur tragen sie ab dem
+## Abschuss. `null` = keine.
+var specialization: SpecializationRules = null
+## Wem die Treffer gehören: dem Start-Zauber, der diese Geschosse wirft (Feuerball oder Frostlanze,
+## PRD Zauber, Auslöser, Runenwörter 4.1).
+var source_id: StringName = AbilityHit.SOURCE_FIREBALL
+## Die Frostlanze, wenn sie diese Geschosse wirft: Jedes Geschoss füllt mehr Kälte und zersplittert
+## mit seinem direkten Treffer (`_mark`); `null` = der Feuerball.
+var frost_lance: FrostLanceConfig = null
+## Nachsetzen der Frostlanze (nur am Hauptzauber); `null` = keines.
+var lance_follow_up: FrostLanceFollowUp = null
+## Eiswände, Kristalle, Frostkaskaden und Eisgeburt der Frostlanze (`FrostLanceGround`).
+var lance_ground: FrostLanceGround = FrostLanceGround.new()
+## Notfrost: Steht die Figur unter der Schwelle des Talents? Setzt der Start-Zauber vor dem Wurf.
+var lance_low_hp: bool = false
+## Die Talente der Frostlanze des letzten Wurfs, seine Nummer und sein Stand (`FrostLanceShots`).
+var _lance_talents: FrostLanceTalents = FrostLanceTalents.new()
+var _lance_cast_count: int = 0
+var _lance_cast: FrostLanceMark.Cast = FrostLanceMark.Cast.new()
 var _wick_shot_count: int = 0
 ## Talent Ruhige Hand: wie lange die Figur schon steht (ms) und wo sie zuletzt war.
 var _still_ms: float = 0.0
@@ -42,8 +61,14 @@ var _has_moved: bool = false
 var _flights: Array[FireballFlight] = []
 var _pending_twins: Array[PendingTwin] = []
 var _puddles: EmberPuddleField = EmberPuddleField.new()
+## Zeitzünder: Geschosse, die in ihrem ersten Gegner stecken und gleich explodieren.
+var _charges: DelayedBlastCharges = DelayedBlastCharges.new()
+## Sog: der Zug je Gegner in diesem Schritt (Gegner-ID -> Verschiebung).
+var _pulls: Dictionary[String, Vector2] = {}
 ## Splitter, die in diesem Schritt entstanden sind; sie starten nach der Schleife.
 var _new_shards: Array[FireballFlight] = []
+## Feuerbälle der Figur, die seit dem letzten Abholen nichts getroffen haben (`take_miss_count`).
+var _miss_count: int = 0
 
 
 ## Der zweite Feuerball des Zwillingsfeuers, der auf seinen Start wartet.
@@ -66,12 +91,16 @@ func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
 	stats = _with_steady_hand(stats)
+	_lance_talents = stats.lance_talents
+	_lance_cast_count += 1
 	_soul_harvest.set_trait(stats.talents.soul_harvest)
 	stats = stats.with_damage_factor(_soul_harvest.get_damage_factor())
 	var is_forced_crit := blink_crits.take_shot()
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
+	_lance_cast = FrostLanceShots.start_cast(flights, self, stats, rng, _lance_cast_count)
 	for flight in flights:
 		flight.lifesteal_coefficient *= _lifesteal_factor
+		flight.specialization = specialization
 	flights = _hold_back_delayed(flights)
 	var relic_flights := _launch_relic_shots(stats, base_angle_rad, muzzle, rng, is_forced_crit)
 	if not effects.has_any():
@@ -95,6 +124,7 @@ func launch_shot(
 	)
 	for twin_flight in twin.flights:
 		effects.mark_twin(twin_flight)
+		twin_flight.specialization = specialization
 	_pending_twins.append(twin)
 	return flights
 
@@ -203,14 +233,15 @@ func _hold_back_delayed(flights: Array[FireballFlight]) -> Array[FireballFlight]
 
 ## Lässt die Feuerbälle einer Salve fliegen (alle an der Stabspitze, je mit eigener Richtung).
 func launch_volley(flights: Array[FireballFlight]) -> void:
+	_mark(flights)
 	_flights.append_array(flights)
 
 
 ## Ein Schritt (das gedeckelte Delta): jeder Feuerball fliegt, trifft oder verlässt die Welt; einer
 ## auf dem Rückweg folgt der Figur (`player_position`). Die Treffer kommen in der Reihenfolge der
-## Feuerbälle, dem Feuerball zugeordnet (`AbilityHit.SOURCE_FIREBALL`: seine Kills zählen für
-## seinen Talentbaum), danach die Takte der Pfützen. Die Welt reicht von `world_origin` bis
-## `world_origin + world_size` (der Spielbereich, `PlayArea`).
+## Feuerbälle, dem Start-Zauber zugeordnet (`source_id`, meist `AbilityHit.SOURCE_FIREBALL`:
+## seine Kills zählen für seinen Talentbaum), danach die Takte der Pfützen. Die Welt reicht von
+## `world_origin` bis `world_origin + world_size` (der Spielbereich, `PlayArea`).
 func advance(
 	delta_ms: float,
 	enemies: Array[TargetCandidate],
@@ -224,7 +255,8 @@ func advance(
 	var step := DungeonFireballStep.new()
 	step.launched_flights = _release_due_twins(delta_ms)
 	_flights.append_array(step.launched_flights)
-	var hits: Array[AbilityHit] = []
+	var hits: Array[AbilityHit] = lance_ground.advance(delta_ms, enemies)
+	_new_shards.append_array(lance_ground.take_births())
 	var still_flying: Array[FireballFlight] = []
 	for flight in _flights:
 		if _advance_flight(flight, delta_ms, enemies, world, player_position, hits, step):
@@ -234,9 +266,12 @@ func advance(
 		step.launched_flights.append_array(_new_shards)
 		_flights.append_array(_new_shards)
 		_new_shards = []
+	hits.append_array(_explode_charges(delta_ms, enemies, step))
 	hits.append_array(_puddles.advance(delta_ms, enemies))
-	step.impact_positions.append_array(_puddles.take_explosions())
-	step.hits = AbilityHit.attribute_all(hits, AbilityHit.SOURCE_FIREBALL)
+	for explosion_position in _puddles.take_explosions():
+		step.add_impact(explosion_position, Element.Kind.FIRE)
+	step.hits = AbilityHit.attribute_all(hits, source_id)
+	step.hits.append_array(_take_pulls())
 	return step
 
 
@@ -245,9 +280,22 @@ func get_flights() -> Array[FireballFlight]:
 	return _flights
 
 
+## Wie viele Feuerbälle der Figur seit dem letzten Aufruf die Welt ohne Treffer verlassen haben
+## (Meisterschaft „Zweite Chance“); danach 0.
+func take_miss_count() -> int:
+	var count := _miss_count
+	_miss_count = 0
+	return count
+
+
 ## Die Feuerpfützen, die gerade brennen.
 func get_puddles() -> Array[EmberPuddle]:
 	return _puddles.get_puddles()
+
+
+## Die steckenden Geschosse der Rune Zeitzünder (für die Anzeige).
+func get_charges() -> Array[DelayedBlastCharges.Charge]:
+	return _charges.get_charges()
 
 
 ## Der Trefferkreis dieses Feuerballs (Sonnenfeuer vergrößert ihn).
@@ -269,7 +317,13 @@ func _advance_flight(
 	if flight.is_returning:
 		flight.steer_toward(player_position)
 	FireballShatter.seek(flight, enemies, delta_ms)
+	FrostLanceShots.steer_fan(flight)
+	ProjectileCourse.seek_in_crowd(flight, enemies, delta_ms)
+	ProjectileCourse.pull_in_crowd(flight, enemies, delta_ms, _pulls)
+	RuneWordShots.steer(flight)
+	var from := flight.position
 	flight.advance(delta_ms / 1000.0)
+	hits.append_array(FrostLanceShots.chill_path(flight, from, enemies, get_hit_radius(flight)))
 	_drop_trail(flight)
 	var is_caught := (
 		flight.is_returning
@@ -278,30 +332,128 @@ func _advance_flight(
 	if is_caught or flight.is_spent_shard():
 		return false
 	var strike := flight.strike_crowd(enemies, get_hit_radius(flight))
+	if strike != null and _ends_at_strike(flight, strike, enemies, hits, step):
+		return false
+	if (strike != null and strike.ends_flight) or FrostLanceShots.ends_at_range(flight):
+		return _turn_back_or_end(flight, flight.position, step)
 	if strike != null:
-		hits.append_array(strike.hits)
-		_seed_puddle(flight, strike.hits[0].amount)
-		if flight.get_shatter_count() > 0:
-			_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
-			step.impact_positions.append(flight.position)
-			return false
-		if strike.ends_flight:
-			return _turn_back_or_end(flight, flight.position, step)
+		RuneWordShots.hunt_in_crowd(flight, enemies)
 	if flight.can_turn_back() and flight.has_reached_range():
 		flight.turn_back()
+	if not flight.is_returning and ProjectileCourse.bounce(flight, world):
+		_new_shards.append_array(RuneWordShots.split_on_bounce(flight))
+		return true
 	var status := flight.get_status_in(null, config.hit_radius, world, config.arena_exit_margin)
 	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
+		var is_extra := flight.is_twin or flight.is_shard() or flight.is_split_part
+		if not is_extra and not flight.has_struck_a_target():
+			_miss_count += 1
 		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).
 		return _turn_back_or_end(flight, flight.get_impact_position_in(world), step)
 	return true
 
 
+## Der Treffer eines Feuerballs: Er steckt (Zeitzünder) oder trifft (Treffer in `hits`, Pfütze) und
+## zerfällt vielleicht in Splitter. Gibt zurück, ob er damit endet (Einschlag an seiner Stelle).
+func _ends_at_strike(
+	flight: FireballFlight,
+	strike: CrowdStrike,
+	enemies: Array[TargetCandidate],
+	hits: Array[AbilityHit],
+	step: DungeonFireballStep
+) -> bool:
+	if _sticks(flight, strike, enemies):
+		step.add_impact(flight.position, flight.element)
+		return true
+	FrostLanceShots.note_strike(flight, strike.hits[0])
+	hits.append_array(strike.hits)
+	hits.append_array(FrostLanceShots.burst_core(flight, strike.hits[0], enemies))
+	_seed_puddle(flight, strike.hits[0].amount)
+	if flight.get_shatter_count() <= 0:
+		return false
+	_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
+	step.add_impact(flight.position, flight.element)
+	return true
+
+
+## Zeitzünder: Hat das Geschoss die Rune (und ist kein Splitter), bleibt es im getroffenen Gegner
+## stecken, statt zu treffen (kein Durchschlag, keine Explosion, kein Zerfallen); die Ladung trägt
+## den Schaden seines Treffers mal den Anteil der Rune. Gibt zurück, ob es steckt.
+func _sticks(flight: FireballFlight, strike: CrowdStrike, enemies: Array[TargetCandidate]) -> bool:
+	if (
+		flight.rune_course == null
+		or not flight.rune_course.has_delayed_blast()
+		or flight.is_shard()
+	):
+		return false
+	var main_hit := strike.hits[0]
+	for enemy in enemies:
+		if enemy.id == main_hit.target_id:
+			var share := flight.rune_course.delayed_blast_percent / 100.0
+			_charges.add(flight, enemy.id, enemy.position, main_hit.amount * share)
+			return true
+	return false
+
+
+## Zeitzünder: Die Ladungen wandern mit ihren Gegnern; fällige explodieren und treffen jeden Gegner
+## im Umkreis (sein Radius zählt mit) mit dem Schaden der Ladung. Der Treffer am Gegner, in dem sie
+## steckte, zählt wie der direkte Treffer des Geschosses (Lebensraub, Zersplittern der Frostlanze),
+## die übrigen wie seine Explosion.
+func _explode_charges(
+	delta_ms: float, enemies: Array[TargetCandidate], step: DungeonFireballStep
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	if _charges.is_empty():
+		return hits
+	var centers: Dictionary[String, Vector2] = {}
+	for enemy in enemies:
+		centers[enemy.id] = enemy.position
+	for charge in _charges.advance(delta_ms, centers):
+		var flight := charge.flight
+		step.add_impact(charge.position, flight.element)
+		for enemy_id in Targeting.find_enemies_in_radius(
+			charge.position, enemies, charge.radius_px
+		):
+			var hit := AbilityHit.create(
+				enemy_id, charge.damage_roll.damage, charge.damage_roll.is_crit
+			)
+			hit.lifesteal_coefficient = flight.explosion_lifesteal_coefficient
+			if enemy_id == charge.target_key:
+				hit.lifesteal_coefficient = flight.lifesteal_coefficient
+				hit.shatter_share = flight.shatter_share
+				hit.shatter_radius_px = flight.shatter_radius_px
+			hit.talents = flight.talents
+			hit.element = flight.element
+			hit.status_power_bonus = flight.status_power_bonus
+			hit.corruption = flight.corruption
+			hit.chill_factor = flight.chill_factor
+			hit.lance = flight.lance
+			hits.append(hit)
+	return hits
+
+
+## Sog: je gezogenem Gegner ein Treffer ohne Schaden, der ihn verschiebt (ohne Element, ohne
+## Lebensraub, keinem Zauber zugeordnet und für Auslöser je Treffer bedeutungslos wie ein kleiner
+## Takt).
+func _take_pulls() -> Array[AbilityHit]:
+	var pulls: Array[AbilityHit] = []
+	for enemy_id: String in _pulls:
+		var pull := AbilityHit.create(enemy_id, 0.0)
+		pull.push = _pulls[enemy_id]
+		pull.lifesteal_coefficient = 0.0
+		pull.is_minor_tick = true
+		pulls.append(pull)
+	_pulls.clear()
+	return pulls
+
+
 ## Das Ende der Bahn: Einschlag an `impact_position`; mit Bumerang kehrt er danach um und fliegt
-## weiter, sonst erlischt er. Gibt zurück, ob er weiterfliegt.
+## weiter, sonst erlischt er (Gletscher: dort steht eine Eiswand). Gibt zurück, ob er weiterfliegt.
 func _turn_back_or_end(
 	flight: FireballFlight, impact_position: Vector2, step: DungeonFireballStep
 ) -> bool:
-	step.impact_positions.append(impact_position)
+	step.add_impact(impact_position, flight.element)
+	lance_ground.add_wall(flight, impact_position)
 	if not flight.can_turn_back():
 		return false
 	flight.turn_back()
@@ -326,6 +478,19 @@ func _drop_trail(flight: FireballFlight) -> void:
 		flight.next_trail_drop_px += flight.talents.korona_drop_interval_px
 
 
+## Geschosse der Frostlanze: Alle ihre Treffer füllen mehr Kälte; der direkte Treffer zersplittert,
+## außer beim zweiten Geschoss des Zwillingsfeuers (ein Kunstwerk; im Boss-Kampf ein
+## Effekt-Treffer); dazu tragen sie die Talente ihres Baums (`FrostLanceShots`). Beim Feuerball
+## nichts.
+func _mark(flights: Array[FireballFlight]) -> void:
+	if frost_lance == null:
+		return
+	for flight in flights:
+		FrostLanceShots.mark(
+			flight, frost_lance, _lance_talents, lance_follow_up, _lance_cast, lance_ground
+		)
+
+
 ## Lässt die wartenden Zwillinge laufen; gibt die zurück, die jetzt starten.
 func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
 	var released: Array[FireballFlight] = []
@@ -333,6 +498,7 @@ func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
 	for twin in _pending_twins:
 		twin.remaining_ms -= delta_ms
 		if twin.remaining_ms <= 0.0:
+			_mark(twin.flights)
 			released.append_array(twin.flights)
 		else:
 			still_waiting.append(twin)

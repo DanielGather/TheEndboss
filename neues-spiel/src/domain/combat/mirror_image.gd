@@ -46,8 +46,8 @@ func get_damage_factor() -> float:
 
 ## Die Werte eines Feuerballs des Abbilds: der Anteil am Schaden der Figur, Krit-Chance,
 ## Krit-Schaden und Abklingzeit-Verringerung wie beim Original.
-func build_shot_stats(stats: FireballCombatStats) -> FireballCombatStats:
-	return FireballCombatStats.create(
+func build_shot_stats(stats: SpellCombatStats) -> SpellCombatStats:
+	return SpellCombatStats.create(
 		stats.damage * get_damage_factor(),
 		stats.crit_chance,
 		stats.crit_damage,

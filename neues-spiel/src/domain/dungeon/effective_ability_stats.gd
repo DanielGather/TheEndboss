@@ -35,6 +35,48 @@ var talents: FireballTalents
 var volley_shots: int
 ## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
 var volley_interval_ms: float
+## Das Element der Treffer (aus den Tags der Fähigkeit, `AbilityTraits.get_element`); NONE ohne.
+var element: Element.Kind = Element.Kind.NONE
+## Zuschlag auf die Zustandsstärke nur für diese Fähigkeit (Wechsel-Rune), 0,15 = +15 %.
+var status_power_bonus: float = 0.0
+## Faktor auf Flächen des Zaubers (Radius des Pulsschlags): Wirkungsbereich plus Flächen-Zuschläge
+## (`AbilityCharacterStats.get_area_factor`), 1 = unverändert.
+var area_factor: float = 1.0
+## Was die Ketten-Runen am Kettenblitz ändern; ohne Rune nichts.
+var chain_shape: ChainShape = ChainShape.new()
+## Die Sonderverhalten der Kettenblitz-Talente (nur im Dungeon); ohne Talent alle aus.
+var chain_talents: ChainLightningTalents = ChainLightningTalents.new()
+## Die Sonderverhalten der Pulsschlag-Talente (nur im Dungeon); ohne Talent alle aus.
+var pulse_talents: PulseTalents = PulseTalents.new()
+## Die Sonderverhalten der Frostlanzen-Talente (nur im Dungeon); ohne Talent alle aus.
+var lance_talents: FrostLanceTalents = FrostLanceTalents.new()
+## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
+var beam_shape: BeamShape = BeamShape.new()
+## Die Sonderverhalten der Glutstrahl-Talente (nur im Dungeon); ohne Talent alle aus.
+var beam_talents: EmberBeamTalents = EmberBeamTalents.new()
+## Die Sonderverhalten der Glutgeister-Talente (nur im Dungeon); ohne Talent alle aus.
+var spirit_talents: EmberSpiritsTalents = EmberSpiritsTalents.new()
+## Die Sonderverhalten der Runenminen-Talente (nur im Dungeon); ohne Talent alle aus.
+var mine_talents: RuneMineTalents = RuneMineTalents.new()
+## Was die Begleiter-Runen an den Glutgeistern ändern; ohne Rune nichts.
+var companion_shape: CompanionShape = CompanionShape.new()
+## Was die Fallen-Runen an der Runenmine ändern; ohne Rune nichts.
+var trap_shape: TrapShape = TrapShape.new()
+## Was die auslösenden Unterstützungs-Runen ändern (Widerhall, Todesfunke, Überladung); ohne Rune
+## nichts.
+var support_triggers: SupportTriggerShape = SupportTriggerShape.new()
+## Was die Zusatzregeln der Runenwörter ändern; ohne Wort nichts.
+var rune_words: RuneWordShape = RuneWordShape.new()
+## Was die Geschoss-Runen an der Bahn der Geschosse ändern; ohne Rune nichts.
+var projectile_course: ProjectileCourse = ProjectileCourse.new()
+## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
+var area_shape: AreaShape = AreaShape.new()
+## Was die Tausch-Runen ändern; Schaden und Krit sind schon eingerechnet, es bleiben der Abzug im
+## Stillstand, die Sperre der Krits nach einem Blink und die Heilung der Regeneration.
+var trade_shape: TradeShape = TradeShape.new()
+## Was die Zusatzboni verderbter Runen am Zauber ändern; `null` = keine. Die Quellen geben es
+## ihren Treffern mit (`AbilityHit.corruption`).
+var corruption_shape: CorruptionShape = null
 
 
 static func create(
@@ -79,10 +121,19 @@ func with_cooldown_factor(factor: float) -> EffectiveAbilityStats:
 	return adapted
 
 
+## Dieselben Werte mit `factor` mal den Flächen des Zaubers: Explosion und Pulsschlag (Ruhepol).
+## Das Original bleibt unverändert.
+func with_area_scale(factor: float) -> EffectiveAbilityStats:
+	var adapted := with_damage_factor(1.0)
+	adapted.area_factor = area_factor * factor
+	adapted.explosion_radius_px = explosion_radius_px * factor
+	return adapted
+
+
 ## Dieselben Werte mit `factor` mal dem Schaden (Spiegelbild im Dungeon); alles andere bleibt. Das
 ## Original bleibt unverändert.
 func with_damage_factor(factor: float) -> EffectiveAbilityStats:
-	return create(
+	var adapted := create(
 		damage_per_hit * factor,
 		cooldown_ms,
 		range_px,
@@ -98,3 +149,31 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 		volley_shots,
 		volley_interval_ms
 	)
+	adapted.element = element
+	adapted.status_power_bonus = status_power_bonus
+	adapted.area_factor = area_factor
+	adapted.chain_shape = chain_shape
+	adapted.chain_talents = chain_talents
+	adapted.pulse_talents = pulse_talents
+	adapted.lance_talents = lance_talents
+	adapted.beam_shape = beam_shape
+	adapted.beam_talents = beam_talents
+	adapted.spirit_talents = spirit_talents
+	adapted.mine_talents = mine_talents
+	adapted.companion_shape = companion_shape
+	adapted.trap_shape = trap_shape
+	adapted.support_triggers = support_triggers
+	adapted.rune_words = rune_words
+	adapted.projectile_course = projectile_course
+	adapted.area_shape = area_shape
+	adapted.trade_shape = trade_shape
+	adapted.corruption_shape = corruption_shape
+	return adapted
+
+
+## Dieselben Werte mit dieser Reichweite der Zielsuche (Pulsschlag: Er sucht selbst im Kreis). Das
+## Original bleibt unverändert.
+func with_range(range_value: float) -> EffectiveAbilityStats:
+	var adapted := with_damage_factor(1.0)
+	adapted.range_px = range_value
+	return adapted

@@ -50,7 +50,7 @@ func test_every_slot_names_its_key_from_the_input_map() -> void:
 
 
 func test_the_fireball_shows_its_picture() -> void:
-	var fireball_slot := _slot_of(AbilityBarSlotDef.Ability.FIREBALL)
+	var fireball_slot := _slot_of(AbilityBarSlotDef.Ability.START_SPELL)
 	var icon := fireball_slot.get_node("%Icon") as TextureRect
 
 	assert_true(icon.visible)
@@ -68,14 +68,14 @@ func test_blink_without_a_picture_shows_its_placeholder() -> void:
 
 
 func test_a_free_slot_is_dimmed_and_shows_no_symbol() -> void:
-	var free_slot := bar.get_slots()[1]
+	var free_slot := bar.get_slots()[3]
 	var frame := free_slot.get_node("%Frame") as Control
 
 	assert_false(free_slot.get_slot_def().has_ability())
 	assert_almost_eq(frame.modulate.a, bar.config.empty_slot_alpha, 0.0001)
 	assert_false((free_slot.get_node("%Icon") as TextureRect).visible)
 	assert_false((free_slot.get_node("%Placeholder") as Label).visible)
-	assert_eq(_slot_of(AbilityBarSlotDef.Ability.FIREBALL).get_node("%Frame").modulate.a, 1.0)
+	assert_eq(_slot_of(AbilityBarSlotDef.Ability.START_SPELL).get_node("%Frame").modulate.a, 1.0)
 
 
 func test_every_frame_is_square_with_the_size_of_the_config() -> void:
@@ -110,9 +110,9 @@ func test_a_cooldown_covers_the_symbol_by_its_progress_and_shows_the_seconds() -
 
 func test_a_short_cooldown_only_covers_the_symbol() -> void:
 	# Der Feuerball mit 0,5 s: unter `min_remaining_text_ms` (1000) keine Zahl.
-	bar.show_cooldown(AbilityBarSlotDef.Ability.FIREBALL, _started_cooldown(0.5))
+	bar.show_cooldown(AbilityBarSlotDef.Ability.START_SPELL, _started_cooldown(0.5))
 
-	var fireball_slot := _slot_of(AbilityBarSlotDef.Ability.FIREBALL)
+	var fireball_slot := _slot_of(AbilityBarSlotDef.Ability.START_SPELL)
 	assert_true(_overlay_of(fireball_slot).visible)
 	assert_almost_eq(_overlay_of(fireball_slot).anchor_top, 0.0, 0.0001)
 	assert_false(_cooldown_text_of(fireball_slot).visible)
@@ -143,3 +143,17 @@ func test_the_bar_does_not_catch_clicks() -> void:
 	assert_eq(bar.mouse_filter, Control.MOUSE_FILTER_IGNORE)
 	for control in bar.find_children("*", "Control", true, false):
 		assert_eq((control as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE, str(control.name))
+
+
+# PRD Kettenblitz/Pulsschlag 4.2, Etappe 5: Der Platz des Start-Zaubers zeigt das Bild des Zaubers
+# aus `start_spell_icons`; ein Zauber ohne Eintrag (der Feuerball) das `icon` des Platzes.
+func test_the_start_spell_slot_shows_the_picture_of_the_chosen_spell() -> void:
+	var slot := _slot_of(AbilityBarSlotDef.Ability.START_SPELL)
+	var chain_icon: Texture2D = bar.config.start_spell_icons[DungeonAbility.Id.CHAIN_LIGHTNING]
+
+	bar.show_start_spell(DungeonAbility.Id.CHAIN_LIGHTNING, _started_cooldown(0.9))
+
+	assert_eq(slot.get_icon(), chain_icon)
+	assert_true(_overlay_of(slot).visible, "mit der Abklingzeit des Zaubers")
+	bar.show_start_spell(DungeonAbility.Id.FIREBALL, AbilityCooldown.new())
+	assert_eq(slot.get_icon(), slot.get_slot_def().icon)

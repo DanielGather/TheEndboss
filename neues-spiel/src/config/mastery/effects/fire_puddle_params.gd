@@ -25,8 +25,19 @@ extends Resource
 @export var edge_color: Color = Color(1.0, 0.7, 0.25, 0.7)
 ## Breite des Randes in Einheiten (mindestens 0; 0 = kein Rand).
 @export var edge_width_px: float = 2.0
+## Glühen über der Fläche (Rune Verweilen: „glühender Boden“, PRD Kettenblitz/Pulsschlag 7): ein
+## weicher, leuchtender Verlauf in der Randfarbe, der langsam pulsiert. Deckkraft 0 bis 1; 0 = kein
+## Glühen (Glutsamen und Korona).
+@export var glow_alpha: float = 0.0
+## Wie oft das Glühen je Sekunde pulsiert (mindestens 0).
+@export var glow_pulse_per_s: float = 1.5
+## Wie stark es dabei schwankt, 0 bis 1 (0 = gleichmäßig).
+@export var glow_pulse_amount: float = 0.35
 ## Zeichenreihenfolge (`z_index`), negativ = unter den Gegnern. Beispiel: -1.
 @export var z_index: int = -1
+## Zeichenreihenfolge im Boss-Kampf (nur der Boden der Rune Verweilen): Der Boden der Arena liegt
+## auf 0, darunter wäre die Pfütze unsichtbar. Beispiel: 0.
+@export var arena_z_index: int = 0
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -45,4 +56,11 @@ func validate() -> Array[String]:
 	if max_puddles < 1:
 		problems.append("max_puddles muss mindestens 1 sein (ist %d)." % max_puddles)
 	problems.append_array(ConfigChecks.find_non_negative_problems("edge_width_px", edge_width_px))
+	problems.append_array(ConfigChecks.find_range_problems("glow_alpha", glow_alpha, 0.0, 1.0))
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("glow_pulse_per_s", glow_pulse_per_s)
+	)
+	problems.append_array(
+		ConfigChecks.find_range_problems("glow_pulse_amount", glow_pulse_amount, 0.0, 1.0)
+	)
 	return problems

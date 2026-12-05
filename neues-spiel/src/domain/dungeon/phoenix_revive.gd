@@ -53,9 +53,10 @@ static func advance_recharge(
 		upgrades.phoenix_recharge_remaining_ms = -1.0
 
 
-## Die Treffer der Explosion: jeder Gegner im Kreis um die Figur, ohne Krit.
+## Die Treffer der Explosion: jeder Gegner im Kreis um die Figur, ohne Krit, Feuer.
 func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
 	for target_id in Targeting.find_enemies_in_radius(center, enemies, explosion_radius_px):
 		hits.append(AbilityHit.create(target_id, explosion_damage))
+	AbilityHit.set_element_all(hits, Element.Kind.FIRE)
 	return AbilityHit.tag_all(hits, effect.lifesteal_coefficient)

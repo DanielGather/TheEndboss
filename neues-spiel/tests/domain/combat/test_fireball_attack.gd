@@ -19,8 +19,8 @@ func _attack(speed: float = 700.0, base_cooldown_s: float = 0.5) -> FireballAtta
 
 func _stats(
 	damage: float = 10.0, crit_chance: float = 0.0, crit_damage: float = 2.0
-) -> FireballCombatStats:
-	return FireballCombatStats.create(damage, crit_chance, crit_damage, 0.0)
+) -> SpellCombatStats:
+	return SpellCombatStats.create(damage, crit_chance, crit_damage, 0.0)
 
 
 func _seeded(seed_value: int) -> RandomNumberGenerator:

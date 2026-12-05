@@ -13,13 +13,19 @@ func test_the_talents_page_explains_the_trees_and_has_one_section_per_tree() -> 
 	var sections := _talent_sections(_build())
 	var texts := _game_content.dungeon.info_ui
 
-	assert_eq(sections.size(), 2)
+	assert_eq(sections.size(), 8)
 	assert_eq(sections[0].heading, texts.talents_heading)
 	assert_eq(
 		_texts_of(_build(), texts.talents_heading),
 		[texts.talents_intro_text.format({"gold": "1"})] as Array[String]
 	)
 	assert_eq(sections[1].heading, "Feuerball-Talente")
+	assert_eq(sections[2].heading, "Kettenblitz-Talente", "Etappe 3 der Talentbäume der Zauber")
+	assert_eq(sections[3].heading, "Pulsschlag-Talente", "Etappe 5 der Talentbäume der Zauber")
+	assert_eq(sections[4].heading, "Frostlanze-Talente", "Etappe 9 der Talentbäume der Zauber")
+	assert_eq(sections[5].heading, "Glutstrahl-Talente", "Etappe 10 der Talentbäume der Zauber")
+	assert_eq(sections[6].heading, "Glutgeister-Talente", "Etappe 11 der Talentbäume der Zauber")
+	assert_eq(sections[7].heading, "Runenmine-Talente", "Etappe 12 der Talentbäume der Zauber")
 
 
 func test_each_rank_names_its_threshold_and_its_options() -> void:
@@ -57,8 +63,8 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 				),
 				"Rang 4 – ab 3.500 Kills",
 				(
-					"Brand: Getroffene Gegner brennen 3 s lang und nehmen jede Sekunde 15 % des"
-					+ " Treffers als Schaden."
+					"Brand: Der Brand deiner Feuerbälle ist dreimal so stark: Gegner nehmen jede"
+					+ " Sekunde 15 % statt 5 % des Treffers als Schaden."
 				),
 				(
 					"Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zu dir"
@@ -68,9 +74,9 @@ func test_each_rank_names_its_threshold_and_its_options() -> void:
 				"Gegenwind: Gestoßene Gegner sind 1,5 s lang 30 % langsamer.",
 				"Rang 5 – ab 5.500 Kills",
 				(
-					"Lauffeuer: Stirbt ein brennender Gegner, springt sein Brand auf die 2"
-					+ " nächsten Gegner in seiner Nähe. Ein übergesprungener Brand springt nicht"
-					+ " weiter."
+					"Lauffeuer: Stirbt ein Gegner, den dein Feuerball in Brand gesetzt hat, springt"
+					+ " sein Brand auf die 2 nächsten Gegner in seiner Nähe. Ein übergesprungener"
+					+ " Brand springt nicht weiter."
 				),
 				(
 					"Brennpunkt: Jeder Treffer auf denselben Gegner macht den nächsten 3 %"
@@ -143,3 +149,25 @@ func test_a_master_card_on_the_upgrade_page_names_its_talents() -> void:
 
 	assert_has(lines, "Nur mit den Talenten Sonnenfeuer, Meisterkarte")
 	assert_has(lines, "Nur mit den Talenten Glutsamen, Meisterkarte")
+
+
+## Die Meisterkarten des Kettenblitzes (Etappe 4 der Talentbäume der Zauber) stehen mit ihrer
+## Bedingung auf der Seite der Upgrades (und damit in der Enzyklopädie).
+func test_the_upgrades_page_lists_the_chain_lightning_master_cards() -> void:
+	var texts := _texts_in(_build(), InfoSection.Category.UPGRADES)
+
+	for label: String in ["Endlosfunke", "Weltendonner", "Sturmwand"]:
+		assert_has(texts, label)
+	assert_true(_any_contains(texts, "Wanderfunke, Meisterkarte"))
+	assert_true(_any_contains(texts, "Gewitterwand, Meisterkarte"))
+
+
+## Die Meisterkarten des Pulsschlags (Etappe 6 der Talentbäume der Zauber) stehen mit ihrer
+## Bedingung auf der Seite der Upgrades (und damit in der Enzyklopädie).
+func test_the_upgrades_page_lists_the_pulse_master_cards() -> void:
+	var texts := _texts_in(_build(), InfoSection.Category.UPGRADES)
+
+	for label: String in ["Lawine", "Schwarzes Loch", "Vielklang"]:
+		assert_has(texts, label)
+	assert_true(_any_contains(texts, "Feuerwalze, Meisterkarte"))
+	assert_true(_any_contains(texts, "Zwillingspuls, Meisterkarte"))

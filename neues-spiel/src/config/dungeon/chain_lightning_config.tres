@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ChainLightningConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/chain_lightning_config.gd" id="1_chain"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+[ext_resource type="Script" path="res://src/config/combat/chain_lightning_look.gd" id="3_look"]
+
+[sub_resource type="Resource" id="traits_chain_lightning"]
+script = ExtResource("2_traits")
+tags = 192
+lifesteal_coefficient = 1.0
+
+[sub_resource type="Resource" id="look_chain_lightning"]
+script = ExtResource("3_look")
+halo_color = Color(1, 0.82, 0.3, 1)
+core_color = Color(1, 0.98, 0.88, 1)
+halo_width_px = 22.0
+core_width_share = 0.3
+jag_spacing_px = 18.0
+jag_amplitude_px = 10.0
+jitter_ms = 80.0
+link_delay_ms = 30.0
+link_duration_ms = 200.0
+flicker_amount = 0.35
+flicker_per_s = 24.0
+spark_count = 7
+spark_length_px = 18.0
+spark_duration_ms = 220.0
+afterglow_radius_px = 30.0
+afterglow_duration_ms = 650.0
+afterglow_alpha = 0.55
+strike_height_px = 150.0
+crit_light_energy = 1.3
+light_radius_px = 200.0
+light_duration_ms = 130.0
+max_bolts = 24
+dungeon_ground_z_index = -1
+arena_z_index = 10
+
+[resource]
+script = ExtResource("1_chain")
+traits = SubResource("traits_chain_lightning")
+display_name = "Kettenblitz"
+description = "Trifft von selbst den nächsten Gegner in Reichweite und springt zu weiteren Gegnern in der Nähe."
+icon = "⚡"
+base_damage_factor = 0.8
+base_cooldown_ms = 900.0
+base_range_px = 520.0
+projectile_speed_px = 0.0
+jump_count = 3
+jump_radius_px = 200.0
+jump_damage_percent = 75.0
+aim_width_px = 24.0
+arena_range_px = 1200.0
+repeat_damage_percent = 30.0
+look = SubResource("look_chain_lightning")

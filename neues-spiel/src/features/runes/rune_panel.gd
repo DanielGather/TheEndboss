@@ -21,6 +21,12 @@ extends VBoxContainer
 var _staff_instance_id: String = ""
 var _support_slots: Array[RuneSlotButton] = []
 var _support_captions: Array[Label] = []
+## Bindungs- und Auslöser-Platz (nur bei Boss-Stäben sichtbar; PRD Zauber, Auslöser, Runenwörter).
+var _bound_row: BoundSpellRow = null
+## Die Runenwörter des Stabs mit Linie und Entdeckungs-Effekt, der Hinweis und der Knopf zum Lesen
+## einer Runentafel (PRD Zauber, Auslöser, Runenwörter 6.2 und 6.4); steht unter dem Stab und ist
+## auch ohne Stab da (Knopf der Tafel).
+var _word_box: RuneWordBox = null
 
 @onready var _head_row: HBoxContainer = %HeadRow
 @onready var _no_staff_label: Label = %NoStaffLabel
@@ -40,6 +46,15 @@ func _ready() -> void:
 	_skill_slot.slot_index = RuneSocketing.SKILL_SLOT
 	_skill_slot.pressed.connect(_on_slot_pressed.bind(RuneSocketing.SKILL_SLOT))
 	_picker.closed.connect(_on_picker_closed)
+	_bound_row = BoundSpellRow.new()
+	_bound_row.visible = false
+	_content.add_child(_bound_row)
+	_content.move_child(_bound_row, _slots_row.get_index() + 1)
+	_bound_row.slot_pressed.connect(_on_slot_pressed)
+	_word_box = RuneWordBox.new()
+	add_child(_word_box)
+	move_child(_word_box, _content.get_index() + 1)
+	GameState.rune_words_discovered.connect(_word_box.announce)
 	_head_row.visible = not is_embedded
 	_encyclopedia_button.visible = not is_embedded
 	GameState.load_state_changed.connect(_on_load_state_changed)
@@ -64,10 +79,14 @@ func refresh() -> void:
 	_staff_name_label.visible = staff_entry != null and not is_embedded
 	if not GameState.has_game() or GameState.game_content.runes == null:
 		_no_staff_label.text = ""
+		_word_box.visible = false
 		return
+	_word_box.visible = true
 	var ui := GameState.game_content.runes.ui
 	_no_staff_label.text = ui.no_staff_text
+	_word_box.show_tablet_button()
 	if staff_entry == null:
+		_word_box.show_words(null, [] as Array[RuneSlotButton], _slots_row)
 		return
 	_show_texts(ui)
 	_show_staff(staff_entry, ui)
@@ -99,6 +118,29 @@ func get_support_slots() -> Array[RuneSlotButton]:
 	return _support_slots
 
 
+## Sind Bindungs- und Auslöser-Platz zu sehen (nur bei einem Boss-Stab)?
+func is_bound_row_visible() -> bool:
+	return _bound_row.visible
+
+
+func get_bound_slot() -> RuneSlotButton:
+	return _bound_row.get_bound_slot()
+
+
+func get_trigger_slot() -> RuneSlotButton:
+	return _bound_row.get_trigger_slot()
+
+
+## Die Beschriftungen unter Bindungs- und Auslöser-Platz.
+func get_bound_captions() -> Array[String]:
+	return _bound_row.get_captions()
+
+
+## Der Satz unter Bindungs- und Auslöser-Platz.
+func get_bound_hint_text() -> String:
+	return _bound_row.get_hint_text()
+
+
 func get_summary_text() -> String:
 	return _summary_label.text
 
@@ -113,6 +155,11 @@ func get_slot_captions() -> Array[String]:
 	for caption in _support_captions:
 		captions.append(caption.text)
 	return captions
+
+
+## Runenwörter, Hinweis und Knopf der Runentafel.
+func get_word_box() -> RuneWordBox:
+	return _word_box
 
 
 ## Das Fenster „Rune wählen“.
@@ -141,8 +188,17 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	_trait_label.text = trait_text
 	_trait_label.add_theme_color_override(&"font_color", staff.accent_color)
 
+	var staff_rules := GameState.get_staff_rune_rules()
 	var loadout := (
-		StaffLoadout.build(staff, quality, rune_set, game_content, staff_entry.instance_id)
+		StaffLoadout.build(
+			staff,
+			quality,
+			rune_set,
+			game_content,
+			staff_entry.instance_id,
+			GameState.get_corrupted_runes(),
+			staff_rules
+		)
 		as StaffLoadout
 	)
 	var skill_item := game_content.runes.get_item(RuneItemDef.skill_item_id(rune_set.skill_rune_id))
@@ -153,15 +209,36 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 		else "%s\n%s" % [skill_item.display_name, ui.remove_hint]
 	)
 	var slot_count := StaffRules.support_slot_count_for(
-		staff, quality, game_content.staff_config, staff_entry.instance_id
+		staff,
+		quality,
+		game_content.staff_config,
+		staff_entry.instance_id,
+		StaffRuneRules.get_extra_slots(staff_rules)
 	)
 	_rebuild_support_slots(staff, slot_count, rune_set, loadout, ui)
+	_bound_row.visible = staff.has_bound_spell_slots
+	if staff.has_bound_spell_slots:
+		_bound_row.show_pair(rune_set, game_content.runes, ui)
 	_keep_slots_in_one_row()
+	_word_box.show_words(loadout, _support_slots, _slots_row)
 	_dps_label.visible = false
 	if loadout == null:
 		_summary_label.text = ui.no_skill_hint_text
 		return
-	_summary_label.text = RuneTexts.describe_summary(loadout, _compute_stats(loadout), ui)
+	var trait_fit := SpellFit.describe_for_loadout(
+		StaffLoadout.build_trait_effects(staff), loadout, game_content
+	)
+	if not trait_fit.is_empty():
+		_trait_label.text += "\n" + trait_fit
+	var skill_tags: int = game_content.dungeon.abilities.get_ability_tags().get(
+		loadout.get_start_ability_id(), 0
+	)
+	_summary_label.text = RuneTexts.describe_summary(
+		loadout,
+		_compute_stats(loadout),
+		ui,
+		AbilityTag.matches_any(skill_tags, AbilityTag.Tag.PROJECTILE)
+	)
 	var dps_text := RuneTexts.describe_dps_change(loadout, ui)
 	_dps_label.visible = not dps_text.is_empty()
 	_dps_label.text = dps_text
@@ -182,9 +259,21 @@ func _rebuild_support_slots(
 	_support_slots.clear()
 	_support_captions.clear()
 	var inactive_slots: Dictionary[int, bool] = {}
+	var overridden_slots: Dictionary[int, bool] = {}
+	var guide_slots: Dictionary[int, bool] = {}
 	if loadout != null:
 		for loadout_rune in loadout.runes:
 			inactive_slots[loadout_rune.slot_index] = not loadout_rune.is_active
+			overridden_slots[loadout_rune.slot_index] = loadout_rune.is_overridden
+			guide_slots[loadout_rune.slot_index] = loadout_rune.is_guide
+	var corrupted_runes := GameState.get_corrupted_runes()
+	var staff_rules := GameState.get_staff_rune_rules()
+	var levels := StaffLoadout.derive_slot_levels(
+		staff, slot_count, rune_set, game_content.runes, corrupted_runes, staff_rules
+	)
+	var blocked := VoraciousSlots.get_blocked_slots(
+		rune_set, corrupted_runes, game_content.runes, staff_rules
+	)
 	for slot_index in slot_count:
 		var column := VBoxContainer.new()
 		column.theme_type_variation = &"TightVBox"
@@ -202,21 +291,36 @@ func _rebuild_support_slots(
 		column.add_child(caption)
 		_support_slots.append(slot)
 		_support_captions.append(caption)
-		slot.pressed.connect(_on_slot_pressed.bind(slot_index))
+		# Ein Platz, den eine gefräßige Rune mitbelegt, öffnet ihren Platz.
+		slot.pressed.connect(_on_slot_pressed.bind(blocked.get(slot_index, slot_index)))
+		if blocked.has(slot_index):
+			_show_blocked_slot(slot, rune_set.get_support(blocked[slot_index]), ui)
+			continue
 		var socketed := rune_set.get_support(slot_index)
 		if socketed == null:
 			slot.show_rune(null, true, ui.inactive_alpha)
 			slot.tooltip_text = ui.empty_slot_tooltip
 			continue
-		var item := game_content.runes.get_item(
-			RuneItemDef.support_item_id(socketed.rune_id, socketed.level)
-		)
+		var item := game_content.runes.find_item(socketed.get_item_id())
 		var is_inactive: bool = inactive_slots.get(slot_index, false)
-		slot.show_rune(item, not is_inactive, ui.inactive_alpha)
-		var effective := StaffLoadout.get_effective_level(
-			staff, socketed.level, game_content.runes.config
+		slot.show_rune(item, not is_inactive, ui.inactive_alpha, _find_bonus(socketed))
+		slot.tooltip_text = _build_slot_tooltip(
+			item,
+			socketed,
+			is_inactive,
+			loadout,
+			ui,
+			levels.get(slot_index),
+			overridden_slots.get(slot_index, false),
+			guide_slots.get(slot_index, false)
 		)
-		slot.tooltip_text = _build_slot_tooltip(item, is_inactive, loadout, ui, effective)
+
+
+## Der Zusatzbonus der Rune in einem Platz (`null` = keine verderbte Rune oder ohne Bonus).
+func _find_bonus(socketed: SocketedRune) -> CorruptionBonusDef:
+	return RuneTexts.find_bonus(
+		GameState.get_corrupted_runes().get_rune(socketed.instance_id), GameState.game_content
+	)
 
 
 ## Im eigenen Fenster stehen alle Plätze in einer Reihe; im Verbessern-Fenster brechen sie um, damit
@@ -231,24 +335,70 @@ func _keep_slots_in_one_row() -> void:
 	_slots_row.custom_minimum_size.x = width
 
 
-## `effective` ist die Stufe, auf der die Rune in diesem Stab wirkt: Der Tooltip nennt die Wirkung
-## dieser Stufe und, wenn sie höher ist als die der Rune, beide Stufen.
+## Ein Platz, den die gefräßige Rune `voracious_rune` links daneben mitbelegt: ihr Bild, blass,
+## und wem er gehört.
+func _show_blocked_slot(
+	slot: RuneSlotButton, voracious_rune: SocketedRune, ui: RuneUiConfig
+) -> void:
+	var item := GameState.game_content.runes.find_item(voracious_rune.get_item_id())
+	slot.show_rune(item, false, ui.inactive_alpha, _find_bonus(voracious_rune))
+	var rune_name := item.display_name if item != null else ""
+	slot.tooltip_text = ui.blocked_slot_tooltip_format.format({"name": rune_name})
+
+
+## `derivation` ist die Stufe, auf der die Rune in diesem Stab wirkt, mit ihrer Herleitung:
+## Der Tooltip nennt die Wirkung dieser Stufe und, wenn sie anders ist als die der Rune, beide
+## Stufen und woher der Unterschied kommt (Lehrmeister, Zusatzboni, Leitrune). `is_overridden`:
+## Eine Wechsel-Rune davor wechselt das Element schon. `is_guide`: eine Leitrune, die selbst
+## nicht wirkt. `socketed` ist die Rune im Platz (bei einer verderbten Rune steht ihr Zusatzbonus
+## im Namen).
 func _build_slot_tooltip(
-	item: RuneItemDef, is_inactive: bool, loadout: StaffLoadout, ui: RuneUiConfig, effective: int
+	item: ItemDef,
+	socketed: SocketedRune,
+	is_inactive: bool,
+	loadout: StaffLoadout,
+	ui: RuneUiConfig,
+	derivation: RuneLevel,
+	is_overridden: bool = false,
+	is_guide: bool = false
 ) -> String:
 	if item == null:
 		return ui.empty_slot_tooltip
+	var effective := derivation.effective_level if derivation != null else socketed.level
+	var game_content := GameState.game_content
+	var rune := game_content.runes.get_support_rune(socketed.rune_id)
 	var lines: PackedStringArray = [item.display_name]
-	if is_inactive and loadout != null:
-		lines.append(ui.inactive_format.format({"skill": loadout.skill_rune.display_name}))
+	if item is CorruptedRuneItemDef:
+		lines[0] = RuneTexts.describe_corrupted_name(
+			item as CorruptedRuneItemDef,
+			GameState.get_corrupted_runes().get_rune(socketed.instance_id),
+			game_content
+		)
+		var tamed_hint := RuneTexts.describe_tamed_hint(
+			_find_bonus(socketed), GameState.get_staff_rune_rules(), ui
+		)
+		if not tamed_hint.is_empty():
+			lines.append(tamed_hint)
+	var bonus := _find_bonus(socketed)
+	if is_guide:
+		lines.append(ui.guide_text)
+	elif is_overridden:
+		lines.append(ui.overridden_text)
+	elif is_inactive and loadout != null:
+		lines.append(RuneTexts.describe_not_fitting(rune, loadout.skill_rune, ui))
 	else:
-		if effective != item.level:
+		if effective != socketed.level:
 			lines.append(
 				ui.boosted_level_format.format(
-					{"level": str(item.level), "effective": str(effective)}
+					{"level": str(socketed.level), "effective": str(effective)}
 				)
 			)
-		lines.append(RuneTexts.describe_level(item.support_rune, effective, ui))
+		var derivation_text := RuneTexts.describe_level_derivation(derivation, ui)
+		if not derivation_text.is_empty():
+			lines.append(derivation_text)
+		lines.append(RuneTexts.describe_level(rune, effective, ui, bonus))
+	# Der Bonus einer verderbten Rune steht immer da, auch als Leitrune, überdeckt oder unpassend.
+	lines.append_array(RuneTexts.build_corrupted_detail_lines(rune, effective, bonus, game_content))
 	lines.append(ui.remove_hint)
 	return "\n".join(lines)
 
@@ -257,7 +407,7 @@ func _build_slot_tooltip(
 func _compute_stats(loadout: StaffLoadout) -> EffectiveAbilityStats:
 	var game_content := GameState.game_content
 	return AbilityStats.compute(
-		game_content.dungeon.abilities.fireball,
+		game_content.dungeon.abilities.get_start_spell_def(loadout.get_start_ability_id()),
 		AbilityCharacterStats.from_final_stats(
 			GameState.get_final_stats(), game_content.character_config
 		),
@@ -296,7 +446,11 @@ func _on_picker_closed() -> void:
 	var slot_index := _picker.get_slot_index()
 	if slot_index == RuneSocketing.SKILL_SLOT:
 		_skill_slot.grab_focus()
-	elif slot_index < _support_slots.size():
+	elif slot_index == RuneSocketing.BOUND_SLOT:
+		get_bound_slot().grab_focus()
+	elif slot_index == RuneSocketing.TRIGGER_SLOT:
+		get_trigger_slot().grab_focus()
+	elif slot_index >= 0 and slot_index < _support_slots.size():
 		_support_slots[slot_index].grab_focus()
 
 

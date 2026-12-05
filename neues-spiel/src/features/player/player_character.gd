@@ -22,6 +22,9 @@ extends Node2D
 
 ## Wohin die Figur schaut (das Bild ist für rechts gezeichnet, links wird gespiegelt).
 var facing: PlayerMovement.Facing = PlayerMovement.Facing.RIGHT
+## Faktor auf das Tempo, solange ein Zauber es verlangt (der Glutstrahl, solange er brennt: 0,8);
+## der Zaubernde setzt ihn in jedem Bild. 1 = unverändert.
+var channel_speed_factor: float = 1.0
 
 var _previous_position: Vector2 = Vector2.ZERO
 var _animation_state: PlayerMovement.AnimationState = PlayerMovement.AnimationState.IDLE
@@ -31,9 +34,13 @@ var _cast_elapsed_ms: float = 0.0
 var _pending_release: Callable = Callable()
 ## Ist die Figur tot? Dann spielt der Clip `death`, sie steht still und wirft nicht mehr.
 var _is_dead: bool = false
+## Meisterschaft „Leichter Fuß“: Faktor auf das Tempo und wie lange noch (Millisekunden).
+var _speed_boost_factor: float = 1.0
+var _speed_boost_remaining_ms: float = 0.0
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 @onready var _debug_overlay: PlayerDebugOverlay = %DebugOverlay
+@onready var _barrier_shell: BarrierShell = %BarrierShell
 
 
 func _ready() -> void:
@@ -57,6 +64,18 @@ func advance(
 	advance_in(delta_ms, movement_input, move_speed, Rect2(Vector2.ZERO, arena_size))
 
 
+## Nach einem Blink: Mit der Meisterschaft „Leichter Fuß“ der Regeln `rules` (`null` = keine) läuft
+## die Figur eine Weile schneller (Dungeon und Boss-Kampf).
+func boost_speed_after_blink(rules: CharacterRules) -> void:
+	if rules == null:
+		return
+	var blink := rules.get_specialization().blink
+	if blink.after_blink_speed_percent <= 0.0:
+		return
+	_speed_boost_factor = blink.get_after_blink_speed_factor()
+	_speed_boost_remaining_ms = blink.after_blink_duration_ms
+
+
 ## Wie `advance` für einen Bereich, der nicht im Ursprung beginnt.
 func advance_in(
 	delta_ms: float, movement_input: Vector2, move_speed: float, play_rect: Rect2
@@ -66,8 +85,11 @@ func advance_in(
 	_cast_elapsed_ms += delta_ms
 	facing = PlayerMovement.resolve_facing(movement_input, facing)
 	var hitbox_radius := PlayerBody.get_hitbox(position, config).radius
+	var speed := move_speed * (_speed_boost_factor if _speed_boost_remaining_ms > 0.0 else 1.0)
+	speed *= channel_speed_factor
+	_speed_boost_remaining_ms = maxf(0.0, _speed_boost_remaining_ms - delta_ms)
 	position = PlayerMovement.advance_position_in(
-		position, movement_input, move_speed, delta_ms / 1000.0, hitbox_radius, play_rect
+		position, movement_input, speed, delta_ms / 1000.0, hitbox_radius, play_rect
 	)
 	_release_pending_shot_if_due()
 
@@ -178,6 +200,11 @@ func set_debug_visible(should_show: bool) -> void:
 
 func is_debug_visible() -> bool:
 	return _debug_overlay.visible
+
+
+## Die Hülle der Barriere (zeigt die Lebensleiste über der Figur, `PlayerHealthBar.follow`).
+func get_barrier_shell() -> BarrierShell:
+	return _barrier_shell
 
 
 ## Eine neue Animation beginnt bei Bild 1; derselbe Zustand lässt die laufende weiterlaufen.

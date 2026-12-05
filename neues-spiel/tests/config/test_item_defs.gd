@@ -26,12 +26,16 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"glow_coal": ["Glutkohle", "material-glow-coal"],
 	"bone_dust": ["Knochen", "material-bone-dust"],
 	"spirit_essence": ["Geisteressenz", "material-spirit-essence"],
+	# PRD Barriere/Schwarzglut/Verderben 5 (neu, ohne TS-Vorlage).
+	"black_ember": ["Schwarzglut", "material-black-ember"],
 	"essence_small": ["Kleine Essenz", "material-essence-small"],
 	"essence_medium": ["Mittlere Essenz", "material-essence-medium"],
 	"essence_large": ["Große Essenz", "material-essence-large"],
 	"essence_splendid": ["Prächtige Essenz", "material-essence-splendid"],
 	"essence_superior": ["Überragende Essenz", "material-essence-superior"],
 	"essence_glorious": ["Glorreiche Essenz", "material-essence-glorious"],
+	# PRD Zauber, Auslöser, Runenwörter 6.2 (neu, ohne TS-Vorlage).
+	"rune_tablet": ["Runentafel", "material-rune-tablet"],
 }
 
 
@@ -218,6 +222,7 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 	assert_eq(
 		found_ids,
 		[
+			"black_ember",
 			"bone_dust",
 			"essence_glorious",
 			"essence_large",
@@ -232,6 +237,7 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 			"raw_ore_copper",
 			"raw_ore_iron",
 			"raw_ore_mithril",
+			"rune_tablet",
 			"spirit_essence"
 		]
 	)

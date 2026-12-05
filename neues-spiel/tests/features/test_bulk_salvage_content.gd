@@ -63,7 +63,7 @@ func test_the_preview_counts_the_storage_and_sums_the_return() -> void:
 	var content := _build()
 
 	var preview := _text(content, "PreviewLabel")
-	assert_string_contains(preview, "2 Stück(e) aus Lager und Taschen bringen:")
+	assert_string_contains(preview, "2 Stück aus Lager und Taschen bringen:")
 	assert_string_contains(preview, "2× Kupferbarren")
 	assert_string_contains(preview, "2× Kleine Essenz")
 	assert_string_contains(preview, "+12 Schmiede-XP")
@@ -78,7 +78,7 @@ func test_upgraded_items_only_count_with_the_checkbox() -> void:
 	(content.get_node("%IncludeUpgradedCheck") as CheckBox).button_pressed = true
 
 	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2"] as Array[String])
-	assert_string_contains(_text(content, "PreviewLabel"), "2 Stück(e)")
+	assert_string_contains(_text(content, "PreviewLabel"), "2 Stück aus")
 
 
 func test_salvaging_asks_first_and_then_takes_the_storage_items_only() -> void:
@@ -87,7 +87,7 @@ func test_salvaging_asks_first_and_then_takes_the_storage_items_only() -> void:
 
 	_button(content, "SalvageButton").pressed.emit()
 	assert_true((content.get_node("%ConfirmBox") as Control).visible)
-	assert_string_contains(_text(content, "ConfirmLabel"), "2 Stück(e) wirklich einschmelzen?")
+	assert_string_contains(_text(content, "ConfirmLabel"), "2 Stück wirklich einschmelzen?")
 	assert_true(GameState.save_data.holdings.has_instance("hat-1"), "erst nach der Rückfrage")
 
 	_button(content, "ConfirmButton").pressed.emit()
@@ -125,8 +125,28 @@ func test_the_question_warns_of_masterworks_and_artworks() -> void:
 	_button(content, "SalvageButton").pressed.emit()
 
 	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2"] as Array[String])
+	assert_string_contains(_text(content, "ConfirmLabel"), "Darunter 1 Meisterwerk oder Kunstwerk!")
+
+
+func test_the_question_counts_several_masterworks_in_the_plural() -> void:
+	_start()
+	var qualities: Dictionary[String, int] = {
+		"hat-1": ItemQuality.Tier.MASTERWORK, "hat-2": ItemQuality.Tier.ARTWORK
+	}
+	start_game_with(
+		GameState.save_data.with_quality_data(
+			qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
+		)
+	)
+	var content := _build()
+	var option := content.get_node("%TierOption") as OptionButton
+	option.select(ItemQuality.Tier.ARTWORK)
+	option.item_selected.emit(ItemQuality.Tier.ARTWORK)
+
+	_button(content, "SalvageButton").pressed.emit()
+
 	assert_string_contains(
-		_text(content, "ConfirmLabel"), "Darunter 1 Meisterwerk(e) oder Kunstwerk(e)!"
+		_text(content, "ConfirmLabel"), "Darunter 2 Meisterwerke oder Kunstwerke!"
 	)
 
 

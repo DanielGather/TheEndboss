@@ -18,6 +18,21 @@ enum Scope {
 	FIRESTORM,
 	EMBER_QUAKE,
 	WORLD_BLAZE,
+	## Für den Start-Zauber des Laufs, was immer er ist (PRD Kettenblitz 4.1): Karten, die nichts
+	## Feuerball-Eigenes tun. Die `.tres` speichern die Werte als Zahl: Neue kommen nur ans Ende.
+	START_SPELL,
+	## Nur für den Kettenblitz als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 4).
+	CHAIN_LIGHTNING,
+	## Nur für den Pulsschlag als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 6).
+	PULSE,
+	## Nur für die Frostlanze als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.1).
+	FROST_LANCE,
+	## Nur für den Glutstrahl als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 7.2).
+	EMBER_BEAM,
+	## Nur für die Glutgeister als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.3).
+	EMBER_SPIRITS,
+	## Nur für die Runenmine als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.4).
+	RUNE_MINE,
 }
 
 @export_group("Anzeige")
@@ -41,8 +56,8 @@ enum Scope {
 
 @export_group("Geltung")
 ## Für welche Fähigkeit die Option gilt. Bei einem Level-up werden die Optionen der aktiven
-## Fähigkeit (Feuerball) und die für `ANY` angeboten (die Referenz filtert immer gegen den
-## Feuerball, die übrigen Fähigkeiten haben keinen eigenen Pool).
+## Fähigkeiten, die für den Start-Zauber (`START_SPELL`) und die für `ANY` angeboten; Karten mit
+## `FIREBALL` nur, wenn der Feuerball der Start-Zauber ist.
 @export var scope: Scope = Scope.UNSET
 
 @export_group("Wirkung")
@@ -62,7 +77,20 @@ enum Scope {
 @export_group("Voraussetzungen")
 ## Mindestens eine aktive Fähigkeit muss einen dieser Tags haben (`AbilityTag`). 0 = keine
 ## Voraussetzung. Beispiel: Fläche + Aura = "Weite Flammen" erscheint nur mit so einer Fähigkeit.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var required_tags: int = 0
+@export_flags(
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256",
+	"Begleiter:512",
+	"Falle:1024"
+)
+var required_tags: int = 0
 ## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
 @export var min_player_level: int = 1
 ## Die Karte erscheint nur, wenn alle diese Talent-Knoten gewählt sind (`MasteryNodeDef.id`, PRD
@@ -103,6 +131,8 @@ func applies_to(ability_id: DungeonAbility.Id) -> bool:
 ## Gilt die Option ausdrücklich nur für diese Fähigkeit (nicht `ANY`)? Der Dev-Filter fragt so
 ## nach Optionen einer abgeschalteten Fähigkeit.
 func is_scoped_to(ability_id: DungeonAbility.Id) -> bool:
+	if scope == Scope.START_SPELL:
+		return DungeonAbility.can_be_start_spell(ability_id)
 	return scope == _scope_of(ability_id)
 
 
@@ -217,6 +247,18 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.EMBER_QUAKE
 		DungeonAbility.Id.WORLD_BLAZE:
 			ability_scope = Scope.WORLD_BLAZE
+		DungeonAbility.Id.CHAIN_LIGHTNING:
+			ability_scope = Scope.CHAIN_LIGHTNING
+		DungeonAbility.Id.PULSE:
+			ability_scope = Scope.PULSE
+		DungeonAbility.Id.FROST_LANCE:
+			ability_scope = Scope.FROST_LANCE
+		DungeonAbility.Id.EMBER_BEAM:
+			ability_scope = Scope.EMBER_BEAM
+		DungeonAbility.Id.EMBER_SPIRITS:
+			ability_scope = Scope.EMBER_SPIRITS
+		DungeonAbility.Id.RUNE_MINE:
+			ability_scope = Scope.RUNE_MINE
 		_:
 			assert(false, "Unbekannte Fähigkeit: %d" % ability_id)
 	return ability_scope

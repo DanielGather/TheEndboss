@@ -26,14 +26,17 @@ func _win_against_the_warlock() -> CombatRunReports:
 func test_the_first_victory_over_the_warlock_announces_the_dummy_dungeon() -> void:
 	var reports := _win_against_the_warlock()
 
-	# Der Warlock schaltet den Friedhof (PRD_Dungeon2_Friedhof) und den Dummy frei.
+	# Der Warlock schaltet den Friedhof (PRD_Dungeon2_Friedhof) und den Dummy frei; seit PRD
+	# Kettenblitz/Pulsschlag Etappe 5 gibt der erste Sieg auch die Fertigkeits-Rune Kettenblitz.
 	assert_eq(
 		reports.unlock_hint,
 		(
 			"Neuer Dungeon freigeschaltet: Friedhof\n"
-			+ "Neuer Dungeon freigeschaltet: Dummy-Dungeon (Debug)"
+			+ "Neuer Dungeon freigeschaltet: Dummy-Dungeon (Debug)\n"
+			+ game_content.runes.ui.skill_rune_granted_format.format({"name": "Kettenblitz"})
 		)
 	)
+	assert_eq(GameState.save_data.holdings.count_of("skill_rune_chain_lightning"), 1)
 
 
 func test_a_second_victory_or_a_defeat_announces_nothing() -> void:

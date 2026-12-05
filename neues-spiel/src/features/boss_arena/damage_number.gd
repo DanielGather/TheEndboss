@@ -17,6 +17,10 @@ var _hit_position: Vector2 = Vector2.ZERO
 var _amount: float = 0.0
 var _text: String = ""
 var _kind: DamageNumberKind.Kind = DamageNumberKind.Kind.BOSS_NORMAL
+## Element des Treffers (Farbe, PRD Elemente und Zustände 6.5) und ob er ein Krit auf ein
+## geschocktes Ziel war (größer, eigenes Zeichen).
+var _element: Element.Kind = Element.Kind.NONE
+var _is_shock_crit: bool = false
 ## Wie weit über `_hit_position` die Zahl beginnt: im Boss-Kampf der Startpunkt der Config, im
 ## Dungeon 0 (der Aufrufer gibt die Stelle genau an).
 var _spawn_offset_y_px: float = 0.0
@@ -31,10 +35,19 @@ var _age_ms: float = 0.0
 
 ## Sagt der Zahl, wo und was getroffen wurde. Wird vor dem Einhängen aufgerufen; angewendet wird es
 ## in `_ready()`.
-func show_hit(hit_position: Vector2, damage_roll: DamageRoll) -> void:
+## `element` färbt einen normalen Treffer, `is_shock_crit` macht einen Krit auf ein geschocktes Ziel
+## größer.
+func show_hit(
+	hit_position: Vector2,
+	damage_roll: DamageRoll,
+	element: Element.Kind = Element.Kind.NONE,
+	is_shock_crit: bool = false
+) -> void:
 	_hit_position = hit_position
 	_amount = damage_roll.damage
 	_kind = DamageNumberKind.for_hit(damage_roll)
+	_element = element
+	_is_shock_crit = is_shock_crit
 	_spawn_offset_y_px = config.spawn_offset_y_px
 
 
@@ -45,6 +58,20 @@ func show_number(number_position: Vector2, amount: float, kind: DamageNumberKind
 	_amount = amount
 	_kind = kind
 	_spawn_offset_y_px = 0.0
+
+
+## Wie `show_number`, mit dem Element des Treffers und ob er ein Krit auf einen geschockten Gegner
+## war. Vor dem Einhängen aufrufen.
+func show_element_number(
+	number_position: Vector2,
+	amount: float,
+	kind: DamageNumberKind.Kind,
+	element: Element.Kind,
+	is_shock_crit: bool
+) -> void:
+	show_number(number_position, amount, kind)
+	_element = element
+	_is_shock_crit = is_shock_crit
 
 
 ## Ein kurzer Text statt einer Zahl (Hinweis über der Figur). Vor dem Einhängen aufrufen.
@@ -64,8 +91,8 @@ func show_colored_text(
 
 
 func _ready() -> void:
-	_style = config.get_style(_kind)
-	_label.text = _text if not _text.is_empty() else config.format_amount(_amount)
+	_style = config.get_hit_style(_kind, _element, _is_shock_crit)
+	_label.text = _text if not _text.is_empty() else _style.prefix + config.format_amount(_amount)
 	var font_color := _color_override if _has_color_override else _style.color
 	_label.add_theme_color_override(&"font_color", font_color)
 	_label.add_theme_font_size_override(&"font_size", _style.font_size_px)

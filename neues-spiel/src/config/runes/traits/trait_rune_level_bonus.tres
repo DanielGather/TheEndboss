@@ -6,6 +6,6 @@
 script = ExtResource("1_trait")
 id = &"mentor"
 display_name = "Lehrmeister"
-description = "Unterstützungs-Runen in diesem Stab wirken um {level_bonus} Stufe höher, höchstens auf der höchsten Stufe."
+description = "Unterstützungs-Runen in diesem Stab wirken um {level_bonus} Stufe höher."
 power_dps_factor = 1.0
 level_bonus = 1

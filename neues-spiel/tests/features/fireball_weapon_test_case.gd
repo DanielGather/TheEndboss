@@ -29,8 +29,8 @@ func seeded(seed_value: int) -> RandomNumberGenerator:
 	return rng
 
 
-func stats(damage: float = 10.0, crit_chance: float = 0.0) -> FireballCombatStats:
-	return FireballCombatStats.create(damage, crit_chance, 2.0, 0.0)
+func stats(damage: float = 10.0, crit_chance: float = 0.0) -> SpellCombatStats:
+	return SpellCombatStats.create(damage, crit_chance, 2.0, 0.0)
 
 
 ## Ein Ziel in der Mitte unten, weit weg von den Wegen der Tests.

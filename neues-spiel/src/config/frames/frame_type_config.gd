@@ -43,6 +43,10 @@ extends Resource
 		"Liegt jedes Feld des aktiven Rasters in einer Fläche, bekommen alle Items +{full_grid} %"
 		+ " auf alle Werte."
 	),
+	(
+		"Manche Typen verstärken Werte, die Items nicht tragen: Jedes belegte Feld ihrer Fläche"
+		+ " gibt den Wert direkt; eine volle Fläche macht diesen Bonus um {complete} % höher."
+	),
 	"Rahmen wirken nur im aktiven Raster.",
 ]
 ## Überschrift der Typen (Regeln-Fenster und „i“ des Juweliers).
@@ -53,13 +57,29 @@ extends Resource
 @export var info_type_name_format: String = "{name} ({chance} %)"
 ## Wirkung eines Typs; `{stats}` seine Werte, `{percent}` der Bonus auf jeden.
 @export var info_type_bonus_format: String = "{stats} +{percent} %"
+## Wirkung eines Typs mit festem Bonus je Feld; `{stats}` seine Werte, `{percent}` der Bonus
+## je Feld.
+@export var info_type_flat_format: String = "{stats} +{percent} % je belegtes Feld"
+## Wie `info_type_flat_format` für Typen, deren Wert eine Zahl ist (Schutz: Barriere); `{amount}`
+## der Bonus je Feld.
+@export var info_type_flat_number_format: String = "{stats} +{amount} je belegtes Feld"
 ## Trennt die Namen zweier Werte eines Typs in diesen Texten.
 @export var info_stats_joiner: String = " und "
 
 
-## Der Bonus dieses Typs auf jeden seiner Werte (ohne volle Fläche).
+## Der Bonus dieses Typs auf jeden seiner Werte (ohne volle Fläche); 0 bei einem Typ mit festem
+## Bonus je Feld.
 func get_value_bonus(type_def: FrameTypeDef) -> float:
+	if type_def.is_flat():
+		return 0.0
 	return single_stat_bonus if type_def.stats.size() == 1 else double_stat_bonus
+
+
+## Der feste Bonus eines Typs mit Bonus je Feld auf jeden seiner Werte: je belegtem Feld
+## `flat_bonus_per_cell`, mit voller Fläche mal (1 + `complete_bonus`). 0 bei den übrigen Typen.
+func get_flat_bonus(type_def: FrameTypeDef, filled_cells: int, is_complete: bool) -> float:
+	var bonus := type_def.flat_bonus_per_cell * filled_cells
+	return bonus * (1.0 + complete_bonus) if is_complete else bonus
 
 
 ## Wie wahrscheinlich der Juwelier diesen Typ würfelt (0 bis 1): sein Gewicht durch die Summe aller.
@@ -99,12 +119,20 @@ func validate() -> Array[String]:
 		"info_types_hint": info_types_hint,
 		"info_type_name_format": info_type_name_format,
 		"info_type_bonus_format": info_type_bonus_format,
+		"info_type_flat_format": info_type_flat_format,
+		"info_type_flat_number_format": info_type_flat_number_format,
 	}
 	for text_name in texts:
 		if texts[text_name].strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)
 	if info_rules_lines.is_empty():
 		problems.append("info_rules_lines darf nicht leer sein.")
+	var has_fixed_roll := false
+	for type_def in types:
+		if type_def != null and type_def.in_fixed_roll:
+			has_fixed_roll = true
+	if not types.is_empty() and not has_fixed_roll:
+		problems.append("Kein Typ hat in_fixed_roll: Rahmen ohne gespeicherten Typ hätten keinen.")
 	var seen_ids: Array[String] = []
 	for index in types.size():
 		var type_def := types[index]

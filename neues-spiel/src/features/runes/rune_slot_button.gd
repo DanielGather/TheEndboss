@@ -14,9 +14,12 @@ var _rune_item_id: String = ""
 var _icon: RuneIcon = null
 
 
-## Zeigt diese Rune im Platz (`null` = frei). `is_active`: Passt sie zur Fertigkeit? Sonst ist sie
-## mit `inactive_alpha` abgeblendet.
-func show_rune(item: RuneItemDef, is_active: bool, inactive_alpha: float) -> void:
+## Zeigt diese Rune im Platz (`null` = frei; ein Stapel oder eine verderbte Rune mit dem Zeichen
+## ihres Zusatzbonus `bonus`). `is_active`: Passt sie zur Fertigkeit? Sonst ist sie mit
+## `inactive_alpha` abgeblendet.
+func show_rune(
+	item: ItemDef, is_active: bool, inactive_alpha: float, bonus: CorruptionBonusDef = null
+) -> void:
 	_rune_item_id = item.id if item != null else ""
 	text = EMPTY_TEXT if item == null else ""
 	if _icon == null:
@@ -24,7 +27,7 @@ func show_rune(item: RuneItemDef, is_active: bool, inactive_alpha: float) -> voi
 		add_child(_icon)
 	_icon.visible = item != null
 	var icon_size := custom_minimum_size.x * ICON_SHARE
-	_icon.show_rune(item, icon_size)
+	_icon.show_rune(item, icon_size, bonus)
 	_icon.position = (custom_minimum_size - Vector2(icon_size, icon_size)) / 2.0
 	_icon.modulate.a = 1.0 if is_active else inactive_alpha
 

@@ -29,6 +29,10 @@ var has_entered_world: bool = false
 ## Die Fähigkeit, deren Treffer ihn sterben ließ (`AbilityHit.source_ability_id`); leer, solange er
 ## lebt oder wenn die Quelle nicht zuordenbar ist.
 var killed_by_ability_id: StringName = &""
+## Der Schaden des letzten Treffers vor dem Abzug durch Affixe (Runenwort Gewitterzelle).
+var last_hit_damage: float = 0.0
+## Tötete ihn ein Blitz-Treffer? Der schockt ihn nicht mehr, gilt für Gewitterzelle aber als Schock.
+var killed_by_lightning: bool = false
 ## Versengt (Feuerball-Talent): wie lange noch (ms), wie viel mehr Schaden er nimmt (Prozent) und
 ## sein Farbton so lange. 0 ms = nicht versengt.
 var scorch_remaining_ms: float = 0.0
@@ -41,8 +45,8 @@ var tinder_percent_per_stack: float = 0.0
 var tinder_wait_ms: float = 0.0
 ## Aufprall (Feuerball-Talent): so lange nimmt er keinen weiteren (ms).
 var impact_cooldown_ms: float = 0.0
-## Der Brand (Feuerball-Talent); brennt nicht, solange keiner ihn entzündet hat.
-var burn: EnemyBurn = EnemyBurn.new()
+## Die Zustände aus den Elementen (Brand, Kälte, Schock).
+var conditions: EnemyConditions = EnemyConditions.new()
 ## Ascheschleier, Gegenwind und Brennpunkt (Feuerball-Talente).
 var marks: EnemyTalentMarks = EnemyTalentMarks.new()
 
@@ -132,20 +136,23 @@ func get_damage_taken_factor() -> float:
 	return 1.0 + percent / 100.0
 
 
-## Lässt Zustände wie Versengen und Brand ablaufen (das gedeckelte Delta in Millisekunden). Gibt
-## den fälligen Brandschaden zurück (0 ohne Brand); anwenden muss ihn der Aufrufer.
+## Lässt Zustände wie Versengen, Brand, Kälte und Schock ablaufen (das gedeckelte Delta in
+## Millisekunden). Gibt den fälligen Brandschaden zurück (0 ohne Brand); anwenden muss ihn der
+## Aufrufer.
 func advance_conditions(delta_ms: float) -> float:
 	scorch_remaining_ms = maxf(0.0, scorch_remaining_ms - delta_ms)
 	tinder_wait_ms = maxf(0.0, tinder_wait_ms - delta_ms)
 	impact_cooldown_ms = maxf(0.0, impact_cooldown_ms - delta_ms)
 	marks.advance(delta_ms)
-	return burn.advance(delta_ms)
+	return conditions.advance(delta_ms)
 
 
-## Der Farbton seiner Zustände: brennend vor versengt, sonst Weiß.
+## Der Farbton seiner Zustände: eingefroren, brennend, geschockt, unterkühlt, dann versengt, sonst
+## Weiß.
 func get_condition_tint() -> Color:
-	if burn.is_burning():
-		return burn.tint
+	var tint := conditions.get_tint()
+	if tint != Color.WHITE:
+		return tint
 	if is_scorched():
 		return scorch_tint
 	return Color.WHITE
@@ -172,6 +179,7 @@ func is_dying() -> bool:
 func take_damage(amount: float, source_id: StringName = &"") -> bool:
 	if is_dying():
 		return false
+	last_hit_damage = amount
 	var remaining := amount
 	for runtime in _affix_runtimes:
 		remaining = runtime.absorb_damage(remaining)
@@ -187,7 +195,9 @@ func is_fixed() -> bool:
 
 
 ## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten (ohne
-## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen.
+## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen. Eingefroren oder
+## festgehalten (Schwarzes Loch) steht er; von Kälte und Gegenwind gilt die stärkere Verlangsamung.
+## Lockt ihn eine Mine (Lockrune), läuft er gerade auf sie zu, auch ein Fernkämpfer.
 func move(
 	delta_ms: float,
 	player_position: Vector2,
@@ -195,8 +205,19 @@ func move(
 	hysteresis: float,
 	keep_inside: bool = true
 ) -> void:
+	if conditions.chill.is_frozen() or marks.is_held():
+		is_moving = false
+		return
 	var previous_position := position
-	position = position.lerp(_step(delta_ms, player_position, hysteresis), marks.get_speed_factor())
+	var speed_factor := minf(marks.get_speed_factor(), conditions.chill.get_speed_factor())
+	var next := _step(delta_ms, player_position, hysteresis)
+	if marks.is_lured():
+		next = EnemySteering.chase(
+			position, marks.lure_target, get_def().move_speed_px, delta_ms / 1000.0
+		)
+		if position.distance_to(marks.lure_target) <= position.distance_to(next):
+			next = marks.lure_target
+	position = position.lerp(next, speed_factor)
 	if keep_inside:
 		contain(world_size)
 	is_moving = previous_position.distance_to(position) > 0.001

@@ -85,13 +85,7 @@ func test_sparks_and_the_phoenix_explosion_do_not_heal() -> void:
 	var field := SparkField.new()
 	var enemies: Array[TargetCandidate] = [TargetCandidate.create("a", Vector2(100.0, 0.0), 20.0)]
 	field.spawn(
-		Vector2.ZERO,
-		1,
-		0,
-		params,
-		enemies,
-		FireballCombatStats.create(10.0, 0.0, 2.0, 0.0),
-		seeded(1)
+		Vector2.ZERO, 1, 0, params, enemies, SpellCombatStats.create(10.0, 0.0, 2.0, 0.0), seeded(1)
 	)
 	var spark_hits: Array[AbilityHit] = []
 	for step in 40:

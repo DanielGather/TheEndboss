@@ -17,10 +17,12 @@ static func launch(
 	rng: RandomNumberGenerator,
 	is_forced_crit: bool = false
 ) -> Array[FireballFlight]:
-	var crit_chance := 1.0 if is_forced_crit else stats.crit_chance
+	var crit_chance := (
+		1.0 if is_forced_crit and stats.trade_shape.allows_crit() else stats.crit_chance
+	)
 	var flights: Array[FireballFlight] = []
 	for plan in stats.projectiles:
-		var combat_stats := FireballCombatStats.create(
+		var combat_stats := SpellCombatStats.create(
 			stats.damage_per_hit * plan.damage_multiplier, crit_chance, stats.crit_damage, 0.0
 		)
 		var flight := FireballFlight.launch(
@@ -34,8 +36,15 @@ static func launch(
 		flight.explosion_radius = stats.explosion_radius_px
 		flight.explosion_damage_multiplier = stats.explosion_damage_multiplier
 		flight.talents = stats.talents
+		flight.element = stats.element
+		flight.status_power_bonus = stats.status_power_bonus
+		flight.corruption = stats.corruption_shape
 		flight.max_range_px = stats.range_px
 		flight.hit_radius_scale = stats.talents.size_multiplier
 		flight.visual_scale = stats.talents.size_multiplier
+		stats.projectile_course.apply_to(flight)
+		RuneWordShots.apply_to(flight, stats.rune_words, stats.rune_words.winter_chill_points)
+		if plan.is_ring:
+			RuneWordShots.start_spiral(flight, muzzle)
 		flights.append(flight)
 	return flights

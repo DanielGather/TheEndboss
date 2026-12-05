@@ -67,6 +67,15 @@ func test_the_tree_grows_from_the_top_down() -> void:
 			previous_y = button.position.y
 
 
+# Wunsch von Daniel, 05.12.2026: ein Kill, aber zwei Kills.
+func test_one_kill_is_singular() -> void:
+	start_game_with(_with_fireball(1))
+	assert_eq(_text(_build_screen(), "KillsLabel"), "1 Kill")
+
+	start_game_with(_with_fireball(199))
+	assert_eq(_text(_build_screen(), "NextRankLabel"), "Noch 1 Kill bis Rang 1")
+
+
 func test_after_the_last_rank_the_header_says_so() -> void:
 	start_game_with(_with_fireball(1234567))
 	var screen := _build_screen()
@@ -156,12 +165,17 @@ func test_new_kills_refresh_the_screen() -> void:
 	assert_eq(_buttons(screen)[0].state, MasteryCalc.NodeState.AVAILABLE)
 
 
-func test_a_single_tree_needs_no_list_of_abilities() -> void:
+# Geändert (PRD Talentbäume der Zauber 8): Die Leiste steht auch mit nur einem Baum da, mit einem
+# Eintrag je Fertigkeits-Rune (vorher ausgeblendet, solange es nur den Feuerball-Baum gab).
+func test_the_list_shows_every_spell_even_with_a_single_tree() -> void:
 	start_game_with(_with_fireball(0))
 	var list := _build_screen().get_node("%AbilityList") as Control
 
-	assert_eq(list.get_child_count(), 1, "nur der Feuerball")
-	assert_false(list.visible)
+	var entries := list.get_children().filter(
+		func(child: Node) -> bool: return child is TalentSpellButton
+	)
+	assert_eq(entries.size(), game_content.runes.skill_runes.size())
+	assert_true(list.visible)
 
 
 func test_an_unreachable_node_names_the_way_and_cannot_be_chosen() -> void:

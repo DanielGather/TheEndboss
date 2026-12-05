@@ -29,6 +29,16 @@ func _modifiers_of(relic_id: String, t: float = 1.0) -> RunModifiers:
 	return modifiers
 
 
+# Wunsch von Daniel, 05.12.2026: Der Bannring würfelt 1 oder 2; sein Text passt zu beiden Zahlen.
+func test_the_banish_ring_reads_right_for_one_and_two() -> void:
+	var ring := _catalog.get_relic("bannring")
+
+	assert_eq(ring.describe(PackedFloat32Array([0.0])), "Verbannungen in jedem Lauf +1.")
+	assert_eq(ring.describe(PackedFloat32Array([1.0])), "Verbannungen in jedem Lauf +2.")
+	assert_eq(ring.describe_short(PackedFloat32Array([0.0])), "Verbannungen +1")
+	assert_eq(ring.describe_short(PackedFloat32Array([1.0])), "Verbannungen +2")
+
+
 func test_the_card_relics_of_the_prd() -> void:
 	assert_eq(_catalog.validate(), [] as Array[String])
 	assert_eq(

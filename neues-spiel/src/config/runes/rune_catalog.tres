@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://src/config/runes/rune_config.gd" id="config"]
 [ext_resource type="Script" path="res://src/config/runes/skill_rune_def.gd" id="skill"]
 [ext_resource type="Script" path="res://src/config/runes/support_rune_def.gd" id="support"]
+[ext_resource type="Script" path="res://src/config/runes/trigger_rune_def.gd" id="trigger"]
+[ext_resource type="Resource" path="res://src/config/combat/trigger_fx_look.tres" id="trigger_look"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="effect"]
 [ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="ap"]
 [ext_resource type="Script" path="res://src/config/dungeon/directional_ring_effect.gd" id="ring"]
@@ -13,8 +15,37 @@
 [ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="dmg"]
 [ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cd"]
 [ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="comb"]
+[ext_resource type="Script" path="res://src/config/runes/element_conversion_effect.gd" id="conv"]
+[ext_resource type="Script" path="res://src/config/runes/extra_jumps_effect.gd" id="jumps"]
+[ext_resource type="Script" path="res://src/config/runes/fork_strike_effect.gd" id="fork"]
+[ext_resource type="Script" path="res://src/config/runes/jump_growth_effect.gd" id="surge"]
+[ext_resource type="Script" path="res://src/config/runes/ricochet_effect.gd" id="ricochet"]
+[ext_resource type="Script" path="res://src/config/runes/seeking_effect.gd" id="seeking"]
+[ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="area"]
+[ext_resource type="Script" path="res://src/config/runes/lingering_area_effect.gd" id="linger"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="puddle"]
+[ext_resource type="Script" path="res://src/config/runes/pull_effect.gd" id="pull"]
+[ext_resource type="Script" path="res://src/config/runes/life_scaling_damage_effect.gd" id="blood"]
+[ext_resource type="Script" path="res://src/config/runes/speed_scaling_damage_effect.gd" id="storm"]
+[ext_resource type="Script" path="res://src/config/runes/no_crit_effect.gd" id="nocrit"]
+[ext_resource type="Script" path="res://src/config/runes/crit_only_effect.gd" id="critonly"]
+[ext_resource type="Script" path="res://src/config/runes/regen_scaling_damage_effect.gd" id="spring"]
+[ext_resource type="Script" path="res://src/config/runes/beam_focus_effect.gd" id="beamfocus"]
+[ext_resource type="Script" path="res://src/config/runes/split_beam_effect.gd" id="beamsplit"]
+[ext_resource type="Script" path="res://src/config/runes/pack_effect.gd" id="companionpack"]
+[ext_resource type="Script" path="res://src/config/runes/burnout_effect.gd" id="companionburnout"]
+[ext_resource type="Script" path="res://src/config/runes/chain_fuse_effect.gd" id="trapchain"]
+[ext_resource type="Script" path="res://src/config/runes/projectile_pull_effect.gd" id="projpull"]
+[ext_resource type="Script" path="res://src/config/runes/delayed_blast_effect.gd" id="delayedblast"]
+[ext_resource type="Script" path="res://src/config/runes/reverb_effect.gd" id="reverb"]
+[ext_resource type="Script" path="res://src/config/runes/death_spark_effect.gd" id="deathspark"]
+[ext_resource type="Script" path="res://src/config/runes/overcharge_effect.gd" id="overcharge"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
+[ext_resource type="Resource" path="res://src/config/runes/bound_spell_config.tres" id="bound_spell"]
+[ext_resource type="Resource" path="res://src/config/runes/words/rune_word_catalog.tres" id="rune_words"]
+[ext_resource type="Resource" path="res://src/config/runes/black_ember_config.tres" id="black_ember"]
+[ext_resource type="Resource" path="res://src/config/runes/corruption/rune_corruption_config.tres" id="corruption"]
 
 [sub_resource type="Resource" id="multi_1"]
 script = ExtResource("ap")
@@ -148,6 +179,61 @@ percent = 30.0
 script = ExtResource("cd")
 percent = 40.0
 
+[sub_resource type="Resource" id="frost_1"]
+script = ExtResource("conv")
+element = 2
+
+[sub_resource type="Resource" id="frost_2"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 15.0
+
+[sub_resource type="Resource" id="frost_3"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="lightning_1"]
+script = ExtResource("conv")
+element = 3
+
+[sub_resource type="Resource" id="lightning_2"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 15.0
+
+[sub_resource type="Resource" id="lightning_3"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="multi_fan_60"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 60.0
+
+[sub_resource type="Resource" id="multi_fan_80"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 80.0
+
+[sub_resource type="Resource" id="multi_fan_100"]
+script = ExtResource("ap")
+count = 2
+angle_offset_deg = 100.0
+
+[sub_resource type="Resource" id="multi_4"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("multi_3a"), SubResource("multi_3b"), SubResource("multi_fan_60")])
+
+[sub_resource type="Resource" id="multi_5"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("multi_3a"), SubResource("multi_3b"), SubResource("multi_fan_60"), SubResource("multi_fan_80")])
+
+[sub_resource type="Resource" id="multi_6"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("multi_3a"), SubResource("multi_3b"), SubResource("multi_fan_60"), SubResource("multi_fan_80"), SubResource("multi_fan_100")])
+
 [sub_resource type="Resource" id="rune_multi_projectile"]
 script = ExtResource("support")
 id = &"multi_projectile"
@@ -155,10 +241,22 @@ display_name = "Mehrfachprojektile"
 description = "Die Fertigkeit schießt zusätzliche Geschosse im Fächer. Jedes Geschoss macht dafür weniger Schaden."
 accent_color = Color(0.3, 0.68, 0.38, 1)
 required_tags = 1
-effects_by_level = Array[ExtResource("effect")]([SubResource("multi_1"), SubResource("multi_2"), SubResource("multi_3")])
-damage_cost_percent_by_level = Array[float]([47.0, 50.0, 55.0])
-cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.09, 1.2, 1.28])
+effects_by_level = Array[ExtResource("effect")]([SubResource("multi_1"), SubResource("multi_2"), SubResource("multi_3"), SubResource("multi_4"), SubResource("multi_5"), SubResource("multi_6")])
+damage_cost_percent_by_level = Array[float]([47.0, 50.0, 55.0, 60.0, 65.0, 70.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.09, 1.2, 1.28, 1.28, 1.28, 1.28])
+
+[sub_resource type="Resource" id="pierce_4"]
+script = ExtResource("pierce")
+additional_hits = 4
+
+[sub_resource type="Resource" id="pierce_5"]
+script = ExtResource("pierce")
+additional_hits = 5
+
+[sub_resource type="Resource" id="pierce_6"]
+script = ExtResource("pierce")
+additional_hits = 6
 
 [sub_resource type="Resource" id="rune_pierce"]
 script = ExtResource("support")
@@ -167,10 +265,26 @@ display_name = "Durchbohren"
 description = "Geschosse durchschlagen weitere Gegner. Jedes Geschoss macht dafür weniger Schaden."
 accent_color = Color(0.24, 0.68, 0.8, 1)
 required_tags = 1
-effects_by_level = Array[ExtResource("effect")]([SubResource("pierce_1"), SubResource("pierce_2"), SubResource("pierce_3")])
-damage_cost_percent_by_level = Array[float]([23.0, 24.0, 21.0])
-cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.12, 1.22, 1.3])
+effects_by_level = Array[ExtResource("effect")]([SubResource("pierce_1"), SubResource("pierce_2"), SubResource("pierce_3"), SubResource("pierce_4"), SubResource("pierce_5"), SubResource("pierce_6")])
+damage_cost_percent_by_level = Array[float]([23.0, 24.0, 21.0, 18.0, 15.0, 12.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.12, 1.22, 1.3, 1.3, 1.3, 1.3])
+
+[sub_resource type="Resource" id="ring_step_fine"]
+script = ExtResource("ring")
+tier_angles_deg = Array[PackedFloat64Array]([PackedFloat64Array(45, -45), PackedFloat64Array(90, -90), PackedFloat64Array(135, -135), PackedFloat64Array(180), PackedFloat64Array(22.5, -22.5), PackedFloat64Array(67.5, -67.5), PackedFloat64Array(112.5, -112.5), PackedFloat64Array(157.5, -157.5), PackedFloat64Array(11.25, -11.25), PackedFloat64Array(33.75, -33.75)])
+
+[sub_resource type="Resource" id="ring_4"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine")])
+
+[sub_resource type="Resource" id="ring_5"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine")])
+
+[sub_resource type="Resource" id="ring_6"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine"), SubResource("ring_step_fine")])
 
 [sub_resource type="Resource" id="rune_fire_ring"]
 script = ExtResource("support")
@@ -179,10 +293,25 @@ display_name = "Feuerring"
 description = "Die Fertigkeit schießt zusätzlich in weitere Richtungen rund um dich. Jedes Geschoss macht dafür weniger Schaden."
 accent_color = Color(0.92, 0.72, 0.2, 1)
 required_tags = 1
-effects_by_level = Array[ExtResource("effect")]([SubResource("ring_step"), SubResource("ring_2"), SubResource("ring_3")])
-damage_cost_percent_by_level = Array[float]([41.0, 44.0, 45.0])
-cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.12, 1.2, 1.29])
+effects_by_level = Array[ExtResource("effect")]([SubResource("ring_step"), SubResource("ring_2"), SubResource("ring_3"), SubResource("ring_4"), SubResource("ring_5"), SubResource("ring_6")])
+damage_cost_percent_by_level = Array[float]([41.0, 44.0, 45.0, 46.0, 47.0, 48.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.12, 1.2, 1.29, 1.29, 1.29, 1.29])
+
+[sub_resource type="Resource" id="burst_4"]
+script = ExtResource("expl")
+radius_px = 105.0
+damage_multiplier = 0.5
+
+[sub_resource type="Resource" id="burst_5"]
+script = ExtResource("expl")
+radius_px = 120.0
+damage_multiplier = 0.5
+
+[sub_resource type="Resource" id="burst_6"]
+script = ExtResource("expl")
+radius_px = 135.0
+damage_multiplier = 0.5
 
 [sub_resource type="Resource" id="rune_burst"]
 script = ExtResource("support")
@@ -191,10 +320,46 @@ display_name = "Glutbersten"
 description = "Geschosse explodieren beim Einschlag und treffen Gegner im Umkreis. Jedes Geschoss macht dafür weniger Schaden."
 accent_color = Color(0.82, 0.2, 0.26, 1)
 required_tags = 1
-effects_by_level = Array[ExtResource("effect")]([SubResource("burst_1"), SubResource("burst_2"), SubResource("burst_3")])
-damage_cost_percent_by_level = Array[float]([34.0, 33.0, 30.0])
-cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.29])
+effects_by_level = Array[ExtResource("effect")]([SubResource("burst_1"), SubResource("burst_2"), SubResource("burst_3"), SubResource("burst_4"), SubResource("burst_5"), SubResource("burst_6")])
+damage_cost_percent_by_level = Array[float]([34.0, 33.0, 30.0, 27.0, 24.0, 21.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.1, 1.18, 1.29, 1.29, 1.29, 1.29])
+
+[sub_resource type="Resource" id="swift_4_speed"]
+script = ExtResource("speed")
+percent = 75.0
+
+[sub_resource type="Resource" id="swift_4_damage"]
+script = ExtResource("dmg")
+percent = 26.0
+
+[sub_resource type="Resource" id="swift_4"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("swift_4_speed"), SubResource("swift_4_damage")])
+
+[sub_resource type="Resource" id="swift_5_speed"]
+script = ExtResource("speed")
+percent = 90.0
+
+[sub_resource type="Resource" id="swift_5_damage"]
+script = ExtResource("dmg")
+percent = 32.0
+
+[sub_resource type="Resource" id="swift_5"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("swift_5_speed"), SubResource("swift_5_damage")])
+
+[sub_resource type="Resource" id="swift_6_speed"]
+script = ExtResource("speed")
+percent = 100.0
+
+[sub_resource type="Resource" id="swift_6_damage"]
+script = ExtResource("dmg")
+percent = 38.0
+
+[sub_resource type="Resource" id="swift_6"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("swift_6_speed"), SubResource("swift_6_damage")])
 
 [sub_resource type="Resource" id="rune_swift_projectiles"]
 script = ExtResource("support")
@@ -203,10 +368,22 @@ display_name = "Schnelle Geschosse"
 description = "Geschosse fliegen schneller und treffen härter."
 accent_color = Color(0.36, 0.48, 0.94, 1)
 required_tags = 1
-effects_by_level = Array[ExtResource("effect")]([SubResource("swift_1"), SubResource("swift_2"), SubResource("swift_3")])
-damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.12, 1.18, 1.24])
+effects_by_level = Array[ExtResource("effect")]([SubResource("swift_1"), SubResource("swift_2"), SubResource("swift_3"), SubResource("swift_4"), SubResource("swift_5"), SubResource("swift_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.12, 1.18, 1.24, 1.24, 1.24, 1.24])
+
+[sub_resource type="Resource" id="heavy_4"]
+script = ExtResource("dmg")
+percent = 75.0
+
+[sub_resource type="Resource" id="heavy_5"]
+script = ExtResource("dmg")
+percent = 90.0
+
+[sub_resource type="Resource" id="heavy_6"]
+script = ExtResource("dmg")
+percent = 105.0
 
 [sub_resource type="Resource" id="rune_heavy_ember"]
 script = ExtResource("support")
@@ -215,10 +392,22 @@ display_name = "Schwere Glut"
 description = "Jeder Treffer macht deutlich mehr Schaden. Dafür lädt die Fertigkeit länger."
 accent_color = Color(0.62, 0.36, 0.84, 1)
 required_tags = 0
-effects_by_level = Array[ExtResource("effect")]([SubResource("heavy_1"), SubResource("heavy_2"), SubResource("heavy_3")])
-damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-cooldown_cost_percent_by_level = Array[float]([15.0, 20.0, 25.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.16, 1.24])
+effects_by_level = Array[ExtResource("effect")]([SubResource("heavy_1"), SubResource("heavy_2"), SubResource("heavy_3"), SubResource("heavy_4"), SubResource("heavy_5"), SubResource("heavy_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([15.0, 20.0, 25.0, 30.0, 35.0, 40.0])
+power_dps_factor_by_level = Array[float]([1.1, 1.16, 1.24, 1.24, 1.24, 1.24])
+
+[sub_resource type="Resource" id="rapid_4"]
+script = ExtResource("cd")
+percent = 50.0
+
+[sub_resource type="Resource" id="rapid_5"]
+script = ExtResource("cd")
+percent = 60.0
+
+[sub_resource type="Resource" id="rapid_6"]
+script = ExtResource("cd")
+percent = 70.0
 
 [sub_resource type="Resource" id="rune_rapid_fire"]
 script = ExtResource("support")
@@ -227,14 +416,846 @@ display_name = "Schnellfeuer"
 description = "Die Fertigkeit lädt schneller. Jeder Treffer macht dafür etwas weniger Schaden."
 accent_color = Color(0.92, 0.44, 0.7, 1)
 required_tags = 0
-effects_by_level = Array[ExtResource("effect")]([SubResource("rapid_1"), SubResource("rapid_2"), SubResource("rapid_3")])
-damage_cost_percent_by_level = Array[float]([5.0, 10.0, 16.0])
-cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0])
-power_dps_factor_by_level = Array[float]([1.1, 1.19, 1.28])
+effects_by_level = Array[ExtResource("effect")]([SubResource("rapid_1"), SubResource("rapid_2"), SubResource("rapid_3"), SubResource("rapid_4"), SubResource("rapid_5"), SubResource("rapid_6")])
+damage_cost_percent_by_level = Array[float]([5.0, 10.0, 16.0, 22.0, 28.0, 34.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.1, 1.19, 1.28, 1.28, 1.28, 1.28])
+
+[sub_resource type="Resource" id="frost_4"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 45.0
+
+[sub_resource type="Resource" id="frost_5"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 60.0
+
+[sub_resource type="Resource" id="frost_6"]
+script = ExtResource("conv")
+element = 2
+status_power_bonus_percent = 75.0
+
+[sub_resource type="Resource" id="rune_frost_conversion"]
+script = ExtResource("support")
+id = &"frost_conversion"
+display_name = "Frostwechsel"
+description = "Die Fertigkeit macht Frostschaden statt ihres eigenen Elements: Gegner werden langsamer und frieren ein, brennen aber nicht."
+accent_color = Color(0.623529, 0.952941, 0.917647, 1)
+required_tags = 0
+effects_by_level = Array[ExtResource("effect")]([SubResource("frost_1"), SubResource("frost_2"), SubResource("frost_3"), SubResource("frost_4"), SubResource("frost_5"), SubResource("frost_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="lightning_4"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 45.0
+
+[sub_resource type="Resource" id="lightning_5"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 60.0
+
+[sub_resource type="Resource" id="lightning_6"]
+script = ExtResource("conv")
+element = 3
+status_power_bonus_percent = 75.0
+
+[sub_resource type="Resource" id="rune_lightning_conversion"]
+script = ExtResource("support")
+id = &"lightning_conversion"
+display_name = "Blitzwechsel"
+description = "Die Fertigkeit macht Blitzschaden statt ihres eigenen Elements: Krits auf geschockte Gegner treffen härter, Gegner brennen aber nicht."
+accent_color = Color(0.956863, 0.878431, 0.301961, 1)
+required_tags = 0
+effects_by_level = Array[ExtResource("effect")]([SubResource("lightning_1"), SubResource("lightning_2"), SubResource("lightning_3"), SubResource("lightning_4"), SubResource("lightning_5"), SubResource("lightning_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="branching_1"]
+script = ExtResource("jumps")
+extra_jumps = 1
+
+[sub_resource type="Resource" id="branching_2"]
+script = ExtResource("jumps")
+extra_jumps = 2
+
+[sub_resource type="Resource" id="branching_3"]
+script = ExtResource("jumps")
+extra_jumps = 3
+
+[sub_resource type="Resource" id="fork_strike_1"]
+script = ExtResource("fork")
+fork_count = 1
+
+[sub_resource type="Resource" id="fork_strike_2"]
+script = ExtResource("fork")
+fork_count = 1
+
+[sub_resource type="Resource" id="fork_strike_3"]
+script = ExtResource("fork")
+fork_count = 2
+
+[sub_resource type="Resource" id="surge_1"]
+script = ExtResource("surge")
+growth_percent = 5.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="surge_2"]
+script = ExtResource("surge")
+growth_percent = 10.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="surge_3"]
+script = ExtResource("surge")
+growth_percent = 15.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="ricochet_1"]
+script = ExtResource("ricochet")
+bounces = 1
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="ricochet_2"]
+script = ExtResource("ricochet")
+bounces = 2
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="ricochet_3"]
+script = ExtResource("ricochet")
+bounces = 3
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="seeking_1"]
+script = ExtResource("seeking")
+turn_deg_per_s = 60.0
+speed_price_percent = 25.0
+
+[sub_resource type="Resource" id="seeking_2"]
+script = ExtResource("seeking")
+turn_deg_per_s = 90.0
+speed_price_percent = 20.0
+
+[sub_resource type="Resource" id="seeking_3"]
+script = ExtResource("seeking")
+turn_deg_per_s = 120.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="branching_4"]
+script = ExtResource("jumps")
+extra_jumps = 4
+
+[sub_resource type="Resource" id="branching_5"]
+script = ExtResource("jumps")
+extra_jumps = 5
+
+[sub_resource type="Resource" id="branching_6"]
+script = ExtResource("jumps")
+extra_jumps = 6
+
+[sub_resource type="Resource" id="rune_branching"]
+script = ExtResource("support")
+id = &"branching"
+display_name = "Verzweigung"
+description = "Der Blitz springt zu mehr Gegnern. Jeder Treffer macht dafür weniger Schaden."
+accent_color = Color(0.62, 0.88, 0.25, 1)
+required_tags = 128
+effects_by_level = Array[ExtResource("effect")]([SubResource("branching_1"), SubResource("branching_2"), SubResource("branching_3"), SubResource("branching_4"), SubResource("branching_5"), SubResource("branching_6")])
+damage_cost_percent_by_level = Array[float]([10.0, 15.0, 20.0, 25.0, 30.0, 35.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="fork_strike_4"]
+script = ExtResource("fork")
+fork_count = 3
+
+[sub_resource type="Resource" id="fork_strike_5"]
+script = ExtResource("fork")
+fork_count = 4
+
+[sub_resource type="Resource" id="fork_strike_6"]
+script = ExtResource("fork")
+fork_count = 5
+
+[sub_resource type="Resource" id="rune_fork_strike"]
+script = ExtResource("support")
+id = &"fork_strike"
+display_name = "Gabelblitz"
+description = "Der erste Einschlag gabelt sich auf Gegner daneben, und jeder Zweig springt für sich weiter. Dafür lädt die Fertigkeit länger."
+accent_color = Color(0.96, 0.5, 0.16, 1)
+required_tags = 128
+effects_by_level = Array[ExtResource("effect")]([SubResource("fork_strike_1"), SubResource("fork_strike_2"), SubResource("fork_strike_3"), SubResource("fork_strike_4"), SubResource("fork_strike_5"), SubResource("fork_strike_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([20.0, 15.0, 25.0, 35.0, 45.0, 55.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="surge_4"]
+script = ExtResource("surge")
+growth_percent = 20.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="surge_5"]
+script = ExtResource("surge")
+growth_percent = 25.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="surge_6"]
+script = ExtResource("surge")
+growth_percent = 30.0
+first_hit_price_percent = 30.0
+
+[sub_resource type="Resource" id="rune_surge"]
+script = ExtResource("support")
+id = &"surge"
+display_name = "Überspannung"
+description = "Jeder Sprung trifft härter als der vorige statt schwächer. Dafür macht der erste Treffer weniger Schaden."
+accent_color = Color(0.9, 0.28, 0.9, 1)
+required_tags = 128
+effects_by_level = Array[ExtResource("effect")]([SubResource("surge_1"), SubResource("surge_2"), SubResource("surge_3"), SubResource("surge_4"), SubResource("surge_5"), SubResource("surge_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="ricochet_4"]
+script = ExtResource("ricochet")
+bounces = 4
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="ricochet_5"]
+script = ExtResource("ricochet")
+bounces = 5
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="ricochet_6"]
+script = ExtResource("ricochet")
+bounces = 6
+damage_loss_percent_per_bounce = 10.0
+
+[sub_resource type="Resource" id="rune_ricochet"]
+script = ExtResource("support")
+id = &"ricochet"
+display_name = "Abpraller"
+description = "Geschosse prallen vom Rand ab und fliegen weiter, statt zu verschwinden. Jeder Abprall kostet etwas Schaden."
+accent_color = Color(0.82, 0.85, 0.9, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("ricochet_1"), SubResource("ricochet_2"), SubResource("ricochet_3"), SubResource("ricochet_4"), SubResource("ricochet_5"), SubResource("ricochet_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="seeking_4"]
+script = ExtResource("seeking")
+turn_deg_per_s = 150.0
+speed_price_percent = 10.0
+
+[sub_resource type="Resource" id="seeking_5"]
+script = ExtResource("seeking")
+turn_deg_per_s = 180.0
+speed_price_percent = 5.0
+
+[sub_resource type="Resource" id="seeking_6"]
+script = ExtResource("seeking")
+turn_deg_per_s = 210.0
+speed_price_percent = 0.0
+
+[sub_resource type="Resource" id="rune_seeking"]
+script = ExtResource("support")
+id = &"seeking"
+display_name = "Zielsuche"
+description = "Geschosse lenken im Flug zum nächsten Gegner vor ihnen. Dafür fliegen sie langsamer."
+accent_color = Color(0.15, 0.8, 0.62, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("seeking_1"), SubResource("seeking_2"), SubResource("seeking_3"), SubResource("seeking_4"), SubResource("seeking_5"), SubResource("seeking_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="lens_damage_1"]
+script = ExtResource("dmg")
+percent = 25.0
+
+[sub_resource type="Resource" id="lens_area_1"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_1"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_1"), SubResource("lens_area_1")])
+
+[sub_resource type="Resource" id="lens_damage_2"]
+script = ExtResource("dmg")
+percent = 35.0
+
+[sub_resource type="Resource" id="lens_area_2"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_2"), SubResource("lens_area_2")])
+
+[sub_resource type="Resource" id="lens_damage_3"]
+script = ExtResource("dmg")
+percent = 45.0
+
+[sub_resource type="Resource" id="lens_area_3"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_3"), SubResource("lens_area_3")])
+
+[sub_resource type="Resource" id="expansion_1"]
+script = ExtResource("area")
+percent = 30.0
+
+[sub_resource type="Resource" id="expansion_2"]
+script = ExtResource("area")
+percent = 45.0
+
+[sub_resource type="Resource" id="expansion_3"]
+script = ExtResource("area")
+percent = 60.0
+
+[sub_resource type="Resource" id="lingering_ground_1"]
+script = ExtResource("puddle")
+duration_ms = 2000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_1"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_1")
+
+[sub_resource type="Resource" id="lingering_ground_2"]
+script = ExtResource("puddle")
+duration_ms = 3000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_2"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_2")
+
+[sub_resource type="Resource" id="lingering_ground_3"]
+script = ExtResource("puddle")
+duration_ms = 4000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_3"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_3")
+
+[sub_resource type="Resource" id="pulsing_cooldown_1"]
+script = ExtResource("cd")
+percent = 25.0
+
+[sub_resource type="Resource" id="pulsing_area_1"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_1"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_1"), SubResource("pulsing_area_1")])
+
+[sub_resource type="Resource" id="pulsing_cooldown_2"]
+script = ExtResource("cd")
+percent = 35.0
+
+[sub_resource type="Resource" id="pulsing_area_2"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_2"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_2"), SubResource("pulsing_area_2")])
+
+[sub_resource type="Resource" id="pulsing_cooldown_3"]
+script = ExtResource("cd")
+percent = 45.0
+
+[sub_resource type="Resource" id="pulsing_area_3"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_3"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_3"), SubResource("pulsing_area_3")])
+
+[sub_resource type="Resource" id="vortex_1"]
+script = ExtResource("pull")
+pull_px = 30.0
+
+[sub_resource type="Resource" id="vortex_2"]
+script = ExtResource("pull")
+pull_px = 45.0
+
+[sub_resource type="Resource" id="vortex_3"]
+script = ExtResource("pull")
+pull_px = 60.0
+
+[sub_resource type="Resource" id="lens_damage_4"]
+script = ExtResource("dmg")
+percent = 55.0
+
+[sub_resource type="Resource" id="lens_area_4"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_4"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_4"), SubResource("lens_area_4")])
+
+[sub_resource type="Resource" id="lens_damage_5"]
+script = ExtResource("dmg")
+percent = 65.0
+
+[sub_resource type="Resource" id="lens_area_5"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_5"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_5"), SubResource("lens_area_5")])
+
+[sub_resource type="Resource" id="lens_damage_6"]
+script = ExtResource("dmg")
+percent = 75.0
+
+[sub_resource type="Resource" id="lens_area_6"]
+script = ExtResource("area")
+percent = -25.0
+
+[sub_resource type="Resource" id="lens_6"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("lens_damage_6"), SubResource("lens_area_6")])
+
+[sub_resource type="Resource" id="rune_lens"]
+script = ExtResource("support")
+id = &"lens"
+display_name = "Sammellinse"
+description = "Die Fläche bündelt ihre Kraft: Sie macht mehr Schaden, ihr Kreis wird dafür kleiner."
+accent_color = Color(0.98, 0.82, 0.55, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("lens_1"), SubResource("lens_2"), SubResource("lens_3"), SubResource("lens_4"), SubResource("lens_5"), SubResource("lens_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="expansion_4"]
+script = ExtResource("area")
+percent = 75.0
+
+[sub_resource type="Resource" id="expansion_5"]
+script = ExtResource("area")
+percent = 90.0
+
+[sub_resource type="Resource" id="expansion_6"]
+script = ExtResource("area")
+percent = 105.0
+
+[sub_resource type="Resource" id="rune_expansion"]
+script = ExtResource("support")
+id = &"expansion"
+display_name = "Ausdehnung"
+description = "Der Kreis der Fläche wird größer. Dafür macht sie weniger Schaden."
+accent_color = Color(0.66, 0.46, 0.3, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("expansion_1"), SubResource("expansion_2"), SubResource("expansion_3"), SubResource("expansion_4"), SubResource("expansion_5"), SubResource("expansion_6")])
+damage_cost_percent_by_level = Array[float]([15.0, 20.0, 25.0, 30.0, 35.0, 40.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="lingering_ground_4"]
+script = ExtResource("puddle")
+duration_ms = 5000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_4"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_4")
+
+[sub_resource type="Resource" id="lingering_ground_5"]
+script = ExtResource("puddle")
+duration_ms = 6000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_5"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_5")
+
+[sub_resource type="Resource" id="lingering_ground_6"]
+script = ExtResource("puddle")
+duration_ms = 7000.0
+radius_px = 150.0
+damage_percent = 10.0
+tick_ms = 500.0
+lifesteal_coefficient = 0.1
+max_puddles = 4
+fill_color = Color(0.95, 0.32, 0.12, 0.28)
+edge_color = Color(1, 0.6, 0.3, 0.55)
+edge_width_px = 2.0
+glow_alpha = 0.35
+glow_pulse_per_s = 1.5
+glow_pulse_amount = 0.35
+z_index = -1
+
+[sub_resource type="Resource" id="lingering_6"]
+script = ExtResource("linger")
+ground = SubResource("lingering_ground_6")
+
+[sub_resource type="Resource" id="rune_lingering"]
+script = ExtResource("support")
+id = &"lingering"
+display_name = "Verweilen"
+description = "Die Fläche bleibt als brennender Boden liegen und verbrennt Gegner darin noch eine Weile mit einem Teil ihres Schadens in der Mitte."
+accent_color = Color(1, 0.6, 0.5, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("lingering_1"), SubResource("lingering_2"), SubResource("lingering_3"), SubResource("lingering_4"), SubResource("lingering_5"), SubResource("lingering_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="pulsing_cooldown_4"]
+script = ExtResource("cd")
+percent = 55.0
+
+[sub_resource type="Resource" id="pulsing_area_4"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_4"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_4"), SubResource("pulsing_area_4")])
+
+[sub_resource type="Resource" id="pulsing_cooldown_5"]
+script = ExtResource("cd")
+percent = 65.0
+
+[sub_resource type="Resource" id="pulsing_area_5"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_5"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_5"), SubResource("pulsing_area_5")])
+
+[sub_resource type="Resource" id="pulsing_cooldown_6"]
+script = ExtResource("cd")
+percent = 75.0
+
+[sub_resource type="Resource" id="pulsing_area_6"]
+script = ExtResource("area")
+percent = -20.0
+
+[sub_resource type="Resource" id="pulsing_6"]
+script = ExtResource("comb")
+effects = Array[ExtResource("effect")]([SubResource("pulsing_cooldown_6"), SubResource("pulsing_area_6")])
+
+[sub_resource type="Resource" id="rune_pulsing"]
+script = ExtResource("support")
+id = &"pulsing"
+display_name = "Pulsieren"
+description = "Die Fläche lädt schneller nach. Dafür wird ihr Kreis kleiner."
+accent_color = Color(0.86, 0.1, 0.45, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("pulsing_1"), SubResource("pulsing_2"), SubResource("pulsing_3"), SubResource("pulsing_4"), SubResource("pulsing_5"), SubResource("pulsing_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="vortex_4"]
+script = ExtResource("pull")
+pull_px = 75.0
+
+[sub_resource type="Resource" id="vortex_5"]
+script = ExtResource("pull")
+pull_px = 90.0
+
+[sub_resource type="Resource" id="vortex_6"]
+script = ExtResource("pull")
+pull_px = 105.0
+
+[sub_resource type="Resource" id="rune_vortex"]
+script = ExtResource("support")
+id = &"vortex"
+display_name = "Strudel"
+description = "Jeder Puls zieht die getroffenen Gegner zur Mitte, wo er am stärksten trifft. Bosse stehen fest: Im Boss-Kampf zählen die Ziele dafür als näher an der Mitte. Dafür lädt die Fertigkeit länger."
+accent_color = Color(0.42, 0.55, 0.78, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("vortex_1"), SubResource("vortex_2"), SubResource("vortex_3"), SubResource("vortex_4"), SubResource("vortex_5"), SubResource("vortex_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([10.0, 10.0, 10.0, 10.0, 10.0, 10.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="blood_magic_1"]
+script = ExtResource("blood")
+life_percent = 2.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="blood_magic_2"]
+script = ExtResource("blood")
+life_percent = 3.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="blood_magic_3"]
+script = ExtResource("blood")
+life_percent = 4.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="storm_step_1"]
+script = ExtResource("storm")
+damage_percent_per_step = 1.0
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="storm_step_2"]
+script = ExtResource("storm")
+damage_percent_per_step = 1.5
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="storm_step_3"]
+script = ExtResource("storm")
+damage_percent_per_step = 2.0
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="cold_precision_1"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 20.0
+
+[sub_resource type="Resource" id="cold_precision_2"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="cold_precision_3"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 40.0
+
+[sub_resource type="Resource" id="all_on_crit_1"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 40.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="all_on_crit_2"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 60.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="all_on_crit_3"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 80.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="life_spring_1"]
+script = ExtResource("spring")
+regen_percent = 100.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="life_spring_2"]
+script = ExtResource("spring")
+regen_percent = 150.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="life_spring_3"]
+script = ExtResource("spring")
+regen_percent = 200.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="blood_magic_4"]
+script = ExtResource("blood")
+life_percent = 5.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="blood_magic_5"]
+script = ExtResource("blood")
+life_percent = 6.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="blood_magic_6"]
+script = ExtResource("blood")
+life_percent = 7.0
+attack_price_percent = 40.0
+
+[sub_resource type="Resource" id="rune_blood_magic"]
+script = ExtResource("support")
+id = &"blood_magic"
+display_name = "Blutmagie"
+description = "Ein Teil deines maximalen Lebens zählt als Angriffsschaden, jeder Treffer nimmt ihn mit. Dafür zählt dein eigener Angriffsschaden weniger."
+accent_color = Color(0.72, 0.06, 0.14, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("blood_magic_1"), SubResource("blood_magic_2"), SubResource("blood_magic_3"), SubResource("blood_magic_4"), SubResource("blood_magic_5"), SubResource("blood_magic_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="storm_step_4"]
+script = ExtResource("storm")
+damage_percent_per_step = 2.5
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="storm_step_5"]
+script = ExtResource("storm")
+damage_percent_per_step = 3.0
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="storm_step_6"]
+script = ExtResource("storm")
+damage_percent_per_step = 3.5
+speed_step = 10.0
+standstill_price_percent = 20.0
+
+[sub_resource type="Resource" id="rune_storm_step"]
+script = ExtResource("support")
+id = &"storm_step"
+display_name = "Sturmschritt"
+description = "Jedes Bewegungstempo über dem Grundwert macht die Fertigkeit stärker. Wirfst du im Stehen, macht sie dafür weniger Schaden."
+accent_color = Color(0.35, 0.85, 0.95, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("storm_step_1"), SubResource("storm_step_2"), SubResource("storm_step_3"), SubResource("storm_step_4"), SubResource("storm_step_5"), SubResource("storm_step_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="cold_precision_4"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 50.0
+
+[sub_resource type="Resource" id="cold_precision_5"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 60.0
+
+[sub_resource type="Resource" id="cold_precision_6"]
+script = ExtResource("nocrit")
+damage_bonus_percent = 70.0
+
+[sub_resource type="Resource" id="rune_cold_precision"]
+script = ExtResource("support")
+id = &"cold_precision"
+display_name = "Kalte Präzision"
+description = "Die Fertigkeit macht mehr Schaden, trifft aber nie kritisch, auch nicht nach einem Blink. Steckt Alles auf Krit davor im Stab, wirkt diese Rune nicht."
+accent_color = Color(0.76, 0.72, 0.96, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("cold_precision_1"), SubResource("cold_precision_2"), SubResource("cold_precision_3"), SubResource("cold_precision_4"), SubResource("cold_precision_5"), SubResource("cold_precision_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="all_on_crit_4"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 100.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="all_on_crit_5"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 120.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="all_on_crit_6"]
+script = ExtResource("critonly")
+crit_damage_bonus_percent = 140.0
+non_crit_price_percent = 30.0
+
+[sub_resource type="Resource" id="rune_all_on_crit"]
+script = ExtResource("support")
+id = &"all_on_crit"
+display_name = "Alles auf Krit"
+description = "Kritische Treffer machen viel mehr Krit-Schaden, Treffer ohne Krit dafür weniger Schaden. Steckt Kalte Präzision davor im Stab, wirkt diese Rune nicht."
+accent_color = Color(1, 0.84, 0.22, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("all_on_crit_1"), SubResource("all_on_crit_2"), SubResource("all_on_crit_3"), SubResource("all_on_crit_4"), SubResource("all_on_crit_5"), SubResource("all_on_crit_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="life_spring_4"]
+script = ExtResource("spring")
+regen_percent = 250.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="life_spring_5"]
+script = ExtResource("spring")
+regen_percent = 300.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="life_spring_6"]
+script = ExtResource("spring")
+regen_percent = 350.0
+regen_heal_factor = 0.5
+
+[sub_resource type="Resource" id="rune_life_spring"]
+script = ExtResource("support")
+id = &"life_spring"
+display_name = "Lebensquell"
+description = "Deine Lebensregeneration je Sekunde zählt als Angriffsschaden, jeder Treffer der Fläche nimmt sie mit. Dafür heilt die Regeneration nur noch zum Teil."
+accent_color = Color(0.55, 0.95, 0.45, 1)
+required_tags = 2
+effects_by_level = Array[ExtResource("effect")]([SubResource("life_spring_1"), SubResource("life_spring_2"), SubResource("life_spring_3"), SubResource("life_spring_4"), SubResource("life_spring_5"), SubResource("life_spring_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 
 [sub_resource type="Resource" id="rune_config"]
 script = ExtResource("config")
 max_level = 3
+max_item_level = 4
+max_effective_level = 6
 runes_per_merge = 3
 stack_max = 99
 
@@ -245,11 +1266,581 @@ display_name = "Feuerball"
 description = "Der Stab schießt Feuerbälle: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf dorthin, wohin du zielst."
 accent_color = Color(0.86, 0.36, 0.14, 1)
 ability_id = 0
+dungeon_text = "Fliegt von selbst auf den nächsten Gegner in Reichweite ({range}), alle {cooldown} s. Runen für Geschosse ändern Zahl, Durchschlag und Bahn."
+boss_text = "Fliegt dorthin, wohin du zielst. Ein Feuerball, der die Arena verlässt, ohne zu treffen, heilt Warlock und Deathknight."
+
+[sub_resource type="Resource" id="skill_chain_lightning"]
+script = ExtResource("skill")
+id = &"chain_lightning"
+display_name = "Kettenblitz"
+description = "Der Stab schleudert Kettenblitze: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf auf das erste Ziel zwischen dir und dem Mauszeiger. Der Blitz springt zu weiteren Gegnern in der Nähe; findet er im Boss-Kampf keinen, schlägt er erneut im selben Ziel ein."
+accent_color = Color(1, 0.84, 0.28, 1)
+ability_id = 7
+dungeon_text = "Trifft sofort den nächsten Gegner in Reichweite ({range}) mit {damage_percent} % deines Angriffsschadens und springt zu {jumps} weiteren Gegnern im Umkreis von {jump_radius}; jeder Sprung macht {jump_percent} % des vorigen. Jeder Treffer würfelt seinen Krit selbst. Abklingzeit {cooldown} s."
+boss_text = "Trifft sofort das erste Ziel auf der Linie zum Mauszeiger (Breite {aim_width}); ohne Ziel geht der Wurf ins Leere. Er springt zuerst zu Dienern in der Nähe; für jeden Sprung ohne neues Ziel schlägt er noch einmal im selben Ziel ein, mit {repeat_percent} % des ersten Treffers. Er verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
+first_victory_boss_id = "warlock"
+
+[sub_resource type="Resource" id="skill_pulse"]
+script = ExtResource("skill")
+id = &"pulse"
+display_name = "Pulsschlag"
+description = "Der Stab pulst Glut um dich: im Dungeon von selbst, sobald ein Gegner in der Nähe ist, im Boss-Kampf, solange du angreifst. Gegner in der Mitte nehmen den vollen Schaden, am Rand die Hälfte; der Boss muss in den Kreis ragen."
+accent_color = Color(0.78, 0.12, 0.1, 1)
+ability_id = 8
+dungeon_text = "Pulst von selbst, sobald ein Gegner im Kreis um dich ist (Radius {radius}, wächst mit Wirkungsbereich und Flächen-Zuschlägen), alle {cooldown} s. In der Mitte {damage_percent} % deines Angriffsschadens, zum Rand hin weniger bis auf {edge_percent} % davon. Ein Puls würfelt den Krit einmal für alle seine Treffer."
+boss_text = "Pulst, solange du angreifst, alle {cooldown} s; der Boss muss in den Kreis ragen, du stehst also nah bei ihm. Der Puls verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
+first_victory_boss_id = "deathknight"
+
+[sub_resource type="Resource" id="skill_frost_lance"]
+script = ExtResource("skill")
+id = &"frost_lance"
+display_name = "Frostlanze"
+description = "Der Stab wirft die Frostlanze: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf zum Mauszeiger. Sie fliegt langsam, trifft hart, durchschlägt Gegner und füllt doppelt so viel Kälte; trifft sie einen eingefrorenen Gegner, zerspringt das Eis."
+accent_color = Color(0.86, 0.95, 1, 1)
+ability_id = 9
+dungeon_text = "Fliegt von selbst auf den nächsten Gegner in Reichweite ({range}), langsam (Tempo {speed}), mit {damage_percent} % deines Angriffsschadens, und durchschlägt {pierce} Gegner. Ihre Treffer füllen {chill_factor}-mal so viel Kälte wie ein gewöhnlicher Frost-Treffer. Trifft sie einen eingefrorenen Gegner, zerspringt das Eis: {shatter_percent} % des Treffers als Frostschaden an allen Gegnern im Umkreis von {shatter_radius}, auch am getroffenen; sein Einfrieren endet. Alle Projektil-Runen passen. Abklingzeit {cooldown} s."
+boss_text = "Fliegt zum Mauszeiger und füllt die Frostleiste {chill_factor}-mal so schnell. Trifft sie den spröden Boss, zerspringt Eis: {shatter_percent} % des Treffers zusätzlich als Frostschaden am Boss und an Dienern im Umkreis von {shatter_radius}; spröde bleibt er. Verlässt eine Lanze die Arena, ohne etwas getroffen zu haben, heilt sie Warlock und Deathknight wie ein Feuerball, jedes Geschoss einzeln."
+first_victory_boss_id = "soul_shepherd"
+
+[sub_resource type="Resource" id="focus_beam_1"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 30.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_2"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 45.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_3"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 60.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_4"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 75.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_5"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 90.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="focus_beam_6"]
+script = ExtResource("beamfocus")
+heat_speed_percent = 105.0
+range_price_percent = 20.0
+
+[sub_resource type="Resource" id="split_beam_1"]
+script = ExtResource("beamsplit")
+extra_targets = 1
+damage_percent = 40.0
+
+[sub_resource type="Resource" id="split_beam_2"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 40.0
+
+[sub_resource type="Resource" id="split_beam_3"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 55.0
+
+[sub_resource type="Resource" id="split_beam_4"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 70.0
+
+[sub_resource type="Resource" id="split_beam_5"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 85.0
+
+[sub_resource type="Resource" id="split_beam_6"]
+script = ExtResource("beamsplit")
+extra_targets = 2
+damage_percent = 100.0
+
+[sub_resource type="Resource" id="rune_focus_beam"]
+script = ExtResource("support")
+id = &"focus_beam"
+display_name = "Bündelung"
+description = "Der Strahl heizt schneller auf. Dafür reicht er weniger weit."
+accent_color = Color(1, 0.78, 0.35, 1)
+required_tags = 256
+effects_by_level = Array[ExtResource("effect")]([SubResource("focus_beam_1"), SubResource("focus_beam_2"), SubResource("focus_beam_3"), SubResource("focus_beam_4"), SubResource("focus_beam_5"), SubResource("focus_beam_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_split_beam"]
+script = ExtResource("support")
+id = &"split_beam"
+display_name = "Streulicht"
+description = "Der Strahl spaltet sich und trifft weitere Gegner nahe seinem Ziel mit einem Teil seines Schadens. Die Nebenstrahlen heizen nicht auf."
+accent_color = Color(0.98, 0.55, 0.75, 1)
+required_tags = 256
+effects_by_level = Array[ExtResource("effect")]([SubResource("split_beam_1"), SubResource("split_beam_2"), SubResource("split_beam_3"), SubResource("split_beam_4"), SubResource("split_beam_5"), SubResource("split_beam_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="skill_ember_beam"]
+script = ExtResource("skill")
+id = &"ember_beam"
+display_name = "Glutstrahl"
+description = "Der Stab brennt einen Dauerstrahl: im Dungeon von selbst auf den nächsten Gegner, im Boss-Kampf zum Mauszeiger, solange du angreifst. Je länger der Strahl auf demselben Ziel liegt, desto heißer wird er. Solange er brennt, läufst du langsamer."
+accent_color = Color(1, 0.88, 0.6, 1)
+ability_id = 10
+dungeon_text = "Haftet von selbst am nächsten Gegner in Reichweite ({range}) und bleibt an ihm, solange er lebt und in Reichweite ist. Trifft alle {tick} ms mit {damage_percent} % deines Angriffsschadens, jeder Takt mit eigenem Krit-Wurf; Abklingzeitverringerung verkürzt den Takt. Je {heat_step} s auf demselben Gegner +{heat_percent} % Schaden, höchstens +{heat_max} %; ein neuer Gegner beginnt bei 0. Solange der Strahl brennt, läufst du {slow_percent} % langsamer. Ein Wurf ist jede volle Sekunde des Strahls (Aderlass, jeder n-te Wurf)."
+boss_text = "Brennt von der Stabspitze zum Mauszeiger (Länge {beam_length}), solange du angreifst, und trifft das erste Ziel auf dem Weg im selben Takt. Loslassen oder ein neues Ziel setzt das Aufheizen zurück. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen den Strahl einmal je Sekunde. Der Strahl verlässt die Arena nie und heilt Warlock und Deathknight deshalb nie."
+first_victory_boss_id = "archivist"
+
+[sub_resource type="Resource" id="pack_1"]
+script = ExtResource("companionpack")
+extra_spirits = 1
+
+[sub_resource type="Resource" id="pack_2"]
+script = ExtResource("companionpack")
+extra_spirits = 1
+
+[sub_resource type="Resource" id="pack_3"]
+script = ExtResource("companionpack")
+extra_spirits = 2
+
+[sub_resource type="Resource" id="pack_4"]
+script = ExtResource("companionpack")
+extra_spirits = 3
+
+[sub_resource type="Resource" id="pack_5"]
+script = ExtResource("companionpack")
+extra_spirits = 4
+
+[sub_resource type="Resource" id="pack_6"]
+script = ExtResource("companionpack")
+extra_spirits = 5
+
+[sub_resource type="Resource" id="burnout_1"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 150.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_2"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 200.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_3"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 250.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_4"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 300.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_5"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 350.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="burnout_6"]
+script = ExtResource("companionburnout")
+lifetime_ms = 6000.0
+explosion_percent = 400.0
+radius_px = 90.0
+
+[sub_resource type="Resource" id="rune_pack"]
+script = ExtResource("support")
+id = &"pack"
+display_name = "Rudel"
+description = "Mehr Glutgeister begleiten dich. Dafür macht jeder Geist weniger Schaden."
+accent_color = Color(0.9, 0.5, 0.42, 1)
+required_tags = 512
+effects_by_level = Array[ExtResource("effect")]([SubResource("pack_1"), SubResource("pack_2"), SubResource("pack_3"), SubResource("pack_4"), SubResource("pack_5"), SubResource("pack_6")])
+damage_cost_percent_by_level = Array[float]([15.0, 10.0, 15.0, 20.0, 25.0, 30.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_burnout"]
+script = ExtResource("support")
+id = &"burnout"
+display_name = "Opferglut"
+description = "Die Geister erlöschen früher und explodieren dabei an dem Gegner, der dir am nächsten ist. Sie bilden sich wie gewohnt neu."
+accent_color = Color(1, 0.32, 0.18, 1)
+required_tags = 512
+effects_by_level = Array[ExtResource("effect")]([SubResource("burnout_1"), SubResource("burnout_2"), SubResource("burnout_3"), SubResource("burnout_4"), SubResource("burnout_5"), SubResource("burnout_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="skill_ember_spirits"]
+script = ExtResource("skill")
+id = &"ember_spirits"
+display_name = "Glutgeister"
+description = "Der Stab ruft Geister aus Glut: Sie schweben um dich und stürzen sich von selbst auf Gegner in der Nähe; du selbst zauberst mit diesem Stab nicht. Ein Geist erlischt nach einer Weile und bildet sich neu. Im Boss-Kampf schickst du sie mit der Angriffstaste auf das Ziel am Mauszeiger."
+accent_color = Color(1, 0.6, 0.3, 1)
+ability_id = 11
+dungeon_text = "{spirits} Geister schweben um dich und stoßen alle {cooldown} s gemeinsam zu, jeder auf einen der nächsten Gegner im Umkreis von {range}, mit {damage_percent} % deines Angriffsschadens und eigenem Krit-Wurf; Lebensraub wirkt wie bei jedem Treffer. Ein Geist erlischt nach {lifetime} s und bildet sich {reform} s später neu. Abklingzeitverringerung beschleunigt den Takt. Ein Wurf ist ein gemeinsamer Angriff (Aderlass, jeder n-te Wurf). Geister können nicht getroffen werden."
+boss_text = "Die Geister greifen Boss und Diener im Umkreis von {arena_range} von selbst an; sitzt du im Käfig, die Käfigwand. Hältst du die Angriffstaste, stürzen sich alle auf das Ziel am Mauszeiger, gleich wie weit (auch Siegel, Kristalle und Ketten), und machen dort {command_percent} % mehr Schaden. Sie verfehlen nie."
+first_clear_dungeon_id = "graveyard"
+first_clear_dungeon_tier = 5
+
+[sub_resource type="Resource" id="chain_fuse_1"]
+script = ExtResource("trapchain")
+radius_px = 150.0
+bonus_percent = 10.0
+
+[sub_resource type="Resource" id="chain_fuse_2"]
+script = ExtResource("trapchain")
+radius_px = 200.0
+bonus_percent = 15.0
+
+[sub_resource type="Resource" id="chain_fuse_3"]
+script = ExtResource("trapchain")
+radius_px = 250.0
+bonus_percent = 20.0
+
+[sub_resource type="Resource" id="chain_fuse_4"]
+script = ExtResource("trapchain")
+radius_px = 300.0
+bonus_percent = 25.0
+
+[sub_resource type="Resource" id="chain_fuse_5"]
+script = ExtResource("trapchain")
+radius_px = 350.0
+bonus_percent = 30.0
+
+[sub_resource type="Resource" id="chain_fuse_6"]
+script = ExtResource("trapchain")
+radius_px = 400.0
+bonus_percent = 35.0
+
+[sub_resource type="Resource" id="pull_1"]
+script = ExtResource("projpull")
+radius_px = 60.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_2"]
+script = ExtResource("projpull")
+radius_px = 80.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_3"]
+script = ExtResource("projpull")
+radius_px = 100.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_4"]
+script = ExtResource("projpull")
+radius_px = 120.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_5"]
+script = ExtResource("projpull")
+radius_px = 140.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="pull_6"]
+script = ExtResource("projpull")
+radius_px = 160.0
+pull_speed_px_per_s = 700.0
+speed_price_percent = 15.0
+
+[sub_resource type="Resource" id="delayed_blast_1"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 140.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_2"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 170.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_3"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 200.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_4"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 230.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_5"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 260.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="delayed_blast_6"]
+script = ExtResource("delayedblast")
+delay_ms = 1000.0
+damage_percent = 290.0
+radius_px = 70.0
+
+[sub_resource type="Resource" id="rune_chain_fuse"]
+script = ExtResource("support")
+id = &"chain_fuse"
+display_name = "Kettenzündung"
+description = "Eine explodierende Mine zündet alle Minen in ihrem Umkreis mit, scharf oder nicht; jede so gezündete macht mehr Schaden."
+accent_color = Color(1, 0.72, 0.25, 1)
+required_tags = 1024
+effects_by_level = Array[ExtResource("effect")]([SubResource("chain_fuse_1"), SubResource("chain_fuse_2"), SubResource("chain_fuse_3"), SubResource("chain_fuse_4"), SubResource("chain_fuse_5"), SubResource("chain_fuse_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_pull"]
+script = ExtResource("support")
+id = &"pull"
+display_name = "Sog"
+description = "Das Geschoss zieht Gegner neben seiner Bahn zu sich heran. Dafür fliegt es langsamer. Im Boss-Kampf stehen Boss und Diener fest: Das Geschoss trifft sie dort auch, wenn es im Umkreis an ihnen vorbeifliegt."
+accent_color = Color(0.4, 0.78, 0.85, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("pull_1"), SubResource("pull_2"), SubResource("pull_3"), SubResource("pull_4"), SubResource("pull_5"), SubResource("pull_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_delayed_blast"]
+script = ExtResource("support")
+id = &"delayed_blast"
+display_name = "Zeitzünder"
+description = "Das Geschoss bleibt im ersten Ziel stecken und explodiert kurz darauf mit mehr Schaden im Umkreis. Dafür trifft es nicht sofort und durchschlägt nichts."
+accent_color = Color(0.88, 0.5, 0.28, 1)
+required_tags = 1
+effects_by_level = Array[ExtResource("effect")]([SubResource("delayed_blast_1"), SubResource("delayed_blast_2"), SubResource("delayed_blast_3"), SubResource("delayed_blast_4"), SubResource("delayed_blast_5"), SubResource("delayed_blast_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="skill_rune_mine"]
+script = ExtResource("skill")
+id = &"rune_mine"
+display_name = "Runenmine"
+description = "Der Stab legt Runenminen: Fallen, die kurz nach dem Legen scharf werden und explodieren, sobald ein Gegner sie berührt. Im Boss-Kampf wirfst du sie zum Mauszeiger."
+accent_color = Color(0.85, 0.3, 0.15, 1)
+ability_id = 12
+dungeon_text = "Alle {cooldown} s legst du eine Mine an deine Position, solange Gegner da sind, höchstens {max_mines} zugleich (eine weitere lässt die älteste zünden). Nach {arm} s ist sie scharf und explodiert, sobald ein Gegner sie berührt: {damage_percent} % deines Angriffsschadens an jedem Gegner im Umkreis {mine_radius}, Krit beim Legen gewürfelt. Ein Wurf ist das Legen einer Mine, ein Treffer jeder Gegner in der Explosion. Flächen-Runen wirken auf die Explosion; Pulsieren verkürzt das Legen."
+boss_text = "Die Angriffstaste wirft eine Mine zum Mauszeiger, höchstens {throw_range} weit; sitzt du im Käfig, bleibt sie darin. Sie wird nach {arm} s scharf, explodiert bei Berührung durch Boss oder Diener und sonst von selbst nach {fuse} s. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen je Augenblick nur die erste Explosion, auch wenn eine Kette mehrere zündet. Minen verlassen die Arena nie."
+
+[sub_resource type="Resource" id="trigger_crit"]
+script = ExtResource("trigger")
+id = &"trigger_crit"
+display_name = "Krit-Auslöser"
+description = "Auslöser-Rune: Ein Krit des Hauptzaubers wirkt den gebundenen Zauber am getroffenen Gegner."
+accent_color = Color(1, 0.82, 0.3, 1)
+kind = 0
+lockout_ms_by_level = Array[int]([1500, 1200, 1000])
+count_by_level = Array[int]([0, 0, 0])
+level_format = "Sperrzeit {lockout} s"
+
+[sub_resource type="Resource" id="trigger_kill"]
+script = ExtResource("trigger")
+id = &"trigger_kill"
+display_name = "Todes-Auslöser"
+description = "Auslöser-Rune: Ein Kill durch den Hauptzauber wirkt den gebundenen Zauber am Ort des Todes. Im Boss-Kampf zählen nur die Diener des Bosses."
+accent_color = Color(0.78, 0.25, 0.32, 1)
+kind = 1
+lockout_ms_by_level = Array[int]([1500, 1200, 1000])
+count_by_level = Array[int]([0, 0, 0])
+level_format = "Sperrzeit {lockout} s"
+
+[sub_resource type="Resource" id="trigger_blink"]
+script = ExtResource("trigger")
+id = &"trigger_blink"
+display_name = "Blink-Auslöser"
+description = "Auslöser-Rune: Jeder Blink wirkt den gebundenen Zauber am Startpunkt, mehrmals hintereinander."
+accent_color = Color(0.55, 0.62, 1, 1)
+kind = 2
+lockout_ms_by_level = Array[int]([0, 0, 0])
+count_by_level = Array[int]([2, 3, 4])
+level_format = "wirkt {count}-mal je Blink"
+
+[sub_resource type="Resource" id="trigger_cadence"]
+script = ExtResource("trigger")
+id = &"trigger_cadence"
+display_name = "Takt-Auslöser"
+description = "Auslöser-Rune: Jeder n-te Wurf des Hauptzaubers wirkt auch den gebundenen Zauber."
+accent_color = Color(0.3, 0.85, 0.72, 1)
+kind = 3
+lockout_ms_by_level = Array[int]([0, 0, 0])
+count_by_level = Array[int]([6, 5, 4])
+level_format = "bei jedem {count}. Wurf"
+
+[sub_resource type="Resource" id="trigger_pain"]
+script = ExtResource("trigger")
+id = &"trigger_pain"
+display_name = "Schmerz-Auslöser"
+description = "Auslöser-Rune: Nimmst du Schaden (auch auf die Barriere), wirkt der gebundene Zauber um deine Figur."
+accent_color = Color(1, 0.48, 0.28, 1)
+kind = 4
+lockout_ms_by_level = Array[int]([3000, 2500, 2000])
+count_by_level = Array[int]([0, 0, 0])
+level_format = "Sperrzeit {lockout} s"
+
+[sub_resource type="Resource" id="reverb_1"]
+script = ExtResource("reverb")
+damage_percent = 40.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_2"]
+script = ExtResource("reverb")
+damage_percent = 50.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_3"]
+script = ExtResource("reverb")
+damage_percent = 60.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_4"]
+script = ExtResource("reverb")
+damage_percent = 70.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_5"]
+script = ExtResource("reverb")
+damage_percent = 80.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="reverb_6"]
+script = ExtResource("reverb")
+damage_percent = 90.0
+max_per_second = 2
+
+[sub_resource type="Resource" id="death_spark_1"]
+script = ExtResource("deathspark")
+damage_percent = 50.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_2"]
+script = ExtResource("deathspark")
+damage_percent = 65.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_3"]
+script = ExtResource("deathspark")
+damage_percent = 80.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_4"]
+script = ExtResource("deathspark")
+damage_percent = 95.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_5"]
+script = ExtResource("deathspark")
+damage_percent = 110.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="death_spark_6"]
+script = ExtResource("deathspark")
+damage_percent = 125.0
+radius_px = 80.0
+max_per_second = 4
+
+[sub_resource type="Resource" id="overcharge_1"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 250.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_2"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 300.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_3"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 350.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_4"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 400.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_5"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 450.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="overcharge_6"]
+script = ExtResource("overcharge")
+every_nth_cast = 10
+damage_percent = 500.0
+size_factor = 2.0
+
+[sub_resource type="Resource" id="rune_reverb"]
+script = ExtResource("support")
+id = &"reverb"
+display_name = "Widerhall"
+description = "Ein Krit des Zaubers hallt wider: Er trifft dasselbe Ziel gleich noch einmal mit einem Teil seines Schadens. Ein Widerhall löst selbst nichts aus. Passt zu jedem Zauber."
+accent_color = Color(0.78, 0.7, 1, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("reverb_1"), SubResource("reverb_2"), SubResource("reverb_3"), SubResource("reverb_4"), SubResource("reverb_5"), SubResource("reverb_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_death_spark"]
+script = ExtResource("support")
+id = &"death_spark"
+display_name = "Todesfunke"
+description = "Tötet der Zauber einen Gegner, springt an dieser Stelle eine Nova auf alle Gegner in der Nähe. Eine Nova löst selbst nichts aus. Passt zu jedem Zauber."
+accent_color = Color(0.75, 0.92, 0.35, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("death_spark_1"), SubResource("death_spark_2"), SubResource("death_spark_3"), SubResource("death_spark_4"), SubResource("death_spark_5"), SubResource("death_spark_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
+
+[sub_resource type="Resource" id="rune_overcharge"]
+script = ExtResource("support")
+id = &"overcharge"
+display_name = "Überladung"
+description = "Regelmäßig ist ein Wurf überladen: Er macht ein Vielfaches seines Schadens, und seine Flächen sind größer. Passt zu jedem Zauber."
+accent_color = Color(0.96, 0.38, 0.82, 1)
+effects_by_level = Array[ExtResource("effect")]([SubResource("overcharge_1"), SubResource("overcharge_2"), SubResource("overcharge_3"), SubResource("overcharge_4"), SubResource("overcharge_5"), SubResource("overcharge_6")])
+damage_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+cooldown_cost_percent_by_level = Array[float]([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+power_dps_factor_by_level = Array[float]([1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
 
 [resource]
 script = ExtResource("catalog")
 ui = ExtResource("rune_ui")
 drops = ExtResource("rune_drops")
+black_ember = ExtResource("black_ember")
+corruption = ExtResource("corruption")
+bound_spell = ExtResource("bound_spell")
+trigger_look = ExtResource("trigger_look")
+words = ExtResource("rune_words")
 config = SubResource("rune_config")
-skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball")])
-support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire")])
+skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits"), SubResource("skill_rune_mine")])
+support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast"), SubResource("rune_reverb"), SubResource("rune_death_spark"), SubResource("rune_overcharge")])
+trigger_runes = Array[ExtResource("trigger")]([SubResource("trigger_crit"), SubResource("trigger_kill"), SubResource("trigger_blink"), SubResource("trigger_cadence"), SubResource("trigger_pain")])

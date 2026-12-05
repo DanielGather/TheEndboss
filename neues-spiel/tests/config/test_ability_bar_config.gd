@@ -8,6 +8,7 @@ extends GutTest
 
 const CONFIG_DIRECTORY: String = "res://src/config"
 const ABILITY_BAR_CONFIG_PATH: String = "res://src/config/ability_bar_config.tres"
+const DUNGEON_BAR_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ability_bar_config.tres"
 
 
 func _slot(
@@ -23,7 +24,7 @@ func _slot(
 func _valid_config() -> AbilityBarConfig:
 	var config := AbilityBarConfig.new()
 	config.slots = [
-		_slot(&"fire", AbilityBarSlotDef.Ability.FIREBALL),
+		_slot(&"fire", AbilityBarSlotDef.Ability.START_SPELL),
 		_slot(&"ability_1", AbilityBarSlotDef.Ability.NONE),
 	]
 	return config
@@ -43,7 +44,7 @@ func test_all_ability_bar_config_files_are_valid() -> void:
 		)
 
 
-func test_the_real_bar_has_fireball_and_blink_and_four_free_slots_in_this_order() -> void:
+func test_the_real_bar_has_start_spell_bound_spell_blink_and_three_free_slots_in_order() -> void:
 	var config := load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig
 	var actions: Array[StringName] = []
 	var abilities: Array[AbilityBarSlotDef.Ability] = []
@@ -62,8 +63,8 @@ func test_the_real_bar_has_fireball_and_blink_and_four_free_slots_in_this_order(
 		abilities,
 		(
 			[
-				AbilityBarSlotDef.Ability.FIREBALL,
-				AbilityBarSlotDef.Ability.NONE,
+				AbilityBarSlotDef.Ability.START_SPELL,
+				AbilityBarSlotDef.Ability.BOUND_SPELL,
 				AbilityBarSlotDef.Ability.BLINK,
 				AbilityBarSlotDef.Ability.NONE,
 				AbilityBarSlotDef.Ability.NONE,
@@ -130,8 +131,8 @@ func test_an_ability_may_stand_on_only_one_slot_but_free_slots_may_repeat() -> v
 	config.slots.append(_slot(&"ability_2", AbilityBarSlotDef.Ability.NONE))
 	assert_eq(config.validate(), [] as Array[String], "zwei freie Plätze")
 
-	config.slots.append(_slot(&"blink", AbilityBarSlotDef.Ability.FIREBALL))
-	assert_string_contains(_problems_of(config), "FIREBALL")
+	config.slots.append(_slot(&"blink", AbilityBarSlotDef.Ability.START_SPELL))
+	assert_string_contains(_problems_of(config), "START_SPELL")
 
 
 func test_a_slot_needs_an_action() -> void:
@@ -178,3 +179,45 @@ func test_the_threshold_for_the_remaining_time_is_finite_and_not_negative() -> v
 		assert_string_contains(
 			_problems_of(config), "min_remaining_text_ms", str(invalid_threshold)
 		)
+
+
+# PRD Kettenblitz/Pulsschlag 4.2, Etappe 5: Kettenblitz und Pulsschlag haben ein eigenes Bild auf
+# dem Platz des Start-Zaubers; ein Eintrag für eine Fähigkeit, die kein Start-Zauber ist, ist
+# ungültig.
+func test_the_new_start_spells_have_a_picture() -> void:
+	var config := load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig
+
+	assert_not_null(config.start_spell_icons.get(DungeonAbility.Id.CHAIN_LIGHTNING))
+	assert_not_null(config.start_spell_icons.get(DungeonAbility.Id.PULSE))
+	var wrong := _valid_config()
+	wrong.start_spell_icons = {
+		DungeonAbility.Id.FIREWAVE: config.start_spell_icons[DungeonAbility.Id.PULSE]
+	}
+	assert_string_contains(_problems_of(wrong), "start_spell_icons")
+
+
+# PRD Zauber, Auslöser, Runenwörter 5.1, Etappe 12: Beide Leisten (Boss-Kampf und Dungeon) haben
+# einen Platz für den gebundenen Zauber und ein Bild für jeden der sieben Zauber; im Dungeon ist er
+# ausgeblendet, solange es keinen gebundenen Zauber gibt.
+func test_both_bars_show_every_start_spell_on_the_bound_slot() -> void:
+	for path: String in [ABILITY_BAR_CONFIG_PATH, DUNGEON_BAR_CONFIG_PATH]:
+		var config := load(path) as AbilityBarConfig
+		var has_bound_slot := false
+		for slot in config.slots:
+			if slot.ability == AbilityBarSlotDef.Ability.BOUND_SPELL:
+				has_bound_slot = true
+				assert_eq(slot.action, &"ability_secondary", path)
+		assert_true(has_bound_slot, path)
+		for spell_id: DungeonAbility.Id in DungeonAbility.START_SPELL_SOURCES:
+			assert_not_null(config.get_spell_icon(spell_id), "%s: %s" % [path, spell_id])
+	assert_true((load(DUNGEON_BAR_CONFIG_PATH) as AbilityBarConfig).hide_unused_bound_slot)
+	assert_false((load(ABILITY_BAR_CONFIG_PATH) as AbilityBarConfig).hide_unused_bound_slot)
+
+
+func test_the_flash_of_the_bound_slot_must_be_sensible() -> void:
+	var config := _valid_config()
+	config.bound_flash_ms = 0.0
+	assert_string_contains(_problems_of(config), "bound_flash_ms")
+	config = _valid_config()
+	config.bound_flash_reduced_factor = 1.5
+	assert_string_contains(_problems_of(config), "bound_flash_reduced_factor")

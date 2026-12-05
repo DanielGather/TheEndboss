@@ -108,6 +108,31 @@ func test_the_panel_of_the_character_screen_follows_the_active_staff() -> void:
 	assert_eq(panel.get_staff_name_text(), "Eisenstab der Salve")
 
 
+func test_a_second_conversion_rune_is_greyed_out_and_says_why() -> void:
+	# PRD Elemente und Zustände 7: Stecken zwei Wechsel-Runen im Stab, wirkt nur die vordere.
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"lightning_conversion", 1),
+		1: SocketedRune.create(&"frost_conversion", 1),
+	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"fireball", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	var ui := game_content.runes.ui
+	assert_false(panel.get_support_slots()[0].tooltip_text.contains(ui.overridden_text))
+	assert_string_contains(panel.get_support_slots()[1].tooltip_text, ui.overridden_text)
+	assert_false(panel.get_support_slots()[1].tooltip_text.contains("Passt nicht"))
+
+
 func test_a_slot_in_the_mentor_staff_shows_the_level_the_rune_works_at() -> void:
 	# Schwere Glut Stufe 1 wirkt im Kupferstab des Lehrmeisters als Stufe 2: +45 % statt +30 %.
 	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "copper_staff", 0, 0, 0)]
@@ -129,3 +154,78 @@ func test_a_slot_in_the_mentor_staff_shows_the_level_the_rune_works_at() -> void
 	assert_string_contains(tooltip, "Stufe 1, wirkt in diesem Stab als Stufe 2")
 	assert_string_contains(tooltip, RuneTexts.describe_level(rune, 2, game_content.runes.ui))
 	assert_false(tooltip.contains(RuneTexts.describe_level(rune, 1, game_content.runes.ui)))
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Mit dem Kettenblitz im Stab ist eine Projektil-Rune
+# ausgegraut und sagt, warum; der Satz des Stabs nennt keine Geschosse.
+func test_a_projectile_rune_with_the_chain_lightning_says_it_does_not_work() -> void:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"pierce", 1), 1: SocketedRune.create(&"heavy_ember", 1)
+	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"chain_lightning", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	assert_string_contains(
+		panel.get_support_slots()[0].tooltip_text, "Wirkt nicht mit Kettenblitz (braucht Projektil)"
+	)
+	assert_false(panel.get_support_slots()[1].tooltip_text.contains("Wirkt nicht"))
+	assert_string_starts_with(panel.get_summary_text(), "Kettenblitz: Abklingzeit ")
+	assert_false(panel.get_summary_text().contains("Geschoss"))
+
+
+# Der Stab des Warlocks (Brennglas: bündelt Geschosse) sagt mit dem Kettenblitz unter seiner
+# Eigenschaft, dass sie nicht wirkt; auch nach erneutem Zeigen nur einmal.
+func test_the_focusing_trait_says_once_that_it_does_not_work_with_the_chain_lightning() -> void:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)]
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"chain_lightning")
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+	var panel := _build_panel()
+
+	panel.show_staff(STAFF)
+
+	assert_eq(panel.get_trait_text().count("Wirkt nicht mit Kettenblitz"), 1)
+
+
+# Wunsch von Daniel (05.12.2026): Auch eine verderbte Rune, die im Stab nicht wirkt (hier eine
+# Projektil-Rune mit dem Kettenblitz), erklärt ihren Bonus im Tooltip; vorher nur eine wirkende.
+func test_a_corrupted_rune_that_does_not_fit_still_explains_its_bonus() -> void:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"pierce", 4, "corrupted-rune-0")
+	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"chain_lightning", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	save_data = SaveFixture.with_corrupted_piece(
+		save_data, &"pierce", 4, game_content, &"unleashed"
+	)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	var unleashed := game_content.runes.corruption.get_bonus(&"unleashed")
+	var tooltip := panel.get_support_slots()[0].tooltip_text
+	assert_string_contains(tooltip, "Wirkt nicht mit Kettenblitz (braucht Projektil)")
+	assert_string_contains(tooltip, "Entfesselt: " + unleashed.describe())

@@ -1,0 +1,360 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="5_area"]
+[ext_resource type="Resource" path="res://src/config/mastery/pulse_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/pulse_push_effect.gd" id="e_push"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/core_heat_effect.gd" id="e_core_heat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/pulse_beat_effect.gd" id="e_beat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/surf_impact_effect.gd" id="e_surf"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/edge_glow_effect.gd" id="e_edge_glow"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/thorn_pulse_effect.gd" id="e_thorns"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_roller_effect.gd" id="e_roller"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/implosion_effect.gd" id="e_implosion"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/twin_pulse_effect.gd" id="e_twin"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/rolling_ember_effect.gd" id="e_rolling_ember"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_puddle_params.gd" id="e_puddle"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/center_crit_effect.gd" id="e_center_crit"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/triad_effect.gd" id="e_triad"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/pulse_slow_effect.gd" id="e_slow"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/ember_buildup_effect.gd" id="e_buildup"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/tough_fire_effect.gd" id="e_tough"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/steadfast_effect.gd" id="e_steadfast"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/last_strike_effect.gd" id="e_last_strike"]
+
+[sub_resource type="Resource" id="glutdruck_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="glutdruck"]
+script = ExtResource("3_node")
+id = &"pulse_glutdruck"
+display_name = "Glutdruck"
+description = "Der Pulsschlag trifft härter: +10 % Schaden."
+icon = "🔥"
+effects = Array[ExtResource("7_effect")]([SubResource("glutdruck_damage")])
+
+[sub_resource type="Resource" id="weiter_atem_area"]
+script = ExtResource("5_area")
+percent = 12.0
+
+[sub_resource type="Resource" id="weiter_atem"]
+script = ExtResource("3_node")
+id = &"pulse_weiter_atem"
+display_name = "Weiter Atem"
+description = "Der Puls reicht weiter: +12 % Radius. Zählt wie jeder andere Zuschlag auf Flächen."
+icon = "🌬"
+effects = Array[ExtResource("7_effect")]([SubResource("weiter_atem_area")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("glutdruck"), SubResource("weiter_atem")])
+
+[sub_resource type="Resource" id="schubwelle_push"]
+script = ExtResource("e_push")
+push_px = 40.0
+
+[sub_resource type="Resource" id="schubwelle"]
+script = ExtResource("3_node")
+id = &"pulse_schubwelle"
+shape = 1
+display_name = "Schubwelle"
+description = "Der Puls stößt jeden getroffenen Gegner 40 px von dir weg. Mit der Rune Strudel zählen Stoß und Zug zusammen."
+icon = "💨"
+effects = Array[ExtResource("7_effect")]([SubResource("schubwelle_push")])
+
+[sub_resource type="Resource" id="kernhitze_core"]
+script = ExtResource("e_core_heat")
+status_percent = 50.0
+
+[sub_resource type="Resource" id="kernhitze"]
+script = ExtResource("3_node")
+id = &"pulse_kernhitze"
+display_name = "Kernhitze"
+description = "Was der Puls in der inneren Hälfte seines Radius auflegt, ist 50 % stärker: Der Brand macht 50 % mehr Schaden (mit einer Wechsel-Rune gilt es für Kälte oder Schock)."
+icon = "☀"
+effects = Array[ExtResource("7_effect")]([SubResource("kernhitze_core")])
+
+[sub_resource type="Resource" id="taktgefuehl_beat"]
+script = ExtResource("e_beat")
+every = 3
+radius_percent = 50.0
+
+[sub_resource type="Resource" id="taktgefuehl"]
+script = ExtResource("3_node")
+id = &"pulse_taktgefuehl"
+shape = 1
+display_name = "Taktgefühl"
+description = "Jeder dritte Puls ist um die Hälfte größer (+50 % Radius). Es zählen Pulse, die etwas treffen."
+icon = "🥁"
+effects = Array[ExtResource("7_effect")]([SubResource("taktgefuehl_beat")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("schubwelle"), SubResource("kernhitze"), SubResource("taktgefuehl")])
+
+[sub_resource type="Resource" id="brandung_surf"]
+script = ExtResource("e_surf")
+damage_percent = 30.0
+cooldown_ms = 1000.0
+lifesteal_coefficient = 0.5
+
+[sub_resource type="Resource" id="brandung"]
+script = ExtResource("3_node")
+id = &"pulse_brandung"
+required_node_ids = Array[StringName]([&"pulse_schubwelle"])
+shape = 1
+display_name = "Brandung"
+description = "Prallt ein Gegner, den der Puls bewegt hat, gegen einen anderen, nehmen beide 30 % des Treffers als Schaden. Jeder Gegner höchstens einmal pro Sekunde."
+icon = "🌊"
+effects = Array[ExtResource("7_effect")]([SubResource("brandung_surf")])
+
+[sub_resource type="Resource" id="randglut_edge"]
+script = ExtResource("e_edge_glow")
+edge_damage_percent = 75.0
+
+[sub_resource type="Resource" id="randglut"]
+script = ExtResource("3_node")
+id = &"pulse_randglut"
+required_node_ids = Array[StringName]([&"pulse_kernhitze"])
+display_name = "Randglut"
+description = "Der Rand des Pulses macht 75 % statt 50 % des Schadens in der Mitte."
+icon = "⭕"
+effects = Array[ExtResource("7_effect")]([SubResource("randglut_edge")])
+
+[sub_resource type="Resource" id="dornenschlag_thorns"]
+script = ExtResource("e_thorns")
+damage_percent = 50.0
+cooldown_ms = 1000.0
+
+[sub_resource type="Resource" id="dornenschlag"]
+script = ExtResource("3_node")
+id = &"pulse_dornenschlag"
+required_node_ids = Array[StringName]([&"pulse_taktgefuehl"])
+shape = 1
+display_name = "Dornenschlag"
+description = "Trifft dich ein Gegner, pulst der Pulsschlag sofort um dich mit 50 % Schaden, höchstens einmal pro Sekunde. Dieser Puls zählt nicht als Wurf und nicht als Treffer für Auslöser. Nur mit dem Pulsschlag als Hauptzauber."
+icon = "🌵"
+effects = Array[ExtResource("7_effect")]([SubResource("dornenschlag_thorns")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("brandung"), SubResource("randglut"), SubResource("dornenschlag")])
+
+[sub_resource type="Resource" id="feuerwalze_roller"]
+script = ExtResource("e_roller")
+reach_percent = 60.0
+
+[sub_resource type="Resource" id="feuerwalze"]
+script = ExtResource("3_node")
+id = &"pulse_feuerwalze"
+required_node_ids = Array[StringName]([&"pulse_brandung", &"pulse_randglut", &"pulse_dornenschlag"])
+shape = 1
+display_name = "Feuerwalze"
+description = "Der Puls ist kein Kreis mehr, sondern ein Halbkreis in Laufrichtung mit 60 % mehr Reichweite. Stehst du, zeigt er in die Richtung, in die du zuletzt gelaufen bist. Der Dornenschlag bleibt ein Kreis."
+icon = "➡"
+effects = Array[ExtResource("7_effect")]([SubResource("feuerwalze_roller")])
+
+[sub_resource type="Resource" id="implosion_pull"]
+script = ExtResource("e_implosion")
+pull_px = 50.0
+center_radius_percent = 40.0
+center_damage_percent = 50.0
+center_delay_ms = 150.0
+
+[sub_resource type="Resource" id="implosion"]
+script = ExtResource("3_node")
+id = &"pulse_implosion"
+required_node_ids = Array[StringName]([&"pulse_brandung", &"pulse_randglut", &"pulse_dornenschlag"])
+shape = 1
+display_name = "Implosion"
+description = "Der Puls zieht jeden Getroffenen 50 px zur Mitte (mit der Rune Strudel gilt der stärkere Zug). Kurz danach trifft ein Mittelschlag alle, die dann in den inneren 40 % des Radius stehen, mit 50 % Schaden."
+icon = "🌀"
+effects = Array[ExtResource("7_effect")]([SubResource("implosion_pull")])
+
+[sub_resource type="Resource" id="zwillingspuls_twin"]
+script = ExtResource("e_twin")
+pulse_count = 2
+delay_ms = 250.0
+damage_percent = 60.0
+
+[sub_resource type="Resource" id="zwillingspuls"]
+script = ExtResource("3_node")
+id = &"pulse_zwillingspuls"
+required_node_ids = Array[StringName]([&"pulse_brandung", &"pulse_randglut", &"pulse_dornenschlag"])
+shape = 1
+display_name = "Zwillingspuls"
+description = "Jeder Wurf sind zwei Pulse im Abstand von 0,25 s mit je 60 % Schaden. Der zweite kommt um dich, wo du dann stehst."
+icon = "♊"
+effects = Array[ExtResource("7_effect")]([SubResource("zwillingspuls_twin")])
+
+[sub_resource type="Resource" id="rank_4"]
+script = ExtResource("2_rank")
+required_kills = 3500
+options = Array[ExtResource("3_node")]([SubResource("feuerwalze"), SubResource("implosion"), SubResource("zwillingspuls")])
+
+[sub_resource type="Resource" id="rollende_glut_puddle"]
+script = ExtResource("e_puddle")
+duration_ms = 2000.0
+damage_percent = 10.0
+tick_ms = 500.0
+fill_color = Color(1, 0.36, 0.3, 0.4)
+edge_color = Color(1, 0.62, 0.55, 0.7)
+
+[sub_resource type="Resource" id="rollende_glut_ember"]
+script = ExtResource("e_rolling_ember")
+puddle = SubResource("rollende_glut_puddle")
+radius_percent = 50.0
+
+[sub_resource type="Resource" id="rollende_glut"]
+script = ExtResource("3_node")
+id = &"pulse_rollende_glut"
+required_node_ids = Array[StringName]([&"pulse_feuerwalze"])
+display_name = "Rollende Glut"
+description = "Die Walze lässt vor dir 2 s lang brennenden Boden liegen: 20 % des Treffers je Sekunde. Mit der Rune Verweilen liegen beide Böden."
+icon = "🔥"
+effects = Array[ExtResource("7_effect")]([SubResource("rollende_glut_ember")])
+
+[sub_resource type="Resource" id="schwerpunkt_crit"]
+script = ExtResource("e_center_crit")
+crit_points = 25.0
+
+[sub_resource type="Resource" id="schwerpunkt"]
+script = ExtResource("3_node")
+id = &"pulse_schwerpunkt"
+required_node_ids = Array[StringName]([&"pulse_implosion"])
+display_name = "Schwerpunkt"
+description = "Der Mittelschlag der Implosion hat 25 Punkte mehr Krit-Chance."
+icon = "🎯"
+effects = Array[ExtResource("7_effect")]([SubResource("schwerpunkt_crit")])
+
+[sub_resource type="Resource" id="dreiklang_triad"]
+script = ExtResource("e_triad")
+every = 4
+
+[sub_resource type="Resource" id="dreiklang"]
+script = ExtResource("3_node")
+id = &"pulse_dreiklang"
+required_node_ids = Array[StringName]([&"pulse_zwillingspuls"])
+display_name = "Dreiklang"
+description = "Jeder vierte Wurf hat einen dritten Puls."
+icon = "🎶"
+effects = Array[ExtResource("7_effect")]([SubResource("dreiklang_triad")])
+
+[sub_resource type="Resource" id="rank_5"]
+script = ExtResource("2_rank")
+required_kills = 5500
+options = Array[ExtResource("3_node")]([SubResource("rollende_glut"), SubResource("schwerpunkt"), SubResource("dreiklang")])
+
+[sub_resource type="Resource" id="nachdruck_slow"]
+script = ExtResource("e_slow")
+slow_percent = 20.0
+duration_ms = 1500.0
+
+[sub_resource type="Resource" id="nachdruck"]
+script = ExtResource("3_node")
+id = &"pulse_nachdruck"
+required_node_ids = Array[StringName]([&"pulse_rollende_glut", &"pulse_schwerpunkt", &"pulse_dreiklang"])
+shape = 1
+display_name = "Nachdruck"
+description = "Getroffene Gegner sind 1,5 s lang 20 % langsamer. Mit Unterkühlung oder Gegenwind gilt die stärkere Verlangsamung."
+icon = "🐌"
+effects = Array[ExtResource("7_effect")]([SubResource("nachdruck_slow")])
+
+[sub_resource type="Resource" id="glutstau_buildup"]
+script = ExtResource("e_buildup")
+percent_per_miss = 15.0
+max_percent = 45.0
+
+[sub_resource type="Resource" id="glutstau"]
+script = ExtResource("3_node")
+id = &"pulse_glutstau"
+required_node_ids = Array[StringName]([&"pulse_rollende_glut", &"pulse_schwerpunkt", &"pulse_dreiklang"])
+shape = 1
+display_name = "Glutstau"
+description = "Jeder Puls, der nichts trifft, macht den nächsten 15 % stärker, höchstens +45 %. Leer bleibt ein Puls, wenn seine Gegner vorher sterben oder weglaufen; der Dornenschlag zählt nicht."
+icon = "⏳"
+effects = Array[ExtResource("7_effect")]([SubResource("glutstau_buildup")])
+
+[sub_resource type="Resource" id="zaehes_feuer_heal"]
+script = ExtResource("e_tough")
+heal_percent_per_enemy = 0.2
+max_heal_percent = 2.0
+
+[sub_resource type="Resource" id="zaehes_feuer"]
+script = ExtResource("3_node")
+id = &"pulse_zaehes_feuer"
+required_node_ids = Array[StringName]([&"pulse_rollende_glut", &"pulse_schwerpunkt", &"pulse_dreiklang"])
+display_name = "Zähes Feuer"
+description = "Jeder getroffene Gegner heilt dich um 0,2 % deines Lebens, höchstens 2 % je Puls. Nur mit dem Pulsschlag als Hauptzauber."
+icon = "❤"
+effects = Array[ExtResource("7_effect")]([SubResource("zaehes_feuer_heal")])
+
+[sub_resource type="Resource" id="rank_6"]
+script = ExtResource("2_rank")
+required_kills = 8000
+options = Array[ExtResource("3_node")]([SubResource("nachdruck"), SubResource("glutstau"), SubResource("zaehes_feuer")])
+
+[sub_resource type="Resource" id="meisterkarte"]
+script = ExtResource("3_node")
+id = &"pulse_meisterkarte"
+required_node_ids = Array[StringName]([&"pulse_nachdruck", &"pulse_glutstau", &"pulse_zaehes_feuer"])
+shape = 1
+display_name = "Meisterkarte"
+description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deiner Form in Rang 4: Lawine nach Feuerwalze, Schwarzes Loch nach Implosion, Vielklang nach Zwillingspuls. Nur mit dem Pulsschlag als Hauptzauber. Wählst du dort um, wechselt auch die Karte."
+icon = "👑"
+effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="rank_7"]
+script = ExtResource("2_rank")
+required_kills = 11500
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+
+[sub_resource type="Resource" id="standhaft_guard"]
+script = ExtResource("e_steadfast")
+percent_per_enemy = 2.0
+max_percent = 20.0
+
+[sub_resource type="Resource" id="standhaft"]
+script = ExtResource("3_node")
+id = &"pulse_standhaft"
+required_node_ids = Array[StringName]([&"pulse_meisterkarte"])
+shape = 1
+display_name = "Standhaft"
+description = "Je Gegner in deinem Pulsradius nimmst du 2 % weniger Schaden, höchstens 20 %. Nur mit dem Pulsschlag als Hauptzauber."
+icon = "🛡"
+effects = Array[ExtResource("7_effect")]([SubResource("standhaft_guard")])
+
+[sub_resource type="Resource" id="letzter_schlag_speed"]
+script = ExtResource("e_last_strike")
+hp_percent = 35.0
+speed_percent = 25.0
+
+[sub_resource type="Resource" id="letzter_schlag"]
+script = ExtResource("3_node")
+id = &"pulse_letzter_schlag"
+required_node_ids = Array[StringName]([&"pulse_meisterkarte"])
+shape = 1
+display_name = "Letzter Schlag"
+description = "Unter 35 % Leben pulst du 25 % schneller. Mit dem Schlüsselknoten Am Abgrund gilt es, sobald dir Leben fehlt."
+icon = "💢"
+effects = Array[ExtResource("7_effect")]([SubResource("letzter_schlag_speed")])
+
+[sub_resource type="Resource" id="rank_8"]
+script = ExtResource("2_rank")
+required_kills = 15000
+options = Array[ExtResource("3_node")]([SubResource("standhaft"), SubResource("letzter_schlag")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"pulse"
+display_name = "Pulsschlag"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5"), SubResource("rank_6"), SubResource("rank_7"), SubResource("rank_8")])
+glyph_layout = ExtResource("6_layout")

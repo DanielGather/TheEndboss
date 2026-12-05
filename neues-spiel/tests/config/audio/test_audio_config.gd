@@ -29,7 +29,15 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 	# Seelenhirte, Etappe 7: sechs neue Ereignisse, vorerst mit Dateien aus der Auswahl belegt
 	# (Daniel prüft, ob sie passen). PRD_Beute_Fortschrittskette 10: die legendäre Karte und sechs
 	# Beute-Ereignisse (Goblin, Truhe, seltene Beute), ebenso vorläufig aus der Auswahl. Archivar
-	# (PRD Boss4_Archivar 13): 16 Ereignisse, auch vorläufig.
+	# (PRD Boss4_Archivar 13): 16 Ereignisse, auch vorläufig. Elemente und Zustände (Etappe 7a):
+	# Kälte, Schock, Einfrieren, Zerspringen, Blitzeinschlag und Lauffeuer aus der Auswahl; der
+	# Brand hat noch keine Datei. Kettenblitz/Pulsschlag (Etappe 6): Treffer und Krit des Blitzes,
+	# Wurf und Krit des Pulses aus vorhandenen Dateien; Wurf des Blitzes und Treffer des Pulses
+	# bleiben still. Verderben (Barriere/Schwarzglut/Verderben Etappe 9): sechs Töne des Fensters und
+	# das Verpuffen eines ausgefallenen Wurfs, vorläufig aus vorhandenen Dateien. Zauber, Auslöser
+	# und Runenwörter (Etappe 5): Zersplittern der Lanze, Anbrennen und Weißglut des Strahls,
+	# Opferglut der Geister und die Explosion der Mine vorläufig aus vorhandenen Dateien; Wurf der
+	# Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine bleiben still.
 	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
 
 	var events_with_sound: Array[SoundEvent.Id] = []
@@ -71,6 +79,32 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.ARCHIVIST_MAZE_EXIT,
 				SoundEvent.Id.ARCHIVIST_LANTERN_LIT,
 				SoundEvent.Id.ARCHIVIST_ENRAGE_TICK,
+				SoundEvent.Id.CONDITION_CHILL,
+				SoundEvent.Id.CONDITION_SHOCK,
+				SoundEvent.Id.ENEMY_FROZEN,
+				SoundEvent.Id.FREEZE_SHATTER,
+				SoundEvent.Id.SHOCK_STRIKE,
+				SoundEvent.Id.BURN_SPREAD,
+				SoundEvent.Id.CHAIN_LIGHTNING_HIT,
+				SoundEvent.Id.CHAIN_LIGHTNING_CRIT,
+				SoundEvent.Id.PULSE_CAST,
+				SoundEvent.Id.PULSE_CRIT,
+				SoundEvent.Id.BARRIER_BROKEN,
+				SoundEvent.Id.RUNE_CORRUPTION_START,
+				SoundEvent.Id.RUNE_CORRUPTION_BONUS,
+				SoundEvent.Id.RUNE_CORRUPTION_OVERLOAD,
+				SoundEvent.Id.RUNE_CORRUPTION_TRANSFORM,
+				SoundEvent.Id.RUNE_CORRUPTION_NOTHING,
+				SoundEvent.Id.RUNE_CORRUPTION_SHATTER,
+				SoundEvent.Id.RUNE_DISMANTLED,
+				SoundEvent.Id.CAST_FIZZLED,
+				SoundEvent.Id.FROST_LANCE_SHATTER,
+				SoundEvent.Id.EMBER_BEAM_IGNITE,
+				SoundEvent.Id.EMBER_BEAM_WHITE_HOT,
+				SoundEvent.Id.EMBER_SPIRITS_BURST,
+				SoundEvent.Id.RUNE_MINE_BLAST,
+				# PRD Zauber, Auslöser, Runenwörter 6.4, Etappe 15 (vorhandene Datei rune_lit.wav).
+				SoundEvent.Id.RUNE_WORD_DISCOVERED,
 			]
 			as Array[SoundEvent.Id]
 		)

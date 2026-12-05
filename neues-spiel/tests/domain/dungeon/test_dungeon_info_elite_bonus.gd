@@ -21,6 +21,16 @@ func test_the_tier_bonus_of_the_enemy_drops_does_not_change_it() -> void:
 	assert_has(_texts_of(_build(5), "Beute"), IRON_LINE)
 
 
+# Wunsch von Daniel, 05.12.2026: „nach 1 Elite“, aber „nach 60 Elites“.
+func test_a_pity_after_one_elite_is_singular() -> void:
+	_set_pity_after(1)
+
+	assert_has(
+		_texts_of(_build(3), "Beute"),
+		"Eisenerz – Elite-Bonus: 3 % je Elite ab Stufe 3, 10 Stück, sicher nach 1 Elite ohne Fund"
+	)
+
+
 func test_a_dungeon_without_extra_loot_names_none() -> void:
 	_dungeon.loot = null
 

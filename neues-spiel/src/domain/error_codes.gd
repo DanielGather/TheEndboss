@@ -40,6 +40,20 @@ const RUNE_SLOT_OCCUPIED: String = "RUNE_SLOT_OCCUPIED"
 const RUNE_SLOT_EMPTY: String = "RUNE_SLOT_EMPTY"
 const RUNE_DUPLICATE_SUPPORT: String = "RUNE_DUPLICATE_SUPPORT"
 const RUNE_NO_STORAGE_SPACE: String = "RUNE_NO_STORAGE_SPACE"
+## Der Platz gehört zu einer gefräßigen Rune links daneben (PRD Barriere/Schwarzglut/Verderben 6.4).
+const RUNE_SLOT_BLOCKED: String = "RUNE_SLOT_BLOCKED"
+## Eine gefräßige Rune braucht den Platz rechts daneben frei (PRD Barriere/Schwarzglut/Verderben).
+const RUNE_VORACIOUS_NO_SPACE: String = "RUNE_VORACIOUS_NO_SPACE"
+## Dieselbe Fertigkeits-Rune soll in Haupt- und Bindungsplatz stecken (PRD Zauber, Auslöser,
+## Runenwörter 5.1).
+const RUNE_BOUND_SAME_SPELL: String = "RUNE_BOUND_SAME_SPELL"
+## Bindungs- oder Auslöser-Platz in einem Stab, der keinen hat (nur Boss-Stäbe haben sie).
+const RUNE_NO_BOUND_SLOT: String = "RUNE_NO_BOUND_SLOT"
+## Eine Auslöser-Rune außerhalb des Auslöser-Platzes oder eine andere Rune darin.
+const RUNE_WRONG_TRIGGER_SLOT: String = "RUNE_WRONG_TRIGGER_SLOT"
+## Eine Runentafel soll gelesen werden, aber alle Runenwörter sind schon bekannt (PRD Zauber,
+## Auslöser, Runenwörter 6.2).
+const RUNE_TABLET_NOTHING_TO_REVEAL: String = "RUNE_TABLET_NOTHING_TO_REVEAL"
 ## Ein Lauf oder Boss-Kampf soll ohne Stab im aktiven Raster starten.
 const RUN_NO_STAFF: String = "RUN_NO_STAFF"
 ## Im Stab des aktiven Rasters steckt keine Fertigkeits-Rune.
@@ -49,10 +63,33 @@ const RUNE_MERGE_NOT_POSSIBLE: String = "RUNE_MERGE_NOT_POSSIBLE"
 const RUNE_MERGE_TOP_LEVEL: String = "RUNE_MERGE_TOP_LEVEL"
 const RUNE_MERGE_MISSING_MATERIALS: String = "RUNE_MERGE_MISSING_MATERIALS"
 const RUNE_MERGE_NO_SPACE: String = "RUNE_MERGE_NO_SPACE"
+## Eine verderbte Rune ist ein Einzelstück und lässt sich nicht verschmelzen (PRD
+## Barriere/Schwarzglut/Verderben 6.1).
+const RUNE_MERGE_CORRUPTED: String = "RUNE_MERGE_CORRUPTED"
+# Rune verderben (PRD Barriere/Schwarzglut/Verderben 6.1): schon verderbt, keine
+# Unterstützungs-Rune, keine Schwarzglut, kein freies Feld für das Einzelstück.
+const RUNE_ALREADY_CORRUPTED: String = "RUNE_ALREADY_CORRUPTED"
+const RUNE_CORRUPT_NOT_SUPPORT: String = "RUNE_CORRUPT_NOT_SUPPORT"
+const RUNE_CORRUPT_NO_CURRENCY: String = "RUNE_CORRUPT_NO_CURRENCY"
+const RUNE_CORRUPT_NO_SPACE: String = "RUNE_CORRUPT_NO_SPACE"
+# Rune zerlegen (PRD Barriere/Schwarzglut/Verderben 5.1): keine Unterstützungs-Rune im Besitz,
+# Stufe zu niedrig, kein Platz für die Schwarzglut.
+const RUNE_DISMANTLE_NOT_POSSIBLE: String = "RUNE_DISMANTLE_NOT_POSSIBLE"
+const RUNE_DISMANTLE_LEVEL_TOO_LOW: String = "RUNE_DISMANTLE_LEVEL_TOO_LOW"
+const RUNE_DISMANTLE_NO_SPACE: String = "RUNE_DISMANTLE_NO_SPACE"
 ## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
 const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.
 const SAVE_INVALID_STAFF_RUNES: String = "SAVE_INVALID_STAFF_RUNES"
+## Die verderbten Runen im Spielstand haben nicht die erwartete Form (PRD
+## Barriere/Schwarzglut/Verderben 6.6).
+const SAVE_INVALID_CORRUPTED_RUNES: String = "SAVE_INVALID_CORRUPTED_RUNES"
+## Eine verderbte Rune im Lager oder in einem Runenplatz passt nicht zu ihren Daten (keine, andere
+## Rune oder Stufe, an zwei Stellen, Instanz-ID nie vergeben).
+const SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE: String = "SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE"
+## Eine verderbte Rune im Spielstand hat einen unbekannten Zusatzbonus oder ein Element, das nicht
+## zu ihrem Bonus passt.
+const SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS: String = "SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS"
 const TRANSFER_SAME_CONTAINER: String = "TRANSFER_SAME_CONTAINER"
 const STACK_MERGE_INVALID: String = "STACK_MERGE_INVALID"
 const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"
@@ -207,6 +244,9 @@ const SHOP_UNKNOWN_OFFER: String = "SHOP_UNKNOWN_OFFER"
 const SHOP_LIMIT_REACHED: String = "SHOP_LIMIT_REACHED"
 const SHOP_NOT_ENOUGH_GOLD: String = "SHOP_NOT_ENOUGH_GOLD"
 const SHOP_NO_SPACE: String = "SHOP_NO_SPACE"
+## Die Fertigkeits-Rune gibt es im Shop erst nach dem ersten Sieg über ihren Boss (PRD
+## Kettenblitz/Pulsschlag 5.3).
+const SHOP_OFFER_LOCKED: String = "SHOP_OFFER_LOCKED"
 
 # Taschen und Lager vergrößern (neu, PRD Gold 3.4): kein ausbaubarer Container, letzte Stufe.
 const SPACE_UPGRADE_UNKNOWN: String = "SPACE_UPGRADE_UNKNOWN"
@@ -244,3 +284,29 @@ const PASSIVE_REFUND_DISCONNECTS: String = "PASSIVE_REFUND_DISCONNECTS"
 const PASSIVE_SOCKET_NOT_ALLOCATED: String = "PASSIVE_SOCKET_NOT_ALLOCATED"
 ## In eine Fassung des Passivbaums passt nur ein 1×1-Relikt.
 const RELIC_TOO_LARGE_FOR_TREE_SOCKET: String = "RELIC_TOO_LARGE_FOR_TREE_SOCKET"
+
+# Berufungen (PRD Berufungen und Passivbaum 4.1): noch gesperrt, unbekannte Berufung oder Knoten,
+# keine gewählt, schon gewählt (oder dieselbe beim Wechsel), Knoten schon vergeben, Vorgänger nicht
+# vergeben, nur eine Kernregel, kein Punkt frei, Knoten nicht vergeben, Zurücknehmen trennt den
+# Baum, zu wenig Schwarzglut für den Wechsel.
+const VOCATION_LOCKED: String = "VOCATION_LOCKED"
+const VOCATION_UNKNOWN: String = "VOCATION_UNKNOWN"
+const VOCATION_NOT_CHOSEN: String = "VOCATION_NOT_CHOSEN"
+const VOCATION_ALREADY_CHOSEN: String = "VOCATION_ALREADY_CHOSEN"
+const VOCATION_NODE_ALREADY_ALLOCATED: String = "VOCATION_NODE_ALREADY_ALLOCATED"
+const VOCATION_NODE_NOT_REACHABLE: String = "VOCATION_NODE_NOT_REACHABLE"
+const VOCATION_CORE_EXCLUSIVE: String = "VOCATION_CORE_EXCLUSIVE"
+const VOCATION_NO_POINTS: String = "VOCATION_NO_POINTS"
+const VOCATION_NODE_NOT_ALLOCATED: String = "VOCATION_NODE_NOT_ALLOCATED"
+const VOCATION_REFUND_DISCONNECTS: String = "VOCATION_REFUND_DISCONNECTS"
+const VOCATION_CHANGE_NO_CURRENCY: String = "VOCATION_CHANGE_NO_CURRENCY"
+## Dev-Werkzeug: Alle vergebbaren Berufungspunkte sind schon verdient (oder alle Boss-Stufen
+## geschafft).
+const VOCATION_DEBUG_NO_POINT_LEFT: String = "VOCATION_DEBUG_NO_POINT_LEFT"
+
+# Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4): unbekanntes Thema, unbekannte
+# Meisterschaft im Thema, kein großer Knoten des Themas vergeben, genau diese schon gewählt.
+const PASSIVE_SPECIALIZATION_UNKNOWN_THEME: String = "PASSIVE_SPECIALIZATION_UNKNOWN_THEME"
+const PASSIVE_SPECIALIZATION_UNKNOWN_OPTION: String = "PASSIVE_SPECIALIZATION_UNKNOWN_OPTION"
+const PASSIVE_SPECIALIZATION_LOCKED: String = "PASSIVE_SPECIALIZATION_LOCKED"
+const PASSIVE_SPECIALIZATION_ALREADY_CHOSEN: String = "PASSIVE_SPECIALIZATION_ALREADY_CHOSEN"

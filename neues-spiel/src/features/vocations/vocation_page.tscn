@@ -1,0 +1,255 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/vocations/vocation_page.gd" id="1_page"]
+[ext_resource type="Resource" path="res://src/config/meta/vocations/vocation_ui_config.tres" id="2_ui"]
+[ext_resource type="Script" path="res://src/features/vocations/vocation_tree_view.gd" id="3_tree"]
+[ext_resource type="PackedScene" path="res://src/ui/ui_modal.tscn" id="4_modal"]
+[ext_resource type="Resource" path="res://src/config/small_modal_ui_config.tres" id="5_small"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
+
+[node name="VocationPage" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"WideGapVBox"
+script = ExtResource("1_page")
+ui_config = ExtResource("2_ui")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="LeftZone" type="HBoxContainer" parent="Header"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"WideGapHBox"
+
+[node name="VocationBackButton" type="Button" parent="Header/LeftZone"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="TitleBox" type="VBoxContainer" parent="Header/LeftZone"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TightVBox"
+
+[node name="VocationTitleLabel" type="Label" parent="Header/LeftZone/TitleBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelTitleLabel"
+
+[node name="VocationAccentLine" type="ColorRect" parent="Header/LeftZone/TitleBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SpacerLeft" type="Control" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VocationCenterZone" type="PanelContainer" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TooltipPanel"
+
+[node name="CenterBox" type="VBoxContainer" parent="Header/VocationCenterZone"]
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+
+[node name="VocationPointsLabel" type="Label" parent="Header/VocationCenterZone/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeadlineAccentLabel"
+horizontal_alignment = 1
+
+[node name="VocationEarnedLabel" type="Label" parent="Header/VocationCenterZone/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+
+[node name="VocationNextPointLabel" type="Label" parent="Header/VocationCenterZone/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="SpacerRight" type="Control" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RightZone" type="HBoxContainer" parent="Header"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"WideGapHBox"
+
+[node name="EncyclopediaButton" parent="Header/RightZone" instance=ExtResource("90_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+page = 37
+
+[node name="VocationDebugBox" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VocationDevToggle" type="Button" parent="VocationDebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+toggle_mode = true
+
+[node name="VocationDevRow" type="HBoxContainer" parent="VocationDebugBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VocationMessageLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VocationNotLoadedLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="VocationLockedBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="VocationLockedTitleLabel" type="Label" parent="VocationLockedBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+horizontal_alignment = 1
+
+[node name="VocationLockedLabel" type="Label" parent="VocationLockedBox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VocationChoiceBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"WideGapVBox"
+alignment = 1
+
+[node name="VocationChoiceScroll" type="ScrollContainer" parent="VocationChoiceBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VocationChoiceMargin" type="MarginContainer" parent="VocationChoiceBox/VocationChoiceScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"ScreenMargin"
+
+[node name="VocationChoiceCenter" type="VBoxContainer" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"WideGapVBox"
+alignment = 1
+
+[node name="VocationChoiceTitleLabel" type="Label" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin/VocationChoiceCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DetailTitleLabel"
+horizontal_alignment = 1
+
+[node name="VocationChoiceSubtitleLabel" type="Label" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin/VocationChoiceCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VocationCardRow" type="HBoxContainer" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin/VocationChoiceCenter"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+alignment = 1
+
+[node name="VocationTreeView" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(640, 440)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("3_tree")
+ui_config = ExtResource("2_ui")
+
+[node name="VocationFooter" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="VocationHintLabel" type="Label" parent="VocationFooter"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="VocationCancelButton" type="Button" parent="VocationFooter"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="VocationMainButton" type="Button" parent="VocationFooter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="ConfirmLayer" type="Control" parent="."]
+top_level = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VocationConfirmModal" parent="ConfirmLayer" instance=ExtResource("4_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+ui_config = ExtResource("5_small")
+
+[node name="VocationConfirmLabel" type="Label" parent="ConfirmLayer/VocationConfirmModal"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="ConfirmLayer/VocationConfirmModal"]
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+alignment = 2
+
+[node name="VocationConfirmCancelButton" type="Button" parent="ConfirmLayer/VocationConfirmModal/ConfirmButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="VocationConfirmButton" type="Button" parent="ConfirmLayer/VocationConfirmModal/ConfirmButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"

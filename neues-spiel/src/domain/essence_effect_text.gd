@@ -10,10 +10,11 @@ static func build_lines(essence: EssenceDef, config: EssenceConfig) -> Array[Str
 	if essence == null:
 		return lines
 	if essence.refine_chance > 0.0:
-		var refine_format := (
-			config.effect_refine_sure_format
-			if essence.refine_chance >= 1.0
-			else config.effect_refine_format
+		var is_sure := essence.refine_chance >= 1.0
+		var refine_format := CountText.pick(
+			essence.refine_stat_count,
+			config.effect_refine_sure_one_format if is_sure else config.effect_refine_one_format,
+			config.effect_refine_sure_format if is_sure else config.effect_refine_format
 		)
 		(
 			lines

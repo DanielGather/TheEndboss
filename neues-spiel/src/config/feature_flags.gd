@@ -24,6 +24,8 @@ enum Feature {
 	SHOP,
 	## Enzyklopädie (Wunsch von Daniel vom 24.11.2026; am Ende, siehe oben).
 	ENCYCLOPEDIA,
+	## Berufungen (PRD Berufungen und Passivbaum 4.5; am Ende, siehe oben).
+	VOCATIONS,
 }
 
 @export_group("Features")
@@ -49,6 +51,8 @@ enum Feature {
 @export var shop: bool = true
 ## Enzyklopädie: das Nachschlagewerk mit allen Regeln.
 @export var encyclopedia: bool = true
+## Berufung: die eine große Wahl über dem Passivbaum (gesperrt bis zum ersten Deathknight-Sieg).
+@export var vocations: bool = true
 
 @export_group("Inventar 2.0")
 ## Phase A (PRD Inventar, Taschen, Stationen): Schriftzug, Farbe und Zusatzzeilen im Infokasten
@@ -86,6 +90,8 @@ func is_enabled(feature: Feature) -> bool:
 			enabled = shop
 		Feature.ENCYCLOPEDIA:
 			enabled = encyclopedia
+		Feature.VOCATIONS:
+			enabled = vocations
 		_:
 			assert(false, "Unbekanntes Feature: %d" % feature)
 	return enabled

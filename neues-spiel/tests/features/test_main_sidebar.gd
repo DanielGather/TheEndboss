@@ -103,7 +103,10 @@ func test_every_navigation_button_shows_the_symbol_of_its_entry() -> void:
 
 	for entry in _enabled_entries():
 		var button := _button_with_text(main, entry.label)
-		assert_eq(button.icon, entry.icon, entry.label)
+		# Ein gesperrter Eintrag (Berufung vor dem ersten Deathknight-Sieg) zeigt das Schloss.
+		var is_locked := FeatureLock.get_reason(entry.feature) != ""
+		var expected_icon := main.navigation_ui_config.locked_icon if is_locked else entry.icon
+		assert_eq(button.icon, expected_icon, entry.label)
 		assert_eq(button.theme_type_variation, &"SideNavButton", entry.label)
 
 

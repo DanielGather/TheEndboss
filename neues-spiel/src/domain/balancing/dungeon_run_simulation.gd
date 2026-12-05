@@ -219,7 +219,7 @@ func _revive_with_phoenix_ash() -> bool:
 	return true
 
 
-## Der Feuerball wie `DungeonWorld._fire_fireball`: der nächste Gegner in Reichweite, Blick zu ihm,
+## Der Feuerball wie `DungeonSpellcaster.cast`: der nächste Gegner in Reichweite, Blick zu ihm,
 ## Abschuss an der Stabspitze gerade auf ihn.
 func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 	var stats := _shots.adapt(_compute_fireball_stats(), _vitals.hp / _vitals.max_hp)
@@ -238,7 +238,7 @@ func _fire_fireball(delta_ms: float, targets: Array[TargetCandidate]) -> void:
 
 
 ## Die Werte des Feuerballs: Charakterwerte, Talente und Schlüsselknoten der Figur, dann die
-## Upgrades des Laufs (wie `DungeonWorld._compute_fireball_stats`).
+## Upgrades des Laufs (wie `DungeonSpellcaster.compute_stats`).
 func _compute_fireball_stats() -> EffectiveAbilityStats:
 	return AbilityStats.compute(
 		_content.dungeon.abilities.fireball,
@@ -275,7 +275,7 @@ func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
 			_run_bonuses.spark_pierce,
 			params,
 			targets,
-			FireballCombatStats.create(
+			SpellCombatStats.create(
 				fireball.damage_per_hit * params.damage_ratio,
 				fireball.crit_chance,
 				fireball.crit_damage,
@@ -290,9 +290,7 @@ func _advance_sparks(delta_ms: float, collected_orbs: int) -> void:
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
-	var lifesteal_heal := _hit_applier.apply(
-		hits, _position, _character_stats.lifesteal, _unlocked, _run
-	)
+	var lifesteal_heal := _hit_applier.apply(hits, _position, _character_stats, _unlocked, _run)
 	_hit_applier.heal_by_lifesteal(lifesteal_heal, _vitals, _position)
 
 
@@ -346,9 +344,10 @@ func _refresh_stats() -> void:
 	)
 	_character_stats = _character_stats.with_run_bonuses(_run_bonuses)
 	if _vitals == null:
-		_vitals = PlayerVitals.create(final_stats.max_hp.total)
-	else:
-		_vitals.set_max_hp(final_stats.max_hp.total)
+		_vitals = PlayerVitals.create(
+			final_stats.max_hp.total, _assumptions.player_combat_config.barrier
+		)
+	_vitals.set_maximums(final_stats.max_hp.total, final_stats.barrier.total)
 
 
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten; davor, was der Passivbaum ihr

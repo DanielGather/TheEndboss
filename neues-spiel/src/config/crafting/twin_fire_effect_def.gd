@@ -20,6 +20,11 @@ extends ArtworkEffectDef
 @export var lifesteal_coefficient: float = 0.3
 
 
+## Hängt am Geschoss: wirkt nur mit dem Feuerball (PRD Kettenblitz/Pulsschlag 4.4).
+func needs_projectile() -> bool:
+	return true
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {
 		"every_nth_shot": str(every_nth_shot),

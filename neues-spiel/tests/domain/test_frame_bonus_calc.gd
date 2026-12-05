@@ -252,3 +252,26 @@ func test_an_item_partly_in_the_area_does_not_fill_it() -> void:
 
 	assert_eq(result.frame_statuses["frame"].filled_count, 8)
 	assert_false(result.frame_statuses["frame"].is_complete)
+
+
+# PRD Elemente und Zustände 8 (Etappe 5): Weite gibt je belegtem Bonusfeld Wirkungsbereich direkt,
+# mit voller Fläche mal (1 + complete_bonus); die Items darin bekommen keinen Prozent-Bonus.
+func test_weite_gives_area_of_effect_per_filled_cell_and_more_when_full() -> void:
+	var per_cell := _types.get_type("weite").flat_bonus_per_cell
+	var half: Array[GridItemEntry] = [
+		_entry("frame", FRAME_ID, 0, 0), _entry("chest", "chest2x2", 1, 1)
+	]
+
+	var half_result := _compute(half, "weite")
+	var full_result := _compute(_filling_one(), "weite")
+
+	var area := Stats.StatKey.AREA_OF_EFFECT
+	assert_almost_eq(half_result.flat_bonus.get_value(area), 4.0 * per_cell, 0.00001)
+	assert_almost_eq(
+		full_result.flat_bonus.get_value(area),
+		9.0 * per_cell * (1.0 + _types.complete_bonus),
+		0.00001
+	)
+	assert_eq(_bonus(full_result, "chest", area), 0.0, "kein Bonus auf das Item")
+	assert_eq(_bonus(full_result, "chest", CRIT), 0.0)
+	assert_eq(full_result.frame_of_item.get("chest", ""), "frame", "liegt trotzdem im Rahmen")

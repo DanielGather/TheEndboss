@@ -75,6 +75,11 @@ func is_motion_reduced() -> bool:
 	return _settings.reduce_motion
 
 
+## Sind Lichtblitze und Lichter im Kampf gedämpft („Blitzen verringern“)?
+func is_flashing_reduced() -> bool:
+	return _settings.reduce_flashing
+
+
 ## Schreibt die UI-Größe über das `SettingsRepository`. Fehlschlag: SETTINGS_WRITE_FAILED (sie gilt
 ## trotzdem bis zum Beenden). Ohne Repository gibt es nichts zu schreiben.
 func save_settings() -> Outcome:

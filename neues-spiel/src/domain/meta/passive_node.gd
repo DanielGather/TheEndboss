@@ -34,6 +34,8 @@ var stats: StatBlock
 var percent_stats: StatBlock = StatBlock.new()
 ## Effekte für Fähigkeiten; jede Fähigkeit nimmt nur, was zu ihren Tags passt.
 var effects: Array[AbilityUpgradeEffect] = []
+## Regeln der Figur außerhalb von Fähigkeiten (leer = keine).
+var rules: Array[PassiveRuleDef] = []
 ## Nur für die Spielerstärke: geschätzter Faktor auf den Schaden pro Sekunde für Features, die die
 ## Rechnung der Werte nicht kennt (nur Schlüsselknoten; 1 = nichts).
 var power_dps_factor: float = 1.0
@@ -46,6 +48,8 @@ var cluster_id: StringName
 var zone: PassiveZone.Zone = PassiveZone.Zone.DESTRUCTION
 ## Farbe des Kerns (große und Schlüsselknoten).
 var color: Color = Color.WHITE
+## Das gezeichnete Zeichen eines Schlüsselknotens (sonst `NONE`).
+var glyph: PassiveKeystoneDef.Glyph = PassiveKeystoneDef.Glyph.NONE
 ## Die IDs der verbundenen Knoten.
 var neighbor_ids: PackedStringArray = PackedStringArray()
 
@@ -62,14 +66,15 @@ static func create(
 	return node
 
 
-## Übernimmt Werte, Effekte, Schätzfaktoren und Beschreibung aus der Config. Ohne eigenen Namen
-## heißt der Knoten nach dem ersten Wert, den der Bonus gibt.
+## Übernimmt Werte, Effekte, Regeln, Schätzfaktoren und Beschreibung aus der Config. Ohne eigenen
+## Namen heißt der Knoten nach dem ersten Wert, den der Bonus gibt.
 func apply_bonus(bonus: PassiveNodeBonus) -> void:
 	if bonus == null:
 		return
 	stats = bonus.get_stats()
 	percent_stats = bonus.get_percent_stats()
 	effects = bonus.effects
+	rules = bonus.rules
 	power_dps_factor = bonus.power_dps_factor
 	power_ehp_factor = bonus.power_ehp_factor
 	if not bonus.description.is_empty():

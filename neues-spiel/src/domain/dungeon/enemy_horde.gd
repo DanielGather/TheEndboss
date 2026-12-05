@@ -14,6 +14,11 @@ var hit_filter: PlayerHitFilter = null
 ## Der Spielbereich (PRD_Dungeon2_Friedhof 3.1). Leer = die feste Arena aus `world_size` (beim
 ## ersten Schritt angelegt); die Welt setzt auf der unendlichen Karte einen mitlaufenden.
 var play_area: PlayArea = null
+## Scherbenregen des Frostwebers (`DungeonRuleEffects.attach_player`): Taut ein Gegner auf, treffen
+## seine Scherben die anderen (als Treffer in `HordeStep.burn_hits`). `null` = ohne.
+var shatter_rain: ShatterRainRule = null
+## Faktor auf den Schaden unterkühlter Gegner an der Figur (Frostweber; 1 = unverändert).
+var chilled_damage_factor: float = 1.0
 
 var _enemies: Array[DungeonEnemy] = []
 var _arrows: Array[EnemyArrow] = []
@@ -67,16 +72,21 @@ func count_alive_of(enemy_id: String) -> int:
 
 
 ## Die Gegner, die noch Ziel sein können (nicht die, die gerade sterben); die ID ist die Nummer als
-## Text, der Radius der der Hitbox.
+## Text, der Radius der der Hitbox, dazu ob er geschockt ist.
 func get_targets() -> Array[TargetCandidate]:
 	var targets: Array[TargetCandidate] = []
 	for enemy in _enemies:
 		var goblin := enemy as TreasureGoblinDungeonEnemy
 		if enemy.is_dying() or (goblin != null and not goblin.is_targetable()):
 			continue
-		targets.append(
-			TargetCandidate.create(str(enemy.id), enemy.position, enemy.get_hitbox_radius())
+		var candidate := TargetCandidate.create(
+			str(enemy.id),
+			enemy.position,
+			enemy.get_hitbox_radius(),
+			enemy.conditions.shock.is_shocked()
 		)
+		candidate.is_frozen = enemy.conditions.chill.is_frozen()
+		targets.append(candidate)
 	return targets
 
 
@@ -141,6 +151,8 @@ func update(
 		var burn_damage := enemy.advance_conditions(delta_ms)
 		if burn_damage > 0.0:
 			burn_hits.append(_create_burn_hit(enemy, burn_damage))
+		if enemy.conditions.chill.take_thaw() and shatter_rain != null:
+			burn_hits.append_array(ShatterRain.hits_around(enemy, get_targets(), shatter_rain))
 	for enemy in _enemies:
 		enemy.move(
 			delta_ms,
@@ -163,8 +175,13 @@ func update(
 	var debuffs: Array[HealingReductionDef] = []
 	var melee_attacker_ids: Array[String] = []
 	for enemy in _enemies:
+		# Eingefroren greift er nicht an; ein laufender Angriff pausiert.
+		if enemy.conditions.chill.is_frozen():
+			continue
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
 		var damage_factor := enemy.marks.get_damage_factor(enemy.is_scorched())
+		if enemy.conditions.chill.is_chilled():
+			damage_factor *= chilled_damage_factor
 		var attack_damage := PlayerHitFilter.apply(
 			hit_filter, attack_result.mechanic, attack_result.damage * damage_factor
 		)
@@ -210,12 +227,14 @@ func _recycle_stragglers(area: PlayArea, config: DungeonConfig, rng: RandomNumbe
 		enemy.position = area.get_origin() + local
 
 
-## Ein Takt des Brandes als Treffer der Fähigkeit, die ihn entzündet hat.
+## Ein Takt des Brandes (Feuer) als Treffer der Fähigkeit, die ihn entzündet hat.
 func _create_burn_hit(enemy: DungeonEnemy, damage: float) -> AbilityHit:
 	var hit := AbilityHit.create(str(enemy.id), damage)
 	hit.is_burn = true
-	hit.lifesteal_coefficient = enemy.burn.lifesteal_coefficient
-	hit.source_ability_id = enemy.burn.source_ability_id
+	hit.has_element_factor = true
+	hit.element = Element.Kind.FIRE
+	hit.lifesteal_coefficient = enemy.conditions.burn.lifesteal_coefficient
+	hit.source_ability_id = enemy.conditions.burn.source_ability_id
 	return hit
 
 
@@ -259,7 +278,10 @@ func _reap_dead() -> Array[EnemyDeath]:
 				enemy.position, enemy.get_def(), enemy.has_entered_world
 			)
 		var death := EnemyDeath.create(enemy.position, enemy.get_def(), splits, enemy.elite != null)
+		death.enemy_id = str(enemy.id)
 		death.source_ability_id = enemy.killed_by_ability_id
+		death.was_shocked = enemy.conditions.shock.is_shocked() or enemy.killed_by_lightning
+		death.last_hit_damage = enemy.last_hit_damage
 		deaths.append(death)
 		var max_corpses := enemy.get_def().get_sprite().max_corpses
 		while not _corpses.is_empty() and _corpses.size() >= max_corpses:
@@ -271,19 +293,28 @@ func _reap_dead() -> Array[EnemyDeath]:
 	return deaths
 
 
-## Lauffeuer: Der Brand jedes Gestorbenen springt auf seine nächsten Nachbarn.
+## Lauffeuer: Der Brand jedes Gestorbenen springt auf seine nächsten Nachbarn. Sein Schaden je
+## Takt enthält die Feuer-Resistenz des Toten; am Nachbarn gilt dessen eigene.
 func _spread_burns(dying: Array[DungeonEnemy]) -> void:
 	for dead in dying:
-		if not dead.burn.is_burning() or dead.burn.spread_count <= 0:
+		var burn := dead.conditions.burn
+		if not burn.is_burning() or burn.spread_count <= 0:
 			continue
 		var near: Array[DungeonEnemy] = []
 		for enemy in _enemies:
 			var distance := enemy.position.distance_to(dead.position)
-			if distance - enemy.get_hitbox_radius() <= dead.burn.spread_radius_px:
+			if distance - enemy.get_hitbox_radius() <= burn.spread_radius_px:
 				near.append(enemy)
 		near.sort_custom(_is_nearer.bind(dead.position))
-		for enemy: DungeonEnemy in near.slice(0, dead.burn.spread_count):
-			enemy.burn.catch_from(dead.burn)
+		for enemy: DungeonEnemy in near.slice(0, burn.spread_count):
+			enemy.conditions.burn.catch_from(
+				burn, _get_fire_factor(enemy) / _get_fire_factor(dead), dead.position
+			)
+
+
+## Der Elementfaktor eines Feuer-Treffers an diesem Gegner (Schwäche oder Resistenz).
+func _get_fire_factor(enemy: DungeonEnemy) -> float:
+	return ElementResistances.get_factor_of(enemy.get_def().resistances, Element.Kind.FIRE)
 
 
 func _is_nearer(first: DungeonEnemy, second: DungeonEnemy, center: Vector2) -> bool:

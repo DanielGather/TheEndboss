@@ -64,6 +64,10 @@ extends Resource
 ## Texte, Maße und Farben der Info-Box.
 @export var info_ui: DungeonInfoUiConfig
 
+@export_group("Zustände")
+## Brand und die übrigen Zustände der Elemente (PRD Elemente und Zustände 6).
+@export var status_effects: StatusEffectConfig
+
 @export_group("Ausrüstung und Heilung")
 ## Wie stark Ausrüstungsboni im Dungeon zählen.
 @export var stat_weights: DungeonStatWeights
@@ -253,6 +257,10 @@ func validate() -> Array[String]:
 		problems.append("stat_weights fehlt.")
 	else:
 		_append_prefixed(problems, "stat_weights", stat_weights.validate())
+	if status_effects == null:
+		problems.append("status_effects fehlt.")
+	else:
+		_append_prefixed(problems, "status_effects", status_effects.validate())
 	if lifesteal_rules == null:
 		problems.append("lifesteal_rules fehlt.")
 	else:

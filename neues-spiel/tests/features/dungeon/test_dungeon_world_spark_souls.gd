@@ -56,7 +56,7 @@ func test_the_spark_damage_is_a_share_of_the_fireball_damage() -> void:
 	var world := build_world()
 	_choose(world, "spark_souls")
 	var params := world._run_bonuses.spark_souls_params
-	var fireball := world._compute_fireball_stats()
+	var fireball := world._compute_spell_stats()
 	var enemy := spawn_enemy(world, "skeleton_melee", Vector2.ZERO)
 	enemy.hp = 1000000.0
 	enemy.position = world.get_player().position + Vector2(150.0, 0.0)

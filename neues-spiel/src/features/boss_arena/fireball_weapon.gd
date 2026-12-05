@@ -68,6 +68,10 @@ var _sprite_frames: SpriteFrames = null
 var _projectiles: Array[FireballProjectile] = []
 var _impacts: Array[FireballImpact] = []
 var _is_debug_visible: bool = false
+## Das Aussehen je Element (Wechsel-Rune, PRD Elemente und Zustände 6.5).
+var _looks: ElementFireballLooks = null
+## Die steckenden Geschosse der Rune Zeitzünder (PRD Zauber, Auslöser, Runenwörter 4.10).
+var _charge_marks: DelayedChargeMarks = null
 
 
 func _ready() -> void:
@@ -75,11 +79,15 @@ func _ready() -> void:
 	_volley = BossFireballVolley.create(fireball_config)
 	effects = FireballEffects.create(GameState.get_active_artwork_effects())
 	boost = BossFireballBoost.from_effects(
-		GameState.get_boss_ability_effects(), GameState.get_upgrade_limits()
+		GameState.get_boss_ability_effects(),
+		GameState.get_upgrade_limits(),
+		GameState.get_final_stats().area_of_effect.total
 	)
 	blink_crits = BlinkCritShots.create(boost.crit_shots_after_blink)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
+	_charge_marks = DelayedChargeMarks.create(sprite_config.course_look)
+	add_child(_charge_marks)
 
 
 ## Darf jetzt geworfen werden?
@@ -98,21 +106,39 @@ func get_cooldown() -> AbilityCooldown:
 	return _volley.get_cooldown()
 
 
+## Die volle Abklingzeit eines Schusses mit dieser Verringerung, mit den Schlüsselknoten (ohne den
+## Rhythmus einer Salve).
+func get_cooldown_duration_ms(cooldown_reduction: float) -> float:
+	return _volley.get_cooldown_duration_ms(cooldown_reduction)
+
+
+## Die Salve hinter der Waffe (der `FireballArenaSpell` liest sie).
+func get_volley() -> BossFireballVolley:
+	return _volley
+
+
+## Ab jetzt wirft die Waffe die Geschosse dieser Salve (die Frostlanze, PRD Zauber, Auslöser,
+## Runenwörter 4.1); Aussehen, Treffer und Fehlschüsse bleiben die der Waffe.
+func use_volley(volley: BossFireballVolley) -> void:
+	_volley = volley
+
+
 ## Erzeugt einen Feuerball an `origin` (Stabspitze) mit fester Flugrichtung `direction_rad`
 ## (Bogenmaß, `Aim.launch_angle_rad`). Der Schaden wird jetzt aus den Charakterwerten gewürfelt. Ist
 ## der Schuss ein Glutkern, ist der Feuerball größer und explodiert; ein Zwillings-Schuss schickt
 ## nach der Verzögerung einen zweiten Feuerball mit eigenem Wurf hinterher. Die Schlüsselknoten des
 ## Passivbaums (`boost`) gelten für jeden Feuerball; ihre zusätzlichen Feuerbälle fliegen im Fächer
 ## mit eigenem Wurf und ihrem Anteil am Schaden (ohne Zwillingsfeuer und Glutkern).
-func launch(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
-	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
+func launch(origin: Vector2, direction_rad: float, stats: SpellCombatStats) -> void:
+	var is_lance := _volley.boost != null and _volley.boost.is_lance
+	AudioService.play(SoundEvent.Id.FROST_LANCE_CAST if is_lance else SoundEvent.Id.FIREBALL_CAST)
 	for flight in _volley.launch(origin, direction_rad, stats, rng):
 		_add_projectile(flight)
 
 
 ## Ein Feuerball des Spiegelbilds (PRD Schmiede-Kunstwerke 3, Runde 3): fliegt und trifft wie jeder
 ## andere, zählt aber nicht als eigener Schuss (kein Zwillingsfeuer, kein Glutkern, kein Ton).
-func launch_echo(origin: Vector2, direction_rad: float, stats: FireballCombatStats) -> void:
+func launch_echo(origin: Vector2, direction_rad: float, stats: SpellCombatStats) -> void:
 	_add_projectile(_volley.launch_echo(origin, direction_rad, stats, rng))
 
 
@@ -130,6 +156,8 @@ func advance_in(delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget])
 	for flight in step.released_flights:
 		_add_projectile(flight)
 	_sync_projectiles()
+	if _charge_marks != null:
+		_charge_marks.show_charges(_volley.get_charges())
 	for event in step.events:
 		_show_event(event)
 
@@ -153,6 +181,14 @@ func set_debug_visible(should_show: bool) -> void:
 
 func is_debug_visible() -> bool:
 	return _is_debug_visible
+
+
+## Das Element, in dem dieser Feuerball aussieht: das der Wechsel-Rune (`boost`); der zweite
+## Feuerball des Zwillingsfeuers ist ein Kunstwerk und bleibt Feuer wie seine Treffer.
+func get_element_of(flight: FireballFlight) -> Element.Kind:
+	if flight.is_twin or boost == null:
+		return Element.Kind.FIRE
+	return boost.element
 
 
 ## Bewegt die Geschosse mit ihren Feuerbällen und räumt die ab, deren Feuerball nicht mehr fliegt.
@@ -185,7 +221,15 @@ func _show_event(event: BossFireballVolleyStep.Event) -> void:
 
 func _add_projectile(flight: FireballFlight) -> void:
 	var projectile := projectile_scene.instantiate() as FireballProjectile
-	projectile.setup(flight, _sprite_frames, sprite_config, fireball_config.hit_radius)
+	var element := get_element_of(flight)
+	projectile.setup(
+		flight,
+		_sprite_frames,
+		_get_looks().sprite_config_for(element),
+		fireball_config.hit_radius,
+		_get_looks().look_for(element),
+		_get_looks().is_simple_at(_projectiles.size())
+	)
 	projectile.set_debug_visible(_is_debug_visible)
 	add_child(projectile)
 	_projectiles.append(projectile)
@@ -198,7 +242,14 @@ func _spawn_impact(impact_position: Vector2) -> void:
 		oldest.queue_free()
 
 	var impact := impact_scene.instantiate() as FireballImpact
-	impact.setup(_sprite_frames, sprite_config)
+	var element := boost.element if boost != null else Element.Kind.FIRE
+	var looks := _get_looks()
+	impact.setup(
+		_sprite_frames,
+		looks.sprite_config_for(element),
+		looks.look_for(element),
+		looks.get_flash_factor_now()
+	)
 	impact.position = impact_position
 	impact.finished.connect(_on_impact_finished)
 	add_child(impact)
@@ -207,3 +258,10 @@ func _spawn_impact(impact_position: Vector2) -> void:
 
 func _on_impact_finished(impact: FireballImpact) -> void:
 	_impacts.erase(impact)
+
+
+## Das Aussehen je Element, neu, wenn ein Test die Config getauscht hat.
+func _get_looks() -> ElementFireballLooks:
+	if _looks == null or _looks.get_sprite_config() != sprite_config:
+		_looks = ElementFireballLooks.from_game_state(sprite_config)
+	return _looks

@@ -16,6 +16,10 @@ static func play_number(kind: DamageNumberKind.Kind) -> void:
 	match kind:
 		DamageNumberKind.Kind.DUNGEON_NORMAL, DamageNumberKind.Kind.DUNGEON_CRIT:
 			AudioService.play(SoundEvent.Id.ENEMY_HIT)
+		DamageNumberKind.Kind.DUNGEON_WEAK, DamageNumberKind.Kind.DUNGEON_WEAK_CRIT:
+			AudioService.play(SoundEvent.Id.ENEMY_HIT)
+		DamageNumberKind.Kind.DUNGEON_RESISTED, DamageNumberKind.Kind.DUNGEON_RESISTED_CRIT:
+			AudioService.play(SoundEvent.Id.ENEMY_HIT)
 		DamageNumberKind.Kind.PLAYER_HIT:
 			AudioService.play(SoundEvent.Id.PLAYER_HURT)
 		_:

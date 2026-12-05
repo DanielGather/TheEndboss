@@ -40,7 +40,13 @@ extends Resource
 	"Meteorschauer",
 	"Feuersturm",
 	"Glutbeben",
-	"Weltenbrand"
+	"Weltenbrand",
+	"Kettenblitz",
+	"Pulsschlag",
+	"Frostlanze",
+	"Glutstrahl",
+	"Glutgeister",
+	"Runenmine",
 ]
 ## Zeile der Sockel im Infokasten eines Items; Platzhalter `{sockets}`.
 @export var socket_line_format: String = "Sockel: {sockets}"
@@ -65,7 +71,9 @@ extends Resource
 ## Ohne geprägte Relikte im aktiven Raster.
 @export var no_active_relics_text: String = "keine (beim Juwelier prägen)"
 ## Warnung, wenn Vorbestimmungen keinen Fähigkeitsplatz mehr finden; Platzhalter `{count}`.
-@export var start_upgrades_dropped_format: String = "{count} Vorbestimmung(en) ohne freien Platz"
+@export var start_upgrades_dropped_format: String = "{count} Vorbestimmungen ohne freien Platz"
+## Dieselbe Warnung für genau eine; Platzhalter `{count}`.
+@export var start_upgrades_dropped_one_format: String = "{count} Vorbestimmung ohne freien Platz"
 ## Warnung vor dem Lauf je verfluchtem Relikt; Platzhalter `{drawback}`.
 @export var cursed_warning_format: String = "Verflucht: {drawback}"
 ## Kantenlänge der Steine in der Vorbereitung.
@@ -103,7 +111,9 @@ extends Resource
 
 @export_group("Wartende Funde")
 ## Zeile im Inventar, wenn gefundene Relikte keinen Platz im Lager hatten; Platzhalter `{count}`.
-@export var pending_format: String = "{count} gefundene(s) Relikt(e) warten auf Platz im Lager"
+@export var pending_format: String = "{count} gefundene Relikte warten auf Platz im Lager"
+## Dieselbe Zeile für genau ein Relikt; Platzhalter `{count}`.
+@export var pending_one_format: String = "{count} gefundenes Relikt wartet auf Platz im Lager"
 ## Knopf daneben.
 @export var pending_button_text: String = "Ins Lager legen"
 

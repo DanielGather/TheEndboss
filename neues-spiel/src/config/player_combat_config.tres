@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://8r8376n5rx5m" path="res://src/config/health_bar_config.gd" id="1_686gb"]
 [ext_resource type="Script" uid="uid://dxdepvmp4shhk" path="res://src/config/player_combat_config.gd" id="2_2f062"]
+[ext_resource type="Resource" path="res://src/config/combat/barrier_config.tres" id="3_barrier"]
 
 [sub_resource type="Resource" id="Resource_bossfight_bar"]
 script = ExtResource("1_686gb")
@@ -19,3 +20,4 @@ script = ExtResource("1_686gb")
 script = ExtResource("2_2f062")
 health_bar = SubResource("Resource_y5uvd")
 boss_fight_health_bar = SubResource("Resource_bossfight_bar")
+barrier = ExtResource("3_barrier")

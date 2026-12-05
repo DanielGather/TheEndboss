@@ -25,6 +25,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/archivist/mirror_reflect.wav" id="a_mirror_reflect"]
 [ext_resource type="AudioStream" path="res://assets/audio/archivist/seal_hit.wav" id="a_seal_hit"]
 [ext_resource type="AudioStream" path="res://assets/audio/archivist/plate_crack.wav" id="a_plate_crack"]
+[ext_resource type="AudioStream" path="res://assets/audio/elements/freeze.wav" id="e_freeze"]
+[ext_resource type="AudioStream" path="res://assets/audio/elements/shatter.wav" id="e_shatter"]
+[ext_resource type="AudioStream" path="res://assets/audio/elements/chill.wav" id="e_chill"]
+[ext_resource type="AudioStream" path="res://assets/audio/elements/shock.wav" id="e_shock"]
+[ext_resource type="AudioStream" path="res://assets/audio/elements/burn_spread.wav" id="e_burn_spread"]
 
 [sub_resource type="Resource" id="Resource_4rtrs"]
 script = ExtResource("1_eyu5n")
@@ -420,6 +425,226 @@ streams = Array[AudioStream]([ExtResource("13_chest_drop")])
 max_voices = 1
 priority = 7
 
+[sub_resource type="Resource" id="Resource_condition_burn"]
+script = ExtResource("2_oxm7l")
+event = 62
+volume_db = -14.0
+max_voices = 1
+min_interval_ms = 250
+
+[sub_resource type="Resource" id="Resource_condition_chill"]
+script = ExtResource("2_oxm7l")
+event = 63
+streams = Array[AudioStream]([ExtResource("e_chill")])
+volume_db = -16.0
+pitch_min = 1.1
+pitch_max = 1.3
+max_voices = 1
+min_interval_ms = 300
+max_length_ms = 400
+
+[sub_resource type="Resource" id="Resource_condition_shock"]
+script = ExtResource("2_oxm7l")
+event = 64
+streams = Array[AudioStream]([ExtResource("e_shock")])
+volume_db = -16.0
+pitch_min = 1.15
+pitch_max = 1.35
+max_voices = 1
+min_interval_ms = 300
+max_length_ms = 350
+
+[sub_resource type="Resource" id="Resource_enemy_frozen"]
+script = ExtResource("2_oxm7l")
+event = 65
+streams = Array[AudioStream]([ExtResource("e_freeze")])
+volume_db = -10.0
+pitch_min = 0.95
+pitch_max = 1.1
+max_voices = 2
+min_interval_ms = 150
+max_length_ms = 900
+
+[sub_resource type="Resource" id="Resource_freeze_shatter"]
+script = ExtResource("2_oxm7l")
+event = 66
+streams = Array[AudioStream]([ExtResource("e_shatter")])
+volume_db = -8.0
+pitch_min = 0.92
+pitch_max = 1.12
+max_voices = 3
+min_interval_ms = 80
+priority = 3
+
+[sub_resource type="Resource" id="Resource_shock_strike"]
+script = ExtResource("2_oxm7l")
+event = 67
+streams = Array[AudioStream]([ExtResource("e_shock")])
+volume_db = -6.0
+pitch_min = 0.8
+pitch_max = 0.95
+max_voices = 2
+min_interval_ms = 120
+priority = 3
+
+[sub_resource type="Resource" id="Resource_burn_spread"]
+script = ExtResource("2_oxm7l")
+event = 68
+streams = Array[AudioStream]([ExtResource("e_burn_spread")])
+volume_db = -12.0
+pitch_min = 1.05
+pitch_max = 1.25
+max_voices = 2
+min_interval_ms = 150
+max_length_ms = 500
+
+[sub_resource type="Resource" id="Resource_chain_lightning_cast"]
+script = ExtResource("2_oxm7l")
+event = 69
+
+[sub_resource type="Resource" id="Resource_chain_lightning_hit"]
+script = ExtResource("2_oxm7l")
+event = 70
+streams = Array[AudioStream]([ExtResource("a_seal_hit")])
+volume_db = -12.0
+pitch_min = 1.15
+pitch_max = 1.35
+max_voices = 2
+min_interval_ms = 60
+max_length_ms = 300
+
+[sub_resource type="Resource" id="Resource_chain_lightning_crit"]
+script = ExtResource("2_oxm7l")
+event = 71
+streams = Array[AudioStream]([ExtResource("a_plate_crack")])
+volume_db = -9.0
+pitch_min = 1.2
+pitch_max = 1.4
+max_voices = 2
+min_interval_ms = 80
+max_length_ms = 450
+
+[sub_resource type="Resource" id="Resource_pulse_cast"]
+script = ExtResource("2_oxm7l")
+event = 72
+streams = Array[AudioStream]([ExtResource("e_burn_spread")])
+volume_db = -11.0
+pitch_min = 0.55
+pitch_max = 0.65
+max_voices = 2
+min_interval_ms = 120
+max_length_ms = 450
+
+[sub_resource type="Resource" id="Resource_pulse_hit"]
+script = ExtResource("2_oxm7l")
+event = 73
+
+[sub_resource type="Resource" id="Resource_pulse_crit"]
+script = ExtResource("2_oxm7l")
+event = 74
+streams = Array[AudioStream]([ExtResource("9_cage_blast")])
+volume_db = -10.0
+pitch_min = 0.8
+pitch_max = 0.9
+max_voices = 2
+min_interval_ms = 150
+max_length_ms = 600
+
+[sub_resource type="Resource" id="Resource_barrier_broken"]
+script = ExtResource("2_oxm7l")
+event = 75
+streams = Array[AudioStream]([ExtResource("e_shatter")])
+volume_db = -6.0
+pitch_min = 1.2
+pitch_max = 1.32
+max_voices = 1
+min_interval_ms = 300
+max_length_ms = 900
+
+[sub_resource type="Resource" id="Resource_rune_corruption_start"]
+script = ExtResource("2_oxm7l")
+event = 76
+streams = Array[AudioStream]([ExtResource("a_rune_reverse")])
+bus = 3
+volume_db = -4.0
+pitch_min = 0.78
+pitch_max = 0.82
+max_voices = 1
+max_length_ms = 1400
+fade_out_ms = 250
+
+[sub_resource type="Resource" id="Resource_rune_corruption_bonus"]
+script = ExtResource("2_oxm7l")
+event = 77
+streams = Array[AudioStream]([ExtResource("16_rare_drop")])
+bus = 3
+pitch_min = 0.9
+pitch_max = 0.9
+max_voices = 1
+priority = 8
+max_length_ms = 2000
+fade_out_ms = 300
+
+[sub_resource type="Resource" id="Resource_rune_corruption_overload"]
+script = ExtResource("2_oxm7l")
+event = 78
+streams = Array[AudioStream]([ExtResource("3_w684l")])
+bus = 3
+pitch_min = 1.15
+pitch_max = 1.15
+max_voices = 1
+priority = 8
+
+[sub_resource type="Resource" id="Resource_rune_corruption_transform"]
+script = ExtResource("2_oxm7l")
+event = 79
+streams = Array[AudioStream]([ExtResource("a_rune_lit")])
+bus = 3
+pitch_min = 0.85
+pitch_max = 0.85
+max_voices = 1
+
+[sub_resource type="Resource" id="Resource_rune_corruption_nothing"]
+script = ExtResource("2_oxm7l")
+event = 80
+streams = Array[AudioStream]([ExtResource("e_chill")])
+bus = 3
+volume_db = -8.0
+pitch_min = 0.7
+pitch_max = 0.7
+max_voices = 1
+max_length_ms = 900
+fade_out_ms = 300
+
+[sub_resource type="Resource" id="Resource_rune_corruption_shatter"]
+script = ExtResource("2_oxm7l")
+event = 81
+streams = Array[AudioStream]([ExtResource("e_shatter")])
+bus = 3
+pitch_min = 0.9
+pitch_max = 0.9
+max_voices = 1
+priority = 8
+
+[sub_resource type="Resource" id="Resource_rune_dismantled"]
+script = ExtResource("2_oxm7l")
+event = 82
+streams = Array[AudioStream]([ExtResource("a_plate_crack")])
+bus = 3
+volume_db = -3.0
+max_voices = 1
+
+[sub_resource type="Resource" id="Resource_cast_fizzled"]
+script = ExtResource("2_oxm7l")
+event = 83
+streams = Array[AudioStream]([ExtResource("e_chill")])
+volume_db = -12.0
+pitch_min = 1.35
+pitch_max = 1.5
+max_voices = 2
+min_interval_ms = 150
+max_length_ms = 500
+
 [sub_resource type="Resource" id="Resource_amb_archivist"]
 script = ExtResource("1_eyu5n")
 scene = 6
@@ -434,7 +659,101 @@ stream = ExtResource("amb_archivist_dark")
 fade_in_ms = 2500
 fade_out_ms = 1500
 
+[sub_resource type="Resource" id="Resource_frost_lance_cast"]
+script = ExtResource("2_oxm7l")
+event = 84
+max_voices = 2
+min_interval_ms = 120
+
+[sub_resource type="Resource" id="Resource_frost_lance_shatter"]
+script = ExtResource("2_oxm7l")
+event = 85
+streams = Array[AudioStream]([ExtResource("e_shatter")])
+volume_db = -9.0
+pitch_min = 0.78
+pitch_max = 0.9
+max_voices = 2
+min_interval_ms = 100
+
+[sub_resource type="Resource" id="Resource_ember_beam_ignite"]
+script = ExtResource("2_oxm7l")
+event = 86
+streams = Array[AudioStream]([ExtResource("e_burn_spread")])
+volume_db = -14.0
+pitch_min = 0.65
+pitch_max = 0.75
+max_voices = 1
+min_interval_ms = 300
+max_length_ms = 400
+
+[sub_resource type="Resource" id="Resource_ember_beam_white_hot"]
+script = ExtResource("2_oxm7l")
+event = 87
+streams = Array[AudioStream]([ExtResource("e_burn_spread")])
+volume_db = -13.0
+pitch_min = 1.45
+pitch_max = 1.6
+max_voices = 1
+min_interval_ms = 400
+max_length_ms = 350
+
+[sub_resource type="Resource" id="Resource_ember_spirits_strike"]
+script = ExtResource("2_oxm7l")
+event = 88
+max_voices = 2
+min_interval_ms = 120
+
+[sub_resource type="Resource" id="Resource_ember_spirit_reform"]
+script = ExtResource("2_oxm7l")
+event = 89
+max_voices = 2
+min_interval_ms = 120
+
+[sub_resource type="Resource" id="Resource_ember_spirits_burst"]
+script = ExtResource("2_oxm7l")
+event = 90
+streams = Array[AudioStream]([ExtResource("e_burn_spread")])
+volume_db = -10.0
+pitch_min = 0.8
+pitch_max = 0.9
+max_voices = 2
+min_interval_ms = 120
+max_length_ms = 500
+
+[sub_resource type="Resource" id="Resource_rune_mine_laid"]
+script = ExtResource("2_oxm7l")
+event = 91
+max_voices = 2
+min_interval_ms = 120
+
+[sub_resource type="Resource" id="Resource_rune_mine_armed"]
+script = ExtResource("2_oxm7l")
+event = 92
+max_voices = 2
+min_interval_ms = 120
+
+[sub_resource type="Resource" id="Resource_rune_mine_blast"]
+script = ExtResource("2_oxm7l")
+event = 93
+streams = Array[AudioStream]([ExtResource("9_cage_blast")])
+volume_db = -11.0
+pitch_min = 0.95
+pitch_max = 1.15
+max_voices = 3
+min_interval_ms = 60
+
+[sub_resource type="Resource" id="Resource_rune_word_discovered"]
+script = ExtResource("2_oxm7l")
+event = 94
+streams = Array[AudioStream]([ExtResource("a_rune_lit")])
+bus = 3
+volume_db = -4.0
+pitch_min = 1.2
+pitch_max = 1.2
+max_voices = 1
+min_interval_ms = 400
+
 [resource]
 script = ExtResource("4_sy7qb")
-events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0"), SubResource("Resource_soul_portal"), SubResource("Resource_soul_arrived"), SubResource("Resource_anchor_destroyed"), SubResource("Resource_cage_closed"), SubResource("Resource_cage_blast"), SubResource("Resource_cast_almost_full"), SubResource("Resource_goblin_spawn"), SubResource("Resource_goblin_escape"), SubResource("Resource_chest_drop"), SubResource("Resource_chest_collect"), SubResource("Resource_chest_open"), SubResource("Resource_rare_drop"), SubResource("Resource_essence_merged"), SubResource("Resource_gold_earned"), SubResource("Resource_gold_spent"), SubResource("Resource_archivist_rune_lit"), SubResource("Resource_archivist_rune_reverse"), SubResource("Resource_archivist_rune_wave"), SubResource("Resource_archivist_mirror_up"), SubResource("Resource_archivist_mirror_reflect"), SubResource("Resource_archivist_sign_shown"), SubResource("Resource_archivist_crystal_broken"), SubResource("Resource_archivist_sigil_collapse"), SubResource("Resource_archivist_seal_hit"), SubResource("Resource_archivist_seal_broken"), SubResource("Resource_archivist_plate_crack"), SubResource("Resource_archivist_fall"), SubResource("Resource_archivist_corridor_pattern"), SubResource("Resource_archivist_maze_exit"), SubResource("Resource_archivist_lantern_lit"), SubResource("Resource_archivist_enrage_tick")])
+events = Array[ExtResource("2_oxm7l")]([SubResource("Resource_24g0l"), SubResource("Resource_tq1rb"), SubResource("Resource_bfqig"), SubResource("Resource_rhxsa"), SubResource("Resource_h2vyw"), SubResource("Resource_7oeok"), SubResource("Resource_b4ts8"), SubResource("Resource_tdmxs"), SubResource("Resource_lt65e"), SubResource("Resource_3g2ec"), SubResource("Resource_ksoun"), SubResource("Resource_vspyd"), SubResource("Resource_qwofj"), SubResource("Resource_ic0k3"), SubResource("Resource_kegrc"), SubResource("Resource_itd32"), SubResource("Resource_wnjvu"), SubResource("Resource_5r5kg"), SubResource("Resource_mfcgj"), SubResource("Resource_q2gk1"), SubResource("Resource_f6tvj"), SubResource("Resource_ufqxh"), SubResource("Resource_myn6d"), SubResource("Resource_fcgtl"), SubResource("Resource_ff8aa"), SubResource("Resource_q3l4h"), SubResource("Resource_36up4"), SubResource("Resource_t1xfh"), SubResource("Resource_gogfg"), SubResource("Resource_2xi1v"), SubResource("Resource_gbio0"), SubResource("Resource_soul_portal"), SubResource("Resource_soul_arrived"), SubResource("Resource_anchor_destroyed"), SubResource("Resource_cage_closed"), SubResource("Resource_cage_blast"), SubResource("Resource_cast_almost_full"), SubResource("Resource_goblin_spawn"), SubResource("Resource_goblin_escape"), SubResource("Resource_chest_drop"), SubResource("Resource_chest_collect"), SubResource("Resource_chest_open"), SubResource("Resource_rare_drop"), SubResource("Resource_essence_merged"), SubResource("Resource_gold_earned"), SubResource("Resource_gold_spent"), SubResource("Resource_archivist_rune_lit"), SubResource("Resource_archivist_rune_reverse"), SubResource("Resource_archivist_rune_wave"), SubResource("Resource_archivist_mirror_up"), SubResource("Resource_archivist_mirror_reflect"), SubResource("Resource_archivist_sign_shown"), SubResource("Resource_archivist_crystal_broken"), SubResource("Resource_archivist_sigil_collapse"), SubResource("Resource_archivist_seal_hit"), SubResource("Resource_archivist_seal_broken"), SubResource("Resource_archivist_plate_crack"), SubResource("Resource_archivist_fall"), SubResource("Resource_archivist_corridor_pattern"), SubResource("Resource_archivist_maze_exit"), SubResource("Resource_archivist_lantern_lit"), SubResource("Resource_archivist_enrage_tick"), SubResource("Resource_condition_burn"), SubResource("Resource_condition_chill"), SubResource("Resource_condition_shock"), SubResource("Resource_enemy_frozen"), SubResource("Resource_freeze_shatter"), SubResource("Resource_shock_strike"), SubResource("Resource_burn_spread"), SubResource("Resource_chain_lightning_cast"), SubResource("Resource_chain_lightning_hit"), SubResource("Resource_chain_lightning_crit"), SubResource("Resource_pulse_cast"), SubResource("Resource_pulse_hit"), SubResource("Resource_pulse_crit"), SubResource("Resource_barrier_broken"), SubResource("Resource_rune_corruption_start"), SubResource("Resource_rune_corruption_bonus"), SubResource("Resource_rune_corruption_overload"), SubResource("Resource_rune_corruption_transform"), SubResource("Resource_rune_corruption_nothing"), SubResource("Resource_rune_corruption_shatter"), SubResource("Resource_rune_dismantled"), SubResource("Resource_cast_fizzled"), SubResource("Resource_frost_lance_cast"), SubResource("Resource_frost_lance_shatter"), SubResource("Resource_ember_beam_ignite"), SubResource("Resource_ember_beam_white_hot"), SubResource("Resource_ember_spirits_strike"), SubResource("Resource_ember_spirit_reform"), SubResource("Resource_ember_spirits_burst"), SubResource("Resource_rune_mine_laid"), SubResource("Resource_rune_mine_armed"), SubResource("Resource_rune_mine_blast"), SubResource("Resource_rune_word_discovered")])
 ambiences = Array[ExtResource("1_eyu5n")]([SubResource("Resource_4rtrs"), SubResource("Resource_m532h"), SubResource("Resource_d2buq"), SubResource("Resource_ynrgl"), SubResource("Resource_5skhd"), SubResource("Resource_amb_archivist"), SubResource("Resource_amb_archivist_dark")])

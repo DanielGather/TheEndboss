@@ -50,6 +50,33 @@ const SUPPORT_RUNE_IDS: PackedStringArray = [
 	"swift_projectiles",
 	"heavy_ember",
 	"rapid_fire",
+	"frost_conversion",
+	"lightning_conversion",
+	"branching",
+	"fork_strike",
+	"surge",
+	"ricochet",
+	"seeking",
+	"lens",
+	"expansion",
+	"lingering",
+	"pulsing",
+	"vortex",
+	"blood_magic",
+	"storm_step",
+	"cold_precision",
+	"all_on_crit",
+	"life_spring",
+	"focus_beam",
+	"split_beam",
+	"pack",
+	"burnout",
+	"chain_fuse",
+	"pull",
+	"delayed_blast",
+	"reverb",
+	"death_spark",
+	"overcharge",
 ]
 const RUNE_MAX_LEVEL: int = 3
 
@@ -285,7 +312,54 @@ static func get_rune_entries() -> Array[ItemArtEntry]:
 	var entries: Array[ItemArtEntry] = [
 		ItemArtEntry.create_rune(
 			"skill_rune_fireball", SKILL_RUNE_COLOR, ItemArtEntry.Motif.SKILL_RUNE, "fireball", 0
-		)
+		),
+		# Kettenblitz (PRD Kettenblitz/Pulsschlag 5.1): die Akzentfarbe seiner Rune (Sturmgelb).
+		ItemArtEntry.create_rune(
+			"skill_rune_chain_lightning",
+			Color(1.0, 0.84, 0.28),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"chain_lightning",
+			0
+		),
+		# Pulsschlag (PRD Kettenblitz/Pulsschlag 5.2): die Akzentfarbe seiner Rune (tiefes Glutrot).
+		ItemArtEntry.create_rune(
+			"skill_rune_pulse", Color(0.78, 0.12, 0.1), ItemArtEntry.Motif.SKILL_RUNE, "pulse", 0
+		),
+		# Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1): die Akzentfarbe ihrer Rune
+		# (Gletscherweiß).
+		ItemArtEntry.create_rune(
+			"skill_rune_frost_lance",
+			Color(0.86, 0.95, 1.0),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"frost_lance",
+			0
+		),
+		# Glutstrahl (PRD Zauber, Auslöser, Runenwörter 4.2): die Akzentfarbe seiner Rune (Weißglut).
+		ItemArtEntry.create_rune(
+			"skill_rune_ember_beam",
+			Color(1.0, 0.88, 0.6),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"ember_beam",
+			0
+		),
+		# Glutgeister (PRD Zauber, Auslöser, Runenwörter 4.3): die Akzentfarbe ihrer Rune
+		# (Geisterorange).
+		ItemArtEntry.create_rune(
+			"skill_rune_ember_spirits",
+			Color(1.0, 0.6, 0.3),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"ember_spirits",
+			0
+		),
+		# Runenmine (PRD Zauber, Auslöser, Runenwörter 4.4): die Akzentfarbe ihrer Rune
+		# (Bernsteinrot).
+		ItemArtEntry.create_rune(
+			"skill_rune_rune_mine",
+			Color(0.85, 0.3, 0.15),
+			ItemArtEntry.Motif.SKILL_RUNE,
+			"rune_mine",
+			0
+		),
 	]
 	for rune_id in SUPPORT_RUNE_IDS:
 		for level in range(1, RUNE_MAX_LEVEL + 1):
@@ -318,6 +392,71 @@ static func get_support_rune_color(rune_id: String) -> Color:
 			return Color(0.62, 0.36, 0.84)
 		"rapid_fire":
 			return Color(0.92, 0.44, 0.7)
+		# Wechsel-Runen: die Akzentfarbe ihres Elements (`element_config.tres`).
+		"frost_conversion":
+			return Color(0.623529, 0.952941, 0.917647)
+		"lightning_conversion":
+			return Color(0.956863, 0.878431, 0.301961)
+		# Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6): Farbtöne, die die anderen
+		# Runen noch nicht haben (Limette, Orange, Magenta, Silber, Smaragd).
+		"branching":
+			return Color(0.62, 0.88, 0.25)
+		"fork_strike":
+			return Color(0.96, 0.5, 0.16)
+		"surge":
+			return Color(0.9, 0.28, 0.9)
+		"ricochet":
+			return Color(0.82, 0.85, 0.9)
+		"seeking":
+			return Color(0.15, 0.8, 0.62)
+		# Runen für Flächen und Auren (Etappe 8): Sand, Bronze, Lachs, Karminrosa, Stahlblau.
+		"lens":
+			return Color(0.98, 0.82, 0.55)
+		"expansion":
+			return Color(0.66, 0.46, 0.3)
+		"lingering":
+			return Color(1.0, 0.6, 0.5)
+		"pulsing":
+			return Color(0.86, 0.1, 0.45)
+		"vortex":
+			return Color(0.42, 0.55, 0.78)
+		# Tausch-Runen (Etappe 9): Blutrot, Himmelscyan, Lavendel, Gold, Frühlingsgrün.
+		"blood_magic":
+			return Color(0.72, 0.06, 0.14)
+		"storm_step":
+			return Color(0.35, 0.85, 0.95)
+		"cold_precision":
+			return Color(0.76, 0.72, 0.96)
+		"all_on_crit":
+			return Color(1.0, 0.84, 0.22)
+		"life_spring":
+			return Color(0.55, 0.95, 0.45)
+		# Kanal-Runen (PRD Zauber, Auslöser, Runenwörter 4.6): Glutgold und Streulicht-Rosa.
+		"focus_beam":
+			return Color(1.0, 0.78, 0.35)
+		"split_beam":
+			return Color(0.98, 0.55, 0.75)
+		# Begleiter-Runen (PRD Zauber, Auslöser, Runenwörter 4.6): Rudel-Rost und Opferglut-Rot.
+		"pack":
+			return Color(0.9, 0.5, 0.42)
+		"burnout":
+			return Color(1.0, 0.32, 0.18)
+		# Fallen- und Geschoss-Runen (PRD Zauber, Auslöser, Runenwörter 4.6): Lunten-Gelb,
+		# Sog-Türkis und Zünder-Kupfer.
+		"chain_fuse":
+			return Color(1.0, 0.72, 0.25)
+		"pull":
+			return Color(0.4, 0.78, 0.85)
+		"delayed_blast":
+			return Color(0.88, 0.5, 0.28)
+		# Auslösende Runen (PRD Zauber, Auslöser, Runenwörter 5.4): Hall-Flieder, Funken-Gelbgrün und
+		# Überladungs-Magenta (die Akzentfarben der Runen).
+		"reverb":
+			return Color(0.78, 0.7, 1.0)
+		"death_spark":
+			return Color(0.75, 0.92, 0.35)
+		"overcharge":
+			return Color(0.96, 0.38, 0.82)
 	return Color(0.5, 0.52, 0.58)
 
 

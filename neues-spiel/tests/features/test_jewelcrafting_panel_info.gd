@@ -82,7 +82,7 @@ func test_the_window_shows_the_pity_counter_of_the_skill() -> void:
 
 	var box := _popup_box(panel)
 
-	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 29 Herstellung(en).")
+	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 29 Herstellungen.")
 
 
 func test_the_window_has_an_opaque_background() -> void:

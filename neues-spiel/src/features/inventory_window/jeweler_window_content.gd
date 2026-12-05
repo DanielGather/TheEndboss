@@ -20,12 +20,17 @@ extends StationWindowContent
 
 const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
 const ImprintPanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
+const CorruptionPanelScene = preload(
+	"res://src/features/rune_corruption/rune_corruption_panel.tscn"
+)
 const ModalScene = preload("res://src/ui/ui_modal.tscn")
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: JewelerUiConfig
 ## Gruppen-Überschriften des Juwelier-Fensters.
 @export var jewelcrafting_ui_config: JewelcraftingUiConfig
+## Texte des Fensters „Schwarzglut“ (Verderben und Zerlegen) und seines Knopfs.
+@export var corruption_ui_config: RuneCorruptionUiConfig
 
 var _selected_recipe_id: String = ""
 ## Hat der Spieler das Rezept selbst gewählt? Bis dahin folgt die Vorwahl dem Inhalt des Juweliers.
@@ -33,6 +38,8 @@ var _is_recipe_chosen: bool = false
 var _artwork_popup: ArtworkCraftedPopup = null
 var _imprint_modal: UiModal = null
 var _imprint_open_button: Button = null
+var _corruption_modal: UiModal = null
+var _corruption_open_button: Button = null
 
 @onready var _summary: RecipeInfo = %Summary
 @onready var _info_label: Label = %InfoLabel
@@ -56,6 +63,7 @@ func _ready() -> void:
 		_empty_button.get_parent(), Skills.SkillType.JEWELCRAFTING, _empty_button.get_index() + 1
 	)
 	_add_imprint_button(_empty_button.get_parent(), _empty_button.get_index() + 2)
+	_add_corruption_button(_empty_button.get_parent(), _empty_button.get_index() + 3)
 	_connect_refresh()
 	_refresh()
 	_focus_next_step.call_deferred()
@@ -340,24 +348,74 @@ func get_imprint_panel() -> RelicImprintPanel:
 	return _imprint_modal.get_body().get_child(0) as RelicImprintPanel
 
 
-## Eine Ebene über dem ganzen Bildschirm (`top_level`, nimmt selbst keine Klicks), darin das
-## `UiModal` mit dem Inhalt. Der Inhalt hängt vor dem Einhängen am Modal, das ihn in `_ready()`
-## in seinen Inhaltsbereich verschiebt.
 func _build_imprint_modal() -> UiModal:
+	var panel := ImprintPanelScene.instantiate() as RelicImprintPanel
+	var modal := _build_modal(&"ImprintLayer", GameState.game_content.relic_imprint.title, panel)
+	modal.closed.connect(_on_imprint_closed)
+	return modal
+
+
+## Eine Ebene über dem ganzen Bildschirm (`top_level`, nimmt selbst keine Klicks), darin das
+## `UiModal` mit dem Inhalt `panel`. Der Inhalt hängt vor dem Einhängen am Modal, das ihn in
+## `_ready()` in seinen Inhaltsbereich verschiebt.
+func _build_modal(layer_name: StringName, modal_title: String, panel: Control) -> UiModal:
 	var layer := Control.new()
-	layer.name = "ImprintLayer"
+	layer.name = layer_name
 	layer.top_level = true
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(layer)
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var modal := ModalScene.instantiate() as UiModal
-	modal.title = GameState.game_content.relic_imprint.title
-	var panel := ImprintPanelScene.instantiate() as RelicImprintPanel
+	modal.title = modal_title
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	modal.add_child(panel)
 	layer.add_child(modal)
-	modal.closed.connect(_on_imprint_closed)
 	return modal
+
+
+## Der Knopf „Schwarzglut…“ (PRD Barriere/Schwarzglut/Verderben 6.1, Etappe 9): öffnet das Fenster
+## mit den Reitern „Verderben“ und „Zerlegen“. Er kommt an die Stelle `index` der Knopfreihe.
+func _add_corruption_button(parent: Control, index: int) -> void:
+	var corruption_button := Button.new()
+	corruption_button.name = "CorruptionButton"
+	corruption_button.text = corruption_ui_config.open_button_text
+	corruption_button.pressed.connect(open_corruption)
+	parent.add_child(corruption_button)
+	parent.move_child(corruption_button, index)
+	_corruption_open_button = corruption_button
+
+
+## Öffnet das Fenster „Schwarzglut“ in der Mitte über dem ganzen Spiel (wie „Prägen“; entsteht beim
+## ersten Öffnen); die Tastatur steht dann auf dem nächsten Schritt.
+func open_corruption() -> void:
+	if _corruption_modal == null:
+		var panel := CorruptionPanelScene.instantiate() as RuneCorruptionPanel
+		var ui := corruption_ui_config
+		_corruption_modal = _build_modal(&"CorruptionLayer", ui.title, panel)
+		_corruption_modal.set_accent(ui.accent_color)
+		_corruption_modal.closed.connect(_on_corruption_closed)
+	get_corruption_panel().refresh()
+	_corruption_modal.open()
+	get_corruption_panel().grab_start_focus()
+
+
+## Das Fenster „Schwarzglut“, oder null, solange es noch nie geöffnet wurde.
+func get_corruption_modal() -> UiModal:
+	return _corruption_modal
+
+
+## Der Inhalt des Fensters „Schwarzglut“, oder null, solange es noch nie geöffnet wurde.
+func get_corruption_panel() -> RuneCorruptionPanel:
+	if _corruption_modal == null:
+		return null
+	return _corruption_modal.get_body().get_child(0) as RuneCorruptionPanel
+
+
+## Rückfrage und Schauspiel enden mit dem Fenster; die Tastatur steht wieder auf „Schwarzglut…“.
+func _on_corruption_closed() -> void:
+	get_corruption_panel().drop_question()
+	if _corruption_open_button != null and _corruption_open_button.is_visible_in_tree():
+		_corruption_open_button.grab_focus()
 
 
 ## Eine offene Rückfrage geht mit dem Fenster zu (sonst nähme sie das nächste Esc).

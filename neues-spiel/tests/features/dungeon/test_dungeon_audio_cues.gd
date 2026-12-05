@@ -64,6 +64,15 @@ func test_a_hit_number_on_an_enemy_plays_the_enemy_hit_event() -> void:
 	assert_eq(_voices(SoundEvent.Id.ENEMY_HIT), 2)
 
 
+func test_a_hit_on_a_weakness_or_resistance_plays_the_enemy_hit_event_too() -> void:
+	DungeonAudioCues.play_number(DamageNumberKind.Kind.DUNGEON_WEAK)
+	DungeonAudioCues.play_number(DamageNumberKind.Kind.DUNGEON_WEAK_CRIT)
+	DungeonAudioCues.play_number(DamageNumberKind.Kind.DUNGEON_RESISTED)
+	DungeonAudioCues.play_number(DamageNumberKind.Kind.DUNGEON_RESISTED_CRIT)
+
+	assert_eq(_voices(SoundEvent.Id.ENEMY_HIT), 4)
+
+
 func test_a_player_hit_number_plays_the_player_hurt_event() -> void:
 	DungeonAudioCues.play_number(DamageNumberKind.Kind.PLAYER_HIT)
 

@@ -122,31 +122,37 @@ func advance(
 	_display.advance_firewave(delta_ms)
 	if _firewave != null:
 		var wave_hits := _advance_firewave(delta_ms, enemies, frame)
-		hits.append_array(
-			AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
-		)
+		AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
+		hits.append_array(_with_element(wave_hits, _abilities.firewave.traits))
 	player_damage_taken_factor = 1.0
 	if _flame_cloak != null:
 		var cloak_hits := _advance_flame_cloak(delta_ms, enemies, frame)
-		hits.append_array(
-			AbilityHit.tag_all(cloak_hits, _abilities.flame_cloak.traits.lifesteal_coefficient)
-		)
-		hits.append_array(_advance_cloak_transformations(delta_ms, enemies, frame))
+		AbilityHit.tag_all(cloak_hits, _abilities.flame_cloak.traits.lifesteal_coefficient)
+		cloak_hits.append_array(_advance_cloak_transformations(delta_ms, enemies, frame))
+		hits.append_array(_with_element(cloak_hits, _abilities.flame_cloak.traits))
 	_pending_deaths.clear()
 	_pending_melee_ids.clear()
 	if _meteor_shower != null:
 		var meteor_hits := _advance_meteor_shower(delta_ms, enemies, frame)
-		hits.append_array(
-			AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
-		)
+		AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
+		hits.append_array(_with_element(meteor_hits, _abilities.meteor_shower.traits))
 	if _firestorm != null:
 		var storm_stats := _compute_firestorm(frame)
-		hits.append_array(_advance_firestorm(_firestorm, storm_stats, delta_ms, enemies, frame))
+		var storm_hits := _advance_firestorm(_firestorm, storm_stats, delta_ms, enemies, frame)
+		hits.append_array(_with_element(storm_hits, _abilities.firestorm.traits))
 	if _world_blaze_storm != null:
-		hits.append_array(_advance_world_blaze(delta_ms, enemies, frame))
+		var blaze_hits := _advance_world_blaze(delta_ms, enemies, frame)
+		hits.append_array(_with_element(blaze_hits, _abilities.world_blaze.traits))
 	if _ember_quake != null:
-		hits.append_array(_advance_ember_quake(delta_ms, enemies, frame))
+		var quake_hits := _advance_ember_quake(delta_ms, enemies, frame)
+		hits.append_array(_with_element(quake_hits, _abilities.ember_quake.traits))
 	return hits
+
+
+## Die Treffer mit dem Element der Fähigkeit (aus ihren Tags); die Wandlungen des Flammenmantels
+## (Leichenzünder, Glutpanzer) gehören zu ihm.
+func _with_element(hits: Array[AbilityHit], traits: AbilityTraits) -> Array[AbilityHit]:
+	return AbilityHit.set_element_all(hits, traits.get_element())
 
 
 ## Verkürzt die laufenden Abklingzeiten aller freigeschalteten Fähigkeiten (Krit-Glut).
@@ -206,7 +212,7 @@ func _advance_firewave(
 ) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
 	var stats := _compute_firewave(frame)
-	var damage := FireballCombatStats.create(
+	var damage := SpellCombatStats.create(
 		stats.damage_per_pulse, stats.crit_chance, stats.crit_damage, 0.0
 	)
 	var pulse := _firewave.advance(
@@ -235,7 +241,7 @@ func _advance_firewave(
 		_display.show_firewave_pulse(follow_up)
 		hits.append_array(follow_up.hits)
 	if stats.echo != null:
-		var echo_damage := FireballCombatStats.create(
+		var echo_damage := SpellCombatStats.create(
 			stats.damage_per_pulse * stats.echo.echo_damage_multiplier,
 			stats.crit_chance,
 			stats.crit_damage,
@@ -295,9 +301,7 @@ func _advance_flame_cloak(
 		frame.player_position,
 		stats.radius_px,
 		enemies,
-		FireballCombatStats.create(
-			stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0
-		),
+		SpellCombatStats.create(stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0),
 		frame.rng
 	)
 	var hits: Array[AbilityHit] = []
@@ -400,7 +404,7 @@ func _advance_ember_quake(
 	)
 	_display.show_meteor_zones(_ember_quake.get_zones(), stats.meteors.warning_alpha_scale)
 	var hits := AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient)
-	var ring_damage := FireballCombatStats.create(
+	var ring_damage := SpellCombatStats.create(
 		stats.ring_damage, stats.meteors.crit_chance, stats.meteors.crit_damage, 0.0
 	)
 	for impact in _ember_quake.get_last_impacts():

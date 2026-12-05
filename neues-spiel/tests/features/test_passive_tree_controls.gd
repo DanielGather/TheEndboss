@@ -160,7 +160,7 @@ func test_a_click_without_enough_points_allocates_nothing_and_says_why() -> void
 	_click(view, _screen_of(view, "glut:notable"))
 
 	assert_eq(GameState.get_allocated_passive_nodes().size(), 0)
-	assert_eq(_text(page, "PassiveMessageLabel"), "Der Weg dorthin braucht 8 Punkte, frei sind 1.")
+	assert_eq(_text(page, "PassiveMessageLabel"), "Der Weg dorthin braucht 8 Punkte, frei ist 1.")
 
 
 # Wert-Vorschau
@@ -192,6 +192,23 @@ func test_gains_are_green_and_losses_red() -> void:
 		colors[line.text.get_slice(" ", 0)] = line.color
 	assert_eq(colors["Schaden"], view.ui_config.preview_gain_color)
 	assert_eq(colors["Effektives"], view.ui_config.preview_loss_color)
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Mit dem Pulsschlag im Stab sagt Scharfschütze, dass nur
+# sein Preis wirkt (der Bonus gilt Geschossen, der Abzug Flächen).
+func test_a_keystone_says_what_of_it_works_with_the_spell_in_the_staff() -> void:
+	var save := SaveFixture.with_staff(_with_kills(100000), game_content)
+	var rune_sets := save.meta_progression.staff_runes.with_set(
+		"test-staff", StaffRuneSet.create(&"pulse")
+	)
+	start_game_with(save.with_meta_progression(save.meta_progression.with_staff_runes(rune_sets)))
+	var view := _open_page().get_view()
+
+	var texts: Array[String] = []
+	for line in view.build_tooltip_lines("keystone:scharfschuetze"):
+		texts.append(line.text)
+
+	assert_has(texts, "Mit Pulsschlag wirkt nur der Preis, nicht der Bonus")
 
 
 # Orientierung

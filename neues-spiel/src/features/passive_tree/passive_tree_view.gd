@@ -34,6 +34,9 @@ const BACKGROUND_GLOW_RADIUS: float = 1400.0
 ## Liefert die Wert-Vorschau zu Knoten, die dazukämen (ihre IDs -> `PassivePowerPreview`). Die Seite
 ## setzt sie; ohne sie zeigt der Infokasten keine Vorschau.
 var power_preview_provider: Callable = Callable()
+## Liefert zu den Effekten eines Knotens den Hinweis „wirkt nicht mit …“ (`SpellFit`); leer = alles
+## wirkt. Ungültig = kein Hinweis.
+var spell_fit_provider: Callable = Callable()
 
 var _tree: PassiveTree = null
 var _allocated: PackedStringArray = PackedStringArray()
@@ -71,6 +74,18 @@ var _path_preview: PackedStringArray = PackedStringArray()
 var _socket_gems: Dictionary[String, PassiveSocketGem] = {}
 ## Die Zeilen des Infokastens, der gerade gezeigt wird (`_make_custom_tooltip`).
 var _tooltip_lines: Array[PassiveTooltipLine] = []
+## Die Config des Baums (`show_layout`): Sektor-Schwellen, Themen, große Fassung.
+var _config: PassiveTreeConfig = null
+## Die großen Fassungen (Knoten-IDs), länglich gezeichnet.
+var _large_socket_ids: PackedStringArray = PackedStringArray()
+## Das Thema der Meisterschaften je großem Knoten (Knoten-ID -> Thema).
+var _notable_themes: Dictionary[String, PassiveSpecializationThemeDef] = {}
+## Große Knoten, deren Scheibe schimmert (`shimmer_theme_ids`).
+var _shimmer_ids: PackedStringArray = PackedStringArray()
+## Vergebene große Knoten, deren Thema noch eine offene Wahl hat (`show_open_choices`).
+var _open_choice_ids: PackedStringArray = PackedStringArray()
+## Der Zähler je Hauptsektor am Außenrand, neu bei jedem `show_tree`/`show_layout`.
+var _sector_counters: Dictionary[PassiveZone.Zone, PassiveSectorCounter] = {}
 
 
 func _ready() -> void:
@@ -107,6 +122,7 @@ func show_tree(tree: PassiveTree, allocated: PackedStringArray, available_points
 	_allocated = allocated
 	_available_points = available_points
 	_update_path_preview()
+	_update_sector_counters()
 	if not _has_view:
 		reset_view()
 	queue_redraw()
@@ -121,10 +137,23 @@ func show_layout(config: PassiveTreeConfig) -> void:
 	for zone_def in config.zones:
 		if zone_def != null:
 			_zones.append(zone_def)
+	_read_specialization_layout(config)
+	_update_sector_counters()
 	# Die Sektornamen gehören mit ins Bild: beim ersten Mal neu einpassen.
 	if is_first_layout and _has_view and not _is_view_moved:
 		reset_view()
 	queue_redraw()
+
+
+## Die vergebenen großen Knoten, deren Thema noch keine Meisterschaft gewählt hat; sie tragen ein
+## Zeichen (PRD Berufungen und Passivbaum 5.4, Etappe 8).
+func show_open_choices(notable_ids: PackedStringArray) -> void:
+	_open_choice_ids = notable_ids
+	queue_redraw()
+
+
+func get_open_choice_ids() -> PackedStringArray:
+	return _open_choice_ids
 
 
 ## Die Radien der Ringlinien.
@@ -208,18 +237,39 @@ func _find_fitting_zoom() -> float:
 	var extent := Vector2.ZERO
 	for node in _tree.get_nodes():
 		extent = extent.max(node.position.abs() + Vector2.ONE * padding)
-	# Die Sektornamen stehen hinter den Schlüsselknoten und gehören mit ins Bild.
-	for zone_def in _zones:
-		if zone_def.way_bonus != null:
+	var fitting := ui_config.initial_zoom
+	# Die Sektornamen stehen hinter den Schlüsselknoten, ihr Zähler vom Baum weg daneben; beides
+	# gehört mit ins Bild. Die Schrift des Zählers hat eine Mindestgröße in Pixeln, deshalb zweimal.
+	for _pass in 2:
+		var full_extent := extent
+		for zone_def in _zones:
+			if zone_def.way_bonus == null:
+				continue
 			var name_distance := (
 				_outer_radius + ui_config.sector_name_offset + ui_config.sector_name_font_size
 			)
 			var name_position := Vector2.from_angle(deg_to_rad(zone_def.angle_deg)) * name_distance
-			extent = extent.max(name_position.abs())
-	if extent.x <= 0.0 or extent.y <= 0.0:
-		return ui_config.initial_zoom
-	var fitting := minf(size.x / (2.0 * extent.x), size.y / (2.0 * extent.y))
-	return minf(ui_config.initial_zoom, fitting)
+			var counter_px := (
+				(
+					maxf(
+						ui_config.sector_counter_font_size * fitting,
+						ui_config.sector_counter_min_font_size
+					)
+					* 3.2
+				)
+				+ maxf(ui_config.sector_pip_radius * fitting, 4.0) * 3.0
+			)
+			var counter_end := (
+				name_position + Vector2(0.0, signf(name_position.y) * counter_px / fitting)
+			)
+			full_extent = full_extent.max(name_position.abs()).max(counter_end.abs())
+		if full_extent.x <= 0.0 or full_extent.y <= 0.0:
+			return ui_config.initial_zoom
+		fitting = minf(
+			ui_config.initial_zoom,
+			minf(size.x / (2.0 * full_extent.x), size.y / (2.0 * full_extent.y))
+		)
+	return fitting
 
 
 func world_to_screen(world_position: Vector2) -> Vector2:
@@ -311,12 +361,18 @@ func build_tooltip_lines(node_id: String) -> Array[PassiveTooltipLine]:
 		lines.append(PassiveTooltipLine.create(bonus_line))
 	if not node.description.is_empty():
 		lines.append(PassiveTooltipLine.create(node.description))
+	if spell_fit_provider.is_valid() and not node.effects.is_empty():
+		var fit_text := spell_fit_provider.call(node.effects) as String
+		if not fit_text.is_empty():
+			lines.append(PassiveTooltipLine.create(fit_text))
 	if node.kind == PassiveNode.Kind.SOCKET:
 		lines.append_array(_build_socket_lines(node_id))
+	lines.append_array(_build_theme_lines(node_id))
 	var path := _tree.path_to(_allocated, node_id)
 	if path.size() > 1:
 		lines.append(PassiveTooltipLine.create(_path_text(path.size())))
 	lines.append_array(_build_preview_lines(path))
+	lines.append_array(_build_threshold_lines(path))
 	lines.append(PassiveTooltipLine.create(_state_text(node.id)))
 	return lines
 
@@ -364,6 +420,95 @@ func _build_preview_lines(path: PackedStringArray) -> Array[PassiveTooltipLine]:
 		var color := ui_config.preview_gain_color if change > 0.0 else ui_config.preview_loss_color
 		lines.append(PassiveTooltipLine.create_colored(line_format.format({"value": value}), color))
 	return lines
+
+
+## Ein großer Knoten nennt das Thema seiner Meisterschaft und, ob dort eine Wahl wartet.
+func _build_theme_lines(node_id: String) -> Array[PassiveTooltipLine]:
+	var lines: Array[PassiveTooltipLine] = []
+	var theme: PassiveSpecializationThemeDef = _notable_themes.get(node_id, null)
+	if theme == null:
+		return lines
+	lines.append(
+		PassiveTooltipLine.create(
+			ui_config.specialization_notable_format.format({"theme": theme.display_name})
+		)
+	)
+	if _open_choice_ids.has(node_id):
+		lines.append(
+			PassiveTooltipLine.create_colored(
+				ui_config.specialization_pending_text, ui_config.preview_gain_color
+			)
+		)
+	return lines
+
+
+## Die Sektor-Schwellen, die dieser Weg neu erreicht (PRD 5.5): Was im Kampf dazukommt, auch wenn es
+## nicht in die Stärke oben zählt.
+func _build_threshold_lines(path: PackedStringArray) -> Array[PassiveTooltipLine]:
+	var lines: Array[PassiveTooltipLine] = []
+	if path.is_empty() or _config == null:
+		return lines
+	var with_path := _allocated.duplicate()
+	with_path.append_array(path)
+	var newly := PassiveZoneThresholds.get_newly_reached(
+		_config,
+		PassiveAllocation.find_nodes(_tree, _allocated),
+		PassiveAllocation.find_nodes(_tree, with_path)
+	)
+	for threshold in newly:
+		var text := (
+			ui_config
+			. threshold_preview_format
+			. format(
+				{
+					"zone": _zone_name(threshold.zone),
+					"min": str(threshold.min_points),
+					"bonus": PassiveSectorCounter.describe(threshold, ui_config),
+				}
+			)
+		)
+		lines.append(PassiveTooltipLine.create_colored(text, ui_config.preview_gain_color))
+	if not lines.is_empty():
+		lines.append(PassiveTooltipLine.create(ui_config.threshold_preview_note_text))
+	return lines
+
+
+func _zone_name(zone: PassiveZone.Zone) -> String:
+	for zone_def in _zones:
+		if zone_def.zone == zone and zone_def.way_bonus != null:
+			return zone_def.display_name
+	return ""
+
+
+## Liest aus der Config, was die Ansicht über Themen, Schimmer und große Fassungen wissen
+## muss (nicht in jedem Bild).
+func _read_specialization_layout(config: PassiveTreeConfig) -> void:
+	_config = config
+	_large_socket_ids = PackedStringArray()
+	for socket in config.sockets:
+		if socket != null and socket.accepts_large:
+			_large_socket_ids.append("socket:%s" % socket.id)
+	_notable_themes.clear()
+	_shimmer_ids = PackedStringArray()
+	for cluster in config.clusters:
+		if cluster == null:
+			continue
+		var theme := config.find_specialization_theme(cluster.specialization_theme)
+		if theme == null:
+			continue
+		var notable_id := "%s:notable" % cluster.id
+		_notable_themes[notable_id] = theme
+		if ui_config.shimmer_theme_ids.has(theme.id):
+			_shimmer_ids.append(notable_id)
+
+
+func _update_sector_counters() -> void:
+	_sector_counters.clear()
+	if _config == null or _tree == null:
+		return
+	_sector_counters = PassiveSectorCounter.build_all(
+		_config, PassiveAllocation.find_nodes(_tree, _allocated), ui_config
+	)
 
 
 func _on_mouse_moved(motion: InputEventMouseMotion) -> void:
@@ -418,6 +563,15 @@ func _draw() -> void:
 		var plate_radius := _radius_of(node) * _zoom * ui_config.notable_plate_scale
 		if _is_on_screen(world_to_screen(node.position), plate_radius):
 			_draw_plate(world_to_screen(node.position), _radius_of(node) * _zoom)
+			if _shimmer_ids.has(node.id):
+				PassiveTreeMarks.draw_shimmer(
+					self,
+					ui_config,
+					world_to_screen(node.position),
+					plate_radius,
+					node.color,
+					_time_s
+				)
 	for link in _tree.get_links():
 		var from := world_to_screen(_tree.find_node(link[0]).position)
 		var to := world_to_screen(_tree.find_node(link[1]).position)
@@ -477,6 +631,18 @@ func _draw_guides() -> void:
 			font_size,
 			name_color
 		)
+		if _sector_counters.has(zone_def.zone):
+			PassiveTreeMarks.draw_sector_counter(
+				self,
+				ui_config,
+				_sector_counters[zone_def.zone],
+				zone_def.color,
+				name_center,
+				name_size.y,
+				font,
+				_zoom,
+				direction.y < 0.0
+			)
 
 
 func _draw_background() -> void:
@@ -557,11 +723,17 @@ func _draw_node(node: PassiveNode) -> void:
 			_draw_start(center, radius, ring)
 		PassiveNode.Kind.KEYSTONE:
 			_draw_keystone(center, radius, ring, node.color, alpha, is_allocated)
+			PassiveTreeMarks.draw_glyph(self, ui_config, node.glyph, center, radius, alpha)
 		PassiveNode.Kind.NOTABLE:
 			_draw_round_node(center, radius, ring, alpha, is_allocated)
 			_draw_core(center, radius * 0.66, node.color, alpha, is_allocated)
+			if _open_choice_ids.has(node.id):
+				PassiveTreeMarks.draw_open_choice_mark(
+					self, ui_config, center, radius, _notable_themes[node.id].accent_color, _time_s
+				)
 		PassiveNode.Kind.SOCKET:
-			_draw_socket(center, radius, ring, alpha, _socket_gems.get(node.id))
+			var length := ui_config.large_socket_length if _large_socket_ids.has(node.id) else 1.0
+			_draw_socket(center, radius, length, ring, alpha, _socket_gems.get(node.id))
 		PassiveNode.Kind.WAY:
 			# Ein Wegknoten trägt die Farbe seines Sektors.
 			_draw_round_node(center, radius, ring, alpha, is_allocated)
@@ -577,6 +749,15 @@ func _draw_node(node: PassiveNode) -> void:
 		draw_arc(center, radius + 4.0, 0.0, TAU, CIRCLE_POINTS, ui_config.hover_color, 2.0, true)
 	if _flash_ids.has(node.id):
 		_draw_flash(center, radius)
+		if node.kind == PassiveNode.Kind.KEYSTONE:
+			PassiveTreeMarks.draw_keystone_flash(
+				self,
+				ui_config,
+				node,
+				center,
+				radius,
+				1.0 - _flash_left_s / InterfaceService.get_motion().flash_duration_s
+			)
 
 
 ## Der zuletzt vergebene Knoten, um den gerade der Lichtring läuft (leer = keiner).
@@ -600,11 +781,13 @@ func _is_on_path(node_id: String) -> bool:
 	)
 
 
-## Eine Fassung ist eckig; ein Relikt darin zeigt sie als Stein in seiner Farbe.
+## Eine Fassung ist eckig (die große länger, `length` > 1); ein Relikt darin zeigt sie als Stein in
+## seiner Farbe.
 func _draw_socket(
-	center: Vector2, radius: float, ring: Color, alpha: float, gem: PassiveSocketGem
+	center: Vector2, radius: float, length: float, ring: Color, alpha: float, gem: PassiveSocketGem
 ) -> void:
-	var frame := Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+	var half := Vector2(radius, radius * length)
+	var frame := Rect2(center - half, half * 2.0)
 	var fill := ui_config.node_fill_color
 	fill.a *= maxf(alpha, 0.85)
 	draw_rect(frame, fill)
@@ -615,7 +798,8 @@ func _draw_socket(
 	gem_color.a = alpha
 	var stone := PackedVector2Array()
 	for index in 6:
-		stone.append(center + Vector2.from_angle(TAU * index / 6.0 - PI / 2.0) * radius * 0.62)
+		var corner := Vector2.from_angle(TAU * index / 6.0 - PI / 2.0) * radius * 0.62
+		stone.append(center + Vector2(corner.x, corner.y * length))
 	draw_colored_polygon(stone, gem_color)
 	draw_circle(center + Vector2(-radius, -radius) * 0.16, radius * 0.14, gem_color.lightened(0.6))
 

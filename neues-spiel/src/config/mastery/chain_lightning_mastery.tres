@@ -1,0 +1,343 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Resource" path="res://src/config/mastery/chain_lightning_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/chain_jump_radius_effect.gd" id="e_jump_radius"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/conductive_effect.gd" id="e_conductive"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/grounding_effect.gd" id="e_grounding"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/static_charge_effect.gd" id="e_static"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/return_strike_effect.gd" id="e_return"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/twitch_effect.gd" id="e_twitch"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/discharge_effect.gd" id="e_discharge"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/wandering_spark_effect.gd" id="e_wandering"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/thunderbolt_effect.gd" id="e_thunderbolt"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/thunder_wall_effect.gd" id="e_wall"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/chain_endurance_effect.gd" id="e_endurance"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/hammer_blow_effect.gd" id="e_hammer"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/broad_front_effect.gd" id="e_broad_front"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/chain_reaction_effect.gd" id="e_reaction"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/chain_overload_effect.gd" id="e_overload"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/residual_charge_effect.gd" id="e_residual"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/storm_run_effect.gd" id="e_storm_run"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/eye_of_storm_effect.gd" id="e_eye"]
+
+[sub_resource type="Resource" id="hochspannung_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="hochspannung"]
+script = ExtResource("3_node")
+id = &"chain_hochspannung"
+display_name = "Hochspannung"
+description = "Der Kettenblitz trifft härter: +10 % Schaden."
+icon = "⚡"
+effects = Array[ExtResource("7_effect")]([SubResource("hochspannung_damage")])
+
+[sub_resource type="Resource" id="weitsprung_radius"]
+script = ExtResource("e_jump_radius")
+percent = 25.0
+
+[sub_resource type="Resource" id="weitsprung"]
+script = ExtResource("3_node")
+id = &"chain_weitsprung"
+display_name = "Weitsprung"
+description = "Der Blitz springt weiter: +25 % Sprungradius."
+icon = "🏹"
+effects = Array[ExtResource("7_effect")]([SubResource("weitsprung_radius")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("hochspannung"), SubResource("weitsprung")])
+
+[sub_resource type="Resource" id="leitfaehig_conductive"]
+script = ExtResource("e_conductive")
+shocked_jump_percent = 100.0
+
+[sub_resource type="Resource" id="leitfaehig"]
+script = ExtResource("3_node")
+id = &"chain_leitfaehig"
+display_name = "Leitfähig"
+description = "Ein Sprung auf einen geschockten Gegner verliert keinen Schaden. Geschockt zählt, wer es vor dem Wurf schon war."
+icon = "🔗"
+effects = Array[ExtResource("7_effect")]([SubResource("leitfaehig_conductive")])
+
+[sub_resource type="Resource" id="erdung_grounding"]
+script = ExtResource("e_grounding")
+first_hit_bonus_percent = 25.0
+jump_loss_percent = 10.0
+
+[sub_resource type="Resource" id="erdung"]
+script = ExtResource("3_node")
+id = &"chain_erdung"
+display_name = "Erdung"
+description = "Der erste Einschlag macht 25 % mehr Schaden, dafür verliert jeder Sprung 10 % mehr."
+icon = "⚓"
+effects = Array[ExtResource("7_effect")]([SubResource("erdung_grounding")])
+
+[sub_resource type="Resource" id="statik_charge"]
+script = ExtResource("e_static")
+step_px = 100.0
+percent_per_step = 4.0
+max_percent = 20.0
+
+[sub_resource type="Resource" id="statik"]
+script = ExtResource("3_node")
+id = &"chain_statik"
+shape = 1
+display_name = "Statik"
+description = "In Bewegung lädst du dich auf: Je 100 px, die du seit dem letzten Wurf gelaufen bist, macht der nächste Wurf 4 % mehr Schaden, höchstens +20 %."
+icon = "🏃"
+effects = Array[ExtResource("7_effect")]([SubResource("statik_charge")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("leitfaehig"), SubResource("erdung"), SubResource("statik")])
+
+[sub_resource type="Resource" id="rueckschlag_return"]
+script = ExtResource("e_return")
+return_damage_percent = 50.0
+
+[sub_resource type="Resource" id="rueckschlag"]
+script = ExtResource("3_node")
+id = &"chain_rueckschlag"
+required_node_ids = Array[StringName]([&"chain_leitfaehig"])
+shape = 1
+display_name = "Rückschlag"
+description = "Am Ende der Kette springt der Blitz zum ersten Ziel zurück und trifft es noch einmal mit 50 % des ersten Einschlags. Nur, wenn die Kette gesprungen ist."
+icon = "🔁"
+effects = Array[ExtResource("7_effect")]([SubResource("rueckschlag_return")])
+
+[sub_resource type="Resource" id="nachzucken_twitch"]
+script = ExtResource("e_twitch")
+delay_ms = 1000.0
+damage_percent = 20.0
+
+[sub_resource type="Resource" id="nachzucken"]
+script = ExtResource("3_node")
+id = &"chain_nachzucken"
+required_node_ids = Array[StringName]([&"chain_erdung"])
+shape = 1
+display_name = "Nachzucken"
+description = "Getroffene Gegner zucken nach 1 s noch einmal: 20 % des Treffers als Schaden. Das Zucken trifft nie kritisch, legt keinen Schock auf und zählt nicht als Treffer für Auslöser."
+icon = "💢"
+effects = Array[ExtResource("7_effect")]([SubResource("nachzucken_twitch")])
+
+[sub_resource type="Resource" id="entladung_discharge"]
+script = ExtResource("e_discharge")
+
+[sub_resource type="Resource" id="entladung"]
+script = ExtResource("3_node")
+id = &"chain_entladung"
+required_node_ids = Array[StringName]([&"chain_statik"])
+shape = 1
+display_name = "Entladung"
+description = "Mit voller Ladung der Statik (+20 %) trifft der erste Einschlag sicher kritisch."
+icon = "💥"
+effects = Array[ExtResource("7_effect")]([SubResource("entladung_discharge")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("rueckschlag"), SubResource("nachzucken"), SubResource("entladung")])
+
+[sub_resource type="Resource" id="wanderfunke_spark"]
+script = ExtResource("e_wandering")
+step_ms = 150.0
+loss_percent = 10.0
+end_percent = 20.0
+max_jumps = 30
+
+[sub_resource type="Resource" id="wanderfunke"]
+script = ExtResource("3_node")
+id = &"chain_wanderfunke"
+required_node_ids = Array[StringName]([&"chain_rueckschlag", &"chain_nachzucken", &"chain_entladung"])
+shape = 1
+display_name = "Wanderfunke"
+description = "Die Kette springt langsamer (alle 0,15 s ein Sprung), dafür ohne feste Zahl: Jeder Sprung macht 10 % weniger als der vorige, und sie endet, sobald ein Sprung unter 20 % des ersten Treffers fiele. Sprünge der Verzweigung und von Auge des Sturms kommen danach noch dazu."
+icon = "🐾"
+effects = Array[ExtResource("7_effect")]([SubResource("wanderfunke_spark")])
+
+[sub_resource type="Resource" id="donnerkeil_bolt"]
+script = ExtResource("e_thunderbolt")
+strike_percent = 50.0
+
+[sub_resource type="Resource" id="donnerkeil"]
+script = ExtResource("3_node")
+id = &"chain_donnerkeil"
+required_node_ids = Array[StringName]([&"chain_rueckschlag", &"chain_nachzucken", &"chain_entladung"])
+shape = 1
+display_name = "Donnerkeil"
+description = "Der Blitz springt nicht mehr. Jeder Sprung, den er hätte, schlägt stattdessen mit 50 % des ersten Einschlags noch einmal im ersten Ziel ein, jeder mit eigenem Krit-Wurf."
+icon = "🔨"
+effects = Array[ExtResource("7_effect")]([SubResource("donnerkeil_bolt")])
+
+[sub_resource type="Resource" id="gewitterwand_wall"]
+script = ExtResource("e_wall")
+damage_percent = 70.0
+width_px = 40.0
+
+[sub_resource type="Resource" id="gewitterwand"]
+script = ExtResource("3_node")
+id = &"chain_gewitterwand"
+required_node_ids = Array[StringName]([&"chain_rueckschlag", &"chain_nachzucken", &"chain_entladung"])
+shape = 1
+display_name = "Gewitterwand"
+description = "Der Blitz springt nicht mehr. Er durchschlägt als Linie von dir durch das Ziel alle Gegner dahinter bis zur Reichweite; jeder nimmt 70 % des ersten Einschlags."
+icon = "🧱"
+effects = Array[ExtResource("7_effect")]([SubResource("gewitterwand_wall")])
+
+[sub_resource type="Resource" id="rank_4"]
+script = ExtResource("2_rank")
+required_kills = 3500
+options = Array[ExtResource("3_node")]([SubResource("wanderfunke"), SubResource("donnerkeil"), SubResource("gewitterwand")])
+
+[sub_resource type="Resource" id="dauerlaeufer_endurance"]
+script = ExtResource("e_endurance")
+end_percent = 10.0
+
+[sub_resource type="Resource" id="dauerlaeufer"]
+script = ExtResource("3_node")
+id = &"chain_dauerlaeufer"
+required_node_ids = Array[StringName]([&"chain_wanderfunke"])
+display_name = "Dauerläufer"
+description = "Der Wanderfunke läuft länger: Er endet erst unter 10 % des ersten Treffers statt unter 20 %."
+icon = "🏃‍♂️"
+effects = Array[ExtResource("7_effect")]([SubResource("dauerlaeufer_endurance")])
+
+[sub_resource type="Resource" id="hammerschlag_hammer"]
+script = ExtResource("e_hammer")
+crit_step_points = 10.0
+
+[sub_resource type="Resource" id="hammerschlag"]
+script = ExtResource("3_node")
+id = &"chain_hammerschlag"
+required_node_ids = Array[StringName]([&"chain_donnerkeil"])
+display_name = "Hammerschlag"
+description = "Jeder weitere Einschlag des Donnerkeils in einem Wurf hat 10 Punkte mehr Krit-Chance als der davor."
+icon = "⚒"
+effects = Array[ExtResource("7_effect")]([SubResource("hammerschlag_hammer")])
+
+[sub_resource type="Resource" id="breite_front_front"]
+script = ExtResource("e_broad_front")
+width_factor = 2.0
+status_duration_factor = 2.0
+
+[sub_resource type="Resource" id="breite_front"]
+script = ExtResource("3_node")
+id = &"chain_breite_front"
+required_node_ids = Array[StringName]([&"chain_gewitterwand"])
+display_name = "Breite Front"
+description = "Die Linie der Gewitterwand ist doppelt so breit, und Schock aus ihr hält doppelt so lang."
+icon = "↔"
+effects = Array[ExtResource("7_effect")]([SubResource("breite_front_front")])
+
+[sub_resource type="Resource" id="rank_5"]
+script = ExtResource("2_rank")
+required_kills = 5500
+options = Array[ExtResource("3_node")]([SubResource("dauerlaeufer"), SubResource("hammerschlag"), SubResource("breite_front")])
+
+[sub_resource type="Resource" id="kettenreaktion_reaction"]
+script = ExtResource("e_reaction")
+max_extra_jumps = 3
+
+[sub_resource type="Resource" id="kettenreaktion"]
+script = ExtResource("3_node")
+id = &"chain_kettenreaktion"
+required_node_ids = Array[StringName]([&"chain_dauerlaeufer", &"chain_hammerschlag", &"chain_breite_front"])
+shape = 1
+display_name = "Kettenreaktion"
+description = "Stirbt ein Gegner, den ein Wurf getroffen hat, springt der Blitz danach noch einmal weiter, vom Ende der Kette zum nächsten noch nicht getroffenen Gegner; höchstens 3 Sprünge mehr je Wurf."
+icon = "☢"
+effects = Array[ExtResource("7_effect")]([SubResource("kettenreaktion_reaction")])
+
+[sub_resource type="Resource" id="ueberlast_overload"]
+script = ExtResource("e_overload")
+damage_percent = 20.0
+max_targets = 2
+
+[sub_resource type="Resource" id="ueberlast"]
+script = ExtResource("3_node")
+id = &"chain_ueberlast"
+required_node_ids = Array[StringName]([&"chain_dauerlaeufer", &"chain_hammerschlag", &"chain_breite_front"])
+display_name = "Überlast"
+description = "+20 % Schaden für jeden Treffer eines Wurfs, der höchstens zwei verschiedene Gegner trifft."
+icon = "🔋"
+effects = Array[ExtResource("7_effect")]([SubResource("ueberlast_overload")])
+
+[sub_resource type="Resource" id="restladung_residual"]
+script = ExtResource("e_residual")
+cooldown_percent = 15.0
+
+[sub_resource type="Resource" id="restladung"]
+script = ExtResource("3_node")
+id = &"chain_restladung"
+required_node_ids = Array[StringName]([&"chain_dauerlaeufer", &"chain_hammerschlag", &"chain_breite_front"])
+display_name = "Restladung"
+description = "Trifft kein Treffer eines Wurfs kritisch, ist die Abklingzeit danach 15 % kürzer."
+icon = "🔄"
+effects = Array[ExtResource("7_effect")]([SubResource("restladung_residual")])
+
+[sub_resource type="Resource" id="rank_6"]
+script = ExtResource("2_rank")
+required_kills = 8000
+options = Array[ExtResource("3_node")]([SubResource("kettenreaktion"), SubResource("ueberlast"), SubResource("restladung")])
+
+[sub_resource type="Resource" id="meisterkarte"]
+script = ExtResource("3_node")
+id = &"chain_meisterkarte"
+required_node_ids = Array[StringName]([&"chain_kettenreaktion", &"chain_ueberlast", &"chain_restladung"])
+shape = 1
+display_name = "Meisterkarte"
+description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deiner Form in Rang 4: Endlosfunke nach Wanderfunke, Weltendonner nach Donnerkeil, Sturmwand nach Gewitterwand. Nur mit dem Kettenblitz als Hauptzauber. Wählst du dort um, wechselt auch die Karte."
+icon = "👑"
+effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="rank_7"]
+script = ExtResource("2_rank")
+required_kills = 11500
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+
+[sub_resource type="Resource" id="sturmlauf_run"]
+script = ExtResource("e_storm_run")
+
+[sub_resource type="Resource" id="sturmlauf"]
+script = ExtResource("3_node")
+id = &"chain_sturmlauf"
+required_node_ids = Array[StringName]([&"chain_meisterkarte"])
+shape = 1
+display_name = "Sturmlauf"
+description = "Nach einem Blink ist der nächste Wurf sofort bereit."
+icon = "💨"
+effects = Array[ExtResource("7_effect")]([SubResource("sturmlauf_run")])
+
+[sub_resource type="Resource" id="auge_des_sturms_eye"]
+script = ExtResource("e_eye")
+extra_jumps = 1
+
+[sub_resource type="Resource" id="auge_des_sturms"]
+script = ExtResource("3_node")
+id = &"chain_auge_des_sturms"
+required_node_ids = Array[StringName]([&"chain_meisterkarte"])
+shape = 1
+display_name = "Auge des Sturms"
+description = "Stehst du beim Einschlag still, hat die Kette einen Sprung mehr (Donnerkeil: ein Einschlag mehr; Wanderfunke: ein Sprung nach dem Ende). Die Gewitterwand springt nicht."
+icon = "👁"
+effects = Array[ExtResource("7_effect")]([SubResource("auge_des_sturms_eye")])
+
+[sub_resource type="Resource" id="rank_8"]
+script = ExtResource("2_rank")
+required_kills = 15000
+options = Array[ExtResource("3_node")]([SubResource("sturmlauf"), SubResource("auge_des_sturms")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"chain_lightning"
+display_name = "Kettenblitz"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5"), SubResource("rank_6"), SubResource("rank_7"), SubResource("rank_8")])
+glyph_layout = ExtResource("6_layout")

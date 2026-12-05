@@ -68,6 +68,11 @@ extends Resource
 	"Inventar",
 	"Passivbaum-Knoten",
 	"Stäbe und Runen",
+	"Elemente und Zustände",
+	"Schwarzglut und Verderben",
+	"Berufungen",
+	"Zweitzauber und Auslöser",
+	"Runenwörter",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -232,6 +237,8 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var elite_bonus_tier_format: String = " ab Stufe {tier}"
 ## Der Pech-Ausgleich; Platzhalter `{count}` (so viele Elites ohne Treffer, dann sicher).
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
+## Derselbe Pech-Ausgleich nach genau einem Elite; Platzhalter `{count}`.
+@export var elite_bonus_pity_one_format: String = ", sicher nach {count} Elite ohne Fund"
 
 @export_group("Schatz-Goblin")
 ## Überschrift des Abschnitts auf der Seite „Beute“ (`TreasureGoblinInfoBuilder`).
@@ -307,6 +314,8 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 )
 ## Der Pech-Ausgleich für Gold; Platzhalter `{count}`.
 @export var chest_gold_pity_format: String = "Gold sicher nach {count} Truhen ohne Gold"
+## Derselbe Pech-Ausgleich nach genau einer Truhe; Platzhalter `{count}`.
+@export var chest_gold_pity_one_format: String = "Gold sicher nach {count} Truhe ohne Gold"
 ## Überschriften der Abschnitte mit dem Inhalt je Stufe.
 @export var chest_bronze_heading: String = "Bronze-Truhe"
 @export var chest_silver_heading: String = "Silber-Truhe"
@@ -352,6 +361,16 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var talent_rank_format: String = "Rang {rank} – ab {kills} Kills"
 ## Eine Option eines Rangs; Platzhalter `{name}` und `{description}`.
 @export var talent_option_format: String = "{name}: {description}"
+## Überschrift des Baums eines Zaubers, dessen Fertigkeits-Rune der Spieler nie hatte (PRD
+## Talentbäume der Zauber 9); nennt den Zauber nicht.
+@export var talent_tree_hidden_heading: String = "???-Talente"
+## Einzige Zeile eines solchen Baums.
+@export var talent_tree_hidden_text: String = (
+	"Hattest du die Fertigkeits-Rune dieses Zaubers einmal," + " stehen hier seine Talente."
+)
+## Statt einer Meisterkarte eines solchen Baums auf der Seite der Upgrades (Name, Wirkung und
+## Bedingung verdeckt).
+@export var upgrade_hidden_card_text: String = "??? – Meisterkarte eines unbekannten Zaubers"
 ## Unter einer Karte, die Talente voraussetzt (Meisterkarte); Platzhalter `{talents}` (Namen).
 @export var upgrade_requires_talents_format: String = "Nur mit den Talenten {talents}"
 
@@ -620,6 +639,7 @@ func validate() -> Array[String]:
 		"elite_bonus_format": PackedStringArray(["item", "percent", "quantity", "tier", "pity"]),
 		"elite_bonus_tier_format": PackedStringArray(["tier"]),
 		"elite_bonus_pity_format": PackedStringArray(["count"]),
+		"elite_bonus_pity_one_format": PackedStringArray(["count"]),
 		"goblin_chance_format": PackedStringArray(["percent", "tier", "pity"]),
 		"goblin_tier_format": PackedStringArray(["tier"]),
 		"goblin_behavior_format": PackedStringArray(["seconds"]),
@@ -631,6 +651,7 @@ func validate() -> Array[String]:
 		"consumable_line_format": PackedStringArray(["name", "effect", "max"]),
 		"chest_tiers_format": PackedStringArray(["tier", "bronze", "silver", "gold"]),
 		"chest_gold_pity_format": PackedStringArray(["count"]),
+		"chest_gold_pity_one_format": PackedStringArray(["count"]),
 		"chest_pick_format": PackedStringArray(["count"]),
 		"chest_choice_format": PackedStringArray(["item", "quantity"]),
 		"chest_chance_format": PackedStringArray(["item", "quantity", "percent", "tier"]),
@@ -650,6 +671,9 @@ func validate() -> Array[String]:
 		"talent_rank_format": PackedStringArray(["rank", "kills"]),
 		"talent_option_format": PackedStringArray(["name", "description"]),
 		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
+		"talent_tree_hidden_heading": PackedStringArray(),
+		"talent_tree_hidden_text": PackedStringArray(),
+		"upgrade_hidden_card_text": PackedStringArray(),
 		"passive_tree_heading": PackedStringArray(),
 		"passive_tree_intro_format":
 		PackedStringArray(["xp_per_kill", "points_per_level", "max_level"]),

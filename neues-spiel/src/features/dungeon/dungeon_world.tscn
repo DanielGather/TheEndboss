@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://src/config/damage_number_config.tres" id="4_number_config"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/enemies/dungeon_enemies.tscn" id="5_enemies"]
 [ext_resource type="PackedScene" path="res://src/features/player/player_character.tscn" id="6_player"]
-[ext_resource type="PackedScene" path="res://src/features/boss_arena/entity_health_bar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" path="res://src/features/boss_arena/player_health_bar.tscn" id="7_bar"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/dungeon_fireball.tscn" id="8_fireball"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/ui/level_up_overlay.tscn" id="9_level_up"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/abilities/firewave_view.tscn" id="10_firewave"]
@@ -46,6 +46,7 @@ ambience_scene = 3
 layer = -1
 
 [node name="LetterboxFill" type="ColorRect" parent="LetterboxLayer"]
+texture_filter = 2
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
@@ -139,30 +140,37 @@ camera = NodePath("../Camera")
 layer = 1
 
 [node name="Hud" parent="HudLayer" instance=ExtResource("16_hud")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="ScreenLayer" type="CanvasLayer" parent="."]
 layer = 2
 
 [node name="LevelUpOverlay" parent="ScreenLayer" instance=ExtResource("9_level_up")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="ResultScreen" parent="ScreenLayer" instance=ExtResource("19_result")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="EndlessOffer" parent="ScreenLayer" instance=ExtResource("21_endless")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="RunStatsWindow" parent="ScreenLayer" instance=ExtResource("run_stats_window")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("17_pause")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="InfoPopup" parent="PauseLayer" instance=ExtResource("35_info_popup")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="AbilityLayer" type="CanvasLayer" parent="."]
@@ -170,17 +178,21 @@ process_mode = 3
 layer = 4
 
 [node name="AbilityList" parent="AbilityLayer" instance=ExtResource("20_abilities")]
+texture_filter = 2
 unique_name_in_owner = true
 visible = false
 
 [node name="DevPanel" parent="AbilityLayer" instance=ExtResource("37_dev_panel")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="UpgradeBar" parent="AbilityLayer" instance=ExtResource("30_upgrade_bar")]
+texture_filter = 2
 unique_name_in_owner = true
 visible = false
 
 [node name="BlinkBar" parent="AbilityLayer" instance=ExtResource("40_blink_bar")]
+texture_filter = 2
 unique_name_in_owner = true
 config = ExtResource("41_blink_bar_config")
 
@@ -188,3 +200,4 @@ config = ExtResource("41_blink_bar_config")
 [connection signal="player_hp_changed" from="." to="ScreenLayer/RunStatsWindow" method="set_hp"]
 [connection signal="run_started" from="." to="ScreenLayer/RunStatsWindow" method="enable"]
 [connection signal="run_finished" from="." to="ScreenLayer/RunStatsWindow" method="disable"]
+[connection signal="barrier_changed" from="World/PlayerHealthBar" to="HudLayer/Hud" method="show_barrier"]

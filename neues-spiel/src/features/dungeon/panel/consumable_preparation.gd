@@ -83,7 +83,10 @@ func show_relics(relics: RelicEffectSet, game_content: GameContent) -> void:
 	var dropped := StartUpgrades.count_dropped(modifiers.start_upgrades, game_content.dungeon)
 	if dropped > 0:
 		var warning := Label.new()
-		warning.text = visual.start_upgrades_dropped_format.format({"count": str(dropped)})
+		var dropped_format := CountText.pick(
+			dropped, visual.start_upgrades_dropped_one_format, visual.start_upgrades_dropped_format
+		)
+		warning.text = dropped_format.format({"count": str(dropped)})
 		warning.theme_type_variation = &"DangerLabel"
 		_relic_row.add_child(warning)
 	for active in relics.relics:

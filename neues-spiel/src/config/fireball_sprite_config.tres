@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://chjfnak1mxngu" path="res://assets/charakter/wizard/Wizard_Fireball.png" id="2_ssxvm"]
 [ext_resource type="Script" uid="uid://b7s6qxhgce5ke" path="res://src/config/fireball_sprite_config.gd" id="3_r3qe5"]
 [ext_resource type="Resource" path="res://src/config/fireball_effect_look.tres" id="4_look"]
+[ext_resource type="Script" path="res://src/config/combat/projectile_course_look.gd" id="5_course"]
 
 [sub_resource type="Resource" id="Resource_6xw53"]
 script = ExtResource("1_klh1g")
@@ -18,9 +19,25 @@ frames = Array[int]([5, 6, 7])
 fps = 14.0
 loop = false
 
+[sub_resource type="Resource" id="course_look"]
+script = ExtResource("5_course")
+fallback_color = Color(1, 0.72, 0.32, 1)
+spark_count = 7
+spark_length_px = 36.0
+spark_width_px = 3.5
+spark_duration_ms = 240.0
+spark_flash_radius_px = 26.0
+spark_flash_alpha = 0.8
+reduced_flash_factor = 0.3
+trail_point_count = 18
+trail_spacing_px = 9.0
+trail_width_px = 11.0
+trail_alpha = 0.75
+
 [resource]
 script = ExtResource("3_r3qe5")
 use_effect_look = true
 effect_look = ExtResource("4_look")
 flight = SubResource("Resource_6xw53")
 impact = SubResource("Resource_fscm6")
+course_look = SubResource("course_look")

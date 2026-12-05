@@ -36,16 +36,25 @@ static func build_type_entries(config: FrameTypeConfig) -> Array[Array]:
 				}
 			)
 		)
-		var bonus_text := (
-			config
-			. info_type_bonus_format
-			. format(
-				{
-					"stats": config.info_stats_joiner.join(names),
-					"percent": format_percent(config.get_value_bonus(type_def)),
-				}
-			)
+		var bonus_format := config.info_type_bonus_format
+		var bonus := config.get_value_bonus(type_def)
+		if type_def.is_flat():
+			bonus_format = config.info_type_flat_format
+			bonus = type_def.flat_bonus_per_cell
+		var bonus_text := bonus_format.format(
+			{"stats": config.info_stats_joiner.join(names), "percent": format_percent(bonus)}
 		)
+		if type_def.is_flat_number():
+			bonus_text = (
+				config
+				. info_type_flat_number_format
+				. format(
+					{
+						"stats": config.info_stats_joiner.join(names),
+						"amount": UpgradeStrengthTexts.format_number(bonus),
+					}
+				)
+			)
 		entries.append([name_text, bonus_text])
 	return entries
 

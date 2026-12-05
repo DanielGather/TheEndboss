@@ -4,8 +4,13 @@ extends Resource
 ## welche Fähigkeit dort liegt, dazu ihr Symbol. Ein Platz ohne Fähigkeit (`NONE`) ist für eine
 ## spätere Fähigkeit reserviert und wird abgeblendet gezeigt. Neu, ohne Vorbild in TheIdle.
 
-## Die Fähigkeiten, die ein Platz zeigen kann. `NONE`: der Platz ist frei.
-enum Ability { NONE, FIREBALL, BLINK }
+## Die Fähigkeiten, die ein Platz zeigen kann. `NONE`: der Platz ist frei. `START_SPELL`: der
+## Start-Zauber der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz, Pulsschlag); sein Bild je
+## Zauber steht in `AbilityBarConfig.start_spell_icons`, `icon` gilt für alle übrigen (PRD
+## Kettenblitz/Pulsschlag 4.2, Etappe 5; bis dahin hieß der Wert FIREBALL). `BOUND_SPELL`: der
+## gebundene Zauber eines Boss-Stabs mit der Sperrzeit seiner Auslöser-Rune (PRD Zauber, Auslöser,
+## Runenwörter 5.1, Etappe 12); sein Bild je Zauber wie beim Start-Zauber.
+enum Ability { NONE, START_SPELL, BLINK, BOUND_SPELL }
 
 @export_group("Belegung")
 ## Die Action der InputMap, deren Taste unter dem Platz steht (z. B. `fire`, `ability_1`).

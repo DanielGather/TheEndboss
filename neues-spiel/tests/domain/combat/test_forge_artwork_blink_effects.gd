@@ -141,7 +141,7 @@ func test_a_new_blink_moves_the_image_and_starts_the_time_again() -> void:
 
 func test_the_image_shoots_with_half_the_damage_and_the_same_crits() -> void:
 	var mirror := MirrorImage.create(_mirror_def)
-	var stats := FireballCombatStats.create(40.0, 0.3, 2.5, 0.2)
+	var stats := SpellCombatStats.create(40.0, 0.3, 2.5, 0.2)
 
 	var shot := mirror.build_shot_stats(stats)
 

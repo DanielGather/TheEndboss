@@ -426,9 +426,19 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		)
 		view.quality_look = RelicLook.create(relic, rolls_t, GameState.game_content)
 		view.value_text = relic.get_badge_text(rolls_t)
+	elif item is CorruptedRuneItemDef:
+		_set_corrupted_rune(view, grid_entry, item as CorruptedRuneItemDef)
+	elif item is TriggerRuneItemDef:
+		view.extra_tooltip_lines = RuneTexts.build_trigger_item_lines(
+			item as TriggerRuneItemDef, GameState.game_content, GameState.game_content.runes.ui
+		)
 	elif item is RuneItemDef:
+		var loadout := GameState.get_staff_loadout() as StaffLoadout
 		view.extra_tooltip_lines = RuneTexts.build_item_lines(
-			item as RuneItemDef, GameState.game_content, GameState.game_content.runes.ui
+			item as RuneItemDef,
+			GameState.game_content,
+			GameState.game_content.runes.ui,
+			loadout.skill_rune if loadout != null else null
 		)
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
@@ -594,6 +604,27 @@ func _build_refinement_lines(instance_id: String) -> Array[String]:
 	return lines
 
 
+## Eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.4): ihr Zusatzbonus als Zeile in seiner
+## Akzentfarbe, darunter wozu sie passt und ihre Wirkung.
+func _set_corrupted_rune(
+	view: GridItemView, grid_entry: GridItemEntry, item: CorruptedRuneItemDef
+) -> void:
+	var game_content := GameState.game_content
+	var ui := game_content.runes.ui
+	var piece := GameState.get_corrupted_runes().get_rune(grid_entry.instance_id)
+	var bonus := RuneTexts.find_bonus(piece, game_content)
+	if bonus != null:
+		view.accent_tooltip_line = game_content.runes.corruption.bonus_line_format.format(
+			{"bonus": bonus.display_name}
+		)
+		view.accent_tooltip_color = bonus.accent_color
+	view.corrupted_bonus = bonus
+	view.extra_tooltip_lines = RuneTexts.build_corrupted_item_lines(item, ui, bonus)
+	view.detail_tooltip_lines = RuneTexts.build_corrupted_detail_lines(
+		item.support_rune, item.level, bonus, game_content
+	)
+
+
 ## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).
 ## Ein Stab zeigt seine Runenplätze als Punkte (wie Sockel) und im Infokasten seine Eigenschaft in
 ## seiner Akzentfarbe, die Plätze und die Runen darin.
@@ -607,9 +638,19 @@ func _set_staff_runes(
 	if game_content.runes == null or game_content.staff_config == null:
 		return
 	var rune_set := GameState.get_staff_runes().get_set(grid_entry.instance_id)
-	view.socket_colors = RuneTexts.build_pip_colors(
-		staff, quality_tier, rune_set, game_content, grid_entry.instance_id
+	var staff_rules := GameState.get_staff_rune_rules()
+	var pips := RuneWordPips.build(
+		staff,
+		quality_tier,
+		rune_set,
+		game_content,
+		grid_entry.instance_id,
+		GameState.get_corrupted_runes(),
+		staff_rules
 	)
+	view.socket_colors = pips.colors
+	view.socket_links = pips.links
+	view.socket_link_colors = pips.link_colors
 	view.socket_pips_along_shape = true
 	view.accent_tooltip_line = StaffTexts.describe_trait(staff, game_content.staff_config)
 	view.accent_tooltip_color = staff.accent_color
@@ -620,7 +661,9 @@ func _set_staff_runes(
 			rune_set,
 			game_content,
 			game_content.runes.ui,
-			grid_entry.instance_id
+			grid_entry.instance_id,
+			GameState.get_corrupted_runes(),
+			staff_rules
 		)
 	)
 

@@ -70,7 +70,9 @@ static func compute(
 	)
 	stats.radius_px = (
 		config.radius_px
-		* (1.0 + (tally.meteor_radius_bonus_percent + tally.area_bonus_percent) / 100.0)
+		* character_stats.get_area_factor(
+			tally.meteor_radius_bonus_percent + tally.area_bonus_percent
+		)
 	)
 	stats.strikes_per_spawn = config.strikes_per_spawn + tally.meteor_extra_strikes
 	stats.crit_chance = character_stats.crit_chance

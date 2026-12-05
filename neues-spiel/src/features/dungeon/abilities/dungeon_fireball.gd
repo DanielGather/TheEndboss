@@ -8,8 +8,9 @@ extends Node2D
 ## Aussehen (`FireballProjectile`, `FireballImpact`, `FireballSpriteConfig`), Trefferradius und Rand
 ## (`FireballConfig`); kein zweiter Feuerball.
 ##
-## Wann und wohin geschossen wird, entscheidet `FireballAutoCast`, die Salve baut `FireballVolley`;
-## die Welt übergibt sie hier (`launch_shot`, `launch_volley`). `advance` gibt die Treffer zurück,
+## Wann und wohin geschossen wird, entscheidet der Start-Zauber (`FireballStartSpell`), die Salve
+## baut `FireballVolley`; der `DungeonSpellcaster` übergibt sie hier (`launch_shot`,
+## `launch_volley`). `advance` gibt die Treffer zurück,
 ## was sie anrichten (Schaden, Lebensraub, Schadenszahl), entscheidet die Welt (Call down, signal
 ## up per Rückgabe).
 
@@ -34,6 +35,8 @@ var effects: FireballEffects:
 		return _shots.effects
 	set(value):
 		_shots.effects = value
+## Stumm (Vorschau der Formen im Talente-Screen): kein Ton beim Wurf.
+var is_muted: bool = false
 ## Blinkfeuer (Schlüsselknoten): die kritischen Schüsse nach einem Blink. `_ready` liest die Zahl
 ## aus dem Passivbaum; die Welt meldet den Blink (`on_blink`).
 var blink_crits: BlinkCritShots:
@@ -54,6 +57,14 @@ var _puddles_view: EmberPuddlesView = null
 ## Das Talent Ruhige Hand, wenn gewählt; sonst `null`. Gilt für den ganzen Lauf.
 var _steady_hand: SteadyHandEffect = null
 var _steady_hand_view: SteadyHandView = null
+## Das Aussehen je Element (Wechsel-Rune: Geschoss und Einschlag des Elements, PRD Elemente und
+## Zustände 6.5).
+var _looks: ElementFireballLooks = null
+## Die steckenden Geschosse der Rune Zeitzünder.
+var _charge_marks: DelayedChargeMarks = null
+## Wände, Ringe, Kristalle, Kältewellen und Reifspuren der Frostlanze; `null` bis die Geschosse
+## einer Frostlanze gehören.
+var _lance_view: FrostLanceGroundView = null
 
 
 func _ready() -> void:
@@ -64,24 +75,46 @@ func _ready() -> void:
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
 	_puddles_view = EmberPuddlesView.new()
 	add_child(_puddles_view)
-	var mastery_effects := GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
-	_steady_hand = AbilityEffectTally.from_effects(mastery_effects).fireball_talents.steady_hand
+	# Die Ruhige Hand gilt nur, wenn der Feuerball der Start-Zauber ist; sonst stünde ihr Zeichen über
+	# der Figur, ohne dass sie wirkt (PRD Kettenblitz/Pulsschlag, Etappe 5).
+	if GameState.get_start_ability_id() == DungeonAbility.Id.FIREBALL:
+		var mastery_effects := GameState.get_mastery_effects(AbilityHit.SOURCE_FIREBALL)
+		_steady_hand = AbilityEffectTally.from_effects(mastery_effects).fireball_talents.steady_hand
 	_steady_hand_view = SteadyHandView.new()
 	_steady_hand_view.setup(steady_hand_view_config)
 	add_child(_steady_hand_view)
+	_charge_marks = DelayedChargeMarks.create(sprite_config.course_look)
+	# Die Ladung steckt im Gegner: über allen Gegnern zeichnen (deren Tiefe folgt der Höhe).
+	_charge_marks.z_as_relative = false
+	_charge_marks.z_index = EnemyView.MAX_Z_INDEX
+	add_child(_charge_marks)
 
 
 ## Ein Schuss der Figur (`DungeonFireballShots.launch_shot`): Ton, Salve samt Kunstwerk-Effekten.
+## `aim_distance_px`: so weit ist das Ziel (dort laufen die Bögen eines Eisspeer-Fächers zusammen;
+## 0 = unbekannt).
 func launch_shot(
-	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
+	stats: EffectiveAbilityStats,
+	base_angle_rad: float,
+	muzzle: Vector2,
+	rng: RandomNumberGenerator,
+	aim_distance_px: float = 0.0
 ) -> void:
-	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
-	_add_projectiles(_shots.launch_shot(stats, base_angle_rad, muzzle, rng))
+	var is_lance := _shots.frost_lance != null
+	if not is_muted:
+		AudioService.play(
+			SoundEvent.Id.FROST_LANCE_CAST if is_lance else SoundEvent.Id.FIREBALL_CAST
+		)
+	var flights := _shots.launch_shot(stats, base_angle_rad, muzzle, rng)
+	for flight in flights:
+		if flight.lance != null and flight.lance.fan != null:
+			flight.lance.fan.reach_px = aim_distance_px
+	_add_projectiles(flights)
 
 
-## Die Werte des nächsten Schusses mit Letzter Glut und Feuertanz (`DungeonFireballShots.adapt`).
-func adapt(stats: EffectiveAbilityStats, hp_fraction: float) -> EffectiveAbilityStats:
-	return _shots.adapt(stats, hp_fraction)
+## Die Feuerbälle ohne Szene; der Start-Zauber (`FireballStartSpell`) umschließt sie.
+func get_shots() -> DungeonFireballShots:
+	return _shots
 
 
 ## Die Schuss-Relikte des Laufs (Zwillingsdocht, Spiegelscherbe; PRD_Relikte_Katalog 3).
@@ -111,12 +144,19 @@ func advance(
 	var step := _shots.advance(delta_ms, enemies, world_size, player_position, origin)
 	_add_projectiles(step.launched_flights)
 	_sync_projectiles()
-	for impact_position in step.impact_positions:
-		_spawn_impact(impact_position)
+	for impact_index in step.impact_positions.size():
+		_spawn_impact(step.impact_positions[impact_index], step.impact_elements[impact_index])
 	_puddles_view.show_puddles(_shots.get_puddles())
+	_charge_marks.show_charges(_shots.get_charges())
+	_show_lance_ground(delta_ms)
 	_steady_hand_view.position = player_position
 	_steady_hand_view.visible = _shots.is_steady(_steady_hand)
 	return step.hits
+
+
+## Die Optik der Frostlanzen-Formen am Boden; `null`, solange keine Frostlanze geworfen hat.
+func get_lance_view() -> FrostLanceGroundView:
+	return _lance_view
 
 
 ## Die Figur ist tot: Das Zeichen der Ruhigen Hand bleibt für den Rest des Laufs weg.
@@ -145,6 +185,12 @@ func get_impacts() -> Array[FireballImpact]:
 	return _impacts.duplicate()
 
 
+## Das Aussehen eines Feuerballs dieses Elements: Die Config zeigt Feuer; Frost und Blitz bekommen
+## ihr eigenes Geschoss aus der `ElementConfig` (`ElementFireballLooks`).
+func get_sprite_config_for(element: Element.Kind) -> FireballSpriteConfig:
+	return _get_looks().sprite_config_for(element)
+
+
 ## Zeigt den Trefferkreis jedes Feuerballs (Action `debug_toggle`, nur im Debug-Build).
 func set_debug_visible(should_show: bool) -> void:
 	_is_debug_visible = should_show
@@ -159,7 +205,14 @@ func is_debug_visible() -> bool:
 func _add_projectiles(flights: Array[FireballFlight]) -> void:
 	for flight in flights:
 		var projectile := projectile_scene.instantiate() as FireballProjectile
-		projectile.setup(flight, _sprite_frames, sprite_config, _shots.get_hit_radius(flight))
+		projectile.setup(
+			flight,
+			_sprite_frames,
+			get_sprite_config_for(flight.element),
+			_shots.get_hit_radius(flight),
+			_get_looks().look_for(flight.element),
+			_get_looks().is_simple_at(_projectiles.size())
+		)
 		projectile.set_debug_visible(_is_debug_visible)
 		add_child(projectile)
 		_projectiles.append(projectile)
@@ -178,14 +231,21 @@ func _sync_projectiles() -> void:
 	_projectiles = still_flying
 
 
-## Spielt den Einschlag einmalig an; über `impact_max_concurrent` hinaus geht der älteste.
-func _spawn_impact(impact_position: Vector2) -> void:
+## Spielt den Einschlag im Aussehen seines Elements einmalig an; über `impact_max_concurrent` hinaus
+## geht der älteste.
+func _spawn_impact(impact_position: Vector2, element: Element.Kind) -> void:
 	while _impacts.size() >= sprite_config.impact_max_concurrent:
 		var oldest: FireballImpact = _impacts.pop_front()
 		oldest.queue_free()
 
 	var impact := impact_scene.instantiate() as FireballImpact
-	impact.setup(_sprite_frames, sprite_config)
+	var looks := _get_looks()
+	impact.setup(
+		_sprite_frames,
+		looks.sprite_config_for(element),
+		looks.look_for(element),
+		looks.get_flash_factor_now()
+	)
 	impact.position = impact_position
 	impact.finished.connect(_on_impact_finished)
 	add_child(impact)
@@ -194,3 +254,24 @@ func _spawn_impact(impact_position: Vector2) -> void:
 
 func _on_impact_finished(impact: FireballImpact) -> void:
 	_impacts.erase(impact)
+
+
+## Wände, Ringe, Kristalle, Kältewellen und Reifspuren der Frostlanze (erst, wenn die Geschosse
+## einer Frostlanze mit Look gehören).
+func _show_lance_ground(delta_ms: float) -> void:
+	if _lance_view == null:
+		if _shots.frost_lance == null or _shots.frost_lance.look == null:
+			return
+		_lance_view = FrostLanceGroundView.create(_shots.frost_lance.look)
+		_lance_view.z_as_relative = false
+		_lance_view.z_index = _shots.frost_lance.look.dungeon_ground_z_index
+		add_child(_lance_view)
+		move_child(_lance_view, _puddles_view.get_index() + 1)
+	_lance_view.show_ground(_shots.lance_ground, _shots.get_flights(), delta_ms)
+
+
+## Das Aussehen je Element, neu, wenn ein Test die Config getauscht hat.
+func _get_looks() -> ElementFireballLooks:
+	if _looks == null or _looks.get_sprite_config() != sprite_config:
+		_looks = ElementFireballLooks.from_game_state(sprite_config)
+	return _looks

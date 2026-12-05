@@ -13,7 +13,8 @@ extends RefCounted
 ## Entscheidet, ob die Instanz zerstört werden darf. Fehlschlag: ITEM_DESTROY_UNKNOWN_INSTANCE (sie
 ## liegt in keinem Container) oder ITEM_DESTROY_NOT_EQUIPMENT (weder Ausrüstung noch ein
 ## ungeprägtes Relikt und keine Rune), STAFF_HAS_RUNES, STAFF_LAST_ONE (der letzte Stab im Besitz)
-## oder RUNE_LAST_SKILL. `staff_runes` sind die Runen in den Stäben (`null` = keine).
+## oder RUNE_LAST_SKILL. Eine verderbte Rune darf immer weg (ihre Daten räumt `GameState` mit
+## auf). `staff_runes` sind die Runen in den Stäben (`null` = keine).
 static func plan_item_destruction(
 	state: ItemUpgradeState,
 	instance_id: String,
@@ -26,6 +27,8 @@ static func plan_item_destruction(
 			ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "Dieses Item liegt in keinem Inventar."
 		)
 	var item := game_content.get_item(grid_entry.item_id)
+	if item is CorruptedRuneItemDef or item is TriggerRuneItemDef:
+		return Outcome.success()
 	if item is RuneItemDef:
 		return _check_rune_destruction(
 			state.holdings, item as RuneItemDef, staff_runes, game_content

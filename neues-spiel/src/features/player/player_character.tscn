@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/features/player/player_character.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/wizard_sprite_config.tres" id="2_config"]
 [ext_resource type="Script" path="res://src/features/player/player_debug_overlay.gd" id="3_overlay"]
+[ext_resource type="Script" path="res://src/features/player/barrier_shell.gd" id="4_shell"]
 
 [node name="PlayerCharacter" type="Node2D"]
 script = ExtResource("1_script")
@@ -11,6 +12,11 @@ config = ExtResource("2_config")
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 unique_name_in_owner = true
 centered = false
+
+[node name="BarrierShell" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("4_shell")
 
 [node name="DebugOverlay" type="Node2D" parent="."]
 unique_name_in_owner = true

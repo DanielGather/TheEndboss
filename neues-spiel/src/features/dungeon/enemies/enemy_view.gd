@@ -7,8 +7,9 @@ extends Node2D
 ## Archetyp eine Szene mit einer Unterklasse (`skeleton_melee.tscn`, `skeleton_archer.tscn`,
 ## `ghostfire.tscn`), die sagt, welcher Clip gerade läuft.
 ##
-## Ein versengter oder brennender Gegner (Feuerball-Talente) trägt den Farbton des Talents
-## (`self_modulate`).
+## Zustände der Elemente (Brand, Kälte, eingefroren, Schock) zeigt der Shader der Zustände
+## (`ConditionLookMaterial`, PRD Elemente und Zustände 6.5); ohne dessen Material und für Versengen
+## bleibt der Farbton als Rückfall (`self_modulate`).
 ##
 ## Lage: Die Wurzel sitzt auf der Mitte der Hitbox (der Position der Logik), das Bild hängt mit
 ## seinem Anker am Fuß und wird um den Anker gespiegelt (negatives `scale.x`, wie bei der
@@ -18,13 +19,24 @@ extends Node2D
 
 ## Größter `z_index`, den Godot erlaubt (`RenderingServer.CANVAS_ITEM_Z_MAX`).
 const MAX_Z_INDEX: int = 4096
+## Nach so vielen Gegnern wiederholt sich der Versatz des Zustandsmusters.
+const SEED_CYCLE: int = 97
 
 ## Der Gegner der Domain, den diese Ansicht zeigt.
 var enemy: DungeonEnemy = null
 ## Ab welcher Höhe die Tiefe zählt (auf der unendlichen Karte die Oberkante des Spielbereichs).
 var depth_origin_y: float = 0.0
+## Das geteilte Material der Zustände (`null` = nur Farbton); vor dem Einhängen setzen.
+var condition_material: ShaderMaterial = null
+## In so vielen Millisekunden wächst der Eisblock beim Einfrieren zu (0 = sofort).
+var freeze_grow_ms: float = 0.0
 
 var _dungeon_config: DungeonConfig = null
+## Was der Shader zuletzt bekommen hat (Zustände und Größe des Bildes): Nur bei einer Änderung wird
+## das Material neu gesetzt (Leistung, 150 Gegner je Bild).
+var _shown_conditions: Vector4 = Vector4.ZERO
+var _shown_scale_y: float = 0.0
+var _is_condition_shown: bool = false
 
 @onready var _sprite: Sprite2D = %Sprite
 @onready var _debug_marks: EnemyDebugMarks = %DebugMarks
@@ -71,7 +83,16 @@ func sync() -> void:
 	_sprite.texture = clip.sheet
 	var frame_number := clip.frames[enemy.get_frame_index()]
 	_sprite.region_rect = Rect2(SpriteSheetMath.get_frame_rect(frame_number, sprite_def.frame_size))
-	_sprite.self_modulate = enemy.get_condition_tint()
+	var shown := ConditionStrengths.vector_of_enemy(enemy.conditions, freeze_grow_ms)
+	if shown != _shown_conditions or _sprite.scale.y != _shown_scale_y:
+		_shown_conditions = shown
+		_shown_scale_y = _sprite.scale.y
+		var strengths := ConditionStrengths.from_conditions_vector(shown)
+		var pattern_seed := float(enemy.id % SEED_CYCLE)
+		_is_condition_shown = ConditionLookMaterial.apply(
+			_sprite, condition_material, strengths, pattern_seed
+		)
+	_sprite.self_modulate = Color.WHITE if _is_condition_shown else enemy.get_condition_tint()
 	if _debug_marks.visible:
 		_debug_marks.queue_redraw()
 

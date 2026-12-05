@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_drops")
-silver_chance = 0.15
-gold_chance = 0.5
-boss_chance = 0.25
+silver_chance = 0.21
+gold_chance = 0.7
+boss_chance = 0.35
 weights = Dictionary[StringName, float]({
 &"multi_projectile": 1.0,
 &"pierce": 1.0,
@@ -14,5 +14,29 @@ weights = Dictionary[StringName, float]({
 &"burst": 1.0,
 &"swift_projectiles": 1.0,
 &"heavy_ember": 1.0,
-&"rapid_fire": 1.0
+&"rapid_fire": 1.0,
+&"frost_conversion": 1.0,
+&"lightning_conversion": 1.0,
+&"branching": 0.6,
+&"fork_strike": 0.6,
+&"surge": 0.6,
+&"ricochet": 0.6,
+&"seeking": 0.6,
+&"lens": 0.6,
+&"expansion": 0.6,
+&"lingering": 0.6,
+&"pulsing": 0.6,
+&"vortex": 0.6,
+&"blood_magic": 0.6,
+&"storm_step": 0.6,
+&"cold_precision": 0.6,
+&"all_on_crit": 0.6,
+&"life_spring": 0.6,
+&"focus_beam": 0.3,
+&"split_beam": 0.3,
+&"pull": 0.6,
+&"delayed_blast": 0.6,
+&"reverb": 0.6,
+&"death_spark": 0.6,
+&"overcharge": 0.6
 })

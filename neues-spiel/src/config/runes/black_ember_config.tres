@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="BlackEmberConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/black_ember_config.gd" id="1_ember"]
+
+[resource]
+script = ExtResource("1_ember")
+boss_higher_from_tier = 4

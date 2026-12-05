@@ -77,7 +77,7 @@ func test_the_damage_factor_raises_only_the_damage_of_the_stats() -> void:
 	damage.percent = 50.0
 	var boost := _boost_with([damage] as Array[AbilityUpgradeEffect])
 
-	var boosted := boost.apply_to_stats(FireballCombatStats.create(10.0, 0.2, 2.5, 0.1))
+	var boosted := boost.apply_to_stats(SpellCombatStats.create(10.0, 0.2, 2.5, 0.1))
 
 	assert_eq(boosted.damage, 15.0)
 	assert_eq(boosted.crit_chance, 0.2)

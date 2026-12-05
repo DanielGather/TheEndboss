@@ -85,6 +85,10 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="ReduceFlashingCheck" type="CheckButton" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="ControlsSectionLabel" type="Label" parent="Center/Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2

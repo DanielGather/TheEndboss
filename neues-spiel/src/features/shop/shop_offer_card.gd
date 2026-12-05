@@ -91,14 +91,23 @@ static func get_offer_name(offer: ShopOfferDef, texts: ShopUiConfig) -> String:
 	return texts.quantity_format.format({"count": offer.quantity, "name": offer_name})
 
 
-## Eine Unterstützungs-Rune heißt nach ihrer Wirkung; die Stufe steht als Plakette daneben.
+## Eine Unterstützungs- oder Auslöser-Rune heißt nach ihrer Wirkung; die Stufe steht als Plakette
+## daneben.
 func _show_rune_level(item: ItemDef) -> void:
-	var rune := item as RuneItemDef
-	if rune == null or rune.support_rune == null or _offer.quantity != 1:
+	if _offer.quantity != 1:
 		return
-	_name_label.text = rune.support_rune.display_name
+	var rune := item as RuneItemDef
+	var trigger := item as TriggerRuneItemDef
+	if rune != null and rune.support_rune != null:
+		_show_level_badge(rune.support_rune.display_name, rune.level)
+	elif trigger != null:
+		_show_level_badge(trigger.trigger_rune.display_name, trigger.level)
+
+
+func _show_level_badge(rune_name: String, level: int) -> void:
+	_name_label.text = rune_name
 	_level_badge.visible = true
-	_level_badge.text = ui_config.level_badge_format.format({"level": rune.level})
+	_level_badge.text = ui_config.level_badge_format.format({"level": level})
 
 
 func _describe_item(item: ItemDef) -> String:

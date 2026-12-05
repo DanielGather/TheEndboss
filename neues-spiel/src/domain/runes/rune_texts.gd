@@ -12,9 +12,54 @@ const FREE_SLOT: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 
 ## Die Wirkung dieser Rune auf dieser Stufe und dahinter ihr Preis, z. B. „+2 Geschosse im Fächer ·
-## Preis: −30 % Schaden“.
-static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -> String:
-	var effects: Array[AbilityUpgradeEffect] = [rune.get_effect(level)]
+## Preis: −30 % Schaden“. Die ersten Runen (Geschosse, Durchschlag, Explosion, Tempo, Schaden,
+## Abklingzeit) beschreibt die `RuneUiConfig`, alle anderen ihr Effekt selbst (`describe_strength`,
+## wie auf den Karten). `bonus` ist der Zusatzbonus einer verderbten Rune (`null` = keiner); mit
+## Entfesselt steht die Wirkung ohne Abzüge da und statt des Preises, dass er entfällt.
+static func describe_level(
+	rune: SupportRuneDef, level: int, ui: RuneUiConfig, bonus: CorruptionBonusDef = null
+) -> String:
+	var is_unleashed := bonus != null and bonus.removes_rune_price()
+	var effect := rune.get_effect(level)
+	if is_unleashed:
+		effect = effect.without_price()
+	var parts: PackedStringArray = []
+	if _is_classic(effect):
+		parts = _describe_classic(effect, ui)
+	else:
+		parts.append(effect.describe_strength(UpgradeStrengthTexts.new()))
+	var price := describe_price(rune, level, ui)
+	if not price.is_empty() and is_unleashed:
+		parts.append(ui.waived_price_format.format({"bonus": bonus.display_name}))
+	elif not price.is_empty():
+		parts.append(ui.price_format.format({"price": price}))
+	return ui.part_separator.join(parts)
+
+
+## Hat der Effekt nur Teile, die `_describe_classic` kennt? Genau diese Klassen, keine Unterklassen
+## (Kalte Präzision ist ein Schadensbonus mit eigener Regel).
+static func _is_classic(effect: AbilityUpgradeEffect) -> bool:
+	var combined := effect as CombinedUpgradeEffect
+	if combined != null:
+		for part in combined.effects:
+			if not _is_classic(part):
+				return false
+		return true
+	var classic_scripts: Array[Script] = [
+		AdditionalProjectilesEffect,
+		DirectionalRingEffect,
+		PiercingEffect,
+		ExplosionOnImpactEffect,
+		ProjectileSpeedBonusEffect,
+		DamageBonusEffect,
+		CooldownReductionEffect,
+	]
+	return classic_scripts.has(effect.get_script())
+
+
+## Die Teile der Wirkung der ersten Runen aus ihrer Summe (Wortlaute aus der `RuneUiConfig`).
+static func _describe_classic(effect: AbilityUpgradeEffect, ui: RuneUiConfig) -> PackedStringArray:
+	var effects: Array[AbilityUpgradeEffect] = [effect]
 	var tally := AbilityEffectTally.from_effects(effects)
 	var parts: PackedStringArray = []
 	var fan_count := tally.extra_projectile_count
@@ -36,8 +81,8 @@ static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 					. explosion_format
 					. format(
 						{
-							"radius": _number(tally.explosion_radius_px),
-							"percent": _number(tally.explosion_damage_multiplier * PERCENT),
+							"radius": format_number(tally.explosion_radius_px),
+							"percent": format_number(tally.explosion_damage_multiplier * PERCENT),
 						}
 					)
 				)
@@ -45,22 +90,19 @@ static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 		)
 	if tally.projectile_speed_bonus_percent > 0.0:
 		parts.append(
-			ui.speed_format.format({"percent": _number(tally.projectile_speed_bonus_percent)})
+			ui.speed_format.format({"percent": format_number(tally.projectile_speed_bonus_percent)})
 		)
 	if tally.damage_bonus_percent > 0.0:
 		parts.append(
-			ui.damage_bonus_format.format({"percent": _number(tally.damage_bonus_percent)})
+			ui.damage_bonus_format.format({"percent": format_number(tally.damage_bonus_percent)})
 		)
 	if tally.cooldown_multiplier < 1.0:
 		parts.append(
 			ui.cooldown_reduction_format.format(
-				{"percent": _number((1.0 - tally.cooldown_multiplier) * PERCENT)}
+				{"percent": format_number((1.0 - tally.cooldown_multiplier) * PERCENT)}
 			)
 		)
-	var price := describe_price(rune, level, ui)
-	if not price.is_empty():
-		parts.append(ui.price_format.format({"price": price}))
-	return ui.part_separator.join(parts)
+	return parts
 
 
 ## Der Preis dieser Rune auf dieser Stufe (weniger Schaden, längere Abklingzeit); leer ohne Preis.
@@ -69,22 +111,41 @@ static func describe_price(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 	if rune.get_damage_cost_percent(level) > 0.0:
 		prices.append(
 			ui.damage_penalty_format.format(
-				{"percent": _number(rune.get_damage_cost_percent(level))}
+				{"percent": format_number(rune.get_damage_cost_percent(level))}
 			)
 		)
 	if rune.get_cooldown_cost_percent(level) > 0.0:
 		prices.append(
 			ui.cooldown_cost_format.format(
-				{"percent": _number(rune.get_cooldown_cost_percent(level))}
+				{"percent": format_number(rune.get_cooldown_cost_percent(level))}
 			)
 		)
 	return ui.price_separator.join(prices)
 
 
+## Passt diese Unterstützungs-Rune zu dieser Fertigkeit (dieselbe Prüfung wie `StaffLoadout.build`)?
+static func fits_skill(
+	rune: SupportRuneDef, skill: SkillRuneDef, game_content: GameContent
+) -> bool:
+	var tags: int = game_content.dungeon.abilities.get_ability_tags().get(skill.ability_id, 0)
+	return rune.fits_tags(tags)
+
+
+## Der Hinweis, dass diese Rune mit dieser Fertigkeit nicht wirkt, z. B. „Wirkt nicht mit
+## Kettenblitz (braucht Projektil)“ (PRD Kettenblitz/Pulsschlag 4.4).
+static func describe_not_fitting(
+	rune: SupportRuneDef, skill: SkillRuneDef, ui: RuneUiConfig
+) -> String:
+	return ui.inactive_format.format(
+		{"skill": skill.display_name, "tags": ui.describe_tags(rune.required_tags)}
+	)
+
+
 ## Die Zeilen im Infokasten einer Rune im Lager: ihre Art, bei einer Unterstützungs-Rune jede Stufe
-## (die eigene markiert) und der Hinweis zum Stab und zum Verschmelzen.
+## (die eigene markiert) und der Hinweis zum Stab und zum Verschmelzen. Mit `skill` (der
+## Fertigkeit des Stabs im aktiven Raster) steht unter der Art, wenn die Rune mit ihr nicht wirkt.
 static func build_item_lines(
-	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
+	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig, skill: SkillRuneDef = null
 ) -> Array[String]:
 	var lines: Array[String] = []
 	if item.is_skill_rune():
@@ -92,10 +153,9 @@ static func build_item_lines(
 		lines.append(item.skill_rune.description)
 		return lines
 	var rune := item.support_rune
-	if rune.required_tags == 0:
-		lines.append(ui.support_kind_any_text)
-	else:
-		lines.append(ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)}))
+	lines.append(_describe_support_kind(rune, ui))
+	if skill != null and not fits_skill(rune, skill, game_content):
+		lines.append(describe_not_fitting(rune, skill, ui))
 	var config := game_content.runes.config
 	for level in range(1, config.max_level + 1):
 		var line := ui.level_line_format.format(
@@ -106,17 +166,114 @@ static func build_item_lines(
 	return lines
 
 
+## Die Zeilen im Infokasten einer Auslöser-Rune im Lager (PRD Zauber, Auslöser, Runenwörter 5.3):
+## ihre Art, ihre Beschreibung, jede Stufe (die eigene markiert) und der Hinweis zum Verschmelzen.
+static func build_trigger_item_lines(
+	item: TriggerRuneItemDef, game_content: GameContent, ui: RuneUiConfig
+) -> Array[String]:
+	var lines: Array[String] = [ui.trigger_kind_text, item.trigger_rune.description]
+	var config := game_content.runes.config
+	for level in range(1, item.trigger_rune.lockout_ms_by_level.size() + 1):
+		var line := ui.level_line_format.format(
+			{"level": str(level), "text": item.trigger_rune.describe_level(level)}
+		)
+		lines.append(ui.own_level_mark + line if level == item.level else line)
+	lines.append(ui.item_hint_format.format({"count": str(config.runes_per_merge)}))
+	return lines
+
+
+## Die Zeilen im Infokasten einer verderbten Rune (PRD Barriere/Schwarzglut/Verderben 6.6): wozu sie
+## passt und ihre Wirkung auf ihrer Stufe (ein Einzelstück verschmilzt nicht, deshalb nur diese).
+static func build_corrupted_item_lines(
+	item: CorruptedRuneItemDef, ui: RuneUiConfig, bonus: CorruptionBonusDef = null
+) -> Array[String]:
+	return [
+		_describe_support_kind(item.support_rune, ui),
+		(
+			ui
+			. level_line_format
+			. format(
+				{
+					"level": str(item.level),
+					"text": describe_level(item.support_rune, item.level, ui, bonus),
+				}
+			)
+		),
+	]
+
+
+## Was der Zusatzbonus einer verderbten Rune genau tut (Infokasten mit Alt, Runen-Fenster), z. B.
+## „Entfesselt: Die Rune hat keinen Preis mehr …“; bei Entfesselt dahinter der Preis, den diese
+## Rune auf dieser Stufe sonst hätte. Leer ohne Bonus.
+static func build_corrupted_detail_lines(
+	rune: SupportRuneDef, level: int, bonus: CorruptionBonusDef, game_content: GameContent
+) -> Array[String]:
+	if bonus == null:
+		return [] as Array[String]
+	var corruption := game_content.runes.corruption
+	var lines: Array[String] = [
+		corruption.bonus_detail_format.format(
+			{"bonus": bonus.display_name, "text": bonus.describe()}
+		)
+	]
+	var price := describe_price(rune, level, game_content.runes.ui)
+	if bonus.removes_rune_price() and not price.is_empty():
+		lines.append(corruption.waived_price_detail_format.format({"price": price}))
+	return lines
+
+
+## Der Name einer verderbten Rune: der des Items, mit Zusatzbonus nach
+## `RuneCorruptionConfig.bonus_name_format` („Verderbte Rune: Durchbohren (Stufe 4) – Entfesselt“).
+## `piece` sind die Daten des Stücks (`null` = ohne Bonus).
+static func describe_corrupted_name(
+	item: CorruptedRuneItemDef, piece: CorruptedRune, game_content: GameContent
+) -> String:
+	var bonus := find_bonus(piece, game_content)
+	if bonus == null:
+		return item.display_name
+	return game_content.runes.corruption.bonus_name_format.format(
+		{"name": item.display_name, "bonus": bonus.display_name}
+	)
+
+
+## Der Hinweis, dass Gebändigte Glut (Runenmeister, `staff_rules`) den Nachteil des zweischneidigen
+## Zusatzbonus `bonus` aufhebt; leer ohne Bonus, bei einem gewöhnlichen Bonus oder ohne die Regel.
+static func describe_tamed_hint(
+	bonus: CorruptionBonusDef, staff_rules: StaffRuneRules, ui: RuneUiConfig
+) -> String:
+	if bonus == null or not bonus.is_double_edged:
+		return ""
+	if staff_rules == null or not staff_rules.tames_corruption:
+		return ""
+	return ui.tamed_bonus_hint_format.format({"bonus": bonus.display_name})
+
+
+## Der Zusatzbonus dieses Stücks, oder `null` (kein Stück, kein Bonus oder unbekannt).
+static func find_bonus(piece: CorruptedRune, game_content: GameContent) -> CorruptionBonusDef:
+	var corruption := game_content.runes.corruption
+	if piece == null or not piece.has_bonus() or corruption == null:
+		return null
+	return corruption.get_bonus(piece.bonus_id)
+
+
+static func _describe_support_kind(rune: SupportRuneDef, ui: RuneUiConfig) -> String:
+	if rune.required_tags == 0:
+		return ui.support_kind_any_text
+	return ui.support_kind_format.format({"tags": ui.describe_tags(rune.required_tags)})
+
+
 ## Der Satz, was der Stab gerade tut: Geschosse, Durchschlag, Abklingzeit. `stats` sind die
-## effektiven Werte der Fertigkeit mit den Effekten des Aufbaus.
+## effektiven Werte der Fertigkeit mit den Effekten des Aufbaus. Ohne `has_projectiles`
+## (Kettenblitz, Pulsschlag) fehlen Geschosse und Durchschlag.
 static func describe_summary(
-	loadout: StaffLoadout, stats: EffectiveAbilityStats, ui: RuneUiConfig
+	loadout: StaffLoadout, stats: EffectiveAbilityStats, ui: RuneUiConfig, has_projectiles := true
 ) -> String:
 	var parts: PackedStringArray = []
-	if stats.projectiles.size() == 1:
+	if has_projectiles and stats.projectiles.size() == 1:
 		parts.append(ui.projectiles_one_text)
-	else:
+	elif has_projectiles:
 		parts.append(ui.projectiles_many_format.format({"count": str(stats.projectiles.size())}))
-	if stats.pierce_hit_limit > 0:
+	if has_projectiles and stats.pierce_hit_limit > 0:
 		parts.append(ui.summary_pierce_format.format({"count": str(stats.pierce_hit_limit)}))
 	var seconds := ("%.2f" % (stats.cooldown_ms / MS_PER_SECOND)).replace(".", ",")
 	parts.append(ui.summary_cooldown_format.format({"seconds": seconds}))
@@ -143,22 +300,35 @@ static func describe_dps_change(loadout: StaffLoadout, ui: RuneUiConfig) -> Stri
 ## Die Zeilen im Infokasten eines Stabs: sein Angriffsschaden, seine Runenplätze, die
 ## Fertigkeits-Rune und was in den
 ## Plätzen der Unterstützungs-Runen steckt. Die Eigenschaft steht in eigener Farbe darüber
-## (`StaffTexts.describe_trait`).
+## (`StaffTexts.describe_trait`). `staff_rune_rules`: die Regeln der Figur am Stab (`null` =
+## keine; Fünfter Platz, Gebändigte Glut).
 static func build_staff_lines(
 	staff: StaffItemDef,
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
 	game_content: GameContent,
 	ui: RuneUiConfig,
-	instance_id: String = ""
+	instance_id: String = "",
+	corrupted_runes: CorruptedRunes = null,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Array[String]:
 	var catalog := game_content.runes
 	var slot_count := StaffRules.support_slot_count_for(
-		staff, quality, game_content.staff_config, instance_id
+		staff,
+		quality,
+		game_content.staff_config,
+		instance_id,
+		StaffRuneRules.get_extra_slots(staff_rune_rules)
+	)
+	var levels := StaffLoadout.derive_slot_levels(
+		staff, slot_count, rune_set, catalog, corrupted_runes, staff_rune_rules
+	)
+	var blocked := VoraciousSlots.get_blocked_slots(
+		rune_set, corrupted_runes, catalog, staff_rune_rules
 	)
 	var lines: Array[String] = [
 		StaffTexts.describe_damage(staff, game_content.staff_config),
-		game_content.staff_config.slots_format.format({"count": str(slot_count)}),
+		StaffTexts.format_slots(slot_count, game_content.staff_config),
 	]
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)
 	if skill == null:
@@ -170,9 +340,9 @@ static func build_staff_lines(
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
 		if rune == null:
-			slots.append(ui.slot_free_text)
+			slots.append(ui.slot_blocked_text if blocked.has(slot_index) else ui.slot_free_text)
 			continue
-		var effective := StaffLoadout.get_effective_level(staff, socketed.level, catalog.config)
+		var effective := levels[slot_index].effective_level
 		var slot_format := (
 			ui.slot_filled_format if effective == socketed.level else ui.slot_boosted_format
 		)
@@ -196,6 +366,46 @@ static func build_staff_lines(
 	return lines
 
 
+## Die Herleitung der wirkenden Stufe für den Tooltip eines Platzes („Stufe 3 + 1 Lehrmeister + 1
+## Aderlass = Stufe 5“); leer ohne Zuschläge. Über der höchsten Stufe mit Werten folgt der Hinweis,
+## als welche Stufe sie wirkt.
+static func describe_level_derivation(derivation: RuneLevel, ui: RuneUiConfig) -> String:
+	if derivation == null or derivation.bonuses.is_empty():
+		return ""
+	var parts: PackedStringArray = []
+	for bonus in derivation.bonuses:
+		(
+			parts
+			. append(
+				(
+					ui
+					. level_bonus_format
+					. format(
+						{
+							"sign": "+" if bonus.amount >= 0 else "−",
+							"amount": str(absi(bonus.amount)),
+							"source": bonus.source_name,
+						}
+					)
+				)
+			)
+		)
+	var text := (
+		ui
+		. level_derivation_format
+		. format(
+			{
+				"level": str(derivation.item_level),
+				"bonuses": " ".join(parts),
+				"sum": str(maxi(derivation.uncapped_level, derivation.effective_level)),
+			}
+		)
+	)
+	if derivation.is_capped():
+		text += "\n" + ui.level_capped_format.format({"max": str(derivation.effective_level)})
+	return text
+
+
 ## Je Runenplatz eine Farbe für die Punkte am Stab im Raster (wie `SocketPips`): erst der Platz
 ## der Fertigkeits-Rune, dann die der Unterstützungs-Runen; frei = `FREE_SLOT`, belegt = die
 ## Akzentfarbe der Rune.
@@ -204,14 +414,15 @@ static func build_pip_colors(
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
 	game_content: GameContent,
-	instance_id: String = ""
+	instance_id: String = "",
+	extra_slots: int = 0
 ) -> PackedColorArray:
 	var catalog := game_content.runes
 	var colors := PackedColorArray()
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)
 	colors.append(skill.accent_color if skill != null else FREE_SLOT)
 	for slot_index in StaffRules.support_slot_count_for(
-		staff, quality, game_content.staff_config, instance_id
+		staff, quality, game_content.staff_config, instance_id, extra_slots
 	):
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id) if socketed != null else null
@@ -234,10 +445,9 @@ static func describe_merge_cost(game_content: GameContent, ui: RuneUiConfig) -> 
 	)
 
 
-## Der Tooltip des Knopfs „Verschmelzen“ an dieser Rune.
-static func describe_merge(
-	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
-) -> String:
+## Der Tooltip des Knopfs „Verschmelzen“ an einer Rune der Stufe `level` (Unterstützungs- oder
+## Auslöser-Rune).
+static func describe_merge(level: int, game_content: GameContent, ui: RuneUiConfig) -> String:
 	var config := game_content.runes.config
 	return (
 		ui
@@ -245,7 +455,7 @@ static func describe_merge(
 		. format(
 			{
 				"count": str(config.runes_per_merge),
-				"level": str(item.level + 1),
+				"level": str(level + 1),
 				"cost": describe_merge_cost(game_content, ui),
 				"xp": str(config.merge_xp_reward),
 			}
@@ -254,7 +464,7 @@ static func describe_merge(
 
 
 ## Eine Zahl ohne Nachkommastellen, wenn sie ganz ist, sonst mit einer und Komma.
-static func _number(value: float) -> String:
+static func format_number(value: float) -> String:
 	if is_equal_approx(value, roundf(value)):
 		return str(roundi(value))
 	return ("%.1f" % value).replace(".", ",")

@@ -27,20 +27,20 @@ static func build(config: PassiveTreeConfig) -> PassiveTree:
 	tree._members[START_ID] = PackedStringArray([START_ID])
 	for cluster in config.clusters:
 		tree._build_cluster(cluster, config)
-	var socket_by_pair: Dictionary[String, StringName] = {}
+	var socket_by_pair: Dictionary[String, PassiveSocketDef] = {}
 	for socket in config.sockets:
 		var pair := socket.between_cluster_ids
-		socket_by_pair["%s|%s" % [pair[0], pair[1]]] = socket.id
-		socket_by_pair["%s|%s" % [pair[1], pair[0]]] = socket.id
+		socket_by_pair["%s|%s" % [pair[0], pair[1]]] = socket
+		socket_by_pair["%s|%s" % [pair[1], pair[0]]] = socket
 	for link in _collect_ring_links(config):
-		var socket_id: StringName = socket_by_pair.get("%s|%s" % [link[0], link[1]], &"")
-		tree._connect(link[0], link[1], config, config.path_spacing, socket_id)
+		var socket: PassiveSocketDef = socket_by_pair.get("%s|%s" % [link[0], link[1]], null)
+		tree._connect(link[0], link[1], config, config.path_spacing, socket)
 	var outward_links := _collect_outward_links(config)
 	for keystone in config.keystones:
 		tree._build_keystone(keystone, config)
 		outward_links.append(PackedStringArray([keystone.attach_cluster_id, keystone.id]))
 	for link in outward_links:
-		tree._connect(link[0], link[1], config, config.radial_path_spacing, &"")
+		tree._connect(link[0], link[1], config, config.radial_path_spacing, null)
 	return tree
 
 
@@ -189,6 +189,7 @@ func _build_keystone(keystone: PassiveKeystoneDef, config: PassiveTreeConfig) ->
 	node.apply_bonus(keystone.bonus)
 	node.display_name = keystone.display_name
 	node.description = keystone.description
+	node.glyph = keystone.glyph
 	node.cluster_id = cluster.id
 	node.zone = cluster.zone
 	node.color = cluster.color
@@ -197,13 +198,14 @@ func _build_keystone(keystone: PassiveKeystoneDef, config: PassiveTreeConfig) ->
 
 
 ## Verbindet zwei Gruppen an ihren beiden nächstgelegenen Knoten durch einen Weg aus Wegknoten im
-## Abstand `spacing`. Eine Fassung ersetzt den ersten Wegknoten (und erzwingt einen).
+## Abstand `spacing`. Eine Fassung ersetzt den ersten Wegknoten (und erzwingt einen); die große
+## Fassung trägt ihren eigenen Namen und Text.
 func _connect(
 	first_group: String,
 	second_group: String,
 	config: PassiveTreeConfig,
 	spacing: float,
-	socket_id: StringName
+	socket: PassiveSocketDef
 ) -> void:
 	var from_id := ""
 	var to_id := ""
@@ -215,7 +217,7 @@ func _connect(
 				best_gap = gap
 				from_id = first_id
 				to_id = second_id
-	var has_socket := not String(socket_id).is_empty()
+	var has_socket := socket != null
 	var count := int(best_gap / spacing)
 	if has_socket:
 		count = maxi(count, 1)
@@ -228,13 +230,17 @@ func _connect(
 		var way: PassiveNode
 		if index == 0 and has_socket:
 			way = PassiveNode.create(
-				"socket:%s" % socket_id,
+				"socket:%s" % socket.id,
 				PassiveNode.Kind.SOCKET,
-				config.socket_name,
+				config.large_socket_name if socket.accepts_large else config.socket_name,
 				way_position,
 				null
 			)
-			way.description = config.socket_description
+			way.description = (
+				config.large_socket_description
+				if socket.accepts_large
+				else config.socket_description
+			)
 		else:
 			way = PassiveNode.create(
 				"way:%s:%s:%d" % [first_group, second_group, index],

@@ -15,6 +15,10 @@ extends VBoxContainer
 ## freien Punkte (groß, Akzent) mit Level und EP darunter, rechts Suche (Rand und Lupe), die
 ## Zoom-Knöpfe als eine Gruppe und der Enzyklopädie-Knopf. Treffer der Suche und Meldungen stehen in
 ## der Zeile darunter, die Dev-Knöpfe in einer eingeklappten Debug-Zeile unter dem Baum.
+##
+## PRD Berufungen und Passivbaum, Etappe 8: Rechts neben dem Baum steht die Leiste der
+## Meisterschaften (`PassiveSpecializationBar`); eine Wahl geht über
+## `choose_passive_specialization`. Große Knoten ohne Wahl ihres Themas tragen ein Zeichen.
 
 ## Der Spieler will den Baum verlassen (Knopf „Zurück“).
 signal back_requested
@@ -36,6 +40,7 @@ var _message: String = ""
 @onready var _not_loaded_label: Label = %PassiveNotLoadedLabel
 @onready var _hint_label: Label = %PassiveHintLabel
 @onready var _view: PassiveTreeView = %PassiveTreeView
+@onready var _specialization_bar: PassiveSpecializationBar = %SpecializationBar
 @onready var _search_field: LineEdit = %PassiveSearchField
 @onready var _search_hits_label: Label = %PassiveSearchHitsLabel
 @onready var _zoom_out_button: Button = %PassiveZoomOutButton
@@ -54,8 +59,10 @@ func _ready() -> void:
 	_not_loaded_label.text = ui_config.not_loaded_text
 	_view.ui_config = ui_config
 	_view.power_preview_provider = GameState.preview_passive_nodes
+	_view.spell_fit_provider = _describe_spell_fit
 	_view.allocate_requested.connect(_on_allocate_requested)
 	_view.refund_requested.connect(_on_refund_requested)
+	_specialization_bar.option_chosen.connect(_on_specialization_chosen)
 	_search_field.placeholder_text = ui_config.search_placeholder_text
 	_search_field.right_icon = ui_config.search_icon
 	_search_field.text_changed.connect(search)
@@ -76,6 +83,7 @@ func refresh() -> void:
 	var has_game := GameState.has_game()
 	_not_loaded_label.visible = not has_game
 	_view.visible = has_game
+	_specialization_bar.visible = has_game
 	if not has_game:
 		return
 	var level := GameState.get_character_level()
@@ -97,8 +105,13 @@ func refresh() -> void:
 	_show_status_row()
 	_view.show_layout(GameState.game_content.passive_tree)
 	_view.show_socket_gems(_collect_socket_gems())
-	_view.show_tree(
-		GameState.get_passive_tree(), GameState.get_allocated_passive_nodes(), free_points
+	var allocated := GameState.get_allocated_passive_nodes()
+	_view.show_tree(GameState.get_passive_tree(), allocated, free_points)
+	var choices := GameState.get_passive_specialization_choices()
+	var config := GameState.game_content.passive_tree
+	_specialization_bar.show_specializations(config, allocated, choices)
+	_view.show_open_choices(
+		PassiveSpecializations.get_pending_notable_ids(config, allocated, choices)
 	)
 
 
@@ -202,6 +215,10 @@ func _on_allocate_requested(node_id: String) -> void:
 	_show_outcome(GameState.allocate_passive_path(node_id))
 
 
+func _on_specialization_chosen(theme_id: StringName, option_id: StringName) -> void:
+	_show_outcome(GameState.choose_passive_specialization(theme_id, option_id))
+
+
 func _on_refund_requested(node_id: String) -> void:
 	_show_outcome(GameState.refund_passive_node(node_id))
 
@@ -209,3 +226,12 @@ func _on_refund_requested(node_id: String) -> void:
 func _show_outcome(outcome: Outcome) -> void:
 	_message = "" if outcome.is_ok else outcome.message
 	refresh()
+
+
+## Was von diesen Effekten eines Knotens mit dem Start-Zauber im Stab wirkt (`SpellFit`); leer ohne
+## Stab oder wenn alles wirkt.
+func _describe_spell_fit(effects: Array[AbilityUpgradeEffect]) -> String:
+	var loadout := GameState.get_staff_loadout() as StaffLoadout
+	if loadout == null:
+		return ""
+	return SpellFit.describe_for_loadout(effects, loadout, GameState.game_content)

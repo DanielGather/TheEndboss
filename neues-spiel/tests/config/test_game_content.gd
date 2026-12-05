@@ -112,11 +112,12 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		80,
+		82,
 		(
 			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
-			+ "Materialien Glutkohle, Knochen, Geisteressenz und sechs Essenzen"
+			+ "Materialien Glutkohle, Knochen, Geisteressenz, sechs Essenzen, Schwarzglut und "
+			+ "Runentafel"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
@@ -284,6 +285,7 @@ func test_invalid_feature_flags_are_reported_with_their_name() -> void:
 	content.feature_flags.passive_tree = false
 	content.feature_flags.shop = false
 	content.feature_flags.encyclopedia = false
+	content.feature_flags.vocations = false
 
 	_assert_single_problem(content.validate(), "feature_flags")
 
@@ -308,4 +310,7 @@ func test_a_missing_or_broken_meta_progression_is_reported() -> void:
 	assert_eq(content.validate(), ["meta_progression fehlt."] as Array[String])
 
 	content.meta_progression = MetaProgressionConfig.new()
-	assert_eq(content.validate(), ["meta_progression: reset fehlt."] as Array[String])
+	assert_eq(
+		content.validate(),
+		["meta_progression: reset fehlt.", "meta_progression: vocations fehlt."] as Array[String]
+	)

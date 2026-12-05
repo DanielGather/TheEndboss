@@ -7,22 +7,19 @@ extends RefCounted
 
 
 ## Je wirkender Rune eine Quelle: ihr Zuschlag auf der Stufe, auf der sie in diesem Stab wirkt, und
-## ihr Schadens-Preis. Was die Effekte des Aufbaus darüber hinaus am Schaden ändern, kommt von der
-## Stabeigenschaft (Salve) und steht als eigene Quelle dahinter. Alle wirken im Dungeon und im
-## Boss-Kampf.
+## ihr Schadens-Preis, wie der Kampf ihn rechnet (`StaffLoadout.get_rune_effects`: Entfesselt
+## ohne Preis, Kopien, Gebändigte Glut). Was die Effekte des Aufbaus darüber hinaus am Schaden
+## ändern, kommt von der Stabeigenschaft (Salve) und steht als eigene Quelle dahinter. Alle wirken
+## im Dungeon und im Boss-Kampf.
 static func from_loadout(
 	loadout: StaffLoadout, ui: SkillDamageUiConfig
 ) -> Array[SkillDamageSource]:
 	var sources: Array[SkillDamageSource] = []
 	for loadout_rune in loadout.get_active_runes():
-		var effects: Array[AbilityUpgradeEffect] = [
-			loadout_rune.rune.get_effect(loadout_rune.level)
-		]
-		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
-		if damage_cost > 0.0 and loadout.has_rune_prices():
-			effects.append(DamagePriceEffect.create(damage_cost))
 		sources.append(
-			SkillDamageSource.from_effects(ui.describe_rune(loadout_rune), effects, false)
+			SkillDamageSource.from_effects(
+				ui.describe_rune(loadout_rune), loadout.get_rune_effects(loadout_rune), false
+			)
 		)
 	if loadout.staff.staff_trait != null:
 		sources.append(_trait_source(loadout, sources, ui))

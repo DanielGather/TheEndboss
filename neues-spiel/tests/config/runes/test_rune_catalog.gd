@@ -12,7 +12,76 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"swift_projectiles",
 	&"heavy_ember",
 	&"rapid_fire",
+	&"frost_conversion",
+	&"lightning_conversion",
+	&"branching",
+	&"fork_strike",
+	&"surge",
+	&"ricochet",
+	&"seeking",
+	&"lens",
+	&"expansion",
+	&"lingering",
+	&"pulsing",
+	&"vortex",
+	&"blood_magic",
+	&"storm_step",
+	&"cold_precision",
+	&"all_on_crit",
+	&"life_spring",
+	# PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 2): die Kanal-Runen.
+	&"focus_beam",
+	&"split_beam",
+	# Etappe 3: die Begleiter-Runen.
+	&"pack",
+	&"burnout",
+	# Etappe 4: die Fallen-Rune und zwei Geschoss-Runen.
+	&"chain_fuse",
+	&"pull",
+	&"delayed_blast",
+	# Etappe 11: die auslösenden Runen für jeden Zauber.
+	&"reverb",
+	&"death_spark",
+	&"overcharge",
 ]
+## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7), für Flächen und
+## Auren (Etappe 8) und die Tausch-Runen (Etappe 9): Sie zählen vorerst nicht zur Spielerstärke und
+## fallen seltener als die älteren Runen (Gewicht 0,6 statt 1).
+const SPELL_RUNE_IDS: Array[StringName] = [
+	&"branching",
+	&"fork_strike",
+	&"surge",
+	&"ricochet",
+	&"seeking",
+	&"lens",
+	&"expansion",
+	&"lingering",
+	&"pulsing",
+	&"vortex",
+	&"blood_magic",
+	&"storm_step",
+	&"cold_precision",
+	&"all_on_crit",
+	&"life_spring",
+	# PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 4): Sog und Zeitzünder.
+	&"pull",
+	&"delayed_blast",
+	# Etappe 11 (PRD 5.4): Widerhall, Todesfunke und Überladung.
+	&"reverb",
+	&"death_spark",
+	&"overcharge",
+]
+## Die Kanal-Runen (PRD Zauber, Auslöser, Runenwörter 4.6, Etappe 2): Sie zählen nicht zur
+## Spielerstärke und fallen halb so oft wie die übrigen Runen der Zauber (Gewicht 0,3), damit ein
+## Feuerball-Spieler weiter so oft eine passende Rune findet (`test_rune_drop`).
+const CHANNEL_RUNE_IDS: Array[StringName] = [&"focus_beam", &"split_beam"]
+## Die Begleiter-Runen (Etappe 3): Sie zählen nicht zur Spielerstärke und fallen nicht aus Truhen
+## (ein Gewicht, das sich lohnt, drückte `test_rune_drop` unter seine Grenze); es gibt sie beim
+## Händler.
+## Ebenso die Fallen-Rune Kettenzündung (Etappe 4).
+const COMPANION_RUNE_IDS: Array[StringName] = [&"pack", &"burnout", &"chain_fuse"]
+## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
+const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
 
 var _content: GameContent
 var _catalog: RuneCatalog
@@ -47,18 +116,71 @@ func test_the_catalog_is_valid_and_part_of_the_content() -> void:
 
 
 func test_there_is_one_skill_rune_for_the_start_ability() -> void:
-	assert_eq(_catalog.skill_runes.size(), 1)
 	var skill_rune := _catalog.get_skill_rune(&"fireball")
 	assert_eq(skill_rune.ability_id, DungeonAbility.BASE_ABILITY)
 	assert_eq(skill_rune.display_name, "Feuerball")
 	assert_eq(_content.staff_config.starter_skill_rune_id, skill_rune.id)
 
 
-func test_there_are_seven_support_runes_with_three_levels() -> void:
+# PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: die Fertigkeits-Rune Kettenblitz. Ihre Kennung ist die
+# Quelle seiner Treffer (Kills je Zauber, später sein Talentbaum).
+func test_the_chain_lightning_rune_casts_the_chain_lightning() -> void:
+	assert_eq(_catalog.skill_runes.size(), 7)
+	var skill_rune := _catalog.get_skill_rune(&"chain_lightning")
+	assert_not_null(skill_rune)
+	assert_eq(skill_rune.ability_id, DungeonAbility.Id.CHAIN_LIGHTNING)
+	assert_eq(skill_rune.display_name, "Kettenblitz")
+	assert_eq(skill_rune.id, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	assert_eq(DungeonAbility.get_source_id(skill_rune.ability_id), skill_rune.id)
+	assert_ne(skill_rune.accent_color, _catalog.get_skill_rune(&"fireball").accent_color)
+
+
+# PRD Kettenblitz/Pulsschlag 5.2, Etappe 4: die Fertigkeits-Rune Pulsschlag mit eigener
+# Akzentfarbe (Regel 14: tiefes Glutrot, anders als das Orange des Feuerballs).
+func test_the_pulse_rune_casts_the_pulse() -> void:
+	var skill_rune := _catalog.get_skill_rune(&"pulse")
+	assert_not_null(skill_rune)
+	assert_eq(skill_rune.ability_id, DungeonAbility.Id.PULSE)
+	assert_eq(skill_rune.display_name, "Pulsschlag")
+	assert_eq(skill_rune.id, AbilityHit.SOURCE_PULSE)
+	assert_eq(DungeonAbility.get_source_id(skill_rune.ability_id), skill_rune.id)
+	for other: StringName in [&"fireball", &"chain_lightning"]:
+		assert_ne(skill_rune.accent_color, _catalog.get_skill_rune(other).accent_color)
+	# Projektil-Runen passen nicht zu ihm, allgemeine schon.
+	var pulse_tags := _content.dungeon.abilities.pulse.traits.tags
+	assert_false(_catalog.get_support_rune(&"pierce").fits_tags(pulse_tags))
+	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(pulse_tags))
+
+
+func test_a_skill_rune_must_cast_a_start_spell() -> void:
+	var skill_rune := _catalog.get_skill_rune(&"chain_lightning").duplicate() as SkillRuneDef
+	assert_eq(skill_rune.validate(), [] as Array[String])
+
+	skill_rune.ability_id = DungeonAbility.Id.FIREWAVE
+
+	assert_eq(skill_rune.validate(), ["ability_id muss ein Start-Zauber sein."] as Array[String])
+
+
+func test_projectile_runes_do_not_fit_the_chain_lightning() -> void:
+	var chain_tags := _content.dungeon.abilities.chain_lightning.traits.tags
+	assert_false(_catalog.get_support_rune(&"pierce").fits_tags(chain_tags))
+	assert_true(_catalog.get_support_rune(&"heavy_ember").fits_tags(chain_tags))
+
+
+func test_there_are_twenty_four_support_runes_with_six_levels() -> void:
 	var ids: Array[StringName] = []
 	for rune in _catalog.support_runes:
 		ids.append(rune.id)
-		assert_eq(rune.effects_by_level.size(), 3, rune.id)
+		# PRD Barriere/Schwarzglut/Verderben 6.3: Werte für die wirkenden Stufen 1 bis 6.
+		assert_eq(rune.effects_by_level.size(), 6, rune.id)
+		assert_true(rune.accent_color.a > 0.0, rune.id)
+		if (
+			CONVERSION_IDS.has(rune.id)
+			or SPELL_RUNE_IDS.has(rune.id)
+			or CHANNEL_RUNE_IDS.has(rune.id)
+			or COMPANION_RUNE_IDS.has(rune.id)
+		):
+			continue
 		# Etappe 9 (PRD 9.2): in der Simulation gemessen; jeder Faktor liegt höchstens 5 Punkte vom
 		# Zielwert seiner Stufe (1,10 / 1,18 / 1,28) und steigt mit der Stufe.
 		var targets: Array[float] = [1.1, 1.18, 1.28]
@@ -71,8 +193,58 @@ func test_there_are_seven_support_runes_with_three_levels() -> void:
 			)
 		assert_lt(rune.power_dps_factor_by_level[0], rune.power_dps_factor_by_level[1], rune.id)
 		assert_lt(rune.power_dps_factor_by_level[1], rune.power_dps_factor_by_level[2], rune.id)
-		assert_true(rune.accent_color.a > 0.0, rune.id)
 	assert_eq(ids, SUPPORT_IDS)
+
+
+func test_the_conversion_runes_swap_the_element_and_strengthen_its_condition() -> void:
+	# PRD 7: Stufe 1 wechselt das Element, Stufe 2 und 3 geben +15 / +30 % Zustandsstärke dazu.
+	# Kein Preis, passt zu allen, zählt nicht zur Spielerstärke (Faktor 1), Akzentfarbe des Elements.
+	var elements: Dictionary[StringName, Element.Kind] = {
+		&"frost_conversion": Element.Kind.FROST,
+		&"lightning_conversion": Element.Kind.LIGHTNING,
+	}
+	for rune_id in CONVERSION_IDS:
+		var rune := _catalog.get_support_rune(rune_id)
+		var bonuses: Array[float] = []
+		for level: int in [1, 2, 3]:
+			var tally := _tally(rune_id, level)
+			assert_eq(tally.converted_element, elements[rune_id], "%s Stufe %d" % [rune_id, level])
+			bonuses.append(tally.status_power_bonus_percent)
+		assert_eq(bonuses, [0.0, 15.0, 30.0] as Array[float], rune_id)
+		assert_eq(rune.required_tags, 0, rune_id)
+		assert_eq(
+			rune.damage_cost_percent_by_level.slice(0, 3), [0.0, 0.0, 0.0] as Array[float], rune_id
+		)
+		assert_eq(
+			rune.cooldown_cost_percent_by_level.slice(0, 3),
+			[0.0, 0.0, 0.0] as Array[float],
+			rune_id
+		)
+		assert_eq(
+			rune.power_dps_factor_by_level.slice(0, 3), [1.0, 1.0, 1.0] as Array[float], rune_id
+		)
+		assert_eq(
+			rune.accent_color,
+			_content.element_config.get_element(elements[rune_id]).accent_color,
+			rune_id
+		)
+
+
+func test_the_conversion_runes_drop_as_often_as_the_others() -> void:
+	var weights := _catalog.drops.weights
+	for rune_id in SUPPORT_IDS:
+		if (
+			SPELL_RUNE_IDS.has(rune_id)
+			or CHANNEL_RUNE_IDS.has(rune_id)
+			or COMPANION_RUNE_IDS.has(rune_id)
+		):
+			continue
+		assert_eq(weights.get(rune_id, 0.0), weights[&"pierce"], rune_id)
+	# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Alle 15 neuen Runen fallen, je mit Gewicht 0,6 (die
+	# älteren 1,0), damit ein Spieler mit dem Feuerball weiter seine Runen findet (NOTES).
+	assert_eq(weights.size(), SUPPORT_IDS.size() - COMPANION_RUNE_IDS.size())
+	for rune_id in SPELL_RUNE_IDS:
+		assert_almost_eq(weights.get(rune_id, 0.0), 0.6, 0.0001, rune_id)
 
 
 func test_only_the_skill_rune_names_its_spell() -> void:
@@ -87,7 +259,7 @@ func test_multi_projectile_adds_fans_and_costs_damage() -> void:
 	assert_eq(_plan_angles(&"multi_projectile", 3), [-40.0, -20.0, 0.0, 20.0, 40.0] as Array[float])
 	var rune := _catalog.get_support_rune(&"multi_projectile")
 	# Richtwert des PRDs: −30 / −40 / −30 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [47.0, 50.0, 55.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level.slice(0, 3), [47.0, 50.0, 55.0] as Array[float])
 
 
 func test_pierce_goes_through_one_to_three_more_enemies() -> void:
@@ -95,7 +267,7 @@ func test_pierce_goes_through_one_to_three_more_enemies() -> void:
 		assert_eq(_tally(&"pierce", level).pierce_hit_limit, level)
 	# Das PRD sah keinen Preis vor; ohne ihn lag die Rune in der Messung weit über dem Zielwert.
 	assert_eq(
-		_catalog.get_support_rune(&"pierce").damage_cost_percent_by_level,
+		_catalog.get_support_rune(&"pierce").damage_cost_percent_by_level.slice(0, 3),
 		[23.0, 24.0, 21.0] as Array[float]
 	)
 
@@ -109,7 +281,7 @@ func test_fire_ring_adds_two_four_and_seven_directions() -> void:
 	)
 	var rune := _catalog.get_support_rune(&"fire_ring")
 	# Richtwert des PRDs: −25 / −35 / −45 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [41.0, 44.0, 45.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level.slice(0, 3), [41.0, 44.0, 45.0] as Array[float])
 
 
 func test_burst_explodes_with_half_damage_in_a_growing_radius() -> void:
@@ -121,7 +293,7 @@ func test_burst_explodes_with_half_damage_in_a_growing_radius() -> void:
 	assert_eq(radii, [60.0, 75.0, 90.0] as Array[float])
 	# Das PRD sah keinen Preis vor; in Etappe 9 auf die Zielwerte eingestellt.
 	assert_eq(
-		_catalog.get_support_rune(&"burst").damage_cost_percent_by_level,
+		_catalog.get_support_rune(&"burst").damage_cost_percent_by_level.slice(0, 3),
 		[34.0, 33.0, 30.0] as Array[float]
 	)
 
@@ -143,7 +315,7 @@ func test_heavy_ember_hits_harder_and_costs_cooldown() -> void:
 		damages.append(_tally(&"heavy_ember", level).damage_bonus_percent)
 	assert_eq(damages, [30.0, 45.0, 60.0] as Array[float])
 	var rune := _catalog.get_support_rune(&"heavy_ember")
-	assert_eq(rune.cooldown_cost_percent_by_level, [15.0, 20.0, 25.0] as Array[float])
+	assert_eq(rune.cooldown_cost_percent_by_level.slice(0, 3), [15.0, 20.0, 25.0] as Array[float])
 	assert_eq(rune.required_tags, 0, "passt zu jeder Fertigkeit")
 
 
@@ -156,7 +328,7 @@ func test_rapid_fire_shortens_the_cooldown_and_costs_damage() -> void:
 	assert_almost_eq(factors[2], 0.6, 0.0001)
 	var rune := _catalog.get_support_rune(&"rapid_fire")
 	# Richtwert des PRDs: −10 / −15 / −20 %; in Etappe 9 auf die Zielwerte eingestellt.
-	assert_eq(rune.damage_cost_percent_by_level, [5.0, 10.0, 16.0] as Array[float])
+	assert_eq(rune.damage_cost_percent_by_level.slice(0, 3), [5.0, 10.0, 16.0] as Array[float])
 
 
 func test_projectile_runes_need_the_projectile_tag() -> void:
@@ -167,7 +339,15 @@ func test_projectile_runes_need_the_projectile_tag() -> void:
 
 
 func test_every_rune_is_a_stackable_one_cell_item_of_the_content() -> void:
-	var item_ids: Array[String] = ["skill_rune_fireball"]
+	var item_ids: Array[String] = [
+		"skill_rune_fireball",
+		"skill_rune_chain_lightning",
+		"skill_rune_pulse",
+		"skill_rune_frost_lance",
+		"skill_rune_ember_beam",
+		"skill_rune_ember_spirits",
+		"skill_rune_rune_mine",
+	]
 	for rune_id in SUPPORT_IDS:
 		for level: int in [1, 2, 3]:
 			item_ids.append("rune_%s_%d" % [rune_id, level])

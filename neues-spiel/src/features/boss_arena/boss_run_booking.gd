@@ -6,12 +6,14 @@ extends RefCounted
 ## des Kampfes; der Schaden zählt auch bei einer Niederlage. Ein Fehlschlag (unbekannter Boss, kein
 ## Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt, nie
 ## mit Spielstandinhalten. Nach einem Sieg zieht `book_victory_loot` die Item-Auswahl und bucht das
-## Material des Bosses.
+## Material des Bosses samt Rune und Schwarzglut.
 
 
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
-## Opferseelen und Schildträger); sie zählen als Feuerball-Kills (nur der Feuerball richtet im
-## Boss-Kampf Schaden an) und für das Charakter-Level. Gibt die Berichte für den Ergebnis-Bildschirm
+## Opferseelen und Schildträger); sie zählen als Kills des Start-Zaubers (Kills je Zauber, PRD
+## Kettenblitz/Pulsschlag F1), auch wenn der gebundene Zauber den letzten Treffer setzt: Die Arena
+## merkt sich nicht, wessen Treffer getötet hat (PRD Talentbäume der Zauber, Etappe 1), und für das
+## Charakter-Level. Gibt die Berichte für den Ergebnis-Bildschirm
 ## zurück. `tier` ist die Stufe des Kampfs (PRD Balancing-Leiter 7.1).
 static func book(
 	boss_id: String,
@@ -21,20 +23,17 @@ static func book(
 	defeated_targets: int,
 	tier: int = 1
 ) -> CombatRunReports:
-	var fireball_kills_before := (
-		GameState.get_mastery_progress(AbilityHit.SOURCE_FIREBALL).total_kills
-	)
+	var spell_source := DungeonAbility.get_source_id(GameState.get_start_ability_id())
+	var spell_kills_before := GameState.get_mastery_progress(spell_source).total_kills
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	var active_rows_before := _get_active_rows()
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
-	var fireball_kills: Dictionary[StringName, int] = {}
+	var spell_kills: Dictionary[StringName, int] = {}
 	if defeated_targets > 0:
-		fireball_kills[AbilityHit.SOURCE_FIREBALL] = defeated_targets
+		spell_kills[spell_source] = defeated_targets
 	_log_failure(
 		GameState.record_combat_totals(
-			CombatRunTotals.create(
-				damage_dealt, 0, fight_time_ms, 0, fireball_kills, defeated_targets
-			)
+			CombatRunTotals.create(damage_dealt, 0, fight_time_ms, 0, spell_kills, defeated_targets)
 		),
 		"Schaden",
 		boss_id
@@ -51,15 +50,21 @@ static func book(
 		"Ergebnis",
 		boss_id
 	)
+	var skill_rune_hint := GameState.grant_owed_skill_runes().describe(
+		GameState.game_content.runes.ui
+	)
+	var tablet_hint := GameState.grant_owed_rune_tablets().describe(GameState.game_content)
 	return CombatRunReports.create(
-		GameState.build_mastery_report(AbilityHit.SOURCE_FIREBALL, fireball_kills_before),
+		GameState.build_mastery_report(spell_source, spell_kills_before),
 		GameState.build_level_up_report(total_kills_before),
 		"",
 		DungeonUnlockHint.join(
 			PackedStringArray(
 				[
 					DungeonUnlockHint.describe_new(unlocked_before),
-					_describe_grown_grid(active_rows_before)
+					_describe_grown_grid(active_rows_before),
+					skill_rune_hint,
+					tablet_hint
 				]
 			)
 		)
@@ -118,7 +123,7 @@ static func _roll_material(
 		var no_pity := PityState.create(PityRulesConfig.new())
 		for rolled_drop in LootRoller.roll(encounter.material_loot, tier, 1.0, no_pity, rng):
 			material[rolled_drop.item_id] = rolled_drop.quantity
-	return _with_rune(material, tier, rng)
+	return _with_black_ember(_with_rune(material, tier, rng), encounter, tier)
 
 
 ## Dazu mit etwas Glück eine Unterstützungs-Rune (PRD Stäbe/Runen/Passivbaum 5.8), bei jedem Boss,
@@ -129,6 +134,20 @@ static func _with_rune(
 	var rune_item_id := RuneDrop.roll_boss(tier, GameState.game_content.runes, rng)
 	if not rune_item_id.is_empty():
 		material[rune_item_id] = material.get(rune_item_id, 0) + 1
+	return material
+
+
+## Dazu die Schwarzglut des Sieges (PRD Barriere/Schwarzglut/Verderben 5): fest nach der Stufe,
+## ein Boss ohne Stufen (der Archivar) gibt seine eigene Menge. Ohne Wurf, die übrige Beute bleibt
+## gleich.
+static func _with_black_ember(
+	material: Dictionary[String, int], encounter: BossEncounterConfig, tier: int
+) -> Dictionary[String, int]:
+	var catalog := GameState.game_content.runes
+	var quantity := BlackEmberDrop.for_boss(tier, encounter.tiers != null, catalog)
+	if quantity > 0:
+		var item_id := catalog.black_ember.item_id
+		material[item_id] = material.get(item_id, 0) + quantity
 	return material
 
 

@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/meta/passive_tree_ui_config.tres" id="2_ui"]
 [ext_resource type="Script" path="res://src/features/passive_tree/passive_tree_view.gd" id="3_view"]
 [ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
+[ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_specialization_bar.tscn" id="4_bar"]
 
 [node name="PassiveTreePage" type="VBoxContainer"]
 size_flags_horizontal = 3
@@ -139,13 +140,24 @@ horizontal_alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PassiveTreeView" type="Control" parent="."]
+[node name="TreeRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"WideGapHBox"
+
+[node name="PassiveTreeView" type="Control" parent="TreeRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(640, 440)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("3_view")
 ui_config = ExtResource("2_ui")
+
+[node name="SpecializationBar" parent="TreeRow" instance=ExtResource("4_bar")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="PassiveHintLabel" type="Label" parent="."]
 unique_name_in_owner = true

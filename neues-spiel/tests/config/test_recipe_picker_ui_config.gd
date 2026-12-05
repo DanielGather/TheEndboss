@@ -35,6 +35,14 @@ func test_the_footprint_of_a_plain_piece_is_its_size_and_cells() -> void:
 	assert_eq(config.describe_footprint(shape), "2×2 · 3 Felder")
 
 
+# Wunsch von Daniel, 05.12.2026: Ein Ring belegt „1 Feld“, nicht „1 Felder“.
+func test_the_footprint_of_a_single_cell_is_singular() -> void:
+	var config := RecipePickerUiConfig.new()
+	var shape := ItemShape.from_rows(PackedStringArray(["X"]))
+
+	assert_eq(config.describe_footprint(shape), "1×1 · 1 Feld")
+
+
 # Seit 23.11.2026 (Daniel) belegt ein Rahmen nur seine Fläche; die Karte nennt deshalb nur sie.
 func test_the_footprint_of_a_frame_is_its_area() -> void:
 	var config := RecipePickerUiConfig.new()

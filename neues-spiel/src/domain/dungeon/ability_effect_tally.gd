@@ -101,8 +101,6 @@ var crit_shots_after_blink: int = 0
 ## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
 ## tragen sich dort ein.
 var fireball_talents: FireballTalents = FireballTalents.new()
-## Mehr zusätzliche Geschosse (Fächer und Ring zusammen) gibt es nicht; -1 = ohne Grenze.
-var max_additional_projectiles: int = -1
 ## Schüsse je Salve (Stabeigenschaft Salve); 1 = gleichmäßiger Rhythmus.
 var volley_shots: int = 1
 ## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
@@ -112,6 +110,43 @@ var volley_interval_ms: float = 0.0
 var focused_projectile_delay_ms: float = 0.0
 ## Anteil seines Schadens, den ein gebündeltes zusätzliches Geschoss macht (Brennglas; 1 = voll).
 var focused_extra_damage_share: float = 1.0
+## Das Element einer Wechsel-Rune statt des eigenen der Fähigkeit; NONE = keine Wechsel-Rune.
+var converted_element: Element.Kind = Element.Kind.NONE
+## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für diese Fähigkeit, in Prozent.
+var status_power_bonus_percent: float = 0.0
+## Was die Ketten-Runen am Kettenblitz ändern (Verzweigung, Gabelblitz, Überspannung).
+var chain_shape: ChainShape = ChainShape.new()
+## Die Sonderverhalten der Kettenblitz-Talente; die Talent-Effekte tragen sich dort ein.
+var chain_talents: ChainLightningTalents = ChainLightningTalents.new()
+## Die Sonderverhalten der Pulsschlag-Talente; die Talent-Effekte tragen sich dort ein.
+var pulse_talents: PulseTalents = PulseTalents.new()
+## Die Sonderverhalten der Frostlanzen-Talente; die Talent-Effekte tragen sich dort ein.
+var lance_talents: FrostLanceTalents = FrostLanceTalents.new()
+## Was die Kanal-Runen am Glutstrahl ändern (Bündelung, Streulicht).
+var beam_shape: BeamShape = BeamShape.new()
+## Die Sonderverhalten der Glutstrahl-Talente; die Talent-Effekte tragen sich dort ein.
+var beam_talents: EmberBeamTalents = EmberBeamTalents.new()
+## Die Sonderverhalten der Glutgeister-Talente; die Talent-Effekte tragen sich dort ein.
+var spirit_talents: EmberSpiritsTalents = EmberSpiritsTalents.new()
+## Die Sonderverhalten der Runenminen-Talente; die Talent-Effekte tragen sich dort ein.
+var mine_talents: RuneMineTalents = RuneMineTalents.new()
+## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).
+var companion_shape: CompanionShape = CompanionShape.new()
+## Was die Fallen-Runen an der Runenmine ändern (Kettenzündung).
+var trap_shape: TrapShape = TrapShape.new()
+## Was die auslösenden Unterstützungs-Runen ändern (Widerhall, Todesfunke, Überladung).
+var support_triggers: SupportTriggerShape = SupportTriggerShape.new()
+## Was die Zusatzregeln der Runenwörter ändern (PRD Zauber, Auslöser, Runenwörter 6).
+var rune_words: RuneWordShape = RuneWordShape.new()
+## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
+var projectile_course: ProjectileCourse = ProjectileCourse.new()
+## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
+var area_shape: AreaShape = AreaShape.new()
+## Was die Tausch-Runen am Zauber ändern (Blutmagie, Sturmschritt, Kalte Präzision, Alles auf Krit,
+## Lebensquell).
+var trade_shape: TradeShape = TradeShape.new()
+## Was die Zusatzboni verderbter Runen am Zauber ändern (`CorruptionBonusEffect`).
+var corruption_shape: CorruptionShape = CorruptionShape.new()
 
 var _multiplicative_cooldown: float = 1.0
 var _additive_cooldown_percent: float = 0.0
@@ -131,16 +166,17 @@ static func from_effects(
 		effect.accumulate_into(tally)
 	if limits != null:
 		tally.apply_limits(limits)
+	tally.companion_shape.inherit_from(tally)
 	return tally
 
 
-## Hält Abklingzeit, zusätzliche Projektile und den Schaden in den Grenzen
-## (PRD_Dungeon_Skalierung 12; der Schaden seit den Preisen der Runen).
+## Hält Abklingzeit, Schaden und Fläche in den Grenzen (PRD_Dungeon_Skalierung 12; der Schaden seit
+## den Preisen der Runen, die Fläche seit ihren Radius-Preisen). Die zusätzlichen Geschosse haben
+## seit PRD Barriere/Schwarzglut/Verderben 6.3 keine Grenze mehr.
 func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
-	extra_projectile_count = mini(extra_projectile_count, limits.max_additional_projectiles)
+	area_bonus_percent = maxf(area_bonus_percent, (limits.min_area_factor - 1.0) * 100.0)
 	_min_damage_factor = limits.min_damage_factor
-	max_additional_projectiles = limits.max_additional_projectiles
 
 
 ## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
@@ -273,6 +309,175 @@ func add_explosion(radius_px: float, multiplier: float) -> void:
 	_has_explosion = true
 	explosion_radius_px = radius_px
 	explosion_damage_multiplier = multiplier
+
+
+## Eine Wechsel-Rune: Die erste bestimmt Element und Zuschlag, weitere ändern nichts (PRD Elemente
+## und Zustände 7: Es wirkt nur die vordere).
+func add_element_conversion(element: Element.Kind, bonus_percent: float) -> void:
+	if converted_element != Element.Kind.NONE:
+		return
+	converted_element = element
+	status_power_bonus_percent = bonus_percent
+
+
+## Verzweigung: weitere Sprünge, additiv.
+func add_extra_jumps(count: int) -> void:
+	chain_shape.extra_jumps += count
+
+
+## Gabelblitz: weitere Gegner am ersten Einschlag, additiv.
+func add_fork_strikes(count: int) -> void:
+	chain_shape.fork_count += count
+
+
+## Überspannung: Es gilt der größte Zuschlag und der größte Abzug (zwei zählen nicht doppelt).
+func set_jump_growth(growth_percent: float, first_hit_price_percent: float) -> void:
+	chain_shape.jump_growth_percent = maxf(chain_shape.jump_growth_percent, growth_percent)
+	chain_shape.first_hit_price_percent = maxf(
+		chain_shape.first_hit_price_percent, first_hit_price_percent
+	)
+
+
+## Bündelung: Das Aufheizen addiert sich, die Abzüge von der Reichweite multiplizieren sich.
+func add_beam_focus(heat_speed_percent: float, range_price_percent: float) -> void:
+	beam_shape.heat_speed_percent += heat_speed_percent
+	beam_shape.range_factor *= 1.0 - range_price_percent / 100.0
+
+
+## Streulicht: Es gelten die meisten Ziele und der höchste Anteil (zwei zählen nicht doppelt).
+func set_split_beam(extra_targets: int, damage_percent: float) -> void:
+	beam_shape.split_count = maxi(beam_shape.split_count, extra_targets)
+	beam_shape.split_damage_percent = maxf(beam_shape.split_damage_percent, damage_percent)
+
+
+## Rudel: Die Geister addieren sich.
+func add_pack(extra_spirits: int) -> void:
+	companion_shape.extra_spirits += extra_spirits
+
+
+## Opferglut: Es gelten die stärkste Explosion und die kürzeste Lebensdauer (zwei zählen nicht
+## doppelt).
+func set_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float) -> void:
+	var shape := companion_shape
+	var is_first := not shape.has_burnout()
+	shape.burnout_lifetime_ms = (
+		lifetime_ms if is_first else minf(shape.burnout_lifetime_ms, lifetime_ms)
+	)
+	shape.burnout_percent = maxf(shape.burnout_percent, explosion_percent)
+	shape.burnout_radius_px = maxf(shape.burnout_radius_px, radius_px)
+
+
+## Kettenzündung: Es gelten der größte Umkreis und der größte Zuschlag (zwei zählen nicht doppelt).
+func set_chain_fuse(radius_px: float, bonus_percent: float) -> void:
+	trap_shape.chain_radius_px = maxf(trap_shape.chain_radius_px, radius_px)
+	trap_shape.chain_bonus_percent = maxf(trap_shape.chain_bonus_percent, bonus_percent)
+
+
+## Widerhall: Es gelten der größte Anteil und die größte Obergrenze (zwei zählen nicht doppelt).
+func set_reverb(damage_percent: float, max_per_second: int) -> void:
+	support_triggers.reverb_percent = maxf(support_triggers.reverb_percent, damage_percent)
+	support_triggers.reverb_per_second = maxi(support_triggers.reverb_per_second, max_per_second)
+
+
+## Todesfunke: Es gelten die stärksten Werte (zwei zählen nicht doppelt).
+func set_death_spark(damage_percent: float, radius_px: float, max_per_second: int) -> void:
+	var shape := support_triggers
+	shape.spark_percent = maxf(shape.spark_percent, damage_percent)
+	shape.spark_radius_px = maxf(shape.spark_radius_px, radius_px)
+	shape.spark_per_second = maxi(shape.spark_per_second, max_per_second)
+
+
+## Überladung: Es gelten der kürzeste Abstand und die stärksten Werte (zwei zählen nicht doppelt).
+func set_overcharge(every_nth_cast: int, damage_percent: float, size_factor: float) -> void:
+	var shape := support_triggers
+	var is_first := not shape.has_overcharge()
+	shape.overcharge_every = (
+		every_nth_cast if is_first else mini(shape.overcharge_every, every_nth_cast)
+	)
+	shape.overcharge_damage_percent = maxf(shape.overcharge_damage_percent, damage_percent)
+	shape.overcharge_size_factor = maxf(shape.overcharge_size_factor, size_factor)
+
+
+## Abpraller: Die Abpraller addieren sich, der Abzug je Abprall kommt vom ersten.
+func add_ricochet(bounces: int, damage_loss_percent: float) -> void:
+	if projectile_course.bounces == 0:
+		projectile_course.bounce_damage_loss_percent = damage_loss_percent
+	projectile_course.bounces += bounces
+
+
+## Zielsuche: Es gilt die stärkste Lenkung.
+func set_seeking(turn_deg_per_s: float) -> void:
+	projectile_course.seek_turn_deg_per_s = maxf(
+		projectile_course.seek_turn_deg_per_s, turn_deg_per_s
+	)
+
+
+## Sog: Es gelten der größte Umkreis und der stärkste Zug (zwei zählen nicht doppelt; die Abzüge
+## vom Tempo multiplizieren sich).
+func set_projectile_pull(radius_px: float, speed_px_per_s: float) -> void:
+	projectile_course.pull_radius_px = maxf(projectile_course.pull_radius_px, radius_px)
+	projectile_course.pull_speed_px_per_s = maxf(
+		projectile_course.pull_speed_px_per_s, speed_px_per_s
+	)
+
+
+## Zeitzünder: Es gelten die stärkste Explosion, der größte Umkreis und die längste Verzögerung.
+func set_delayed_blast(delay_ms: float, damage_percent: float, radius_px: float) -> void:
+	var course := projectile_course
+	course.delayed_blast_ms = maxf(course.delayed_blast_ms, delay_ms)
+	course.delayed_blast_percent = maxf(course.delayed_blast_percent, damage_percent)
+	course.delayed_blast_radius_px = maxf(course.delayed_blast_radius_px, radius_px)
+
+
+## Verweilen: Es gilt der längste Boden.
+func set_lingering(ground: FirePuddleParams) -> void:
+	var current := area_shape.ground
+	if current == null or ground.duration_ms > current.duration_ms:
+		area_shape.ground = ground
+
+
+## Strudel: Die Züge addieren sich.
+func add_pull(pull_px: float) -> void:
+	area_shape.pull_px += pull_px
+
+
+## Blutmagie: Es gilt der größte Anteil am Leben und der größte Preis.
+func set_life_damage(life_percent: float, attack_price_percent: float) -> void:
+	trade_shape.life_damage_percent = maxf(trade_shape.life_damage_percent, life_percent)
+	trade_shape.attack_price_percent = maxf(trade_shape.attack_price_percent, attack_price_percent)
+
+
+## Lebensquell: Es gilt der größte Anteil der Regeneration und die kleinste Heilung.
+func set_regen_damage(regen_percent: float, heal_factor: float) -> void:
+	trade_shape.regen_damage_percent = maxf(trade_shape.regen_damage_percent, regen_percent)
+	trade_shape.regen_heal_factor = minf(trade_shape.regen_heal_factor, heal_factor)
+
+
+## Sturmschritt: Es gilt der größte Zuschlag (mit seinem Schritt) und der größte Abzug.
+func set_speed_damage(percent_per_step: float, step: float, standstill_price: float) -> void:
+	if percent_per_step > trade_shape.speed_damage_percent:
+		trade_shape.speed_damage_percent = percent_per_step
+		trade_shape.speed_step = step
+	trade_shape.standstill_price_percent = maxf(
+		trade_shape.standstill_price_percent, standstill_price
+	)
+
+
+## Kalte Präzision oder Alles auf Krit: Die vordere legt die Regel fest; eine Rune mit der anderen
+## Regel wirkt danach nicht (Rückgabe false), eine mit derselben schon.
+func claim_crit_rule(rule: TradeShape.CritRule) -> bool:
+	if trade_shape.crit_rule != TradeShape.CritRule.NORMAL and trade_shape.crit_rule != rule:
+		return false
+	trade_shape.crit_rule = rule
+	return true
+
+
+## Alles auf Krit: Die Zuschläge addieren sich, der Abzug zählt einmal (der größte).
+func add_crit_only(crit_damage_bonus_percent: float, non_crit_price_percent: float) -> void:
+	trade_shape.crit_damage_bonus_percent += crit_damage_bonus_percent
+	trade_shape.non_crit_price_percent = maxf(
+		trade_shape.non_crit_price_percent, non_crit_price_percent
+	)
 
 
 func add_unlocked_ability(ability_id: DungeonAbility.Id) -> void:

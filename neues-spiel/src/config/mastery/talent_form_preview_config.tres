@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TalentFormPreviewConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/talent_form_preview_config.gd" id="1_preview"]
+
+[resource]
+script = ExtResource("1_preview")

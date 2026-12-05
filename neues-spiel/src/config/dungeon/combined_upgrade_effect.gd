@@ -4,7 +4,9 @@ extends AbilityUpgradeEffect
 ## sonst genau einen Effekt (`AbilityUpgradeOption.later_stack_effects`). Der Meteorschauer
 ## bekommt so je Stufe Meteore, AOE-Radius und Schaden zugleich. Alle Teile tragen sich in die
 ## Summe ein, die Stärke-Zeile verbindet ihre Texte. Teile mit eigener Tag-Regel
-## (`AreaBonusEffect`) gehören nicht hinein: Der Sammel-Effekt gilt für jede Fähigkeit.
+## (`AreaBonusEffect`) gehören in Level-up-Optionen nicht hinein: Der Sammel-Effekt gilt für jede
+## Fähigkeit. In einer Rune dürfen sie stehen (Sammellinse, Pulsieren): Runen wirken nur auf den
+## Zauber im Stab, und sie passen nur, wenn er die Tags hat.
 
 @export_group("Teile")
 ## Die Effekte dieser Stufe, in der Reihenfolge der Stärke-Zeile (mindestens einer). Beispiel:
@@ -22,6 +24,26 @@ func describe_strength(texts: UpgradeStrengthTexts) -> String:
 	for part in effects:
 		part_texts.append(part.describe_strength(texts))
 	return texts.combined_separator.join(part_texts)
+
+
+## Ohne die Teile, die nur Preis sind (`is_price`: Radius-Abzug der Sammellinse und von Pulsieren),
+## die übrigen ohne ihre Abzüge.
+func without_price() -> AbilityUpgradeEffect:
+	var free := duplicate() as CombinedUpgradeEffect
+	var free_parts: Array[AbilityUpgradeEffect] = []
+	for part in effects:
+		if not part.is_price():
+			free_parts.append(part.without_price())
+	free.effects = free_parts
+	return free
+
+
+## Zählt mehrfach, wenn jeder Teil es tut.
+func stacks_with_copies() -> bool:
+	for part in effects:
+		if not part.stacks_with_copies():
+			return false
+	return true
 
 
 ## Die stärkste Art der Teile (neue Fähigkeit vor Verbesserung vor Wert).

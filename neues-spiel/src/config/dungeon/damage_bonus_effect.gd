@@ -11,16 +11,30 @@ extends AbilityUpgradeEffect
 
 ## Der größte Abzug in Prozent.
 const MIN_PERCENT: float = -90.0
-## Der größte Zuschlag in Prozent.
-const MAX_PERCENT: float = 100.0
+## Der größte Zuschlag in Prozent (seit PRD Barriere/Schwarzglut/Verderben 6.3 über 100: Schwere
+## Glut Stufe 6 gibt +105 %).
+const MAX_PERCENT: float = 200.0
 
 @export_group("Schaden")
-## Zuschlag in Prozent, additiv über alle Stapel; negativ = Abzug. Von −90 bis 100, nicht 0.
+## Zuschlag in Prozent, additiv über alle Stapel; negativ = Abzug. Von −90 bis 200, nicht 0.
 ## Referenzwert (percent): 5.
 @export var percent: float = 0.0
 ## Welche Fähigkeiten betroffen sind: mindestens ein Tag muss passen. 0 = alle (wie bisher).
 ## Beispiel: Projektil für „Schaden mit Geschossen“.
-@export_flags("Projektil:1", "AOE:2", "Feuer:4", "Aura:8", "Bewegung:16") var affected_tags: int = 0
+@export_flags(
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256",
+	"Begleiter:512",
+	"Falle:1024"
+)
+var affected_tags: int = 0
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
@@ -29,6 +43,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 
 func applies_to_tags(ability_tags: int) -> bool:
 	return AbilityTag.matches_any(ability_tags, affected_tags)
+
+
+func is_price() -> bool:
+	return percent < 0.0
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:

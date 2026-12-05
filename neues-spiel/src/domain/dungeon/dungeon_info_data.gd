@@ -23,12 +23,20 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.TRANSFORMATIONS,
 	# Stab und Runen legen fest, wie die Fertigkeit im Lauf wirkt.
 	InfoSection.Category.RUNES,
+	# Der gebundene Zauber eines Boss-Stabs und seine Auslöser wirken in diesem Lauf.
+	InfoSection.Category.TRIGGERS,
+	# Runenwörter im Stab wirken in diesem Lauf (unbekannte nur als „???“).
+	InfoSection.Category.RUNE_WORDS,
 	InfoSection.Category.TERMS,
 	InfoSection.Category.ENEMIES,
 	InfoSection.Category.ELITES,
 	InfoSection.Category.AFFIXES,
 	InfoSection.Category.DROPS,
 	InfoSection.Category.LADDER,
+	# Elemente und Zustände bestimmen, wie die Treffer dieses Laufs wirken.
+	InfoSection.Category.ELEMENTS,
+	# Verderbte Runen im Stab wirken in diesem Lauf (Zusatzboni, Stufen über 3, Gold-Kugeln).
+	InfoSection.Category.CORRUPTION,
 ]
 
 ## Der Titel ("Krypta · Stufe 3").

@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_1ka7q")
+shock_crit_size_factor = 1.12

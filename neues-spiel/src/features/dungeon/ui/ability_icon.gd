@@ -40,6 +40,90 @@ func _draw() -> void:
 			_draw_ember_quake(edge)
 		DungeonAbility.Id.WORLD_BLAZE:
 			_draw_world_blaze(edge)
+		DungeonAbility.Id.CHAIN_LIGHTNING:
+			_draw_chain_lightning(edge)
+		DungeonAbility.Id.PULSE:
+			_draw_pulse(edge)
+		DungeonAbility.Id.FROST_LANCE:
+			_draw_frost_lance(edge)
+		DungeonAbility.Id.EMBER_BEAM:
+			_draw_ember_beam(edge)
+		DungeonAbility.Id.EMBER_SPIRITS:
+			_draw_ember_spirits(edge)
+		DungeonAbility.Id.RUNE_MINE:
+			_draw_rune_mine(edge)
+
+
+## Ein gezackter Blitz von oben links nach unten rechts, an seinen Enden zwei getroffene Punkte.
+func _draw_chain_lightning(edge: float) -> void:
+	var bolt := PackedVector2Array(
+		[
+			Vector2(0.14, 0.16) * edge,
+			Vector2(0.46, 0.42) * edge,
+			Vector2(0.36, 0.52) * edge,
+			Vector2(0.66, 0.74) * edge,
+			Vector2(0.58, 0.62) * edge,
+			Vector2(0.86, 0.86) * edge,
+		]
+	)
+	draw_polyline(bolt, _color, 0.1 * edge, true)
+	draw_polyline(bolt, _color.lightened(0.6), 0.04 * edge, true)
+	for end_point: Vector2 in [bolt[0], bolt[bolt.size() - 1]]:
+		draw_circle(end_point, 0.09 * edge, _color.lightened(0.3))
+
+
+## Eine schräge Eisspitze von unten links nach oben rechts mit kurzem Schaft und zwei Splittern.
+func _draw_frost_lance(edge: float) -> void:
+	var tip := Vector2(0.86, 0.14) * edge
+	var head := PackedVector2Array(
+		[tip, Vector2(0.5, 0.36) * edge, Vector2(0.58, 0.44) * edge, Vector2(0.64, 0.5) * edge]
+	)
+	draw_line(Vector2(0.14, 0.86) * edge, Vector2(0.58, 0.42) * edge, _color, 0.08 * edge, true)
+	draw_colored_polygon(head, _color.lightened(0.4))
+	for shard: Vector2 in [Vector2(0.24, 0.6), Vector2(0.4, 0.78)]:
+		draw_circle(shard * edge, 0.05 * edge, _color.lightened(0.6))
+
+
+## Ein Strahl von unten links nach oben rechts, der zum Ende hin heller und dicker wird, am Ende ein
+## glühender Trefferpunkt.
+func _draw_ember_beam(edge: float) -> void:
+	var start := Vector2(0.14, 0.86) * edge
+	var middle := Vector2(0.5, 0.5) * edge
+	var end_point := Vector2(0.8, 0.2) * edge
+	draw_line(start, middle, _color, 0.06 * edge, true)
+	draw_line(middle, end_point, _color.lightened(0.4), 0.1 * edge, true)
+	draw_circle(end_point, 0.12 * edge, _color.lightened(0.6))
+
+
+## Zwei Glutkugeln mit Schweif, die einander umkreisen.
+func _draw_ember_spirits(edge: float) -> void:
+	for spirit: Vector2 in [Vector2(0.34, 0.4), Vector2(0.66, 0.62)]:
+		var tail := spirit + Vector2(-0.14, 0.1) if spirit.x < 0.5 else spirit + Vector2(0.14, -0.1)
+		draw_line(spirit * edge, tail * edge, _color, 0.07 * edge, true)
+		draw_circle(spirit * edge, 0.13 * edge, _color)
+		draw_circle(spirit * edge, 0.06 * edge, _color.lightened(0.6))
+
+
+## Ein Runenzeichen am Boden: ein Ring mit Kreuz und hellem Kern.
+func _draw_rune_mine(edge: float) -> void:
+	var center := Vector2(0.5, 0.56) * edge
+	draw_arc(center, 0.3 * edge, 0.0, TAU, 24, _color, 0.07 * edge, true)
+	draw_line(
+		center + Vector2(-0.3, 0.0) * edge, center + Vector2(0.3, 0.0) * edge, _color, 0.05 * edge
+	)
+	draw_line(
+		center + Vector2(0.0, -0.3) * edge, center + Vector2(0.0, 0.3) * edge, _color, 0.05 * edge
+	)
+	draw_circle(center, 0.1 * edge, _color.lightened(0.6))
+
+
+## Ein heller Kern mit zwei Wellen: der Puls um die Figur, innen kräftig, außen schwach.
+func _draw_pulse(edge: float) -> void:
+	var center := Vector2(0.5, 0.5) * edge
+	draw_arc(center, 0.44 * edge, 0.0, TAU, 32, Color(_color, 0.5), 0.05 * edge, true)
+	draw_arc(center, 0.3 * edge, 0.0, TAU, 32, _color, 0.08 * edge, true)
+	draw_circle(center, 0.15 * edge, _color)
+	draw_circle(center, 0.07 * edge, _color.lightened(0.7))
 
 
 ## Kugel oben rechts, der Schweif läuft nach unten links.

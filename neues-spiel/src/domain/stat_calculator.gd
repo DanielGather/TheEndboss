@@ -52,14 +52,17 @@ static func scale_item_stats(
 
 ## `equipment_stats_by_item_id` ordnet jeder Ausrüstungs-ID ihre flachen Boni zu. Item-IDs ohne
 ## Eintrag wirken nicht. `passive_percent` sind die Prozent-Boni des Passivbaums (-0,4 = 40 %
-## weniger, Schlüsselknoten Glaskanone), `null` = keine.
+## weniger, Schlüsselknoten Glaskanone), `null` = keine. `frame_flat_bonus` ist der feste Bonus der
+## Rahmen-Typen mit Bonus je Feld (`FrameBonusResult.flat_bonus`); er zählt als flacher Bonus und
+## als Rahmenbonus, `null` = keiner.
 static func compute_stats(
 	base_stats: StatBlock,
 	active_items: Array[ActiveItem],
 	equipment_stats_by_item_id: Dictionary[String, StatBlock],
 	character_config: CharacterConfig,
 	passive_bonus: StatBlock = null,
-	passive_percent: StatBlock = null
+	passive_percent: StatBlock = null,
+	frame_flat_bonus: StatBlock = null
 ) -> FinalStats:
 	var final_stats := FinalStats.new()
 	for definition in Stats.get_definitions():
@@ -70,7 +73,8 @@ static func compute_stats(
 			equipment_stats_by_item_id,
 			character_config.get_range(definition.key),
 			passive_bonus.get_value(definition.key) if passive_bonus != null else 0.0,
-			passive_percent.get_value(definition.key) if passive_percent != null else 0.0
+			passive_percent.get_value(definition.key) if passive_percent != null else 0.0,
+			frame_flat_bonus.get_value(definition.key) if frame_flat_bonus != null else 0.0
 		)
 		final_stats.set_breakdown(definition.key, breakdown)
 	return final_stats
@@ -83,12 +87,13 @@ static func _compute_breakdown(
 	equipment_stats_by_item_id: Dictionary[String, StatBlock],
 	stat_range: StatRange,
 	passive_value: float,
-	passive_percent: float
+	passive_percent: float,
+	frame_flat_value: float
 ) -> StatBreakdown:
 	# Der Passivbaum zählt wie ein flacher Bonus der Ausrüstung (früher die Meilensteine):
 	# im Dungeon also gewichtet, nicht wie ein Basiswert.
-	var flat_bonus := passive_value
-	var frame_bonus := 0.0
+	var flat_bonus := passive_value + frame_flat_value
+	var frame_bonus := frame_flat_value
 	# Items geben nur flache Boni; die einzige Quelle für percent_bonus sind Schlüsselknoten des
 	# Passivbaums (seit 15.11.2026, Glaskanone).
 	var percent_bonus := passive_percent

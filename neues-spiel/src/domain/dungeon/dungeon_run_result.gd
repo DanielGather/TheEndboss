@@ -14,6 +14,8 @@ var damage_dealt: float
 var loot: Dictionary[String, int]
 ## Kills je Fähigkeit (`AbilityHit.source_ability_id`); Kills ohne zuordenbare Quelle fehlen.
 var kills_by_ability: Dictionary[StringName, int]
+## Gold aus eingesammelten Gold-Kugeln (Goldader); gebucht wie das Gold der Truhen.
+var orb_gold: int = 0
 
 
 static func create(

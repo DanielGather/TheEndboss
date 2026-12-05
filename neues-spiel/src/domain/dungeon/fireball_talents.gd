@@ -13,11 +13,12 @@ extends RefCounted
 ## - Ruhige Hand: mehr Schaden nach kurzem Stillstehen (`SteadyHandEffect`).
 ## - Aufprall: ein weggestoßener Gegner verletzt den, gegen den er prallt (`EnemyImpact`).
 ## - Ascheschleier, Gegenwind, Brennpunkt: Zustände am Gegner (`EnemyTalentMarks`).
-## - Lauffeuer: der Brand springt beim Tod über (`EnemyBurn.catch_from`).
+## - Lauffeuer: der Brand des Feuerballs springt beim Tod über (`EnemyBurn.catch_from`).
 ## - Rückenwind, Sonnenwende: Wachstum im Flug (`get_flight_damage_factor`).
 ## - Suchsplitter (`FireballShatter.seek`), Nachglut (`EmberPuddleField`).
 ## - Letzte Glut, Feuertanz: Werte beim Schuss (`DungeonFireballShots.adapt`).
-## - Brand: Getroffene Gegner brennen eine Zeit lang (Schaden in Takten, `EnemyBurn`).
+## - Brand: Der Brand, den jeder Feuer-Treffer auflegt, ist beim Feuerball stärker (Zuschlag,
+##   `StatusParams.for_hit`).
 ## - Bumerang: Am Ende seiner Bahn kehrt der Feuerball um und fliegt zur Figur zurück; auf dem
 ##   Rückweg trifft er mit weniger Schaden.
 ## - Sonnenfeuer: größer, durchschlägt alle Gegner (Tempo und Abklingzeit stehen in der Summe).
@@ -59,16 +60,9 @@ var seeking_shards: SeekingShardsEffect = null
 var afterglow: AfterglowEffect = null
 var last_ember: LastEmberEffect = null
 var fire_dance: FireDanceEffect = null
-## Brand: wie lange ein getroffener Gegner brennt (ms); 0 = kein Brand.
-var burn_duration_ms: float = 0.0
-## Brand: Schaden je Sekunde in Prozent des entzündenden Treffers.
-var burn_damage_per_s_percent: float = 0.0
-## Brand: Abstand der Schadenstakte (ms).
-var burn_tick_ms: float = 0.0
-## Brand: wie stark der Brandschaden Lebensraub auslöst (1 = voll).
-var burn_lifesteal_coefficient: float = 0.0
-## Brand: Farbton des brennenden Gegners.
-var burn_tint: Color = Color.WHITE
+## Brand: Zuschlag auf den Schaden je Sekunde des Brands, in Prozent des entzündenden Treffers;
+## 0 = kein Talent.
+var burn_bonus_damage_per_s_percent: float = 0.0
 ## Bumerang: Schaden auf dem Rückweg in Prozent; 0 = kein Bumerang.
 var boomerang_return_damage_percent: float = 0.0
 ## Bumerang: wie nah der zurückkehrende Feuerball der Figur kommen muss, um zu erlöschen.
@@ -114,18 +108,8 @@ func set_knockback(distance_px: float) -> void:
 	knockback_px = distance_px
 
 
-func set_burn(
-	duration_ms: float,
-	damage_per_s_percent: float,
-	tick_ms: float,
-	lifesteal_coefficient: float,
-	tint: Color
-) -> void:
-	burn_duration_ms = duration_ms
-	burn_damage_per_s_percent = damage_per_s_percent
-	burn_tick_ms = tick_ms
-	burn_lifesteal_coefficient = lifesteal_coefficient
-	burn_tint = tint
+func set_burn(bonus_damage_per_s_percent: float) -> void:
+	burn_bonus_damage_per_s_percent = bonus_damage_per_s_percent
 
 
 func set_boomerang(return_damage_percent: float, catch_radius_px: float) -> void:
@@ -153,7 +137,7 @@ func set_wildfire(
 
 
 func has_burn() -> bool:
-	return burn_duration_ms > 0.0
+	return burn_bonus_damage_per_s_percent > 0.0
 
 
 func has_boomerang() -> bool:

@@ -20,6 +20,7 @@ var sources: Array[SkillDamageSource] = []
 var _base_damage: float
 var _damage_scale: float
 var _min_damage_factor: float = 0.0
+var _spell_damage_factor: float = 1.0
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch die
@@ -38,6 +39,7 @@ static func build(
 	breakdown.attack_damage = character_stats.attack_damage
 	breakdown._base_damage = ability_def.get_base_damage(character_stats.attack_damage_baseline)
 	breakdown._damage_scale = character_stats.get_damage_scale()
+	breakdown._spell_damage_factor = ability_def.base_damage_factor
 	if limits != null:
 		breakdown._min_damage_factor = limits.min_damage_factor
 	for source in all_sources:
@@ -71,9 +73,10 @@ func get_dungeon_hit() -> float:
 
 
 ## Der Schaden eines Treffers im Boss-Kampf, vor einem Krit: der Angriffsschaden mal dem Faktor
-## der Quellen, die dort wirken (`BossFireballBoost`).
+## der Quellen, die dort wirken (`BossFireballBoost`), mal dem Schadensfaktor des Zaubers
+## (`base_damage_factor`, wie die Arena-Zauber; Feuerball 1, Frostlanze 2,2).
 func get_boss_hit() -> float:
-	return attack_damage * get_damage_factor(false)
+	return attack_damage * get_damage_factor(false) * _spell_damage_factor
 
 
 func _counting(in_dungeon: bool) -> Array[SkillDamageSource]:

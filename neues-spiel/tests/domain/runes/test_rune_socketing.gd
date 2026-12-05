@@ -112,7 +112,8 @@ func test_a_slot_the_staff_does_not_have_is_refused() -> void:
 	var empty := StaffRunes.create_empty()
 
 	assert_eq(_insert(holdings, empty, "rune_pierce_1", 2).code, ErrorCodes.RUNE_UNKNOWN_SLOT)
-	assert_eq(_insert(holdings, empty, "rune_pierce_1", -2).code, ErrorCodes.RUNE_UNKNOWN_SLOT)
+	# -2 und -3 sind seit PRD Zauber2 Etappe 9 Bindungs- und Auslöser-Platz.
+	assert_eq(_insert(holdings, empty, "rune_pierce_1", -4).code, ErrorCodes.RUNE_UNKNOWN_SLOT)
 
 
 func test_a_masterwork_staff_has_one_more_slot() -> void:
@@ -347,7 +348,15 @@ func test_staff_runes_survive_the_document() -> void:
 
 	assert_eq(
 		document,
-		{STAFF_ID: {"skill": "fireball", "supports": [{"slot": 1, "rune": "pierce", "level": 2}]}}
+		{
+			STAFF_ID:
+			{
+				"skill": "fireball",
+				"supports": [{"slot": 1, "rune": "pierce", "level": 2, "instance_id": ""}],
+				"bound_skill": "",
+				"trigger": {},
+			}
+		}
 	)
 	assert_eq(read.get_set(STAFF_ID).skill_rune_id, &"fireball")
 	assert_eq(read.get_set(STAFF_ID).get_support(1).level, 2)

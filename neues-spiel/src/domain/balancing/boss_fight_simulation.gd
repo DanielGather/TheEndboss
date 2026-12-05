@@ -19,7 +19,7 @@ var _modifiers: BossTierModifiers
 var _assumptions: SimulationAssumptionsConfig
 var _rng: RandomNumberGenerator
 var _stats: FinalStats
-var _fireball_stats: FireballCombatStats
+var _fireball_stats: SpellCombatStats
 var _vitals: PlayerVitals
 var _volley: BossFireballVolley
 var _blink: BlinkAbility
@@ -50,11 +50,14 @@ static func create(
 	fight._rng = RandomNumberGenerator.new()
 	fight._rng.seed = run_seed
 	fight._stats = fighter.final_stats
-	fight._fireball_stats = FireballCombatStats.from_final_stats(fighter.final_stats)
-	fight._vitals = PlayerVitals.create(fighter.final_stats.max_hp.total)
+	fight._fireball_stats = SpellCombatStats.from_final_stats(fighter.final_stats)
+	fight._vitals = PlayerVitals.create(
+		fighter.final_stats.max_hp.total, assumptions.player_combat_config.barrier
+	)
+	fight._vitals.set_maximums(fighter.final_stats.max_hp.total, fighter.final_stats.barrier.total)
 	fight._volley = BossFireballVolley.create(assumptions.fireball_config)
 	fight._volley.boost = BossFireballBoost.from_effects(
-		fighter.get_boss_effects(), fighter.upgrade_limits
+		fighter.get_boss_effects(), fighter.upgrade_limits, fighter.final_stats.area_of_effect.total
 	)
 	fight._volley.blink_crits = BlinkCritShots.create(fight._volley.boost.crit_shots_after_blink)
 	fight._blink = BlinkAbility.create(assumptions.blink_config)

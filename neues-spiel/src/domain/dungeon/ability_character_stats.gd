@@ -20,12 +20,21 @@ var cooldown_reduction: float
 var lifesteal: float
 ## Der Basiswert des Angriffsschadens (`CharacterConfig.attack_damage.default_value`), größer als 0.
 var attack_damage_baseline: float
-## Maximales Leben (`max_hp`); nur für die Anzeige, die Fähigkeiten brauchen es nicht.
+## Maximales Leben (`max_hp`); für die Anzeige und die Rune Blutmagie (Leben als Schaden).
 var max_hp: float = 0.0
 ## Regeneration in Leben pro Sekunde (`hp_regen`, im Lauf mit dem Zuschlag der Upgrades).
 var hp_regen: float = 0.0
 ## Bewegungsgeschwindigkeit (`move_speed`, im Lauf mit dem Zuschlag der Upgrades).
 var move_speed: float = 0.0
+## Grundwert des Bewegungstempos (`CharacterConfig.move_speed.default_value`): Bezugsgröße der
+## Rune Sturmschritt. 0 = nicht gesetzt.
+var move_speed_baseline: float = 0.0
+## Wirkungsbereich, 0,2 = +20 % Radius (`area_of_effect`): Flächen, Auren und Explosionen der
+## Geschosse (PRD Elemente und Zustände 8.1).
+var area_of_effect: float = 0.0
+## Zustandsstärke, 0,5 = +50 % (`status_power`): Brand, Kälte und Schock (PRD Elemente und
+## Zustände 8.2).
+var status_power: float = 0.0
 
 
 static func create(
@@ -61,6 +70,9 @@ func with_run_bonuses(bonuses: AbilityEffectTally) -> AbilityCharacterStats:
 	boosted.max_hp = max_hp
 	boosted.hp_regen = hp_regen + bonuses.hp_regen_bonus
 	boosted.move_speed = move_speed * (1.0 + bonuses.move_speed_bonus_percent / 100.0)
+	boosted.move_speed_baseline = move_speed_baseline
+	boosted.area_of_effect = area_of_effect
+	boosted.status_power = status_power
 	return boosted
 
 
@@ -80,6 +92,9 @@ static func from_final_stats(
 	stats.max_hp = final_stats.max_hp.total
 	stats.hp_regen = final_stats.hp_regen.total
 	stats.move_speed = final_stats.move_speed.total
+	stats.move_speed_baseline = character_config.move_speed.default_value
+	stats.area_of_effect = final_stats.area_of_effect.total
+	stats.status_power = final_stats.status_power.total
 	return stats
 
 
@@ -88,3 +103,9 @@ static func from_final_stats(
 ## sondern als Multiplikator").
 func get_damage_scale() -> float:
 	return attack_damage / attack_damage_baseline
+
+
+## Faktor auf einen Radius: 1 plus die Radius-Zuschläge der Effekte (`bonus_percent` in Prozent,
+## z. B. `AbilityEffectTally.area_bonus_percent`) plus der Wirkungsbereich. Beide addieren sich.
+func get_area_factor(bonus_percent: float = 0.0) -> float:
+	return 1.0 + bonus_percent / 100.0 + area_of_effect

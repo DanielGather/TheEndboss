@@ -12,6 +12,8 @@ extends Node2D
 
 var _config: HealthBarConfig = null
 var _fraction: float = 1.0
+## Bis hierhin kann sich das Leben füllen (Am Abgrund); 1 = keine Grenze.
+var _life_cap_fraction: float = 1.0
 var _value_text: String = ""
 
 
@@ -33,6 +35,27 @@ func show_fraction(hp_fraction: float) -> void:
 func show_health(hp: float, max_hp: float) -> void:
 	_value_text = "%d / %d" % [ceili(maxf(hp, 0.0)), ceili(max_hp)]
 	show_fraction(hp / max_hp if max_hp > 0.0 else 0.0)
+
+
+## Zeigt die Grenze, bis zu der sich das Leben füllt (Bruchteil, 1 = keine): eine Marke und der
+## abgedunkelte Rest dahinter.
+func show_life_cap(cap_fraction: float) -> void:
+	var clamped := clampf(cap_fraction, 0.0, 1.0)
+	if clamped == _life_cap_fraction:
+		return
+	_life_cap_fraction = clamped
+	queue_redraw()
+
+
+## Der Teil hinter der Grenze des Lebens (leer ohne Grenze).
+func get_life_cap_rect() -> Rect2:
+	if _life_cap_fraction >= 1.0:
+		return Rect2()
+	var bar_rect := get_bar_rect()
+	var cap_x := bar_rect.position.x + bar_rect.size.x * _life_cap_fraction
+	return Rect2(
+		Vector2(cap_x, bar_rect.position.y), Vector2(bar_rect.end.x - cap_x, bar_rect.size.y)
+	)
 
 
 ## Der Text im Balken (leer, solange `show_health` nie gerufen wurde).
@@ -81,8 +104,23 @@ func _draw() -> void:
 	draw_style_box(_build_style(_config.background_color), get_bar_rect())
 	if has_fill():
 		draw_style_box(_build_style(_config.fill_color), get_fill_rect())
+	_draw_life_cap()
 	if has_value():
 		_draw_value()
+
+
+## Am Abgrund: der abgedunkelte Rest hinter der Grenze und die Marke an ihr.
+func _draw_life_cap() -> void:
+	var blocked := get_life_cap_rect()
+	if not blocked.has_area():
+		return
+	draw_rect(blocked, _config.life_cap_blocked_color)
+	draw_line(
+		Vector2(blocked.position.x, blocked.position.y),
+		Vector2(blocked.position.x, blocked.end.y),
+		_config.life_cap_mark_color,
+		_config.life_cap_mark_width
+	)
 
 
 ## Die Zahl, mittig im Balken (waagerecht und senkrecht), mit Rand.

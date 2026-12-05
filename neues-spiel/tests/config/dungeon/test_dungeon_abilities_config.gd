@@ -120,6 +120,24 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"fireball_korona",
 		"fireball_shard_rain",
 		"fireball_wildfire",
+		"chain_endless_spark",
+		"chain_world_thunder",
+		"chain_storm_wall",
+		"pulse_avalanche",
+		"pulse_black_hole",
+		"pulse_polyphony",
+		"lance_polar_wind",
+		"lance_ice_prison",
+		"lance_frost_cascade",
+		"beam_spectrum",
+		"beam_plasma_flame",
+		"beam_fire_mill",
+		"spirits_spark_sea",
+		"spirits_titan",
+		"spirits_wisp_brood",
+		"mine_bombardment",
+		"mine_glyph_ban",
+		"mine_second_ignition",
 		"meteor_worldbreaker",
 		"meteor_starfall",
 		"meteor_ember_crater",
@@ -222,7 +240,8 @@ func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_pla
 		assert_eq(option.label, entry[1], entry[0])
 		assert_eq(option.max_picks_per_run, entry[2], entry[0])
 		assert_eq(option.rarity, entry[3], entry[0])
-		assert_eq(option.scope, AbilityUpgradeOption.Scope.FIREBALL, entry[0])
+		# PRD Kettenblitz 4.1: nichts Feuerball-Eigenes, gilt für jeden Start-Zauber.
+		assert_eq(option.scope, AbilityUpgradeOption.Scope.START_SPELL, entry[0])
 
 	assert_eq((_option("fireball_base_damage_boost").effect as FlatDamageBonusEffect).amount, 0.5)
 	# Aufsammelradius und Explosionsradius sind keine Level-up-Upgrades mehr (Daniel, 20.11.2026):

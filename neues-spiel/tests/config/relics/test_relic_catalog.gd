@@ -108,3 +108,15 @@ func test_the_effects_add_to_the_run_modifiers() -> void:
 
 	assert_almost_eq(modifiers.ability_damage_percent[DungeonAbility.Id.FIREBALL], 0.17, 0.0001)
 	assert_eq(modifiers.extra_choices, 1)
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 10: Zwillingsdocht und Spiegelscherbe hängen am Feuerball;
+# ihr Infokasten sagt „Benötigt: Feuerball“ (mit Kettenblitz oder Pulsschlag wirken sie nicht).
+func test_the_fireball_relics_say_they_need_the_fireball() -> void:
+	var content := SaveFixture.load_content()
+	for relic_id: String in ["zwillingsdocht", "spiegelscherbe"]:
+		var relic := _catalog.get_relic(relic_id)
+		var rolls_t := PackedFloat32Array()
+		rolls_t.resize(relic.rolls.size())
+		var lines := RelicLook.describe_lines(relic, rolls_t, content)
+		assert_has(lines, "Benötigt: Feuerball", relic_id)

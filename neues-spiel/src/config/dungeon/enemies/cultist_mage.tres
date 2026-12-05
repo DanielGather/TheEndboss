@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b00lfpicgkang" path="res://src/config/dungeon/mage_enemy_def.gd" id="2_u82nf"]
 [ext_resource type="Resource" uid="uid://bd2e0kncwivwe" path="res://src/config/dungeon/ghostfire_sprite.tres" id="3_e6yio"]
 [ext_resource type="Resource" path="res://src/config/dungeon/geisterbrand.tres" id="4_geisterbrand"]
+[ext_resource type="Script" uid="uid://bvob6jk3h27i5" path="res://src/config/combat/element_resistances.gd" id="res_script"]
 
 [sub_resource type="Resource" id="Resource_h21s6"]
 script = ExtResource("1_c8w8s")
@@ -20,6 +21,11 @@ script = ExtResource("1_c8w8s")
 item_id = "glow_coal"
 drop_chance_percent = 2.0
 gets_tier_bonus = false
+
+[sub_resource type="Resource" id="Resource_resist"]
+script = ExtResource("res_script")
+fire_percent = 25.0
+frost_percent = -25.0
 
 [resource]
 script = ExtResource("2_u82nf")
@@ -42,3 +48,4 @@ move_speed_px = 90.0
 xp_reward = 35
 spawn_cost = 2.0
 drops = Array[ExtResource("1_c8w8s")]([SubResource("Resource_h21s6"), SubResource("Resource_dctgn"), SubResource("Resource_coal")])
+resistances = SubResource("Resource_resist")

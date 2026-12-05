@@ -92,6 +92,11 @@ extends Resource
 ## Alle Runen; jede ist zugleich ein Item im Lager (`RuneItemDef`). `null` = keine Runen.
 @export var runes: RuneCatalog
 
+@export_group("Kampf")
+## Die Elemente Feuer, Frost und Blitz mit Name, Beschreibung und Akzentfarbe (PRD Elemente und
+## Zustände 4.2). `null` = keine (z. B. im kleinen Test-Inhalt).
+@export var element_config: ElementConfig
+
 @export_group("Dungeon")
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
 @export var dungeon: DungeonContent
@@ -146,7 +151,7 @@ func get_item(item_id: String) -> ItemDef:
 	var relic_item := relics.get_item(item_id) if relics != null else null
 	if relic_item != null or runes == null:
 		return relic_item
-	return runes.get_item(item_id)
+	return runes.find_item(item_id)
 
 
 func get_smelting_recipe(recipe_id: String) -> SmeltingRecipeDef:
@@ -259,8 +264,7 @@ func get_item_shapes_by_item_id() -> Dictionary[String, ItemShape]:
 			if relic != null:
 				shape_by_item_id[relic.id] = relics.get_item(relic.id).get_shape()
 	if runes != null:
-		for rune_item_id in runes.get_item_ids():
-			shape_by_item_id[rune_item_id] = runes.get_item(rune_item_id).get_shape()
+		shape_by_item_id.merge(runes.get_item_shapes(), true)
 	return shape_by_item_id
 
 
@@ -451,6 +455,8 @@ func _validate_configs() -> Array[String]:
 			problems.append('loot_feedback: "%s" ist ein unbekanntes Item.' % iron_id)
 	problems.append_array(_validate_relics())
 	problems.append_array(RuneContentCheck.find_problems(self))
+	if element_config != null:
+		_append_prefixed(problems, "element_config", element_config.validate())
 	if consumables == null:
 		problems.append("consumables fehlt.")
 	else:

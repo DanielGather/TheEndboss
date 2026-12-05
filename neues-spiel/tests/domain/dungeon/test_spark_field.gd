@@ -22,8 +22,8 @@ func _enemy(enemy_id: String, x: float, y: float = 0.0, radius: float = 20.0) ->
 	return TargetCandidate.create(enemy_id, Vector2(x, y), radius)
 
 
-func _stats(damage: float = 10.0, crit_chance: float = 0.0) -> FireballCombatStats:
-	return FireballCombatStats.create(damage, crit_chance, 2.0, 0.0)
+func _stats(damage: float = 10.0, crit_chance: float = 0.0) -> SpellCombatStats:
+	return SpellCombatStats.create(damage, crit_chance, 2.0, 0.0)
 
 
 func _spawn(count: int, pierce: int, enemies: Array[TargetCandidate], damage: float = 10.0) -> void:

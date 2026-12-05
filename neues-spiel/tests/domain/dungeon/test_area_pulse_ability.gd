@@ -14,8 +14,8 @@ func _enemies(xs: Array[float]) -> Array[TargetCandidate]:
 	return enemies
 
 
-func _stats(damage: float = 10.0, crit_chance: float = 0.0) -> FireballCombatStats:
-	return FireballCombatStats.create(damage, crit_chance, 2.0, 0.0)
+func _stats(damage: float = 10.0, crit_chance: float = 0.0) -> SpellCombatStats:
+	return SpellCombatStats.create(damage, crit_chance, 2.0, 0.0)
 
 
 func test_the_first_pulse_comes_at_once_and_hits_every_enemy_in_the_radius() -> void:

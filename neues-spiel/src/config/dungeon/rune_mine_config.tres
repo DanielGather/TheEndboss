@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RuneMineConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/rune_mine_config.gd" id="1_mine"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="2_traits"]
+[ext_resource type="Script" path="res://src/config/combat/rune_mine_look.gd" id="3_look"]
+
+[sub_resource type="Resource" id="traits_rune_mine"]
+script = ExtResource("2_traits")
+tags = 1030
+lifesteal_coefficient = 1.0
+
+[sub_resource type="Resource" id="look_rune_mine"]
+script = ExtResource("3_look")
+
+[resource]
+script = ExtResource("1_mine")
+traits = SubResource("traits_rune_mine")
+display_name = "Runenmine"
+description = "Fallen, die liegen, scharf werden und bei Berührung explodieren."
+icon = "✴"
+base_damage_factor = 2.5
+base_cooldown_ms = 1600.0
+base_range_px = 350.0
+projectile_speed_px = 0.0
+max_mines = 6
+arm_ms = 400.0
+explosion_radius_px = 110.0
+trigger_radius_px = 22.0
+arena_fuse_ms = 4000.0
+look = SubResource("look_rune_mine")

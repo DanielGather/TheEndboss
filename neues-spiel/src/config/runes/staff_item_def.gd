@@ -18,6 +18,10 @@ extends GridEquipmentItemDef
 ## `support_slot_count` und diesem Wert, fest je Instanz; `StaffRules.get_base_slot_count`).
 ## 0 = jeder Stab dieser Art hat `support_slot_count`. Beispiel: 4.
 @export var support_slot_count_max: int = 0
+## Hat der Stab einen Bindungsplatz (zweite Fertigkeits-Rune, nie von selbst gewirkt) und einen
+## Auslöser-Platz (eine Auslöser-Rune)? Beide zählen nicht als Plätze für Unterstützungs-Runen (PRD
+## Zauber, Auslöser, Runenwörter 5.1; Startwert: nur die vier Boss-Stäbe).
+@export var has_bound_spell_slots: bool = false
 ## Die einzigartige Eigenschaft des Stabs (PRD 4.4). Leer = keine (Lehrlingsstab).
 @export var staff_trait: StaffTraitDef
 

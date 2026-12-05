@@ -70,3 +70,51 @@ func test_the_default_texture_filter_stays_nearest_for_pixel_art() -> void:
 	assert_eq(
 		ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"), 0
 	)
+
+
+# Wunsch von Daniel (05.12.2026): Texte im Passivbaum und in der Berufung waren oben abgeschnitten
+# (Oberlänge des „d“, i-Punkte). Eine CanvasLayer erbt den linearen Filter der Hauptszene nicht,
+# ihre Kinder fielen auf den Projektstandard Nearest zurück. Jedes Kind einer CanvasLayer setzt
+# deshalb seinen Filter selbst.
+func test_every_node_on_a_canvas_layer_sets_its_own_texture_filter() -> void:
+	var node_header := RegEx.create_from_string(
+		'^\\[node name="([^"]+)"(?: type="(\\w+)")?(?: parent="([^"]*)")?'
+	)
+	for scene_path in _list_scenes("res://src"):
+		var layer_paths: Array[String] = []
+		var current_path := ""
+		var current_is_layer_child := false
+		var current_has_filter := false
+		var missing: Array[String] = []
+		for line in FileAccess.get_file_as_string(scene_path).split("\n"):
+			var header := node_header.search(line)
+			if header == null:
+				if line.begins_with("texture_filter = "):
+					current_has_filter = true
+				continue
+			if current_is_layer_child and not current_has_filter:
+				missing.append(current_path)
+			var parent_path := header.get_string(3)
+			current_path = (
+				header.get_string(1)
+				if parent_path in [".", ""]
+				else (parent_path + "/" + header.get_string(1))
+			)
+			if header.get_string(2) == "CanvasLayer":
+				layer_paths.append(current_path if line.contains('parent="') else ".")
+			current_is_layer_child = line.contains('parent="') and parent_path in layer_paths
+			current_has_filter = false
+		if current_is_layer_child and not current_has_filter:
+			missing.append(current_path)
+		assert_eq(missing, [] as Array[String], scene_path)
+
+
+func _list_scenes(directory_path: String) -> Array[String]:
+	var scene_paths: Array[String] = []
+	var directory := DirAccess.open(directory_path)
+	for subdirectory_name in directory.get_directories():
+		scene_paths.append_array(_list_scenes(directory_path.path_join(subdirectory_name)))
+	for file_name in directory.get_files():
+		if file_name.ends_with(".tscn"):
+			scene_paths.append(directory_path.path_join(file_name))
+	return scene_paths

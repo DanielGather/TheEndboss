@@ -14,13 +14,15 @@ const STAFF: String = "staff-1"
 
 
 func _character(
-	runes: Dictionary[String, int], supports: Dictionary[int, SocketedRune] = {}
+	runes: Dictionary[String, int],
+	supports: Dictionary[int, SocketedRune] = {},
+	skill_id: StringName = &"fireball"
 ) -> SaveData:
 	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
 	var holdings := SaveFixture.holdings_with(runes, game_content, ItemHoldings.create(active, []))
 	var save_data := SaveData.create_new(game_content).with_holdings(holdings)
 	var rune_sets: Dictionary[String, StaffRuneSet] = {
-		STAFF: StaffRuneSet.create(&"fireball", supports)
+		STAFF: StaffRuneSet.create(skill_id, supports)
 	}
 	return save_data.with_meta_progression(
 		save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
@@ -41,6 +43,47 @@ func _open(panel: RunePanel, slot_index: int) -> RunePicker:
 		slot = panel.get_support_slots()[slot_index]
 	slot.pressed.emit()
 	return panel.get_picker()
+
+
+func test_a_corrupted_piece_has_its_own_row_and_goes_in_as_that_piece() -> void:
+	# Neu (PRD Barriere/Schwarzglut/Verderben 6.6, Etappe 6): Eine verderbte Rune (hier überladen
+	# auf Stufe 4, mit Bonus) steht als eigene Zeile mit dem Bonus im Namen, ohne Verschmelzen, und
+	# nicht im Platz der Fertigkeits-Rune. Ein Klick setzt genau dieses Stück ein.
+	var piece_name := "Verderbte Rune: Durchbohren (Stufe 4) – Entfesselt"
+	start_game_with(
+		SaveFixture.with_corrupted_piece(
+			_character({"rune_pierce_2": 1}), &"pierce", 4, game_content, &"unleashed"
+		)
+	)
+	var panel := _build_panel()
+	var picker := _open(panel, 0)
+
+	var unleashed := game_content.runes.corruption.get_bonus(&"unleashed")
+	var effect := RuneTexts.describe_level(
+		game_content.runes.get_support_rune(&"pierce"), 4, _ui(), unleashed
+	)
+	var texts := picker.get_list_texts()
+	assert_eq(texts.size(), 2)
+	assert_string_contains(texts[1], piece_name)
+	assert_string_contains(texts[1], effect)
+	assert_false(texts[1].contains("Preis: −"), "entfesselt: kein Preis")
+	assert_string_contains(picker.get_list_rows()[1].tooltip_text, unleashed.describe())
+	assert_null(picker.get_merge_button("corrupted_rune_pierce_4"))
+
+	picker.get_list_rows()[1].pressed.emit()
+
+	assert_false(picker.is_open())
+	var socketed := GameState.get_staff_runes().get_set(STAFF).get_support(0)
+	assert_eq(socketed.instance_id, "corrupted-rune-0")
+	var slot := panel.get_support_slots()[0]
+	assert_eq(slot.get_rune_item_id(), "corrupted_rune_pierce_4")
+	assert_string_contains(slot.tooltip_text, piece_name)
+	assert_string_contains(slot.tooltip_text, effect)
+	assert_string_contains(slot.tooltip_text, "Entfesselt: " + unleashed.describe())
+	assert_eq(_open(panel, 0).get_current_text(), piece_name)
+	picker.close()
+	for row_text in _open(panel, RuneSocketing.SKILL_SLOT).get_list_texts():
+		assert_false(row_text.contains("Verderbte"), row_text)
 
 
 func _ui() -> RuneUiConfig:
@@ -223,3 +266,28 @@ func test_the_picker_has_an_encyclopedia_button() -> void:
 	var buttons := picker.find_children("*", "EncyclopediaButton", true, false)
 	assert_eq(buttons.size(), 1)
 	assert_eq((buttons[0] as EncyclopediaButton).page, InfoSection.Category.RUNES)
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Mit dem Kettenblitz im Stab steht eine Projektil-Rune
+# abgeblendet in der Liste, mit dem Grund in der Zeile; eine passende Rune bleibt, wie sie ist.
+func test_a_rune_that_does_not_work_with_the_skill_is_dimmed_and_says_why() -> void:
+	start_game_with(
+		_character(
+			{"rune_pierce_1": 1, "rune_heavy_ember_1": 1},
+			{} as Dictionary[int, SocketedRune],
+			&"chain_lightning"
+		)
+	)
+	var panel := _build_panel()
+
+	var picker := _open(panel, 0)
+
+	var texts := picker.get_list_texts()
+	var rows := picker.get_list_rows()
+	var pierce_index := 0 if texts[0].begins_with("Durchbohren") else 1
+	assert_string_ends_with(
+		texts[pierce_index], "\nWirkt nicht mit Kettenblitz (braucht Projektil)"
+	)
+	assert_false(rows[pierce_index].is_fitting())
+	assert_true(rows[1 - pierce_index].is_fitting())
+	assert_false(texts[1 - pierce_index].contains("Wirkt nicht"))

@@ -17,6 +17,16 @@ static func build_tree() -> AbilityMasteryTreeDef:
 	return tree
 
 
+## Derselbe kleine Baum für einen anderen Zauber; die Knoten-IDs tragen `prefix` davor.
+static func build_tree_for(ability_id: StringName, prefix: String) -> AbilityMasteryTreeDef:
+	var tree := build_tree()
+	tree.ability_id = ability_id
+	for rank in tree.ranks:
+		for option in rank.options:
+			option.id = StringName(prefix + String(option.id))
+	return tree
+
+
 static func build_node(node_id: StringName, percent: float) -> MasteryNodeDef:
 	var node := MasteryNodeDef.new()
 	node.id = node_id

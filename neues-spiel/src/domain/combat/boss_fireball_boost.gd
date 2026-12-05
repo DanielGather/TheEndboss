@@ -30,12 +30,55 @@ var volley_interval_ms: float = 0.0
 ## Stabeigenschaft Seelenernte, wenn der Stab sie hat; sonst `null`. Im Boss-Kampf gibt jeder
 ## Treffer einen Stapel (`BossFireballVolley`).
 var soul_harvest: StaffTraitSoulHarvest = null
+## Das Element der Treffer (PRD Elemente und Zustände 7): Feuer, außer eine Wechsel-Rune
+## wechselt es. Es bestimmt den Zustand am Ziel (`BossConditions`), nicht den Schaden.
+var element: Element.Kind = Element.Kind.FIRE
+## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für den Feuerball, als Anteil
+## (0,15 = +15 %).
+var status_power_bonus: float = 0.0
+## Faktor auf Flächen des Zaubers (Radius des Pulsschlags): Flächen-Zuschläge der Runen und
+## Schlüsselknoten plus Wirkungsbereich, wie `AbilityCharacterStats.get_area_factor` im Dungeon.
+var area_factor: float = 1.0
+## Was die Ketten-Runen am Kettenblitz ändern; ohne Rune nichts.
+var chain_shape: ChainShape = ChainShape.new()
+## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
+var beam_shape: BeamShape = BeamShape.new()
+## Was die Begleiter-Runen an den Glutgeistern ändern; ohne Rune nichts.
+var companion_shape: CompanionShape = CompanionShape.new()
+## Was die Fallen-Runen an der Runenmine ändern; ohne Rune nichts.
+var trap_shape: TrapShape = TrapShape.new()
+## Was die auslösenden Unterstützungs-Runen ändern (Widerhall, Todesfunke, Überladung).
+var support_triggers: SupportTriggerShape = SupportTriggerShape.new()
+## Was die Zusatzregeln der Runenwörter ändern; ohne Wort nichts.
+var rune_words: RuneWordShape = RuneWordShape.new()
+## Was die Geschoss-Runen an der Bahn der Feuerbälle ändern (Abpraller, Zielsuche).
+var projectile_course: ProjectileCourse = ProjectileCourse.new()
+## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
+var area_shape: AreaShape = AreaShape.new()
+## Was die Tausch-Runen ändern (`PlayerSpellcaster` wendet es auf die Werte aus den Endwerten an).
+var trade_shape: TradeShape = TradeShape.new()
+## Was die Zusatzboni verderbter Runen ändern (`BossArenaConditions` wendet es an).
+var corruption_shape: CorruptionShape = CorruptionShape.new()
+## Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1, `FrostLanceArenaSpell.apply_lance`): Faktor
+## auf die Füllung der Frostleiste je Treffer (1 = wie jeder Frost-Treffer) und Zersplittern ihres
+## direkten Treffers am spröden Ziel (Anteil, Umkreis; 0 = keins). `BossArenaConditions` wendet es
+## an.
+var chill_factor: float = 1.0
+var shatter_share: float = 0.0
+var shatter_radius_px: float = 0.0
+## Sind es Geschosse der Frostlanze (nur für die Anzeige, `FireballFlight.is_lance`)?
+var is_lance: bool = false
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
-## die Preise der Runen nie unter den Mindestanteil.
+## die Preise der Runen nie unter den Mindestanteil. `area_of_effect` ist der Wirkungsbereich des
+## Charakters (0,2 = +20 %): Er vergrößert die Explosion wie im Dungeon. `base_element` ist das
+## Element des Zaubers ohne Wechsel-Rune (der Kettenblitz ist Blitz).
 static func from_effects(
-	effects: Array[AbilityUpgradeEffect], limits: UpgradeLimits = null
+	effects: Array[AbilityUpgradeEffect],
+	limits: UpgradeLimits = null,
+	area_of_effect: float = 0.0,
+	base_element: Element.Kind = Element.Kind.FIRE
 ) -> BossFireballBoost:
 	var tally := AbilityEffectTally.from_effects(effects, limits)
 	var boost := BossFireballBoost.new()
@@ -46,33 +89,49 @@ static func from_effects(
 	)
 	boost.projectile_plans = AbilityStats.build_projectile_plans(tally)
 	boost.pierce_hits = tally.pierce_hit_limit
-	boost.explosion_radius = tally.explosion_radius_px
+	boost.explosion_radius = tally.explosion_radius_px * (1.0 + area_of_effect)
 	boost.explosion_damage_multiplier = tally.explosion_damage_multiplier
 	boost.crit_shots_after_blink = tally.crit_shots_after_blink
 	boost.volley_shots = tally.volley_shots
 	boost.volley_interval_ms = tally.volley_interval_ms
 	boost.soul_harvest = tally.fireball_talents.soul_harvest
+	boost.element = base_element
+	if tally.converted_element != Element.Kind.NONE:
+		boost.element = tally.converted_element
+	boost.status_power_bonus = tally.status_power_bonus_percent / 100.0
+	boost.area_factor = 1.0 + tally.area_bonus_percent / 100.0 + area_of_effect
+	boost.chain_shape = tally.chain_shape
+	boost.beam_shape = tally.beam_shape
+	boost.companion_shape = tally.companion_shape
+	boost.trap_shape = tally.trap_shape
+	boost.support_triggers = tally.support_triggers
+	boost.rune_words = tally.rune_words
+	boost.projectile_course = tally.projectile_course
+	boost.area_shape = tally.area_shape
+	boost.trade_shape = tally.trade_shape
+	boost.corruption_shape = tally.corruption_shape
 	return boost
 
 
 ## Die Werte des Feuerballs mit dem Schadensfaktor; Krit und Abklingzeit bleiben, außer
-## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %.
-func apply_to_stats(
-	stats: FireballCombatStats, is_forced_crit: bool = false
-) -> FireballCombatStats:
-	return FireballCombatStats.create(
+## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %, außer mit Kalter Präzision.
+func apply_to_stats(stats: SpellCombatStats, is_forced_crit: bool = false) -> SpellCombatStats:
+	return SpellCombatStats.create(
 		stats.damage * damage_factor,
-		1.0 if is_forced_crit else stats.crit_chance,
+		1.0 if is_forced_crit and trade_shape.allows_crit() else stats.crit_chance,
 		stats.crit_damage,
 		stats.cooldown_reduction
 	)
 
 
-## Tempo, Durchschlag und Explosion für einen eben abgeschossenen Feuerball (vor einem Kunstwerk
-## wie dem Glutkern, das seine eigene Explosion setzt).
+## Tempo, Durchschlag, Abpraller, Zielsuche und Explosion für einen eben abgeschossenen Feuerball
+## (vor einem Kunstwerk wie dem Glutkern, das seine eigene Explosion setzt).
 func apply_to_flight(flight: FireballFlight) -> void:
 	flight.velocity *= speed_factor
 	flight.pierce_hits_remaining = pierce_hits
+	flight.is_lance = is_lance
+	projectile_course.apply_to(flight)
+	RuneWordShots.apply_to(flight, rune_words, rune_words.winter_boss_frost_points)
 	if explosion_radius <= 0.0:
 		return
 	flight.explosion_radius = explosion_radius

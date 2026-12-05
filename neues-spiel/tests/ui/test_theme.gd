@@ -8,6 +8,12 @@ extends GutTest
 
 const THEME_PATH: String = "res://src/ui/theme.tres"
 const SCENE_ROOT: String = "res://src"
+## Ein Pixel der Pixelify Sans ist 1/11 der gezeichneten Schriftgröße: Nur wenn die gezeichnete
+## Größe ein Vielfaches von 11 ist, liegen alle Striche auf ganzen Bildschirmpixeln, sonst werden
+## sie ungleich dick.
+const PIXEL_FONT_GRID: int = 11
+const PIXEL_FONT_FILE: String = "res://assets/fonts/PixelifySans-Variable.ttf"
+const INTERFACE_CONFIG_PATH: String = "res://src/config/interface_config.tres"
 
 
 func _list_scene_files(directory_path: String) -> Array[String]:
@@ -210,3 +216,54 @@ func test_every_variation_of_the_theme_is_used() -> void:
 			all_sources.contains('&"%s"' % type_name),
 			"Theme-Variante %s wird nirgends benutzt" % type_name
 		)
+
+
+# --- Wunsch von Daniel (05.12.2026): Pixelschrift für Überschriften, Inter für Fließtext ---
+
+
+func test_headings_use_the_pixel_font_in_sharp_sizes_and_full_weights() -> void:
+	var theme := load(THEME_PATH) as Theme
+	var weight_tag := TextServerManager.get_primary_interface().name_to_tag("wght")
+	var content_scale := (load(INTERFACE_CONFIG_PATH) as InterfaceConfig).base_content_scale
+
+	for heading_type: StringName in [
+		&"AppTitleLabel",
+		&"DetailTitleLabel",
+		&"ErrorTitleLabel",
+		&"BannerLabel",
+	]:
+		var heading_font := theme.get_font(&"font", heading_type) as FontVariation
+		assert_not_null(heading_font, String(heading_type))
+		if heading_font == null:
+			continue
+		assert_eq(heading_font.base_font.resource_path, PIXEL_FONT_FILE, String(heading_type))
+		# Gezeichnet wird mit Schriftgröße × Maßstab des Fensters (UI-Größe 100 %).
+		var drawn_px := theme.get_font_size(&"font_size", heading_type) * content_scale
+		var font_pixels := drawn_px / PIXEL_FONT_GRID
+		assert_almost_eq(font_pixels, roundf(font_pixels), 0.05, String(heading_type))
+		# Zwischenstärken liegen nicht auf dem Pixelraster; fett ist der Meister bei 700.
+		assert_eq(int(heading_font.variation_opentype[weight_tag]), 700, String(heading_type))
+		# Pfeile, Symbole und Emojis fehlen in der Pixelschrift: Inter springt ein.
+		assert_false(heading_font.fallbacks.is_empty(), String(heading_type))
+
+
+func test_body_text_and_numbers_stay_in_inter() -> void:
+	# In der Pixelschrift sehen „5“ und „S“, „c“ und „o“, „B“ und „8“ klein fast gleich aus; die
+	# kleinen Bereichstitel in Großbuchstaben (PanelTitleLabel) und Überschriften mit Zahlen
+	# (ValueTitleLabel: Charakter-Level, Profilwerte, Dungeon-Stufe) bleiben deshalb bei Inter.
+	var theme := load(THEME_PATH) as Theme
+	var inter := load("res://assets/fonts/Inter-Variable.ttf") as FontFile
+
+	for body_type: StringName in [
+		&"Label",
+		&"PanelTitleLabel",
+		&"ValueTitleLabel",
+		&"HeadlineAccentLabel",
+		&"HudTimerLabel",
+		&"TooltipLabel",
+	]:
+		var body_font := theme.get_font(&"font", body_type) as FontVariation
+		assert_eq(body_font.base_font, inter, String(body_type))
+	var pixel := load(PIXEL_FONT_FILE) as FontFile
+	assert_eq(pixel.subpixel_positioning, TextServer.SUBPIXEL_POSITIONING_DISABLED)
+	assert_eq(pixel.hinting, TextServer.HINTING_NONE)

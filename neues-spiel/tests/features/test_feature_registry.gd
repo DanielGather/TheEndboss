@@ -65,6 +65,7 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 		FeatureFlags.Feature.PASSIVE_TREE: "Passivbaum",
 		FeatureFlags.Feature.SHOP: "Shop",
 		FeatureFlags.Feature.ENCYCLOPEDIA: "Enzyklopädie",
+		FeatureFlags.Feature.VOCATIONS: "Berufung",
 	}
 	for feature in expected_labels:
 		assert_eq(registry.get_entry(feature).label, expected_labels[feature])
@@ -84,6 +85,7 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 		FeatureFlags.Feature.PASSIVE_TREE,
 		FeatureFlags.Feature.SHOP,
 		FeatureFlags.Feature.ENCYCLOPEDIA,
+		FeatureFlags.Feature.VOCATIONS,
 	]
 
 	for entry in registry.entries:
@@ -173,6 +175,7 @@ func test_the_enabled_entries_follow_the_flags_in_the_order_of_the_enum() -> voi
 				"PASSIVE_TREE",
 				"SHOP",
 				"ENCYCLOPEDIA",
+				"VOCATIONS",
 			]
 			as Array[String]
 		)
@@ -189,19 +192,19 @@ func test_an_enabled_feature_without_an_entry_is_left_out() -> void:
 
 	var entries := registry.get_enabled_entries(flags)
 
-	assert_eq(entries.size(), 10)
+	assert_eq(entries.size(), 11)
 	for entry in entries:
 		assert_not_null(entry)
 
 
-func test_the_real_flags_enable_all_eleven_features_and_eight_navigation_entries() -> void:
+func test_the_real_flags_enable_all_twelve_features_and_nine_navigation_entries() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var game_content := load(GAME_CONTENT_PATH) as GameContent
 
-	assert_eq(game_content.feature_flags.get_enabled_features().size(), 11)
+	assert_eq(game_content.feature_flags.get_enabled_features().size(), 12)
 	assert_eq(
 		registry.get_enabled_entries(game_content.feature_flags).size(),
-		8,
+		9,
 		"Schmelze, Schmiede und Juwelier ersetzen die Stationen im Lager"
 	)
 

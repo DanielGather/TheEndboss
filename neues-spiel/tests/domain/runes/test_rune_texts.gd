@@ -90,6 +90,82 @@ func test_the_item_lines_of_a_rune_list_every_level_and_mark_its_own() -> void:
 	)
 
 
+func test_a_corrupted_piece_names_its_bonus_and_its_own_level() -> void:
+	# Neu (PRD Barriere/Schwarzglut/Verderben 6.4, Etappe 6): „Verderbte Rune: <Name> (Stufe X) –
+	# <Bonus>“; ohne Bonus nur der Name des Items. Die Zeilen nennen nur die eigene Stufe.
+	var item := _content.get_item("corrupted_rune_pierce_4") as CorruptedRuneItemDef
+	var with_bonus := CorruptedRune.create("corrupted-rune-0", &"pierce", 4, &"unleashed")
+	var plain := CorruptedRune.create("corrupted-rune-1", &"pierce", 4)
+
+	assert_eq(
+		RuneTexts.describe_corrupted_name(item, with_bonus, _content),
+		"Verderbte Rune: Durchbohren (Stufe 4) – Entfesselt"
+	)
+	assert_eq(
+		RuneTexts.describe_corrupted_name(item, plain, _content),
+		"Verderbte Rune: Durchbohren (Stufe 4)"
+	)
+	assert_eq(RuneTexts.describe_corrupted_name(item, null, _content), item.display_name)
+	assert_eq(RuneTexts.find_bonus(with_bonus, _content).accent_color.a, 1.0)
+	assert_eq(
+		RuneTexts.build_corrupted_item_lines(item, _ui),
+		(
+			[
+				"Unterstützungs-Rune · passt zu: Projektil",
+				"Stufe 4: durchschlägt 4 weitere Gegner" + _price_text(&"pierce", 4),
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_an_unleashed_piece_names_no_price_and_explains_its_bonus_in_detail() -> void:
+	# Fehler 05.12. (Daniel): Eine entfesselte Rune nannte im Infokasten weiter ihren Preis. Ihre
+	# Stufenzeile sagt jetzt, dass er entfällt; die Zeilen für Alt erklären den Bonus und nennen den
+	# erlassenen Preis.
+	var item := _content.get_item("corrupted_rune_pierce_4") as CorruptedRuneItemDef
+	var unleashed := _content.runes.corruption.get_bonus(&"unleashed")
+
+	assert_eq(
+		RuneTexts.build_corrupted_item_lines(item, _ui, unleashed),
+		(
+			[
+				"Unterstützungs-Rune · passt zu: Projektil",
+				"Stufe 4: durchschlägt 4 weitere Gegner · Preis: entfällt (Entfesselt)",
+			]
+			as Array[String]
+		)
+	)
+	assert_eq(
+		RuneTexts.build_corrupted_detail_lines(item.support_rune, item.level, unleashed, _content),
+		(
+			[
+				"Entfesselt: " + unleashed.describe(),
+				"Erlassener Preis:" + _price_text(&"pierce", 4).trim_prefix(" · Preis:"),
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_other_bonuses_keep_the_price_and_explain_themselves_in_detail() -> void:
+	var item := _content.get_item("corrupted_rune_pierce_4") as CorruptedRuneItemDef
+	var first_strike := _content.runes.corruption.get_bonus(&"first_strike")
+
+	assert_eq(
+		RuneTexts.build_corrupted_item_lines(item, _ui, first_strike),
+		RuneTexts.build_corrupted_item_lines(item, _ui)
+	)
+	assert_eq(
+		RuneTexts.build_corrupted_detail_lines(item.support_rune, 4, first_strike, _content),
+		["Erstschlag: " + first_strike.describe()] as Array[String]
+	)
+	assert_eq(
+		RuneTexts.build_corrupted_detail_lines(item.support_rune, 4, null, _content),
+		[] as Array[String]
+	)
+
+
 func test_the_skill_rune_says_what_it_is() -> void:
 	var item := _content.get_item("skill_rune_fireball") as RuneItemDef
 
@@ -204,7 +280,8 @@ func test_a_rune_in_the_mentor_staff_names_the_level_it_works_at() -> void:
 	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe 1, wirkt als Stufe 2)")
 
 
-func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -> void:
+func test_a_rune_of_the_highest_level_works_one_level_higher_in_the_mentor_staff() -> void:
+	# PRD Barriere/Schwarzglut/Verderben 6.3: Der Lehrmeister hat keinen Deckel bei Stufe 3 mehr.
 	var max_level := _content.runes.config.max_level
 	var supports: Dictionary[int, SocketedRune] = {
 		0: SocketedRune.create(&"heavy_ember", max_level)
@@ -215,5 +292,40 @@ func test_a_rune_of_the_highest_level_stays_at_its_level_in_the_mentor_staff() -
 		staff, ItemQuality.Tier.NORMAL, StaffRuneSet.create(&"fireball", supports), _content, _ui
 	)
 
-	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe %d)" % max_level)
-	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), max_level)
+	assert_eq(lines[3], "Unterstützung: ◆ Schwere Glut (Stufe 3, wirkt als Stufe 4)")
+	assert_eq(StaffLoadout.get_effective_level(staff, max_level, _content.runes.config), 4)
+
+
+# PRD Kettenblitz/Pulsschlag 4.4, Etappe 5: Der Infokasten einer Rune im Lager sagt, wenn sie mit
+# der Fertigkeit des Stabs nicht wirkt, und warum; eine passende Rune bekommt keinen Hinweis.
+func test_the_item_lines_say_when_a_rune_does_not_work_with_the_skill() -> void:
+	var chain := _content.runes.get_skill_rune(&"chain_lightning")
+	var pierce := _content.runes.get_item(RuneItemDef.support_item_id(&"pierce", 1))
+	var heavy := _content.runes.get_item(RuneItemDef.support_item_id(&"heavy_ember", 1))
+
+	var pierce_lines := RuneTexts.build_item_lines(pierce, _content, _ui, chain)
+
+	assert_eq(pierce_lines[1], "Wirkt nicht mit Kettenblitz (braucht Projektil)")
+	assert_false(
+		"\n".join(RuneTexts.build_item_lines(heavy, _content, _ui, chain)).contains("Wirkt nicht")
+	)
+	assert_eq(
+		RuneTexts.build_item_lines(pierce, _content, _ui),
+		RuneTexts.build_item_lines(
+			pierce, _content, _ui, _content.runes.get_skill_rune(&"fireball")
+		)
+	)
+
+
+# Ohne Geschosse (Kettenblitz, Pulsschlag) nennt der Satz des Stabs nur die Abklingzeit.
+func test_the_summary_of_a_spell_without_projectiles_has_no_projectile_count() -> void:
+	var loadout := _loadout("novice_staff", [])
+	var stats := AbilityStats.compute(
+		AbilityStatsFixture.build_fireball(),
+		AbilityStatsFixture.build_baseline_stats(),
+		[] as Array[AbilityUpgradeEffect]
+	)
+
+	assert_eq(
+		RuneTexts.describe_summary(loadout, stats, _ui, false), "Feuerball: Abklingzeit 0,50 s"
+	)

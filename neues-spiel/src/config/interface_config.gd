@@ -25,6 +25,8 @@ extends Resource
 @export var motion: UiMotionConfig
 ## „Animationen reduzieren“ beim ersten Start und nach „Standard“.
 @export var default_reduce_motion: bool = false
+## „Blitzen verringern“ beim ersten Start und nach „Standard“ (PRD Elemente und Zustände 6.5).
+@export var default_reduce_flashing: bool = false
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -70,4 +72,4 @@ func compute_content_scale(percent: int) -> float:
 
 ## Die UI-Größe des ersten Starts und des Knopfes „Standard“.
 func create_default_settings() -> UiSettings:
-	return UiSettings.create(default_percent, self, default_reduce_motion)
+	return UiSettings.create(default_percent, self, default_reduce_motion, default_reduce_flashing)

@@ -25,7 +25,13 @@ static func describe_slots(
 		)
 		if highest > lowest:
 			return config.slots_range_format.format({"min": str(lowest), "max": str(highest)})
-	return config.slots_format.format({"count": str(lowest)})
+	return format_slots(lowest, config)
+
+
+## Die Zeile mit genau `count` Plätzen für Unterstützungs-Runen („1 Unterstützungs-Rune“).
+static func format_slots(count: int, config: StaffConfig) -> String:
+	var slots_format := CountText.pick(count, config.slots_one_format, config.slots_format)
+	return slots_format.format({"count": str(count)})
 
 
 ## Die Zeile mit der Eigenschaft dieses Stabs; leer, wenn er keine hat.

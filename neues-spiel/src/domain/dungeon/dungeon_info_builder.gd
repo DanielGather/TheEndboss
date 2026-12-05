@@ -9,14 +9,18 @@ extends RefCounted
 
 ## Der Inhalt für diesen Dungeon und diese Stufe. `full_stats` sind die Endwerte des Charakters mit
 ## Ausrüstung, `dungeon_stats` die im Dungeon (`DungeonStatCalc`), `ability_names` die Namen der
-## Fähigkeiten (aus `AbilityListUiConfig`).
+## Fähigkeiten (aus `AbilityListUiConfig`). `known_rune_word_ids` sind die Runenwörter, die der
+## Spieler kennt; die übrigen stehen auf ihrer Seite als „???“. `hidden_talent_ids`: Zauber, deren
+## Talentbaum samt Meisterkarten verdeckt ist (Fertigkeits-Rune nie gehabt, `TalentInfoBuilder`).
 static func build(
 	game_content: GameContent,
 	dungeon: DungeonDef,
 	tier: int,
 	full_stats: FinalStats,
 	dungeon_stats: FinalStats,
-	ability_list_ui: AbilityListUiConfig
+	ability_list_ui: AbilityListUiConfig,
+	known_rune_word_ids: PackedStringArray = PackedStringArray(),
+	hidden_talent_ids: Array[StringName] = []
 ) -> DungeonInfoData:
 	var content := game_content.dungeon
 	var texts := content.info_ui
@@ -33,12 +37,13 @@ static func build(
 	):
 		data.add_section(ability_section)
 	data.add_section(_build_blink(content.dungeon_config.blink, texts))
-	for upgrade_section in _build_upgrades(content, game_content.mastery, texts):
+	for upgrade_section in _build_upgrades(content, game_content.mastery, texts, hidden_talent_ids):
 		data.add_section(upgrade_section)
 	data.add_section(_build_terms(ability_list_ui, texts))
-	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts):
+	var elements := game_content.element_config
+	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts, elements):
 		data.add_section(enemy_section)
-	data.add_section(_build_elites(content, dungeon, tier, texts))
+	data.add_section(_build_elites(content, dungeon, tier, texts, elements))
 	data.add_section(_build_affixes(content, tier, texts))
 	data.add_section(_build_drops(game_content, enemies, dungeon, tier, texts))
 	for goblin_section in TreasureGoblinInfoBuilder.build(game_content, dungeon, texts):
@@ -53,6 +58,12 @@ static func build(
 		data.add_section(relic_section)
 	for rune_section in RuneInfoBuilder.build(game_content):
 		data.add_section(rune_section)
+	for corruption_section in CorruptionInfoBuilder.build(game_content):
+		data.add_section(corruption_section)
+	for trigger_section in TriggerInfoBuilder.build(game_content):
+		data.add_section(trigger_section)
+	for word_section in RuneWordInfoBuilder.build(game_content, known_rune_word_ids):
+		data.add_section(word_section)
 	for salvage_section in SalvageInfoBuilder.build(game_content):
 		data.add_section(salvage_section)
 	for essence_section in EssenceInfoBuilder.build(game_content):
@@ -63,7 +74,7 @@ static func build(
 		data.add_section(shop_section)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
-	for talent_section in _build_talents(game_content.mastery, texts):
+	for talent_section in TalentInfoBuilder.build(game_content.mastery, texts, hidden_talent_ids):
 		data.add_section(talent_section)
 	for ladder_section in LadderInfoBuilder.build(game_content, texts):
 		data.add_section(ladder_section)
@@ -75,6 +86,10 @@ static func build(
 		data.add_section(passive_section)
 	for transformation_section in _build_transformations(content, texts):
 		data.add_section(transformation_section)
+	for element_section in ElementInfoBuilder.build(game_content):
+		data.add_section(element_section)
+	for vocation_section in VocationInfoBuilder.build(game_content):
+		data.add_section(vocation_section)
 	return data
 
 
@@ -111,49 +126,6 @@ static func _build_passive_tree(
 	for keystone in config.keystones:
 		keystones.add(InfoLine.create(_describe_keystone(keystone, texts)))
 	return [intro, keystones] as Array[InfoSection]
-
-
-## Die Talentbäume: wie sie funktionieren, dann je Baum jeder Rang mit Schwelle und Optionen.
-static func _build_talents(
-	mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
-) -> Array[InfoSection]:
-	var intro := InfoSection.create(texts.talents_heading, InfoSection.Category.TALENTS)
-	intro.add(
-		InfoLine.create(
-			texts.talents_intro_text.format(
-				{"gold": GermanNumberFormat.format_whole_number(mastery.respec_gold_cost)}
-			)
-		)
-	)
-	var sections: Array[InfoSection] = [intro]
-	for tree in mastery.trees:
-		var section := InfoSection.create(
-			texts.talent_tree_heading_format.format({"name": tree.display_name}),
-			InfoSection.Category.TALENTS
-		)
-		for rank_index in tree.ranks.size():
-			var rank := tree.ranks[rank_index]
-			var rank_text := (
-				texts
-				. talent_rank_format
-				. format(
-					{
-						"rank": rank_index + 1,
-						"kills": GermanNumberFormat.format_whole_number(rank.required_kills),
-					}
-				)
-			)
-			section.add(InfoLine.create(rank_text, InfoLine.Tone.BETTER))
-			for option in rank.options:
-				section.add(
-					InfoLine.create(
-						texts.talent_option_format.format(
-							{"name": option.display_name, "description": option.description}
-						)
-					)
-				)
-		sections.append(section)
-	return sections
 
 
 static func _build_rules(
@@ -293,15 +265,16 @@ static func _find_partial_lifesteal_names(
 	return names
 
 
-## Eine Karte je Gegner: wann er kommt, Leben, Schaden, Tempo, EXP und sein besonderer Effekt. Die
-## Werte sind die dieses Dungeons und dieser Stufe (Basiswerte der Ebenen), ohne die Skalierung
-## über die Zeit.
+## Eine Karte je Gegner: wann er kommt, Leben, Schaden, Tempo, EXP, sein besonderer Effekt und
+## Schwäche und Resistenz gegen die Elemente (`elements`). Die Werte sind die dieses Dungeons und
+## dieser Stufe (Basiswerte der Ebenen), ohne die Skalierung über die Zeit.
 static func _build_enemies(
 	content: DungeonContent,
 	dungeon: DungeonDef,
 	tier: int,
 	enemies: Array[EnemyInfo],
-	texts: DungeonInfoUiConfig
+	texts: DungeonInfoUiConfig,
+	elements: ElementConfig
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	var resolver := content.create_resolver()
@@ -346,6 +319,11 @@ static func _build_enemies(
 					texts.enemy_effect_format.format({"effect": effect}), InfoLine.Tone.WORSE
 				)
 			)
+		var resistances := EnemyResistanceScaling.resolve(
+			base.resistances, resolved.scaling, tier, null
+		)
+		for resistance_line in ElementInfoBuilder.describe_enemy(resistances, elements):
+			section.add(resistance_line)
 		sections.append(section)
 	return sections
 
@@ -435,10 +413,15 @@ static func _collect_debuffs(enemies: Array[EnemyInfo]) -> Array[HealingReductio
 
 
 static func _build_elites(
-	content: DungeonContent, dungeon: DungeonDef, tier: int, texts: DungeonInfoUiConfig
+	content: DungeonContent,
+	dungeon: DungeonDef,
+	tier: int,
+	texts: DungeonInfoUiConfig,
+	elements: ElementConfig
 ) -> InfoSection:
 	var section := InfoSection.create(texts.elites_heading, InfoSection.Category.ELITES)
-	var elite := content.create_resolver().resolve(dungeon, null, tier).elite
+	var resolved := content.create_resolver().resolve(dungeon, null, tier)
+	var elite := resolved.elite
 	var chance := EliteRoll.get_chance(elite, tier, 0.0)
 	if chance <= 0.0:
 		return section
@@ -472,6 +455,11 @@ static func _build_elites(
 			)
 		)
 	)
+	var resistance_text := ElementInfoBuilder.describe_elite(
+		multipliers, resolved.scaling, elements
+	)
+	if not resistance_text.is_empty():
+		section.add(InfoLine.create(resistance_text))
 	var count_line := describe_affix_count(elite, tier, texts)
 	if not count_line.is_empty():
 		section.add(InfoLine.create(count_line))
@@ -594,7 +582,12 @@ static func _add_elite_bonus(
 		var pity_text := ""
 		var rule := game_content.dungeon.pity_rules.find_rule(entry.pity_key)
 		if rule != null:
-			pity_text = texts.elite_bonus_pity_format.format({"count": str(rule.guarantee_after)})
+			var pity_format := CountText.pick(
+				rule.guarantee_after,
+				texts.elite_bonus_pity_one_format,
+				texts.elite_bonus_pity_format
+			)
+			pity_text = pity_format.format({"count": str(rule.guarantee_after)})
 		var line := (
 			InfoLine
 			. create(
@@ -669,7 +662,7 @@ static func _build_artwork_effects(game_content: GameContent) -> Array[InfoSecti
 	)
 	note_section.add(InfoLine.create(quality_config.info_effects_hint))
 	sections.append(note_section)
-	sections.append_array(_build_effect_sections(game_content.artwork_effect_pool, quality_config))
+	sections.append_array(_build_effect_sections(game_content.artwork_effect_pool, game_content))
 	var forge_pool := game_content.forge_artwork_effect_pool
 	if forge_pool != null:
 		sections.append(
@@ -677,14 +670,16 @@ static func _build_artwork_effects(game_content: GameContent) -> Array[InfoSecti
 				quality_config.info_forge_effects_heading, InfoSection.Category.ARTWORK
 			)
 		)
-		sections.append_array(_build_effect_sections(forge_pool, quality_config))
+		sections.append_array(_build_effect_sections(forge_pool, game_content))
 	return sections
 
 
-## Je Effekt des Pools ein Abschnitt: Name mit Chance, darunter die Erklärung mit echten Zahlen.
+## Je Effekt des Pools ein Abschnitt: Name mit Chance, darunter die Erklärung mit echten Zahlen und,
+## wenn er am Geschoss hängt, mit welchen Zaubern er nicht wirkt.
 static func _build_effect_sections(
-	pool: ArtworkEffectPool, quality_config: QualityConfig
+	pool: ArtworkEffectPool, game_content: GameContent
 ) -> Array[InfoSection]:
+	var quality_config := game_content.quality_config
 	var sections: Array[InfoSection] = []
 	for pool_entry in pool.entries:
 		var heading := (
@@ -705,6 +700,9 @@ static func _build_effect_sections(
 		)
 		var effect_section := InfoSection.create(heading, InfoSection.Category.ARTWORK)
 		effect_section.add(InfoLine.create(pool_entry.effect.describe()))
+		var limit := SpellFit.describe_artwork_limit(pool_entry.effect, game_content)
+		if not limit.is_empty():
+			effect_section.add(InfoLine.create(limit))
 		sections.append(effect_section)
 	return sections
 
@@ -793,9 +791,13 @@ static func _build_terms(
 
 
 ## Alle Upgrades des Pools, ein Abschnitt je Seltenheit (Ersatzkarten bleiben außen vor). Eine
-## Karte, die Talente voraussetzt, nennt sie.
+## Karte, die Talente voraussetzt, nennt sie; die Karte eines verdeckten Baums ist eine Zeile
+## `upgrade_hidden_card_text`.
 static func _build_upgrades(
-	content: DungeonContent, mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
+	content: DungeonContent,
+	mastery: MasteryPoolConfig,
+	texts: DungeonInfoUiConfig,
+	hidden_talent_ids: Array[StringName]
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	for rarity in UpgradeRarity.DISPLAY_ORDER:
@@ -809,6 +811,9 @@ static func _build_upgrades(
 				option.rarity == rarity
 				and not content.upgrade_pool.filler_upgrade_ids.has(option.id)
 			):
+				if TalentInfoBuilder.is_hidden_card(option, mastery, hidden_talent_ids):
+					section.add(InfoLine.create(texts.upgrade_hidden_card_text))
+					continue
 				section.add(
 					InfoLine.create(option.label).with_swatch(rarity_color).with_color(rarity_color)
 				)

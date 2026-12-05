@@ -72,8 +72,10 @@ var socket_colors: PackedColorArray = PackedColorArray()
 ## links (die Runenplätze eines Stabs, übereinander; bei einem gedrehten Stab nebeneinander)? So
 ## ragen sie auch bei einem ein Feld breiten Stab nicht über das Item hinaus.
 var socket_pips_along_shape: bool = false
-## Die Sockel, deren Punkt mit dem nächsten verbunden ist (1×2-Relikt).
+## Die Sockel, deren Punkt mit dem nächsten verbunden ist (1×2-Relikt, Runenwort am Stab).
 var socket_links: PackedInt32Array = PackedInt32Array()
+## Je Eintrag in `socket_links` die Farbe der Linie (Runenwort); leer = Farbe des Punkts.
+var socket_link_colors: PackedColorArray = PackedColorArray()
 ## Die Zeilen der Sockel im Infokasten, unter `extra_tooltip_lines`.
 var socket_lines: Array[String] = []
 ## Zeilen im Infokasten, die nur bei gehaltener Alt-Taste erscheinen (Relikte in den Sockeln).
@@ -86,6 +88,9 @@ var sale_color: Color = Color.WHITE
 var hint_tooltip_lines: Array[String] = []
 ## Der Wert unten rechts statt einer Stückzahl (der gewürfelte Wert eines Relikts); leer = keiner.
 var value_text: String = ""
+## Der Zusatzbonus einer verderbten Rune (Zeichen im Rahmen, Etappe 9); `null` = keiner. Das Raster
+## setzt es vor `show_entry`; den Rahmen bekommt jede verderbte Rune, auch ohne Bonus.
+var corrupted_bonus: CorruptionBonusDef = null
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
@@ -122,6 +127,8 @@ var _is_drag_active: bool = false
 var _drag_data: GridDragData = null
 ## Der gezeichnete Stein eines Relikts (sonst null).
 var _gem: RelicGemIcon = null
+## Der Rahmen einer verderbten Rune (sonst null).
+var _corruption_mark: CorruptedRuneMark = null
 ## Der Griff eines Rahmens als Umrandung (lokal); ohne Fläche = kein Rahmen als Umrandung.
 var _outline_handle_rect: Rect2 = Rect2()
 ## Zellen (lokal), die ein Rahmen als Umrandung außer dem Griff belegt und mit denen er die Maus
@@ -386,7 +393,8 @@ func _draw_socket_pips(cell_edge: float) -> void:
 			SocketPips.get_rune_pip_radius(ui_config),
 			socket_colors,
 			socket_links,
-			ui_config
+			ui_config,
+			socket_link_colors
 		)
 		return
 	var pip_cell := _find_bottom_left_cell()
@@ -609,6 +617,27 @@ func _layout_gem() -> void:
 	_gem.setup(relic_item.relic, quality_look.color if quality_look != null else relic_item.color)
 
 
+## Eine verderbte Rune trägt ihren Rahmen mit glimmenden Rissen und dem Zeichen ihres Bonus über
+## dem Bild (PRD Barriere/Schwarzglut/Verderben 6.7).
+func _layout_corruption_mark() -> void:
+	if not _item is CorruptedRuneItemDef:
+		if _corruption_mark != null:
+			_corruption_mark.visible = false
+		return
+	if _corruption_mark == null:
+		_corruption_mark = CorruptedRuneMark.new()
+		add_child(_corruption_mark)
+	_corruption_mark.visible = true
+	_corruption_mark.position = Vector2.ZERO
+	_corruption_mark.size = size
+	_corruption_mark.show_bonus(corrupted_bonus)
+
+
+## Der Rahmen der verderbten Rune, oder `null`, wenn das Item keiner ist.
+func get_corruption_mark() -> CorruptedRuneMark:
+	return _corruption_mark if _corruption_mark != null and _corruption_mark.visible else null
+
+
 ## Hat das Item ein Bild in der `ItemIconConfig` (nicht nur eine Platzhalter-Farbe)?
 func _has_picture() -> bool:
 	if _item == null or _icon == null or _icon.config == null:
@@ -631,6 +660,7 @@ func _layout() -> void:
 	_icon.show_item(_item, true)
 	_icon.visible = (not _uses_label() and not _item is RelicItemDef and not shows_shape_image())
 	_layout_gem()
+	_layout_corruption_mark()
 	_layout_name_label()
 
 	_badge.visible = _upgrade_level > 0

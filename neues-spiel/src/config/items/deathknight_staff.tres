@@ -16,6 +16,7 @@ script = ExtResource("3_stats")
 script = ExtResource("1_staff")
 attack_damage = 1.5
 support_slot_count = 2
+has_bound_spell_slots = true
 staff_trait = ExtResource("4_trait")
 accent_color = Color(0.92, 0.36, 0.38, 1)
 equipment_slot = 4

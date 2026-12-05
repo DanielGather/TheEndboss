@@ -87,11 +87,19 @@ func test_an_impact_hurts_both_enemies_in_the_run() -> void:
 	assert_almost_eq(partner.hp, 960.0, 0.0001)
 
 
-func _build_world_with(chosen: Array[int]) -> DungeonWorld:
+func _build_world_with(chosen: Array[int], skill_id: StringName = &"") -> DungeonWorld:
 	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
 		&"fireball": AbilityMasteryProgress.create(&"fireball", 2000, chosen)
 	}
-	start_game_with(SaveData.create_new(game_content).with_ability_mastery(mastery))
+	var save := SaveData.create_new(game_content).with_ability_mastery(mastery)
+	if not String(skill_id).is_empty():
+		var staff := GridItemEntry.create("staff-1", "novice_staff", 0, 0, 0)
+		var rune_sets: Dictionary[String, StaffRuneSet] = {"staff-1": StaffRuneSet.create(skill_id)}
+		save = save.with_active_grid([staff] as Array[GridItemEntry])
+		save = save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	start_game_with(save)
 	return build_world()
 
 
@@ -111,6 +119,16 @@ func test_the_steady_hand_sign_shows_while_standing_until_death() -> void:
 	kill_the_player(_world)
 	play_frames(_world, 3)
 	assert_false(fireball.is_steady_hand_shown(), "tot")
+
+
+# PRD Kettenblitz/Pulsschlag, Etappe 5: Mit einem anderen Start-Zauber wirken die Feuerball-Talente
+# nicht, also zeigt die Figur auch das Zeichen der Ruhigen Hand nicht.
+func test_with_another_start_spell_no_steady_hand_sign_shows() -> void:
+	_world = _build_world_with([0, 0, 1] as Array[int], &"chain_lightning")
+
+	play_frames(_world, 60)
+
+	assert_false(_world.get_fireball().is_steady_hand_shown())
 
 
 func test_without_the_talent_no_steady_hand_sign_shows() -> void:
@@ -140,11 +158,13 @@ func test_a_burning_enemy_takes_its_ticks_and_a_kill_by_the_burn_counts_for_the_
 	var enemy := _enemy(20.0)
 	var hit := AbilityHit.create(str(enemy.id), 10.0)
 	hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+	hit.element = Element.Kind.FIRE
 	hit.talents = FireballTalents.new()
-	hit.talents.set_burn(3000.0, 100.0, 500.0, 0.1, Color.RED)
+	# Grundwert der echten Config (5 %) plus Zuschlag 95 % = 100 % pro s, also 5 je Takt.
+	hit.talents.set_burn(100.0 - game_content.dungeon.status_effects.burn_base_damage_per_s_percent)
 
 	_world._apply_hits([hit] as Array[AbilityHit])
-	assert_true(enemy.burn.is_burning())
+	assert_true(enemy.conditions.burn.is_burning())
 	for _frame in 120:
 		play_frames(_world, 1)
 		if _world.get_horde().get_alive_count() == 0:

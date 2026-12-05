@@ -61,7 +61,12 @@ extends Resource
 @export var level_heading: String = "Charakter-Level"
 ## Regel des Levels; Platzhalter `{xp}`, `{points}` und `{max}`.
 @export var level_format: String = (
-	"Jeder Kill gibt {xp} EP, jedes Level {points} Punkt(e) für den Passivbaum. "
+	"Jeder Kill gibt {xp} EP, jedes Level {points} Punkte für den Passivbaum. "
+	+ "Höchstes Level: {max}."
+)
+## Dieselbe Regel bei genau einem Punkt je Level; Platzhalter wie `level_format`.
+@export var level_one_format: String = (
+	"Jeder Kill gibt {xp} EP, jedes Level {points} Punkt für den Passivbaum. "
 	+ "Höchstes Level: {max}."
 )
 ## Die EP je Level; Platzhalter `{list}`.
@@ -174,6 +179,8 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ]
 ## Die kleinen Knoten einer Gruppe; Platzhalter `{count}` und `{bonus}`.
 @export var small_nodes_format: String = "{count} kleine Knoten: je {bonus}"
+## Dasselbe für genau einen kleinen Knoten; Platzhalter wie `small_nodes_format`.
+@export var small_nodes_one_format: String = "{count} kleiner Knoten: {bonus}"
 ## Steht zwischen den Varianten der kleinen Knoten eines Clusters (sie wechseln sich ab).
 @export var small_variants_separator: String = " oder "
 ## Ein großer Knoten; Platzhalter `{name}` und `{bonus}`.
@@ -225,6 +232,7 @@ func _find_template_problems() -> Array[String]:
 		"stat_format": PackedStringArray(["stat", "description", "base", "cap"]),
 		"stat_cap_format": PackedStringArray(["max"]),
 		"level_format": PackedStringArray(["xp", "points", "max"]),
+		"level_one_format": PackedStringArray(["xp", "points", "max"]),
 		"level_xp_format": PackedStringArray(["list"]),
 		"station_heading_format": PackedStringArray(["station"]),
 		"recipe_format": PackedStringArray(["name", "level", "inputs", "xp", "stats"]),
@@ -243,6 +251,7 @@ func _find_template_problems() -> Array[String]:
 		"station_format": PackedStringArray(["name", "description"]),
 		"stack_format": PackedStringArray(["count", "names"]),
 		"small_nodes_format": PackedStringArray(["count", "bonus"]),
+		"small_nodes_one_format": PackedStringArray(["count", "bonus"]),
 		"notable_format": PackedStringArray(["name", "bonus"]),
 		"keystone_format": PackedStringArray(["name", "description", "bonus"]),
 		"keystone_bonus_format": PackedStringArray(["bonus"]),

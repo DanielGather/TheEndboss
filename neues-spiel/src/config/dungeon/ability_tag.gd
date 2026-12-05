@@ -12,6 +12,19 @@ enum Tag {
 	FIRE = 4,
 	AURA = 8,
 	MOVEMENT = 16,
+	## Elemente (PRD Elemente und Zustände 4.1); Feuer steht oben. Höchstens eins je Fähigkeit.
+	FROST = 32,
+	LIGHTNING = 64,
+	## Springt von Gegner zu Gegner (Kettenblitz, PRD Kettenblitz/Pulsschlag 5.1).
+	CHAIN = 128,
+	## Ein Dauerstrahl, der trifft, solange er brennt (Glutstrahl, PRD Zauber, Auslöser, Runenwörter
+	## 4.2).
+	CHANNEL = 256,
+	## Begleiter, die von selbst angreifen (Glutgeister, PRD Zauber, Auslöser, Runenwörter 4.3).
+	COMPANION = 512,
+	## Fallen, die liegen und bei Berührung zünden (Runenmine, PRD Zauber, Auslöser, Runenwörter
+	## 4.4).
+	TRAP = 1024,
 }
 
 

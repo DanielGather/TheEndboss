@@ -65,6 +65,29 @@ extends Resource
 @export var impact_color: Color = Color(1.0, 0.65, 0.2, 1.0)
 
 
+## Eine Kopie in der Tönung eines anderen Elements (PRD Elemente und Zustände 7, vorläufig bis zur
+## eigenen `ElementLook`): Jede Farbe bekommt den Farbton von `tint` und ihre Sättigung mal die von
+## `tint`; Helligkeit und Deckkraft bleiben, damit Kern, Glühen und Spur so hell bleiben wie beim
+## Feuer. Das Original bleibt unverändert.
+func tinted(tint: Color) -> FireballEffectLookConfig:
+	var copy := duplicate() as FireballEffectLookConfig
+	for color_name: String in [
+		"core_color",
+		"glow_color",
+		"trail_start_color",
+		"trail_end_color",
+		"sunfire_ray_color",
+		"impact_color",
+	]:
+		copy.set(color_name, tint_color(get(color_name), tint))
+	return copy
+
+
+## Eine Farbe im Farbton von `tint` (siehe `tinted`).
+static func tint_color(color: Color, tint: Color) -> Color:
+	return Color.from_hsv(tint.h, color.s * tint.s, color.v, color.a)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []

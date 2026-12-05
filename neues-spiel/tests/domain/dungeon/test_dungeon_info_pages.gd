@@ -102,8 +102,17 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	# Talente,
 	# „Stärke und Stufen“, Passivbaum, Relikte, Wandlungen, Einschmelzen, Essenzen, Rahmen und „Gold
 	# und Shop“ (am Ende der Aufzählung) schon.
-	# Dazu seit dem PRD Stäbe/Runen/Passivbaum die Seite „Stäbe und Runen“.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 11)
+	# Dazu seit dem PRD Stäbe/Runen/Passivbaum die Seite „Stäbe und Runen“ und seit dem PRD Elemente
+	# und Zustände die Seite „Elemente und Zustände“, seit dem PRD Barriere/Schwarzglut/Verderben die
+	# Seite „Schwarzglut und Verderben“, seit dem PRD Berufungen die Seite „Berufungen“, seit dem PRD
+	# Zauber/Auslöser/Runenwörter (Etappe 12) die Seite „Zweitzauber und Auslöser“, seit Etappe 15
+	# die Seite „Runenwörter“.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 16)
+	assert_has(data.get_categories(), InfoSection.Category.RUNE_WORDS)
+	assert_has(data.get_categories(), InfoSection.Category.TRIGGERS)
+	assert_has(data.get_categories(), InfoSection.Category.VOCATIONS)
+	assert_has(data.get_categories(), InfoSection.Category.CORRUPTION)
+	assert_has(data.get_categories(), InfoSection.Category.ELEMENTS)
 	assert_has(data.get_categories(), InfoSection.Category.RUNES)
 	assert_has(data.get_categories(), InfoSection.Category.SHOP)
 	assert_has(data.get_categories(), InfoSection.Category.FRAMES)
@@ -125,6 +134,20 @@ func test_the_rules_window_leaves_out_what_only_the_encyclopedia_explains() -> v
 	assert_eq(rules.get_categories().size(), DungeonInfoData.RULES_CATEGORIES.size())
 	for category in rules.get_categories():
 		assert_has(DungeonInfoData.RULES_CATEGORIES, category)
+	# Berufungen und Passivbaum stehen wie bisher der Baum nur in der Enzyklopädie (dort vor der
+	# Freischaltung verdeckt; das Regeln-Fenster im Dungeon verdeckt nichts).
+	assert_does_not_have(rules.get_categories(), InfoSection.Category.VOCATIONS)
+	assert_does_not_have(rules.get_categories(), InfoSection.Category.PASSIVE_TREE)
+
+
+func test_the_passive_tree_page_lists_all_eighteen_keystones() -> void:
+	# Seit PRD Zauber, Auslöser, Runenwörter Etappe 7 mit Herdenführer.
+	var keystones := _texts_of(_build(), _game_content.dungeon.info_ui.passive_keystones_heading)
+
+	assert_eq(keystones.size(), 18)
+	assert_true(_any_contains(keystones, "Herdenführer: "), str(keystones))
+	assert_true(_any_contains(keystones, "Geisterhaut: "), str(keystones))
+	assert_true(_any_contains(keystones, "Kaltes Blut: "), str(keystones))
 
 
 # Wandlungen (PRD Fähigkeiten-Wandlung 8)

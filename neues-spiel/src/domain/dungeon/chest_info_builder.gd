@@ -24,6 +24,8 @@ static func build(
 			_add_table(section, table, game_content, texts)
 		_add_relic_line(section, chest_tier, config.relics, game_content)
 		_add_gold_line(section, chest_tier, config.gold)
+		if chest_tier == ChestTier.Tier.GOLD:
+			_add_tablet_line(section, game_content)
 		sections.append(section)
 	return sections
 
@@ -60,6 +62,19 @@ static func _add_gold_line(
 	section.add(InfoLine.create(gold.info_format.format(values)))
 
 
+## „Mit 5 % liegt eine Runentafel dabei …“ (PRD Zauber, Auslöser, Runenwörter 6.2): nur Gold-Truhen.
+static func _add_tablet_line(section: InfoSection, game_content: GameContent) -> void:
+	var words := game_content.runes.words if game_content.runes != null else null
+	if words == null or words.tablet == null or words.tablet.gold_chest_chance <= 0.0:
+		return
+	var tablet := words.tablet
+	var values := {
+		"percent": UpgradeStrengthTexts.format_number(tablet.gold_chest_chance * 100.0),
+		"name": game_content.get_display_name(tablet.item_id),
+	}
+	section.add(InfoLine.create(tablet.info_chest_format.format(values)))
+
+
 ## Fallen in diesem Dungeon Truhen?
 static func has_chests(config: ChestConfig, dungeon: DungeonDef) -> bool:
 	return config != null and config.enabled and dungeon.loot != null and dungeon.loot.has_chests()
@@ -92,11 +107,10 @@ static func _build_rules(
 	)
 	var rule := game_content.dungeon.pity_rules.find_rule(config.pity_key)
 	if rule != null:
-		section.add(
-			InfoLine.create(
-				texts.chest_gold_pity_format.format({"count": str(rule.guarantee_after)})
-			)
+		var pity_format := CountText.pick(
+			rule.guarantee_after, texts.chest_gold_pity_one_format, texts.chest_gold_pity_format
 		)
+		section.add(InfoLine.create(pity_format.format({"count": str(rule.guarantee_after)})))
 	return section
 
 

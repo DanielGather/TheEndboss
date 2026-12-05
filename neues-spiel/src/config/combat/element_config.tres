@@ -1,0 +1,157 @@
+[gd_resource type="Resource" script_class="ElementConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/combat/element_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/combat/element_def.gd" id="2_element"]
+[ext_resource type="Script" path="res://src/config/combat/element_look.gd" id="3_look"]
+[ext_resource type="Script" path="res://src/config/fireball_effect_look_config.gd" id="4_projectile"]
+[ext_resource type="Resource" path="res://src/config/combat/element_info_config.tres" id="5_info"]
+
+[sub_resource type="Resource" id="Projectile_frost"]
+script = ExtResource("4_projectile")
+core_radius = 7.0
+core_color = Color(0.92, 1, 1, 1)
+glow_radius = 26.0
+glow_color = Color(0.42, 0.82, 0.95, 0.7)
+flicker_amount = 0.04
+flicker_per_s = 1.5
+trail_amount = 28
+trail_lifetime_s = 0.4
+trail_start_color = Color(0.8, 0.97, 1, 0.55)
+trail_end_color = Color(0.55, 0.85, 0.95, 0)
+trail_size_min = 4.0
+trail_size_max = 9.0
+trail_spread_deg = 24.0
+trail_speed = 25.0
+sunfire_ray_count = 0
+impact_particle_count = 16
+impact_lifetime_s = 0.4
+impact_speed = 260.0
+impact_flash_radius = 40.0
+impact_color = Color(0.75, 0.97, 1, 1)
+
+[sub_resource type="Resource" id="Projectile_lightning"]
+script = ExtResource("4_projectile")
+core_radius = 6.0
+core_color = Color(1, 1, 0.92, 1)
+glow_radius = 24.0
+glow_color = Color(0.95, 0.88, 0.3, 0.75)
+glow_layers = 5
+flicker_amount = 0.35
+flicker_per_s = 14.0
+trail_amount = 30
+trail_lifetime_s = 0.18
+trail_start_color = Color(1, 0.97, 0.7, 1)
+trail_end_color = Color(0.9, 0.85, 0.3, 0)
+trail_size_min = 2.0
+trail_size_max = 4.0
+trail_spread_deg = 60.0
+trail_speed = 90.0
+sunfire_ray_count = 0
+impact_particle_count = 30
+impact_lifetime_s = 0.3
+impact_speed = 380.0
+impact_flash_radius = 54.0
+impact_color = Color(1, 0.95, 0.55, 1)
+
+[sub_resource type="Resource" id="Look_fire"]
+script = ExtResource("3_look")
+condition_color = Color(1, 0.415686, 0.101961, 1)
+condition_highlight_color = Color(1, 0.878431, 0.541176, 1)
+condition_opacity = 0.9
+pattern_size = 5.0
+motion_speed = 1.6
+rim_width = 1.5
+boss_pattern_factor = 2.5
+highlight_duration_s = 0.5
+highlight_size = 30.0
+highlight_piece_count = 6
+highlight_particle_count = 14
+
+[sub_resource type="Resource" id="Look_frost"]
+script = ExtResource("3_look")
+condition_color = Color(0.623529, 0.952941, 0.917647, 1)
+condition_highlight_color = Color(0.94902, 1, 0.992157, 1)
+condition_opacity = 0.85
+pattern_size = 4.0
+motion_speed = 0.35
+rim_width = 2.0
+boss_pattern_factor = 2.5
+projectile = SubResource("Projectile_frost")
+projectile_detail = 1
+projectile_detail_count = 3
+projectile_detail_length = 9.0
+projectile_detail_width = 2.5
+projectile_detail_speed = 0.6
+projectile_detail_color = Color(0.85, 1, 1, 0.9)
+impact_ring_radius = 44.0
+impact_flash_factor = 0.8
+highlight_duration_s = 0.6
+highlight_size = 46.0
+highlight_piece_count = 10
+highlight_particle_count = 18
+highlight_light_energy = 0.9
+highlight_light_radius = 120.0
+highlight_light_duration_s = 0.2
+freeze_grow_s = 0.25
+
+[sub_resource type="Resource" id="Look_lightning"]
+script = ExtResource("3_look")
+condition_color = Color(0.956863, 0.878431, 0.301961, 1)
+condition_highlight_color = Color(1, 0.984314, 0.878431, 1)
+condition_opacity = 0.95
+pattern_size = 7.0
+motion_speed = 3.0
+rim_width = 1.0
+boss_pattern_factor = 2.5
+projectile = SubResource("Projectile_lightning")
+projectile_detail = 2
+projectile_detail_count = 3
+projectile_detail_length = 18.0
+projectile_detail_width = 1.6
+projectile_detail_speed = 18.0
+projectile_detail_color = Color(1, 0.98, 0.75, 0.95)
+impact_fork_count = 5
+impact_fork_length = 46.0
+impact_flash_factor = 1.6
+highlight_duration_s = 0.35
+highlight_size = 160.0
+highlight_piece_count = 7
+highlight_particle_count = 20
+highlight_light_energy = 1.6
+highlight_light_radius = 170.0
+highlight_light_duration_s = 0.15
+
+[sub_resource type="Resource" id="Element_fire"]
+script = ExtResource("2_element")
+element = 1
+display_name = "Feuer"
+description = "Feuer verbrennt: Getroffene Gegner geraten in Brand und nehmen eine Weile weiter Schaden."
+accent_color = Color(1, 0.478431, 0.184314, 1)
+look = SubResource("Look_fire")
+
+[sub_resource type="Resource" id="Element_frost"]
+script = ExtResource("2_element")
+element = 2
+display_name = "Frost"
+description = "Frost kühlt Gegner aus: Sie werden langsamer und frieren schließlich ein."
+accent_color = Color(0.623529, 0.952941, 0.917647, 1)
+look = SubResource("Look_frost")
+
+[sub_resource type="Resource" id="Element_lightning"]
+script = ExtResource("2_element")
+element = 3
+display_name = "Blitz"
+description = "Blitz schockt Gegner: Kritische Treffer auf geschockte Gegner machen mehr Schaden."
+accent_color = Color(0.956863, 0.878431, 0.301961, 1)
+look = SubResource("Look_lightning")
+
+[resource]
+script = ExtResource("1_config")
+elements = Array[ExtResource("2_element")]([SubResource("Element_fire"), SubResource("Element_frost"), SubResource("Element_lightning")])
+info = ExtResource("5_info")
+max_highlights_per_element = 6
+max_highlight_lights = 2
+particle_enemy_limit = 100
+projectile_trail_limit = 24
+reduced_flash_factor = 0.25
+reduced_flicker_max_per_s = 3.0

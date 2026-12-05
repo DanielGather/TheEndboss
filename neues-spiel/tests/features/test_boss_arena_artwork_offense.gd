@@ -98,7 +98,7 @@ func test_the_last_spark_turns_every_hit_into_a_crit() -> void:
 	_hit(arena, 100.0, false)
 
 	assert_almost_eq(
-		arena.get_damage_dealt(), 100.0 + 100.0 * arena._fireball_stats.crit_damage, 0.001
+		arena.get_damage_dealt(), 100.0 + 100.0 * arena._caster.get_stats().crit_damage, 0.001
 	)
 
 
@@ -125,7 +125,7 @@ func test_after_a_blink_the_mirror_image_fires_a_second_fireball() -> void:
 	arena.try_blink()
 	Input.action_release(&"move_right")
 
-	arena._launch_fireball(Vector2(900.0, 300.0))
+	arena._caster.launch_at(Vector2(900.0, 300.0))
 
 	assert_eq(weapon.get_projectiles().size(), 2, "Figur und Abbild")
 

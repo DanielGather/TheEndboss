@@ -76,11 +76,33 @@ extends RefCounted
 ## ein Dokument der Version 26 beginnt ohne, seine vergebenen Knoten des Passivbaums sind frei, und
 ## es bekommt wie ein neuer Charakter den Starter-Stab mit Fertigkeits-Rune (`StaffStarter`).
 ##
+## Version 28 (PRD Barriere/Schwarzglut/Verderben 6.6): `meta_progression.corrupted_runes` (die
+## verderbten Runen als Einzelstücke) und `instance_id` in jedem Runenplatz; ein Dokument der
+## Version 27 beginnt ohne verderbte Runen, seine Runenplätze tragen gewöhnliche Runen (leer).
+##
+## Version 29 (PRD Berufungen und Passivbaum 4.1): `meta_progression.vocation` (gewählte Berufung
+## und ihre vergebenen Knoten); ein Dokument der Version 28 beginnt ohne Berufung.
+##
+## Version 30 (PRD Berufungen und Passivbaum 5.8): gleiche Felder; der Passivbaum hat sieben Cluster
+## mehr, ein Dokument der Version 29 beginnt mit leerem Baum (alle Punkte frei, Relikte bleiben).
+##
+## Version 31 (PRD Berufungen und Passivbaum 5.4): `meta_progression.passive_specializations` (die
+## gewählten Meisterschaften je Thema); ein Dokument der Version 30 beginnt ohne Wahl.
+##
+## Version 32 (PRD Zauber, Auslöser, Runenwörter 4.9): gleiche Felder; der Passivbaum hat den
+## Cluster Gefolge mehr, ein Dokument der Version 31 beginnt mit leerem Baum (`SaveMigration`).
+##
+## Version 33 (PRD Zauber, Auslöser, Runenwörter 5.1): Jeder Runensatz eines Stabs hat zusätzlich
+## `bound_skill` (Bindungsplatz) und `trigger` (Auslöser-Platz, `{}` = frei).
+##
+## Version 34 (PRD Zauber, Auslöser, Runenwörter 6.2): `meta_progression.known_rune_words` (die
+## bekannten Runenwörter); ein Dokument der Version 33 beginnt ohne bekanntes Wort.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 27
+const SCHEMA_VERSION: int = 34
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -624,6 +646,10 @@ func _meta_to_dictionary() -> Dictionary:
 		"economy": meta_progression.economy.to_dict(),
 		"found_items": Array(meta_progression.found_item_ids),
 		"staff_runes": meta_progression.staff_runes.to_dict(),
+		"corrupted_runes": meta_progression.corrupted_runes.to_dict(),
+		"vocation": meta_progression.vocation.to_dict(),
+		"passive_specializations": meta_progression.passive_specializations.duplicate(),
+		"known_rune_words": Array(meta_progression.known_rune_word_ids),
 	}
 
 

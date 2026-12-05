@@ -26,3 +26,5 @@ description = "Jeder {w1}. Feuerball wird doppelt geschossen."
 short_description = "jeder {w1}. doppelt"
 rolls = Array[ExtResource("2_roll")]([SubResource("Resource_roll0")])
 effects = Array[ExtResource("4_base")]([SubResource("Resource_effect0")])
+requires_ability = true
+required_ability = 0

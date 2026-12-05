@@ -39,6 +39,8 @@ extends Resource
 @export var locked_subtitle_format: String = "🔒 ab Lvl {level} · {cost}"
 ## Größe des Stücks im Raster; `{width}` Spalten, `{height}` Zeilen, `{cells}` belegte Felder.
 @export var footprint_format: String = "{width}×{height} · {cells} Felder"
+## Dieselbe Zeile für ein Stück mit genau einem Feld; Platzhalter wie `footprint_format`.
+@export var footprint_one_format: String = "{width}×{height} · {cells} Feld"
 ## Zeile unter einem Stück ohne Werte.
 @export var no_stats_text: String = "Keine Werte"
 
@@ -65,7 +67,8 @@ func describe_footprint(shape: ItemShape) -> String:
 		min_cell = Vector2i(mini(min_cell.x, cell.x), mini(min_cell.y, cell.y))
 		max_cell = Vector2i(maxi(max_cell.x, cell.x), maxi(max_cell.y, cell.y))
 	var bounds := max_cell - min_cell + Vector2i.ONE
-	return footprint_format.format({"width": bounds.x, "height": bounds.y, "cells": cells.size()})
+	var template := CountText.pick(cells.size(), footprint_one_format, footprint_format)
+	return template.format({"width": bounds.x, "height": bounds.y, "cells": cells.size()})
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -93,6 +96,7 @@ func validate() -> Array[String]:
 		"subtitle_format": subtitle_format,
 		"locked_subtitle_format": locked_subtitle_format,
 		"footprint_format": footprint_format,
+		"footprint_one_format": footprint_one_format,
 		"no_stats_text": no_stats_text,
 		"socket_format": socket_format,
 		"no_sockets_text": no_sockets_text,
@@ -105,6 +109,7 @@ func validate() -> Array[String]:
 		"subtitle_format": ["{cost}", "{xp}"],
 		"locked_subtitle_format": ["{level}", "{cost}"],
 		"footprint_format": ["{width}", "{height}", "{cells}"],
+		"footprint_one_format": ["{width}", "{height}", "{cells}"],
 		"socket_format": ["{sockets}"],
 		"socket_range_format": ["{min}", "{max}"],
 		"socket_essence_format": ["{max}"],

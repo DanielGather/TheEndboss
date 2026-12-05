@@ -7,6 +7,8 @@ extends UiStateTestCase
 
 const WARLOCK_PATH: String = "res://src/config/boss_encounter_config.tres"
 const SOUL_SHEPHERD_PATH: String = "res://src/config/soul_shepherd_encounter_config.tres"
+const ARCHIVIST_PATH: String = "res://src/config/archivist/archivist_encounter_config.tres"
+const BLACK_EMBER: String = "black_ember"
 
 
 func before_each() -> void:
@@ -61,10 +63,13 @@ func test_a_boss_without_material_gives_none() -> void:
 
 	var victory_loot := BossRunBooking.book_victory_loot(encounter, 1, LootFixture.seeded(7))
 
-	# Höchstens eine Rune (PRD Stäbe/Runen/Passivbaum 5.8), sonst nichts.
+	# Höchstens eine Rune (PRD Stäbe/Runen/Passivbaum 5.8) und die Schwarzglut eines Bosses ohne
+	# Stufen (PRD Barriere/Schwarzglut/Verderben 5), sonst nichts.
 	for item_id in victory_loot.material:
-		assert_true(game_content.get_item(item_id) is RuneItemDef, item_id)
-	assert_lte(victory_loot.material.size(), 1)
+		if item_id != BLACK_EMBER:
+			assert_true(game_content.get_item(item_id) is RuneItemDef, item_id)
+	assert_eq(victory_loot.material.get(BLACK_EMBER, 0), 1)
+	assert_lte(victory_loot.material.size(), 2)
 
 
 func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
@@ -78,6 +83,8 @@ func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
 			encounter, 3, LootFixture.seeded(100 + victory_index)
 		)
 		for item_id in victory_loot.material:
+			if item_id == BLACK_EMBER:
+				continue
 			runes_found += 1
 			assert_eq((game_content.get_item(item_id) as RuneItemDef).level, 2, item_id)
 
@@ -87,3 +94,32 @@ func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
 		runes_owned += GameState.save_data.holdings.count_of(rune_item_id)
 	# Die Feuerball-Rune steckt im Stab, im Lager liegen nur die gefundenen.
 	assert_eq(runes_owned, runes_found)
+
+
+func test_black_ember_from_boss_tier_three_two_on_the_highest_tier() -> void:
+	# Neu (PRD Barriere/Schwarzglut/Verderben 5): fest, ohne Wurf; liegt danach im Lager. Die Bosse
+	# haben 4 Stufen, die höchste gibt zwei.
+	var warlock := load(WARLOCK_PATH) as BossEncounterConfig
+	var config := game_content.runes.black_ember
+	var embers: Array[int] = []
+	assert_eq(warlock.tiers.get_tier_count(), 4)
+	for tier: int in [1, 2, 3, 4]:
+		var victory_loot := BossRunBooking.book_victory_loot(warlock, tier, LootFixture.seeded(3))
+		embers.append(victory_loot.material.get(BLACK_EMBER, 0))
+
+	assert_eq(embers, [0, 0, config.boss_quantity, config.boss_higher_quantity] as Array[int])
+	assert_eq(embers, [0, 0, 1, 2] as Array[int])
+	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 3)
+
+
+func test_the_archivist_without_tiers_gives_one_black_ember() -> void:
+	var archivist := load(ARCHIVIST_PATH) as BossEncounterConfig
+	assert_null(archivist.tiers)
+
+	var victory_loot := BossRunBooking.book_victory_loot(archivist, 1, LootFixture.seeded(3))
+
+	assert_eq(
+		victory_loot.material.get(BLACK_EMBER, 0),
+		game_content.runes.black_ember.untiered_boss_quantity
+	)
+	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 1)

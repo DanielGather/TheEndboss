@@ -12,6 +12,8 @@ extends Resource
 @export_group("Feuerball")
 ## Zusätzliche Projektile; Platzhalter `{count}` (Anzahl) und `{angle}` (Versatz in Grad).
 @export var additional_projectiles_format: String = "+{count} Feuerbälle (±{angle}°)"
+## Dasselbe für genau einen.
+@export var additional_projectiles_one_format: String = "+{count} Feuerball (±{angle}°)"
 ## Kürzere Abklingzeit; Platzhalter `{percent}`.
 @export var cooldown_reduction_format: String = "−{percent} % Abklingzeit"
 ## Längere Abklingzeit (der Preis einer Rune); Platzhalter `{percent}`.
@@ -37,6 +39,9 @@ extends Resource
 @export_group("Allgemein")
 ## Größerer AOE-Radius von Flächen und Auren; Platzhalter `{percent}`.
 @export var area_bonus_format: String = "+{percent} % AOE-Radius"
+## Kleinerer AOE-Radius (Preis einer Rune, z. B. Sammellinse); Platzhalter `{percent}` (ohne
+## Vorzeichen).
+@export var area_penalty_format: String = "−{percent} % AOE-Radius"
 ## Größerer Aufsammelradius der EXP-Orbs; Platzhalter `{percent}`.
 @export var pickup_radius_format: String = "+{percent} % Aufsammelradius"
 ## Bewegungsgeschwindigkeit; Platzhalter `{percent}`.
@@ -72,6 +77,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var radius_boost_format: String = "+{percent} % AOE-Radius"
 ## Mehr Meteore; Platzhalter `{count}`.
 @export var meteor_extra_strikes_format: String = "+{count} Meteore je Schauer"
+## Dasselbe für genau einen.
+@export var meteor_extra_strikes_one_format: String = "+{count} Meteor je Schauer"
 ## Mehr Schaden der Meteore; Platzhalter `{percent}`.
 @export var meteor_damage_boost_format: String = "+{percent} % Schaden"
 ## Preis des Weltenbrechers; Platzhalter `{interval}` (mehr Abklingzeit in Prozent) und `{warning}`
@@ -94,6 +101,110 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var eternal_ember_format: String = "Phönixasche lädt sich nach {seconds} s wieder auf"
 ## Trennt die Teile einer Stufe mit mehreren Effekten (`CombinedUpgradeEffect`). Beispiel: ", ".
 @export var combined_separator: String = ", "
+
+@export_group("Elemente")
+## Wechsel-Rune; Platzhalter `{element}` (Name aus `element_names`).
+@export var element_conversion_format: String = "{element}schaden statt des eigenen Elements"
+## Zuschlag auf die Zustandsstärke nur dieser Fertigkeit; Platzhalter `{percent}`.
+@export var status_power_bonus_format: String = "+{percent} % Zustandsstärke"
+## Name je Element in `element_conversion_format`.
+@export var element_names: Dictionary[Element.Kind, String] = {
+	Element.Kind.FIRE: "Feuer",
+	Element.Kind.FROST: "Frost",
+	Element.Kind.LIGHTNING: "Blitz",
+}
+
+@export_group("Runen der Zauber")
+## Verzweigung; Platzhalter `{count}` (weitere Sprünge).
+@export var extra_jumps_format: String = "+{count} Sprünge"
+## Dasselbe für genau einen.
+@export var extra_jumps_one_format: String = "+{count} Sprung"
+## Gabelblitz; Platzhalter `{count}` (weitere Gegner am ersten Einschlag).
+@export var fork_strike_format: String = "Erster Einschlag trifft {count} Gegner daneben mit"
+## Überspannung; Platzhalter `{growth}` (stärker je Sprung) und `{price}` (weniger beim ersten).
+@export
+var jump_growth_format: String = "Sprünge je +{growth} % stärker, erster Treffer −{price} % Schaden"
+## Abpraller; Platzhalter `{count}` (Abpraller) und `{percent}` (weniger je Abprall).
+@export
+var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{percent} % Schaden"
+## Bündelung; Platzhalter `{percent}` (schneller aufheizen) und `{price}` (weniger Reichweite).
+@export var beam_focus_format: String = "Heizt {percent} % schneller auf, −{price} % Reichweite"
+## Streulicht; Platzhalter `{count}` (weitere Ziele) und `{percent}` (Anteil am Takt).
+@export
+var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {percent} % Schaden"
+## Dasselbe für genau eins.
+@export
+var split_beam_one_format: String = "Spaltet sich auf {count} weiteres Ziel mit {percent} % Schaden"
+## Rudel; Platzhalter `{count}` (weitere Geister).
+@export var pack_format: String = "+{count} Glutgeister"
+## Dasselbe für genau einen.
+@export var pack_one_format: String = "+{count} Glutgeist"
+## Seelenrufer; Platzhalter `{speed}` (Prozent schnellerer Angriff), `{range}` (Prozent mehr
+## Reichweite) und `{seconds}` (schnellere Neubildung).
+@export var companion_boost_format: String = (
+	"Begleiter: +{speed} % Angriffstempo, +{range} % Reichweite, "
+	+ "{seconds} s schnellere Neubildung"
+)
+## Erbe (ohne Platzhalter).
+@export var companion_inherit_text: String = "Begleiter erben die Geschoss- und Flächen-Runen"
+## Wiederkehr; Platzhalter `{percent}` (Anteil eines Treffers) und `{radius}` (Umkreis).
+@export var companion_return_format: String = (
+	"Erlöschende Geister explodieren mit {percent} % eines Treffers im Umkreis {radius} und "
+	+ "kehren sofort zurück"
+)
+## Opferglut; Platzhalter `{seconds}` (Lebensdauer), `{percent}` (Anteil eines Treffers) und
+## `{radius}` (Umkreis der Explosion).
+@export var burnout_format: String = (
+	"Geister erlöschen nach {seconds} s und explodieren mit {percent} % eines Treffers "
+	+ "im Umkreis {radius}"
+)
+## Kettenzündung; Platzhalter `{radius}` (Umkreis) und `{percent}` (Zuschlag der so gezündeten).
+@export
+var chain_fuse_format: String = "Zündet Minen im Umkreis {radius}, diese +{percent} % Schaden"
+## Widerhall; Platzhalter `{percent}` (Anteil des Krit-Treffers) und `{count}` (je Sekunde).
+@export var reverb_format: String = (
+	"Krits treffen dasselbe Ziel noch einmal mit {percent} % " + "(höchstens {count}× je Sekunde)"
+)
+## Todesfunke; Platzhalter `{percent}` (Anteil eines Treffers), `{radius}` und `{count}`.
+@export var death_spark_format: String = (
+	"Kills lösen eine Nova aus: {percent} % eines Treffers im Umkreis {radius} "
+	+ "(höchstens {count}× je Sekunde)"
+)
+## Überladung; Platzhalter `{count}` (jeder wievielte Wurf), `{percent}` (Schaden) und `{size}`
+## (Faktor auf die Flächen).
+@export var overcharge_format: String = (
+	"Jeder {count}. Wurf macht {percent} % Schaden " + "und ist {size}-mal so groß"
+)
+## Sog; Platzhalter `{radius}` (Umkreis) und `{percent}` (weniger Tempo).
+@export
+var projectile_pull_format: String = "Zieht Gegner im Umkreis {radius} heran, −{percent} % Tempo"
+## Zeitzünder; Platzhalter `{seconds}` (Verzögerung), `{percent}` (Schaden) und `{radius}`
+## (Umkreis der Explosion).
+@export
+var delayed_blast_format: String = "Explodiert nach {seconds} s: {percent} %, Umkreis {radius}"
+## Zielsuche; Platzhalter `{degrees}` (Lenkung je Sekunde) und `{percent}` (weniger Tempo).
+@export var seeking_format: String = "Lenkt {degrees}° je s zum Ziel, −{percent} % Geschosstempo"
+## Verweilen; Platzhalter `{seconds}` (wie lange der Boden brennt) und `{percent}` (Anteil des
+## Treffers je Sekunde).
+@export var lingering_format: String = "Boden brennt {seconds} s, {percent} % des Treffers je s"
+## Strudel; Platzhalter `{distance}` (Zug zur Mitte in Einheiten).
+@export var pull_format: String = "Zieht Gegner {distance} px zur Mitte"
+## Blutmagie; Platzhalter `{percent}` (Anteil des Lebens) und `{price}` (weniger aus dem
+## Angriffsschaden).
+@export
+var life_damage_format: String = "+{percent} % Leben als Schaden, " + "−{price} % Angriffsschaden"
+## Sturmschritt; Platzhalter `{percent}` (mehr Schaden je Schritt), `{step}` (Tempo je Schritt
+## über dem Grundwert) und `{price}` (weniger Schaden im Stillstand).
+@export
+var speed_damage_format: String = "+{percent} % je {step} Tempo über Basis, im Stand −{price} %"
+## Kalte Präzision; Platzhalter `{percent}` (mehr Schaden).
+@export var no_crit_format: String = "+{percent} % Schaden, keine Krits"
+## Alles auf Krit; Platzhalter `{percent}` (mehr Krit-Schaden) und `{price}` (weniger ohne Krit).
+@export var crit_only_format: String = "+{percent} % Krit-Schaden, ohne Krit −{price} % Schaden"
+## Lebensquell; Platzhalter `{percent}` (Anteil der Regeneration je s) und `{heal}` (Anteil der
+## Heilung).
+@export
+var regen_damage_format: String = "+{percent} % Regeneration als Schaden, " + "heilt nur {heal} %"
 
 @export_group("Talente")
 ## Versengen; Platzhalter `{seconds}` (Dauer) und `{percent}` (mehr Schaden).
@@ -129,8 +240,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 var last_ember_format: String = "Unter {hp} % Leben: +{damage} % Schaden, +{lifesteal} % Lebensraub"
 ## Stärke von "Feuertanz"; Platzhalter `{percent}`.
 @export var fire_dance_format: String = "In Bewegung: −{percent} % Abklingzeit"
-## Brand; Platzhalter `{seconds}` (Dauer) und `{percent}` (Schaden je Sekunde).
-@export var burn_format: String = "Gegner brennen {seconds} s lang, {percent} % Schaden pro s"
+## Brand (Zuschlag auf den Brand der Feuerbälle); Platzhalter `{percent}` (Zuschlag je Sekunde).
+@export var burn_format: String = "Brand der Feuerbälle +{percent} % des Treffers pro s"
 ## Bumerang; Platzhalter `{percent}` (Schaden auf dem Rückweg).
 @export var boomerang_format: String = "Kehrt um und trifft auf dem Rückweg mit {percent} % Schaden"
 ## Sonnenfeuer; Platzhalter `{size}` (Faktor Größe), `{speed}` (weniger Tempo in Prozent) und
@@ -151,6 +262,18 @@ var shatter_format: String = "Zerfällt beim Treffer in {count} Splitter mit je 
 ## Glutsamen; Platzhalter `{seconds}`, `{radius}`, `{percent}` und `{tick}` (Takt in Sekunden).
 @export
 var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent} % je {tick} s"
+## Die Texte der Kettenblitz-Talente (eigene Resource, damit dieser Katalog nicht weiter wächst).
+@export var chain_lightning_talents: ChainLightningTalentTexts = ChainLightningTalentTexts.new()
+## Die Texte der Pulsschlag-Talente (eigene Resource wie die des Kettenblitzes).
+@export var pulse_talents: PulseTalentTexts = PulseTalentTexts.new()
+## Die Texte der Frostlanzen-Talente (eigene Resource wie die des Kettenblitzes).
+@export var frost_lance_talents: FrostLanceTalentTexts = FrostLanceTalentTexts.new()
+## Die Texte der Glutstrahl-Talente (eigene Resource wie die des Kettenblitzes).
+@export var ember_beam_talents: EmberBeamTalentTexts = EmberBeamTalentTexts.new()
+## Die Texte der Glutgeister-Talente (eigene Resource wie die des Kettenblitzes).
+@export var ember_spirits_talents: EmberSpiritsTalentTexts = EmberSpiritsTalentTexts.new()
+## Die Texte der Runenminen-Talente (eigene Resource wie die des Kettenblitzes).
+@export var rune_mine_talents: RuneMineTalentTexts = RuneMineTalentTexts.new()
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -159,9 +282,10 @@ static func format_number(value: float) -> String:
 
 
 func describe_additional_projectiles(count: int, angle_offset_deg: float) -> String:
-	return additional_projectiles_format.format(
-		{"count": str(count), "angle": format_number(angle_offset_deg)}
+	var template := CountText.pick(
+		count, additional_projectiles_one_format, additional_projectiles_format
 	)
+	return template.format({"count": str(count), "angle": format_number(angle_offset_deg)})
 
 
 func describe_cooldown_reduction(percent: float) -> String:
@@ -194,6 +318,14 @@ func describe_crit_shots_after_blink(shots: int) -> String:
 	return crit_shots_after_blink_format.format({"shots": str(shots)})
 
 
+func describe_element_conversion(element: Element.Kind) -> String:
+	return element_conversion_format.format({"element": element_names.get(element, "")})
+
+
+func describe_status_power_bonus(percent: float) -> String:
+	return status_power_bonus_format.format({"percent": format_number(percent)})
+
+
 func describe_piercing(additional_hits: int) -> String:
 	return piercing_format.format({"hits": str(additional_hits)})
 
@@ -205,6 +337,8 @@ func describe_explosion(radius_px: float, damage_multiplier: float) -> String:
 
 
 func describe_area_bonus(percent: float) -> String:
+	if percent < 0.0:
+		return area_penalty_format.format({"percent": format_number(-percent)})
 	return area_bonus_format.format({"percent": format_number(percent)})
 
 
@@ -269,7 +403,10 @@ func describe_radius_boost(percent: float) -> String:
 
 
 func describe_meteor_extra_strikes(count: int) -> String:
-	return meteor_extra_strikes_format.format({"count": str(count)})
+	var template := CountText.pick(
+		count, meteor_extra_strikes_one_format, meteor_extra_strikes_format
+	)
+	return template.format({"count": str(count)})
 
 
 func describe_worldbreaker(interval_multiplier: float, warning_multiplier: float) -> String:
@@ -499,13 +636,8 @@ func describe_fire_dance(cooldown_percent: float) -> String:
 	)
 
 
-func describe_burn(duration_ms: float, damage_per_s_percent: float) -> String:
-	return burn_format.format(
-		{
-			"seconds": format_number(duration_ms / 1000.0),
-			"percent": format_number(damage_per_s_percent)
-		}
-	)
+func describe_burn(bonus_damage_per_s_percent: float) -> String:
+	return burn_format.format({"percent": format_number(bonus_damage_per_s_percent)})
 
 
 func describe_boomerang(return_damage_percent: float) -> String:
@@ -564,12 +696,190 @@ func describe_ember_seed(
 	)
 
 
+func describe_extra_jumps(count: int) -> String:
+	var template := CountText.pick(count, extra_jumps_one_format, extra_jumps_format)
+	return template.format({"count": str(count)})
+
+
+func describe_fork_strike(count: int) -> String:
+	return fork_strike_format.format({"count": str(count)})
+
+
+func describe_jump_growth(growth_percent: float, price_percent: float) -> String:
+	return jump_growth_format.format(
+		{"growth": format_number(growth_percent), "price": format_number(price_percent)}
+	)
+
+
+func describe_ricochet(bounces: int, loss_percent: float) -> String:
+	return ricochet_format.format({"count": str(bounces), "percent": format_number(loss_percent)})
+
+
+func describe_lingering(seconds: float, percent_per_s: float) -> String:
+	return lingering_format.format(
+		{"seconds": format_number(seconds), "percent": format_number(percent_per_s)}
+	)
+
+
+func describe_pull(distance_px: float) -> String:
+	return pull_format.format({"distance": format_number(distance_px)})
+
+
+func describe_beam_focus(heat_speed_percent: float, range_price_percent: float) -> String:
+	return beam_focus_format.format(
+		{"percent": format_number(heat_speed_percent), "price": format_number(range_price_percent)}
+	)
+
+
+func describe_split_beam(extra_targets: int, damage_percent: float) -> String:
+	var template := CountText.pick(extra_targets, split_beam_one_format, split_beam_format)
+	return template.format({"count": str(extra_targets), "percent": format_number(damage_percent)})
+
+
+func describe_chain_fuse(radius_px: float, bonus_percent: float) -> String:
+	return chain_fuse_format.format(
+		{"radius": format_number(radius_px), "percent": format_number(bonus_percent)}
+	)
+
+
+func describe_reverb(damage_percent: float, max_per_second: int) -> String:
+	return reverb_format.format(
+		{"percent": format_number(damage_percent), "count": str(max_per_second)}
+	)
+
+
+func describe_death_spark(damage_percent: float, radius_px: float, max_per_second: int) -> String:
+	return (
+		death_spark_format
+		. format(
+			{
+				"percent": format_number(damage_percent),
+				"radius": format_number(radius_px),
+				"count": str(max_per_second),
+			}
+		)
+	)
+
+
+func describe_overcharge(every_nth_cast: int, damage_percent: float, size_factor: float) -> String:
+	return (
+		overcharge_format
+		. format(
+			{
+				"count": str(every_nth_cast),
+				"percent": format_number(damage_percent),
+				"size": format_number(size_factor),
+			}
+		)
+	)
+
+
+func describe_projectile_pull(radius_px: float, speed_price_percent: float) -> String:
+	return projectile_pull_format.format(
+		{"radius": format_number(radius_px), "percent": format_number(speed_price_percent)}
+	)
+
+
+func describe_delayed_blast(delay_ms: float, damage_percent: float, radius_px: float) -> String:
+	return (
+		delayed_blast_format
+		. format(
+			{
+				"seconds": format_number(delay_ms / 1000.0),
+				"percent": format_number(damage_percent),
+				"radius": format_number(radius_px),
+			}
+		)
+	)
+
+
+func describe_pack(extra_spirits: int) -> String:
+	var template := CountText.pick(extra_spirits, pack_one_format, pack_format)
+	return template.format({"count": str(extra_spirits)})
+
+
+func describe_companion_boost(
+	speed_percent: float, range_percent: float, faster_ms: float
+) -> String:
+	return (
+		companion_boost_format
+		. format(
+			{
+				"speed": format_number(speed_percent),
+				"range": format_number(range_percent),
+				"seconds": format_number(faster_ms / 1000.0),
+			}
+		)
+	)
+
+
+func describe_companion_return(explosion_percent: float, radius_px: float) -> String:
+	return companion_return_format.format(
+		{"percent": format_number(explosion_percent), "radius": format_number(radius_px)}
+	)
+
+
+func describe_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float) -> String:
+	return (
+		burnout_format
+		. format(
+			{
+				"seconds": format_number(lifetime_ms / 1000.0),
+				"percent": format_number(explosion_percent),
+				"radius": format_number(radius_px),
+			}
+		)
+	)
+
+
+func describe_seeking(turn_deg_per_s: float, speed_price_percent: float) -> String:
+	return seeking_format.format(
+		{"degrees": format_number(turn_deg_per_s), "percent": format_number(speed_price_percent)}
+	)
+
+
+func describe_life_damage(life_percent: float, price_percent: float) -> String:
+	return life_damage_format.format(
+		{"percent": format_number(life_percent), "price": format_number(price_percent)}
+	)
+
+
+func describe_speed_damage(percent_per_step: float, step: float, price_percent: float) -> String:
+	return (
+		speed_damage_format
+		. format(
+			{
+				"percent": format_number(percent_per_step),
+				"step": format_number(step),
+				"price": format_number(price_percent),
+			}
+		)
+	)
+
+
+func describe_no_crit(damage_percent: float) -> String:
+	return no_crit_format.format({"percent": format_number(damage_percent)})
+
+
+func describe_crit_only(crit_damage_percent: float, price_percent: float) -> String:
+	return crit_only_format.format(
+		{"percent": format_number(crit_damage_percent), "price": format_number(price_percent)}
+	)
+
+
+func describe_regen_damage(regen_percent: float, heal_factor: float) -> String:
+	return regen_damage_format.format(
+		{"percent": format_number(regen_percent), "heal": format_number(heal_factor * 100.0)}
+	)
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Vorlage ist gesetzt und hat ihre
 ## Platzhalter.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var required_placeholders: Dictionary[String, PackedStringArray] = {
 		"additional_projectiles_format": PackedStringArray(["count", "angle"]),
+		"additional_projectiles_one_format": PackedStringArray(["count", "angle"]),
 		"cooldown_reduction_format": PackedStringArray(["percent"]),
 		"damage_bonus_format": PackedStringArray(["percent"]),
 		"flat_damage_bonus_format": PackedStringArray(["amount"]),
@@ -579,6 +889,7 @@ func validate() -> Array[String]:
 		"crit_shots_after_blink_format": PackedStringArray(["shots"]),
 		"explosion_format": PackedStringArray(["radius", "damage"]),
 		"area_bonus_format": PackedStringArray(["percent"]),
+		"area_penalty_format": PackedStringArray(["percent"]),
 		"pickup_radius_format": PackedStringArray(["percent"]),
 		"move_speed_format": PackedStringArray(["percent"]),
 		"crit_chance_format": PackedStringArray(["percent"]),
@@ -595,6 +906,7 @@ func validate() -> Array[String]:
 		"unlock_text": PackedStringArray(),
 		"radius_boost_format": PackedStringArray(["percent"]),
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),
+		"meteor_extra_strikes_one_format": PackedStringArray(["count"]),
 		"meteor_damage_boost_format": PackedStringArray(["percent"]),
 		"worldbreaker_format": PackedStringArray(["interval", "warning"]),
 		"starfall_format": PackedStringArray(["damage", "interval"]),
@@ -620,7 +932,7 @@ func validate() -> Array[String]:
 		"afterglow_format": PackedStringArray(["percent"]),
 		"last_ember_format": PackedStringArray(["hp", "damage", "lifesteal"]),
 		"fire_dance_format": PackedStringArray(["percent"]),
-		"burn_format": PackedStringArray(["seconds", "percent"]),
+		"burn_format": PackedStringArray(["percent"]),
 		"boomerang_format": PackedStringArray(["percent"]),
 		"sunfire_format": PackedStringArray(["size", "speed", "cooldown"]),
 		"shatter_format": PackedStringArray(["count", "percent"]),
@@ -629,11 +941,55 @@ func validate() -> Array[String]:
 		"shard_rain_format": PackedStringArray(["count"]),
 		"wildfire_format": PackedStringArray(["percent"]),
 		"wildfire_merge_suffix_format": PackedStringArray(["seconds"]),
+		"element_conversion_format": PackedStringArray(["element"]),
+		"status_power_bonus_format": PackedStringArray(["percent"]),
+		"extra_jumps_format": PackedStringArray(["count"]),
+		"extra_jumps_one_format": PackedStringArray(["count"]),
+		"fork_strike_format": PackedStringArray(["count"]),
+		"jump_growth_format": PackedStringArray(["growth", "price"]),
+		"ricochet_format": PackedStringArray(["count", "percent"]),
+		"seeking_format": PackedStringArray(["degrees", "percent"]),
+		"beam_focus_format": PackedStringArray(["percent", "price"]),
+		"split_beam_format": PackedStringArray(["count", "percent"]),
+		"split_beam_one_format": PackedStringArray(["count", "percent"]),
+		"pack_format": PackedStringArray(["count"]),
+		"pack_one_format": PackedStringArray(["count"]),
+		"companion_boost_format": PackedStringArray(["speed", "range", "seconds"]),
+		"companion_return_format": PackedStringArray(["percent", "radius"]),
+		"chain_fuse_format": PackedStringArray(["radius", "percent"]),
+		"reverb_format": PackedStringArray(["percent", "count"]),
+		"death_spark_format": PackedStringArray(["percent", "radius", "count"]),
+		"overcharge_format": PackedStringArray(["count", "percent", "size"]),
+		"projectile_pull_format": PackedStringArray(["radius", "percent"]),
+		"delayed_blast_format": PackedStringArray(["seconds", "percent", "radius"]),
+		"burnout_format": PackedStringArray(["seconds", "percent", "radius"]),
+		"lingering_format": PackedStringArray(["seconds", "percent"]),
+		"pull_format": PackedStringArray(["distance"]),
+		"life_damage_format": PackedStringArray(["percent", "price"]),
+		"speed_damage_format": PackedStringArray(["percent", "step", "price"]),
+		"no_crit_format": PackedStringArray(["percent"]),
+		"crit_only_format": PackedStringArray(["percent", "price"]),
+		"regen_damage_format": PackedStringArray(["percent", "heal"]),
 	}
+	for kind: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
+		if str(element_names.get(kind, "")).strip_edges().is_empty():
+			problems.append("element_names: Name für %s fehlt." % Element.Kind.keys()[kind])
 	for property_name in required_placeholders:
 		problems.append_array(
 			ConfigChecks.find_template_problems(
 				property_name, str(get(property_name)), required_placeholders[property_name]
 			)
 		)
+	for talent_problem in chain_lightning_talents.validate():
+		problems.append("chain_lightning_talents: %s" % talent_problem)
+	for talent_problem in pulse_talents.validate():
+		problems.append("pulse_talents: %s" % talent_problem)
+	for talent_problem in frost_lance_talents.validate():
+		problems.append("frost_lance_talents: %s" % talent_problem)
+	for talent_problem in ember_beam_talents.validate():
+		problems.append("ember_beam_talents: %s" % talent_problem)
+	for talent_problem in ember_spirits_talents.validate():
+		problems.append("ember_spirits_talents: %s" % talent_problem)
+	for talent_problem in rune_mine_talents.validate():
+		problems.append("rune_mine_talents: %s" % talent_problem)
 	return problems

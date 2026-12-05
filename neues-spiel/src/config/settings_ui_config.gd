@@ -25,6 +25,9 @@ extends Resource
 @export var ui_scale_label: String = "UI-Größe"
 ## Beschriftung des Schalters, mit dem Animationen der Oberfläche sofort im Endzustand stehen.
 @export var reduce_motion_label: String = "Animationen reduzieren"
+## Beschriftung des Schalters, der Lichtblitze und Lichter im Kampf stark dämpft (Barrierefreiheit,
+## PRD Elemente und Zustände 6.5).
+@export var reduce_flashing_label: String = "Blitzen verringern"
 ## Beschriftung des Schalters, der allen Ton stumm macht.
 @export var muted_label: String = "Ton aus"
 ## Knopf, der alle Lautstärken auf die Standardwerte zurücksetzt.
@@ -87,6 +90,7 @@ func validate() -> Array[String]:
 		"display_section_title": PackedStringArray(),
 		"ui_scale_label": PackedStringArray(),
 		"reduce_motion_label": PackedStringArray(),
+		"reduce_flashing_label": PackedStringArray(),
 		"percent_format": PackedStringArray(["percent"]),
 		"muted_label": PackedStringArray(),
 		"defaults_button": PackedStringArray(),

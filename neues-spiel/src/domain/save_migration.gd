@@ -61,6 +61,20 @@ const _VERSION_WITH_FOUND_ITEMS: int = 25
 const _VERSION_WITH_FULL_TALENT_TREE: int = 26
 ## Die Version, auf die Dokumente der Version 26 gehoben werden (Stäbe, Runen, neuer Passivbaum).
 const _VERSION_WITH_STAFF_RUNES: int = 27
+## Die Version, auf die Dokumente der Version 27 gehoben werden (verderbte Runen).
+const _VERSION_WITH_CORRUPTED_RUNES: int = 28
+## Die Version, auf die Dokumente der Version 28 gehoben werden (Berufungen).
+const _VERSION_WITH_VOCATION: int = 29
+## Die Version, auf die Dokumente der Version 29 gehoben werden (sieben neue Cluster im Passivbaum).
+const _VERSION_WITH_WIDER_PASSIVE_TREE: int = 30
+## Die Version, auf die Dokumente der Version 30 gehoben werden (Meisterschaften im Passivbaum).
+const _VERSION_WITH_PASSIVE_SPECIALIZATIONS: int = 31
+## Die Version, auf die Dokumente der Version 31 gehoben werden (Cluster Gefolge im Passivbaum).
+const _VERSION_WITH_FOLLOWER_TREE: int = 32
+## Die Version, auf die Dokumente der Version 32 gehoben werden (Bindungs- und Auslöser-Platz).
+const _VERSION_WITH_BOUND_SPELL_SLOTS: int = 33
+## Die Version, auf die Dokumente der Version 33 gehoben werden (bekannte Runenwörter).
+const _VERSION_WITH_RUNE_WORDS: int = 34
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -126,7 +140,115 @@ static func upgrade(raw_data: Variant) -> Variant:
 		document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FULL_TALENT_TREE
 	while _read_version(document) == _VERSION_WITH_STAFF_RUNES - 1:
 		_upgrade_to_staff_runes(document)
+	while _read_version(document) == _VERSION_WITH_CORRUPTED_RUNES - 1:
+		_upgrade_to_corrupted_runes(document)
+	while _read_version(document) == _VERSION_WITH_VOCATION - 1:
+		_upgrade_to_vocation(document)
+	while _read_version(document) == _VERSION_WITH_WIDER_PASSIVE_TREE - 1:
+		_upgrade_to_wider_passive_tree(document)
+	while _read_version(document) == _VERSION_WITH_PASSIVE_SPECIALIZATIONS - 1:
+		_upgrade_to_passive_specializations(document)
+	while _read_version(document) == _VERSION_WITH_FOLLOWER_TREE - 1:
+		_upgrade_to_follower_tree(document)
+	while _read_version(document) == _VERSION_WITH_BOUND_SPELL_SLOTS - 1:
+		_upgrade_to_bound_spell_slots(document)
+	while _read_version(document) == _VERSION_WITH_RUNE_WORDS - 1:
+		_upgrade_to_rune_words(document)
 	return document
+
+
+## Version 33 → 34 (PRD Zauber, Auslöser, Runenwörter 6.2): noch kein Runenwort bekannt. Ein Wort,
+## das schon in einem Stab steht, entdeckt der `GameState` beim Laden (`RuneWordDiscovery`).
+static func _upgrade_to_rune_words(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("known_rune_words"):
+		meta["known_rune_words"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_RUNE_WORDS
+
+
+## Version 32 → 33 (PRD Zauber, Auslöser, Runenwörter 5.1): Jeder Runensatz eines Stabs bekommt
+## einen leeren Bindungsplatz (`bound_skill`) und einen leeren Auslöser-Platz (`trigger`). Alle
+## Runen bleiben, wo sie sind.
+static func _upgrade_to_bound_spell_slots(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		var staff_runes: Variant = (meta as Dictionary).get("staff_runes")
+		if typeof(staff_runes) == TYPE_DICTIONARY:
+			for rune_set: Variant in (staff_runes as Dictionary).values():
+				if typeof(rune_set) != TYPE_DICTIONARY:
+					continue
+				if not (rune_set as Dictionary).has("bound_skill"):
+					rune_set["bound_skill"] = ""
+				if not (rune_set as Dictionary).has("trigger"):
+					rune_set["trigger"] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_BOUND_SPELL_SLOTS
+
+
+## Version 31 → 32 (PRD Zauber, Auslöser, Runenwörter 4.9): Der äußere Ring hat den Cluster
+## Gefolge mehr, der Weg zwischen Seelenhunger und Opfergabe führt jetzt durch ihn. Der Baum wird
+## noch einmal zurückgesetzt: alle Punkte sind frei. Relikte in den Fassungen, Meisterschaften und
+## Berufung bleiben (wie bei Version 30).
+static func _upgrade_to_follower_tree(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		meta["passive_nodes"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FOLLOWER_TREE
+
+
+## Version 30 → 31 (PRD Berufungen und Passivbaum 5.4): noch keine Meisterschaft gewählt. Ein schon
+## vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_passive_specializations(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("passive_specializations"):
+		meta["passive_specializations"] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_PASSIVE_SPECIALIZATIONS
+
+
+## Version 29 → 30 (PRD Berufungen und Passivbaum 5.8): Der äußere Ring hat sieben Cluster mehr,
+## Wege zwischen alten Nachbarn fallen weg. Der Baum wird einmal zurückgesetzt: alle Punkte sind
+## frei. Die Relikte in den Fassungen bleiben, wo sie sind (die vier Fassungen gibt es weiter), und
+## wirken wieder, sobald ihre Fassung vergeben ist. Die Berufung bleibt.
+static func _upgrade_to_wider_passive_tree(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		meta["passive_nodes"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_WIDER_PASSIVE_TREE
+
+
+## Version 28 → 29 (PRD Berufungen und Passivbaum 4.1): noch keine Berufung gewählt. Ein schon
+## vorhandenes Feld bleibt, die Stufe ist idempotent.
+static func _upgrade_to_vocation(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY and not (meta as Dictionary).has("vocation"):
+		meta["vocation"] = VocationState.create_empty().to_dict()
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_VOCATION
+
+
+## Version 27 → 28 (PRD Barriere/Schwarzglut/Verderben 6.6): noch keine verderbten Runen; jeder
+## Runenplatz trägt eine gewöhnliche Rune (`instance_id` leer). Schon vorhandene Felder bleiben, die
+## Stufe ist idempotent.
+static func _upgrade_to_corrupted_runes(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		if not (meta as Dictionary).has("corrupted_runes"):
+			meta["corrupted_runes"] = CorruptedRunes.create_empty().to_dict()
+		var staff_runes: Variant = (meta as Dictionary).get("staff_runes")
+		if typeof(staff_runes) == TYPE_DICTIONARY:
+			for rune_set: Variant in (staff_runes as Dictionary).values():
+				_add_empty_instance_ids(rune_set)
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_CORRUPTED_RUNES
+
+
+## Jeder Runenplatz dieses Satzes ohne `instance_id` bekommt eine leere.
+static func _add_empty_instance_ids(rune_set: Variant) -> void:
+	if typeof(rune_set) != TYPE_DICTIONARY:
+		return
+	var supports: Variant = (rune_set as Dictionary).get("supports")
+	if typeof(supports) != TYPE_ARRAY:
+		return
+	for support: Variant in supports:
+		if typeof(support) == TYPE_DICTIONARY and not (support as Dictionary).has("instance_id"):
+			support["instance_id"] = ""
 
 
 ## Version 26 → 27 (PRD Stäbe/Runen/Passivbaum 6): noch keine Runen in Stäben; den Starter-Stab

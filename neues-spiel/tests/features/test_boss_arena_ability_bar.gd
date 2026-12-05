@@ -19,9 +19,9 @@ func test_the_bar_shows_fireball_and_blink_ready_at_the_start() -> void:
 	var arena := build_arena_with_boss()
 
 	assert_true(_bar_of(arena).is_visible_in_tree())
-	assert_not_null(_bar_of(arena).find_slot(AbilityBarSlotDef.Ability.FIREBALL))
+	assert_not_null(_bar_of(arena).find_slot(AbilityBarSlotDef.Ability.START_SPELL))
 	assert_not_null(_bar_of(arena).find_slot(AbilityBarSlotDef.Ability.BLINK))
-	assert_false(_overlay_of(arena, AbilityBarSlotDef.Ability.FIREBALL).visible)
+	assert_false(_overlay_of(arena, AbilityBarSlotDef.Ability.START_SPELL).visible)
 	assert_false(_overlay_of(arena, AbilityBarSlotDef.Ability.BLINK).visible)
 
 
@@ -31,12 +31,14 @@ func test_a_thrown_fireball_covers_its_slot_until_it_is_ready_again() -> void:
 	run_frames(arena, 1, AIM)
 	Input.action_release(&"fire")
 
-	assert_true(_overlay_of(arena, AbilityBarSlotDef.Ability.FIREBALL).visible, "gerade geworfen")
+	assert_true(
+		_overlay_of(arena, AbilityBarSlotDef.Ability.START_SPELL).visible, "gerade geworfen"
+	)
 	assert_false(_overlay_of(arena, AbilityBarSlotDef.Ability.BLINK).visible)
 
 	# Basis-Abklingzeit 0,5 s: nach 40 Frames zu 16 ms (640 ms) wieder bereit.
 	run_frames(arena, 40, AIM)
-	assert_false(_overlay_of(arena, AbilityBarSlotDef.Ability.FIREBALL).visible, "wieder bereit")
+	assert_false(_overlay_of(arena, AbilityBarSlotDef.Ability.START_SPELL).visible, "wieder bereit")
 
 
 func test_a_blink_shows_its_cooldown_with_the_remaining_seconds() -> void:

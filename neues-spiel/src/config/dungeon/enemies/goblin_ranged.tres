@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://smvdogv8urge" path="res://src/config/dungeon/item_drop_def.gd" id="1_miilo"]
 [ext_resource type="Script" uid="uid://duqoq4vd7qf71" path="res://src/config/dungeon/ranged_enemy_def.gd" id="2_ldj1d"]
 [ext_resource type="Resource" uid="uid://b20nif1o2slc0" path="res://src/config/dungeon/skeleton_archer_sprite.tres" id="3_5sdhy"]
+[ext_resource type="Script" uid="uid://bvob6jk3h27i5" path="res://src/config/combat/element_resistances.gd" id="res_script"]
 
 [sub_resource type="Resource" id="Resource_ub0a6"]
 script = ExtResource("1_miilo")
@@ -20,6 +21,11 @@ item_id = "glow_coal"
 drop_chance_percent = 2.0
 gets_tier_bonus = false
 
+[sub_resource type="Resource" id="Resource_resist"]
+script = ExtResource("res_script")
+frost_percent = 25.0
+lightning_percent = -25.0
+
 [resource]
 script = ExtResource("2_ldj1d")
 arrow_damage = 8.0
@@ -36,3 +42,4 @@ move_speed_px = 110.0
 xp_reward = 26
 spawn_cost = 2.0
 drops = Array[ExtResource("1_miilo")]([SubResource("Resource_ub0a6"), SubResource("Resource_15326"), SubResource("Resource_coal")])
+resistances = SubResource("Resource_resist")

@@ -227,3 +227,105 @@ func test_sources_without_damage_are_left_out() -> void:
 	for source in breakdown.sources:
 		assert_true(source.has_damage(), source.label)
 		assert_ne(source.label, "Talent: Versengen")
+
+
+## Neu (Fehler 05.12., Daniel): Im Boss-Kampf multipliziert jeder Zauber den Schaden mit seinem
+## `base_damage_factor` (Frostlanze 2,2, Kettenblitz 0,8, Pulsschlag 1,3, Runenmine 2,5,
+## Glutgeister 0,6, Glutstrahl 0,22, Feuerball 1). Das Panel rechnete nur Angriffsschaden mal
+## Zuschläge; das stimmte nur für den Feuerball.
+func _plain_breakdown(ability_id: DungeonAbility.Id) -> SkillDamageBreakdown:
+	return SkillDamageBreakdown.build(
+		"Zauber",
+		_content.dungeon.abilities.get_start_spell_def(ability_id),
+		_character(),
+		[] as Array[SkillDamageSource]
+	)
+
+
+func test_the_boss_hit_of_every_spell_carries_its_own_factor() -> void:
+	var abilities := _content.dungeon.abilities
+	for ability_id: DungeonAbility.Id in [
+		DungeonAbility.Id.FIREBALL,
+		DungeonAbility.Id.CHAIN_LIGHTNING,
+		DungeonAbility.Id.PULSE,
+		DungeonAbility.Id.FROST_LANCE,
+		DungeonAbility.Id.EMBER_BEAM,
+		DungeonAbility.Id.EMBER_SPIRITS,
+		DungeonAbility.Id.RUNE_MINE,
+	]:
+		var factor := abilities.get_start_spell_def(ability_id).base_damage_factor
+		assert_almost_eq(
+			_plain_breakdown(ability_id).get_boss_hit(),
+			ATTACK_DAMAGE * factor,
+			CLOSE_ENOUGH,
+			str(ability_id)
+		)
+
+
+func test_the_boss_hit_of_the_lance_is_the_hit_of_the_fight() -> void:
+	var lance := _content.dungeon.abilities.frost_lance
+	var boost := BossFireballBoost.from_effects([], null, 0.0, Element.Kind.FROST)
+	FrostLanceArenaSpell.apply_lance(boost, lance)
+	var stats := SpellCombatStats.create(ATTACK_DAMAGE, 0.0, 2.0, 0.0)
+
+	assert_almost_eq(
+		_plain_breakdown(DungeonAbility.Id.FROST_LANCE).get_boss_hit(),
+		boost.apply_to_stats(stats).damage,
+		CLOSE_ENOUGH
+	)
+	assert_almost_eq(
+		_plain_breakdown(DungeonAbility.Id.FROST_LANCE).get_boss_hit(), ATTACK_DAMAGE * 2.2, 0.001
+	)
+
+
+func test_the_boss_hit_of_the_pulse_is_the_hit_of_the_fight() -> void:
+	var pulse := _content.dungeon.abilities.pulse
+	var spell := PulseArenaSpell.create(
+		pulse, BossFireballBoost.from_effects([], null, 0.0, Element.Kind.FIRE)
+	)
+	var boss := CombatTarget.create(
+		0, CircleHitbox.create(Vector2.ZERO, 40.0), CombatTarget.Kind.BOSS
+	)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+
+	var impacts := spell.strike(
+		Vector2.ZERO,
+		Vector2(900.0, 0.0),
+		[boss] as Array[CombatTarget],
+		SpellCombatStats.create(ATTACK_DAMAGE, 0.0, 2.0, 0.0),
+		rng
+	)
+
+	assert_eq(impacts.size(), 1)
+	assert_almost_eq(
+		_plain_breakdown(DungeonAbility.Id.PULSE).get_boss_hit(),
+		impacts[0].damage_roll.damage,
+		CLOSE_ENOUGH
+	)
+
+
+func test_the_dungeon_hit_of_every_spell_is_the_hit_of_the_fight() -> void:
+	var abilities := _content.dungeon.abilities
+	for ability_id: DungeonAbility.Id in [
+		DungeonAbility.Id.FIREBALL,
+		DungeonAbility.Id.CHAIN_LIGHTNING,
+		DungeonAbility.Id.PULSE,
+		DungeonAbility.Id.FROST_LANCE,
+		DungeonAbility.Id.EMBER_BEAM,
+		DungeonAbility.Id.EMBER_SPIRITS,
+		DungeonAbility.Id.RUNE_MINE,
+	]:
+		var fight := AbilityStats.compute(
+			abilities.get_start_spell_def(ability_id),
+			_character(),
+			[] as Array[AbilityUpgradeEffect],
+			_content.dungeon.dungeon_config.upgrade_limits,
+			[] as Array[AbilityUpgradeEffect]
+		)
+		assert_almost_eq(
+			_plain_breakdown(ability_id).get_dungeon_hit(),
+			fight.damage_per_hit,
+			CLOSE_ENOUGH,
+			str(ability_id)
+		)

@@ -62,6 +62,24 @@ enum Category {
 	## Stäbe und Runen: Regeln, Stabeigenschaften, jede Rune je Stufe (PRD Stäbe/Runen/Passivbaum
 	## 10).
 	RUNES,
+	## Elemente und Zustände: Elemente, Schwächen und Resistenzen, Brand, Kälte, Schock, gegen Bosse
+	## (PRD Elemente und Zustände 9, `ElementInfoBuilder`). Am Ende, weil Seiten als Zahl gespeichert
+	## sind (`EncyclopediaChapterDef.categories`).
+	ELEMENTS,
+	## Schwarzglut und Verderben: Quellen, Zerlegen, Ausgänge mit Chancen, Zusatzboni, Runenstufen über
+	## 3, Gold-Kugeln (PRD Barriere/Schwarzglut/Verderben 7, `CorruptionInfoBuilder`). Am Ende wie
+	## ELEMENTS.
+	CORRUPTION,
+	## Berufungen: Regeln, je Berufung alle acht Knoten mit Stamm, Ästen und Kernregeln (PRD
+	## Berufungen und Passivbaum 6, `VocationInfoBuilder`). Am Ende wie ELEMENTS.
+	VOCATIONS,
+	## Zweitzauber und Auslöser: Bindungsplatz, Auslöser-Runen, Sperrzeit, auslösende
+	## Unterstützungs-Runen (PRD Zauber, Auslöser, Runenwörter 7, `TriggerInfoBuilder`). Am Ende wie
+	## ELEMENTS.
+	TRIGGERS,
+	## Runenwörter: Regeln, Entdecken mit der Runentafel, je Wort Runenfolge und Stufen, unbekannte als
+	## „???“ (PRD Zauber, Auslöser, Runenwörter 6 und 7, `RuneWordInfoBuilder`). Am Ende wie ELEMENTS.
+	RUNE_WORDS,
 }
 
 ## Die Überschrift.

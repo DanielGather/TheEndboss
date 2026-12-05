@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BoundSpellConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/bound_spell_config.gd" id="1_bound"]
+[ext_resource type="Resource" path="res://src/config/runes/trigger_info_config.tres" id="2_info"]
+
+[resource]
+script = ExtResource("1_bound")
+triggered_damage_percent = 60.0
+beam_duration_ms = 1000.0
+spirit_lifetime_ms = 6000.0
+max_extra_spirits = 2
+blink_repeat_interval_ms = 150.0
+info = ExtResource("2_info")

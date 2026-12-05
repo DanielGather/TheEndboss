@@ -72,6 +72,78 @@ extends Resource
 ## Eine Zeile eines Bonus; Platzhalter `{stat}` und `{value}` (mit Vorzeichen, z. B. „-40 %“).
 @export var bonus_line_format: String = "{value} {stat}"
 
+@export_group("Meisterschaften")
+## Überschrift der Leiste rechts neben dem Baum (PRD Berufungen und Passivbaum 5.4, Etappe 8).
+@export var specialization_title_text: String = "Meisterschaften"
+## Erklärung unter der Überschrift der Leiste.
+@export var specialization_hint_text: String = (
+	"Ein vergebener großer Knoten öffnet sein Thema. Die Wahl kostet nichts und lässt sich"
+	+ " jederzeit ändern."
+)
+## Zustand eines Themas ohne vergebenen großen Knoten (sagt, was fehlt).
+@export var specialization_locked_text: String = "Gesperrt: Vergib einen großen Knoten des Themas."
+## Infokasten eines gesperrten Themas. Platzhalter: {names} = die großen Knoten des Themas.
+@export var specialization_locked_tooltip_format: String = "Große Knoten des Themas: {names}"
+## Zustand eines offenen Themas ohne Wahl.
+@export var specialization_open_text: String = "Offen: Wähle eine Meisterschaft."
+## Zustand eines Themas mit wirkender Wahl. Platzhalter: {name} = die Meisterschaft.
+@export var specialization_chosen_format: String = "Gewählt: {name}"
+## Zustand einer gespeicherten Wahl, die ruht. Platzhalter: {name} = die Meisterschaft.
+@export var specialization_dormant_format: String = "Ruht: {name} (kein großer Knoten vergeben)"
+## Zusatz an einer Meisterschaft, die nur im Dungeon wirkt
+## (`PassiveSpecializationDef.dungeon_only`).
+@export var specialization_dungeon_only_text: String = "Nur im Dungeon"
+## Infokasten eines großen Knotens: sein Thema. Platzhalter: {theme}.
+@export var specialization_notable_format: String = "Meisterschaft: Thema {theme}"
+## Infokasten eines großen Knotens, dessen Thema noch keine Wahl hat.
+@export var specialization_pending_text: String = "Wahl offen: rechts in der Leiste, kostenlos."
+## Zeichen der Kopfzeile einer aufgeklappten Karte (Lucide „chevron-down“).
+@export var specialization_expanded_icon: Texture2D
+## Zeichen der Kopfzeile einer zugeklappten Karte (Lucide „chevron-right“).
+@export var specialization_collapsed_icon: Texture2D
+## Mindestbreite der Leiste in Pixeln (mindestens 200). Beispiel: 340.
+@export var specialization_bar_min_width: float = 340.0
+## Hintergrund einer Karte der Leiste (ein Thema).
+@export var specialization_card_color: Color = Color("141c2b")
+## Hintergrund der gewählten Meisterschaft.
+@export var specialization_chosen_color: Color = Color("22304a")
+## Breite des Streifens in der Akzentfarbe des Themas am linken Rand einer Karte, in Pixeln.
+## Beispiel: 4.
+@export var specialization_accent_width: int = 4
+## Breite des Rahmens in der Akzentfarbe um die gewählte Meisterschaft, in Pixeln. Beispiel: 2.
+@export var specialization_chosen_border_width: int = 2
+## Größe des Zeichens „Wahl offen“ am großen Knoten, als Anteil seines Radius (größer als 0).
+## Beispiel: 0,42.
+@export var specialization_marker_scale: float = 0.42
+## So oft je Sekunde pulsiert das Zeichen „Wahl offen“ (mit „Animationen reduzieren“ nicht).
+## Beispiel: 1,2.
+@export var specialization_marker_pulse_hz: float = 1.2
+
+@export_group("Sektor-Zähler")
+## Erste Zeile des Zählers je Sektor am Außenrand (PRD 5.5). Platzhalter: {points} (halbe Punkte
+## als „12,5“).
+@export var sector_points_format: String = "{points} Punkte"
+## Dieselbe Zeile bei genau einem Punkt. Platzhalter: {points}.
+@export var sector_points_one_format: String = "{points} Punkt"
+## Zwischen den Punkten und dem Bonus der erreichten Schwelle.
+@export var sector_bonus_separator: String = " · "
+## Zweite Zeile: die nächste Schwelle. Platzhalter: {min} = Punkte, {bonus} = was sie gibt.
+@export var sector_next_format: String = "Ab {min}: {bonus}"
+## Zweite Zeile, wenn alle Schwellen des Sektors erreicht sind.
+@export var sector_max_text: String = "Alle Schwellen erreicht"
+## Schriftgröße des Zählers in Pixeln bei Zoom 1. Beispiel: 34.
+@export var sector_counter_font_size: int = 34
+## Kleiner wird die Schrift des Zählers nicht, in Pixeln. Beispiel: 15.
+@export var sector_counter_min_font_size: int = 15
+## Deckkraft der zweiten Zeile des Zählers (0 bis 1); die erste ist voll.
+@export var sector_next_alpha: float = 0.7
+## Radius einer Raute für eine Schwelle (gefüllt = erreicht), in Einheiten. Beispiel: 12.
+@export var sector_pip_radius: float = 12.0
+## Wert-Vorschau: eine Schwelle, die der Weg neu erreicht. Platzhalter: {zone}, {min}, {bonus}.
+@export var threshold_preview_format: String = "Sektor-Schwelle {zone} ab {min}: {bonus}"
+## Wert-Vorschau: Hinweis unter den neu erreichten Schwellen.
+@export var threshold_preview_note_text: String = "Wirkt im Kampf, zählt aber nicht zur Stärke."
+
 @export_group("Dev-Werkzeuge")
 ## So viele Kills schreibt der Dev-Knopf gut (nur im Debug-Build; mindestens 1). Beispiel: 100.
 @export var dev_kill_step: int = 100
@@ -94,6 +166,17 @@ extends Resource
 @export var socket_radius: float = 20.0
 ## So viel größer als der große Knoten ist seine Scheibe (größer als 1). Beispiel: 3,2.
 @export var notable_plate_scale: float = 3.2
+## Halbe Länge der großen Fassung als Vielfaches ihrer halben Breite (`socket_radius`;
+## mindestens 1).
+## Beispiel: 1,7.
+@export var large_socket_length: float = 1.7
+## Halbe Größe des Zeichens im Kern eines Schlüsselknotens, als Anteil seines Radius. Beispiel: 0,5.
+@export var keystone_glyph_scale: float = 0.5
+## Strichbreite des Zeichens als Anteil des Radius des Schlüsselknotens. Beispiel: 0,08.
+@export var keystone_glyph_width: float = 0.08
+## Unter diesem Radius in Pixeln zeichnet der Schlüsselknoten kein Zeichen (zu klein zum Lesen).
+## Beispiel: 9.
+@export var keystone_glyph_min_radius_px: float = 9.0
 ## Breite der Verbindungen in Einheiten.
 @export var link_width: float = 3.0
 ## Zoom beim Öffnen, mit dem Start in der Mitte (größer als 0); kleiner, wenn der ganze Baum sonst
@@ -142,6 +225,18 @@ extends Resource
 @export var plate_rim_color: Color = Color(0.45, 0.55, 0.75, 0.35)
 ## Kern des Starts.
 @export var start_core_color: Color = Color("3b82f6")
+## Zeichen im Kern eines Schlüsselknotens.
+@export var keystone_glyph_color: Color = Color(1.0, 0.97, 0.9, 1.0)
+## Dunkler Rand unter dem Zeichen (lesbar auf jedem Kern).
+@export var keystone_glyph_shadow_color: Color = Color(0.04, 0.06, 0.1, 0.85)
+## Themen der Meisterschaften, deren Cluster auf der Scheibe einen Schimmer in der Farbe des Kerns
+## tragen (PRD 5.9: Element-Cluster).
+@export var shimmer_theme_ids: Array[StringName] = [&"elemente"]
+## So viele Umläufe je Sekunde macht der Schimmer (mit „Animationen reduzieren“ steht er).
+## Beispiel: 0,12.
+@export var shimmer_turns_per_s: float = 0.12
+## Deckkraft des Schimmers (0 bis 1). Beispiel: 0,55.
+@export var shimmer_alpha: float = 0.55
 ## Deckkraft eines nicht vergebenen Knotens (0 bis 1).
 @export var locked_alpha: float = 0.6
 ## Der Weg der Weg-Vorschau (Verbindungen und Ringe der Knoten darauf).
@@ -172,6 +267,12 @@ extends Resource
 @export var spark_count: int = 8
 ## So weit fliegen die Funken, als Vielfaches des Knotenradius. Beispiel: 2,4.
 @export var spark_distance: float = 2.4
+## Ein frisch vergebener Schlüsselknoten: so weit läuft seine Welle in seiner Farbe, als Vielfaches
+## seines Radius (größer als 1). Beispiel: 4.
+@export var keystone_flash_ring_scale: float = 4.0
+## So groß wird sein Zeichen dabei, bevor es verblasst (größer als 1; mit „Blitzen verringern“ ohne
+## Zeichen und Welle). Beispiel: 2,6.
+@export var keystone_flash_glyph_scale: float = 2.6
 
 
 ## Der Radius, mit dem ein Knoten dieser Art gezeichnet wird, in Einheiten des Baums.
@@ -225,6 +326,14 @@ func validate() -> Array[String]:
 		"preview_ehp_format": PackedStringArray(["value"]),
 		"socket_relic_format": PackedStringArray(["relic"]),
 		"dev_toggle_text": PackedStringArray(),
+		"specialization_locked_tooltip_format": PackedStringArray(["names"]),
+		"specialization_chosen_format": PackedStringArray(["name"]),
+		"specialization_dormant_format": PackedStringArray(["name"]),
+		"specialization_notable_format": PackedStringArray(["theme"]),
+		"sector_points_format": PackedStringArray(["points"]),
+		"sector_points_one_format": PackedStringArray(["points"]),
+		"sector_next_format": PackedStringArray(["min", "bonus"]),
+		"threshold_preview_format": PackedStringArray(["zone", "min", "bonus"]),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -243,6 +352,10 @@ func validate() -> Array[String]:
 		"min_zoom",
 		"max_zoom",
 		"initial_zoom",
+		"specialization_marker_scale",
+		"keystone_glyph_scale",
+		"keystone_glyph_width",
+		"sector_pip_radius",
 	]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_positive_problems(value_name, value))
@@ -254,6 +367,8 @@ func validate() -> Array[String]:
 		problems.append("zoom_step muss größer als 1 sein.")
 	if search_icon == null:
 		problems.append("search_icon fehlt.")
+	if specialization_expanded_icon == null or specialization_collapsed_icon == null:
+		problems.append("specialization_expanded_icon und _collapsed_icon fehlen.")
 	if dev_kill_step < 1:
 		problems.append("dev_kill_step muss mindestens 1 sein.")
 	if star_count < 0:
@@ -267,4 +382,25 @@ func validate() -> Array[String]:
 	if spark_count < 0:
 		problems.append("spark_count darf nicht negativ sein.")
 	problems.append_array(ConfigChecks.find_positive_problems("spark_distance", spark_distance))
+	for alpha_name: String in ["sector_next_alpha", "shimmer_alpha"]:
+		var alpha: float = get(alpha_name)
+		problems.append_array(ConfigChecks.find_range_problems(alpha_name, alpha, 0.0, 1.0))
+	for factor_name: String in [
+		"large_socket_length", "keystone_flash_ring_scale", "keystone_flash_glyph_scale"
+	]:
+		var factor: float = get(factor_name)
+		if factor < 1.0:
+			problems.append("%s muss mindestens 1 sein." % factor_name)
+	if specialization_bar_min_width < 200.0:
+		problems.append("specialization_bar_min_width muss mindestens 200 sein.")
+	if sector_counter_font_size < 1 or sector_counter_min_font_size < 1:
+		problems.append("sector_counter_font_size und _min_font_size müssen mindestens 1 sein.")
+	if specialization_accent_width < 0 or specialization_chosen_border_width < 0:
+		problems.append(
+			"specialization_accent_width und _chosen_border_width dürfen nicht negativ sein."
+		)
+	if shimmer_turns_per_s < 0.0 or specialization_marker_pulse_hz < 0.0:
+		problems.append(
+			"shimmer_turns_per_s und specialization_marker_pulse_hz dürfen nicht negativ sein."
+		)
 	return problems

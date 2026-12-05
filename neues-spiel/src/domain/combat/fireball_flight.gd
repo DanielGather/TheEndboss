@@ -71,6 +71,45 @@ var seek_target_id: String = ""
 var next_trail_drop_px: float = 0.0
 ## Nur im Dungeon (Rückenwind): bei dieser Flugstrecke ist er umgekehrt.
 var turned_at_px: float = 0.0
+## Wie oft er noch vom Rand abprallt (Rune Abpraller, `ProjectileCourse`); 0 = er verschwindet dort.
+var bounces_remaining: int = 0
+## Faktor auf seinen Schaden je Abprall (1 = kein Abzug).
+var bounce_damage_factor: float = 1.0
+## Wie weit er je Sekunde zum nächsten Ziel dreht, in Grad (Rune Zielsuche); 0 = fliegt gerade.
+var seek_turn_deg_per_s: float = 0.0
+## Sog und Zeitzünder (Runen, `ProjectileCourse`), beim Abschuss fest; `null` = keine.
+var rune_course: ProjectileCourse = null
+## Das Element seiner Treffer (Haupttreffer und Explosion), beim Abschuss fest; NONE = ohne Art.
+var element: Element.Kind = Element.Kind.NONE
+## Zuschlag auf die Zustandsstärke seiner Treffer (Wechsel-Rune), 0,15 = +15 %.
+var status_power_bonus: float = 0.0
+## Die Zusatzboni verderbter Runen für seine Treffer; `null` = keine.
+var corruption: CorruptionShape = null
+## Nur im Dungeon (Frostlanze): Faktor auf die Kälte aller seiner Treffer und Zersplittern seines
+## direkten Treffers (`AbilityHit.chill_factor`, `shatter_share`, `shatter_radius_px`).
+var chill_factor: float = 1.0
+var shatter_share: float = 0.0
+var shatter_radius_px: float = 0.0
+## Runenwort Wintergrab: feste Kälte (Dungeon) bzw. Frostleiste (Boss-Kampf), die seine Explosion an
+## jedem Getroffenen füllt; 0 = keine.
+var explosion_chill_fill: float = 0.0
+## Die Zusatzregeln der Runenwörter seines Zaubers (`RuneWordShots`); `null` = keine. Dazu sein
+## Stand: wie oft er mit Jägerinstinkt schon durchschlagen hat, ob er sich mit Querschläger schon
+## geteilt hat, ob er selbst ein Teil davon ist (kein eigener Fehlschuss) und (Sonnenrad, nur
+## Geschosse des Rings) die Mitte seiner Spirale (`Vector2.INF` = fliegt keine Spirale).
+var rune_words: RuneWordShape = null
+var hunt_pierces: int = 0
+var has_split: bool = false
+var is_split_part: bool = false
+var spiral_origin: Vector2 = Vector2.INF
+## Ist es eine Frostlanze (Etappe 5: eigenes Bild statt Feuerball)? Nur für die Anzeige.
+var is_lance: bool = false
+## Nur im Dungeon: die Marke der Frostlanze mit ihren Talenten (`FrostLanceShots`); jeder Treffer
+## trägt sie. `null` = keine Lanze.
+var lance: FrostLanceMark = null
+## Die Meisterschaften „Geschosse“ und „Flächen“ (PRD Berufungen und Passivbaum 5.4): mehr Schaden
+## am ersten Ziel, größer nach einer Flugstrecke, stärkere Explosionen; `null` = keine.
+var specialization: SpecializationRules = null
 
 ## Die schon getroffenen Gegner dieses Flugs: Ein durchschlagender Feuerball trifft denselben nie
 ## zweimal.
@@ -97,11 +136,23 @@ func advance(delta_s: float) -> void:
 	traveled_px += step.length()
 
 
-## Sonnenwende: Wie viel größer ist er durch seinen Flug schon (1 = normal)?
+## Sonnenwende und Meisterschaft „Anlauf“: Wie viel größer ist er durch seinen Flug schon (1 =
+## normal)? Ein Splitter wächst nicht.
 func get_size_growth() -> float:
-	if talents == null or talents.solstice == null:
+	var growth := 1.0
+	if talents != null and talents.solstice != null:
+		growth = get_growth_factor_of(talents.solstice.max_size_percent)
+	if specialization != null and not is_shard():
+		growth *= specialization.projectile.get_growth_factor(traveled_px)
+	return growth
+
+
+## Meisterschaft „Volltreffer“: Faktor auf den Treffer am ersten Ziel dieses Geschosses (vor dem
+## Merken des Ziels gefragt).
+func _get_first_target_factor() -> float:
+	if specialization == null or has_struck_a_target():
 		return 1.0
-	return get_growth_factor_of(talents.solstice.max_size_percent)
+	return specialization.projectile.get_first_target_factor()
 
 
 ## Sonnenwende: Faktor für einen Zuschlag, der am Ende `max_percent` erreicht; ein Splitter wächst
@@ -291,6 +342,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 	if struck == null:
 		return null
 
+	var first_target_factor := _get_first_target_factor()
 	_struck_target_ids[struck.id] = true
 	var damage := damage_roll.damage
 	if talents != null:
@@ -301,23 +353,48 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		damage *= get_growth_factor_of(
 			talents.solstice.max_damage_percent if talents.solstice != null else 0.0
 		)
-	var main_hit := AbilityHit.create(struck.id, damage, damage_roll.is_crit)
+	var main_hit := AbilityHit.create(struck.id, damage * first_target_factor, damage_roll.is_crit)
 	main_hit.lifesteal_coefficient = lifesteal_coefficient
+	main_hit.shatter_share = shatter_share
+	main_hit.shatter_radius_px = shatter_radius_px
 	if talents != null:
 		main_hit.push = velocity.normalized() * talents.knockback_px
 	var hits: Array[AbilityHit] = [main_hit]
 	if explosion_radius > 0.0:
 		var splash_damage := damage * explosion_damage_multiplier
-		for splash_id in Targeting.find_enemies_in_radius(position, candidates, explosion_radius):
+		var splash_ids := Targeting.find_enemies_in_radius(position, candidates, explosion_radius)
+		for splash_id in splash_ids:
 			if splash_id != struck.id:
-				var splash_hit := AbilityHit.create(splash_id, splash_damage)
+				var area_factor := _get_area_factor(splash_id, candidates, splash_ids.size())
+				var splash_hit := AbilityHit.create(splash_id, splash_damage * area_factor)
 				splash_hit.lifesteal_coefficient = explosion_lifesteal_coefficient
 				hits.append(splash_hit)
 	for hit in hits:
 		hit.talents = talents
+		hit.element = element
+		hit.status_power_bonus = status_power_bonus
+		hit.corruption = corruption
+		hit.chill_factor = chill_factor
+		hit.lance = lance
+		if explosion_radius > 0.0:
+			hit.chill_fill = explosion_chill_fill
 	if talents != null and talents.pierces_all:
 		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:
 		pierce_hits_remaining -= 1
 		return CrowdStrike.create(hits, false)
 	return CrowdStrike.create(hits, true)
+
+
+## Meisterschaften „Brennpunkt“ und „Gedränge“ an der Explosion: Faktor für den Gegner `target_id`,
+## wenn `crowd_count` Gegner in ihr sind.
+func _get_area_factor(
+	target_id: String, candidates: Array[TargetCandidate], crowd_count: int
+) -> float:
+	if specialization == null or not specialization.area.is_active():
+		return 1.0
+	for candidate in candidates:
+		if candidate.id == target_id:
+			var distance := position.distance_to(candidate.position)
+			return specialization.area.get_factor(distance, explosion_radius, crowd_count)
+	return 1.0

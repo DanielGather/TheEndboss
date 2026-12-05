@@ -23,6 +23,18 @@ extends Resource
 @export var ember_quake: EmberQuakeConfig
 ## Der Weltenbrand, die Verschmelzung aus Feuersturm und Meteorschauer.
 @export var world_blaze: WorldBlazeConfig
+## Der Kettenblitz, ein Start-Zauber (Fertigkeits-Rune, PRD Kettenblitz/Pulsschlag 5.1).
+@export var chain_lightning: ChainLightningConfig
+## Der Pulsschlag, ein Start-Zauber (Fertigkeits-Rune, PRD Kettenblitz/Pulsschlag 5.2).
+@export var pulse: PulseConfig
+## Die Frostlanze, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.1).
+@export var frost_lance: FrostLanceConfig
+## Der Glutstrahl, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.2).
+@export var ember_beam: EmberBeamConfig
+## Die Glutgeister, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.3).
+@export var ember_spirits: EmberSpiritsConfig
+## Die Runenmine, ein Start-Zauber (Fertigkeits-Rune, PRD Zauber, Auslöser, Runenwörter 4.4).
+@export var rune_mine: RuneMineConfig
 
 @export_group("Level-up")
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
@@ -40,7 +52,28 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.FIRESTORM: firestorm.traits.tags,
 		DungeonAbility.Id.EMBER_QUAKE: ember_quake.traits.tags,
 		DungeonAbility.Id.WORLD_BLAZE: world_blaze.traits.tags,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning.traits.tags,
+		DungeonAbility.Id.PULSE: pulse.traits.tags,
+		DungeonAbility.Id.FROST_LANCE: frost_lance.traits.tags,
+		DungeonAbility.Id.EMBER_BEAM: ember_beam.traits.tags,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits.traits.tags,
+		DungeonAbility.Id.RUNE_MINE: rune_mine.traits.tags,
 	}
+
+
+## Die Fähigkeit dieses Start-Zaubers (Grundschaden, Abklingzeit, Tags); `null`, wenn die ID kein
+## Start-Zauber ist (`DungeonAbility.can_be_start_spell`).
+func get_start_spell_def(ability_id: DungeonAbility.Id) -> AbilityDef:
+	var defs: Dictionary[DungeonAbility.Id, AbilityDef] = {
+		DungeonAbility.Id.FIREBALL: fireball,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning,
+		DungeonAbility.Id.PULSE: pulse,
+		DungeonAbility.Id.FROST_LANCE: frost_lance,
+		DungeonAbility.Id.EMBER_BEAM: ember_beam,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits,
+		DungeonAbility.Id.RUNE_MINE: rune_mine,
+	}
+	return defs.get(ability_id)
 
 
 ## Die Option mit dieser ID, oder `null`, wenn es keine gibt.
@@ -83,6 +116,30 @@ func validate() -> Array[String]:
 		problems.append("world_blaze fehlt.")
 	else:
 		_append_prefixed(problems, "world_blaze", world_blaze.validate())
+	if chain_lightning == null:
+		problems.append("chain_lightning fehlt.")
+	else:
+		_append_prefixed(problems, "chain_lightning", chain_lightning.validate())
+	if pulse == null:
+		problems.append("pulse fehlt.")
+	else:
+		_append_prefixed(problems, "pulse", pulse.validate())
+	if frost_lance == null:
+		problems.append("frost_lance fehlt.")
+	else:
+		_append_prefixed(problems, "frost_lance", frost_lance.validate())
+	if ember_beam == null:
+		problems.append("ember_beam fehlt.")
+	else:
+		_append_prefixed(problems, "ember_beam", ember_beam.validate())
+	if ember_spirits == null:
+		problems.append("ember_spirits fehlt.")
+	else:
+		_append_prefixed(problems, "ember_spirits", ember_spirits.validate())
+	if rune_mine == null:
+		problems.append("rune_mine fehlt.")
+	else:
+		_append_prefixed(problems, "rune_mine", rune_mine.validate())
 	problems.append_array(_find_upgrade_problems())
 	return problems
 

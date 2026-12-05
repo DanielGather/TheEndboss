@@ -120,3 +120,17 @@ func test_the_cooldown_shortens_to_ready_at_most() -> void:
 
 	assert_true(cooldown.is_ready())
 	assert_eq(cooldown.get_remaining_ms(), 0.0)
+
+
+# Nachbesserung 2 (PRD Zauber, Auslöser, Runenwörter): Ein Takt des Glutstrahls, der nicht zählt,
+# bekommt den Zuschlag des Schmelzpunkts, legt aber keinen Stapel und löst keine Krit-Glut aus.
+func test_a_minor_tick_neither_stacks_nor_shortens() -> void:
+	var offense := _offense_with(["crit_ember", "melting_point"] as Array[String])
+	offense.amplify_roll("boss", DamageRoll.create(100.0, false))
+
+	var minor := DamageRoll.create(100.0, true).as_minor_tick()
+	assert_almost_eq(offense.amplify_roll("boss", minor), 103.0, 0.0001)
+
+	assert_eq(offense.get_melting_stacks("boss"), 1)
+	assert_eq(offense.consume_cooldown_reduction_ms(), 0.0)
+	assert_eq(minor.with_damage(5.0).is_minor_tick, true)

@@ -27,6 +27,7 @@ extends RefCounted
 ##   7. Kunstwerk-Effekte: nur für Instanzen in einem Raster (SAVE_ARTWORK_EFFECT_UNKNOWN_INSTANCE),
 ##      bekannte Effekt-ID im Pool (SAVE_INVALID_ARTWORK_EFFECT), nur an einem Kunstwerk
 ##      (SAVE_ARTWORK_EFFECT_WITHOUT_ARTWORK)
+##   8. Verbrauchsgüter, Relikte und verderbte Runen (SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE)
 ## Überlappungen und Positionen außerhalb des Rasters lehnt die Prüfung nicht ab: Das repariert
 ## `InventoryGrid.repair_grid_layouts` danach (die Formen können sich zwischen zwei Versionen
 ## ändern).
@@ -42,7 +43,8 @@ static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 		_check_item_qualities,
 		_check_artwork_effects,
 		_check_consumables,
-		_check_relics
+		_check_relics,
+		_check_corrupted_runes
 	]
 	for single_check in checks:
 		var outcome: Outcome = single_check.call(save_data, game_content)
@@ -106,6 +108,97 @@ static func _check_relics(save_data: SaveData, game_content: GameContent) -> Out
 				ErrorCodes.SAVE_UNKNOWN_RELIC, '"%s" ist kein Relikt.' % minted.relic_id
 			)
 	return Outcome.success()
+
+
+## Die verderbten Runen passen zum Besitz (PRD Barriere/Schwarzglut/Verderben 6.6): Jedes Stück in
+## einem Container und jede verderbte Rune in einem Runenplatz hat Daten unter ihrer Instanz-ID, mit
+## derselben Rune und Stufe; kein Stück liegt an zwei Stellen, und seine Nummer liegt unter dem
+## Zähler. Daten ohne Stück lehnt die Prüfung nicht ab: Sie räumt `StaffRuneCleanup` auf. Jeder
+## Bonus steht in `RuneCorruptionConfig.bonuses` und sein Element passt
+## (SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS sonst; eine Kennung umbenennen braucht eine Migration).
+static func _check_corrupted_runes(save_data: SaveData, game_content: GameContent) -> Outcome:
+	var store := save_data.meta_progression.corrupted_runes
+	var corruption := game_content.runes.corruption if game_content.runes != null else null
+	for instance_id in store.runes:
+		var bonus_problem := _find_bonus_problem(store.runes[instance_id], corruption)
+		if not bonus_problem.is_empty():
+			return Outcome.failure(
+				ErrorCodes.SAVE_CORRUPTED_RUNE_UNKNOWN_BONUS,
+				"meta_progression.corrupted_runes: " + bonus_problem
+			)
+	var placed: Dictionary[String, bool] = {}
+	for grid_entry in save_data.get_all_grid_entries():
+		var item := game_content.get_item(grid_entry.item_id) as CorruptedRuneItemDef
+		if item == null:
+			continue
+		var problem := _find_corrupted_problem(
+			store, grid_entry.instance_id, item.support_rune.id, item.level, placed
+		)
+		if not problem.is_empty():
+			return _corrupted_failure(problem)
+	var staff_runes := save_data.meta_progression.staff_runes
+	for staff_id in staff_runes.sets:
+		for slot_index in staff_runes.sets[staff_id].get_occupied_slots():
+			var socketed := staff_runes.sets[staff_id].get_support(slot_index)
+			if not socketed.is_corrupted():
+				continue
+			var problem := _find_corrupted_problem(
+				store, socketed.instance_id, socketed.rune_id, socketed.level, placed
+			)
+			if not problem.is_empty():
+				return _corrupted_failure(problem)
+	return Outcome.success()
+
+
+## Was an dieser Stelle eines Stücks nicht stimmt; leer, wenn alles passt. Merkt die Stelle in
+## `placed`.
+static func _find_corrupted_problem(
+	store: CorruptedRunes,
+	instance_id: String,
+	rune_id: StringName,
+	level: int,
+	placed: Dictionary[String, bool]
+) -> String:
+	var rune := store.get_rune(instance_id)
+	if rune == null:
+		return "%s hat keine Daten." % instance_id
+	if rune.rune_id != rune_id or rune.level != level:
+		return (
+			"%s passt nicht zu seinen Daten (%s, Stufe %d)."
+			% [instance_id, rune.rune_id, rune.level]
+		)
+	if placed.has(instance_id):
+		return "%s liegt an zwei Stellen." % instance_id
+	var number := instance_id.trim_prefix(CorruptedRunes.INSTANCE_ID_PREFIX)
+	if (
+		not instance_id.begins_with(CorruptedRunes.INSTANCE_ID_PREFIX)
+		or not _is_issued_number(number, store.next_rune_number)
+	):
+		return "%s wurde nie vergeben." % instance_id
+	placed[instance_id] = true
+	return ""
+
+
+## Der Bonus eines Stücks steht in der Liste und sein Element passt dazu (`fits_element`); ohne
+## Bonus kein Element. Leer, wenn alles passt.
+static func _find_bonus_problem(rune: CorruptedRune, corruption: RuneCorruptionConfig) -> String:
+	if not rune.has_bonus():
+		if rune.bonus_element == Element.Kind.NONE:
+			return ""
+		return "%s hat ein Element ohne Bonus." % rune.instance_id
+	var bonus := corruption.get_bonus(rune.bonus_id) if corruption != null else null
+	if bonus == null:
+		return '%s hat einen unbekannten Bonus "%s".' % [rune.instance_id, rune.bonus_id]
+	if not bonus.fits_element(rune.bonus_element):
+		return "%s: Das Element passt nicht zum Bonus %s." % [rune.instance_id, rune.bonus_id]
+	return ""
+
+
+static func _corrupted_failure(detail: String) -> Outcome:
+	return Outcome.failure(
+		ErrorCodes.SAVE_CORRUPTED_RUNE_UNKNOWN_INSTANCE,
+		"meta_progression.corrupted_runes: " + detail
+	)
 
 
 static func _relic_failure(code: String, detail: String) -> Outcome:

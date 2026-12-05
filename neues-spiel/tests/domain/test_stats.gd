@@ -23,7 +23,7 @@ func test_there_is_one_definition_per_stat_key_in_declaration_order() -> void:
 	var definitions := Stats.get_definitions()
 	var stat_keys := Stats.StatKey.values()
 
-	assert_eq(stat_keys.size(), 8)
+	assert_eq(stat_keys.size(), 11)
 	assert_eq(definitions.size(), stat_keys.size())
 	for index in stat_keys.size():
 		assert_eq(definitions[index].key, stat_keys[index])
@@ -91,6 +91,40 @@ func test_definitions_match_the_reference_project() -> void:
 		"Verringert die Abklingzeit von Fähigkeiten.",
 		"⧗",
 		Stats.StatFormat.PERCENT
+	)
+
+
+# Neu (PRD Elemente und Zustände 8, Etappe 5): zwei Werte ohne Vorbild in TheIdle, am Ende
+# angehängt, weil frame_types.tres die Werte als Zahl speichert.
+func test_area_of_effect_and_status_power_are_appended_as_percent_values() -> void:
+	assert_eq(Stats.StatKey.AREA_OF_EFFECT, 8)
+	assert_eq(Stats.StatKey.STATUS_POWER, 9)
+	_assert_definition(
+		Stats.StatKey.AREA_OF_EFFECT,
+		"Wirkungsbereich",
+		"Vergrößert den Radius von Flächen, Auren und Explosionen.",
+		"◎",
+		Stats.StatFormat.PERCENT
+	)
+	_assert_definition(
+		Stats.StatKey.STATUS_POWER,
+		"Zustandsstärke",
+		"Verstärkt Brand, Unterkühlung und Schock.",
+		"✺",
+		Stats.StatFormat.PERCENT
+	)
+
+
+# Neu (PRD Barriere, Schwarzglut und Verderben 4.1, Etappe 1): die Barriere als Zahl, am Ende
+# angehängt (frame_types.tres speichert die Werte als Zahl).
+func test_barrier_is_appended_as_a_number() -> void:
+	assert_eq(Stats.StatKey.BARRIER, 10)
+	_assert_definition(
+		Stats.StatKey.BARRIER,
+		"Barriere",
+		"Fängt Schaden vor dem Leben ab und lädt sich nach kurzer Zeit ohne Treffer wieder auf.",
+		"◈",
+		Stats.StatFormat.NUMBER
 	)
 
 

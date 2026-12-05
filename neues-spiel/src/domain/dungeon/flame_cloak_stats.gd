@@ -47,7 +47,9 @@ static func compute(
 	)
 	stats.radius_px = (
 		config.radius_px
-		* (1.0 + (tally.flame_cloak_radius_bonus_percent + tally.area_bonus_percent) / 100.0)
+		* character_stats.get_area_factor(
+			tally.flame_cloak_radius_bonus_percent + tally.area_bonus_percent
+		)
 	)
 	stats.crit_chance = character_stats.crit_chance
 	stats.crit_damage = character_stats.crit_damage

@@ -32,6 +32,8 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 	for button in _buttons(giver):
 		if button.text.begins_with("[Stab]") or button.text.begins_with("[Rune]"):
 			continue
+		if button.text.begins_with("[Auslöser]") or button.text.begins_with("[Runenwort]"):
+			continue
 		(relic_texts if button.text.begins_with("[Relikt]") else texts).append(button.text)
 	assert_eq(
 		relic_texts.size(), GameState.game_content.relics.relics.size() + 1, "alle, dann je Relikt"
@@ -57,6 +59,8 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"+10 Prächtige Essenz",
 				"+10 Überragende Essenz",
 				"+10 Glorreiche Essenz",
+				"+10 Schwarzglut",
+				"+10 Runentafel",
 				"[Groß] Kupferner Keilrahmen ins Lager",
 				"[Groß] Kristall ins Lager",
 				"[Groß] Treppe ins Lager",
@@ -116,8 +120,14 @@ func test_every_staff_and_every_rune_has_a_button() -> void:
 			rune_texts.append(button.text)
 	assert_eq(staff_texts.size(), 8)
 	assert_eq(staff_texts[0], "[Stab] Lehrlingsstab ins Lager")
-	# 1 Fertigkeits-Rune und 7 Unterstützungs-Runen in je 3 Stufen.
-	assert_eq(rune_texts.size(), 1 + 7 * 3)
+	# 4 Fertigkeits-Runen (Feuerball, Kettenblitz, Pulsschlag, Frostlanze) und 24 Unterstützungs-Runen
+	# (mit den zwei Wechsel-Runen und den 15 für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
+	# Seit PRD Zauber, Auslöser, Runenwörter 4.2 und 4.6 (Etappe 2): Glutstrahl, Bündelung, Streulicht.
+	# Seit Etappe 3: Glutgeister, Rudel, Opferglut; seit Etappe 4: Runenmine, Kettenzündung, Sog,
+	# Zeitzünder; seit Etappe 11: Widerhall, Todesfunke, Überladung.
+	assert_eq(rune_texts.size(), 7 + 34 * 3)
+	assert_true(rune_texts.has("[Rune] +3 Frostwechsel (Stufe 1)"))
+	assert_true(rune_texts.has("[Rune] +3 Gabelblitz (Stufe 3)"))
 	assert_true(rune_texts.has("[Rune] +3 Durchbohren (Stufe 2)"))
 
 
@@ -212,7 +222,7 @@ func test_the_frame_button_puts_the_frame_into_the_storage_and_saves() -> void:
 	var giver := _build_giver()
 	start_game_with(new_character_with_inventory({}))
 
-	_buttons(giver)[15].pressed.emit()
+	_buttons(giver)[17].pressed.emit()
 
 	var frame_ids: Array[String] = []
 	for grid_entry in GameState.save_data.storage_grid:
@@ -227,8 +237,8 @@ func test_a_second_click_gets_a_new_instance_id() -> void:
 	var giver := _build_giver()
 	start_game_with(new_character_with_inventory({}))
 
-	_buttons(giver)[15].pressed.emit()
-	_buttons(giver)[15].pressed.emit()
+	_buttons(giver)[17].pressed.emit()
+	_buttons(giver)[17].pressed.emit()
 
 	var frame_ids: Array[String] = []
 	for grid_entry in GameState.save_data.storage_grid:
@@ -319,3 +329,27 @@ func test_the_ring_item_of_the_artwork_buttons_comes_from_the_config() -> void:
 	config.artwork_ring_item_id = " "
 
 	assert_string_contains(" ".join(config.validate()), "artwork_ring_item_id")
+
+
+func _find_button(giver: DebugItemGiver, text: String) -> Button:
+	for button in _buttons(giver):
+		if button.text == text:
+			return button
+	return null
+
+
+# Neu (PRD Zauber, Auslöser, Runenwörter 7, Etappe 15): alle Runenwörter aufdecken und vergessen.
+func test_the_rune_word_buttons_reveal_and_forget_all_words() -> void:
+	start_game_with(SaveData.create_new(game_content))
+	var giver := _build_giver()
+	watch_signals(GameState)
+
+	_find_button(giver, "[Runenwort] Alle aufdecken").pressed.emit()
+
+	assert_eq(GameState.get_known_rune_word_ids().size(), game_content.runes.words.words.size())
+	assert_signal_emitted(GameState, "rune_words_discovered")
+	assert_eq(_message_text(giver), "Alle Runenwörter aufgedeckt.")
+
+	_find_button(giver, "[Runenwort] Alle vergessen").pressed.emit()
+
+	assert_eq(GameState.get_known_rune_word_ids().size(), 0)

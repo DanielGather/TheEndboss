@@ -65,7 +65,10 @@ func on_player_damaged(hp_fraction: float) -> bool:
 func force_crit(roll: DamageRoll, crit_damage: float) -> DamageRoll:
 	if roll.is_crit or _last_spark == null or not _last_spark.is_active():
 		return roll
-	return DamageRoll.create(roll.damage * crit_damage, true)
+	var forced := DamageRoll.create(roll.damage * crit_damage, true)
+	forced.is_minor_tick = roll.is_minor_tick
+	forced.chill_fill = roll.chill_fill
+	return forced
 
 
 ## Das Tempo der Gegner und ihrer Geschosse (1 = normal; im Letzten Funken langsamer).
@@ -85,14 +88,23 @@ func get_heat_fraction() -> float:
 
 ## Ein Treffer der Spielfigur auf dieses Ziel: gibt den Schaden nach Schmelzpunkt zurück (und zählt
 ## den Treffer als Stapel). Mit `is_crit` meldet `consume_cooldown_reduction_ms` danach die
-## Verkürzung.
-func amplify(target_id: String, amount: float, is_crit: bool) -> float:
+## Verkürzung. `counts_as_hit` false (ein Takt des Glutstrahls, der nicht zählt): nur der Schaden,
+## kein Stapel und keine Verkürzung.
+func amplify(target_id: String, amount: float, is_crit: bool, counts_as_hit: bool = true) -> float:
 	var amplified := amount * _melting_point.get_factor(target_id) * _heat.get_damage_factor()
+	if not counts_as_hit:
+		return amplified
 	_melting_point.register_hit(target_id)
 	if is_crit and _crit_ember != null and _crit_ember_wait_ms <= 0.0:
 		_crit_ember_wait_ms = float(_crit_ember.internal_cooldown_ms)
 		_pending_reduction_ms += float(_crit_ember.cooldown_reduction_ms)
 	return amplified
+
+
+## `amplify` mit einem Wurf: Ein Takt, der nicht zählt (`DamageRoll.is_minor_tick`), legt keinen
+## Stapel und keine Verkürzung.
+func amplify_roll(target_id: String, roll: DamageRoll) -> float:
+	return amplify(target_id, roll.damage, roll.is_crit, not roll.is_minor_tick)
 
 
 ## Die Verkürzung der Abklingzeiten, die sich seit dem letzten Abholen ergeben hat (Millisekunden);

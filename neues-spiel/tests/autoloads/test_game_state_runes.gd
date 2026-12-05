@@ -7,7 +7,11 @@ extends GameStateTestCase
 const STAFF: String = "staff-1"
 
 
-func _character(with_skill_rune: bool = true, in_active_grid: bool = true) -> SaveData:
+func _character(
+	with_skill_rune: bool = true,
+	in_active_grid: bool = true,
+	skill_rune_id: StringName = &"fireball"
+) -> SaveData:
 	var staff_entry := GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)
 	var active: Array[GridItemEntry] = []
 	var storage: Array[GridItemEntry] = []
@@ -21,7 +25,7 @@ func _character(with_skill_rune: bool = true, in_active_grid: bool = true) -> Sa
 	var save_data := SaveData.create_new(game_content).with_holdings(holdings)
 	if not with_skill_rune:
 		return save_data
-	var rune_sets: Dictionary[String, StaffRuneSet] = {STAFF: StaffRuneSet.create(&"fireball")}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {STAFF: StaffRuneSet.create(skill_rune_id)}
 	return save_data.with_meta_progression(
 		save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
 	)
@@ -98,4 +102,20 @@ func test_runes_do_nothing_while_the_staff_lies_in_the_storage() -> void:
 	game_state.insert_rune(STAFF, "rune_pierce_2", 0)
 
 	assert_true(game_state.get_boss_ability_effects().is_empty())
+	assert_true(game_state.get_mastery_effects(AbilityHit.SOURCE_FIREBALL).is_empty())
+
+
+# PRD Kettenblitz/Pulsschlag 5.1, Etappe 3: Der Kettenblitz hat keinen Talentbaum, bekommt aber die
+# Runen seines Stabs und die Stabeigenschaft (hier die Salve des Eisenstabs). Eine Projektil-Rune
+# passt nicht zu ihm und wirkt nicht.
+func test_the_chain_lightning_gets_its_staff_without_a_talent_tree() -> void:
+	start_with(_character(true, true, &"chain_lightning"))
+	game_state.insert_rune(STAFF, "rune_pierce_2", 0)
+
+	assert_eq(game_state.get_start_ability_id(), DungeonAbility.Id.CHAIN_LIGHTNING)
+	var tally := AbilityEffectTally.from_effects(
+		game_state.get_mastery_effects(AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	)
+	assert_gt(tally.volley_shots, 1)
+	assert_eq(tally.pierce_hit_limit, 0)
 	assert_true(game_state.get_mastery_effects(AbilityHit.SOURCE_FIREBALL).is_empty())

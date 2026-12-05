@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="RuneCorruptionUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/corruption/rune_corruption_ui_config.gd" id="1_ui"]
+
+[resource]
+script = ExtResource("1_ui")

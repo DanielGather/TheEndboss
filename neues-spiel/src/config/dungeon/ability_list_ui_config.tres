@@ -11,6 +11,48 @@ description = "Meteore fallen wie beim Meteorschauer auf Stufe 5; jeder Einschla
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Meteorschauer und Feuerwelle · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(0.878, 0.267, 0.165, 1)
 
+[sub_resource type="Resource" id="Resource_chain_lightning"]
+script = ExtResource("2_display")
+display_name = "Kettenblitz"
+description = "Trifft automatisch den nächsten Gegner in Reichweite und springt von ihm zu weiteren Gegnern in der Nähe; jeder Sprung macht etwas weniger Schaden."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Runen im Stab: Schwere Glut, Schnellfeuer, Wechsel-Runen"
+color = Color(1, 0.84, 0.28, 1)
+
+[sub_resource type="Resource" id="Resource_pulse"]
+script = ExtResource("2_display")
+display_name = "Pulsschlag"
+description = "Pulst automatisch Glut um dich, sobald ein Gegner nah genug ist. In der Mitte voller Schaden, am Rand die Hälfte."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+color = Color(1, 0.45, 0.4, 1)
+
+[sub_resource type="Resource" id="Resource_frost_lance"]
+script = ExtResource("2_display")
+display_name = "Frostlanze"
+description = "Wirft automatisch eine langsame, schwere Eislanze auf den nächsten Gegner in Reichweite. Sie durchschlägt Gegner, füllt doppelt so viel Kälte und zersplittert eingefrorene Gegner."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Runen im Stab: alle Projektil-Runen, Schwere Glut, Schnellfeuer"
+color = Color(0.86, 0.95, 1, 1)
+
+[sub_resource type="Resource" id="Resource_ember_beam"]
+script = ExtResource("2_display")
+display_name = "Glutstrahl"
+description = "Ein Dauerstrahl haftet am nächsten Gegner in Reichweite und trifft ihn im schnellen Takt. Je länger er auf demselben Gegner liegt, desto heißer wird er. Solange er brennt, läufst du langsamer."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (verkürzt den Takt) · Runen im Stab: Bündelung, Streulicht, Schwere Glut, Schnellfeuer"
+color = Color(1, 0.88, 0.6, 1)
+
+[sub_resource type="Resource" id="Resource_ember_spirits"]
+script = ExtResource("2_display")
+display_name = "Glutgeister"
+description = "Geister aus Glut schweben um dich und stürzen sich im gemeinsamen Takt einzeln auf die nächsten Gegner im Umkreis. Du selbst zauberst nicht. Ein Geist erlischt nach einer Weile und bildet sich neu."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (schnellerer Angriffstakt) · Runen im Stab: Rudel, Opferglut, Schwere Glut, Schnellfeuer"
+color = Color(1, 0.6, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_rune_mine"]
+script = ExtResource("2_display")
+display_name = "Runenmine"
+description = "Du legst im Takt eine Mine an deine Position. Sie wird kurz darauf scharf und explodiert, sobald ein Gegner sie berührt, mit Schaden an jedem Gegner im Umkreis. Liegen zu viele, zündet die älteste."
+upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (schnelleres Legen) · Runen im Stab: Kettenzündung, Linse, Ausdehnung, Verweilen, Strudel, Pulsieren"
+color = Color(0.95, 0.45, 0.25, 1)
+
 [sub_resource type="Resource" id="Resource_fireball"]
 script = ExtResource("2_display")
 display_name = "Feuerball"
@@ -105,16 +147,16 @@ color = Color(0.3, 0.8, 0.75, 1)
 [sub_resource type="Resource" id="Term_8"]
 script = ExtResource("3_term")
 term = "Projektile"
-explanation = "Wie viele Feuerbälle pro Schuss abgefeuert werden."
-affected_abilities = "Feuerball"
+explanation = "Wie viele Geschosse pro Schuss abgefeuert werden."
+affected_abilities = "Feuerball, Frostlanze"
 boosted_by = "Mehrfachschuss, Feuerring."
 color = Color(0.45, 0.85, 0.45, 1)
 
 [sub_resource type="Resource" id="Term_9"]
 script = ExtResource("3_term")
 term = "Durchschlag"
-explanation = "Wie viele weitere Gegner ein Feuerball durchschlägt, bevor er vergeht."
-affected_abilities = "Feuerball"
+explanation = "Wie viele weitere Gegner ein Geschoss durchschlägt, bevor es vergeht."
+affected_abilities = "Feuerball, Frostlanze (durchschlägt schon von sich aus)"
 boosted_by = "Durchschlag."
 color = Color(0.95, 0.5, 0.75, 1)
 
@@ -150,12 +192,284 @@ affected_abilities = "Archivar, Phase 1 und 2"
 boosted_by = "Nichts: Erreichst du sie, endet die Phase früher."
 color = Color(0.6, 0.75, 0.95, 1)
 
+[sub_resource type="Resource" id="Term_element"]
+script = ExtResource("3_term")
+term = "Element"
+explanation = "Die Art eines Treffers: Feuer, Frost oder Blitz. Sie bestimmt, welchen Zustand er auflegt und ob eine Schwäche oder Resistenz greift."
+affected_abilities = "Kettenblitz: Blitz; Frostlanze: Frost; Feuerball, Pulsschlag, Glutstrahl, Glutgeister, Runenmine und alle anderen Fähigkeiten: Feuer; Aufprall-Treffer haben kein Element"
+boosted_by = "Wechsel-Runen im Stab machen deinen Zauber zu Frost oder Blitz."
+color = Color(0.85, 0.87, 0.92, 1)
+
+[sub_resource type="Resource" id="Term_start_spell"]
+script = ExtResource("3_term")
+term = "Start-Zauber"
+explanation = "Der Zauber, mit dem jeder Lauf und jeder Boss-Kampf beginnt. Ihn bestimmt die Fertigkeits-Rune im Stab des aktiven Rasters."
+affected_abilities = "Jeder Zauber einer Fertigkeits-Rune; welche es gibt und woher sie kommen, steht auf der Seite „Stäbe und Runen“."
+boosted_by = "Unterstützungs-Runen im selben Stab, Angriffsschaden, Krit und Abklingzeit-Verringerung."
+color = Color(0.91, 0.63, 0.23, 1)
+
+[sub_resource type="Resource" id="Term_chain"]
+script = ExtResource("3_term")
+term = "Kette"
+explanation = "Ein Zauber mit dem Tag Kette trifft ein Ziel und springt von dort zu weiteren Gegnern in der Nähe, ohne zu fliegen."
+affected_abilities = "Kettenblitz"
+boosted_by = "Die Runen Verzweigung (mehr Sprünge), Gabelblitz (mehr erste Ziele) und Überspannung (stärkere Sprünge)."
+color = Color(1, 0.84, 0.28, 1)
+
+[sub_resource type="Resource" id="Term_jump"]
+script = ExtResource("3_term")
+term = "Sprung"
+explanation = "Ein Treffer der Kette nach dem ersten. Jeder Sprung sucht den nächsten noch nicht getroffenen Gegner im Umkreis und macht einen Anteil des vorigen Treffers. Im Boss-Kampf schlägt ein Sprung ohne neues Ziel noch einmal im selben Ziel ein."
+affected_abilities = "Kettenblitz"
+boosted_by = "Verzweigung (mehr Sprünge), Überspannung (Sprünge werden stärker statt schwächer)."
+color = Color(0.98, 0.9, 0.55, 1)
+
+[sub_resource type="Resource" id="Term_trade_rune"]
+script = ExtResource("3_term")
+term = "Tausch-Rune"
+explanation = "Eine Unterstützungs-Rune, die deinen Schaden an einen anderen Wert bindet (Leben, Tempo, Regeneration, Krit) und dafür einen Preis hat. Passt zu jedem Zauber; Lebensquell nur zu Flächen."
+affected_abilities = "Blutmagie, Sturmschritt, Kalte Präzision, Alles auf Krit, Lebensquell"
+boosted_by = "Der Wert, an den sie bindet: maximales Leben, Bewegungstempo, Regeneration oder Krit-Schaden."
+color = Color(0.86, 0.3, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_weakness"]
+script = ExtResource("3_term")
+term = "Schwäche"
+explanation = "Der Gegner nimmt von diesem Element mehr Schaden. Die Schadenszahl zeigt ▲ davor."
+affected_abilities = "Treffer des Elements, auf das der Gegner schwach ist"
+boosted_by = "Nichts: Schwächen bleiben auf jeder Stufe und bei Elite gleich. Nutze sie mit dem passenden Element."
+color = Color(0.45, 0.85, 0.5, 1)
+
+[sub_resource type="Resource" id="Term_resistance"]
+script = ExtResource("3_term")
+term = "Resistenz"
+explanation = "Der Gegner nimmt von diesem Element weniger Schaden. Die Schadenszahl zeigt ▼ davor, in gedämpfter Farbe."
+affected_abilities = "Treffer des Elements, gegen das der Gegner resistent ist"
+boosted_by = "Höhere Dungeon-Stufen und Elite-Gegner, bis zu einer Obergrenze. Ein anderes Element umgeht sie."
+color = Color(0.643, 0.663, 0.702, 1)
+
+[sub_resource type="Resource" id="Term_burn"]
+script = ExtResource("3_term")
+term = "Brand"
+explanation = "Der Zustand des Feuers: Der Gegner nimmt eine Zeit lang jede Sekunde einen Teil des Treffers als Schaden."
+affected_abilities = "Alle Feuer-Treffer, auch gegen Bosse"
+boosted_by = "Zustandsstärke; die Feuerball-Talente „Brand“ und „Lauffeuer“ für den Brand deiner Feuerbälle."
+color = Color(1, 0.478, 0.184, 1)
+
+[sub_resource type="Resource" id="Term_chill"]
+script = ExtResource("3_term")
+term = "Unterkühlung"
+explanation = "Der Zustand des Frosts: Frost-Treffer füllen die Kälte des Gegners, je kälter, desto langsamer ist er."
+affected_abilities = "Frost-Treffer im Dungeon (nicht gegen Bosse)"
+boosted_by = "Zustandsstärke (füllt die Kälte schneller), Wechsel-Runen ab Stufe 2, die Frostlanze (doppelte Kälte)."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_freeze"]
+script = ExtResource("3_term")
+term = "Einfrieren"
+explanation = "Bei voller Kälte steht der Gegner kurz still und greift nicht an. Danach nimmt er eine Weile keine Kälte an."
+affected_abilities = "Frost-Treffer im Dungeon; Elite sind kürzer eingefroren, Bosse gar nicht"
+boosted_by = "Zustandsstärke (die Kälte ist schneller voll), die Frostlanze (doppelte Kälte)."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_frost_bar"]
+script = ExtResource("3_term")
+term = "Frostleiste"
+explanation = "Die Leiste unter dem Leben eines Bosses: Frost-Treffer füllen sie, statt ihn langsamer zu machen. Ist sie voll, wird er spröde."
+affected_abilities = "Frost-Treffer im Boss-Kampf"
+boosted_by = "Zustandsstärke (füllt sie schneller), Wechsel-Runen ab Stufe 2, die Frostlanze (füllt sie doppelt so schnell)."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_brittle"]
+script = ExtResource("3_term")
+term = "Spröde"
+explanation = "Ein Boss mit voller Frostleiste nimmt eine Zeit lang mehr Schaden aus allen Quellen. Danach bleibt die Leiste kurz gesperrt."
+affected_abilities = "Alle Treffer auf den spröden Boss"
+boosted_by = "Mehr Frostschaden füllt die Leiste schneller; der Zuschlag selbst ist fest."
+color = Color(0.624, 0.953, 0.918, 1)
+
+[sub_resource type="Resource" id="Term_shock"]
+script = ExtResource("3_term")
+term = "Schock"
+explanation = "Der Zustand des Blitzes: Kritische Treffer jedes Elements auf einen geschockten Gegner machen mehr Schaden."
+affected_abilities = "Krits auf geschockte Gegner und Bosse"
+boosted_by = "Zustandsstärke (größerer Zuschlag), Wechsel-Runen ab Stufe 2, Krit-Chance."
+color = Color(0.957, 0.878, 0.302, 1)
+
+[sub_resource type="Resource" id="Term_area"]
+script = ExtResource("3_term")
+term = "Wirkungsbereich"
+explanation = "Charakterwert: vergrößert den Radius von Flächen, Auren und Explosionen."
+affected_abilities = "Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm, Glutbeben, Weltenbrand, Explosion des Glutbersten"
+boosted_by = "Rahmen-Typ „Weite“ beim Juwelier."
+color = Color(1, 0.824, 0.247, 1)
+
+[sub_resource type="Resource" id="Term_status_power"]
+script = ExtResource("3_term")
+term = "Zustandsstärke"
+explanation = "Charakterwert: verstärkt Brand, Kälte, Frostleiste und den Schock-Zuschlag, im Moment des Auflegens."
+affected_abilities = "Brand, Unterkühlung, Einfrieren, Frostleiste und Schock"
+boosted_by = "Rahmen-Typ „Nachwirkung“ beim Juwelier, Wechsel-Runen ab Stufe 2."
+color = Color(0.957, 0.925, 0.863, 1)
+
 [sub_resource type="Resource" id="Resource_world_blaze"]
 script = ExtResource("2_display")
 display_name = "Weltenbrand"
 description = "Der Feuersturm um die Figur, und in seinem Sturmgebiet schlagen immer wieder Meteore ein, stärker und öfter als beim Meteorschauer."
 upgrade_hint = "Schaden: Glühende Macht, dazu die Stufen von Feuerwelle, Flammenmantel und Meteorschauer · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(1, 0.914, 0.659, 1)
+
+[sub_resource type="Resource" id="Term_barrier"]
+script = ExtResource("3_term")
+term = "Barriere"
+explanation = "Eine zweite Schicht vor dem Leben: Schaden trifft zuerst sie. Nach kurzer Zeit ohne Treffer lädt sie sich von selbst wieder auf; Heilung füllt sie nicht."
+affected_abilities = "Alles, was die Figur trifft, im Dungeon und im Boss-Kampf (außer tödlichen Boss-Mechaniken)"
+boosted_by = "Rahmen-Typ „Schutz“ beim Juwelier, Zusatzbonus Schildfunke (gibt sie zurück), im Passivbaum Schutzwall, Schutzschicht und Geisterhaut, in der Berufung Blutschild und Überfluss."
+color = Color(0, 0.94, 1, 1)
+
+[sub_resource type="Resource" id="Term_black_ember"]
+script = ExtResource("3_term")
+term = "Schwarzglut"
+explanation = "Seltene Glut im Lager. Mit ihr verdirbst du beim Juwelier eine Unterstützungs-Rune."
+affected_abilities = "Verderben beim Juwelier"
+boosted_by = "Boss-Siege ab Stufe 3, Elite und Schatz-Goblin im Dungeon, Zerlegen einer Rune ab Stufe 3."
+color = Color(0.95, 0.32, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_corrupted"]
+script = ExtResource("3_term")
+term = "Verderbt"
+explanation = "Eine Rune nach dem Verderben: ein Einzelstück mit glimmendem Rahmen, das sich nicht stapeln, verschmelzen oder ein zweites Mal verderben lässt. Oft trägt sie einen Zusatzbonus."
+affected_abilities = "Die Fertigkeit im selben Stab, im Dungeon und im Boss-Kampf"
+boosted_by = "Verderben beim Juwelier („Schwarzglut…“)."
+color = Color(0.95, 0.32, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_overload"]
+script = ExtResource("3_term")
+term = "Überladen"
+explanation = "Ein Ausgang des Verderbens: Die Rune steigt um eine Stufe, auch von Stufe 3 auf 4. Nur so gibt es Runen der Stufe 4."
+affected_abilities = "Die überladene Rune selbst"
+boosted_by = "Glück beim Verderben."
+color = Color(0.95, 0.32, 0.36, 1)
+
+[sub_resource type="Resource" id="Term_effective_level"]
+script = ExtResource("3_term")
+term = "Wirkende Stufe"
+explanation = "Die Stufe, auf der eine Rune im Stab wirkt: ihre eigene plus Zuschläge (Lehrmeister, Aderlass, Einzelgängerin, Leitrune), höchstens Stufe 6."
+affected_abilities = "Unterstützungs-Runen im Stab"
+boosted_by = "Stab mit Lehrmeister, Zusatzboni verderbter Runen, Reihenfolge der Plätze."
+color = Color(0.91, 0.63, 0.23, 1)
+
+[sub_resource type="Resource" id="Term_guide_rune"]
+script = ExtResource("3_term")
+term = "Leitrune"
+explanation = "Ein zweischneidiger Zusatzbonus: Die Rune wirkt selbst nicht, hebt aber die Rune im Platz rechts daneben um eine Stufe."
+affected_abilities = "Die Rune rechts neben ihr im Stab"
+boosted_by = "Verderben beim Juwelier; im letzten Platz tut sie nichts."
+color = Color(0.91, 0.63, 0.23, 1)
+
+[sub_resource type="Resource" id="Term_vocation"]
+script = ExtResource("3_term")
+term = "Berufung"
+explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür gibt jede Boss-Stufe, die du zum ersten Mal schaffst (höchstens 6)."
+affected_abilities = "Je nach Berufung Feuer und Brand, Blitz, Krit und Tempo, Leben und Barriere, Frost und Kälte, Stab und Runen oder Begleiter; im Dungeon und im Boss-Kampf"
+boosted_by = "Boss-Stufen zum ersten Mal schaffen (Figur → Berufung). Ein Wechsel kostet Schwarzglut."
+color = Color(0.86, 0.42, 0.78, 1)
+
+[sub_resource type="Resource" id="Term_core_rule"]
+script = ExtResource("3_term")
+term = "Kernregel"
+explanation = "Der letzte Knoten eines Asts einer Berufung. Er ändert, wie du spielst. Jede Berufung hat zwei, vergeben lässt sich nur eine."
+affected_abilities = "Je nach Kernregel Brand, Blitz, Krit, Leben, Barriere, Kälte, Runen oder Begleiter; im Dungeon und im Boss-Kampf"
+boosted_by = "Den Ast bis zum Ende vergeben; die andere Kernregel ist dann gesperrt."
+color = Color(0.86, 0.42, 0.78, 1)
+
+[sub_resource type="Resource" id="Term_specialization"]
+script = ExtResource("3_term")
+term = "Meisterschaft"
+explanation = "Eine von drei Wahlen in einem der acht Themen des Passivbaums. Kostet keinen Punkt und lässt sich jederzeit ändern; ohne großen Knoten des Themas ruht sie."
+affected_abilities = "Je nach Meisterschaft Schaden, Krit, Leben, Heilung, Tempo, Geschosse, Flächen oder Zustände"
+boosted_by = "Einen großen Knoten des Themas im Passivbaum vergeben, dann in der Leiste rechts wählen."
+color = Color(0.98, 0.8, 0.35, 1)
+
+[sub_resource type="Resource" id="Term_zone_threshold"]
+script = ExtResource("3_term")
+term = "Sektor-Schwelle"
+explanation = "Ein Bonus eines Sektors des Passivbaums ab 10, 20 und 30 vergebenen Punkten darin: Zerstörung mehr Schaden, Beständigkeit mehr Leben, Gewandtheit mehr Abklingzeitverringerung. Knoten einer Mischzone zählen für beide Seiten halb."
+affected_abilities = "Alle Fähigkeiten und die Figur, im Dungeon und im Boss-Kampf"
+boosted_by = "Mehr Punkte in einem Sektor vergeben; es gilt die höchste erreichte Schwelle."
+color = Color(0.98, 0.8, 0.35, 1)
+
+[sub_resource type="Resource" id="Term_channel"]
+script = ExtResource("3_term")
+term = "Kanal"
+explanation = "Ein Zauber mit dem Tag Kanal wirkt ohne Pause, solange er ein Ziel hat (im Boss-Kampf: solange du angreifst), und trifft im Takt statt mit einzelnen Würfen. Als Wurf zählt jede volle Sekunde. Solange er brennt, läufst du langsamer."
+affected_abilities = "Glutstrahl"
+boosted_by = "Abklingzeitverringerung verkürzt den Takt. Die Runen Bündelung (schnelleres Aufheizen, kürzere Reichweite) und Streulicht (Nebenstrahlen an Gegnern nahe dem Ziel)."
+color = Color(1, 0.88, 0.6, 1)
+
+[sub_resource type="Resource" id="Term_heat_up"]
+script = ExtResource("3_term")
+term = "Aufheizen"
+explanation = "Je länger der Strahl auf demselben Ziel liegt, desto mehr Schaden macht er, in Stufen bis zu einer Obergrenze. Ein neues Ziel oder Loslassen beginnt wieder bei null. Die Zahlen stehen beim Zauber auf der Seite „Stäbe und Runen“."
+affected_abilities = "Glutstrahl (nicht seine Nebenstrahlen)"
+boosted_by = "Die Rune Bündelung: Der Strahl heizt schneller auf."
+color = Color(1, 0.74, 0.42, 1)
+
+[sub_resource type="Resource" id="Term_companion"]
+script = ExtResource("3_term")
+term = "Begleiter"
+explanation = "Ein Zauber mit dem Tag Begleiter ruft Helfer, die von selbst angreifen; du selbst zauberst dann nicht. Begleiter können nicht getroffen werden: Sie erlöschen nach ihrer Lebensdauer und bilden sich neu. Als Treffer eines Begleiters zählt im Dungeon alles, was von ihnen kommt (auch ihre Explosionen), im Boss-Kampf jeder Treffer des Begleiter-Zaubers; Karten und Kunstwerke zählen nie dazu."
+affected_abilities = "Glutgeister"
+boosted_by = "Die Runen Rudel (mehr Geister) und Opferglut (Explosion beim Erlöschen), eine der Berufungen, im Passivbaum der Cluster Gefolge und der Schlüsselknoten Herdenführer."
+color = Color(1, 0.6, 0.3, 1)
+
+[sub_resource type="Resource" id="Term_trap"]
+script = ExtResource("3_term")
+term = "Falle"
+explanation = "Ein Zauber mit dem Tag Falle legt Ladungen, die kurz danach scharf werden und explodieren, sobald ein Gegner sie berührt; im Boss-Kampf zünden sie nach einer Weile auch von selbst. Liegen zu viele, zündet die älteste."
+affected_abilities = "Runenmine"
+boosted_by = "Die Rune Kettenzündung (eine Explosion zündet Minen in der Nähe mit, stärker), Flächen-Runen für die Explosion."
+color = Color(0.85, 0.3, 0.15, 1)
+
+[sub_resource type="Resource" id="Term_bound_slot"]
+script = ExtResource("3_term")
+term = "Bindungsplatz"
+explanation = "Ein zweiter Platz für eine Fertigkeits-Rune, den nur die Boss-Stäbe haben. Der Zauber darin, der gebundene Zauber, wirkt nie von selbst, nur wenn die Rune im Auslöser-Platz ihn zündet; dann einmal, mit einem Teil seines Schadens. Die Seite „Zweitzauber und Auslöser“ erklärt alles."
+affected_abilities = "Jeder Zauber als gebundener Zauber"
+boosted_by = "Schlüsselknoten und Berufung, wo sie zu seinen Tags passen, im Dungeon auch die Talente seines Zaubers. Die Unterstützungs-Runen des Stabs und die Karten des Laufs gelten nicht für ihn."
+color = Color(0.56, 0.9, 0.84, 1)
+
+[sub_resource type="Resource" id="Term_trigger"]
+script = ExtResource("3_term")
+term = "Auslöser"
+explanation = "Wann der gebundene Zauber wirkt: bei einem Krit, einem Kill, einem Blink, jedem n-ten Wurf oder wenn du Schaden nimmst, je nach Auslöser-Rune. Nur der Hauptzauber löst aus. Ein Lichtfaden läuft dann vom Auslöser zur Stabspitze."
+affected_abilities = "Der gebundene Zauber eines Boss-Stabs"
+boosted_by = "Höhere Stufen der Auslöser-Rune (Verschmelzen): kürzere Sperrzeit, beim Takt öfter, beim Blink mehr Würfe."
+color = Color(0.72, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="Term_lockout"]
+script = ExtResource("3_term")
+term = "Sperrzeit"
+explanation = "So lange löst eine Auslöser-Rune nach dem Zünden nicht erneut aus, auch wenn viele Geschosse zugleich kritisch treffen. Sie läuft wie eine Abklingzeit auf dem Platz des gebundenen Zaubers in der Fähigkeitsleiste ab."
+affected_abilities = "Krit-Auslöser, Todes-Auslöser, Schmerz-Auslöser"
+boosted_by = "Höhere Stufen der Auslöser-Rune. Abklingzeitverringerung wirkt nicht auf sie."
+color = Color(0.82, 0.82, 0.9, 1)
+
+[sub_resource type="Resource" id="Term_rune_word"]
+script = ExtResource("3_term")
+term = "Runenwort"
+explanation = "Bestimmte Unterstützungs-Runen in benachbarten Plätzen, in genau ihrer Reihenfolge von links nach rechts, bilden ein Wort mit einer Zusatzregel. Im Runen-Fenster verbindet sie eine leuchtende Linie. Die Seite „Runenwörter“ erklärt alles; unbekannte Wörter stehen dort ohne Namen."
+affected_abilities = "Der Hauptzauber des Stabs, im Dungeon und im Boss-Kampf"
+boosted_by = "Höhere Stufen seiner Runen (die niedrigste zählt, höchstens 3) und der Knoten Wortgewalt (+1, Berufung Runenmeister)."
+color = Color(0.7, 0.76, 1, 1)
+
+[sub_resource type="Resource" id="Term_rune_tablet"]
+script = ExtResource("3_term")
+term = "Runentafel"
+explanation = "Verrät beim Lesen im Runen-Fenster ein zufälliges Runenwort, das du noch nicht kennst, mit seiner Runenfolge. Sie wird dabei verbraucht."
+affected_abilities = "Die Runenwörter"
+boosted_by = "Gold-Truhen (manchmal, solange ein Wort unbekannt ist) und der erste Sieg über den Archivar."
+color = Color(0.86, 0.68, 0.38, 1)
 
 [resource]
 script = ExtResource("1_config")
@@ -166,4 +480,10 @@ meteor_shower = SubResource("Resource_meteor_shower")
 firestorm = SubResource("Resource_firestorm")
 ember_quake = SubResource("Resource_ember_quake")
 world_blaze = SubResource("Resource_world_blaze")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor")])
+chain_lightning = SubResource("Resource_chain_lightning")
+pulse = SubResource("Resource_pulse")
+frost_lance = SubResource("Resource_frost_lance")
+ember_beam = SubResource("Resource_ember_beam")
+ember_spirits = SubResource("Resource_ember_spirits")
+rune_mine = SubResource("Resource_rune_mine")
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold"), SubResource("Term_channel"), SubResource("Term_heat_up"), SubResource("Term_companion"), SubResource("Term_trap"), SubResource("Term_bound_slot"), SubResource("Term_trigger"), SubResource("Term_lockout"), SubResource("Term_rune_word"), SubResource("Term_rune_tablet")])

@@ -25,3 +25,8 @@ func describe_strength(_texts: UpgradeStrengthTexts) -> String:
 
 func validate() -> Array[String]:
 	return focus.validate()
+
+
+## Wirkt nur mit Geschossen (Anzeige `SpellFit`).
+func get_needed_tags() -> int:
+	return AbilityTag.Tag.PROJECTILE

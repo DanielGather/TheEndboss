@@ -24,3 +24,8 @@ func validate() -> Array[String]:
 
 func get_kind() -> UpgradeKind.Kind:
 	return UpgradeKind.Kind.STAT_BOOST
+
+
+## Wirkt nur mit Geschossen (Anzeige `SpellFit`).
+func get_needed_tags() -> int:
+	return AbilityTag.Tag.PROJECTILE

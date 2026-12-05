@@ -46,6 +46,8 @@ var vulnerability_percent: float = 0.0
 var ring_damage: float = 0.0
 ## Radius der Welle je Einschlag (Glutbeben); 0 = keine.
 var ring_radius_px: float = 0.0
+## Sprünge zu weiteren Gegnern je Wurf (Kettenblitz); 0 = keine.
+var jump_count: int = 0
 
 
 static func from_fireball(
@@ -63,6 +65,79 @@ static func from_fireball(
 	info.pierce_hit_limit = stats.pierce_hit_limit
 	info.explosion_radius_px = stats.explosion_radius_px
 	info.explosion_damage_multiplier = stats.explosion_damage_multiplier
+	return info
+
+
+## Die Frostlanze als Start-Zauber: wie der Feuerball ein Geschoss (Reichweite, Geschosse,
+## Durchschlag, Explosion), mit eigener Fähigkeit.
+static func from_frost_lance(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := from_fireball(stats, cooldown_state)
+	info.ability_id = DungeonAbility.Id.FROST_LANCE
+	return info
+
+
+## Der Kettenblitz als Start-Zauber: Schaden des ersten Treffers, Reichweite, Sprünge.
+static func from_chain_lightning(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, jumps: int
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.CHAIN_LIGHTNING, stats, cooldown_state)
+	info.range_px = stats.range_px
+	info.jump_count = jumps
+	return info
+
+
+## Der Glutstrahl als Start-Zauber: Schaden eines Takts (ohne Aufheizen), der Takt und die
+## Reichweite mit den Kanal-Runen.
+static func from_ember_beam(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, beam_range: float
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.EMBER_BEAM, stats, cooldown_state)
+	info.range_px = beam_range
+	return info
+
+
+## Die Glutgeister als Start-Zauber: Schaden eines Stoßes, der Angriffstakt, der Umkreis der
+## Zielsuche und die Zahl der Geister (als Schüsse je Einsatz).
+static func from_ember_spirits(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, spirit_count: int
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.EMBER_SPIRITS, stats, cooldown_state)
+	info.range_px = stats.range_px
+	info.projectile_count = spirit_count
+	return info
+
+
+## Die Runenmine als Start-Zauber: Schaden einer Explosion, der Takt des Legens und der Umkreis der
+## Explosion mit Wirkungsbereich und Flächen-Runen.
+static func from_rune_mine(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, explosion_radius: float
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.RUNE_MINE, stats, cooldown_state)
+	info.radius_px = explosion_radius
+	return info
+
+
+## Der Pulsschlag als Start-Zauber: Schaden in der Mitte und der Radius mit Wirkungsbereich.
+static func from_pulse(
+	stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown, pulse_radius: float
+) -> AbilityInfo:
+	var info := _from_spell(DungeonAbility.Id.PULSE, stats, cooldown_state)
+	info.radius_px = pulse_radius
+	return info
+
+
+static func _from_spell(
+	ability: DungeonAbility.Id, stats: EffectiveAbilityStats, cooldown_state: AbilityCooldown
+) -> AbilityInfo:
+	var info := AbilityInfo.new()
+	info.ability_id = ability
+	info.damage = stats.damage_per_hit
+	info.cooldown_ms = stats.cooldown_ms
+	info.cooldown = cooldown_state
+	info.crit_chance = stats.crit_chance
+	info.crit_damage = stats.crit_damage
 	return info
 
 

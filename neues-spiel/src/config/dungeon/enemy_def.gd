@@ -57,6 +57,11 @@ const ALL_ARCHETYPES: int = 7
 ## Items, die der Gegner beim Tod fallen lassen kann. Leere Liste = er lässt nichts fallen.
 @export var drops: Array[ItemDropDef] = []
 
+@export_group("Elemente")
+## Schwächen und Resistenzen gegen Feuer, Frost und Blitz (PRD Elemente und Zustände 5.1). Leer =
+## alles 0. Am gespawnten Gegner stehen hier die Werte nach Stufe und Elite (`RunEnemyScaling`).
+@export var resistances: ElementResistances
+
 @export_group("Skalierung")
 ## Überschreibt die globale Skalierung (`DungeonContent.scaling`) nur für diesen Gegnertyp (Ebene 2
 ## der Override-Hierarchie, PRD_Dungeon_Skalierung 4). Leer = die globale gilt. Beispiel: Der
@@ -126,6 +131,10 @@ func validate() -> Array[String]:
 			continue
 		for drop_problem in drop.validate():
 			problems.append("drops[%d]: %s" % [drop_index, drop_problem])
+
+	if resistances != null:
+		for resistance_problem in resistances.validate():
+			problems.append("resistances: %s" % resistance_problem)
 
 	if scaling != null:
 		for scaling_problem in scaling.find_problems():

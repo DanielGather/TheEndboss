@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="RuneCorruptionConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/corruption/rune_corruption_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/corruption_bonus_def.gd" id="2_bonus"]
+[ext_resource type="Resource" path="res://src/config/runes/corruption/corruption_info_config.tres" id="3_info"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/unleashed_bonus_def.gd" id="10_unleashed"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/element_imprint_bonus_def.gd" id="11_element_imprint"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/afterburner_bonus_def.gd" id="12_afterburner"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/coup_de_grace_bonus_def.gd" id="13_coup_de_grace"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/first_strike_bonus_def.gd" id="14_first_strike"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/big_game_hunter_bonus_def.gd" id="15_big_game_hunter"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/shield_spark_bonus_def.gd" id="16_shield_spark"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/blood_spring_bonus_def.gd" id="17_blood_spring"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/gold_vein_bonus_def.gd" id="18_gold_vein"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/bloodletting_bonus_def.gd" id="19_bloodletting"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/unstable_bonus_def.gd" id="20_unstable"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/glass_core_bonus_def.gd" id="21_glass_core"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/loner_bonus_def.gd" id="22_loner"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/guide_rune_bonus_def.gd" id="23_guide_rune"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/voracious_bonus_def.gd" id="24_voracious"]
+[ext_resource type="Script" path="res://src/config/runes/corruption/gold_orb_loot_config.gd" id="30_gold_orb"]
+[ext_resource type="Script" path="res://src/config/dungeon/loot_motion_config.gd" id="31_motion"]
+[ext_resource type="Texture2D" uid="uid://cmso8gqdjcp2b" path="res://assets/items/gold_coin.png" id="32_gold_coin"]
+
+[sub_resource type="Resource" id="bonus_unleashed"]
+script = ExtResource("10_unleashed")
+id = &"unleashed"
+display_name = "Entfesselt"
+description = "Die Rune hat keinen Preis mehr (Schaden, Abklingzeit, Radius, Tempo)."
+accent_color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="Resource" id="bonus_element_imprint"]
+script = ExtResource("11_element_imprint")
+id = &"element_imprint"
+display_name = "Elementgeprägt"
+description = "{percent} % des Treffers kommen zusätzlich als Schaden eines zweiten Elements, das beim Verderben gewürfelt wird, und legen dessen Zustand auf."
+accent_color = Color(0.2, 0.9, 0.85, 1)
+rolled_elements = Array[int]([1, 2, 3])
+
+[sub_resource type="Resource" id="bonus_afterburner"]
+script = ExtResource("12_afterburner")
+id = &"afterburner"
+display_name = "Nachbrenner"
+description = "Zustände dieses Zaubers halten {percent} % länger."
+accent_color = Color(1, 0.72, 0.45, 1)
+
+[sub_resource type="Resource" id="bonus_coup_de_grace"]
+script = ExtResource("13_coup_de_grace")
+id = &"coup_de_grace"
+display_name = "Gnadenstoß"
+description = "Gegner unter {threshold} % Leben sterben beim Treffer sofort. Gegen Bosse stattdessen +{boss_percent} % Schaden, solange sie unter {threshold} % sind."
+accent_color = Color(1, 0.25, 0.25, 1)
+
+[sub_resource type="Resource" id="bonus_first_strike"]
+script = ExtResource("14_first_strike")
+id = &"first_strike"
+display_name = "Erstschlag"
+description = "+{percent} % Schaden gegen Gegner mit vollem Leben."
+accent_color = Color(1, 0.97, 0.75, 1)
+
+[sub_resource type="Resource" id="bonus_big_game_hunter"]
+script = ExtResource("15_big_game_hunter")
+id = &"big_game_hunter"
+display_name = "Großwildjäger"
+description = "+{strong_percent} % Schaden gegen Elite und Bosse, −{normal_percent} % gegen normale Gegner."
+accent_color = Color(0.75, 0.6, 0.3, 1)
+
+[sub_resource type="Resource" id="bonus_shield_spark"]
+script = ExtResource("16_shield_spark")
+id = &"shield_spark"
+display_name = "Schildfunke"
+description = "Ein Kill gibt {percent} % deiner vollen Barriere zurück, höchstens {per_second}-mal je Sekunde. Im Boss-Kampf zählt jeder Krit. Ohne Barriere wirkt er nicht."
+accent_color = Color(0.4, 0.65, 1, 1)
+
+[sub_resource type="Resource" id="bonus_blood_spring"]
+script = ExtResource("17_blood_spring")
+id = &"blood_spring"
+display_name = "Blutquell"
+description = "Ein Kill heilt {percent} % deines maximalen Lebens, höchstens {per_second}-mal je Sekunde. Im Boss-Kampf zählt jeder Krit."
+accent_color = Color(1, 0.45, 0.65, 1)
+
+[sub_resource type="Resource" id="bonus_gold_vein"]
+script = ExtResource("18_gold_vein")
+id = &"gold_vein"
+display_name = "Goldader"
+description = "Krits dieses Zaubers lassen mit {percent} % Chance eine Gold-Kugel fallen. Nur im Dungeon."
+accent_color = Color(1, 0.85, 0.1, 1)
+
+[sub_resource type="Resource" id="bonus_bloodletting"]
+script = ExtResource("19_bloodletting")
+id = &"bloodletting"
+display_name = "Aderlass"
+description = "Die Rune wirkt {levels} Stufe höher. Jeder Wurf kostet {percent} % deines maximalen Lebens (nie tödlich; die Barriere zahlt nicht)."
+accent_color = Color(1, 0.2, 0.75, 1)
+is_double_edged = true
+
+[sub_resource type="Resource" id="bonus_unstable"]
+script = ExtResource("20_unstable")
+id = &"unstable"
+display_name = "Instabil"
+description = "{double_percent} % der Würfe kommen doppelt, {fizzle_percent} % fallen aus."
+accent_color = Color(0.65, 0.45, 1, 1)
+is_double_edged = true
+
+[sub_resource type="Resource" id="bonus_glass_core"]
+script = ExtResource("21_glass_core")
+id = &"glass_core"
+display_name = "Glaskern"
+description = "Wirkung und Preis der Rune zählen doppelt. Du nimmst {percent} % mehr Schaden."
+accent_color = Color(0.7, 1, 1, 1)
+is_double_edged = true
+
+[sub_resource type="Resource" id="bonus_loner"]
+script = ExtResource("22_loner")
+id = &"loner"
+display_name = "Einzelgängerin"
+description = "Wirkt {alone_levels} Stufen höher, wenn sie die einzige Unterstützungs-Rune im Stab ist (eine Leitrune zählt als Rune); sonst {crowded_levels} Stufe niedriger (mindestens 1)."
+accent_color = Color(0.7, 0.7, 0.75, 1)
+is_double_edged = true
+
+[sub_resource type="Resource" id="bonus_guide_rune"]
+script = ExtResource("23_guide_rune")
+id = &"guide_rune"
+display_name = "Leitrune"
+description = "Sie wirkt selbst nicht. Die Rune im Platz rechts daneben wirkt {levels} Stufe höher. Im letzten Platz tut sie nichts."
+accent_color = Color(0.35, 0.95, 0.4, 1)
+is_double_edged = true
+
+[sub_resource type="Resource" id="bonus_voracious"]
+script = ExtResource("24_voracious")
+id = &"voracious"
+display_name = "Gefräßig"
+description = "Sie belegt {slots} Plätze (ihren und den rechts daneben) und wirkt wie {copies} Kopien (Wirkung und Preis doppelt)."
+accent_color = Color(0.7, 0.85, 0.1, 1)
+is_double_edged = true
+
+[sub_resource type="Resource" id="gold_orb_motion"]
+script = ExtResource("31_motion")
+
+[sub_resource type="Resource" id="gold_orb"]
+script = ExtResource("30_gold_orb")
+texture = ExtResource("32_gold_coin")
+fallback_color = Color(1, 0.85, 0.1, 1)
+motion = SubResource("gold_orb_motion")
+max_alive = 30
+
+[resource]
+script = ExtResource("1_config")
+gold_orb = SubResource("gold_orb")
+info = ExtResource("3_info")
+bonuses = Array[ExtResource("2_bonus")]([SubResource("bonus_unleashed"), SubResource("bonus_element_imprint"), SubResource("bonus_afterburner"), SubResource("bonus_coup_de_grace"), SubResource("bonus_first_strike"), SubResource("bonus_big_game_hunter"), SubResource("bonus_shield_spark"), SubResource("bonus_blood_spring"), SubResource("bonus_gold_vein"), SubResource("bonus_bloodletting"), SubResource("bonus_unstable"), SubResource("bonus_glass_core"), SubResource("bonus_loner"), SubResource("bonus_guide_rune"), SubResource("bonus_voracious")])

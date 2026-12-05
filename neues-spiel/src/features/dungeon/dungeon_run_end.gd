@@ -56,7 +56,7 @@ func finish(
 		is_cleared,
 		_loot.get_pity(),
 		goblins,
-		_loot.get_chest_log().get_gold_amount()
+		_loot.get_chest_log().get_gold_amount() + result.orb_gold
 	)
 	_result_screen.show_reports(reports)
 	DungeonWorld.restart_dungeon_id = dungeon.id

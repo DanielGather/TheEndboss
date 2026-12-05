@@ -24,10 +24,10 @@ func test_the_intro_explains_the_kinds_of_nodes() -> void:
 	assert_false(intro.contains("Feuerball"), "der Baum gilt für jede Fähigkeit")
 
 
-func test_all_ten_keystones_are_listed_and_the_former_ones_are_gone() -> void:
+func test_all_keystones_are_listed_and_the_former_ones_are_gone() -> void:
 	var keystones := _texts_of(_build(), "Schlüsselknoten")
 
-	assert_eq(keystones.size(), 10)
+	assert_eq(keystones.size(), 18, "seit PRD Zauber, Auslöser, Runenwörter Etappe 7")
 	var text := " ".join(keystones)
 	for keystone_name: String in [
 		"Scharfschütze", "Aschenmeer", "Trollblut", "Bollwerk", "Blutzoll"

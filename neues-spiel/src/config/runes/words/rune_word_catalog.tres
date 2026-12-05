@@ -1,0 +1,379 @@
+[gd_resource type="Resource" script_class="RuneWordCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/config/runes/words/rune_word_catalog.gd" id="catalog"]
+[ext_resource type="Script" path="res://src/config/runes/words/rune_word_def.gd" id="word"]
+[ext_resource type="Script" path="res://src/config/runes/words/rune_word_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://src/config/runes/words/barrage_word_effect.gd" id="barrage"]
+[ext_resource type="Script" path="res://src/config/runes/words/sun_wheel_word_effect.gd" id="sun_wheel"]
+[ext_resource type="Script" path="res://src/config/runes/words/hunter_word_effect.gd" id="hunter"]
+[ext_resource type="Script" path="res://src/config/runes/words/split_bounce_word_effect.gd" id="split_bounce"]
+[ext_resource type="Script" path="res://src/config/runes/words/winter_grave_word_effect.gd" id="winter_grave"]
+[ext_resource type="Script" path="res://src/config/runes/words/storm_cell_word_effect.gd" id="storm_cell"]
+[ext_resource type="Script" path="res://src/config/runes/words/ball_lightning_word_effect.gd" id="ball_lightning"]
+[ext_resource type="Script" path="res://src/config/runes/words/heart_fire_word_effect.gd" id="heart_fire"]
+[ext_resource type="Script" path="res://src/config/runes/words/maelstrom_word_effect.gd" id="maelstrom"]
+[ext_resource type="Script" path="res://src/config/runes/words/world_heart_word_effect.gd" id="world_heart"]
+[ext_resource type="Script" path="res://src/config/runes/words/rune_tablet_config.gd" id="tablet"]
+[ext_resource type="Script" path="res://src/config/runes/words/rune_word_info_config.gd" id="info"]
+
+[sub_resource type="Resource" id="barrage_1"]
+script = ExtResource("barrage")
+strength_format = "Jeder {every}. Wurf: {factor}-mal so viele Geschosse"
+projectile_factor = 2
+spread_deg = 7.0
+every_nth_cast = 5
+
+[sub_resource type="Resource" id="barrage_2"]
+script = ExtResource("barrage")
+strength_format = "Jeder {every}. Wurf: {factor}-mal so viele Geschosse"
+projectile_factor = 2
+spread_deg = 7.0
+every_nth_cast = 4
+
+[sub_resource type="Resource" id="barrage_3"]
+script = ExtResource("barrage")
+strength_format = "Jeder {every}. Wurf: {factor}-mal so viele Geschosse"
+projectile_factor = 2
+spread_deg = 7.0
+every_nth_cast = 3
+
+[sub_resource type="Resource" id="barrage_4"]
+script = ExtResource("barrage")
+strength_format = "Jeder {every}. Wurf: {factor}-mal so viele Geschosse"
+projectile_factor = 2
+spread_deg = 7.0
+every_nth_cast = 2
+
+[sub_resource type="Resource" id="word_barrage"]
+script = ExtResource("word")
+id = &"barrage"
+display_name = "Sperrfeuer"
+description = "In regelmäßigen Abständen schießt ein Wurf ein Vielfaches seiner Geschosse."
+accent_color = Color(0.95, 0.45, 0.25, 1)
+required_tags = 1
+rune_ids = Array[StringName]([&"multi_projectile", &"rapid_fire"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("barrage_1"), SubResource("barrage_2"), SubResource("barrage_3"), SubResource("barrage_4")])
+
+[sub_resource type="Resource" id="sun_wheel_1"]
+script = ExtResource("sun_wheel")
+strength_format = "Ring-Geschosse fliegen in einer Spirale und durchschlagen {pierce} Gegner mehr"
+spiral_angle_deg = 55.0
+extra_pierce = 2
+
+[sub_resource type="Resource" id="sun_wheel_2"]
+script = ExtResource("sun_wheel")
+strength_format = "Ring-Geschosse fliegen in einer Spirale und durchschlagen {pierce} Gegner mehr"
+spiral_angle_deg = 55.0
+extra_pierce = 3
+
+[sub_resource type="Resource" id="sun_wheel_3"]
+script = ExtResource("sun_wheel")
+strength_format = "Ring-Geschosse fliegen in einer Spirale und durchschlagen {pierce} Gegner mehr"
+spiral_angle_deg = 55.0
+extra_pierce = 4
+
+[sub_resource type="Resource" id="sun_wheel_4"]
+script = ExtResource("sun_wheel")
+strength_format = "Ring-Geschosse fliegen in einer Spirale und durchschlagen {pierce} Gegner mehr"
+spiral_angle_deg = 55.0
+extra_pierce = 5
+
+[sub_resource type="Resource" id="word_sun_wheel"]
+script = ExtResource("word")
+id = &"sun_wheel"
+display_name = "Sonnenrad"
+description = "Die Geschosse des Rings fliegen in einer Spirale nach außen und durchschlagen auf dem Weg mehrere Gegner."
+accent_color = Color(1, 0.82, 0.3, 1)
+required_tags = 1
+rune_ids = Array[StringName]([&"fire_ring", &"swift_projectiles"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("sun_wheel_1"), SubResource("sun_wheel_2"), SubResource("sun_wheel_3"), SubResource("sun_wheel_4")])
+
+[sub_resource type="Resource" id="hunter_1"]
+script = ExtResource("hunter")
+strength_format = "Nach jedem Durchschlag ein neues Ziel und +{percent} % Schaden"
+damage_percent_per_pierce = 10.0
+
+[sub_resource type="Resource" id="hunter_2"]
+script = ExtResource("hunter")
+strength_format = "Nach jedem Durchschlag ein neues Ziel und +{percent} % Schaden"
+damage_percent_per_pierce = 15.0
+
+[sub_resource type="Resource" id="hunter_3"]
+script = ExtResource("hunter")
+strength_format = "Nach jedem Durchschlag ein neues Ziel und +{percent} % Schaden"
+damage_percent_per_pierce = 20.0
+
+[sub_resource type="Resource" id="hunter_4"]
+script = ExtResource("hunter")
+strength_format = "Nach jedem Durchschlag ein neues Ziel und +{percent} % Schaden"
+damage_percent_per_pierce = 25.0
+
+[sub_resource type="Resource" id="word_hunter"]
+script = ExtResource("word")
+id = &"hunter"
+display_name = "Jägerinstinkt"
+description = "Nach jedem Durchschlag sucht das Geschoss ein neues Ziel und macht ab da mehr Schaden."
+accent_color = Color(0.45, 0.85, 0.35, 1)
+required_tags = 1
+rune_ids = Array[StringName]([&"seeking", &"pierce"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("hunter_1"), SubResource("hunter_2"), SubResource("hunter_3"), SubResource("hunter_4")])
+
+[sub_resource type="Resource" id="ricochet_split_1"]
+script = ExtResource("split_bounce")
+strength_format = "Teilt sich beim ersten Abprallen in {parts}"
+spread_deg = 30.0
+extra_copies = 1
+
+[sub_resource type="Resource" id="ricochet_split_2"]
+script = ExtResource("split_bounce")
+strength_format = "Teilt sich beim ersten Abprallen in {parts}"
+spread_deg = 30.0
+extra_copies = 2
+
+[sub_resource type="Resource" id="ricochet_split_3"]
+script = ExtResource("split_bounce")
+strength_format = "Teilt sich beim ersten Abprallen in {parts}"
+spread_deg = 30.0
+extra_copies = 2
+
+[sub_resource type="Resource" id="ricochet_split_4"]
+script = ExtResource("split_bounce")
+strength_format = "Teilt sich beim ersten Abprallen in {parts}"
+spread_deg = 30.0
+extra_copies = 3
+
+[sub_resource type="Resource" id="word_ricochet_split"]
+script = ExtResource("word")
+id = &"ricochet_split"
+display_name = "Querschläger"
+description = "Beim ersten Abprallen teilt sich das Geschoss."
+accent_color = Color(0.6, 0.75, 0.95, 1)
+required_tags = 1
+rune_ids = Array[StringName]([&"ricochet", &"multi_projectile"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("ricochet_split_1"), SubResource("ricochet_split_2"), SubResource("ricochet_split_3"), SubResource("ricochet_split_4")])
+
+[sub_resource type="Resource" id="winter_grave_1"]
+script = ExtResource("winter_grave")
+strength_format = "Explosion füllt {chill} Kälte (Boss-Kampf: {boss} der Frostleiste)"
+chill_points = 30.0
+boss_frost_points = 6.0
+
+[sub_resource type="Resource" id="winter_grave_2"]
+script = ExtResource("winter_grave")
+strength_format = "Explosion füllt {chill} Kälte (Boss-Kampf: {boss} der Frostleiste)"
+chill_points = 40.0
+boss_frost_points = 8.0
+
+[sub_resource type="Resource" id="winter_grave_3"]
+script = ExtResource("winter_grave")
+strength_format = "Explosion füllt {chill} Kälte (Boss-Kampf: {boss} der Frostleiste)"
+chill_points = 50.0
+boss_frost_points = 10.0
+
+[sub_resource type="Resource" id="winter_grave_4"]
+script = ExtResource("winter_grave")
+strength_format = "Explosion füllt {chill} Kälte (Boss-Kampf: {boss} der Frostleiste)"
+chill_points = 60.0
+boss_frost_points = 12.0
+
+[sub_resource type="Resource" id="word_winter_grave"]
+script = ExtResource("word")
+id = &"winter_grave"
+display_name = "Wintergrab"
+description = "Die Explosion der Geschosse füllt bei allen Getroffenen Kälte. Im Boss-Kampf füllt sie die Frostleiste."
+accent_color = Color(0.55, 0.9, 1, 1)
+required_tags = 1
+rune_ids = Array[StringName]([&"frost_conversion", &"burst"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("winter_grave_1"), SubResource("winter_grave_2"), SubResource("winter_grave_3"), SubResource("winter_grave_4")])
+
+[sub_resource type="Resource" id="storm_cell_1"]
+script = ExtResource("storm_cell")
+strength_format = "Blitz mit {percent} % des letzten Treffers, höchstens {per_second} je Sekunde"
+max_per_second = 4
+jump_radius_px = 250.0
+damage_percent = 50.0
+
+[sub_resource type="Resource" id="storm_cell_2"]
+script = ExtResource("storm_cell")
+strength_format = "Blitz mit {percent} % des letzten Treffers, höchstens {per_second} je Sekunde"
+max_per_second = 4
+jump_radius_px = 250.0
+damage_percent = 65.0
+
+[sub_resource type="Resource" id="storm_cell_3"]
+script = ExtResource("storm_cell")
+strength_format = "Blitz mit {percent} % des letzten Treffers, höchstens {per_second} je Sekunde"
+max_per_second = 4
+jump_radius_px = 250.0
+damage_percent = 80.0
+
+[sub_resource type="Resource" id="storm_cell_4"]
+script = ExtResource("storm_cell")
+strength_format = "Blitz mit {percent} % des letzten Treffers, höchstens {per_second} je Sekunde"
+max_per_second = 4
+jump_radius_px = 250.0
+damage_percent = 95.0
+
+[sub_resource type="Resource" id="word_storm_cell"]
+script = ExtResource("word")
+id = &"storm_cell"
+display_name = "Gewitterzelle"
+description = "Stirbt ein geschockter Gegner, springt ein Blitz mit einem Teil des letzten Treffers zum nächsten Gegner."
+accent_color = Color(0.7, 0.55, 1, 1)
+required_tags = 0
+rune_ids = Array[StringName]([&"lightning_conversion", &"pierce"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("storm_cell_1"), SubResource("storm_cell_2"), SubResource("storm_cell_3"), SubResource("storm_cell_4")])
+
+[sub_resource type="Resource" id="ball_lightning_1"]
+script = ExtResource("ball_lightning")
+strength_format = "Explosion am Ende jedes Zweigs: {percent} % des letzten Treffers, Umkreis {radius}"
+radius_px = 80.0
+damage_percent = 50.0
+
+[sub_resource type="Resource" id="ball_lightning_2"]
+script = ExtResource("ball_lightning")
+strength_format = "Explosion am Ende jedes Zweigs: {percent} % des letzten Treffers, Umkreis {radius}"
+radius_px = 90.0
+damage_percent = 65.0
+
+[sub_resource type="Resource" id="ball_lightning_3"]
+script = ExtResource("ball_lightning")
+strength_format = "Explosion am Ende jedes Zweigs: {percent} % des letzten Treffers, Umkreis {radius}"
+radius_px = 100.0
+damage_percent = 80.0
+
+[sub_resource type="Resource" id="ball_lightning_4"]
+script = ExtResource("ball_lightning")
+strength_format = "Explosion am Ende jedes Zweigs: {percent} % des letzten Treffers, Umkreis {radius}"
+radius_px = 110.0
+damage_percent = 95.0
+
+[sub_resource type="Resource" id="word_ball_lightning"]
+script = ExtResource("word")
+id = &"ball_lightning"
+display_name = "Kugelblitz"
+description = "Wo ein Zweig der Kette endet, explodiert der Blitz und trifft alles im Umkreis."
+accent_color = Color(1, 0.93, 0.55, 1)
+required_tags = 128
+rune_ids = Array[StringName]([&"surge", &"fork_strike"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("ball_lightning_1"), SubResource("ball_lightning_2"), SubResource("ball_lightning_3"), SubResource("ball_lightning_4")])
+
+[sub_resource type="Resource" id="heart_fire_1"]
+script = ExtResource("heart_fire")
+strength_format = "Ab {threshold} % Leben +{percent} % Schaden; jeder Wurf kostet {cost} % Leben"
+life_threshold_percent = 90.0
+cast_life_cost_percent = 1.0
+damage_bonus_percent = 20.0
+
+[sub_resource type="Resource" id="heart_fire_2"]
+script = ExtResource("heart_fire")
+strength_format = "Ab {threshold} % Leben +{percent} % Schaden; jeder Wurf kostet {cost} % Leben"
+life_threshold_percent = 90.0
+cast_life_cost_percent = 1.0
+damage_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="heart_fire_3"]
+script = ExtResource("heart_fire")
+strength_format = "Ab {threshold} % Leben +{percent} % Schaden; jeder Wurf kostet {cost} % Leben"
+life_threshold_percent = 90.0
+cast_life_cost_percent = 1.0
+damage_bonus_percent = 40.0
+
+[sub_resource type="Resource" id="heart_fire_4"]
+script = ExtResource("heart_fire")
+strength_format = "Ab {threshold} % Leben +{percent} % Schaden; jeder Wurf kostet {cost} % Leben"
+life_threshold_percent = 90.0
+cast_life_cost_percent = 1.0
+damage_bonus_percent = 50.0
+
+[sub_resource type="Resource" id="word_heart_fire"]
+script = ExtResource("word")
+id = &"heart_fire"
+display_name = "Herzfeuer"
+description = "Bei fast vollem Leben trifft der Zauber härter. Jeder Wurf kostet etwas Leben."
+accent_color = Color(0.95, 0.3, 0.4, 1)
+required_tags = 0
+rune_ids = Array[StringName]([&"blood_magic", &"heavy_ember"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("heart_fire_1"), SubResource("heart_fire_2"), SubResource("heart_fire_3"), SubResource("heart_fire_4")])
+
+[sub_resource type="Resource" id="maelstrom_1"]
+script = ExtResource("maelstrom")
+strength_format = "+{percent} % Schaden in der inneren Hälfte der Fläche"
+inner_share = 0.5
+damage_bonus_percent = 30.0
+
+[sub_resource type="Resource" id="maelstrom_2"]
+script = ExtResource("maelstrom")
+strength_format = "+{percent} % Schaden in der inneren Hälfte der Fläche"
+inner_share = 0.5
+damage_bonus_percent = 40.0
+
+[sub_resource type="Resource" id="maelstrom_3"]
+script = ExtResource("maelstrom")
+strength_format = "+{percent} % Schaden in der inneren Hälfte der Fläche"
+inner_share = 0.5
+damage_bonus_percent = 50.0
+
+[sub_resource type="Resource" id="maelstrom_4"]
+script = ExtResource("maelstrom")
+strength_format = "+{percent} % Schaden in der inneren Hälfte der Fläche"
+inner_share = 0.5
+damage_bonus_percent = 60.0
+
+[sub_resource type="Resource" id="word_maelstrom"]
+script = ExtResource("word")
+id = &"maelstrom"
+display_name = "Mahlstrom"
+description = "Gegner in der inneren Hälfte der Fläche nehmen mehr Schaden von ihr."
+accent_color = Color(0.25, 0.6, 0.85, 1)
+required_tags = 2
+rune_ids = Array[StringName]([&"vortex", &"lens"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("maelstrom_1"), SubResource("maelstrom_2"), SubResource("maelstrom_3"), SubResource("maelstrom_4")])
+
+[sub_resource type="Resource" id="world_heart_1"]
+script = ExtResource("world_heart")
+strength_format = "Liegende Flächen wachsen je Sekunde um {percent} %"
+growth_percent_per_s = 20.0
+
+[sub_resource type="Resource" id="world_heart_2"]
+script = ExtResource("world_heart")
+strength_format = "Liegende Flächen wachsen je Sekunde um {percent} %"
+growth_percent_per_s = 25.0
+
+[sub_resource type="Resource" id="world_heart_3"]
+script = ExtResource("world_heart")
+strength_format = "Liegende Flächen wachsen je Sekunde um {percent} %"
+growth_percent_per_s = 30.0
+
+[sub_resource type="Resource" id="world_heart_4"]
+script = ExtResource("world_heart")
+strength_format = "Liegende Flächen wachsen je Sekunde um {percent} %"
+growth_percent_per_s = 35.0
+
+[sub_resource type="Resource" id="word_world_heart"]
+script = ExtResource("word")
+id = &"world_heart"
+display_name = "Weltenherz"
+description = "Liegengebliebene Flächen wachsen, solange sie liegen."
+accent_color = Color(0.95, 0.45, 0.75, 1)
+required_tags = 2
+rune_ids = Array[StringName]([&"expansion", &"lingering", &"pulsing"])
+effects_by_level = Array[ExtResource("effect")]([SubResource("world_heart_1"), SubResource("world_heart_2"), SubResource("world_heart_3"), SubResource("world_heart_4")])
+
+[sub_resource type="Resource" id="rune_tablet"]
+script = ExtResource("tablet")
+item_id = "rune_tablet"
+accent_color = Color(0.86, 0.68, 0.38, 1)
+gold_chest_chance = 0.05
+first_victory_boss_ids = PackedStringArray("archivist")
+
+[sub_resource type="Resource" id="rune_word_info"]
+script = ExtResource("info")
+
+[resource]
+script = ExtResource("catalog")
+max_word_level = 3
+level_count = 4
+words = Array[ExtResource("word")]([SubResource("word_barrage"), SubResource("word_sun_wheel"), SubResource("word_hunter"), SubResource("word_ricochet_split"), SubResource("word_winter_grave"), SubResource("word_storm_cell"), SubResource("word_ball_lightning"), SubResource("word_heart_fire"), SubResource("word_maelstrom"), SubResource("word_world_heart")])
+tablet = SubResource("rune_tablet")
+info = SubResource("rune_word_info")

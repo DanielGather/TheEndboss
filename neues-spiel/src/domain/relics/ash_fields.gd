@@ -70,5 +70,6 @@ func _hit_all(field: Field, targets: Array[TargetCandidate]) -> Array[AbilityHit
 			hit.source_ability_id = SOURCE
 			hit.lifesteal_coefficient = 0.0
 			hit.is_burn = true
+			hit.element = Element.Kind.FIRE
 			hits.append(hit)
 	return hits

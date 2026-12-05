@@ -31,6 +31,13 @@ func describe() -> String:
 	return description.format(get_placeholder_values())
 
 
+## Hängt der Effekt am Geschoss des Feuerballs (Zwillingsfeuer, Glutkern, Spiegelbild)? Dann wirkt
+## er mit Zaubern ohne Geschoss nicht, und die Oberfläche sagt das
+## (`SpellFit.describe_artwork_limit`, PRD Kettenblitz/Pulsschlag 4.4).
+func needs_projectile() -> bool:
+	return false
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Unterklassen rufen `validate_base()` und
 ## hängen ihre Werte an.
 func validate() -> Array[String]:

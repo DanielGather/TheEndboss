@@ -1,7 +1,8 @@
 class_name TreeSockets
 extends RefCounted
 ## Die Fassungen des Passivbaums als Träger von Relikten (PRD Stäbe/Runen/Passivbaum 7.7). Eine
-## Fassung trägt genau ein 1×1-Relikt. Es steht in den `RelicHoldings.item_sockets` unter dem Halter
+## Fassung trägt genau ein 1×1-Relikt, die große Fassung (PRD Berufungen und Passivbaum 5.6) genau
+## ein Relikt mit bis zu zwei Sockeln. Es steht in den `RelicHoldings.item_sockets` unter dem Halter
 ## "tree:<fassung>" und wirkt nur, solange der Knoten der Fassung vergeben ist; eine zurückgenommene
 ## Fassung behält ihr Relikt. Rein, kein I/O.
 
@@ -11,6 +12,11 @@ const HOLDER_PREFIX: String = "tree:"
 const NODE_PREFIX: String = "socket:"
 ## So viele Sockel hat eine Fassung.
 const SOCKET_COUNT: int = 1
+## So viele Sockel hat die große Fassung (`PassiveSocketDef.accepts_large`): Platz für ein
+## 1×2-Relikt.
+const LARGE_SOCKET_COUNT: int = 2
+## So viele Relikte trägt jede Fassung höchstens, auch die große.
+const MAX_RELICS: int = 1
 
 
 ## Der Halter dieser Fassung (`PassiveSocketDef.id`).
@@ -30,13 +36,15 @@ static func node_id_of(holder: String) -> String:
 
 ## Gibt es die Fassung dieses Halters in der Config?
 static func is_known(holder: String, tree_config: PassiveTreeConfig) -> bool:
-	if tree_config == null or not is_holder(holder):
-		return false
-	var socket_id := holder.trim_prefix(HOLDER_PREFIX)
-	for socket in tree_config.sockets:
-		if socket != null and String(socket.id) == socket_id:
-			return true
-	return false
+	return _find_def(holder, tree_config) != null
+
+
+## So viele Sockel hat die Fassung dieses Halters (0, wenn es sie nicht gibt).
+static func socket_count_of(holder: String, tree_config: PassiveTreeConfig) -> int:
+	var socket := _find_def(holder, tree_config)
+	if socket == null:
+		return 0
+	return LARGE_SOCKET_COUNT if socket.accepts_large else SOCKET_COUNT
 
 
 ## Ist der Knoten der Fassung vergeben?
@@ -48,15 +56,22 @@ static func is_allocated(holder: String, allocated_ids: PackedStringArray) -> bo
 static func sockets_of(
 	holder: String, relics: RelicHoldings, game_content: GameContent
 ) -> ItemSockets:
-	if not is_known(holder, game_content.passive_tree):
+	var count := socket_count_of(holder, game_content.passive_tree)
+	if count == 0:
 		return null
-	return ItemSockets.with_count(holder, SOCKET_COUNT, relics, game_content)
+	var sockets := ItemSockets.with_count(holder, count, relics, game_content)
+	sockets.max_relics = MAX_RELICS
+	return sockets
 
 
 ## Darf ein Relikt, das `socket_cost` Sockel belegt, in diese Fassung? Fehlschlag:
-## PASSIVE_SOCKET_NOT_ALLOCATED oder RELIC_TOO_LARGE_FOR_TREE_SOCKET. Für ein Item immer Erfolg.
+## PASSIVE_SOCKET_NOT_ALLOCATED oder RELIC_TOO_LARGE_FOR_TREE_SOCKET (größer als die Fassung). Für
+## ein Item immer Erfolg.
 static func check_target(
-	holder: String, allocated_ids: PackedStringArray, socket_cost: int
+	holder: String,
+	allocated_ids: PackedStringArray,
+	socket_cost: int,
+	tree_config: PassiveTreeConfig
 ) -> Outcome:
 	if not is_holder(holder):
 		return Outcome.success()
@@ -65,10 +80,10 @@ static func check_target(
 			ErrorCodes.PASSIVE_SOCKET_NOT_ALLOCATED,
 			"Vergib die Fassung erst im Passivbaum, dann nimmt sie ein Relikt an."
 		)
-	if socket_cost > SOCKET_COUNT:
+	if socket_cost > maxi(socket_count_of(holder, tree_config), SOCKET_COUNT):
 		return Outcome.failure(
 			ErrorCodes.RELIC_TOO_LARGE_FOR_TREE_SOCKET,
-			"In eine Fassung des Passivbaums passt nur ein 1×1-Relikt."
+			"In diese Fassung des Passivbaums passt nur ein 1×1-Relikt."
 		)
 	return Outcome.success()
 
@@ -95,3 +110,9 @@ static func collect_active(
 					)
 				)
 	return active
+
+
+static func _find_def(holder: String, tree_config: PassiveTreeConfig) -> PassiveSocketDef:
+	if tree_config == null or not is_holder(holder):
+		return null
+	return tree_config.find_socket(StringName(holder.trim_prefix(HOLDER_PREFIX)))

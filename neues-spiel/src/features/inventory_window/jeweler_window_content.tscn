@@ -7,12 +7,14 @@
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="4_compartment"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_info.tscn" id="5_info"]
 [ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="6_enc"]
+[ext_resource type="Resource" path="res://src/config/runes/corruption/rune_corruption_ui_config.tres" id="7_corruption"]
 
 [node name="JewelerWindowContent" type="VBoxContainer"]
 theme_override_constants/separation = 6
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 jewelcrafting_ui_config = ExtResource("3_jewelcrafting")
+corruption_ui_config = ExtResource("7_corruption")
 compartment_scene = ExtResource("4_compartment")
 
 [node name="HeadRow" type="HBoxContainer" parent="."]

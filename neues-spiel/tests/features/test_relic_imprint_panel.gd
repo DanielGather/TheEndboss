@@ -81,10 +81,37 @@ func test_destroying_an_item_warns_about_its_relics() -> void:
 	(upgrade_panel.get_node("%DestroyButton") as Button).pressed.emit()
 
 	assert_string_contains(
-		(upgrade_panel.get_node("%ConfirmDestroyLabel") as Label).text, "Trägt 1 Relikt(e)"
+		(upgrade_panel.get_node("%ConfirmDestroyLabel") as Label).text,
+		"Trägt 1 Relikt, das mit zerstört wird."
 	)
 	(upgrade_panel.get_node("%ConfirmDestroyButton") as Button).pressed.emit()
 	assert_false(GameState.get_relics().item_sockets.has(HAT), "die Sockel gehen mit")
+
+
+# Wunsch von Daniel, 05.12.2026: Die Hinweise passen grammatisch zur Zahl.
+func test_salvaging_an_item_warns_about_its_one_relic() -> void:
+	_start()
+	GameState.imprint_relic(HAT, "relic-0")
+	var upgrade_panel := add_child_autofree(UpgradePanelScene.instantiate()) as UpgradePanel
+	upgrade_panel.show_selection(HAT)
+
+	(upgrade_panel.get_node("%SalvageButton") as Button).pressed.emit()
+
+	assert_string_contains(
+		(upgrade_panel.get_node("%ConfirmSalvageLabel") as Label).text,
+		"Trägt 1 Relikt, das verloren geht."
+	)
+
+
+func test_a_small_relic_needs_one_free_socket() -> void:
+	_start()
+	GameState.imprint_relic(HAT, "relic-0")
+	GameState.add_debug_relic("glutsplitter", 0.5)
+	var panel := _panel()
+
+	panel.select_item(HAT)
+
+	assert_has(panel.get_relic_texts(), "Glutsplitter · Wurf 50 % (braucht 1 freien Sockel)")
 
 
 # Neu (PRD Stäbe/Runen/Passivbaum 7.7, Etappe 6): Die vergebenen Fassungen des Passivbaums stehen

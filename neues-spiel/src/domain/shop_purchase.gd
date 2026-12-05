@@ -21,13 +21,19 @@ static func count_owned(save_data: SaveData, offer: ShopOfferDef, game_content: 
 
 
 ## Entscheidet, ob diese Ware gekauft werden darf. Erfolg ist ein `ShopPurchasePlan`. Fehlschlag, in
-## dieser Reihenfolge: SHOP_UNKNOWN_OFFER, SHOP_LIMIT_REACHED (Grenze der Ware oder des Bestands an
-## Verbrauchsgütern), SHOP_NOT_ENOUGH_GOLD oder SHOP_NO_SPACE.
+## dieser Reihenfolge: SHOP_UNKNOWN_OFFER, SHOP_OFFER_LOCKED (Fertigkeits-Rune vor dem ersten Sieg
+## über ihren Boss bzw. Abschluss ihrer Dungeon-Stufe), SHOP_LIMIT_REACHED (Grenze der Ware oder
+## des Bestands an Verbrauchsgütern), SHOP_NOT_ENOUGH_GOLD oder SHOP_NO_SPACE.
 static func plan_purchase(
 	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
 ) -> Outcome:
 	if game_content.shop_config == null or not game_content.shop_config.offers.has(offer):
 		return Outcome.failure(ErrorCodes.SHOP_UNKNOWN_OFFER, "Diese Ware gibt es nicht.")
+	var lock_text := find_lock_text(save_data, offer, game_content)
+	if not lock_text.is_empty():
+		return Outcome.failure(ErrorCodes.SHOP_OFFER_LOCKED, lock_text)
+	if _is_owed_skill_rune(save_data, offer, game_content):
+		return Outcome.failure(ErrorCodes.SHOP_OFFER_LOCKED, "Kommt geschenkt, sobald Platz ist.")
 	var limit := offer.owned_limit
 	if offer.is_consumable() and limit == 0:
 		limit = game_content.consumables.max_stack
@@ -54,6 +60,45 @@ static func plan_purchase(
 			ErrorCodes.SHOP_NO_SPACE, "In Taschen und Lager ist kein Platz dafür."
 		)
 	return ShopPurchasePlan.create(offer, insertion.holdings, consumables)
+
+
+## Warum es diese Ware noch nicht gibt: eine Fertigkeits-Rune vor dem ersten Sieg über ihren Boss
+## (`first_victory_boss_id`, PRD Kettenblitz/Pulsschlag 5.3: „danach beim Händler“) bzw. vor dem
+## ersten Abschluss ihres Dungeons auf ihrer Stufe (`first_clear_dungeon_id`, PRD Zauber, Auslöser,
+## Runenwörter 4.7). Leer, wenn sie schon zu haben ist.
+static func find_lock_text(
+	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
+) -> String:
+	if offer.is_consumable():
+		return ""
+	var rune := game_content.get_item(offer.item_id) as RuneItemDef
+	if rune == null or not rune.is_skill_rune():
+		return ""
+	var skill_rune := rune.skill_rune
+	if not skill_rune.has_source() or SkillRuneGrant.is_source_reached(skill_rune, save_data):
+		return ""
+	var encounter := game_content.get_boss_encounter(skill_rune.first_victory_boss_id)
+	if encounter != null:
+		return "Erst nach Sieg gegen %s." % encounter.display_name
+	var dungeon := game_content.dungeon.get_dungeon(skill_rune.first_clear_dungeon_id)
+	var dungeon_name := (
+		dungeon.display_name if dungeon != null else skill_rune.first_clear_dungeon_id
+	)
+	return "Erst nach Stufe %d in %s." % [skill_rune.first_clear_dungeon_tier, dungeon_name]
+
+
+## Ist das eine Fertigkeits-Rune, die der Spieler noch geschenkt bekommt (`SkillRuneGrant`: Boss
+## besiegt, aber bei vollem Lager noch nicht abgelegt)? Dann verkauft der Händler sie nicht, sonst
+## zahlte er 300 Gold für eine Rune, die ihm zusteht.
+static func _is_owed_skill_rune(
+	save_data: SaveData, offer: ShopOfferDef, game_content: GameContent
+) -> bool:
+	if offer.is_consumable():
+		return false
+	var rune := game_content.get_item(offer.item_id) as RuneItemDef
+	if rune == null or not rune.is_skill_rune():
+		return false
+	return SkillRuneGrant.find_owed(save_data, game_content).has(rune.skill_rune)
 
 
 ## Führt einen gültigen Plan aus.

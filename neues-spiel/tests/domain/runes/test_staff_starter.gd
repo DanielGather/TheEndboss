@@ -117,8 +117,7 @@ func test_a_version_26_document_loads_with_staff_rune_and_free_passive_points() 
 		save_data.meta_progression.staff_runes.get_set(staffs[0].instance_id).skill_rune_id,
 		&"fireball"
 	)
-	assert_eq(save_data.to_dict()["schema_version"], 27)
-	assert_eq(SaveData.SCHEMA_VERSION, 27)
+	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_a_migrated_document_keeps_everything_else() -> void:
