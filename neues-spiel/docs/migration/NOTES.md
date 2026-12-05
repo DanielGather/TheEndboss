@@ -8552,7 +8552,10 @@ In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätz
   `test_frost_lance_master_cards` (5), gebundene Lanze in `test_dungeon_spell_trees` (+2: Klirrkälte ohne
   Nachsetzen; Form ohne Notfrost), `test_dungeon_info_talents*` (fünf Abschnitte), `test_ability_upgrade_option`
   (Geltung 12), Kartenlisten in `test_dungeon_abilities_config` und `test_upgrade_strength_texts`, `HIT_SOURCES`
-  (`frost_lance_ground.gd`, `frost_lance_hit_rules.gd`).
+  (`frost_lance_ground.gd`, `frost_lance_hit_rules.gd`). Teil 1 rot vorher (fehlende Klassen); in Teil 2 entstanden
+  die Tests neben der Logik und liefen beim ersten Lauf grün, rot war nur das Festhalten nach einem langen Bild
+  (Nachtrag, siehe unten). Geprüft ist Teil 2 an `DungeonFireballShots` und `DungeonHitApplier`; einen Test durch die
+  Welt gibt es nur für die gebundene Lanze.
 
 **Bewusst anders als im PRD:**
 - Eisspeer-Fächer fliegt nicht „im Bogen“: Die Lanzen fliegen nacheinander (0,1 s) auf derselben Bahn und treffen so
@@ -8562,8 +8565,12 @@ In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätz
 - „Dungeon-Bosse nie“ (Eisnagel, Gletscher): Der Dungeon hat keine Bosse (`EnemyDef` kennt keine), also keine Ausnahme.
 - Geteilte Teile (Querschläger, Splitter des Feuerballs) tragen keine Lanzen-Talente (`split_on_bounce` kopiert die
   Marke nicht).
-- Frostweber: Schockfrost, Frostkern, Frostkaskade und Notfrost sind nicht eigens an den Eispanzer angebunden; sie
-  füllen ihn nur, soweit er auf Einfrierungen allgemein hört.
+- Frostweber, Eispanzer: Er füllt sich, wenn ein Treffer mit Schaden sein Ziel einfriert (`on_landed`). Notfrost tut
+  das (es friert am Lanzentreffer ein); Schockfrost (Mitgefrorene), Frostkern und Frostkaskade (Kälte ohne Schaden) und
+  die Kristalle der Frostsaat füllen ihn **nicht** (PRD: sie sollen). Grund: Der Weg ohne Schaden läuft nicht durch die
+  Regeln der Figur; anbinden in einer späteren Etappe.
+- Bruchkante: Die Festgehaltenen sind nicht eingefroren; ihr Zersplittern ist kein Auftauen und löst daher keinen
+  Scherbenregen aus (PRD: soll). Die Scherben selbst, Splitterkette und Frostsaat wirken.
 
 **Von Claude Code entschieden:**
 - Kälte ohne Schaden (Reifbahn, Frostkern, Frostkaskade) rechnet vom Schaden des Lanzentreffers vor den Faktoren des
@@ -8578,8 +8585,10 @@ In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätz
   je Geschoss ein Fächer, die Obergrenze schneidet hinten ab. Jede Lanze hat ihr eigenes erstes Ziel (Eisnagel mit
   Sperre, Notfrost). Zwillingsfeuer und Relikte schießen ebenfalls Fächer, aber ohne Polarwind-Verbund.
 - Gletscher: Mit der Form endet die Lanze an ihrer Reichweite (750; sonst fliegt sie bis zum Rand der Welt), am letzten
-  Durchschlag oder am Rand. Festhalten über `EnemyTalentMarks.hold_remaining_ms` (laufen nicht, greifen an, Elite auch),
-  jedes Bild neu, solange der Kreis die Wand berührt. Der erste Nebentakt kommt im ersten Bild, dann alle 0,5 s; 15 % des
+  Durchschlag oder am Rand. Festhalten über `EnemyTalentMarks.hold_remaining_ms` (laufen nicht, greifen an, Elite auch)
+  bis die Wand schmilzt, jedes Bild neu für alle, deren Kreis sie berührt (die Horde lässt das Festhalten vor den
+  Treffern des Bildes ablaufen; ein kürzeres Halten ließ sie nach einem langen Bild einen Schritt gehen). Wer
+  weggestoßen wird, bleibt bis zum Schmelzen stehen. Der erste Nebentakt kommt im ersten Bild, dann alle 0,5 s; 15 % des
   gewürfelten Lanzentreffers (ein Krit der Lanze steckt also drin, der Takt würfelt keinen), Element der Lanze.
 - Eiskerker: Ring um das Ende der Bahn (beim letzten Durchschlag das Ziel), hält jeden im Ring oder am Rand.
 - Bruchkante: Anteil des Zersplitterns der Config (60 %) vom Lanzentreffer, Scherben im Umkreis 120.
@@ -8621,3 +8630,7 @@ nicht zur Spielerstärke). Budget-Grenzen unberührt.
 `test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
 `dungeon_fireball_shots.gd` 486 → 506 Zeilen (nur Aufrufe der Hilfsklassen), `FireballFlight` und `PlayerVitals` ohne
 neue Funktion, kein neues Spielstand-Feld.
+
+**Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):** Die Wand hält bis zu ihrem Schmelzen
+statt zwei Bilder (Test: Festhalten übersteht ein dreifach langes Bild). Der gebundene Zauber lässt seine Geschosse
+jedes Bild laufen (`DungeonBoundCaster.advance`), seine Wände, Kristalle und Eisgeburt wirken also auch.

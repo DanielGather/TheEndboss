@@ -1,7 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
-- Neu: Die Frostlanze hat einen eigenen Talentbaum (acht Ränge bis 15.000 Kills) in Eisweiß und Eisblau: mehr Kälte, Kälte neben der Bahn, Glaseis, Eisnagel, Schockfrost, Splitterkette und Nachsetzen; in Rang 4 die Form Eisspeer-Fächer (drei dünne Lanzen nacheinander auf dasselbe Ziel), Gletscher (Eiswand am Ende der Bahn, die Gegner festhält) oder Frostkern (Kälte im Umkreis ohne Schaden), dazu Sternfächer, Bruchkante, Kernsplitter, Ewiges Eis, Dampfstoß, Frostsaat, Eisgeburt, Notfrost und drei neue seltene Meisterkarten (Polarwind, Eiskerker, Frostkaskade), die nur mit ihrer Form und der Frostlanze als Hauptzauber kommen.
+- Neu: Die Frostlanze hat einen eigenen Talentbaum mit acht Rängen, den Formen Eisspeer-Fächer, Gletscher und Frostkern und drei neuen seltenen Meisterkarten.
 - Neu: Die Formen von Kettenblitz und Pulsschlag sehen im Kampf eigen aus: Die Sprünge des Wanderfunkens und der Kettenreaktion schlagen einzeln ein, wenn sie landen, die Gewitterwand zieht eine leuchtende Bahn, die Feuerwalze rollt als Halbkreis mit Brandspur, die Implosion läuft von außen zur Mitte.
 - Neu: Im Talente-Screen zeigt eine kleine, laufende Vorschau über den Formen des vierten Rangs, wie der Zauber danach aussieht (stumm; mit „Animationen reduzieren“ ein stehendes Bild).
 - Neu: Der Ergebnis-Bildschirm nach dem Dungeon nennt auch die Kills weiterer Zauber und meldet, wenn einer von ihnen einen neuen Rang erreicht hat.

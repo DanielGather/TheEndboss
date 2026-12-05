@@ -188,7 +188,7 @@ func advance(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[AbilityH
 	return hits
 
 
-## Eine Wand hält jeden fest, der sie berührt (bis zum nächsten Bild), und trifft alle im Takt mit
+## Eine Wand hält jeden fest, der sie berührt (bis sie schmilzt), und trifft alle im Takt mit
 ## einem Nebentakt (kein Krit; legt den Zustand ihres Elements auf).
 func _hold_and_tick(
 	wall: IceWall, delta_ms: float, enemies: Array[TargetCandidate]
@@ -206,7 +206,9 @@ func _hold_and_tick(
 		wall.tick_left_ms += wall.mark.talents.wall_tick_ms
 	for enemy_id in wall.held:
 		var hold := AbilityHit.create(enemy_id, 0.0)
-		hold.hold_ms = delta_ms * 2.0
+		# Bis die Wand schmilzt: Die Horde lässt das Festhalten vor dem nächsten Treffer ablaufen,
+		# auch mit einem langen Bild.
+		hold.hold_ms = wall.remaining_ms
 		hold.is_minor_tick = true
 		hold.lifesteal_coefficient = 0.0
 		hits.append(hold)

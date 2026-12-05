@@ -311,6 +311,8 @@ func test_the_glacier_wall_holds_ticks_and_melts() -> void:
 			ticks.append(hit)
 
 	assert_true(beside.marks.is_held(), "auch Elite steht still")
+	beside.marks.advance(FRAME_MS * 3.0)
+	assert_true(beside.marks.is_held(), "auch nach einem langen Bild, bevor die Wand wieder hält")
 	assert_eq(ticks.size(), 1)
 	assert_almost_eq(
 		ticks[0].amount, stats.damage_per_hit * glacier.tick_percent / 100.0, TOLERANCE
