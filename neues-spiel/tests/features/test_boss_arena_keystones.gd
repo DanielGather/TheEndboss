@@ -141,3 +141,17 @@ func test_the_herd_leader_doubles_the_spirits_and_weakens_artworks_and_other_spe
 	assert_almost_eq(spirits.boost_hit(BOSS, roll).damage, 200.0, TOLERANCE, "Stoß eines Geists")
 	assert_almost_eq(spirits.boost_hit(BOSS, roll, true).damage, 30.0, TOLERANCE, "Kunstwerk")
 	assert_almost_eq(fireball.boost_hit(BOSS, roll).damage, 30.0, TOLERANCE, "anderer Zauber")
+
+
+func test_the_arena_knows_from_the_tags_whether_the_spell_is_a_companion() -> void:
+	var arena := build_arena()
+	var spirits := EmberSpiritsArenaSpell.create(
+		load("res://src/config/dungeon/ember_spirits_config.tres") as EmberSpiritsConfig,
+		BossFireballBoost.new()
+	)
+	var spirit_caster := PlayerSpellcaster.create(weapon_of(arena), player_of(arena), spirits)
+	add_child_autofree(spirit_caster)
+	var chain_caster := _caster(arena, CharacterRules.create_empty())
+
+	assert_true(BossArenaConditions.for_arena(spirit_caster, null, null)._is_companion_spell)
+	assert_false(BossArenaConditions.for_arena(chain_caster, null, null)._is_companion_spell)

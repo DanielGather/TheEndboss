@@ -6994,7 +6994,12 @@ der Begleiter an, die er nicht nutzt), Herdenführer ist eine Regel.
 übersehener Zähl-Test (`test_dungeon_info_pages.gd`: 17 Schlüsselknoten), im Nachtrag-Commit auf 18 gebracht und
 einzeln grün. gdformat und gdlint sauber.
 
-**Risiken für die nächsten Etappen:** Etappe 8 (Regeln-Fenster/Enzyklopädie) sollte Gefolge/Herdenführer und den Begriff
+**Hinweis:** Der Logik-Commit `c0c985d3` allein ist rot (die Tests des Gefolges und von Herdenführer laden beide aus der
+`passive_tree.tres` im folgenden Config-Commit). Ein Test prüft seit dem Nachtrag, dass `BossArenaConditions.for_arena`
+den Begleiter-Zauber an seinen Tags erkennt (Glutgeister ja, Kettenblitz nein); im Dungeon prüft
+`test_ember_spirits_start_spell.gd` schon, dass alle Treffer der Geister `SOURCE_EMBER_SPIRITS` tragen.
+
+**Risiken für die nächsten Etappen:** Herdenführer gilt nur für Treffer, nicht für Takte. Etappe 8 (Regeln-Fenster/Enzyklopädie) sollte Gefolge/Herdenführer und den Begriff
 „Begleiter“ erklären; `CharacterRules` hat weiter 20 öffentliche Funktionen (neue Abfragen als Parameter oder an den
 Regel-Objekten). Die Arena unterscheidet Treffer der Feuerball-Waffe (Kunstwerk zweiter Feuerball, Glutkern) nicht vom
 Zauber; kommt in Block B ein gebundener Zweitzauber dazu, braucht Herdenführer dort eine Quelle je Treffer.
@@ -7011,7 +7016,7 @@ Zauber; kommt in Block B ein gebundener Zweitzauber dazu, braucht Herdenführer 
 - **Berufungs-Karten kompakter:** Zeichen 170 → 90 Pixel, Mindesthöhe der Karte 560 → 440 (`VocationUiConfig`,
   Standard im Skript, keine `.tres` geändert). Bilder 1280×720 selbst angesehen:
   `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/voc_130f.png` (130 %) und
-  `…/voc_100e.png` (100 %, mit Zeichen 110; mit 90 noch etwas kleiner).
+  `…/voc_100f.png` (100 %).
 
 **Bewusst so gelassen:** Bei 1280×720 und 130 % UI sind jetzt bei vier Karten beide Kernregeln ganz zu sehen; bei
 Runenmeister (Gebändigte Glut, der längste Text) und Seelenrufer (Wiederkehr) fehlen die letzten zwei bis drei Zeilen
