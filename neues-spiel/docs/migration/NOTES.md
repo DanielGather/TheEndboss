@@ -7705,3 +7705,67 @@ Ton-Liste (`test_audio_config`), „???“ und „Runenmeisters“ im neuen Begr
 „ohne Namen“). Danach angepasst und diese fünf Dateien sowie `test_rune_word_info_builder` und
 `test_rune_panel_words` einzeln grün. Nicht als ein Lauf gemessen, sondern hergeleitet: 11429 Tests, 11427 grün,
 2 rot (die bekannten), 4 riskant/ausstehend.
+
+
+## Talentbäume der neuen Zauber (PRD_Talentbaeume_Zauber, Build-Vielfalt Teil 6, ab 03.12.2026)
+
+### Etappe 0: Feuerball-Baum, Zählung, Talente-Screen, Dopplungs-Prüfung (03.12.2026)
+
+**Stand:** nur gelesen, kein Code geändert. Voller `tools/check.ps1` mit dem Endstand von PRD 5 vorab: 11429 Tests,
+11423 grün, 2 rot (die bekannten in `test_reference_builds.gd`), 4 riskant/ausstehend; gdformat und gdlint sauber.
+
+**Feuerball-Baum und Pool:** `MasteryPoolConfig.trees` ist schon eine Liste, `get_tree`/`find_node` suchen über
+alle Bäume, `AbilityMasteryTreeDef` ist generisch (neuer Baum = neue .tres). Acht Ränge 200 bis 15.000 Kills,
+Optionen mit `required_node_ids` im Rang davor (Rückstoß verlangt Windfeuer), Rang 7 Meisterkarte mit einer Option
+(gilt als gewählt). `find_node` liefert den ersten Treffer: Knoten-IDs müssen im ganzen Pool einmalig sein (bisher
+nur je Baum geprüft, Etappe 1).
+
+**Zählung:** Jeder Treffer trägt `AbilityHit.source_ability_id`, der Gegner merkt sich die Quelle des tödlichen
+Treffers (`DungeonHitApplier`), `DungeonRun.record_deaths` zählt je Quelle, `GameState.record_combat_totals` bucht
+über `MasteryCalc.add_kills` auch für Zauber ohne Baum (Annahme A5 ist also seit PRD 2 erfüllt; ein späterer Baum
+hat ihre Geschichte). Brand-Takte tragen die Quelle des Brandes (`EnemyHorde._create_burn_hit`), Zersplittern,
+Aufprall, Funkenkette und Folgetreffer übernehmen die Quelle des auslösenden Treffers. Der gebundene Zauber hat seine
+eigene Quelle (`BoundSpell.get_source_id`). Eigene Quellen ohne Baum: `reverb`, `death_spark`, `storm_cell`,
+Relikte (Aschefelder, Vulkanherz); ihre Kills zählen für keinen Zauber. Im Boss-Kampf bucht `BossRunBooking` alle
+besiegten Ziele auf den Start-Zauber; die Arena merkt sich nicht, wessen Treffer getötet hat.
+
+**Wirkung:** `GameState.get_mastery_effects` gibt für den Start-Zauber Runen, Schlüsselknoten, Talente; für jeden
+anderen Zauber nur die Talente. Der gebundene Zauber bekam bisher keine Talente (`DungeonBoundCaster` nur
+`BoundSpell.effects`), Etappe 1. Die Ruhige Hand gilt nur am Haupt-Feuerball.
+
+**Talente-Screen:** zeigt die Liste der Bäume links schon, sobald es mehr als einen gibt (`_ability_list`), aber
+alle Bäume, nicht nur die mit besessener Fertigkeits-Rune; Dev-Knöpfe (+Kills, Zurücksetzen, alle Ränge) je
+gewähltem Baum. Ergebnis-Bildschirm: nur ein `MasteryRunReport` (Start-Zauber). Regeln-Seite `TALENTS` baut je
+Baum einen Abschnitt (`DungeonInfoBuilder`).
+
+**Dopplungs-Prüfung (Abschnitte 5 und 6 gegen Runen, Runenwörter, Verderbnis-Boni, Kunstwerke, Karten,
+Schlüsselknoten, Meisterschaften, Berufungen, Stabeigenschaften, Feuerball-Talente, Relikte):** Die meisten Treffer
+sind dieselbe Idee auf einem anderen Zauber (z. B. Brandung nutzt bewusst den Aufprall des Feuerballs) und bleiben.
+Echte Dopplungen und was ich daraus mache (umgesetzt in Etappe 3 bis 6):
+
+| Talent | Dopplung mit | Entscheidung |
+|---|---|---|
+| Überlast (K, Rang 6) | Verderbnis-Bonus Erstschlag (+% gegen volles Leben) | **ersetzt:** „+20 % Schaden, solange ein Wurf höchstens zwei Gegner trifft“ (Gegenstück zu Gedränge) |
+| Kernhitze (P, Rang 2) | Meisterschaft Brennpunkt (+15 % innere Hälfte), Runenwort Mahlstrom | **ersetzt:** „Brand aus der inneren Hälfte ist 50 % stärker“ (Weg Kern bleibt) |
+| Implosion (P, Form) | Rune Strudel (Zug zur Mitte), Brennpunkt/Mahlstrom (innen mehr) | **angepasst:** läuft von außen nach innen, zieht 50 px zur Mitte (mit Strudel gilt der stärkere Zug, keine Summe), danach ein Mittelschlag (40 % des Radius) mit 50 % Schaden; kein Innen-Zuschlag |
+| Schwerpunkt (P, Rang 5) | Meisterschaft Gedränge (+3 % je Gegner über dem dritten) | **ersetzt:** „Der Mittelschlag der Implosion hat 25 Punkte mehr Krit-Chance“ |
+| Dornenschlag (P, Rang 3) | Schmerz-Auslöser mit gebundenem Pulsschlag | **bleibt:** Der Pulsschlag kann nicht zugleich Haupt- und gebundener Zauber sein (RUNE_BOUND_SAME_SPELL); der Dornenschlag-Puls zählt nicht als Wurf und löst nichts aus |
+| Zwillingspuls (P, Form) | Schlüsselknoten Zauberecho (Wurf zweimal, +80 % Abklingzeit) | **bleibt:** Form ohne Abklingzeit-Preis, dafür je Puls 60 %; mit Zauberecho vier Pulse, erlaubt |
+| Rollende Glut (P, Rang 5) | Rune Verweilen (brennender Boden), Glutsamen | **bleibt** (Spur statt Fläche am Ort); Zusammenspiel mit Verweilen in Etappe 6 festlegen |
+| Erdung (K, Rang 2) | Rune Überspannung (Gegenrichtung) | **bleibt;** beide Faktoren multiplizieren sich |
+| Restladung (K, Rang 6) | Runen ohne Krit (Kalte Präzision) | **bleibt;** in Etappe 4 prüfen, ob es dann zu stark ist |
+| Kettenreaktion (K, Rang 6) | Runenwort Gewitterzelle | **bleibt;** ein Kill gibt höchstens eins von beiden (Etappe 4) |
+
+Teilweise ähnlich, bleibt unverändert: Leitfähig, Statik (Sturmschritt zählt Tempo, nicht Strecke), Rückschlag
+(Bumerang), Nachzucken (Widerhall braucht Krit, Nachzucken nicht; löst selbst nichts aus), Entladung, Donnerkeil
+(Arena-Wiederholung des Kettenblitzes; Talente gibt es dort nicht), Gewitterwand, Hammerschlag, Breite Front,
+Weltendonner (Kugelblitz zündet am Kettenende), Auge des Sturms (gemeinsame Regel „im Stand“ nutzen), Sturmlauf,
+Weiter Atem, Schubwelle, Taktgefühl, Dreiklang, Nachdruck, Glutstau, Zähes Feuer, Schwarzes Loch, Lawine, Standhaft,
+Letzter Schlag (mit „Am Abgrund“ immer aktiv, beim Wert beachten). Ohne Überschneidung: Hochspannung, Weitsprung,
+Wanderfunke, Dauerläufer, Endlosfunke, Sturmwand, Glutdruck, Randglut, Feuerwalze, Vielklang.
+
+**Für spätere Etappen:**
+- Meisterkarten der neuen Bäume: `AbilityUpgradeOption._scope_of` kennt keinen Scope für Kettenblitz/Pulsschlag;
+  `START_SPELL` gälte für jeden Start-Zauber. Die Karten brauchen einen Scope je Zauber (Etappe 4).
+- Je Baum eine eigene Talent-Sammlung im Tally (heute nur `fireball_talents`).
+- Ergebnis-Bildschirm: Bericht je Zauber mit Kills (Etappe 2/7); heute nur der Start-Zauber.
