@@ -1,10 +1,13 @@
 class_name TalentsScreen
 extends VBoxContainer
 ## Der Talente-Screen (PRD Feuerball-Talentbaum 8.2, eigener Eintrag der Navigation): links die
-## Fähigkeiten mit eigenem Baum (nur bei mehreren), rechts der Baum der gewählten
-## Fähigkeit als Glyphe, darüber Kills und Weg zum nächsten Rang, daneben der Detailbereich des
-## angeklickten Knotens. Linksklick wählt aus, Rechtsklick wählt ab; erst "Talente bestätigen"
-## übernimmt alles zusammen. Name, Beschreibung und Werte zeigt der Detailbereich.
+## Zauber-Leiste (PRD Talentbäume der Zauber 8: je Fertigkeits-Rune ein Eintrag mit Kills und
+## nächstem Rang, unbekannte verdeckt), rechts der Baum des gewählten Zaubers als Glyphe, darüber
+## Kills und Weg zum nächsten Rang, daneben der Detailbereich des angeklickten Knotens. Ein Zauber
+## ohne Baum zeigt dort seine Kills und dass seine Talente folgen; der Infokasten trägt die
+## Akzentfarbe des Zaubers als Rahmen (Regel 14). Linksklick wählt aus, Rechtsklick wählt ab; erst
+## "Talente bestätigen" übernimmt alles zusammen. Name, Beschreibung und Werte zeigt der
+## Detailbereich.
 ##
 ## PRD GUI-Untermenüs P3: Der Infokasten steht oben neben dem Baum und zeigt immer den Fortschritt
 ## und die Umskill-Regel, darunter das angeklickte Talent oder eine kleine Zeile zur Bedienung. Der
@@ -58,6 +61,10 @@ var _is_message_error: bool = true
 @onready var _debug_box: VBoxContainer = %DebugBox
 @onready var _dev_toggle: Button = %DevToggle
 @onready var _dev_row: HBoxContainer = %DevRow
+@onready var _detail_panel: PanelContainer = %DetailPanel
+@onready var _detail_style: StyleBoxFlat = (
+	(_detail_panel.get_theme_stylebox(&"panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+)
 
 
 func _ready() -> void:
@@ -73,18 +80,32 @@ func _ready() -> void:
 	# Runen und Stab bestimmen, ob eine Wechsel-Rune den Zauber umwandelt (Hinweis an Brand und Co.).
 	GameState.meta_progression_changed.connect(refresh)
 	GameState.grid_changed.connect(refresh)
-	_build_ability_list()
+	_detail_panel.add_theme_stylebox_override(&"panel", _detail_style)
+	_ability_list.custom_minimum_size.x = ui_config.spell_list_width_px
+	# Ohne Baum bleibt sein Platz frei: Der Infokasten springt beim Wechsel nicht.
+	(_glyph.get_parent() as Control).custom_minimum_size.x = ui_config.glyph_min_size.x
 	_build_dev_row()
 	refresh()
 
 
 ## Liest den `GameState` und zeigt Kopfzeile, Glyphe und Detailbereich der gewählten Fähigkeit.
 func refresh() -> void:
+	var is_loaded := GameState.has_game() and GameState.game_content != null
+	_not_loaded_label.visible = not is_loaded
+	_content.visible = is_loaded
+	if not is_loaded:
+		return
+
+	var entries := TalentSpellEntry.list_all(GameState.save_data, GameState.game_content)
+	_choose_default_spell(entries)
+	_show_spell_list(entries)
 	var tree := _get_tree()
-	var has_tree := GameState.has_game() and tree != null
-	_not_loaded_label.visible = not has_tree
-	_content.visible = has_tree
-	if not has_tree:
+	_set_tree_parts_visible(tree != null)
+	var entry := _find_entry(entries, _ability_id)
+	if entry != null:
+		_detail_style.border_color = entry.accent_color
+	if tree == null:
+		_show_pending_tree(entry)
 		return
 
 	var saved := GameState.get_mastery_progress(tree.ability_id)
@@ -100,6 +121,8 @@ func refresh() -> void:
 ## Wählt den Knoten (Rang, Option) aus, wenn der Weg zu ihm führt, und zeigt ihn im Detailbereich
 ## (ein Linksklick in der Glyphe).
 func select_node(rank_index: int, option_index: int) -> void:
+	if _get_tree() == null:
+		return
 	var check := MasteryCalc.check_choice(_get_draft(), _get_tree(), rank_index, option_index)
 	if check.is_ok:
 		_change_draft(rank_index, option_index)
@@ -108,6 +131,8 @@ func select_node(rank_index: int, option_index: int) -> void:
 
 ## Wählt den Knoten ab, wenn er ausgewählt ist, und zeigt ihn (ein Rechtsklick in der Glyphe).
 func deselect_node(rank_index: int, option_index: int) -> void:
+	if _get_tree() == null:
+		return
 	if _get_draft().get_chosen_option_index(rank_index) == option_index:
 		_change_draft(rank_index, AbilityMasteryProgress.NOT_CHOSEN)
 	_show_node(rank_index, option_index)
@@ -250,21 +275,97 @@ func _describe_effects(node: MasteryNodeDef) -> String:
 	return " · ".join(parts)
 
 
-## Die Fähigkeiten mit Baum als Umschalter; bei nur einer ist keine Liste nötig.
-func _build_ability_list() -> void:
+## Ohne gewählten (oder mit einem verdeckten) Zauber: der erste bekannte mit Baum, sonst der erste
+## bekannte.
+func _choose_default_spell(entries: Array[TalentSpellEntry]) -> void:
+	var current := _find_entry(entries, _ability_id)
+	if current != null and current.is_known:
+		return
+	var fallback: TalentSpellEntry = null
+	for entry in entries:
+		if entry.is_known and entry.has_tree():
+			_ability_id = entry.ability_id
+			return
+		if entry.is_known and fallback == null:
+			fallback = entry
+	if fallback != null:
+		_ability_id = fallback.ability_id
+
+
+## Die Zauber-Leiste: einmal gebaut (je Fertigkeits-Rune ein Eintrag), bei jedem `refresh()`
+## neu beschriftet.
+func _show_spell_list(entries: Array[TalentSpellEntry]) -> void:
+	var buttons := _get_spell_buttons()
+	if buttons.size() != entries.size():
+		buttons = _build_spell_list(entries.size())
+	for index in entries.size():
+		buttons[index].show_entry(entries[index], entries[index].ability_id == _ability_id)
+
+
+func _build_spell_list(count: int) -> Array[TalentSpellButton]:
+	for old_child in _ability_list.get_children():
+		_ability_list.remove_child(old_child)
+		old_child.queue_free()
+	var heading := Label.new()
+	heading.text = ui_config.spell_list_heading.to_upper()
+	heading.theme_type_variation = &"SectionHeadingLabel"
+	_ability_list.add_child(heading)
 	var group := ButtonGroup.new()
-	for tree in _get_trees():
-		var button := Button.new()
-		button.text = tree.display_name
-		button.toggle_mode = true
+	var buttons: Array[TalentSpellButton] = []
+	for index in count:
+		var button := TalentSpellButton.new()
+		button.setup(ui_config)
 		button.button_group = group
-		button.theme_type_variation = &"SecondaryButton"
-		button.pressed.connect(_show_ability.bind(tree.ability_id))
+		button.pressed.connect(func() -> void: _show_ability(button.ability_id))
 		_ability_list.add_child(button)
-		if _ability_id.is_empty():
-			_ability_id = tree.ability_id
-			button.button_pressed = true
-	_ability_list.visible = _get_trees().size() > 1
+		buttons.append(button)
+	return buttons
+
+
+func _get_spell_buttons() -> Array[TalentSpellButton]:
+	var buttons: Array[TalentSpellButton] = []
+	for child in _ability_list.get_children():
+		if child is TalentSpellButton:
+			buttons.append(child as TalentSpellButton)
+	return buttons
+
+
+func _find_entry(entries: Array[TalentSpellEntry], ability_id: StringName) -> TalentSpellEntry:
+	for entry in entries:
+		if entry.ability_id == ability_id:
+			return entry
+	return null
+
+
+## Baum, Balken, Umskill-Regel und Bestätigen gibt es nur bei einem Zauber mit Baum.
+func _set_tree_parts_visible(has_tree: bool) -> void:
+	_glyph.visible = has_tree
+	_next_rank_bar.visible = has_tree
+	_respec_hint_label.visible = has_tree
+	(_confirm_button.get_parent() as Control).visible = has_tree
+
+
+## Ein Zauber ohne Baum: Überschrift, Kills und dass seine Talente folgen.
+func _show_pending_tree(entry: TalentSpellEntry) -> void:
+	_backdrop.visible = false
+	for label: Control in [
+		_pick_hint_label,
+		_detail_separator,
+		_detail_title_label,
+		_detail_description_label,
+		_detail_strength_label,
+		_detail_status_label,
+		_detail_element_label,
+		_message_label,
+	]:
+		label.visible = false
+	if entry == null:
+		return
+	_tree_title_label.text = ui_config.tree_title_format.format({"name": entry.display_name})
+	_kills_label.text = ui_config.kills_format.format(
+		{"kills": GermanNumberFormat.format_whole_number(entry.progress.total_kills)}
+	)
+	_next_rank_label.text = ui_config.pending_tree_format.format({"name": entry.display_name})
 
 
 ## Dev-Werkzeuge (nur im Debug-Build, PRD 9): Kills gutschreiben, alle Ränge freischalten, den
@@ -315,12 +416,6 @@ func _show_ability(ability_id: StringName) -> void:
 	refresh()
 
 
-func _get_trees() -> Array[AbilityMasteryTreeDef]:
-	if GameState.game_content == null:
-		return [] as Array[AbilityMasteryTreeDef]
-	return GameState.game_content.mastery.trees
-
-
 func _get_tree() -> AbilityMasteryTreeDef:
 	if GameState.game_content == null:
 		return null
@@ -330,6 +425,8 @@ func _get_tree() -> AbilityMasteryTreeDef:
 ## Übernimmt die ausgewählten Talente. Bringt das eine Meisterkarte in den Level-up-Pool, sagt ein
 ## kurzer Hinweis welche.
 func _on_confirm_pressed() -> void:
+	if _get_tree() == null:
+		return
 	var cards_before := _master_card_labels()
 	var saved := GameState.get_mastery_progress(_ability_id)
 	var draft := _get_draft()

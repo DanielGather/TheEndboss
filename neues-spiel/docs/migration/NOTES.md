@@ -7826,3 +7826,66 @@ Wanderfunke, Dauerläufer, Endlosfunke, Sturmwand, Glutdruck, Randglut, Feuerwal
 Nachtrag (Hinweis im Talente-Screen, ein Test in `test_talents_selection`) nur mit den betroffenen Testdateien
 geprüft (`test_talents_selection`, `test_dungeon_world_talents`, `test_upgrade_roller_start_spell` grün), kein
 voller Lauf.
+
+### Etappe 2: Talente-Screen mit Leiste je Zauber (03.12.2026)
+
+**Fertig:**
+- Links im Talente-Screen steht immer die Zauber-Leiste (Überschrift „Zauber“), ein Eintrag je Fertigkeits-Rune in
+  der Reihenfolge des Runen-Katalogs (Feuerball, Kettenblitz, Pulsschlag, Frostlanze, Glutstrahl, Glutgeister,
+  Runenmine). Ein Eintrag zeigt Name, Kills und den nächsten Rang („Rang 4 ab 3.500“, „Alle Ränge frei“, ohne Baum
+  „Talente folgen“), links einen Streifen in der Akzentfarbe der Fertigkeits-Rune (gewählt doppelt so breit),
+  mindestens 60 px hoch, Texte brechen um. Neue Klassen `TalentSpellEntry` (Domain: welche Zauber, bekannt, Baum,
+  nächster Rang) und `TalentSpellButton` (Eintrag); Texte und Maße in `MasteryUiConfig` (Gruppe „Zauber-Leiste“,
+  mit `validate()`).
+- Unbekannte Zauber: gesperrter Eintrag mit Schloss, „???“ und „Rune noch nicht gefunden“, grauer Streifen statt der
+  Akzentfarbe, Tooltip ohne Namen.
+- Ein Zauber ohne Baum (heute alle außer dem Feuerball): Überschrift „Kettenblitz-Talente“, Kills im Infokasten und
+  „Die Talente für Kettenblitz folgen. Deine Kills zählen schon jetzt für seinen Baum.“; Baum, Balken, Umskill-Regel
+  und Bestätigen sind ausgeblendet, der Infokasten bleibt an seinem Platz. Dev „+200 Kills“ und „zurücksetzen“ gehen
+  auch dort (für die Prüfung der Bäume in Etappe 3 bis 6).
+- Der Infokasten hat einen Rahmen in der Akzentfarbe des gezeigten Zaubers (Regel 14; beim Feuerball orange statt
+  bisher braun).
+- Die Leiste wird bei jedem `refresh()` neu beschriftet (neue Kills, gefundene Runen).
+- Tests: `test_talent_spell_entry` (8, Domain), `test_talents_spell_list` (11, Screen). Rot vorher (Klassen fehlten).
+  `test_talents_screen`: „eine einzige Liste braucht keine Leiste“ ersetzt durch „die Leiste zeigt jeden Zauber“.
+
+**Bewusst anders als im PRD:**
+- „Besitzt“ heißt: hatte die Rune schon einmal (in `found_item_ids` oder in einem Stab als Fertigkeit oder gebunden),
+  dazu die Start-Rune jedes Spielstands und jeder Zauber mit Kills. Wer eine Rune wieder abgibt, behält den Eintrag,
+  weil Kills und Talente bleiben. `FoundItems.get_hidden_rune_names` taugt nicht, weil es Runen ohne Quelle (Runenmine
+  beim Händler) nie verdeckt.
+- Verdeckte Einträge nennen ihre Quelle nicht: Die Quellen-Texte der Runen (`skill_rune_source_format`) enthalten den
+  Namen und würden „???“ verraten.
+- Der Ergebnis-Bildschirm zeigt weiter nur den Bericht des Start-Zaubers; den Hinweis „neuer Rang“ je Zauber
+  (PRD 8, letzter Punkt) lasse ich für Etappe 7, wie die übrige Optik der Bäume (Hintergrund, Zeichen, Vorschau).
+
+**Von Claude Code entschieden:**
+- Platz: Die Leiste ist 170 px breit, der Infokasten 300 statt 380 px, Abstände 12/16 statt 24 (`talents_screen.tscn`).
+  Mit der alten Breite ragte die Seite bei 130 % UI-Größe links und rechts aus dem Fenster (Navigation abgeschnitten).
+  Der Baum selbst (`glyph_min_size` 960) ist unverändert.
+- Beim Öffnen ist der erste bekannte Zauber mit Baum gewählt (Feuerball), nicht der Zauber im Stab: So bleibt der
+  Screen wie bisher, solange nur der Feuerball einen Baum hat.
+- Verdeckte Zauber stehen an ihrem festen Platz in der Leiste (nicht ans Ende sortiert), damit sich die Reihenfolge
+  beim Finden nicht verschiebt.
+
+**Simulationswerte:** unverändert (nur Oberfläche).
+
+**Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene: Hauptszene, Feuerball 2.500, Kettenblitz
+1.234, Pulsschlag 87 Kills, Frostlanze-Rune im Lager; selbst angesehen), Ordner
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\talente_e2\`: `fb_1920x1080.png`, `fb_1280x720.png`,
+`fb_1920x1080_130.png` (UI 130 %, passt jetzt wieder ohne Abschneiden), `chain_1280x720.png` (Kettenblitz ohne Baum;
+noch mit 180 px Leiste), `before_1920x1080_130.png` (vorher, ohne Leiste).
+
+**Prüfpunkte im Spiel:**
+1. Talente öffnen: Links die Leiste „Zauber“ mit sieben Einträgen. Feuerball gewählt (breiter oranger Streifen),
+   darunter Kills und „Rang n ab …“; der Infokasten rechts hat einen orangen Rahmen.
+2. Zauber, deren Rune du nie hattest: Schloss, „???“, nicht anklickbar, Tooltip ohne Namen. Runenmine erst nach dem
+   Kauf beim Händler sichtbar.
+3. Kettenblitz/Pulsschlag (Rune vorhanden) anklicken: „Kettenblitz-Talente“, Kills, „Die Talente für … folgen“, kein
+   Baum; Infokasten bleibt an derselben Stelle, Rahmen gelb bzw. rot. Debug-Werkzeuge → „+200 Kills“ zählt beim
+   gewählten Zauber hoch, Leiste und Kasten zeigen es sofort.
+4. Einstellungen → UI-Größe 130 %: Navigation, Leiste, Baum und Infokasten passen nebeneinander.
+5. Zurück zum Feuerball: Baum, Bestätigen und Umskillen wie bisher.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11461 Tests, 11455 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert.

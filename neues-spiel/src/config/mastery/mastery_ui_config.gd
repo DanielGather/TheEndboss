@@ -56,6 +56,39 @@ extends Resource
 ## Tooltip eines leeren Platzes im Baum.
 @export var empty_slot_text: String = "Leerer Platz für ein künftiges Talent"
 
+@export_group("Zauber-Leiste")
+## Überschrift der Leiste links mit einem Eintrag je Zauber (PRD Talentbäume der Zauber 8).
+@export var spell_list_heading: String = "Zauber"
+## Dritte Zeile eines bekannten Zaubers mit Baum (unter den Kills, `kills_format`); Platzhalter
+## `{rank}` (nächster Rang) und `{threshold}` (seine Kill-Schwelle mit Tausenderpunkt).
+@export var spell_next_rank_format: String = "Rang {rank} ab {threshold}"
+## Dritte Zeile, wenn alle Ränge des Zaubers frei sind.
+@export var spell_all_ranks_text: String = "Alle Ränge frei"
+## Dritte Zeile eines Zaubers, der noch keinen Baum hat.
+@export var spell_pending_text: String = "Talente folgen"
+## Name eines Zaubers, dessen Fertigkeits-Rune der Spieler noch nie hatte (hinter dem Schloss).
+@export var unknown_spell_name: String = "???"
+## Zweite Zeile eines solchen Zaubers (statt Kills und Rang).
+@export var unknown_spell_text: String = "Rune noch nicht gefunden"
+## Tooltip eines solchen Zaubers; nennt den Zauber nicht.
+@export var unknown_spell_tooltip: String = (
+	"Hattest du die Fertigkeits-Rune dieses Zaubers einmal," + " stehen hier seine Talente."
+)
+## Text statt des Baums bei einem Zauber ohne Baum; Platzhalter `{name}` (Zauber).
+@export_multiline var pending_tree_format: String = (
+	"Die Talente für {name} folgen." + " Deine Kills zählen schon jetzt für seinen Baum."
+)
+## Breite der Leiste in Pixeln (größer als 0); längere Texte brechen um. Schmal, damit Leiste,
+## Baum und Infokasten auch bei 130 % UI-Größe nebeneinander passen.
+@export var spell_list_width_px: float = 170.0
+## Höhe eines Eintrags in Pixeln (mindestens 44, damit er gut zu treffen ist).
+@export var spell_entry_min_height_px: float = 60.0
+## Breite des Streifens in der Akzentfarbe des Zaubers am linken Rand eines Eintrags in Pixeln
+## (größer als 0); der gewählte Eintrag bekommt den doppelten.
+@export var spell_accent_width_px: float = 4.0
+## Abstand der Texte zum Rand eines Eintrags in Pixeln.
+@export var spell_entry_padding_px: float = 10.0
+
 @export_group("Ergebnis-Bildschirm")
 ## Kills am Lauf- oder Kampfende; Platzhalter `{name}` (Fähigkeit), `{gained}` (in diesem Lauf)
 ## und `{total}` (insgesamt, mit Tausenderpunkt).
@@ -189,6 +222,14 @@ func validate() -> Array[String]:
 		"lock_symbol": PackedStringArray(),
 		"chosen_symbol": PackedStringArray(),
 		"pending_symbol": PackedStringArray(),
+		"spell_list_heading": PackedStringArray(),
+		"spell_next_rank_format": PackedStringArray(["rank", "threshold"]),
+		"spell_all_ranks_text": PackedStringArray(),
+		"spell_pending_text": PackedStringArray(),
+		"unknown_spell_name": PackedStringArray(),
+		"unknown_spell_text": PackedStringArray(),
+		"unknown_spell_tooltip": PackedStringArray(),
+		"pending_tree_format": PackedStringArray(["name"]),
 	}
 	for property_name in templates:
 		problems.append_array(
@@ -198,6 +239,22 @@ func validate() -> Array[String]:
 		)
 	if node_size_px < 44.0:
 		problems.append("node_size_px muss mindestens 44 sein (ist %s)." % node_size_px)
+	if spell_entry_min_height_px < 44.0:
+		problems.append(
+			(
+				"spell_entry_min_height_px muss mindestens 44 sein (ist %s)."
+				% spell_entry_min_height_px
+			)
+		)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("spell_accent_width_px", spell_accent_width_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_positive_problems("spell_list_width_px", spell_list_width_px)
+	)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("spell_entry_padding_px", spell_entry_padding_px)
+	)
 	problems.append_array(ConfigChecks.find_positive_problems("node_font_size", node_font_size))
 	problems.append_array(ConfigChecks.find_positive_problems("dev_kill_step", dev_kill_step))
 	for property_name: String in [
