@@ -77,7 +77,8 @@ static func hunt_in_arena(flight: FireballFlight, targets: Array[CombatTarget]) 
 
 ## Das Geschoss ist eben abgeprallt: Eine Spirale (Sonnenrad) endet, sonst drehte sie es wieder
 ## hinaus. Querschläger: Beim ersten Abprallen teilt es sich; die Teile fliegen gefächert um seine
-## neue Richtung, mit seinem Schaden und allem, was es trägt. Gibt die neuen Teile zurück (das
+## neue Richtung, mit seinem Schaden und allem, was es trägt; verfehlt ein Teil, ist das kein
+## eigener Fehlschuss (Warlock-Heilung, Fehlschuss-Zähler). Gibt die neuen Teile zurück (das
 ## Geschoss selbst ist das erste); ohne das Wort oder schon geteilt keine.
 static func split_on_bounce(flight: FireballFlight) -> Array[FireballFlight]:
 	flight.spiral_origin = Vector2.INF
@@ -92,6 +93,7 @@ static func split_on_bounce(flight: FireballFlight) -> Array[FireballFlight]:
 	flight.velocity = velocity.rotated(first_angle)
 	for part_index in range(1, words.split_copies + 1):
 		var part := _copy(flight)
+		part.is_split_part = true
 		part.velocity = velocity.rotated(first_angle + spread * part_index)
 		parts.append(part)
 	return parts

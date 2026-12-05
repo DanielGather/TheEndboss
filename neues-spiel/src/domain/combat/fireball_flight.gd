@@ -95,11 +95,12 @@ var shatter_radius_px: float = 0.0
 var explosion_chill_fill: float = 0.0
 ## Die Zusatzregeln der Runenwörter seines Zaubers (`RuneWordShots`); `null` = keine. Dazu sein
 ## Stand: wie oft er mit Jägerinstinkt schon durchschlagen hat, ob er sich mit Querschläger schon
-## geteilt hat und (Sonnenrad, nur Geschosse des Rings) die Mitte seiner Spirale (`Vector2.INF` =
-## fliegt keine Spirale).
+## geteilt hat, ob er selbst ein Teil davon ist (kein eigener Fehlschuss) und (Sonnenrad, nur
+## Geschosse des Rings) die Mitte seiner Spirale (`Vector2.INF` = fliegt keine Spirale).
 var rune_words: RuneWordShape = null
 var hunt_pierces: int = 0
 var has_split: bool = false
+var is_split_part: bool = false
 var spiral_origin: Vector2 = Vector2.INF
 ## Ist es eine Frostlanze (Etappe 5: eigenes Bild statt Feuerball)? Nur für die Anzeige.
 var is_lance: bool = false

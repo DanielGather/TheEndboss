@@ -322,6 +322,42 @@ func test_ricochet_split_splits_each_projectile_once_in_the_arena() -> void:
 	assert_gt(spread, 0.0)
 
 
+func test_split_parts_are_no_misses_of_their_own_in_the_arena() -> void:
+	var volley := _volley(&"ricochet_split")
+	var launched := volley.launch(MUZZLE, 0.0, _arena_stats(), _rng())
+	var misses := 0
+	var parts := 0
+	var steps := 0
+	while not volley.get_flights().is_empty() and steps < MAX_STEPS:
+		var step := volley.advance_in(STEP_MS, AREA, [] as Array[CombatTarget])
+		parts += step.released_flights.size()
+		for event in step.events:
+			if event.kind == BossFireballVolleyStep.Kind.MISS:
+				misses += 1
+		steps += 1
+	assert_lt(steps, MAX_STEPS)
+	assert_gt(parts, 0)
+	assert_eq(misses, launched.size(), "nur das ursprüngliche Geschoss ist ein Fehlschuss")
+
+
+func test_split_parts_are_no_misses_of_their_own_in_the_dungeon() -> void:
+	var shots := DungeonFireballShots.create(_fireball_config)
+	var launched := shots.launch_shot(_dungeon_stats(&"ricochet_split"), 0.0, MUZZLE, _rng())
+	var parts := 0
+	var steps := 0
+	while not shots.get_flights().is_empty() and steps < MAX_STEPS:
+		parts += (
+			shots
+			. advance(STEP_MS, [] as Array[TargetCandidate], AREA.size, MUZZLE)
+			. launched_flights
+			. size()
+		)
+		steps += 1
+	assert_lt(steps, MAX_STEPS)
+	assert_gt(parts, 0)
+	assert_eq(shots.take_miss_count(), launched.size())
+
+
 func test_split_parts_carry_everything_of_the_projectile() -> void:
 	var words := RuneWordShape.new()
 	words.set_split_bounce(2, 30.0)

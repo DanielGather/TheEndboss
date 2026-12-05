@@ -319,7 +319,7 @@ static func _is_in_blast(charge: DelayedBlastCharges.Charge, target: CombatTarge
 func _resolve_miss(flight: FireballFlight, play_rect: Rect2, step: BossFireballVolleyStep) -> void:
 	var impact_position := flight.get_impact_position_in(play_rect)
 	step.add_impact(impact_position)
-	if not flight.is_twin and not flight.has_struck_a_target():
+	if not flight.is_twin and not flight.is_split_part and not flight.has_struck_a_target():
 		step.add_miss(impact_position)
 
 
