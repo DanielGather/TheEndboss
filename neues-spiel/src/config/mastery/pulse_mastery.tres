@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="5_area"]
+[ext_resource type="Resource" path="res://src/config/mastery/pulse_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/pulse_push_effect.gd" id="e_push"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/core_heat_effect.gd" id="e_core_heat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/pulse_beat_effect.gd" id="e_beat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/surf_impact_effect.gd" id="e_surf"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/edge_glow_effect.gd" id="e_edge_glow"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/thorn_pulse_effect.gd" id="e_thorns"]
+
+[sub_resource type="Resource" id="glutdruck_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="glutdruck"]
+script = ExtResource("3_node")
+id = &"pulse_glutdruck"
+display_name = "Glutdruck"
+description = "Der Pulsschlag trifft härter: +10 % Schaden."
+icon = "🔥"
+effects = Array[ExtResource("7_effect")]([SubResource("glutdruck_damage")])
+
+[sub_resource type="Resource" id="weiter_atem_area"]
+script = ExtResource("5_area")
+percent = 12.0
+
+[sub_resource type="Resource" id="weiter_atem"]
+script = ExtResource("3_node")
+id = &"pulse_weiter_atem"
+display_name = "Weiter Atem"
+description = "Der Puls reicht weiter: +12 % Radius. Zählt wie jeder andere Zuschlag auf Flächen."
+icon = "🌬"
+effects = Array[ExtResource("7_effect")]([SubResource("weiter_atem_area")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("glutdruck"), SubResource("weiter_atem")])
+
+[sub_resource type="Resource" id="schubwelle_push"]
+script = ExtResource("e_push")
+push_px = 40.0
+
+[sub_resource type="Resource" id="schubwelle"]
+script = ExtResource("3_node")
+id = &"pulse_schubwelle"
+shape = 1
+display_name = "Schubwelle"
+description = "Der Puls stößt jeden getroffenen Gegner 40 px von dir weg. Mit der Rune Strudel zählen Stoß und Zug zusammen."
+icon = "💨"
+effects = Array[ExtResource("7_effect")]([SubResource("schubwelle_push")])
+
+[sub_resource type="Resource" id="kernhitze_core"]
+script = ExtResource("e_core_heat")
+status_percent = 50.0
+
+[sub_resource type="Resource" id="kernhitze"]
+script = ExtResource("3_node")
+id = &"pulse_kernhitze"
+display_name = "Kernhitze"
+description = "Was der Puls in der inneren Hälfte seines Radius auflegt, ist 50 % stärker: Der Brand macht 50 % mehr Schaden (mit einer Wechsel-Rune gilt es für Kälte oder Schock)."
+icon = "☀"
+effects = Array[ExtResource("7_effect")]([SubResource("kernhitze_core")])
+
+[sub_resource type="Resource" id="taktgefuehl_beat"]
+script = ExtResource("e_beat")
+every = 3
+radius_percent = 50.0
+
+[sub_resource type="Resource" id="taktgefuehl"]
+script = ExtResource("3_node")
+id = &"pulse_taktgefuehl"
+shape = 1
+display_name = "Taktgefühl"
+description = "Jeder dritte Puls ist um die Hälfte größer (+50 % Radius). Es zählen Pulse, die etwas treffen."
+icon = "🥁"
+effects = Array[ExtResource("7_effect")]([SubResource("taktgefuehl_beat")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("schubwelle"), SubResource("kernhitze"), SubResource("taktgefuehl")])
+
+[sub_resource type="Resource" id="brandung_surf"]
+script = ExtResource("e_surf")
+damage_percent = 30.0
+cooldown_ms = 1000.0
+lifesteal_coefficient = 0.5
+
+[sub_resource type="Resource" id="brandung"]
+script = ExtResource("3_node")
+id = &"pulse_brandung"
+required_node_ids = Array[StringName]([&"pulse_schubwelle"])
+shape = 1
+display_name = "Brandung"
+description = "Prallt ein Gegner, den der Puls bewegt hat, gegen einen anderen, nehmen beide 30 % des Treffers als Schaden. Jeder Gegner höchstens einmal pro Sekunde."
+icon = "🌊"
+effects = Array[ExtResource("7_effect")]([SubResource("brandung_surf")])
+
+[sub_resource type="Resource" id="randglut_edge"]
+script = ExtResource("e_edge_glow")
+edge_damage_percent = 75.0
+
+[sub_resource type="Resource" id="randglut"]
+script = ExtResource("3_node")
+id = &"pulse_randglut"
+required_node_ids = Array[StringName]([&"pulse_kernhitze"])
+display_name = "Randglut"
+description = "Der Rand des Pulses macht 75 % statt 50 % des Schadens in der Mitte."
+icon = "⭕"
+effects = Array[ExtResource("7_effect")]([SubResource("randglut_edge")])
+
+[sub_resource type="Resource" id="dornenschlag_thorns"]
+script = ExtResource("e_thorns")
+damage_percent = 50.0
+cooldown_ms = 1000.0
+
+[sub_resource type="Resource" id="dornenschlag"]
+script = ExtResource("3_node")
+id = &"pulse_dornenschlag"
+required_node_ids = Array[StringName]([&"pulse_taktgefuehl"])
+shape = 1
+display_name = "Dornenschlag"
+description = "Trifft dich ein Gegner, pulst der Pulsschlag sofort um dich mit 50 % Schaden, höchstens einmal pro Sekunde. Dieser Puls zählt nicht als Wurf und nicht als Treffer für Auslöser. Nur mit dem Pulsschlag als Hauptzauber."
+icon = "🌵"
+effects = Array[ExtResource("7_effect")]([SubResource("dornenschlag_thorns")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("brandung"), SubResource("randglut"), SubResource("dornenschlag")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"pulse"
+display_name = "Pulsschlag"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3")])
+glyph_layout = ExtResource("6_layout")

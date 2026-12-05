@@ -8097,3 +8097,95 @@ zur Spielerstärke).
 `test_reference_builds.gd`), 4 riskant/ausstehend. Der erste Lauf fand zwei Listen mit allen Karten
 (`test_dungeon_abilities_config`, `test_upgrade_strength_texts`), die die drei Meisterkarten noch nicht kannten;
 ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
+
+### Etappe 5: Pulsschlag Ränge 1 bis 3 (03.12.2026)
+
+**Fertig:**
+- Baum `pulse_mastery.tres` (im Pool nach dem Kettenblitz) mit drei Rängen und den Schwellen des Feuerballs
+  (200 / 1.000 / 2.000 Kills): Rang 1 Glutdruck (+10 % Schaden, `DamageBonusEffect`), Weiter Atem (+12 % Radius,
+  `AreaBonusEffect`); Rang 2 Schubwelle (eckig, 40 px weg), Kernhitze (Ersatz aus Etappe 0, Zustand aus der inneren
+  Hälfte +50 %), Taktgefühl (eckig, jeder dritte Puls +50 % Radius); Rang 3 Brandung (nach Schubwelle, 30 %, eckig),
+  Randglut (nach Kernhitze, Rand 75 % statt 50 %), Dornenschlag (nach Taktgefühl, 50 %, höchstens einmal je Sekunde,
+  eckig). Eigene Glyphe `pulse_glyph_layout.tres` mit 2/3/3 Plätzen, den Plätzen der Ränge 4 bis 8 als leere Kreise
+  und dem Glut-Hintergrund in Dunkelrot/Rosa (Akzent der Pulsschlag-Rune).
+- Eigene Talent-Sammlung `PulseTalents` (`AbilityEffectTally.pulse_talents`, `EffectiveAbilityStats.pulse_talents`,
+  geht in `with_damage_factor` und damit in jeder Abwandlung mit). Fünf neue Effekte in `src/config/mastery/effects/`
+  (`PulsePushEffect`, `CoreHeatEffect`, `PulseBeatEffect`, `EdgeGlowEffect`, `ThornPulseEffect`) und
+  `SurfImpactEffect` (erbt von `ImpactEffect`, dem Aufprall des Feuerballs); Texte in `PulseTalentTexts` an
+  `UpgradeStrengthTexts.pulse_talents` (Katalog jetzt 958/1000 Zeilen).
+- `AbilityHit.impact` und `get_impact()` (Brandung oder der Aufprall der Feuerball-Talente; `EnemyImpact` und
+  `DungeonHitApplier` lesen nur noch `get_impact()`), `AbilityHit.status_power_factor` (wirkt in
+  `StatusParams.for_hit` auf die ganze Zustandsstärke). `PulseStartSpell`: gemeinsamer `_pulse` für Wurf und
+  Dornenschlag, `take_thorn_pulse`/`strike_thorns`; `DungeonSpellcaster` reiht den Puls des Dornenschlags als
+  `PendingStrike.is_thorn` ein (Optik wie jeder Puls). Im Boss-Kampf ändert sich nichts.
+- Tests: `test_pulse_talents` (12, je Talent einer aus den Feldern der Effekte und der echten Config, dazu Schubwelle
+  mit Strudel, Brandung über den `DungeonHitApplier` einzeln und in einer dichten Gruppe, Dornenschlag mit Sperrzeit
+  und ohne Wurf, Talente in jeder Abwandlung), `test_pulse_tree` (6: Baum, Schwellen, Voraussetzungen, Formen,
+  Startwerte, Power-Faktoren 1, Texte), `test_dungeon_spell_trees` (+2: gebundener Pulsschlag mit Weiter Atem und
+  Schubwelle; Dornenschlag in der Welt nach Schaden an der Figur), `test_dungeon_info_talents` (vierter Abschnitt
+  „Pulsschlag-Talente“). Rot vorher: `test_pulse_talents` (Klassen fehlten).
+
+**Bewusst anders als im PRD:**
+- **Kernhitze** wie in Etappe 0 ersetzt und noch einmal am Code geprüft: „+20 % Schaden in der inneren Hälfte“ wäre
+  weiter die Meisterschaft Brennpunkt (+15 %) und der Mahlstrom des Runenworts. Jetzt: Was der Puls in der inneren
+  Hälfte auflegt, ist 50 % stärker. Statt nur „Brand“ gilt es für den Zustand des Treffers (mit einer Wechsel-Rune
+  Kälte oder Schock), damit das Talent mit einem anderen Element nicht wertlos wird. Es ist ein Faktor auf die ganze
+  Zustandsstärke ((1 + Zustandsstärke) × 1,5), kein Zuschlag, damit „50 % stärker“ auch mit hoher Zustandsstärke
+  stimmt. Feuerball-Talent „Brand“ (nur Feuerball) und Wechsel-Rune (Zuschlag auf alle Treffer) doppeln es nicht.
+- **Weiter Atem** ist ein Zuschlag auf Flächen (`AreaBonusEffect`), also additiv mit Wirkungsbereich, Weite Flammen
+  und den Flächen-Runen, nicht ein eigener Faktor; so wirkt es wie jede andere Vergrößerung (auch auf den Boden von
+  Verweilen).
+- **Dornenschlag** wirkt nur am Pulsschlag als Hauptzauber: Der gebundene Zauber bekommt kein Leben der Figur, und für
+  „getroffen werden“ hat er den Schmerz-Auslöser. Die Etappe-0-Zeile „(*)“ selbst geprüft: Haupt- und Bindungsplatz
+  können nicht dieselbe Rune tragen (`RuneSocketing`, RUNE_BOUND_SAME_SPELL). Die übrigen Talente des Baums wirken
+  am gebundenen Pulsschlag (getestet mit Weiter Atem und Schubwelle).
+- Die Prüfung „Dornenschlag höchstens einmal je Sekunde“ (PRD-Etappe 6) steht schon hier, weil das Talent in Rang 3
+  liegt.
+
+**Von Claude Code entschieden:**
+- Schubwelle und Strudel zählen zusammen (Stoß 40 px nach außen minus Zug zur Mitte, der Zug höchstens der Abstand zur
+  Mitte); wer genau in der Mitte steht, wird nicht gestoßen; feste Gegner bleiben stehen (`push_by`).
+- Brandung nutzt den Aufprall des Feuerballs: 30 % des stoßenden Treffers (vor den Faktoren des Gegners) für beide,
+  jeder Gegner höchstens einmal je Sekunde, Lebensraub-Anteil 0,5 wie beim Aufprall, ohne Element (Entscheidung zu
+  `EnemyImpact`). Es zählt jeder Gegner, den der Puls bewegt hat, mit Strudel also auch ein gezogener. Kills durch den
+  Aufprall sind Pulsschlag-Kills. In einer dichten Gruppe nimmt jeder höchstens einen Aufprall (getestet).
+- Taktgefühl zählt Pulse mit Treffern (auch Kopien von Instabil und Zauberecho); leere Pulse und der Dornenschlag zählen
+  nicht. Den großen Puls löst schon ein Gegner im großen Kreis aus. Die Fähigkeitsleiste zeigt den normalen Radius.
+  Der gebundene Pulsschlag zählt für sich.
+- Kernhitze: „innere Hälfte“ wie bei Brennpunkt (nächster Punkt des Gegners höchstens den halben Radius von der
+  Mitte), am Radius des jeweiligen Pulses (mit Taktgefühl der große).
+- Randglut: Es gilt der größere Rand aus Config und Talent.
+- Dornenschlag: Es zählt jeder Schaden, der das Leben oder die Barriere der Figur trifft (`PlayerVitals.take_damage`,
+  auch Geschosse und Flächen der Gegner); nicht Aderlass, nicht unverwundbar, nicht der vom Kunstwerk-Schild
+  geschluckte. Der Puls kommt im nächsten Bild an der Figur: Radius ohne Taktgefühl, 50 % des Schadens eines Wurfs
+  (mit allen Zuschlägen des Bildes und der Seelenernte), eigener Krit-Wurf ohne Blinkfeuer. Er kostet keine
+  Abklingzeit und kein Aderlass, wird nicht von Instabil oder Zauberecho kopiert, und seine Treffer zählen nicht als
+  Treffer für Auslöser (`is_minor_tick`: kein Krit-Auslöser, kein Widerhall, keine Meisterschaften, keine Stapel der
+  Kunstwerke). Schaden, Zustände, Stoß, Aufprall und Kills (auch für Tod-Auslöser) zählen wie bei jedem Puls; mit
+  Verweilen bleibt auch er als Boden liegen. Ohne Gegner im Kreis zeigt er nur den Ring (die Sperrzeit läuft trotzdem).
+- Mehrere gleiche Effekte (nur über Dev-Werkzeuge denkbar): der größte Wert gilt.
+- Talente zählen nicht zur Spielerstärke (Power-Faktoren 1). Bilder je Talent fehlen noch (Zeichen als Emoji), die
+  Farben der Glyphe sind die Feuerfarben aus `MasteryUiConfig`, Schubwelle und Dornenschlag haben keine eigene Optik:
+  alles Etappe 7.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; die Referenzfiguren haben
+keine Pulsschlag-Talente).
+
+**Prüfpunkte im Spiel:**
+1. Talente → Pulsschlag: Baum mit Rang 1 bis 3 und leeren Kreisen darunter, dunkelroter Hintergrund; in der Leiste
+   „Rang 1 ab 200“ statt „Talente folgen“. Debug „+200 Kills“ bis 2.000, dann „Alle Ränge frei“. Tooltips nennen die
+   Werte („Jeder 3. Puls: +50 % Radius“).
+2. Stab mit Pulsschlag, Schubwelle + Brandung: Getroffene fliegen ein Stück weg; prallen sie in einer Gruppe auf
+   andere, erscheinen kleine graue Zahlen (Aufprall) an beiden.
+3. Kernhitze: Brand-Zahlen an Gegnern nahe der Figur sind sichtbar größer als am Rand.
+4. Taktgefühl: Jeder dritte Ring ist deutlich größer und trifft auch etwas weiter entfernte Gegner.
+5. Randglut: Zahlen am Rand des Rings kaum kleiner als in der Mitte.
+6. Dornenschlag: Lass dich von Gegnern treffen: Ein Ring um die Figur, auch wenn mehrere gleichzeitig treffen höchstens
+   einer je Sekunde; ohne Gegner in Reichweite nur der Ring.
+7. Boss-Stab mit Feuerball als Hauptzauber und Pulsschlag im Bindungsplatz: Ausgelöste Pulse stoßen mit Schubwelle.
+8. Esc → Dungeon-Regeln → Talente: neuer Abschnitt „Pulsschlag-Talente“ mit drei Rängen. Im Boss-Kampf ändert sich
+   nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11528 Tests, 11522 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert,
+`dungeon_spellcaster.gd` 595/1000 Zeilen, `upgrade_strength_texts.gd` 958/1000.

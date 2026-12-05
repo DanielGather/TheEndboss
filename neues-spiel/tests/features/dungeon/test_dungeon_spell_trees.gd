@@ -190,6 +190,67 @@ func test_a_bound_chain_lightning_gets_its_talents_and_twitches() -> void:
 	assert_eq(twitches[0].source_ability_id, AbilityHit.SOURCE_CHAIN_LIGHTNING)
 
 
+## Die Pulsschlag-Talente (Etappe 5) wirken am gebundenen Pulsschlag: Weiter Atem vergrößert den
+## Kreis, Schubwelle stößt die Getroffenen weg.
+func test_a_bound_pulse_gets_its_talents() -> void:
+	var chosen: Array[int] = [1, 0]
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"pulse": AbilityMasteryProgress.create(&"pulse", 1000, chosen)
+	}
+	_start_with(AbilityHit.SOURCE_FIREBALL, AbilityHit.SOURCE_PULSE, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var figure := _world.get_player().position
+	var targets: Array[TargetCandidate] = [
+		TargetCandidate.create("near", figure + Vector2(60, 0), 0.0)
+	]
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	bound.fire_at_figure()
+	bound.cast(FRAME_MS, targets, character_stats)
+	var hits := bound.advance(FRAME_MS, targets, Vector2(3000.0, 3000.0), false)
+
+	var tree := game_content.mastery.get_tree(&"pulse")
+	var wide_breath := tree.ranks[0].options[1].effects[0] as AreaBonusEffect
+	var push := tree.ranks[1].options[0].effects[0] as PulsePushEffect
+	var pulse := (bound._spell as PulseStartSpell).get_last_pulse()
+	var config_radius := game_content.dungeon.abilities.pulse.base_radius_px
+	assert_eq(hits.size(), 1)
+	assert_almost_eq(hits[0].push, Vector2(push.push_px, 0.0), Vector2(0.001, 0.001))
+	assert_almost_eq(
+		pulse.radius,
+		config_radius * character_stats.get_area_factor(wide_breath.percent),
+		0.001,
+		"Weiter Atem als Zuschlag auf Flächen"
+	)
+
+
+## Dornenschlag (Etappe 5): Nimmt die Figur Schaden, pulst der Pulsschlag als Hauptzauber im
+## nächsten Bild um sie, auch ohne Gegner in der Nähe (er trifft dann niemanden).
+func test_damage_to_the_figure_answers_with_a_thorn_pulse() -> void:
+	var chosen: Array[int] = [0, 2, 2]
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"pulse": AbilityMasteryProgress.create(&"pulse", 2000, chosen)
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FIREBALL, mastery)
+	_world = build_world()
+	var spell := _world._caster.spell as PulseStartSpell
+	for _frame in 5:
+		_world.run_frame(FRAME_S)
+	var before := spell.get_last_pulse()
+
+	_world._vitals.take_damage(1.0)
+	for _frame in 5:
+		if spell.get_last_pulse() != null:
+			break
+		_world.run_frame(FRAME_S)
+
+	assert_null(before, "ohne Gegner und ohne Schaden pulst er nicht")
+	assert_not_null(spell.get_last_pulse())
+	assert_almost_eq(
+		spell.get_last_pulse().center, _world.get_player().position, Vector2(40.0, 40.0)
+	)
+
+
 ## Im Boss-Kampf wirken Talente nicht: Der gebundene Zauber der Arena (`GameState.get_bound_spell`)
 ## hat mit gewählten Talenten dieselben Effekte wie ohne.
 func test_the_bound_spell_of_the_boss_fight_has_no_talents() -> void:
