@@ -147,7 +147,7 @@ extends Resource
 ## Die Begriffe (Begriff -> Erklärung); die Erklärung steht auch im „i“ der Zeile.
 @export var info_terms: Dictionary[String, String] = {
 	"Cluster":
-	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 31 davon auf drei Ringen.",
+	"Ein Kreis kleiner Knoten um einen großen Knoten. Der Baum hat 32 davon auf drei Ringen.",
 	"Wegknoten":
 	"Ein Knoten auf dem Weg zwischen zwei Clustern. Er gibt den Leitwert seines Sektors.",
 	"Schlüsselknoten":

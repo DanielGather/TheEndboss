@@ -2,11 +2,12 @@ extends GutTest
 
 # Neu (PRD Berufungen und Passivbaum 5.4/5.5, Etappe 7): Themen, Meisterschaften und
 # Sektor-Schwellen in passive_tree.tres. Acht Themen mit je drei Meisterschaften (Regel 14: jedes
-# Thema mit eigener Akzentfarbe), jeder der 31 Cluster mit einem bekannten Thema (Zuordnung aus
-# Etappe 0), je Hauptsektor drei Schwellen. Die Prüfungen der Config lehnen Fehler ab.
+# Thema mit eigener Akzentfarbe), jeder der 32 Cluster mit einem bekannten Thema (Zuordnung aus
+# Etappe 0; Gefolge aus PRD Zauber, Auslöser, Runenwörter 4.9 gehört zu Angriff), je Hauptsektor
+# drei Schwellen. Die Prüfungen der Config lehnen Fehler ab.
 
 const THEME_CLUSTER_COUNTS: Dictionary[StringName, int] = {
-	&"angriff": 6,
+	&"angriff": 7,
 	&"krit": 2,
 	&"leben": 4,
 	&"erneuerung": 6,
@@ -41,7 +42,7 @@ func test_every_cluster_belongs_to_its_theme_from_stage_0() -> void:
 	var counts: Dictionary[StringName, int] = {}
 	for cluster in _config.clusters:
 		counts[cluster.specialization_theme] = counts.get(cluster.specialization_theme, 0) + 1
-	assert_eq(_config.clusters.size(), 31)
+	assert_eq(_config.clusters.size(), 32)
 	assert_eq(counts, THEME_CLUSTER_COUNTS)
 
 

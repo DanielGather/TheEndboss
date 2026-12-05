@@ -69,6 +69,8 @@ const _VERSION_WITH_VOCATION: int = 29
 const _VERSION_WITH_WIDER_PASSIVE_TREE: int = 30
 ## Die Version, auf die Dokumente der Version 30 gehoben werden (Meisterschaften im Passivbaum).
 const _VERSION_WITH_PASSIVE_SPECIALIZATIONS: int = 31
+## Die Version, auf die Dokumente der Version 31 gehoben werden (Cluster Gefolge im Passivbaum).
+const _VERSION_WITH_FOLLOWER_TREE: int = 32
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -142,7 +144,20 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_wider_passive_tree(document)
 	while _read_version(document) == _VERSION_WITH_PASSIVE_SPECIALIZATIONS - 1:
 		_upgrade_to_passive_specializations(document)
+	while _read_version(document) == _VERSION_WITH_FOLLOWER_TREE - 1:
+		_upgrade_to_follower_tree(document)
 	return document
+
+
+## Version 31 → 32 (PRD Zauber, Auslöser, Runenwörter 4.9): Der äußere Ring hat den Cluster
+## Gefolge mehr, der Weg zwischen Seelenhunger und Opfergabe führt jetzt durch ihn. Der Baum wird
+## noch einmal zurückgesetzt: alle Punkte sind frei. Relikte in den Fassungen, Meisterschaften und
+## Berufung bleiben (wie bei Version 30).
+static func _upgrade_to_follower_tree(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		meta["passive_nodes"] = []
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_FOLLOWER_TREE
 
 
 ## Version 30 → 31 (PRD Berufungen und Passivbaum 5.4): noch keine Meisterschaft gewählt. Ein schon

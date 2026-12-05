@@ -150,6 +150,8 @@ static func get_strokes(glyph: PassiveKeystoneDef.Glyph) -> Array[PackedVector2A
 				)
 			)
 			return [body]
+		PassiveKeystoneDef.Glyph.HERD:
+			return [_line([Vector2(-0.6, 0.2), Vector2(0, -0.25), Vector2(0.6, 0.2)])]
 	return []
 
 
@@ -164,6 +166,13 @@ static func get_dots(glyph: PassiveKeystoneDef.Glyph) -> Array[Vector3]:
 			return [Vector3(0, 0, 0.15)]
 		PassiveKeystoneDef.Glyph.GHOST:
 			return [Vector3(-0.22, -0.15, 0.1), Vector3(0.22, -0.15, 0.1)]
+		PassiveKeystoneDef.Glyph.HERD:
+			return [
+				Vector3(0, -0.62, 0.24),
+				Vector3(-0.62, 0.6, 0.15),
+				Vector3(0, 0.6, 0.15),
+				Vector3(0.62, 0.6, 0.15),
+			]
 	return []
 
 

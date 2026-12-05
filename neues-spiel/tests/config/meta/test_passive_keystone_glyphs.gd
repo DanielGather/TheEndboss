@@ -17,7 +17,7 @@ func test_every_keystone_has_its_own_glyph() -> void:
 			seen.has(keystone.glyph), "%s wie %s" % [keystone.id, seen.get(keystone.glyph)]
 		)
 		seen[keystone.glyph] = keystone.id
-	assert_eq(seen.size(), 17)
+	assert_eq(seen.size(), 18)
 
 
 func test_the_tree_carries_the_glyph_to_the_keystone_node() -> void:

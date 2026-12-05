@@ -56,13 +56,15 @@ func attach_player(vitals: PlayerVitals) -> void:
 
 ## Faktor auf einen Treffer mit `element` am Ziel zur Kampfzeit `now_ms`: Brandbeschleuniger,
 ## Wundfieber, Schmerzrausch, Großwild (der Boss), Schwarmbrecher (Diener, Anker, Käfig), Am
-## Abgrund, Reine Lehre, Frostweber (spröde); dazu Gleichklang (liest das Zeichen des Ziels und
-## zeichnet es neu) und die Meisterschaften (`is_crit`: ein kritischer Treffer).
+## Abgrund, Reine Lehre, Frostweber (spröde), Herdenführer (`is_companion_hit`: ein Treffer eines
+## Begleiters); dazu Gleichklang (liest das Zeichen des Ziels und zeichnet es neu) und die
+## Meisterschaften (`is_crit`: ein kritischer Treffer).
 func get_damage_factor(
 	target_id: int,
 	element: Element.Kind = Element.Kind.NONE,
 	now_ms: float = 0.0,
-	is_crit: bool = false
+	is_crit: bool = false,
+	is_companion_hit: bool = false
 ) -> float:
 	var target := _conditions.get_target(target_id)
 	var is_burning := target != null and target.burn.is_burning()
@@ -75,7 +77,7 @@ func get_damage_factor(
 		_vitals == null or _vitals.is_life_full(), _nearby_count, is_crit, _count_conditions(target)
 	)
 	return (
-		_rules.get_hit_damage_factor(life_fraction, is_burning, kind, is_brittle)
+		_rules.get_hit_damage_factor(life_fraction, is_burning, kind, is_brittle, is_companion_hit)
 		* _resonance.take_factor(str(target_id), element, now_ms)
 		* specialization
 	)

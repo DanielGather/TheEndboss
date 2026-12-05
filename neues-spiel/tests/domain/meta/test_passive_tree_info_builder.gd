@@ -123,9 +123,9 @@ func test_the_attack_theme_names_wuchtwurf_and_the_life_theme_marks_second_wind(
 	)
 
 
-func test_the_seventeen_keystones_and_the_large_socket_are_on_the_page() -> void:
+func test_the_eighteen_keystones_and_the_large_socket_are_on_the_page() -> void:
 	var sockets := " ".join(_texts(_find("Fassungen")))
 
-	assert_eq(_content.passive_tree.keystones.size(), 17)
+	assert_eq(_content.passive_tree.keystones.size(), 18)
 	assert_string_contains(sockets, "Große Fassung: ")
 	assert_string_contains(sockets, "1×2-Relikt")

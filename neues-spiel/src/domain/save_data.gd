@@ -89,11 +89,14 @@ extends RefCounted
 ## Version 31 (PRD Berufungen und Passivbaum 5.4): `meta_progression.passive_specializations` (die
 ## gewählten Meisterschaften je Thema); ein Dokument der Version 30 beginnt ohne Wahl.
 ##
+## Version 32 (PRD Zauber, Auslöser, Runenwörter 4.9): gleiche Felder; der Passivbaum hat den
+## Cluster Gefolge mehr, ein Dokument der Version 31 beginnt mit leerem Baum (`SaveMigration`).
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 31
+const SCHEMA_VERSION: int = 32
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"

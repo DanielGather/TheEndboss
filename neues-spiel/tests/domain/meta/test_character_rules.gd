@@ -60,7 +60,8 @@ func test_rules_of_nodes_that_are_not_allocated_do_not_count() -> void:
 func test_only_the_new_clusters_of_the_real_tree_give_rules() -> void:
 	# Seit Etappe 5: Gewitter (Schock länger), Großwild und Schwarmbrecher (Schaden nach Art des
 	# Ziels) und der große Knoten von Schutzwall (Barriere lädt schneller). Seit Etappe 6 die sieben
-	# neuen Schlüsselknoten hinter den neuen Clustern (dazu Raureif, Siechtum, Weitblick).
+	# neuen Schlüsselknoten hinter den neuen Clustern (dazu Raureif, Siechtum, Weitblick). Seit PRD
+	# Zauber, Auslöser, Runenwörter Etappe 7 Herdenführer hinter Gefolge.
 	var tree := PassiveTree.build(
 		load("res://src/config/meta/passive_tree.tres") as PassiveTreeConfig
 	)
@@ -77,6 +78,7 @@ func test_only_the_new_clusters_of_the_real_tree_give_rules() -> void:
 		cluster_ids,
 		PackedStringArray(
 			[
+				"gefolge",
 				"gewitter",
 				"grosswild",
 				"raureif",

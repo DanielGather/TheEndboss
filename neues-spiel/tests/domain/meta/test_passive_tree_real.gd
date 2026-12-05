@@ -4,7 +4,9 @@ extends GutTest
 # Graph hängt zusammen, jeder Knoten ist vom Start erreichbar, keine zwei Knoten überlappen, alle
 # IDs sind eindeutig, zweimal bauen ergibt dasselbe. Seit PRD Berufungen und Passivbaum 5.8 (Etappe
 # 5): 17 Cluster im äußeren Ring, eine große Fassung. Seit Etappe 6 sieben neue Schlüsselknoten (je
-# mit einem Wegknoten): Die Knotenzahl liegt zwischen 280 und 330 (PRD: 320; NOTES).
+# mit einem Wegknoten): Die Knotenzahl liegt zwischen 280 und 330 (PRD: 320; NOTES). Seit PRD
+# Zauber, Auslöser, Runenwörter 4.9 (Etappe 7) der Cluster Gefolge mit Herdenführer: 32 Cluster,
+# 18 im äußeren Ring, 18 Schlüsselknoten, 333 Knoten, die Spanne bis 340 (NOTES).
 
 const REAL_PATH: String = "res://src/config/meta/passive_tree.tres"
 const UI_PATH: String = "res://src/config/meta/passive_tree_ui_config.tres"
@@ -35,7 +37,7 @@ func _count_kind(tree: PassiveTree, kind: PassiveNode.Kind) -> int:
 	return count
 
 
-func test_the_real_tree_has_three_rings_31_clusters_17_keystones_and_5_sockets() -> void:
+func test_the_real_tree_has_three_rings_32_clusters_18_keystones_and_5_sockets() -> void:
 	var config := _load_real_config()
 	var tree := PassiveTree.build(config)
 
@@ -43,17 +45,19 @@ func test_the_real_tree_has_three_rings_31_clusters_17_keystones_and_5_sockets()
 	assert_eq(config.ring_radius.size(), 3)
 	assert_eq(config.get_ring_clusters(1).size(), 6)
 	assert_eq(config.get_ring_clusters(2).size(), 8)
-	assert_eq(config.get_ring_clusters(3).size(), 17)
-	assert_eq(_count_kind(tree, PassiveNode.Kind.NOTABLE), 31)
-	assert_eq(_count_kind(tree, PassiveNode.Kind.KEYSTONE), 17, "seit Etappe 6 sieben neue")
+	assert_eq(config.get_ring_clusters(3).size(), 18)
+	assert_eq(_count_kind(tree, PassiveNode.Kind.NOTABLE), 32)
+	assert_eq(
+		_count_kind(tree, PassiveNode.Kind.KEYSTONE), 18, "seit Zauber2 Etappe 7 Herdenführer"
+	)
 	assert_eq(_count_kind(tree, PassiveNode.Kind.SOCKET), 5)
 	assert_eq(_count_kind(tree, PassiveNode.Kind.START), 1)
 
 
-func test_the_real_tree_has_between_280_and_330_nodes() -> void:
+func test_the_real_tree_has_between_280_and_340_nodes() -> void:
 	var node_count := PassiveTree.build(_load_real_config()).get_nodes().size()
 
-	assert_between(node_count, 280, 330)
+	assert_between(node_count, 280, 340)
 
 
 func test_every_node_of_the_real_tree_is_reachable_from_the_start() -> void:
@@ -134,6 +138,9 @@ func test_the_ids_in_save_files_stay_as_they_are() -> void:
 		"grosswild:notable",
 		"schwarmbrecher:notable",
 		"schutzwall:notable",
+		"gefolge:notable",
+		"gefolge:small:5",
+		"keystone:herdenfuehrer",
 	]:
 		assert_not_null(tree.find_node(node_id), node_id)
 
@@ -180,7 +187,8 @@ func test_the_way_nodes_give_the_bonus_of_their_sector() -> void:
 
 func test_the_old_clusters_keep_their_place_and_the_new_ones_lie_between_them() -> void:
 	# Die zehn alten Cluster des äußeren Rings bleiben, wo sie waren (die Wege der Referenzfiguren
-	# bleiben gleich); die sieben neuen liegen je in der Mitte zwischen zwei alten.
+	# bleiben gleich); die sieben neuen liegen je in der Mitte zwischen zwei alten, Gefolge (Zauber2
+	# Etappe 7) in der Lücke zwischen Seelenhunger und Opfergabe.
 	var config := _load_real_config()
 	var old_angles: Dictionary[StringName, float] = {
 		&"sturm": 18.0,
@@ -211,6 +219,7 @@ func test_the_old_clusters_keep_their_place_and_the_new_ones_lie_between_them() 
 				&"festung",
 				&"schutzwall",
 				&"seele",
+				&"gefolge",
 				&"opfer",
 				&"siechtum",
 				&"feuersbrunst",

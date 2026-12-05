@@ -4,7 +4,8 @@ extends ArenaCombatTestCase
 # über `BossArenaConditions.boost_hit`; Zauberecho (zweiter Wurf nach 0,2 s, Abklingzeit 80 %
 # länger), Ruhepol (Flächen im Stillstand größer, in Bewegung kleiner) und Geisterhaut mit Aderlass
 # (die Barriere zahlt, sonst fällt der Wurf aus) am `PlayerSpellcaster`. Werte aus der echten
-# `passive_tree.tres`.
+# `passive_tree.tres`. PRD Zauber, Auslöser, Runenwörter 4.9 (Etappe 7): Herdenführer über
+# `boost_hit`.
 
 const CONFIG_PATH: String = "res://src/config/combat/status_effect_config.tres"
 const TREE_PATH: String = "res://src/config/meta/passive_tree.tres"
@@ -123,3 +124,20 @@ func test_ghost_skin_pays_bloodletting_with_the_barrier_or_the_cast_fails() -> v
 	caster.launch_at(aim)
 	assert_eq(caster._pending_strikes.size(), 1, "zu wenig Barriere: kein zweiter Wurf")
 	assert_almost_eq(vitals.barrier, cost / 2.0, TOLERANCE)
+
+
+func test_the_herd_leader_doubles_the_spirits_and_weakens_artworks_and_other_spells() -> void:
+	var boss := autofree(FakeMultiTargetBoss.new()) as FakeMultiTargetBoss
+	boss.targets = [CombatTarget.create(BOSS, boss.get_hitbox(), CombatTarget.Kind.BOSS)]
+	var roll := DamageRoll.create(100.0, false)
+	var spirits := BossArenaConditions.create(_status, BossFireballBoost.new(), 0.0, boss, null)
+	spirits._is_companion_spell = true
+	spirits.attach_player(PlayerVitals.create(100.0, null, _rules([&"herdenfuehrer"])))
+	spirits.advance(16.0, boss.targets)
+	var fireball := BossArenaConditions.create(_status, BossFireballBoost.new(), 0.0, boss, null)
+	fireball.attach_player(PlayerVitals.create(100.0, null, _rules([&"herdenfuehrer"])))
+	fireball.advance(16.0, boss.targets)
+
+	assert_almost_eq(spirits.boost_hit(BOSS, roll).damage, 200.0, TOLERANCE, "Stoß eines Geists")
+	assert_almost_eq(spirits.boost_hit(BOSS, roll, true).damage, 30.0, TOLERANCE, "Kunstwerk")
+	assert_almost_eq(fireball.boost_hit(BOSS, roll).damage, 30.0, TOLERANCE, "anderer Zauber")

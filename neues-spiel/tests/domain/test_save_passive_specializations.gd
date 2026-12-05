@@ -12,9 +12,9 @@ func _save_with_choices() -> SaveData:
 	)
 
 
-func test_the_schema_is_version_31() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 31)
-	assert_eq(SaveFixture.rich_document()["schema_version"], 31)
+func test_the_schema_has_the_choices_since_version_31() -> void:
+	assert_gte(SaveData.SCHEMA_VERSION, 31)
+	assert_eq(SaveFixture.rich_document()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_a_new_document_has_no_choice() -> void:
@@ -41,13 +41,13 @@ func test_a_version_30_document_loads_without_a_choice() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
 	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document)))
 
-	assert_eq(upgraded["schema_version"], 31)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded["meta_progression"]["passive_specializations"], {})
 	assert_true(loaded.meta_progression.passive_specializations.is_empty())
 	assert_eq(
-		loaded.meta_progression.passive_node_ids,
-		SaveFixture.rich_save().meta_progression.passive_node_ids,
-		"der Baum bleibt"
+		loaded.meta_progression.vocation.vocation_id,
+		SaveFixture.rich_save().meta_progression.vocation.vocation_id,
+		"die Berufung bleibt (den Baum setzt seit Schema 32 die Stufe zum Gefolge zurück)"
 	)
 
 

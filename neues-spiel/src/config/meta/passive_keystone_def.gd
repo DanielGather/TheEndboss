@@ -41,6 +41,8 @@ enum Glyph {
 	ABYSS,
 	## Ein Geist (Geisterhaut).
 	GHOST,
+	## Ein großer Punkt mit Winkel vorn, drei kleine dahinter (Herdenführer).
+	HERD,
 }
 
 @export_group("Anzeige")

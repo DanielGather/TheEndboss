@@ -4,6 +4,8 @@ extends GutTest
 # über `DungeonHitApplier.attach_player`. Gleichklang: ein anderes Element trifft einen gezeichneten
 # Gegner härter, dasselbe schwächer; Takte zeichnen nicht und bleiben unverändert. Am Abgrund und
 # Reine Lehre geben mehr Schaden je Treffer. Werte aus der echten `passive_tree.tres`.
+# PRD Zauber, Auslöser, Runenwörter 4.9 (Etappe 7): Herdenführer verdoppelt die Treffer der
+# Glutgeister und schwächt alle anderen um 70 %; Takte bleiben unverändert.
 
 const CONTENT_PATH: String = "res://src/config/dungeon/dungeon_content.tres"
 const TREE_PATH: String = "res://src/config/meta/passive_tree.tres"
@@ -63,12 +65,14 @@ func _spawn() -> DungeonEnemy:
 
 
 ## Schaden eines Treffers mit diesem Element (ohne Zustand: die Zustände würden später mitzählen).
-func _damage_of(enemy: DungeonEnemy, kind: Element.Kind, is_burn: bool = false) -> float:
+func _damage_of(
+	enemy: DungeonEnemy, kind: Element.Kind, is_burn: bool = false, source: StringName = &"firewave"
+) -> float:
 	var before := enemy.hp
 	var hit := AbilityHit.create(str(enemy.id), 100.0)
 	hit.element = kind
 	hit.is_burn = is_burn
-	hit.source_ability_id = &"firewave"
+	hit.source_ability_id = source
 	_applier.apply(
 		[hit] as Array[AbilityHit],
 		Vector2(2500.0, 1500.0),
@@ -111,3 +115,18 @@ func test_at_the_abyss_and_pure_teaching_raise_each_hit() -> void:
 
 	var percent := abyss.damage_percent + 2.0 * pure.damage_percent_per_empty_slot
 	assert_almost_eq(damage, 100.0 * (1.0 + percent / 100.0), TOLERANCE)
+
+
+func test_the_herd_leader_doubles_the_spirits_and_weakens_every_other_hit() -> void:
+	_attach([&"herdenfuehrer"])
+	var enemy := _spawn()
+	var rule := _rule_of(&"herdenfuehrer") as CompanionLeaderRule
+	var spirits := AbilityHit.SOURCE_EMBER_SPIRITS
+
+	var spirit_damage := _damage_of(enemy, Element.Kind.NONE, false, spirits)
+	assert_almost_eq(spirit_damage, 100.0 * rule.get_damage_factor(true), TOLERANCE)
+	assert_almost_eq(spirit_damage, 200.0, TOLERANCE)
+	assert_almost_eq(_damage_of(enemy, Element.Kind.NONE), 30.0, TOLERANCE, "Feuerwelle")
+	var fireball := _damage_of(enemy, Element.Kind.NONE, false, AbilityHit.SOURCE_FIREBALL)
+	assert_almost_eq(fireball, 30.0, TOLERANCE)
+	assert_almost_eq(_damage_of(enemy, Element.Kind.FIRE, true), 100.0, TOLERANCE, "Takte bleiben")

@@ -56,8 +56,8 @@ func note_player_position(player_position: Vector2) -> void:
 
 ## Faktor auf einen Treffer am Gegner zur Laufzeit `now_ms` (Takte: 1): Brandbeschleuniger,
 ## Wundfieber, Schmerzrausch, Großwild (Elite), Schwarmbrecher (alle anderen), Am Abgrund, Reine
-## Lehre, Frostweber (eingefroren); dazu Gleichklang (liest das Zeichen des Gegners und zeichnet ihn
-## neu).
+## Lehre, Frostweber (eingefroren), Herdenführer (Treffer der Glutgeister sind Begleiter); dazu
+## Gleichklang (liest das Zeichen des Gegners und zeichnet ihn neu).
 func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float = 0.0) -> float:
 	if hit.is_burn:
 		return 1.0
@@ -75,7 +75,8 @@ func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float = 0.0
 			_get_life_fraction(),
 			enemy.conditions.burn.is_burning(),
 			kind,
-			enemy.conditions.chill.is_frozen()
+			enemy.conditions.chill.is_frozen(),
+			hit.source_ability_id == AbilityHit.SOURCE_EMBER_SPIRITS
 		)
 		* _resonance.take_factor(str(enemy.id), hit.element, now_ms)
 		* specialization

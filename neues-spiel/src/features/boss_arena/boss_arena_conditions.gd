@@ -92,6 +92,9 @@ var _was_last_hit_brittle: bool = false
 var _pending_shatters: Array[BossConditions.BurnTick] = []
 ## Das Bild des Zersplitterns (PRD Zauber, Auslöser, Runenwörter 4.10), in der Ebene der Zahlen.
 var _shatter_fx: FrostShatterFx = null
+## Ist der Zauber ein Begleiter-Zauber (Tag Begleiter, die Glutgeister)? Dann zählen seine Treffer
+## für Herdenführer als Treffer der Begleiter (PRD Zauber, Auslöser, Runenwörter 4.9).
+var _is_companion_spell: bool = false
 
 
 ## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
@@ -134,11 +137,14 @@ static func for_arena(
 	var content := GameState.game_content
 	var config: StatusEffectConfig = null
 	var elements: ElementConfig = null
+	var spell_tags := 0
 	if content != null and content.dungeon != null:
 		config = content.dungeon.status_effects
 		elements = content.element_config
+		spell_tags = content.dungeon.abilities.get_ability_tags().get(caster.get_ability_id(), 0)
 	var status_power := GameState.get_final_stats().status_power.total
 	var arena_conditions := create(config, boost, status_power, boss, practice_target, elements)
+	arena_conditions._is_companion_spell = (spell_tags & AbilityTag.Tag.COMPANION) != 0
 	caster.hit_registered.connect(arena_conditions.note_direct_hit)
 	return arena_conditions
 
@@ -164,7 +170,11 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 	var factor := (
 		_conditions.get_hit_factor(target_id, damage_roll.is_crit)
 		* _rule_effects.get_damage_factor(
-			target_id, _number_element, _clock_ms, damage_roll.is_crit
+			target_id,
+			_number_element,
+			_clock_ms,
+			damage_roll.is_crit,
+			_is_companion_spell and not is_artwork
 		)
 	)
 	if not is_artwork:

@@ -20,6 +20,9 @@ extends RefCounted
 ## PRD Zauber, Auslöser, Runenwörter 4.8: die Regeln des Frostwebers in `FrostRules` (`get_frost`);
 ## Kälte und Einfrieren verstärkt `boost_status`. Die Regeln des Runenmeisters wirken am Stab
 ## (`StaffRuneRules`), sein Schaden je wirkender Rune zählt zu den Schadens-Regeln je Treffer.
+##
+## PRD Zauber, Auslöser, Runenwörter 4.9: Herdenführer (`CompanionLeaderRule`, die erste ihrer Art)
+## multipliziert den Faktor je Treffer: Begleiter mehr, alles andere weniger.
 
 var _rules: Array[PassiveRuleDef] = []
 var _boost: ConditionBoostRule = ConditionBoostRule.new()
@@ -41,6 +44,7 @@ var _element_resonance: ElementResonanceRule = null
 var _standstill_area: StandstillAreaRule = null
 var _life_cap: LifeCapRule = null
 var _life_to_barrier: LifeToBarrierRule = null
+var _companion_leader: CompanionLeaderRule = null
 ## Prozent mehr Schaden je freiem Platz für Unterstützungs-Runen (Reine Lehre) und wie viele frei
 ## sind.
 var _empty_slot_damage_percent: float = 0.0
@@ -104,12 +108,14 @@ func boost_status(status: StatusParams) -> void:
 ## Faktor auf einen Treffer (keinen Takt) der Figur mit diesem Leben (Anteil 0 bis 1) an einem
 ## Ziel, das gerade brennt oder nicht, dieser Art, eingefroren (im Boss-Kampf spröde) oder nicht:
 ## Brandbeschleuniger, Wundfieber, Schmerzrausch, Großwild, Schwarmbrecher, Am Abgrund, Reine
-## Lehre, Frostweber, Runenmeister (additiv).
+## Lehre, Frostweber, Runenmeister (additiv); danach mal Herdenführer (`is_companion_hit`: ein
+## Treffer eines Begleiters).
 func get_hit_damage_factor(
 	life_fraction: float,
 	is_target_burning: bool,
 	target_kind: TargetKindDamageRule.TargetKind = TargetKindDamageRule.TargetKind.NORMAL,
-	is_target_frozen: bool = false
+	is_target_frozen: bool = false,
+	is_companion_hit: bool = false
 ) -> float:
 	var percent := _burning_target_damage_percent if is_target_burning else 0.0
 	percent += _frost.frozen_damage_percent if is_target_frozen else 0.0
@@ -122,7 +128,10 @@ func get_hit_damage_factor(
 	for rule in _low_life_rules:
 		if life_fraction < rule.life_threshold:
 			percent += rule.damage_percent
-	return 1.0 + percent / 100.0
+	var leader := (
+		_companion_leader.get_damage_factor(is_companion_hit) if _companion_leader != null else 1.0
+	)
+	return (1.0 + percent / 100.0) * leader
 
 
 ## Faktor auf den Lebensraub bei diesem Leben (Anteil 0 bis 1): Zähne zeigen.
@@ -267,6 +276,10 @@ func _take_keystone_rule(rule: PassiveRuleDef) -> bool:
 	elif rule is LifeToBarrierRule:
 		_life_to_barrier = (
 			_life_to_barrier if _life_to_barrier != null else rule as LifeToBarrierRule
+		)
+	elif rule is CompanionLeaderRule:
+		_companion_leader = (
+			_companion_leader if _companion_leader != null else rule as CompanionLeaderRule
 		)
 	else:
 		return false

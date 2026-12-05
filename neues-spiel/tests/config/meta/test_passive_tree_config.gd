@@ -37,6 +37,7 @@ const EXPECTED_CLUSTERS: Dictionary[StringName, Array] = {
 	&"festung": [3, B, "Festung"],
 	&"seele": [3, B, "Seelenhunger"],
 	&"opfer": [3, BZ, "Opfergabe"],
+	&"gefolge": [3, BZ, "Gefolge"],
 }
 
 ## Schlüsselknoten -> Cluster (PRD 7.5).
@@ -51,6 +52,7 @@ const EXPECTED_KEYSTONES: Dictionary[StringName, StringName] = {
 	&"bollwerk": &"festung",
 	&"blutzoll": &"seele",
 	&"seelenfeuer": &"opfer",
+	&"herdenfuehrer": &"gefolge",
 }
 
 var _config: PassiveTreeConfig
@@ -88,9 +90,10 @@ func test_the_layout_has_the_values_of_the_model() -> void:
 	assert_eq(_config.start_name, "Ursprung")
 
 
-func test_the_31_clusters_are_those_of_the_prd() -> void:
-	# 24 aus PRD Stäbe/Runen/Passivbaum, 7 aus PRD Berufungen und Passivbaum 5.1 (Etappe 5).
-	assert_eq(_config.clusters.size(), 31)
+func test_the_32_clusters_are_those_of_the_prd() -> void:
+	# 24 aus PRD Stäbe/Runen/Passivbaum, 7 aus PRD Berufungen und Passivbaum 5.1 (Etappe 5), Gefolge
+	# aus PRD Zauber, Auslöser, Runenwörter 4.9 (Etappe 7).
+	assert_eq(_config.clusters.size(), 32)
 	for cluster_id in EXPECTED_CLUSTERS:
 		var cluster := _config.find_cluster(cluster_id)
 		assert_not_null(cluster, cluster_id)
@@ -180,8 +183,9 @@ func test_the_projectile_and_area_clusters_give_effects_with_a_tag_filter() -> v
 
 func test_the_keystones_hang_on_the_outer_ring() -> void:
 	# Seit PRD Berufungen und Passivbaum Etappe 6: 17 (die sieben neuen prüft
-	# test_passive_keystones_new.gd).
-	assert_eq(_config.keystones.size(), 17)
+	# test_passive_keystones_new.gd); seit PRD Zauber, Auslöser, Runenwörter Etappe 7: 18
+	# (Herdenführer, test_companion_leader_rule.gd).
+	assert_eq(_config.keystones.size(), 18)
 	for keystone_id in EXPECTED_KEYSTONES:
 		var keystone := _keystone(keystone_id)
 		assert_not_null(keystone, keystone_id)
