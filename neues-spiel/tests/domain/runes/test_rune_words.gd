@@ -127,6 +127,17 @@ func test_a_corrupted_rune_counts_as_its_rune() -> void:
 	assert_eq(loadout.rune_words[0].level, 2)
 
 
+func test_after_a_voracious_rune_the_next_free_slot_is_its_neighbor() -> void:
+	# Gefräßig belegt Platz 0 und 1; Platz 2 liegt direkt daneben.
+	var loadout := _loadout(
+		{0: _corrupted(&"multi_projectile", 1, &"voracious"), 2: _plain(&"rapid_fire")},
+		&"fireball",
+		_five_slot_rules()
+	)
+	assert_eq(_word_ids(loadout), [&"barrage"] as Array[StringName])
+	assert_eq(loadout.rune_words[0].slot_indices, [0, 2] as Array[int])
+
+
 func test_a_rune_that_does_not_fit_the_spell_does_not_count() -> void:
 	# Der Pulsschlag ist kein Geschoss: Mehrfachprojektile wirkt bei ihm nicht.
 	var loadout := _loadout({0: _plain(&"multi_projectile"), 1: _plain(&"rapid_fire")}, &"pulse")

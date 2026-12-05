@@ -67,6 +67,7 @@ func force_crit(roll: DamageRoll, crit_damage: float) -> DamageRoll:
 		return roll
 	var forced := DamageRoll.create(roll.damage * crit_damage, true)
 	forced.is_minor_tick = roll.is_minor_tick
+	forced.chill_fill = roll.chill_fill
 	return forced
 
 

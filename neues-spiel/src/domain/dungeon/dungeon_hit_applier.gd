@@ -171,6 +171,7 @@ func _apply_talents(
 	hit: AbilityHit, enemy: DungeonEnemy, amount: float, status_power: float
 ) -> Array[AbilityHit]:
 	if enemy.is_dying():
+		enemy.killed_by_lightning = hit.element == Element.Kind.LIGHTNING
 		return [] as Array[AbilityHit]
 	if hit.talents != null:
 		enemy.scorch(hit.talents)

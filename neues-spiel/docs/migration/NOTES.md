@@ -1855,6 +1855,10 @@ Ob ±25 % Resistenz oder der Basis-Brand dort sichtbar werden, ist offen.
 - Die Feuerbälle der Boss-Arena (`FireballAttack`) tragen noch kein Element (`NONE`); die Arena
   baut keine `AbilityHit`. Das gehört zu Etappe 6a (Zustände im Boss-Kampf).
 
+**Risiken:** Teile des Querschlägers zählen im Boss-Kampf als eigene Fehlschüsse, wenn sie nichts treffen; die
+Explosionen des Kugelblitzes zeigt die Kettenblitz-Optik im Boss-Kampf als erneute Einschläge (eigene Optik:
+Etappe 15). `dungeon_hit_applier.gd`, `FireballFlight` und die Spellcaster liegen nahe an ihren Grenzen.
+
 **Erwartete Simulationswerte:** unverändert (kein Verhalten geändert).
 
 **Prüfpunkte im Spiel:** Nichts sichtbar. Wer will, prüft im Godot-Inspector an einer Fähigkeit
@@ -7446,6 +7450,7 @@ Regel 7).
   Wechsel-Runen unterbrechen wie ein leerer Platz), verderbte zählen als ihre Rune, Stufe = niedrigste wirkende Stufe
   gedeckelt auf 3, plus Wortgewalt (`StaffRuneRules.rune_word_level_bonus`, jetzt verdrahtet). Jede Rune in höchstens
   einem Wort, links gewinnt; dasselbe Wort zählt einmal. Funktioniert mit fünf Plätzen (Weltenherz + Mahlstrom).
+  Hinter einer gefräßigen Rune ist der Platz nach dem mitbelegten ihr Nachbar (`VoraciousSlots`).
 - **Zusatzregeln** (`RuneWordShape` in `AbilityEffectTally`, `EffectiveAbilityStats`, `BossFireballBoost`), je Dungeon
   und Boss-Kampf: Sperrfeuer (`RuneWordCasting` zählt Würfe, `multiply_plans`; Arena über
   `SpellCombatStats.projectile_factor`), Sonnenrad (Ring-Pläne tragen `is_ring`, `RuneWordShots.steer` hält 55° zur
@@ -7457,17 +7462,22 @@ Regel 7).
   `DungeonTriggers`/`ArenaTriggers.adapt_stats`, Kosten über `CorruptionShape.cast_life_cost_share`), Mahlstrom (Faktor
   in Pulsschlag und Runenmine, beide Modi), Weltenherz (`EmberPuddle.growth_px_per_s`, alle vier `spawn_sized`).
 - **Tests:** `test_rune_word_catalog`, `test_rune_words` (Erkennen), `test_rune_word_projectiles` und
-  `test_rune_word_areas` (jede Regel im Dungeon und im Boss-Kampf, Vergleich mit der umgekehrten Folge);
+  `test_rune_word_areas` (jede Regel im Dungeon und im Boss-Kampf, Vergleich mit der umgekehrten Folge),
+  `test_arena_rune_words` (Sperrfeuer über den echten Wurf im Boss-Kampf);
   `HIT_SOURCES` um `rune_word_hits.gd` ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
 
 **Bewusst anders als im PRD:**
 - Gewitterzelle im Boss-Kampf prüft keinen Schock: Die Blitzwechsel-Rune im Wort macht jeden Treffer zum Blitz, jeder
   getroffene Diener gilt als geschockt. Wie bei Todes-Auslöser und Todesfunke zählen nur Diener.
 - Gewitterzelle zündet nur bei Kills des Hauptzaubers (wie die anderen Todes-Regeln), sonst entstünde eine Kette.
+  Im Dungeon zählt auch ein Gegner, den ein Blitz-Treffer tötet (der tödliche Treffer schockt nicht mehr,
+  `DungeonEnemy.killed_by_lightning`); sonst täte das Wort gegen schwache Gegner nichts.
 - Wintergrab im Boss-Kampf: Bosse frieren nicht ein (PRD Elemente 6.6), die Explosion füllt die Frostleiste um 6
   (statt 30 Kälte).
 - Herzfeuer misst das Leben im Dungeon vor den Kosten des Wurfs, im Boss-Kampf danach (1 % Unterschied an der Schwelle).
-- Sonnenrad: Die Zielsuche lenkt Ring-Geschosse nicht mehr, die Spirale hat Vorrang.
+- Sonnenrad: Die Zielsuche lenkt Ring-Geschosse nicht mehr, die Spirale hat Vorrang. Die Spirale endet auf dem
+  Rückweg (Bumerang), nach einem Abprallen und wenn Jägerinstinkt ein neues Ziel wählt. „Trifft mehrfach“ ist hier
+  zusätzlicher Durchschlag: Gegen einen einzelnen Boss bringt das Wort nichts.
 
 **Von Claude Code entschieden (bitte prüfen):**
 - Stufen 2/3/4: Sperrfeuer jeder 4./3./2. Wurf; Sonnenrad +3/+4/+5 Durchschlag; Jägerinstinkt 15/20/25 %; Querschläger
@@ -7492,5 +7502,5 @@ Blitzwechsel → Durchbohren (Blitze bei Kills), Blutmagie → Schwere Glut (meh
 Wurf); Kettenblitz mit Überspannung → Gabelblitz (Explosion am Ende); Pulsschlag mit Strudel → Sammellinse (innen
 mehr) und Ausdehnung → Verweilen → Pulsieren (Boden wächst). Umgekehrte Reihenfolge: nichts davon.
 
-**Gesamtlauf:** `tools/check.ps1`: 11353 Tests, 11347 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor;
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint, Tests): 11359 Tests, 11353 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor;
 gdformat und gdlint sauber.

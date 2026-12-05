@@ -26,9 +26,10 @@ static func start_spiral(flight: FireballFlight, origin: Vector2) -> void:
 
 
 ## Sonnenrad: Die Flugrichtung hält den Winkel der Spirale zur Richtung weg von ihrer Mitte; das
-## Tempo bleibt. Vor jedem Schritt des Geschosses.
+## Tempo bleibt. Vor jedem Schritt des Geschosses. Auf dem Rückweg (Bumerang) fliegt es zur Figur;
+## nach einem Abprallen oder einem neuen Ziel (Jägerinstinkt) ist die Spirale vorbei.
 static func steer(flight: FireballFlight) -> void:
-	if flight.spiral_origin == Vector2.INF:
+	if flight.spiral_origin == Vector2.INF or flight.is_returning:
 		return
 	var outward := flight.position - flight.spiral_origin
 	if outward.is_zero_approx():
@@ -74,10 +75,12 @@ static func hunt_in_arena(flight: FireballFlight, targets: Array[CombatTarget]) 
 	_aim_at(flight, point)
 
 
-## Querschläger: Ist das Geschoss eben zum ersten Mal abgeprallt, teilt es sich; die Teile fliegen
-## gefächert um seine neue Richtung, mit seinem Schaden und allem, was es trägt. Gibt die neuen
-## Teile zurück (das Geschoss selbst ist das erste); ohne das Wort oder schon geteilt keine.
+## Das Geschoss ist eben abgeprallt: Eine Spirale (Sonnenrad) endet, sonst drehte sie es wieder
+## hinaus. Querschläger: Beim ersten Abprallen teilt es sich; die Teile fliegen gefächert um seine
+## neue Richtung, mit seinem Schaden und allem, was es trägt. Gibt die neuen Teile zurück (das
+## Geschoss selbst ist das erste); ohne das Wort oder schon geteilt keine.
 static func split_on_bounce(flight: FireballFlight) -> Array[FireballFlight]:
+	flight.spiral_origin = Vector2.INF
 	var parts: Array[FireballFlight] = []
 	var words := flight.rune_words
 	if words == null or words.split_copies <= 0 or flight.has_split:
@@ -107,10 +110,12 @@ static func _add_hunt_damage(flight: FireballFlight) -> void:
 	flight.damage_roll = flight.damage_roll.with_damage(flight.damage_roll.damage * after / before)
 
 
-## Dreht die Flugrichtung auf den Punkt; das Tempo bleibt. `Vector2.INF` = kein Ziel.
+## Dreht die Flugrichtung auf den Punkt (eine Spirale endet); das Tempo bleibt. `Vector2.INF` =
+## kein Ziel.
 static func _aim_at(flight: FireballFlight, point: Vector2) -> void:
 	if point == Vector2.INF or point.is_equal_approx(flight.position):
 		return
+	flight.spiral_origin = Vector2.INF
 	flight.velocity = (point - flight.position).normalized() * flight.velocity.length()
 
 

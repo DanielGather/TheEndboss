@@ -129,6 +129,59 @@ func test_a_dying_enemy_reports_shock_and_its_last_hit() -> void:
 	assert_almost_eq(enemy.last_hit_damage, 25.0, 0.0001)
 
 
+func test_a_lightning_hit_that_kills_leaves_a_shocked_death_with_its_damage() -> void:
+	var content := load("res://src/config/dungeon/dungeon_content.tres") as DungeonContent
+	var horde := EnemyHorde.new()
+	var applier := DungeonHitApplier.create(
+		horde, HitNumberDisplay.new(), LifestealBudget.new(), content
+	)
+	var rng := RandomNumberGenerator.new()
+	var enemy_def := EnemyFixture.build_melee()
+	enemy_def.hp = 50.0
+	var enemy := horde.spawn(enemy_def, Vector2(500.0, 500.0), rng)
+	enemy.has_entered_world = true
+	var hit := AbilityHit.create(str(enemy.id), 80.0)
+	hit.element = Element.Kind.LIGHTNING
+	hit.source_ability_id = AbilityHit.SOURCE_FIREBALL
+	var run := DungeonRun.create(
+		DungeonConfigFixture.build_config(), DungeonConfigFixture.build_dungeon(), 1200.0
+	)
+	applier.apply(
+		[hit] as Array[AbilityHit],
+		Vector2(2500.0, 1500.0),
+		AbilityCharacterStats.create(1.0, 0.0, 2.0, 0.0, 0.0, 1.0),
+		UnlockedAbilities.create(content.abilities, UpgradeLimits.new()),
+		run
+	)
+
+	var step := horde.update(
+		16.0,
+		CircleHitbox.create(Vector2(2500.0, 1500.0), 10.0),
+		DungeonConfigFixture.build_config(),
+		rng
+	)
+
+	assert_eq(step.deaths.size(), 1)
+	assert_true(step.deaths[0].was_shocked, "der tödliche Blitz schockt noch")
+	assert_almost_eq(step.deaths[0].last_hit_damage, 80.0, 0.0001)
+
+
+func test_a_forced_crit_keeps_the_chill_fill() -> void:
+	var pool := (
+		load("res://src/config/crafting/forge_artwork_effect_pool.tres") as ArtworkEffectPool
+	)
+	var offense := ArtworkOffense.create(ArtworkEffectSet.new())
+	offense._last_spark = LastSpark.create(pool.get_effect("last_spark") as LastSparkEffectDef)
+	offense.on_player_damaged(0.0)
+	var roll := DamageRoll.create(10.0, false)
+	roll.chill_fill = 6.0
+
+	var forced := offense.force_crit(roll, 2.0)
+
+	assert_true(forced.is_crit)
+	assert_almost_eq(forced.chill_fill, 6.0, 0.0001)
+
+
 func test_storm_cell_bolt_in_the_arena() -> void:
 	var effect := _word(&"storm_cell").get_effect(1) as StormCellWordEffect
 	var words := _boost(&"storm_cell", &"fireball", Element.Kind.FIRE).rune_words

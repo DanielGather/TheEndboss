@@ -171,6 +171,27 @@ func test_sun_wheel_ring_projectiles_spiral_and_pierce_more_in_the_dungeon() -> 
 	)
 
 
+func test_a_spiral_ends_on_the_way_back_on_a_bounce_and_on_a_new_target() -> void:
+	var words := RuneWordShape.new()
+	words.set_sun_wheel(55.0, 2)
+	words.set_hunt(10.0)
+	var flight := FireballFlight.launch(MUZZLE, 0.0, 100.0, DamageRoll.create(10.0, false))
+	flight.rune_words = words
+	RuneWordShots.start_spiral(flight, MUZZLE)
+	flight.position = MUZZLE + Vector2(50.0, 0.0)
+	flight.is_returning = true
+	var velocity := flight.velocity
+	RuneWordShots.steer(flight)
+	assert_eq(flight.velocity, velocity, "auf dem Rückweg zur Figur, keine Spirale")
+	flight.is_returning = false
+	RuneWordShots.split_on_bounce(flight)
+	assert_eq(flight.spiral_origin, Vector2.INF, "nach dem Abprallen vorbei")
+	RuneWordShots.start_spiral(flight, MUZZLE)
+	var enemies: Array[TargetCandidate] = [TargetCandidate.create("x", MUZZLE + Vector2(50, 90))]
+	RuneWordShots.hunt_in_crowd(flight, enemies)
+	assert_eq(flight.spiral_origin, Vector2.INF, "nach einem neuen Ziel vorbei")
+
+
 func test_sun_wheel_ring_projectiles_spiral_in_the_arena() -> void:
 	var effect := _word(&"sun_wheel").get_effect(1) as SunWheelWordEffect
 	var volley := _volley(&"sun_wheel")

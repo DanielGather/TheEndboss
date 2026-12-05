@@ -153,7 +153,8 @@ static func build(
 		loadout.runes,
 		catalog.words,
 		ability_tags,
-		StaffRuneRules.get_rune_word_level_bonus(staff_rune_rules)
+		StaffRuneRules.get_rune_word_level_bonus(staff_rune_rules),
+		VoraciousSlots.get_blocked_slots(rune_set, corrupted_runes, catalog, staff_rune_rules)
 	)
 	loadout._collect_effects(ability_tags)
 	return loadout

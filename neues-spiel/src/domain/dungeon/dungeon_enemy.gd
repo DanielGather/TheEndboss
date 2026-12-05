@@ -31,6 +31,8 @@ var has_entered_world: bool = false
 var killed_by_ability_id: StringName = &""
 ## Der Schaden des letzten Treffers vor dem Abzug durch Affixe (Runenwort Gewitterzelle).
 var last_hit_damage: float = 0.0
+## Tötete ihn ein Blitz-Treffer? Der schockt ihn nicht mehr, gilt für Gewitterzelle aber als Schock.
+var killed_by_lightning: bool = false
 ## Versengt (Feuerball-Talent): wie lange noch (ms), wie viel mehr Schaden er nimmt (Prozent) und
 ## sein Farbton so lange. 0 ms = nicht versengt.
 var scorch_remaining_ms: float = 0.0
