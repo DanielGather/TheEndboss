@@ -7986,3 +7986,102 @@ keine Kettenblitz-Talente).
 - Nachzucken: `is_minor_tick` dazu (Kunstwerke zählen es nicht als Treffer); Text im Baum genauer.
 - Noch nicht verdeckt: Die Regeln-Seite „Talente“ (und die Enzyklopädie) zeigt den Abschnitt „Kettenblitz-Talente“
   auch Spielern, die die Rune nie hatten. Das Verdecken je Zauber ist Teil von Etappe 7 (PRD 9).
+
+### Etappe 4: Kettenblitz Ränge 4 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+**Fertig:**
+- Baum `chain_lightning_mastery.tres` mit allen acht Rängen (3.500 / 5.500 / 8.000 / 11.500 / 15.000 Kills für Rang
+  4 bis 8), Glyphe ohne leere Plätze (3/3/3/1/2 Knoten). Rang 4 Formwahl Wanderfunke, Donnerkeil, Gewitterwand
+  (eckig, Pfeile von allen drei Talenten aus Rang 3); Rang 5 Dauerläufer, Hammerschlag, Breite Front (je nur mit ihrer
+  Form); Rang 6 Kettenreaktion, Überlast, Restladung; Rang 7 Meisterkarte (einzige Option, gilt als gewählt); Rang 8
+  Sturmlauf, Auge des Sturms. Startwerte aus dem PRD, Power-Faktoren 1.
+- 14 neue Effekte in `src/config/mastery/effects/` (11 Talente, 3 Meisterkarten), ihre Texte in
+  `ChainLightningTalentTexts` (Gruppen „Ränge 4 bis 8“, „Meisterkarten“), Felder in `ChainLightningTalents`
+  (`Form`-Enum).
+- Wanderfunke: `ChainShape.get_jump_factor` nimmt statt des Sprung-Anteils der Config den Verlust (Überspannung und
+  Erdung multiplizieren darauf), `ChainLightningPath.JumpRun` springt bis unter das Ende, danach noch die Sprünge von
+  Verzweigung und Auge des Sturms, höchstens `max_jumps` (30); Endlosfunke über `_find_struck`. Die Sprünge landen
+  je Schritt (0,15 s) später: Sie warten als fertige Treffer in einer zweiten `ChainTwitches`-Warteschlange und
+  kommen über `advance_ground` (Nachzucken wartet ab der Landung).
+- Donnerkeil, Gewitterwand, Weltendonner, Überlast: neue reine Klasse `ChainLightningForms` (Kreis-Mathematik).
+  Breite Front: neues Feld `AbilityHit.status_duration_factor`, das `DungeonHitApplier` auf die Dauer des Zustands
+  legt. Kettenreaktion: neue Klasse `ChainReaction` (wartet, bis der letzte Treffer gelandet ist, zählt im nächsten
+  Bild die Toten unter den Getroffenen). Restladung, Sturmlauf (`plan_cast`), Auge des Sturms (Stillstand aus
+  `note_figure_position`) im `ChainLightningStartSpell`.
+- Meisterkarten Endlosfunke, Weltendonner, Sturmwand in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `chain_meisterkarte`), mit neuer Geltung `AbilityUpgradeOption.Scope.CHAIN_LIGHTNING` (als Zahl 10 ans Ende des
+  Enums, `START_SPELL` bleibt 9). Im Regeln-Fenster stehen sie von selbst auf der Seite der Upgrades mit „Nur mit den
+  Talenten Wanderfunke, Meisterkarte“ (getestet), damit auch in der Enzyklopädie.
+- Tests: `test_chain_lightning_forms` (19: je Form, Vertiefung und Karte, Wanderfunke endet unter 20 % und an der
+  Obergrenze, Rückschlag je Form, Kettenreaktion samt Grenze, Überlast, Restladung, Sturmlauf, Auge des Sturms, längerer
+  Zustand), `test_chain_lightning_master_cards` (3: Bedingungen, nur die Karte der gewählten Form, nur mit dem
+  Kettenblitz als Start-Zauber), `test_chain_lightning_tree` (8 Ränge, Startwerte), `test_dungeon_info_talents` (+1),
+  `test_ability_upgrade_option` (Nummern der Geltungen). Rot vorher: die Klassen fehlten (Parse-Fehler), danach
+  „Auge des Sturms“ rot, weil die Hilfsfunktion des Tests die Figur bewegte (Test korrigiert).
+
+**Bewusst anders als im PRD:**
+- **Dauerläufer** neu gefasst: „Sprünge auf geschockte Gegner zählen nicht als Sprung“ ist mit dem Wanderfunken genau
+  Leitfähig (kein Verlust). Jetzt: „Der Wanderfunke endet erst unter 10 % statt unter 20 %“ (21 statt 15 Sprünge).
+- **Überlast** wie in Etappe 0 ersetzt (+20 %, wenn ein Wurf höchstens zwei verschiedene Gegner trifft), noch einmal
+  gegen die Formen geprüft: Mit dem Donnerkeil gilt es fast immer (ein Ziel), das ist gewollt (Weg „Einschlag“,
+  Gegenstück zu Gedränge); mit Wanderfunke und Gewitterwand selten.
+- **Kettenreaktion und Gewitterzelle** (Etappe 0: „höchstens eins von beiden“): Beide wirken. Jeder Kill des
+  Kettenblitzes zählt für die Gewitterzelle als geschockt (`killed_by_lightning`), die Regel hätte Kettenreaktion mit
+  diesem Runenwort also ganz abgeschaltet. Beide haben eigene Grenzen (+3 je Wurf, 4 Blitze je Sekunde).
+- **Restladung mit Kalter Präzision**: bleibt; ohne Krits gilt sie bei jedem Wurf, das sind 15 % kürzere Abklingzeit
+  (gut +17 % Schaden je Sekunde), so viel wie die anderen Talente des Rangs (Überlast +20 %). Nicht zu stark.
+- Kettenreaktion „springt“ vom Ende der Hauptkette aus, auch bei Donnerkeil und Gewitterwand (dort ist es der einzige
+  Sprung); die Sprünge kommen ein Bild nach der Landung des Wurfs, ohne eigene Optik (Etappe 7).
+
+**Von Claude Code entschieden:**
+- Wanderfunke: Das Ende rechnet vom Schaden vor dem Zuschlag des ersten Einschlags (Erdung verkürzt ihn nicht);
+  Obergrenze 30 Sprünge (Leitfähig in einer geschockten Gruppe oder Endlosfunke verlieren sonst nie). Verzweigung und
+  Auge des Sturms geben Sprünge **nach** dem Ende (sonst wären sie mit dem Wanderfunken wertlos). Überspannung
+  multipliziert ihr Wachstum auf den Verlust (×1,05 × 0,9). Ist ein Ziel tot, bevor sein Sprung landet, fällt der
+  Sprung weg. Kugelblitz-Explosionen landen mit dem letzten Sprung. Die Optik zeigt die ganze Kette noch sofort
+  (Etappe 7). Zählt die Meisterschaft „Krit-Chance bis zum nächsten Krit“ je Bild, zählen die Sprünge in mehreren
+  Bildern; Widerhall und Krit-Auslöser haben eigene Sperrzeiten.
+- Endlosfunke springt nur auf schon Getroffene, wenn kein neues Ziel in Reichweite ist, nie auf das Ziel, auf dem er ist.
+- Donnerkeil: so viele Einschläge, wie die Kette Sprünge hätte (Config 3 + Verzweigung + Auge des Sturms), je 50 % des
+  ersten Einschlags, als erneuter Einschlag gezeichnet. Gabeln (Gabelblitz) treffen weiter, springen aber nicht.
+  Weitsprung und Leitfähig wirken mit Donnerkeil und Gewitterwand nicht (keine Sprünge).
+- Hammerschlag zählt den ersten Einschlag als nullten (der erste weitere hat +10, der zweite +20 Punkte); nicht mit
+  Kalter Präzision.
+- Weltendonner: Jeder Einschlag des Donnerkeils (auch der erste) trifft alle anderen im Umkreis mit seinem Schaden vor
+  Krit (eigener Krit-Wurf); die Optik zeigt eine Blitzkugel wie beim Kugelblitz.
+- Gewitterwand: Linie von der Figur (beim gebundenen Kettenblitz von ihr, nicht vom Auslöser) durch das Ziel, 40 px
+  breit (ein Gegner zählt, wenn sein Kreis sie berührt), bis zur Reichweite des Zaubers (520). Jeder nimmt 70 % des
+  ersten Einschlags. Verzweigung und Auge des Sturms wirken mit ihr nicht. Sturmwand: die ganze Linie von 520 hinter
+  bis 520 vor der Figur (auch zwischen Figur und Ziel). Breite Front verlängert jeden Zustand der Treffer der Wand
+  (beim Blitz den Schock), auch des ersten Einschlags.
+- Rückschlag: nur, wenn die Kette das erste Ziel verlassen hat, also nicht beim Donnerkeil, wohl bei der Gewitterwand
+  (vom Ende der Linie zurück).
+- Restladung: verkürzt die gerade laufende Abklingzeit (die beim Planen des Wurfs begann) um 15 % der vollen, wenn kein
+  Treffer des Wurfs (auch Weltendonner, Kugelblitz) kritisch war. Sturmlauf: Der Blink beendet die Abklingzeit beim
+  nächsten Planen. Beide wirken beim gebundenen Kettenblitz nicht (er hat keine eigene Abklingzeit).
+- Auge des Sturms: „im Stand“ = Figur seit dem letzten Bild nicht bewegt (dieselbe Regel wie Ruhepol und Sturmschritt).
+- Meisterkarten nur mit dem Kettenblitz als Start-Zauber (`Scope.CHAIN_LIGHTNING`): Die Karten des Laufs gelten für den
+  gebundenen Zauber ohnehin nicht. Die Beschreibung der Meisterkarte im Baum sagt das.
+
+**Simulationswerte:** unverändert (die Simulation rechnet nur Feuerball-Talente; Kettenblitz-Talente zählen nicht
+zur Spielerstärke).
+
+**Prüfpunkte im Spiel:**
+1. Talente → Kettenblitz, Debug „+200 Kills“ bis 15.000: Baum mit acht Rängen, keine leeren Kreise mehr; Rang 7
+   „Meisterkarte“ ist mit der Freischaltung gewählt. Tooltips nennen die Werte. Bilder je Talent und die Farbe der
+   Glyphe folgen in Etappe 7.
+2. Wanderfunke (Stab mit Kettenblitz, große Gruppe): Die Zahlen erscheinen nacheinander (alle 0,15 s eine), bis zu 15
+   Sprünge; mit Dauerläufer länger. Die Linie des Blitzes erscheint noch auf einmal.
+3. Donnerkeil: Nur das erste Ziel wird getroffen, viermal (mit Verzweigung öfter); mit Hammerschlag mehr gelbe
+   Krit-Zahlen bei den späteren Einschlägen. Mit Weltendonner (Karte nach Meisterkarte) eine Blitzkugel um das Ziel.
+4. Gewitterwand: Alle Gegner hinter dem Ziel in Blickrichtung werden getroffen; mit Breite Front auch etwas seitlich,
+   Schock hält länger. Mit Sturmwand auch Gegner hinter der Figur.
+5. Kettenreaktion: In einer Gruppe, die stirbt, springt der Blitz danach zu weiteren Gegnern (Zahlen ohne Blitzlinie).
+6. Sturmlauf: nach einem Blink sofort ein Wurf. Auge des Sturms: stehen bleiben, ein Sprung mehr.
+7. Level-ups im Dungeon: Die Meisterkarte der gewählten Form erscheint als seltene Karte, nur mit dem Kettenblitz als
+   Hauptzauber; Esc → Dungeon-Regeln → Upgrades: die drei Karten mit „Nur mit den Talenten …“.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11505 Tests, 11499 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Der erste Lauf fand zwei Listen mit allen Karten
+(`test_dungeon_abilities_config`, `test_upgrade_strength_texts`), die die drei Meisterkarten noch nicht kannten;
+ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.

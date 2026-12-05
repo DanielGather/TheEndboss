@@ -144,3 +144,14 @@ func test_a_master_card_on_the_upgrade_page_names_its_talents() -> void:
 
 	assert_has(lines, "Nur mit den Talenten Sonnenfeuer, Meisterkarte")
 	assert_has(lines, "Nur mit den Talenten Glutsamen, Meisterkarte")
+
+
+## Die Meisterkarten des Kettenblitzes (Etappe 4 der Talentbäume der Zauber) stehen mit ihrer
+## Bedingung auf der Seite der Upgrades (und damit in der Enzyklopädie).
+func test_the_upgrades_page_lists_the_chain_lightning_master_cards() -> void:
+	var texts := _texts_in(_build(), InfoSection.Category.UPGRADES)
+
+	for label: String in ["Endlosfunke", "Weltendonner", "Sturmwand"]:
+		assert_has(texts, label)
+	assert_true(_any_contains(texts, "Wanderfunke, Meisterkarte"))
+	assert_true(_any_contains(texts, "Gewitterwand, Meisterkarte"))

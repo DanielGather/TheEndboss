@@ -1,8 +1,8 @@
 extends GutTest
 
-# Neu (PRD Talentbäume der Zauber 5, Etappe 3): der Baum des Kettenblitzes in der Config, Ränge 1
-# bis 3 mit den Startwerten des PRD (Wege Kette, Einschlag, Ladung). Die Wirkung prüft
-# test_chain_lightning_talents.gd.
+# Neu (PRD Talentbäume der Zauber 5, Etappen 3 und 4): der Baum des Kettenblitzes in der Config,
+# acht Ränge mit den Startwerten des PRD (Wege Kette, Einschlag, Ladung; Formwahl in Rang 4). Die
+# Wirkung prüfen test_chain_lightning_talents.gd und test_chain_lightning_forms.gd.
 
 const POOL_PATH: String = "res://src/config/mastery/mastery_pool_config.tres"
 const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
@@ -35,13 +35,18 @@ func test_the_ranks_unlock_at_the_thresholds_of_the_fireball() -> void:
 			rank_ids.append(option.id)
 		ids.append(rank_ids)
 
-	assert_eq(kills, [200, 1000, 2000] as Array[int])
+	assert_eq(kills, [200, 1000, 2000, 3500, 5500, 8000, 11500, 15000] as Array[int])
 	assert_eq(
 		ids,
 		[
 			[&"chain_hochspannung", &"chain_weitsprung"],
 			[&"chain_leitfaehig", &"chain_erdung", &"chain_statik"],
 			[&"chain_rueckschlag", &"chain_nachzucken", &"chain_entladung"],
+			[&"chain_wanderfunke", &"chain_donnerkeil", &"chain_gewitterwand"],
+			[&"chain_dauerlaeufer", &"chain_hammerschlag", &"chain_breite_front"],
+			[&"chain_kettenreaktion", &"chain_ueberlast", &"chain_restladung"],
+			[&"chain_meisterkarte"],
+			[&"chain_sturmlauf", &"chain_auge_des_sturms"],
 		]
 	)
 
@@ -68,6 +73,37 @@ func test_the_talents_carry_the_start_values_of_the_prd() -> void:
 	assert_true(_option(2, 2).effects[0] is DischargeEffect)
 
 
+## Rang 4 ist die Formwahl (drei eckige Talente), Rang 5 vertieft je eine Form, Rang 7 ist die
+## Meisterkarte (einzige Option, gilt mit der Freischaltung als gewählt).
+func test_rank_four_chooses_the_form_and_rank_five_deepens_it() -> void:
+	for option in _tree.ranks[3].options:
+		assert_eq(option.shape, MasteryNodeDef.Shape.SQUARE, option.id)
+	for index in 3:
+		assert_eq(
+			_option(4, index).required_node_ids,
+			[_option(3, index).id] as Array[StringName],
+			_option(4, index).id
+		)
+	assert_true(_tree.ranks[6].is_auto_chosen())
+	assert_eq(_tree.ranks[7].options.size(), 2)
+
+
+func test_the_later_talents_carry_the_start_values_of_the_prd() -> void:
+	var spark := _option(3, 0).effects[0] as WanderingSparkEffect
+	assert_eq([spark.step_ms, spark.loss_percent, spark.end_percent], [150.0, 10.0, 20.0])
+	assert_eq((_option(3, 1).effects[0] as ThunderboltEffect).strike_percent, 50.0)
+	assert_eq((_option(3, 2).effects[0] as ThunderWallEffect).damage_percent, 70.0)
+	assert_eq((_option(4, 1).effects[0] as HammerBlowEffect).crit_step_points, 10.0)
+	var front := _option(4, 2).effects[0] as BroadFrontEffect
+	assert_eq([front.width_factor, front.status_duration_factor], [2.0, 2.0])
+	assert_eq((_option(5, 0).effects[0] as ChainReactionEffect).max_extra_jumps, 3)
+	var overload := _option(5, 1).effects[0] as ChainOverloadEffect
+	assert_eq([overload.damage_percent, float(overload.max_targets)], [20.0, 2.0])
+	assert_eq((_option(5, 2).effects[0] as ResidualChargeEffect).cooldown_percent, 15.0)
+	assert_true(_option(7, 0).effects[0] is StormRunEffect)
+	assert_eq((_option(7, 1).effects[0] as EyeOfStormEffect).extra_jumps, 1)
+
+
 ## Neue Inhalte zählen vorerst nicht zur Spielerstärke (Budget, Daniel 03.12.2026).
 func test_no_talent_counts_for_the_player_power() -> void:
 	for rank in _tree.ranks:
@@ -82,7 +118,8 @@ func test_every_talent_describes_its_strength() -> void:
 
 	for rank in _tree.ranks:
 		for option in rank.options:
-			assert_false(option.effects[0].describe_strength(texts).is_empty(), option.id)
+			for effect in option.effects:
+				assert_false(effect.describe_strength(texts).is_empty(), option.id)
 	assert_eq(
 		_option(1, 2).effects[0].describe_strength(texts),
 		"+4 % je 100 px gelaufen, höchstens +20 %"

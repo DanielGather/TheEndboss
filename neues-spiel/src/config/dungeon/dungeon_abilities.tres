@@ -60,6 +60,9 @@
 
 [ext_resource type="Script" path="res://src/config/dungeon/crit_chance_bonus_effect.gd" id="x_critchance"]
 [ext_resource type="Script" path="res://src/config/dungeon/crit_damage_bonus_effect.gd" id="x_critdamage"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/endless_spark_effect.gd" id="m_endless_spark"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/world_thunder_effect.gd" id="m_world_thunder"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/storm_wall_effect.gd" id="m_storm_wall"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
@@ -909,6 +912,71 @@ rarity = 1
 required_mastery_nodes = Array[StringName]([&"fireball_glutsamen", &"fireball_meisterkarte"])
 max_picks_per_run = 2
 
+[sub_resource type="Resource" id="M_endless_spark_1"]
+script = ExtResource("m_endless_spark")
+loss_percent = 10.0
+
+[sub_resource type="Resource" id="M_endless_spark_2"]
+script = ExtResource("m_endless_spark")
+loss_percent = 7.0
+
+[sub_resource type="Resource" id="M_endless_spark"]
+script = ExtResource("6_qdvuu")
+id = "chain_endless_spark"
+label = "Endlosfunke"
+description = "Der Wanderfunke springt auch auf Gegner, die er in diesem Wurf schon getroffen hat, wenn kein neuer in Reichweite ist (nie zurück auf den, auf dem er gerade ist). Stufe 2: Jeder Sprung verliert nur 7 % statt 10 %."
+icon = "♾"
+scope = 10
+effect = SubResource("M_endless_spark_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_endless_spark_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"chain_wanderfunke", &"chain_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_world_thunder_1"]
+script = ExtResource("m_world_thunder")
+radius_px = 90.0
+damage_bonus_percent = 0.0
+
+[sub_resource type="Resource" id="M_world_thunder_2"]
+script = ExtResource("m_world_thunder")
+radius_px = 130.0
+damage_bonus_percent = 25.0
+
+[sub_resource type="Resource" id="M_world_thunder"]
+script = ExtResource("6_qdvuu")
+id = "chain_world_thunder"
+label = "Weltendonner"
+description = "Jeder Einschlag des Donnerkeils trifft zusätzlich alle anderen Gegner im Umkreis 90 um das Ziel mit seinem Schaden. Stufe 2: Umkreis 130 und 25 % mehr Schaden im Umkreis."
+icon = "🌩"
+scope = 10
+effect = SubResource("M_world_thunder_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_world_thunder_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"chain_donnerkeil", &"chain_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_storm_wall_1"]
+script = ExtResource("m_storm_wall")
+damage_percent = 70.0
+
+[sub_resource type="Resource" id="M_storm_wall_2"]
+script = ExtResource("m_storm_wall")
+damage_percent = 85.0
+
+[sub_resource type="Resource" id="M_storm_wall"]
+script = ExtResource("6_qdvuu")
+id = "chain_storm_wall"
+label = "Sturmwand"
+description = "Die Gewitterwand geht in beide Richtungen: Die Linie trifft auch die Gegner zwischen dir und dem Ziel und hinter dir. Stufe 2: Gegner in der Wand nehmen 85 % statt 70 %."
+icon = "🌪"
+scope = 10
+effect = SubResource("M_storm_wall_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_storm_wall_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"chain_gewitterwand", &"chain_meisterkarte"])
+max_picks_per_run = 2
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -924,4 +992,4 @@ frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
