@@ -3,8 +3,9 @@ extends InstantArenaSpell
 ## Die Runenmine als Start-Zauber im Boss-Kampf (PRD Zauber, Auslöser, Runenwörter 4.4): `fire`
 ## wirft eine Mine zum Mauszeiger, höchstens `base_range_px` weit von der Mitte der Figur (sitzt sie
 ## im Käfig des Bosses, bleibt die Mine darin). Sie wird nach `arm_ms` scharf und explodiert, wenn
-## Boss oder Diener sie berühren, sonst von selbst nach `arena_fuse_ms`; über `max_mines` hinaus
-## zündet die älteste (`RuneMineField`). Schaden und Krit sind beim Werfen gewürfelt.
+## Boss, Diener oder eine Käfigwand sie berühren, sonst von selbst nach `arena_fuse_ms`; über
+## `max_mines` hinaus zündet die älteste (`RuneMineField`). Schaden und Krit sind beim Werfen
+## gewürfelt.
 ##
 ## Getroffen wird wie vom Pulsschlag (`PulseArenaSpell.find_reached`): jedes Ziel, dessen Kreis in
 ## den Umkreis ragt; liegt die Mine im Käfig, nur die Wand; von Siegeln und Kristallen nur das
@@ -15,8 +16,11 @@ extends InstantArenaSpell
 ## Verweilen; Strudel zählt die Ziele um den Zug näher), Kettenzündung aus dem `BossFireballBoost`.
 ## Minen verlassen die Arena nie (kein Fehlschuss). Zustand eines Kampfs.
 
-## Ziele, deren Berührung eine scharfe Mine zündet.
-const TRIGGER_KINDS: Array[CombatTarget.Kind] = [CombatTarget.Kind.BOSS, CombatTarget.Kind.ADD]
+## Ziele, deren Berührung eine scharfe Mine zündet. Die Käfigwand zählt dazu (Etappe 5): Eine Mine
+## im Käfig liegt immer an ihm und zündet, sobald sie scharf ist, statt ihre Zündschnur abzuwarten.
+const TRIGGER_KINDS: Array[CombatTarget.Kind] = [
+	CombatTarget.Kind.BOSS, CombatTarget.Kind.ADD, CombatTarget.Kind.CAGE
+]
 
 ## Meisterschaften „Flächen“ (innere Hälfte, Gedränge); `null` = keine.
 var specialization: AreaSpecializationRule = null

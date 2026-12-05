@@ -141,3 +141,32 @@ func test_inside_a_cage_the_mine_stays_in_it_and_strikes_only_the_wall() -> void
 
 	assert_eq(impacts.size(), 1)
 	assert_eq(impacts[0].target_index, 0, "nur die Wand")
+
+
+func test_inside_a_cage_the_wall_sets_the_mine_off_once_armed() -> void:
+	# Etappe 5 (Prüfpunkt aus Etappe 4): Im Käfig wartet die Mine nicht ihre Zündschnur ab.
+	var spell := _spell()
+	var cage := CombatTarget.create(
+		9, CircleHitbox.create(Vector2.ZERO, 80.0), CombatTarget.Kind.CAGE
+	)
+	var targets: Array[CombatTarget] = [cage, _boss_at(Vector2(600.0, 0.0))]
+	_throw(spell, Vector2(30.0, 0.0), targets)
+
+	assert_true(spell.tend(_config.arm_ms - 1.0, targets).is_empty(), "noch nicht scharf")
+	var impacts := spell.tend(1.0, targets)
+
+	assert_eq(impacts.size(), 1)
+	assert_eq(impacts[0].target_index, 0, "die Wand")
+	assert_true(spell.get_mines().is_empty())
+
+
+func test_far_from_a_cage_a_mine_still_waits_for_a_touch() -> void:
+	var spell := _spell()
+	var cage := CombatTarget.create(
+		9, CircleHitbox.create(Vector2(-500.0, 0.0), 80.0), CombatTarget.Kind.CAGE
+	)
+	var targets: Array[CombatTarget] = [cage, _boss_at(Vector2(600.0, 0.0))]
+	_throw(spell, Vector2(100.0, 0.0), targets)
+
+	assert_true(spell.tend(_config.arm_ms, targets).is_empty())
+	assert_eq(spell.get_mines().size(), 1)

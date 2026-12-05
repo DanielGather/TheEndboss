@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Runenmine im Boss-Kampf: Eine Mine im Käfig explodiert an der Käfigwand, sobald sie scharf ist (nach 0,4 s), statt erst nach 4 s.
 - Neu: Fertigkeits-Rune „Runenmine“ (beim Händler für 600 Gold): Alle 1,6 s legst du eine Mine unter dich, höchstens sechs zugleich (eine siebte lässt die älteste explodieren). Nach 0,4 s ist sie scharf und explodiert, sobald ein Gegner sie berührt, mit 250 % deines Angriffsschadens an jedem Gegner in der Nähe. Im Boss-Kampf wirfst du die Minen zum Mauszeiger; berührt der Boss sie nicht, explodieren sie nach 4 s von selbst. Alle Flächen-Runen passen. Dazu beim Händler die Rune „Kettenzündung“ nur für Fallen: Eine explodierende Mine zündet die Minen in ihrer Nähe mit, und diese machen mehr Schaden. Die Optik ist noch vorläufig.
 - Neu: Zwei Runen für Geschosse, die aus Truhen fallen: „Sog“ (das Geschoss zieht Gegner neben seiner Bahn heran und fliegt dafür etwas langsamer; im Boss-Kampf trifft es den Boss auch knapp daneben) und „Zeitzünder“ (das Geschoss bleibt im ersten Ziel stecken und explodiert eine Sekunde später mit 140 bis 200 % Schaden in der Nähe; dafür kein sofortiger Treffer und kein Durchschlagen).
 - Geändert: Glutgeister im Boss-Kampf: Die Stabeigenschaft Seelenernte gibt einen Stapel je Angriffstakt statt je Stoß (wie die Boss-Mechaniken, die Treffer zählen); mit Rudel wuchsen die Stapel sonst bis zu achtmal so schnell.
