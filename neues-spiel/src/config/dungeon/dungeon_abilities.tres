@@ -67,6 +67,9 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/polar_wind_effect.gd" id="m_polar_wind"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/ice_prison_effect.gd" id="m_ice_prison"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/frost_cascade_effect.gd" id="m_frost_cascade"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/spectrum_effect.gd" id="m_spectrum"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/plasma_flame_effect.gd" id="m_plasma_flame"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/fire_mill_effect.gd" id="m_fire_mill"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/black_hole_effect.gd" id="m_black_hole"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/swell_effect.gd" id="m_swell"]
 
@@ -1116,6 +1119,71 @@ rarity = 1
 required_mastery_nodes = Array[StringName]([&"lance_frostkern", &"lance_meisterkarte"])
 max_picks_per_run = 2
 
+
+[sub_resource type="Resource" id="M_spectrum_1"]
+script = ExtResource("m_spectrum")
+
+[sub_resource type="Resource" id="M_spectrum_2"]
+script = ExtResource("m_spectrum")
+damage_percent = 50.0
+
+[sub_resource type="Resource" id="M_spectrum"]
+script = ExtResource("6_qdvuu")
+id = "beam_spectrum"
+label = "Spektrum"
+description = "Die Nebenstrahlen des Prismas haben die beiden Elemente, die der Strahl nicht hat (beim Feuer-Strahl Frost und Blitz, mit Brechung der dritte wieder Feuer), und legen deren Zustand auf. Stufe 2: Jeder Nebenstrahl macht 50 % statt 35 %."
+icon = "🌈"
+scope = 13
+effect = SubResource("M_spectrum_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_spectrum_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"beam_prisma", &"beam_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_plasma_flame_1"]
+script = ExtResource("m_plasma_flame")
+max_heat_percent = 200.0
+
+[sub_resource type="Resource" id="M_plasma_flame_2"]
+script = ExtResource("m_plasma_flame")
+max_heat_percent = 200.0
+without_slow = true
+
+[sub_resource type="Resource" id="M_plasma_flame"]
+script = ExtResource("6_qdvuu")
+id = "beam_plasma_flame"
+label = "Plasmaflamme"
+description = "Die Hitze des Schweißbrenners steigt bis +200 % (mit Überhitzen bis +250 %). Stufe 2: Mit dem Schweißbrenner bist du beim Strahlen nicht langsamer."
+icon = "☄"
+scope = 13
+effect = SubResource("M_plasma_flame_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_plasma_flame_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"beam_schweissbrenner", &"beam_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_fire_mill_1"]
+script = ExtResource("m_fire_mill")
+push_px = 40.0
+
+[sub_resource type="Resource" id="M_fire_mill_2"]
+script = ExtResource("m_fire_mill")
+push_px = 40.0
+round_ms = 1500.0
+
+[sub_resource type="Resource" id="M_fire_mill"]
+script = ExtResource("6_qdvuu")
+id = "beam_fire_mill"
+label = "Feuermühle"
+description = "Gegner, die das Leuchtfeuer überstreicht, werden 40 px in Drehrichtung gestoßen (kein Aufprall). Stufe 2: Eine Runde dauert 1,5 s statt 2 s."
+icon = "🌀"
+scope = 13
+effect = SubResource("M_fire_mill_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_fire_mill_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"beam_leuchtfeuer", &"beam_meisterkarte"])
+max_picks_per_run = 2
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -1131,4 +1199,4 @@ frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])

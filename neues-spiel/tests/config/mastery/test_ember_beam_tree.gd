@@ -2,7 +2,7 @@ extends GutTest
 
 # Neu (PRD Talentbäume der Zauber 7.2, Etappe 10): der Baum des Glutstrahls in der Config mit den
 # Startwerten des PRD (Wege Hitze, Schwenk, Standfest). Die Wirkung prüfen
-# test_ember_beam_talents.gd und test_ember_beam_forms.gd (Ränge 4 bis 8).
+# test_ember_beam_talents.gd (Ränge 1 bis 3) und test_ember_beam_forms.gd (Ränge 4 bis 8).
 
 const POOL_PATH: String = "res://src/config/mastery/mastery_pool_config.tres"
 const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
@@ -114,3 +114,91 @@ func test_no_talent_needs_an_element() -> void:
 	for rank in _tree.ranks:
 		for option in rank.options:
 			assert_eq(option.get_required_element(), Element.Kind.NONE, option.id)
+
+
+func test_the_later_ranks_unlock_at_the_thresholds_of_the_prd() -> void:
+	var kills: Array[int] = []
+	var ids: Array[Array] = []
+	for rank: MasteryRankDef in _tree.ranks.slice(3):
+		kills.append(rank.required_kills)
+		var rank_ids: Array[StringName] = []
+		for option in rank.options:
+			rank_ids.append(option.id)
+		ids.append(rank_ids)
+
+	assert_eq(kills, [3500, 5500, 8000, 11500, 15000] as Array[int])
+	assert_eq(
+		ids,
+		[
+			[&"beam_prisma", &"beam_schweissbrenner", &"beam_leuchtfeuer"],
+			[&"beam_brechung", &"beam_vorgewaermt", &"beam_gegenlicht"],
+			[&"beam_hitzeschild", &"beam_kuehler_kopf", &"beam_funkenhitze"],
+			[&"beam_meisterkarte"],
+			[&"beam_funkenschritt", &"beam_waermequelle"],
+		]
+	)
+
+
+func test_the_later_ranks_need_the_rank_before() -> void:
+	var third: Array[StringName] = [&"beam_glutausbruch", &"beam_streifglut", &"beam_festbrennen"]
+	var deep: Array[StringName] = [&"beam_brechung", &"beam_vorgewaermt", &"beam_gegenlicht"]
+	var sixth: Array[StringName] = [&"beam_hitzeschild", &"beam_kuehler_kopf", &"beam_funkenhitze"]
+	for option in _tree.ranks[3].options:
+		assert_eq(option.required_node_ids, third, option.id)
+	assert_eq(_option(4, 0).required_node_ids, [&"beam_prisma"] as Array[StringName])
+	assert_eq(_option(4, 1).required_node_ids, [&"beam_schweissbrenner"] as Array[StringName])
+	assert_eq(_option(4, 2).required_node_ids, [&"beam_leuchtfeuer"] as Array[StringName])
+	for option in _tree.ranks[5].options:
+		assert_eq(option.required_node_ids, deep, option.id)
+	assert_eq(_option(6, 0).required_node_ids, sixth)
+	for option in _tree.ranks[7].options:
+		assert_eq(option.required_node_ids, [&"beam_meisterkarte"] as Array[StringName])
+	assert_true(_option(6, 0).effects.is_empty(), "die Meisterkarte selbst wirkt nicht")
+
+
+## Formen der Knoten wie in der Tabelle des PRD (rund / eckig).
+func test_the_later_talents_have_the_shapes_of_the_prd() -> void:
+	var round := MasteryNodeDef.Shape.ROUND
+	var square := MasteryNodeDef.Shape.SQUARE
+	var expected: Array[Array] = [
+		[square, square, square],
+		[round, round, round],
+		[round, round, square],
+		[square],
+		[square, square],
+	]
+	for rank_offset in expected.size():
+		var rank := _tree.ranks[rank_offset + 3]
+		for option_index in rank.options.size():
+			var option := rank.options[option_index]
+			assert_eq(option.shape, expected[rank_offset][option_index], option.id)
+
+
+func test_the_later_talents_carry_the_start_values_of_the_prd() -> void:
+	var prism := _option(3, 0).effects[0] as PrismEffect
+	assert_eq([prism.beam_count, prism.max_beams], [2, 4])
+	assert_eq(prism.damage_percent, 35.0)
+	var torch := _option(3, 1).effects[0] as WeldingTorchEffect
+	assert_eq([torch.range_percent, torch.cone_deg, torch.heat_factor], [50.0, 30.0, 2.0])
+	assert_eq(torch.max_targets, 8)
+	var beacon := _option(3, 2).effects[0] as BeaconEffect
+	assert_eq([beacon.round_ms, beacon.tick_count], [2000.0, 5])
+	var refraction := _option(4, 0).effects[0] as RefractionEffect
+	assert_eq([refraction.beam_count, refraction.max_beams], [3, 5])
+	assert_eq((_option(4, 1).effects[0] as PreheatEffect).keep_percent, 100.0)
+	assert_eq((_option(4, 2).effects[0] as CounterLightEffect).beam_count, 2)
+	assert_eq((_option(5, 0).effects[0] as HeatShieldEffect).percent, 15.0)
+	assert_eq((_option(5, 1).effects[0] as CoolHeadEffect).slow_percent, 10.0)
+	assert_eq((_option(5, 2).effects[0] as SparkHeatEffect).max_per_s, 2)
+	assert_true(_option(7, 0).effects[0] is SparkStepEffect)
+	var source := _option(7, 1).effects[0] as HeatSourceEffect
+	assert_eq([source.heal_percent, source.full_heat_heal_percent], [0.5, 1.0])
+
+
+## Der Baum ist vollständig: Die Glyphe hat einen Platz je Option und keine leeren Plätze mehr.
+func test_the_glyph_has_a_place_for_every_option_and_no_empty_ones() -> void:
+	var layout := _tree.glyph_layout
+	assert_eq(layout.positions.size(), _tree.ranks.size())
+	for rank_index in _tree.ranks.size():
+		assert_eq(layout.positions[rank_index].size(), _tree.ranks[rank_index].options.size())
+	assert_true(layout.placeholder_positions.is_empty())

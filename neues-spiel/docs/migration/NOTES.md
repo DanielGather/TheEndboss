@@ -8601,7 +8601,8 @@ In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätz
   Frost, Lebensraub-Anteil des Brandes.
 - Frostsaat: Umkreis des Kristalls 16 (PRD nennt keinen); jedes Zersplittern mit Marke der Lanze legt einen (auch Glaseis,
   Splitterkette, Kernsplitter, Bruchkante); der Zersplitterte selbst und Eingefrorene lösen ihn nicht aus.
-- Eisgeburt: erkannt über die Zielliste (im letzten Bild eingefroren, jetzt fehlt er), wie die Seelenernte. Lanze mit 50 %
+- Eisgeburt: erkannt an den Toten, die die Horde meldet (`EnemyDeath.enemy_id`, `FrostLanceGround.note_deaths`; ein
+  fliehender Schatz-Goblin zählt nicht, Nachtrag vom 05.12.), wenn er im letzten Bild eingefroren war. Lanze mit 50 %
   von `damage_per_hit` des letzten Wurfs, eigener Krit-Wurf, ohne Form, ohne Projektil-Runen, Durchschlag der Config,
   ohne Reichweitengrenze zum nächsten Gegner; ihre Kills zählen für die Frostlanze.
 - Notfrost: die Schwelle gilt beim Wurf; Elite halb so lang über die Regeln der Zustände.
@@ -8634,3 +8635,106 @@ neue Funktion, kein neues Spielstand-Feld.
 **Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):** Die Wand hält bis zu ihrem Schmelzen
 statt zwei Bilder (Test: Festhalten übersteht ein dreifach langes Bild). Der gebundene Zauber lässt seine Geschosse
 jedes Bild laufen (`DungeonBoundCaster.advance`), seine Wände, Kristalle und Eisgeburt wirken also auch.
+
+### Etappe 10: Glutstrahl Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätzen; Teil 2: Ränge 4–8 und Karten).
+
+**Fertig:**
+- Baum `ember_beam_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000
+  Kills), Startwerte aus PRD 7.2, Power-Faktoren 1, im `MasteryPoolConfig` nach der Frostlanze; Glyphe
+  `ember_beam_glyph_layout.tres` in Weißglut/Orangerot auf dunkler Glut (Regel 14), ohne leere Plätze.
+- Rang 1–3 (Teil 1): Glutfaden, Fernglut; Überhitzen, Übersprung, Verankert; Glutausbruch, Streifglut, Festbrennen.
+  `EmberBeamTalents` am Tally und an `EffectiveAbilityStats` (auch in `with_damage_factor`). Die Hitze des
+  `EmberBeamChannel` zählt jetzt Stufen mit Grenzen für die Talente (`max_heat_percent`, `overheat_percent`,
+  `overheat_rate`, `switch_keep_share`, `is_heat_full`, `add_heat_step`, `fill_heat`); ohne Talent wie vorher, der
+  Boss-Kampf ist unverändert. Geometrie in `EmberBeamForms` (Linie, Umkreis, Kegel, kreisender Strahl).
+- Rang 4–8 (Teil 2): Formen Prisma, Schweißbrenner, Leuchtfeuer (`EmberBeamBeacon`); Brechung, Vorgewärmt, Gegenlicht;
+  Hitzeschild, Kühler Kopf, Funkenhitze; Meisterkarte; Funkenschritt, Wärmequelle. Talente der Figur wirken nur am
+  Hauptzauber (`EmberBeamStartSpell.is_main`, setzt der `DungeonSpellcaster`). Hitzeschild geht in den Schadensfaktor
+  der Figur (`_get_guard_factor`), die Wärmequelle heilt über den `DungeonSpellcaster` (`take_heal_percent`).
+- Meisterkarten Spektrum, Plasmaflamme, Feuermühle in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `beam_meisterkarte`), Geltung `AbilityUpgradeOption.Scope.EMBER_BEAM` (13, am Ende).
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`). Texte in `EmberBeamTalentTexts` (Ränge 1–3) und
+  `EmberBeamFormTexts` an `EmberBeamTalentTexts.forms`; `upgrade_strength_texts.gd` 962 → 966 Zeilen.
+- Der gebundene Strahl bekommt alle Gegner (Prisma, Brenner, Streifglut, Glutausbruch und Leuchtfeuer brauchen sie) und
+  hält sein Ziel über `EmberBeamStartSpell.focus_id` (vorher: Liste nur mit dem Ziel); das Verhalten ohne Talente ist
+  dasselbe.
+- Regeln-Fenster und Enzyklopädie: sechster Abschnitt „Glutstrahl-Talente“ aus dem `TalentInfoBuilder`, die Karten stehen
+  von selbst bei den Upgrades; verdeckt ohne Rune wie die anderen Bäume.
+- Tests: `test_ember_beam_talents` (8), `test_ember_beam_forms` (13: Prisma mit eigener Hitze, Grenzen 4/5 mit
+  Streulicht, Spektrum, Kegel und Grenze 8, Vorgewärmt, Plasmaflamme, Leuchtfeuer einmal je Runde, Gegenlicht,
+  Feuermühle, Hitzeschild, Kühler Kopf, Funkenhitze 2/s, Funkenschritt, Wärmequelle), `test_ember_beam_tree` (13),
+  `test_ember_beam_master_cards` (5), `test_dungeon_ember_beam_forms` (2, durch Spellcaster und gebundenen Caster),
+  `test_dungeon_spell_trees` (+2: gebundener Strahl mit Glutfaden ohne Verankert; Fernglut durch die Welt),
+  `test_dungeon_info_talents*` (sechs Abschnitte), `test_ability_upgrade_option` (Geltung 13), Kartenlisten. Rot vorher
+  waren `test_ember_beam_talents` und `test_ember_beam_forms` (fehlende Klassen) und `test_dungeon_ember_beam_forms`
+  (Ränge 4–8 fehlten in der `.tres`); die Config-Tests (Baum, Karten, Regeln-Seite) entstanden nach den `.tres` und
+  liefen beim ersten Lauf grün.
+
+**Bewusst anders als im PRD:**
+- Der Hinweis im Talente-Screen „mit Leuchtfeuer kürzt Bündelung nur die Reichweite“ fehlt noch (Etappe 13, mit der
+  Vorschau der Formen). Bündelung wirkt mit Leuchtfeuer wie beschrieben (nur Reichweite).
+- Kegel und Leuchtfeuer haben keine eigene Optik: Die Anzeige zieht je Gegner im Kegel bzw. je kreisendem Strahl eine
+  Linie wie bisher (Shader und Partikel in Etappe 13).
+- Mit Leuchtfeuer wirken die Talente, die ein Ziel oder Hitze brauchen, nicht (Überhitzen, Übersprung, Verankert,
+  Glutausbruch, Streifglut, Festbrennen, Hitzeschild, Funkenhitze, Funkenschritt); der Talente-Screen sagt das nicht.
+  Folge aus dem PRD: Mit Leuchtfeuer hat Rang 6 keine wirksame Wahl (Hitzeschild und Funkenhitze brauchen Hitze,
+  Kühler Kopf ist ohne Verlangsamung leer), in Rang 8 wirkt nur die Wärmequelle. Vorschlag für Daniel: Verankert
+  verkürzt mit Leuchtfeuer die Runde, Hitzeschild/Funkenhitze bekommen eine Leuchtfeuer-Fassung.
+- Schweißbrenner mit Streulicht: Die Nebenstrahlen der Rune nehmen die Gegner am Ziel, die fast immer auch im Kegel
+  stehen; sie nehmen dann einen Nebentakt der Rune und einen des Kegels (Dopplung mit der Rune, nicht abgefangen).
+
+**Von Claude Code entschieden:**
+- „Volle Hitze“ (Glutausbruch, Hitzeschild, Wärmequelle) heißt +100 % der Config, auch mit Überhitzen und Plasmaflamme.
+  Funkenschritt füllt bis dorthin; mehr bleibt.
+- Überhitzen: über der vollen Hitze eine Stufe je 1 s (Tempo × 500/1000, mit Bündelung und Brenner multipliziert).
+  Übersprung halbiert die Stufen (gedeckelt, also halbe Hitze). Vorgewärmt behält 100 % und wählt beim Wechsel zuerst
+  den nächsten Gegner aus dem Kegel des letzten Bilds.
+- Stand (Verankert, Festbrennen): die Figur stand im letzten Bild an derselben Stelle, seit 0,5 s. Festbrennen setzt
+  an jedem Takt im Stand 40 % für 300 ms (`AbilityHit.slow_percent`, die stärkere Verlangsamung gilt).
+- Glutausbruch: Umkreis 90 plus Radius des Gegners, das Ziel mit, Schaden = Takt mit Hitze × 5, eigener Krit-Wurf, voller
+  Treffer, einmal je Ziel und Lauf.
+- Streifglut: Gegner, deren Kreis die 24 px breite Linie berührt (ohne Ziel), die nächsten zuerst, höchstens 6; Takt
+  ohne Hitze × 30 %, Nebentakt ohne Krit; wirkt auch mit Prisma und Brenner.
+- Prisma: Die Nebenstrahlen des Prismas nehmen die nächsten Gegner am Ziel, danach die der Rune Streulicht (ohne
+  Hitze, eigener Anteil). Hitze je Nebenziel bis +100 % (kein Überhitzen, keine Plasmaflamme); ein neues Nebenziel
+  beginnt bei 0. Spektrum färbt nur die Nebenstrahlen des Prismas (Reihenfolge: die beiden fremden Elemente, dann das
+  eigene), Stufe 2 hebt sie auf 50 %.
+- Schweißbrenner: Kegel nach dem Winkel zum Ziel plus dem halben Winkel des Gegnerkreises, in Reichweite plus Radius,
+  die nächsten zuerst, höchstens 7 neben dem Ziel. Bündelung und Fernglut gelten auch für ihn.
+- Leuchtfeuer: Ein Strahl trifft denselben Gegner frühestens nach ¾ Runde wieder (`EmberBeamBeacon.LOCKOUT_SHARE`, kein
+  Spielwert). Die Runde wird mit `cooldown_ms / base_cooldown_ms` kürzer, Feuermühle Stufe 2 nimmt die kürzere. Er
+  brennt, solange ein Gegnermittelpunkt in Reichweite ist; Würfe (jede volle Sekunde) laufen weiter (Aderlass,
+  Auslöser), jeder Treffer ist voll. Feuermühle stößt quer zum Strahl in Drehrichtung.
+- Funkenhitze: nach einer Stufe 500 ms Sperre (2 je Sekunde). Wärmequelle zählt ab dem zweiten Bild auf demselben Ziel;
+  mit Leuchtfeuer jede Sekunde, in der mindestens ein Treffer fiel.
+- Stufe 1 und 2 der Karten zählen beide; der größere Wert gilt (wie bei der Frostlanze).
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Glutstrahl-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Glutstrahl als Hauptzauber, Talente → Glutstrahl, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Weißglut/Orangerot, keine leeren Kreise; Rang 7 „Meisterkarte“ ist mit der Freischaltung
+   gewählt; Tooltips nennen die Werte.
+2. Fernglut: der Strahl greift weiter. Überhitzen: die Zahlen steigen nach voller Hitze langsam weiter. Übersprung: nach
+   einem Kill beginnt der nächste Gegner nicht kalt. Verankert/Festbrennen: still stehen → schnellere Zahlen, das Ziel
+   wird langsam.
+3. Glutausbruch: bei voller Hitze einmal eine große Zahl um das Ziel. Streifglut: kleine Zahlen an Gegnern zwischen dir
+   und dem Ziel.
+4. Prisma: zwei (Brechung drei) weitere Strahlen, deren Zahlen eigenständig steigen; Spektrum färbt deren Zustände
+   (Kälte, Schock).
+5. Schweißbrenner: kurze Reichweite, Gegner im Kegel nehmen Zahlen wie das Ziel; die Hitze steigt doppelt so schnell;
+   Plasmaflamme bis +200 %.
+6. Leuchtfeuer: Strahlen kreisen um die Figur, die Figur ist nicht langsamer; Gegenlicht zwei Strahlen; Feuermühle
+   schiebt Gegner im Kreis. **Optik ist nur die bisherige Linie.**
+7. Hitzeschild (weniger Schaden bei voller Hitze), Kühler Kopf (schneller beim Strahlen), Funkenschritt (nach Blink sofort
+   heiß), Wärmequelle (Lebensbalken steigt beim Halten).
+8. Level-ups: die Meisterkarte der Form (Spektrum, Plasmaflamme, Feuermühle) nur mit dem Glutstrahl als Hauptzauber.
+9. Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11695 Tests, 11689 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
+`ember_beam_start_spell.gd` 212 → 598 Zeilen, `dungeon_spellcaster.gd` 645 → 652, kein neues Spielstand-Feld. Der
+erste Lauf brach an gdlint ab (Testdatei der Frostlanze mit 21 öffentlichen Funktionen nach dem Nachtrag zur
+Eisgeburt); behoben im Commit „Etappe 9: Nachtrag – Test der Eisgeburt … zusammengelegt“.

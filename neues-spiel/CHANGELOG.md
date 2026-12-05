@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Der Glutstrahl hat einen eigenen Talentbaum mit acht Rängen, den Formen Prisma, Schweißbrenner und Leuchtfeuer und drei neuen seltenen Meisterkarten.
 - Neu: Die Frostlanze hat einen eigenen Talentbaum mit acht Rängen, den Formen Eisspeer-Fächer, Gletscher und Frostkern und drei neuen seltenen Meisterkarten.
 - Neu: Die Formen von Kettenblitz und Pulsschlag sehen im Kampf eigen aus: Die Sprünge des Wanderfunkens und der Kettenreaktion schlagen einzeln ein, wenn sie landen, die Gewitterwand zieht eine leuchtende Bahn, die Feuerwalze rollt als Halbkreis mit Brandspur, die Implosion läuft von außen zur Mitte.
 - Neu: Im Talente-Screen zeigt eine kleine, laufende Vorschau über den Formen des vierten Rangs, wie der Zauber danach aussieht (stumm; mit „Animationen reduzieren“ ein stehendes Bild).
