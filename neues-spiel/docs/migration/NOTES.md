@@ -8324,3 +8324,103 @@ nicht zur Spielerstärke).
   maß 17 ms für 150 gestoßene Gegner) mit der Bildzeit messen; Optik der Walze (noch voller Ring) und des Zugs der
   Implosion.
 
+### Etappe 7: Optik der Formen, Vorschau, Farben je Baum, Regeln-Fenster, Enzyklopädie, Ergebnis je Zauber (03.12.2026)
+
+**Fertig:**
+- **Optik der sechs Formen** (Dungeon, Haupt- und gebundener Zauber):
+  - Wanderfunke und Kettenreaktion: Jeder verzögerte Sprung wird erst gezeichnet, wenn er landet, vom vorigen
+    Einschlag zum Gegner, wo er *dann* steht (`ChainLateStrikes`, Kanal über `get_late_strikes()` und
+    `ChainLightningFx.show_late_strikes`); tote Ziele fallen weg. Explosionen am Ende des Wanderfunkens kommen mit dem
+    letzten Sprung. `SpellImpact.delay_ms` trägt die Verzögerung.
+  - Donnerkeil: mehrere Einschläge im Ziel (wie in Etappe 4 gebaut, unverändert).
+  - Gewitterwand: leuchtende Bahn (Halo-Band, zwei Kanten, gezackter Kernblitz, wächst in der ersten Viertelzeit zur
+    vollen Länge, verblasst über `ball_blast_ms`; `SpellImpact.wall_from/wall_width_px`).
+  - Feuerwalze: Halbkreis in Laufrichtung – Shader-Maske (`instance uniform vec2 facing`), halbe Brandspur und Glut,
+    Partikel nur nach vorn (`AreaPulse.facing`).
+  - Implosion: Welle läuft von außen zur Mitte, Glutstriche zeigen nach innen, keine Partikel nach außen
+    (`AreaPulse.runs_inward`, `PulseFx.show_pulse`).
+  - Zwillingspuls: zwei volle Ringe (wartende Pulse aus Etappe 6), Optik wie der Grundpuls.
+  - Mit „Blitzen verringern“ gelten die bestehenden Dämpfungen (Flash-Faktor auch für die Bahn der Gewitterwand).
+- **Vorschau im Talente-Screen** (`TalentFormPreview`, `TalentFormPreviewConfig` mit `validate()`,
+  `MasteryUiConfig.form_preview`): über der Beschreibung eines Form-Talents wirkt der echte Zauber mit diesem Talent
+  in einem `SubViewport` alle 1,8 s auf stille Übungsziele, mit seiner echten Optik, stumm (`StartSpellFx.is_muted`),
+  Bildzeit je Bild auf 50 ms gedeckelt; mit „Animationen reduzieren“ ein stehendes Bild 120 ms nach dem Wurf. Die
+  Feuerwalze pendelt dabei langsam hin und her (sie braucht eine Laufrichtung). Andere Talente: keine Vorschau.
+- **Farben je Baum** (Regel 14): `MasteryGlyphLayout` hat eine Gruppe „Farben“ (gewählt, wählbar, Pfeil offen/aktiv),
+  `MasteryUiConfig.with_tree_colors` setzt sie für die Glyphe ein. Feuerball unverändert (Standardwerte = bisherige
+  Farben).
+- **Regeln-Fenster und Enzyklopädie:** Die Talente stehen weiter auf der Seite `TALENTS`, jetzt aus dem neuen
+  `TalentInfoBuilder` (aus dem `DungeonInfoBuilder` ausgelagert, der damit kleiner wird). Ein Zauber, dessen Rune
+  der Spieler nie hatte (`TalentSpellEntry.list_hidden_tree_ids`), zeigt nur „???-Talente“ und einen Satz; seine
+  Meisterkarten stehen auf der Seite der Upgrades als „??? – Meisterkarte eines unbekannten Zaubers“. Da die
+  Enzyklopädie dieselbe Quelle (`DungeonInfoSource`) nutzt, verdeckt sie gleich.
+- **Ergebnis je Zauber:** `MasteryRunReport.kills_by_tree/list_others`, `CombatRunReports.other_masteries`; der
+  Ergebnis-Bildschirm des Dungeons zeigt unter dem Fortschritt des Hauptzaubers je weiterem Zauber mit Kills eine
+  Zeile (Kills dieses Laufs, bei neuem Rang „Pulsschlag: neuer Rang 4 verfügbar!“ in der Akzentfarbe).
+- Pools der Optik größer: Kettenblitz `max_bolts` 12 → 24, Pulsschlag `max_waves` 4 → 8.
+- Tests: `test_mastery_run_report_spells`, `test_mastery_result_row` (+3), `test_dungeon_info_talents_hidden`,
+  `test_mastery_glyph_colors`, `test_chain_lightning_form_views`, `test_pulse_form_views`,
+  `test_chain_lightning_wall_fx`, `test_talent_form_preview` (7).
+
+**Bewusst anders als im PRD:**
+- Enzyklopädie: keine eigene Seite je Zauber, sondern die eine Seite `TALENTS` mit einem Abschnitt je Zauber (wie
+  im Regeln-Fenster). Grund: `InfoSection.Category` ist ein festes Enum; sieben Zauber-Seiten bräuchten sieben neue
+  Kategorien und Kapitel-Einträge, die mit Block B wieder wachsen. Ein Abschnitt je Zauber ist für den Spieler
+  gleich gut auffindbar.
+- „Eigene gezeichnete Zeichen je Talent“ (Abschnitt 8) sind **nicht** gemacht; die Talente nutzen weiter die
+  bisherigen Symbole. Grund: Zeit; 40 eigene Zeichen sind eine eigene Aufgabe (offen, siehe unten).
+- Die Vorschau zeigt den Zauber nicht „wie `steady_hand_view`“ als Zeichen, sondern als echte, verkleinerte Szene
+  mit der Kampf-Optik – der Spieler sieht genau, was er im Kampf bekommt.
+- Der Ergebnis-Bildschirm des Boss-Kampfs bleibt, wie er ist (Talente wirken dort nicht, Boss-Kills gehen an den
+  Feuerball).
+
+**Von Claude Code entschieden:**
+- Farben: Kettenblitz gelb (gewählt `(1, 0.84, 0.28)`) mit hellblauen wählbaren Talenten und Pfeilen
+  `(0.62, 0.84, 1)` (Gewitter), Pulsschlag rosenrot (gewählt `(1, 0.28, 0.46)`) – klar getrennt vom orangen Feuerball.
+- Wanderfunke wird beim Landen gezeichnet statt beim Wurf vorausgezeichnet (sonst zeigte der Blitz auf Stellen, an
+  denen der Gegner längst nicht mehr steht).
+- Implosion als nach innen laufende Welle statt eines eigenen Shaders; Zwillingspuls behält die Optik des Grundpulses
+  (zwei Ringe sind die Form).
+- Ein Zauber gilt als „bekannt“, sobald der Spieler seine Rune einmal hatte (wie die Leiste im Talente-Screen).
+- Vorschau-Werte: 272 × 150 px (passt in den Infokasten auch bei 130 % UI-Größe), Maßstab 0,5.
+
+**Simulationswerte:** keine geändert (nur Optik, Texte, Anzeige). Budget-Grenzen unberührt.
+
+**Bildzeit** (`benchmark_condition_render`, 150 Gegner, 600 Bilder, 1920×1080): Kettenblitz 6,71 → 7,26 ms,
+Pulsschlag 7,02 → 7,40 ms (vorher/nachher; der Unterschied liegt v. a. im Abgleich, im Rahmen der Messschwankung,
+weit unter 16,6 ms). Lawine und Brandung nicht eigens gemessen.
+
+**Bilder** (selbst angesehen, Temp-Ordner): `%TEMP%/theendboss_screenshots/e7_chain_wanderfunke.png`,
+`e7_chain_donnerkeil.png`, `e7_chain_gewitterwand.png`, `e7_pulse_feuerwalze.png`, `e7_pulse_implosion.png`,
+`e7_pulse_zwillingspuls.png` (Talente-Screen mit Farben je Baum und Vorschau; Ausschnitte `crop_*.png`).
+Regeln-Seite (verdeckt/offen) und Ergebnis-Bildschirm nur über Tests geprüft, nicht als Bild.
+
+**Prüfpunkte im Spiel:**
+1. Talente-Screen, Kettenblitz → Rang 4 anklicken: Über der Beschreibung läuft die Vorschau (Wanderfunke springt
+   einzeln, Donnerkeil schlägt mehrmals ein, Gewitterwand zieht eine Bahn); kein Ton. Dasselbe beim Pulsschlag
+   (Feuerwalze als Halbkreis, Implosion nach innen, Zwillingspuls zwei Ringe).
+2. Einstellungen „Animationen reduzieren“: Die Vorschau steht still.
+3. Glyphen: Kettenblitz gelb/hellblau, Pulsschlag rosenrot, Feuerball wie bisher.
+4. Dungeon mit Kettenblitz + Wanderfunke gegen laufende Gegner: Die Sprünge treffen sichtbar dort, wo der Gegner
+   gerade steht. Gewitterwand: leuchtende Bahn. Pulsschlag + Feuerwalze beim Laufen: Halbkreis zeigt nach vorn.
+5. Regeln-Fenster (Esc) → Talente: Ein Zauber ohne je gefundene Rune zeigt „???-Talente“; seine Meisterkarten auf der
+   Upgrade-Seite als „??? – Meisterkarte …“. Enzyklopädie gleich.
+6. Lauf mit Feuerball als Hauptzauber und Kettenblitz/Pulsschlag im Stab: Am Ende stehen deren Kills, bei neuem Rang
+   „…: neuer Rang N verfügbar!“.
+
+**Akzeptanzkriterien Block A (PRD Abschnitt 11):**
+- [x] 1. Kills mit Kettenblitz und Pulsschlag schalten Ränge im eigenen Baum frei, Feuerball unverändert
+  (Etappe 1, Tests `test_mastery_*`).
+- [x] 2. Beide Bäume haben acht Ränge, drei sichtbar verschiedene Formen (diese Etappe: eigene Optik je Form) und je
+  Form Vertiefung und Meisterkarte (Etappen 4 und 6).
+- [x] 3. Je Rang genau eine Option, Umskillen kostet Gold (Etappe 1, `MasteryCalc`).
+- [x] 4. Der Talente-Screen zeigt je besessenem Zauber einen Baum mit eigener Akzentfarbe (Etappe 2 + Farben je Baum
+  hier).
+- [x] 5. Gemessene Stärke der Referenzfiguren unverändert (Power-Faktoren 1); der Budget-Test ist so grün wie vor
+  Block A – rot sind nur die zwei bekannten Stab-Tests aus `test_reference_builds.gd` (Stab-Schaden, vor diesem PRD).
+
+**Offen / Risiken für die nächsten Etappen:**
+- Eigene Zeichen je Talent (40 + 2 Wurzeln) fehlen noch.
+- `dungeon_world.gd`/`boss_arena.gd` unverändert; `dungeon_info_builder.gd` 901 Zeilen (vorher größer).
+- Block B (Etappe 13) kann `TalentFormPreview` übernehmen, braucht aber je Zauber einen Zweig in `_build` und
+  `_find_ability`.
