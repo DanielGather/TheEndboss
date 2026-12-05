@@ -9013,9 +9013,9 @@ Bildzeit aller zwölf Formen und Abschluss des PRDs.
 **Simulationswerte:** keine geändert (nur Optik, Anzeige-Felder und Vorschau). Budget-Grenzen unberührt.
 `dungeon_world.gd` und `boss_arena.gd` nicht angefasst; kein neues Spielstand-Feld; keine neue Trefferquelle.
 
-**Bilder** (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/e13a_forms.png` (die sechs Vorschauen im Talente-Screen-Maßstab ×1,1:
+**Bilder** (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/theendboss_screenshots/talente_e13/e13a_forms.png` (die sechs Vorschauen im Talente-Screen-Maßstab ×1,1:
 Fächer im Flug, Eiswand, Kältewelle des Frostkerns, Prisma mit eigener Hitze, Flammenkegel, Leuchtfeuer mit
-Spur), `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/e13a_extra.png` (Eiskerker mit Reifbahn und zwei Kristallen der Frostsaat, Sternfächer mit
+Spur), `C:/Users/gathe/AppData/Local/Temp/theendboss_screenshots/talente_e13/e13a_extra.png` (Eiskerker mit Reifbahn und zwei Kristallen der Frostsaat, Sternfächer mit
 Reifbahn, schmelzende Wand mit Bruchkante, Prisma mit Brechung und Spektrum, Schweißbrenner mit Plasmaflamme,
 Leuchtfeuer mit Gegenlicht). Nicht als Bild gesehen: das Zerspringen der Wand in Brocken, alles im echten Dungeon
 mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt).
@@ -9042,3 +9042,135 @@ mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt).
 - `TalentFormPreview` hat jetzt zwei Wege (`StartSpellFx` für Kettenblitz/Pulsschlag, `TalentPreviewSpell` für
   Frostlanze/Glutstrahl); Glutgeister und Runenmine passen besser in den zweiten (je eine Unterklasse).
 - `EmberBeamStartSpell` hat 19 öffentliche Funktionen (Grenze 20).
+
+### Etappe 13b: Optik und Vorschau der Formen von Glutgeistern und Runenmine, Abschluss des PRDs (03.12.2026)
+
+**Fertig:**
+- **Glutgeister** (Dungeon, Haupt- und gebundener Zauber; `EmberSpiritsPicture` je Bild aus Zauber und Werten,
+  neue Kind-Ansicht `EmberSpiritsFormFx` im additiven Schein):
+  - Koloss: ein großer Geist (`colossus_body_scale` 2,6, Gesicht und Schweif wachsen mit) und je Stoß ein
+    Stampfring im echten Umkreis seines Stoßes (Glut am Boden, Ring läuft hinaus, Stoßlinien nach außen).
+  - Geisterschwarm: Die Geister auf Zeit sind kleiner und nebelviolett (Farbe des Baums) und stieben beim Erlöschen
+    als Funken auseinander (vorher verschwanden sie ohne Spur); sie spielen keinen eigenen Neubildungs-Ton.
+  - Irrlichter: Glutkugeln mit hellem Kern, Schein und Leuchtspur gegen die Flugrichtung (vorher unsichtbar;
+    `EmberSpiritOrbs.get_orb_directions`). Lichterbrut: schwebende, pulsierende violette Irrlichter.
+- **Runenmine** (`RuneMinePicture` aus `RuneMineStartSpell.get_picture`, Kind-Ansicht `RuneMineFormFx` hinter den
+  Zeichen am Boden, im Dungeon unter den Gegnern):
+  - Springmine (auch Bombardement, Doppelsprung): Glutspur hinter jeder springenden Mine.
+  - Glyphenkreis: kleine Minen mit kleinerem Zeichen (`small_glyph_scale`), die Minen eines Rings sind durch eine
+    Linie und einen blassen Kreis verbunden. Glyphenbann: leuchtende Fläche mit kreisendem Sechsstern, solange der
+    Ring bannt (`RuneMineMarks.get_ring_centers`).
+  - Zeitbombe: Zündschnur-Ring, der abbrennt, sich von Bernstein zu Rot färbt und immer schneller pocht.
+    Pechfalle: dunkle, gewellte Pechfläche im Umkreis mit aufsteigenden Blasen.
+  - Lockrune: Lockwellen laufen vom Rand des Lockkreises (140) zu jeder scharfen Mine.
+- Alle Werte im Look (Regel 8): `EmberSpiritsLook` Gruppen „Koloss“, „Geisterschwarm“, „Irrlichter“;
+  `RuneMineLook` „Lockrune“, „Zeitbombe und Pechfalle“, „Springmine“, „Glyphenkreis“ (je `##` und `validate()`;
+  die `.tres` nutzen die Standardwerte, daher kein Config-Commit). „Blitzen verringern“ dämpft Stampfring,
+  Kugelschein, Pochen und Bann. Im Boss-Kampf (ohne Bild der Talente) bleibt alles wie bisher.
+- **Vorschau im Talente-Screen** (`TalentPreviewSpirits`, `TalentPreviewMine`; `TalentFormPreview` mit je einem
+  Zweig in `_find_ability`, `_build`, `_has_form`): über allen sechs Formen läuft der echte Zauber, stumm
+  (`is_muted` an beiden Ansichten). Neu im `TalentFormPreviewConfig`: Figur/Ziele für Glutgeister und Runenmine,
+  `mine_lay_offsets` (die Mine wird reihum an fünf Plätze gelegt), `mine_cast_interval_ms` 900 und `warmup_ms`
+  4000 (beide Zauber laufen vor dem ersten Bild still vor, damit Ring, Schwarm und tickende Bomben sofort zu sehen
+  sind – auch im stehenden Bild mit „Animationen reduzieren“). Im Geisterschwarm zählt jedes getroffene Übungsziel
+  als Kill (es steht sofort wieder da), damit der Schwarm wächst.
+- **Regeln-Fenster und Enzyklopädie:** kommen seit den Etappen 9 bis 12 aus dem `TalentInfoBuilder` (je Baum ein
+  Abschnitt, Karten bei den Upgrades, verdeckt ohne Rune). Geprüft (Test `test_block_b_talent_names_masking`): Kein
+  verdeckbarer Name (ungefundene Gegenstände, gesperrte Berufungen) steckt in einem der 80 Talente oder 12 Karten von
+  Block B; „Schwarm“ (Dungeon-Modifikator) und „Quell“ (Knoten des Passivbaums) werden nie verdeckt – die
+  Enzyklopädie verdeckt nur Gegenstände, Berufungen, Dungeon- und Boss-Titel –, Geisterschwarm und Wärmequelle bleiben
+  also ganz. Kein `kept_names`-Eintrag nötig.
+- **Glyphen-Farben** mit `ui-ux-pro-max` geprüft (Kontrast der Glyphe auf ihrem Hintergrund, Grafik braucht 3:1,
+  Text 4,5:1): Frostlanze gewählt 15,8 / wählbar 10,2; Glutstrahl 17,2 / 7,3; Glutgeister 9,4 / 8,1; Runenmine
+  4,7 / 10,3. Alle über 4,5; unverändert. Die Akzentfarben der Zauber erscheinen im Talente-Screen nur als Streifen
+  und Rahmen, nicht als Text.
+- **Bildzeit aller zwölf Formen** (`benchmark_condition_render`, 150 Gegner, 600 Bilder, 1920×1080; neue Last
+  `form:<zauber>:<talent>` in `tools/benchmark_spell_load.gd`: der echte Zauber über die Vorschau-Klassen, ganze Horde
+  als Ziele, alle 400 ms ein Wurf). Zwei Durchgänge (ms; Form gegen ohne Form im selben Durchgang):
+
+  | Zauber | ohne | Form 1 | Form 2 | Form 3 |
+  |---|---|---|---|---|
+  | Frostlanze | 7,34 / 8,00 | Fächer 7,53 / 8,21 | Gletscher 7,47 / 8,14 | Frostkern 7,35 / 7,82 |
+  | Glutstrahl | 7,22 / 7,79 | Prisma 7,47 / 7,95 | Schweißbrenner 7,64 / 8,08 | Leuchtfeuer 7,78 / 8,13 |
+  | Glutgeister | 7,32 / 7,90 | Geisterschwarm 8,15 / 8,04 | Koloss 8,18 / 7,99 | Irrlichter 7,35 / 7,69 |
+  | Runenmine | 8,76 / 8,52 | Springmine 8,65 / 8,49 | Glyphenkreis 9,08 / 8,91 | Zeitbombe 9,16 / 8,76 |
+
+  Im Mittel höchstens +7,8 % (Leuchtfeuer im ersten Durchgang); Geisterschwarm und Koloss lagen im ersten Durchgang
+  bei +11 %, im zweiten bei +2 %, ein dritter Durchgang (ohne 7,68 / 7,72, Schwarm 8,25, Koloss 7,80) ergab +7 % bzw.
+  +1 %: Rauschen (Editor und Spiel liefen nebenher), im Mittel unter 10 %. Nichts vereinfacht. Die alten Lasten ohne
+  Talente: Glutgeister vorher 7,81 / 7,65, nachher 8,12 / 8,05; Runenmine vorher 6,67 / 6,99, nachher 7,46 / 7,25
+  (+5 bzw. +8 %; alle späteren Läufe der Sitzung lagen höher, ohne Talente zeichnet die neue Kind-Ansicht nichts).
+- Tests: `test_spell_form_pictures_spirits_mines` (6), `test_ember_spirits_form_fx` (5), `test_rune_mine_form_fx`
+  (6), `test_talent_form_preview_spirits_mine` (10), `test_block_b_talent_names_masking` (3). **Reihenfolge
+  ehrlich:** Tests und Code entstanden zusammen; rot vorher nicht gesehen (fehlende Klassen).
+
+**Bewusst anders als im PRD:**
+- Glutkugeln der Irrlichter starten im Bild wie in der Rechnung an der Figur, nicht aus der Bahn der Geister (seit
+  Etappe 11 so entschieden); die Geister kreisen eng um die Figur, der Unterschied ist klein.
+- „Eigene Hintergrundmotive“ je Baum: weiter nur Farben des Glyphen-Shaders (`base_color`/`ember_color`/`glow_color`
+  je Glyphe), kein eigenes Motiv; „eigene gezeichnete Zeichen je Talent“ bleiben offen (seit Etappe 7).
+- Ohne eigenen Ton: Stampfring, Glutkugeln, Zündschnur, Lockwellen, Bann (keine passende Datei; Ziel war die Optik).
+- Die Bildzeit misst die Formen über die Vorschau-Klassen (echter Zauber, echte Ansicht), nicht im echten Dungeon.
+
+**Von Claude Code entschieden:**
+- Geisterschwarm in Nebelviolett (zweite Farbe des Baums) und kleiner (0,72), damit man die Geister auf Zeit von den
+  eigenen unterscheidet; Koloss 2,6-mal so groß.
+- Lockwellen am Rand fast durchsichtig, an der Mine hell (sechs Minen mit Lockrune überdeckten sich sonst zu einem
+  Netz aus Kreisen; im Bild gefunden).
+- Pech als gewellte Fläche über den ganzen Umkreis der Bombe (das ist der Bereich, in dem es bremst).
+- Vorschau der Runenmine: alle 0,9 s eine Mine an einen von fünf Plätzen, 4 s Vorlauf; die Übungsziele berühren
+  die Minen nicht (Springmine springt sie an, die Zeitbombe zündet nach ihrer Zeit, beim Glyphenkreis zündet die
+  älteste über der Höchstzahl).
+
+**Simulationswerte:** keine geändert (nur Optik, Anzeige-Felder, Vorschau, Werkzeug). Budget-Grenzen unberührt.
+`dungeon_world.gd` 956 und `boss_arena.gd` 959 unverändert; `dungeon_spellcaster.gd` 686 → 688,
+`dungeon_bound_caster.gd` 369 → 371; kein neues Spielstand-Feld; keine neue Trefferquelle.
+
+**Bilder** (selbst angesehen, dauerhafter Ordner `C:/Users/gathe/AppData/Local/Temp/theendboss_screenshots/talente_e13/`;
+dorthin sind auch die Bilder aus 13a umgezogen: `e13a_forms.png`, `e13a_extra.png`): `e13b_forms.png` (die sechs
+Vorschauen im Maßstab ×1,1: Geisterschwarm mit violetten Geistern, Koloss mit Stampfring, Irrlichter; Springmine,
+Glyphenkreis mit verbundenem Ring, Zeitbomben mit Zündschnur und Explosion), `e13b_extra.png` (Irrlichter mit
+Lichterbrut, Koloss, Schwarm; Glyphenkreis mit Lockrune, Zeitbombe mit Pechfalle, Glyphenbann mit Sechsstern).
+Nicht als Bild gesehen: alles im echten Dungeon mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten
+nutzt), die Sprungspur (im Bild schon gezündet; durch Test belegt).
+
+**Prüfpunkte im Spiel** (Stab mit Glutgeistern bzw. Runenmine, Talente-Screen, Debug „+200 Kills“ bis 3.500):
+1. Talente → Glutgeister → Rang 4: Über Geisterschwarm, Koloss und Irrlichter läuft je eine stumme Vorschau (violette
+   Zusatzgeister; ein großer Geist mit Glutring am Ziel; fliegende Glutkugeln). Dasselbe bei der Runenmine
+   (springende Minen, Ring aus vier kleinen Minen, Zeitbomben mit abbrennendem Ring).
+2. Dungeon, Glutgeister + Koloss: ein großer Geist, bei jedem Stoß ein Ring im Umkreis. Geisterschwarm im Gedränge:
+   kleine violette Geister kommen dazu und stieben nach 6 s auseinander. Irrlichter: sichtbare Kugeln mit Spur;
+   mit Lichterbrut (Karte) bleiben kleine violette Irrlichter stehen.
+3. Dungeon, Runenmine + Springmine: Minen springen mit Glutspur. Glyphenkreis: jedes 5. Legen ein verbundener Ring;
+   mit Glyphenbann leuchtet sein Inneres mit Sechsstern, solange er hält. Zeitbombe: Ring brennt ab, rot und schnell
+   pochend kurz vor der Explosion; Pechfalle: dunkles Pech drumherum. Lockrune: Wellen laufen zu scharfen Minen.
+4. Ist der Koloss groß genug, das Pech zu dunkel, sind die Lockwellen zu unruhig? (Werte im Look der Configs.)
+5. Einstellungen „Blitzen verringern“: Ringe, Schein und Pochen schwächer; „Animationen reduzieren“: die Vorschau
+   steht still und zeigt schon die Form.
+6. Enzyklopädie bei einem neuen Spielstand: Geisterschwarm und Wärmequelle ausgeschrieben.
+7. Im Boss-Kampf ändert sich nichts.
+
+**Akzeptanzkriterien des ganzen PRDs (Abschnitt 11):**
+- [x] 1. Kills mit Kettenblitz und Pulsschlag schalten Ränge im eigenen Baum frei; Feuerball unverändert (Etappe 1).
+- [x] 2. Kettenblitz und Pulsschlag: acht Ränge, drei sichtbar verschiedene Formen, je Form Vertiefung und
+  Meisterkarte (Etappen 4, 6, 7).
+- [x] 3. Je Rang genau eine Option, Umskillen kostet Gold (Etappe 1, `MasteryCalc`).
+- [x] 4. Der Talente-Screen zeigt je besessenem Zauber einen Baum mit eigener Akzentfarbe (Etappen 2, 7, 9–12;
+  Farben hier geprüft).
+- [x] 5. Gemessene Stärke der Referenzfiguren unverändert (Power-Faktoren 1, keine Gewichte); der Budget-Test ist so
+  grün wie vor dem PRD – rot sind nur die zwei bekannten Stab-Tests in `test_reference_builds.gd` (vor diesem PRD).
+- [x] 6. Nach Block B hat jeder der sieben Zauber einen Baum (Etappe 12, Test).
+- [x] 7. Frostlanze, Glutstrahl, Glutgeister, Runenmine: acht Ränge, drei sichtbar verschiedene Formen (Optik 13a/13b),
+  je Form Vertiefung und Meisterkarte (Etappen 9–12); Dopplungs-Prüfung in Etappe 8 (7.5), Namen hier gegen das
+  Verdecken geprüft.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11844 Tests, 11838 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend.
+
+**Offen nach dem PRD (für Daniel):**
+- Daniels Blick auf alle zwölf Formen (13a und 13b) und die Werte im Look.
+- Eigene Zeichen je Talent und eigene Hintergrundmotive je Baum (Abschnitt 8) fehlen weiter.
+- Glutstrahl mit Leuchtfeuer: Kühler Kopf, Funkenhitze, Funkenschritt bleiben wirkungslos (Etappe 11).
+- Glutgeister: Gewählt (Geisterorange) und wählbar (Nebelviolett) sind gleich hell (1,2 : 1), sie unterscheiden sich
+  nur im Farbton. Ob gewählte Talente im Baum auch ohne den Farbton klar zu erkennen sind, bitte im Spiel ansehen
+  (nicht geändert).

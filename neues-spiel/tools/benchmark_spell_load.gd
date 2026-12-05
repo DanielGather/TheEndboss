@@ -11,6 +11,12 @@ extends RefCounted
 ##            auf einen eigenen Gegner, Explosion beim Erlöschen.
 ##   mines    6 Minen liegen (Höchstzahl), alle `MINE_EVERY_MS` eine neue; alle `CHAIN_EVERY_MS`
 ##            zünden alle zusammen (Kettenzündung).
+##
+## Seit PRD Talentbäume der Zauber Etappe 13b auch `form:<zauber>:<talent>` (z. B.
+## `form:rune_mine:mine_zeitbombe`, ohne Form `form:rune_mine:none`): der echte Zauber mit diesem
+## Talent über die Klassen der Vorschau im Talente-Screen (`TalentPreviewSpell`), stumm, Figur in
+## der Mitte, die ganze Horde als Ziele (sie nimmt keinen Schaden), alle `FORM_CAST_EVERY_MS` ein
+## Wurf. Für Frostlanze, Glutstrahl, Glutgeister und Runenmine; Vergleich Form gegen `none`.
 
 const FRAME_MS: float = 16.0
 const LANCE_COUNT: int = 12
@@ -24,6 +30,8 @@ const MINE_EVERY_MS: float = 400.0
 const CHAIN_EVERY_MS: float = 2400.0
 const MINE_SPREAD_PX: float = 260.0
 const NAMES: Array[String] = ["lance", "beam", "spirits", "mines"]
+const FORM_PREFIX: String = "form:"
+const FORM_CAST_EVERY_MS: float = 400.0
 
 var _name: String = ""
 var _area: Vector2 = Vector2.ZERO
@@ -38,13 +46,15 @@ var _clock_ms: float = 0.0
 var _next_shatter_ms: float = 0.0
 var _next_mine_ms: float = 0.0
 var _next_chain_ms: float = CHAIN_EVERY_MS
+var _form_spell: TalentPreviewSpell = null
+var _next_form_cast_ms: float = 0.0
 
 
 ## Die Last mit diesem Namen, oder `null` (dann gilt der alte Zauber-Schalter).
 static func create_for(
 	spell_name: String, parent: Node, horde: EnemyHorde, fireball: DungeonFireball, area: Vector2
 ) -> RefCounted:
-	if not NAMES.has(spell_name):
+	if not NAMES.has(spell_name) and not spell_name.begins_with(FORM_PREFIX):
 		return null
 	var load_script: GDScript = load("res://tools/benchmark_spell_load.gd")
 	var spell_load: RefCounted = load_script.new()
@@ -59,6 +69,9 @@ func _setup(
 	_area = area
 	_horde = horde
 	_fireball = fireball
+	if spell_name.begins_with(FORM_PREFIX):
+		_setup_form(spell_name.substr(FORM_PREFIX.length()).split(":"), parent)
+		return
 	var abilities := GameState.game_content.dungeon.abilities
 	match spell_name:
 		"beam":
@@ -79,6 +92,9 @@ func _setup(
 ## Ein Bild der Last.
 func step(rng: RandomNumberGenerator) -> void:
 	_clock_ms += FRAME_MS
+	if _form_spell != null:
+		_step_form()
+		return
 	match _name:
 		"lance":
 			_step_lances(rng)
@@ -88,6 +104,45 @@ func step(rng: RandomNumberGenerator) -> void:
 			_step_spirits(rng)
 		"mines":
 			_step_mines(rng)
+
+
+## Der Zauber `parts[0]` mit dem Talent `parts[1]` des vierten Rangs (`none` = ohne).
+func _setup_form(parts: PackedStringArray, parent: Node) -> void:
+	var content := GameState.game_content
+	var ability: AbilityDef = content.dungeon.abilities.get(parts[0])
+	var effects: Array[AbilityUpgradeEffect] = []
+	var node := content.mastery.find_node(StringName(parts[1])) if parts.size() > 1 else null
+	if node != null:
+		effects = node.effects
+	var stats := AbilityStats.compute(
+		ability,
+		AbilityCharacterStats.create(10.0, 0.0, 2.0, 0.0, 0.0, 10.0),
+		[] as Array[AbilityUpgradeEffect],
+		null,
+		effects
+	)
+	var stage := Node2D.new()
+	stage.z_index = 4000
+	parent.add_child(stage)
+	if ability is FrostLanceConfig:
+		_form_spell = TalentPreviewLance.create(stage, ability as FrostLanceConfig, stats, _area)
+	elif ability is EmberBeamConfig:
+		_form_spell = TalentPreviewBeam.create(stage, ability as EmberBeamConfig, stats)
+	elif ability is EmberSpiritsConfig:
+		_form_spell = TalentPreviewSpirits.create(stage, ability as EmberSpiritsConfig, stats, 0.0)
+	else:
+		var offsets := PackedVector2Array([Vector2.ZERO, Vector2(-80, 60), Vector2(80, -60)])
+		_form_spell = TalentPreviewMine.create(
+			stage, ability as RuneMineConfig, stats, offsets, FORM_CAST_EVERY_MS, 0.0
+		)
+
+
+func _step_form() -> void:
+	var targets := _horde.get_targets()
+	if _clock_ms >= _next_form_cast_ms:
+		_next_form_cast_ms = _clock_ms + FORM_CAST_EVERY_MS
+		_form_spell.cast(_center(), targets)
+	_form_spell.advance(FRAME_MS, _center(), targets)
 
 
 func _center() -> Vector2:

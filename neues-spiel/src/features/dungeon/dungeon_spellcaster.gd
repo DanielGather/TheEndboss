@@ -519,7 +519,8 @@ func _lead_spirits(
 		_player.position,
 		spirits.get_pack(),
 		spirits.take_strike_points(),
-		spirits.take_burst_points()
+		spirits.take_burst_points(),
+		EmberSpiritsPicture.create(spirits, stats)
 	)
 
 
@@ -577,7 +578,9 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		_heal_by_tough_fire(pulse)
 	var mines := spell as RuneMineStartSpell
 	if mines != null:
-		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
+		_mines_view.show_mines(
+			delta_ms, mines.get_mines(), mines.take_explosions(), mines.get_picture()
+		)
 		_player.channel_speed_factor = mines.get_move_speed_factor()
 	return hits
 

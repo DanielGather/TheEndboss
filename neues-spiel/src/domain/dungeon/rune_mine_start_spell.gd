@@ -206,6 +206,11 @@ func get_mines() -> Array[RuneMine]:
 	return _field.get_mines()
 
 
+## Was die Anzeige von den Talenten wissen muss (Form, Lockrune, Zeitbombe, Pechfalle, Glyphenbann).
+func get_picture() -> RuneMinePicture:
+	return RuneMinePicture.create(_talents, _marks.get_ring_centers())
+
+
 ## Die Explosionen seit dem letzten Aufruf (Mitte, Umkreis, Treffer; für die Anzeige).
 func take_explosions() -> Array[AreaPulse]:
 	var explosions := _explosions

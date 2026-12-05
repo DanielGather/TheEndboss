@@ -154,7 +154,9 @@ func advance(
 	var mines := _spell as RuneMineStartSpell
 	if mines != null:
 		hits.append_array(mines.advance_ground(delta_ms, targets))
-		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
+		_mines_view.show_mines(
+			delta_ms, mines.get_mines(), mines.take_explosions(), mines.get_picture()
+		)
 	if not with_lifesteal:
 		return hits
 	var lifesteal := _spell.get_ability_def(_abilities).traits.lifesteal_coefficient
@@ -364,5 +366,6 @@ func _lead_spirits(
 		_player.position,
 		spirits.get_pack(),
 		spirits.take_strike_points(),
-		spirits.take_burst_points()
+		spirits.take_burst_points(),
+		EmberSpiritsPicture.create(spirits, stats)
 	)

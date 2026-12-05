@@ -91,6 +91,48 @@ extends Resource
 ## Stärke des kurzen Lichts der Explosion (ab 0; 0 = kein Licht). „Blitzen verringern“ dämpft es.
 @export var burst_light_energy: float = 1.0
 
+@export_group("Koloss")
+## Größe des Koloss als Vielfaches eines Geists (ab 1); unabhängig vom Umkreis seines Stoßes.
+@export var colossus_body_scale: float = 2.6
+## So lange ist der Stampfring eines Stoßes zu sehen, in Millisekunden (größer als 0).
+@export var stomp_ms: float = 420.0
+## Farbe des Stampfrings (Alpha = Deckkraft).
+@export var stomp_color: Color = Color(1.0, 0.66, 0.3, 0.85)
+## Farbe der Glut am Boden innerhalb des Rings (Alpha = Deckkraft).
+@export var stomp_ground_color: Color = Color(0.9, 0.35, 0.1, 0.3)
+## So viele Stoßlinien laufen vom Ring nach außen (ab 0).
+@export var stomp_streak_count: int = 10
+## Höchstens so viele Stampfringe gleichzeitig (ab 1).
+@export var max_stomps: int = 6
+
+@export_group("Geisterschwarm")
+## Größe eines Geists des Schwarms als Vielfaches eines Geists (größer als 0).
+@export var swarm_body_scale: float = 0.72
+## Farbe der Geister des Schwarms (Nebelviolett wie die Glyphe des Baums).
+@export var swarm_body_color: Color = Color(0.74, 0.52, 0.98, 0.92)
+## Farbe ihres hellen Inneren.
+@export var swarm_core_color: Color = Color(1.0, 0.86, 0.78, 1.0)
+## Farbe ihres Glühens (Alpha = Deckkraft).
+@export var swarm_glow_color: Color = Color(0.62, 0.4, 0.98, 0.42)
+
+@export_group("Irrlichter")
+## Radius einer Glutkugel in Einheiten (größer als 0); unabhängig von ihrem Trefferkreis.
+@export var orb_radius_px: float = 4.5
+## Länge ihrer Leuchtspur in Einheiten (ab 0).
+@export var orb_tail_px: float = 28.0
+## Farbe des Kerns der Kugel.
+@export var orb_core_color: Color = Color(1.0, 0.95, 0.78, 1.0)
+## Farbe ihres Scheins und ihrer Spur (Alpha = Deckkraft).
+@export var orb_glow_color: Color = Color(1.0, 0.55, 0.2, 0.6)
+## Radius eines Irrlichts der Lichterbrut in Einheiten (größer als 0).
+@export var wisp_radius_px: float = 5.5
+## Farbe eines Irrlichts der Lichterbrut (Nebelviolett mit Glut).
+@export var wisp_color: Color = Color(0.78, 0.6, 1.0, 0.92)
+## So oft je Sekunde pulsiert ein Irrlicht (ab 0).
+@export var wisp_pulse_per_s: float = 1.8
+## So weit schwebt es dabei auf und ab, in Einheiten (ab 0).
+@export var wisp_bob_px: float = 3.0
+
 @export_group("Leistung und Ebene")
 ## Höchstens so viele Funken gleichzeitig (ab 0).
 @export var max_sparks: int = 160
@@ -115,6 +157,10 @@ func validate() -> Array[String]:
 		"spark_width_px",
 		"burst_radius_px",
 		"burst_ms",
+		"stomp_ms",
+		"swarm_body_scale",
+		"orb_radius_px",
+		"wisp_radius_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
@@ -132,6 +178,9 @@ func validate() -> Array[String]:
 		"windup_pull_px",
 		"reform_spread_px",
 		"burst_light_energy",
+		"orb_tail_px",
+		"wisp_pulse_per_s",
+		"wisp_bob_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(non_negative_name, get(non_negative_name))
@@ -139,10 +188,21 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_range_problems("flicker_amount", flicker_amount, 0.0, 1.0)
 	)
+	if not is_finite(colossus_body_scale) or colossus_body_scale < 1.0:
+		problems.append(
+			"colossus_body_scale muss mindestens 1 sein (ist %s)." % colossus_body_scale
+		)
+	if max_stomps < 1:
+		problems.append("max_stomps muss mindestens 1 sein (ist %d)." % max_stomps)
 	if tail_point_count < 2:
 		problems.append("tail_point_count muss mindestens 2 sein (ist %d)." % tail_point_count)
 	for count_name: String in [
-		"fade_spark_count", "reform_spark_count", "burst_spark_count", "max_sparks", "max_lights"
+		"fade_spark_count",
+		"reform_spark_count",
+		"burst_spark_count",
+		"max_sparks",
+		"max_lights",
+		"stomp_streak_count",
 	]:
 		var count: int = get(count_name)
 		if count < 0:

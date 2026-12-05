@@ -92,6 +92,60 @@ extends Resource
 ## Reichweite dieses Lichts als Faktor auf den Umkreis (größer als 0).
 @export var light_radius_factor: float = 1.4
 
+@export_group("Lockrune")
+## Farbe der Lockwellen, die vom Rand des Lockkreises zur Mine laufen (Patina wie die Glyphe).
+@export var lure_color: Color = Color(0.45, 0.8, 0.65, 0.55)
+## So viele Wellen laufen je Sekunde vom Rand zur Mine (größer als 0).
+@export var lure_waves_per_s: float = 0.6
+## So viele Wellen sind zugleich unterwegs (ab 1).
+@export var lure_wave_count: int = 2
+## Breite einer Welle in Einheiten (größer als 0).
+@export var lure_width_px: float = 2.0
+
+@export_group("Zeitbombe und Pechfalle")
+## Abstand des Zündschnur-Rings von der Mitte als Vielfaches des Zeichens (größer als 0).
+@export var fuse_ring_scale: float = 1.65
+## Breite des Zündschnur-Rings in Einheiten (größer als 0).
+@export var fuse_width_px: float = 3.0
+## Farbe der Zündschnur gleich nach dem Legen.
+@export var fuse_color: Color = Color(1.0, 0.74, 0.28, 0.95)
+## Farbe der Zündschnur kurz vor der Explosion.
+@export var fuse_end_color: Color = Color(1.0, 0.2, 0.08, 1.0)
+## So oft je Sekunde pocht die Bombe gleich nach dem Legen (ab 0).
+@export var tick_start_per_s: float = 1.0
+## So oft je Sekunde pocht sie kurz vor der Explosion (ab 0).
+@export var tick_end_per_s: float = 7.0
+## Farbe des Pechs um eine tickende Zeitbombe (Pechfalle; dunkel, Alpha = Deckkraft).
+@export var tar_color: Color = Color(0.06, 0.04, 0.03, 0.62)
+## Farbe des Pechrands und der Blasen.
+@export var tar_edge_color: Color = Color(0.36, 0.24, 0.13, 0.75)
+## So weit wellt sich der Pechrand, als Anteil des Umkreises (0 bis 1).
+@export var tar_wobble_share: float = 0.06
+## So viele Blasen steigen je Pechfläche auf (ab 0).
+@export var tar_bubble_count: int = 4
+
+@export_group("Springmine")
+## Farbe der Sprungspur einer springenden Mine.
+@export var leap_trail_color: Color = Color(1.0, 0.55, 0.2, 0.8)
+## So viele Punkte hat die Sprungspur (ab 2).
+@export var leap_trail_points: int = 10
+## Breite der Sprungspur an der Mine in Einheiten (größer als 0); nach hinten spitz.
+@export var leap_trail_width_px: float = 7.0
+
+@export_group("Glyphenkreis")
+## Größe des Zeichens einer kleinen Mine des Rings als Vielfaches (größer als 0).
+@export var small_glyph_scale: float = 0.62
+## Farbe der Linie, die die kleinen Minen eines Rings verbindet (Patina).
+@export var glyph_ring_color: Color = Color(0.45, 0.8, 0.65, 0.6)
+## Breite dieser Linie in Einheiten (größer als 0).
+@export var glyph_ring_width_px: float = 1.6
+## Farbe der Fläche im Inneren eines bannenden Rings (Glyphenbann; Alpha = Deckkraft).
+@export var ban_color: Color = Color(0.4, 0.85, 0.68, 0.2)
+## Farbe des Bannzeichens (Sechsstern) im Ring.
+@export var ban_sigil_color: Color = Color(0.72, 1.0, 0.86, 0.8)
+## Umdrehungen des Bannzeichens je Sekunde (ab 0).
+@export var ban_turns_per_s: float = 0.2
+
 @export_group("Leistung und Ebene")
 ## Höchstens so viele Explosionen gleichzeitig mit Ring und Glut (ab 1); weitere zeigen nur den
 ## Riss.
@@ -123,17 +177,33 @@ func validate() -> Array[String]:
 		"chain_ms",
 		"chain_width_px",
 		"light_radius_factor",
+		"lure_waves_per_s",
+		"lure_width_px",
+		"fuse_ring_scale",
+		"fuse_width_px",
+		"leap_trail_width_px",
+		"small_glyph_scale",
+		"glyph_ring_width_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
 		)
 	for non_negative_name: String in [
-		"glow_radius_px", "unarmed_turns_per_s", "breathe_per_s", "warn_ms", "light_energy"
+		"glow_radius_px",
+		"unarmed_turns_per_s",
+		"breathe_per_s",
+		"warn_ms",
+		"light_energy",
+		"tick_start_per_s",
+		"tick_end_per_s",
+		"ban_turns_per_s",
 	]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(non_negative_name, get(non_negative_name))
 		)
-	for share_name: String in ["lock_flash_alpha", "breathe_amount", "flash_alpha"]:
+	for share_name: String in [
+		"lock_flash_alpha", "breathe_amount", "flash_alpha", "tar_wobble_share"
+	]:
 		problems.append_array(
 			ConfigChecks.find_range_problems(share_name, get(share_name), 0.0, 1.0)
 		)
@@ -145,6 +215,12 @@ func validate() -> Array[String]:
 		)
 	if crack_segments < 1:
 		problems.append("crack_segments muss mindestens 1 sein (ist %d)." % crack_segments)
+	if lure_wave_count < 1:
+		problems.append("lure_wave_count muss mindestens 1 sein (ist %d)." % lure_wave_count)
+	if leap_trail_points < 2:
+		problems.append("leap_trail_points muss mindestens 2 sein (ist %d)." % leap_trail_points)
+	if tar_bubble_count < 0:
+		problems.append("tar_bubble_count darf nicht negativ sein (ist %d)." % tar_bubble_count)
 	if max_blasts < 1:
 		problems.append("max_blasts muss mindestens 1 sein (ist %d)." % max_blasts)
 	for count_name: String in ["ember_count", "crack_count", "max_lights", "max_cracks"]:

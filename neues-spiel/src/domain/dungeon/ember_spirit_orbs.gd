@@ -109,6 +109,14 @@ func get_orb_positions() -> PackedVector2Array:
 	return positions
 
 
+## Wohin die Kugeln gerade fliegen (Einheitsvektoren, wie `get_orb_positions`; für die Anzeige).
+func get_orb_directions() -> PackedVector2Array:
+	var directions := PackedVector2Array()
+	for orb in _orbs:
+		directions.append(orb.direction)
+	return directions
+
+
 ## Lichterbrut: Ein kleines Irrlicht bleibt `lifetime_ms` an `at`; bei `max_count` keines mehr.
 func add_wisp(at: Vector2, lifetime_ms: float, max_count: int) -> void:
 	if _wisp_positions.size() >= max_count:

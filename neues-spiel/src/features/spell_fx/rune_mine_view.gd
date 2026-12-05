@@ -10,9 +10,16 @@ extends Node2D
 ## Zeichen und Risse liegen im Dungeon in eigener Tiefe unter den Gegnern (`put_ground_at`).
 ## „Blitzen verringern“ dämpft Blitze und Licht und halbiert das Blinken. Werte aus dem Look der
 ## `RuneMineConfig`. Nur Anzeige: Wen die Mine trifft, steht schon fest.
+##
+## Talente (PRD Talentbäume der Zauber 8, Etappe 13b; nur im Dungeon mit `RuneMinePicture`): Die
+## kleinen Minen des Glyphenkreises haben ein kleineres Zeichen; Lockrune, Zeitbombe, Pechfalle,
+## Springmine, Ring und Glyphenbann zeichnet das Kind `RuneMineFormFx` unter die Zeichen.
 
 ## Ecken der Kreise (reine Zeichen-Auflösung).
 const ARC_POINTS: int = 32
+
+## Ohne Töne (die Vorschau im Talente-Screen).
+var is_muted: bool = false
 
 var _config: RuneMineConfig = null
 var _look: RuneMineLook = null
@@ -28,6 +35,7 @@ var _lights: Array[PointLight2D] = []
 var _ground: Node2D = null
 var _time_s: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _form_fx: RuneMineFormFx = null
 
 
 ## Eine Explosion, die kurz zu sehen ist.
@@ -73,6 +81,8 @@ static func create(config: RuneMineConfig, fuse_ms: float = 0.0) -> RuneMineView
 	view._ground.show_behind_parent = true
 	view._ground.draw.connect(view._draw_ground)
 	view.add_child(view._ground)
+	view._form_fx = RuneMineFormFx.create(view._look)
+	view._ground.add_child(view._form_fx)
 	for _index in view._look.max_lights:
 		var light := StartSpellFx.build_light(1.0, view._look.ring_color)
 		view.add_child(light)
@@ -95,8 +105,14 @@ func put_above_targets() -> void:
 	z_index = _look.arena_z_index
 
 
-## Zeigt die Minen `mines` nach diesem Bild (`delta_ms`) und neue Explosionen `explosions`.
-func show_mines(delta_ms: float, mines: Array[RuneMine], explosions: Array[AreaPulse]) -> void:
+## Zeigt die Minen `mines` nach diesem Bild (`delta_ms`) und neue Explosionen `explosions`;
+## `picture` die Talente (`null`: ohne, wie im Boss-Kampf).
+func show_mines(
+	delta_ms: float,
+	mines: Array[RuneMine],
+	explosions: Array[AreaPulse],
+	picture: RuneMinePicture = null
+) -> void:
 	var known: Dictionary[RuneMine, bool] = {}
 	var laid := false
 	var armed := false
@@ -107,18 +123,24 @@ func show_mines(delta_ms: float, mines: Array[RuneMine], explosions: Array[AreaP
 		armed = armed or (armed_ms >= 0.0 and armed_ms < delta_ms)
 	_known = known
 	_mines = mines.duplicate()
-	if laid:
+	_form_fx.show_form(_mines, picture, _config.arm_ms, _get_flash_factor())
+	if laid and not is_muted:
 		AudioService.play(SoundEvent.Id.RUNE_MINE_LAID)
-	if armed:
+	if armed and not is_muted:
 		AudioService.play(SoundEvent.Id.RUNE_MINE_ARMED)
 	for index in explosions.size():
 		_start_blast(explosions[index])
 		if index > 0:
 			_link(explosions, index)
-	if not explosions.is_empty():
+	if not explosions.is_empty() and not is_muted:
 		AudioService.play(SoundEvent.Id.RUNE_MINE_BLAST)
 	_ground.queue_redraw()
 	queue_redraw()
+
+
+## Die Optik der Talente (Lockrune, Zündschnur, Pech, Sprungspur, Ring, Bann).
+func get_form_fx() -> RuneMineFormFx:
+	return _form_fx
 
 
 ## Wie viele Minen gerade zu sehen sind.
@@ -179,6 +201,7 @@ func advance(delta_s: float) -> void:
 	_time_s += delta_s
 	var delta_ms := delta_s * 1000.0
 	_sparks.advance(delta_ms)
+	_form_fx.advance(delta_s)
 	var blasts: Array[Blast] = []
 	for blast in _blasts:
 		blast.age_ms += delta_ms
@@ -328,6 +351,8 @@ func _draw_ground() -> void:
 func _draw_glyph(mine: RuneMine) -> void:
 	var is_armed := mine.is_armed(_config.arm_ms)
 	var radius := _look.glyph_radius_px * get_glyph_scale(mine)
+	if mine.group == RuneMineTalentState.GROUP_RING:
+		radius *= _look.small_glyph_scale
 	var color := _look.armed_color if is_armed else _look.unarmed_color
 	var turn := _glyph_turn(mine)
 	if is_armed:

@@ -33,6 +33,14 @@ func get_ring_count() -> int:
 	return _rings.size()
 
 
+## Die Mitten der Ringe (für die Anzeige des Glyphenbanns).
+func get_ring_centers() -> PackedVector2Array:
+	var centers := PackedVector2Array()
+	for ring in _rings:
+		centers.append(ring.center)
+	return centers
+
+
 ## Ein Bild: Ringe altern und brechen; je Gegner der Treffer ohne Schaden, wenn ihn etwas lockt,
 ## bremst oder hält. `arm_ms`: so lange nach dem Legen ist eine Mine scharf.
 func hits_for(

@@ -76,6 +76,31 @@ extends Resource
 @export var beam_target_offsets: PackedVector2Array = PackedVector2Array(
 	[Vector2(140, 0), Vector2(175, -45), Vector2(180, 50), Vector2(120, -115), Vector2(-130, 60)]
 )
+## Wo die Figur bei den Glutgeistern steht.
+@export var spirits_figure_position: Vector2 = Vector2(190.0, 150.0)
+## Die Übungsziele der Glutgeister, relativ zur Figur: drei dicht beieinander (der Stampfring des
+## Koloss trifft alle), zwei weiter weg (Glutkugeln der Irrlichter fliegen sichtbar).
+@export var spirits_target_offsets: PackedVector2Array = PackedVector2Array(
+	[Vector2(120, 0), Vector2(150, -38), Vector2(152, 38), Vector2(260, -20), Vector2(-140, 55)]
+)
+## Wo die Figur bei der Runenmine steht.
+@export var mine_figure_position: Vector2 = Vector2(170.0, 150.0)
+## Die Übungsziele der Runenmine, relativ zur Figur (im Sprungumkreis der Springmine).
+@export var mine_target_offsets: PackedVector2Array = PackedVector2Array(
+	[Vector2(110, -25), Vector2(120, 40), Vector2(190, 0), Vector2(215, -70)]
+)
+## Die Plätze, an die die Runenmine reihum gelegt wird, relativ zur Figur (die Ziele berühren sie
+## nicht: Was zündet, zeigt die Form).
+@export var mine_lay_offsets: PackedVector2Array = PackedVector2Array(
+	[Vector2(0, 0), Vector2(-30, -50), Vector2(-30, 50), Vector2(40, -80), Vector2(40, 80)]
+)
+## Abstand zweier Minen in der Vorschau in Millisekunden (größer als 0; kürzer als die Würfe der
+## anderen Zauber, damit der Ring des Glyphenkreises bald kommt).
+@export var mine_cast_interval_ms: float = 900.0
+## So lange laufen Glutgeister und Runenmine still, bevor das erste Bild zu sehen ist, in
+## Millisekunden (ab 0): Ring, Schwarm und tickende Bomben brauchen Zeit, auch für das stehende Bild
+## mit „Animationen reduzieren“.
+@export var warmup_ms: float = 4000.0
 ## Radius eines Übungsziels in Einheiten.
 @export var target_radius: float = 14.0
 ## Farbe eines Übungsziels.
@@ -110,4 +135,12 @@ func validate() -> Array[String]:
 		problems.append("Kettenblitz und Pulsschlag brauchen je mindestens ein Übungsziel.")
 	if lance_target_offsets.is_empty() or beam_target_offsets.is_empty():
 		problems.append("Frostlanze und Glutstrahl brauchen je mindestens ein Übungsziel.")
+	if spirits_target_offsets.is_empty() or mine_target_offsets.is_empty():
+		problems.append("Glutgeister und Runenmine brauchen je mindestens ein Übungsziel.")
+	if mine_lay_offsets.is_empty():
+		problems.append("mine_lay_offsets braucht mindestens einen Platz.")
+	problems.append_array(
+		ConfigChecks.find_positive_problems("mine_cast_interval_ms", mine_cast_interval_ms)
+	)
+	problems.append_array(ConfigChecks.find_non_negative_problems("warmup_ms", warmup_ms))
 	return problems

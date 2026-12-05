@@ -2,11 +2,22 @@ class_name TalentFormPreview
 extends PanelContainer
 ## Die kleine, laufende Vorschau einer Form im Infokasten des Talente-Screens (PRD Talentbäume der
 ## Zauber 8): Hat das gezeigte Talent eine Form (Formwahl des Kettenblitzes, Pulsschlags, seit
-## Etappe 13a auch der Frostlanze und des Glutstrahls über `TalentPreviewSpell`), wirkt in einem
+## Etappe 13a auch der Frostlanze und des Glutstrahls, seit 13b der Glutgeister und der Runenmine
+## über `TalentPreviewSpell`), wirkt in einem
 ## eigenen `SubViewport` der echte Zauber mit diesem Talent alle `cast_interval_ms` auf stille
 ## Übungsziele, mit seiner echten Optik (`StartSpellFx`, Shader und Licht), stumm und ohne Krit. Die
 ## Ziele nehmen keinen Schaden. Mit „Animationen reduzieren“ ein stehendes Bild kurz nach dem Wurf.
 ## Ohne Form unsichtbar. Werte aus `TalentFormPreviewConfig`.
+
+## Die Zauber mit Talentbäumen und Formen (ihre Quelle = ihr Feld im `DungeonAbilitiesConfig`).
+const PREVIEW_ABILITY_IDS: Array[StringName] = [
+	AbilityHit.SOURCE_CHAIN_LIGHTNING,
+	AbilityHit.SOURCE_PULSE,
+	AbilityHit.SOURCE_FROST_LANCE,
+	AbilityHit.SOURCE_EMBER_BEAM,
+	AbilityHit.SOURCE_EMBER_SPIRITS,
+	AbilityHit.SOURCE_RUNE_MINE,
+]
 
 var _config: TalentFormPreviewConfig = null
 var _abilities: DungeonAbilitiesConfig = null
@@ -19,7 +30,8 @@ var _backdrop: Node2D = null
 var _heading: Label = null
 var _fx: StartSpellFx = null
 var _spell: InstantStartSpell = null
-## Frostlanze und Glutstrahl (eigene Optik statt `StartSpellFx`); `null` sonst.
+## Frostlanze, Glutstrahl, Glutgeister und Runenmine (eigene Optik statt `StartSpellFx`); `null`
+## sonst.
 var _other: TalentPreviewSpell = null
 var _stats: EffectiveAbilityStats = null
 var _targets: Array[TargetCandidate] = []
@@ -81,6 +93,7 @@ func show_node(node: MasteryNodeDef, ability_id: StringName, accent: Color) -> v
 	_set_border(accent)
 	visible = true
 	_cast()
+	_warm_up()
 	set_process(true)
 
 
@@ -104,11 +117,26 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
+## Die Form braucht Zeit, bis sie sichtbar wird: still vorlaufen lassen
+## (`TalentPreviewSpell.warmup_ms`).
+func _warm_up() -> void:
+	if _other == null:
+		return
+	var left_ms := _other.warmup_ms
+	while left_ms > 0.0:
+		var step_ms := minf(left_ms, _config.max_frame_delta_ms)
+		_advance(step_ms)
+		left_ms -= step_ms
+
+
 func _advance(delta_ms: float) -> void:
 	if _other != null:
 		_other.advance(delta_ms, _figure, _targets)
 		_since_cast_ms += delta_ms
-		if _since_cast_ms >= _config.cast_interval_ms:
+		var interval_ms := _other.cast_interval_ms
+		if interval_ms <= 0.0:
+			interval_ms = _config.cast_interval_ms
+		if _since_cast_ms >= interval_ms:
 			_cast()
 		_stage.queue_redraw()
 		return
@@ -161,7 +189,12 @@ func _walk(delta_ms: float) -> void:
 
 
 func _build(ability: AbilityDef, node: MasteryNodeDef) -> void:
-	if ability is FrostLanceConfig or ability is EmberBeamConfig:
+	if (
+		ability is FrostLanceConfig
+		or ability is EmberBeamConfig
+		or ability is EmberSpiritsConfig
+		or ability is RuneMineConfig
+	):
 		_build_other(ability, node)
 		return
 	var is_chain := ability is ChainLightningConfig
@@ -195,22 +228,47 @@ func _build(ability: AbilityDef, node: MasteryNodeDef) -> void:
 	_spell.note_figure_position(_figure)
 
 
-## Frostlanze bzw. Glutstrahl mit diesem Talent, Figur und Übungsziele aus der Config.
+## Frostlanze, Glutstrahl, Glutgeister bzw. Runenmine mit diesem Talent, Figur und Übungsziele
+## aus der Config.
 func _build_other(ability: AbilityDef, node: MasteryNodeDef) -> void:
 	var stats := _compute_stats(ability, node)
-	var is_lance := ability is FrostLanceConfig
-	_home = _config.lance_figure_position if is_lance else _config.beam_figure_position
+	var offsets := _config.beam_target_offsets
+	_home = _config.beam_figure_position
+	if ability is FrostLanceConfig:
+		_home = _config.lance_figure_position
+		offsets = _config.lance_target_offsets
+	elif ability is EmberSpiritsConfig:
+		_home = _config.spirits_figure_position
+		offsets = _config.spirits_target_offsets
+	elif ability is RuneMineConfig:
+		_home = _config.mine_figure_position
+		offsets = _config.mine_target_offsets
 	_figure = _home
-	var offsets := _config.lance_target_offsets if is_lance else _config.beam_target_offsets
 	for index in offsets.size():
 		_targets.append(
 			TargetCandidate.create("t%d" % index, _home + offsets[index], _config.target_radius)
 		)
-	var world := Vector2(_config.size_px) / _config.world_scale
-	if is_lance:
-		_other = TalentPreviewLance.create(_stage, ability as FrostLanceConfig, stats, world)
-	else:
-		_other = TalentPreviewBeam.create(_stage, ability as EmberBeamConfig, stats)
+	_other = _create_other(ability, stats)
+
+
+func _create_other(ability: AbilityDef, stats: EffectiveAbilityStats) -> TalentPreviewSpell:
+	if ability is FrostLanceConfig:
+		var world := Vector2(_config.size_px) / _config.world_scale
+		return TalentPreviewLance.create(_stage, ability as FrostLanceConfig, stats, world)
+	if ability is EmberSpiritsConfig:
+		return TalentPreviewSpirits.create(
+			_stage, ability as EmberSpiritsConfig, stats, _config.warmup_ms
+		)
+	if ability is RuneMineConfig:
+		return TalentPreviewMine.create(
+			_stage,
+			ability as RuneMineConfig,
+			stats,
+			_config.mine_lay_offsets,
+			_config.mine_cast_interval_ms,
+			_config.warmup_ms
+		)
+	return TalentPreviewBeam.create(_stage, ability as EmberBeamConfig, stats)
 
 
 func _clear() -> void:
@@ -229,17 +287,10 @@ func _clear() -> void:
 
 
 func _find_ability(ability_id: StringName) -> AbilityDef:
-	if _abilities == null:
+	if _abilities == null or not PREVIEW_ABILITY_IDS.has(ability_id):
 		return null
-	if ability_id == AbilityHit.SOURCE_CHAIN_LIGHTNING:
-		return _abilities.chain_lightning
-	if ability_id == AbilityHit.SOURCE_PULSE:
-		return _abilities.pulse
-	if ability_id == AbilityHit.SOURCE_FROST_LANCE:
-		return _abilities.frost_lance
-	if ability_id == AbilityHit.SOURCE_EMBER_BEAM:
-		return _abilities.ember_beam
-	return null
+	# Die Quellen heißen wie die Felder im `DungeonAbilitiesConfig`.
+	return _abilities.get(ability_id) as AbilityDef
 
 
 ## Baut das Talent den Zauber um (Form des vierten Rangs)?
@@ -250,6 +301,8 @@ static func _has_form(ability: AbilityDef, node: MasteryNodeDef) -> bool:
 		or stats.pulse_talents.form != PulseTalents.Form.NONE
 		or stats.lance_talents.form != FrostLanceTalents.Form.NONE
 		or stats.beam_talents.form != EmberBeamTalents.Form.NONE
+		or stats.spirit_talents.form != EmberSpiritsTalents.Form.NONE
+		or stats.mine_talents.form != RuneMineTalents.Form.NONE
 	)
 
 

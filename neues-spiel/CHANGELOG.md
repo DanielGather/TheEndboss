@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Die Formen von Glutgeistern und Runenmine sehen im Kampf eigen aus: Der Koloss ist ein großer Geist und stampft einen Glutring, die Geister des Geisterschwarms sind kleiner und nebelviolett, die Irrlichter schießen sichtbare Glutkugeln, die Lichterbrut lässt schwebende Irrlichter stehen; springende Minen ziehen eine Glutspur, die kleinen Minen des Glyphenkreises sind durch eine Linie verbunden und der Glyphenbann zeigt einen kreisenden Sechsstern, Zeitbomben brennen ihre Zündschnur ab und pochen immer schneller, mit Pechfalle liegt zähes Pech um sie, scharfe Minen mit Lockrune senden Lockwellen aus. Die Vorschau im Talente-Screen zeigt auch diese Formen.
 - Neu: Die Formen von Frostlanze und Glutstrahl sehen im Kampf eigen aus: Eiswände und Eisringe aus Eiszacken, die beim Schmelzen zerspringen, Kältewellen des Frostkerns, Kristalle der Frostsaat, Reifspur der Reifbahn, Lanzen des Fächers im Bogen; Prisma-Nebenstrahlen mit eigener Hitze (Spektrum in den Farben der Elemente), Flammenkegel des Schweißbrenners, kreisende Strahlen des Leuchtfeuers mit Leuchtspur. Die Vorschau im Talente-Screen zeigt auch ihre Formen.
 - Neu: Die Runenmine hat einen eigenen Talentbaum mit acht Rängen, den Formen Springmine, Glyphenkreis und Zeitbombe und drei neuen seltenen Meisterkarten.
 - Neu: Die Glutgeister haben einen eigenen Talentbaum mit acht Rängen, den Formen Geisterschwarm, Koloss und Irrlichter und drei neuen seltenen Meisterkarten.
