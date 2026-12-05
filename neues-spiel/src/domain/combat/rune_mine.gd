@@ -16,6 +16,14 @@ var damage_roll: DamageRoll = DamageRoll.create(0.0, false)
 var is_chained: bool = false
 ## Nur im Dungeon: die Werte beim Legen (Element, Flächen-Runen, Zusatzboni); `null` im Boss-Kampf.
 var ability_stats: EffectiveAbilityStats = null
+## Zu welcher Gruppe sie gehört (`RuneMineField.lay` zählt die Höchstzahl je Gruppe): 0 = die
+## gewöhnlichen Minen; die Talente der Runenmine legen kleine Minen und Minen ohne Grenze.
+var group: int = 0
+## Welcher Trefferkreis sie durch Berührung gezündet hat (Index in `bodies` von
+## `RuneMineField.advance`); -1 = keiner (Höchstzahl, Kette, Zündschnur).
+var touched_by: int = -1
+## Nur im Dungeon: was die Talente an ihr merken (`RuneMineTalentState`); `null` ohne.
+var talent_state: RuneMineTalentState = null
 
 
 static func create(at: Vector2, explosion_radius_px: float, roll: DamageRoll) -> RuneMine:

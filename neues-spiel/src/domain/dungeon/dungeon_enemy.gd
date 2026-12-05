@@ -197,6 +197,7 @@ func is_fixed() -> bool:
 ## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten (ohne
 ## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen. Eingefroren oder
 ## festgehalten (Schwarzes Loch) steht er; von Kälte und Gegenwind gilt die stärkere Verlangsamung.
+## Lockt ihn eine Mine (Lockrune), läuft er gerade auf sie zu, auch ein Fernkämpfer.
 func move(
 	delta_ms: float,
 	player_position: Vector2,
@@ -209,7 +210,14 @@ func move(
 		return
 	var previous_position := position
 	var speed_factor := minf(marks.get_speed_factor(), conditions.chill.get_speed_factor())
-	position = position.lerp(_step(delta_ms, player_position, hysteresis), speed_factor)
+	var next := _step(delta_ms, player_position, hysteresis)
+	if marks.is_lured():
+		next = EnemySteering.chase(
+			position, marks.lure_target, get_def().move_speed_px, delta_ms / 1000.0
+		)
+		if position.distance_to(marks.lure_target) <= position.distance_to(next):
+			next = marks.lure_target
+	position = position.lerp(next, speed_factor)
 	if keep_inside:
 		contain(world_size)
 	is_moving = previous_position.distance_to(position) > 0.001

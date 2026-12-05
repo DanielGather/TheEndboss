@@ -175,6 +175,7 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 		_spirits_view = EmberSpiritsView.create(_content.abilities.ember_spirits)
 		_view.add_child(_spirits_view)
 	if spell is RuneMineStartSpell:
+		(spell as RuneMineStartSpell).is_main = true
 		_mines_view = RuneMineView.create(_content.abilities.rune_mine)
 		_view.add_child(_mines_view)
 		_mines_view.put_ground_at(_mines_view.get_look().dungeon_ground_z_index)
@@ -574,6 +575,7 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 	var mines := spell as RuneMineStartSpell
 	if mines != null:
 		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
+		_player.channel_speed_factor = mines.get_move_speed_factor()
 	return hits
 
 

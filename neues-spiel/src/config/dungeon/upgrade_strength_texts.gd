@@ -261,6 +261,8 @@ var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent}
 @export var ember_beam_talents: EmberBeamTalentTexts = EmberBeamTalentTexts.new()
 ## Die Texte der Glutgeister-Talente (eigene Resource wie die des Kettenblitzes).
 @export var ember_spirits_talents: EmberSpiritsTalentTexts = EmberSpiritsTalentTexts.new()
+## Die Texte der Runenminen-Talente (eigene Resource wie die des Kettenblitzes).
+@export var rune_mine_talents: RuneMineTalentTexts = RuneMineTalentTexts.new()
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -967,4 +969,6 @@ func validate() -> Array[String]:
 		problems.append("ember_beam_talents: %s" % talent_problem)
 	for talent_problem in ember_spirits_talents.validate():
 		problems.append("ember_spirits_talents: %s" % talent_problem)
+	for talent_problem in rune_mine_talents.validate():
+		problems.append("rune_mine_talents: %s" % talent_problem)
 	return problems

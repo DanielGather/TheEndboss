@@ -196,13 +196,14 @@ func _apply_talents(
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:
 		enemy.marks.on_pushed(hit.talents)
-	enemy.marks.on_pulse_hit(hit)
+	enemy.marks.on_pulse_hit(hit, enemy.elite != null)
 	if hit.get_impact() == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
 
 
-## Treffer ohne Schaden der Frostlanze: Die Eiswand hält fest (`AbilityHit.hold_ms`), ein
+## Treffer ohne Schaden der Frostlanze und der Runenmine: Eiswand, Fesselrune und Glyphenbann halten
+## fest (`AbilityHit.hold_ms`), Pechfalle verlangsamt, Lockrune gibt ein Laufziel; ein
 ## Eiskristall friert ein (`freezes_now`), Kälte ohne Schaden (`cold_only_amount`) legt so viel
 ## Kälte auf, wie ein Treffer mit diesem Schaden nach Versengen und Element des Gegners (ohne Krit
 ## und Zuschläge) auflegte, mit der Zustandsstärke der Figur und des Treffers. Gibt die Scherben des
@@ -210,7 +211,7 @@ func _apply_talents(
 func _apply_cold_only(
 	hit: AbilityHit, enemy: DungeonEnemy, character: AbilityCharacterStats
 ) -> Array[AbilityHit]:
-	enemy.marks.hold_remaining_ms = maxf(enemy.marks.hold_remaining_ms, hit.hold_ms)
+	enemy.marks.on_pulse_hit(hit, enemy.elite != null)
 	if hit.cold_only_amount <= 0.0 and not hit.freezes_now:
 		return [] as Array[AbilityHit]
 	var status := StatusParams.for_hit(

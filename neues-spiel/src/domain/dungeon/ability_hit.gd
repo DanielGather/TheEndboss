@@ -89,6 +89,12 @@ var slow_ms: float = 0.0
 ## Schwarzes Loch (Meisterkarte des Pulsschlags): so lange hält der Treffer den Gegner fest (ms);
 ## 0 = gar nicht.
 var hold_ms: float = 0.0
+## Fesselrune (Runenmine): so lange hält der Treffer einen Elite fest (ms); negativ = wie `hold_ms`.
+var elite_hold_ms: float = -1.0
+## Lockrune (Runenmine): Der Gegner läuft auf diesen Ort zu statt auf die Figur, so lange (ms); 0 =
+## gar nicht. Ein Treffer ohne Schaden.
+var lure_to: Vector2 = Vector2.ZERO
+var lure_ms: float = 0.0
 ## Schwarzes Loch Stufe 2: so viel Prozent mehr Schaden an einem festgehaltenen Gegner; 0 = ohne.
 var held_damage_bonus_percent: float = 0.0
 ## Die Marke der Frostlanze, von der der Treffer kommt (ihre Talente, PRD Talentbäume der Zauber

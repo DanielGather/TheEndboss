@@ -128,6 +128,8 @@ var beam_shape: BeamShape = BeamShape.new()
 var beam_talents: EmberBeamTalents = EmberBeamTalents.new()
 ## Die Sonderverhalten der Glutgeister-Talente; die Talent-Effekte tragen sich dort ein.
 var spirit_talents: EmberSpiritsTalents = EmberSpiritsTalents.new()
+## Die Sonderverhalten der Runenminen-Talente; die Talent-Effekte tragen sich dort ein.
+var mine_talents: RuneMineTalents = RuneMineTalents.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).
 var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Fallen-Runen an der Runenmine ändern (Kettenzündung).

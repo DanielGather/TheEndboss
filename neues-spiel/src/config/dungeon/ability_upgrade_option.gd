@@ -31,6 +31,8 @@ enum Scope {
 	EMBER_BEAM,
 	## Nur für die Glutgeister als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.3).
 	EMBER_SPIRITS,
+	## Nur für die Runenmine als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.4).
+	RUNE_MINE,
 }
 
 @export_group("Anzeige")
@@ -256,7 +258,7 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 		DungeonAbility.Id.EMBER_SPIRITS:
 			ability_scope = Scope.EMBER_SPIRITS
 		DungeonAbility.Id.RUNE_MINE:
-			ability_scope = Scope.UNSET
+			ability_scope = Scope.RUNE_MINE
 		_:
 			assert(false, "Unbekannte Fähigkeit: %d" % ability_id)
 	return ability_scope
