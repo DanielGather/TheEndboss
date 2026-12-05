@@ -8518,3 +8518,106 @@ die Dev-Leiste „Start-Zauber wechseln“ anspielen, um die Richtung der Wege z
   in Etappe 13 gegen `kept_names` prüfen.
 - Die Tests „Zauber ohne Baum“ laufen auf der Runenmine; ab Etappe 12 hat jeder Zauber einen Baum (Test-Pool nötig).
 - Die Werte sind Startwerte ohne Spieltest der vier Zauber; Stärke ungemessen (zählen nicht zum Budget).
+
+### Etappe 9: Frostlanze Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+In zwei Teilen mit eigenen Commits (Teil 1: Ränge 1–3, Baum mit leeren Plätzen; Teil 2: Ränge 4–8 und Karten).
+
+**Fertig:**
+- Baum `frost_lance_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000
+  Kills), Startwerte aus PRD 7.1, Power-Faktoren 1, im `MasteryPoolConfig` nach dem Pulsschlag; Glyphe
+  `frost_lance_glyph_layout.tres` in Eisweiß/Eisblau auf Nachtblau (Regel 14), ohne leere Plätze.
+- Rang 1–3 (Teil 1): Eisdorn, Klirrkälte; Reifbahn, Glaseis, Eisnagel; Schockfrost, Splitterkette, Nachsetzen.
+  `FrostLanceTalents` am Tally und an `EffectiveAbilityStats`; jede Lanze trägt eine `FrostLanceMark` an Geschoss
+  und Treffern (`AbilityHit.lance`), `FrostLanceShots` (aus `DungeonFireballShots` herausgelöst) und
+  `FrostLanceHitRules` (aus dem `DungeonHitApplier`) werten sie aus. Kälte ohne Schaden über
+  `AbilityHit.cold_only_amount` (eigener Weg im Applier), Einfrieren ohne Kälte über `EnemyChill.freeze_now`,
+  `freeze_count` erkennt ein neues Einfrieren, Eisnagel über `EnemyTalentMarks.nail` (mit Sperre), Nachsetzen über
+  `FrostLanceFollowUp` im `FrostLanceStartSpell`.
+- Rang 4–8 (Teil 2): Formen Eisspeer-Fächer (`FrostLanceForms.fan_plans` im `adapt` des Start-Zaubers), Gletscher
+  und Frostkern; Sternfächer, Bruchkante, Kernsplitter; Ewiges Eis (`EnemyChill.immunity_override_ms`), Dampfstoß,
+  Frostsaat; Meisterkarte; Eisgeburt, Notfrost. Wände, Ringe, Kristalle, Frostkaskaden und Lanzen der Eisgeburt liegen
+  in `FrostLanceGround` (Feld neben `EmberPuddleField`, öffentliche Variable `DungeonFireballShots.lance_ground`);
+  der Wurf mit seinen Grenzen ist `FrostLanceMark.Cast`. `TargetCandidate.is_frozen`, `AbilityHit.is_core_cold`
+  und `freezes_now` sind neu.
+- Meisterkarten Polarwind, Eiskerker, Frostkaskade in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `lance_meisterkarte`), Geltung `AbilityUpgradeOption.Scope.FROST_LANCE` (12, am Ende).
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`, Frost-Talente mit
+  `get_required_element` → Talente-Screen „Wirkt nicht mit …“). Texte in `FrostLanceTalentTexts` (Ränge 1–3) und
+  `FrostLanceFormTexts` an `FrostLanceTalentTexts.forms` (Grenze von 20 öffentlichen Funktionen).
+- Regeln-Fenster und Enzyklopädie: fünfter Abschnitt „Frostlanze-Talente“ kommt aus dem `TalentInfoBuilder`, die
+  Karten stehen von selbst bei den Upgrades; verdeckt ohne Rune wie die anderen Bäume.
+- Tests: `test_frost_lance_talents` (14), `test_frost_lance_forms` (18: je Form, Grenzen Fächer 15/25, Wände 3,
+  Kernsplitter 6, Kaskade 4, Eisgeburt 2/s, Frostsaat 3, Blitzwechsel), `test_frost_lance_tree` (13),
+  `test_frost_lance_master_cards` (5), gebundene Lanze in `test_dungeon_spell_trees` (+2: Klirrkälte ohne
+  Nachsetzen; Form ohne Notfrost), `test_dungeon_info_talents*` (fünf Abschnitte), `test_ability_upgrade_option`
+  (Geltung 12), Kartenlisten in `test_dungeon_abilities_config` und `test_upgrade_strength_texts`, `HIT_SOURCES`
+  (`frost_lance_ground.gd`, `frost_lance_hit_rules.gd`).
+
+**Bewusst anders als im PRD:**
+- Eisspeer-Fächer fliegt nicht „im Bogen“: Die Lanzen fliegen nacheinander (0,1 s) auf derselben Bahn und treffen so
+  dasselbe Ziel; der Bogen ist Optik für Etappe 13.
+- Zeitzünder mit Form: Die steckende Lanze wirkt beim Explodieren ohne Form (keine Wand am Ort, kein Frostkern mit der
+  Explosion). Grund: Die Ladung kennt die Form nicht; ein eigener Weg hätte `DungeonFireballShots` vergrößert. Offen.
+- „Dungeon-Bosse nie“ (Eisnagel, Gletscher): Der Dungeon hat keine Bosse (`EnemyDef` kennt keine), also keine Ausnahme.
+- Geteilte Teile (Querschläger, Splitter des Feuerballs) tragen keine Lanzen-Talente (`split_on_bounce` kopiert die
+  Marke nicht).
+- Frostweber: Schockfrost, Frostkern, Frostkaskade und Notfrost sind nicht eigens an den Eispanzer angebunden; sie
+  füllen ihn nur, soweit er auf Einfrierungen allgemein hört.
+
+**Von Claude Code entschieden:**
+- Kälte ohne Schaden (Reifbahn, Frostkern, Frostkaskade) rechnet vom Schaden des Lanzentreffers vor den Faktoren des
+  Gegners, danach Versengen und Elementfaktor, ohne Krit und Zuschläge; Frost, `is_minor_tick`, kein Lebensraub.
+- Reifbahn zählt nur Gegner seitlich der schon geflogenen Strecke (wer vor der Lanze steht, noch nicht), einmal je Lanze.
+- Glaseis nur an vollen Treffern ohne Lanzen-Marke und nur für dieselbe Einfrierung (`freeze_count`); Mitgefrorene des
+  Schockfrosts zählen als von der Lanze eingefroren. Glaseis-Scherben gehören der Frostlanze und teilen das Budget der
+  Splitterkette der einfrierenden Lanze. Eisnagel ist kein Frost-Talent (wirkt auch mit Blitzwechsel).
+- Nachsetzen kürzt die halbe **restliche** Abklingzeit, einmal je Wurf, nur am Hauptzauber; Zeitzünder-Explosionen
+  setzen kein erstes Ziel.
+- Fächer: 45 % je Lanze (ein Fächer 135 %), kein Durchschlag auch mit Durchbohren; mit Mehrfachprojektilen/Feuerring
+  je Geschoss ein Fächer, die Obergrenze schneidet hinten ab. Jede Lanze hat ihr eigenes erstes Ziel (Eisnagel mit
+  Sperre, Notfrost). Zwillingsfeuer und Relikte schießen ebenfalls Fächer, aber ohne Polarwind-Verbund.
+- Gletscher: Mit der Form endet die Lanze an ihrer Reichweite (750; sonst fliegt sie bis zum Rand der Welt), am letzten
+  Durchschlag oder am Rand. Festhalten über `EnemyTalentMarks.hold_remaining_ms` (laufen nicht, greifen an, Elite auch),
+  jedes Bild neu, solange der Kreis die Wand berührt. Der erste Nebentakt kommt im ersten Bild, dann alle 0,5 s; 15 % des
+  gewürfelten Lanzentreffers (ein Krit der Lanze steckt also drin, der Takt würfelt keinen), Element der Lanze.
+- Eiskerker: Ring um das Ende der Bahn (beim letzten Durchschlag das Ziel), hält jeden im Ring oder am Rand.
+- Bruchkante: Anteil des Zersplitterns der Config (60 %) vom Lanzentreffer, Scherben im Umkreis 120.
+- Frostkern: nur am ersten Treffer, nur als Frost. Kernsplitter nur an Gegnern, die **vor** der Kälte schon eingefroren
+  waren (Schaden = Treffer am Ziel × 60 %); Frostkaskade-Kerne zählen auch als Frostkern (Kernsplitter, weitere
+  Kaskaden), beides innerhalb der Grenzen je Wurf.
+- Ewiges Eis gilt für jede Einfrierung durch die Lanze (auch Schockfrost, Notfrost, Kristall); friert eine andere Quelle
+  ihn ein, gilt wieder der Schutz der Regeln.
+- Dampfstoß nur an vollen Treffern der Lanze (nicht Scherben, Takte, Kälte ohne Schaden), als Brand-Takt mit Element
+  Frost, Lebensraub-Anteil des Brandes.
+- Frostsaat: Umkreis des Kristalls 16 (PRD nennt keinen); jedes Zersplittern mit Marke der Lanze legt einen (auch Glaseis,
+  Splitterkette, Kernsplitter, Bruchkante); der Zersplitterte selbst und Eingefrorene lösen ihn nicht aus.
+- Eisgeburt: erkannt über die Zielliste (im letzten Bild eingefroren, jetzt fehlt er), wie die Seelenernte. Lanze mit 50 %
+  von `damage_per_hit` des letzten Wurfs, eigener Krit-Wurf, ohne Form, ohne Projektil-Runen, Durchschlag der Config,
+  ohne Reichweitengrenze zum nächsten Gegner; ihre Kills zählen für die Frostlanze.
+- Notfrost: die Schwelle gilt beim Wurf; Elite halb so lang über die Regeln der Zustände.
+- Polarwind: Drehrate 720 °/s (PRD nennt keine); die übrigen Lanzen suchen nur Gegner vor sich, das zersplitterte Ziel
+  gilt für sie als getroffen (kein „Fehlschuss“, keine Meisterschaft „Volltreffer“).
+- Stufe 1 und 2 der Karten zählen beide; der größere Wert gilt.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Frostlanzen-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Frostlanze als Hauptzauber, Talente → Frostlanze, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Eisweiß/Eisblau, keine leeren Kreise; Rang 7 „Meisterkarte“ ist mit der Freischaltung
+   gewählt. Tooltips nennen die Werte; mit Blitzwechsel zeigen die Frost-Talente „Wirkt nicht mit …“.
+2. Klirrkälte/Reifbahn: Gegner frieren schneller ein, auch neben der Bahn. Glaseis: von der Lanze Eingefrorene
+   zersplittern an Karten-Treffern. Eisnagel: das erste Ziel bleibt kurz stehen. Schockfrost: Gruppen frieren mit ein.
+3. Eisspeer-Fächer: drei Lanzen kurz nacheinander auf dasselbe Ziel; die zweite zersplittert es oft.
+4. Gletscher und Eiskerker: Gegner bleiben am Ende der Bahn stehen und nehmen Takte – **die Wand und der Ring sind noch
+   unsichtbar** (Optik in Etappe 13), ebenso die Kristalle der Frostsaat. Die Lanze fliegt mit Gletscher nur 750 weit.
+5. Frostkern: um das Ziel werden Gegner blau (Kälte), ohne Zahlen. Kernsplitter/Frostkaskade: Ketten aus Splittern.
+6. Dampfstoß: mit einem brennenden Gegner (Feuer-Karte) eine große Brandzahl, das Feuer erlischt.
+7. Eisgeburt: aus sterbenden Eingefrorenen fliegen Lanzen. Notfrost: unter einem Drittel Leben friert jede Lanze ein.
+8. Level-ups: die Meisterkarte der Form (Polarwind, Eiskerker, Frostkaskade) nur mit der Frostlanze als Hauptzauber.
+9. Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11652 Tests, 11646 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
+`dungeon_fireball_shots.gd` 486 → 506 Zeilen (nur Aufrufe der Hilfsklassen), `FireballFlight` und `PlayerVitals` ohne
+neue Funktion, kein neues Spielstand-Feld.

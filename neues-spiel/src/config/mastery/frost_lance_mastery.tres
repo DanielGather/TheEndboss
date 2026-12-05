@@ -13,6 +13,17 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/flash_freeze_effect.gd" id="e_flash"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/shatter_chain_effect.gd" id="e_chain"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/follow_up_effect.gd" id="e_follow"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/lance_fan_effect.gd" id="e_fan"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/glacier_effect.gd" id="e_glacier"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/frost_core_effect.gd" id="e_core"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/star_fan_effect.gd" id="e_star"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/breaking_edge_effect.gd" id="e_edge"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/core_splinter_effect.gd" id="e_splinter"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/eternal_ice_effect.gd" id="e_eternal"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/steam_blast_effect.gd" id="e_steam"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/frost_seed_effect.gd" id="e_seed"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/ice_birth_effect.gd" id="e_birth"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/last_frost_effect.gd" id="e_last_frost"]
 
 [sub_resource type="Resource" id="eisdorn_damage"]
 script = ExtResource("4_damage")
@@ -139,9 +150,206 @@ script = ExtResource("2_rank")
 required_kills = 2000
 options = Array[ExtResource("3_node")]([SubResource("schockfrost"), SubResource("splitterkette"), SubResource("nachsetzen")])
 
+[sub_resource type="Resource" id="faecher_effect"]
+script = ExtResource("e_fan")
+lance_count = 3
+damage_percent = 45.0
+delay_ms = 100.0
+max_lances = 15
+
+[sub_resource type="Resource" id="faecher"]
+script = ExtResource("3_node")
+id = &"lance_faecher"
+required_node_ids = Array[StringName]([&"lance_schockfrost", &"lance_splitterkette", &"lance_nachsetzen"])
+shape = 1
+display_name = "Eisspeer-Fächer"
+description = "Statt einer Lanze fliegen drei dünne Lanzen nacheinander (Abstand 0,1 s) auf dasselbe Ziel, je 45 % Schaden, ohne Durchschlag. Jede füllt Kälte; friert eine das Ziel ein, zersplittert es an der nächsten. Mit Mehrfachprojektilen oder Feuerring wird jede Lanze zu einem Fächer, höchstens 15 Lanzen je Wurf."
+icon = "🔱"
+effects = Array[ExtResource("7_effect")]([SubResource("faecher_effect")])
+
+[sub_resource type="Resource" id="gletscher_effect"]
+script = ExtResource("e_glacier")
+duration_ms = 3000.0
+length_px = 120.0
+width_px = 24.0
+tick_ms = 500.0
+tick_percent = 15.0
+max_walls = 3
+
+[sub_resource type="Resource" id="gletscher"]
+script = ExtResource("3_node")
+id = &"lance_gletscher"
+required_node_ids = Array[StringName]([&"lance_schockfrost", &"lance_splitterkette", &"lance_nachsetzen"])
+shape = 1
+display_name = "Gletscher"
+description = "Am Ende ihrer Bahn (Reichweite, letzter Durchschlag oder Rand der Karte) bleibt die Lanze 3 s als Eiswand quer zur Flugrichtung stehen (120 px lang, 24 px breit). Wer sie berührt, steht still (Elite auch) und nimmt alle 0,5 s 15 % des Treffers als Nebentakt, der Kälte auflegt (kein Krit). Höchstens 3 Wände, die älteste schmilzt."
+icon = "🧱"
+effects = Array[ExtResource("7_effect")]([SubResource("gletscher_effect")])
+
+[sub_resource type="Resource" id="frostkern_effect"]
+script = ExtResource("e_core")
+radius_px = 110.0
+
+[sub_resource type="Resource" id="frostkern"]
+script = ExtResource("3_node")
+id = &"lance_frostkern"
+required_node_ids = Array[StringName]([&"lance_schockfrost", &"lance_splitterkette", &"lance_nachsetzen"])
+shape = 1
+display_name = "Frostkern"
+description = "Kein Durchschlag. Beim ersten Treffer platzt die Lanze in Kälte: Alle anderen Gegner im Umkreis 110 bekommen die volle Kälte eines Lanzentreffers, aber keinen Schaden. Das Ziel nimmt den Treffer wie gewohnt (auch Zersplittern). Nur, solange sie Frost ist."
+icon = "💠"
+effects = Array[ExtResource("7_effect")]([SubResource("frostkern_effect")])
+
+[sub_resource type="Resource" id="rank_4"]
+script = ExtResource("2_rank")
+required_kills = 3500
+options = Array[ExtResource("3_node")]([SubResource("faecher"), SubResource("gletscher"), SubResource("frostkern")])
+
+[sub_resource type="Resource" id="sternfaecher_effect"]
+script = ExtResource("e_star")
+lance_count = 5
+max_lances = 25
+
+[sub_resource type="Resource" id="sternfaecher"]
+script = ExtResource("3_node")
+id = &"lance_sternfaecher"
+required_node_ids = Array[StringName]([&"lance_faecher"])
+display_name = "Sternfächer"
+description = "Fünf statt drei Lanzen im Fächer, höchstens 25 Lanzen je Wurf."
+icon = "✴"
+effects = Array[ExtResource("7_effect")]([SubResource("sternfaecher_effect")])
+
+[sub_resource type="Resource" id="bruchkante_effect"]
+script = ExtResource("e_edge")
+breaks_on_melt = true
+
+[sub_resource type="Resource" id="bruchkante"]
+script = ExtResource("3_node")
+id = &"lance_bruchkante"
+required_node_ids = Array[StringName]([&"lance_gletscher"])
+display_name = "Bruchkante"
+description = "Schmilzt die Eiswand, zerspringt sie: Jeder Gegner, den sie gerade festhält, zersplittert, als wäre er eingefroren (60 % des Lanzentreffers, mit allen Talenten des Zersplitterns). Nur, solange die Lanze Frost ist."
+icon = "💥"
+effects = Array[ExtResource("7_effect")]([SubResource("bruchkante_effect")])
+
+[sub_resource type="Resource" id="kernsplitter_effect"]
+script = ExtResource("e_splinter")
+max_shatters = 6
+
+[sub_resource type="Resource" id="kernsplitter"]
+script = ExtResource("3_node")
+id = &"lance_kernsplitter"
+required_node_ids = Array[StringName]([&"lance_frostkern"])
+display_name = "Kernsplitter"
+description = "Jeder schon eingefrorene Gegner im Umkreis des Frostkerns zersplittert wie bei einem direkten Treffer (Schaden vom Treffer am Ziel), höchstens 6 je Wurf."
+icon = "🔹"
+effects = Array[ExtResource("7_effect")]([SubResource("kernsplitter_effect")])
+
+[sub_resource type="Resource" id="rank_5"]
+script = ExtResource("2_rank")
+required_kills = 5500
+options = Array[ExtResource("3_node")]([SubResource("sternfaecher"), SubResource("bruchkante"), SubResource("kernsplitter")])
+
+[sub_resource type="Resource" id="ewiges_eis_effect"]
+script = ExtResource("e_eternal")
+immunity_ms = 2000.0
+
+[sub_resource type="Resource" id="ewiges_eis"]
+script = ExtResource("3_node")
+id = &"lance_ewiges_eis"
+required_node_ids = Array[StringName]([&"lance_sternfaecher", &"lance_bruchkante", &"lance_kernsplitter"])
+display_name = "Ewiges Eis"
+description = "Wen die Frostlanze eingefroren hat, nimmt schon 2 s nach dem Auftauen wieder Kälte an (sonst 4 s)."
+icon = "🏔"
+effects = Array[ExtResource("7_effect")]([SubResource("ewiges_eis_effect")])
+
+[sub_resource type="Resource" id="dampfstoss_effect"]
+script = ExtResource("e_steam")
+bonus_percent = 50.0
+
+[sub_resource type="Resource" id="dampfstoss"]
+script = ExtResource("3_node")
+id = &"lance_dampfstoss"
+required_node_ids = Array[StringName]([&"lance_sternfaecher", &"lance_bruchkante", &"lance_kernsplitter"])
+shape = 1
+display_name = "Dampfstoß"
+description = "Trifft die Lanze als Frost einen brennenden Gegner, löscht sie den Brand: Er nimmt sofort den ganzen restlichen Brandschaden auf einmal, +50 % (wie ein Brand-Takt ohne Elementfaktor; der Kill zählt für die Frostlanze)."
+icon = "♨"
+effects = Array[ExtResource("7_effect")]([SubResource("dampfstoss_effect")])
+
+[sub_resource type="Resource" id="frostsaat_effect"]
+script = ExtResource("e_seed")
+duration_ms = 5000.0
+radius_px = 16.0
+max_crystals = 3
+
+[sub_resource type="Resource" id="frostsaat"]
+script = ExtResource("3_node")
+id = &"lance_frostsaat"
+required_node_ids = Array[StringName]([&"lance_sternfaecher", &"lance_bruchkante", &"lance_kernsplitter"])
+shape = 1
+display_name = "Frostsaat"
+description = "Jedes Zersplittern lässt 5 s lang einen Eiskristall am Ort liegen; der erste andere Gegner, der ihn berührt, friert sofort ein (wenn er nicht gerade aufgetaut ist; Elite halb so lang). Höchstens 3 Kristalle, der älteste vergeht."
+icon = "🌱"
+effects = Array[ExtResource("7_effect")]([SubResource("frostsaat_effect")])
+
+[sub_resource type="Resource" id="rank_6"]
+script = ExtResource("2_rank")
+required_kills = 8000
+options = Array[ExtResource("3_node")]([SubResource("ewiges_eis"), SubResource("dampfstoss"), SubResource("frostsaat")])
+
+[sub_resource type="Resource" id="meisterkarte"]
+script = ExtResource("3_node")
+id = &"lance_meisterkarte"
+required_node_ids = Array[StringName]([&"lance_ewiges_eis", &"lance_dampfstoss", &"lance_frostsaat"])
+shape = 1
+display_name = "Meisterkarte"
+description = "Schaltet eine neue seltene Level-up-Karte frei, passend zu deiner Form in Rang 4: Polarwind nach Eisspeer-Fächer, Eiskerker nach Gletscher, Frostkaskade nach Frostkern. Nur mit der Frostlanze als Hauptzauber. Wählst du dort um, wechselt auch die Karte."
+icon = "👑"
+effects = Array[ExtResource("7_effect")]([])
+
+[sub_resource type="Resource" id="rank_7"]
+script = ExtResource("2_rank")
+required_kills = 11500
+options = Array[ExtResource("3_node")]([SubResource("meisterkarte")])
+
+[sub_resource type="Resource" id="eisgeburt_effect"]
+script = ExtResource("e_birth")
+damage_percent = 50.0
+max_per_s = 2
+
+[sub_resource type="Resource" id="eisgeburt"]
+script = ExtResource("3_node")
+id = &"lance_eisgeburt"
+required_node_ids = Array[StringName]([&"lance_meisterkarte"])
+shape = 1
+display_name = "Eisgeburt"
+description = "Stirbt ein eingefrorener Gegner, fliegt aus ihm eine Lanze mit 50 % Schaden zum nächsten Gegner (eigener Krit-Wurf, ohne Form), höchstens 2 je Sekunde. Sie löst keine Eisgeburt aus."
+icon = "🐣"
+effects = Array[ExtResource("7_effect")]([SubResource("eisgeburt_effect")])
+
+[sub_resource type="Resource" id="notfrost_effect"]
+script = ExtResource("e_last_frost")
+hp_percent = 35.0
+
+[sub_resource type="Resource" id="notfrost"]
+script = ExtResource("3_node")
+id = &"lance_notfrost"
+required_node_ids = Array[StringName]([&"lance_meisterkarte"])
+shape = 1
+display_name = "Notfrost"
+description = "Unter 35 % Leben friert jede Lanze ihr erstes Ziel sofort ein, wenn es nicht gerade aufgetaut ist (Elite halb so lang). Nur mit der Frostlanze als Hauptzauber."
+icon = "🆘"
+effects = Array[ExtResource("7_effect")]([SubResource("notfrost_effect")])
+
+[sub_resource type="Resource" id="rank_8"]
+script = ExtResource("2_rank")
+required_kills = 15000
+options = Array[ExtResource("3_node")]([SubResource("eisgeburt"), SubResource("notfrost")])
+
 [resource]
 script = ExtResource("1_tree")
 ability_id = &"frost_lance"
 display_name = "Frostlanze"
-ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3")])
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3"), SubResource("rank_4"), SubResource("rank_5"), SubResource("rank_6"), SubResource("rank_7"), SubResource("rank_8")])
 glyph_layout = ExtResource("6_layout")

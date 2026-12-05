@@ -291,3 +291,29 @@ func test_a_bound_frost_lance_gets_its_talents_but_no_follow_up() -> void:
 		0.0001
 	)
 	assert_null(shots.lance_follow_up)
+
+
+## Teil 2: Die gebundene Lanze hat die Form (hier den Eisspeer-Fächer ohne Durchschlag), aber kein
+## Notfrost, auch wenn die Figur kaum noch Leben hat (sie kennt das Leben der Figur nicht).
+func test_a_bound_frost_lance_gets_its_form_but_no_last_frost() -> void:
+	var chosen: Array[int] = [1, 2, 2, 0, 0, 0, -1, 1]
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"frost_lance": AbilityMasteryProgress.create(&"frost_lance", 15000, chosen)
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FROST_LANCE, mastery)
+	_world = build_world()
+	_world._vitals.take_damage(_world._vitals.max_hp * 0.9)
+	var bound := _world._caster.get_bound()
+	var aim := _world.get_player().position + Vector2(150, 0)
+	bound.fire(aim, "far")
+	bound.cast(
+		FRAME_MS,
+		[TargetCandidate.create("far", aim, 20.0)] as Array[TargetCandidate],
+		_world._ability_character_stats
+	)
+
+	var lance := bound._shots_view.get_shots().get_flights()[0]
+	assert_eq(lance.lance.get_form(), FrostLanceTalents.Form.FAN)
+	assert_eq(lance.pierce_hits_remaining, 0)
+	assert_gt(lance.lance.talents.last_frost_hp_percent, 0.0, "das Talent ist gewählt")
+	assert_false(lance.lance.cast.freezes_first)
