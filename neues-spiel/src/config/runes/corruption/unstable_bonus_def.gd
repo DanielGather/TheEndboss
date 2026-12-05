@@ -20,6 +20,13 @@ func add_to(shape: CorruptionShape, _element: Element.Kind) -> void:
 	shape.double_cast_angle_deg = maxf(shape.double_cast_angle_deg, double_angle_deg)
 
 
+## Gebändigt: Kein Wurf fällt mehr aus.
+func tamed() -> CorruptionBonusDef:
+	var copy := duplicate() as UnstableBonusDef
+	copy.fizzle_chance_percent = 0.0
+	return copy
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {
 		"double_percent": _format(double_chance_percent),

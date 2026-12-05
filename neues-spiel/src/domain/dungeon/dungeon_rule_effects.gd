@@ -8,6 +8,9 @@ extends RefCounted
 ## Element ihres letzten Treffers. Ohne Figur (Simulation) gelten leere Regeln und volles Leben.
 ## Meisterschaften (PRD 5.4): mehr Schaden unter Bedingungen (volles Leben, Gegner um die Figur,
 ## Krit gegen Ziele mit Zustand, zwei Zustände) und mehr Zustandsstärke (Krit, Elite).
+## Frostweber (PRD Zauber, Auslöser, Runenwörter 4.8): mehr Schaden gegen eingefrorene Gegner,
+## Scherbenregen (stirbt ein eingefrorener Gegner; das Auftauen meldet `EnemyHorde`), Eispanzer
+## (jedes Einfrieren füllt Barriere) und weniger Schaden von unterkühlten Gegnern (`EnemyHorde`).
 ## Zustand eines Laufs.
 
 var _horde: EnemyHorde
@@ -15,6 +18,7 @@ var _vitals: PlayerVitals = null
 var _rules: CharacterRules = CharacterRules.create_empty()
 var _thunder: ThunderStrikeCounter = ThunderStrikeCounter.create(null)
 var _resonance: ElementResonance = ElementResonance.create(null)
+var _ice_armor: IceArmor = IceArmor.create(null)
 ## Lebende Gegner um die Figur bei der letzten Anwendung der Treffer (Meisterschaft).
 var _nearby_count: int = 0
 
@@ -31,6 +35,10 @@ func attach_player(vitals: PlayerVitals) -> void:
 	_rules = vitals.get_rules()
 	_thunder = ThunderStrikeCounter.create(_rules.get_thunder_strike())
 	_resonance = ElementResonance.create(_rules.get_element_resonance())
+	var frost := _rules.get_frost()
+	_ice_armor = IceArmor.create(frost.freeze_barrier)
+	_horde.shatter_rain = frost.shatter_rain
+	_horde.chilled_damage_factor = frost.chilled_enemy_damage_factor
 
 
 ## Wo die Figur steht, bevor Treffer angewandt werden: zählt die Gegner in ihrer Nähe, wenn eine
@@ -48,7 +56,8 @@ func note_player_position(player_position: Vector2) -> void:
 
 ## Faktor auf einen Treffer am Gegner zur Laufzeit `now_ms` (Takte: 1): Brandbeschleuniger,
 ## Wundfieber, Schmerzrausch, Großwild (Elite), Schwarmbrecher (alle anderen), Am Abgrund, Reine
-## Lehre; dazu Gleichklang (liest das Zeichen des Gegners und zeichnet ihn neu).
+## Lehre, Frostweber (eingefroren); dazu Gleichklang (liest das Zeichen des Gegners und zeichnet ihn
+## neu).
 func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float = 0.0) -> float:
 	if hit.is_burn:
 		return 1.0
@@ -62,7 +71,12 @@ func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float = 0.0
 		_count_conditions(enemy)
 	)
 	return (
-		_rules.get_hit_damage_factor(_get_life_fraction(), enemy.conditions.burn.is_burning(), kind)
+		_rules.get_hit_damage_factor(
+			_get_life_fraction(),
+			enemy.conditions.burn.is_burning(),
+			kind,
+			enemy.conditions.chill.is_frozen()
+		)
 		* _resonance.take_factor(str(enemy.id), hit.element, now_ms)
 		* specialization
 	)
@@ -109,12 +123,25 @@ func spread_shock(enemy: DungeonEnemy, status: StatusParams) -> void:
 
 
 ## Nach dem Schaden eines gelandeten Treffers `hit` an `enemy` (zur Laufzeit `now_ms`): Feuertod,
-## wenn er dabei brennend gestorben ist, und Donnerschlag, wenn dieser Treffer der n-te war. Gibt
-## die neuen Treffer zurück (der Aufrufer wendet sie wie alle an).
-func on_landed(hit: AbilityHit, enemy: DungeonEnemy, now_ms: float) -> Array[AbilityHit]:
+## wenn er dabei brennend gestorben ist, Scherbenregen, wenn er eingefroren (`was_frozen`: vor dem
+## Treffer) gestorben ist, Eispanzer, wenn ihn dieser Treffer eingefroren hat, und Donnerschlag,
+## wenn dieser Treffer der n-te war. Gibt die neuen Treffer zurück (der Aufrufer wendet sie wie alle
+## an).
+func on_landed(
+	hit: AbilityHit, enemy: DungeonEnemy, now_ms: float, was_frozen: bool = false
+) -> Array[AbilityHit]:
 	var extra_hits: Array[AbilityHit] = []
+	var is_frozen := enemy.conditions.chill.is_frozen()
+	if is_frozen and not was_frozen:
+		_ice_armor.on_frozen(_vitals, now_ms)
 	if enemy.is_dying():
 		extra_hits.append_array(_explode(enemy))
+		if was_frozen or is_frozen:
+			extra_hits.append_array(
+				ShatterRain.hits_around(
+					enemy, _horde.get_targets(), _rules.get_frost().shatter_rain
+				)
+			)
 	if not hit.is_burn and not hit.is_thunder_strike and _thunder.count_hit(now_ms):
 		extra_hits.append_array(_strike(hit, enemy))
 	return extra_hits

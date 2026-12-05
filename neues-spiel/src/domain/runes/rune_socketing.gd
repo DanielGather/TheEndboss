@@ -16,7 +16,8 @@ const SKILL_SLOT: int = -1
 ## Unterstützungs-Platz oder umgekehrt), RUNE_UNKNOWN_SLOT (den Platz hat der Stab nicht),
 ## RUNE_SLOT_OCCUPIED, RUNE_SLOT_BLOCKED (der Platz gehört zu einer gefräßigen Rune daneben; nur mit
 ## `corrupted_runes` geprüft), RUNE_DUPLICATE_SUPPORT (dieselbe Unterstützungs-Rune steckt schon,
-## egal auf welcher Stufe).
+## egal auf welcher Stufe). `staff_rune_rules` (`null` = keine): die Regeln der Figur am Stab
+## (Fünfter Platz, gebändigtes Gefräßig).
 static func plan_insert(
 	holdings: ItemHoldings,
 	staff_runes: StaffRunes,
@@ -25,7 +26,8 @@ static func plan_insert(
 	rune_item_id: String,
 	slot_index: int,
 	game_content: GameContent,
-	corrupted_runes: CorruptedRunes = null
+	corrupted_runes: CorruptedRunes = null,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var staff := _find_staff(holdings, staff_instance_id, game_content)
 	if staff == null:
@@ -57,7 +59,8 @@ static func plan_insert(
 		SocketedRune.create(rune_item.get_rune_id(), rune_item.level),
 		slot_index,
 		game_content,
-		corrupted_runes
+		corrupted_runes,
+		staff_rune_rules
 	)
 
 
@@ -75,7 +78,8 @@ static func plan_insert_corrupted(
 	staff_instance_id: String,
 	rune_instance_id: String,
 	slot_index: int,
-	game_content: GameContent
+	game_content: GameContent,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var staff := _find_staff(holdings, staff_instance_id, game_content)
 	if staff == null:
@@ -101,7 +105,8 @@ static func plan_insert_corrupted(
 		SocketedRune.create(rune.rune_id, rune.level, rune.instance_id),
 		slot_index,
 		game_content,
-		corrupted_runes
+		corrupted_runes,
+		staff_rune_rules
 	)
 
 
@@ -116,7 +121,8 @@ static func plan_swap(
 	rune_item_id: String,
 	slot_index: int,
 	game_content: GameContent,
-	corrupted_runes: CorruptedRunes = null
+	corrupted_runes: CorruptedRunes = null,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var removal := _empty_slot(holdings, staff_runes, staff_instance_id, slot_index, game_content)
 	if not removal.is_ok:
@@ -130,7 +136,8 @@ static func plan_swap(
 		rune_item_id,
 		slot_index,
 		game_content,
-		corrupted_runes
+		corrupted_runes,
+		staff_rune_rules
 	)
 
 
@@ -143,7 +150,8 @@ static func plan_swap_corrupted(
 	staff_instance_id: String,
 	rune_instance_id: String,
 	slot_index: int,
-	game_content: GameContent
+	game_content: GameContent,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var removal := _empty_slot(holdings, staff_runes, staff_instance_id, slot_index, game_content)
 	if not removal.is_ok:
@@ -157,7 +165,8 @@ static func plan_swap_corrupted(
 		staff_instance_id,
 		rune_instance_id,
 		slot_index,
-		game_content
+		game_content,
+		staff_rune_rules
 	)
 
 
@@ -250,11 +259,16 @@ static func _plan_support(
 	socketed: SocketedRune,
 	slot_index: int,
 	game_content: GameContent,
-	corrupted_runes: CorruptedRunes
+	corrupted_runes: CorruptedRunes,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var rune_set := staff_runes.get_set(staff_instance_id)
 	var slot_count := StaffRules.support_slot_count_for(
-		staff, quality, game_content.staff_config, staff_instance_id
+		staff,
+		quality,
+		game_content.staff_config,
+		staff_instance_id,
+		StaffRuneRules.get_extra_slots(staff_rune_rules)
 	)
 	if slot_index < 0 or slot_index >= slot_count:
 		return Outcome.failure(
@@ -263,7 +277,13 @@ static func _plan_support(
 	if rune_set.get_support(slot_index) != null:
 		return _occupied()
 	var span_check := _check_voracious(
-		rune_set, socketed, slot_index, slot_count, corrupted_runes, game_content.runes
+		rune_set,
+		socketed,
+		slot_index,
+		slot_count,
+		corrupted_runes,
+		game_content.runes,
+		staff_rune_rules
 	)
 	if not span_check.is_ok:
 		return span_check
@@ -286,15 +306,20 @@ static func _check_voracious(
 	slot_index: int,
 	slot_count: int,
 	corrupted_runes: CorruptedRunes,
-	catalog: RuneCatalog
+	catalog: RuneCatalog,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	if corrupted_runes == null:
 		return Outcome.success()
-	if VoraciousSlots.get_blocked_slots(rune_set, corrupted_runes, catalog).has(slot_index):
+	var blocked := VoraciousSlots.get_blocked_slots(
+		rune_set, corrupted_runes, catalog, staff_rune_rules
+	)
+	if blocked.has(slot_index):
 		return Outcome.failure(
 			ErrorCodes.RUNE_SLOT_BLOCKED, "Diesen Platz belegt die gefräßige Rune links daneben."
 		)
-	for offset in range(1, VoraciousSlots.get_span(socketed, corrupted_runes, catalog)):
+	var span := VoraciousSlots.get_span(socketed, corrupted_runes, catalog, staff_rune_rules)
+	for offset in range(1, span):
 		if slot_index + offset >= slot_count or rune_set.get_support(slot_index + offset) != null:
 			return Outcome.failure(
 				ErrorCodes.RUNE_VORACIOUS_NO_SPACE,

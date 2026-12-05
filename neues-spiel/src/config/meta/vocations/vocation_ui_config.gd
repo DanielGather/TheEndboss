@@ -86,8 +86,10 @@ var next_point_locked_format: String = "Nächster Punkt: {boss} (noch gesperrt, 
 @export var core_locked_format: String = ""
 
 @export_group("Maße")
-## Mindestgröße einer Auswahl-Karte in Pixeln der Basisauflösung.
-@export var card_min_size: Vector2 = Vector2(380, 560)
+## Mindestgröße einer Auswahl-Karte in Pixeln der Basisauflösung. Die Breite ist die schmalste
+## Karte: Sechs Karten müssen auch bei 130 % UI-Größe nebeneinander passen; ist mehr Platz, werden
+## sie breiter.
+@export var card_min_size: Vector2 = Vector2(270, 560)
 ## Durchmesser des Zeichens auf der Karte in Pixeln.
 @export var emblem_size_px: float = 170.0
 ## Radius eines kleinen Knotens im Baum in Pixeln.

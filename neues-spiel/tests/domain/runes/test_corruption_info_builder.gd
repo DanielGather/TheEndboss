@@ -165,6 +165,9 @@ func test_the_barrier_has_a_section_on_the_terms_page_with_its_numbers() -> void
 	# Seit dem PRD Berufungen und Passivbaum (Etappe 9) auch die Quellen aus Baum und Berufung.
 	for source: String in ["Schutzwall", "Schutzschicht", "Geisterhaut", "Blutschild", "Überfluss"]:
 		assert_true(_any_contains(lines, source), source)
+	# Seit PRD Zauber2 Etappe 6 auch die des Frostwebers.
+	for source: String in ["Frostmantel", "Eispanzer"]:
+		assert_true(_any_contains(lines, source), source)
 	assert_true(barrier.has_heading_color)
 	assert_eq(barrier.heading_color, _corruption().info.barrier.accent_color)
 

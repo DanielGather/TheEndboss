@@ -128,6 +128,19 @@ var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{pe
 var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {percent} % Schaden"
 ## Rudel; Platzhalter `{count}` (weitere Geister).
 @export var pack_format: String = "+{count} Glutgeist(er)"
+## Seelenrufer; Platzhalter `{speed}` (Prozent schnellerer Angriff), `{range}` (Prozent mehr
+## Reichweite) und `{seconds}` (schnellere Neubildung).
+@export var companion_boost_format: String = (
+	"Begleiter: +{speed} % Angriffstempo, +{range} % Reichweite, "
+	+ "{seconds} s schnellere Neubildung"
+)
+## Erbe (ohne Platzhalter).
+@export var companion_inherit_text: String = "Begleiter erben die Geschoss- und Flächen-Runen"
+## Wiederkehr; Platzhalter `{percent}` (Anteil eines Treffers) und `{radius}` (Umkreis).
+@export var companion_return_format: String = (
+	"Erlöschende Geister explodieren mit {percent} % eines Treffers im Umkreis {radius} und "
+	+ "kehren sofort zurück"
+)
 ## Opferglut; Platzhalter `{seconds}` (Lebensdauer), `{percent}` (Anteil eines Treffers) und
 ## `{radius}` (Umkreis der Explosion).
 @export var burnout_format: String = (
@@ -711,6 +724,27 @@ func describe_pack(extra_spirits: int) -> String:
 	return pack_format.format({"count": str(extra_spirits)})
 
 
+func describe_companion_boost(
+	speed_percent: float, range_percent: float, faster_ms: float
+) -> String:
+	return (
+		companion_boost_format
+		. format(
+			{
+				"speed": format_number(speed_percent),
+				"range": format_number(range_percent),
+				"seconds": format_number(faster_ms / 1000.0),
+			}
+		)
+	)
+
+
+func describe_companion_return(explosion_percent: float, radius_px: float) -> String:
+	return companion_return_format.format(
+		{"percent": format_number(explosion_percent), "radius": format_number(radius_px)}
+	)
+
+
 func describe_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float) -> String:
 	return (
 		burnout_format
@@ -841,6 +875,8 @@ func validate() -> Array[String]:
 		"beam_focus_format": PackedStringArray(["percent", "price"]),
 		"split_beam_format": PackedStringArray(["count", "percent"]),
 		"pack_format": PackedStringArray(["count"]),
+		"companion_boost_format": PackedStringArray(["speed", "range", "seconds"]),
+		"companion_return_format": PackedStringArray(["percent", "radius"]),
 		"chain_fuse_format": PackedStringArray(["radius", "percent"]),
 		"projectile_pull_format": PackedStringArray(["radius", "percent"]),
 		"delayed_blast_format": PackedStringArray(["seconds", "percent", "radius"]),

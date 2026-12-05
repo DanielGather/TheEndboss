@@ -31,6 +31,8 @@ var power_dps_factor: float = 1.0
 var power_ehp_factor: float = 1.0
 ## Das Element der vordersten wirkenden Wechsel-Rune; NONE = keine.
 var converted_element: Element.Kind = Element.Kind.NONE
+## Die Regeln der Figur am Stab (Runenmeister, Seelenrufer); `null` = keine.
+var staff_rune_rules: StaffRuneRules = null
 ## Abzug vom maximalen Leben als Anteil (0 = keiner, -0,3 = 30 % weniger): der Lebenspreis der
 ## Stabeigenschaft Blutpakt je wirkender Rune. Er zählt wie die Prozent-Werte der Schlüsselknoten
 ## (`with_percent_stats`).
@@ -43,13 +45,15 @@ func _init() -> void:
 
 ## Der Aufbau aus dem Stab im aktiven Raster des Besitzes. Fehlschlag: RUN_NO_STAFF (dort liegt
 ## kein Stab) oder RUN_NO_SKILL_RUNE (in ihm steckt keine bekannte Fertigkeits-Rune).
-## `corrupted_runes` liefert die Daten verderbter Runen (`null` = keine).
+## `corrupted_runes` liefert die Daten verderbter Runen (`null` = keine), `staff_rune_rules` die
+## Regeln der Figur am Stab (`null` = keine).
 static func from_active_grid(
 	holdings: ItemHoldings,
 	staff_runes: StaffRunes,
 	item_qualities: Dictionary[String, int],
 	game_content: GameContent,
-	corrupted_runes: CorruptedRunes = null
+	corrupted_runes: CorruptedRunes = null,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var staff_entry := StaffRules.find_active_staff_entry(holdings, game_content)
 	if staff_entry == null:
@@ -60,7 +64,8 @@ static func from_active_grid(
 		staff_runes.get_set(staff_entry.instance_id),
 		game_content,
 		staff_entry.instance_id,
-		corrupted_runes
+		corrupted_runes,
+		staff_rune_rules
 	)
 	if outcome.is_ok:
 		(outcome as StaffLoadout).staff_instance_id = staff_entry.instance_id
@@ -69,14 +74,17 @@ static func from_active_grid(
 
 ## Der Aufbau dieses Stabs mit diesen Runen (ohne Spielstand, z. B. für eine Referenzfigur).
 ## Fehlschlag: RUN_NO_SKILL_RUNE. `instance_id` nennt die Instanz eines Stabs, der seine Plätze
-## würfelt; `corrupted_runes` liefert die Daten verderbter Runen (`null` = keine).
+## würfelt; `corrupted_runes` liefert die Daten verderbter Runen (`null` = keine). Die Regeln der
+## Figur am Stab (`staff_rune_rules`, `null` = keine): mehr Plätze, kleinere Preise, gebändigte
+## Zusatzboni und Runen, die über Erbe zu Begleitern passen.
 static func build(
 	staff_def: StaffItemDef,
 	quality: ItemQuality.Tier,
 	rune_set: StaffRuneSet,
 	game_content: GameContent,
 	instance_id: String = "",
-	corrupted_runes: CorruptedRunes = null
+	corrupted_runes: CorruptedRunes = null,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Outcome:
 	var catalog := game_content.runes
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id) if catalog != null else null
@@ -85,21 +93,34 @@ static func build(
 	var loadout := StaffLoadout.new()
 	loadout.staff = staff_def
 	loadout.skill_rune = skill
+	loadout.staff_rune_rules = staff_rune_rules
 	var ability_tags: int = game_content.dungeon.abilities.get_ability_tags().get(
 		skill.ability_id, 0
 	)
 	var slot_count := StaffRules.support_slot_count_for(
-		staff_def, quality, game_content.staff_config, instance_id
+		staff_def,
+		quality,
+		game_content.staff_config,
+		instance_id,
+		StaffRuneRules.get_extra_slots(staff_rune_rules)
 	)
 	loadout.support_slot_count = slot_count
-	var levels := derive_slot_levels(staff_def, slot_count, rune_set, catalog, corrupted_runes)
+	var levels := derive_slot_levels(
+		staff_def, slot_count, rune_set, catalog, corrupted_runes, staff_rune_rules
+	)
 	for slot_index: int in levels:
 		var socketed := rune_set.get_support(slot_index)
 		var rune := catalog.get_support_rune(socketed.rune_id)
-		var bonus := find_bonus(socketed, corrupted_runes, catalog)
+		var bonus := find_bonus(socketed, corrupted_runes, catalog, staff_rune_rules)
 		var is_guide := bonus != null and not bonus.acts_itself()
 		var rune_level := levels[slot_index]
-		var fits := rune.fits_tags(ability_tags) and not is_guide
+		var fits := (
+			(
+				rune.fits_tags(ability_tags)
+				or StaffRuneRules.inherits(staff_rune_rules, rune.id, ability_tags)
+			)
+			and not is_guide
+		)
 		var conversion := rune.get_effect(rune_level.effective_level) as ElementConversionEffect
 		var is_overridden := (
 			fits and conversion != null and loadout.converted_element != Element.Kind.NONE
@@ -117,7 +138,7 @@ static func build(
 		if bonus != null and rune.get_effect(rune_level.effective_level).stacks_with_copies():
 			loadout_rune.copies = bonus.get_copies()
 		loadout.runes.append(loadout_rune)
-	loadout._collect_effects()
+	loadout._collect_effects(ability_tags)
 	return loadout
 
 
@@ -178,6 +199,8 @@ func get_cooldown_cost_percent() -> float:
 				loadout_rune.rune.get_cooldown_cost_percent(loadout_rune.level)
 				* loadout_rune.copies
 			)
+	if staff_rune_rules != null:
+		cost_percent *= staff_rune_rules.cooldown_price_factor
 	return cost_percent
 
 
@@ -214,12 +237,14 @@ static func derive_level(
 ## (Platz -> Stufe mit Herleitung, in der Reihenfolge der Plätze): Lehrmeister, der eigene
 ## Zusatzbonus (Aderlass; Einzelgängerin je nachdem, ob sie die einzige Rune im Stab ist) und eine
 ## Leitrune im Platz links daneben. Braucht keine Fertigkeits-Rune (Runen-Fenster, Infokasten).
+## Mit `staff_rune_rules` (Gebändigte Glut) wirken die Zusatzboni gebändigt.
 static func derive_slot_levels(
 	staff_def: StaffItemDef,
 	slot_count: int,
 	rune_set: StaffRuneSet,
 	catalog: RuneCatalog,
-	corrupted_runes: CorruptedRunes = null
+	corrupted_runes: CorruptedRunes = null,
+	staff_rune_rules: StaffRuneRules = null
 ) -> Dictionary[int, RuneLevel]:
 	var slots: Array[int] = []
 	for slot_index in rune_set.get_occupied_slots():
@@ -230,7 +255,7 @@ static func derive_slot_levels(
 	for slot_index in slots:
 		var socketed := rune_set.get_support(slot_index)
 		var bonuses: Array[RuneLevelBonus] = []
-		var own := find_bonus(socketed, corrupted_runes, catalog)
+		var own := find_bonus(socketed, corrupted_runes, catalog, staff_rune_rules)
 		if own != null and own.get_own_level_bonus(slots.size() == 1) != 0:
 			bonuses.append(
 				RuneLevelBonus.create(
@@ -241,7 +266,9 @@ static func derive_slot_levels(
 			)
 		var guide: CorruptionBonusDef = null
 		if slots.has(slot_index - 1):
-			guide = find_bonus(rune_set.get_support(slot_index - 1), corrupted_runes, catalog)
+			guide = find_bonus(
+				rune_set.get_support(slot_index - 1), corrupted_runes, catalog, staff_rune_rules
+			)
 		if guide != null and guide.get_neighbor_level_bonus() != 0:
 			bonuses.append(
 				RuneLevelBonus.create(
@@ -255,16 +282,21 @@ static func derive_slot_levels(
 
 
 ## Der Zusatzbonus der Rune in einem Platz (`null`: keine verderbte Rune, kein Bonus, keine Daten
-## oder kein Katalog).
+## oder kein Katalog); mit `staff_rune_rules` (Gebändigte Glut) gebändigt.
 static func find_bonus(
-	socketed: SocketedRune, corrupted_runes: CorruptedRunes, catalog: RuneCatalog
+	socketed: SocketedRune,
+	corrupted_runes: CorruptedRunes,
+	catalog: RuneCatalog,
+	staff_rune_rules: StaffRuneRules = null
 ) -> CorruptionBonusDef:
 	if socketed == null or not socketed.is_corrupted() or corrupted_runes == null:
 		return null
 	var corrupted := corrupted_runes.get_rune(socketed.instance_id)
 	if corrupted == null or not corrupted.has_bonus() or catalog.corruption == null:
 		return null
-	return catalog.corruption.get_bonus(corrupted.bonus_id)
+	return StaffRuneRules.shape_bonus(
+		catalog.corruption.get_bonus(corrupted.bonus_id), staff_rune_rules
+	)
 
 
 ## Was die Stabeigenschaft am Zauber ändert: Schussrhythmus (Salve), Bündelung (Brennglas) oder
@@ -284,7 +316,7 @@ static func build_trait_effects(staff_def: StaffItemDef) -> Array[AbilityUpgrade
 	return trait_effects
 
 
-func _collect_effects() -> void:
+func _collect_effects(ability_tags: int) -> void:
 	var prices: Array[AbilityUpgradeEffect] = []
 	var bonuses: Array[AbilityUpgradeEffect] = []
 	if staff.staff_trait != null:
@@ -293,6 +325,8 @@ func _collect_effects() -> void:
 	for loadout_rune in get_active_runes():
 		var effect := loadout_rune.rune.get_effect(loadout_rune.level)
 		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
+		if staff_rune_rules != null:
+			damage_cost *= staff_rune_rules.damage_price_factor
 		for copy in loadout_rune.copies:
 			effects.append(effect.without_price() if loadout_rune.is_unleashed() else effect)
 			if damage_cost > 0.0 and has_rune_prices() and not loadout_rune.is_unleashed():
@@ -309,6 +343,8 @@ func _collect_effects() -> void:
 	effects.append_array(prices)
 	effects.append_array(bonuses)
 	effects.append_array(build_trait_effects(staff))
+	if StaffRuneRules.inherits_any(staff_rune_rules, ability_tags):
+		effects.append(CompanionInheritEffect.create())
 	var life_price := staff.staff_trait as StaffTraitLifePrice
 	if life_price != null:
 		var copies := 0

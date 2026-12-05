@@ -631,8 +631,14 @@ func _set_staff_runes(
 	if game_content.runes == null or game_content.staff_config == null:
 		return
 	var rune_set := GameState.get_staff_runes().get_set(grid_entry.instance_id)
+	var staff_rules := GameState.get_staff_rune_rules()
 	view.socket_colors = RuneTexts.build_pip_colors(
-		staff, quality_tier, rune_set, game_content, grid_entry.instance_id
+		staff,
+		quality_tier,
+		rune_set,
+		game_content,
+		grid_entry.instance_id,
+		StaffRuneRules.get_extra_slots(staff_rules)
 	)
 	view.socket_pips_along_shape = true
 	view.accent_tooltip_line = StaffTexts.describe_trait(staff, game_content.staff_config)
@@ -645,7 +651,8 @@ func _set_staff_runes(
 			game_content,
 			game_content.runes.ui,
 			grid_entry.instance_id,
-			GameState.get_corrupted_runes()
+			GameState.get_corrupted_runes(),
+			staff_rules
 		)
 	)
 

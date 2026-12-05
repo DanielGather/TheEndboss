@@ -15,12 +15,17 @@ var frost: float = 0.0
 var brittle_remaining_ms: float = 0.0
 ## Wie lange die Leiste nach dem Spröde-Sein noch nichts annimmt (ms).
 var immunity_remaining_ms: float = 0.0
+## Wie oft er schon spröde wurde und wie oft „spröde“ schon endete (Kernregeln des Frostwebers).
+var brittle_count: int = 0
+var brittle_end_count: int = 0
 
 ## Die Regeln (Abklingen, Dauer und Stärke von Spröde); kommen mit dem ersten Frost-Treffer.
 var _rules: StatusEffectConfig = null
 var _since_last_hit_ms: float = 0.0
 ## Wie lange er beim letzten Spröde-Werden spröde wurde (ms; Nachbrenner verlängert es).
 var _brittle_full_ms: float = 0.0
+## Faktor auf das Sinken der Füllung aus dem letzten Frost-Treffer (Frostweber; 1 = unverändert).
+var _decay_factor: float = 1.0
 
 
 func is_brittle() -> bool:
@@ -37,13 +42,17 @@ func add(status: StatusParams, hit_damage: float, max_hp: float) -> void:
 	if is_brittle() or is_immune() or max_hp <= 0.0 or hit_damage <= 0.0:
 		return
 	_rules = status.rules
+	_decay_factor = status.chill_decay_factor
 	_since_last_hit_ms = 0.0
 	frost = minf(MAX_FROST, frost + hit_damage / max_hp * status.chill_buildup_factor)
 	if frost < MAX_FROST and not is_equal_approx(frost, MAX_FROST):
 		return
 	frost = 0.0
-	brittle_remaining_ms = _rules.brittle_duration_ms * status.duration_factor
+	brittle_remaining_ms = (
+		_rules.brittle_duration_ms * status.duration_factor + status.freeze_bonus_ms
+	)
 	_brittle_full_ms = brittle_remaining_ms
+	brittle_count += 1
 
 
 ## Lässt Zeit vergehen (das gedeckelte Delta in Millisekunden): Spröde läuft ab, danach die Sperre;
@@ -59,6 +68,7 @@ func advance(delta_ms: float) -> void:
 		if is_brittle():
 			return
 		immunity_remaining_ms = _rules.brittle_immunity_ms
+		brittle_end_count += 1
 	if is_immune():
 		immunity_remaining_ms = maxf(0.0, immunity_remaining_ms - rest_ms)
 		return
@@ -69,7 +79,7 @@ func advance(delta_ms: float) -> void:
 	var decay_ms := _since_last_hit_ms - maxf(waited_before_ms, _rules.chill_decay_delay_ms)
 	if decay_ms <= 0.0:
 		return
-	frost = maxf(0.0, frost - _rules.chill_decay_per_s * decay_ms / 1000.0)
+	frost = maxf(0.0, frost - _rules.chill_decay_per_s * _decay_factor * decay_ms / 1000.0)
 
 
 ## Faktor auf jeden Schaden am Ziel: spröde mehr, sonst 1.

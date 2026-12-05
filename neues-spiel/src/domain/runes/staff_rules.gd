@@ -6,15 +6,23 @@ extends RefCounted
 
 
 ## Plätze für Unterstützungs-Runen dieses Stabs mit dieser Qualität: die des Stabs plus der Bonus
-## der Stufe, höchstens `StaffConfig.max_support_slots`. Nie gespeichert, immer berechnet (wie die
-## Relikt-Sockel). `instance_id` nennt die Instanz eines Stabs, der seine Plätze würfelt; ohne sie
-## gilt die niedrigste Zahl.
+## der Stufe, höchstens `StaffConfig.max_support_slots`, dann `extra_slots` darüber hinaus
+## (Kernregel Fünfter Platz des Runenmeisters, `StaffRuneRules`). Nie gespeichert, immer berechnet
+## (wie die Relikt-Sockel). `instance_id` nennt die Instanz eines Stabs, der seine Plätze würfelt;
+## ohne sie gilt die niedrigste Zahl.
 static func support_slot_count_for(
-	staff: StaffItemDef, quality: ItemQuality.Tier, config: StaffConfig, instance_id: String = ""
+	staff: StaffItemDef,
+	quality: ItemQuality.Tier,
+	config: StaffConfig,
+	instance_id: String = "",
+	extra_slots: int = 0
 ) -> int:
-	return mini(
-		get_base_slot_count(staff, instance_id) + config.get_extra_support_slots(quality),
-		config.max_support_slots
+	return (
+		mini(
+			get_base_slot_count(staff, instance_id) + config.get_extra_support_slots(quality),
+			config.max_support_slots
+		)
+		+ maxi(0, extra_slots)
 	)
 
 

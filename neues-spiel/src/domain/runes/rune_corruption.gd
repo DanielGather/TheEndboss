@@ -88,19 +88,23 @@ static func roll(
 ## Verdirbt einmal eine Rune dieser Art (Item-ID) aus dem Besitz. Erfolg ist ein
 ## `RuneCorruptionPlan`; Fehlschlag wie `check_corrupt` (dann wird nicht gewürfelt). Bei
 ## „Zerbricht“ sind Rune und Schwarzglut weg, sonst liegt die verderbte Rune unter
-## `CorruptedRunes.next_instance_id()` im Lager.
+## `CorruptedRunes.next_instance_id()` im Lager. Mit `never_shatters` (Runenmeister,
+## `StaffRuneRules.corruption_never_shatters`) wird „Zerbricht“ zu „Nichts“ (derselbe Wurf).
 static func plan_corrupt(
 	holdings: ItemHoldings,
 	corrupted_runes: CorruptedRunes,
 	rune_item_id: String,
 	game_content: GameContent,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	never_shatters: bool = false
 ) -> Outcome:
 	var check := check_corrupt(holdings, rune_item_id, game_content)
 	if not check.is_ok:
 		return check
 	var item := game_content.runes.get_item(rune_item_id)
 	var rolled := roll(item.support_rune, item.level, game_content, rng)
+	if never_shatters and rolled.result == Result.SHATTER:
+		rolled = RuneCorruptionRoll.create(Result.NOTHING, rolled.rune_id, rolled.level)
 	var taken := _take_inputs(holdings, rune_item_id, game_content)
 	if rolled.result == Result.SHATTER:
 		return RuneCorruptionPlan.create(rolled, taken, corrupted_runes, "")

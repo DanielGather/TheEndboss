@@ -29,8 +29,8 @@ extends RefCounted
 ## Schildfunke und Blutquell aus (Heilung mal der Heilungsminderung von Boss und Stufe).
 ##
 ## Regeln der Figur (PRD Berufungen und Passivbaum 4.2–4.4, `ArenaRuleEffects`, ab `attach_player`):
-## mehr Schaden nach Leben und Ziel auf jeden Treffer, stärkere Zustände, Sturmfront, Feuertod und
-## Donnerschlag; deren Schaden kommt mit den Brand-Takten zurück.
+## mehr Schaden nach Leben und Ziel auf jeden Treffer, stärkere Zustände, Sturmfront, Feuertod,
+## Donnerschlag und die Kernregeln des Frostwebers; deren Schaden kommt mit den Brand-Takten zurück.
 ##
 ## Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.1, aus `BossFireballBoost`): Ihre Treffer füllen
 ## die Frostleiste mehrfach. Trifft sie direkt (`note_direct_hit`, der `hit_registered` des
@@ -316,6 +316,12 @@ func get_highlights() -> ElementHighlightPool:
 ## Die Frostleiste (`null` ohne Config der Leiste oder ohne Ziel mit Lebensleiste).
 func get_frost_bar() -> EntityHealthBar:
 	return _frost_bar
+
+
+## Der Schaden an der Figur nach den Regeln der Figur (Frostweber: weniger, solange der Boss Frost
+## auf der Leiste hat oder spröde ist); sonst unverändert.
+func weaken_player_damage(boss_damage: float) -> float:
+	return boss_damage * _rule_effects.get_player_damage_factor()
 
 
 ## Blitzeinschlag beim Krit auf das geschockte Ziel, kleine Eissplitter beim Treffer auf das spröde.

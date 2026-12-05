@@ -10,8 +10,9 @@ extends RefCounted
 ## dieser Reihenfolge: RUNE_MERGE_CORRUPTED (eine verderbte Rune, ein Einzelstück),
 ## RUNE_MERGE_NOT_POSSIBLE (keine Unterstützungs-Rune oder zu wenige),
 ## RUNE_MERGE_TOP_LEVEL, RUNE_MERGE_MISSING_MATERIALS (die Barren fehlen) oder RUNE_MERGE_NO_SPACE.
+## `is_free` (Runenmeister, `StaffRuneRules.free_merge`): Es kostet keine Barren.
 static func plan_merge(
-	holdings: ItemHoldings, rune_item_id: String, game_content: GameContent
+	holdings: ItemHoldings, rune_item_id: String, game_content: GameContent, is_free: bool = false
 ) -> Outcome:
 	if game_content.get_item(rune_item_id) is CorruptedRuneItemDef:
 		return Outcome.failure(
@@ -35,7 +36,8 @@ static func plan_merge(
 		return Outcome.failure(
 			ErrorCodes.RUNE_MERGE_TOP_LEVEL, "Diese Rune hat schon die höchste Stufe."
 		)
-	if holdings.count_of(config.merge_cost_item_id) < config.merge_cost_quantity:
+	var cost_quantity := 0 if is_free else config.merge_cost_quantity
+	if holdings.count_of(config.merge_cost_item_id) < cost_quantity:
 		return Outcome.failure(
 			ErrorCodes.RUNE_MERGE_MISSING_MATERIALS,
 			(
@@ -48,7 +50,8 @@ static func plan_merge(
 		)
 	var result_item_id := RuneItemDef.support_item_id(item.get_rune_id(), item.level + 1)
 	var taken := holdings.with_taken(rune_item_id, config.runes_per_merge, game_content)
-	taken = taken.with_taken(config.merge_cost_item_id, config.merge_cost_quantity, game_content)
+	if cost_quantity > 0:
+		taken = taken.with_taken(config.merge_cost_item_id, cost_quantity, game_content)
 	var insertion := taken.with_material_added(result_item_id, 1, game_content)
 	if insertion.leftover_count > 0:
 		return Outcome.failure(

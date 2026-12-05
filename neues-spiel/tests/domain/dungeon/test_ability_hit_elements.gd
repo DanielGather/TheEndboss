@@ -30,6 +30,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/phoenix_revive.gd",  # Feuer
 	"res://src/domain/dungeon/pulse_start_spell.gd",  # Pulsschlag (Element der Werte)
 	"res://src/domain/dungeon/rune_mine_start_spell.gd",  # Runenmine (Element der Werte)
+	"res://src/domain/dungeon/shatter_rain.gd",  # Scherbenregen des Frostwebers: Frost
 	"res://src/domain/dungeon/spark_field.gd",  # Feuer
 	"res://src/domain/dungeon/unlocked_abilities.gd",  # Glutrüstung, Glutbeben-Ring (Tags)
 	"res://src/domain/relics/ash_fields.gd",  # Feuer

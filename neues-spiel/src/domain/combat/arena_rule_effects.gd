@@ -11,7 +11,11 @@ extends RefCounted
 ## (`take_ticks`): Sie laufen durch Abwehr, Faktor des Ziels und Lebensraub wie Brand-Takte, legen
 ## ihren Zustand aber hier auf. Meisterschaften (PRD 5.4): mehr Schaden unter Bedingungen (volles
 ## Leben, Ziele um die Figur, Krit gegen Ziele mit Zustand, zwei Zustände) und mehr Zustandsstärke
-## (Krit, Boss). Zustand eines Kampfs.
+## (Krit, Boss). Frostweber (PRD Zauber, Auslöser, Runenwörter 4.8): mehr Schaden gegen spröde
+## Ziele, Scherbenregen (endet „spröde“ eines Bosses, nimmt er ein Vielfaches seines letzten
+## Treffers als Takt), Eispanzer (wird ein Boss spröde, füllt das Barriere) und weniger Schaden,
+## solange ein Boss Frost auf der Leiste hat oder spröde ist (`get_player_damage_factor`). Zustand
+## eines Kampfs.
 
 var _conditions: BossConditions
 var _vitals: PlayerVitals = null
@@ -29,6 +33,10 @@ var _strike_centers: Array[Vector2] = []
 var _blast_lines: Array[PackedVector2Array] = []
 ## Ziele um die Figur im letzten Bild (Meisterschaft).
 var _nearby_count: int = 0
+## Frostweber: der letzte Treffer je Ziel (vor seinen Faktoren) und je Boss, wie oft er schon spröde
+## wurde (x) und wie oft „spröde“ schon endete (y), beim letzten Bild.
+var _last_hit_damage: Dictionary[int, float] = {}
+var _brittle_seen: Dictionary[int, Vector2i] = {}
 
 
 static func create(conditions: BossConditions) -> ArenaRuleEffects:
@@ -48,8 +56,8 @@ func attach_player(vitals: PlayerVitals) -> void:
 
 ## Faktor auf einen Treffer mit `element` am Ziel zur Kampfzeit `now_ms`: Brandbeschleuniger,
 ## Wundfieber, Schmerzrausch, Großwild (der Boss), Schwarmbrecher (Diener, Anker, Käfig), Am
-## Abgrund, Reine Lehre; dazu Gleichklang (liest das Zeichen des Ziels und zeichnet es neu) und die
-## Meisterschaften (`is_crit`: ein kritischer Treffer).
+## Abgrund, Reine Lehre, Frostweber (spröde); dazu Gleichklang (liest das Zeichen des Ziels und
+## zeichnet es neu) und die Meisterschaften (`is_crit`: ein kritischer Treffer).
 func get_damage_factor(
 	target_id: int,
 	element: Element.Kind = Element.Kind.NONE,
@@ -58,6 +66,7 @@ func get_damage_factor(
 ) -> float:
 	var target := _conditions.get_target(target_id)
 	var is_burning := target != null and target.burn.is_burning()
+	var is_brittle := target != null and target.frost.is_brittle()
 	var life_fraction := _vitals.get_hp_fraction() if _vitals != null else 1.0
 	var kind := TargetKindDamageRule.TargetKind.NORMAL
 	if _boss_ids.has(target_id):
@@ -66,7 +75,7 @@ func get_damage_factor(
 		_vitals == null or _vitals.is_life_full(), _nearby_count, is_crit, _count_conditions(target)
 	)
 	return (
-		_rules.get_hit_damage_factor(life_fraction, is_burning, kind)
+		_rules.get_hit_damage_factor(life_fraction, is_burning, kind, is_brittle)
 		* _resonance.take_factor(str(target_id), element, now_ms)
 		* specialization
 	)
@@ -102,6 +111,7 @@ func on_hit(
 	status_power: float,
 	now_ms: float
 ) -> void:
+	_last_hit_damage[target_id] = hit_damage
 	if elements.has(Element.Kind.LIGHTNING):
 		_spread_shock(target_id, hit_damage, status_power)
 	if not _thunder.count_hit(now_ms) or not _hitboxes.has(target_id):
@@ -115,7 +125,8 @@ func on_hit(
 
 
 ## Die Ziele dieses Bildes: Wer seit dem letzten brennend verschwunden ist (nicht der Boss),
-## explodiert mit Feuertod. Danach merkt sie sich die Kreise.
+## explodiert mit Feuertod. Danach merkt sie sich die Kreise und prüft die Bosse auf Spröde
+## (Frostweber).
 func note_targets(targets: Array[CombatTarget], status_power: float) -> void:
 	var now: Dictionary[int, CircleHitbox] = {}
 	for target in targets:
@@ -128,6 +139,18 @@ func note_targets(targets: Array[CombatTarget], status_power: float) -> void:
 			if not now.has(target_id) and not _boss_ids.has(target_id):
 				_explode(target_id, now, rule, status_power)
 	_hitboxes = now
+	_note_brittle()
+
+
+## Faktor auf den Schaden an der Figur: weniger, solange ein Boss Frost auf der Leiste hat oder
+## spröde ist (Frostweber, wie „unterkühlt“ im Dungeon); sonst 1.
+func get_player_damage_factor() -> float:
+	var factor := _rules.get_frost().chilled_enemy_damage_factor
+	for boss_id in _boss_ids:
+		var boss := _conditions.get_target(boss_id)
+		if boss != null and (boss.frost.frost > 0.0 or boss.frost.is_brittle()):
+			return factor
+	return 1.0
 
 
 ## Die fälligen Takte aus Explosionen und Blitzschlägen (danach leer).
@@ -199,6 +222,32 @@ func _find_near(center: Vector2, radius_px: float, except_id: int) -> Array[int]
 			)
 	)
 	return near
+
+
+## Eispanzer und Scherbenregen: Ist ein Boss seit dem letzten Bild spröde geworden, füllt das die
+## Barriere; hat „spröde“ geendet, nimmt er ein Vielfaches seines letzten Treffers als Takt.
+func _note_brittle() -> void:
+	var frost := _rules.get_frost()
+	if frost.shatter_rain == null and frost.freeze_barrier == null:
+		return
+	for boss_id in _boss_ids:
+		var boss := _conditions.get_target(boss_id)
+		if boss == null:
+			continue
+		var gauge := boss.frost
+		var seen: Vector2i = _brittle_seen.get(boss_id, Vector2i.ZERO)
+		_brittle_seen[boss_id] = Vector2i(gauge.brittle_count, gauge.brittle_end_count)
+		if gauge.brittle_count > seen.x and frost.freeze_barrier != null and _vitals != null:
+			_vitals.restore_barrier(
+				_vitals.max_barrier * frost.freeze_barrier.brittle_barrier_percent / 100.0
+			)
+		if gauge.brittle_end_count > seen.y and frost.shatter_rain != null:
+			var rain := frost.shatter_rain
+			_add_tick(
+				boss_id,
+				_last_hit_damage.get(boss_id, 0.0) * rain.boss_hit_percent / 100.0,
+				rain.lifesteal_coefficient
+			)
 
 
 ## Wie viele verschiedene Zustände das Ziel hat (Brand, Frost oder spröde, Schock).

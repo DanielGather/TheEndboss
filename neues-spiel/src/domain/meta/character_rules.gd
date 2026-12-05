@@ -16,6 +16,10 @@ extends RefCounted
 ##
 ## Etappe 7: die Meisterschaften. Ihre Regeln zählt `SpecializationRules` je Art zusammen
 ## (`get_specialization`); Zustände verstärkt `boost_status` mit.
+##
+## PRD Zauber, Auslöser, Runenwörter 4.8: die Regeln des Frostwebers in `FrostRules` (`get_frost`);
+## Kälte und Einfrieren verstärkt `boost_status`. Die Regeln des Runenmeisters wirken am Stab
+## (`StaffRuneRules`), sein Schaden je wirkender Rune zählt zu den Schadens-Regeln je Treffer.
 
 var _rules: Array[PassiveRuleDef] = []
 var _boost: ConditionBoostRule = ConditionBoostRule.new()
@@ -42,14 +46,22 @@ var _life_to_barrier: LifeToBarrierRule = null
 var _empty_slot_damage_percent: float = 0.0
 var _empty_support_slots: int = 0
 var _specialization: SpecializationRules = SpecializationRules.new()
+var _frost: FrostRules = FrostRules.new()
+## Prozent mehr Schaden je wirkender Unterstützungs-Rune (Runenmeister) und wie viele wirken.
+var _active_rune_damage_percent: float = 0.0
+var _active_support_runes: int = 0
 
 
 ## Regeln in dieser Reihenfolge (die Liste wird kopiert). `empty_support_slots`: freie Plätze für
-## Unterstützungs-Runen im Stab des aktiven Rasters (Reine Lehre).
-static func create(rules: Array[PassiveRuleDef], empty_support_slots: int = 0) -> CharacterRules:
+## Unterstützungs-Runen im Stab des aktiven Rasters (Reine Lehre); `active_support_runes`: wie
+## viele Unterstützungs-Runen dort wirken (Runenmeister).
+static func create(
+	rules: Array[PassiveRuleDef], empty_support_slots: int = 0, active_support_runes: int = 0
+) -> CharacterRules:
 	var character_rules := CharacterRules.new()
 	character_rules._rules = rules.duplicate()
 	character_rules._empty_support_slots = maxi(0, empty_support_slots)
+	character_rules._active_support_runes = maxi(0, active_support_runes)
 	for rule in rules:
 		character_rules._sum_up(rule)
 	return character_rules
@@ -72,7 +84,7 @@ func get_rules() -> Array[PassiveRuleDef]:
 
 ## Verstärkt den Zustand, den ein Treffer gleich auflegt: Brand länger und stärker (und stapelnd mit
 ## Scheiterhaufen), Schock länger (erst Prozent auf die Grunddauer, dann Millisekunden) und mit mehr
-## Krit-Zuschlag. Kälte bleibt, wie sie ist.
+## Krit-Zuschlag, Kälte verfällt langsamer und Einfrieren hält länger (Frostweber).
 func boost_status(status: StatusParams) -> void:
 	match status.element:
 		Element.Kind.FIRE:
@@ -83,18 +95,25 @@ func boost_status(status: StatusParams) -> void:
 			status.duration_factor *= 1.0 + _boost.shock_duration_bonus_percent / 100.0
 			status.shock_bonus_ms += _boost.shock_duration_bonus_ms
 			status.shock_crit_damage_bonus_percent += _boost.shock_crit_damage_bonus_percent
+		Element.Kind.FROST:
+			status.chill_decay_factor *= 1.0 - _boost.chill_decay_slow_percent / 100.0
+			status.freeze_bonus_ms += _boost.freeze_duration_bonus_ms
 	_specialization.conditions.boost_status(status)
 
 
 ## Faktor auf einen Treffer (keinen Takt) der Figur mit diesem Leben (Anteil 0 bis 1) an einem
-## Ziel, das gerade brennt oder nicht, dieser Art: Brandbeschleuniger, Wundfieber, Schmerzrausch,
-## Großwild, Schwarmbrecher, Am Abgrund, Reine Lehre (additiv).
+## Ziel, das gerade brennt oder nicht, dieser Art, eingefroren (im Boss-Kampf spröde) oder nicht:
+## Brandbeschleuniger, Wundfieber, Schmerzrausch, Großwild, Schwarmbrecher, Am Abgrund, Reine
+## Lehre, Frostweber, Runenmeister (additiv).
 func get_hit_damage_factor(
 	life_fraction: float,
 	is_target_burning: bool,
-	target_kind: TargetKindDamageRule.TargetKind = TargetKindDamageRule.TargetKind.NORMAL
+	target_kind: TargetKindDamageRule.TargetKind = TargetKindDamageRule.TargetKind.NORMAL,
+	is_target_frozen: bool = false
 ) -> float:
 	var percent := _burning_target_damage_percent if is_target_burning else 0.0
+	percent += _frost.frozen_damage_percent if is_target_frozen else 0.0
+	percent += _active_rune_damage_percent * _active_support_runes
 	percent += _target_kind_damage_percent.get(target_kind, 0.0)
 	percent += _empty_slot_damage_percent * _empty_support_slots
 	if _life_cap != null:
@@ -161,6 +180,11 @@ func get_specialization() -> SpecializationRules:
 	return _specialization
 
 
+## Die zusammengezählten Regeln des Frostwebers (ohne alles auf „nichts“).
+func get_frost() -> FrostRules:
+	return _frost
+
+
 ## Feuertod, oder `null`.
 func get_death_explosion() -> BurningDeathExplosionRule:
 	return _death_explosion
@@ -177,7 +201,7 @@ func get_thunder_strike() -> ThunderStrikeRule:
 
 
 func _sum_up(rule: PassiveRuleDef) -> void:
-	if _take_keystone_rule(rule) or _specialization.take(rule):
+	if _take_keystone_rule(rule) or _specialization.take(rule) or _frost.take(rule):
 		return
 	if rule is ConditionBoostRule:
 		var boost := rule as ConditionBoostRule
@@ -186,6 +210,8 @@ func _sum_up(rule: PassiveRuleDef) -> void:
 		_boost.shock_duration_bonus_ms += boost.shock_duration_bonus_ms
 		_boost.shock_duration_bonus_percent += boost.shock_duration_bonus_percent
 		_boost.shock_crit_damage_bonus_percent += boost.shock_crit_damage_bonus_percent
+		_boost.chill_decay_slow_percent += boost.chill_decay_slow_percent
+		_boost.freeze_duration_bonus_ms += boost.freeze_duration_bonus_ms
 	elif rule is BurnStackRule:
 		_stacks_burn = true
 	elif rule is BurningDeathExplosionRule and _death_explosion == null:
@@ -209,6 +235,8 @@ func _sum_up(rule: PassiveRuleDef) -> void:
 		_missing_life_damage_percent += missing_life.damage_percent_per_missing_percent
 	elif rule is BarrierRechargeRule:
 		_barrier_recharge_percent += (rule as BarrierRechargeRule).recharge_speed_percent
+	elif rule is StaffRuneRule:
+		_active_rune_damage_percent += (rule as StaffRuneRule).damage_percent_per_active_rune
 	elif rule is EmptySlotDamageRule:
 		_empty_slot_damage_percent += (rule as EmptySlotDamageRule).damage_percent_per_empty_slot
 	elif rule is OverhealBarrierRule:

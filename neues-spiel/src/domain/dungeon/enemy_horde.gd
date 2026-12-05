@@ -14,6 +14,11 @@ var hit_filter: PlayerHitFilter = null
 ## Der Spielbereich (PRD_Dungeon2_Friedhof 3.1). Leer = die feste Arena aus `world_size` (beim
 ## ersten Schritt angelegt); die Welt setzt auf der unendlichen Karte einen mitlaufenden.
 var play_area: PlayArea = null
+## Scherbenregen des Frostwebers (`DungeonRuleEffects.attach_player`): Taut ein Gegner auf, treffen
+## seine Scherben die anderen (als Treffer in `HordeStep.burn_hits`). `null` = ohne.
+var shatter_rain: ShatterRainRule = null
+## Faktor auf den Schaden unterkühlter Gegner an der Figur (Frostweber; 1 = unverändert).
+var chilled_damage_factor: float = 1.0
 
 var _enemies: Array[DungeonEnemy] = []
 var _arrows: Array[EnemyArrow] = []
@@ -141,6 +146,8 @@ func update(
 		var burn_damage := enemy.advance_conditions(delta_ms)
 		if burn_damage > 0.0:
 			burn_hits.append(_create_burn_hit(enemy, burn_damage))
+		if enemy.conditions.chill.take_thaw() and shatter_rain != null:
+			burn_hits.append_array(ShatterRain.hits_around(enemy, get_targets(), shatter_rain))
 	for enemy in _enemies:
 		enemy.move(
 			delta_ms,
@@ -168,6 +175,8 @@ func update(
 			continue
 		var attack_result := enemy.attack(delta_ms, player_hitbox)
 		var damage_factor := enemy.marks.get_damage_factor(enemy.is_scorched())
+		if enemy.conditions.chill.is_chilled():
+			damage_factor *= chilled_damage_factor
 		var attack_damage := PlayerHitFilter.apply(
 			hit_filter, attack_result.mechanic, attack_result.damage * damage_factor
 		)

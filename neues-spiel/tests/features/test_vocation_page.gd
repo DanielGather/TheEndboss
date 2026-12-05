@@ -70,12 +70,12 @@ func test_before_the_first_deathknight_victory_the_window_names_the_boss() -> vo
 	assert_false(screen.get_page().get_node("%VocationChoiceBox").visible)
 
 
-func test_after_the_victory_three_cards_show_name_and_both_core_rules() -> void:
+func test_after_the_victory_six_cards_show_name_and_both_core_rules() -> void:
 	start_game_with(_character({"deathknight": 1, "warlock": 2}))
 	var page := _open().get_page()
 
 	assert_eq(page.get_mode(), VocationPage.Mode.CHOOSE)
-	assert_eq(page.get_cards().size(), 3)
+	assert_eq(page.get_cards().size(), 6, "seit PRD Zauber2 Etappe 6 sechs Berufungen")
 	var pyromant := _card(page, &"pyromant").get_text()
 	assert_string_contains(pyromant, "Pyromant")
 	assert_string_contains(pyromant, "Scheiterhaufen: Brand stapelt ohne Obergrenze.")

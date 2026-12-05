@@ -19,6 +19,13 @@ func get_slot_span() -> int:
 	return slot_span
 
 
+## Gebändigt: Sie belegt nur ihren eigenen Platz (die Kopien bleiben).
+func tamed() -> CorruptionBonusDef:
+	var copy := duplicate() as VoraciousBonusDef
+	copy.slot_span = 1
+	return copy
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {"copies": str(copies), "slots": str(slot_span)}
 

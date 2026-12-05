@@ -198,7 +198,7 @@ func _assess(dungeon: DungeonDef, tier: int) -> TierAssessment:
 		game_content.character_config,
 		GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
 		GameState.get_allocated_passive_node_list(),
-		GameState.get_staff_loadout() as StaffLoadout
+		GameState.get_staff_loadout(false) as StaffLoadout
 	)
 
 

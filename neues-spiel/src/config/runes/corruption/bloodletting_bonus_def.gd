@@ -19,6 +19,13 @@ func get_own_level_bonus(_is_only_rune: bool) -> int:
 	return level_bonus
 
 
+## Gebändigt: Der Wurf kostet kein Leben.
+func tamed() -> CorruptionBonusDef:
+	var copy := duplicate() as BloodlettingBonusDef
+	copy.life_cost_percent = 0.0
+	return copy
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {"levels": str(level_bonus), "percent": _format(life_cost_percent)}
 

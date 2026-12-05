@@ -5,7 +5,7 @@ extends Resource
 ## aneinander: ein Stamm, dann eine Gabel in zwei Äste, an deren Ende je eine Kernregel steht.
 
 ## Das gezeichnete Zeichen der Berufung im Fenster (Etappe 4), solange es kein `portrait` gibt.
-enum Emblem { FLAME, STORM, BLOOD }
+enum Emblem { FLAME, STORM, BLOOD, FROST, RUNE, SOUL }
 
 @export_group("Anzeige")
 ## Feste ID (steht im Spielstand, nie umbenennen). Beispiel: "pyromant".

@@ -870,7 +870,9 @@ func check_rune_merge(rune_item_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	return RuneMerge.plan_merge(save_data.holdings, rune_item_id, game_content)
+	return RuneMerge.plan_merge(
+		save_data.holdings, rune_item_id, game_content, get_staff_rune_rules().free_merge
+	)
 
 
 ## Verschmilzt einmal gleiche Runen zu einer der nächsten Stufe; kostet Barren und gibt
@@ -957,7 +959,12 @@ func corrupt_rune(rune_item_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	var plan := RuneCorruption.plan_corrupt(
-		save_data.holdings, get_corrupted_runes(), rune_item_id, game_content, corruption_rng
+		save_data.holdings,
+		get_corrupted_runes(),
+		rune_item_id,
+		game_content,
+		corruption_rng,
+		get_staff_rune_rules().corruption_never_shatters
 	)
 	if not plan.is_ok:
 		return plan
@@ -1022,7 +1029,8 @@ func check_insert_rune(staff_instance_id: String, rune_item_id: String, slot_ind
 		rune_item_id,
 		slot_index,
 		game_content,
-		get_corrupted_runes()
+		get_corrupted_runes(),
+		get_staff_rune_rules()
 	)
 
 
@@ -1046,7 +1054,8 @@ func swap_rune(staff_instance_id: String, rune_item_id: String, slot_index: int)
 			rune_item_id,
 			slot_index,
 			game_content,
-			get_corrupted_runes()
+			get_corrupted_runes(),
+			get_staff_rune_rules()
 		)
 	)
 
@@ -1067,7 +1076,8 @@ func check_insert_corrupted_rune(
 		staff_instance_id,
 		rune_instance_id,
 		slot_index,
-		game_content
+		game_content,
+		get_staff_rune_rules()
 	)
 
 
@@ -1096,7 +1106,8 @@ func swap_corrupted_rune(
 			staff_instance_id,
 			rune_instance_id,
 			slot_index,
-			game_content
+			game_content,
+			get_staff_rune_rules()
 		)
 	)
 
@@ -1631,7 +1642,7 @@ func preview_passive_nodes(node_ids: PackedStringArray) -> PassivePowerPreview:
 
 ## Die Spielerstärke mit diesen vergebenen Knoten (sonst alles wie jetzt).
 func _measure_power(allocated_ids: PackedStringArray) -> PlayerPowerResult:
-	var loadout := get_staff_loadout() as StaffLoadout
+	var loadout := get_staff_loadout(false) as StaffLoadout
 	var percent := PassiveAllocation.compute_percent_bonus(_passive_tree, allocated_ids)
 	var final_stats := _compute_final_stats(
 		PassiveAllocation.compute_bonus(_passive_tree, allocated_ids),
@@ -1768,8 +1779,10 @@ func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
 
 
 ## Der Aufbau des Stabs im aktiven Raster (`StaffLoadout`); ohne Stab oder Fertigkeits-Rune ein
-## Fehlschlag mit RUN_NO_STAFF oder RUN_NO_SKILL_RUNE.
-func get_staff_loadout() -> Outcome:
+## Fehlschlag mit RUN_NO_STAFF oder RUN_NO_SKILL_RUNE. `with_vocation`: mit den Regeln der
+## Berufung am Stab (`get_staff_rune_rules`; im Kampf ja, in der gemessenen Stärke nicht, PRD
+## Berufungen und Passivbaum 5.7).
+func get_staff_loadout(with_vocation: bool = true) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
@@ -1778,8 +1791,17 @@ func get_staff_loadout() -> Outcome:
 		save_data.meta_progression.staff_runes,
 		save_data.item_qualities,
 		game_content,
-		save_data.meta_progression.corrupted_runes
+		save_data.meta_progression.corrupted_runes,
+		get_staff_rune_rules() if with_vocation else null
 	)
+
+
+## Die Regeln der Figur am Stab und an den Runen aus den vergebenen Knoten der Berufung
+## (Runenmeister, Erbe des Seelenrufers; `StaffRuneRules`); ohne Spiel keine.
+func get_staff_rune_rules() -> StaffRuneRules:
+	if save_data == null or game_content == null:
+		return StaffRuneRules.new()
+	return StaffRuneRules.from_save(save_data, game_content)
 
 
 ## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen: die der Fertigkeits-Rune im Stab; ohne
@@ -1848,12 +1870,14 @@ func get_character_rules() -> CharacterRules:
 	)
 	for bonus in _get_tree_combat_bonuses():
 		rules.append_array(bonus.rules)
-	# Reine Lehre zählt die leeren Plätze des Stabs im aktiven Raster (ohne Stab: keine).
-	var loadout := get_staff_loadout()
-	var empty_slots := (
-		(loadout as StaffLoadout).get_empty_support_slot_count() if loadout.is_ok else 0
+	# Reine Lehre zählt die leeren Plätze des Stabs im aktiven Raster (ohne Stab: keine), der
+	# Runenmeister die wirkenden Runen.
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout == null:
+		return CharacterRules.create(rules)
+	return CharacterRules.create(
+		rules, loadout.get_empty_support_slot_count(), loadout.get_active_runes().size()
 	)
-	return CharacterRules.create(rules, empty_slots)
 
 
 # Meisterschaften (PRD Berufungen und Passivbaum 5.4): je Thema eine Wahl, offen mit einem großen
@@ -2057,9 +2081,13 @@ func _commit_vocation_plan(plan: Outcome) -> Outcome:
 		holdings = holdings.with_taken(
 			game_content.runes.black_ember.item_id, vocation_plan.black_ember_cost, game_content
 		)
+	# Ohne Fünften Platz oder Gebändigte Glut kommen Runen aus Plätzen zurück, die es nicht mehr gibt.
 	_commit(
-		save_data.with_holdings(holdings).with_meta_progression(
-			save_data.meta_progression.with_vocation(vocation_plan.vocation_after)
+		StaffRuneCleanup.clean(
+			save_data.with_holdings(holdings).with_meta_progression(
+				save_data.meta_progression.with_vocation(vocation_plan.vocation_after)
+			),
+			game_content
 		)
 	)
 	return plan
@@ -2499,7 +2527,7 @@ func _compute_percent_bonus(with_vocation: bool = true) -> StatBlock:
 	)
 	if with_vocation:
 		passive_percent = _add_vocation_stats(passive_percent, true)
-	var loadout := get_staff_loadout() as StaffLoadout
+	var loadout := get_staff_loadout(with_vocation) as StaffLoadout
 	return loadout.with_percent_stats(passive_percent) if loadout != null else passive_percent
 
 

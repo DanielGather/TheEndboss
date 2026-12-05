@@ -1,8 +1,9 @@
 class_name VocationEmblem
 extends Control
 ## Das gezeichnete Zeichen einer Berufung (PRD Berufungen und Passivbaum 4.5, Etappe 4): ein
-## Schein in der Akzentfarbe, darin Flamme (Pyromant), Blitz (Sturmrufer) oder Blutstropfen
-## (Blutmagier) in Akzent- und Zweitfarbe. Hat die Berufung ein `portrait`, steht dieses Bild
+## Schein in der Akzentfarbe, darin Flamme (Pyromant), Blitz (Sturmrufer), Blutstropfen
+## (Blutmagier), Eiskristall (Frostweber), Runenstein (Runenmeister) oder Seelenlicht (Seelenrufer)
+## in Akzent- und Zweitfarbe. Hat die Berufung ein `portrait`, steht dieses Bild
 ## da. Reine Anzeige.
 
 const FLAME_POINTS: int = 24
@@ -40,6 +41,12 @@ func _draw() -> void:
 			_draw_bolt(center, radius * 0.62)
 		VocationDef.Emblem.BLOOD:
 			_draw_drop(center, radius * 0.58)
+		VocationDef.Emblem.FROST:
+			_draw_crystal(center, radius * 0.6)
+		VocationDef.Emblem.RUNE:
+			_draw_rune(center, radius * 0.6)
+		VocationDef.Emblem.SOUL:
+			_draw_wisp(center, radius * 0.58)
 
 
 ## Eine Flamme aus drei Zungen: außen Akzent, innen die Zweitfarbe.
@@ -115,3 +122,57 @@ func _draw_drop(center: Vector2, height: float) -> void:
 		body_radius * 0.16,
 		Color(_vocation.glow_color, 0.85)
 	)
+
+
+## Ein Eiskristall: sechs Arme mit je zwei Zweigen in der Zweitfarbe, die Mitte in der Akzentfarbe.
+func _draw_crystal(center: Vector2, length: float) -> void:
+	for arm in 6:
+		var direction := Vector2.from_angle(TAU * arm / 6.0 - PI / 2.0)
+		var tip := center + direction * length
+		draw_line(center, tip, _vocation.glow_color, 3.0, true)
+		for share: float in [0.45, 0.7]:
+			var fork := center + direction * length * share
+			for side: float in [-1.0, 1.0]:
+				var branch := direction.rotated(side * PI / 3.0) * length * 0.26
+				draw_line(fork, fork + branch, _vocation.glow_color, 2.0, true)
+	draw_circle(center, length * 0.18, _vocation.accent_color)
+
+
+## Ein Runenstein: eine Raute in der Akzentfarbe, darin ein Runenzeichen in der Zweitfarbe.
+func _draw_rune(center: Vector2, height: float) -> void:
+	var stone := PackedVector2Array(
+		[
+			center + Vector2(0.0, -height),
+			center + Vector2(height * 0.7, 0.0),
+			center + Vector2(0.0, height),
+			center + Vector2(-height * 0.7, 0.0),
+		]
+	)
+	draw_colored_polygon(stone, Color(_vocation.accent_color, 0.85))
+	var mark := PackedVector2Array(
+		[
+			center + Vector2(-0.18, 0.55) * height,
+			center + Vector2(-0.18, -0.55) * height,
+			center + Vector2(0.22, -0.2) * height,
+			center + Vector2(-0.18, 0.12) * height,
+			center + Vector2(0.24, 0.5) * height,
+		]
+	)
+	draw_polyline(mark, _vocation.glow_color, 3.0, true)
+
+
+## Ein Seelenlicht: ein runder Kopf mit wehendem Schweif in der Akzentfarbe, innen ein Kern in der
+## Zweitfarbe.
+func _draw_wisp(center: Vector2, height: float) -> void:
+	var head := center + Vector2(0.0, -height * 0.3)
+	var head_radius := height * 0.45
+	var points := PackedVector2Array()
+	for index in 17:
+		var angle := lerpf(PI, TAU, index / 16.0)
+		points.append(head + Vector2(cos(angle), sin(angle)) * head_radius)
+	points.append(head + Vector2(head_radius * 0.6, head_radius * 1.4))
+	points.append(head + Vector2(head_radius * 0.1, head_radius * 1.0))
+	points.append(head + Vector2(-head_radius * 0.2, head_radius * 2.0))
+	points.append(head + Vector2(-head_radius * 0.5, head_radius * 1.1))
+	draw_colored_polygon(points, _vocation.accent_color)
+	draw_circle(head + Vector2(0.0, head_radius * 0.15), head_radius * 0.42, _vocation.glow_color)

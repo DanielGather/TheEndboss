@@ -8,9 +8,19 @@ extends CorruptionBonusDef
 ## Um so viele Stufen wirkt die Rune rechts daneben höher (mindestens 1). Beispiel: 1.
 @export var neighbor_level_bonus: int = 1
 
+## Wirkt sie gebändigt auch selbst (`tamed`)? Nur im Aufbau des Stabs, nie in der Config.
+var _also_acts: bool = false
+
 
 func acts_itself() -> bool:
-	return false
+	return _also_acts
+
+
+## Gebändigt: Sie wirkt auch selbst (und hebt weiter die Rune rechts daneben).
+func tamed() -> CorruptionBonusDef:
+	var copy := duplicate() as GuideRuneBonusDef
+	copy._also_acts = true
+	return copy
 
 
 func get_neighbor_level_bonus() -> int:

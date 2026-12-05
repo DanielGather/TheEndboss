@@ -206,7 +206,7 @@ func _build_tier_view(encounter: BossEncounterConfig, tier: int) -> BossTierView
 		GameState.get_measured_final_stats(),
 		ui_config,
 		GameState.get_allocated_passive_node_list(),
-		GameState.get_staff_loadout() as StaffLoadout
+		GameState.get_staff_loadout(false) as StaffLoadout
 	)
 
 

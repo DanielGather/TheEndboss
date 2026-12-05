@@ -1,6 +1,8 @@
 extends GutTest
 
 # Neu (PRD Berufungen und Passivbaum 4.2–4.4, Etappe 3): Alle 24 Knoten der drei Berufungen wirken.
+# Seit PRD Zauber2 Etappe 6 sechs Berufungen mit 48 Knoten (die drei neuen prüft
+# test_vocation_node_effects_zauber2.gd).
 # Jeder Knoten hat einen Bonus (Pflicht, `VocationNodeDef.validate`) mit den Startwerten aus dem
 # PRD: Werte, Effekte für Fähigkeiten oder eine Regel der Figur. Die Regeln prüfen sich selbst
 # (Regel 8).
@@ -32,7 +34,7 @@ func test_every_node_has_a_bonus_that_gives_something() -> void:
 			assert_not_null(node_def.bonus, String(node_def.id))
 			if node_def.bonus != null:
 				assert_false(node_def.bonus.is_empty(), String(node_def.id))
-	assert_eq(count, 24)
+	assert_eq(count, 48)
 
 
 func test_a_node_without_bonus_is_invalid() -> void:

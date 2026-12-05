@@ -36,8 +36,21 @@ func test_the_page_has_the_rules_and_one_section_per_vocation() -> void:
 		assert_eq(section.category, InfoSection.Category.VOCATIONS, section.heading)
 		headings.append(section.heading)
 
+	# Seit PRD Zauber2 Etappe 6 sechs Berufungen.
 	assert_eq(
-		headings, ["Regeln der Berufung", "Pyromant", "Sturmrufer", "Blutmagier"] as Array[String]
+		headings,
+		(
+			[
+				"Regeln der Berufung",
+				"Pyromant",
+				"Sturmrufer",
+				"Blutmagier",
+				"Frostweber",
+				"Runenmeister",
+				"Seelenrufer",
+			]
+			as Array[String]
+		)
 	)
 	var labels := _content.dungeon.info_ui
 	assert_eq(labels.get_category_label(InfoSection.Category.VOCATIONS), "Berufungen")
@@ -98,7 +111,10 @@ func test_every_vocation_has_two_core_rules_and_its_accent_color() -> void:
 func test_the_names_are_hidden_only_while_the_vocations_are_locked() -> void:
 	assert_eq(
 		VocationInfoBuilder.get_hidden_names(_content, false),
-		["Pyromant", "Sturmrufer", "Blutmagier"] as Array[String]
+		(
+			["Pyromant", "Sturmrufer", "Blutmagier", "Frostweber", "Runenmeister", "Seelenrufer"]
+			as Array[String]
+		)
 	)
 	assert_eq(VocationInfoBuilder.get_hidden_names(_content, true), [] as Array[String])
 

@@ -18,6 +18,10 @@ var freeze_remaining_ms: float = 0.0
 var immunity_remaining_ms: float = 0.0
 ## Wie oft er schon zersplittert ist (die Ansicht zeigt jedes neue Zersplittern, Etappe 5).
 var shatter_count: int = 0
+## Ist er seit dem letzten `take_thaw` aufgetaut oder zersplittert (Scherbenregen des Frostwebers)?
+var _has_thawed: bool = false
+## Faktor auf das Verfallen der Kälte aus dem letzten Frost-Treffer (Frostweber; 1 = unverändert).
+var _decay_factor: float = 1.0
 
 ## Die Regeln des letzten Frost-Treffers (Verlangsamung, Abklingen, Einfrieren, Farbtöne).
 var _rules: StatusEffectConfig = null
@@ -46,12 +50,15 @@ func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool)
 	if is_frozen() or immunity_remaining_ms > 0.0:
 		return
 	_rules = status.rules
+	_decay_factor = status.chill_decay_factor
 	_since_frost_hit_ms = 0.0
 	chill = minf(MAX_CHILL, chill + hit_damage / max_hp * status.chill_buildup_factor)
 	if chill < MAX_CHILL:
 		return
 	var elite_factor := _rules.freeze_elite_duration_factor if is_elite else 1.0
-	freeze_remaining_ms = _rules.freeze_duration_ms * elite_factor * status.duration_factor
+	freeze_remaining_ms = (
+		_rules.freeze_duration_ms * elite_factor * status.duration_factor + status.freeze_bonus_ms
+	)
 	_freeze_full_ms = freeze_remaining_ms
 
 
@@ -64,6 +71,14 @@ func shatter() -> void:
 	chill = 0.0
 	immunity_remaining_ms = _rules.freeze_immunity_ms
 	shatter_count += 1
+	_has_thawed = true
+
+
+## Ist er seit dem letzten Aufruf aufgetaut oder zersplittert? Danach wieder nein.
+func take_thaw() -> bool:
+	var has_thawed := _has_thawed
+	_has_thawed = false
+	return has_thawed
 
 
 ## Faktor auf sein Tempo: eingefroren 0, sonst anteilig zur Kälte langsamer.
@@ -96,9 +111,10 @@ func advance(delta_ms: float) -> void:
 		freeze_remaining_ms = 0.0
 		chill = 0.0
 		immunity_remaining_ms = _rules.freeze_immunity_ms
+		_has_thawed = true
 	immunity_remaining_ms = maxf(0.0, immunity_remaining_ms - remaining_ms)
 	if chill <= 0.0:
 		return
 	_since_frost_hit_ms += remaining_ms
 	var decaying_ms := clampf(_since_frost_hit_ms - _rules.chill_decay_delay_ms, 0.0, remaining_ms)
-	chill = maxf(0.0, chill - _rules.chill_decay_per_s * decaying_ms / 1000.0)
+	chill = maxf(0.0, chill - _rules.chill_decay_per_s * _decay_factor * decaying_ms / 1000.0)

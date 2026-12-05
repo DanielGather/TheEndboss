@@ -19,6 +19,13 @@ func get_copies() -> int:
 	return copies
 
 
+## Gebändigt: Die Figur nimmt nicht mehr Schaden.
+func tamed() -> CorruptionBonusDef:
+	var copy := duplicate() as GlassCoreBonusDef
+	copy.damage_taken_percent = 0.0
+	return copy
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {"percent": _format(damage_taken_percent)}
 

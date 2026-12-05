@@ -24,12 +24,29 @@ func test_all_vocation_config_files_are_valid() -> void:
 	assert_not_null(_catalog, "Die Meta-Progression kennt den Katalog.")
 
 
-func test_the_three_first_vocations_with_their_values() -> void:
+func test_the_six_vocations_with_their_values() -> void:
+	# Seit PRD Zauber2 Etappe 6 (4.8) sechs: Frostweber, Runenmeister, Seelenrufer dazu.
 	var ids: Array[StringName] = []
+	var emblems: Array[VocationDef.Emblem] = []
 	for vocation in _catalog.vocations:
 		ids.append(vocation.id)
+		assert_false(emblems.has(vocation.emblem), "eigenes Zeichen: %s" % vocation.id)
+		emblems.append(vocation.emblem)
 
-	assert_eq(ids, [&"pyromant", &"sturmrufer", &"blutmagier"] as Array[StringName])
+	assert_eq(
+		ids,
+		(
+			[
+				&"pyromant",
+				&"sturmrufer",
+				&"blutmagier",
+				&"frostweber",
+				&"runenmeister",
+				&"seelenrufer"
+			]
+			as Array[StringName]
+		)
+	)
 	assert_eq(_catalog.max_allocatable_points, 6)
 	assert_eq(_catalog.change_cost_black_ember, 3)
 	assert_eq(_catalog.unlock_boss_id, "deathknight")

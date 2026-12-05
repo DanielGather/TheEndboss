@@ -15,6 +15,13 @@ func get_own_level_bonus(is_only_rune: bool) -> int:
 	return alone_level_bonus if is_only_rune else -crowded_level_malus
 
 
+## Gebändigt: Mit anderen Runen im Stab wirkt sie nicht niedriger.
+func tamed() -> CorruptionBonusDef:
+	var copy := duplicate() as LonerBonusDef
+	copy.crowded_level_malus = 0
+	return copy
+
+
 func get_placeholder_values() -> Dictionary[String, String]:
 	return {"alone_levels": str(alone_level_bonus), "crowded_levels": str(crowded_level_malus)}
 

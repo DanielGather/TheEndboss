@@ -150,6 +150,7 @@ static func from_effects(
 		effect.accumulate_into(tally)
 	if limits != null:
 		tally.apply_limits(limits)
+	tally.companion_shape.inherit_from(tally)
 	return tally
 
 

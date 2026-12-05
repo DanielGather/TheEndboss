@@ -113,7 +113,7 @@ func apply(
 				pending.append_array(_shatter(hit, enemy))
 			pending.append_array(_apply_corruption(hit, enemy, hit.amount * bonus_factor, run))
 			pending.append_array(
-				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0)
+				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0, was_frozen)
 			)
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(

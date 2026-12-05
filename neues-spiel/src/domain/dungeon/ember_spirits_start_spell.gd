@@ -10,7 +10,11 @@ extends InstantStartSpell
 ## Die Figur zaubert selbst nicht: `plan_cast` wählt nie ein Ziel, die Geister handeln über
 ## `lead`. Rudel bringt mehr Geister (höchstens `max_spirits`), Opferglut lässt sie früher
 ## erlöschen; ein erlöschender Geist stürzt sich dann auf den nächsten Gegner im Umkreis (ohne
-## Gegner bleibt er bei der Figur) und explodiert dort. Zustand eines Laufs.
+## Gegner bleibt er bei der Figur) und explodiert dort. Der Seelenrufer (PRD 4.8,
+## `CompanionShape`): schnellerer Takt, mehr Reichweite, schnellere Neubildung, Wiederkehr (eine
+## Explosion wie Opferglut, dann sofort zurück) und Erbe (Durchbohren trifft die nächsten Gegner um
+## das Ziel mit, Glutbersten lässt jeden Stoß explodieren). Die Explosionen wachsen mit dem
+## Flächen-Faktor der Werte (`area_factor`). Zustand eines Laufs.
 
 var _config: EmberSpiritsConfig
 var _pack: EmberSpiritPack = EmberSpiritPack.new()
@@ -47,10 +51,10 @@ func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
 	return AbilityInfo.from_ember_spirits(stats, get_cooldown(), get_spirit_count(stats))
 
 
-## Wie viele Geister die Figur mit diesen Werten hat: die der Config plus Rudel, höchstens
-## `max_spirits`.
+## Wie viele Geister die Figur mit diesen Werten hat: die der Config plus Rudel, Seelenrufer und
+## Erbe, höchstens `max_spirits`.
 func get_spirit_count(stats: EffectiveAbilityStats) -> int:
-	return mini(_config.spirit_count + stats.companion_shape.extra_spirits, _config.max_spirits)
+	return stats.companion_shape.get_spirit_count(_config.spirit_count, _config.max_spirits)
 
 
 ## Die Figur zaubert nicht; die Geister handeln über `lead`.
@@ -85,14 +89,14 @@ func lead(
 	stats: EffectiveAbilityStats,
 	rng: RandomNumberGenerator
 ) -> Array[AbilityHit]:
-	var in_range := _find_in_range(origin, enemies, stats.range_px)
 	var shape := stats.companion_shape
+	var in_range := _find_in_range(origin, enemies, shape.get_range_px(stats.range_px))
 	var step := _pack.advance(
 		delta_ms,
 		get_spirit_count(stats),
 		shape.get_lifetime_ms(_config.lifetime_ms),
-		_config.reform_ms,
-		stats.cooldown_ms,
+		shape.get_reform_ms(_config.reform_ms),
+		shape.get_attack_interval_ms(stats.cooldown_ms),
 		not in_range.is_empty()
 	)
 	_soul_harvest.set_trait(stats.talents.soul_harvest)
@@ -106,15 +110,16 @@ func lead(
 			var target := in_range[slot % in_range.size()]
 			hits.append(_roll_hit(target.id, hit_damage, crit_chance, stats, rng))
 			_strike_points.append(target.position)
-	if shape.has_burnout():
-		for _spirit in step.burned_out:
-			var center := in_range[0].position if not in_range.is_empty() else origin
+			hits.append_array(_inherited_hits(target, in_range, enemies, hit_damage, stats, rng))
+	for _spirit in step.burned_out:
+		var center := in_range[0].position if not in_range.is_empty() else origin
+		for burst in shape.get_burnout_bursts():
 			_burst_points.append(center)
-			var amount := hit_damage * shape.get_burnout_factor()
-			for enemy_id in Targeting.find_enemies_in_radius(
-				center, enemies, shape.burnout_radius_px
-			):
-				hits.append(_roll_hit(enemy_id, amount, stats.crit_chance, stats, rng))
+			hits.append_array(
+				_burst(
+					center, enemies, hit_damage * burst.x, burst.y * stats.area_factor, stats, rng
+				)
+			)
 	return _attribute(hits, stats)
 
 
@@ -142,6 +147,47 @@ func take_burst_points() -> PackedVector2Array:
 ## Die Geister und ihre Zeit (für die Anzeige).
 func get_pack() -> EmberSpiritPack:
 	return _pack
+
+
+## Erbe: Durchbohren trifft die nächsten Gegner um das Ziel mit vollem Stoß, Glutbersten trifft alle
+## anderen im Umkreis des Ziels mit seinem Anteil.
+func _inherited_hits(
+	target: TargetCandidate,
+	in_range: Array[TargetCandidate],
+	enemies: Array[TargetCandidate],
+	hit_damage: float,
+	stats: EffectiveAbilityStats,
+	rng: RandomNumberGenerator
+) -> Array[AbilityHit]:
+	var shape := stats.companion_shape
+	var hits: Array[AbilityHit] = []
+	if shape.strike_pierce > 0:
+		var others := _find_in_range(target.position, in_range, INF)
+		for other: TargetCandidate in others.slice(1, 1 + shape.strike_pierce):
+			hits.append(_roll_hit(other.id, hit_damage, stats.crit_chance, stats, rng))
+	if shape.strike_burst_radius_px > 0.0:
+		var radius := shape.strike_burst_radius_px * stats.area_factor
+		for hit in _burst(
+			target.position, enemies, hit_damage * shape.strike_burst_multiplier, radius, stats, rng
+		):
+			if hit.target_id != target.id:
+				hits.append(hit)
+	return hits
+
+
+## Eine Explosion um `center`: jeder Gegner im Umkreis ein Treffer mit eigenem Krit-Wurf.
+static func _burst(
+	center: Vector2,
+	enemies: Array[TargetCandidate],
+	amount: float,
+	radius_px: float,
+	stats: EffectiveAbilityStats,
+	rng: RandomNumberGenerator
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	for enemy_id in Targeting.find_enemies_in_radius(center, enemies, radius_px):
+		hits.append(_roll_hit(enemy_id, amount, stats.crit_chance, stats, rng))
+	return hits
 
 
 ## Die Gegner im Umkreis, der nächste zuerst.

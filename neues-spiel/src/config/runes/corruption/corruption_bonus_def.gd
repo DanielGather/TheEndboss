@@ -61,6 +61,13 @@ func get_slot_span() -> int:
 	return 1
 
 
+## Derselbe Bonus ohne seinen Nachteil (Kernregel Gebändigte Glut des Runenmeisters, PRD Zauber,
+## Auslöser, Runenwörter 4.8): eine Kopie, die nur im Aufbau des Stabs lebt. Gewöhnliche Boni haben
+## keinen Nachteil; die Basis gibt sich selbst zurück.
+func tamed() -> CorruptionBonusDef:
+	return self
+
+
 ## Die Beschreibung mit den Zahlen des Bonus statt der Platzhalter (Infokasten, Regeln-Fenster).
 func describe() -> String:
 	return description.format(get_placeholder_values())

@@ -31,6 +31,11 @@ var duration_factor: float = 1.0
 var burn_stacks: bool = false
 ## Schock: so viele Millisekunden hält er länger (Dauerstrom), nach `duration_factor`.
 var shock_bonus_ms: float = 0.0
+## Kälte: Faktor auf das Verfallen der Kälte bzw. der Frostleiste (Frostweber); 1 = unverändert.
+var chill_decay_factor: float = 1.0
+## Kälte: so viele Millisekunden hält Einfrieren bzw. Spröde länger (Frostweber), nach
+## `duration_factor`.
+var freeze_bonus_ms: float = 0.0
 ## Kälte und Schock: die übrigen Regeln aus der Config (Verlangsamung, Abklingen, Einfrieren, Dauer,
 ## Farbtöne), die keine Quelle verändert.
 var rules: StatusEffectConfig = null

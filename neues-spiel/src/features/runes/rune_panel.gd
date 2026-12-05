@@ -141,6 +141,7 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 	_trait_label.text = trait_text
 	_trait_label.add_theme_color_override(&"font_color", staff.accent_color)
 
+	var staff_rules := GameState.get_staff_rune_rules()
 	var loadout := (
 		StaffLoadout.build(
 			staff,
@@ -148,7 +149,8 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 			rune_set,
 			game_content,
 			staff_entry.instance_id,
-			GameState.get_corrupted_runes()
+			GameState.get_corrupted_runes(),
+			staff_rules
 		)
 		as StaffLoadout
 	)
@@ -160,7 +162,11 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 		else "%s\n%s" % [skill_item.display_name, ui.remove_hint]
 	)
 	var slot_count := StaffRules.support_slot_count_for(
-		staff, quality, game_content.staff_config, staff_entry.instance_id
+		staff,
+		quality,
+		game_content.staff_config,
+		staff_entry.instance_id,
+		StaffRuneRules.get_extra_slots(staff_rules)
 	)
 	_rebuild_support_slots(staff, slot_count, rune_set, loadout, ui)
 	_keep_slots_in_one_row()
@@ -210,10 +216,13 @@ func _rebuild_support_slots(
 			overridden_slots[loadout_rune.slot_index] = loadout_rune.is_overridden
 			guide_slots[loadout_rune.slot_index] = loadout_rune.is_guide
 	var corrupted_runes := GameState.get_corrupted_runes()
+	var staff_rules := GameState.get_staff_rune_rules()
 	var levels := StaffLoadout.derive_slot_levels(
-		staff, slot_count, rune_set, game_content.runes, corrupted_runes
+		staff, slot_count, rune_set, game_content.runes, corrupted_runes, staff_rules
 	)
-	var blocked := VoraciousSlots.get_blocked_slots(rune_set, corrupted_runes, game_content.runes)
+	var blocked := VoraciousSlots.get_blocked_slots(
+		rune_set, corrupted_runes, game_content.runes, staff_rules
+	)
 	for slot_index in slot_count:
 		var column := VBoxContainer.new()
 		column.theme_type_variation = &"TightVBox"

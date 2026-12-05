@@ -18,7 +18,11 @@ extends InstantArenaSpell
 ## Opferglut) gelten wie beim Feuerball; Blinkfeuer macht ganze Angriffstakte kritisch, jeder
 ## Angriffstakt gibt einen Stapel der Seelenernte (wie die Boss-Mechaniken nur der erste Stoß).
 ## Explosionen der Opferglut sind Effekt-Treffer (`SpellImpact.is_repeat`). Die Geister verlassen
-## die Arena nie (kein Fehlschuss). Zustand eines Kampfs.
+## die Arena nie (kein Fehlschuss). Der Seelenrufer (PRD 4.8, `CompanionShape`) wie im Dungeon:
+## schnellerer Takt, mehr Umkreis, schnellere Neubildung, Wiederkehr und Erbe (Durchbohren trifft
+## die nächsten Boss-Ziele um das Ziel, Glutbersten lässt jeden Stoß explodieren; beides
+## Effekt-Treffer). Die Explosionen wachsen mit dem Flächen-Faktor
+## (`BossFireballBoost.area_factor`). Zustand eines Kampfs.
 
 ## Ziele, die die Geister von selbst angreifen (dazu die Käfigwand, in der die Figur sitzt).
 const AUTO_KINDS: Array[CombatTarget.Kind] = [CombatTarget.Kind.BOSS, CombatTarget.Kind.ADD]
@@ -47,9 +51,9 @@ func get_ability_id() -> DungeonAbility.Id:
 	return DungeonAbility.Id.EMBER_SPIRITS
 
 
-## Wie viele Geister: die der Config plus Rudel, höchstens `max_spirits`.
+## Wie viele Geister: die der Config plus Rudel, Seelenrufer und Erbe, höchstens `max_spirits`.
 func get_spirit_count() -> int:
-	return mini(_config.spirit_count + _boost.companion_shape.extra_spirits, _config.max_spirits)
+	return _boost.companion_shape.get_spirit_count(_config.spirit_count, _config.max_spirits)
 
 
 ## Die Figur zaubert nicht; die Geister handeln über `lead`.
@@ -88,8 +92,8 @@ func lead(
 		delta_ms,
 		get_spirit_count(),
 		shape.get_lifetime_ms(_config.lifetime_ms),
-		_config.reform_ms,
-		get_cooldown_duration_ms(stats.cooldown_reduction),
+		shape.get_reform_ms(_config.reform_ms),
+		shape.get_attack_interval_ms(get_cooldown_duration_ms(stats.cooldown_reduction)),
 		not chosen.is_empty()
 	)
 	var impacts: Array[SpellImpact] = []
@@ -108,15 +112,25 @@ func lead(
 		impact.is_repeat = slot > 0
 		impacts.append(impact)
 		_strike_points.append(center)
+		impacts.append_array(
+			_inherited_impacts(index, targets, hit_damage * command_factor, boosted, rng)
+		)
 	# Seelenernte wie die Boss-Mechaniken: ein Stapel je Angriffstakt (der erste Stoß), nicht je Stoß.
 	_harvest(mini(1, step.striking.size()))
-	if shape.has_burnout():
-		for _spirit in step.burned_out:
-			var burst_center := (
-				targets[chosen[0]].hitbox.center if not chosen.is_empty() else body_center
-			)
+	for _spirit in step.burned_out:
+		var burst_center := (
+			targets[chosen[0]].hitbox.center if not chosen.is_empty() else body_center
+		)
+		for burst in shape.get_burnout_bursts():
 			impacts.append_array(
-				_burst(burst_center, targets, hit_damage * shape.get_burnout_factor(), boosted, rng)
+				_burst(
+					burst_center,
+					targets,
+					hit_damage * burst.x,
+					burst.y * _boost.area_factor,
+					boosted,
+					rng
+				)
 			)
 	return impacts
 
@@ -159,7 +173,7 @@ func _find_auto_targets(body_center: Vector2, targets: Array[CombatTarget]) -> A
 		if not AUTO_KINDS.has(target.kind):
 			continue
 		var gap := body_center.distance_to(target.hitbox.center) - target.hitbox.radius
-		if gap <= _config.arena_range_px:
+		if gap <= _boost.companion_shape.get_range_px(_config.arena_range_px):
 			found.append(index)
 	found.sort_custom(
 		func(a: int, b: int) -> bool:
@@ -203,21 +217,58 @@ static func _find_cage(body_center: Vector2, targets: Array[CombatTarget]) -> in
 	return -1
 
 
-## Die Explosion eines Geists (Opferglut) um `center`: Boss und Diener, deren Rand im Umkreis liegt,
-## je ein Effekt-Treffer mit eigenem Krit-Wurf.
+## Erbe: Durchbohren trifft die nächsten Boss-Ziele um das Ziel `index` mit vollem Stoß, Glutbersten
+## alle anderen im Umkreis mit seinem Anteil; alles Effekt-Treffer.
+func _inherited_impacts(
+	index: int,
+	targets: Array[CombatTarget],
+	hit_damage: float,
+	stats: SpellCombatStats,
+	rng: RandomNumberGenerator
+) -> Array[SpellImpact]:
+	var shape := _boost.companion_shape
+	var impacts: Array[SpellImpact] = []
+	var center := targets[index].hitbox.center
+	if shape.strike_pierce > 0:
+		var others: Array[int] = []
+		for other in targets.size():
+			if other != index and AUTO_KINDS.has(targets[other].kind):
+				others.append(other)
+		others.sort_custom(
+			func(a: int, b: int) -> bool:
+				return (
+					center.distance_squared_to(targets[a].hitbox.center)
+					< center.distance_squared_to(targets[b].hitbox.center)
+				)
+		)
+		for other: int in others.slice(0, shape.strike_pierce):
+			var impact := _roll_impact(other, targets[other].hitbox.center, hit_damage, stats, rng)
+			impact.is_repeat = true
+			impacts.append(impact)
+	if shape.strike_burst_radius_px > 0.0:
+		var radius := shape.strike_burst_radius_px * _boost.area_factor
+		var damage := hit_damage * shape.strike_burst_multiplier
+		impacts.append_array(_burst(center, targets, damage, radius, stats, rng, index))
+	return impacts
+
+
+## Eine Explosion um `center` (Opferglut, Wiederkehr, Glutbersten über Erbe): Boss und Diener, deren
+## Rand im Umkreis `radius` liegt, außer `except_index`, je ein Effekt-Treffer mit eigenem
+## Krit-Wurf.
 func _burst(
 	center: Vector2,
 	targets: Array[CombatTarget],
 	damage: float,
+	radius: float,
 	stats: SpellCombatStats,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	except_index: int = -1
 ) -> Array[SpellImpact]:
 	_burst_points.append(center)
 	var impacts: Array[SpellImpact] = []
-	var radius := _boost.companion_shape.burnout_radius_px
 	for index in targets.size():
 		var target := targets[index]
-		if not AUTO_KINDS.has(target.kind):
+		if not AUTO_KINDS.has(target.kind) or index == except_index:
 			continue
 		if center.distance_to(target.hitbox.center) > radius + target.hitbox.radius:
 			continue

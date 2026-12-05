@@ -890,7 +890,7 @@ func _damage_player(boss_damage: float) -> void:
 	if boss_damage <= 0.0 or player_debug_invulnerable:
 		return
 	var amount := (
-		boss_damage
+		_conditions.weaken_player_damage(boss_damage)
 		* _tier_modifiers.get_damage_multiplier_at(_encounter.get_fight_time_ms() / 1000.0)
 	)
 	if _defense.absorb_hit():

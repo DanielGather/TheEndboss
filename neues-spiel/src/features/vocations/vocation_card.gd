@@ -19,6 +19,9 @@ func setup(shown_vocation: VocationDef, config: VocationUiConfig) -> void:
 	_config = config
 	name = "Card_%s" % vocation.id
 	custom_minimum_size.x = config.card_min_size.x
+	# Sechs Karten teilen sich die Breite (PRD Zauber2 Etappe 6): schmal bei großer UI, breiter,
+	# wenn Platz ist.
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var margin := MarginContainer.new()
 	margin.theme_type_variation = &"UpgradeCardContentMargin"
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE

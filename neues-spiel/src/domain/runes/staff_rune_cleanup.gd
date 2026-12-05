@@ -1,11 +1,14 @@
 class_name StaffRuneCleanup
 extends RefCounted
-## Räumt beim Laden auf, was an den Runen der Stäbe nicht mehr passt (PRD Stäbe/Runen/Passivbaum
-## 6): Runen an einer Instanz, die es nicht mehr gibt oder die kein Stab ist, Runen in Plätzen, die
-## der Stab nicht mehr hat, und unbekannte Runen. Aussortierte Runen, die es noch gibt, kommen in
-## Taschen oder Lager, eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.6) mit ihrer
-## Instanz-ID ins Lager; passt eine nicht hinein, geht sie verloren. Zuletzt verschwinden die Daten
-## verderbter Runen, deren Stück es nirgends mehr gibt. Reine Funktion (Regel 5).
+## Räumt beim Laden auf, was an den Runen der Stäbe nicht mehr passt (PRD Stäbe/Runen/Passivbaum 6):
+## Runen an einer Instanz, die es nicht mehr gibt oder die kein Stab ist, Runen in Plätzen, die der
+## Stab nicht mehr hat, und unbekannte Runen. Die Plätze zählen mit den Regeln der Berufung am Stab
+## (`StaffRuneRules`): Ohne den Fünften Platz kommt die Rune darin zurück, ohne Gebändigte Glut auch
+## eine Rune im Platz, den eine gefräßige Rune daneben wieder belegt (`GameState` räumt deshalb auch
+## nach jeder Änderung der Berufung auf). Aussortierte Runen, die es noch gibt, kommen in Taschen
+## oder Lager, eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.6) mit ihrer Instanz-ID ins
+## Lager; passt eine nicht hinein, geht sie verloren. Zuletzt verschwinden die Daten verderbter
+## Runen, deren Stück es nirgends mehr gibt. Reine Funktion (Regel 5).
 
 
 ## Der Spielstand mit aufgeräumten Runen; derselbe, wenn nichts zu tun war.
@@ -22,10 +25,11 @@ static func _clean_staff_sets(save_data: SaveData, game_content: GameContent) ->
 	var returned: Array[SocketedRune] = []
 	var returned_item_ids: Array[String] = []
 	var has_changed := false
+	var staff_rules := StaffRuneRules.from_save(save_data, game_content)
 	for instance_id in staff_runes.sets:
 		var rune_set := staff_runes.sets[instance_id]
 		var kept_set := _keep_fitting(
-			rune_set, instance_id, save_data, game_content, returned_item_ids, returned
+			rune_set, instance_id, save_data, game_content, staff_rules, returned_item_ids, returned
 		)
 		if kept_set != rune_set:
 			has_changed = true
@@ -81,6 +85,7 @@ static func _keep_fitting(
 	instance_id: String,
 	save_data: SaveData,
 	game_content: GameContent,
+	staff_rules: StaffRuneRules,
 	returned_item_ids: Array[String],
 	returned: Array[SocketedRune]
 ) -> StaffRuneSet:
@@ -95,8 +100,12 @@ static func _keep_fitting(
 			staff,
 			ItemQuality.get_tier(save_data.item_qualities, instance_id),
 			game_content.staff_config,
-			instance_id
+			instance_id,
+			StaffRuneRules.get_extra_slots(staff_rules)
 		)
+	var blocked := VoraciousSlots.get_blocked_slots(
+		rune_set, save_data.meta_progression.corrupted_runes, catalog, staff_rules
+	)
 
 	var kept_set := rune_set
 	var has_skill := not String(rune_set.skill_rune_id).is_empty()
@@ -108,7 +117,7 @@ static func _keep_fitting(
 	for slot_index in rune_set.get_occupied_slots():
 		var socketed := rune_set.get_support(slot_index)
 		var is_known := game_content.get_item(socketed.get_item_id()) != null
-		if staff != null and slot_index < slot_count and is_known:
+		if staff != null and slot_index < slot_count and is_known and not blocked.has(slot_index):
 			continue
 		kept_set = kept_set.without_support(slot_index)
 		if is_known:
