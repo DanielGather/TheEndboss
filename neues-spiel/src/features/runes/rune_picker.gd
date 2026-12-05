@@ -208,17 +208,24 @@ func _show_pieces(skill: SkillRuneDef, ui: RuneUiConfig) -> void:
 		if item == null:
 			continue
 		var piece := GameState.get_corrupted_runes().get_rune(grid_entry.instance_id)
+		var bonus := RuneTexts.find_bonus(piece, game_content)
 		var row := _add_row(
 			item,
 			item.support_rune,
 			RuneTexts.describe_corrupted_name(item, piece, game_content),
 			1,
-			RuneTexts.describe_level(item.support_rune, item.level, ui),
+			RuneTexts.describe_level(item.support_rune, item.level, ui, bonus),
 			skill,
 			ui,
-			RuneTexts.find_bonus(piece, game_content)
+			bonus
 		)
-		row.tooltip_text = "\n".join(RuneTexts.build_corrupted_item_lines(item, ui))
+		var tooltip_lines := RuneTexts.build_corrupted_item_lines(item, ui, bonus)
+		tooltip_lines.append_array(
+			RuneTexts.build_corrupted_detail_lines(
+				item.support_rune, item.level, bonus, game_content
+			)
+		)
+		row.tooltip_text = "\n".join(tooltip_lines)
 		row.pressed.connect(_on_piece_pressed.bind(grid_entry.instance_id))
 
 

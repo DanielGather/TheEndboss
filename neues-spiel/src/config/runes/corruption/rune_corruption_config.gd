@@ -38,6 +38,11 @@ extends Resource
 ## Zeile mit dem Zusatzbonus im Infokasten des Lagers (in der Akzentfarbe des Bonus). Platzhalter:
 ## {bonus}.
 @export var bonus_line_format: String = "Zusatzbonus: {bonus}"
+## Zeile, was der Zusatzbonus genau tut (Infokasten mit Alt, Runen-Fenster). Platzhalter: {bonus}
+## (Name), {text} (Beschreibung mit Zahlen).
+@export var bonus_detail_format: String = "{bonus}: {text}"
+## Zeile mit dem Preis, den Entfesselt dieser Rune erlässt. Platzhalter: {price}.
+@export var waived_price_detail_format: String = "Erlassener Preis: {price}"
 
 @export_group("Goldader")
 ## Die Gold-Kugel, die Krits eines Zaubers mit Goldader fallen lassen (Bild, Wert, Bewegung).
@@ -85,6 +90,16 @@ func validate(catalog: RuneCatalog) -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems("bonus_line_format", bonus_line_format, ["bonus"])
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"bonus_detail_format", bonus_detail_format, ["bonus", "text"]
+		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"waived_price_detail_format", waived_price_detail_format, ["price"]
+		)
 	)
 	if gold_orb == null:
 		problems.append("gold_orb fehlt.")

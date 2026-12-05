@@ -395,7 +395,11 @@ func _build_slot_tooltip(
 		var derivation_text := RuneTexts.describe_level_derivation(derivation, ui)
 		if not derivation_text.is_empty():
 			lines.append(derivation_text)
-		lines.append(RuneTexts.describe_level(rune, effective, ui))
+		var bonus := _find_bonus(socketed)
+		lines.append(RuneTexts.describe_level(rune, effective, ui, bonus))
+		lines.append_array(
+			RuneTexts.build_corrupted_detail_lines(rune, effective, bonus, game_content)
+		)
 	lines.append(ui.remove_hint)
 	return "\n".join(lines)
 

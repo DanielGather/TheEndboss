@@ -610,16 +610,19 @@ func _set_corrupted_rune(
 	view: GridItemView, grid_entry: GridItemEntry, item: CorruptedRuneItemDef
 ) -> void:
 	var game_content := GameState.game_content
-	var bonus := RuneTexts.find_bonus(
-		GameState.get_corrupted_runes().get_rune(grid_entry.instance_id), game_content
-	)
+	var ui := game_content.runes.ui
+	var piece := GameState.get_corrupted_runes().get_rune(grid_entry.instance_id)
+	var bonus := RuneTexts.find_bonus(piece, game_content)
 	if bonus != null:
 		view.accent_tooltip_line = game_content.runes.corruption.bonus_line_format.format(
 			{"bonus": bonus.display_name}
 		)
 		view.accent_tooltip_color = bonus.accent_color
 	view.corrupted_bonus = bonus
-	view.extra_tooltip_lines = RuneTexts.build_corrupted_item_lines(item, game_content.runes.ui)
+	view.extra_tooltip_lines = RuneTexts.build_corrupted_item_lines(item, ui, bonus)
+	view.detail_tooltip_lines = RuneTexts.build_corrupted_detail_lines(
+		item.support_rune, item.level, bonus, game_content
+	)
 
 
 ## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).

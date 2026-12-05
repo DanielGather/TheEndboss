@@ -25,10 +25,22 @@ func test_a_piece_with_a_bonus_names_it_in_its_accent_color() -> void:
 	assert_eq(
 		view.extra_tooltip_lines,
 		RuneTexts.build_corrupted_item_lines(
-			game_content.runes.get_corrupted_item("corrupted_rune_pierce_4"), game_content.runes.ui
+			game_content.runes.get_corrupted_item("corrupted_rune_pierce_4"),
+			game_content.runes.ui,
+			bonus
 		)
 	)
 	assert_string_contains(view.extra_tooltip_lines[1], "Stufe 4")
+
+
+func test_with_alt_a_piece_explains_its_bonus() -> void:
+	# Wunsch 05.12. (Daniel): Alt zeigt im Infokasten, was der Zusatzbonus genau tut.
+	var view := _view_with_piece(&"unleashed")
+	var bonus := game_content.runes.corruption.get_bonus(&"unleashed")
+
+	assert_eq(view.detail_tooltip_lines.size(), 2)
+	assert_eq(view.detail_tooltip_lines[0], "Entfesselt: " + bonus.describe())
+	assert_string_contains(view.detail_tooltip_lines[1], "Erlassener Preis")
 
 
 func test_a_piece_without_a_bonus_has_no_bonus_line() -> void:
@@ -36,6 +48,7 @@ func test_a_piece_without_a_bonus_has_no_bonus_line() -> void:
 
 	assert_eq(view.accent_tooltip_line, "")
 	assert_eq(view.extra_tooltip_lines.size(), 2)
+	assert_eq(view.detail_tooltip_lines, [] as Array[String])
 
 
 func test_a_piece_wears_its_frame_with_the_sign_of_its_bonus() -> void:

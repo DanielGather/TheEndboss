@@ -71,6 +71,9 @@ var explosion_format: String = "Explosion beim Einschlag (Radius {radius}, {perc
 @export var cooldown_cost_format: String = "+{percent} % Abklingzeit"
 ## Der Preis einer Rune hinter ihrer Wirkung.
 @export var price_format: String = "Preis: {price}"
+## Statt des Preises bei einer Rune, deren Zusatzbonus ihn erlässt (Entfesselt). Platzhalter:
+## {bonus}.
+@export var waived_price_format: String = "Preis: entfällt ({bonus})"
 ## Trenner zwischen den Teilen einer Wirkung.
 @export var part_separator: String = " · "
 ## Trenner zwischen zwei Preisen.
@@ -555,6 +558,7 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"cooldown_reduction_format": PackedStringArray(["percent"]),
 		"cooldown_cost_format": PackedStringArray(["percent"]),
 		"price_format": PackedStringArray(["price"]),
+		"waived_price_format": PackedStringArray(["bonus"]),
 		"part_separator": PackedStringArray([]),
 		"price_separator": PackedStringArray([]),
 		"level_line_format": PackedStringArray(["level", "text"]),

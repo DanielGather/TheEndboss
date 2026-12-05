@@ -12,9 +12,14 @@ const FREE_SLOT: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 
 ## Die Wirkung dieser Rune auf dieser Stufe und dahinter ihr Preis, z. B. „+2 Geschosse im Fächer ·
-## Preis: −30 % Schaden“.
-static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -> String:
-	var effects: Array[AbilityUpgradeEffect] = [rune.get_effect(level)]
+## Preis: −30 % Schaden“. `bonus` ist der Zusatzbonus einer verderbten Rune (`null` = keiner); mit
+## Entfesselt steht die Wirkung ohne Abzüge da und statt des Preises, dass er entfällt.
+static func describe_level(
+	rune: SupportRuneDef, level: int, ui: RuneUiConfig, bonus: CorruptionBonusDef = null
+) -> String:
+	var is_unleashed := bonus != null and bonus.removes_rune_price()
+	var effect := rune.get_effect(level)
+	var effects: Array[AbilityUpgradeEffect] = [effect.without_price() if is_unleashed else effect]
 	var tally := AbilityEffectTally.from_effects(effects)
 	var parts: PackedStringArray = []
 	var fan_count := tally.extra_projectile_count
@@ -58,7 +63,9 @@ static func describe_level(rune: SupportRuneDef, level: int, ui: RuneUiConfig) -
 			)
 		)
 	var price := describe_price(rune, level, ui)
-	if not price.is_empty():
+	if not price.is_empty() and is_unleashed:
+		parts.append(ui.waived_price_format.format({"bonus": bonus.display_name}))
+	elif not price.is_empty():
 		parts.append(ui.price_format.format({"price": price}))
 	return ui.part_separator.join(parts)
 
@@ -143,14 +150,41 @@ static func build_trigger_item_lines(
 ## Die Zeilen im Infokasten einer verderbten Rune (PRD Barriere/Schwarzglut/Verderben 6.6): wozu sie
 ## passt und ihre Wirkung auf ihrer Stufe (ein Einzelstück verschmilzt nicht, deshalb nur diese).
 static func build_corrupted_item_lines(
-	item: CorruptedRuneItemDef, ui: RuneUiConfig
+	item: CorruptedRuneItemDef, ui: RuneUiConfig, bonus: CorruptionBonusDef = null
 ) -> Array[String]:
 	return [
 		_describe_support_kind(item.support_rune, ui),
-		ui.level_line_format.format(
-			{"level": str(item.level), "text": describe_level(item.support_rune, item.level, ui)}
+		(
+			ui
+			. level_line_format
+			. format(
+				{
+					"level": str(item.level),
+					"text": describe_level(item.support_rune, item.level, ui, bonus),
+				}
+			)
 		),
 	]
+
+
+## Was der Zusatzbonus einer verderbten Rune genau tut (Infokasten mit Alt, Runen-Fenster), z. B.
+## „Entfesselt: Die Rune hat keinen Preis mehr …“; bei Entfesselt dahinter der Preis, den diese
+## Rune auf dieser Stufe sonst hätte. Leer ohne Bonus.
+static func build_corrupted_detail_lines(
+	rune: SupportRuneDef, level: int, bonus: CorruptionBonusDef, game_content: GameContent
+) -> Array[String]:
+	if bonus == null:
+		return [] as Array[String]
+	var corruption := game_content.runes.corruption
+	var lines: Array[String] = [
+		corruption.bonus_detail_format.format(
+			{"bonus": bonus.display_name, "text": bonus.describe()}
+		)
+	]
+	var price := describe_price(rune, level, game_content.runes.ui)
+	if bonus.removes_rune_price() and not price.is_empty():
+		lines.append(corruption.waived_price_detail_format.format({"price": price}))
+	return lines
 
 
 ## Der Name einer verderbten Rune: der des Items, mit Zusatzbonus nach

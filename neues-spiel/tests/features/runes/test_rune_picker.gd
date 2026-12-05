@@ -58,10 +58,16 @@ func test_a_corrupted_piece_has_its_own_row_and_goes_in_as_that_piece() -> void:
 	var panel := _build_panel()
 	var picker := _open(panel, 0)
 
+	var unleashed := game_content.runes.corruption.get_bonus(&"unleashed")
+	var effect := RuneTexts.describe_level(
+		game_content.runes.get_support_rune(&"pierce"), 4, _ui(), unleashed
+	)
 	var texts := picker.get_list_texts()
 	assert_eq(texts.size(), 2)
 	assert_string_contains(texts[1], piece_name)
-	assert_string_contains(texts[1], _support_effect(&"pierce", 4))
+	assert_string_contains(texts[1], effect)
+	assert_false(texts[1].contains("Preis: −"), "entfesselt: kein Preis")
+	assert_string_contains(picker.get_list_rows()[1].tooltip_text, unleashed.describe())
 	assert_null(picker.get_merge_button("corrupted_rune_pierce_4"))
 
 	picker.get_list_rows()[1].pressed.emit()
@@ -72,7 +78,8 @@ func test_a_corrupted_piece_has_its_own_row_and_goes_in_as_that_piece() -> void:
 	var slot := panel.get_support_slots()[0]
 	assert_eq(slot.get_rune_item_id(), "corrupted_rune_pierce_4")
 	assert_string_contains(slot.tooltip_text, piece_name)
-	assert_string_contains(slot.tooltip_text, _support_effect(&"pierce", 4))
+	assert_string_contains(slot.tooltip_text, effect)
+	assert_string_contains(slot.tooltip_text, "Entfesselt: " + unleashed.describe())
 	assert_eq(_open(panel, 0).get_current_text(), piece_name)
 	picker.close()
 	for row_text in _open(panel, RuneSocketing.SKILL_SLOT).get_list_texts():

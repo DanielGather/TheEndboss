@@ -119,6 +119,53 @@ func test_a_corrupted_piece_names_its_bonus_and_its_own_level() -> void:
 	)
 
 
+func test_an_unleashed_piece_names_no_price_and_explains_its_bonus_in_detail() -> void:
+	# Fehler 05.12. (Daniel): Eine entfesselte Rune nannte im Infokasten weiter ihren Preis. Ihre
+	# Stufenzeile sagt jetzt, dass er entfällt; die Zeilen für Alt erklären den Bonus und nennen den
+	# erlassenen Preis.
+	var item := _content.get_item("corrupted_rune_pierce_4") as CorruptedRuneItemDef
+	var unleashed := _content.runes.corruption.get_bonus(&"unleashed")
+
+	assert_eq(
+		RuneTexts.build_corrupted_item_lines(item, _ui, unleashed),
+		(
+			[
+				"Unterstützungs-Rune · passt zu: Projektil",
+				"Stufe 4: durchschlägt 4 weitere Gegner · Preis: entfällt (Entfesselt)",
+			]
+			as Array[String]
+		)
+	)
+	assert_eq(
+		RuneTexts.build_corrupted_detail_lines(item.support_rune, item.level, unleashed, _content),
+		(
+			[
+				"Entfesselt: " + unleashed.describe(),
+				"Erlassener Preis:" + _price_text(&"pierce", 4).trim_prefix(" · Preis:"),
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_other_bonuses_keep_the_price_and_explain_themselves_in_detail() -> void:
+	var item := _content.get_item("corrupted_rune_pierce_4") as CorruptedRuneItemDef
+	var first_strike := _content.runes.corruption.get_bonus(&"first_strike")
+
+	assert_eq(
+		RuneTexts.build_corrupted_item_lines(item, _ui, first_strike),
+		RuneTexts.build_corrupted_item_lines(item, _ui)
+	)
+	assert_eq(
+		RuneTexts.build_corrupted_detail_lines(item.support_rune, 4, first_strike, _content),
+		["Erstschlag: " + first_strike.describe()] as Array[String]
+	)
+	assert_eq(
+		RuneTexts.build_corrupted_detail_lines(item.support_rune, 4, null, _content),
+		[] as Array[String]
+	)
+
+
 func test_the_skill_rune_says_what_it_is() -> void:
 	var item := _content.get_item("skill_rune_fireball") as RuneItemDef
 
