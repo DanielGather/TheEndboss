@@ -8738,3 +8738,102 @@ nicht zur Spielerstärke). Budget-Grenzen unberührt.
 `ember_beam_start_spell.gd` 212 → 598 Zeilen, `dungeon_spellcaster.gd` 645 → 652, kein neues Spielstand-Feld. Der
 erste Lauf brach an gdlint ab (Testdatei der Frostlanze mit 21 öffentlichen Funktionen nach dem Nachtrag zur
 Eisgeburt); behoben im Commit „Etappe 9: Nachtrag – Test der Eisgeburt … zusammengelegt“.
+
+
+### Etappe 11: Glutgeister Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+Vorweg ein eigener kleiner Commit **Nachbesserung 10** (Glutstrahl, Logik und Config getrennt):
+- (a) Schweißbrenner mit Streulicht: Ein Gegner im Kegel nimmt je Takt nur noch einen Treffer (der Nebenstrahl der Rune
+  überspringt Gegner im Kegel; der Kegel-Nebentakt mit der Hitze des Ziels bleibt).
+- (b) Teilweise: Hitzeschild wirkt mit Leuchtfeuer, solange es kreist (Leuchtfeuer kennt keine Hitze); die Beschreibung
+  nennt das. Damit hat Rang 6 mit jeder Form eine wirksame Wahl. **Offen (Prüfpunkt für Daniel):** Kühler Kopf,
+  Funkenhitze und Funkenschritt bleiben mit Leuchtfeuer wirkungslos, Rang 8 hat mit Leuchtfeuer weiter nur die
+  Wärmequelle; der Vorschlag „Verankert verkürzt mit Leuchtfeuer die Runde“ ist nicht umgesetzt (eigene Mechanik, nicht
+  klein).
+
+**Fertig:**
+- Baum `ember_spirits_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000
+  Kills), Startwerte, Formen (rund/eckig) und Voraussetzungen aus PRD 7.3, Power-Faktoren 1, im `MasteryPoolConfig` nach
+  dem Glutstrahl; Glyphe `ember_spirits_glyph_layout.tres` in Geisterorange (gewählt) / Nebelviolett (wählbar) auf
+  dunklem Violett (Regel 14), ohne leere Plätze.
+- Ränge 1–3: Glutkrallen (`DamageBonusEffect`), Langlebig; Jagdfieber, Brandopfer, Schutzgeist; Weiterjagen, Trauerglut,
+  Geisterwacht. `EmberSpiritsTalents` am Tally und an `EffectiveAbilityStats` (auch in `with_damage_factor`).
+- Ränge 4–8: Formen Geisterschwarm, Koloss, Irrlichter; Übermacht, Stampfen, Zwielicht; Sammelgeister, Feuertaufe,
+  Glutfährte; Meisterkarte; Geistersprung, Letztes Geleit. Meisterkarten Funkenmeer, Titan, Lichterbrut in
+  `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form + `spirits_meisterkarte`), Geltung
+  `AbilityUpgradeOption.Scope.EMBER_SPIRITS` (14, am Ende).
+- `EmberSpiritPack` (geteilt mit dem Boss-Kampf, neue Teile ohne Talent aus): Geister auf Zeit für den Schwarm, „frisch“
+  für die Feuertaufe, `shorten` (Brandopfer), `bring_forward` (Jagdfieber), `ready_now` (Geistersprung).
+  `EmberSpiritOrbs` (neu): Glutkugeln der Irrlichter mit Zielsuche, Irrlichter der Lichterbrut.
+  `EmberSpiritsStartSpell` 218 → 663 Zeilen; ohne Talente verhält er sich wie vorher (alte Tests grün).
+- Kills kommen über `note_deaths` an (Spellcaster und gebundener Caster reichen `_on_enemies_died` weiter).
+  Geisterwacht im Schadensfaktor der Figur (`_get_guard_factor`), Letztes Geleit heilt über `take_heal_percent`.
+  Sammelgeister: `ExpOrbField.pull_near` für EP- und Gold-Kugeln; `dungeon_world.gd` gibt nur die Beute mit (eine
+  Zeile an Ort und Stelle geändert, 956 Zeilen bleiben).
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`), Texte in `EmberSpiritsTalentTexts` und
+  `EmberSpiritsFormTexts`; `upgrade_strength_texts.gd` 966 → 970 Zeilen.
+- Regeln-Fenster und Enzyklopädie: siebter Abschnitt „Glutgeister-Talente“ aus dem `TalentInfoBuilder`, Karten bei den
+  Upgrades, verdeckt ohne Rune wie die anderen Bäume. Die neuen Namen kommen in den übrigen Texten der Configs nicht
+  vor (per Suche). Nicht geprüft: ob ein verdeckbarer Name (z. B. der Dungeon-Modifikator „Schwarm“) in
+  „Geisterschwarm“ verdeckt würde; die Prüfung von „Schwarm“/„Quell“ (`kept_names`) bleibt wie im PRD bei Etappe 13.
+- Tests: `test_ember_spirits_talents` (9), `test_ember_spirits_forms` (14), `test_ember_spirits_tree` (10),
+  `test_ember_spirits_master_cards` (5), `test_dungeon_world_ember_spirits_forms` (3: echter Kill ruft einen Geist
+  des Schwarms, Koloss kreist allein, Kugeln treffen), `test_dungeon_spell_trees` (+2: gebundener Geist mit Langlebig
+  6 → 8 s; gebundener Geist als Koloss trifft im Umkreis), `test_dungeon_info_talents*` (sieben Abschnitte, Glutgeister verdeckt), `test_ability_upgrade_option`
+  (Geltung 14), Kartenlisten. **Reihenfolge ehrlich:** Die Domain-Tests der Etappe 11 entstanden nach der Logik (nicht
+  rot vorher gesehen); die Config-Tests nach den `.tres`. Rot vorher waren nur die Tests der Nachbesserung 10.
+
+**Bewusst anders als im PRD:**
+- Weiterjagen: einmal je Kill eines Stoßes (PRD: einmal je Geist und Takt); praktisch gleich, weil ein Geist je Takt
+  einmal stößt, nur der Koloss kann mit einem Stoß mehrere töten und dann mehrfach weiterjagen.
+- Glutfährte: Linie von der Figur zum Ziel (PRD: Geist → Ziel); die Bahn der Geister ist nur Anzeige.
+- Sammelgeister: Kugeln im Umkreis 80 um den **Ort jedes Stoßes**, 0,6 s lang (neuer Wert `hold_ms`), statt um die
+  kreisenden Geister (die kreisen eng um die Figur, das wäre fast der Magnet).
+- Irrlichter: Die Kugeln starten an der Figur, nicht aus der Bahn, und sind **unsichtbar** (nur Schadenszahlen; Optik
+  in Etappe 13). Die Lichterbrut-Irrlichter sind ebenfalls unsichtbar.
+- Gebundener Koloss: Schaden mal Zahl der ausgelösten Geister (bis 2), nicht „kleiner Koloss mit 1 Geist“.
+- Commits: die Logik der Ränge 1–8 in einem Commit, nicht in Teil 1 und Teil 2 getrennt (die Formen hängen am selben
+  Umbau des Start-Zaubers).
+
+**Von Claude Code entschieden:**
+- Kill-Reaktionen (Jagdfieber, Weiterjagen, Schwarm, Zwielicht) kommen ein Bild später: Ein Kill zählt, wenn diese
+  Geister den Gegner zuletzt getroffen haben und der Tod den Glutgeistern gehört (Brand-Kills eingeschlossen).
+- Geisterschwarm: Jeder Kill irgendeines Treffers aus dem Baum ruft einen Geist auf Zeit; er stößt mit dem Takt der
+  übrigen, lebt 6 s × Langlebig (Opferglut kürzt diese eigenen 6 s nicht), Brandopfer kostet auch ihn je Stoß Zeit; beim
+  Erlöschen gelten Explosionen, Trauerglut, Funkenmeer.
+- Koloss: Schaden = Zahl der Geister × Stoß (der Preis von Rudel steckt schon im Stoß); Umkreis mit dem AOE-Faktor; Erbe
+  wirkt weiter um das Ziel. Titan = Neubildung ohne Wartezeit.
+- Irrlichter: Kugeln suchen ihr Ziel, treffen den ersten Gegner auf dem Weg; Erbe (Durchbohren, Glutbersten) wirkt am
+  Aufschlag, Schnelle Geschosse erhöhen das Tempo; nach dem Doppelten der Startstrecke verlöschen sie (kein Spielwert).
+  Zwielicht-Kugeln fliegen im Umkreis der Geister weiter. Lichterbrut-Kugeln sind volle Treffer mit eigenem
+  Krit-Wurf, lösen aber nichts aus (kein Erbe, kein Zwielicht, keine weitere Brut).
+- Glutfährte: Nebentakte ohne Krit. Die Faktoren Brandopfer, Trauerglut, Feuertaufe (×2) und Übermacht
+  multiplizieren sich alle.
+- Sammelgeister gilt auch für gebundene Geister. Brandopfer kostet gebundene Geister keine Zeit (die verwaltet
+  `TriggeredSpirits`), Trauerglut zählt ihr Erlöschen nicht.
+- Funkenmeer Stufe 2 und Titan Stufe 2: beide Stufen zählen, der größere Wert gilt (wie bei den anderen Bäumen).
+- Geisterwacht zählt die Geister im Pack plus die ausgelösten des gebundenen Zaubers.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Glutgeister-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Glutgeistern als Hauptzauber, Talente → Glutgeister, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Geisterorange/Nebelviolett, keine leeren Kreise; Tooltips nennen die Werte.
+2. Langlebig: Geister bleiben länger; Brandopfer: größere Zahlen, Geister verschwinden früher; Trauerglut: danach
+   größere Zahlen; Schutzgeist: nahe Gegner werden weggestoßen; Geisterwacht: weniger Schaden an der Figur.
+3. Jagdfieber/Weiterjagen: nach einem Kill schneller bzw. eine zweite kleinere Zahl beim nächsten Gegner.
+4. Geisterschwarm: im Gedränge mehr Geister (sichtbar), die nach 6 s verschwinden; Übermacht: steigende Zahlen am Ziel.
+5. Koloss: nur ein Geist, große Zahl, Treffer im Umkreis; Stampfen schiebt weg; Titan: kein Verschwinden.
+6. Irrlichter: **Kugeln sind nicht zu sehen**, nur die Zahlen; Zwielicht, Lichterbrut ebenso.
+7. Sammelgeister: Kugeln am Ort der Stöße fliegen zur Figur. Feuertaufe: erster Stoß groß. Glutfährte: kleine Zahlen
+   zwischen Figur und Ziel.
+8. Geistersprung: nach dem Blink sofort Stöße; Letztes Geleit: unter 35 % Leben steigt der Balken beim Stoßen.
+9. Level-ups: die Meisterkarte der Form nur mit den Glutgeistern als Hauptzauber. Boss-Kampf unverändert.
+10. Glutstrahl mit Leuchtfeuer: Hitzeschild wirkt jetzt; Kühler Kopf, Funkenhitze, Funkenschritt weiter wirkungslos.
+
+**Zeilen:** `dungeon_world.gd` 956 und `boss_arena.gd` 959 unverändert, `dungeon_spellcaster.gd` 652 → 680,
+`dungeon_bound_caster.gd` 351 → 363, `ember_spirit_pack.gd` 122 → 206; kein neues Spielstand-Feld.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11737 Tests, 11731 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Danach nur noch NOTES korrigiert und der Test „gebundener
+Geist als Koloss“ ergänzt (einzeln grün, 14/14 in `test_dungeon_spell_trees`, gdformat/gdlint sauber).

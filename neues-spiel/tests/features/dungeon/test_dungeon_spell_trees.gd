@@ -377,3 +377,57 @@ func test_the_main_ember_beam_reaches_further_with_far_glow() -> void:
 		burning.append((_world._caster.spell as EmberBeamStartSpell).is_burning())
 
 	assert_eq(burning, [true, false] as Array[bool])
+
+
+## Die Glutgeister-Talente (Etappe 11) wirken am gebundenen Geist: Mit Langlebig lebt der
+## ausgelöste Geist ein Drittel länger (6 → 8 s).
+func test_a_bound_ember_spirit_lives_longer_with_long_lived() -> void:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"ember_spirits": AbilityMasteryProgress.create(&"ember_spirits", 200, [1] as Array[int])
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_EMBER_SPIRITS, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	var none: Array[TargetCandidate] = []
+	var counts: Array[int] = []
+	bound.fire(_world.get_player().position + Vector2(150, 0), "")
+	var elapsed_ms := 0.0
+	for check_ms: float in [_bound_config.spirit_lifetime_ms + 500.0, 8000.0 + 100.0]:
+		while elapsed_ms < check_ms:
+			bound.cast(FRAME_MS, none, character_stats)
+			bound.advance(FRAME_MS, none, Vector2(3000.0, 3000.0), false)
+			elapsed_ms += FRAME_MS
+		counts.append(bound.get_extra_spirit_count())
+
+	assert_eq(counts, [1, 0] as Array[int])
+
+
+## Der ausgelöste Geist nimmt die Form an (Etappe 11): Als Koloss trifft sein Stoß auch den Gegner
+## neben dem Ziel (Umkreis 50).
+func test_a_bound_ember_spirit_takes_the_form_of_the_colossus() -> void:
+	var tree := game_content.mastery.get_tree(&"ember_spirits")
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"ember_spirits":
+		AbilityMasteryProgress.create(
+			&"ember_spirits", tree.ranks[3].required_kills, [0, 0, 0, 1] as Array[int]
+		)
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_EMBER_SPIRITS, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	var aim := _world.get_player().position + Vector2(150, 0)
+	var targets: Array[TargetCandidate] = [
+		TargetCandidate.create("target", aim, 10.0),
+		TargetCandidate.create("beside", aim + Vector2(0, 40), 10.0),
+	]
+	var hit_ids: Array[String] = []
+	bound.fire(aim, "target")
+	for _frame in 10:
+		bound.cast(FRAME_MS, targets, character_stats)
+		for hit in bound.advance(FRAME_MS, targets, Vector2(3000.0, 3000.0), false):
+			hit_ids.append(hit.target_id)
+
+	assert_has(hit_ids, "target")
+	assert_has(hit_ids, "beside", "der Stoß des Koloss trifft im Umkreis")
