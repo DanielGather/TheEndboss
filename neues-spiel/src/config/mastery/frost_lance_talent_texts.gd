@@ -26,6 +26,9 @@ var shatter_chain_format: String = "Scherben zersplittern bis zu {count} weitere
 ## Nachsetzen. Platzhalter: {seconds}, {percent}.
 @export
 var follow_up_format: String = "Erstes Ziel stirbt binnen {seconds} s: Abklingzeit −{percent} %"
+## Die Texte der Ränge 4 bis 8 und der Meisterkarten (eigene Resource wegen der Grenze von 20
+## öffentlichen Funktionen je Klasse).
+@export var forms: FrostLanceFormTexts = FrostLanceFormTexts.new()
 
 
 func describe_chill(percent: float) -> String:
@@ -85,6 +88,8 @@ func validate() -> Array[String]:
 				property_name, str(get(property_name)), required_placeholders[property_name]
 			)
 		)
+	for form_problem in forms.validate():
+		problems.append("forms: %s" % form_problem)
 	return problems
 
 

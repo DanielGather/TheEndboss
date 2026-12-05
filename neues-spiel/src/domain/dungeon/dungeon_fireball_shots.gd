@@ -40,9 +40,14 @@ var source_id: StringName = AbilityHit.SOURCE_FIREBALL
 var frost_lance: FrostLanceConfig = null
 ## Nachsetzen der Frostlanze (nur am Hauptzauber); `null` = keines.
 var lance_follow_up: FrostLanceFollowUp = null
-## Die Talente der Frostlanze des letzten Wurfs und seine Nummer (`FrostLanceShots`).
+## Eiswände, Kristalle, Frostkaskaden und Eisgeburt der Frostlanze (`FrostLanceGround`).
+var lance_ground: FrostLanceGround = FrostLanceGround.new()
+## Notfrost: Steht die Figur unter der Schwelle des Talents? Setzt der Start-Zauber vor dem Wurf.
+var lance_low_hp: bool = false
+## Die Talente der Frostlanze des letzten Wurfs, seine Nummer und sein Stand (`FrostLanceShots`).
 var _lance_talents: FrostLanceTalents = FrostLanceTalents.new()
 var _lance_cast_count: int = 0
+var _lance_cast: FrostLanceMark.Cast = FrostLanceMark.Cast.new()
 var _wick_shot_count: int = 0
 ## Talent Ruhige Hand: wie lange die Figur schon steht (ms) und wo sie zuletzt war.
 var _still_ms: float = 0.0
@@ -92,6 +97,7 @@ func launch_shot(
 	stats = stats.with_damage_factor(_soul_harvest.get_damage_factor())
 	var is_forced_crit := blink_crits.take_shot()
 	var flights := FireballVolley.launch(stats, base_angle_rad, muzzle, rng, is_forced_crit)
+	_lance_cast = FrostLanceShots.start_cast(flights, self, stats, rng, _lance_cast_count)
 	for flight in flights:
 		flight.lifesteal_coefficient *= _lifesteal_factor
 		flight.specialization = specialization
@@ -249,7 +255,8 @@ func advance(
 	var step := DungeonFireballStep.new()
 	step.launched_flights = _release_due_twins(delta_ms)
 	_flights.append_array(step.launched_flights)
-	var hits: Array[AbilityHit] = []
+	var hits: Array[AbilityHit] = lance_ground.advance(delta_ms, enemies)
+	_new_shards.append_array(lance_ground.take_births())
 	var still_flying: Array[FireballFlight] = []
 	for flight in _flights:
 		if _advance_flight(flight, delta_ms, enemies, world, player_position, hits, step):
@@ -310,6 +317,7 @@ func _advance_flight(
 	if flight.is_returning:
 		flight.steer_toward(player_position)
 	FireballShatter.seek(flight, enemies, delta_ms)
+	FrostLanceShots.steer_fan(flight)
 	ProjectileCourse.seek_in_crowd(flight, enemies, delta_ms)
 	ProjectileCourse.pull_in_crowd(flight, enemies, delta_ms, _pulls)
 	RuneWordShots.steer(flight)
@@ -324,11 +332,11 @@ func _advance_flight(
 	if is_caught or flight.is_spent_shard():
 		return false
 	var strike := flight.strike_crowd(enemies, get_hit_radius(flight))
+	if strike != null and _ends_at_strike(flight, strike, enemies, hits, step):
+		return false
+	if (strike != null and strike.ends_flight) or FrostLanceShots.ends_at_range(flight):
+		return _turn_back_or_end(flight, flight.position, step)
 	if strike != null:
-		if _ends_at_strike(flight, strike, enemies, hits, step):
-			return false
-		if strike.ends_flight:
-			return _turn_back_or_end(flight, flight.position, step)
 		RuneWordShots.hunt_in_crowd(flight, enemies)
 	if flight.can_turn_back() and flight.has_reached_range():
 		flight.turn_back()
@@ -359,6 +367,7 @@ func _ends_at_strike(
 		return true
 	FrostLanceShots.note_strike(flight, strike.hits[0])
 	hits.append_array(strike.hits)
+	hits.append_array(FrostLanceShots.burst_core(flight, strike.hits[0], enemies))
 	_seed_puddle(flight, strike.hits[0].amount)
 	if flight.get_shatter_count() <= 0:
 		return false
@@ -439,11 +448,12 @@ func _take_pulls() -> Array[AbilityHit]:
 
 
 ## Das Ende der Bahn: Einschlag an `impact_position`; mit Bumerang kehrt er danach um und fliegt
-## weiter, sonst erlischt er. Gibt zurück, ob er weiterfliegt.
+## weiter, sonst erlischt er (Gletscher: dort steht eine Eiswand). Gibt zurück, ob er weiterfliegt.
 func _turn_back_or_end(
 	flight: FireballFlight, impact_position: Vector2, step: DungeonFireballStep
 ) -> bool:
 	step.add_impact(impact_position, flight.element)
+	lance_ground.add_wall(flight, impact_position)
 	if not flight.can_turn_back():
 		return false
 	flight.turn_back()
@@ -477,7 +487,7 @@ func _mark(flights: Array[FireballFlight]) -> void:
 		return
 	for flight in flights:
 		FrostLanceShots.mark(
-			flight, frost_lance, _lance_talents, lance_follow_up, _lance_cast_count
+			flight, frost_lance, _lance_talents, lance_follow_up, _lance_cast, lance_ground
 		)
 
 

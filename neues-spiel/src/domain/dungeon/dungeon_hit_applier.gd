@@ -71,7 +71,7 @@ func apply(
 		if hit.amount <= 0.0:
 			if enemy != null and not enemy.is_dying():
 				_push(enemy, hit.push)
-				_apply_cold_only(hit, enemy, character)
+				pending.append_array(_apply_cold_only(hit, enemy, character))
 			continue
 		var amount := hit.amount
 		var was_frozen := enemy != null and enemy.conditions.chill.is_frozen()
@@ -202,19 +202,23 @@ func _apply_talents(
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
 
 
-## Kälte ohne Schaden (Talente der Frostlanze, `AbilityHit.cold_only_amount`): so viel Kälte, wie
-## ein Treffer mit diesem Schaden nach Versengen und Element des Gegners (ohne Krit und Zuschläge)
-## auflegte, mit der Zustandsstärke der Figur und des Treffers.
+## Treffer ohne Schaden der Frostlanze: Die Eiswand hält fest (`AbilityHit.hold_ms`), ein
+## Eiskristall friert ein (`freezes_now`), Kälte ohne Schaden (`cold_only_amount`) legt so viel
+## Kälte auf, wie ein Treffer mit diesem Schaden nach Versengen und Element des Gegners (ohne Krit
+## und Zuschläge) auflegte, mit der Zustandsstärke der Figur und des Treffers. Gibt die Scherben des
+## Kernsplitters zurück.
 func _apply_cold_only(
 	hit: AbilityHit, enemy: DungeonEnemy, character: AbilityCharacterStats
-) -> void:
-	if hit.cold_only_amount <= 0.0:
-		return
+) -> Array[AbilityHit]:
+	enemy.marks.hold_remaining_ms = maxf(enemy.marks.hold_remaining_ms, hit.hold_ms)
+	if hit.cold_only_amount <= 0.0 and not hit.freezes_now:
+		return [] as Array[AbilityHit]
 	var status := StatusParams.for_hit(
 		_content.status_effects, hit, character.status_power + hit.status_power_bonus
 	)
 	if status == null:
-		return
+		return [] as Array[AbilityHit]
+	var was_frozen := enemy.conditions.chill.is_frozen()
 	var amount := (
 		hit.cold_only_amount
 		* enemy.get_damage_taken_factor()
@@ -222,10 +226,14 @@ func _apply_cold_only(
 	)
 	_rule_effects.boost_status(status)
 	var freezes_before := enemy.conditions.chill.freeze_count
-	enemy.conditions.apply(
-		status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null
-	)
+	if hit.freezes_now:
+		enemy.conditions.chill.freeze_now(status, enemy.elite != null)
+	else:
+		enemy.conditions.apply(
+			status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null
+		)
 	FrostLanceHitRules.on_status(hit, enemy, status, freezes_before, _horde)
+	return FrostLanceHitRules.shatter_in_core(hit, enemy, was_frozen, _horde)
 
 
 ## Zersplittern (Frostlanze): Das Einfrieren des getroffenen Gegners endet, die Scherben (aus dem

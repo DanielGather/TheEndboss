@@ -103,6 +103,10 @@ var cold_only_amount: float = 0.0
 ## Ist das eine Scherbe der Frostlanze: ihr Schaden vor den Faktoren der Gegner (Splitterkette:
 ## Weitere Eingefrorene zersplittern mit demselben); 0 = keine Scherbe.
 var shard_amount: float = 0.0
+## Frostkern und Frostkaskade: Kälte ohne Schaden aus dem Platzen (Kernsplitter, Frostkaskade).
+var is_core_cold: bool = false
+## Frostsaat: friert das Ziel sofort ein (ohne Schaden, wenn es nicht geschützt ist).
+var freezes_now: bool = false
 
 
 ## Der Aufprall dieses Treffers: Brandung des Pulsschlags oder Aufprall der Feuerball-Talente;

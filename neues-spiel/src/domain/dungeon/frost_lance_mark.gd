@@ -14,14 +14,36 @@ var shatter_radius_px: float = 0.0
 var shatter_share: float = 0.0
 ## Nachsetzen des Hauptzaubers; `null` = keines (gebundene Lanze, ohne Talent).
 var follow_up: FrostLanceFollowUp = null
-## Der Wurf, zu dem die Lanze gehört (Nachsetzen: einmal je Wurf).
-var cast_number: int = 0
 ## Das erste Ziel dieser Lanze; leer = noch keins.
 var first_target_id: String = ""
 ## Splitterkette: so viele Eingefrorene darf diese Lanze noch zersplittern.
 var chain_shatters_left: int = 0
+## Der Wurf mit seinen Grenzen (Kernsplitter, Frostkaskade); alle Lanzen eines Wurfs teilen ihn.
+var cast: Cast = Cast.new()
+## Eisspeer-Fächer: die Lanzen eines Geschosses (Polarwind); `null` = kein Fächer.
+var fan: Fan = null
+## Wände, Kristalle, Kaskaden und Eisgeburt der Geschosse; `null` = keiner (Treffer in Tests).
+var ground: FrostLanceGround = null
+## Eisgeburt: Ist das eine Lanze aus einem Toten (ohne Form, löst keine Eisgeburt aus)?
+var is_birth: bool = false
+## Polarwind: Lenkt diese Lanze schon zum nächsten Gegner?
+var is_steered: bool = false
 ## Reifbahn: Gegner, die diese Lanze schon gekühlt hat.
 var _path_chilled: Dictionary[String, bool] = {}
+
+
+## Ein Wurf der Frostlanze: seine Nummer und was er noch darf.
+class Cast:
+	var number: int = 0
+	var core_shatters_left: int = 0
+	var cascades_left: int = 0
+	## Notfrost: Friert jede Lanze des Wurfs ihr erstes Ziel sofort ein?
+	var freezes_first: bool = false
+
+
+## Die Lanzen eines Fächers: Ist ihr Ziel zersplittert (Polarwind), steht hier seine Nummer.
+class Fan:
+	var released_target_id: String = ""
 
 
 static func create(lance_talents: FrostLanceTalents, frost: bool) -> FrostLanceMark:
@@ -38,6 +60,11 @@ func take_path_chill(enemy_id: String) -> bool:
 		return false
 	_path_chilled[enemy_id] = true
 	return true
+
+
+## Die Form dieser Lanze; eine Lanze der Eisgeburt hat keine.
+func get_form() -> FrostLanceTalents.Form:
+	return FrostLanceTalents.Form.NONE if is_birth else talents.form
 
 
 ## Splitterkette: Darf die Lanze noch einen Eingefrorenen zersplittern? Zählt ihn dann ab.

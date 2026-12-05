@@ -13,6 +13,8 @@ var position: Vector2
 var radius: float
 ## Ist der Gegner gerade geschockt (Talent Leitfähig des Kettenblitzes)?
 var is_shocked: bool = false
+## Ist der Gegner gerade eingefroren (Talente der Frostlanze: Frostsaat, Eisgeburt)?
+var is_frozen: bool = false
 
 
 static func create(

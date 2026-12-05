@@ -20,6 +20,9 @@ var immunity_remaining_ms: float = 0.0
 var shatter_count: int = 0
 ## Wie oft er schon eingefroren wurde (Talente der Frostlanze erkennen daran ein neues Einfrieren).
 var freeze_count: int = 0
+## Ewiges Eis (Frostlanze): Schutz nach dem Auftauen dieser Einfrierung (ms); 0 = aus den Regeln.
+## Jedes Einfrieren setzt ihn zurück.
+var immunity_override_ms: float = 0.0
 ## Ist er seit dem letzten `take_thaw` aufgetaut oder zersplittert (Scherbenregen des Frostwebers)?
 var _has_thawed: bool = false
 ## Faktor auf das Verfallen der Kälte aus dem letzten Frost-Treffer (Frostweber; 1 = unverändert).
@@ -83,6 +86,7 @@ func _freeze(status: StatusParams, is_elite: bool) -> void:
 	)
 	_freeze_full_ms = freeze_remaining_ms
 	freeze_count += 1
+	immunity_override_ms = 0.0
 
 
 ## Zersplittern (Frostlanze, PRD Zauber, Auslöser, Runenwörter 4.1): Das Einfrieren endet sofort,
@@ -92,9 +96,14 @@ func shatter() -> void:
 		return
 	freeze_remaining_ms = 0.0
 	chill = 0.0
-	immunity_remaining_ms = _rules.freeze_immunity_ms
+	immunity_remaining_ms = _get_immunity_ms()
 	shatter_count += 1
 	_has_thawed = true
+
+
+## Der Schutz nach dem Auftauen (ms): aus den Regeln oder (Ewiges Eis) kürzer.
+func _get_immunity_ms() -> float:
+	return immunity_override_ms if immunity_override_ms > 0.0 else _rules.freeze_immunity_ms
 
 
 ## Ist er seit dem letzten Aufruf aufgetaut oder zersplittert? Danach wieder nein.
@@ -133,7 +142,7 @@ func advance(delta_ms: float) -> void:
 		remaining_ms = -freeze_remaining_ms
 		freeze_remaining_ms = 0.0
 		chill = 0.0
-		immunity_remaining_ms = _rules.freeze_immunity_ms
+		immunity_remaining_ms = _get_immunity_ms()
 		_has_thawed = true
 	immunity_remaining_ms = maxf(0.0, immunity_remaining_ms - remaining_ms)
 	if chill <= 0.0:

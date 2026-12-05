@@ -79,14 +79,14 @@ func get_targets() -> Array[TargetCandidate]:
 		var goblin := enemy as TreasureGoblinDungeonEnemy
 		if enemy.is_dying() or (goblin != null and not goblin.is_targetable()):
 			continue
-		targets.append(
-			TargetCandidate.create(
-				str(enemy.id),
-				enemy.position,
-				enemy.get_hitbox_radius(),
-				enemy.conditions.shock.is_shocked()
-			)
+		var candidate := TargetCandidate.create(
+			str(enemy.id),
+			enemy.position,
+			enemy.get_hitbox_radius(),
+			enemy.conditions.shock.is_shocked()
 		)
+		candidate.is_frozen = enemy.conditions.chill.is_frozen()
+		targets.append(candidate)
 	return targets
 
 

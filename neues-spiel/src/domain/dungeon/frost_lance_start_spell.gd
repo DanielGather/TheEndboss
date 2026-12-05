@@ -63,8 +63,16 @@ func plan_cast(
 	return super(delta_ms, origin, enemies, stats, while_no_target)
 
 
-## Die Werte des nächsten Wurfs: der Durchschlag der Lanze kommt zu dem der Runen dazu.
-func adapt(stats: EffectiveAbilityStats, _hp_fraction: float) -> EffectiveAbilityStats:
+## Die Werte des nächsten Wurfs: der Durchschlag der Lanze kommt zu dem der Runen dazu (Fächer und
+## Frostkern haben keinen), der Eisspeer-Fächer macht aus jedem Geschoss mehrere Lanzen
+## (`FrostLanceForms`), Notfrost merkt sich, ob die Figur unter seiner Schwelle steht
+## (`hp_fraction`; der gebundene Zauber gibt immer volles Leben).
+func adapt(stats: EffectiveAbilityStats, hp_fraction: float) -> EffectiveAbilityStats:
 	var adapted := stats.with_damage_factor(1.0)
+	var talents := stats.lance_talents
 	adapted.pierce_hit_limit += _config.pierce_count
+	if not talents.has_pierce():
+		adapted.pierce_hit_limit = 0
+	adapted.projectiles = FrostLanceForms.fan_plans(adapted.projectiles, talents)
+	_shots.lance_low_hp = hp_fraction * 100.0 < talents.last_frost_hp_percent
 	return adapted
