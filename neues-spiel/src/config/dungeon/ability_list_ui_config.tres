@@ -196,15 +196,15 @@ color = Color(0.6, 0.75, 0.95, 1)
 script = ExtResource("3_term")
 term = "Element"
 explanation = "Die Art eines Treffers: Feuer, Frost oder Blitz. Sie bestimmt, welchen Zustand er auflegt und ob eine Schwäche oder Resistenz greift."
-affected_abilities = "Kettenblitz: Blitz; Feuerball, Pulsschlag und alle anderen Fähigkeiten: Feuer; Aufprall-Treffer haben kein Element"
+affected_abilities = "Kettenblitz: Blitz; Frostlanze: Frost; Feuerball, Pulsschlag, Glutstrahl, Glutgeister, Runenmine und alle anderen Fähigkeiten: Feuer; Aufprall-Treffer haben kein Element"
 boosted_by = "Wechsel-Runen im Stab machen deinen Zauber zu Frost oder Blitz."
 color = Color(0.85, 0.87, 0.92, 1)
 
 [sub_resource type="Resource" id="Term_start_spell"]
 script = ExtResource("3_term")
 term = "Start-Zauber"
-explanation = "Der Zauber, mit dem jeder Lauf und jeder Boss-Kampf beginnt: Feuerball, Kettenblitz oder Pulsschlag. Ihn bestimmt die Fertigkeits-Rune im Stab des aktiven Rasters."
-affected_abilities = "Feuerball, Kettenblitz, Pulsschlag"
+explanation = "Der Zauber, mit dem jeder Lauf und jeder Boss-Kampf beginnt. Ihn bestimmt die Fertigkeits-Rune im Stab des aktiven Rasters."
+affected_abilities = "Jeder Zauber einer Fertigkeits-Rune; welche es gibt und woher sie kommen, steht auf der Seite „Stäbe und Runen“."
 boosted_by = "Unterstützungs-Runen im selben Stab, Angriffsschaden, Krit und Abklingzeit-Verringerung."
 color = Color(0.91, 0.63, 0.23, 1)
 
@@ -371,7 +371,7 @@ color = Color(0.91, 0.63, 0.23, 1)
 script = ExtResource("3_term")
 term = "Berufung"
 explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür gibt jede Boss-Stufe, die du zum ersten Mal schaffst (höchstens 6)."
-affected_abilities = "Je nach Berufung Feuer und Brand, Blitz, Krit und Tempo oder Leben und Barriere; im Dungeon und im Boss-Kampf"
+affected_abilities = "Je nach Berufung Feuer und Brand, Blitz, Krit und Tempo, Leben und Barriere, Frost und Kälte, Stab und Runen oder Begleiter; im Dungeon und im Boss-Kampf"
 boosted_by = "Boss-Stufen zum ersten Mal schaffen (Figur → Berufung). Ein Wechsel kostet Schwarzglut."
 color = Color(0.86, 0.42, 0.78, 1)
 
@@ -379,7 +379,7 @@ color = Color(0.86, 0.42, 0.78, 1)
 script = ExtResource("3_term")
 term = "Kernregel"
 explanation = "Der letzte Knoten eines Asts einer Berufung. Er ändert, wie du spielst. Jede Berufung hat zwei, vergeben lässt sich nur eine."
-affected_abilities = "Je nach Kernregel Brand, Blitz, Krit, Leben oder Barriere; im Dungeon und im Boss-Kampf"
+affected_abilities = "Je nach Kernregel Brand, Blitz, Krit, Leben, Barriere, Kälte, Runen oder Begleiter; im Dungeon und im Boss-Kampf"
 boosted_by = "Den Ast bis zum Ende vergeben; die andere Kernregel ist dann gesperrt."
 color = Color(0.86, 0.42, 0.78, 1)
 
@@ -399,6 +399,38 @@ affected_abilities = "Alle Fähigkeiten und die Figur, im Dungeon und im Boss-Ka
 boosted_by = "Mehr Punkte in einem Sektor vergeben; es gilt die höchste erreichte Schwelle."
 color = Color(0.98, 0.8, 0.35, 1)
 
+[sub_resource type="Resource" id="Term_channel"]
+script = ExtResource("3_term")
+term = "Kanal"
+explanation = "Ein Zauber mit dem Tag Kanal wirkt ohne Pause, solange er ein Ziel hat (im Boss-Kampf: solange du angreifst), und trifft im Takt statt mit einzelnen Würfen. Als Wurf zählt jede volle Sekunde. Solange er brennt, läufst du langsamer."
+affected_abilities = "Glutstrahl"
+boosted_by = "Abklingzeitverringerung verkürzt den Takt. Die Runen Bündelung (schnelleres Aufheizen, kürzere Reichweite) und Streulicht (Nebenstrahlen an Gegnern nahe dem Ziel)."
+color = Color(1, 0.88, 0.6, 1)
+
+[sub_resource type="Resource" id="Term_heat_up"]
+script = ExtResource("3_term")
+term = "Aufheizen"
+explanation = "Je länger der Strahl auf demselben Ziel liegt, desto mehr Schaden macht er, in Stufen bis zu einer Obergrenze. Ein neues Ziel oder Loslassen beginnt wieder bei null. Die Zahlen stehen beim Zauber auf der Seite „Stäbe und Runen“."
+affected_abilities = "Glutstrahl (nicht seine Nebenstrahlen)"
+boosted_by = "Die Rune Bündelung: Der Strahl heizt schneller auf."
+color = Color(1, 0.74, 0.42, 1)
+
+[sub_resource type="Resource" id="Term_companion"]
+script = ExtResource("3_term")
+term = "Begleiter"
+explanation = "Ein Zauber mit dem Tag Begleiter ruft Helfer, die von selbst angreifen; du selbst zauberst dann nicht. Begleiter können nicht getroffen werden: Sie erlöschen nach ihrer Lebensdauer und bilden sich neu. Als Treffer eines Begleiters zählt im Dungeon alles, was von ihnen kommt (auch ihre Explosionen), im Boss-Kampf jeder Treffer des Begleiter-Zaubers; Karten und Kunstwerke zählen nie dazu."
+affected_abilities = "Glutgeister"
+boosted_by = "Die Runen Rudel (mehr Geister) und Opferglut (Explosion beim Erlöschen), eine der Berufungen, im Passivbaum der Cluster Gefolge und der Schlüsselknoten Herdenführer."
+color = Color(1, 0.6, 0.3, 1)
+
+[sub_resource type="Resource" id="Term_trap"]
+script = ExtResource("3_term")
+term = "Falle"
+explanation = "Ein Zauber mit dem Tag Falle legt Ladungen, die kurz danach scharf werden und explodieren, sobald ein Gegner sie berührt; im Boss-Kampf zünden sie nach einer Weile auch von selbst. Liegen zu viele, zündet die älteste."
+affected_abilities = "Runenmine"
+boosted_by = "Die Rune Kettenzündung (eine Explosion zündet Minen in der Nähe mit, stärker), Flächen-Runen für die Explosion."
+color = Color(0.85, 0.3, 0.15, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -414,4 +446,4 @@ frost_lance = SubResource("Resource_frost_lance")
 ember_beam = SubResource("Resource_ember_beam")
 ember_spirits = SubResource("Resource_ember_spirits")
 rune_mine = SubResource("Resource_rune_mine")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold"), SubResource("Term_channel"), SubResource("Term_heat_up"), SubResource("Term_companion"), SubResource("Term_trap")])

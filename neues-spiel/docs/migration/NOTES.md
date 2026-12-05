@@ -7030,3 +7030,75 @@ Bedarf in `VocationUiConfig.emblem_size_px` wieder größer stellen).
 **Prüfpunkte im Spiel:** Runenmeister mit Gebändigter Glut, verderbte Rune mit Aderlass (oder Glaskern, Gefräßig …) in
 den Stab: Tooltip des Platzes zeigt den Hinweis; ohne die Kernregel nicht. Berufungs-Fenster bei 100 % und 130 %:
 Gefallen die kleineren Zeichen?
+
+### Etappe 8: Regeln-Fenster und Enzyklopädie für Block A (05.12.2026)
+
+**Fertig:**
+- **Zauber auf der Seite „Stäbe und Runen“:** Die vier Zauber standen schon mit Dungeon, Boss-Kampf, Tags und passenden
+  Runen da (`RuneInfoBuilder._build_skill` aus dem Katalog, seit Etappe 1–4). Neu geprüft: Jeder der sieben Zauber hat
+  mindestens acht passende Unterstützungs-Runen (Akzeptanz 2: Feuerball 17, Kettenblitz 11, Pulsschlag 14, Frostlanze
+  17, Glutstrahl 10, Glutgeister 10, Runenmine 15), Zahlen aus den Configs, Überschrift in der Akzentfarbe.
+- **„Woher Runen kommen“** baut die Händler-Zeilen jetzt aus `ShopConfig.offers` (`RuneInfoBuilder._add_shop_lines`,
+  `_describe_skill_source`) statt aus einer festen Zeile: alle Unterstützungs-Runen des Händlers in seiner Reihenfolge,
+  dazu „Nur beim Händler, nie aus Truhen oder von Bossen: Rudel, Opferglut, Kettenzündung.“ (= nicht in
+  `RuneDropConfig.weights`). Jede Fertigkeits-Rune mit Quelle bekommt „Danach liegt sie beim Händler für 300 Gold.“,
+  die Runenmine „von Anfang an beim Händler für 600 Gold“. Neue Texte `RuneUiConfig.info_shop_runes_format`,
+  `info_shop_only_format`, `skill_rune_shop_after_format`, `skill_rune_shop_only_format` (mit Platzhalter-Prüfung).
+- **„Was wirkt mit welchem Zauber“** gilt für alle sieben Zauber: Brennglas, Windglut, Geschoss-Kunstwerke und die
+  Relikte Zwillingsdocht/Spiegelscherbe mit Feuerball und Frostlanze; Scharfschütze/Aschenmeer mit Frostlanze und
+  Runenmine (Bonus bzw. Preis), mit Kettenblitz, Glutstrahl oder Glutgeister nichts; Flächen-Knoten mit der Runenmine;
+  Heilung von Warlock/Deathknight nur durch Feuerball und Frostlanze. Neu: Salve gibt Glutstrahl und Glutgeistern nur
+  ihren Schadensbonus; Zauberecho und Instabil wirken auf beide nicht; Gefolge, Herdenführer und die Knoten des
+  Seelenrufers stärken nur Begleiter, Herdenführer schwächt alles andere, Takte ändert er nicht.
+- **Begriffe** (`ability_list_ui_config.tres`, Seite „Begriffe“ mit „i“): Kanal, Aufheizen, Begleiter, Falle. Nachgezogen:
+  Element (Frostlanze Frost, die anderen neuen Zauber Feuer), Start-Zauber (ohne feste Liste, verweist auf „Stäbe und
+  Runen“), Berufung und Kernregel (Frost und Kälte, Stab und Runen, Begleiter).
+- **Passivbaum-Seite:** Begriff „Begleiter-Knoten“ (Gefolge, Herdenführer; `PassiveTreeConfig.info_terms`), der in
+  Etappe 7 angekündigte Eintrag. Cluster Gefolge und Herdenführer standen seit Etappe 7 von selbst in Themen und
+  Schlüsselknoten, die drei Berufungen seit Etappe 6 auf der Seite „Berufungen“.
+- **Enzyklopädie:** Die Kapitel „Stäbe und Runen“ und „Berufungen“ zeigen dieselben Abschnitte; Ungefundenes bleibt
+  „???“ (Abschnitt „Glutstrahl“ zu, die Runenmine ohne Quelle offen). Ein Test verdeckt die Seiten Runen, Begriffe,
+  Berufungen und Passivbaum mit den Namen eines neuen Spielstands und verlangt, dass kein „???“ an einem Buchstaben
+  klebt. Er fand einen Fehler aus Etappe 6: „Eispanzer des Frostwebers“ (Barriere-Quellen) wurde vor der Freischaltung
+  zu „des ???s“; jetzt „Eispanzer (Frostweber: …)“ (`CorruptionInfoConfig`).
+- Tests: `test_rune_info_block_a.gd` (7; 5 vorher rot: Quellen, Tabelle, Tabelle gegen `SpellFit`, Begleiter-Knoten,
+  verdeckte Namen), `test_ability_list_ui_config.gd` (+1, vorher rot), `test_rune_info_builder.gd` (Händler-Zeile).
+
+**Bewusst anders als im PRD:**
+- Die Tabelle „Was wirkt mit welchem Zauber“ bleibt eine Liste von Sätzen (wie seit PRD 2), keine Tabelle mit einer
+  Spalte je Zauber: Sieben Spalten passen bei 1280×720 nicht ins Regeln-Fenster. Jeder Satz nennt die Zauber, für die er
+  gilt; ein Test hält die Sätze zu Scharfschütze, Aschenmeer, Windglut und Brennglas mit `SpellFit` übereinander.
+- Die Begriffe Bindungsplatz, Auslöser, Sperrzeit, Runenwort, Runentafel und die Seiten „Zweitzauber und Auslöser“ /
+  „Runenwörter“ gehören zu Block B und C (Etappen 12 und 15), nicht hierher.
+- Keine neue Akzentfarbe: Kanal, Begleiter und Falle tragen die Farbe ihres Zaubers (wie Kette die des Kettenblitzes),
+  Aufheizen ein helles Orange `(1, 0.74, 0.42)`.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- **Salve mit Glutstrahl und Glutgeistern:** Sie werfen nicht, darum fehlt der Rhythmus (mehrere Würfe schnell, dann
+  längeres Laden); den Schadensbonus der Salve (+15 %) bekommen sie trotzdem, also ein Vorteil ohne Preis. So steht es
+  jetzt im Regeln-Fenster; die Logik ist unverändert. `SpellFit` meldet die Salve mit ihnen als „wirkt ganz“, das
+  Runen-Fenster zeigt also keinen Hinweis. Soll die Salve ihnen den Bonus lassen?
+- Boss-Quelle heißt jetzt „sicher beim ersten Sieg im Boss-Kampf „Der Seelenhirte““ statt „über Der Seelenhirte“ (die
+  Namen der neuen Bosse haben einen Artikel).
+- „Start-Zauber“ zählt keine Zauber mehr auf: fünf noch ungefundene Namen würden in der Enzyklopädie eine Reihe „???“.
+- „auf Stufe 1“ steht fest im Text der Händler-Zeile (alle Waren sind Stufe 1).
+- Berufungs-Karten bei 1280×720 und 130 % UI (zwei bis drei Zeilen bei Runenmeister und Seelenrufer nur mit Scrollen)
+  bleiben wie nach Nachbesserung 6: Kürzer ginge nur mit gekürzten Kernregel-Texten, ohne Bild nicht sauber prüfbar.
+
+**Erwartete Simulationswerte:** unverändert (nur Texte und Begriffe).
+
+**Prüfpunkte im Spiel:**
+1. Esc im Dungeon → Dungeon-Regeln → Seite „Stäbe und Runen“: Abschnitte Frostlanze, Glutstrahl, Glutgeister und
+   Runenmine; „Woher Runen kommen“ mit den zwei Händler-Zeilen und „Danach liegt sie beim Händler …“; „Was wirkt mit
+   welchem Zauber“ mit den neuen Sätzen (Salve, Zauberecho/Instabil, Begleiter). Stimmt alles mit dem Spielgefühl?
+2. Seite „Begriffe“: Kanal, Aufheizen, Begleiter, Falle; Maus auf das „i“ zeigt, was sie betreffen und womit man sie
+   verbessert. Seite „Passivbaum“: Begriff „Begleiter-Knoten“.
+3. Enzyklopädie, Kapitel „Stäbe und Runen“, mit einem Spielstand ohne Glutstrahl: Abschnitt „???“, die Runenmine ist
+   lesbar. Vor dem Sieg über den Deathknight: Barriere-Quellen zeigen „Eispanzer (???: …)“ ohne Wortreste.
+
+**Gesamtlauf `check.ps1`:** 1257 Skripte, 11 133 Tests, 11 127 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+`test_reference_builds.gd`: Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15). gdformat und gdlint sauber.
+
+**Hinweise:** Die Kommentare in `twin_fire_effect_def.gd`, `ember_core_effect_def.gd` und `mirror_image_effect_def.gd`
+sagen noch „wirkt nur mit dem Feuerball“; die Logik (`needs_projectile`) lässt sie richtig auch mit der Frostlanze
+wirken. Nicht angefasst (nur Kommentare).

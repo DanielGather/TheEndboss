@@ -233,3 +233,37 @@ func test_the_terms_of_the_new_spells_and_runes_are_there() -> void:
 	for term_name: String in ["Start-Zauber", "Kette", "Sprung", "Tausch-Rune"]:
 		assert_true(by_term.has(term_name), term_name)
 	assert_string_contains(by_term["Element"].affected_abilities, "Kettenblitz: Blitz")
+
+
+# PRD Zauber, Auslöser, Runenwörter 7, Etappe 8: die Begriffe der Tags Kanal, Begleiter und Falle
+# und das Aufheizen, je mit dem Zauber, den sie betreffen; die Tags tragen die Akzentfarbe ihres
+# Zaubers.
+# Element nennt die Frostlanze als Frost, der Start-Zauber zählt keine feste Liste mehr auf.
+func test_the_terms_of_block_a_are_there() -> void:
+	var config := _load_real_config()
+	var by_term: Dictionary[String, StatTermDef] = {}
+	for term in config.terms:
+		by_term[term.term] = term
+	var accent_by_name: Dictionary[String, Color] = {}
+	for skill_rune in SaveFixture.load_content().runes.skill_runes:
+		accent_by_name[skill_rune.display_name] = skill_rune.accent_color
+
+	var spell_by_term := {
+		"Kanal": "Glutstrahl",
+		"Aufheizen": "Glutstrahl",
+		"Begleiter": "Glutgeister",
+		"Falle": "Runenmine"
+	}
+	for term_name: String in spell_by_term:
+		assert_true(by_term.has(term_name), term_name)
+		if not by_term.has(term_name):
+			continue
+		assert_eq(by_term[term_name].validate(), [] as Array[String], term_name)
+		assert_string_contains(by_term[term_name].affected_abilities, spell_by_term[term_name])
+	for tag_term: String in ["Kanal", "Begleiter", "Falle"]:
+		if by_term.has(tag_term):
+			assert_eq(by_term[tag_term].color, accent_by_name[spell_by_term[tag_term]], tag_term)
+	assert_string_contains(by_term["Begleiter"].explanation, "Kunstwerke")
+	assert_string_contains(by_term["Begleiter"].boosted_by, "Herdenführer")
+	assert_string_contains(by_term["Element"].affected_abilities, "Frostlanze: Frost")
+	assert_string_contains(by_term["Start-Zauber"].affected_abilities, "Fertigkeits-Rune")
