@@ -8345,7 +8345,10 @@ nicht zur Spielerstärke).
   `MasteryUiConfig.form_preview`): über der Beschreibung eines Form-Talents wirkt der echte Zauber mit diesem Talent
   in einem `SubViewport` alle 1,8 s auf stille Übungsziele, mit seiner echten Optik, stumm (`StartSpellFx.is_muted`),
   Bildzeit je Bild auf 50 ms gedeckelt; mit „Animationen reduzieren“ ein stehendes Bild 120 ms nach dem Wurf. Die
-  Feuerwalze pendelt dabei langsam hin und her (sie braucht eine Laufrichtung). Andere Talente: keine Vorschau.
+  Feuerwalze pendelt dabei langsam hin und her (sie braucht eine Laufrichtung). Andere Talente: keine Vorschau. Die
+  Zeit der Optik gibt nur die Vorschau vor (`_fx.set_process(false)` erst nach dem Einhängen – vorher schaltet Godot
+  `_process` beim Eintreten wieder ein, die Optik lief dann doppelt so schnell und das stehende Bild verblasste;
+  in den Bildern gefunden, mit Test).
 - **Farben je Baum** (Regel 14): `MasteryGlyphLayout` hat eine Gruppe „Farben“ (gewählt, wählbar, Pfeil offen/aktiv),
   `MasteryUiConfig.with_tree_colors` setzt sie für die Glyphe ein. Feuerball unverändert (Standardwerte = bisherige
   Farben).
@@ -8386,13 +8389,15 @@ nicht zur Spielerstärke).
 
 **Simulationswerte:** keine geändert (nur Optik, Texte, Anzeige). Budget-Grenzen unberührt.
 
-**Bildzeit** (`benchmark_condition_render`, 150 Gegner, 600 Bilder, 1920×1080): Kettenblitz 6,71 → 7,26 ms,
-Pulsschlag 7,02 → 7,40 ms (vorher/nachher; der Unterschied liegt v. a. im Abgleich, im Rahmen der Messschwankung,
-weit unter 16,6 ms). Lawine und Brandung nicht eigens gemessen.
+**Bildzeit** (`benchmark_condition_render`, 150 Gegner, 600 Bilder, 1920×1080): Kettenblitz vorher 6,71 ms, nachher
+7,26 und 7,02 ms (zwei Läufe); Pulsschlag vorher 7,02 ms, nachher 7,40 und 7,36 ms. Der Zuwachs (bis +0,5 ms) liegt im
+Abgleich, weit unter 16,6 ms. Der Benchmark wirkt den Grundzauber, nicht die Formen; Lawine und Brandung nicht eigens
+gemessen.
 
-**Bilder** (selbst angesehen, Temp-Ordner): `%TEMP%/theendboss_screenshots/e7_chain_wanderfunke.png`,
-`e7_chain_donnerkeil.png`, `e7_chain_gewitterwand.png`, `e7_pulse_feuerwalze.png`, `e7_pulse_implosion.png`,
-`e7_pulse_zwillingspuls.png` (Talente-Screen mit Farben je Baum und Vorschau; Ausschnitte `crop_*.png`).
+**Bilder** (selbst angesehen, Temp-Ordner `%TEMP%/theendboss_screenshots/`): Talente-Screen mit Farben je Baum und
+laufender Vorschau `e7_final_donnerkeil.png`, `e7_final_wanderfunke.png` (zwei einzeln gelandete Sprünge),
+`e7_final_feuerwalze.png` (Halbkreis), `e7_final_implosion.png`, `e7_final_zwillingspuls.png`, stehendes Bild mit
+„Animationen reduzieren“ `e7_still_gewitterwand.png` (Bahn); Ausschnitte der Vorschau je `crop_*.png`.
 Regeln-Seite (verdeckt/offen) und Ergebnis-Bildschirm nur über Tests geprüft, nicht als Bild.
 
 **Prüfpunkte im Spiel:**
