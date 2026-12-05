@@ -582,7 +582,12 @@ static func _add_elite_bonus(
 		var pity_text := ""
 		var rule := game_content.dungeon.pity_rules.find_rule(entry.pity_key)
 		if rule != null:
-			pity_text = texts.elite_bonus_pity_format.format({"count": str(rule.guarantee_after)})
+			var pity_format := CountText.pick(
+				rule.guarantee_after,
+				texts.elite_bonus_pity_one_format,
+				texts.elite_bonus_pity_format
+			)
+			pity_text = pity_format.format({"count": str(rule.guarantee_after)})
 		var line := (
 			InfoLine
 			. create(

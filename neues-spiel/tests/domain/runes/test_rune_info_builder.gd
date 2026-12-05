@@ -71,7 +71,7 @@ func test_every_staff_has_a_section_with_slots_and_trait() -> void:
 		_texts(_find(sections, "Lehrlingsstab")),
 		(
 			[
-				"Runenplätze: 1 Fertigkeits-Rune, 1 Unterstützungs-Runen",
+				"Runenplätze: 1 Fertigkeits-Rune, 1 Unterstützungs-Rune",
 				"Angriffsschaden des Stabs: 1",
 				"Keine Eigenschaft.",
 			]

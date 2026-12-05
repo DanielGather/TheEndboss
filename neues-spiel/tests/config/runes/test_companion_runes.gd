@@ -91,7 +91,7 @@ func test_without_runes_the_spirits_live_their_full_time() -> void:
 
 func test_the_strength_texts_name_the_numbers() -> void:
 	var texts := UpgradeStrengthTexts.new()
-	assert_eq(_effect(&"pack", 3).describe_strength(texts), "+2 Glutgeist(er)")
+	assert_eq(_effect(&"pack", 3).describe_strength(texts), "+2 Glutgeister")
 	assert_eq(
 		_effect(&"burnout", 2).describe_strength(texts),
 		"Geister erlöschen nach 6 s und explodieren mit 200 % eines Treffers im Umkreis 90"

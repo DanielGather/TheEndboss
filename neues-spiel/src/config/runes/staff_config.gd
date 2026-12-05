@@ -22,6 +22,8 @@ extends Resource
 ## Zeile mit den Runenplätzen eines Stabs (Tooltip, Beute-Seite). Platzhalter: {count} = Plätze für
 ## Unterstützungs-Runen.
 @export var slots_format: String = "Runenplätze: 1 Fertigkeits-Rune, {count} Unterstützungs-Runen"
+## Dieselbe Zeile für genau einen Platz. Platzhalter: {count}.
+@export var slots_one_format := "Runenplätze: 1 Fertigkeits-Rune, {count} Unterstützungs-Rune"
 ## Dieselbe Zeile für einen Stab, der seine Plätze würfelt, solange keine Instanz gemeint ist
 ## (Beute-Seite, Regeln). Platzhalter: {min}, {max}.
 @export var slots_range_format: String = (
@@ -62,6 +64,9 @@ func validate() -> Array[String]:
 		problems.append("starter_skill_rune_id fehlt.")
 	problems.append_array(
 		ConfigChecks.find_template_problems("slots_format", slots_format, ["count"])
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems("slots_one_format", slots_one_format, ["count"])
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems(

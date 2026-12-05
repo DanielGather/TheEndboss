@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Behoben: Texte mit Zahlen passen jetzt zur Zahl, statt Notlösungen wie „Relikt(e)“ oder „Glutgeist(er)“ zu zeigen: „+1 Sprung“, „1 Kill“, „Trägt 1 Relikt, das verloren geht“, „1 Unterstützungs-Rune“, „2 Meisterwerke oder Kunstwerke“ (Karten, Runen, Talente, Einschmelzen, Prägen, Herstellen, Passivbaum, Regeln und Enzyklopädie).
 - Neu: Verderbte Runen erklären ihren Zusatzbonus: Mit gehaltener Alt-Taste zeigt der Infokasten im Lager, was der Bonus genau tut, bei Entfesselt auch den Preis, den er der Rune erlässt. Im Runen-Fenster stehen diese Zeilen immer im Infokasten des Platzes und der Auswahlliste.
 - Behoben: Im Runen-Fenster, in den Infokästen der Runen und in der Enzyklopädie hatten viele neuere Runen (z. B. Zielsuche, Sog, Blutmagie, Kettenzünder, Nachhall, Überladung) keine Beschreibung ihrer Wirkung, nur den Preis oder gar nichts. Jetzt nennt jede Rune auf jeder Stufe, was sie tut.
 - Behoben: Der Charakter-Screen zeigte den Treffer im Boss-Kampf für alle Zauber außer dem Feuerball zu klein, weil der eigene Schadensfaktor des Zaubers fehlte (Frostlanze ×2,2, Runenmine ×2,5, Pulsschlag ×1,3, Kettenblitz ×0,8, Glutgeister ×0,6, Glutstrahl ×0,22 je Tick). Im Kampf war der Schaden schon richtig.

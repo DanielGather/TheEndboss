@@ -107,11 +107,10 @@ static func _build_rules(
 	)
 	var rule := game_content.dungeon.pity_rules.find_rule(config.pity_key)
 	if rule != null:
-		section.add(
-			InfoLine.create(
-				texts.chest_gold_pity_format.format({"count": str(rule.guarantee_after)})
-			)
+		var pity_format := CountText.pick(
+			rule.guarantee_after, texts.chest_gold_pity_one_format, texts.chest_gold_pity_format
 		)
+		section.add(InfoLine.create(pity_format.format({"count": str(rule.guarantee_after)})))
 	return section
 
 

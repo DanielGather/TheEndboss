@@ -70,11 +70,15 @@ extends Resource
 @export var projectiles_format: String = "Projektile {count}"
 ## Durchschlag (Feuerball); Platzhalter `{hits}` (weitere Gegner).
 @export var pierce_format: String = "Durchschlag {hits} weitere Gegner"
+## Dasselbe für genau einen Gegner; Platzhalter `{hits}`.
+@export var pierce_one_format: String = "Durchschlag {hits} weiterer Gegner"
 ## Explosion beim Einschlag (Feuerball); Platzhalter `{radius}` und `{percent}` (Schaden relativ
 ## zum Treffer).
 @export var explosion_format: String = "Explosionsradius {radius}, {percent} % Schaden"
 ## Sprünge zu weiteren Gegnern (Kettenblitz); Platzhalter `{count}`.
 @export var jumps_format: String = "Springt zu {count} weiteren Gegnern"
+## Dasselbe für genau einen Gegner; Platzhalter `{count}`.
+@export var jumps_one_format: String = "Springt zu {count} weiteren Gegner"
 ## Meteore je Schwung (Meteorschauer); Platzhalter `{count}`.
 @export var strikes_format: String = "Meteore je Schauer {count}"
 ## Schaden der Welle je Einschlag (Glutbeben); Platzhalter `{damage}`.
@@ -160,9 +164,13 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 	if info.projectile_count > 0:
 		lines.append(projectiles_format.format({"count": str(info.projectile_count)}))
 	if info.pierce_hit_limit > 0:
-		lines.append(pierce_format.format({"hits": str(info.pierce_hit_limit)}))
+		var pierce_template := CountText.pick(
+			info.pierce_hit_limit, pierce_one_format, pierce_format
+		)
+		lines.append(pierce_template.format({"hits": str(info.pierce_hit_limit)}))
 	if info.jump_count > 0:
-		lines.append(jumps_format.format({"count": str(info.jump_count)}))
+		var jumps_template := CountText.pick(info.jump_count, jumps_one_format, jumps_format)
+		lines.append(jumps_template.format({"count": str(info.jump_count)}))
 	if info.radius_px > 0.0:
 		lines.append(format_radius(info))
 	if info.vulnerability_percent > 0.0:
@@ -232,7 +240,9 @@ func validate() -> Array[String]:
 		"range_format": PackedStringArray(["range"]),
 		"projectiles_format": PackedStringArray(["count"]),
 		"pierce_format": PackedStringArray(["hits"]),
+		"pierce_one_format": PackedStringArray(["hits"]),
 		"jumps_format": PackedStringArray(["count"]),
+		"jumps_one_format": PackedStringArray(["count"]),
 		"explosion_format": PackedStringArray(["radius", "percent"]),
 		"strikes_format": PackedStringArray(["count"]),
 		"ring_damage_format": PackedStringArray(["damage"]),

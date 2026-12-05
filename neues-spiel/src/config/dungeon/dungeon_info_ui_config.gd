@@ -237,6 +237,8 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var elite_bonus_tier_format: String = " ab Stufe {tier}"
 ## Der Pech-Ausgleich; Platzhalter `{count}` (so viele Elites ohne Treffer, dann sicher).
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
+## Derselbe Pech-Ausgleich nach genau einem Elite; Platzhalter `{count}`.
+@export var elite_bonus_pity_one_format: String = ", sicher nach {count} Elite ohne Fund"
 
 @export_group("Schatz-Goblin")
 ## Überschrift des Abschnitts auf der Seite „Beute“ (`TreasureGoblinInfoBuilder`).
@@ -312,6 +314,8 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 )
 ## Der Pech-Ausgleich für Gold; Platzhalter `{count}`.
 @export var chest_gold_pity_format: String = "Gold sicher nach {count} Truhen ohne Gold"
+## Derselbe Pech-Ausgleich nach genau einer Truhe; Platzhalter `{count}`.
+@export var chest_gold_pity_one_format: String = "Gold sicher nach {count} Truhe ohne Gold"
 ## Überschriften der Abschnitte mit dem Inhalt je Stufe.
 @export var chest_bronze_heading: String = "Bronze-Truhe"
 @export var chest_silver_heading: String = "Silber-Truhe"
@@ -635,6 +639,7 @@ func validate() -> Array[String]:
 		"elite_bonus_format": PackedStringArray(["item", "percent", "quantity", "tier", "pity"]),
 		"elite_bonus_tier_format": PackedStringArray(["tier"]),
 		"elite_bonus_pity_format": PackedStringArray(["count"]),
+		"elite_bonus_pity_one_format": PackedStringArray(["count"]),
 		"goblin_chance_format": PackedStringArray(["percent", "tier", "pity"]),
 		"goblin_tier_format": PackedStringArray(["tier"]),
 		"goblin_behavior_format": PackedStringArray(["seconds"]),
@@ -646,6 +651,7 @@ func validate() -> Array[String]:
 		"consumable_line_format": PackedStringArray(["name", "effect", "max"]),
 		"chest_tiers_format": PackedStringArray(["tier", "bronze", "silver", "gold"]),
 		"chest_gold_pity_format": PackedStringArray(["count"]),
+		"chest_gold_pity_one_format": PackedStringArray(["count"]),
 		"chest_pick_format": PackedStringArray(["count"]),
 		"chest_choice_format": PackedStringArray(["item", "quantity"]),
 		"chest_chance_format": PackedStringArray(["item", "quantity", "percent", "tier"]),

@@ -12,6 +12,8 @@ extends Resource
 @export_group("Feuerball")
 ## Zusätzliche Projektile; Platzhalter `{count}` (Anzahl) und `{angle}` (Versatz in Grad).
 @export var additional_projectiles_format: String = "+{count} Feuerbälle (±{angle}°)"
+## Dasselbe für genau einen.
+@export var additional_projectiles_one_format: String = "+{count} Feuerball (±{angle}°)"
 ## Kürzere Abklingzeit; Platzhalter `{percent}`.
 @export var cooldown_reduction_format: String = "−{percent} % Abklingzeit"
 ## Längere Abklingzeit (der Preis einer Rune); Platzhalter `{percent}`.
@@ -75,6 +77,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export var radius_boost_format: String = "+{percent} % AOE-Radius"
 ## Mehr Meteore; Platzhalter `{count}`.
 @export var meteor_extra_strikes_format: String = "+{count} Meteore je Schauer"
+## Dasselbe für genau einen.
+@export var meteor_extra_strikes_one_format: String = "+{count} Meteor je Schauer"
 ## Mehr Schaden der Meteore; Platzhalter `{percent}`.
 @export var meteor_damage_boost_format: String = "+{percent} % Schaden"
 ## Preis des Weltenbrechers; Platzhalter `{interval}` (mehr Abklingzeit in Prozent) und `{warning}`
@@ -113,6 +117,8 @@ var phoenix_ash_format: String = "Einmal wiederbeleben mit {percent} % Leben, da
 @export_group("Runen der Zauber")
 ## Verzweigung; Platzhalter `{count}` (weitere Sprünge).
 @export var extra_jumps_format: String = "+{count} Sprünge"
+## Dasselbe für genau einen.
+@export var extra_jumps_one_format: String = "+{count} Sprung"
 ## Gabelblitz; Platzhalter `{count}` (weitere Gegner am ersten Einschlag).
 @export var fork_strike_format: String = "Erster Einschlag trifft {count} Gegner daneben mit"
 ## Überspannung; Platzhalter `{growth}` (stärker je Sprung) und `{price}` (weniger beim ersten).
@@ -126,8 +132,13 @@ var ricochet_format: String = "Prallt {count}-mal vom Rand ab, je Abprall −{pe
 ## Streulicht; Platzhalter `{count}` (weitere Ziele) und `{percent}` (Anteil am Takt).
 @export
 var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {percent} % Schaden"
+## Dasselbe für genau eins.
+@export
+var split_beam_one_format: String = "Spaltet sich auf {count} weiteres Ziel mit {percent} % Schaden"
 ## Rudel; Platzhalter `{count}` (weitere Geister).
-@export var pack_format: String = "+{count} Glutgeist(er)"
+@export var pack_format: String = "+{count} Glutgeister"
+## Dasselbe für genau einen.
+@export var pack_one_format: String = "+{count} Glutgeist"
 ## Seelenrufer; Platzhalter `{speed}` (Prozent schnellerer Angriff), `{range}` (Prozent mehr
 ## Reichweite) und `{seconds}` (schnellere Neubildung).
 @export var companion_boost_format: String = (
@@ -271,9 +282,10 @@ static func format_number(value: float) -> String:
 
 
 func describe_additional_projectiles(count: int, angle_offset_deg: float) -> String:
-	return additional_projectiles_format.format(
-		{"count": str(count), "angle": format_number(angle_offset_deg)}
+	var template := CountText.pick(
+		count, additional_projectiles_one_format, additional_projectiles_format
 	)
+	return template.format({"count": str(count), "angle": format_number(angle_offset_deg)})
 
 
 func describe_cooldown_reduction(percent: float) -> String:
@@ -391,7 +403,10 @@ func describe_radius_boost(percent: float) -> String:
 
 
 func describe_meteor_extra_strikes(count: int) -> String:
-	return meteor_extra_strikes_format.format({"count": str(count)})
+	var template := CountText.pick(
+		count, meteor_extra_strikes_one_format, meteor_extra_strikes_format
+	)
+	return template.format({"count": str(count)})
 
 
 func describe_worldbreaker(interval_multiplier: float, warning_multiplier: float) -> String:
@@ -682,7 +697,8 @@ func describe_ember_seed(
 
 
 func describe_extra_jumps(count: int) -> String:
-	return extra_jumps_format.format({"count": str(count)})
+	var template := CountText.pick(count, extra_jumps_one_format, extra_jumps_format)
+	return template.format({"count": str(count)})
 
 
 func describe_fork_strike(count: int) -> String:
@@ -716,9 +732,8 @@ func describe_beam_focus(heat_speed_percent: float, range_price_percent: float) 
 
 
 func describe_split_beam(extra_targets: int, damage_percent: float) -> String:
-	return split_beam_format.format(
-		{"count": str(extra_targets), "percent": format_number(damage_percent)}
-	)
+	var template := CountText.pick(extra_targets, split_beam_one_format, split_beam_format)
+	return template.format({"count": str(extra_targets), "percent": format_number(damage_percent)})
 
 
 func describe_chain_fuse(radius_px: float, bonus_percent: float) -> String:
@@ -779,7 +794,8 @@ func describe_delayed_blast(delay_ms: float, damage_percent: float, radius_px: f
 
 
 func describe_pack(extra_spirits: int) -> String:
-	return pack_format.format({"count": str(extra_spirits)})
+	var template := CountText.pick(extra_spirits, pack_one_format, pack_format)
+	return template.format({"count": str(extra_spirits)})
 
 
 func describe_companion_boost(
@@ -863,6 +879,7 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var required_placeholders: Dictionary[String, PackedStringArray] = {
 		"additional_projectiles_format": PackedStringArray(["count", "angle"]),
+		"additional_projectiles_one_format": PackedStringArray(["count", "angle"]),
 		"cooldown_reduction_format": PackedStringArray(["percent"]),
 		"damage_bonus_format": PackedStringArray(["percent"]),
 		"flat_damage_bonus_format": PackedStringArray(["amount"]),
@@ -889,6 +906,7 @@ func validate() -> Array[String]:
 		"unlock_text": PackedStringArray(),
 		"radius_boost_format": PackedStringArray(["percent"]),
 		"meteor_extra_strikes_format": PackedStringArray(["count"]),
+		"meteor_extra_strikes_one_format": PackedStringArray(["count"]),
 		"meteor_damage_boost_format": PackedStringArray(["percent"]),
 		"worldbreaker_format": PackedStringArray(["interval", "warning"]),
 		"starfall_format": PackedStringArray(["damage", "interval"]),
@@ -926,13 +944,16 @@ func validate() -> Array[String]:
 		"element_conversion_format": PackedStringArray(["element"]),
 		"status_power_bonus_format": PackedStringArray(["percent"]),
 		"extra_jumps_format": PackedStringArray(["count"]),
+		"extra_jumps_one_format": PackedStringArray(["count"]),
 		"fork_strike_format": PackedStringArray(["count"]),
 		"jump_growth_format": PackedStringArray(["growth", "price"]),
 		"ricochet_format": PackedStringArray(["count", "percent"]),
 		"seeking_format": PackedStringArray(["degrees", "percent"]),
 		"beam_focus_format": PackedStringArray(["percent", "price"]),
 		"split_beam_format": PackedStringArray(["count", "percent"]),
+		"split_beam_one_format": PackedStringArray(["count", "percent"]),
 		"pack_format": PackedStringArray(["count"]),
+		"pack_one_format": PackedStringArray(["count"]),
 		"companion_boost_format": PackedStringArray(["speed", "range", "seconds"]),
 		"companion_return_format": PackedStringArray(["percent", "radius"]),
 		"chain_fuse_format": PackedStringArray(["radius", "percent"]),

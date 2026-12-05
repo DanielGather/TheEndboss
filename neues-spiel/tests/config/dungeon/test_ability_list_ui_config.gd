@@ -222,6 +222,20 @@ func test_the_start_spells_have_their_own_display_and_lines() -> void:
 	assert_has(config.build_detail_lines(info), config.jumps_format.format({"count": "3"}))
 
 
+# Wunsch von Daniel, 05.12.2026: Durchschlag und Sprünge passen zur Zahl.
+func test_one_pierce_and_one_jump_are_singular() -> void:
+	var config := _load_real_config()
+	var info := _fireball_info()
+	info.pierce_hit_limit = 1
+	info.jump_count = 1
+	var lines := config.build_detail_lines(info)
+	assert_has(lines, "Durchschlag 1 weiterer Gegner")
+	assert_has(lines, "Springt zu 1 weiteren Gegner")
+
+	info.jump_count = 3
+	assert_has(config.build_detail_lines(info), "Springt zu 3 weiteren Gegnern")
+
+
 # PRD Kettenblitz/Pulsschlag 8, Etappe 10: die neuen Begriffe als Zeile mit „i“, und das Element
 # nennt den Kettenblitz als Blitz (nicht mehr „alles ist Feuer“).
 func test_the_terms_of_the_new_spells_and_runes_are_there() -> void:

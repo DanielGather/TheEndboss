@@ -27,6 +27,16 @@ func _build(tier: int = 12, geared: bool = true) -> DungeonInfoData:
 	return DungeonInfoBuilder.build(_game_content, _dungeon, tier, full, weighted, _list_ui)
 
 
+## Jeder Pech-Ausgleich greift schon nach `count` Fehlversuchen (Kopien, die echte Config bleibt).
+func _set_pity_after(count: int) -> void:
+	var pity := PityRulesConfig.new()
+	for rule in _game_content.dungeon.pity_rules.rules:
+		var copy := rule.duplicate() as PityRuleDef
+		copy.guarantee_after = count
+		pity.rules.append(copy)
+	_game_content.dungeon.pity_rules = pity
+
+
 func _texts_of(data: DungeonInfoData, heading: String) -> Array[String]:
 	var texts: Array[String] = []
 	var section := data.find_section(heading)
