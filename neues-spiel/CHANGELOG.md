@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Behoben: Kleine Texte (Tooltips, Runenliste, Inventar) wirkten verwaschen, einzelne Buchstaben wie „E“ und „s“ unsauber: Inter wird jetzt mit vollem Hinting auf ganze Pixel gesetzt.
 - Behoben: Texte mit Zahlen passen jetzt zur Zahl, statt Notlösungen wie „Relikt(e)“ oder „Glutgeist(er)“ zu zeigen: „+1 Sprung“, „1 Kill“, „Trägt 1 Relikt, das verloren geht“, „1 Unterstützungs-Rune“, „2 Meisterwerke oder Kunstwerke“, „1 Berufungspunkt frei“, „1×1 · 1 Feld“, Bannring „Verbannungen +1“ (Karten, Runen, Talente, Einschmelzen, Prägen, Herstellen, Passivbaum, Berufung, Relikte, Regeln und Enzyklopädie).
 - Neu: Verderbte Runen erklären ihren Zusatzbonus: Mit gehaltener Alt-Taste zeigt der Infokasten im Lager, was der Bonus genau tut, bei Entfesselt auch den Preis, den er der Rune erlässt. Im Runen-Fenster stehen diese Zeilen immer im Infokasten des Platzes und der Auswahlliste, auch wenn die Rune als Leitrune steckt, im Stab nicht wirkt oder von einer anderen überdeckt wird.
 - Behoben: Im Runen-Fenster, in den Infokästen der Runen und in der Enzyklopädie hatten viele neuere Runen (z. B. Zielsuche, Sog, Blutmagie, Kettenzünder, Nachhall, Überladung) keine Beschreibung ihrer Wirkung, nur den Preis oder gar nichts. Jetzt nennt jede Rune auf jeder Stufe, was sie tut.
