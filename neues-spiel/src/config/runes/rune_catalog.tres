@@ -43,6 +43,7 @@
 [ext_resource type="Resource" path="res://src/config/runes/rune_ui_config.tres" id="rune_ui"]
 [ext_resource type="Resource" path="res://src/config/runes/rune_drop_config.tres" id="rune_drops"]
 [ext_resource type="Resource" path="res://src/config/runes/bound_spell_config.tres" id="bound_spell"]
+[ext_resource type="Resource" path="res://src/config/runes/words/rune_word_catalog.tres" id="rune_words"]
 [ext_resource type="Resource" path="res://src/config/runes/black_ember_config.tres" id="black_ember"]
 [ext_resource type="Resource" path="res://src/config/runes/corruption/rune_corruption_config.tres" id="corruption"]
 
@@ -1838,6 +1839,7 @@ black_ember = ExtResource("black_ember")
 corruption = ExtResource("corruption")
 bound_spell = ExtResource("bound_spell")
 trigger_look = ExtResource("trigger_look")
+words = ExtResource("rune_words")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits"), SubResource("skill_rune_mine")])
 support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast"), SubResource("rune_reverb"), SubResource("rune_death_spark"), SubResource("rune_overcharge")])
