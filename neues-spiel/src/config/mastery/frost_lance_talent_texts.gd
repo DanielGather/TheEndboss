@@ -23,6 +23,9 @@ var flash_freeze_format: String = "Einfrieren friert im Umkreis {radius} ab {per
 ## Splitterkette. Platzhalter: {count}.
 @export
 var shatter_chain_format: String = "Scherben zersplittern bis zu {count} weitere Eingefrorene"
+## Splitterkette mit genau einem. Platzhalter: {count}.
+@export
+var shatter_chain_one_format: String = "Scherben zersplittern bis zu {count} weiteren Eingefrorenen"
 ## Nachsetzen. Platzhalter: {seconds}, {percent}.
 @export
 var follow_up_format: String = "Erstes Ziel stirbt binnen {seconds} s: Abklingzeit −{percent} %"
@@ -61,7 +64,8 @@ func describe_flash_freeze(radius_px: float, percent: float) -> String:
 
 
 func describe_shatter_chain(count: int) -> String:
-	return shatter_chain_format.format({"count": count})
+	var template := CountText.pick(count, shatter_chain_one_format, shatter_chain_format)
+	return template.format({"count": count})
 
 
 func describe_follow_up(window_ms: float, percent: float) -> String:
@@ -80,6 +84,7 @@ func validate() -> Array[String]:
 		"ice_nail_format": PackedStringArray(["seconds", "elite_seconds", "lockout"]),
 		"flash_freeze_format": PackedStringArray(["radius", "percent"]),
 		"shatter_chain_format": PackedStringArray(["count"]),
+		"shatter_chain_one_format": PackedStringArray(["count"]),
 		"follow_up_format": PackedStringArray(["seconds", "percent"]),
 	}
 	for property_name in required_placeholders:

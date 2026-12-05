@@ -9,6 +9,8 @@ extends Resource
 @export var leaping_format: String = "Springt Gegner im Umkreis {radius} an ({speed} px/s)"
 ## Platzhalter: {nth}, {count}, {percent}.
 @export var glyph_ring_format: String = "Jedes {nth}. Legen: {count} kleine Minen mit {percent} %"
+## Glyphenkreis mit genau einer Mine. Platzhalter: {nth}, {count}, {percent}.
+@export var glyph_ring_one_format := "Jedes {nth}. Legen: {count} kleine Mine mit {percent} %"
 ## Platzhalter: {seconds}, {percent}.
 @export var time_bomb_format: String = "Zündet nach {seconds} s mit {percent} %"
 ## Platzhalter: {percent}, {radius}.
@@ -23,6 +25,8 @@ extends Resource
 @export var runner_format: String = "Über eigene Mine: {seconds} s lang +{percent} % Tempo"
 ## Platzhalter: {count}.
 @export var dense_field_format: String = "+{count} Minen gleichzeitig"
+## Dichtes Feld mit genau einer Mine. Platzhalter: {count}.
+@export var dense_field_one_format: String = "+{count} Mine gleichzeitig"
 ## Platzhalter: {life}, {percent}.
 @export var reserve_format: String = "Unter {life} % Leben: sofort scharf, +{percent} %"
 ## Platzhalter: {seconds}, {percent}.
@@ -44,7 +48,8 @@ func describe_leaping(radius_px: float, speed_px: float) -> String:
 
 
 func describe_glyph_ring(every_nth: int, count: int, percent: float) -> String:
-	return glyph_ring_format.format({"nth": every_nth, "count": count, "percent": _number(percent)})
+	var template := CountText.pick(count, glyph_ring_one_format, glyph_ring_format)
+	return template.format({"nth": every_nth, "count": count, "percent": _number(percent)})
 
 
 func describe_time_bomb(fuse_ms: float, percent: float) -> String:
@@ -78,7 +83,8 @@ func describe_runner(percent: float, duration_ms: float) -> String:
 
 
 func describe_dense_field(extra_mines: int) -> String:
-	return dense_field_format.format({"count": extra_mines})
+	var template := CountText.pick(extra_mines, dense_field_one_format, dense_field_format)
+	return template.format({"count": extra_mines})
 
 
 func describe_reserve(life_percent: float, percent: float) -> String:
@@ -113,6 +119,7 @@ func validate() -> Array[String]:
 	var required_placeholders: Dictionary[String, PackedStringArray] = {
 		"leaping_format": PackedStringArray(["radius", "speed"]),
 		"glyph_ring_format": PackedStringArray(["nth", "count", "percent"]),
+		"glyph_ring_one_format": PackedStringArray(["nth", "count", "percent"]),
 		"time_bomb_format": PackedStringArray(["seconds", "percent"]),
 		"double_leap_format": PackedStringArray(["percent", "radius"]),
 		"rune_circle_format": PackedStringArray(["nth"]),
@@ -120,6 +127,7 @@ func validate() -> Array[String]:
 		"remote_format": PackedStringArray(["seconds", "factor"]),
 		"runner_format": PackedStringArray(["seconds", "percent"]),
 		"dense_field_format": PackedStringArray(["count"]),
+		"dense_field_one_format": PackedStringArray(["count"]),
 		"reserve_format": PackedStringArray(["life", "percent"]),
 		"dug_in_format": PackedStringArray(["seconds", "percent"]),
 		"bombardment_format": PackedStringArray(["percent"]),

@@ -12,10 +12,14 @@ extends Resource
 @export var implosion_format: String = "Zieht {distance} px zur Mitte, Mittelschlag {percent} %"
 ## Zwillingspuls. Platzhalter: {count}, {seconds}, {percent}.
 @export var twin_pulse_format: String = "{count} Pulse im Abstand von {seconds} s, je {percent} %"
+## Zwillingspuls mit genau einem Puls. Platzhalter: {count}, {seconds}, {percent}.
+@export var twin_pulse_one_format := "{count} Puls im Abstand von {seconds} s, je {percent} %"
 ## Rollende Glut. Platzhalter: {seconds}, {percent}.
 @export var rolling_ember_format: String = "Brennender Boden {seconds} s, {percent} % je Sekunde"
 ## Schwerpunkt. Platzhalter: {points}.
 @export var center_crit_format: String = "Mittelschlag: +{points} Punkte Krit-Chance"
+## Schwerpunkt mit genau einem Punkt. Platzhalter: {points}.
+@export var center_crit_one_format: String = "Mittelschlag: +{points} Punkt Krit-Chance"
 ## Dreiklang. Platzhalter: {count}.
 @export var triad_format: String = "Jeder {count}. Wurf: ein Puls mehr"
 ## Nachdruck. Platzhalter: {percent}, {seconds}.
@@ -58,8 +62,9 @@ func describe_implosion(pull_px: float, center_percent: float) -> String:
 
 
 func describe_twin_pulse(count: int, delay_ms: float, damage_percent: float) -> String:
+	var template := CountText.pick(count, twin_pulse_one_format, twin_pulse_format)
 	return (
-		twin_pulse_format
+		template
 		. format(
 			{
 				"count": count,
@@ -77,7 +82,8 @@ func describe_rolling_ember(duration_ms: float, percent_per_s: float) -> String:
 
 
 func describe_center_crit(points: float) -> String:
-	return center_crit_format.format({"points": _number(points)})
+	var template := CountText.pick(points, center_crit_one_format, center_crit_format)
+	return template.format({"points": _number(points)})
 
 
 func describe_triad(every: int) -> String:
@@ -132,8 +138,10 @@ func validate() -> Array[String]:
 		"fire_roller_format": PackedStringArray(["percent"]),
 		"implosion_format": PackedStringArray(["distance", "percent"]),
 		"twin_pulse_format": PackedStringArray(["count", "seconds", "percent"]),
+		"twin_pulse_one_format": PackedStringArray(["count", "seconds", "percent"]),
 		"rolling_ember_format": PackedStringArray(["seconds", "percent"]),
 		"center_crit_format": PackedStringArray(["points"]),
+		"center_crit_one_format": PackedStringArray(["points"]),
 		"triad_format": PackedStringArray(["count"]),
 		"slow_format": PackedStringArray(["percent", "seconds"]),
 		"buildup_format": PackedStringArray(["percent", "max"]),

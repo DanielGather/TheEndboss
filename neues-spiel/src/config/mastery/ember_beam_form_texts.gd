@@ -7,16 +7,27 @@ extends Resource
 @export_group("Formen und Vertiefungen")
 ## Prisma. Platzhalter: {count}, {percent}, {max}.
 @export var prism_format: String = "{count} Nebenstrahlen je {percent} %, eigene Hitze (bis {max})"
+## Prisma mit genau einem Nebenstrahl. Platzhalter: {count}, {percent}, {max}.
+@export var prism_one_format := "{count} Nebenstrahl je {percent} %, eigene Hitze (bis {max})"
 ## Brechung. Platzhalter: {count}, {max}.
 @export var refraction_format: String = "{count} Nebenstrahlen (mit Streulicht bis {max})"
+## Brechung mit genau einem Nebenstrahl. Platzhalter: {count}, {max}.
+@export var refraction_one_format: String = "{count} Nebenstrahl (mit Streulicht bis {max})"
 ## Schweißbrenner. Platzhalter: {range}, {cone}, {factor}, {count}.
 @export var torch_format: String = "Kegel {cone}°, {range} % Weite, Hitze ×{factor}, {count} Ziele"
+## Schweißbrenner mit genau einem Ziel. Platzhalter: {range}, {cone}, {factor}, {count}.
+@export
+var torch_one_format: String = "Kegel {cone}°, {range} % Weite, Hitze ×{factor}, {count} Ziel"
 ## Vorgewärmt. Platzhalter: {percent}.
 @export var preheat_format: String = "Ziel aus dem Kegel behält {percent} % der Hitze"
 ## Leuchtfeuer. Platzhalter: {seconds}, {count}.
 @export var beacon_format: String = "Kreist: Runde in {seconds} s, {count} Takte je Gegner"
+## Leuchtfeuer mit genau einem Takt. Platzhalter: {seconds}, {count}.
+@export var beacon_one_format: String = "Kreist: Runde in {seconds} s, {count} Takt je Gegner"
 ## Gegenlicht. Platzhalter: {count}.
 @export var counter_light_format: String = "{count} Strahlen kreisen"
+## Gegenlicht mit genau einem Strahl. Platzhalter: {count}.
+@export var counter_light_one_format: String = "{count} Strahl kreist"
 
 @export_group("Ränge 6 und 8")
 ## Hitzeschild. Platzhalter: {percent}.
@@ -46,16 +57,19 @@ extends Resource
 
 
 func describe_prism(count: int, percent: float, max_beams: int) -> String:
-	return prism_format.format({"count": count, "percent": _number(percent), "max": max_beams})
+	var template := CountText.pick(count, prism_one_format, prism_format)
+	return template.format({"count": count, "percent": _number(percent), "max": max_beams})
 
 
 func describe_refraction(count: int, max_beams: int) -> String:
-	return refraction_format.format({"count": count, "max": max_beams})
+	var template := CountText.pick(count, refraction_one_format, refraction_format)
+	return template.format({"count": count, "max": max_beams})
 
 
 func describe_torch(range_percent: float, cone_deg: float, factor: float, count: int) -> String:
+	var template := CountText.pick(count, torch_one_format, torch_format)
 	return (
-		torch_format
+		template
 		. format(
 			{
 				"range": _number(range_percent),
@@ -72,11 +86,13 @@ func describe_preheat(percent: float) -> String:
 
 
 func describe_beacon(round_ms: float, count: int) -> String:
-	return beacon_format.format({"seconds": _number(round_ms / 1000.0), "count": count})
+	var template := CountText.pick(count, beacon_one_format, beacon_format)
+	return template.format({"seconds": _number(round_ms / 1000.0), "count": count})
 
 
 func describe_counter_light(count: int) -> String:
-	return counter_light_format.format({"count": count})
+	var template := CountText.pick(count, counter_light_one_format, counter_light_format)
+	return template.format({"count": count})
 
 
 func describe_shield(percent: float) -> String:
@@ -119,11 +135,16 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var required_placeholders: Dictionary[String, PackedStringArray] = {
 		"prism_format": PackedStringArray(["count", "percent", "max"]),
+		"prism_one_format": PackedStringArray(["count", "percent", "max"]),
 		"refraction_format": PackedStringArray(["count", "max"]),
+		"refraction_one_format": PackedStringArray(["count", "max"]),
 		"torch_format": PackedStringArray(["range", "cone", "factor", "count"]),
+		"torch_one_format": PackedStringArray(["range", "cone", "factor", "count"]),
 		"preheat_format": PackedStringArray(["percent"]),
 		"beacon_format": PackedStringArray(["seconds", "count"]),
+		"beacon_one_format": PackedStringArray(["seconds", "count"]),
 		"counter_light_format": PackedStringArray(["count"]),
+		"counter_light_one_format": PackedStringArray(["count"]),
 		"shield_format": PackedStringArray(["percent"]),
 		"cool_head_format": PackedStringArray(["percent"]),
 		"spark_heat_format": PackedStringArray(["count"]),

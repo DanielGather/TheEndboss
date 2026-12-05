@@ -17,6 +17,8 @@ var overheat_format: String = "Volle Hitze steigt weiter: +{percent} %, eine Stu
 @export var anchored_format: String = "Nach {seconds} s Stand: Takt {percent} % schneller"
 ## Glutausbruch. Platzhalter: {radius}, {count}.
 @export var outburst_format: String = "Volle Hitze bricht aus: Umkreis {radius}, {count} Takte"
+## Glutausbruch mit genau einem Takt. Platzhalter: {radius}, {count}.
+@export var outburst_one_format: String = "Volle Hitze bricht aus: Umkreis {radius}, {count} Takt"
 ## Streifglut. Platzhalter: {width}, {percent}, {count}.
 @export var grazing_format: String = "Linie {width} px: {percent} % je Takt, bis {count} Gegner"
 ## Festbrennen. Platzhalter: {percent}.
@@ -48,7 +50,8 @@ func describe_anchored(standing_ms: float, percent: float) -> String:
 
 
 func describe_outburst(radius_px: float, tick_count: int) -> String:
-	return outburst_format.format({"radius": _number(radius_px), "count": tick_count})
+	var template := CountText.pick(tick_count, outburst_one_format, outburst_format)
+	return template.format({"radius": _number(radius_px), "count": tick_count})
 
 
 func describe_grazing(width_px: float, percent: float, max_targets: int) -> String:
@@ -70,6 +73,7 @@ func validate() -> Array[String]:
 		"heat_carry_format": PackedStringArray(["percent"]),
 		"anchored_format": PackedStringArray(["seconds", "percent"]),
 		"outburst_format": PackedStringArray(["radius", "count"]),
+		"outburst_one_format": PackedStringArray(["radius", "count"]),
 		"grazing_format": PackedStringArray(["width", "percent", "count"]),
 		"burn_in_format": PackedStringArray(["percent"]),
 	}

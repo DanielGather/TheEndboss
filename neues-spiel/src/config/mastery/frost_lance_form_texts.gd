@@ -8,6 +8,8 @@ extends Resource
 @export_group("Ränge 4 bis 8")
 ## Eisspeer-Fächer. Platzhalter: {count}, {percent}, {seconds}.
 @export var fan_format: String = "{count} Lanzen im Abstand von {seconds} s, je {percent} %"
+## Eisspeer-Fächer mit genau einer Lanze. Platzhalter: {count}, {percent}, {seconds}.
+@export var fan_one_format: String = "{count} Lanze im Abstand von {seconds} s, je {percent} %"
 ## Gletscher. Platzhalter: {seconds}, {length}, {percent}, {count}.
 @export
 var glacier_format: String = "Eiswand {length} px, {seconds} s, Takt {percent} %, bis {count}"
@@ -15,6 +17,8 @@ var glacier_format: String = "Eiswand {length} px, {seconds} s, Takt {percent} %
 @export var frost_core_format: String = "Kälte ohne Schaden im Umkreis {radius}"
 ## Sternfächer. Platzhalter: {count}, {max}.
 @export var star_fan_format: String = "{count} Lanzen je Fächer, bis {max} je Wurf"
+## Sternfächer mit genau einer Lanze. Platzhalter: {count}, {max}.
+@export var star_fan_one_format: String = "{count} Lanze je Fächer, bis {max} je Wurf"
 ## Bruchkante. Ohne Platzhalter.
 @export var breaking_edge_format: String = "Schmelzende Wand zersplittert Festgehaltene"
 ## Kernsplitter. Platzhalter: {count}.
@@ -44,7 +48,8 @@ var glacier_format: String = "Eiswand {length} px, {seconds} s, Takt {percent} %
 
 
 func describe_fan(count: int, percent: float, delay_ms: float) -> String:
-	return fan_format.format(
+	var template := CountText.pick(count, fan_one_format, fan_format)
+	return template.format(
 		{"count": count, "percent": _number(percent), "seconds": _number(delay_ms / 1000.0)}
 	)
 
@@ -68,7 +73,8 @@ func describe_frost_core(radius_px: float) -> String:
 
 
 func describe_star_fan(count: int, max_lances: int) -> String:
-	return star_fan_format.format({"count": count, "max": max_lances})
+	var template := CountText.pick(count, star_fan_one_format, star_fan_format)
+	return template.format({"count": count, "max": max_lances})
 
 
 func describe_breaking_edge() -> String:
@@ -124,9 +130,11 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var required_placeholders: Dictionary[String, PackedStringArray] = {
 		"fan_format": PackedStringArray(["count", "percent", "seconds"]),
+		"fan_one_format": PackedStringArray(["count", "percent", "seconds"]),
 		"glacier_format": PackedStringArray(["seconds", "length", "percent", "count"]),
 		"frost_core_format": PackedStringArray(["radius"]),
 		"star_fan_format": PackedStringArray(["count", "max"]),
+		"star_fan_one_format": PackedStringArray(["count", "max"]),
 		"breaking_edge_format": PackedStringArray([]),
 		"core_splinter_format": PackedStringArray(["count"]),
 		"eternal_ice_format": PackedStringArray(["seconds"]),

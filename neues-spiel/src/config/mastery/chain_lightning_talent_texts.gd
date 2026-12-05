@@ -34,6 +34,8 @@ var wandering_spark_format: String = "Alle {seconds} s ein Sprung, je −{loss} 
 @export var endurance_format: String = "Der Wanderfunke endet erst unter {percent} %"
 ## Hammerschlag. Platzhalter: {points}.
 @export var hammer_blow_format: String = "Jeder weitere Einschlag: +{points} Punkte Krit-Chance"
+## Hammerschlag mit genau einem Punkt. Platzhalter: {points}.
+@export var hammer_blow_one_format: String = "Jeder weitere Einschlag: +{points} Punkt Krit-Chance"
 ## Breite Front. Platzhalter: {width}, {duration}.
 @export var broad_front_format: String = "Linie {width}× so breit, Schock {duration}× so lang"
 ## Kettenreaktion. Platzhalter: {count}.
@@ -46,7 +48,9 @@ var overload_format: String = "+{percent} % Schaden, wenn ein Wurf höchstens {c
 ## Sturmlauf (ohne Zahl).
 @export var storm_run_text: String = "Nach einem Blink ist der nächste Wurf sofort bereit"
 ## Auge des Sturms. Platzhalter: {count}.
-@export var eye_of_storm_format: String = "Im Stand: +{count} Sprung"
+@export var eye_of_storm_format: String = "Im Stand: +{count} Sprünge"
+## Auge des Sturms mit genau einem Sprung. Platzhalter: {count}.
+@export var eye_of_storm_one_format: String = "Im Stand: +{count} Sprung"
 
 @export_group("Meisterkarten")
 ## Endlosfunke. Platzhalter: {loss}.
@@ -121,7 +125,8 @@ func describe_endurance(percent: float) -> String:
 
 
 func describe_hammer_blow(points: float) -> String:
-	return hammer_blow_format.format({"points": _number(points)})
+	var template := CountText.pick(points, hammer_blow_one_format, hammer_blow_format)
+	return template.format({"points": _number(points)})
 
 
 func describe_broad_front(width_factor: float, duration_factor: float) -> String:
@@ -143,7 +148,8 @@ func describe_residual_charge(percent: float) -> String:
 
 
 func describe_eye_of_storm(count: int) -> String:
-	return eye_of_storm_format.format({"count": count})
+	var template := CountText.pick(count, eye_of_storm_one_format, eye_of_storm_format)
+	return template.format({"count": count})
 
 
 func describe_endless_spark(loss_percent: float) -> String:
@@ -177,11 +183,13 @@ func validate() -> Array[String]:
 		"thunder_wall_format": PackedStringArray(["percent"]),
 		"endurance_format": PackedStringArray(["percent"]),
 		"hammer_blow_format": PackedStringArray(["points"]),
+		"hammer_blow_one_format": PackedStringArray(["points"]),
 		"broad_front_format": PackedStringArray(["width", "duration"]),
 		"chain_reaction_format": PackedStringArray(["count"]),
 		"overload_format": PackedStringArray(["percent", "count"]),
 		"residual_charge_format": PackedStringArray(["percent"]),
 		"eye_of_storm_format": PackedStringArray(["count"]),
+		"eye_of_storm_one_format": PackedStringArray(["count"]),
 		"endless_spark_format": PackedStringArray(["loss"]),
 		"world_thunder_format": PackedStringArray(["radius"]),
 		"world_thunder_bonus_format": PackedStringArray(["radius", "bonus"]),
