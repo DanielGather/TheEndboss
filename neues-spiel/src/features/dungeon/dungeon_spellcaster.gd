@@ -132,6 +132,7 @@ func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
 	if spell is RuneMineStartSpell:
 		_mines_view = RuneMineView.create(_content.abilities.rune_mine)
 		_view.add_child(_mines_view)
+		_mines_view.put_ground_at(_mines_view.get_look().dungeon_ground_z_index)
 	if _behaviors.actives != null:
 		_behaviors.actives.start_spell_source = spell.get_source_id()
 	_give_specialization()

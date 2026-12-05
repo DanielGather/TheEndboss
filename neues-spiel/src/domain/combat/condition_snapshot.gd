@@ -21,6 +21,8 @@ enum Change {
 	SHOCK_CRIT,
 	## Ein Lauffeuer ist auf ihn übergesprungen.
 	BURN_CAUGHT,
+	## Eine Frostlanze hat sein Eis zersplittert (PRD Zauber, Auslöser, Runenwörter, Etappe 5).
+	SHATTERED,
 }
 
 var is_burning: bool = false
@@ -31,12 +33,15 @@ var is_frozen: bool = false
 var is_shocked: bool = false
 var shock_crits: int = 0
 var burn_catches: int = 0
+## Wie oft er zersplittert ist (`EnemyChill.shatter_count`).
+var shatters: int = 0
 ## Wo der zuletzt übergesprungene Brand herkam.
 var burn_caught_from: Vector2 = Vector2.ZERO
 
 
 ## Ein Schlüssel der Zustände eines Gegners, der sich mit jeder möglichen Änderung ändert (Brand,
-## Kälte, eingefroren, Schock, gezählte Krits und Lauffeuer). Billig je Bild: Nur wenn er sich
+## Kälte, eingefroren, Schock, gezählte Krits, Lauffeuer und Zersplittern). Billig je Bild: Nur wenn
+## er sich
 ## ändert, braucht die Ansicht einen neuen Schnappschuss (Leistung, 150 Gegner je Bild). 0 = nichts.
 static func key_of_enemy(conditions: EnemyConditions) -> int:
 	var key := 1 if conditions.burn.is_burning() else 0
@@ -46,7 +51,12 @@ static func key_of_enemy(conditions: EnemyConditions) -> int:
 		key |= 4
 	if conditions.shock.is_shocked():
 		key |= 8
-	return key | (conditions.shock.crits_taken << 4) | (conditions.burn.catch_count << 32)
+	return (
+		key
+		| (conditions.shock.crits_taken << 4)
+		| (conditions.burn.catch_count << 32)
+		| (conditions.chill.shatter_count << 52)
+	)
 
 
 ## Die Zustände eines Gegners im Dungeon.
@@ -59,6 +69,7 @@ static func of_enemy(conditions: EnemyConditions) -> ConditionSnapshot:
 	snapshot.shock_crits = conditions.shock.crits_taken
 	snapshot.burn_catches = conditions.burn.catch_count
 	snapshot.burn_caught_from = conditions.burn.caught_from
+	snapshot.shatters = conditions.chill.shatter_count
 	return snapshot
 
 
@@ -93,4 +104,6 @@ func get_changes_since(before: ConditionSnapshot) -> Array[Change]:
 		changes.append(Change.SHOCK_CRIT)
 	if burn_catches > previous.burn_catches:
 		changes.append(Change.BURN_CAUGHT)
+	if shatters > previous.shatters:
+		changes.append(Change.SHATTERED)
 	return changes

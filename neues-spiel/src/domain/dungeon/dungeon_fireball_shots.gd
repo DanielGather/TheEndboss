@@ -279,6 +279,11 @@ func get_puddles() -> Array[EmberPuddle]:
 	return _puddles.get_puddles()
 
 
+## Die steckenden Geschosse der Rune Zeitzünder (für die Anzeige).
+func get_charges() -> Array[DelayedBlastCharges.Charge]:
+	return _charges.get_charges()
+
+
 ## Der Trefferkreis dieses Feuerballs (Sonnenfeuer vergrößert ihn).
 func get_hit_radius(flight: FireballFlight) -> float:
 	return config.hit_radius * flight.hit_radius_scale * flight.get_size_growth()
@@ -456,6 +461,7 @@ func _mark(flights: Array[FireballFlight]) -> void:
 		return
 	for flight in flights:
 		flight.chill_factor = frost_lance.chill_factor
+		flight.is_lance = true
 		if not flight.is_twin:
 			flight.shatter_share = frost_lance.shatter_damage_percent / 100.0
 			flight.shatter_radius_px = frost_lance.shatter_radius_px

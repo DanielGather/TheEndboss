@@ -88,12 +88,16 @@ static func create(
 		caster.add_child(caster._fx)
 	if caster._spell is EmberBeamArenaSpell:
 		caster._beam_view = EmberBeamView.create(content.dungeon.abilities.ember_beam)
+		caster._beam_view.put_above_targets()
 		caster.add_child(caster._beam_view)
 	if caster._spell is EmberSpiritsArenaSpell:
 		caster._spirits_view = EmberSpiritsView.create(content.dungeon.abilities.ember_spirits)
+		caster._spirits_view.put_above_targets()
 		caster.add_child(caster._spirits_view)
 	if caster._spell is RuneMineArenaSpell:
-		caster._mines_view = RuneMineView.create(content.dungeon.abilities.rune_mine)
+		var mines := content.dungeon.abilities.rune_mine
+		caster._mines_view = RuneMineView.create(mines, mines.arena_fuse_ms)
+		caster._mines_view.put_above_targets()
 		caster.add_child(caster._mines_view)
 	if caster._spell is InstantArenaSpell:
 		caster._ground_view = EmberPuddlesView.new()

@@ -26,25 +26,16 @@ extends AbilityDef
 ## `arm_ms`). Beispiel: 4000.
 @export var arena_fuse_ms: float = 4000.0
 
-@export_group("Optik (vorläufig)")
-## Radius des gezeichneten Runenzeichens (größer als 0).
-@export var mine_radius_px: float = 14.0
-## Farbe einer Mine, die noch nicht scharf ist.
-@export var unarmed_color: Color = Color(0.85, 0.45, 0.25, 0.55)
-## Farbe einer scharfen Mine.
-@export var armed_color: Color = Color(1.0, 0.42, 0.2, 0.95)
-## Farbe der Explosion.
-@export var explosion_color: Color = Color(1.0, 0.5, 0.2, 0.75)
-## Wie lange eine Explosion zu sehen ist, in Millisekunden (größer als 0).
-@export var explosion_ms: float = 220.0
+@export_group("Optik")
+## Wie die Minen aussehen: Runenzeichen, Einrasten, Explosion, Bodenriss, Zündschnur
+## (`RuneMineLook`, nur Bild, Regel 8).
+@export var look: RuneMineLook = null
 
 
 ## Prüft sich selbst (Regel 8) samt der Grundwerte. Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems := super.validate()
-	for positive_name: String in [
-		"explosion_radius_px", "trigger_radius_px", "mine_radius_px", "explosion_ms"
-	]:
+	for positive_name: String in ["explosion_radius_px", "trigger_radius_px"]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
 		)
@@ -53,6 +44,9 @@ func validate() -> Array[String]:
 		problems.append("max_mines muss mindestens 1 sein.")
 	if arena_fuse_ms <= arm_ms:
 		problems.append("arena_fuse_ms muss größer als arm_ms sein.")
+	if look != null:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	if traits != null and traits.tags & AbilityTag.Tag.TRAP == 0:
 		problems.append("traits.tags braucht das Tag Falle.")
 	return problems

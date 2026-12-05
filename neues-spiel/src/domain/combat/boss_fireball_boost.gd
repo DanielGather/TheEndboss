@@ -62,6 +62,8 @@ var corruption_shape: CorruptionShape = CorruptionShape.new()
 var chill_factor: float = 1.0
 var shatter_share: float = 0.0
 var shatter_radius_px: float = 0.0
+## Sind es Geschosse der Frostlanze (nur für die Anzeige, `FireballFlight.is_lance`)?
+var is_lance: bool = false
 
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
@@ -121,6 +123,7 @@ func apply_to_stats(stats: SpellCombatStats, is_forced_crit: bool = false) -> Sp
 func apply_to_flight(flight: FireballFlight) -> void:
 	flight.velocity *= speed_factor
 	flight.pierce_hits_remaining = pierce_hits
+	flight.is_lance = is_lance
 	projectile_course.apply_to(flight)
 	if explosion_radius <= 0.0:
 		return

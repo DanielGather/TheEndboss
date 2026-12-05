@@ -12,7 +12,8 @@ extends Node2D
 ## Sprites ein `FireballEffectView` den Feuerball (Kern, Glühen, Funkenspur; Sonnenfeuer mit
 ## Strahlenkranz). In Frost oder Blitz (PRD Elemente und Zustände 6.5) kommt die Form des Elements
 ## dazu (`ElementProjectileDetail`: Kristallsplitter bzw. Entladungen). Mit Abpraller oder
-## Zielsuche zeigt es Funke und Schweif (`ProjectileCourseMarks`, Etappe 10).
+## Zielsuche zeigt es Funke und Schweif (`ProjectileCourseMarks`, Etappe 10). Eine Frostlanze zeigt
+## statt des Feuerballs ihren Eiskristall (`FrostLanceShape`, PRD Zauber, Auslöser, Runenwörter).
 
 ## Wie fein der Trefferkreis gezeichnet wird (Zahl der Streckenstücke; reine Zeichen-Auflösung).
 const ARC_POINT_COUNT: int = 32
@@ -31,6 +32,8 @@ var _course_marks: ProjectileCourseMarks = null
 ## Ohne Funkenspur und Element-Verzierung (viele Geschosse in der Luft, PRD
 ## Barriere/Schwarzglut/Verderben 6.3)?
 var _is_simple: bool = false
+## Der Eiskristall der Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.10); `null` beim Feuerball.
+var _lance: FrostLanceShape = null
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
@@ -67,6 +70,14 @@ func _ready() -> void:
 	if _course_marks != null:
 		add_child(_course_marks)
 		_course_marks.record(flight, global_position)
+	var lance_look := _get_lance_look()
+	if lance_look != null:
+		_sprite.visible = false
+		var forward := -deg_to_rad(_config.flight_rotation_offset_deg)
+		_lance = FrostLanceShape.create(lance_look, forward, flight.visual_scale, _is_simple)
+		add_child(_lance)
+		_lance.record(global_position, flight.traveled_px)
+		return
 	if _config.use_effect_look:
 		_sprite.visible = false
 		var is_sunfire := flight.talents != null and flight.talents.pierces_all
@@ -96,6 +107,22 @@ func sync_to_flight() -> void:
 	scale = Vector2.ONE * flight.get_size_growth()
 	if _course_marks != null:
 		_course_marks.record(flight, global_position)
+	if _lance != null:
+		_lance.record(global_position, flight.traveled_px)
+
+
+## Zeigt das Geschoss die Frostlanze (statt des Feuerballs)?
+func is_lance_shown() -> bool:
+	return _lance != null
+
+
+## Das Aussehen der Frostlanze, wenn dieses Geschoss eine ist (der zweite Feuerball des
+## Zwillingsfeuers bleibt ein Feuerball); sonst `null`.
+func _get_lance_look() -> FrostLanceLook:
+	if not flight.is_lance or flight.is_twin or GameState.game_content == null:
+		return null
+	var lance := GameState.game_content.dungeon.abilities.frost_lance
+	return lance.look if lance != null else null
 
 
 ## Funke und Schweif des Geschosses in seinen Farben: Einschlag und Schweif seines Aussehens (auch

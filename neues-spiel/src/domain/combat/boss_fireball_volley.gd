@@ -81,6 +81,11 @@ func get_flights() -> Array[FireballFlight]:
 	return _flights.duplicate()
 
 
+## Die steckenden Geschosse der Rune Zeitzünder (für die Anzeige).
+func get_charges() -> Array[DelayedBlastCharges.Charge]:
+	return _charges.get_charges()
+
+
 ## Ein Feuerball an `origin` in Richtung `direction_rad` mit eigenem Wurf aus `rng`, dazu die
 ## zusätzlichen Feuerbälle der Schlüsselknoten im Fächer; ein Zwillings-Schuss wartet auf seinen
 ## Start, ein Glutkern ist größer und explodiert. Gibt die Feuerbälle zurück, die jetzt fliegen.

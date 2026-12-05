@@ -34,6 +34,9 @@ var _is_debug_visible: bool = false
 var _slime_view: SlimeView = SlimeView.new()
 var _condition_material: ShaderMaterial = null
 var _highlights: ElementHighlightPool = null
+## Das Zersplittern der Frostlanze (`null` ohne ihren Look).
+var _shatter_fx: FrostShatterFx = null
+var _shatter_radius_px: float = 0.0
 var _snapshots: Dictionary[int, ConditionSnapshot] = {}
 ## Je Gegner der Schlüssel seiner Zustände im letzten Bild (`ConditionSnapshot.key_of_enemy`).
 var _condition_keys: Dictionary[int, int] = {}
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_highlights = ElementHighlightPool.create(element_config)
 	_highlights.z_index = EnemyView.MAX_Z_INDEX
 	add_child(_highlights)
+	_add_shatter_fx()
 	var frost := element_config.get_element(Element.Kind.FROST)
 	if frost != null and frost.look != null:
 		_freeze_grow_ms = frost.look.freeze_grow_s * 1000.0
@@ -154,16 +158,42 @@ func _show_condition_changes(enemy: DungeonEnemy) -> void:
 	_condition_keys[enemy.id] = key
 	var now := ConditionSnapshot.of_enemy(enemy.conditions)
 	var before: ConditionSnapshot = _snapshots.get(enemy.id)
-	for change in now.get_changes_since(before):
+	var changes := now.get_changes_since(before)
+	var is_shattered := changes.has(ConditionSnapshot.Change.SHATTERED) and _shatter_fx != null
+	for change in changes:
 		ConditionCues.play(change)
 		match change:
+			ConditionSnapshot.Change.SHATTERED:
+				if is_shattered:
+					_shatter_fx.play(enemy.position, _shatter_radius_px)
 			ConditionSnapshot.Change.THAWED:
-				_highlights.play(Element.Kind.FROST, enemy.position, enemy.position)
+				if not is_shattered:
+					_highlights.play(Element.Kind.FROST, enemy.position, enemy.position)
 			ConditionSnapshot.Change.SHOCK_CRIT:
 				_highlights.play(Element.Kind.LIGHTNING, enemy.position, enemy.position)
 			ConditionSnapshot.Change.BURN_CAUGHT:
 				_highlights.play(Element.Kind.FIRE, now.burn_caught_from, enemy.position)
 	_snapshots[enemy.id] = now
+
+
+## Das Zersplittern der Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.10) über den Gegnern, mit
+## ihrem Umkreis; ohne Spielinhalt oder Look keins.
+func _add_shatter_fx() -> void:
+	var content := GameState.game_content
+	if content == null or content.dungeon == null:
+		return
+	var lance := content.dungeon.abilities.frost_lance
+	if lance == null or lance.look == null:
+		return
+	_shatter_radius_px = lance.shatter_radius_px
+	_shatter_fx = FrostShatterFx.create(lance.look)
+	_shatter_fx.z_index = EnemyView.MAX_Z_INDEX
+	add_child(_shatter_fx)
+
+
+## Das Zersplittern der Frostlanze (`null` ohne ihren Look).
+func get_shatter_fx() -> FrostShatterFx:
+	return _shatter_fx
 
 
 ## Ein Gegner ist weg (gestorben): War er eingefroren, zerspringt der Eisblock.

@@ -73,6 +73,7 @@ func _setup(
 			_mines_view = RuneMineView.create(abilities.rune_mine)
 			_mines_view.z_index = 4000
 			parent.add_child(_mines_view)
+			_mines_view.put_ground_at(_mines_view.get_look().dungeon_ground_z_index)
 
 
 ## Ein Bild der Last.
@@ -112,9 +113,13 @@ func _step_lances(rng: RandomNumberGenerator) -> void:
 	_next_shatter_ms = _clock_ms + SHATTER_EVERY_MS
 	var enemies := _horde.get_enemies()
 	var enemy := enemies[rng.randi() % enemies.size()]
-	enemy.conditions.chill.freeze_remaining_ms = 1000.0
-	enemy.conditions.chill.shatter()
-	enemy.conditions.chill.immunity_remaining_ms = 0.0
+	var chill := enemy.conditions.chill
+	chill.immunity_remaining_ms = 0.0
+	var freeze := StatusParams.for_element(
+		GameState.game_content.dungeon.status_effects, Element.Kind.FROST, 0.0
+	)
+	enemy.conditions.apply(freeze, enemy.get_def().hp, &"benchmark", enemy.get_def().hp, false)
+	chill.shatter()
 
 
 func _step_beam() -> void:

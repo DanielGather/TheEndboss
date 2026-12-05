@@ -90,6 +90,8 @@ var _last_hit_damage: float = 0.0
 var _was_last_hit_brittle: bool = false
 ## Zersplittern, das im nächsten Bild trifft: am Ziel `target_id` mit `damage` je Scherbe.
 var _pending_shatters: Array[BossConditions.BurnTick] = []
+## Das Bild des Zersplitterns (PRD Zauber, Auslöser, Runenwörter 4.10), in der Ebene der Zahlen.
+var _shatter_fx: FrostShatterFx = null
 
 
 ## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
@@ -336,6 +338,9 @@ func _take_shatter_ticks(
 ) -> Array[BossConditions.BurnTick]:
 	var ticks: Array[BossConditions.BurnTick] = []
 	for shatter in _pending_shatters:
+		var shatter_fx := _get_shatter_fx()
+		if shatter_fx != null and tops.has(shatter.target_id):
+			shatter_fx.play(tops[shatter.target_id], _shatter_radius_px)
 		ticks.append_array(
 			FrostShatter.ticks_in_arena(
 				shatter.target_id, shatter.damage, _shatter_radius_px, targets
@@ -375,6 +380,19 @@ func _show_boss_changes(center: Vector2) -> void:
 		if change == ConditionSnapshot.Change.THAWED and _get_highlights() != null:
 			_get_highlights().play(Element.Kind.FROST, center, center)
 	_boss_snapshot = now
+
+
+## Das Bild des Zersplitterns in der Ebene der Zahlen, sobald es sie gibt (ohne Look der Lanze
+## keins).
+func _get_shatter_fx() -> FrostShatterFx:
+	if _shatter_fx != null or _number_layer == null or GameState.game_content == null:
+		return _shatter_fx
+	var lance := GameState.game_content.dungeon.abilities.frost_lance
+	if lance == null or lance.look == null:
+		return null
+	_shatter_fx = FrostShatterFx.create(lance.look)
+	_number_layer.add_child(_shatter_fx)
+	return _shatter_fx
 
 
 ## Der Pool der Höhepunkte in der Ebene der Zahlen, sobald es sie gibt.

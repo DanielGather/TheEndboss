@@ -34,7 +34,10 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 	# Brand hat noch keine Datei. Kettenblitz/Pulsschlag (Etappe 6): Treffer und Krit des Blitzes,
 	# Wurf und Krit des Pulses aus vorhandenen Dateien; Wurf des Blitzes und Treffer des Pulses
 	# bleiben still. Verderben (Barriere/Schwarzglut/Verderben Etappe 9): sechs Töne des Fensters und
-	# das Verpuffen eines ausgefallenen Wurfs, vorläufig aus vorhandenen Dateien.
+	# das Verpuffen eines ausgefallenen Wurfs, vorläufig aus vorhandenen Dateien. Zauber, Auslöser
+	# und Runenwörter (Etappe 5): Zersplittern der Lanze, Anbrennen und Weißglut des Strahls,
+	# Opferglut der Geister und die Explosion der Mine vorläufig aus vorhandenen Dateien; Wurf der
+	# Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine bleiben still.
 	var config := load(AUDIO_CONFIG_PATH) as AudioConfig
 
 	var events_with_sound: Array[SoundEvent.Id] = []
@@ -95,6 +98,11 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.RUNE_CORRUPTION_SHATTER,
 				SoundEvent.Id.RUNE_DISMANTLED,
 				SoundEvent.Id.CAST_FIZZLED,
+				SoundEvent.Id.FROST_LANCE_SHATTER,
+				SoundEvent.Id.EMBER_BEAM_IGNITE,
+				SoundEvent.Id.EMBER_BEAM_WHITE_HOT,
+				SoundEvent.Id.EMBER_SPIRITS_BURST,
+				SoundEvent.Id.RUNE_MINE_BLAST,
 			]
 			as Array[SoundEvent.Id]
 		)

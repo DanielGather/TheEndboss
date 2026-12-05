@@ -4,7 +4,9 @@ extends Node2D
 ## 10), im Dungeon und im Boss-Kampf gleich (Kind von `FireballProjectile`): Prallt es ab (weniger
 ## übrige Abpraller als im Bild davor), sprüht am Abprallpunkt ein Funke auseinander und blitzt kurz
 ## auf; lenkt es zum Ziel (Zielsuche), zieht es einen Schweif aus seinen letzten Positionen hinter
-## sich her, der die Kurve zeigt und spitz ausläuft. Liegt in Bildschirm-Koordinaten (`top_level`),
+## sich her, der die Kurve zeigt und spitz ausläuft; zieht es Gegner heran (Sog, PRD Zauber,
+## Auslöser, Runenwörter 4.10, Etappe 5), kreisen Wirbelbögen am Umkreis des Sogs, die sich spiralig
+## zum Geschoss ziehen. Liegt in Bildschirm-Koordinaten (`top_level`),
 ## damit sich Funke und Schweif nicht mit dem Geschoss drehen; hinter dem Geschoss gezeichnet. Nur
 ## Darstellung, kein Zufall: Die Richtungen der Funken folgen aus der Lage.
 
@@ -22,6 +24,9 @@ var _bounces_before: int = 0
 var _spark_at: Vector2 = Vector2.ZERO
 var _spark_angle: float = 0.0
 var _spark_age_ms: float = -1.0
+## Umkreis des Sogs (0 = kein Wirbel) und Zeit für seine Drehung.
+var _vortex_radius: float = 0.0
+var _time_s: float = 0.0
 
 
 ## Merkmale für dieses Geschoss, oder `null`, wenn es weder abprallen noch lenken kann oder kein
@@ -29,7 +34,16 @@ var _spark_age_ms: float = -1.0
 static func create_for(
 	flight: FireballFlight, look: ProjectileCourseLook, colors: Array[Color]
 ) -> ProjectileCourseMarks:
-	if look == null or (flight.bounces_remaining <= 0 and flight.seek_turn_deg_per_s <= 0.0):
+	var has_vortex := (
+		look != null
+		and flight.rune_course != null
+		and flight.rune_course.has_pull()
+		and look.vortex_arc_count > 0
+	)
+	if (
+		look == null
+		or (flight.bounces_remaining <= 0 and flight.seek_turn_deg_per_s <= 0.0 and not has_vortex)
+	):
 		return null
 	var marks := ProjectileCourseMarks.new()
 	marks.name = "CourseMarks"
@@ -42,6 +56,8 @@ static func create_for(
 	)
 	marks._shows_trail = flight.seek_turn_deg_per_s > 0.0
 	marks._bounces_before = flight.bounces_remaining
+	if has_vortex:
+		marks._vortex_radius = flight.rune_course.pull_radius_px
 	marks._traveled_at_last_point = flight.traveled_px
 	marks.top_level = true
 	marks.show_behind_parent = true
@@ -82,7 +98,15 @@ func get_trail_point_count() -> int:
 	return _trail.size()
 
 
+## Zeigt es den Wirbel des Sogs?
+func has_vortex() -> bool:
+	return _vortex_radius > 0.0
+
+
 func _process(delta: float) -> void:
+	_time_s += delta
+	if has_vortex():
+		queue_redraw()
 	if _spark_age_ms < 0.0:
 		return
 	_spark_age_ms += delta * 1000.0
@@ -92,9 +116,33 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	_draw_vortex()
 	_draw_trail()
 	if is_sparking():
 		_draw_spark()
+
+
+## Der Wirbel: Bögen beginnen am Umkreis des Sogs und laufen spiralig nach innen, das Ganze dreht
+## sich.
+func _draw_vortex() -> void:
+	if not has_vortex():
+		return
+	var color := _look.vortex_color
+	var turn := _time_s * _look.vortex_turns_per_s * TAU
+	var steps := 10
+	for arc in _look.vortex_arc_count:
+		var start := turn + TAU * arc / _look.vortex_arc_count
+		var points := PackedVector2Array()
+		for step in steps + 1:
+			var share := float(step) / steps
+			var radius := _vortex_radius * (1.0 - 0.65 * share)
+			points.append(_head + Vector2.from_angle(start + share * 1.8) * radius)
+		for index in steps:
+			var share := float(index + 1) / steps
+			color.a = _look.vortex_alpha * share
+			draw_line(
+				points[index], points[index + 1], color, _look.vortex_width_px * (0.5 + share), true
+			)
 
 
 ## Der Schweif: Stück für Stück vom Ende zur Spitze breiter und deckender.

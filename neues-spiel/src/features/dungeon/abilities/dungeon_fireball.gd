@@ -58,6 +58,8 @@ var _steady_hand_view: SteadyHandView = null
 ## Das Aussehen je Element (Wechsel-Rune: Geschoss und Einschlag des Elements, PRD Elemente und
 ## Zustände 6.5).
 var _looks: ElementFireballLooks = null
+## Die steckenden Geschosse der Rune Zeitzünder.
+var _charge_marks: DelayedChargeMarks = null
 
 
 func _ready() -> void:
@@ -76,13 +78,16 @@ func _ready() -> void:
 	_steady_hand_view = SteadyHandView.new()
 	_steady_hand_view.setup(steady_hand_view_config)
 	add_child(_steady_hand_view)
+	_charge_marks = DelayedChargeMarks.create(sprite_config.course_look)
+	add_child(_charge_marks)
 
 
 ## Ein Schuss der Figur (`DungeonFireballShots.launch_shot`): Ton, Salve samt Kunstwerk-Effekten.
 func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> void:
-	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
+	var is_lance := _shots.frost_lance != null
+	AudioService.play(SoundEvent.Id.FROST_LANCE_CAST if is_lance else SoundEvent.Id.FIREBALL_CAST)
 	_add_projectiles(_shots.launch_shot(stats, base_angle_rad, muzzle, rng))
 
 
@@ -121,6 +126,7 @@ func advance(
 	for impact_index in step.impact_positions.size():
 		_spawn_impact(step.impact_positions[impact_index], step.impact_elements[impact_index])
 	_puddles_view.show_puddles(_shots.get_puddles())
+	_charge_marks.show_charges(_shots.get_charges())
 	_steady_hand_view.position = player_position
 	_steady_hand_view.visible = _shots.is_steady(_steady_hand)
 	return step.hits

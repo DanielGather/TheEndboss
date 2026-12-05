@@ -70,6 +70,8 @@ var _impacts: Array[FireballImpact] = []
 var _is_debug_visible: bool = false
 ## Das Aussehen je Element (Wechsel-Rune, PRD Elemente und Zustände 6.5).
 var _looks: ElementFireballLooks = null
+## Die steckenden Geschosse der Rune Zeitzünder (PRD Zauber, Auslöser, Runenwörter 4.10).
+var _charge_marks: DelayedChargeMarks = null
 
 
 func _ready() -> void:
@@ -84,6 +86,8 @@ func _ready() -> void:
 	blink_crits = BlinkCritShots.create(boost.crit_shots_after_blink)
 	# Eine `SpriteFrames` für alle Geschosse und Einschläge: Die Clips ändern sich nie.
 	_sprite_frames = SpriteFramesBuilder.build(sprite_config.get_clips(), sprite_config.frame_size)
+	_charge_marks = DelayedChargeMarks.create(sprite_config.course_look)
+	add_child(_charge_marks)
 
 
 ## Darf jetzt geworfen werden?
@@ -126,7 +130,8 @@ func use_volley(volley: BossFireballVolley) -> void:
 ## Passivbaums (`boost`) gelten für jeden Feuerball; ihre zusätzlichen Feuerbälle fliegen im Fächer
 ## mit eigenem Wurf und ihrem Anteil am Schaden (ohne Zwillingsfeuer und Glutkern).
 func launch(origin: Vector2, direction_rad: float, stats: SpellCombatStats) -> void:
-	AudioService.play(SoundEvent.Id.FIREBALL_CAST)
+	var is_lance := _volley.boost != null and _volley.boost.is_lance
+	AudioService.play(SoundEvent.Id.FROST_LANCE_CAST if is_lance else SoundEvent.Id.FIREBALL_CAST)
 	for flight in _volley.launch(origin, direction_rad, stats, rng):
 		_add_projectile(flight)
 
@@ -151,6 +156,8 @@ func advance_in(delta_ms: float, play_rect: Rect2, targets: Array[CombatTarget])
 	for flight in step.released_flights:
 		_add_projectile(flight)
 	_sync_projectiles()
+	if _charge_marks != null:
+		_charge_marks.show_charges(_volley.get_charges())
 	for event in step.events:
 		_show_event(event)
 

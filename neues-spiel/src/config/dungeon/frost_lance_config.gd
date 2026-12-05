@@ -30,6 +30,11 @@ extends AbilityDef
 ## der Ziele zählt mit.
 @export var shatter_radius_px: float = 120.0
 
+@export_group("Optik")
+## Wie die Lanze aussieht: Eiskristall, Nebelschleppe, Zersplittern als Scherbenwolke
+## (`FrostLanceLook`, nur Bild, Regel 8).
+@export var look: FrostLanceLook = null
+
 
 ## Prüft sich selbst (Regel 8) samt der Grundwerte. Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -46,6 +51,9 @@ func validate() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_positive_problems("projectile_speed_px", projectile_speed_px)
 	)
+	if look != null:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	if traits != null and traits.tags & AbilityTag.Tag.PROJECTILE == 0:
 		problems.append("traits.tags braucht das Tag Projektil.")
 	if traits != null and traits.tags & AbilityTag.Tag.FROST == 0:

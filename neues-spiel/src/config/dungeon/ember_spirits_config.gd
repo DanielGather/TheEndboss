@@ -32,33 +32,21 @@ extends AbilityDef
 ## (ab 0). Beispiel: 60.
 @export var command_pick_radius_px: float = 60.0
 
-@export_group("Optik (vorläufig)")
-## Abstand der schwebenden Geister von der Mitte der Figur (größer als 0).
-@export var orbit_radius_px: float = 46.0
-## Umläufe der Geister um die Figur je Sekunde (ab 0).
-@export var orbit_turns_per_s: float = 0.35
-## Radius eines gezeichneten Geists (größer als 0); unabhängig von jedem Trefferkreis.
-@export var spirit_radius_px: float = 7.0
-## Farbe eines Geists und seiner Spur.
-@export var spirit_color: Color = Color(1.0, 0.58, 0.24, 0.95)
-## Wie lange die Spur eines Stoßes und eine Explosion zu sehen sind, in Millisekunden (größer
-## als 0).
-@export var trail_ms: float = 180.0
-## Farbe der Explosion der Rune Opferglut.
-@export var burst_color: Color = Color(1.0, 0.36, 0.2, 0.8)
+@export_group("Optik")
+## Wie die Geister aussehen: Flammengestalten, Anlauf und Sturz, Erlöschen, Neubildung
+## (`EmberSpiritsLook`, nur Bild, Regel 8).
+@export var look: EmberSpiritsLook = null
 
 
 ## Prüft sich selbst (Regel 8) samt der Grundwerte. Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems := super.validate()
-	for positive_name: String in [
-		"lifetime_ms", "arena_range_px", "orbit_radius_px", "spirit_radius_px", "trail_ms"
-	]:
+	for positive_name: String in ["lifetime_ms", "arena_range_px"]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
 		)
 	for non_negative_name: String in [
-		"reform_ms", "command_damage_bonus_percent", "command_pick_radius_px", "orbit_turns_per_s"
+		"reform_ms", "command_damage_bonus_percent", "command_pick_radius_px"
 	]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(non_negative_name, get(non_negative_name))
@@ -67,6 +55,9 @@ func validate() -> Array[String]:
 		problems.append("spirit_count muss mindestens 1 sein.")
 	if max_spirits < spirit_count:
 		problems.append("max_spirits muss mindestens spirit_count sein.")
+	if look != null:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	if traits != null and traits.tags & AbilityTag.Tag.COMPANION == 0:
 		problems.append("traits.tags braucht das Tag Begleiter.")
 	return problems

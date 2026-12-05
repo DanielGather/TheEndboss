@@ -17,6 +17,8 @@ var _is_alive: Array[bool] = []
 ## Restzeit je Geist: bis zum Erlöschen (lebt) bzw. bis zur Neubildung.
 var _remaining_ms: PackedFloat32Array = PackedFloat32Array()
 var _since_attack_ms: float = INF
+## Der Angriffstakt des letzten Bilds (für die Anzeige: Anlauf vor dem Angriff).
+var _attack_interval_ms: float = 0.0
 ## Zeit seit dem ersten Bild (Umlauf der Geister in der Anzeige).
 var _elapsed_ms: float = 0.0
 
@@ -47,6 +49,7 @@ func advance(
 		_is_alive[index] = true
 		_remaining_ms[index] = maxf(1.0, _remaining_ms[index] + lifetime_ms)
 	var interval := maxf(1.0, attack_interval_ms)
+	_attack_interval_ms = interval
 	# Bereit (wartete auf ein Ziel): kein Rest. Sonst bleibt der Rest, damit der Takt bei
 	# 16-ms-Bildern genau bleibt.
 	var was_ready := _since_attack_ms >= interval
@@ -67,6 +70,14 @@ func get_alive_indices() -> Array[int]:
 		if _is_alive[index]:
 			alive.append(index)
 	return alive
+
+
+## So viele Millisekunden bis zum nächsten Angriffstakt (für die Anzeige: der Anlauf). 0, wenn der
+## Takt bereit ist und auf ein Ziel wartet, und vor dem ersten Bild.
+func get_ms_until_attack() -> float:
+	if _since_attack_ms == INF:
+		return 0.0
+	return maxf(0.0, _attack_interval_ms - _since_attack_ms)
 
 
 ## Lebt Geist `index`? (Für die Anzeige.)

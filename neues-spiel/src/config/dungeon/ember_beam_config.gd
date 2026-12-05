@@ -36,15 +36,10 @@ extends AbilityDef
 ## Trefferkreis plus halbe Breite). Beispiel: 24.
 @export var aim_width_px: float = 24.0
 
-@export_group("Optik (vorläufig)")
-## Breite des gezeichneten Strahls in Einheiten (größer als 0); unabhängig von `aim_width_px`.
-@export var beam_width_px: float = 6.0
-## Farbe des Strahls ohne Aufheizen.
-@export var beam_color: Color = Color(1.0, 0.55, 0.15, 0.9)
-## Farbe des Strahls bei vollem Aufheizen (dazwischen gemischt).
-@export var hot_beam_color: Color = Color(1.0, 0.97, 0.85, 1.0)
-## Faktor auf die Breite eines Nebenstrahls der Rune Streulicht (größer als 0, höchstens 1).
-@export var split_width_factor: float = 0.5
+@export_group("Optik")
+## Wie der Strahl aussieht: fließende Glut, Hitzeflimmern, Funken, Licht (`EmberBeamLook`, nur Bild,
+## Regel 8).
+@export var look: EmberBeamLook = null
 
 
 ## Der Faktor auf das Tempo der Figur, solange der Strahl brennt (0,8 = 20 % langsamer).
@@ -55,9 +50,7 @@ func get_move_speed_factor() -> float:
 ## Prüft sich selbst (Regel 8) samt der Grundwerte. Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems := super.validate()
-	for positive_name: String in [
-		"heat_step_ms", "heat_step_percent", "arena_range_px", "beam_width_px", "split_width_factor"
-	]:
+	for positive_name: String in ["heat_step_ms", "heat_step_percent", "arena_range_px"]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
 		)
@@ -67,8 +60,9 @@ func validate() -> Array[String]:
 		problems.append("move_slow_percent muss von 0 bis unter 100 liegen.")
 	if aim_width_px < 0.0:
 		problems.append("aim_width_px darf nicht negativ sein.")
-	if split_width_factor > 1.0:
-		problems.append("split_width_factor darf höchstens 1 sein.")
+	if look != null:
+		for look_problem in look.validate():
+			problems.append("look: %s" % look_problem)
 	if traits != null and traits.tags & AbilityTag.Tag.CHANNEL == 0:
 		problems.append("traits.tags braucht das Tag Kanal.")
 	return problems

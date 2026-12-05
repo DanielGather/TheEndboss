@@ -49,7 +49,7 @@ func test_broken_values_are_reported() -> void:
 	broken.move_slow_percent = 100.0
 	broken.arena_range_px = 0.0
 	broken.aim_width_px = -1.0
-	broken.split_width_factor = 2.0
+	broken.look.split_width_share = 0.0
 	broken.traits.tags = AbilityTag.Tag.FIRE
 
 	var problems := " ".join(broken.validate())
@@ -60,7 +60,7 @@ func test_broken_values_are_reported() -> void:
 		"move_slow_percent",
 		"arena_range_px",
 		"aim_width_px",
-		"split_width_factor",
+		"look: split_width_share",
 		"Kanal",
 	]:
 		assert_string_contains(problems, field)

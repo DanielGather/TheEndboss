@@ -90,6 +90,8 @@ var corruption: CorruptionShape = null
 var chill_factor: float = 1.0
 var shatter_share: float = 0.0
 var shatter_radius_px: float = 0.0
+## Ist es eine Frostlanze (Etappe 5: eigenes Bild statt Feuerball)? Nur für die Anzeige.
+var is_lance: bool = false
 ## Die Meisterschaften „Geschosse“ und „Flächen“ (PRD Berufungen und Passivbaum 5.4): mehr Schaden
 ## am ersten Ziel, größer nach einer Flugstrecke, stärkere Explosionen; `null` = keine.
 var specialization: SpecializationRules = null

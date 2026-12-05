@@ -44,6 +44,7 @@ static func apply_lance(boost: BossFireballBoost, config: FrostLanceConfig) -> v
 	boost.chill_factor = config.chill_factor
 	boost.shatter_share = config.shatter_damage_percent / 100.0
 	boost.shatter_radius_px = config.shatter_radius_px
+	boost.is_lance = true
 
 
 func can_cast() -> bool:

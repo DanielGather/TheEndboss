@@ -48,8 +48,8 @@ func test_broken_values_are_reported() -> void:
 	broken.arm_ms = -1.0
 	broken.explosion_radius_px = 0.0
 	broken.trigger_radius_px = 0.0
-	broken.mine_radius_px = 0.0
-	broken.explosion_ms = 0.0
+	broken.look.glyph_radius_px = 0.0
+	broken.look.explosion_ms = 0.0
 	broken.traits.tags = AbilityTag.Tag.FIRE
 
 	var problems := " ".join(broken.validate())
@@ -59,8 +59,8 @@ func test_broken_values_are_reported() -> void:
 		"arm_ms",
 		"explosion_radius_px",
 		"trigger_radius_px",
-		"mine_radius_px",
-		"explosion_ms",
+		"look: glyph_radius_px",
+		"look: explosion_ms",
 		"Falle",
 	]:
 		assert_string_contains(problems, field)

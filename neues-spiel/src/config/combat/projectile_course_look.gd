@@ -1,7 +1,9 @@
 class_name ProjectileCourseLook
 extends Resource
 ## Wie man die Geschoss-Runen an der Bahn sieht (PRD Kettenblitz/Pulsschlag 7, Etappe 10): beim
-## Abpraller ein Funke am Abprallpunkt, bei der Zielsuche ein gebogener Schweif hinter dem Geschoss.
+## Abpraller ein Funke am Abprallpunkt, bei der Zielsuche ein gebogener Schweif hinter dem Geschoss;
+## dazu (PRD Zauber, Auslöser, Runenwörter 4.10, Etappe 5) beim Sog ein Wirbel um das Geschoss und
+## beim Zeitzünder die steckende Ladung mit einem Ring, der sich bis zur Explosion schließt.
 ## Die Farben kommen vom Geschoss (Einschlag- und Schweiffarbe seines Aussehens, also auch in Frost
 ## oder Blitz); hier stehen nur Maße und Zeiten. Nur Darstellung, kein Spielwert. Eine Instanz in
 ## `FireballSpriteConfig.course_look`.
@@ -36,6 +38,30 @@ extends Resource
 ## Deckkraft des Schweifs am Geschoss (0 bis 1).
 @export var trail_alpha: float = 0.75
 
+@export_group("Sog")
+## So viele Wirbelbögen kreisen um ein Geschoss mit Sog (ab 0; 0 = kein Wirbel). Sie liegen am
+## Umkreis des Sogs und ziehen sich spiralig zum Geschoss.
+@export var vortex_arc_count: int = 3
+## Umdrehungen des Wirbels je Sekunde (ab 0).
+@export var vortex_turns_per_s: float = 1.4
+## Breite eines Wirbelbogens in Einheiten (größer als 0).
+@export var vortex_width_px: float = 2.5
+## Deckkraft der Wirbelbögen (0 bis 1).
+@export var vortex_alpha: float = 0.45
+## Farbe des Wirbels (Türkis wie die Rune Sog, unabhängig vom Element des Geschosses).
+@export var vortex_color: Color = Color(0.45, 0.85, 0.92, 1.0)
+
+@export_group("Zeitzünder")
+## Radius der steckenden Ladung in Einheiten (größer als 0).
+@export var charge_radius_px: float = 6.0
+## Radius des Rings um die Ladung, der sich bis zur Explosion schließt, in Einheiten (größer als 0).
+@export var charge_ring_radius_px: float = 15.0
+## Farbe der Ladung und ihres Rings (Kupfer wie die Rune Zeitzünder).
+@export var charge_color: Color = Color(1.0, 0.62, 0.3, 1.0)
+## So oft je Sekunde blinkt die Ladung am Anfang (ab 0); kurz vor der Explosion dreimal so oft.
+## „Blitzen verringern“ halbiert es.
+@export var charge_blinks_per_s: float = 3.0
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -61,4 +87,15 @@ func validate() -> Array[String]:
 	problems.append_array(ConfigChecks.find_positive_problems("trail_spacing_px", trail_spacing_px))
 	problems.append_array(ConfigChecks.find_positive_problems("trail_width_px", trail_width_px))
 	problems.append_array(ConfigChecks.find_range_problems("trail_alpha", trail_alpha, 0.0, 1.0))
+	if vortex_arc_count < 0:
+		problems.append("vortex_arc_count darf nicht negativ sein (ist %d)." % vortex_arc_count)
+	for positive_name: String in ["vortex_width_px", "charge_radius_px", "charge_ring_radius_px"]:
+		problems.append_array(
+			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
+		)
+	for non_negative_name: String in ["vortex_turns_per_s", "charge_blinks_per_s"]:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(non_negative_name, get(non_negative_name))
+		)
+	problems.append_array(ConfigChecks.find_range_problems("vortex_alpha", vortex_alpha, 0.0, 1.0))
 	return problems

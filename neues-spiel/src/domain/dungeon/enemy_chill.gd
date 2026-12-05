@@ -16,6 +16,8 @@ var chill: float = 0.0
 var freeze_remaining_ms: float = 0.0
 ## Wie lange er nach dem Auftauen noch keine Kälte annimmt (ms).
 var immunity_remaining_ms: float = 0.0
+## Wie oft er schon zersplittert ist (die Ansicht zeigt jedes neue Zersplittern, Etappe 5).
+var shatter_count: int = 0
 
 ## Die Regeln des letzten Frost-Treffers (Verlangsamung, Abklingen, Einfrieren, Farbtöne).
 var _rules: StatusEffectConfig = null
@@ -61,6 +63,7 @@ func shatter() -> void:
 	freeze_remaining_ms = 0.0
 	chill = 0.0
 	immunity_remaining_ms = _rules.freeze_immunity_ms
+	shatter_count += 1
 
 
 ## Faktor auf sein Tempo: eingefroren 0, sonst anteilig zur Kälte langsamer.
