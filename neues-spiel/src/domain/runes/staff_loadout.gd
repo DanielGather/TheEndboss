@@ -228,6 +228,15 @@ func get_cooldown_cost_percent() -> float:
 	return cost_percent
 
 
+## Was diese wirkende Rune am Zauber ändert: ihre Wirkung je Kopie, dahinter ihre Schadens-Preise
+## (Entfesselt: ohne Abzüge und ohne Preis; Gebändigte Glut: kleinerer Preis). Dieselbe Rechnung wie
+## `effects`, für die Aufschlüsselung des Schadens je Rune (`SkillDamageSources`).
+func get_rune_effects(loadout_rune: LoadoutRune) -> Array[AbilityUpgradeEffect]:
+	var rune_effects := _get_rune_effect_copies(loadout_rune)
+	rune_effects.append_array(_get_rune_damage_prices(loadout_rune))
+	return rune_effects
+
+
 ## Die Stufe, auf der eine Rune dieser Stufe in diesem Stab wirkt.
 static func get_effective_level(
 	staff_def: StaffItemDef, rune_level: int, rune_config: RuneConfig
@@ -361,14 +370,8 @@ func _collect_effects(ability_tags: int) -> void:
 		power_dps_factor *= staff.staff_trait.power_dps_factor
 		power_ehp_factor *= staff.staff_trait.power_ehp_factor
 	for loadout_rune in get_active_runes():
-		var effect := loadout_rune.rune.get_effect(loadout_rune.level)
-		var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
-		if staff_rune_rules != null:
-			damage_cost *= staff_rune_rules.damage_price_factor
-		for copy in loadout_rune.copies:
-			effects.append(effect.without_price() if loadout_rune.is_unleashed() else effect)
-			if damage_cost > 0.0 and has_rune_prices() and not loadout_rune.is_unleashed():
-				prices.append(DamagePriceEffect.create(damage_cost))
+		effects.append_array(_get_rune_effect_copies(loadout_rune))
+		prices.append_array(_get_rune_damage_prices(loadout_rune))
 		power_dps_factor *= loadout_rune.rune.get_power_dps_factor(
 			loadout_rune.level_derivation.power_level
 		)
@@ -394,3 +397,28 @@ func _collect_effects(ability_tags: int) -> void:
 	var cooldown_cost := get_cooldown_cost_percent()
 	if cooldown_cost > 0.0:
 		effects.append(CooldownCostEffect.create(cooldown_cost))
+
+
+## Die Wirkung der Rune je Kopie; eine entfesselte ohne ihre Abzüge.
+func _get_rune_effect_copies(loadout_rune: LoadoutRune) -> Array[AbilityUpgradeEffect]:
+	var effect := loadout_rune.rune.get_effect(loadout_rune.level)
+	if loadout_rune.is_unleashed():
+		effect = effect.without_price()
+	var copies: Array[AbilityUpgradeEffect] = []
+	for copy in loadout_rune.copies:
+		copies.append(effect)
+	return copies
+
+
+## Der Schadens-Preis der Rune je Kopie; keiner, wenn sie entfesselt ist oder der Stab die Preise
+## erlässt (Blutpakt).
+func _get_rune_damage_prices(loadout_rune: LoadoutRune) -> Array[AbilityUpgradeEffect]:
+	var prices: Array[AbilityUpgradeEffect] = []
+	var damage_cost := loadout_rune.rune.get_damage_cost_percent(loadout_rune.level)
+	if staff_rune_rules != null:
+		damage_cost *= staff_rune_rules.damage_price_factor
+	if damage_cost <= 0.0 or not has_rune_prices() or loadout_rune.is_unleashed():
+		return prices
+	for copy in loadout_rune.copies:
+		prices.append(DamagePriceEffect.create(damage_cost))
+	return prices

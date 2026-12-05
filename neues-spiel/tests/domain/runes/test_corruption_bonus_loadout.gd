@@ -126,6 +126,36 @@ func test_unleashed_drops_the_radius_price_of_the_lens_and_keeps_its_damage() ->
 	assert_almost_eq(BossFireballBoost.from_effects(unleashed.effects).area_factor, 1.0, TOLERANCE)
 
 
+func test_unleashed_multi_projectiles_keep_the_full_damage_in_fight_and_display() -> void:
+	# Fehler 05.12. (Daniel): Mehrfachprojektile Stufe 3 mit Entfesselt im Feuerball-Stab. Der Kampf
+	# hatte den vollen Schaden, die Aufschlüsselung im Charakter-Screen zog den Preis trotzdem ab.
+	var plain := _loadout(&"fireball", {0: SocketedRune.create(&"multi_projectile", 3)})
+	var piece := _piece(&"multi_projectile", 3, &"unleashed")
+	var unleashed := _loadout(&"fireball", {0: SocketedRune.create(&"multi_projectile", 3, piece)})
+
+	assert_lt(_tally(plain).get_damage_factor(), 1.0, "ohne Entfesselt kostet die Rune Schaden")
+	assert_almost_eq(_tally(unleashed).get_damage_factor(), 1.0, TOLERANCE)
+	assert_eq(
+		_tally(unleashed).extra_projectile_count,
+		_tally(plain).extra_projectile_count,
+		"Wirkung bleibt"
+	)
+	var sources := SkillDamageSources.from_loadout(unleashed, SkillDamageUiConfig.new())
+	assert_eq(sources.size(), 1)
+	assert_almost_eq(sources[0].price_factor, 1.0, TOLERANCE)
+
+
+func test_the_damage_display_counts_the_same_price_as_the_fight() -> void:
+	# Glaskern zahlt den Preis zweimal; die Aufschlüsselung rechnet wie der Kampf.
+	var piece := _piece(&"multi_projectile", 2, &"glass_core")
+	var loadout := _loadout(&"fireball", {0: SocketedRune.create(&"multi_projectile", 2, piece)})
+
+	var sources := SkillDamageSources.from_loadout(loadout, SkillDamageUiConfig.new())
+
+	assert_lt(_tally(loadout).damage_price_factor, 1.0)
+	assert_almost_eq(sources[0].price_factor, _tally(loadout).damage_price_factor, TOLERANCE)
+
+
 func test_unleashed_never_changes_the_rune_in_the_catalog() -> void:
 	var piece := _piece(&"seeking", 2, &"unleashed")
 	var seeking := _content.runes.get_support_rune(&"seeking").get_effect(2) as SeekingEffect
