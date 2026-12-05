@@ -3,8 +3,9 @@
 [ext_resource type="Script" path="res://src/config/mastery/mastery_pool_config.gd" id="1_pool"]
 [ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="2_tree"]
 [ext_resource type="Resource" path="res://src/config/mastery/fireball_mastery.tres" id="3_fireball"]
+[ext_resource type="Resource" path="res://src/config/mastery/chain_lightning_mastery.tres" id="4_chain"]
 
 [resource]
 script = ExtResource("1_pool")
-trees = Array[ExtResource("2_tree")]([ExtResource("3_fireball")])
+trees = Array[ExtResource("2_tree")]([ExtResource("3_fireball"), ExtResource("4_chain")])
 respec_gold_cost = 1

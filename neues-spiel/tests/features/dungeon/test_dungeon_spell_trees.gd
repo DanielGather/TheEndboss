@@ -140,6 +140,56 @@ func test_a_bound_fireball_carries_the_behaviour_of_its_talents() -> void:
 	assert_eq(_first_bound_flight(0, []).talents.knockback_px, 0.0)
 
 
+## Die Kettenblitz-Talente (Etappe 3) wirken am gebundenen Kettenblitz: Hochspannung und Erdung am
+## ersten Einschlag, zu den 60 % des ausgelösten Wurfs; nach seiner Zeit zuckt das Ziel nach.
+func test_a_bound_chain_lightning_gets_its_talents_and_twitches() -> void:
+	var chosen: Array[int] = [0, 1, 1]
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"chain_lightning": AbilityMasteryProgress.create(&"chain_lightning", 2000, chosen)
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_CHAIN_LIGHTNING, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var aim := _world.get_player().position + Vector2(150, 0)
+	var targets: Array[TargetCandidate] = [TargetCandidate.create("far", aim, 20.0)]
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	var world_size := Vector2(3000.0, 3000.0)
+	bound.fire(aim, "far")
+	bound.cast(FRAME_MS, targets, character_stats)
+	var strike := bound.advance(FRAME_MS, targets, world_size, false)
+	var twitches: Array[AbilityHit] = []
+	for _frame in MAX_FRAMES:
+		if not twitches.is_empty():
+			break
+		bound.cast(FRAME_MS, targets, character_stats)
+		twitches = bound.advance(FRAME_MS, targets, world_size, false)
+
+	var tree := game_content.mastery.get_tree(&"chain_lightning")
+	var high_voltage := tree.ranks[0].options[0].effects[0] as DamageBonusEffect
+	var grounding := tree.ranks[1].options[1].effects[0] as GroundingEffect
+	var twitch := tree.ranks[2].options[1].effects[0] as TwitchEffect
+	var plain := AbilityStats.compute(
+		game_content.dungeon.abilities.chain_lightning,
+		character_stats,
+		[] as Array[AbilityUpgradeEffect],
+		config.upgrade_limits
+	)
+	var expected := (
+		plain.damage_per_hit
+		* (1.0 + high_voltage.percent / 100.0)
+		* (1.0 + grounding.first_hit_bonus_percent / 100.0)
+		* _bound_config.triggered_damage_percent
+		/ 100.0
+	)
+	assert_eq(strike.size(), 1)
+	var crit_factor := character_stats.crit_damage if strike[0].is_crit else 1.0
+	assert_almost_eq(strike[0].amount, expected * crit_factor, 0.001)
+	assert_eq(twitches.size(), 1)
+	assert_almost_eq(twitches[0].amount, strike[0].amount * twitch.damage_percent / 100.0, 0.001)
+	assert_true(twitches[0].is_burn)
+	assert_eq(twitches[0].source_ability_id, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+
+
 ## Im Boss-Kampf wirken Talente nicht: Der gebundene Zauber der Arena (`GameState.get_bound_spell`)
 ## hat mit gewählten Talenten dieselben Effekte wie ohne.
 func test_the_bound_spell_of_the_boss_fight_has_no_talents() -> void:

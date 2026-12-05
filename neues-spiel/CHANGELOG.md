@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Der Kettenblitz hat einen eigenen Talentbaum, vorerst Rang 1 bis 3 (ab 200, 1.000 und 2.000 Kills mit ihm): Hochspannung, Weitsprung; Leitfähig, Erdung, Statik; Rückschlag, Nachzucken, Entladung. Die Talente wirken im Dungeon, auch wenn der Kettenblitz als gebundener Zauber ausgelöst wird.
 - Neu: Der Talente-Screen hat links eine Leiste mit allen Zaubern: Name, Kills und nächster Rang, mit einem Streifen in der Farbe des Zaubers. Zauber, deren Rune du noch nie hattest, stehen dort verdeckt als „???“. Kettenblitz, Pulsschlag und die übrigen neuen Zauber zeigen ihre Kills schon jetzt; ihre Talente folgen.
 - Geändert: Die Talente eines Zaubers wirken im Dungeon auch, wenn er als gebundener Zauber im Boss-Stab steckt (z. B. die Feuerball-Talente auf einen ausgelösten Feuerball; die Ruhige Hand bleibt beim Hauptzauber). Im Boss-Kampf wirken Talente weiterhin nicht.
 - Neu: Runenwörter sind zu sehen: Im Runen-Fenster verbindet eine leuchtende Linie die Runen eines Worts, sein Name steht in seiner Farbe darunter, und am Stab im Raster sind seine Punkte verbunden. Ein neu entdecktes Wort sprüht Funken und klingt; der Hinweis verschwindet nach 8 Sekunden. Neue Seite „Runenwörter“ im Regeln-Fenster und in der Enzyklopädie (bekannte Wörter mit Runenfolge und allen Stufen, unbekannte als „???“). Die Runentafel hat ein eigenes Bild, steht in den Infos der Gold-Truhen und des Archivars, und „Runentafel lesen“ geht auch ohne Stab. Kugelblitz zeigt seine Explosionen als Blitzkugeln.

@@ -13,13 +13,14 @@ func test_the_talents_page_explains_the_trees_and_has_one_section_per_tree() -> 
 	var sections := _talent_sections(_build())
 	var texts := _game_content.dungeon.info_ui
 
-	assert_eq(sections.size(), 2)
+	assert_eq(sections.size(), 3)
 	assert_eq(sections[0].heading, texts.talents_heading)
 	assert_eq(
 		_texts_of(_build(), texts.talents_heading),
 		[texts.talents_intro_text.format({"gold": "1"})] as Array[String]
 	)
 	assert_eq(sections[1].heading, "Feuerball-Talente")
+	assert_eq(sections[2].heading, "Kettenblitz-Talente", "Etappe 3 der Talentbäume der Zauber")
 
 
 func test_each_rank_names_its_threshold_and_its_options() -> void:

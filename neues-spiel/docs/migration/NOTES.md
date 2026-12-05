@@ -7896,3 +7896,77 @@ noch mit 180 px Leiste), `before_1920x1080_130.png` (vorher, ohne Leiste).
 
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11461 Tests, 11455 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert.
+
+### Etappe 3: Kettenblitz Ränge 1 bis 3 (03.12.2026)
+
+**Fertig:**
+- Baum `chain_lightning_mastery.tres` (im Pool nach dem Feuerball) mit drei Rängen und den Schwellen des Feuerballs
+  (200 / 1.000 / 2.000 Kills): Rang 1 Hochspannung (+10 % Schaden, `DamageBonusEffect`), Weitsprung (+25 %
+  Sprungradius); Rang 2 Leitfähig, Erdung (+25 % erster Einschlag, Sprünge −10 %), Statik (eckig; je 100 px +4 %,
+  höchstens +20 %); Rang 3 Rückschlag (nach Leitfähig, 50 %), Nachzucken (nach Erdung, 1 s, 20 %), Entladung (nach
+  Statik). Eigene Glyphe `chain_lightning_glyph_layout.tres` mit 2/3/3 Plätzen, den Plätzen der Ränge 4 bis 8 als
+  leere Kreise und dem Glut-Hintergrund in Blau/Gelb.
+- Eigene Talent-Sammlung je Baum: `ChainLightningTalents` (`AbilityEffectTally.chain_talents`,
+  `EffectiveAbilityStats.chain_talents`, geht in `with_damage_factor` und damit in jeder Abwandlung mit). Sieben
+  neue Effekte in `src/config/mastery/effects/` (`ChainJumpRadiusEffect`, `ConductiveEffect`, `GroundingEffect`,
+  `StaticChargeEffect`, `ReturnStrikeEffect`, `TwitchEffect`, `DischargeEffect`); ihre Texte in einer eigenen
+  Resource `ChainLightningTalentTexts` an `UpgradeStrengthTexts.chain_lightning_talents` (der Katalog stand bei
+  951/1000 Zeilen).
+- Kette: `ChainShape.with_talents` gibt die Talente und die geschockten Ziele eines Wurfs in den Weg
+  (`get_jump_radius` für Sprünge und Gabeln, `get_jump_factor_onto` je Ziel, Erdung im Faktor des ersten Treffers
+  und des Sprungs). Im Boss-Kampf ist `talents` leer, dort ändert sich nichts.
+- `TargetCandidate.is_shocked` (aus `EnemyHorde.get_targets`), `StartSpell.note_figure_position` (einmal je
+  Bild vom `DungeonSpellcaster` und vom `DungeonBoundCaster`), `ChainLightningPath.add_return_strike` und
+  `force_first_crit`, `ChainTwitches` (wartende Takte, über `advance_ground` ausgegeben, auch beim gebundenen
+  Kettenblitz).
+- Tests: `test_chain_lightning_talents` (11, je Talent einer aus den Feldern der Effekte und der echten Config
+  nachgerechnet, dazu Erdung mit Überspannung, Talente in `with_damage_factor`, Schock in den Zielen der Horde),
+  `test_chain_lightning_tree` (6, Baum, Schwellen, Voraussetzungen, Startwerte des PRD, Power-Faktoren 1, Texte),
+  `test_dungeon_spell_trees` (+1: der gebundene Kettenblitz bekommt Hochspannung, Erdung und zuckt nach),
+  `test_dungeon_info_talents` (die Seite Talente hat jetzt drei Abschnitte). Die Tests standen vor dem Code; einen
+  eigenen roten Lauf habe ich nicht gemacht (die Klassen fehlten).
+
+**Bewusst anders als im PRD:**
+- Leitfähig: „Geschockt“ heißt geschockt **vor** dem Wurf. Der Schock eines Treffers wirkt erst nach dessen Schaden
+  (PRD Elemente 6.4), also schockt der erste Wurf die Gruppe, ab dem zweiten verlieren Sprünge in einer stehenden
+  Gruppe praktisch keinen Schaden. Ist der normale Sprung stärker (Überspannung), gilt er.
+- Nachzucken ist ein Takt (`AbilityHit.is_burn`): Elementfaktor ja, aber kein Schock, kein Krit, keine Auslöser
+  (Widerhall, Donnerschlag, Krit-Auslöser, Meisterschaften), gesammelte Schadenszahl, keine Zuschläge der Berufung
+  (wie Feuerpfützen). So „löst es selbst nichts aus“ (Etappe 0). Ein Kill durch Zucken zählt für den Kettenblitz.
+
+**Von Claude Code entschieden:**
+- Rückschlag: einmal je Wurf, nur am Ende der Hauptkette (nicht je Gabel), nur wenn sie mindestens einmal gesprungen
+  ist; 50 % des ersten Einschlags vor Krit (mit Statik und Erdung), mit eigenem Krit-Wurf. Der Kugelblitz zündet
+  weiter am echten Kettenende (vor dem Rückschlag berechnet), die Optik zieht den Blitz sichtbar zurück.
+- Nachzucken: je Treffer der Kette (auch der Rückschlag zuckt), 20 % des Treffers **nach** Krit, nicht noch einmal.
+  Lebt der Gegner nach 1 s nicht mehr, entfällt es. Kugelblitz-Explosionen zucken nicht.
+- Statik: Es zählt die Strecke seit dem letzten Wurf, der ein Ziel fand (in vollen Stufen, wie Weitschuss); ein Blink
+  zählt als Strecke. Die Ladung gilt beim Einschlag (ein Bild nach der Cast-Animation), Zauberecho und die Kopie von
+  Instabil haben dann keine mehr. Der gebundene Kettenblitz lädt sich selbst über dieselbe Strecke auf und verbraucht
+  seine Ladung bei jedem ausgelösten Wurf.
+- Entladung: volle Ladung = Höchstwert der Statik (+20 %, 500 px); nur der erste Einschlag ist sicher kritisch, nicht
+  mit Kalter Präzision (wie Blinkfeuer).
+- Erdung mit Überspannung (Zeile mit „(*)“ aus Etappe 0, jetzt selbst geprüft und getestet): beide Faktoren
+  multiplizieren sich, am ersten Einschlag (×0,7 × 1,25) und an jedem Sprung (×1,05 × 0,9).
+- Mehrere gleiche Effekte (nur über Dev-Werkzeuge denkbar): Weitsprung addiert, sonst gilt der größte Wert.
+- Talente zählen nicht zur Spielerstärke (Power-Faktoren 1). Bilder je Talent fehlen noch (Zeichen als Emoji), die
+  Farben der Glyphe sind die Feuerfarben aus `MasteryUiConfig`: beides Etappe 7.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; die Referenzfiguren haben
+keine Kettenblitz-Talente).
+
+**Prüfpunkte im Spiel:**
+1. Talente → Kettenblitz: Baum mit Rang 1 bis 3 und leeren Kreisen darunter, blau-gelber Hintergrund; Debug „+200
+   Kills“ bis 2.000, dann „Alle Ränge frei“ in der Leiste (bis Etappe 4 nur drei Ränge). Tooltips nennen die Werte
+   („+4 % je 100 px gelaufen, höchstens +20 %“).
+2. Stab mit Kettenblitz, Hochspannung + Leitfähig + Rückschlag: Im Dungeon springt der Blitz am Ende sichtbar zum
+   ersten Ziel zurück; in einer Gruppe schrumpfen die Zahlen ab dem zweiten Wurf kaum noch.
+3. Erdung + Nachzucken: erster Einschlag sichtbar größer, 1 s nach jedem Wurf kleine Sammelzahlen (wie Brand-Takte) an den Getroffenen.
+4. Statik + Entladung: Eine Weile laufen ohne Gegner in Reichweite, dann trifft der erste Einschlag kritisch; im Stand
+   werfen bringt keinen Zuschlag.
+5. Esc → Dungeon-Regeln → Talente: neuer Abschnitt „Kettenblitz-Talente“ mit drei Rängen (kommt von selbst aus dem
+   Baum). Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11480 Tests, 11474 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert,
+`upgrade_strength_texts.gd` 955/1000 Zeilen.
