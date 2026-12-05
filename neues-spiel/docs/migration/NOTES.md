@@ -7930,9 +7930,12 @@ noch mit 180 px Leiste), `before_1920x1080_130.png` (vorher, ohne Leiste).
 - Leitfähig: „Geschockt“ heißt geschockt **vor** dem Wurf. Der Schock eines Treffers wirkt erst nach dessen Schaden
   (PRD Elemente 6.4), also schockt der erste Wurf die Gruppe, ab dem zweiten verlieren Sprünge in einer stehenden
   Gruppe praktisch keinen Schaden. Ist der normale Sprung stärker (Überspannung), gilt er.
-- Nachzucken ist ein Takt (`AbilityHit.is_burn`): Elementfaktor ja, aber kein Schock, kein Krit, keine Auslöser
-  (Widerhall, Donnerschlag, Krit-Auslöser, Meisterschaften), gesammelte Schadenszahl, keine Zuschläge der Berufung
-  (wie Feuerpfützen). So „löst es selbst nichts aus“ (Etappe 0). Ein Kill durch Zucken zählt für den Kettenblitz.
+- Nachzucken ist ein Takt (`AbilityHit.is_burn` und `is_minor_tick`): Elementfaktor ja, aber kein Schock, kein
+  Krit, zählt nicht als Treffer für Auslöser je Treffer (Widerhall, Donnerschlag, Krit-Auslöser, Meisterschaften,
+  Stapel der Kunstwerke), gesammelte Schadenszahl, keine Zuschläge der Berufung (wie Feuerpfützen). „Löst nichts aus“
+  (Etappe 0) gilt also für Treffer, nicht für Kills: Ein Kill durch Zucken ist ein Kettenblitz-Kill und kann wie
+  jeder andere den Tod-Auslöser, den Todesfunken, die Gewitterzelle und den Glutsprung zünden; wie ein Brand-Takt
+  kann es den Aschenwirbel starten (Nachtrag).
 
 **Von Claude Code entschieden:**
 - Rückschlag: einmal je Wurf, nur am Ende der Hauptkette (nicht je Gabel), nur wenn sie mindestens einmal gesprungen
@@ -7970,3 +7973,16 @@ keine Kettenblitz-Talente).
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11480 Tests, 11474 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert,
 `upgrade_strength_texts.gd` 955/1000 Zeilen.
+
+**Nachtrag (nach dem Gesamtlauf):**
+- Bild `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\talente_e3_chain.png` (1920×1080, mit einer
+  danach gelöschten Hilfsszene: Kettenblitz 2.500 Kills, Hochspannung, Statik, Entladung gewählt, Statik angeklickt),
+  selbst angesehen: Die Emoji-Zeichen der acht Talente erscheinen in den Knoten, die leeren Plätze der Ränge 4 bis 8
+  stehen darunter, der Hintergrund ist blau, Leiste „Alle Ränge frei“, Tooltip mit Beschreibung und grüner
+  Stärkezeile. Die Glyphe selbst (Kreise, gewählte Knoten, Pfeile) ist noch orange (Etappe 7).
+- Spielerstärke geprüft: `PlayerPower` und die Vorschau der Stufen lesen nur die Talente des Feuerballs
+  (`GameState.get_mastery_nodes(SOURCE_FIREBALL)`), Kettenblitz-Talente zählen also nicht. Das Schadens-Fenster der
+  Fertigkeit (`SkillDamagePanel`) zeigt mit Kettenblitz im Stab dessen Talente (Hochspannung), wie beim Feuerball.
+- Nachzucken: `is_minor_tick` dazu (Kunstwerke zählen es nicht als Treffer); Text im Baum genauer.
+- Noch nicht verdeckt: Die Regeln-Seite „Talente“ (und die Enzyklopädie) zeigt den Abschnitt „Kettenblitz-Talente“
+  auch Spielern, die die Rune nie hatten. Das Verdecken je Zauber ist Teil von Etappe 7 (PRD 9).

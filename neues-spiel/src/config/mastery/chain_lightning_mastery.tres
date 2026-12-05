@@ -113,7 +113,7 @@ id = &"chain_nachzucken"
 required_node_ids = Array[StringName]([&"chain_erdung"])
 shape = 1
 display_name = "Nachzucken"
-description = "Getroffene Gegner zucken nach 1 s noch einmal: 20 % des Treffers als Schaden. Das Zucken legt keinen Schock auf und löst nichts aus."
+description = "Getroffene Gegner zucken nach 1 s noch einmal: 20 % des Treffers als Schaden. Das Zucken trifft nie kritisch, legt keinen Schock auf und zählt nicht als Treffer für Auslöser."
 icon = "💢"
 effects = Array[ExtResource("7_effect")]([SubResource("nachzucken_twitch")])
 

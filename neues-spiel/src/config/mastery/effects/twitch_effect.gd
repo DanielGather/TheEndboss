@@ -2,7 +2,8 @@ class_name TwitchEffect
 extends AbilityUpgradeEffect
 ## Kettenblitz-Talent "Nachzucken" (Rang 3 nach Erdung, PRD Talentbäume der Zauber 5): Jeder Gegner,
 ## den die Kette trifft, zuckt nach einer Zeit noch einmal mit einem Teil dieses Treffers
-## (`ChainTwitches`). Das Zucken ist ein Takt: Es legt keinen Zustand auf und löst nichts aus.
+## (`ChainTwitches`). Das Zucken ist ein Takt: Es legt keinen Zustand auf und zählt für Auslöser je
+## Treffer nicht; ein Kill durch Zucken ist ein Kill des Kettenblitzes.
 
 @export_group("Nachzucken")
 ## Zeit bis zum Zucken in Millisekunden (größer als 0). Beispiel: 1000 = 1 s.
