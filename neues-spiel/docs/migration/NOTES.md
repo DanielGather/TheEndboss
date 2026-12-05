@@ -7654,10 +7654,13 @@ Deathknight-Gear 558/678, Endgear 850/1378). `balancing_ladder.tres` nicht angef
 
 **Bildschirmfotos (selbst angesehen):**
 `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/rune_panel.png` (Runen-Fenster mit Sperrfeuer:
-Linie, Name, Hinweis, Tafel-Knopf), `…/rune_panel2.png` (dasselbe während der Funken),
-`…/rune_words_page.png` (Seite „Runenwörter“ mit drei bekannten und sieben unbekannten Wörtern),
-`…/tablet_big2.png` (Bild der Tafel vergrößert). **Nicht auf dem Bildschirm gesehen** (nur Tests): Kugelblitz im Kampf,
-verbundene Punkte im Raster, Puls bei „Animationen reduzieren“.
+Linie, Name, Hinweis, Tafel-Knopf), `…/rune_panel3.png` (dasselbe während der Funken, nur über dem Text und den
+Plätzen des Worts), `…/rune_words_page.png` (Seite „Runenwörter“ mit drei bekannten und sieben unbekannten Wörtern),
+`…/tablet_big2.png` (Bild der Tafel vergrößert), `…/ball_lightning.png` (Hilfsszene: `ChainLightningFx` mit den Marken
+aus `RuneWordHits.ball_lightning_marks`, Zeit angehalten nach 80 ms: an beiden Zweig-Enden eine Blitzkugel mit
+Schein, Ring und Armen, deutlich anders als die Glieder des Blitzes; keine Fehler in der Ausgabe). **Nicht auf dem
+Bildschirm gesehen** (nur Tests): Kugelblitz in einem echten Lauf und Boss-Kampf, verbundene Punkte im Raster, Puls bei
+„Animationen reduzieren“.
 
 **Prüfpunkte im Spiel:**
 1. Runen-Fenster eines Feuerball-Stabs: Mehrfachprojektile in Platz 1, Schnellfeuer in Platz 2 → Ton, Funken, Linie
