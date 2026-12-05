@@ -29,7 +29,7 @@ trail_ember_count = 18
 crit_light_energy = 1.2
 light_radius_factor = 1.4
 light_duration_ms = 150.0
-max_waves = 4
+max_waves = 8
 dungeon_ground_z_index = -1
 arena_z_index = 10
 
