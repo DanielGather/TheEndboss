@@ -22,6 +22,9 @@ signal life_paid(hp: float, max_hp: float)
 ## Der Start-Zauber des Laufs: der der Fertigkeits-Rune im Stab (Feuerball, Kettenblitz,
 ## Pulsschlag, Frostlanze, Glutstrahl, Glutgeister oder Runenmine).
 var spell: StartSpell
+## Die Auslöser-Rune des gebundenen Zaubers im Lauf (`null`: keiner); die Fähigkeitsleiste zeigt
+## ihre Sperrzeit (Etappe 12).
+var trigger_state: TriggerRuneState = null
 
 var _view: DungeonFireball
 var _player: PlayerCharacter
@@ -95,8 +98,26 @@ static func create(
 	var bound_spell := GameState.get_bound_spell()
 	caster._bound = DungeonBoundCaster.create_for(bound_spell, view, player, content, rng)
 	caster._triggers = DungeonTriggers.create(caster._bound, bound_spell)
+	caster.trigger_state = caster._triggers.get_rune_state()
+	caster._add_trigger_fx(view, bound_spell)
 	behaviors.enemies_died.connect(caster._on_enemies_died)
 	return caster
+
+
+## Die Optik der Auslöser über den Gegnern (Etappe 12): Lichtfaden des gebundenen Zaubers,
+## Widerhall, Nova und Überladung.
+func _add_trigger_fx(view: Node, bound_spell: BoundSpell) -> void:
+	var catalog := GameState.game_content.runes
+	if catalog == null or catalog.trigger_look == null:
+		return
+	var spell_id := bound_spell.ability_id if bound_spell != null else DungeonAbility.Id.FIREBALL
+	var fx := TriggerFxView.create(catalog, _player, spell_id)
+	fx.z_as_relative = false
+	fx.z_index = EnemyView.MAX_Z_INDEX
+	view.add_child(fx)
+	_triggers.fx = fx
+	if _bound != null:
+		_bound.trigger_fx = fx
 
 
 ## Der gebundene Zauber des Stabs (er wirkt nur, wenn ein Auslöser ihn zündet); `null` = keiner.

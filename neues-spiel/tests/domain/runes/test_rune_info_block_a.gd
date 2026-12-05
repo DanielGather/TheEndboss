@@ -217,6 +217,8 @@ func test_no_hidden_name_sits_inside_a_word_of_the_masked_pages() -> void:
 		InfoSection.Category.TERMS,
 		InfoSection.Category.VOCATIONS,
 		InfoSection.Category.PASSIVE_TREE,
+		# Etappe 12: die Seite „Zweitzauber und Auslöser“.
+		InfoSection.Category.TRIGGERS,
 	]
 	var page_data := DungeonInfoData.new()
 	for section in _build().get_sections(pages):

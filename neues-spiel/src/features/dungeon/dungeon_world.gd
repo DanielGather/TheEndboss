@@ -896,9 +896,9 @@ func _update_views() -> void:
 	_arena.follow(_player.position)
 	_enemies.depth_origin_y = _arena.get_depth_origin_y()
 	_update_player_view()
-	(%BlinkBar as AbilityBar).show_cooldown(
-		AbilityBarSlotDef.Ability.BLINK, _blink.ability.cooldown
-	)
+	var bar := %BlinkBar as AbilityBar
+	bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.ability.cooldown)
+	bar.show_bound_spell(_caster.trigger_state)
 	_hud.show_run(_run, _horde.get_alive_count())
 	_hud.show_chests(_loot.get_chest_log().collected.size())
 	_refresh_ability_list()

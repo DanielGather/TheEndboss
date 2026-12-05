@@ -23,6 +23,10 @@ extends Resource
 ## Millisekunden (0 = alle zugleich).
 @export var blink_repeat_interval_ms: float = 150.0
 
+@export_group("Regeln-Fenster")
+## Die Texte der Seite „Zweitzauber und Auslöser“ (Etappe 12, `TriggerInfoBuilder`).
+@export var info: TriggerInfoConfig
+
 
 ## Faktor auf den Schaden eines ausgelösten Zaubers (0,6 bei 60 %).
 func get_damage_factor() -> float:
@@ -42,4 +46,9 @@ func validate() -> Array[String]:
 		problems.append("blink_repeat_interval_ms darf nicht negativ sein.")
 	if max_extra_spirits < 1:
 		problems.append("max_extra_spirits muss mindestens 1 sein.")
+	if info == null:
+		problems.append("info fehlt.")
+	else:
+		for info_problem in info.validate():
+			problems.append("info: %s" % info_problem)
 	return problems

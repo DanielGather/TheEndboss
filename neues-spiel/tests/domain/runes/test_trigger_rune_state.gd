@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu (PRD Zauber, Auslöser, Runenwörter 5.3, Etappe 11): Die Auslöser-Rune im Kampf. Erwartete
 # Werte aus `rune_catalog.tres` (Sperrzeiten 1,5/1,2/1,0 s, Takt jeder 6./5./4. Wurf, Blink
-# 2/3/4-mal, Schmerz 3/2,5/2 s).
+# 2/3/4-mal, Schmerz 3/2,5/2 s). Etappe 12: Die Fähigkeitsleiste liest Sperrzeit, Zahl der
+# Auslösungen und den gebundenen Zauber.
 
 const CATALOG_PATH: String = "res://src/config/runes/rune_catalog.tres"
 const INTERVAL_MS: float = 100.0
@@ -83,3 +84,42 @@ func test_a_new_blink_starts_the_row_again() -> void:
 	state.start_blink()
 
 	assert_eq(state.advance(16.0) + state.advance(INTERVAL_MS), 2)
+
+
+# Etappe 12: Die Fähigkeitsleiste zeigt die Sperrzeit wie eine Abklingzeit (1 = eben gezündet, 0 =
+# frei) und blitzt bei jeder Auslösung.
+func test_the_lockout_shows_as_progress_and_remaining_time() -> void:
+	var state := _state(&"trigger_crit", 2)
+	assert_eq(state.get_lockout_progress(), 0.0, "frei")
+	assert_eq(state.get_lockout_left_ms(), 0.0)
+
+	state.try_fire(TriggerRuneDef.Kind.CRIT)
+	assert_almost_eq(state.get_lockout_progress(), 1.0, 0.0001)
+	state.advance(300.0)
+
+	assert_almost_eq(state.get_lockout_left_ms(), 900.0, 0.0001, "Stufe 2: 1,2 s")
+	assert_almost_eq(state.get_lockout_progress(), 0.75, 0.0001)
+
+
+func test_every_kind_of_firing_counts() -> void:
+	var crit := _state(&"trigger_crit")
+	crit.try_fire(TriggerRuneDef.Kind.CRIT)
+	crit.try_fire(TriggerRuneDef.Kind.CRIT)
+	assert_eq(crit.get_fire_count(), 1, "gesperrt zählt nicht")
+	var cadence := _state(&"trigger_cadence")
+	for _cast in 12:
+		cadence.count_cast()
+	assert_eq(cadence.get_fire_count(), 2, "jeder 6. Wurf")
+	var blink := _state(&"trigger_blink")
+	blink.start_blink()
+	for _step in 5:
+		blink.advance(INTERVAL_MS)
+	assert_eq(blink.get_fire_count(), 2, "zweimal hintereinander")
+
+
+func test_the_state_knows_the_bound_spell_it_fires() -> void:
+	var rune := _catalog.get_trigger_rune(&"trigger_kill")
+	var state := TriggerRuneState.create(rune, 1, INTERVAL_MS, DungeonAbility.Id.RUNE_MINE)
+
+	assert_eq(state.get_spell_id(), DungeonAbility.Id.RUNE_MINE)
+	assert_eq(_state(&"trigger_kill").get_spell_id(), DungeonAbility.Id.FIREBALL, "ohne Angabe")

@@ -26,6 +26,10 @@ signal effect_hit_registered(
 ## Der Zauber hat nichts getroffen und die Arena verlassen: wo.
 signal missed(impact_position: Vector2)
 
+## Die Auslöser-Rune des gebundenen Zaubers im Kampf (`null`: keiner); die Fähigkeitsleiste zeigt
+## ihre Sperrzeit (Etappe 12).
+var trigger_state: TriggerRuneState = null
+
 var _weapon: FireballWeapon = null
 var _spell: ArenaSpell = null
 var _stats: SpellCombatStats = null
@@ -117,7 +121,24 @@ static func create(
 	if caster._bound != null:
 		caster.add_child(caster._bound)
 	caster._triggers = ArenaTriggers.create(caster, caster._bound, bound_spell)
+	caster.trigger_state = caster._triggers.get_rune_state()
+	caster._add_trigger_fx(bound_spell)
 	return caster
+
+
+## Die Optik der Auslöser über den Zielen (Etappe 12): Lichtfaden des gebundenen Zaubers, Widerhall,
+## Nova und Überladung.
+func _add_trigger_fx(bound_spell: BoundSpell) -> void:
+	var catalog := GameState.game_content.runes
+	if catalog == null or catalog.trigger_look == null:
+		return
+	var spell_id := bound_spell.ability_id if bound_spell != null else DungeonAbility.Id.FIREBALL
+	var fx := TriggerFxView.create(catalog, _player, spell_id)
+	fx.z_index = catalog.trigger_look.arena_z_index
+	add_child(fx)
+	_triggers.fx = fx
+	if _bound != null:
+		_bound.trigger_fx = fx
 
 
 ## Der gebundene Zauber des Stabs (er wirkt nur, wenn ein Auslöser ihn zündet); `null` = keiner.

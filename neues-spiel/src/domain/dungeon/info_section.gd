@@ -73,6 +73,10 @@ enum Category {
 	## Berufungen: Regeln, je Berufung alle acht Knoten mit Stamm, Ästen und Kernregeln (PRD
 	## Berufungen und Passivbaum 6, `VocationInfoBuilder`). Am Ende wie ELEMENTS.
 	VOCATIONS,
+	## Zweitzauber und Auslöser: Bindungsplatz, Auslöser-Runen, Sperrzeit, auslösende
+	## Unterstützungs-Runen (PRD Zauber, Auslöser, Runenwörter 7, `TriggerInfoBuilder`). Am Ende wie
+	## ELEMENTS.
+	TRIGGERS,
 }
 
 ## Die Überschrift.

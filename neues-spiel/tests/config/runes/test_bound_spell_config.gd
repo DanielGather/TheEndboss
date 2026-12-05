@@ -32,8 +32,16 @@ func test_invalid_values_are_reported() -> void:
 	config.beam_duration_ms = 0.0
 	config.spirit_lifetime_ms = -1.0
 	config.max_extra_spirits = 0
+	config.info = TriggerInfoConfig.new()
 
 	assert_eq(config.validate().size(), 4)
+
+
+# Etappe 12: Ohne die Texte der Seite „Zweitzauber und Auslöser“ ist die Config unvollständig.
+func test_missing_texts_of_the_rules_page_are_reported() -> void:
+	var config := BoundSpellConfig.new()
+
+	assert_eq(config.validate(), ["info fehlt."] as Array[String])
 
 
 func test_a_catalog_without_the_config_is_invalid() -> void:

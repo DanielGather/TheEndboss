@@ -8,7 +8,11 @@ extends RefCounted
 ## Überladung). Nur der Hauptzauber löst aus: Treffer und Kills des gebundenen Zaubers, eines
 ## Widerhalls und einer Nova tragen eine andere Quelle und zählen nicht, so entsteht keine Kette.
 ## Sperrzeiten und Obergrenzen führen `TriggerRuneState` und `SupportTriggerState`. Zustand eines
-## Laufs.
+## Laufs. Widerhall, Nova und Überladung zeigt `fx` (Etappe 12; den Lichtfaden zeigt der gebundene
+## Zauber selbst, wenn er gezündet wird).
+
+## Die Optik von Widerhall, Nova und Überladung (`null`: keine, z. B. in Tests ohne Welt).
+var fx: TriggerFxView = null
 
 ## Der gebundene Zauber und seine Auslöser-Rune (`null`: keiner).
 var _bound: DungeonBoundCaster = null
@@ -22,6 +26,8 @@ var _blink_start: Vector2 = Vector2.ZERO
 var _seen_damage_count: int = 0
 ## Orte von Kills, an denen eine Nova des Todesfunkens wartet.
 var _spark_points: Array[Vector2] = []
+## Die auslösenden Runen des zuletzt gerechneten Wurfs (ob der nächste überladen ist).
+var _last_shape: SupportTriggerShape = null
 
 
 ## Für den gebundenen Zauber `bound` (`null`: keiner) mit seiner Beschreibung `bound_spell`.
@@ -31,9 +37,17 @@ static func create(bound: DungeonBoundCaster, bound_spell: BoundSpell) -> Dungeo
 		return triggers
 	triggers._bound = bound
 	triggers._rune = TriggerRuneState.create(
-		bound_spell.trigger, bound_spell.trigger_level, bound_spell.config.blink_repeat_interval_ms
+		bound_spell.trigger,
+		bound_spell.trigger_level,
+		bound_spell.config.blink_repeat_interval_ms,
+		bound_spell.ability_id
 	)
 	return triggers
+
+
+## Die Auslöser-Rune im Lauf (`null`: kein gebundener Zauber), für die Fähigkeitsleiste.
+func get_rune_state() -> TriggerRuneState:
+	return _rune
 
 
 ## Ein Bild, bevor der gebundene Zauber wirkt: Die Zeit läuft, der Blink-Auslöser zündet seine
@@ -53,6 +67,7 @@ func advance(delta_ms: float, vitals: PlayerVitals) -> void:
 ## Die Werte des nächsten Wurfs: überladen, wenn er der n-te ist (mehr Schaden, größere Flächen).
 func adapt_stats(stats: EffectiveAbilityStats) -> EffectiveAbilityStats:
 	var shape := stats.support_triggers
+	_last_shape = shape
 	if not _support.is_next_overcharged(shape):
 		return stats
 	return stats.with_damage_factor(shape.overcharge_damage_percent / 100.0).with_area_scale(
@@ -62,6 +77,8 @@ func adapt_stats(stats: EffectiveAbilityStats) -> EffectiveAbilityStats:
 
 ## Ein Wurf des Hauptzaubers: Überladung zählt, der Takt-Auslöser zündet an der Figur.
 func on_cast() -> void:
+	if fx != null and _last_shape != null and _support.is_next_overcharged(_last_shape):
+		fx.show_overcharge()
 	_support.count_cast()
 	if _rune != null and _rune.count_cast():
 		_bound.fire_at_figure()
@@ -90,8 +107,11 @@ func on_main_hits(
 			_fire_at_target(hit.target_id, targets)
 		if _support.take_reverb(shape, _now_ms):
 			extra.append(SupportTriggerHits.reverb_of(hit, shape.reverb_percent))
+			_show_reverb(hit.target_id, targets)
 	for point in _spark_points:
 		extra.append_array(SupportTriggerHits.nova_at(point, shape, stats, targets))
+		if fx != null:
+			fx.show_nova(point, shape.spark_radius_px)
 	_spark_points.clear()
 	return extra
 
@@ -117,3 +137,13 @@ func _fire_at_target(target_id: String, targets: Array[TargetCandidate]) -> void
 			_bound.fire(target.position, target_id)
 			return
 	_bound.fire_at_figure()
+
+
+## Die Echo-Ringe des Widerhalls am Gegner `target_id` (ist er nicht mehr da, keine).
+func _show_reverb(target_id: String, targets: Array[TargetCandidate]) -> void:
+	if fx == null:
+		return
+	for target in targets:
+		if target.id == target_id:
+			fx.show_reverb(target.position)
+			return

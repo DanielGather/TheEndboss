@@ -15,6 +15,18 @@ extends Resource
 ## Eintrag zeigt das `icon` des Platzes (der Feuerball).
 @export var start_spell_icons: Dictionary[DungeonAbility.Id, Texture2D] = {}
 
+@export_group("Zweitzauber")
+## Den Platz des gebundenen Zaubers (`BOUND_SPELL`) ausblenden, solange es keinen gibt (Dungeon);
+## sonst steht er wie ein freier Platz da (Boss-Kampf).
+@export var hide_unused_bound_slot: bool = false
+## Farbe, in der der Platz des gebundenen Zaubers kurz aufblitzt, wenn sein Auslöser zündet (Alpha =
+## Deckkraft am Anfang).
+@export var bound_flash_color: Color = Color(1.0, 0.94, 0.78, 0.75)
+## So lange verblasst das Aufblitzen, in Millisekunden.
+@export var bound_flash_ms: float = 280.0
+## Faktor auf die Deckkraft des Aufblitzens bei „Blitzen verringern“ (0 bis 1).
+@export var bound_flash_reduced_factor: float = 0.3
+
 @export_group("Größe")
 ## Kantenlänge eines Platzes in Pixeln der Basisauflösung.
 @export var slot_size_px: int = 72
@@ -54,6 +66,15 @@ func validate() -> Array[String]:
 				% min_remaining_text_ms
 			)
 		)
+	if not (bound_flash_ms > 0.0 and is_finite(bound_flash_ms)):
+		problems.append("bound_flash_ms muss größer als 0 sein (ist %s)." % bound_flash_ms)
+	if not (bound_flash_reduced_factor >= 0.0 and bound_flash_reduced_factor <= 1.0):
+		problems.append(
+			(
+				"bound_flash_reduced_factor muss zwischen 0 und 1 liegen (ist %s)."
+				% bound_flash_reduced_factor
+			)
+		)
 	problems.append_array(_find_slot_problems())
 	for ability_id in start_spell_icons:
 		if (
@@ -64,6 +85,26 @@ func validate() -> Array[String]:
 				"start_spell_icons: %s ist kein Start-Zauber oder hat kein Bild." % ability_id
 			)
 	return problems
+
+
+## Das Bild eines Zaubers (Start-Zauber oder gebundener Zauber): aus `start_spell_icons`, sonst das
+## `icon` des Platzes `START_SPELL` (der Feuerball); `null` ohne beides.
+func get_spell_icon(ability_id: DungeonAbility.Id) -> Texture2D:
+	var icon: Texture2D = start_spell_icons.get(ability_id)
+	if icon != null:
+		return icon
+	for slot in slots:
+		if slot != null and slot.ability == AbilityBarSlotDef.Ability.START_SPELL:
+			return slot.icon
+	return null
+
+
+## Die Farbe des Aufblitzens am Platz des gebundenen Zaubers, bei „Blitzen verringern“ gedämpft.
+func get_bound_flash_color(is_flashing_reduced: bool) -> Color:
+	var color := bound_flash_color
+	if is_flashing_reduced:
+		color.a *= bound_flash_reduced_factor
+	return color
 
 
 func _find_slot_problems() -> Array[String]:

@@ -16,6 +16,9 @@ extends RefCounted
 ## am Ziel. Die Treffer gehören dem gebundenen Zauber (`AbilityHit.source_ability_id`). Was ihn
 ## auslöst, setzen die Auslöser-Runen um (Etappe 11). Zustand eines Laufs.
 
+## Der Lichtfaden vom Auslöser zur Stabspitze (Etappe 12; `null`: keiner).
+var trigger_fx: TriggerFxView = null
+
 var _bound: BoundSpell
 var _spell: StartSpell
 var _abilities: DungeonAbilitiesConfig
@@ -72,12 +75,15 @@ static func create_for(
 	return caster
 
 
-## Ein Auslöser zündet den Zauber am Gegner `target_id` an `at`; er wirkt im nächsten Bild.
+## Ein Auslöser zündet den Zauber am Gegner `target_id` an `at`; er wirkt im nächsten Bild. Ein
+## Lichtfaden läuft von `at` (dem Auslöser) zur Stabspitze.
 func fire(at: Vector2, target_id: String) -> void:
 	var pending := PendingFire.new()
 	pending.position = at
 	pending.target_id = target_id
 	_pending.append(pending)
+	if trigger_fx != null:
+		trigger_fx.show_trigger(at)
 
 
 ## Ein Auslöser ohne Ziel (z. B. der Schmerz-Auslöser): Der Zauber wirkt an der Figur.

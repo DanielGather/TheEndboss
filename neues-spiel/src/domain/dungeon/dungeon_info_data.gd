@@ -23,6 +23,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.TRANSFORMATIONS,
 	# Stab und Runen legen fest, wie die Fertigkeit im Lauf wirkt.
 	InfoSection.Category.RUNES,
+	# Der gebundene Zauber eines Boss-Stabs und seine Auslöser wirken in diesem Lauf.
+	InfoSection.Category.TRIGGERS,
 	InfoSection.Category.TERMS,
 	InfoSection.Category.ENEMIES,
 	InfoSection.Category.ELITES,

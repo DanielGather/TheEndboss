@@ -16,6 +16,9 @@ extends Resource
 ## Wie ein gebundener Zauber wirkt, wenn ein Auslöser ihn zündet (PRD Zauber, Auslöser,
 ## Runenwörter 5.2).
 @export var bound_spell: BoundSpellConfig
+## Optik der Auslöser: Lichtfaden, Widerhall, Nova, Überladung (PRD Zauber, Auslöser, Runenwörter
+## 5.5, Etappe 12).
+@export var trigger_look: TriggerFxLook
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -152,6 +155,11 @@ func validate() -> Array[String]:
 	else:
 		for bound_problem in bound_spell.validate():
 			problems.append("bound_spell: %s" % bound_problem)
+	if trigger_look == null:
+		problems.append("trigger_look fehlt.")
+	else:
+		for look_problem in trigger_look.validate():
+			problems.append("trigger_look: %s" % look_problem)
 	if ui == null:
 		problems.append("ui fehlt.")
 	else:

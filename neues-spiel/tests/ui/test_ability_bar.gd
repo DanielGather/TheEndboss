@@ -68,7 +68,7 @@ func test_blink_without_a_picture_shows_its_placeholder() -> void:
 
 
 func test_a_free_slot_is_dimmed_and_shows_no_symbol() -> void:
-	var free_slot := bar.get_slots()[1]
+	var free_slot := bar.get_slots()[3]
 	var frame := free_slot.get_node("%Frame") as Control
 
 	assert_false(free_slot.get_slot_def().has_ability())

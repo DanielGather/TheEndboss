@@ -264,3 +264,48 @@ func test_in_the_fight_a_crit_of_the_main_spell_casts_the_bound_spell() -> void:
 
 	assert_lt(frames, MAX_FRAMES, "der Krit-Auslöser zündet")
 	assert_gt(bound_hits[0], 0, "der gebundene Puls trifft das Ziel")
+
+
+# Etappe 12 (PRD 5.5): Der Lichtfaden beginnt am Auslöser (hier am Ort des Kills), nicht am Ziel,
+# auf das der ausgelöste Zauber fliegt; die Fähigkeitsleiste zeigt den gebundenen Zauber und blitzt.
+func test_a_kill_trigger_draws_the_thread_from_the_place_of_the_kill() -> void:
+	var arena := _arena_with(&"trigger_kill")
+	var triggers: ArenaTriggers = arena._caster._triggers
+	var player := player_of(arena).position
+	triggers.advance(16.0, _targets(arena, true), player, null)
+	arena._caster.hit_registered.emit(Vector2(1, 2), DamageRoll.create(10.0, false), ADD_ID)
+
+	triggers.advance(16.0, _targets(arena, false), player, null)
+
+	assert_eq(triggers.fx.count_of(TriggerFxView.Kind.THREAD), 1)
+	assert_eq(triggers.fx.get_effect_start(0), Vector2(1, 2))
+	assert_eq(triggers.fx.get_effect_end(0), player_of(arena).get_muzzle_position())
+
+
+func test_the_ability_bar_shows_the_bound_spell_and_flashes_when_it_fires() -> void:
+	var arena := _arena_with(&"trigger_crit")
+	var bar := arena.get_node("%AbilityBar") as AbilityBar
+	var slot := bar.find_slot(AbilityBarSlotDef.Ability.BOUND_SPELL)
+	arena._update_ability_bar()
+	assert_eq(slot.get_icon(), bar.config.get_spell_icon(DungeonAbility.Id.PULSE))
+	assert_false(slot.is_flashing())
+
+	arena._caster.hit_registered.emit(Vector2(500, 500), DamageRoll.create(10.0, true), 0)
+	arena._update_ability_bar()
+
+	assert_true(slot.is_flashing())
+	assert_true((slot.get_node("%CooldownOverlay") as ColorRect).visible, "Sperrzeit läuft")
+
+
+func test_reverb_and_overcharge_show_their_effects_in_the_fight() -> void:
+	var arena := _arena_with(&"trigger_pain", AbilityHit.SOURCE_FIREBALL, &"reverb")
+	var triggers: ArenaTriggers = arena._caster._triggers
+
+	arena._caster.hit_registered.emit(Vector2(5, 5), DamageRoll.create(100.0, true), 0)
+
+	assert_eq(triggers.fx.count_of(TriggerFxView.Kind.REVERB), 1)
+	var charged := _arena_with(&"trigger_pain", AbilityHit.SOURCE_FIREBALL, &"overcharge")
+	var center := target_of(charged).get_hitbox().center
+	for _cast in 10:
+		charged._caster.launch_at(center)
+	assert_eq(charged._caster._triggers.fx.count_of(TriggerFxView.Kind.OVERCHARGE), 1)

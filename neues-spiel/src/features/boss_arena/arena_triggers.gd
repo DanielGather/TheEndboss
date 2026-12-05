@@ -11,6 +11,9 @@ extends RefCounted
 ## Pulsschlag wirken am Ort selbst. Nur der Hauptzauber löst aus: Treffer des gebundenen Zaubers,
 ## eines Widerhalls und einer Nova zählen nicht, so entsteht keine Kette. Zustand eines Kampfs.
 
+## Die Optik von Widerhall, Nova und Überladung (Etappe 12; `null`: keine).
+var fx: TriggerFxView = null
+
 var _caster: PlayerSpellcaster
 var _bound: ArenaBoundCaster = null
 var _bound_ability_id: DungeonAbility.Id = DungeonAbility.Id.FIREBALL
@@ -53,9 +56,17 @@ static func create(
 	triggers._bound = bound
 	triggers._bound_ability_id = bound_spell.ability_id
 	triggers._rune = TriggerRuneState.create(
-		bound_spell.trigger, bound_spell.trigger_level, bound_spell.config.blink_repeat_interval_ms
+		bound_spell.trigger,
+		bound_spell.trigger_level,
+		bound_spell.config.blink_repeat_interval_ms,
+		bound_spell.ability_id
 	)
 	return triggers
+
+
+## Die Auslöser-Rune im Kampf (`null`: kein gebundener Zauber), für die Fähigkeitsleiste.
+func get_rune_state() -> TriggerRuneState:
+	return _rune
 
 
 ## Ein Bild, bevor der Zauber wirkt (`targets` leer: nichts zu treffen): Kills seit dem letzten
@@ -67,10 +78,10 @@ func advance(
 	_note_kills(targets)
 	if _rune != null:
 		for _fire in _rune.advance(delta_ms):
-			_bound.fire(_aim(_blink_start, targets))
+			_bound.fire(_aim(_blink_start, targets), _blink_start)
 		var damage_count := vitals.damage_taken_count if vitals != null else 0
 		if damage_count > _seen_damage_count and _rune.try_fire(TriggerRuneDef.Kind.PAIN):
-			_bound.fire(_aim(player_position, targets))
+			_bound.fire(_aim(player_position, targets), player_position)
 		_seen_damage_count = damage_count
 	_report(targets)
 	_targets = targets
@@ -91,9 +102,11 @@ func adapt_stats(stats: SpellCombatStats) -> SpellCombatStats:
 
 ## Ein Wurf des Hauptzaubers: Überladung zählt, der Takt-Auslöser zündet an der Figur.
 func on_cast(player_position: Vector2) -> void:
+	if fx != null and _support.is_next_overcharged(_caster.get_boost().support_triggers):
+		fx.show_overcharge()
 	_support.count_cast()
 	if _rune != null and _rune.count_cast():
-		_bound.fire(_aim(player_position, _targets))
+		_bound.fire(_aim(player_position, _targets), player_position)
 
 
 ## Die Figur blinkt von `start` aus.
@@ -125,6 +138,8 @@ func _on_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id: int) -> 
 		)
 		reverb.target_id = target_id
 		_reverbs.append(reverb)
+		if fx != null:
+			fx.show_reverb(hit_position)
 
 
 func _on_effect_hit(
@@ -152,7 +167,7 @@ func _note_kills(targets: Array[CombatTarget]) -> void:
 			continue
 		var point := hit_points[target_id]
 		if _rune != null and _rune.try_fire(TriggerRuneDef.Kind.KILL):
-			_bound.fire(_aim(point, targets))
+			_bound.fire(_aim(point, targets), point)
 		if _support.take_spark(shape, _now_ms):
 			_spark_points.append(point)
 
@@ -163,6 +178,8 @@ func _report(targets: Array[CombatTarget]) -> void:
 	_reverbs = []
 	for point in _spark_points:
 		pending.append_array(_nova_at(point, targets))
+		if fx != null:
+			fx.show_nova(point, _caster.get_boost().support_triggers.spark_radius_px)
 	_spark_points.clear()
 	if pending.is_empty():
 		return

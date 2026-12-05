@@ -590,18 +590,18 @@ func _update_life(delta_ms: float) -> void:
 	)
 
 
-## Fadenkreuz auf den Zielpunkt, höchstens am Rand der Arena (die Linie beginnt trotzdem an der
-## echten Figur); weiß, wenn der Feuerball bereit ist.
+## Fadenkreuz auf den Zielpunkt, höchstens am Arenarand (Linie ab der Figur); weiß, wenn bereit.
 func _update_aim_cursor(aim_point: Vector2) -> void:
 	var play_rect := _space.get_play_rect()
 	var crosshair_position := aim_point.clamp(play_rect.position, play_rect.end)
 	_aim_cursor.show_aim(_player.position, crosshair_position, _caster.can_cast())
 
 
-## Die Abklingzeiten von Feuerball und Blink auf ihren Plätzen der Fähigkeitenleiste.
+## Die Abklingzeiten von Start-Zauber und Blink und die Sperrzeit des gebundenen Zaubers.
 func _update_ability_bar() -> void:
 	_ability_bar.show_start_spell(_caster.get_ability_id(), _caster.get_cooldown())
 	_ability_bar.show_cooldown(AbilityBarSlotDef.Ability.BLINK, _blink.cooldown)
+	_ability_bar.show_bound_spell(_caster.trigger_state)
 
 
 ## Die Ziele des Feuerballs: die des Boss (ein besiegter oder ausgeblendeter Boss hat keine), ohne

@@ -20,6 +20,9 @@ extends Node2D
 ## Runenmine eine Mine am Ziel. Die Arena-Koordinaten gelten für ihn wie für den
 ## `PlayerSpellcaster`, an dem er hängt.
 
+## Der Lichtfaden vom Auslöser zur Stabspitze (Etappe 12; `null`: keiner).
+var trigger_fx: TriggerFxView = null
+
 var _bound: BoundSpell
 var _caster: PlayerSpellcaster
 var _player: PlayerCharacter
@@ -90,9 +93,12 @@ func _ready() -> void:
 	_spell = FireballArenaSpell.create(_weapon.get_volley())
 
 
-## Ein Auslöser zündet den Zauber am Zielpunkt `at`; er wirkt im nächsten Frame.
-func fire(at: Vector2) -> void:
+## Ein Auslöser zündet den Zauber am Zielpunkt `at`; er wirkt im nächsten Frame. Ein Lichtfaden
+## läuft vom Auslöser `source` (ohne Angabe: `at`) zur Stabspitze.
+func fire(at: Vector2, source: Vector2 = Vector2.INF) -> void:
 	_pending.append(at)
+	if trigger_fx != null:
+		trigger_fx.show_trigger(at if source == Vector2.INF else source)
 
 
 ## Die Zustände des Kampfs rechnen seine Treffer ab jetzt mit seinem Element und seinen Features.

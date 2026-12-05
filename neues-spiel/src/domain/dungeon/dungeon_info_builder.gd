@@ -56,6 +56,8 @@ static func build(
 		data.add_section(rune_section)
 	for corruption_section in CorruptionInfoBuilder.build(game_content):
 		data.add_section(corruption_section)
+	for trigger_section in TriggerInfoBuilder.build(game_content):
+		data.add_section(trigger_section)
 	for salvage_section in SalvageInfoBuilder.build(game_content):
 		data.add_section(salvage_section)
 	for essence_section in EssenceInfoBuilder.build(game_content):
