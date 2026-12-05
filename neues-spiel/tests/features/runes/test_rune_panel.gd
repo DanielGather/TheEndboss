@@ -201,3 +201,31 @@ func test_the_focusing_trait_says_once_that_it_does_not_work_with_the_chain_ligh
 	panel.show_staff(STAFF)
 
 	assert_eq(panel.get_trait_text().count("Wirkt nicht mit Kettenblitz"), 1)
+
+
+# Wunsch von Daniel (05.12.2026): Auch eine verderbte Rune, die im Stab nicht wirkt (hier eine
+# Projektil-Rune mit dem Kettenblitz), erklärt ihren Bonus im Tooltip; vorher nur eine wirkende.
+func test_a_corrupted_rune_that_does_not_fit_still_explains_its_bonus() -> void:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0)]
+	var supports: Dictionary[int, SocketedRune] = {
+		0: SocketedRune.create(&"pierce", 4, "corrupted-rune-0")
+	}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(&"chain_lightning", supports)
+	}
+	var save_data := SaveData.create_new(game_content).with_active_grid(active)
+	save_data = SaveFixture.with_corrupted_piece(
+		save_data, &"pierce", 4, game_content, &"unleashed"
+	)
+	start_game_with(
+		save_data.with_meta_progression(
+			save_data.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+	var panel := _build_panel()
+
+	var unleashed := game_content.runes.corruption.get_bonus(&"unleashed")
+	var tooltip := panel.get_support_slots()[0].tooltip_text
+	assert_string_contains(tooltip, "Wirkt nicht mit Kettenblitz (braucht Projektil)")
+	assert_string_contains(tooltip, "Entfesselt: " + unleashed.describe())
