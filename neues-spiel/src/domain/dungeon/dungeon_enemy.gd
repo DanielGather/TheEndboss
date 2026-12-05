@@ -195,8 +195,8 @@ func is_fixed() -> bool:
 
 
 ## Ein Schritt der Bewegung (`updateMovement`): Schritt der Art, in der Welt halten (ohne
-## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen. Eingefroren steht
-## er; von Kälte und Gegenwind gilt die stärkere Verlangsamung.
+## `keep_inside` nicht: unendliche Karte), Bewegung und Blickrichtung nachführen. Eingefroren oder
+## festgehalten (Schwarzes Loch) steht er; von Kälte und Gegenwind gilt die stärkere Verlangsamung.
 func move(
 	delta_ms: float,
 	player_position: Vector2,
@@ -204,7 +204,7 @@ func move(
 	hysteresis: float,
 	keep_inside: bool = true
 ) -> void:
-	if conditions.chill.is_frozen():
+	if conditions.chill.is_frozen() or marks.is_held():
 		is_moving = false
 		return
 	var previous_position := position

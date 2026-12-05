@@ -114,6 +114,7 @@ func cast(
 	_pending = []
 	for pending in fires:
 		_release(pending, targets, stats)
+	_fire_waiting_pulses(delta_ms, targets, stats)
 	_channel_beam(delta_ms, targets, stats)
 	_lead_spirits(delta_ms, targets, stats)
 
@@ -278,6 +279,28 @@ func _strike(
 		stats.element,
 		stats.area_shape.pull_px
 	)
+
+
+## Die wartenden Pulse des gebundenen Pulsschlags (Zwillingspuls, Mittelschlag der Implosion) mit
+## ihrem Ring. Zähes Feuer heilt nur am Hauptzauber (die gesammelte Heilung verfällt hier).
+func _fire_waiting_pulses(
+	delta_ms: float, targets: Array[TargetCandidate], stats: EffectiveAbilityStats
+) -> void:
+	var pulse := _spell as PulseStartSpell
+	if pulse == null:
+		return
+	for fired in pulse.advance_pulses(delta_ms, targets):
+		_hits.append_array(fired.hits)
+		if _fx != null:
+			_fx.show_strike(
+				fired.center,
+				fired.center,
+				DungeonSpellcaster.impacts_of(fired.hits),
+				fired.radius,
+				stats.element,
+				stats.area_shape.pull_px
+			)
+	pulse.take_heal_percent()
 
 
 ## Ein Bild des ausgelösten Glutstrahls: Er brennt auf seinem Ziel (lebt es nicht mehr, auf dem

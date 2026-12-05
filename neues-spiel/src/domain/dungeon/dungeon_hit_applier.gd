@@ -91,6 +91,7 @@ func apply(
 			)
 			amount *= enemy.get_damage_taken_factor()
 			amount *= enemy.marks.get_focus_factor(hit.talents)
+			amount *= enemy.marks.get_held_factor(hit.held_damage_bonus_percent)
 			if not hit.has_element_factor:
 				element_factor = ElementResistances.get_factor_of(
 					enemy.get_def().resistances, hit.element
@@ -191,6 +192,7 @@ func _apply_talents(
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:
 		enemy.marks.on_pushed(hit.talents)
+	enemy.marks.on_pulse_hit(hit)
 	if hit.get_impact() == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)

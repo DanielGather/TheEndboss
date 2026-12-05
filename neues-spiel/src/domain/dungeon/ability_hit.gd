@@ -82,6 +82,15 @@ var status_power_factor: float = 1.0
 ## Der Aufprall, wenn der Treffer den Gegner gegen einen anderen bewegt (Pulsschlag-Talent
 ## Brandung); `null` = keiner. Den Aufprall des Feuerballs tragen seine `talents`.
 var impact: ImpactEffect = null
+## Nachdruck (Pulsschlag-Talent): so viel Prozent langsamer, so lange (ms); 0 = gar nicht. Mit
+## einer stärkeren Verlangsamung am Gegner gilt die (`EnemyTalentMarks.on_pulse_hit`).
+var slow_percent: float = 0.0
+var slow_ms: float = 0.0
+## Schwarzes Loch (Meisterkarte des Pulsschlags): so lange hält der Treffer den Gegner fest (ms);
+## 0 = gar nicht.
+var hold_ms: float = 0.0
+## Schwarzes Loch Stufe 2: so viel Prozent mehr Schaden an einem festgehaltenen Gegner; 0 = ohne.
+var held_damage_bonus_percent: float = 0.0
 
 
 ## Der Aufprall dieses Treffers: Brandung des Pulsschlags oder Aufprall der Feuerball-Talente;

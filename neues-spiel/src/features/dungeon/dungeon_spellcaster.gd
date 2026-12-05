@@ -232,7 +232,10 @@ func cast(
 	if disabled.has(spell.get_ability_id()):
 		return
 	var computed := compute_stats(character_stats)
-	vitals.damage_taken_factor = CorruptionCast.get_damage_taken_factor(computed.corruption_shape)
+	vitals.damage_taken_factor = (
+		CorruptionCast.get_damage_taken_factor(computed.corruption_shape)
+		* _get_guard_factor(computed, targets)
+	)
 	var stats := spell.adapt(computed, vitals.get_hp_fraction())
 	var standstill_factor := stats.trade_shape.get_standstill_factor(is_standing)
 	if standstill_factor != 1.0:
@@ -529,10 +532,49 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
+	var pulse := spell as PulseStartSpell
+	if pulse != null:
+		hits.append_array(_fire_waiting_pulses(pulse, delta_ms, targets))
 	var mines := spell as RuneMineStartSpell
 	if mines != null:
 		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
 	return hits
+
+
+## Die wartenden Pulse des Pulsschlags (Zwillingspuls, Mittelschlag der Implosion) mit ihrem Ring;
+## danach heilt Zähes Feuer, was die Pulse dieses Bildes gesammelt haben.
+func _fire_waiting_pulses(
+	pulse: PulseStartSpell, delta_ms: float, targets: Array[TargetCandidate]
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	for fired in pulse.advance_pulses(delta_ms, targets):
+		hits.append_array(fired.hits)
+		if _fx != null and _last_stats != null:
+			_fx.show_strike(
+				fired.center,
+				fired.center,
+				impacts_of(fired.hits),
+				fired.radius,
+				_last_stats.element,
+				_last_stats.area_shape.pull_px
+			)
+	var heal_percent := pulse.take_heal_percent()
+	if heal_percent > 0.0 and _vitals != null:
+		var healed := _vitals.heal(
+			_vitals.max_hp * heal_percent / 100.0, PlayerVitals.SOURCE_UPGRADE
+		)
+		if healed > 0.0:
+			life_paid.emit(_vitals.hp, _vitals.max_hp)
+	return hits
+
+
+## Standhaft (Pulsschlag-Talent): Faktor auf den Schaden an der Figur mit den Gegnern im Radius;
+## bei jedem anderen Zauber 1.
+func _get_guard_factor(stats: EffectiveAbilityStats, targets: Array[TargetCandidate]) -> float:
+	var pulse := spell as PulseStartSpell
+	if pulse == null:
+		return 1.0
+	return pulse.get_damage_taken_factor(stats, _player.position, targets)
 
 
 ## Dornenschlag (Pulsschlag-Talent): Hat die Figur seit dem letzten Bild Schaden genommen, pulst der

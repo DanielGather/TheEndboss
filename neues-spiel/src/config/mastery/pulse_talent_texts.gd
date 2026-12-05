@@ -20,6 +20,10 @@ extends Resource
 @export
 var thorn_pulse_format: String = "Getroffen: Puls mit {percent} %, höchstens alle {seconds} s"
 
+## Die Texte der Ränge 4 bis 8 und der Meisterkarten (eigene Resource wegen der Grenze von 20
+## öffentlichen Funktionen je Klasse).
+@export var forms: PulseFormTexts = PulseFormTexts.new()
+
 
 func describe_push(distance_px: float) -> String:
 	return push_format.format({"distance": _number(distance_px)})
@@ -66,6 +70,8 @@ func validate() -> Array[String]:
 				property_name, str(get(property_name)), required_placeholders[property_name]
 			)
 		)
+	for form_problem in forms.validate():
+		problems.append("forms: %s" % form_problem)
 	return problems
 
 

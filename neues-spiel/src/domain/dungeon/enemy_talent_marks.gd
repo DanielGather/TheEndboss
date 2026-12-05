@@ -2,7 +2,8 @@ class_name EnemyTalentMarks
 extends RefCounted
 ## Was Feuerball-Talente an einem Gegner hinterlassen: Ascheschleier (weniger Schaden, solange er
 ## versengt ist), Gegenwind (langsamer nach einem Stoß) und Brennpunkt (mehr Schaden je Treffer).
-## Zustand eines Laufs.
+## Dazu die Pulsschlag-Talente: Nachdruck (langsamer, dieselbe Verlangsamung wie Gegenwind, die
+## stärkere gilt) und Schwarzes Loch (festgehalten, mehr Schaden). Zustand eines Laufs.
 
 ## Ascheschleier: so viel Prozent weniger Schaden macht er, solange er versengt ist.
 var ash_veil_percent: float = 0.0
@@ -12,12 +13,15 @@ var slow_percent: float = 0.0
 ## Brennpunkt: der Zuschlag auf den nächsten Treffer (Prozent) und wann er verfällt (ms).
 var focus_percent: float = 0.0
 var focus_remaining_ms: float = 0.0
+## Schwarzes Loch: so lange ist er noch festgehalten (ms; er läuft nicht, greift aber an).
+var hold_remaining_ms: float = 0.0
 
 
 ## Lässt die Zustände ablaufen (das gedeckelte Delta in Millisekunden).
 func advance(delta_ms: float) -> void:
 	slow_remaining_ms = maxf(0.0, slow_remaining_ms - delta_ms)
 	focus_remaining_ms = maxf(0.0, focus_remaining_ms - delta_ms)
+	hold_remaining_ms = maxf(0.0, hold_remaining_ms - delta_ms)
 	if focus_remaining_ms <= 0.0:
 		focus_percent = 0.0
 
@@ -39,6 +43,24 @@ func on_pushed(talents: FireballTalents) -> void:
 		return
 	slow_percent = talents.headwind.slow_percent
 	slow_remaining_ms = talents.headwind.duration_ms
+
+
+## Ein Treffer des Pulsschlags hat gesessen: Nachdruck verlangsamt (eine stärkere, noch laufende
+## Verlangsamung bleibt), das Schwarze Loch hält fest.
+func on_pulse_hit(hit: AbilityHit) -> void:
+	if hit.slow_ms > 0.0 and (slow_remaining_ms <= 0.0 or hit.slow_percent >= slow_percent):
+		slow_percent = hit.slow_percent
+		slow_remaining_ms = maxf(slow_remaining_ms, hit.slow_ms)
+	hold_remaining_ms = maxf(hold_remaining_ms, hit.hold_ms)
+
+
+func is_held() -> bool:
+	return hold_remaining_ms > 0.0
+
+
+## Faktor auf einen Treffer mit diesem Zuschlag an Festgehaltenen (Schwarzes Loch Stufe 2).
+func get_held_factor(bonus_percent: float) -> float:
+	return 1.0 + bonus_percent / 100.0 if is_held() else 1.0
 
 
 ## Faktor auf einen Treffer mit diesen Talenten (Brennpunkt).

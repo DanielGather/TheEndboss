@@ -23,6 +23,8 @@ enum Scope {
 	START_SPELL,
 	## Nur für den Kettenblitz als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 4).
 	CHAIN_LIGHTNING,
+	## Nur für den Pulsschlag als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 6).
+	PULSE,
 }
 
 @export_group("Anzeige")
@@ -239,7 +241,9 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.WORLD_BLAZE
 		DungeonAbility.Id.CHAIN_LIGHTNING:
 			ability_scope = Scope.CHAIN_LIGHTNING
-		DungeonAbility.Id.PULSE, DungeonAbility.Id.FROST_LANCE:
+		DungeonAbility.Id.PULSE:
+			ability_scope = Scope.PULSE
+		DungeonAbility.Id.FROST_LANCE:
 			# Noch keine eigenen Karten; die des Start-Zaubers haben `START_SPELL`.
 			ability_scope = Scope.UNSET
 		DungeonAbility.Id.EMBER_BEAM, DungeonAbility.Id.EMBER_SPIRITS:
