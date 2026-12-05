@@ -63,6 +63,9 @@
 [ext_resource type="Script" path="res://src/config/mastery/effects/endless_spark_effect.gd" id="m_endless_spark"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/world_thunder_effect.gd" id="m_world_thunder"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/storm_wall_effect.gd" id="m_storm_wall"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/avalanche_effect.gd" id="m_avalanche"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/black_hole_effect.gd" id="m_black_hole"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/swell_effect.gd" id="m_swell"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
@@ -977,6 +980,72 @@ rarity = 1
 required_mastery_nodes = Array[StringName]([&"chain_gewitterwand", &"chain_meisterkarte"])
 max_picks_per_run = 2
 
+[sub_resource type="Resource" id="M_avalanche_1"]
+script = ExtResource("m_avalanche")
+reach_factor = 2.0
+
+[sub_resource type="Resource" id="M_avalanche_2"]
+script = ExtResource("m_avalanche")
+reach_factor = 2.0
+pushes_to_end = true
+
+[sub_resource type="Resource" id="M_avalanche"]
+script = ExtResource("6_qdvuu")
+id = "pulse_avalanche"
+label = "Lawine"
+description = "Die Feuerwalze geht doppelt so weit. Stufe 2: Sie stößt jeden Getroffenen bis an ihr Ende."
+icon = "🏔"
+scope = 11
+effect = SubResource("M_avalanche_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_avalanche_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"pulse_feuerwalze", &"pulse_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_black_hole_1"]
+script = ExtResource("m_black_hole")
+hold_ms = 500.0
+
+[sub_resource type="Resource" id="M_black_hole_2"]
+script = ExtResource("m_black_hole")
+hold_ms = 1000.0
+held_damage_bonus_percent = 25.0
+
+[sub_resource type="Resource" id="M_black_hole"]
+script = ExtResource("6_qdvuu")
+id = "pulse_black_hole"
+label = "Schwarzes Loch"
+description = "Der Mittelschlag der Implosion hält jeden Getroffenen 0,5 s fest (er läuft nicht, greift aber an). Stufe 2: 1 s, und Festgehaltene nehmen 25 % mehr Schaden vom Pulsschlag."
+icon = "⚫"
+scope = 11
+effect = SubResource("M_black_hole_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_black_hole_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"pulse_implosion", &"pulse_meisterkarte"])
+max_picks_per_run = 2
+
+[sub_resource type="Resource" id="M_polyphony_1"]
+script = ExtResource("m_swell")
+radius_step_percent = 25.0
+
+[sub_resource type="Resource" id="M_polyphony_2"]
+script = ExtResource("m_swell")
+radius_step_percent = 25.0
+damage_step_percent = 15.0
+
+[sub_resource type="Resource" id="M_polyphony"]
+script = ExtResource("6_qdvuu")
+id = "pulse_polyphony"
+label = "Vielklang"
+description = "Jeder Puls des Zwillingspulses ist um ein Viertel größer als der davor. Stufe 2: Er macht auch 15 % mehr Schaden als der davor."
+icon = "🎼"
+scope = 11
+effect = SubResource("M_polyphony_1")
+later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_polyphony_2")])
+rarity = 1
+required_mastery_nodes = Array[StringName]([&"pulse_zwillingspuls", &"pulse_meisterkarte"])
+max_picks_per_run = 2
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -992,4 +1061,4 @@ frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])

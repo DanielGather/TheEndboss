@@ -8203,3 +8203,107 @@ keine Pulsschlag-Talente).
   des Feuerballs nutzt dieselbe Suche (Tests unverändert grün).
 - Test der dichten Gruppe prüft jetzt auch, dass überhaupt ein Aufprall geschieht.
 - Den Baum im Talente-Screen habe ich nicht als Bild angesehen (Hintergrund, Zeichen); Prüfpunkt 1 ist ungeprüft.
+
+### Etappe 6: Pulsschlag Ränge 4 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+**Fertig:**
+- Baum `pulse_mastery.tres` mit allen acht Rängen (3.500 / 5.500 / 8.000 / 11.500 / 15.000 Kills für Rang 4 bis 8),
+  Glyphe ohne leere Plätze (Positionen wie beim Kettenblitz). Rang 4 Formwahl Feuerwalze, Implosion, Zwillingspuls
+  (eckig, Pfeile von allen drei Talenten aus Rang 3); Rang 5 Rollende Glut, Schwerpunkt, Dreiklang (je nur mit ihrer
+  Form); Rang 6 Nachdruck, Glutstau, Zähes Feuer; Rang 7 Meisterkarte (einzige Option, gilt als gewählt); Rang 8
+  Standhaft, Letzter Schlag. Startwerte aus dem PRD bzw. der Tabelle aus Etappe 0, Power-Faktoren 1.
+- 14 neue Effekte in `src/config/mastery/effects/` (11 Talente, 3 Meisterkarten), Felder und Rechenregeln in
+  `PulseTalents` (`Form`-Enum). Ihre Texte in der neuen Resource `PulseFormTexts` an `PulseTalentTexts.forms`
+  (`PulseTalentTexts` wäre sonst über die Grenze von 20 öffentlichen Funktionen gewachsen).
+- `PulseStartSpell`: Halbkreis der Walze in `_find_reached` (gleich für Planen, Wurf und Standhaft), Laufrichtung aus
+  `note_figure_position`; wartende Pulse (`WaitingPulse`: weitere Pulse des Zwillingspulses, Mittelschlag der
+  Implosion), beim Wurf gewürfelt und über `advance_pulses` ausgegeben (Haupt- und gebundener Zauber zeigen je einen
+  Ring); Glutstau, Zähes Feuer (`take_heal_percent`, der `DungeonSpellcaster` heilt und meldet `life_paid`),
+  Standhaft (`get_damage_taken_factor`, im selben Faktor wie Glaskern), Letzter Schlag (`adapt`).
+- Gegner: `AbilityHit.slow_percent/slow_ms/hold_ms/held_damage_bonus_percent`, `EnemyTalentMarks.on_pulse_hit`
+  (Verlangsamung im Feld von Gegenwind, die stärkere bleibt; Festhalten), `DungeonEnemy.move` steht festgehalten
+  still, `DungeonHitApplier` legt den Zuschlag an Festgehaltenen an.
+- Meisterkarten Lawine, Schwarzes Loch, Vielklang in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen Form +
+  `pulse_meisterkarte`), neue Geltung `AbilityUpgradeOption.Scope.PULSE` (Zahl 11 am Ende). Im Regeln-Fenster
+  stehen sie von selbst auf der Seite der Upgrades mit „Nur mit den Talenten …“ (getestet), damit auch in der
+  Enzyklopädie.
+- Tests: `test_pulse_forms` (12: je Form, Vertiefung und Karte, Walze beim Planen, Dornenschlag ohne Form),
+  `test_pulse_late_talents` (7: Nachdruck auch gegen stärkere Verlangsamung, Glutstau mit Obergrenze, Zähes Feuer,
+  Standhaft, Letzter Schlag, festgehaltener Gegner über den `DungeonHitApplier`), `test_pulse_master_cards` (4),
+  `test_pulse_tree` (8 Ränge, Pfeile, Startwerte), `test_dungeon_info_talents` (+1), `test_ability_upgrade_option`
+  (Geltung PULSE), Kartenlisten in `test_dungeon_abilities_config` und `test_upgrade_strength_texts`. Rot vorher:
+  Parse-Fehler (Klassen und `Scope.PULSE` fehlten). Prüfschritt „Dornenschlag höchstens einmal je Sekunde“ steht seit
+  Etappe 5 (`test_thorn_strike_answers_damage_at_most_once_per_second`); neu: der Dornenschlag nimmt keine Form an.
+
+**Bewusst anders als im PRD:**
+- **Implosion** wie in Etappe 0 angepasst: Zug 50 px zur Mitte (höchstens bis dorthin; mit Strudel der stärkere Zug,
+  keine Summe), danach ein **Mittelschlag** (Radius 40 % des Pulses, 50 % Schaden) statt „+50 % in der inneren Hälfte“
+  (das wären Brennpunkt und Mahlstrom). Der Mittelschlag kommt 150 ms nach dem Puls (Config `center_delay_ms`), damit er
+  die Gegner dort trifft, wo der Zug sie hingebracht hat (auch feste Gegner, die nicht gezogen werden, bleiben außen).
+  „Läuft von außen nach innen“ ist nur Optik (Etappe 7); die Schadensverteilung des Pulses bleibt.
+- **Schwerpunkt** wie in Etappe 0 ersetzt: +25 Punkte Krit-Chance für den Mittelschlag (nicht mit Kalter Präzision).
+- **Schwarzes Loch** hält die Gegner fest, die der **Mittelschlag** trifft („in der Mitte“), nicht jeden Getroffenen
+  des Pulses. Stufe 2 (+25 %) gilt für jeden Treffer des Pulsschlags (Puls, Mittelschlag, weitere Pulse) an einem gerade
+  Festgehaltenen.
+- Statt „Nachdruck und Unterkühlung multiplizieren sich nicht“ gilt allgemein die stärkste Verlangsamung: Nachdruck
+  nutzt das Feld von Gegenwind (Feuerball-Talent; die stärkere noch laufende bleibt), Kälte nimmt die Welt wie bisher
+  als Minimum dazu.
+
+**Von Claude Code entschieden:**
+- Feuerwalze: „Laufrichtung“ = die Richtung des letzten Schritts der Figur; im Stand bleibt sie, vor dem ersten Schritt
+  zeigt sie nach rechts. Ein Gegner zählt, wenn sein Kreis in den Radius und vor die Figur reicht. Das Planen nutzt
+  denselben Halbkreis: Wer wegläuft, pulst nicht nach hinten (das ist die Form; dafür reicht sie 60 % weiter). Kernhitze
+  und Brennpunkt („innere Hälfte“) und Randglut rechnen am Radius der Walze (1,6-fach, mit Lawine 3,2-fach). Die
+  Fähigkeitsleiste zeigt weiter den Kreis-Radius.
+- Rollende Glut: eine Feuerpfütze je Wurf mit Treffern, in der Mitte des Halbkreises (halbe Reichweite vor der Figur),
+  Radius 50 % der Reichweite, 2 s, Takt 0,5 s mit 10 % des Treffers (= 20 % je Sekunde), Element des Zaubers, eigene
+  Farben (Rosa-Rot). Aus vielen Würfen wird eine Spur. Mit Verweilen liegen beide Böden (keine Verrechnung).
+- Lawine: Reichweite ×2 auf die Walze (also 3,2-fach des Kreises); Stufe 2 stößt jeden Getroffenen bis an den Rand der
+  Walze (mit Schubwelle gilt der weitere Stoß, Strudel zieht wie bisher dagegen). Mit Brandung prallen dann ganze
+  Gruppen: Leistung in Etappe 7 mit der Bildzeit messen.
+- Zwillingspuls: Der zweite (mit Dreiklang dritte) Puls kommt 0,25 s (0,5 s) nach dem Wurf um die Figur, wo sie dann
+  steht, als voller Kreis; gewürfelt beim Wurf (Blinkfeuer gilt für alle Pulse des Wurfs, wird aber nur einmal
+  verbraucht). Jeder Puls mit Treffern zählt für Taktgefühl (der große Puls kommt also öfter, mit je 60 %), Vielklang
+  multipliziert mit Taktgefühl. Dreiklang zählt Würfe mit Treffern (wie Taktgefühl). Instabil und Zauberecho kopieren
+  den ganzen Wurf samt seiner weiteren Pulse.
+- Glutstau zählt leere Pulse eines Wurfs, auch leere weitere Pulse des Zwillingspulses; der Dornenschlag zählt nicht und
+  verbraucht nichts. Der Zuschlag gilt für den nächsten Puls mit Treffern, danach beginnt die Zählung neu. Im Dungeon
+  selten (der Zauber pulst nur mit Gegnern im Radius), mit dem Zwillingspuls häufiger. Bitte prüfen, ob es sich lohnt.
+- Zähes Feuer: je Puls mit Treffern (auch weitere Pulse und Dornenschlag; nicht der Mittelschlag) 0,2 % des Lebens je
+  Gegner, höchstens 2 % je Puls. Mit dem Zwillingspuls also bis 4 % je Wurf. Nur am Hauptzauber (der gebundene Zauber
+  kennt das Leben der Figur nicht), Quelle wie die Heilung der Upgrades.
+- Standhaft zählt Gegner im Kreis-Radius des Pulses (ohne Walze, Taktgefühl), jedes Bild neu, nur am Hauptzauber;
+  multipliziert mit dem Faktor von Glaskern.
+- Letzter Schlag: unter 35 % Leben Abklingzeit ÷ 1,25 (25 % mehr Pulse je Sekunde). Mit dem Schlüsselknoten Am Abgrund
+  (Leben höchstens 35 %) gilt es, sobald ein Punkt Leben fehlt. Nur am Hauptzauber (der gebundene hat keine Abklingzeit).
+- Der Dornenschlag nimmt keine Form an: voller Kreis, kein weiterer Puls, kein Mittelschlag, keine Rollende Glut;
+  Schubwelle, Strudel und der Zug der Implosion wirken wie bei jedem Puls, ebenso Nachdruck und Zähes Feuer.
+- Schwarzes Loch: Festgehaltene laufen nicht, greifen aber an und lassen sich stoßen; auch Elite-Gegner. Festhalten
+  und Verlangsamung legt nur ein Treffer an einen überlebenden Gegner.
+- Gebundener Pulsschlag: Formen, weitere Pulse und Mittelschlag wirken (eigener Ring). Rollende Glut und Verweilen legen
+  dort keinen Boden, der wirkt (der gebundene Zauber lässt Böden wie bisher nicht laufen); Zähes Feuer, Standhaft,
+  Letzter Schlag und Dornenschlag nur am Hauptzauber.
+- Mehrere gleiche Effekte (Stufe 1 und 2 der Karten zählen beide): der größte Wert gilt.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Pulsschlag-Talente zählen
+nicht zur Spielerstärke).
+
+**Prüfpunkte im Spiel** (Stab mit Pulsschlag als Hauptzauber, Talente → Pulsschlag, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen, keine leeren Kreise mehr; Rang 7 „Meisterkarte“ ist mit der Freischaltung gewählt. Tooltips
+   nennen die Werte. Bilder je Talent und eigene Farben der Glyphe folgen in Etappe 7.
+2. Feuerwalze: Lauf auf eine Gruppe zu: Gegner vor dir werden weiter weg getroffen, hinter dir nicht. Die Optik zeigt
+   noch einen **vollen Ring** (größer), obwohl nur der Halbkreis trifft (Etappe 7). Mit Rollende Glut: rosa
+   Feuerflecken vor dir, die eine Spur bilden.
+3. Implosion: Gegner rücken zur Figur, kurz darauf ein kleiner Ring und Zahlen an den Gegnern ganz nah (Mittelschlag);
+   mit Schwerpunkt dort öfter gelbe Krit-Zahlen. Mit Schwarzes Loch (Karte im Level-up) bleiben sie kurz stehen.
+4. Zwillingspuls: zwei Ringe kurz nacheinander, jeder mit kleineren Zahlen; jeder vierte Wurf drei (Dreiklang). Mit
+   Vielklang wird jeder Ring größer.
+5. Nachdruck: getroffene Gegner langsamer. Zähes Feuer: Leben steigt in großen Gruppen sichtbar. Standhaft: in der
+   Gruppe weniger Schaden. Letzter Schlag: unter einem Drittel Leben pulst es merklich schneller.
+6. Level-ups: die Meisterkarte der gewählten Form erscheint als seltene Karte, nur mit dem Pulsschlag als Hauptzauber;
+   Esc → Dungeon-Regeln → Upgrades: Lawine, Schwarzes Loch, Vielklang mit „Nur mit den Talenten …“.
+7. Im Boss-Kampf ändert sich nichts.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11554 Tests, 11548 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
+`dungeon_spellcaster.gd` 637/1000, `pulse_start_spell.gd` 450/1000 (18 öffentliche Funktionen).
