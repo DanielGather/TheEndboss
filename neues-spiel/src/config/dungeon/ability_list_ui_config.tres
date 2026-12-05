@@ -455,6 +455,22 @@ affected_abilities = "Krit-Auslöser, Todes-Auslöser, Schmerz-Auslöser"
 boosted_by = "Höhere Stufen der Auslöser-Rune. Abklingzeitverringerung wirkt nicht auf sie."
 color = Color(0.82, 0.82, 0.9, 1)
 
+[sub_resource type="Resource" id="Term_rune_word"]
+script = ExtResource("3_term")
+term = "Runenwort"
+explanation = "Bestimmte Unterstützungs-Runen in benachbarten Plätzen, in genau ihrer Reihenfolge von links nach rechts, bilden ein Wort mit einer Zusatzregel. Im Runen-Fenster verbindet sie eine leuchtende Linie. Die Seite „Runenwörter“ erklärt alles; unbekannte Wörter stehen dort ohne Namen."
+affected_abilities = "Der Hauptzauber des Stabs, im Dungeon und im Boss-Kampf"
+boosted_by = "Höhere Stufen seiner Runen (die niedrigste zählt, höchstens 3) und der Knoten Wortgewalt (+1, Berufung Runenmeister)."
+color = Color(0.7, 0.76, 1, 1)
+
+[sub_resource type="Resource" id="Term_rune_tablet"]
+script = ExtResource("3_term")
+term = "Runentafel"
+explanation = "Verrät beim Lesen im Runen-Fenster ein zufälliges Runenwort, das du noch nicht kennst, mit seiner Runenfolge. Sie wird dabei verbraucht."
+affected_abilities = "Die Runenwörter"
+boosted_by = "Gold-Truhen (manchmal, solange ein Wort unbekannt ist) und der erste Sieg über den Archivar."
+color = Color(0.86, 0.68, 0.38, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -470,4 +486,4 @@ frost_lance = SubResource("Resource_frost_lance")
 ember_beam = SubResource("Resource_ember_beam")
 ember_spirits = SubResource("Resource_ember_spirits")
 rune_mine = SubResource("Resource_rune_mine")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold"), SubResource("Term_channel"), SubResource("Term_heat_up"), SubResource("Term_companion"), SubResource("Term_trap"), SubResource("Term_bound_slot"), SubResource("Term_trigger"), SubResource("Term_lockout")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold"), SubResource("Term_channel"), SubResource("Term_heat_up"), SubResource("Term_companion"), SubResource("Term_trap"), SubResource("Term_bound_slot"), SubResource("Term_trigger"), SubResource("Term_lockout"), SubResource("Term_rune_word"), SubResource("Term_rune_tablet")])

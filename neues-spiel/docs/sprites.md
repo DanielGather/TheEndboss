@@ -118,6 +118,14 @@ Von Daniel abgelegt am 19.11.2026. Ein Einzelbild, kein Sheet: roter Hufeisenmag
 |---|---|---|---|
 | `items/magnet_24x24.png` | 24×24 | 1 | `DungeonConfig.magnet.texture`, `sprite_scale` 1,5 |
 
+## Runentafel (`assets/items/rune_tablet.png`, PRD_Zauber2_Ausloeser_Runenwoerter 6.2, Etappe 15)
+
+Selbst erzeugt mit `tools/material_art/rune_tablet_icon.py` (Formen in Python, keine fremde Vorlage), im Stil von `black_ember.png`: Steintafel mit abgerundetem Kopf, Messingrand und fünf blau leuchtenden Runenzeichen in drei Reihen. Neu erzeugen: `python tools/material_art/rune_tablet_icon.py assets/items/rune_tablet.png`.
+
+| Datei | Bild (px) | Bilder | Config |
+|---|---|---|---|
+| `items/rune_tablet.png` | 24×24 | 1 | `ItemIconConfig`, Eintrag `material-rune-tablet` (`texture`) |
+
 ## Schatz-Goblin (`assets/enemies/loot_goblin/`, PRD_Beute_Fortschrittskette 12)
 
 Von Daniel abgelegt am 19.11.2026: aus dem Pack „Tiny RPG Character Asset Pack 01 v2.0 – Full 22 Characters“, Figur Orc, Hautfarbe per Paletten-Tausch von Grün auf Gold umgefärbt (sonst Pixel für Pixel unverändert). Form wie oben: eine Zeile, Bilder 100 × 100 px, die Figur schaut nach rechts. Ohne Hurt-Animation. Die Clips baut das Projekt aus den Sheets (`TreasureGoblinSpriteDef`); die `SpriteFrames` aus dem Drive werden nicht gebraucht. `scale` 3,45 (15 % größer als das Skelett), Hitbox wie beim Skelett (Radius 7).

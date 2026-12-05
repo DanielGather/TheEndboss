@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://cailt7iqtmfik" path="res://assets/items/essence_superior.png" id="24_ess_superior"]
 [ext_resource type="Texture2D" uid="uid://cq2nbsm0qs7u8" path="res://assets/items/essence_glorious.png" id="25_ess_glorious"]
 [ext_resource type="Texture2D" uid="uid://ly3iem546781" path="res://assets/items/black_ember.png" id="26_black_ember"]
+[ext_resource type="Texture2D" uid="uid://h8r6nu56ljue" path="res://assets/items/rune_tablet.png" id="27_rune_tablet"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
 script = ExtResource("1_k3vpl")
@@ -201,6 +202,7 @@ texture = ExtResource("26_black_ember")
 script = ExtResource("1_k3vpl")
 icon_ref = "material-rune-tablet"
 placeholder_color = Color(0.41960785, 0.32941177, 0.18039216, 1)
+texture = ExtResource("27_rune_tablet")
 
 [resource]
 script = ExtResource("6_74t57")

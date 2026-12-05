@@ -92,7 +92,7 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"material-essence-glorious": "#f2cf4a",
 		# PRD Barriere/Schwarzglut/Verderben 5 (neu, ohne Vorlage).
 		"material-black-ember": "#400a12",
-		# PRD Zauber, Auslöser, Runenwörter 6.2 (neu, ohne Vorlage; Bild folgt in Etappe 15).
+		# PRD Zauber, Auslöser, Runenwörter 6.2 (neu, ohne Vorlage; Bild seit Etappe 15).
 		"material-rune-tablet": "#6b542e",
 	}
 	for icon_ref in expected_colors:
@@ -121,6 +121,17 @@ func test_the_real_config_has_pictures_for_the_four_items_of_the_reference_proje
 			assert_eq(texture.resource_path, expected_files[icon_ref], icon_ref)
 	for icon_ref: String in ["ore-mithril", "ingot-mithril", "equip-head", "equip-ring"]:
 		assert_null(config.get_texture(icon_ref), "%s hat in der Referenz kein Bild" % icon_ref)
+
+
+func test_the_rune_tablet_has_its_own_picture() -> void:
+	# PRD Zauber, Auslöser, Runenwörter 6.2, Etappe 15: selbst gezeichnet
+	# (tools/material_art/rune_tablet_icon.py).
+	var config := load(ICON_CONFIG_PATH) as ItemIconConfig
+	var texture := config.get_texture("material-rune-tablet")
+	assert_not_null(texture)
+	if texture != null:
+		assert_eq(texture.resource_path, "res://assets/items/rune_tablet.png")
+		assert_eq(texture.get_size(), Vector2(24, 24))
 
 
 func test_every_real_item_has_an_icon_entry() -> void:

@@ -7592,3 +7592,113 @@ Dev-Knöpfe); danach angepasst und die betroffenen Dateien einzeln grün (`test_
 Tafel; Tafel-Zeilen in den Infos der Gold-Truhen und des Archivars; der Hinweis im Runen-Fenster bleibt stehen, bis
 ein neuer kommt; ohne Stab ist der Knopf „Runentafel lesen“ nicht zu sehen (er steht im Teil des Fensters, der einen
 Stab zeigt); das Entdecken rechnet bei jeder Änderung des Besitzes alle Stäbe neu (bisher unauffällig).
+
+### Etappe 15: Optik, Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge (03.12.2026)
+
+**Fertig:**
+- **Runen-Fenster:** Die Wortzeilen, der Entdeckungs-Hinweis und der Knopf „Runentafel lesen“ stehen jetzt in einem eigenen
+  Baustein `RuneWordBox` (`src/features/runes/rune_word_box.gd`; `RunePanel` war an der Grenze von 20 öffentlichen
+  Funktionen, jetzt 455 Zeilen). Unter den Plätzen verbindet eine leuchtende Linie die Runen jedes Worts (Halo um die
+  Plätze, Linie mit Schein), der Name steht in der Farbe des Worts darunter. Beim Entdecken: Ton
+  (`SoundEvent.RUNE_WORD_DISCOVERED`), Puls der Linie und Funken (`CPUParticles2D`) am Hinweis und an den Plätzen des
+  Worts; „Animationen reduzieren“ schaltet die Funken ab und verkürzt den Puls. Der Hinweis verschwindet nach 8 s.
+  „Runentafel lesen“ steht auch ohne Stab da, in Messing (Akzent der Tafel) und mit dem Bild der Tafel.
+- **Raster:** `RuneWordPips` verbindet die Punkte eines Worts am Stab in seiner Farbe (`SocketPips.draw_at` mit
+  `link_colors`, `ItemGridBoard` 997 Zeilen).
+- **Seite „Runenwörter“** (`InfoSection.Category.RUNE_WORDS` = 39, hinten angehängt) im Regeln-Fenster und in der
+  Enzyklopädie (Kapitel der Runen: `[34, 38, 39, 36]`): `RuneWordInfoBuilder` mit Texten aus `RuneWordInfoConfig`
+  (`RuneWordCatalog.info`): Regeln, Entdecken (Tafel, 5 %, Archivar aus den Configs), je Wort ein Abschnitt; bekannte
+  mit Beschreibung, Runenfolge, Tags und Stufe 1–4, unbekannte als „???“ mit der Zahl der Runen (F4). Die bekannten
+  Wörter kommen über `DungeonInfoSource` (`GameState.get_known_rune_word_ids()`). Begriffe „Runenwort“ und
+  „Runentafel“ mit „i“.
+- **Enzyklopädie:** Name der Tafel sowie Name und Runen jedes bekannten Worts bleiben beim Verdecken lesbar
+  (`kept_names`); ein Name, der in einem längeren verdeckten Namen steckt, bleibt verdeckt.
+- **Infos:** Gold-Truhen nennen die Tafel (5 %, nur solange ein Wort unbekannt ist), das „i“ des Archivars einen
+  Abschnitt „Runentafel“ (erster Sieg) in Messing.
+- **Kugelblitz:** Die Explosionen tragen Umkreis und Mitte (`SpellImpact.blast_radius_px`, `blast_center`); im
+  Dungeon als eigene Marken (`RuneWordHits.ball_lightning_marks`, `ChainLightningStartSpell.get_last_strike_impacts`),
+  im Boss-Kampf an den Getroffenen. `ChainLightningFx` zeichnet je Explosion eine wachsende Blitzkugel (Schein, Ring,
+  sieben Arme, 340 ms, höchstens 12 zugleich; Config-Gruppe „Kugelblitz“ in `ChainLightningLook`) statt eines Blitzes
+  von oben.
+- **Bild der Runentafel** `assets/items/rune_tablet.png` (24×24, `tools/material_art/rune_tablet_icon.py`), in
+  `docs/sprites.md` und `docs/asset-lizenzen.md`.
+- **Dev:** im Fenster „Items geben“ „[Runenwort] Alle aufdecken“ und „[Runenwort] Alle vergessen“
+  (`GameState.set_debug_known_rune_words`); das Aufdecken meldet die neuen Wörter wie ein echtes Entdecken.
+- `ColorContrast` (`src/domain/color_contrast.gd`): WCAG-Kontrast und Aufhellen bis 4,5 : 1.
+- Neue Tests: `test_rune_word_info_builder` (11), `test_color_contrast` (3), `test_rune_word_pips` (3),
+  `test_ball_lightning_blasts` (4); erweitert `test_rune_panel_words`, `test_debug_item_giver`, `test_item_icon_config`.
+
+**Bewusst anders als im PRD:**
+- 6.4 „Im Kampf hat jede Zusatzregel ein sichtbares Merkmal“: Ein eigenes neues Merkmal bekommt nur Kugelblitz. Durch
+  ihre Wirkung selbst zu sehen sind Sperrfeuer (mehr Geschosse), Sonnenrad (Spirale), Querschläger (Teilung),
+  Jägerinstinkt (Zielwechsel) und Weltenherz (wachsende Fläche). **Ohne eigenes Merkmal:** Wintergrab (Kälte nur über
+  die üblichen Kälte-Anzeigen), Gewitterzelle (der Sprung nutzt den gewöhnlichen Blitz), Herzfeuer (kein Zeichen für
+  den Bonus oder die Lebenskosten) und Mahlstrom (keine Markierung der inneren Hälfte). Das wäre eine eigene Etappe.
+- Wortfarben werden für Text aufgehellt (`ColorContrast.readable`), weil Sperrfeuer (4,34), Mahlstrom (4,03) und
+  Herzfeuer (3,58) auf dem Fenster unter 4,5 : 1 liegen. Linien und Punkte nutzen die Originalfarbe.
+- Der Name der Runentafel bleibt in der Enzyklopädie immer lesbar (sie ist eine Regel, kein Fund).
+- Die Wortzeilen stehen unter dem Inhalt des Stabs (eigener Baustein), nicht zwischen den Plätzen.
+
+**Von Claude Code entschieden:**
+- Hinweis sichtbar 8 s (`RuneUiConfig.word_note_visible_s`); Puls 1,4 s; 36 Funken, 0,9 s.
+- Akzentfarbe der Seite helles Runenblau `Color(0.7, 0.76, 1)` (anders als das Türkis der Auslöser und das Messing der
+  Tafel); Begriff „Runentafel“ in Messing.
+- Ton des Entdeckens: vorhandene `archivist/rune_lit.wav` (selbst erzeugt), höher gestimmt (Tonhöhe 1,2, −4 dB,
+  höchstens alle 400 ms). Eigener Ton später nur in `audio_config.tres`.
+- In der Enzyklopädie bleiben auch die Namen der Runen eines bekannten Worts lesbar.
+- Dev-Knopf „Alle vergessen“ zusätzlich zu „Alle aufdecken“, damit sich das Entdecken mehrfach prüfen lässt.
+
+**Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` am 05.12. **Zeile für Zeile gleich** der
+Vorher-Messung aus Etappe 0 (Kein Gear 100/100, Normales Gear 177/186, Viel gegrindet 218/229, Mittleres Gear 384/467,
+Deathknight-Gear 558/678, Endgear 850/1378). `balancing_ladder.tres` nicht angefasst; nur Optik, Texte und Dev.
+
+**Bildschirmfotos (selbst angesehen):**
+`C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/rune_panel.png` (Runen-Fenster mit Sperrfeuer:
+Linie, Name, Hinweis, Tafel-Knopf), `…/rune_panel2.png` (dasselbe während der Funken),
+`…/rune_words_page.png` (Seite „Runenwörter“ mit drei bekannten und sieben unbekannten Wörtern),
+`…/tablet_big2.png` (Bild der Tafel vergrößert). **Nicht auf dem Bildschirm gesehen** (nur Tests): Kugelblitz im Kampf,
+verbundene Punkte im Raster, Puls bei „Animationen reduzieren“.
+
+**Prüfpunkte im Spiel:**
+1. Runen-Fenster eines Feuerball-Stabs: Mehrfachprojektile in Platz 1, Schnellfeuer in Platz 2 → Ton, Funken, Linie
+   zwischen den Plätzen, „Runenwort: Sperrfeuer (Stufe 1)“ in Orange; der Hinweis verschwindet nach 8 s.
+2. Inventar: Am Stab sind die zwei Punkte des Worts in Orange verbunden.
+3. Dev „Items geben“: „[Runenwort] Alle vergessen“, dann „+10 Runentafel“ → Runen-Fenster ohne Stab: Knopf
+   „Runentafel lesen (10)“ mit Bild; Klick nennt ein Wort, die Seite „Runenwörter“ (Esc → Dungeon-Regeln) zeigt es mit
+   Runenfolge und Stufen, die übrigen als „???“.
+4. „[Runenwort] Alle aufdecken“ → alle zehn Wörter auf der Seite und in der Enzyklopädie (Kapitel der Runen) lesbar.
+5. Infos einer Gold-Truhe und „i“ des Archivars: Zeile bzw. Abschnitt „Runentafel“.
+6. Kettenblitz mit Kugelblitz-Wort im Dungeon und im Boss-Kampf: Am Ende jedes Zweigs eine wachsende Blitzkugel.
+7. Ton des Entdeckens: passt rune_lit (höher) oder braucht es einen eigenen?
+
+**Akzeptanzkriterien (Ende des PRD):**
+- [x] 1. Vier neue Zauber mit eigenem Verhalten in Lauf und Boss-Kampf – per Test (`test_dungeon_world_ember_beam`,
+  `test_dungeon_world_ember_spirits`, `test_dungeon_world_rune_mine`, `test_dungeon_hit_applier_frost_lance`,
+  `test_ember_beam_arena_spell`, `test_ember_spirits_arena_spell`, `test_boss_arena_conditions_frost_lance` u. a.,
+  Etappen 1–5). **Daniels Blick** auf „sichtbar anders“.
+- [x] 2. Jeder Zauber mindestens acht passende Unterstützungs-Runen (Feuerball 17, Kettenblitz 11, Pulsschlag 14,
+  Frostlanze 17, Glutstrahl 10, Glutgeister 10, Runenmine 15; Etappe 8).
+- [x] 3. Gebundener Zauber nur über Auslöser und Sperrzeit – per Test (`test_dungeon_triggers`, `test_arena_triggers`,
+  `test_dungeon_bound_spell`, `test_arena_bound_spell`, Etappen 10–11).
+- [x] 4. Wort nur in richtiger Reihenfolge und Nachbarschaft, Entdecken beim ersten Bilden – per Test
+  (`test_rune_words`, `test_rune_word_discovery`, `test_game_state_rune_words`, Etappen 13–14).
+- [x] 5. Sechs Berufungen wählbar, je zwei Kernregeln, eine erreichbar – per Test (`test_vocation_catalog`,
+  `test_vocation_node_effects_zauber2`, `test_game_state_vocations`, Etappe 6).
+- [x] 6. Alte Spielstände ohne Verlust, Baum zurückgesetzt, Relikte bleiben – per Test (`test_save_wider_passive_tree`,
+  `test_save_migration`, `test_save_rune_words`; Zurücksetzen Etappe 7, Schema 34).
+- [ ] 7. Bildzeit höchstens 10 % schlechter – **teilweise gemessen**: Etappe 5 (Frostlanze −4 %, Glutstrahl +5 %,
+  Glutgeister +2 %, Runenmine +3 %); Kettenblitz, Pulsschlag, Auslöser-Effekte (nur grob, Etappe 11) und die
+  Kugelblitz-Kugeln dieser Etappe **nicht gemessen** (höchstens 12 Kugeln, je ein Kreis, ein Ring, sieben Linien).
+- [x] 8. Stärke unverändert (siehe Simulationswerte); `dungeon_world.gd` 956 und `boss_arena.gd` 959 Zeilen, gleich
+  wie beim Commit von Etappe 0 (5616b5fa).
+- [x] 9. Alles Neue im Regeln-Fenster und in der Enzyklopädie mit Akzentfarbe (Zauber, Runen, Auslöser, Berufungen bis
+  Etappe 14, Runenwörter und Tafel jetzt); Einschränkung siehe „Bewusst anders“ (Kampf-Merkmale je Wort).
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11429 Tests, 11418 grün, 7 rot, 4 riskant/ausstehend.
+Rot außer den zwei bekannten in `test_reference_builds.gd` waren fünf Erwartungen, die die neue Seite und Texte
+betreffen: Zahl der Seiten (`test_dungeon_info_pages`), Gold-Truhe mit Tafel-Zeile (`test_dungeon_info_chests`),
+Ton-Liste (`test_audio_config`), „???“ und „Runenmeisters“ im neuen Begriff (`test_element_info_builder`,
+`test_rune_info_block_a`; der Begriff und die Regel-Zeile nennen jetzt „Wortgewalt (Berufung Runenmeister)“ und
+„ohne Namen“). Danach angepasst und diese fünf Dateien sowie `test_rune_word_info_builder` und
+`test_rune_panel_words` einzeln grün. Nicht als ein Lauf gemessen, sondern hergeleitet: 11429 Tests, 11427 grün,
+2 rot (die bekannten), 4 riskant/ausstehend.

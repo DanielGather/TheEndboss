@@ -103,6 +103,8 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.EMBER_BEAM_WHITE_HOT,
 				SoundEvent.Id.EMBER_SPIRITS_BURST,
 				SoundEvent.Id.RUNE_MINE_BLAST,
+				# PRD Zauber, Auslöser, Runenwörter 6.4, Etappe 15 (vorhandene Datei rune_lit.wav).
+				SoundEvent.Id.RUNE_WORD_DISCOVERED,
 			]
 			as Array[SoundEvent.Id]
 		)
