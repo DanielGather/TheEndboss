@@ -35,6 +35,7 @@ func test_a_hidden_tree_keeps_its_place_but_shows_only_the_hidden_text() -> void
 				texts.talent_tree_hidden_heading,
 				"Pulsschlag-Talente",
 				"Frostlanze-Talente",
+				"Glutstrahl-Talente",
 			]
 			as Array[String]
 		)
@@ -70,7 +71,7 @@ func test_the_master_cards_of_a_hidden_tree_are_one_hidden_line_each() -> void:
 
 
 func test_without_hidden_trees_nothing_changes() -> void:
-	assert_eq(_headings(_build_hidden([] as Array[StringName])).size(), 5)
+	assert_eq(_headings(_build_hidden([] as Array[StringName])).size(), 6)
 
 
 func test_unknown_spells_with_a_tree_are_the_hidden_ones() -> void:
@@ -79,12 +80,12 @@ func test_unknown_spells_with_a_tree_are_the_hidden_ones() -> void:
 
 	assert_eq(
 		TalentSpellEntry.list_hidden_tree_ids(save, content),
-		[&"chain_lightning", &"pulse", &"frost_lance"] as Array[StringName],
-		"Runenmine, Glutstrahl und Glutgeister haben noch keinen Baum (Etappe 9: Frostlanze)"
+		[&"chain_lightning", &"pulse", &"frost_lance", &"ember_beam"] as Array[StringName],
+		"Runenmine und Glutgeister haben noch keinen Baum (Etappe 10: Glutstrahl)"
 	)
 	var mastery := save.ability_mastery.duplicate()
 	mastery[&"pulse"] = AbilityMasteryProgress.create(&"pulse", 5)
 	assert_eq(
 		TalentSpellEntry.list_hidden_tree_ids(save.with_ability_mastery(mastery), content),
-		[&"chain_lightning", &"frost_lance"] as Array[StringName]
+		[&"chain_lightning", &"frost_lance", &"ember_beam"] as Array[StringName]
 	)

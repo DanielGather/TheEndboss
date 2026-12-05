@@ -6,8 +6,9 @@
 [ext_resource type="Resource" path="res://src/config/mastery/chain_lightning_mastery.tres" id="4_chain"]
 [ext_resource type="Resource" path="res://src/config/mastery/pulse_mastery.tres" id="5_pulse"]
 [ext_resource type="Resource" path="res://src/config/mastery/frost_lance_mastery.tres" id="6_frost_lance"]
+[ext_resource type="Resource" path="res://src/config/mastery/ember_beam_mastery.tres" id="7_ember_beam"]
 
 [resource]
 script = ExtResource("1_pool")
-trees = Array[ExtResource("2_tree")]([ExtResource("3_fireball"), ExtResource("4_chain"), ExtResource("5_pulse"), ExtResource("6_frost_lance")])
+trees = Array[ExtResource("2_tree")]([ExtResource("3_fireball"), ExtResource("4_chain"), ExtResource("5_pulse"), ExtResource("6_frost_lance"), ExtResource("7_ember_beam")])
 respec_gold_cost = 1

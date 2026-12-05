@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MasteryGlyphLayout" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/mastery_glyph_layout.gd" id="1_layout"]
+[ext_resource type="Shader" path="res://src/features/talents/ember_backdrop.gdshader" id="2_backdrop"]
+
+[sub_resource type="ShaderMaterial" id="backdrop"]
+shader = ExtResource("2_backdrop")
+shader_parameter/base_color = Color(0.06, 0.03, 0.02, 1)
+shader_parameter/ember_color = Color(0.42, 0.14, 0.04, 1)
+shader_parameter/glow_color = Color(1, 0.85, 0.55, 1)
+
+[resource]
+script = ExtResource("1_layout")
+root_position = Vector2(0.5, 0.05)
+positions = Array[PackedVector2Array]([PackedVector2Array(0.38, 0.1625, 0.62, 0.1625), PackedVector2Array(0.26, 0.275, 0.5, 0.275, 0.74, 0.275), PackedVector2Array(0.26, 0.3875, 0.5, 0.3875, 0.74, 0.3875)])
+placeholder_positions = PackedVector2Array(0.26, 0.5, 0.5, 0.5, 0.74, 0.5, 0.26, 0.6125, 0.5, 0.6125, 0.74, 0.6125, 0.26, 0.725, 0.5, 0.725, 0.74, 0.725, 0.5, 0.8375, 0.38, 0.95, 0.62, 0.95)
+connections = Array[Vector2i]([Vector2i(0, 1), Vector2i(0, 2)])
+chosen_color = Color(1, 0.93, 0.75, 1)
+available_color = Color(1, 0.45, 0.2, 1)
+line_open_color = Color(0.85, 0.4, 0.2, 1)
+line_active_color = Color(1, 0.92, 0.7, 1)
+background_material = SubResource("backdrop")

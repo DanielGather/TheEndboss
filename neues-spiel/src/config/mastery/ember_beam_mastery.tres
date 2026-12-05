@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Resource" path="res://src/config/mastery/ember_beam_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/beam_range_effect.gd" id="e_range"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/overheat_effect.gd" id="e_overheat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/heat_carry_effect.gd" id="e_carry"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/anchored_beam_effect.gd" id="e_anchored"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/heat_outburst_effect.gd" id="e_outburst"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/grazing_ember_effect.gd" id="e_grazing"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/burn_in_effect.gd" id="e_burn_in"]
+
+[sub_resource type="Resource" id="glutfaden_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="glutfaden"]
+script = ExtResource("3_node")
+id = &"beam_glutfaden"
+display_name = "Glutfaden"
+description = "Der Glutstrahl brennt heißer: +10 % Schaden."
+icon = "🧵"
+effects = Array[ExtResource("7_effect")]([SubResource("glutfaden_damage")])
+
+[sub_resource type="Resource" id="fernglut_range"]
+script = ExtResource("e_range")
+range_percent = 15.0
+
+[sub_resource type="Resource" id="fernglut"]
+script = ExtResource("3_node")
+id = &"beam_fernglut"
+display_name = "Fernglut"
+description = "Der Strahl reicht 15 % weiter (380 → 437). Mit Bündelung multiplizieren sich beide."
+icon = "🔭"
+effects = Array[ExtResource("7_effect")]([SubResource("fernglut_range")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("glutfaden"), SubResource("fernglut")])
+
+[sub_resource type="Resource" id="ueberhitzen_effect"]
+script = ExtResource("e_overheat")
+extra_percent = 50.0
+step_ms = 1000.0
+
+[sub_resource type="Resource" id="ueberhitzen"]
+script = ExtResource("3_node")
+id = &"beam_ueberhitzen"
+shape = 1
+display_name = "Überhitzen"
+description = "Bei voller Hitze (+100 %) steigt sie weiter bis +150 %, eine Stufe (+10 %) je 1 s statt je 0,5 s. Der gebundene Strahl brennt zu kurz dafür."
+icon = "🌡"
+effects = Array[ExtResource("7_effect")]([SubResource("ueberhitzen_effect")])
+
+[sub_resource type="Resource" id="uebersprung_effect"]
+script = ExtResource("e_carry")
+keep_percent = 50.0
+
+[sub_resource type="Resource" id="uebersprung"]
+script = ExtResource("3_node")
+id = &"beam_uebersprung"
+display_name = "Übersprung"
+description = "Wechselt der Strahl das Ziel (auch weil es stirbt), behält er die Hälfte seiner Hitze. Geht er aus, beginnt er wieder bei 0."
+icon = "↪"
+effects = Array[ExtResource("7_effect")]([SubResource("uebersprung_effect")])
+
+[sub_resource type="Resource" id="verankert_effect"]
+script = ExtResource("e_anchored")
+standing_ms = 500.0
+tick_speed_percent = 20.0
+
+[sub_resource type="Resource" id="verankert"]
+script = ExtResource("3_node")
+id = &"beam_verankert"
+shape = 1
+display_name = "Verankert"
+description = "Stehst du 0,5 s still, kommt der Takt 20 % schneller (150 → 125 ms), bis du dich bewegst. Nur mit dem Glutstrahl als Hauptzauber."
+icon = "⚓"
+effects = Array[ExtResource("7_effect")]([SubResource("verankert_effect")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("ueberhitzen"), SubResource("uebersprung"), SubResource("verankert")])
+
+[sub_resource type="Resource" id="glutausbruch_effect"]
+script = ExtResource("e_outburst")
+radius_px = 90.0
+tick_count = 5
+
+[sub_resource type="Resource" id="glutausbruch"]
+script = ExtResource("3_node")
+id = &"beam_glutausbruch"
+required_node_ids = Array[StringName]([&"beam_ueberhitzen"])
+shape = 1
+display_name = "Glutausbruch"
+description = "Erreicht der Strahl an einem Ziel die volle Hitze (+100 %), bricht sie einmal je Ziel aus: Alle Gegner im Umkreis 90 um das Ziel nehmen den Schaden von 5 Takten mit Hitze als vollen Treffer (eigener Krit-Wurf)."
+icon = "🌋"
+effects = Array[ExtResource("7_effect")]([SubResource("glutausbruch_effect")])
+
+[sub_resource type="Resource" id="streifglut_effect"]
+script = ExtResource("e_grazing")
+width_px = 24.0
+damage_percent = 30.0
+max_targets = 6
+
+[sub_resource type="Resource" id="streifglut"]
+script = ExtResource("3_node")
+id = &"beam_streifglut"
+required_node_ids = Array[StringName]([&"beam_uebersprung"])
+shape = 1
+display_name = "Streifglut"
+description = "Gegner, die die Linie zwischen dir und dem Ziel berühren (24 px breit), nehmen je Takt 30 % eines Takts ohne Hitze (kein Krit, legt den Zustand des Strahls auf), höchstens 6 Gegner je Takt."
+icon = "〰"
+effects = Array[ExtResource("7_effect")]([SubResource("streifglut_effect")])
+
+[sub_resource type="Resource" id="festbrennen_effect"]
+script = ExtResource("e_burn_in")
+standing_ms = 500.0
+slow_percent = 40.0
+slow_ms = 300.0
+
+[sub_resource type="Resource" id="festbrennen"]
+script = ExtResource("3_node")
+id = &"beam_festbrennen"
+required_node_ids = Array[StringName]([&"beam_verankert"])
+shape = 1
+display_name = "Festbrennen"
+description = "Stehst du 0,5 s still, hält der Strahl sein Ziel: Es ist 40 % langsamer, solange er es trifft (mit einer stärkeren Verlangsamung gilt die). Nur mit dem Glutstrahl als Hauptzauber."
+icon = "📍"
+effects = Array[ExtResource("7_effect")]([SubResource("festbrennen_effect")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("glutausbruch"), SubResource("streifglut"), SubResource("festbrennen")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"ember_beam"
+display_name = "Glutstrahl"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3")])
+glyph_layout = ExtResource("6_layout")

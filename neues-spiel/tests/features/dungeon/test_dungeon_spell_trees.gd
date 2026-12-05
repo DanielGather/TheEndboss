@@ -317,3 +317,63 @@ func test_a_bound_frost_lance_gets_its_form_but_no_last_frost() -> void:
 	assert_eq(lance.pierce_hits_remaining, 0)
 	assert_gt(lance.lance.talents.last_frost_hp_percent, 0.0, "das Talent ist gewählt")
 	assert_false(lance.lance.cast.freezes_first)
+
+
+## Die Glutstrahl-Talente (Etappe 10) wirken am gebundenen Strahl: Glutfaden macht jeden Takt
+## stärker. Verankert hat er nicht (er kennt den Stand der Figur nicht): Obwohl die Figur still
+## steht, kommt sein Takt nicht schneller.
+func test_a_bound_ember_beam_gets_its_talents_but_not_anchored() -> void:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"ember_beam": AbilityMasteryProgress.create(&"ember_beam", 1000, [0, 2] as Array[int])
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_EMBER_BEAM, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var aim := _world.get_player().position + Vector2(150, 0)
+	var targets: Array[TargetCandidate] = [TargetCandidate.create("far", aim, 20.0)]
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	var frames := int(_bound_config.beam_duration_ms / FRAME_MS) - 1
+	bound.fire(aim, "far")
+	var hits: Array[AbilityHit] = []
+	for _frame in frames:
+		bound.cast(FRAME_MS, targets, character_stats)
+		hits.append_array(bound.advance(FRAME_MS, targets, Vector2(3000.0, 3000.0), false))
+
+	var tree := game_content.mastery.get_tree(&"ember_beam")
+	var thread := tree.ranks[0].options[0].effects[0] as DamageBonusEffect
+	var plain := AbilityStats.compute(
+		game_content.dungeon.abilities.ember_beam,
+		character_stats,
+		[] as Array[AbilityUpgradeEffect],
+		config.upgrade_limits
+	)
+	var expected := (
+		plain.damage_per_hit
+		* (1.0 + thread.percent / 100.0)
+		* _bound_config.triggered_damage_percent
+		/ 100.0
+	)
+	assert_false(hits.is_empty())
+	var crit_factor := character_stats.crit_damage if hits[0].is_crit else 1.0
+	assert_almost_eq(hits[0].amount, expected * crit_factor, 0.001)
+	assert_eq(hits.size(), 1 + int((frames - 1) * FRAME_MS / plain.cooldown_ms))
+
+
+## Der Glutstrahl als Hauptzauber: Fernglut (Rang 1) gilt auf dem Weg durch die Welt (die Werte
+## überstehen die Anpassungen des Wurfs); ein Gegner knapp hinter der Reichweite der Config wird
+## getroffen, ohne das Talent nicht.
+func test_the_main_ember_beam_reaches_further_with_far_glow() -> void:
+	var far_glow: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"ember_beam": AbilityMasteryProgress.create(&"ember_beam", 200, [1] as Array[int])
+	}
+	var reach := game_content.dungeon.abilities.ember_beam.base_range_px + 30.0
+	var none: Dictionary[StringName, AbilityMasteryProgress] = {}
+	var burning: Array[bool] = []
+	for mastery: Dictionary[StringName, AbilityMasteryProgress] in [far_glow, none]:
+		_start_with(AbilityHit.SOURCE_EMBER_BEAM, AbilityHit.SOURCE_FIREBALL, mastery)
+		_world = build_world()
+		spawn_enemy(_world, "skeleton_melee", _world.get_player().position + Vector2(reach, 0))
+		_world.run_frame(FRAME_S)
+		burning.append((_world._caster.spell as EmberBeamStartSpell).is_burning())
+
+	assert_eq(burning, [true, false] as Array[bool])
