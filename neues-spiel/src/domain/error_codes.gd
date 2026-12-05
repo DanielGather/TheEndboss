@@ -44,6 +44,13 @@ const RUNE_NO_STORAGE_SPACE: String = "RUNE_NO_STORAGE_SPACE"
 const RUNE_SLOT_BLOCKED: String = "RUNE_SLOT_BLOCKED"
 ## Eine gefräßige Rune braucht den Platz rechts daneben frei (PRD Barriere/Schwarzglut/Verderben).
 const RUNE_VORACIOUS_NO_SPACE: String = "RUNE_VORACIOUS_NO_SPACE"
+## Dieselbe Fertigkeits-Rune soll in Haupt- und Bindungsplatz stecken (PRD Zauber, Auslöser,
+## Runenwörter 5.1).
+const RUNE_BOUND_SAME_SPELL: String = "RUNE_BOUND_SAME_SPELL"
+## Bindungs- oder Auslöser-Platz in einem Stab, der keinen hat (nur Boss-Stäbe haben sie).
+const RUNE_NO_BOUND_SLOT: String = "RUNE_NO_BOUND_SLOT"
+## Eine Auslöser-Rune außerhalb des Auslöser-Platzes oder eine andere Rune darin.
+const RUNE_WRONG_TRIGGER_SLOT: String = "RUNE_WRONG_TRIGGER_SLOT"
 ## Ein Lauf oder Boss-Kampf soll ohne Stab im aktiven Raster starten.
 const RUN_NO_STAFF: String = "RUN_NO_STAFF"
 ## Im Stab des aktiven Rasters steckt keine Fertigkeits-Rune.

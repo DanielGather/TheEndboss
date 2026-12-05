@@ -61,6 +61,8 @@ func get_picture() -> Texture2D:
 func _get_level() -> int:
 	if _item is CorruptedRuneItemDef:
 		return (_item as CorruptedRuneItemDef).level
+	if _item is TriggerRuneItemDef:
+		return (_item as TriggerRuneItemDef).level
 	return (_item as RuneItemDef).level
 
 
@@ -80,12 +82,10 @@ func _draw() -> void:
 		draw_circle(center, edge / 2.0, border)
 		draw_circle(center, edge / 2.0 - edge * BORDER_SHARE, _item.color)
 		return
-	var style := StyleBoxFlat.new()
-	style.bg_color = _item.color
-	style.border_color = border
-	style.set_border_width_all(maxi(1, roundi(edge * BORDER_SHARE)))
-	style.set_corner_radius_all(roundi(edge * CORNER_SHARE))
-	draw_style_box(style, Rect2(center - Vector2(edge, edge) / 2.0, Vector2(edge, edge)))
+	if _item is TriggerRuneItemDef:
+		_draw_diamond(center, edge, border)
+	else:
+		_draw_square(center, edge, border)
 	var gap := edge * PIP_GAP_SHARE
 	var level := _get_level()
 	var first_x := center.x - gap * (level - 1) / 2.0
@@ -95,3 +95,38 @@ func _draw() -> void:
 			edge * PIP_SHARE,
 			PIP_COLOR
 		)
+
+
+## Eine Unterstützungs-Rune: ein eckiger Stein mit runden Ecken.
+func _draw_square(center: Vector2, edge: float, border: Color) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = _item.color
+	style.border_color = border
+	style.set_border_width_all(maxi(1, roundi(edge * BORDER_SHARE)))
+	style.set_corner_radius_all(roundi(edge * CORNER_SHARE))
+	draw_style_box(style, Rect2(center - Vector2(edge, edge) / 2.0, Vector2(edge, edge)))
+
+
+## Eine Auslöser-Rune (PRD Zauber, Auslöser, Runenwörter 5.3): eine Raute, damit man sie auch ohne
+## Farbe von Fertigkeits- und Unterstützungs-Runen unterscheidet.
+func _draw_diamond(center: Vector2, edge: float, border: Color) -> void:
+	var half := edge / 2.0
+	var outer := PackedVector2Array(
+		[
+			center + Vector2(0, -half),
+			center + Vector2(half, 0),
+			center + Vector2(0, half),
+			center + Vector2(-half, 0)
+		]
+	)
+	draw_colored_polygon(outer, border)
+	var inner_half := half - edge * BORDER_SHARE * 1.4
+	var inner := PackedVector2Array(
+		[
+			center + Vector2(0, -inner_half),
+			center + Vector2(inner_half, 0),
+			center + Vector2(0, inner_half),
+			center + Vector2(-inner_half, 0)
+		]
+	)
+	draw_colored_polygon(inner, _item.color)

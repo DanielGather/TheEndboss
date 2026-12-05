@@ -108,18 +108,33 @@ func refresh() -> void:
 	if not GameState.has_game() or GameState.game_content.runes == null:
 		return
 	var ui := GameState.game_content.runes.ui
-	var is_skill_slot := _slot_index == RuneSocketing.SKILL_SLOT
-	_modal.title = ui.picker_skill_title if is_skill_slot else ui.picker_support_title
+	var is_skill_slot := (
+		_slot_index == RuneSocketing.SKILL_SLOT or _slot_index == RuneSocketing.BOUND_SLOT
+	)
+	_modal.title = _get_title(ui)
 	_modal.set_accent(ui.accent_color)
 	_current_heading.text = ui.picker_current_heading.to_upper()
 	_remove_button.text = ui.picker_remove_text
 	_list_heading.text = ui.picker_list_heading.to_upper()
 	_empty_list_label.text = ui.empty_skill_list_text if is_skill_slot else ui.empty_list_text
+	if _slot_index == RuneSocketing.TRIGGER_SLOT:
+		_empty_list_label.text = ui.empty_trigger_list_text
 	var current := _find_current_rune()
 	_current_box.visible = current != null
 	_remove_button.visible = current != null
 	_current_label.text = _describe_current(current)
 	_show_list(ui, is_skill_slot)
+
+
+func _get_title(ui: RuneUiConfig) -> String:
+	match _slot_index:
+		RuneSocketing.SKILL_SLOT:
+			return ui.picker_skill_title
+		RuneSocketing.BOUND_SLOT:
+			return ui.picker_bound_title
+		RuneSocketing.TRIGGER_SLOT:
+			return ui.picker_trigger_title
+	return ui.picker_support_title
 
 
 func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
@@ -133,10 +148,17 @@ func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
 	var skill := game_content.runes.get_skill_rune(
 		GameState.get_staff_runes().get_set(_staff_instance_id).skill_rune_id
 	)
+	if _slot_index == RuneSocketing.TRIGGER_SLOT:
+		_show_trigger_list(quantities, ui)
+		_empty_list_label.visible = _rows.is_empty()
+		return
 	for rune_item_id in game_content.runes.get_item_ids():
 		var count: int = quantities.get(rune_item_id, 0)
 		var item := game_content.runes.get_item(rune_item_id)
 		if count <= 0 or item.is_skill_rune() != is_skill_slot:
+			continue
+		# Der Bindungsplatz nimmt nie den Hauptzauber (RUNE_BOUND_SAME_SPELL).
+		if _slot_index == RuneSocketing.BOUND_SLOT and skill != null and item.skill_rune == skill:
 			continue
 		var row := _add_row(
 			item, item.support_rune, item.display_name, count, _describe(item, ui), skill, ui
@@ -147,6 +169,36 @@ func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
 	if not is_skill_slot:
 		_show_pieces(skill, ui)
 	_empty_list_label.visible = _rows.is_empty()
+
+
+## Je Auslöser-Rune im Besitz eine Zeile (PRD Zauber, Auslöser, Runenwörter 5.3): Name, Anzahl und
+## Wirkung ihrer Stufe. Verschmelzen kommt mit Etappe 11.
+func _show_trigger_list(quantities: Dictionary[String, int], ui: RuneUiConfig) -> void:
+	var runes := GameState.game_content.runes
+	for trigger_item_id in runes.get_trigger_item_ids():
+		var count: int = quantities.get(trigger_item_id, 0)
+		if count <= 0:
+			continue
+		var item := runes.get_trigger_item(trigger_item_id)
+		var row := _add_row(
+			item,
+			null,
+			item.display_name,
+			count,
+			item.trigger_rune.describe_level(item.level),
+			null,
+			ui
+		)
+		row.tooltip_text = "\n".join(
+			PackedStringArray(
+				[
+					ui.trigger_kind_text,
+					item.description,
+					item.trigger_rune.describe_level(item.level)
+				]
+			)
+		)
+		row.pressed.connect(_on_row_pressed.bind(trigger_item_id))
 
 
 ## Je verderbte Rune im Besitz eine Zeile (Einzelstück, PRD Barriere/Schwarzglut/Verderben 6.6);
@@ -243,6 +295,10 @@ func _find_current_rune() -> ItemDef:
 	var rune_set := GameState.get_staff_runes().get_set(_staff_instance_id)
 	if _slot_index == RuneSocketing.SKILL_SLOT:
 		return runes.get_item(RuneItemDef.skill_item_id(rune_set.skill_rune_id))
+	if _slot_index == RuneSocketing.BOUND_SLOT:
+		return runes.get_item(RuneItemDef.skill_item_id(rune_set.bound_skill_rune_id))
+	if _slot_index == RuneSocketing.TRIGGER_SLOT:
+		return runes.get_trigger_item(rune_set.get_trigger_item_id())
 	var socketed := rune_set.get_support(_slot_index)
 	if socketed == null:
 		return null

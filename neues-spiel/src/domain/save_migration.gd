@@ -71,6 +71,8 @@ const _VERSION_WITH_WIDER_PASSIVE_TREE: int = 30
 const _VERSION_WITH_PASSIVE_SPECIALIZATIONS: int = 31
 ## Die Version, auf die Dokumente der Version 31 gehoben werden (Cluster Gefolge im Passivbaum).
 const _VERSION_WITH_FOLLOWER_TREE: int = 32
+## Die Version, auf die Dokumente der Version 32 gehoben werden (Bindungs- und Auslöser-Platz).
+const _VERSION_WITH_BOUND_SPELL_SLOTS: int = 33
 ## Item-ID der Schmiede und Name ihres früheren Zusatzfachs (bis Version 21).
 const _FORGE_ID: String = "station_forge"
 const _FORGE_ADDITIVE_COMPARTMENT: String = "additive"
@@ -146,7 +148,27 @@ static func upgrade(raw_data: Variant) -> Variant:
 		_upgrade_to_passive_specializations(document)
 	while _read_version(document) == _VERSION_WITH_FOLLOWER_TREE - 1:
 		_upgrade_to_follower_tree(document)
+	while _read_version(document) == _VERSION_WITH_BOUND_SPELL_SLOTS - 1:
+		_upgrade_to_bound_spell_slots(document)
 	return document
+
+
+## Version 32 → 33 (PRD Zauber, Auslöser, Runenwörter 5.1): Jeder Runensatz eines Stabs bekommt
+## einen leeren Bindungsplatz (`bound_skill`) und einen leeren Auslöser-Platz (`trigger`). Alle
+## Runen bleiben, wo sie sind.
+static func _upgrade_to_bound_spell_slots(document: Dictionary) -> void:
+	var meta: Variant = document.get(SaveData.KEY_META_PROGRESSION)
+	if typeof(meta) == TYPE_DICTIONARY:
+		var staff_runes: Variant = (meta as Dictionary).get("staff_runes")
+		if typeof(staff_runes) == TYPE_DICTIONARY:
+			for rune_set: Variant in (staff_runes as Dictionary).values():
+				if typeof(rune_set) != TYPE_DICTIONARY:
+					continue
+				if not (rune_set as Dictionary).has("bound_skill"):
+					rune_set["bound_skill"] = ""
+				if not (rune_set as Dictionary).has("trigger"):
+					rune_set["trigger"] = {}
+	document[SaveData.KEY_SCHEMA_VERSION] = _VERSION_WITH_BOUND_SPELL_SLOTS
 
 
 ## Version 31 → 32 (PRD Zauber, Auslöser, Runenwörter 4.9): Der äußere Ring hat den Cluster

@@ -17,9 +17,13 @@ extends Resource
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
 @export var support_runes: Array[SupportRuneDef] = []
+## Die Auslöser-Runen für den Auslöser-Platz der Boss-Stäbe (PRD Zauber, Auslöser, Runenwörter
+## 5.3), in der Reihenfolge des Regeln-Fensters.
+@export var trigger_runes: Array[TriggerRuneDef] = []
 
 var _items: Dictionary[String, RuneItemDef] = {}
 var _corrupted_items: Dictionary[String, CorruptedRuneItemDef] = {}
+var _trigger_items: Dictionary[String, TriggerRuneItemDef] = {}
 
 
 ## Die Fertigkeits-Rune mit dieser Kennung, oder `null`.
@@ -36,6 +40,32 @@ func get_support_rune(rune_id: StringName) -> SupportRuneDef:
 		if rune != null and rune.id == rune_id:
 			return rune
 	return null
+
+
+## Die Auslöser-Rune mit dieser Kennung, oder `null`.
+func get_trigger_rune(rune_id: StringName) -> TriggerRuneDef:
+	for rune in trigger_runes:
+		if rune != null and rune.id == rune_id:
+			return rune
+	return null
+
+
+## Die Item-IDs aller Auslöser-Runen: jede auf jeder Stufe bis `RuneConfig.max_level`.
+func get_trigger_item_ids() -> Array[String]:
+	var item_ids: Array[String] = []
+	for rune in trigger_runes:
+		if rune == null or config == null:
+			continue
+		for level in range(1, config.max_level + 1):
+			item_ids.append(TriggerRuneItemDef.item_id_for(rune.id, level))
+	return item_ids
+
+
+## Das Item einer Auslöser-Rune mit dieser ID, oder `null`.
+func get_trigger_item(item_id: String) -> TriggerRuneItemDef:
+	if _items.is_empty():
+		_build_items()
+	return _trigger_items.get(item_id)
 
 
 ## Die Item-IDs aller Runen: erst die Fertigkeits-Runen, dann jede Unterstützungs-Rune auf jeder
@@ -68,10 +98,13 @@ func get_corrupted_item(item_id: String) -> CorruptedRuneItemDef:
 	return _corrupted_items.get(item_id)
 
 
-## Der Stapel oder die verderbte Rune mit dieser ID, oder `null`.
+## Der Stapel, die verderbte Rune oder die Auslöser-Rune mit dieser ID, oder `null`.
 func find_item(item_id: String) -> ItemDef:
 	var rune_item := get_item(item_id)
-	return rune_item if rune_item != null else get_corrupted_item(item_id)
+	if rune_item != null:
+		return rune_item
+	var corrupted := get_corrupted_item(item_id)
+	return corrupted if corrupted != null else get_trigger_item(item_id)
 
 
 ## Die Form jedes Runen-Items, auch der verderbten (Item-ID -> Form).
@@ -83,6 +116,8 @@ func get_item_shapes() -> Dictionary[String, ItemShape]:
 		shapes[item_id] = _items[item_id].get_shape()
 	for item_id in _corrupted_items:
 		shapes[item_id] = _corrupted_items[item_id].get_shape()
+	for item_id in _trigger_items:
+		shapes[item_id] = _trigger_items[item_id].get_shape()
 	return shapes
 
 
@@ -137,6 +172,16 @@ func validate() -> Array[String]:
 		if seen.has(support_rune.id):
 			problems.append('Kennung "%s" ist doppelt.' % support_rune.id)
 		seen[support_rune.id] = true
+	for index in trigger_runes.size():
+		var trigger_rune := trigger_runes[index]
+		if trigger_rune == null:
+			problems.append("trigger_runes[%d] fehlt." % index)
+			continue
+		for rune_problem in trigger_rune.validate(config.max_level):
+			problems.append('trigger_runes[%d] "%s": %s' % [index, trigger_rune.id, rune_problem])
+		if seen.has(trigger_rune.id):
+			problems.append('Kennung "%s" ist doppelt.' % trigger_rune.id)
+		seen[trigger_rune.id] = true
 	return problems
 
 
@@ -156,3 +201,9 @@ func _build_items() -> void:
 		for level in range(1, config.max_item_level + 1):
 			var corrupted := CorruptedRuneItemDef.create(rune, level, config)
 			_corrupted_items[corrupted.id] = corrupted
+	for rune in trigger_runes:
+		if rune == null:
+			continue
+		for level in range(1, config.max_level + 1):
+			var trigger_item := TriggerRuneItemDef.create(rune, level, config)
+			_trigger_items[trigger_item.id] = trigger_item

@@ -8,6 +8,11 @@ extends RefCounted
 
 ## Der Platz der Fertigkeits-Rune; die Plätze der Unterstützungs-Runen zählen ab 0.
 const SKILL_SLOT: int = -1
+## Der Bindungsplatz eines Boss-Stabs: die zweite Fertigkeits-Rune (PRD Zauber, Auslöser,
+## Runenwörter 5.1).
+const BOUND_SLOT: int = -2
+## Der Auslöser-Platz eines Boss-Stabs: die Auslöser-Rune.
+const TRIGGER_SLOT: int = -3
 
 
 ## Setzt ein Stück dieser Rune (`rune_item_id`, ein Stapel im Besitz) in den Platz des Stabs.
@@ -16,7 +21,11 @@ const SKILL_SLOT: int = -1
 ## Unterstützungs-Platz oder umgekehrt), RUNE_UNKNOWN_SLOT (den Platz hat der Stab nicht),
 ## RUNE_SLOT_OCCUPIED, RUNE_SLOT_BLOCKED (der Platz gehört zu einer gefräßigen Rune daneben; nur mit
 ## `corrupted_runes` geprüft), RUNE_DUPLICATE_SUPPORT (dieselbe Unterstützungs-Rune steckt schon,
-## egal auf welcher Stufe). `staff_rune_rules` (`null` = keine): die Regeln der Figur am Stab
+## egal auf welcher Stufe). Bindungs- und Auslöser-Platz (PRD Zauber, Auslöser, Runenwörter 5.1):
+## RUNE_NO_BOUND_SLOT (der Stab hat sie nicht, vor allem anderen nach RUNE_UNKNOWN_STAFF),
+## RUNE_WRONG_TRIGGER_SLOT (eine Auslöser-Rune außerhalb des Auslöser-Platzes oder eine andere Rune
+## darin), RUNE_BOUND_SAME_SPELL (dieselbe Fertigkeits-Rune in Haupt- und Bindungsplatz).
+## `staff_rune_rules` (`null` = keine): die Regeln der Figur am Stab
 ## (Fünfter Platz, gebändigtes Gefräßig).
 static func plan_insert(
 	holdings: ItemHoldings,
@@ -32,22 +41,31 @@ static func plan_insert(
 	var staff := _find_staff(holdings, staff_instance_id, game_content)
 	if staff == null:
 		return _unknown_staff()
+	if _is_bound_pair_slot(slot_index) and not staff.has_bound_spell_slots:
+		return Outcome.failure(
+			ErrorCodes.RUNE_NO_BOUND_SLOT,
+			"Dieser Stab hat keinen Bindungs- und Auslöser-Platz. Den haben nur Boss-Stäbe."
+		)
+	var trigger_item := game_content.get_item(rune_item_id) as TriggerRuneItemDef
+	if trigger_item != null:
+		return _plan_trigger(
+			holdings, staff_runes, staff_instance_id, trigger_item, slot_index, game_content
+		)
 	var rune_item := game_content.get_item(rune_item_id) as RuneItemDef
 	if rune_item == null or holdings.count_of(rune_item_id) < 1:
 		return Outcome.failure(ErrorCodes.RUNE_NOT_OWNED, "Diese Rune hast du nicht.")
-	if rune_item.is_skill_rune() != (slot_index == SKILL_SLOT):
+	if slot_index == TRIGGER_SLOT:
+		return _wrong_trigger_slot()
+	var is_skill_slot := slot_index == SKILL_SLOT or slot_index == BOUND_SLOT
+	if rune_item.is_skill_rune() != is_skill_slot:
 		return Outcome.failure(
 			ErrorCodes.RUNE_WRONG_KIND, "Diese Rune passt nicht in diese Art von Runenplatz."
 		)
 
-	var rune_set := staff_runes.get_set(staff_instance_id)
 	var holdings_after := holdings.with_taken(rune_item_id, 1, game_content)
-	if slot_index == SKILL_SLOT:
-		if not String(rune_set.skill_rune_id).is_empty():
-			return _occupied()
-		return RuneSocketPlan.create(
-			holdings_after,
-			staff_runes.with_set(staff_instance_id, rune_set.with_skill(rune_item.get_rune_id()))
+	if is_skill_slot:
+		return _plan_skill(
+			holdings_after, staff_runes, staff_instance_id, rune_item.get_rune_id(), slot_index
 		)
 
 	return _plan_support(
@@ -66,7 +84,8 @@ static func plan_insert(
 
 ## Setzt diese verderbte Rune (das Stück mit `rune_instance_id` im Besitz) in den Platz des Stabs.
 ## Fehlschlag wie `plan_insert`: RUNE_UNKNOWN_STAFF, RUNE_NOT_OWNED (kein verderbtes Stück im
-## Besitz oder keine Daten dazu), RUNE_WRONG_KIND (der Platz der Fertigkeits-Rune),
+## Besitz oder keine Daten dazu), RUNE_WRONG_KIND (Haupt- oder Bindungsplatz),
+## RUNE_WRONG_TRIGGER_SLOT (der Auslöser-Platz),
 ## RUNE_UNKNOWN_SLOT, RUNE_SLOT_OCCUPIED, RUNE_SLOT_BLOCKED, RUNE_VORACIOUS_NO_SPACE (Gefräßig ohne
 ## freien Platz rechts daneben), RUNE_DUPLICATE_SUPPORT (verderbte und gewöhnliche Runen derselben
 ## Art zählen zusammen).
@@ -92,7 +111,9 @@ static func plan_insert_corrupted(
 		or not game_content.get_item(rune_entry.item_id) is CorruptedRuneItemDef
 	):
 		return Outcome.failure(ErrorCodes.RUNE_NOT_OWNED, "Diese Rune hast du nicht.")
-	if slot_index == SKILL_SLOT:
+	if slot_index == TRIGGER_SLOT:
+		return _wrong_trigger_slot()
+	if slot_index == SKILL_SLOT or slot_index == BOUND_SLOT:
 		return Outcome.failure(
 			ErrorCodes.RUNE_WRONG_KIND, "Diese Rune passt nicht in diese Art von Runenplatz."
 		)
@@ -190,6 +211,13 @@ static func plan_remove(
 		if not String(rune_set.skill_rune_id).is_empty():
 			rune_item_id = RuneItemDef.skill_item_id(rune_set.skill_rune_id)
 		set_after = rune_set.with_skill(&"")
+	elif slot_index == BOUND_SLOT:
+		if not String(rune_set.bound_skill_rune_id).is_empty():
+			rune_item_id = RuneItemDef.skill_item_id(rune_set.bound_skill_rune_id)
+		set_after = rune_set.with_bound_skill(&"")
+	elif slot_index == TRIGGER_SLOT:
+		rune_item_id = rune_set.get_trigger_item_id()
+		set_after = rune_set.without_trigger()
 	elif socketed != null:
 		rune_item_id = socketed.get_item_id()
 		set_after = rune_set.without_support(slot_index)
@@ -335,6 +363,71 @@ static func _find_staff(
 	if staff_entry == null:
 		return null
 	return game_content.get_item(staff_entry.item_id) as StaffItemDef
+
+
+## Bindungs- oder Auslöser-Platz?
+static func _is_bound_pair_slot(slot_index: int) -> bool:
+	return slot_index == BOUND_SLOT or slot_index == TRIGGER_SLOT
+
+
+## Setzt diese Fertigkeits-Rune (aus dem Besitz schon genommen) in den Platz der Fertigkeits-Rune
+## oder den Bindungsplatz. Fehlschlag: RUNE_SLOT_OCCUPIED oder RUNE_BOUND_SAME_SPELL (dieselbe Rune
+## steckt schon im anderen der beiden Plätze).
+static func _plan_skill(
+	holdings_after: ItemHoldings,
+	staff_runes: StaffRunes,
+	staff_instance_id: String,
+	skill_id: StringName,
+	slot_index: int
+) -> Outcome:
+	var rune_set := staff_runes.get_set(staff_instance_id)
+	var is_main := slot_index == SKILL_SLOT
+	var current := rune_set.skill_rune_id if is_main else rune_set.bound_skill_rune_id
+	var other := rune_set.bound_skill_rune_id if is_main else rune_set.skill_rune_id
+	if not String(current).is_empty():
+		return _occupied()
+	if other == skill_id:
+		return Outcome.failure(
+			ErrorCodes.RUNE_BOUND_SAME_SPELL,
+			"Dieselbe Fertigkeits-Rune passt nicht in Haupt- und Bindungsplatz zugleich."
+		)
+	var set_after := (
+		rune_set.with_skill(skill_id) if is_main else rune_set.with_bound_skill(skill_id)
+	)
+	return RuneSocketPlan.create(holdings_after, staff_runes.with_set(staff_instance_id, set_after))
+
+
+## Setzt diese Auslöser-Rune in den Auslöser-Platz. Fehlschlag: RUNE_NOT_OWNED,
+## RUNE_WRONG_TRIGGER_SLOT (ein anderer Platz) oder RUNE_SLOT_OCCUPIED.
+static func _plan_trigger(
+	holdings: ItemHoldings,
+	staff_runes: StaffRunes,
+	staff_instance_id: String,
+	trigger_item: TriggerRuneItemDef,
+	slot_index: int,
+	game_content: GameContent
+) -> Outcome:
+	if holdings.count_of(trigger_item.id) < 1:
+		return Outcome.failure(ErrorCodes.RUNE_NOT_OWNED, "Diese Rune hast du nicht.")
+	if slot_index != TRIGGER_SLOT:
+		return _wrong_trigger_slot()
+	var rune_set := staff_runes.get_set(staff_instance_id)
+	if rune_set.has_trigger():
+		return _occupied()
+	return RuneSocketPlan.create(
+		holdings.with_taken(trigger_item.id, 1, game_content),
+		staff_runes.with_set(
+			staff_instance_id,
+			rune_set.with_trigger(trigger_item.trigger_rune.id, trigger_item.level)
+		)
+	)
+
+
+static func _wrong_trigger_slot() -> Outcome:
+	return Outcome.failure(
+		ErrorCodes.RUNE_WRONG_TRIGGER_SLOT,
+		"Eine Auslöser-Rune passt nur in den Auslöser-Platz, und dort passt nur eine Auslöser-Rune."
+	)
 
 
 static func _unknown_staff() -> Outcome:

@@ -30,11 +30,13 @@ func has_runes(instance_id: String) -> bool:
 	return sets.has(instance_id)
 
 
-## Wie viele Fertigkeits-Runen in Stäben stecken.
+## Wie viele Fertigkeits-Runen in Stäben stecken (auch im Bindungsplatz).
 func count_skill_runes() -> int:
 	var skill_runes := 0
 	for instance_id in sets:
 		if not String(sets[instance_id].skill_rune_id).is_empty():
+			skill_runes += 1
+		if not String(sets[instance_id].bound_skill_rune_id).is_empty():
 			skill_runes += 1
 	return skill_runes
 

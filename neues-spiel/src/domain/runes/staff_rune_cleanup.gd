@@ -114,6 +114,9 @@ static func _keep_fitting(
 		kept_set = kept_set.with_skill(&"")
 		if skill_is_known:
 			returned_item_ids.append(RuneItemDef.skill_item_id(rune_set.skill_rune_id))
+	kept_set = _keep_bound_pair(
+		kept_set, staff != null and staff.has_bound_spell_slots, catalog, returned_item_ids
+	)
 	for slot_index in rune_set.get_occupied_slots():
 		var socketed := rune_set.get_support(slot_index)
 		var is_known := game_content.get_item(socketed.get_item_id()) != null
@@ -122,4 +125,28 @@ static func _keep_fitting(
 		kept_set = kept_set.without_support(slot_index)
 		if is_known:
 			returned.append(socketed)
+	return kept_set
+
+
+## Bindungs- und Auslöser-Platz (PRD Zauber, Auslöser, Runenwörter 5.1): Hat der Stab sie nicht
+## (mehr) oder ist die Rune unbekannt, kommt sie heraus; eine bekannte Rune steht danach in
+## `returned_item_ids`. Dieselbe Rune in beiden Fertigkeits-Plätzen geht aus dem Bindungsplatz.
+static func _keep_bound_pair(
+	rune_set: StaffRuneSet, has_slots: bool, catalog: RuneCatalog, returned_item_ids: Array[String]
+) -> StaffRuneSet:
+	var kept_set := rune_set
+	var bound_id := rune_set.bound_skill_rune_id
+	if not String(bound_id).is_empty():
+		var is_known := catalog.get_skill_rune(bound_id) != null
+		if not has_slots or not is_known or bound_id == rune_set.skill_rune_id:
+			kept_set = kept_set.with_bound_skill(&"")
+			if is_known:
+				returned_item_ids.append(RuneItemDef.skill_item_id(bound_id))
+	if rune_set.has_trigger():
+		var trigger_item_id := rune_set.get_trigger_item_id()
+		var is_known := catalog.get_trigger_item(trigger_item_id) != null
+		if not has_slots or not is_known:
+			kept_set = kept_set.without_trigger()
+			if is_known:
+				returned_item_ids.append(trigger_item_id)
 	return kept_set

@@ -27,7 +27,7 @@ static func plan_item_destruction(
 			ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "Dieses Item liegt in keinem Inventar."
 		)
 	var item := game_content.get_item(grid_entry.item_id)
-	if item is CorruptedRuneItemDef:
+	if item is CorruptedRuneItemDef or item is TriggerRuneItemDef:
 		return Outcome.success()
 	if item is RuneItemDef:
 		return _check_rune_destruction(

@@ -76,6 +76,16 @@ func _add_staff_and_rune_buttons() -> void:
 		rune_button.theme_type_variation = &"SecondaryButton"
 		rune_button.pressed.connect(_on_give_rune_pressed.bind(rune_item))
 		_add_to_grid(rune_button)
+	# Auslöser-Runen (PRD Zauber, Auslöser, Runenwörter 5.3): bis Etappe 11 nur hier zu bekommen.
+	for trigger_item_id in game_content.runes.get_trigger_item_ids():
+		var trigger_item := game_content.runes.get_trigger_item(trigger_item_id)
+		var trigger_button := Button.new()
+		trigger_button.text = (
+			"[Auslöser] +%d %s" % [config.runes_per_click, trigger_item.display_name]
+		)
+		trigger_button.theme_type_variation = &"SecondaryButton"
+		trigger_button.pressed.connect(_on_give_rune_pressed.bind(trigger_item))
+		_add_to_grid(trigger_button)
 
 
 ## Eine Zeile für verderbte Runen (PRD Barriere/Schwarzglut/Verderben 7): Rune, Stufe (bis
@@ -146,7 +156,7 @@ func _element_name(element: Element.Kind) -> String:
 	return element_def.display_name if element_def != null else str(element)
 
 
-func _on_give_rune_pressed(rune_item: RuneItemDef) -> void:
+func _on_give_rune_pressed(rune_item: StackableItemDef) -> void:
 	var outcome := GameState.add_debug_runes(rune_item.id, config.runes_per_click)
 	_message_label.text = (
 		"%d× %s gegeben." % [config.runes_per_click, rune_item.display_name]

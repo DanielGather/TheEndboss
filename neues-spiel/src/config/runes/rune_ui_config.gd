@@ -219,6 +219,47 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 @export var insert_hint: String = "Klicken: in den ersten freien Platz setzen"
 ## Eine Zeile der Liste: Name mit Stufe und Anzahl, darunter die Wirkung.
 @export var list_row_format: String = "{name} ×{count}\n{effect}"
+## Beschriftung unter dem Bindungsplatz eines Boss-Stabs (PRD Zauber, Auslöser, Runenwörter 5.1).
+@export var bound_caption: String = "Gebunden"
+## Beschriftung unter dem Auslöser-Platz.
+@export var trigger_caption: String = "Auslöser"
+## Zeichen zwischen Auslöser- und Bindungsplatz: Der Auslöser zündet den gebundenen Zauber.
+@export var bound_link_text: String = "⟶"
+## Überschrift über Bindungs- und Auslöser-Platz.
+@export var bound_heading: String = "Zweitzauber"
+## Satz unter den beiden Plätzen, solange der Bindungsplatz frei ist.
+@export var bound_empty_text: String = (
+	"Bindungsplatz: Eine zweite Fertigkeits-Rune wirkt hier nie von selbst, nur über die "
+	+ "Auslöser-Rune daneben."
+)
+## Derselbe Satz mit gebundenem Zauber, aber ohne Auslöser-Rune; {spell} = Name des Zaubers.
+@export var bound_without_trigger_format: String = (
+	"{spell} ist gebunden, tut aber nichts: " + "Es fehlt eine Auslöser-Rune."
+)
+## Derselbe Satz, wenn beide Plätze belegt sind; {spell} = Zauber, {trigger} = Auslöser-Rune.
+@export var bound_ready_format: String = "{trigger} wirkt {spell}."
+## Derselbe Satz mit Auslöser-Rune, aber ohne gebundenen Zauber; {trigger} = Auslöser-Rune.
+@export var trigger_without_bound_format: String = (
+	"{trigger} steckt, aber im Bindungsplatz " + "fehlt ein Zauber."
+)
+## Tooltip des freien Bindungsplatzes.
+@export var empty_bound_tooltip: String = (
+	"Bindungsplatz: eine zweite Fertigkeits-Rune, nicht dieselbe wie die erste. "
+	+ "Klicken: Rune wählen."
+)
+## Tooltip des freien Auslöser-Platzes.
+@export var empty_trigger_tooltip: String = (
+	"Auslöser-Platz: bestimmt, wann der gebundene Zauber wirkt. " + "Klicken: Rune wählen."
+)
+## Titel des Fensters „Rune wählen“ für den Bindungsplatz.
+@export var picker_bound_title: String = "Gebundenen Zauber wählen"
+## Titel desselben Fensters für den Auslöser-Platz.
+@export var picker_trigger_title: String = "Auslöser-Rune wählen"
+## Liste ohne Auslöser-Rune.
+@export var empty_trigger_list_text: String = "Du hast keine Auslöser-Rune im Lager."
+## Erste Zeile im Infokasten einer Auslöser-Rune.
+@export
+var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Platz eines Boss-Stabs"
 
 @export_group("Regeln-Fenster und Enzyklopädie")
 ## Überschrift der Grundregeln auf der Seite „Stäbe und Runen“.
@@ -438,6 +479,20 @@ func validate() -> Array[String]:
 func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 	return {
 		"fan_format": PackedStringArray(["count"]),
+		"bound_caption": PackedStringArray([]),
+		"trigger_caption": PackedStringArray([]),
+		"bound_link_text": PackedStringArray([]),
+		"bound_heading": PackedStringArray([]),
+		"bound_empty_text": PackedStringArray([]),
+		"bound_without_trigger_format": PackedStringArray(["spell"]),
+		"bound_ready_format": PackedStringArray(["spell", "trigger"]),
+		"trigger_without_bound_format": PackedStringArray(["trigger"]),
+		"empty_bound_tooltip": PackedStringArray([]),
+		"empty_trigger_tooltip": PackedStringArray([]),
+		"picker_bound_title": PackedStringArray([]),
+		"picker_trigger_title": PackedStringArray([]),
+		"empty_trigger_list_text": PackedStringArray([]),
+		"trigger_kind_text": PackedStringArray([]),
 		"ring_format": PackedStringArray(["count"]),
 		"pierce_one_text": PackedStringArray([]),
 		"pierce_many_format": PackedStringArray(["count"]),

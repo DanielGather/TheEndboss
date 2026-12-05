@@ -17,7 +17,8 @@ static func record(save_data: SaveData, game_content: GameContent) -> SaveData:
 		hidden_ids.append(item.id)
 	var found := save_data.meta_progression.found_item_ids.duplicate()
 	for entry in save_data.get_all_grid_entries():
-		var is_new_rune := game_content.get_item(entry.item_id) is RuneItemDef
+		var rune_item := game_content.get_item(entry.item_id)
+		var is_new_rune := rune_item is RuneItemDef or rune_item is TriggerRuneItemDef
 		if (hidden_ids.has(entry.item_id) or is_new_rune) and not found.has(entry.item_id):
 			found.append(entry.item_id)
 	# Zusatzboni verderbter Runen (PRD Barriere/Schwarzglut/Verderben 7): aus den Daten der Stücke,
@@ -53,6 +54,7 @@ static func get_hidden_rune_names(save_data: SaveData, game_content: GameContent
 	var staff_runes := save_data.meta_progression.staff_runes
 	for instance_id in staff_runes.sets:
 		socketed[staff_runes.sets[instance_id].skill_rune_id] = true
+		socketed[staff_runes.sets[instance_id].bound_skill_rune_id] = true
 		for slot_index in staff_runes.sets[instance_id].supports:
 			socketed[staff_runes.sets[instance_id].supports[slot_index].rune_id] = true
 	for rune in game_content.runes.support_runes:

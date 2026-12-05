@@ -25,9 +25,9 @@ func _version_31_document() -> Dictionary:
 	return document
 
 
-func test_the_schema_is_version_32() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 32)
-	assert_eq(SaveFixture.rich_document()["schema_version"], 32)
+func test_the_schema_has_the_follower_tree_since_version_32() -> void:
+	assert_gte(SaveData.SCHEMA_VERSION, 32)
+	assert_eq(SaveFixture.rich_document()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_a_version_31_document_loads_with_every_point_free() -> void:
@@ -36,7 +36,7 @@ func test_a_version_31_document_loads_with_every_point_free() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
 	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document)))
 
-	assert_eq(upgraded["schema_version"], 32)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded["meta_progression"]["passive_nodes"], [])
 	assert_eq(loaded.meta_progression.passive_node_ids, PackedStringArray())
 

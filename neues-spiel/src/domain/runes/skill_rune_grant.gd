@@ -50,6 +50,7 @@ static func find_owed(save_data: SaveData, game_content: GameContent) -> Array[S
 	var staff_runes := save_data.meta_progression.staff_runes
 	for instance_id in staff_runes.sets:
 		socketed[staff_runes.sets[instance_id].skill_rune_id] = true
+		socketed[staff_runes.sets[instance_id].bound_skill_rune_id] = true
 	for rune in game_content.runes.skill_runes:
 		if socketed.has(rune.id) or not is_source_reached(rune, save_data):
 			continue

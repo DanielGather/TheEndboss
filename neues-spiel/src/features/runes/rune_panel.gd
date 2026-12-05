@@ -21,6 +21,8 @@ extends VBoxContainer
 var _staff_instance_id: String = ""
 var _support_slots: Array[RuneSlotButton] = []
 var _support_captions: Array[Label] = []
+## Bindungs- und Auslöser-Platz (nur bei Boss-Stäben sichtbar; PRD Zauber, Auslöser, Runenwörter).
+var _bound_row: BoundSpellRow = null
 
 @onready var _head_row: HBoxContainer = %HeadRow
 @onready var _no_staff_label: Label = %NoStaffLabel
@@ -40,6 +42,11 @@ func _ready() -> void:
 	_skill_slot.slot_index = RuneSocketing.SKILL_SLOT
 	_skill_slot.pressed.connect(_on_slot_pressed.bind(RuneSocketing.SKILL_SLOT))
 	_picker.closed.connect(_on_picker_closed)
+	_bound_row = BoundSpellRow.new()
+	_bound_row.visible = false
+	_content.add_child(_bound_row)
+	_content.move_child(_bound_row, _slots_row.get_index() + 1)
+	_bound_row.slot_pressed.connect(_on_slot_pressed)
 	_head_row.visible = not is_embedded
 	_encyclopedia_button.visible = not is_embedded
 	GameState.load_state_changed.connect(_on_load_state_changed)
@@ -97,6 +104,29 @@ func get_skill_slot() -> RuneSlotButton:
 ## Die Plätze der Unterstützungs-Runen von links nach rechts.
 func get_support_slots() -> Array[RuneSlotButton]:
 	return _support_slots
+
+
+## Sind Bindungs- und Auslöser-Platz zu sehen (nur bei einem Boss-Stab)?
+func is_bound_row_visible() -> bool:
+	return _bound_row.visible
+
+
+func get_bound_slot() -> RuneSlotButton:
+	return _bound_row.get_bound_slot()
+
+
+func get_trigger_slot() -> RuneSlotButton:
+	return _bound_row.get_trigger_slot()
+
+
+## Die Beschriftungen unter Bindungs- und Auslöser-Platz.
+func get_bound_captions() -> Array[String]:
+	return _bound_row.get_captions()
+
+
+## Der Satz unter Bindungs- und Auslöser-Platz.
+func get_bound_hint_text() -> String:
+	return _bound_row.get_hint_text()
 
 
 func get_summary_text() -> String:
@@ -169,6 +199,9 @@ func _show_staff(staff_entry: GridItemEntry, ui: RuneUiConfig) -> void:
 		StaffRuneRules.get_extra_slots(staff_rules)
 	)
 	_rebuild_support_slots(staff, slot_count, rune_set, loadout, ui)
+	_bound_row.visible = staff.has_bound_spell_slots
+	if staff.has_bound_spell_slots:
+		_bound_row.show_pair(rune_set, game_content.runes, ui)
 	_keep_slots_in_one_row()
 	_dps_label.visible = false
 	if loadout == null:
@@ -392,7 +425,11 @@ func _on_picker_closed() -> void:
 	var slot_index := _picker.get_slot_index()
 	if slot_index == RuneSocketing.SKILL_SLOT:
 		_skill_slot.grab_focus()
-	elif slot_index < _support_slots.size():
+	elif slot_index == RuneSocketing.BOUND_SLOT:
+		get_bound_slot().grab_focus()
+	elif slot_index == RuneSocketing.TRIGGER_SLOT:
+		get_trigger_slot().grab_focus()
+	elif slot_index >= 0 and slot_index < _support_slots.size():
 		_support_slots[slot_index].grab_focus()
 
 

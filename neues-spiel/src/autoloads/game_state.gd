@@ -856,7 +856,8 @@ func add_debug_runes(rune_item_id: String, quantity: int) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	if not game_content.get_item(rune_item_id) is RuneItemDef:
+	var rune_item := game_content.get_item(rune_item_id)
+	if not (rune_item is RuneItemDef or rune_item is TriggerRuneItemDef):
 		return Outcome.failure(ErrorCodes.GRID_UNKNOWN_ITEM, "Das ist keine Rune.")
 	var insertion := save_data.holdings.with_material_added(rune_item_id, quantity, game_content)
 	if insertion.leftover_count > 0:

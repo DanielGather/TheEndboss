@@ -92,11 +92,14 @@ extends RefCounted
 ## Version 32 (PRD Zauber, Auslöser, Runenwörter 4.9): gleiche Felder; der Passivbaum hat den
 ## Cluster Gefolge mehr, ein Dokument der Version 31 beginnt mit leerem Baum (`SaveMigration`).
 ##
+## Version 33 (PRD Zauber, Auslöser, Runenwörter 5.1): Jeder Runensatz eines Stabs hat zusätzlich
+## `bound_skill` (Bindungsplatz) und `trigger` (Auslöser-Platz, `{}` = frei).
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 32
+const SCHEMA_VERSION: int = 33
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
