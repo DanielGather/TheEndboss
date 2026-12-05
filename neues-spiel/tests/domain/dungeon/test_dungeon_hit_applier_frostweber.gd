@@ -183,6 +183,38 @@ func test_shatter_rain_when_a_frozen_enemy_thaws() -> void:
 		assert_eq(rain[0].element, Element.Kind.FROST)
 
 
+## Wie die Frostlanze: Ein Treffer zersplittert den eingefrorenen Gegner (zählt als Auftauen) und
+## tötet ihn im selben Bild, danach fünf Bilder. Gibt zurück, wie viel Leben der Nachbar verlor und
+## wie viele Treffer danach noch aus der Horde kamen.
+func _shatter_to_death(rules: Array[PassiveRuleDef]) -> Vector2:
+	_attach(rules)
+	var frozen := _spawn(Vector2(500.0, 500.0))
+	var near := _spawn(Vector2(600.0, 500.0))
+	near.get_def().move_speed_px = 0.0
+	_freeze(frozen)
+	frozen.hp = 50.0
+	var lance := _hit(frozen, Element.Kind.NONE, 100.0)
+	lance.shatter_share = 0.6
+	lance.shatter_radius_px = 120.0
+	_apply(lance)
+	assert_true(frozen.is_dying())
+	var player := CircleHitbox.create(Vector2(5000.0, 5000.0), 20.0)
+	var config := DungeonConfigFixture.build_config()
+	var later_hits := 0
+	for _frame in 5:
+		later_hits += _horde.update(100.0, player, config, _rng).burn_hits.size()
+	return Vector2(ENEMY_HP - near.hp, later_hits)
+
+
+func test_a_frozen_enemy_shattered_to_death_rains_only_once() -> void:
+	var without := _shatter_to_death([] as Array[PassiveRuleDef])
+	before_each()
+	var with_rain := _shatter_to_death([_rain()] as Array[PassiveRuleDef])
+
+	assert_almost_eq(with_rain.x - without.x, ENEMY_HP * 0.15, TOLERANCE, "einmal beim Tod")
+	assert_eq(with_rain.y, 0.0, "kein zweiter Regen über das Auftauen")
+
+
 func test_ice_armor_fills_the_barrier_four_times_a_second() -> void:
 	var vitals := _attach([FreezeBarrierRule.new()] as Array[PassiveRuleDef])
 
