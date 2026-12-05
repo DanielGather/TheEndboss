@@ -457,6 +457,7 @@ func _channel_beam(
 		_casting.count_cast()
 		_triggers.on_cast()
 	_own_hits.append_array(hits)
+	_heal_by_percent(beam.take_heal_percent())
 	_player.channel_speed_factor = beam.get_move_speed_factor()
 	_beam_view.show_beam(
 		_player.get_muzzle_position(), beam.get_beam_ends(), beam.get_heat_fraction()
@@ -569,7 +570,11 @@ func _fire_waiting_pulses(
 
 ## Zähes Feuer (Pulsschlag-Talent): heilt, was die Pulse dieses Bildes gesammelt haben.
 func _heal_by_tough_fire(pulse: PulseStartSpell) -> void:
-	var heal_percent := pulse.take_heal_percent()
+	_heal_by_percent(pulse.take_heal_percent())
+
+
+## Heilt die Figur um so viel Prozent ihres Lebens (Zähes Feuer, Wärmequelle).
+func _heal_by_percent(heal_percent: float) -> void:
 	if heal_percent > 0.0 and _vitals != null:
 		var healed := _vitals.heal(
 			_vitals.max_hp * heal_percent / 100.0, PlayerVitals.SOURCE_UPGRADE
@@ -579,8 +584,11 @@ func _heal_by_tough_fire(pulse: PulseStartSpell) -> void:
 
 
 ## Standhaft (Pulsschlag-Talent): Faktor auf den Schaden an der Figur mit den Gegnern im Radius;
-## bei jedem anderen Zauber 1.
+## Hitzeschild (Glutstrahl-Talent) bei voller Hitze; bei jedem anderen Zauber 1.
 func _get_guard_factor(stats: EffectiveAbilityStats, targets: Array[TargetCandidate]) -> float:
+	var beam := spell as EmberBeamStartSpell
+	if beam != null:
+		return beam.get_damage_taken_factor()
 	var pulse := spell as PulseStartSpell
 	if pulse == null:
 		return 1.0

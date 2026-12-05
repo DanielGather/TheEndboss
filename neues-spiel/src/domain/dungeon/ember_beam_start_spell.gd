@@ -15,9 +15,16 @@ extends InstantStartSpell
 ## Werte (`EffectiveAbilityStats.beam_talents`); Talente der Figur (Stand, Leben, Blink) wirken
 ## nur am Hauptzauber (`is_main`). Zustand eines Laufs.
 
-## Ist das der Zauber der Figur (nicht der gebundene Zweitzauber)? Nur dann wirken Verankert und
-## Festbrennen; der `DungeonSpellcaster` setzt es.
+## Die Kennung des Leuchtfeuers am `EmberBeamChannel` (es hat kein Ziel, brennt aber).
+const BEACON_KEY: String = "beacon"
+
+## Ist das der Zauber der Figur (nicht der gebundene Zweitzauber)? Nur dann wirken die Talente der
+## Figur (Verankert, Festbrennen, Hitzeschild, Funkenschritt, Wärmequelle); der
+## `DungeonSpellcaster` setzt es.
 var is_main: bool = false
+## Der gebundene Strahl brennt auf dem Gegner, auf den er ausgelöst wurde, solange der lebt (leer:
+## der nächste in Reichweite); der `DungeonBoundCaster` setzt es.
+var focus_id: String = ""
 
 var _config: EmberBeamConfig
 var _channel: EmberBeamChannel
@@ -35,6 +42,24 @@ var _last_origin: Vector2 = Vector2.INF
 var _standing_ms: float = 0.0
 ## Glutausbruch: die Ziele, an denen die volle Hitze schon ausgebrochen ist.
 var _outburst_ids: Dictionary[String, bool] = {}
+## Die Talente des letzten Bilds (Tempo der Figur, Hitzeschild).
+var _talents: EmberBeamTalents = EmberBeamTalents.new()
+## Leuchtfeuer: die kreisenden Strahlen.
+var _beacon: EmberBeamBeacon = EmberBeamBeacon.new()
+## Prisma: die Hitze jedes Nebenstrahls an seinem Ziel, in Stufen.
+var _side_heat: Dictionary[String, float] = {}
+## Schweißbrenner: wer im letzten Bild im Kegel war (Vorgewärmt).
+var _cone_ids: Dictionary[String, bool] = {}
+## Funkenhitze: Sperrzeit bis zur nächsten Stufe aus einem kritischen Takt.
+var _spark_lock_ms: float = 0.0
+## Funkenschritt: Ist die Figur seit dem letzten Bild mit Ziel geblinkt?
+var _has_blinked: bool = false
+## Wärmequelle: das gehaltene Ziel, die angefangene Sekunde, ob das Leuchtfeuer in ihr traf, und die
+## gesammelte Heilung in Prozent des Lebens.
+var _held_id: String = ""
+var _held_ms: float = 0.0
+var _has_beacon_hit: bool = false
+var _heal_percent: float = 0.0
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -101,58 +126,63 @@ func channel(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityHit]:
 	var talents := stats.beam_talents
+	_talents = talents
+	_spark_lock_ms -= delta_ms
+	if talents.form == EmberBeamTalents.Form.BEACON:
+		return _circle(delta_ms, origin, enemies, stats, rng)
 	var is_standing := _note_standing(delta_ms, origin, talents)
 	_set_heat_rules(talents)
 	var range_px := get_range(stats)
-	var target := _keep_or_find_target(origin, enemies, range_px)
+	var target := _keep_or_find_target(origin, enemies, range_px, talents)
+	_keep_heat_from_cone(target, talents)
 	var step := _channel.advance(
 		delta_ms,
 		target.id if target != null else "",
 		stats.cooldown_ms * talents.get_tick_factor(is_standing),
-		stats.beam_shape.get_heat_rate()
+		stats.beam_shape.get_heat_rate() * talents.get_heat_rate_factor()
 	)
 	_beam_ends = PackedVector2Array()
 	var hits: Array[AbilityHit] = []
 	if target == null:
+		_forget_target()
 		return hits
-	for _cast in step.started_casts:
-		_started_casts += 1
-		_uncounted_casts += 1
-		_is_forced_cast = _blink_crits.take_shot()
-	var splits := _find_splits(origin, target, enemies, range_px, stats.beam_shape.split_count)
-	_beam_ends.append(target.position)
-	for split in splits:
-		_beam_ends.append(split.position)
-	_soul_harvest.set_trait(stats.talents.soul_harvest)
-	var tick_damage := stats.damage_per_hit * _soul_harvest.get_damage_factor()
-	var crit_chance := (
-		1.0 if _is_forced_cast and stats.trade_shape.allows_crit() else stats.crit_chance
-	)
-	var heat_factor := 1.0 + _channel.get_heat_bonus()
-	var split_factor := stats.beam_shape.get_split_factor()
+	_heat_after_blink(talents)
+	_hold(delta_ms, target.id, talents)
+	_start_casts(step.started_casts)
+	var sides := _plan_sides(delta_ms, origin, target, enemies, range_px, stats)
+	var cone := _find_cone(origin, target, enemies, range_px, talents)
 	var grazed := _find_grazed(origin, target, enemies, talents)
+	_beam_ends.append(target.position)
+	for enemy: TargetCandidate in sides.targets + cone:
+		_beam_ends.append(enemy.position)
+	var tick_damage := _get_tick_damage(stats)
+	var crit_chance := _get_crit_chance(stats)
+	var heated_tick := tick_damage * (1.0 + _channel.get_heat_bonus())
+	var colored: Array[AbilityHit] = []
+	var colors: Array[Element.Kind] = []
 	for _tick in step.tick_count:
-		var main := _roll_hit(target.id, tick_damage * heat_factor, crit_chance, stats, rng)
-		main.is_minor_tick = _uncounted_casts <= 0
-		_uncounted_casts = maxi(0, _uncounted_casts - 1)
-		if is_standing:
-			main.slow_percent = talents.burn_in_slow_percent
-			main.slow_ms = talents.burn_in_slow_ms
-		hits.append(main)
-		for split in splits:
-			var side := _roll_hit(split.id, tick_damage * split_factor, crit_chance, stats, rng)
-			side.is_minor_tick = true
+		hits.append(_main_tick(target.id, heated_tick, crit_chance, is_standing, stats, rng))
+		for index in sides.targets.size():
+			var side := _roll_minor(
+				sides.targets[index], tick_damage * sides.factors[index], crit_chance, stats, rng
+			)
 			hits.append(side)
+			if sides.elements[index] != Element.Kind.NONE:
+				colored.append(side)
+				colors.append(sides.elements[index])
+		for enemy in cone:
+			hits.append(_roll_minor(enemy, heated_tick, crit_chance, stats, rng))
 		for enemy in grazed:
 			var graze := AbilityHit.create(
 				enemy.id, tick_damage * talents.graze_damage_percent / 100.0
 			)
 			graze.is_minor_tick = true
 			hits.append(graze)
-	hits.append_array(
-		_burst_out(target, enemies, tick_damage * heat_factor, crit_chance, stats, rng)
-	)
-	return _attribute(hits, stats)
+	hits.append_array(_burst_out(target, enemies, heated_tick, crit_chance, stats, rng))
+	_attribute(hits, stats)
+	for index in colored.size():
+		colored[index].element = colors[index]
+	return hits
 
 
 ## Wie viele Würfe seit dem letzten Aufruf begonnen haben (je volle Sekunde einer).
@@ -167,6 +197,27 @@ func stop() -> void:
 	_channel.stop()
 	_uncounted_casts = 0
 	_beam_ends = PackedVector2Array()
+	_forget_target()
+
+
+## Die Figur ist geblinkt: Blinkfeuer und Funkenschritt.
+func on_blink() -> void:
+	super.on_blink()
+	_has_blinked = true
+
+
+## Wärmequelle: die seit dem letzten Aufruf gesammelte Heilung in Prozent des Lebens.
+func take_heal_percent() -> float:
+	var percent := _heal_percent
+	_heal_percent = 0.0
+	return percent
+
+
+## Hitzeschild: der Faktor auf den Schaden an der Figur (bei voller Hitze am Hauptzauber kleiner).
+func get_damage_taken_factor() -> float:
+	if not is_main or _talents.shield_percent <= 0.0 or not is_burning():
+		return 1.0
+	return 1.0 - _talents.shield_percent / 100.0 if _channel.is_heat_full() else 1.0
 
 
 ## Brennt der Strahl gerade?
@@ -185,9 +236,232 @@ func get_heat_fraction() -> float:
 	return _channel.get_heat_fraction()
 
 
-## Der Faktor auf das Tempo der Figur: langsamer, solange der Strahl brennt.
+## Der Faktor auf das Tempo der Figur: langsamer, solange der Strahl brennt (Leuchtfeuer, Kühler
+## Kopf und Plasmaflamme ändern das).
 func get_move_speed_factor() -> float:
-	return _config.get_move_speed_factor() if is_burning() else 1.0
+	if not is_burning():
+		return 1.0
+	return 1.0 - _talents.get_move_slow_percent(_config.move_slow_percent) / 100.0
+
+
+## Leuchtfeuer: Die Strahlen kreisen um die Figur, solange ein Gegner in Reichweite ist, ohne Ziel
+## und ohne Hitze; jeder Überstrichene nimmt einen vollen Treffer (Feuermühle: mit Stoß).
+func _circle(
+	delta_ms: float,
+	origin: Vector2,
+	enemies: Array[TargetCandidate],
+	stats: EffectiveAbilityStats,
+	rng: RandomNumberGenerator
+) -> Array[AbilityHit]:
+	var talents := stats.beam_talents
+	var range_px := get_range(stats)
+	var is_lit := Targeting.find_nearest_target(origin, enemies, range_px) != null
+	var step := _channel.advance(delta_ms, BEACON_KEY if is_lit else "", stats.cooldown_ms, 0.0)
+	_beam_ends = PackedVector2Array()
+	var hits: Array[AbilityHit] = []
+	if not is_lit:
+		_forget_target()
+		return hits
+	_start_casts(step.started_casts)
+	_uncounted_casts = 0
+	var round_ms := talents.get_round_ms(stats.cooldown_ms, _config.base_cooldown_ms)
+	var swept := _beacon.sweep(delta_ms, origin, enemies, range_px, round_ms, talents.beacon_beams)
+	for angle in _beacon.get_angles(talents.beacon_beams):
+		_beam_ends.append(origin + Vector2.from_angle(angle) * range_px)
+	var damage := _get_tick_damage(stats) * talents.beacon_tick_count
+	var crit_chance := _get_crit_chance(stats)
+	for enemy in swept:
+		var hit := _roll_hit(enemy.id, damage, crit_chance, stats, rng)
+		var outward := (enemy.position - origin).normalized()
+		hit.push = outward.rotated(PI / 2.0) * talents.mill_push_px
+		hits.append(hit)
+	_heal_by_beacon(delta_ms, not hits.is_empty(), talents)
+	return _attribute(hits, stats)
+
+
+## Der Schaden eines Takts ohne Hitze (mit Seelenernte).
+func _get_tick_damage(stats: EffectiveAbilityStats) -> float:
+	_soul_harvest.set_trait(stats.talents.soul_harvest)
+	return stats.damage_per_hit * _soul_harvest.get_damage_factor()
+
+
+## Die Krit-Chance der Takte: sicher im Wurf nach einem Blink (Blinkfeuer), sonst die der Werte.
+func _get_crit_chance(stats: EffectiveAbilityStats) -> float:
+	return 1.0 if _is_forced_cast and stats.trade_shape.allows_crit() else stats.crit_chance
+
+
+## Begonnene Würfe zählen (Aderlass, Auslöser, Blinkfeuer).
+func _start_casts(count: int) -> void:
+	for _cast in count:
+		_started_casts += 1
+		_uncounted_casts += 1
+		_is_forced_cast = _blink_crits.take_shot()
+
+
+## Ein Takt am Ziel: Er zählt als Treffer, wenn er der erste seines Wurfs ist. Im Stand hält er das
+## Ziel fest (Festbrennen); kritisch bringt er eine Stufe Hitze (Funkenhitze, mit Sperrzeit).
+func _main_tick(
+	target_id: String,
+	heated_tick: float,
+	crit_chance: float,
+	is_standing: bool,
+	stats: EffectiveAbilityStats,
+	rng: RandomNumberGenerator
+) -> AbilityHit:
+	var talents := stats.beam_talents
+	var main := _roll_hit(target_id, heated_tick, crit_chance, stats, rng)
+	main.is_minor_tick = _uncounted_casts <= 0
+	_uncounted_casts = maxi(0, _uncounted_casts - 1)
+	if is_standing:
+		main.slow_percent = talents.burn_in_slow_percent
+		main.slow_ms = talents.burn_in_slow_ms
+	if main.is_crit and talents.spark_heat_per_s > 0 and _spark_lock_ms <= 0.0:
+		_channel.add_heat_step()
+		_spark_lock_ms = EmberBeamChannel.CAST_MS / talents.spark_heat_per_s
+	return main
+
+
+## Ein Nebentakt (Nebenstrahl, Kegel) mit eigenem Krit-Wurf.
+static func _roll_minor(
+	enemy: TargetCandidate,
+	damage: float,
+	crit_chance: float,
+	stats: EffectiveAbilityStats,
+	rng: RandomNumberGenerator
+) -> AbilityHit:
+	var hit := _roll_hit(enemy.id, damage, crit_chance, stats, rng)
+	hit.is_minor_tick = true
+	return hit
+
+
+## Prisma und Streulicht: die Nebenziele am Ziel, erst die des Prismas (jedes mit eigener Hitze,
+## Spektrum: mit den übrigen Elementen), dann die der Rune (ohne Hitze).
+func _plan_sides(
+	delta_ms: float,
+	origin: Vector2,
+	target: TargetCandidate,
+	enemies: Array[TargetCandidate],
+	range_px: float,
+	stats: EffectiveAbilityStats
+) -> SideBeams:
+	var talents := stats.beam_talents
+	var found := _find_splits(
+		origin, target, enemies, range_px, talents.get_side_beam_count(stats.beam_shape.split_count)
+	)
+	var prism_count := 0
+	if talents.form == EmberBeamTalents.Form.PRISM:
+		prism_count = mini(talents.prism_count, found.size())
+	var colors: Array[Element.Kind] = []
+	if talents.has_spectrum:
+		colors = _spectrum_elements(stats.element)
+	var top_steps := _config.heat_max_percent / _config.heat_step_percent
+	var heat: Dictionary[String, float] = {}
+	var sides := SideBeams.new()
+	for index in found.size():
+		var enemy := found[index]
+		sides.targets.append(enemy)
+		if index >= prism_count:
+			sides.factors.append(stats.beam_shape.get_split_factor())
+			sides.elements.append(Element.Kind.NONE)
+			continue
+		var steps := 0.0
+		if _side_heat.has(enemy.id):
+			steps = (
+				_side_heat[enemy.id]
+				+ delta_ms * stats.beam_shape.get_heat_rate() / _config.heat_step_ms
+			)
+		heat[enemy.id] = minf(steps, top_steps)
+		var bonus := floorf(heat[enemy.id] + 0.000001) * _config.heat_step_percent / 100.0
+		sides.factors.append(talents.prism_damage_percent / 100.0 * (1.0 + bonus))
+		sides.elements.append(
+			colors[index % colors.size()] if not colors.is_empty() else Element.Kind.NONE
+		)
+	_side_heat = heat
+	return sides
+
+
+## Spektrum: erst die beiden Elemente, die der Strahl nicht hat, dann seins.
+static func _spectrum_elements(own: Element.Kind) -> Array[Element.Kind]:
+	var elements: Array[Element.Kind] = []
+	for kind: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
+		if kind != own:
+			elements.append(kind)
+	elements.append(own)
+	return elements
+
+
+## Schweißbrenner: die Gegner im Kegel zum Ziel (ohne es), gemerkt für Vorgewärmt.
+func _find_cone(
+	origin: Vector2,
+	target: TargetCandidate,
+	enemies: Array[TargetCandidate],
+	range_px: float,
+	talents: EmberBeamTalents
+) -> Array[TargetCandidate]:
+	_cone_ids.clear()
+	if talents.form != EmberBeamTalents.Form.WELDING_TORCH:
+		return [] as Array[TargetCandidate]
+	var cone := EmberBeamForms.find_in_cone(
+		origin, target, enemies, range_px, talents.torch_cone_deg, talents.torch_max_targets - 1
+	)
+	for enemy in cone:
+		_cone_ids[enemy.id] = true
+	return cone
+
+
+## Vorgewärmt: Wechselt der Brenner auf einen Gegner aus dem Kegel, behält er die Hitze.
+func _keep_heat_from_cone(target: TargetCandidate, talents: EmberBeamTalents) -> void:
+	if target == null or talents.cone_keep_percent <= 0.0:
+		return
+	if target.id != _channel.get_target_key() and _cone_ids.has(target.id):
+		_channel.switch_keep_share = maxf(
+			_channel.switch_keep_share, talents.cone_keep_percent / 100.0
+		)
+
+
+## Funkenschritt: Nach einem Blink beginnt der Strahl am nächsten Ziel mit voller Hitze.
+func _heat_after_blink(talents: EmberBeamTalents) -> void:
+	if not _has_blinked:
+		return
+	_has_blinked = false
+	if is_main and talents.heats_after_blink:
+		_channel.fill_heat()
+
+
+## Wärmequelle: Jede volle Sekunde auf demselben Ziel heilt (bei voller Hitze mehr).
+func _hold(delta_ms: float, target_id: String, talents: EmberBeamTalents) -> void:
+	if not is_main or talents.heal_percent <= 0.0:
+		return
+	if target_id != _held_id:
+		_held_id = target_id
+		_held_ms = 0.0
+		return
+	_held_ms += delta_ms
+	while _held_ms >= EmberBeamChannel.CAST_MS:
+		_held_ms -= EmberBeamChannel.CAST_MS
+		var is_full := _channel.is_heat_full()
+		_heal_percent += talents.full_heat_heal_percent if is_full else talents.heal_percent
+
+
+## Wärmequelle mit Leuchtfeuer: jede Sekunde mit mindestens einem Treffer.
+func _heal_by_beacon(delta_ms: float, has_hit: bool, talents: EmberBeamTalents) -> void:
+	if not is_main or talents.heal_percent <= 0.0:
+		return
+	_has_beacon_hit = _has_beacon_hit or has_hit
+	_held_ms += delta_ms
+	while _held_ms >= EmberBeamChannel.CAST_MS:
+		_held_ms -= EmberBeamChannel.CAST_MS
+		if _has_beacon_hit:
+			_heal_percent += talents.heal_percent
+		_has_beacon_hit = false
+
+
+## Der Strahl hat kein Ziel mehr: Hitze der Nebenstrahlen, Kegel und gehaltenes Ziel vergessen.
+func _forget_target() -> void:
+	_side_heat.clear()
+	_held_id = ""
+	_held_ms = 0.0
+	_has_beacon_hit = false
 
 
 ## Verankert und Festbrennen: Steht die Figur (nur am Hauptzauber) seit dem Stand-Wert der
@@ -200,8 +474,9 @@ func _note_standing(delta_ms: float, origin: Vector2, talents: EmberBeamTalents)
 	return _standing_ms >= talents.standing_ms
 
 
-## Überhitzen und Übersprung an die Hitze des Strahls.
+## Plasmaflamme, Überhitzen und Übersprung an die Hitze des Strahls.
 func _set_heat_rules(talents: EmberBeamTalents) -> void:
+	_channel.max_heat_percent = talents.get_max_heat_percent()
 	_channel.overheat_percent = talents.overheat_percent
 	_channel.overheat_rate = (
 		_config.heat_step_ms / talents.overheat_step_ms if talents.overheat_step_ms > 0.0 else 1.0
@@ -253,15 +528,27 @@ func _burst_out(
 	return hits
 
 
-## Das bisherige Ziel, solange es lebt und in Reichweite ist, sonst der nächste Gegner in
-## Reichweite.
+## Das Ziel: am gebundenen Strahl der Gegner, auf den er ausgelöst wurde, solange er lebt (außer
+## Reichweite keiner); sonst das bisherige Ziel, solange es lebt und in Reichweite ist, dann (mit
+## Vorgewärmt) der nächste Gegner aus dem Kegel, sonst der nächste Gegner in Reichweite.
 func _keep_or_find_target(
-	origin: Vector2, enemies: Array[TargetCandidate], range_px: float
+	origin: Vector2, enemies: Array[TargetCandidate], range_px: float, talents: EmberBeamTalents
 ) -> TargetCandidate:
 	var current_key := _channel.get_target_key()
 	for enemy in enemies:
+		if not focus_id.is_empty() and enemy.id == focus_id:
+			return enemy if origin.distance_to(enemy.position) <= range_px else null
+	for enemy in enemies:
 		if enemy.id == current_key and origin.distance_to(enemy.position) <= range_px:
 			return enemy
+	if talents.cone_keep_percent > 0.0 and not _cone_ids.is_empty():
+		var warmed: Array[TargetCandidate] = []
+		for enemy in enemies:
+			if _cone_ids.has(enemy.id):
+				warmed.append(enemy)
+		var nearest := Targeting.find_nearest_target(origin, warmed, range_px)
+		if nearest != null:
+			return nearest
 	return Targeting.find_nearest_target(origin, enemies, range_px)
 
 
@@ -300,3 +587,12 @@ static func _roll_hit(
 		SpellCombatStats.create(damage, crit_chance, stats.crit_damage, 0.0), rng
 	)
 	return AbilityHit.create(target_id, roll.damage, roll.is_crit)
+
+
+## Die Nebenstrahlen eines Bilds (Prisma und Streulicht): Ziel, Schaden als Anteil eines Takts ohne
+## Hitze (mit der eigenen Hitze des Prismas) und Element (NONE = das des Strahls).
+class SideBeams:
+	extends RefCounted
+	var targets: Array[TargetCandidate] = []
+	var factors: Array[float] = []
+	var elements: Array[Element.Kind] = []

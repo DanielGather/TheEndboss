@@ -27,6 +27,8 @@ enum Scope {
 	PULSE,
 	## Nur für die Frostlanze als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.1).
 	FROST_LANCE,
+	## Nur für den Glutstrahl als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 7.2).
+	EMBER_BEAM,
 }
 
 @export_group("Anzeige")
@@ -247,7 +249,9 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.PULSE
 		DungeonAbility.Id.FROST_LANCE:
 			ability_scope = Scope.FROST_LANCE
-		DungeonAbility.Id.EMBER_BEAM, DungeonAbility.Id.EMBER_SPIRITS:
+		DungeonAbility.Id.EMBER_BEAM:
+			ability_scope = Scope.EMBER_BEAM
+		DungeonAbility.Id.EMBER_SPIRITS:
 			ability_scope = Scope.UNSET
 		DungeonAbility.Id.RUNE_MINE:
 			ability_scope = Scope.UNSET

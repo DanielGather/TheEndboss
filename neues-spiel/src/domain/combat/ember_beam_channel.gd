@@ -113,7 +113,7 @@ func is_heat_full() -> bool:
 
 ## Eine Stufe Hitze sofort (Funkenhitze), höchstens bis zur Grenze.
 func add_heat_step() -> void:
-	_heat_steps = minf(floorf(_heat_steps + 0.000001) + 1.0, _get_top_steps())
+	_heat_steps = minf(_heat_steps + 1.0, _get_top_steps())
 
 
 ## Sofort volle Hitze (Funkenschritt); mehr bleibt.

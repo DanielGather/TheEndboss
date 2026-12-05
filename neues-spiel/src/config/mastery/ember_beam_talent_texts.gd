@@ -22,6 +22,10 @@ var overheat_format: String = "Volle Hitze steigt weiter: +{percent} %, eine Stu
 ## Festbrennen. Platzhalter: {percent}.
 @export var burn_in_format: String = "Im Stand: Ziel {percent} % langsamer"
 
+@export_group("Ab Rang 4")
+## Die Texte der Formen, der Ränge 6 und 8 und der Meisterkarten.
+@export var forms: EmberBeamFormTexts = EmberBeamFormTexts.new()
+
 
 func describe_range(percent: float) -> String:
 	return range_format.format({"percent": _number(percent)})
@@ -75,6 +79,11 @@ func validate() -> Array[String]:
 				property_name, str(get(property_name)), required_placeholders[property_name]
 			)
 		)
+	if forms == null:
+		problems.append("forms fehlt.")
+		return problems
+	for form_problem in forms.validate():
+		problems.append("forms: %s" % form_problem)
 	return problems
 
 

@@ -320,23 +320,14 @@ func _channel_beam(
 		return
 	if _beam_left_ms > 0.0:
 		_beam_left_ms -= delta_ms
-		_hits.append_array(
-			beam.channel(delta_ms, _player.position, _beam_targets(targets), stats, _rng)
-		)
+		beam.focus_id = _beam_target_id
+		_hits.append_array(beam.channel(delta_ms, _player.position, targets, stats, _rng))
 		beam.take_started_casts()
 		if _beam_left_ms <= 0.0:
 			beam.stop()
 	_beam_view.show_beam(
 		_player.get_muzzle_position(), beam.get_beam_ends(), beam.get_heat_fraction()
 	)
-
-
-## Das Ziel des Strahls, solange es lebt; sonst alle (der Strahl nimmt den nächsten).
-func _beam_targets(targets: Array[TargetCandidate]) -> Array[TargetCandidate]:
-	for target in targets:
-		if target.id == _beam_target_id:
-			return [target] as Array[TargetCandidate]
-	return targets
 
 
 ## Ein Bild der ausgelösten Glutgeister: so viele, wie gerade leben, greifen im Takt des Zaubers an.
