@@ -7066,8 +7066,8 @@ Gefallen die kleineren Zeichen?
 
 **Bewusst anders als im PRD:**
 - Die Tabelle „Was wirkt mit welchem Zauber“ bleibt eine Liste von Sätzen (wie seit PRD 2), keine Tabelle mit einer
-  Spalte je Zauber: Sieben Spalten passen bei 1280×720 nicht ins Regeln-Fenster. Jeder Satz nennt die Zauber, für die er
-  gilt; ein Test hält die Sätze zu Scharfschütze, Aschenmeer, Windglut und Brennglas mit `SpellFit` übereinander.
+  Spalte je Zauber: `InfoSection` kennt nur Zeilen, eine echte Tabelle wäre ein neues Bauteil für Regeln-Fenster und
+  Enzyklopädie. Jeder Satz nennt die Zauber, für die er gilt; ein Test hält die Sätze zu Scharfschütze, Aschenmeer, Windglut und Brennglas mit `SpellFit` übereinander.
 - Die Begriffe Bindungsplatz, Auslöser, Sperrzeit, Runenwort, Runentafel und die Seiten „Zweitzauber und Auslöser“ /
   „Runenwörter“ gehören zu Block B und C (Etappen 12 und 15), nicht hierher.
 - Keine neue Akzentfarbe: Kanal, Begleiter und Falle tragen die Farbe ihres Zaubers (wie Kette die des Kettenblitzes),
@@ -7075,7 +7075,8 @@ Gefallen die kleineren Zeichen?
 
 **Von Claude Code entschieden (bitte prüfen):**
 - **Salve mit Glutstrahl und Glutgeistern:** Sie werfen nicht, darum fehlt der Rhythmus (mehrere Würfe schnell, dann
-  längeres Laden); den Schadensbonus der Salve (+15 %) bekommen sie trotzdem, also ein Vorteil ohne Preis. So steht es
+  längeres Laden); den Schadensbonus der Salve (heute +15 %, `trait_volley.tres`) bekommen sie trotzdem; im Boss-Kampf ebenso (der Rhythmus
+  steckt in `InstantArenaSpell.start_cooldown`, Strahl und Geister nehmen ihren Takt aus `get_cooldown_duration_ms`), also ein Vorteil ohne Preis. So steht es
   jetzt im Regeln-Fenster; die Logik ist unverändert. `SpellFit` meldet die Salve mit ihnen als „wirkt ganz“, das
   Runen-Fenster zeigt also keinen Hinweis. Soll die Salve ihnen den Bonus lassen?
 - Boss-Quelle heißt jetzt „sicher beim ersten Sieg im Boss-Kampf „Der Seelenhirte““ statt „über Der Seelenhirte“ (die
@@ -7096,7 +7097,12 @@ Gefallen die kleineren Zeichen?
 3. Enzyklopädie, Kapitel „Stäbe und Runen“, mit einem Spielstand ohne Glutstrahl: Abschnitt „???“, die Runenmine ist
    lesbar. Vor dem Sieg über den Deathknight: Barriere-Quellen zeigen „Eispanzer (???: …)“ ohne Wortreste.
 
-**Gesamtlauf `check.ps1`:** 1257 Skripte, 11 133 Tests, 11 127 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+**Nachtrag (eigene Commits):** Weitere veraltete Texte nachgezogen: Einleitung der Seite „Elemente und Zustände“ (die
+Frostlanze macht Frostschaden), Begriffe Projektile und Durchschlag (Geschosse, auch die Frostlanze), Unterkühlung,
+Einfrieren und Frostleiste (die Frostlanze füllt doppelte Kälte). Tests in `test_element_info_spells.gd` und
+`test_ability_list_ui_config.gd` (vorher rot), betroffene Testdateien einzeln grün.
+
+**Gesamtlauf `check.ps1`** (vor dem Nachtrag): 1257 Skripte, 11 133 Tests, 11 127 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
 `test_reference_builds.gd`: Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15). gdformat und gdlint sauber.
 
 **Hinweise:** Die Kommentare in `twin_fire_effect_def.gd`, `ember_core_effect_def.gd` und `mirror_image_effect_def.gd`

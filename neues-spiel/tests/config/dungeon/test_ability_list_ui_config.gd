@@ -267,3 +267,8 @@ func test_the_terms_of_block_a_are_there() -> void:
 	assert_string_contains(by_term["Begleiter"].boosted_by, "Herdenführer")
 	assert_string_contains(by_term["Element"].affected_abilities, "Frostlanze: Frost")
 	assert_string_contains(by_term["Start-Zauber"].affected_abilities, "Fertigkeits-Rune")
+	# Die Frostlanze fliegt mit den Geschossen des Feuerballs und füllt doppelte Kälte.
+	for projectile_term: String in ["Projektile", "Durchschlag"]:
+		assert_string_contains(by_term[projectile_term].affected_abilities, "Frostlanze")
+	for frost_term: String in ["Unterkühlung", "Einfrieren", "Frostleiste"]:
+		assert_string_contains(by_term[frost_term].boosted_by, "Frostlanze")

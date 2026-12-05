@@ -147,16 +147,16 @@ color = Color(0.3, 0.8, 0.75, 1)
 [sub_resource type="Resource" id="Term_8"]
 script = ExtResource("3_term")
 term = "Projektile"
-explanation = "Wie viele Feuerbälle pro Schuss abgefeuert werden."
-affected_abilities = "Feuerball"
+explanation = "Wie viele Geschosse pro Schuss abgefeuert werden."
+affected_abilities = "Feuerball, Frostlanze"
 boosted_by = "Mehrfachschuss, Feuerring."
 color = Color(0.45, 0.85, 0.45, 1)
 
 [sub_resource type="Resource" id="Term_9"]
 script = ExtResource("3_term")
 term = "Durchschlag"
-explanation = "Wie viele weitere Gegner ein Feuerball durchschlägt, bevor er vergeht."
-affected_abilities = "Feuerball"
+explanation = "Wie viele weitere Gegner ein Geschoss durchschlägt, bevor es vergeht."
+affected_abilities = "Feuerball, Frostlanze (durchschlägt schon von sich aus)"
 boosted_by = "Durchschlag."
 color = Color(0.95, 0.5, 0.75, 1)
 
@@ -261,7 +261,7 @@ script = ExtResource("3_term")
 term = "Unterkühlung"
 explanation = "Der Zustand des Frosts: Frost-Treffer füllen die Kälte des Gegners, je kälter, desto langsamer ist er."
 affected_abilities = "Frost-Treffer im Dungeon (nicht gegen Bosse)"
-boosted_by = "Zustandsstärke (füllt die Kälte schneller), Wechsel-Runen ab Stufe 2."
+boosted_by = "Zustandsstärke (füllt die Kälte schneller), Wechsel-Runen ab Stufe 2, die Frostlanze (doppelte Kälte)."
 color = Color(0.624, 0.953, 0.918, 1)
 
 [sub_resource type="Resource" id="Term_freeze"]
@@ -269,7 +269,7 @@ script = ExtResource("3_term")
 term = "Einfrieren"
 explanation = "Bei voller Kälte steht der Gegner kurz still und greift nicht an. Danach nimmt er eine Weile keine Kälte an."
 affected_abilities = "Frost-Treffer im Dungeon; Elite sind kürzer eingefroren, Bosse gar nicht"
-boosted_by = "Zustandsstärke (die Kälte ist schneller voll)."
+boosted_by = "Zustandsstärke (die Kälte ist schneller voll), die Frostlanze (doppelte Kälte)."
 color = Color(0.624, 0.953, 0.918, 1)
 
 [sub_resource type="Resource" id="Term_frost_bar"]
@@ -277,7 +277,7 @@ script = ExtResource("3_term")
 term = "Frostleiste"
 explanation = "Die Leiste unter dem Leben eines Bosses: Frost-Treffer füllen sie, statt ihn langsamer zu machen. Ist sie voll, wird er spröde."
 affected_abilities = "Frost-Treffer im Boss-Kampf"
-boosted_by = "Zustandsstärke (füllt sie schneller), Wechsel-Runen ab Stufe 2."
+boosted_by = "Zustandsstärke (füllt sie schneller), Wechsel-Runen ab Stufe 2, die Frostlanze (füllt sie doppelt so schnell)."
 color = Color(0.624, 0.953, 0.918, 1)
 
 [sub_resource type="Resource" id="Term_brittle"]
