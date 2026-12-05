@@ -6989,6 +6989,16 @@ der Begleiter an, die er nicht nutzt), Herdenführer ist eine Regel.
    lohnen.
 5. Charakterfenster und Stufen-Einschätzung ändern sich durch Gefolge/Herdenführer nicht (zählen nicht zur Stärke).
 
+**Gesamtlauf `check.ps1`** (nach Etappe 7 und Nachbesserung 6): 1256 Skripte, 11 124 Tests, 11 117 grün, 4 Risky/Pending,
+3 rot: die zwei bekannten in `test_reference_builds.gd` (Endgear 1378 statt 1490, Talent-Anteil 0,171 > 0,15) und ein
+übersehener Zähl-Test (`test_dungeon_info_pages.gd`: 17 Schlüsselknoten), im Nachtrag-Commit auf 18 gebracht und
+einzeln grün. gdformat und gdlint sauber.
+
+**Risiken für die nächsten Etappen:** Etappe 8 (Regeln-Fenster/Enzyklopädie) sollte Gefolge/Herdenführer und den Begriff
+„Begleiter“ erklären; `CharacterRules` hat weiter 20 öffentliche Funktionen (neue Abfragen als Parameter oder an den
+Regel-Objekten). Die Arena unterscheidet Treffer der Feuerball-Waffe (Kunstwerk zweiter Feuerball, Glutkern) nicht vom
+Zauber; kommt in Block B ein gebundener Zweitzauber dazu, braucht Herdenführer dort eine Quelle je Treffer.
+
 ### Nachbesserung 6: Hinweis bei Gebändigter Glut, kompaktere Berufungs-Karten (05.12.2026)
 
 **Fertig:**

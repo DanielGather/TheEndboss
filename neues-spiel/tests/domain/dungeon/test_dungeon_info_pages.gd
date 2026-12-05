@@ -136,10 +136,12 @@ func test_the_rules_window_leaves_out_what_only_the_encyclopedia_explains() -> v
 	assert_does_not_have(rules.get_categories(), InfoSection.Category.PASSIVE_TREE)
 
 
-func test_the_passive_tree_page_lists_all_seventeen_keystones() -> void:
+func test_the_passive_tree_page_lists_all_eighteen_keystones() -> void:
+	# Seit PRD Zauber, Auslöser, Runenwörter Etappe 7 mit Herdenführer.
 	var keystones := _texts_of(_build(), _game_content.dungeon.info_ui.passive_keystones_heading)
 
-	assert_eq(keystones.size(), 17)
+	assert_eq(keystones.size(), 18)
+	assert_true(_any_contains(keystones, "Herdenführer: "), str(keystones))
 	assert_true(_any_contains(keystones, "Geisterhaut: "), str(keystones))
 	assert_true(_any_contains(keystones, "Kaltes Blut: "), str(keystones))
 
