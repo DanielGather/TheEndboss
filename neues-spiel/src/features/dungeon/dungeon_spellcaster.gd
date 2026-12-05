@@ -284,7 +284,7 @@ func get_regen_heal_factor() -> float:
 func launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_point: Vector2) -> void:
 	var muzzle := _player.get_muzzle_position()
 	var angle := Aim.launch_angle_rad(body_center, muzzle, aim_point)
-	_view.launch_shot(stats, angle, muzzle, _rng)
+	_view.launch_shot(stats, angle, muzzle, _rng, muzzle.distance_to(aim_point))
 	_behaviors.fire_mirror(_view, stats, aim_point, _rng)
 
 
@@ -483,7 +483,10 @@ func _channel_beam(
 	_heal_by_percent(beam.take_heal_percent())
 	_player.channel_speed_factor = beam.get_move_speed_factor()
 	_beam_view.show_beam(
-		_player.get_muzzle_position(), beam.get_beam_ends(), beam.get_heat_fraction()
+		_player.get_muzzle_position(),
+		beam.get_beam_ends(),
+		beam.get_heat_fraction(),
+		beam.get_picture()
 	)
 
 

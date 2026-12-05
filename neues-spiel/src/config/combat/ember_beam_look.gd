@@ -65,6 +65,43 @@ extends Resource
 ## Stärke eines Lichts bei voller Hitze (ab 0; kalt die Hälfte). „Blitzen verringern“ dämpft es.
 @export var light_energy: float = 0.7
 
+@export_group("Prisma")
+## Größe des Kristalls, der am Ziel kreist und die Nebenstrahlen des Prismas bricht, in Einheiten
+## (größer als 0).
+@export var prism_size_px: float = 18.0
+## So viele Umdrehungen je Sekunde macht er (ab 0).
+@export var prism_spin_per_s: float = 0.6
+## Farbe seiner Fläche (Alpha = Deckkraft).
+@export var prism_color: Color = Color(1.0, 0.97, 0.9, 0.45)
+## Farbe seines Scheins (Alpha = Deckkraft); „Blitzen verringern“ dämpft ihn.
+@export var prism_glow_color: Color = Color(1.0, 0.85, 0.6, 0.5)
+
+@export_group("Schweißbrenner")
+## Farbe der Stichflamme an der Düse und in der Mitte des Kegels (heiß, blauweiß).
+@export var torch_core_color: Color = Color(0.78, 0.9, 1.0, 1.0)
+## Farbe der Flamme am Rand des Kegels (Alpha = Deckkraft).
+@export var torch_edge_color: Color = Color(1.0, 0.42, 0.08, 0.8)
+## So schnell zieht die Flamme nach außen, in Wellen je Sekunde (ab 0).
+@export var torch_flow_per_s: float = 2.4
+## Deckkraft des Kegels (0 bis 1); mit der Hitze heller.
+@export var torch_alpha: float = 0.75
+## So viele Punkte hat der Bogen am Ende des Kegels (ab 2; reine Zeichen-Auflösung).
+@export var torch_arc_points: int = 12
+
+@export_group("Leuchtfeuer")
+## So heiß sieht ein kreisender Strahl aus (0 bis 1; er kennt keine Hitze).
+@export var beacon_heat: float = 0.6
+## So weit reicht die Leuchtspur hinter jedem Strahl, in Grad (ab 0; 0 = keine).
+@export var beacon_trail_deg: float = 42.0
+## Farbe der Leuchtspur direkt am Strahl (nach hinten durchsichtig).
+@export var beacon_trail_color: Color = Color(1.0, 0.62, 0.22, 0.5)
+## Farbe des Kreises, den die Spitzen ziehen (Alpha = Deckkraft; 0 = keiner).
+@export var beacon_ring_color: Color = Color(1.0, 0.55, 0.2, 0.16)
+## Breite dieses Kreises in Einheiten (größer als 0).
+@export var beacon_ring_width_px: float = 2.0
+## So viele Punkte hat der Bogen einer Leuchtspur (ab 2; reine Zeichen-Auflösung).
+@export var beacon_trail_points: int = 10
+
 @export_group("Ebene")
 ## Tiefe des Strahls im Boss-Kampf (relativ): über dem Körper des Bosses.
 @export var arena_z_index: int = 10
@@ -82,6 +119,8 @@ func validate() -> Array[String]:
 		"spark_life_ms",
 		"spark_width_px",
 		"light_radius_px",
+		"prism_size_px",
+		"beacon_ring_width_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(positive_name, get(positive_name))
@@ -93,6 +132,9 @@ func validate() -> Array[String]:
 		"haze_distortion_px",
 		"sparks_per_s",
 		"light_energy",
+		"prism_spin_per_s",
+		"torch_flow_per_s",
+		"beacon_trail_deg",
 	]:
 		problems.append_array(
 			ConfigChecks.find_non_negative_problems(non_negative_name, get(non_negative_name))
@@ -104,6 +146,12 @@ func validate() -> Array[String]:
 		problems.append(
 			"split_width_share muss über 0 und höchstens 1 sein (ist %s)." % split_width_share
 		)
+	problems.append_array(ConfigChecks.find_range_problems("torch_alpha", torch_alpha, 0.0, 1.0))
+	problems.append_array(ConfigChecks.find_range_problems("beacon_heat", beacon_heat, 0.0, 1.0))
+	for points_name: String in ["torch_arc_points", "beacon_trail_points"]:
+		var points: int = get(points_name)
+		if points < 2:
+			problems.append("%s muss mindestens 2 sein (ist %d)." % [points_name, points])
 	for count_name: String in ["max_sparks", "light_count"]:
 		var count: int = get(count_name)
 		if count < 0:

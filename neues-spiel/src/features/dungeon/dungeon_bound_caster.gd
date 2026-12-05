@@ -270,7 +270,9 @@ func _launch_shot(
 		aim_point = nearest.position if nearest != null else body_center + Vector2.RIGHT
 	var muzzle := _player.get_muzzle_position()
 	var angle := Aim.launch_angle_rad(body_center, muzzle, aim_point)
-	_shots_view.launch_shot(_spell.adapt(stats, 1.0), angle, muzzle, _rng)
+	_shots_view.launch_shot(
+		_spell.adapt(stats, 1.0), angle, muzzle, _rng, muzzle.distance_to(aim_point)
+	)
 
 
 ## Ein Wurf ohne Flug (Kettenblitz ab `origin`, Puls um `origin`, Mine an `origin`) mit seiner
@@ -338,7 +340,10 @@ func _channel_beam(
 		if _beam_left_ms <= 0.0:
 			beam.stop()
 	_beam_view.show_beam(
-		_player.get_muzzle_position(), beam.get_beam_ends(), beam.get_heat_fraction()
+		_player.get_muzzle_position(),
+		beam.get_beam_ends(),
+		beam.get_heat_fraction(),
+		beam.get_picture()
 	)
 
 

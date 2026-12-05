@@ -35,6 +35,8 @@ var effects: FireballEffects:
 		return _shots.effects
 	set(value):
 		_shots.effects = value
+## Stumm (Vorschau der Formen im Talente-Screen): kein Ton beim Wurf.
+var is_muted: bool = false
 ## Blinkfeuer (Schlüsselknoten): die kritischen Schüsse nach einem Blink. `_ready` liest die Zahl
 ## aus dem Passivbaum; die Welt meldet den Blink (`on_blink`).
 var blink_crits: BlinkCritShots:
@@ -60,6 +62,9 @@ var _steady_hand_view: SteadyHandView = null
 var _looks: ElementFireballLooks = null
 ## Die steckenden Geschosse der Rune Zeitzünder.
 var _charge_marks: DelayedChargeMarks = null
+## Wände, Ringe, Kristalle, Kältewellen und Reifspuren der Frostlanze; `null` bis die Geschosse
+## einer Frostlanze gehören.
+var _lance_view: FrostLanceGroundView = null
 
 
 func _ready() -> void:
@@ -86,12 +91,25 @@ func _ready() -> void:
 
 
 ## Ein Schuss der Figur (`DungeonFireballShots.launch_shot`): Ton, Salve samt Kunstwerk-Effekten.
+## `aim_distance_px`: so weit ist das Ziel (dort laufen die Bögen eines Eisspeer-Fächers zusammen;
+## 0 = unbekannt).
 func launch_shot(
-	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
+	stats: EffectiveAbilityStats,
+	base_angle_rad: float,
+	muzzle: Vector2,
+	rng: RandomNumberGenerator,
+	aim_distance_px: float = 0.0
 ) -> void:
 	var is_lance := _shots.frost_lance != null
-	AudioService.play(SoundEvent.Id.FROST_LANCE_CAST if is_lance else SoundEvent.Id.FIREBALL_CAST)
-	_add_projectiles(_shots.launch_shot(stats, base_angle_rad, muzzle, rng))
+	if not is_muted:
+		AudioService.play(
+			SoundEvent.Id.FROST_LANCE_CAST if is_lance else SoundEvent.Id.FIREBALL_CAST
+		)
+	var flights := _shots.launch_shot(stats, base_angle_rad, muzzle, rng)
+	for flight in flights:
+		if flight.lance != null and flight.lance.fan != null:
+			flight.lance.fan.reach_px = aim_distance_px
+	_add_projectiles(flights)
 
 
 ## Die Feuerbälle ohne Szene; der Start-Zauber (`FireballStartSpell`) umschließt sie.
@@ -130,9 +148,15 @@ func advance(
 		_spawn_impact(step.impact_positions[impact_index], step.impact_elements[impact_index])
 	_puddles_view.show_puddles(_shots.get_puddles())
 	_charge_marks.show_charges(_shots.get_charges())
+	_show_lance_ground(delta_ms)
 	_steady_hand_view.position = player_position
 	_steady_hand_view.visible = _shots.is_steady(_steady_hand)
 	return step.hits
+
+
+## Die Optik der Frostlanzen-Formen am Boden; `null`, solange keine Frostlanze geworfen hat.
+func get_lance_view() -> FrostLanceGroundView:
+	return _lance_view
 
 
 ## Die Figur ist tot: Das Zeichen der Ruhigen Hand bleibt für den Rest des Laufs weg.
@@ -230,6 +254,20 @@ func _spawn_impact(impact_position: Vector2, element: Element.Kind) -> void:
 
 func _on_impact_finished(impact: FireballImpact) -> void:
 	_impacts.erase(impact)
+
+
+## Wände, Ringe, Kristalle, Kältewellen und Reifspuren der Frostlanze (erst, wenn die Geschosse
+## einer Frostlanze mit Look gehören).
+func _show_lance_ground(delta_ms: float) -> void:
+	if _lance_view == null:
+		if _shots.frost_lance == null or _shots.frost_lance.look == null:
+			return
+		_lance_view = FrostLanceGroundView.create(_shots.frost_lance.look)
+		_lance_view.z_as_relative = false
+		_lance_view.z_index = _shots.frost_lance.look.dungeon_ground_z_index
+		add_child(_lance_view)
+		move_child(_lance_view, _puddles_view.get_index() + 1)
+	_lance_view.show_ground(_shots.lance_ground, _shots.get_flights(), delta_ms)
 
 
 ## Das Aussehen je Element, neu, wenn ein Test die Config getauscht hat.

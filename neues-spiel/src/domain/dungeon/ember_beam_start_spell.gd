@@ -54,6 +54,8 @@ var _cone_ids: Dictionary[String, bool] = {}
 var _spark_lock_ms: float = 0.0
 ## Funkenschritt: Ist die Figur seit dem letzten Bild mit Ziel geblinkt?
 var _has_blinked: bool = false
+## Was die Anzeige von der Form wissen muss (letztes Bild).
+var _picture: EmberBeamPicture = EmberBeamPicture.new()
 ## Wärmequelle: das gehaltene Ziel, die angefangene Sekunde, ob das Leuchtfeuer in ihr traf, und die
 ## gesammelte Heilung in Prozent des Lebens.
 var _held_id: String = ""
@@ -142,6 +144,7 @@ func channel(
 		stats.beam_shape.get_heat_rate() * talents.get_heat_rate_factor()
 	)
 	_beam_ends = PackedVector2Array()
+	_picture = EmberBeamPicture.new()
 	var hits: Array[AbilityHit] = []
 	if target == null:
 		_forget_target()
@@ -155,6 +158,9 @@ func channel(
 	_beam_ends.append(target.position)
 	for enemy: TargetCandidate in sides.targets + cone:
 		_beam_ends.append(enemy.position)
+	_picture = sides.to_picture(talents.form, cone, range_px)
+	if talents.form == EmberBeamTalents.Form.WELDING_TORCH:
+		_picture.cone_deg = talents.torch_cone_deg
 	var tick_damage := _get_tick_damage(stats)
 	var crit_chance := _get_crit_chance(stats)
 	var heated_tick := tick_damage * (1.0 + _channel.get_heat_bonus())
@@ -200,6 +206,7 @@ func stop() -> void:
 	_channel.stop()
 	_uncounted_casts = 0
 	_beam_ends = PackedVector2Array()
+	_picture = EmberBeamPicture.new()
 	_forget_target()
 
 
@@ -236,6 +243,11 @@ func get_beam_ends() -> PackedVector2Array:
 	return _beam_ends
 
 
+## Was die Anzeige von der Form des letzten Bilds wissen muss (Prisma, Kegel, Leuchtfeuer).
+func get_picture() -> EmberBeamPicture:
+	return _picture
+
+
 ## Wie heiß der Strahl ist (0 bis 1), für die Anzeige.
 func get_heat_fraction() -> float:
 	return _channel.get_heat_fraction()
@@ -263,6 +275,7 @@ func _circle(
 	var is_lit := Targeting.find_nearest_target(origin, enemies, range_px) != null
 	var step := _channel.advance(delta_ms, BEACON_KEY if is_lit else "", stats.cooldown_ms, 0.0)
 	_beam_ends = PackedVector2Array()
+	_picture = EmberBeamPicture.new()
 	var hits: Array[AbilityHit] = []
 	if not is_lit:
 		_forget_target()
@@ -273,6 +286,10 @@ func _circle(
 	var swept := _beacon.sweep(delta_ms, origin, enemies, range_px, round_ms, talents.beacon_beams)
 	for angle in _beacon.get_angles(talents.beacon_beams):
 		_beam_ends.append(origin + Vector2.from_angle(angle) * range_px)
+	_picture.form = EmberBeamTalents.Form.BEACON
+	_picture.range_px = range_px
+	_picture.beacon_origin = origin
+	_picture.beacon_angles = _beacon.get_angles(talents.beacon_beams)
 	var damage := _get_tick_damage(stats) * talents.beacon_tick_count
 	var crit_chance := _get_crit_chance(stats)
 	for enemy in swept:
@@ -362,6 +379,7 @@ func _plan_sides(
 	var top_steps := _config.heat_max_percent / _config.heat_step_percent
 	var heat: Dictionary[String, float] = {}
 	var sides := SideBeams.new()
+	sides.prism_count = prism_count
 	for index in found.size():
 		var enemy := found[index]
 		sides.targets.append(enemy)
@@ -376,6 +394,7 @@ func _plan_sides(
 				+ delta_ms * stats.beam_shape.get_heat_rate() / _config.heat_step_ms
 			)
 		heat[enemy.id] = minf(steps, top_steps)
+		sides.heat_fractions.append(heat[enemy.id] / top_steps if top_steps > 0.0 else 0.0)
 		var bonus := floorf(heat[enemy.id] + 0.000001) * _config.heat_step_percent / 100.0
 		sides.factors.append(talents.prism_damage_percent / 100.0 * (1.0 + bonus))
 		sides.elements.append(
@@ -602,3 +621,24 @@ class SideBeams:
 	var targets: Array[TargetCandidate] = []
 	var factors: Array[float] = []
 	var elements: Array[Element.Kind] = []
+	## Die ersten so vielen sind die des Prismas; ihre Hitze (0 bis 1) für die Anzeige.
+	var prism_count: int = 0
+	var heat_fractions: PackedFloat32Array = PackedFloat32Array()
+
+	## Die Anzeige dieses Bilds: Prisma, Streulicht, Kegel `cone` der Form `form`.
+	func to_picture(
+		form: EmberBeamTalents.Form, cone: Array[TargetCandidate], range_px: float
+	) -> EmberBeamPicture:
+		var picture := EmberBeamPicture.new()
+		picture.form = form
+		picture.range_px = range_px
+		for index in targets.size():
+			if index < prism_count:
+				picture.prism_ends.append(targets[index].position)
+				picture.prism_heat.append(heat_fractions[index])
+				picture.prism_elements.append(elements[index])
+			else:
+				picture.split_ends.append(targets[index].position)
+		for enemy in cone:
+			picture.cone_ends.append(enemy.position)
+		return picture

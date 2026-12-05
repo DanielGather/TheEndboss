@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Die Formen von Frostlanze und Glutstrahl sehen im Kampf eigen aus: Eiswände und Eisringe aus Eiszacken, die beim Schmelzen zerspringen, Kältewellen des Frostkerns, Kristalle der Frostsaat, Reifspur der Reifbahn, Lanzen des Fächers im Bogen; Prisma-Nebenstrahlen mit eigener Hitze (Spektrum in den Farben der Elemente), Flammenkegel des Schweißbrenners, kreisende Strahlen des Leuchtfeuers mit Leuchtspur. Die Vorschau im Talente-Screen zeigt auch ihre Formen.
 - Neu: Die Runenmine hat einen eigenen Talentbaum mit acht Rängen, den Formen Springmine, Glyphenkreis und Zeitbombe und drei neuen seltenen Meisterkarten.
 - Neu: Die Glutgeister haben einen eigenen Talentbaum mit acht Rängen, den Formen Geisterschwarm, Koloss und Irrlichter und drei neuen seltenen Meisterkarten.
 - Neu: Der Glutstrahl hat einen eigenen Talentbaum mit acht Rängen, den Formen Prisma, Schweißbrenner und Leuchtfeuer und drei neuen seltenen Meisterkarten.

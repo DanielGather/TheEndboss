@@ -8,6 +8,10 @@ extends RefCounted
 ## Treffern zurück. Reine Kreis-Mathematik, Zufall nur über den Generator des Wurfs. Zustand eines
 ## Laufs.
 
+## Nur Anzeige: Ohne Anzeige (Simulation) holt niemand die Meldungen ab; darüber fällt die älteste
+## weg.
+const MAX_FLASHES: int = 32
+
 var _walls: Array[IceWall] = []
 ## Wände, die über der Obergrenze lagen: Sie schmelzen im nächsten Bild (Bruchkante).
 var _melting: Array[IceWall] = []
@@ -25,6 +29,8 @@ var _pending_births: PackedVector2Array = PackedVector2Array()
 var _birth_times_ms: Array[float] = []
 var _elapsed_ms: float = 0.0
 var _births: Array[FireballFlight] = []
+## Nur Anzeige: wo seit dem letzten Abholen ein Frostkern oder eine Frostkaskade geplatzt ist.
+var _flashes: Array[Flash] = []
 
 
 ## Eine Eiswand (oder ein Eisring) des Gletschers.
@@ -62,6 +68,12 @@ class Burst:
 	var mark: FrostLanceMark
 	var chill_factor: float
 	var status_power_bonus: float
+
+
+## Nur Anzeige: Ein Frostkern (oder eine Frostkaskade) platzt hier in Kälte, so weit.
+class Flash:
+	var position: Vector2
+	var radius_px: float
 
 
 ## Ein Treffer ohne Schaden, der nur Kälte auflegt (Reifbahn, Frostkern, Frostkaskade): so viel,
@@ -143,6 +155,23 @@ func queue_burst(position: Vector2, source_id: String, hit: AbilityHit) -> void:
 	burst.chill_factor = hit.chill_factor
 	burst.status_power_bonus = hit.status_power_bonus
 	_bursts.append(burst)
+
+
+## Nur Anzeige: Ein Frostkern platzt an `position` mit diesem Umkreis.
+func note_flash(position: Vector2, radius_px: float) -> void:
+	var flash := Flash.new()
+	flash.position = position
+	flash.radius_px = radius_px
+	_flashes.append(flash)
+	while _flashes.size() > MAX_FLASHES:
+		_flashes.pop_front()
+
+
+## Wo seit dem letzten Aufruf Frostkerne geplatzt sind; danach keine.
+func take_flashes() -> Array[Flash]:
+	var flashes := _flashes
+	_flashes = []
+	return flashes
 
 
 ## Eisgeburt: Eine Lanze der Eisgeburt hat diesen Gegner getötet (er gebiert keine).
@@ -292,6 +321,7 @@ func _burst(enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
 	var cold: Array[AbilityHit] = []
 	for burst in _bursts:
 		var radius := burst.mark.talents.cascade_radius_px
+		note_flash(burst.position, radius)
 		for target_id in Targeting.find_enemies_in_radius(burst.position, enemies, radius):
 			if target_id == burst.source_id:
 				continue

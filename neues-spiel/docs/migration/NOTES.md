@@ -8934,3 +8934,111 @@ Akzeptanzkriterium 6) und ein Testkommentar berichtigt (einzeln grün, gdformat/
 **Nicht durch Tests belegt:** Der Schatzgoblin wird gelockt; die Kettenzündung zündet auch die kleinen Minen des Rings;
 die Zeichen ohne Schaden (jedes Bild) ändern nicht, wem ein Kill zählt (geprüft sind nur Leben, Schadenszahl und
 Kill-Zähler).
+
+### Etappe 13a: Optik und Vorschau der Formen von Frostlanze und Glutstrahl (03.12.2026)
+
+Etappe 13 ist zweigeteilt: 13a (diese) macht die Formen und sichtbaren Talente von Frostlanze und Glutstrahl
+sichtbar, 13b dasselbe für Glutgeister und Runenmine samt Regeln-Fenster, Enzyklopädie, Glyphen-Farben,
+Bildzeit aller zwölf Formen und Abschluss des PRDs.
+
+**Fertig:**
+- **Frostlanze** (Dungeon, Haupt- und gebundener Zauber; neue Ansicht `FrostLanceGroundView` in
+  `DungeonFireball`, neben den Feuerpfützen, Shader `frost_ice_wall.gdshader`):
+  - Gletscher: Die Eiswand wächst aus dem Boden (zackiges Eis mit Facetten, Rissen und wanderndem Glanz,
+    Frostschein), wird vor dem Schmelzen durchsichtig und zerspringt dann in Eisbrocken (auch mit Bruchkante).
+  - Eiskerker: Ring aus schräg nach außen stehenden Eiszacken, Reif am Boden im Ring.
+  - Frostkern und Frostkaskade: Kältewelle (Ring läuft bis zum Umkreis, Kältenebel, Schneeflocken). Die
+    Domain meldet das Platzen (`FrostLanceGround.note_flash/take_flashes`, nur Anzeige, höchstens 32 offen).
+  - Frostsaat: Eiskristalle pulsieren, wo sie liegen, und vergehen am Ende.
+  - Reifbahn: Reifspur mit Reifkristallen hinter jeder Lanze mit dem Talent; vergeht nach ihrem Ende.
+  - Eisspeer-Fächer: Die äußeren Lanzen fliegen im Bogen zu ihrer Seite (`FrostLanceMark.fan_side`, -1 bis 1)
+    und laufen am Ziel zusammen (`FrostLanceMark.Fan.reach_px`: Entfernung zum Ziel beim Wurf, die
+    `DungeonSpellcaster` und `DungeonBoundCaster` an `DungeonFireball.launch_shot` geben). Nur das Bild
+    (`FireballProjectile._bend_into_fan`): Getroffen wird weiter auf der geraden Bahn.
+- **Glutstrahl** (`EmberBeamPicture` je Bild aus `EmberBeamStartSpell.get_picture`; `EmberBeamView` zeichnet
+  danach, neue Kind-Ansicht `EmberBeamFormFx`, Shader `ember_beam_torch.gdshader`):
+  - Prisma: Jeder Nebenstrahl zeigt seine eigene Hitze (kalt orange bis weiß, eigene Breite); am Ziel kreist
+    ein Kristall, dessen Kanten die Farben der Nebenstrahlen haben. Spektrum färbt die Nebenstrahlen in den
+    Farben ihrer Elemente (`ElementLook.condition_color`).
+  - Schweißbrenner: Flammenkegel mit der Öffnung des Talents und der Reichweite des Brenners (blauweißer Kern an
+    der Düse, orangerote Flammenzungen, die nach außen ziehen); keine Linie mehr je Gegner im Kegel, Funken auch
+    an ihnen.
+  - Leuchtfeuer (und Gegenlicht): Die Strahlen gehen von der Mitte der Figur aus, je mit einer Leuchtspur, die
+    nach hinten verblasst, und dem Kreis ihrer Spitzen. Vorher zeichnete die Ansicht den zweiten Strahl des
+    Gegenlichts als Linie vom Ende des ersten quer durch die Figur, und Funken sprühten ins Leere.
+  - Bis zu 5 Nebenstrahlen werden gezeigt (vorher 4; Prisma mit Brechung und Streulicht hat 5).
+- **Vorschau im Talente-Screen** (`TalentFormPreview` mit `TalentPreviewSpell`, `TalentPreviewLance`,
+  `TalentPreviewBeam`): über Eisspeer-Fächer, Gletscher, Frostkern, Prisma, Schweißbrenner und Leuchtfeuer läuft
+  der echte Zauber mit seiner Kampf-Optik, stumm. Die Lanze wirft alle 1,8 s über eine eigene
+  `DungeonFireball`-Szene ohne Kunstwerke, Relikte und Blinkfeuer des Spielers; der Strahl brennt ohne Pause und
+  heizt sichtbar auf. Neue Felder `lance_figure_position/lance_target_offsets` und
+  `beam_figure_position/beam_target_offsets` im `TalentFormPreviewConfig` (mit `validate()`).
+- Alle Optik-Werte im Look (Regel 8): `FrostLanceLook` mit den Gruppen „Eisspeer-Fächer“, „Eiswand und
+  Eisring“, „Frostkern“, „Frostsaat“, „Reifbahn“; `EmberBeamLook` mit „Prisma“, „Schweißbrenner“, „Leuchtfeuer“
+  (je mit `##` und `validate()`; die `.tres` nutzen die Standardwerte, daher kein Szenen-/Config-Commit).
+- „Blitzen verringern“ dämpft Kältewelle, Frostschein, Kristallschein, Leuchtspuren, Prisma-Schein und den Kegel.
+- Stumm-Schalter: `DungeonFireball.is_muted`, `EmberBeamView.is_muted` (für die Vorschau).
+- `StartSpellFx.white_texture()`: Ein `Polygon2D` ohne Textur bekommt im Kompatibilitäts-Renderer kein UV
+  (die Shader der Formen sahen dann einfarbig aus bzw. der Kegel war unsichtbar; in den Bildern gefunden).
+- Tests: `test_spell_form_pictures` (10: Bild des Strahls ohne Form, Prisma mit eigener Hitze, Spektrum, Kegel,
+  Leuchtfeuer mit Gegenlicht, gelöschtes Bild; Platz im Fächer und Entfernung, Sternfächer, Meldung von Frostkern
+  und Kaskade), `test_ember_beam_form_fx` (6), `test_frost_lance_ground_view` (7: Wand steht und zerspringt,
+  Ring, Kältewelle, Kristalle, Reifspur mit und ohne Talent, Fächer-Bogen läuft am Ziel zusammen),
+  `test_talent_form_preview_lance_beam` (6). Rot vorher: alle (fehlende Klassen und Funktionen).
+
+**Bewusst anders als im PRD:**
+- Der Bogen des Fächers ist reine Optik (die Domain fliegt gerade, wie in Etappe 9 entschieden) und flach
+  (höchstens 14 Einheiten bzw. 12 % der Strecke), damit Bild und Treffer zusammenpassen.
+- Der Hinweis „mit Leuchtfeuer kürzt Bündelung nur die Reichweite“ steht schon seit Etappe 10 in der
+  Beschreibung des Leuchtfeuers („Bündelung kürzt nur die Reichweite.“); kein eigener Hinweis im Screen.
+- Die Bildzeit der Formen wird in 13b für alle zwölf Formen zusammen gemessen (Plan der Etappe).
+- Ohne eigenen Ton: Eiswand, Zerspringen der Wand, Kältewelle, Kegel und Leuchtfeuer (keine passende Datei;
+  Ziel war die Optik).
+
+**Von Claude Code entschieden:**
+- Fächer-Bogen: Die Lanzen laufen an der Entfernung zum Ziel beim Wurf zusammen; kennt der Wurf kein Ziel
+  (Spiegelschuss), nach 220 Einheiten. Die mittlere Lanze fliegt gerade, die äußeren zu beiden Seiten.
+- Leuchtfeuer sieht immer „mittelheiß“ aus (`beacon_heat` 0,6), weil es keine Hitze kennt.
+- Spektrum färbt nur die Nebenstrahlen des Prismas; der Hauptstrahl behält seine Glut (wie bei Wechsel-Runen
+  seit PRD 5).
+- Kältewelle auch, wenn keine Gegner im Umkreis stehen (der Spieler sieht, dass die Lanze geplatzt ist).
+- Eiswände, Ringe, Kristalle, Kältewelle und Reifspur liegen im Dungeon unter den Gegnern (absolute Tiefe -1 wie
+  der Boden der anderen Zauber, `FrostLanceLook.dungeon_ground_z_index`): Festgehaltene bleiben sichtbar.
+- „Animationen reduzieren“: Die Vorschau bleibt wie bisher 120 ms nach dem Wurf stehen (bei der Lanze also kurz
+  nach dem Abflug); die Shader (Flammenzungen, Eisglanz) laufen über `TIME` weiter, wie schon beim Pulsschlag.
+- Vorschau-Ziele so gesetzt, dass jede Form sichtbar wird: Lanze mit drei Zielen in einer Reihe (der Gletscher
+  endet am dritten mitten im Bild) und zwei im Umkreis des Frostkerns; Strahl mit dem nächsten Ziel vorn, zwei
+  daneben (Prisma, Kegel) und zwei weiter weg.
+
+**Simulationswerte:** keine geändert (nur Optik, Anzeige-Felder und Vorschau). Budget-Grenzen unberührt.
+`dungeon_world.gd` und `boss_arena.gd` nicht angefasst; kein neues Spielstand-Feld; keine neue Trefferquelle.
+
+**Bilder** (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/e13a_forms.png` (die sechs Vorschauen im Talente-Screen-Maßstab ×1,1:
+Fächer im Flug, Eiswand, Kältewelle des Frostkerns, Prisma mit eigener Hitze, Flammenkegel, Leuchtfeuer mit
+Spur), `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/e13a_extra.png` (Eiskerker mit Reifbahn und zwei Kristallen der Frostsaat, Sternfächer mit
+Reifbahn, schmelzende Wand mit Bruchkante, Prisma mit Brechung und Spektrum, Schweißbrenner mit Plasmaflamme,
+Leuchtfeuer mit Gegenlicht). Nicht als Bild gesehen: das Zerspringen der Wand in Brocken, alles im echten Dungeon
+mit vielen Gegnern (nur über die Vorschau, die dieselben Ansichten nutzt).
+
+**Prüfpunkte im Spiel** (Stab mit Frostlanze bzw. Glutstrahl, Talente-Screen, Debug „+200 Kills“ bis 3.500):
+1. Talente → Frostlanze → Rang 4: Über Eisspeer-Fächer, Gletscher und Frostkern läuft je eine stumme Vorschau
+   (Lanzen im Bogen, Eiswand am dritten Ziel, Kältewelle um das erste Ziel). Dasselbe beim Glutstrahl (Prisma mit
+   Kristall und eigenen Nebenstrahlen, Flammenkegel, kreisender Strahl mit Leuchtspur).
+2. Dungeon, Frostlanze + Gletscher: Am Ende der Bahn wächst eine Eiswand, Gegner bleiben an ihr stehen; nach 3 s
+   wird sie durchsichtig und zerspringt. Mit Eiskerker ein Ring aus Eiszacken.
+3. Frostkern: Beim ersten Treffer läuft eine hellblaue Welle mit Schneeflocken bis 110 hinaus. Reifbahn: Reifspur
+   hinter der Lanze. Frostsaat: kleine Kristalle, wo Gegner zersplittert sind.
+4. Eisspeer-Fächer: Die äußeren Lanzen fliegen in einem flachen Bogen und treffen das Ziel zusammen – reicht der
+   Bogen, oder soll er stärker sein (`fan_arc_px`)?
+5. Glutstrahl + Prisma: zwei (Brechung drei) Nebenstrahlen, ein neues Nebenziel beginnt orange und wird weiß;
+   Spektrum: Nebenstrahlen in Eisblau und Blitzgelb. Schweißbrenner: kurzer Flammenkegel statt einzelner Linien.
+   Leuchtfeuer: Strahl kreist um die Figur mit nachglühender Spur; mit Gegenlicht zwei gegenüber.
+6. Einstellungen „Blitzen verringern“: Wellen, Spuren und Kegel sind schwächer.
+7. Im Boss-Kampf ändert sich nichts.
+
+**Offen / Risiken für 13b:**
+- Bildzeit (`tools/benchmark_spell_load.gd`) für die sechs Formen dieser Etappe steht aus; die Kältewelle und die
+  Reifspur zeichnen in `_draw` (billig), Wände und Kristalle sind je ein `Polygon2D` mit Shader.
+- `TalentFormPreview` hat jetzt zwei Wege (`StartSpellFx` für Kettenblitz/Pulsschlag, `TalentPreviewSpell` für
+  Frostlanze/Glutstrahl); Glutgeister und Runenmine passen besser in den zweiten (je eine Unterklasse).
+- `EmberBeamStartSpell` hat 19 öffentliche Funktionen (Grenze 20).

@@ -28,6 +28,9 @@ var ground: FrostLanceGround = null
 var is_birth: bool = false
 ## Polarwind: Lenkt diese Lanze schon zum nächsten Gegner?
 var is_steered: bool = false
+## Eisspeer-Fächer, nur Anzeige: Platz dieser Lanze im Fächer (-1 links bis 1 rechts, 0 Mitte); sie
+## fliegt im Bogen zu dieser Seite und läuft im Ziel mit den anderen zusammen.
+var fan_side: float = 0.0
 ## Reifbahn: Gegner, die diese Lanze schon gekühlt hat.
 var _path_chilled: Dictionary[String, bool] = {}
 
@@ -44,6 +47,8 @@ class Cast:
 ## Die Lanzen eines Fächers: Ist ihr Ziel zersplittert (Polarwind), steht hier seine Nummer.
 class Fan:
 	var released_target_id: String = ""
+	## Nur Anzeige: so weit war das Ziel beim Wurf (dort laufen die Bögen zusammen); 0 = unbekannt.
+	var reach_px: float = 0.0
 
 
 static func create(lance_talents: FrostLanceTalents, frost: bool) -> FrostLanceMark:

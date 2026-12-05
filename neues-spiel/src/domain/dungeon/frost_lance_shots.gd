@@ -46,9 +46,12 @@ static func prepare(
 		mark(flight, config, talents, follow_up, cast, ground)
 		if talents.form != FrostLanceTalents.Form.FAN:
 			continue
-		if index % FrostLanceForms.get_fan_count(talents) == 0:
+		var count := FrostLanceForms.get_fan_count(talents)
+		if index % count == 0:
 			fan = FrostLanceMark.Fan.new()
 		flight.lance.fan = fan
+		if count > 1:
+			flight.lance.fan_side = float(index % count) / (count - 1) * 2.0 - 1.0
 
 
 ## Macht `flight` zur Lanze: mehr Kälte (Klirrkälte), Zersplittern am direkten Treffer (nicht beim
@@ -144,6 +147,8 @@ static func burst_core(
 	if not main_hit.is_lance_first_target:
 		return cold
 	var radius := mark.talents.core_radius_px
+	if mark.ground != null:
+		mark.ground.note_flash(flight.position, radius)
 	for target_id in Targeting.find_enemies_in_radius(flight.position, enemies, radius):
 		if target_id != main_hit.target_id:
 			var hit := cold_hit(target_id, main_hit.amount, flight)

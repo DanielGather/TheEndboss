@@ -1,11 +1,12 @@
 class_name TalentFormPreview
 extends PanelContainer
 ## Die kleine, laufende Vorschau einer Form im Infokasten des Talente-Screens (PRD Talentbäume der
-## Zauber 8): Hat das gezeigte Talent eine Form (Formwahl des Kettenblitzes oder Pulsschlags), wirkt
-## in einem eigenen `SubViewport` der echte Zauber mit diesem Talent alle `cast_interval_ms` auf
-## stille Übungsziele, mit seiner echten Optik (`StartSpellFx`, Shader und Licht), stumm und ohne
-## Krit. Die Ziele nehmen keinen Schaden. Mit „Animationen reduzieren“ ein stehendes Bild kurz nach
-## dem Wurf. Ohne Form unsichtbar. Werte aus `TalentFormPreviewConfig`.
+## Zauber 8): Hat das gezeigte Talent eine Form (Formwahl des Kettenblitzes, Pulsschlags, seit
+## Etappe 13a auch der Frostlanze und des Glutstrahls über `TalentPreviewSpell`), wirkt in einem
+## eigenen `SubViewport` der echte Zauber mit diesem Talent alle `cast_interval_ms` auf stille
+## Übungsziele, mit seiner echten Optik (`StartSpellFx`, Shader und Licht), stumm und ohne Krit. Die
+## Ziele nehmen keinen Schaden. Mit „Animationen reduzieren“ ein stehendes Bild kurz nach dem Wurf.
+## Ohne Form unsichtbar. Werte aus `TalentFormPreviewConfig`.
 
 var _config: TalentFormPreviewConfig = null
 var _abilities: DungeonAbilitiesConfig = null
@@ -18,6 +19,8 @@ var _backdrop: Node2D = null
 var _heading: Label = null
 var _fx: StartSpellFx = null
 var _spell: InstantStartSpell = null
+## Frostlanze und Glutstrahl (eigene Optik statt `StartSpellFx`); `null` sonst.
+var _other: TalentPreviewSpell = null
 var _stats: EffectiveAbilityStats = null
 var _targets: Array[TargetCandidate] = []
 var _figure: Vector2 = Vector2.ZERO
@@ -86,6 +89,14 @@ func get_fx() -> StartSpellFx:
 	return _fx
 
 
+## Die Optik, die gerade läuft, auch für Frostlanze (`DungeonFireball`) und Glutstrahl
+## (`EmberBeamView`); `null` ohne Form.
+func get_view() -> Node2D:
+	if _other != null:
+		return _other.get_view()
+	return _fx
+
+
 func _process(delta: float) -> void:
 	_advance(minf(delta * 1000.0, _config.max_frame_delta_ms))
 	# „Animationen reduzieren“: Kurz nach dem Wurf bleibt das Bild stehen.
@@ -94,6 +105,13 @@ func _process(delta: float) -> void:
 
 
 func _advance(delta_ms: float) -> void:
+	if _other != null:
+		_other.advance(delta_ms, _figure, _targets)
+		_since_cast_ms += delta_ms
+		if _since_cast_ms >= _config.cast_interval_ms:
+			_cast()
+		_stage.queue_redraw()
+		return
 	if _spell == null:
 		return
 	_walk(delta_ms)
@@ -116,6 +134,9 @@ func _advance(delta_ms: float) -> void:
 
 func _cast() -> void:
 	_since_cast_ms = 0.0
+	if _other != null:
+		_other.cast(_figure, _targets)
+		return
 	var struck := _spell.strike(_stats, _figure, _targets[0].id, _targets, _rng)
 	var chain := _spell as ChainLightningStartSpell
 	if chain != null:
@@ -140,6 +161,9 @@ func _walk(delta_ms: float) -> void:
 
 
 func _build(ability: AbilityDef, node: MasteryNodeDef) -> void:
+	if ability is FrostLanceConfig or ability is EmberBeamConfig:
+		_build_other(ability, node)
+		return
 	var is_chain := ability is ChainLightningConfig
 	var ability_id := DungeonAbility.Id.CHAIN_LIGHTNING if is_chain else DungeonAbility.Id.PULSE
 	_fx = StartSpellFx.create_for(ability_id, _abilities, _elements)
@@ -171,7 +195,30 @@ func _build(ability: AbilityDef, node: MasteryNodeDef) -> void:
 	_spell.note_figure_position(_figure)
 
 
+## Frostlanze bzw. Glutstrahl mit diesem Talent, Figur und Übungsziele aus der Config.
+func _build_other(ability: AbilityDef, node: MasteryNodeDef) -> void:
+	var stats := _compute_stats(ability, node)
+	var is_lance := ability is FrostLanceConfig
+	_home = _config.lance_figure_position if is_lance else _config.beam_figure_position
+	_figure = _home
+	var offsets := _config.lance_target_offsets if is_lance else _config.beam_target_offsets
+	for index in offsets.size():
+		_targets.append(
+			TargetCandidate.create("t%d" % index, _home + offsets[index], _config.target_radius)
+		)
+	var world := Vector2(_config.size_px) / _config.world_scale
+	if is_lance:
+		_other = TalentPreviewLance.create(_stage, ability as FrostLanceConfig, stats, world)
+	else:
+		_other = TalentPreviewBeam.create(_stage, ability as EmberBeamConfig, stats)
+
+
 func _clear() -> void:
+	if _other != null:
+		var view := _other.get_view()
+		_stage.remove_child(view)
+		view.queue_free()
+	_other = null
 	if _fx != null:
 		_stage.remove_child(_fx)
 		_fx.queue_free()
@@ -188,21 +235,32 @@ func _find_ability(ability_id: StringName) -> AbilityDef:
 		return _abilities.chain_lightning
 	if ability_id == AbilityHit.SOURCE_PULSE:
 		return _abilities.pulse
+	if ability_id == AbilityHit.SOURCE_FROST_LANCE:
+		return _abilities.frost_lance
+	if ability_id == AbilityHit.SOURCE_EMBER_BEAM:
+		return _abilities.ember_beam
 	return null
 
 
 ## Baut das Talent den Zauber um (Form des vierten Rangs)?
 static func _has_form(ability: AbilityDef, node: MasteryNodeDef) -> bool:
-	var stats := AbilityStats.compute(
+	var stats := _compute_stats(ability, node)
+	return (
+		stats.chain_talents.form != ChainLightningTalents.Form.NONE
+		or stats.pulse_talents.form != PulseTalents.Form.NONE
+		or stats.lance_talents.form != FrostLanceTalents.Form.NONE
+		or stats.beam_talents.form != EmberBeamTalents.Form.NONE
+	)
+
+
+## Die Werte des Zaubers mit nur diesem Talent (ohne Krit: Die Vorschau zeigt die Form).
+static func _compute_stats(ability: AbilityDef, node: MasteryNodeDef) -> EffectiveAbilityStats:
+	return AbilityStats.compute(
 		ability,
 		AbilityCharacterStats.create(10.0, 0.0, 2.0, 0.0, 0.0, 10.0),
 		[] as Array[AbilityUpgradeEffect],
 		null,
 		node.effects
-	)
-	return (
-		stats.chain_talents.form != ChainLightningTalents.Form.NONE
-		or stats.pulse_talents.form != PulseTalents.Form.NONE
 	)
 
 
@@ -223,5 +281,5 @@ func _draw_backdrop() -> void:
 func _draw_stage() -> void:
 	for target in _targets:
 		_stage.draw_circle(target.position, target.radius, _config.target_color, true, -1.0, true)
-	if _spell != null:
+	if _spell != null or _other != null:
 		_stage.draw_circle(_figure, _config.figure_radius, _config.figure_color, true, -1.0, true)

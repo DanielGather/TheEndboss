@@ -61,6 +61,21 @@ extends Resource
 		Vector2(60, -110),
 	]
 )
+## Wo die Figur bei der Frostlanze steht.
+@export var lance_figure_position: Vector2 = Vector2(40.0, 150.0)
+## Die Übungsziele der Frostlanze, relativ zur Figur: das erste ist das Ziel, drei in einer Reihe
+## (der Gletscher endet am dritten Durchschlag mitten im Bild), zwei daneben (im Umkreis des
+## Frostkerns).
+@export var lance_target_offsets: PackedVector2Array = PackedVector2Array(
+	[Vector2(170, 0), Vector2(250, 0), Vector2(330, 0), Vector2(230, -75), Vector2(270, 80)]
+)
+## Wo die Figur beim Glutstrahl steht.
+@export var beam_figure_position: Vector2 = Vector2(200.0, 150.0)
+## Die Übungsziele des Glutstrahls, relativ zur Figur: das erste ist das nächste (Ziel), zwei neben
+## ihm (Prisma, Kegel des Schweißbrenners), zwei weiter weg (Leuchtfeuer).
+@export var beam_target_offsets: PackedVector2Array = PackedVector2Array(
+	[Vector2(140, 0), Vector2(175, -45), Vector2(180, 50), Vector2(120, -115), Vector2(-130, 60)]
+)
 ## Radius eines Übungsziels in Einheiten.
 @export var target_radius: float = 14.0
 ## Farbe eines Übungsziels.
@@ -93,4 +108,6 @@ func validate() -> Array[String]:
 		problems.append("heading_text fehlt.")
 	if chain_target_offsets.is_empty() or pulse_target_offsets.is_empty():
 		problems.append("Kettenblitz und Pulsschlag brauchen je mindestens ein Übungsziel.")
+	if lance_target_offsets.is_empty() or beam_target_offsets.is_empty():
+		problems.append("Frostlanze und Glutstrahl brauchen je mindestens ein Übungsziel.")
 	return problems

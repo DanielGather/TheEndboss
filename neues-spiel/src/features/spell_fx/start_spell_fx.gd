@@ -11,8 +11,11 @@ extends Node2D
 
 ## Pixelgröße der Textur für Glühen, Partikel und Licht (reine Zeichen-Auflösung).
 const GLOW_TEXTURE_SIZE_PX: int = 64
+## Pixelgröße der weißen Textur unter den Vielecken der Formen (reine Zeichen-Auflösung).
+const WHITE_TEXTURE_SIZE_PX: int = 4
 
 static var _glow_texture: GradientTexture2D = null
+static var _white_texture: GradientTexture2D = null
 
 ## Stumm (Vorschau der Formen im Talente-Screen): keine Töne je Wurf.
 var is_muted: bool = false
@@ -166,6 +169,22 @@ static func glow_texture() -> GradientTexture2D:
 	_glow_texture.width = GLOW_TEXTURE_SIZE_PX
 	_glow_texture.height = GLOW_TEXTURE_SIZE_PX
 	return _glow_texture
+
+
+## Eine kleine weiße Textur für Vielecke mit Shader: Ohne Textur bekommt ein `Polygon2D` im
+## Kompatibilitäts-Renderer kein UV (die Shader der Formen brauchen es). Ihre UV werden mit
+## `WHITE_TEXTURE_SIZE_PX` multipliziert.
+static func white_texture() -> GradientTexture2D:
+	if _white_texture != null:
+		return _white_texture
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color.WHITE)
+	gradient.set_color(1, Color.WHITE)
+	_white_texture = GradientTexture2D.new()
+	_white_texture.gradient = gradient
+	_white_texture.width = WHITE_TEXTURE_SIZE_PX
+	_white_texture.height = WHITE_TEXTURE_SIZE_PX
+	return _white_texture
 
 
 ## Ein kurzes Licht mit diesem Radius und dieser Farbe, ausgeschaltet.

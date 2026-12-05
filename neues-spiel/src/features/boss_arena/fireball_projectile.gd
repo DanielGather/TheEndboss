@@ -34,6 +34,7 @@ var _course_marks: ProjectileCourseMarks = null
 var _is_simple: bool = false
 ## Der Eiskristall der Frostlanze (PRD Zauber, Auslöser, Runenwörter 4.10); `null` beim Feuerball.
 var _lance: FrostLanceShape = null
+var _lance_look: FrostLanceLook = null
 
 @onready var _sprite: AnimatedSprite2D = %Sprite
 
@@ -74,7 +75,9 @@ func _ready() -> void:
 	if lance_look != null:
 		_sprite.visible = false
 		var forward := -deg_to_rad(_config.flight_rotation_offset_deg)
+		_lance_look = lance_look
 		_lance = FrostLanceShape.create(lance_look, forward, flight.visual_scale, _is_simple)
+		_bend_into_fan()
 		add_child(_lance)
 		_lance.record(global_position, flight.traveled_px)
 		return
@@ -105,10 +108,30 @@ func sync_to_flight() -> void:
 	position = flight.position
 	rotation = flight.velocity.angle() + deg_to_rad(_config.flight_rotation_offset_deg)
 	scale = Vector2.ONE * flight.get_size_growth()
+	_bend_into_fan()
 	if _course_marks != null:
 		_course_marks.record(flight, global_position)
 	if _lance != null:
 		_lance.record(global_position, flight.traveled_px)
+
+
+## Eisspeer-Fächer (PRD Talentbäume der Zauber 8, Etappe 13a): Die äußeren Lanzen fliegen im Bogen
+## zu ihrer Seite und laufen am Ziel (Entfernung beim Wurf) mit den anderen zusammen. Nur das Bild:
+## Getroffen wird auf der geraden Bahn der Domain, darum ist der Bogen flach (`fan_arc_px`).
+func _bend_into_fan() -> void:
+	var mark := flight.lance
+	if _lance_look == null or mark == null or mark.fan == null or is_zero_approx(mark.fan_side):
+		return
+	var reach := mark.fan.reach_px if mark.fan.reach_px > 0.0 else _lance_look.fan_default_reach_px
+	var share := flight.traveled_px / reach
+	if share >= 1.0:
+		return
+	var width := (
+		minf(_lance_look.fan_arc_px, reach * _lance_look.fan_arc_reach_share) * mark.fan_side
+	)
+	var across := flight.velocity.normalized().rotated(PI / 2.0)
+	position += across * width * sin(PI * share)
+	rotation += atan(width * PI / reach * cos(PI * share))
 
 
 ## Zeigt das Geschoss die Frostlanze (statt des Feuerballs)?
