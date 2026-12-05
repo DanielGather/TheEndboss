@@ -258,7 +258,7 @@ script = ExtResource("3_node")
 id = &"beam_hitzeschild"
 required_node_ids = Array[StringName]([&"beam_brechung", &"beam_vorgewaermt", &"beam_gegenlicht"])
 display_name = "Hitzeschild"
-description = "Hat der Strahl die volle Hitze (+100 %), nimmst du 15 % weniger Schaden (im selben Faktor wie Glaskern und Standhaft). Nur mit dem Glutstrahl als Hauptzauber."
+description = "Hat der Strahl die volle Hitze (+100 %), nimmst du 15 % weniger Schaden (im selben Faktor wie Glaskern und Standhaft). Mit Leuchtfeuer, das keine Hitze kennt: solange es kreist. Nur mit dem Glutstrahl als Hauptzauber."
 icon = "🛡"
 effects = Array[ExtResource("7_effect")]([SubResource("hitzeschild_effect")])
 
