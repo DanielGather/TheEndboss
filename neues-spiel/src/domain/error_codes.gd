@@ -51,6 +51,9 @@ const RUNE_BOUND_SAME_SPELL: String = "RUNE_BOUND_SAME_SPELL"
 const RUNE_NO_BOUND_SLOT: String = "RUNE_NO_BOUND_SLOT"
 ## Eine Auslöser-Rune außerhalb des Auslöser-Platzes oder eine andere Rune darin.
 const RUNE_WRONG_TRIGGER_SLOT: String = "RUNE_WRONG_TRIGGER_SLOT"
+## Eine Runentafel soll gelesen werden, aber alle Runenwörter sind schon bekannt (PRD Zauber,
+## Auslöser, Runenwörter 6.2).
+const RUNE_TABLET_NOTHING_TO_REVEAL: String = "RUNE_TABLET_NOTHING_TO_REVEAL"
 ## Ein Lauf oder Boss-Kampf soll ohne Stab im aktiven Raster starten.
 const RUN_NO_STAFF: String = "RUN_NO_STAFF"
 ## Im Stab des aktiven Rasters steckt keine Fertigkeits-Rune.

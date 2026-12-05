@@ -11,6 +11,8 @@ extends Resource
 @export var level_count: int = 4
 ## Die Wörter in der Reihenfolge des Regeln-Fensters.
 @export var words: Array[RuneWordDef] = []
+## Die Runentafel, die ein unbekanntes Wort verrät, und woher sie kommt (PRD 6.2).
+@export var tablet: RuneTabletConfig
 
 
 ## Das Wort mit dieser Kennung, oder `null`.
@@ -29,6 +31,11 @@ func validate(runes: RuneCatalog) -> Array[String]:
 		problems.append("max_word_level muss mindestens 1, level_count mindestens so groß sein.")
 	if words.is_empty():
 		problems.append("words ist leer.")
+	if tablet == null:
+		problems.append("tablet fehlt.")
+	else:
+		for tablet_problem in tablet.validate():
+			problems.append("tablet: %s" % tablet_problem)
 	var seen_ids: Dictionary[StringName, bool] = {}
 	var seen_sequences: Dictionary[String, bool] = {}
 	for index in words.size():

@@ -23,9 +23,9 @@ func _version_32_document() -> Dictionary:
 	return document
 
 
-func test_the_schema_is_version_33() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 33)
-	assert_eq(SaveFixture.rich_document()["schema_version"], 33)
+func test_the_schema_has_bound_and_trigger_slots_since_version_33() -> void:
+	assert_gte(SaveData.SCHEMA_VERSION, 33)
+	assert_eq(SaveFixture.rich_document()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_a_version_32_document_gets_empty_bound_and_trigger_slots() -> void:
@@ -34,7 +34,7 @@ func test_a_version_32_document_gets_empty_bound_and_trigger_slots() -> void:
 	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
 	var upgraded_set: Dictionary = upgraded["meta_progression"]["staff_runes"][STAFF]
 
-	assert_eq(upgraded["schema_version"], 33)
+	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
 	assert_eq(upgraded_set["bound_skill"], "")
 	assert_eq(upgraded_set["trigger"], {})
 

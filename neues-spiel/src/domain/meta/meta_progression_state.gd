@@ -15,7 +15,8 @@ extends RefCounted
 ## (`EconomyState`, PRD Gold 5), seit Schema 27 die Runen in den Stäben (`StaffRunes`), seit
 ## Schema 28 die verderbten Runen (`CorruptedRunes`, PRD Barriere/Schwarzglut/Verderben 6.6), seit
 ## Schema 29 die Berufung (`VocationState`, PRD Berufungen und Passivbaum 4.1), seit Schema 31 die
-## Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4).
+## Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4), seit Schema 34 die bekannten
+## Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.2).
 ## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
@@ -53,6 +54,9 @@ var vocation: VocationState = VocationState.create_empty()
 ## Die gewählten Meisterschaften des Passivbaums (Kennung des Themas -> Kennung der Meisterschaft,
 ## seit Schema 31). Ob es sie gibt und ob sie wirken, prüft `PassiveSpecializations` beim Lesen.
 var passive_specializations: Dictionary[String, String] = {}
+## Die Kennungen der Runenwörter, die der Spieler kennt (`RuneWordDiscovery`, seit Schema 34). Eine
+## Kennung, die es nicht mehr gibt, bleibt stehen und wird übergangen.
+var known_rune_word_ids: PackedStringArray = PackedStringArray()
 
 
 static func create(
@@ -182,6 +186,13 @@ func with_passive_specializations(choices: Dictionary[String, String]) -> MetaPr
 	return state
 
 
+## Dieser Stand mit diesen bekannten Runenwörtern.
+func with_known_rune_words(word_ids: PackedStringArray) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.known_rune_word_ids = word_ids.duplicate()
+	return state
+
+
 ## Dieser Stand ohne die Veredelung dieser Stücke (eingeschmolzen, zerstört).
 func without_refinements_of(instance_ids: Array[String]) -> MetaProgressionState:
 	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
@@ -231,4 +242,5 @@ func _copy(
 	state.corrupted_runes = corrupted_runes
 	state.vocation = vocation
 	state.passive_specializations = passive_specializations.duplicate()
+	state.known_rune_word_ids = known_rune_word_ids.duplicate()
 	return state

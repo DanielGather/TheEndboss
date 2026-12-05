@@ -67,6 +67,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"corrupted_runes",
 	"vocation",
 	"passive_specializations",
+	"known_rune_words",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -409,6 +410,9 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 			_read_string_map(
 				document["passive_specializations"], "%s.passive_specializations" % label
 			)
+		)
+		. with_known_rune_words(
+			_read_passive_nodes(document["known_rune_words"], "%s.known_rune_words" % label)
 		)
 	)
 

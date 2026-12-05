@@ -95,11 +95,14 @@ extends RefCounted
 ## Version 33 (PRD Zauber, Auslöser, Runenwörter 5.1): Jeder Runensatz eines Stabs hat zusätzlich
 ## `bound_skill` (Bindungsplatz) und `trigger` (Auslöser-Platz, `{}` = frei).
 ##
+## Version 34 (PRD Zauber, Auslöser, Runenwörter 6.2): `meta_progression.known_rune_words` (die
+## bekannten Runenwörter); ein Dokument der Version 33 beginnt ohne bekanntes Wort.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 33
+const SCHEMA_VERSION: int = 34
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -646,6 +649,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"corrupted_runes": meta_progression.corrupted_runes.to_dict(),
 		"vocation": meta_progression.vocation.to_dict(),
 		"passive_specializations": meta_progression.passive_specializations.duplicate(),
+		"known_rune_words": Array(meta_progression.known_rune_word_ids),
 	}
 
 

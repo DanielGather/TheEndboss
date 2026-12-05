@@ -52,6 +52,7 @@ static func book(
 	var skill_rune_hint := GameState.grant_owed_skill_runes().describe(
 		GameState.game_content.runes.ui
 	)
+	var tablet_hint := GameState.grant_owed_rune_tablets().describe(GameState.game_content)
 	return CombatRunReports.create(
 		GameState.build_mastery_report(spell_source, spell_kills_before),
 		GameState.build_level_up_report(total_kills_before),
@@ -61,7 +62,8 @@ static func book(
 				[
 					DungeonUnlockHint.describe_new(unlocked_before),
 					_describe_grown_grid(active_rows_before),
-					skill_rune_hint
+					skill_rune_hint,
+					tablet_hint
 				]
 			)
 		)

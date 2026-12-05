@@ -16,7 +16,8 @@ extends RefCounted
 ## `max_elite_chests_per_run` je Lauf), der erlegte Schatz-Goblin immer eine; Stufe und Inhalt
 ## werden beim Fallen gewürfelt (`ChestRoller`, eigener Zufall: Seed + 5). Sie liegt im Feld, bis
 ## die Figur hinläuft; erst dann zählt ihr Inhalt zur Beute des Laufs (`ChestRunLog`). Nur in einem
-## Dungeon mit Truhen-Tabellen.
+## Dungeon mit Truhen-Tabellen. Eine Gold-Truhe hat mit ihrer Chance eine Runentafel (eigener
+## Zufall: Seed + 10, `RuneTabletDrop`).
 ##
 ## Gold-Kugeln (Goldader, PRD Barriere/Schwarzglut/Verderben 6.5): Krits eines Zaubers mit Goldader
 ## merkt der Lauf vor (`DungeonRun.take_gold_rolls`); hier wird mit eigenem Zufall (Seed + 9)
@@ -40,6 +41,9 @@ const RUNE_SEED_OFFSET: int = 7
 const BLACK_EMBER_SEED_OFFSET: int = 8
 ## Versatz des Seeds für die Gold-Kugeln der Goldader.
 const GOLD_ORB_SEED_OFFSET: int = 9
+## Versatz des Seeds für die Runentafeln der Gold-Truhen (eigener Zufall, damit sie die übrigen
+## Würfe nicht verschiebt).
+const TABLET_SEED_OFFSET: int = 10
 const PERCENT: float = 100.0
 
 ## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
@@ -58,6 +62,10 @@ var _chest_gold_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _passive_pickup_bonus: float = 0.0
 ## Eigener Zufall für die Runen der Truhen, damit sie die übrigen Würfe nicht verschieben.
 var _rune_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Eigener Zufall für die Runentafeln der Gold-Truhen; Tafeln fallen nur, solange beim Start des
+## Laufs ein Runenwort unbekannt war (PRD Zauber, Auslöser, Runenwörter 6.2).
+var _tablet_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _wants_tablets: bool = false
 var _black_ember_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _chest_log: ChestRunLog = ChestRunLog.new()
 var _orbs: ExpOrbField = ExpOrbField.new()
@@ -106,6 +114,8 @@ static func create(
 	loot._chest_rng.seed = run_seed + CHEST_SEED_OFFSET
 	loot._chest_gold_rng.seed = run_seed + CHEST_GOLD_SEED_OFFSET
 	loot._rune_rng.seed = run_seed + RUNE_SEED_OFFSET
+	loot._tablet_rng.seed = run_seed + TABLET_SEED_OFFSET
+	loot._wants_tablets = GameState.has_unknown_rune_words()
 	loot._black_ember_rng.seed = run_seed + BLACK_EMBER_SEED_OFFSET
 	loot._passive_pickup_bonus = GameState.get_passive_pickup_radius_percent() / PERCENT
 	chests_view.setup(content.chests.pickup, numbers)
@@ -358,6 +368,9 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 	var rune_item_id := RuneDrop.roll_chest(tier, _game_content.runes, _rune_rng)
 	if not rune_item_id.is_empty():
 		contents.append(RolledItemDrop.create(rune_item_id, 1, true))
+	var tablet := _game_content.runes.words.tablet if _game_content.runes != null else null
+	if RuneTabletDrop.rolls_chest(tier, tablet, _wants_tablets, _tablet_rng):
+		contents.append(RolledItemDrop.create(tablet.item_id, 1, true))
 	var gold_amount := ChestRoller.roll_gold(tier, _chest_config.gold, _chest_gold_rng)
 	var field_chest := _chests.spawn(
 		drop_position,

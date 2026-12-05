@@ -159,6 +159,11 @@ var tamed_bonus_hint_format: String = "Gebändigte Glut: Der Nachteil von „{bo
 @export var fit_bonus_only_format: String = "Mit {skill} wirkt nur der Bonus, nicht der Preis"
 ## Dasselbe, wenn nur ein Teil wirkt.
 @export var fit_part_format: String = "Mit {skill} wirkt nur ein Teil davon"
+## Zeile je Runenwort im Stab (Runen-Fenster, PRD Zauber, Auslöser, Runenwörter 6.4); {name} = Name
+## des Worts, {level} = seine Stufe.
+@export var rune_word_line_format: String = "Runenwort: {name} (Stufe {level})"
+## Hinweis im Runen-Fenster, wenn ein Wort zum ersten Mal im Stab entsteht; {name} = Name(n).
+@export var rune_word_discovered_format: String = "Neues Runenwort entdeckt: {name}!"
 ## Hinweis nach dem ersten Sieg über den Boss einer Fertigkeits-Rune; {name} = Name der Rune.
 @export var skill_rune_granted_format: String = (
 	"Neue Fertigkeits-Rune: {name}. Sie liegt in einer Tasche oder im Lager; setz sie im "
@@ -541,6 +546,8 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"fit_bonus_only_format": PackedStringArray(["skill"]),
 		"fit_part_format": PackedStringArray(["skill"]),
 		"skill_rune_granted_format": PackedStringArray(["name"]),
+		"rune_word_line_format": PackedStringArray(["name", "level"]),
+		"rune_word_discovered_format": PackedStringArray(["name"]),
 		"skill_rune_waiting_format": PackedStringArray(["name"]),
 		"skill_rune_source_format": PackedStringArray(["name", "boss"]),
 		"skill_rune_dungeon_source_format": PackedStringArray(["name", "dungeon", "tier"]),

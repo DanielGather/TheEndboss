@@ -60,6 +60,9 @@ signal dungeon_progress_changed
 signal mastery_changed
 ## Level oder Passivbaum haben sich geändert (Gesamt-Kills oder vergebene Knoten).
 signal meta_progression_changed
+## Runenwörter wurden entdeckt: zum ersten Mal in einem Stab gebildet oder von einer Runentafel
+## verraten (PRD Zauber, Auslöser, Runenwörter 6.2). `word_ids` nennt nur die neuen.
+signal rune_words_discovered(word_ids: Array[StringName])
 ## Neue Ereignisse (neueste zuerst in `events`); die Liste enthält nur die neuen.
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
@@ -98,6 +101,8 @@ var relic_rng := RandomNumberGenerator.new()
 ## Zufall des Verderbens einer Rune (PRD Barriere/Schwarzglut/Verderben 6.2); Tests setzen einen
 ## festen Seed.
 var corruption_rng := RandomNumberGenerator.new()
+## Zufall der Runentafel, welches unbekannte Wort sie verrät; Tests setzen einen festen Seed.
+var tablet_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
 ## Dev: die nächste Qualität erzwingen (siehe `debug_force_next_quality`).
@@ -147,6 +152,7 @@ func load_game() -> void:
 		_adopt((outcome as LoadedSave).save_data)
 		_release_unfit_relics()
 		grant_owed_skill_runes()
+		grant_owed_rune_tablets()
 		return
 
 	save_data = null
@@ -1154,6 +1160,55 @@ func grant_owed_skill_runes() -> SkillRuneGrant:
 	if not skill_grant.granted_names.is_empty():
 		_commit(skill_grant.save_data)
 	return skill_grant
+
+
+## Legt die Runentafel des ersten Siegs über den Archivar ab, wenn der Spieler sie noch nicht bekam
+## (PRD Zauber, Auslöser, Runenwörter 6.2): nach dem Laden und nach jedem Boss-Kampf. Ohne Platz
+## wartet sie bis zum nächsten Versuch. Speichert nur, wenn etwas abgelegt wurde.
+func grant_owed_rune_tablets() -> RuneTabletGrant:
+	if not has_game():
+		var no_game := RuneTabletGrant.new()
+		no_game.save_data = save_data
+		return no_game
+	var tablet_grant := RuneTabletGrant.grant(save_data, game_content)
+	if tablet_grant.granted_count > 0:
+		_commit(tablet_grant.save_data)
+	return tablet_grant
+
+
+## Die Kennungen der Runenwörter, die der Spieler kennt (leer ohne Spiel).
+func get_known_rune_word_ids() -> PackedStringArray:
+	if save_data == null:
+		return PackedStringArray()
+	return save_data.meta_progression.known_rune_word_ids.duplicate()
+
+
+## Gibt es noch ein Runenwort, das der Spieler nicht kennt? Ohne Spiel nein (dann fallen auch keine
+## Runentafeln).
+func has_unknown_rune_words() -> bool:
+	if not has_game() or game_content.runes == null:
+		return false
+	return not (
+		RuneWordDiscovery
+		. find_unknown(save_data.meta_progression.known_rune_word_ids, game_content.runes.words)
+		. is_empty()
+	)
+
+
+## Liest eine Runentafel (PRD Zauber, Auslöser, Runenwörter 6.2): Sie verrät ein zufälliges
+## unbekanntes Wort und ist danach verbraucht. Ohne Tafel RUNE_NOT_OWNED, ohne unbekanntes Wort
+## RUNE_TABLET_NOTHING_TO_REVEAL (nichts ändert sich). Erfolg: `RuneTabletRead` (Wort, Hinweis).
+func read_rune_tablet() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var read := RuneTabletRead.plan(save_data, game_content, tablet_rng)
+	if not read.is_ok:
+		return read
+	var tablet_read := read as RuneTabletRead
+	_commit(tablet_read.apply(save_data))
+	rune_words_discovered.emit([tablet_read.word.id] as Array[StringName])
+	return read
 
 
 ## Legt die wartenden Relikte ins Lager, so weit Platz ist (PRD_Sockel_Praegen 4.5). Erfolg, wenn
@@ -2613,6 +2668,8 @@ func _commit(updated_save_data: SaveData) -> void:
 ## gemeldet, damit sich eine Ansicht komplett neu füllt.
 func _adopt(adopted_save_data: SaveData) -> void:
 	save_data = FoundItems.record(adopted_save_data.with_growth(game_content), game_content)
+	var discovery := _discover_rune_words(save_data)
+	save_data = discovery.save_data
 	load_failure = null
 	if not events.is_empty():
 		events = []
@@ -2630,6 +2687,8 @@ func _adopt(adopted_save_data: SaveData) -> void:
 	meta_progression_changed.emit()
 	gold_changed.emit()
 	stats_changed.emit()
+	if not discovery.new_word_ids.is_empty():
+		rune_words_discovered.emit(discovery.new_word_ids)
 
 
 func _set_load_state(new_state: LoadState) -> void:
@@ -2646,6 +2705,11 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 	updated_save_data = updated_save_data.with_growth(game_content)
 	if previous.holdings != updated_save_data.holdings:
 		updated_save_data = FoundItems.record(updated_save_data, game_content)
+	var new_word_ids: Array[StringName] = []
+	if _may_form_rune_words(previous, updated_save_data):
+		var discovery := _discover_rune_words(updated_save_data)
+		updated_save_data = discovery.save_data
+		new_word_ids = discovery.new_word_ids
 	save_data = updated_save_data
 
 	for skill_type: Skills.SkillType in Skills.SkillType.values():
@@ -2676,6 +2740,26 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 			gold_changed.emit()
 	if _final_stats_may_have_changed(previous, updated_save_data):
 		stats_changed.emit()
+	if not new_word_ids.is_empty():
+		rune_words_discovered.emit(new_word_ids)
+
+
+## Kann seit `previous` ein Runenwort entstanden sein? Nur, wenn sich Runen in Stäben, die Stäbe
+## selbst (Besitz) oder die Berufung (mehr Plätze des Runenmeisters) geändert haben.
+func _may_form_rune_words(previous: SaveData, current: SaveData) -> bool:
+	return (
+		previous.meta_progression.staff_runes != current.meta_progression.staff_runes
+		or previous.holdings != current.holdings
+		or previous.meta_progression.vocation != current.meta_progression.vocation
+	)
+
+
+## Merkt die Runenwörter, die in einem Stab stehen und noch unbekannt sind (PRD Zauber, Auslöser,
+## Runenwörter 6.2), mit den Regeln der Figur am Stab aus diesem Stand.
+func _discover_rune_words(data: SaveData) -> RuneWordDiscovery:
+	return RuneWordDiscovery.record_formed(
+		data, game_content, StaffRuneRules.from_save(data, game_content)
+	)
 
 
 ## Die Endwerte hängen nur am aktiven Raster und an den Upgrade-Stufen seiner Items: Ein anderes
