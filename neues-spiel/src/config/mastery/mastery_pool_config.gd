@@ -1,8 +1,10 @@
 class_name MasteryPoolConfig
 extends Resource
-## Alle Talentbäume des Spiels (PRD Feuerball-Talentbaum 4.5), je Fähigkeit höchstens einer. Erst
-## gibt es nur den Feuerball. Die erste Wahl ist kostenlos, Umskillen
-## kostet Gold (`respec_gold_cost`).
+## Alle Talentbäume des Spiels (PRD Feuerball-Talentbaum 4.5), je Zauber höchstens einer (PRD
+## Talentbäume der Zauber 4): Jeder Baum gehört einem Zauber, der Start- oder gebundener Zauber sein
+## kann (`DungeonAbility.START_SPELL_SOURCES`). Knoten-IDs sind im ganzen Pool einmalig, weil die
+## Meisterkarten und `find_node` über alle Bäume suchen. Die erste Wahl ist kostenlos, Umskillen
+## kostet Gold (`respec_gold_cost`, je Baum und Rang).
 
 ## Die Bäume in der Reihenfolge der Liste im Talente-Screen.
 @export var trees: Array[AbilityMasteryTreeDef] = []
@@ -37,6 +39,7 @@ func validate() -> Array[String]:
 		ConfigChecks.find_non_negative_problems("respec_gold_cost", respec_gold_cost)
 	)
 	var seen_abilities: Dictionary[StringName, bool] = {}
+	var seen_node_ids: Dictionary[StringName, bool] = {}
 	for tree_index in trees.size():
 		var tree := trees[tree_index]
 		if tree == null:
@@ -47,4 +50,36 @@ func validate() -> Array[String]:
 		if seen_abilities.has(tree.ability_id):
 			problems.append('trees: Fähigkeit "%s" hat mehrere Bäume.' % tree.ability_id)
 		seen_abilities[tree.ability_id] = true
+		if not DungeonAbility.START_SPELL_SOURCES.values().has(tree.ability_id):
+			problems.append(
+				(
+					'trees[%d]: "%s" ist kein Zauber (keine Fertigkeits-Rune).'
+					% [tree_index, tree.ability_id]
+				)
+			)
+		problems.append_array(_find_foreign_node_problems(tree_index, seen_node_ids))
+	return problems
+
+
+## Knoten dieses Baums, deren ID schon ein Baum davor hat; merkt sich seine IDs.
+func _find_foreign_node_problems(
+	tree_index: int, seen_node_ids: Dictionary[StringName, bool]
+) -> Array[String]:
+	var problems: Array[String] = []
+	var own_ids: Dictionary[StringName, bool] = {}
+	for rank in trees[tree_index].ranks:
+		if rank == null:
+			continue
+		for option in rank.options:
+			if option == null or option.id.is_empty():
+				continue
+			if seen_node_ids.has(option.id):
+				problems.append(
+					(
+						'trees[%d]: Knoten-ID "%s" gibt es schon in einem anderen Baum.'
+						% [tree_index, option.id]
+					)
+				)
+			own_ids[option.id] = true
+	seen_node_ids.merge(own_ids)
 	return problems

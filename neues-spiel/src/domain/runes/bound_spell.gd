@@ -5,7 +5,8 @@ extends RefCounted
 ## beiden Runen; ohne Auslöser tut der gebundene Zauber nichts. Er wirkt mit seinen eigenen
 ## Grundwerten und seinem Element; die Unterstützungs-Runen des Stabs und die Karten des Laufs
 ## gelten nicht für ihn (Annahme A4), Schlüsselknoten des Passivbaums und Knoten der Berufung nur,
-## wo sie zu seinen Tags passen. Nach dem Erzeugen nie verändert.
+## wo sie zu seinen Tags passen. Seine Talente gibt ihm nur der Dungeon dazu (`DungeonBoundCaster`),
+## im Boss-Kampf wirken sie nicht. Nach dem Erzeugen nie verändert.
 
 ## Der gebundene Zauber (nie der Hauptzauber).
 var ability_id: DungeonAbility.Id

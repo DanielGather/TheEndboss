@@ -1832,10 +1832,7 @@ func build_mastery_report(ability_id: StringName, kills_before: int) -> MasteryR
 func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	if game_content == null:
 		return [] as Array[AbilityUpgradeEffect]
-	var tree := game_content.mastery.get_tree(ability_id)
-	var talent_effects: Array[AbilityUpgradeEffect] = []
-	if tree != null:
-		talent_effects = MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
+	var talent_effects := get_talent_effects(ability_id)
 	# Runen und Schlüsselknoten gelten für den Start-Zauber, auch ohne Talentbaum (Kettenblitz).
 	if ability_id != DungeonAbility.get_source_id(get_start_ability_id()):
 		return talent_effects
@@ -1844,6 +1841,15 @@ func get_mastery_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	var effects := get_boss_ability_effects()
 	effects.append_array(talent_effects)
 	return effects
+
+
+## Nur die Effekte der gewählten Talente dieser Fähigkeit aus ihrem eigenen Baum (PRD Talentbäume
+## der Zauber 4: auch für den gebundenen Zauber im Dungeon). Leer ohne Baum oder ohne Spiel.
+func get_talent_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
+	var tree := game_content.mastery.get_tree(ability_id) if game_content != null else null
+	if tree == null:
+		return [] as Array[AbilityUpgradeEffect]
+	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 
 
 ## Was im Boss-Kampf auf die Fertigkeit des Stabs wirkt: die Runen im Stab, dann die Features der

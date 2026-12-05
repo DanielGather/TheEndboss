@@ -10,8 +10,9 @@ extends RefCounted
 
 
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
-## Opferseelen und Schildträger); sie zählen als Kills des Start-Zaubers (nur er richtet im
-## Boss-Kampf Schaden an; Kills je Zauber, PRD Kettenblitz/Pulsschlag F1) und für das
+## Opferseelen und Schildträger); sie zählen als Kills des Start-Zaubers (Kills je Zauber, PRD
+## Kettenblitz/Pulsschlag F1), auch wenn der gebundene Zauber den letzten Treffer setzt: Die Arena
+## merkt sich nicht, wessen Treffer getötet hat (PRD Talentbäume der Zauber, Etappe 1), und für das
 ## Charakter-Level. Gibt die Berichte für den Ergebnis-Bildschirm
 ## zurück. `tier` ist die Stufe des Kampfs (PRD Balancing-Leiter 7.1).
 static func book(

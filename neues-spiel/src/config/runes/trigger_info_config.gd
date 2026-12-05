@@ -41,7 +41,8 @@ const TRIGGER_PLACEHOLDERS: Array[String] = ["merge_count", "max_level"]
 	(
 		"Die Unterstützungs-Runen des Stabs und die Karten des Laufs gelten nur für den"
 		+ " Hauptzauber. Der gebundene Zauber hat sein eigenes Element und legt dessen Zustand auf;"
-		+ " Schlüsselknoten und Berufung gelten, wo sie zu seinen Tags passen."
+		+ " Schlüsselknoten und Berufung gelten, wo sie zu seinen Tags passen, im Dungeon auch die"
+		+ " Talente seines eigenen Zaubers."
 	),
 	(
 		"Sperrzeit: Nach dem Zünden löst eine Auslöser-Rune eine Weile nicht erneut aus, auch wenn"

@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Die Talente eines Zaubers wirken im Dungeon auch, wenn er als gebundener Zauber im Boss-Stab steckt (z. B. die Feuerball-Talente auf einen ausgelösten Feuerball; die Ruhige Hand bleibt beim Hauptzauber). Im Boss-Kampf wirken Talente weiterhin nicht.
 - Neu: Runenwörter sind zu sehen: Im Runen-Fenster verbindet eine leuchtende Linie die Runen eines Worts, sein Name steht in seiner Farbe darunter, und am Stab im Raster sind seine Punkte verbunden. Ein neu entdecktes Wort sprüht Funken und klingt; der Hinweis verschwindet nach 8 Sekunden. Neue Seite „Runenwörter“ im Regeln-Fenster und in der Enzyklopädie (bekannte Wörter mit Runenfolge und allen Stufen, unbekannte als „???“). Die Runentafel hat ein eigenes Bild, steht in den Infos der Gold-Truhen und des Archivars, und „Runentafel lesen“ geht auch ohne Stab. Kugelblitz zeigt seine Explosionen als Blitzkugeln.
 - Neu: Runenwörter entdecken: Ein Wort, das zum ersten Mal in einem Stab entsteht, meldet das Runen-Fenster mit Namen und nennt danach jedes Wort des Stabs mit Stufe. Neues Item Runentafel (aus Gold-Truhen mit 5 %, solange ein Wort unbekannt ist, und sicher beim ersten Sieg über den Archivar): Im Runen-Fenster gelesen, verrät sie ein unbekanntes Wort samt Runenfolge.
 - Neu: Runenwörter: Bestimmte Unterstützungs-Runen nebeneinander in der richtigen Reihenfolge geben dem Zauber eine Zusatzregel (zehn Wörter, wirken im Dungeon und im Boss-Kampf).

@@ -6,8 +6,9 @@ extends RefCounted
 ## Ziel des Auslösers (`fire_at_figure`: an der Figur). Er hat eine eigene Instanz seines Zaubers
 ## (eigene Geschosse, Minen, Geister und Optik), seine Grundwerte und sein Element; die Runen des
 ## Stabs und die Karten des Laufs gelten nicht für ihn, Schlüsselknoten und Berufung, wo sie zu
-## seinen Tags passen (`BoundSpell.effects`). Blinkfeuer, Meisterschaften, Aderlass und Zauberecho
-## gehören dem Hauptzauber.
+## seinen Tags passen (`BoundSpell.effects`), danach die Talente seines eigenen Baums (PRD
+## Talentbäume der Zauber 4; nur im Dungeon, deshalb nicht in `BoundSpell`). Blinkfeuer, Ruhige
+## Hand, Meisterschaften, Aderlass und Zauberecho gehören dem Hauptzauber.
 ##
 ## Einmal wirken heißt: Feuerball und Frostlanze ein Geschoss von der Stabspitze auf das Ziel,
 ## Kettenblitz eine Kette ab dem Ziel, Pulsschlag ein Puls um die Figur, Glutstrahl
@@ -20,6 +21,8 @@ extends RefCounted
 var trigger_fx: TriggerFxView = null
 
 var _bound: BoundSpell
+## Schlüsselknoten und Berufung (`BoundSpell.effects`), dann die Talente seines Baums.
+var _leading_effects: Array[AbilityUpgradeEffect] = []
 var _spell: StartSpell
 var _abilities: DungeonAbilitiesConfig
 var _limits: UpgradeLimits
@@ -53,9 +56,11 @@ class PendingFire:
 	var target_id: String
 
 
-## Der gebundene Zauber `bound` (`null`: keiner, dann `null`). Seine Optik hängt unter `main_view`.
+## Der gebundene Zauber `bound` (`null`: keiner, dann `null`) mit den gewählten Talenten seines
+## Baums (`talent_effects`). Seine Optik hängt unter `main_view`.
 static func create_for(
 	bound: BoundSpell,
+	talent_effects: Array[AbilityUpgradeEffect],
 	main_view: DungeonFireball,
 	player: PlayerCharacter,
 	content: DungeonContent,
@@ -65,6 +70,8 @@ static func create_for(
 		return null
 	var caster := DungeonBoundCaster.new()
 	caster._bound = bound
+	caster._leading_effects = bound.effects.duplicate()
+	caster._leading_effects.append_array(talent_effects)
 	caster._abilities = content.abilities
 	caster._limits = content.dungeon_config.upgrade_limits
 	caster._player = player
@@ -131,14 +138,14 @@ func advance(
 
 
 ## Die Werte eines ausgelösten Wurfs: Grundwerte des Zaubers und Endwerte, Schlüsselknoten und
-## Berufung nach seinen Tags, ohne Runen und Karten, mal dem Anteil am Schaden.
+## Berufung nach seinen Tags, seine Talente, ohne Runen und Karten, mal dem Anteil am Schaden.
 func _compute_stats(character_stats: AbilityCharacterStats) -> EffectiveAbilityStats:
 	var stats := AbilityStats.compute(
 		_spell.get_ability_def(_abilities),
 		character_stats,
 		[] as Array[AbilityUpgradeEffect],
 		_limits,
-		_bound.effects
+		_leading_effects
 	)
 	return stats.with_damage_factor(_bound.get_damage_factor())
 

@@ -1088,3 +1088,4 @@ Branch `feat/elemente-zustaende`.
 ## Talentbäume der neuen Zauber (PRD_Talentbaeume_Zauber, Build-Vielfalt Teil 6, ab 03.12.2026)
 
 - [x] **Etappe 0: Feuerball-Baum, Zählung, Talente-Screen, Dopplungs-Prüfung** — Pool und Zählung sind schon generisch (Kills je Zauber seit PRD 2, Brand für den entzündenden Zauber, Boss-Kills für den Start-Zauber); Dopplungs-Prüfung der 40 Talente: Überlast, Kernhitze, Schwerpunkt ersetzt, Implosion angepasst, Rest bleibt; Tabelle in NOTES — *neu*
+- [x] **Etappe 1: Kill-Zählung je Zauber, mehrere Bäume, Talente auf Start- und Zweitzauber** — `MasteryPoolConfig.validate` (Baum je Zauber, Knoten-IDs im ganzen Pool einmalig), `GameState.get_talent_effects`, Talente des gebundenen Zaubers im Dungeon (`DungeonBoundCaster`), nicht in der Arena; Texte „Zweitzauber und Auslöser“ und „Bindungsplatz“; Boss-Kills weiter beim Start-Zauber. Siehe NOTES „Etappe 1: Kill-Zählung je Zauber …“ — *neu*

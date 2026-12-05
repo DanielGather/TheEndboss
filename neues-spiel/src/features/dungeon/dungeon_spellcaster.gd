@@ -96,7 +96,12 @@ static func create(
 	caster._rng = rng
 	caster._use_start_spell(GameState.get_start_ability_id())
 	var bound_spell := GameState.get_bound_spell()
-	caster._bound = DungeonBoundCaster.create_for(bound_spell, view, player, content, rng)
+	var bound_talents: Array[AbilityUpgradeEffect] = []
+	if bound_spell != null:
+		bound_talents = GameState.get_talent_effects(bound_spell.get_source_id())
+	caster._bound = DungeonBoundCaster.create_for(
+		bound_spell, bound_talents, view, player, content, rng
+	)
 	caster._triggers = DungeonTriggers.create(caster._bound, bound_spell)
 	caster.trigger_state = caster._triggers.get_rune_state()
 	caster._add_trigger_fx(view, bound_spell)

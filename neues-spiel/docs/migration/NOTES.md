@@ -7769,3 +7769,47 @@ Wanderfunke, Dauerläufer, Endlosfunke, Sturmwand, Glutdruck, Randglut, Feuerwal
   `START_SPELL` gälte für jeden Start-Zauber. Die Karten brauchen einen Scope je Zauber (Etappe 4).
 - Je Baum eine eigene Talent-Sammlung im Tally (heute nur `fireball_talents`).
 - Ergebnis-Bildschirm: Bericht je Zauber mit Kills (Etappe 2/7); heute nur der Start-Zauber.
+
+### Etappe 1: Kill-Zählung je Zauber, mehrere Bäume, Talente auf Start- und Zweitzauber (03.12.2026)
+
+**Fertig:**
+- `MasteryPoolConfig.validate`: jeder Baum gehört einem Zauber (`DungeonAbility.START_SPELL_SOURCES`), Knoten-IDs
+  sind im ganzen Pool einmalig.
+- `GameState.get_talent_effects(ability_id)`: nur die Talente eines Baums (auch `get_mastery_effects` nutzt sie).
+- Der gebundene Zauber bekommt im Dungeon nach Schlüsselknoten und Berufung die Talente seines eigenen Baums
+  (`DungeonBoundCaster.create_for`, `DungeonSpellcaster`); `BoundSpell` (auch für die Arena) bleibt ohne Talente.
+- Texte: Seite „Zweitzauber und Auslöser“ und Begriff „Bindungsplatz“ nennen die Talente im Dungeon.
+- Tests: `test_mastery_pool_trees` (Pool mit zwei Bäumen, IDs, Zauber; eigene Datei, weil `test_mastery_configs` an
+  der Grenze von 20 öffentlichen Funktionen steht), `test_mastery_spell_trees` (Kills je Zauber
+  schalten nur den eigenen Baum frei, Wahl und Bericht je Baum, Knoten aller Bäume für die Meisterkarten),
+  `test_dungeon_spell_trees` (Brand-Kill beim entzündenden Pulsschlag, Kill des gebundenen Kettenblitzes bei ihm,
+  gebundener Feuerball mit Glutkraft-Schaden und Rückstoß, Arena ohne Talente). Rot vorher: Pool-Prüfungen und die
+  Talente des gebundenen Feuerballs. Sofort grün (die Zählung gab es seit PRD 2): Brand-Kill, Kill des gebundenen
+  Zaubers, Kills und Bericht je Baum.
+
+**Bewusst anders als im PRD:**
+- Boss-Kills: alle besiegten Ziele zählen weiter für den Start-Zauber, auch wenn der gebundene Zauber den letzten
+  Treffer setzt. Die Arena merkt sich die Quelle des tödlichen Treffers nicht, und `boss_arena.gd` darf nicht
+  wachsen; es geht um wenige Kills je Kampf (ein Boss, beim Seelenhirten ein paar Ziele).
+- Keine Bäume für Kettenblitz und Pulsschlag in dieser Etappe: Ein gültiger Baum braucht Knoten mit Bild und
+  Wirkung (Etappe 3/4). Mehrere Bäume sind mit Test-Bäumen geprüft.
+
+**Von Claude Code entschieden:**
+- Reihenfolge am gebundenen Zauber: Schlüsselknoten und Berufung, dann Talente (wie beim Start-Zauber Runen,
+  Schlüsselknoten, Talente). Die 60 % des ausgelösten Wurfs gelten danach.
+- Die Ruhige Hand bleibt beim Haupt-Feuerball: Sie lädt im Rhythmus der eigenen Würfe, der gebundene Feuerball wirft
+  nur auf Auslöser. Alle übrigen Feuerball-Talente (auch die Formen) gehen mit dem gebundenen Feuerball.
+- Kills der Quellen `reverb`, `death_spark`, `storm_cell` und der Relikte zählen für keinen Zauber; ihre Quellen
+  bleiben, weil Auslöser und Kunstwerke danach unterscheiden.
+
+**Simulationswerte:** unverändert (die Simulation hat keinen gebundenen Zauber; Talente des Feuerballs wie bisher).
+
+**Prüfpunkte im Spiel:**
+1. Boss-Stab mit Pulsschlag als Hauptzauber, Feuerball im Bindungsplatz, Krit-Auslöser. Im Talente-Screen (Dev
+   „+Kills“) beim Feuerball Windfeuer und Rückstoß wählen. Im Dungeon: Ausgelöste Feuerbälle stoßen Gegner zurück.
+2. Esc → Dungeon-Regeln → „Zweitzauber und Auslöser“: Der Satz zu Schlüsselknoten und Berufung nennt die Talente im
+   Dungeon; ebenso das „i“ des Begriffs „Bindungsplatz“.
+3. Sonst nichts Sichtbares: Kills je Zauber werden wie bisher gezählt, die Talente-Liste je Zauber kommt in Etappe 2.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11441 Tests, 11435 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` und `boss_arena.gd` unverändert.

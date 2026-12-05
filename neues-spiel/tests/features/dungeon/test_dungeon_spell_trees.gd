@@ -1,0 +1,153 @@
+extends DungeonWorldTestCase
+
+# Neu (PRD Talentbäume der Zauber 4, Etappe 1): Kills zählen für den Zauber, dessen Treffer getötet
+# hat, ein Brand-Kill für den Zauber, der entzündet hat, ein Kill des gebundenen Zaubers für dessen
+# eigenen Baum. Die Talente eines Zaubers wirken im Dungeon auch, wenn er gebunden ist; im
+# Boss-Kampf nicht (PRD Abschnitt 0).
+
+const STAFF: String = "staff-trees"
+const BOUND_CONFIG_PATH: String = "res://src/config/runes/bound_spell_config.tres"
+const MAX_FRAMES: int = 300
+const FRAME_MS: float = 16.0
+
+var _bound_config: BoundSpellConfig
+var _world: DungeonWorld = null
+
+
+func before_all() -> void:
+	super.before_all()
+	_bound_config = load(BOUND_CONFIG_PATH) as BoundSpellConfig
+
+
+func before_each() -> void:
+	super.before_each()
+	without_waves()
+
+
+## Ein Boss-Stab mit `main` als Hauptzauber und `bound` im Bindungsplatz hinter dem Krit-Auslöser,
+## dazu der Fortschritt der Talentbäume `mastery`.
+func _start_with(
+	main: StringName,
+	bound: StringName,
+	mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
+) -> void:
+	var staff := GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var no_supports: Dictionary[int, SocketedRune] = {}
+	var rune_set := StaffRuneSet.create(main, no_supports).with_bound_skill(bound).with_trigger(
+		&"trigger_crit", 1
+	)
+	var rune_sets: Dictionary[String, StaffRuneSet] = {STAFF: rune_set}
+	start_game_with(
+		(
+			save
+			. with_meta_progression(
+				save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+			)
+			. with_ability_mastery(mastery)
+		)
+	)
+
+
+## Spielt die Welt, bis der Lauf einen Kill von `source` zählt (höchstens `MAX_FRAMES` Bilder).
+func _play_until_kill_of(world: DungeonWorld, source: StringName) -> Dictionary[StringName, int]:
+	for _frame in MAX_FRAMES:
+		if world.get_run().get_kills_by_ability().has(source):
+			break
+		world.run_frame(FRAME_S)
+	return world.get_run().get_kills_by_ability()
+
+
+func _fireball_mastery(
+	kills: int, chosen: Array[int]
+) -> Dictionary[StringName, AbilityMasteryProgress]:
+	return {&"fireball": AbilityMasteryProgress.create(&"fireball", kills, chosen)}
+
+
+func test_a_burn_kill_counts_for_the_spell_that_ignited_it() -> void:
+	dev_config.disabled_ability_ids = [DungeonAbility.Id.FIREBALL] as Array[DungeonAbility.Id]
+	var world := build_world()
+	var enemy := spawn_enemy(world, "skeleton_melee", world.get_player().position + Vector2(600, 0))
+	enemy.hp = 1.0
+	var burn := StatusParams.create_burn(3000.0, 15.0, 500.0, 0.0, Color.RED)
+	enemy.conditions.burn.ignite(burn, 100.0, AbilityHit.SOURCE_PULSE)
+
+	var kills := _play_until_kill_of(world, AbilityHit.SOURCE_PULSE)
+
+	assert_eq(kills, {&"pulse": 1} as Dictionary[StringName, int])
+
+
+func test_a_kill_of_the_bound_spell_counts_for_its_own_tree() -> void:
+	dev_config.disabled_ability_ids = [DungeonAbility.Id.FIREBALL] as Array[DungeonAbility.Id]
+	_start_with(AbilityHit.SOURCE_FIREBALL, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	var world := build_world()
+	var enemy := spawn_enemy(world, "skeleton_melee", world.get_player().position + Vector2(150, 0))
+	enemy.hp = 0.01
+	world._caster.get_bound().fire(enemy.position, str(enemy.id))
+
+	var kills := _play_until_kill_of(world, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+
+	assert_eq(kills, {&"chain_lightning": 1} as Dictionary[StringName, int])
+
+
+## Der erste Flug des gebundenen Feuerballs, nachdem ein Auslöser ihn gezündet hat (Hauptzauber
+## Pulsschlag, Talentbaum des Feuerballs mit `kills` und der Wahl `chosen`).
+func _first_bound_flight(kills: int, chosen: Array[int]) -> FireballFlight:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {}
+	if kills > 0:
+		mastery = _fireball_mastery(kills, chosen)
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FIREBALL, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var aim := _world.get_player().position + Vector2(150, 0)
+	var targets: Array[TargetCandidate] = [TargetCandidate.create("far", aim, 20.0)]
+	bound.fire(aim, "far")
+	bound.cast(FRAME_MS, targets, _world._ability_character_stats)
+	return bound._shots_view.get_shots().get_flights()[0]
+
+
+## Rang 1 Glutkraft (+10 % Schaden) wirkt auf den gebundenen Feuerball, zu den 60 % des ausgelösten
+## Wurfs.
+func test_a_bound_fireball_gets_the_damage_of_its_talents() -> void:
+	var flight := _first_bound_flight(200, [0])
+
+	var tree := game_content.mastery.get_tree(&"fireball")
+	var glutkraft := tree.ranks[0].options[0].effects[0] as DamageBonusEffect
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	var plain := AbilityStats.compute(
+		game_content.dungeon.abilities.fireball,
+		character_stats,
+		[] as Array[AbilityUpgradeEffect],
+		config.upgrade_limits
+	)
+	var expected := (
+		plain.damage_per_hit
+		* (1.0 + glutkraft.percent / 100.0)
+		* _bound_config.triggered_damage_percent
+		/ 100.0
+	)
+	var crit_factor := character_stats.crit_damage if flight.damage_roll.is_crit else 1.0
+	assert_almost_eq(flight.damage_roll.damage, expected * crit_factor, 0.001)
+
+
+## Rang 2 Rückstoß (nach Windfeuer) geht mit jedem gebundenen Feuerball, ohne Talente keiner.
+func test_a_bound_fireball_carries_the_behaviour_of_its_talents() -> void:
+	var knockback := (
+		game_content.mastery.get_tree(&"fireball").ranks[1].options[2].effects[0] as KnockbackEffect
+	)
+
+	assert_eq(_first_bound_flight(1000, [1, 2]).talents.knockback_px, knockback.distance_px)
+	assert_eq(_first_bound_flight(0, []).talents.knockback_px, 0.0)
+
+
+## Im Boss-Kampf wirken Talente nicht: Der gebundene Zauber der Arena (`GameState.get_bound_spell`)
+## hat mit gewählten Talenten dieselben Effekte wie ohne.
+func test_the_bound_spell_of_the_boss_fight_has_no_talents() -> void:
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FIREBALL)
+	var without := GameState.get_bound_spell().effects.size()
+
+	_start_with(
+		AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FIREBALL, _fireball_mastery(1000, [0, 2])
+	)
+
+	assert_eq(GameState.get_bound_spell().effects.size(), without)
