@@ -37,23 +37,33 @@ func _start_with(main: StringName, bound: StringName) -> void:
 	)
 
 
-## Eine Arena, die Figur dicht links vom Übungsziel; der gebundene Zauber feuert auf das Ziel.
-## Spielt Frames ohne `fire`, bis das Ziel getroffen ist (höchstens `MAX_FRAMES`). `without_crits`:
-## Krit-Chance 0 in den Basiswerten.
-func _fire_at_the_target(
-	main: StringName, bound: StringName, without_crits: bool = false
-) -> BossArena:
+## Eine Arena, die Figur dicht links vom Übungsziel. `without_crits`: Krit-Chance 0 in den
+## Basiswerten.
+func _arena_with(main: StringName, bound: StringName, without_crits: bool = false) -> BossArena:
 	if without_crits:
 		use_base_stats({Stats.StatKey.CRIT_CHANCE: 0.0})
 	_start_with(main, bound)
 	var arena := build_arena()
 	var center := target_of(arena).get_hitbox().center
 	player_of(arena).place_at(center + Vector2(-140, 0))
+	assert_not_null(arena._caster.get_bound(), "ein gebundener Zauber")
+	return arena
+
+
+## Wie `_arena_with`; der gebundene Zauber feuert auf das Ziel. Spielt Frames ohne `fire`, bis das
+## Ziel getroffen ist (höchstens `MAX_FRAMES`).
+func _fire_at_the_target(
+	main: StringName, bound: StringName, without_crits: bool = false
+) -> BossArena:
+	var arena := _arena_with(main, bound, without_crits)
+	return _fire_and_wait(arena, bound)
+
+
+func _fire_and_wait(arena: BossArena, bound: StringName) -> BossArena:
 	var bound_caster := arena._caster.get_bound()
-	assert_not_null(bound_caster, "ein gebundener Zauber")
 	if bound_caster == null:
 		return arena
-	bound_caster.fire(center)
+	bound_caster.fire(target_of(arena).get_hitbox().center)
 	var frames := 0
 	while target_of(arena).state.hit_count == 0 and frames < MAX_FRAMES:
 		arena.run_frame_with_aim(FRAME_S, IDLE_AIM)
@@ -141,3 +151,56 @@ func test_a_triggered_spell_deals_sixty_percent_without_the_runes_of_the_staff()
 	)
 	assert_eq(target_of(arena).state.hit_count, 1)
 	assert_almost_eq(target_of(arena).state.total_damage, expected, 0.001)
+
+
+## Wie beim Hauptzauber ist je Wurf nur der erste Einschlag ein Treffer (Boss-Mechaniken je
+## Treffer); die weiteren Sprünge der Kette sind Effekt-Treffer.
+func test_a_bound_chain_reports_one_hit_per_cast() -> void:
+	var arena := _arena_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	var hits: Array[DamageRoll] = []
+	arena._caster.hit_registered.connect(
+		func(_position: Vector2, roll: DamageRoll, _target_id: int) -> void: hits.append(roll)
+	)
+
+	_fire_and_wait(arena, AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	run_frames(arena, 5, IDLE_AIM)
+
+	assert_eq(hits.size(), 1)
+
+
+## Auch das Geschoss hat 60 % und nur eines fliegt; Schwere Glut im Stab wirkt nicht.
+func test_a_bound_fireball_deals_sixty_percent_without_the_runes_of_the_staff() -> void:
+	var arena := _arena_with(AbilityHit.SOURCE_CHAIN_LIGHTNING, AbilityHit.SOURCE_FIREBALL, true)
+	var hits: Array[DamageRoll] = []
+	arena._caster.hit_registered.connect(
+		func(_position: Vector2, roll: DamageRoll, _target_id: int) -> void: hits.append(roll)
+	)
+	var bound := arena._caster.get_bound()
+	bound.fire(target_of(arena).get_hitbox().center)
+	arena.run_frame_with_aim(FRAME_S, IDLE_AIM)
+
+	assert_eq(bound._weapon.get_volley().get_flights().size(), 1, "ein Geschoss")
+	run_frames(arena, MAX_FRAMES, IDLE_AIM)
+	var expected := (
+		GameState.get_final_stats().attack_damage.total
+		* _bound_config.triggered_damage_percent
+		/ 100.0
+	)
+	assert_eq(hits.size(), 1)
+	if not hits.is_empty():
+		assert_almost_eq(hits[0].damage, expected, 0.001)
+
+
+## Ein ausgelöstes Geschoss, das die Arena verlässt, meldet einen Fehlschuss (der Warlock heilt
+## sich daran).
+func test_a_bound_fireball_that_leaves_the_arena_is_a_miss() -> void:
+	var arena := _arena_with(AbilityHit.SOURCE_CHAIN_LIGHTNING, AbilityHit.SOURCE_FIREBALL)
+	var misses: Array[Vector2] = []
+	arena._caster.missed.connect(func(at: Vector2) -> void: misses.append(at))
+	player_of(arena).place_at(target_of(arena).get_hitbox().center + Vector2(-400, 0))
+
+	arena._caster.get_bound().fire(player_of(arena).position + Vector2(-5000, 0))
+	run_frames(arena, MAX_FRAMES, IDLE_AIM)
+
+	assert_eq(misses.size(), 1)
+	assert_eq(target_of(arena).state.hit_count, 0)

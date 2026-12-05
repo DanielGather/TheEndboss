@@ -24,7 +24,12 @@ func before_all() -> void:
 
 ## Ein Boss-Stab mit `main` als Hauptzauber, `bound` im Bindungsplatz, dem Krit-Auslöser (ohne
 ## `with_trigger` keinem) und Schwerer Glut (Stufe 3, passt zu jedem Zauber) im ersten Platz.
-func _start_with(main: StringName, bound: StringName, with_trigger: bool = true) -> void:
+func _start_with(
+	main: StringName,
+	bound: StringName,
+	with_trigger: bool = true,
+	passive_nodes: PackedStringArray = PackedStringArray()
+) -> void:
 	var staff := GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)
 	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
 	var supports: Dictionary[int, SocketedRune] = {0: SocketedRune.create(&"heavy_ember", 3)}
@@ -34,7 +39,9 @@ func _start_with(main: StringName, bound: StringName, with_trigger: bool = true)
 	var rune_sets: Dictionary[String, StaffRuneSet] = {STAFF: rune_set}
 	start_game_with(
 		save.with_meta_progression(
-			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets)).with_passive_nodes(
+				passive_nodes
+			)
 		)
 	)
 
@@ -266,3 +273,44 @@ func test_without_a_bound_spell_the_dev_button_does_nothing() -> void:
 	var world := build_world()
 
 	assert_false(world._dev_panel.fire_bound_spell())
+
+
+## Auch das Geschoss hat 60 % und nur eines fliegt; Schwere Glut im Stab wirkt nicht.
+func test_a_bound_fireball_deals_sixty_percent_without_the_runes_of_the_staff() -> void:
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FIREBALL)
+	var world := build_world()
+	var bound := world._caster.get_bound()
+	var targets := _targets_near(world, Vector2(150, 0))
+	bound.fire(targets[0].position, ENEMY_ID)
+	bound.cast(FRAME_MS, targets, world._ability_character_stats)
+
+	assert_eq(bound._shots_view.get_shots().get_flights().size(), 1, "ein Geschoss")
+	var hits := _hits_until_struck(world, targets)
+	var character_stats: AbilityCharacterStats = world._ability_character_stats
+	var plain := AbilityStats.compute(
+		game_content.dungeon.abilities.fireball,
+		character_stats,
+		[] as Array[AbilityUpgradeEffect],
+		config.upgrade_limits
+	)
+	var crit_factor := character_stats.crit_damage if hits[0].is_crit else 1.0
+	var expected := (
+		plain.damage_per_hit * _bound_config.triggered_damage_percent / 100.0 * crit_factor
+	)
+	assert_almost_eq(hits[0].amount, expected, 0.001)
+
+
+## Knoten des Passivbaums gelten für den gebundenen Zauber, wo sie zu seinen Tags passen: Der
+## Begleiter-Knoten „Gefolge“ stärkt gebundene Glutgeister, einen gebundenen Pulsschlag nicht.
+func test_passive_nodes_apply_where_they_fit_the_tags_of_the_bound_spell() -> void:
+	var path := PassiveTree.build(game_content.passive_tree).path_to(
+		PackedStringArray(), "gefolge:notable"
+	)
+	assert_true(path.has("gefolge:notable"))
+	_start_with(AbilityHit.SOURCE_FIREBALL, AbilityHit.SOURCE_PULSE, true, path)
+	var pulse_effects := GameState.get_bound_spell().effects.size()
+
+	_start_with(AbilityHit.SOURCE_FIREBALL, AbilityHit.SOURCE_EMBER_SPIRITS, true, path)
+	var spirit_effects := GameState.get_bound_spell().effects.size()
+
+	assert_gt(spirit_effects, pulse_effects)

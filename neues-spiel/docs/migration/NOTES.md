@@ -7226,13 +7226,15 @@ Tooltip im Raster (`item_grid_board` zeigt für sie bisher nur die allgemeinen Z
   (Schwere Glut Stufe 3 im Stab wirkt nur auf den Hauptzauber), Dev-Knopf.
 
 **Bewusst anders als im PRD:**
-- Ohne Ziel (Dev-Knopf, später Schmerz-Auslöser) fliegen Feuerball und Frostlanze auf den nächsten Gegner, Kettenblitz
-  und Mine wirken an der Figur.
+- Ohne Ziel (Dev-Knopf, später Schmerz-Auslöser) fliegen Feuerball und Frostlanze auf den nächsten Gegner (das PRD
+  sagt nur „an der Figur“).
 - Arena: Die ausgelöste Mine liegt am Ziel ohne die Reichweiten-Grenze des Hauptzaubers.
 
 **Von Claude Code entschieden (bitte prüfen):**
-- Für den gebundenen Zauber gelten Schlüsselknoten und Berufung nach seinen Tags, aber keine Talente, keine
+- Für den gebundenen Zauber gelten Knoten des Passivbaums und Berufung nach seinen Tags, aber keine Talente, keine
   Stabeigenschaft, keine Meisterschaften/Spezialisierung, kein Blinkfeuer, kein Zauberecho und keine Kunstwerke.
+  Schlüsselknoten, die als Regel wirken: Zauberecho (Abklingzeit, Echo) und Ruhepol (Flächen im Stillstand) gelten
+  nicht für ihn, weil er keine Abklingzeit hat und einmal wirkt; Herdenführer wirkt über die Quelle seiner Treffer.
 - Der ausgelöste Glutstrahl bremst die Figur nicht.
 - Ein dritter Auslöser bei zwei zusätzlichen Geistern erneuert den, der am kürzesten lebt.
 - Ausgelöste Geschosse starten an der Stabspitze (im Käfig auf seinem Rand) und fliegen zum Ziel.
@@ -7260,3 +7262,9 @@ wirkt nur über Auslöser (Etappe 11). Die zwei bekannten roten Budget-Tests in 
 `PlayerSpellcaster.get_bound().fire(...)` aus den Auslösern; Sperrzeit und Stufe stehen in `BoundSpell.trigger` /
 `trigger_level`. `PlayerSpellcaster` hat jetzt 20 öffentliche Funktionen (gdlint-Grenze erreicht). Ein Kill des
 gebundenen Zaubers selbst sollte den Tod-Auslöser nicht erneut zünden (Schleife).
+
+**Nachtrag (eigener Commit):** Tests für den gebundenen Feuerball mit 60 % und genau einem Geschoss (Dungeon und
+Arena, Schwere Glut im Stab wirkt nicht), genau ein Treffer je Wurf beim gebundenen Kettenblitz in der Arena (die
+weiteren Sprünge sind Effekt-Treffer), Fehlschuss eines ausgelösten Geschosses in der Arena (Signal `missed`, an dem
+der Warlock heilt) und Passivbaum-Knoten nach Tags (Gefolge stärkt gebundene Glutgeister, keinen gebundenen
+Pulsschlag). Kein Code geändert.
