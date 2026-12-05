@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://src/config/runes/words/heart_fire_word_effect.gd" id="heart_fire"]
 [ext_resource type="Script" path="res://src/config/runes/words/maelstrom_word_effect.gd" id="maelstrom"]
 [ext_resource type="Script" path="res://src/config/runes/words/world_heart_word_effect.gd" id="world_heart"]
+[ext_resource type="Script" path="res://src/config/runes/words/rune_tablet_config.gd" id="tablet"]
 
 [sub_resource type="Resource" id="barrage_1"]
 script = ExtResource("barrage")
@@ -358,8 +359,16 @@ required_tags = 2
 rune_ids = Array[StringName]([&"expansion", &"lingering", &"pulsing"])
 effects_by_level = Array[ExtResource("effect")]([SubResource("world_heart_1"), SubResource("world_heart_2"), SubResource("world_heart_3"), SubResource("world_heart_4")])
 
+[sub_resource type="Resource" id="rune_tablet"]
+script = ExtResource("tablet")
+item_id = "rune_tablet"
+accent_color = Color(0.86, 0.68, 0.38, 1)
+gold_chest_chance = 0.05
+first_victory_boss_ids = PackedStringArray("archivist")
+
 [resource]
 script = ExtResource("catalog")
 max_word_level = 3
 level_count = 4
 words = Array[ExtResource("word")]([SubResource("word_barrage"), SubResource("word_sun_wheel"), SubResource("word_hunter"), SubResource("word_ricochet_split"), SubResource("word_winter_grave"), SubResource("word_storm_cell"), SubResource("word_ball_lightning"), SubResource("word_heart_fire"), SubResource("word_maelstrom"), SubResource("word_world_heart")])
+tablet = SubResource("rune_tablet")

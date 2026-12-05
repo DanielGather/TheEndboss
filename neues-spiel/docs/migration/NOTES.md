@@ -7504,3 +7504,82 @@ mehr) und Ausdehnung → Verweilen → Pulsieren (Boden wächst). Umgekehrte Rei
 
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint, Tests): 11359 Tests, 11353 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor;
 gdformat und gdlint sauber.
+
+### Etappe 14: Entdecken, Runentafel, Spielstand (03.12.2026)
+
+**Vorab (eigener Commit):** Querschläger-Teile sind keine eigenen Fehlschüsse mehr
+(`FireballFlight.is_split_part`, gesetzt in `RuneWordShots.split_on_bounce`). Im Boss-Kampf heilt nur das
+ursprüngliche Geschoss den Hexer, wenn es verfehlt. Über den Auftrag hinaus auch im Dungeon: Der
+Fehlschuss-Zähler (`DungeonFireballShots.take_miss_count`) zählt die Teile ebenfalls nicht mehr, sonst stünden dort
+mehr Fehlschüsse als Würfe. Tests in `test_rune_word_projectiles.gd` (Arena und Dungeon).
+
+**Fertig:**
+- **Entdecken:** `RuneWordDiscovery.record_formed` baut jeden Stab mit Runen im Besitz (aktives Raster, Lager,
+  Taschen; mit den Regeln der Berufung, also auch dem fünften Platz des Runenmeisters) und merkt jedes Wort, das
+  noch unbekannt ist. Der `GameState` prüft das beim Laden und bei jedem Ersetzen des Stands, in dem sich Runen in
+  Stäben, der Besitz oder die Berufung geändert haben (`_may_form_rune_words`), und meldet neue Wörter mit dem
+  Signal `rune_words_discovered(word_ids)` (daran hängen in Etappe 15 Effekt und Ton). Wirken tut ein Wort weiter
+  auch unentdeckt.
+- **Runentafel:** `RuneTabletConfig` am Wort-Katalog (`RuneWordCatalog.tablet`, in `validate`): Item-ID,
+  Akzentfarbe (altes Messing), 5 % je Gold-Truhe, sichere Tafel beim ersten Sieg über die Bosse in
+  `first_victory_boss_ids` (Archivar), Wortlaute. Das Item `rune_tablet` (`StackableItemDef`, „Runentafel“,
+  Stapel 20) in `GameContent.items`.
+  - Lesen: `RuneTabletRead.plan/apply` wählt gleichverteilt ein unbekanntes Wort (Zufall `GameState.tablet_rng`),
+    verbraucht die Tafel und macht das Wort bekannt; der Hinweis nennt Name und Runenfolge. Ohne Tafel
+    RUNE_NOT_OWNED, ohne unbekanntes Wort RUNE_TABLET_NOTHING_TO_REVEAL (neuer Fehlercode, die Tafel bleibt).
+  - Truhen: `RuneTabletDrop.rolls_chest` in `DungeonRunLoot._drop_chest`, nur Gold-Truhen, eigener Zufall
+    (Seed + 10, genau ein Wurf je Truhe): Die übrigen Würfe der Truhen (Stufe, Inhalt, Relikt, Rune, Gold) bleiben
+    gleich, der Truhen-Test für Feuerball-Spieler ist unberührt.
+  - Archivar: `RuneTabletGrant` wie `SkillRuneGrant` (nach dem Laden und nach jedem Boss-Kampf, Hinweis im
+    Ergebnis; ohne Platz wartet sie). Dass die Tafel gegeben wurde, steht als `rune_tablet_from_archivist` in
+    `found_item_ids` (kein eigenes Feld); eine Tafel aus einer Truhe zählt dafür nicht.
+- **Spielstand Schema 34:** `meta_progression.known_rune_words` (`MetaProgressionState.known_rune_word_ids`),
+  Migration 33 → 34 legt eine leere Liste an; Wörter, die schon im Stab stehen, entdeckt das Laden. Beide Resets
+  leeren die Liste mit den Funden (`MetaProgressionReset._without_finds`).
+- **Runen-Fenster** (nur Funktion, Optik in Etappe 15): eine Zeile je Wort des Stabs („Runenwort: Sperrfeuer
+  (Stufe 1)“), ein Hinweis „Neues Runenwort entdeckt: …“ beim ersten Bilden, der Knopf „Runentafel lesen (N)“ (nur mit
+  Tafel im Besitz) und darunter das Ergebnis. Texte in `RuneUiConfig` und `RuneTabletConfig`.
+- **Tests:** `test_rune_word_discovery`, `test_rune_tablets` (fester Seed, 20.000 Truhen-Würfe, Archivar, kein
+  Platz), `test_rune_tablet_config`, `test_save_rune_words` (Schema, Migration, Datei, Resets),
+  `test_game_state_rune_words`, `test_rune_panel_words`; Schema-Erwartungen in den älteren Save-Tests auf 34.
+  `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
+
+**Bewusst anders als im PRD:**
+- Kein eigener „Benutzen“-Befehl im Inventar: Gelesen wird die Tafel im Runen-Fenster (dort steht auch, was
+  ein Wort ist). Ein allgemeines Benutzen von Items gibt es im Spiel noch nicht.
+- Gold-Truhen haben nur dann eine Tafel, wenn beim Start des Laufs noch ein Wort unbekannt war; sonst wäre sie
+  nutzlos. Der Archivar gibt seine Tafel trotzdem immer (PRD: „sicher“).
+- „???“ mit Runenzahl in Regeln-Fenster und Enzyklopädie, eigener Entdeckungs-Effekt und Ton, Dev-Knöpfe sowie
+  Tafel-Zeilen in den Infos von Truhen und Archivar folgen in Etappe 15.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Lesen wählt gleichverteilt unter allen unbekannten Wörtern (keine Gewichte, keine Rücksicht auf die Runen im
+  Besitz).
+- Bekannte Wörter gehen bei beiden Resets verloren wie die Funde der Enzyklopädie (dasselbe Wissen).
+- Spielstände, die den Archivar schon besiegt haben, bekommen die Tafel beim nächsten Laden.
+- Tafel: Stapel 20, Farbe Messing, Name „Runentafel“, kein Bild (farbiger Platzhalter `material-rune-tablet` in
+  `item_icon_config.tres`, Bild in Etappe 15).
+- Entdeckt wird in jedem Stab im Besitz, nicht nur im aktiven (das Verbessern-Fenster bearbeitet auch Stäbe im
+  Lager).
+
+**Erwartete Simulationswerte:** unverändert. Die Tafel hat keine Kampfwirkung und taucht in `LootSimulation`
+nicht auf; die zwei bekannten roten Tests in `test_reference_builds.gd` bleiben rot.
+
+**Prüfpunkte im Spiel:**
+- Runen-Fenster eines Stabs mit Feuerball: Mehrfachprojektile in Platz 1, dann Schnellfeuer in Platz 2 → unter
+  dem Satz „Neues Runenwort entdeckt: Sperrfeuer!“ und „Runenwort: Sperrfeuer (Stufe 1)“. Umgekehrte Reihenfolge:
+  nichts.
+- Dev-Fenster „Items geben“: „+10 Runentafel“ (der Knopf entsteht von selbst für jedes Material) → im
+  Runen-Fenster Knopf „Runentafel lesen (10)“ → jeder Klick nennt ein neues Wort mit Runenfolge; nach zehn Klicks
+  „Du kennst schon alle Runenwörter …“, die Tafel bleibt.
+- Archivar zum ersten Mal besiegen (oder einen Spielstand mit Sieg laden) → Hinweis im Ergebnis, eine Tafel im
+  Lager; ein zweiter Sieg gibt keine weitere.
+- Dungeon mit Truhen: Gold-Truhen bringen gelegentlich (5 %) eine Runentafel.
+- Boss-Kampf gegen den Hexer mit Querschläger (Abpraller → Mehrfachprojektile) und Fehlschüssen: Er heilt sich
+  je verfehltem Geschoss nur einmal, nicht je Teil.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint, Tests): 11394 Tests; im Lauf waren außer den zwei bekannten roten
+Tests in `test_reference_builds.gd` noch fünf Erwartungen an die Item-Liste rot (Zahl der Items, Platzhalter-Bild,
+Dev-Knöpfe); danach angepasst und die betroffenen Dateien einzeln grün (`test_game_content`, `test_item_icon_config`,
+`test_debug_item_giver`). Ergebnis: 11392 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor; gdformat und
+gdlint sauber.

@@ -34,6 +34,8 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"essence_splendid": ["Prächtige Essenz", "material-essence-splendid"],
 	"essence_superior": ["Überragende Essenz", "material-essence-superior"],
 	"essence_glorious": ["Glorreiche Essenz", "material-essence-glorious"],
+	# PRD Zauber, Auslöser, Runenwörter 6.2 (neu, ohne TS-Vorlage).
+	"rune_tablet": ["Runentafel", "material-rune-tablet"],
 }
 
 
@@ -235,6 +237,7 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 			"raw_ore_copper",
 			"raw_ore_iron",
 			"raw_ore_mithril",
+			"rune_tablet",
 			"spirit_essence"
 		]
 	)
