@@ -57,11 +57,18 @@ func test_every_form_of_both_trees_shows_a_running_preview() -> void:
 	for ability_id: StringName in [&"chain_lightning", &"pulse"]:
 		for node in _form_nodes(ability_id):
 			_preview.show_node(node, ability_id, Color.YELLOW)
+			_preview._process(0.016)
 
 			assert_true(_preview.visible, String(node.id))
 			assert_not_null(_preview.get_fx())
 			assert_gt(_preview.get_fx().get_active_count(), 0, "%s wirkt sofort" % node.id)
 			assert_true(_preview.is_processing())
+
+
+func test_only_the_preview_moves_the_time_of_its_optics() -> void:
+	_preview.show_node(_form_nodes(&"chain_lightning")[2], &"chain_lightning", Color.YELLOW)
+
+	assert_false(_preview.get_fx().is_processing())
 
 
 func test_an_ordinary_talent_hides_the_preview() -> void:
@@ -82,6 +89,7 @@ func test_fireball_talents_have_no_preview() -> void:
 func test_the_preview_is_silent() -> void:
 	for node in _form_nodes(&"chain_lightning"):
 		_preview.show_node(node, &"chain_lightning", Color.YELLOW)
+		_preview._process(0.016)
 
 	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.CHAIN_LIGHTNING_CAST), 0)
 
@@ -89,6 +97,7 @@ func test_the_preview_is_silent() -> void:
 func test_the_preview_casts_again_after_its_interval() -> void:
 	var config := load(CONFIG_PATH) as TalentFormPreviewConfig
 	_preview.show_node(_form_nodes(&"pulse")[2], &"pulse", Color.RED)
+	_preview._process(0.016)
 	var waves := (_preview.get_fx() as PulseFx).get_waves()
 
 	for _frame in MAX_FRAMES:
@@ -105,7 +114,11 @@ func test_with_reduced_motion_the_preview_stands_still() -> void:
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
 
 	_preview.show_node(_form_nodes(&"chain_lightning")[2], &"chain_lightning", Color.YELLOW)
+	for _frame in MAX_FRAMES:
+		if not _preview.is_processing():
+			break
+		_preview._process(0.016)
 
 	assert_true(_preview.visible)
-	assert_false(_preview.is_processing())
+	assert_false(_preview.is_processing(), "steht nach dem Wurf still")
 	assert_gt(_preview.get_fx().get_active_count(), 0, "ein stehendes Bild des Wurfs")

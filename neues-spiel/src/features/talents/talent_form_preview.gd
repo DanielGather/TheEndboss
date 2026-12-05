@@ -78,10 +78,6 @@ func show_node(node: MasteryNodeDef, ability_id: StringName, accent: Color) -> v
 	_set_border(accent)
 	visible = true
 	_cast()
-	if InterfaceService.is_motion_reduced():
-		_advance(_config.still_frame_ms)
-		set_process(false)
-		return
 	set_process(true)
 
 
@@ -92,6 +88,9 @@ func get_fx() -> StartSpellFx:
 
 func _process(delta: float) -> void:
 	_advance(minf(delta * 1000.0, _config.max_frame_delta_ms))
+	# „Animationen reduzieren“: Kurz nach dem Wurf bleibt das Bild stehen.
+	if InterfaceService.is_motion_reduced() and _since_cast_ms >= _config.still_frame_ms:
+		set_process(false)
 
 
 func _advance(delta_ms: float) -> void:
@@ -145,8 +144,10 @@ func _build(ability: AbilityDef, node: MasteryNodeDef) -> void:
 	var ability_id := DungeonAbility.Id.CHAIN_LIGHTNING if is_chain else DungeonAbility.Id.PULSE
 	_fx = StartSpellFx.create_for(ability_id, _abilities, _elements)
 	_fx.is_muted = true
-	_fx.set_process(false)
 	_stage.add_child(_fx)
+	# Erst im Baum abschalten (beim Eintreten schaltet Godot `_process` sonst wieder ein): Die Zeit
+	# der Optik gibt nur die Vorschau vor.
+	_fx.set_process(false)
 	_stats = AbilityStats.compute(
 		ability,
 		AbilityCharacterStats.create(10.0, 0.0, 2.0, 0.0, 0.0, 10.0),
