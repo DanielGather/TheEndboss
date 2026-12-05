@@ -137,7 +137,8 @@ func strike(
 
 
 ## Nachzucken: Jeder Treffer der Kette zuckt nach der Zeit des Talents mit seinem Anteil nach, als
-## Takt mit dem Element der Werte (kein Krit, kein Zustand, kein Auslöser), dem Zauber zugeordnet.
+## Takt mit dem Element der Werte (kein Krit, kein Zustand, kein Auslöser je Treffer, kein Stapel
+## der Kunstwerke), dem Zauber zugeordnet. Ein Kill durch Zucken ist ein Kill des Kettenblitzes.
 func _queue_twitches(link_hits: Array[AbilityHit], stats: EffectiveAbilityStats) -> void:
 	var talents := stats.chain_talents
 	if not talents.has_twitch():
@@ -145,6 +146,7 @@ func _queue_twitches(link_hits: Array[AbilityHit], stats: EffectiveAbilityStats)
 	for hit in link_hits:
 		var twitch := AbilityHit.create(hit.target_id, hit.amount * talents.twitch_percent / 100.0)
 		twitch.is_burn = true
+		twitch.is_minor_tick = true
 		twitch.element = stats.element
 		twitch.source_ability_id = get_source_id()
 		_twitches.add(twitch, talents.twitch_delay_ms)

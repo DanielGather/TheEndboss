@@ -211,6 +211,7 @@ func test_twitch_hits_again_after_its_delay() -> void:
 			due[index].amount, hits[index].amount * twitch.damage_percent / 100.0, 0.0001
 		)
 		assert_true(due[index].is_burn, "ein Takt: kein Zustand, kein Auslöser")
+		assert_true(due[index].is_minor_tick, "zählt für Kunstwerke nicht als Treffer")
 		assert_false(due[index].is_crit)
 		assert_eq(due[index].element, Element.Kind.LIGHTNING)
 		assert_eq(due[index].source_ability_id, AbilityHit.SOURCE_CHAIN_LIGHTNING)
