@@ -6914,3 +6914,77 @@ Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/
 - Die Texte gebändigter Zusatzboni (`describe()` der gezähmten Kopie) sind nicht angepasst; die Runen-Ansicht zeigt weiter den Nachteil an, auch wenn er nicht mehr wirkt.
 - Erbe macht die Glutgeister mit vielen Runen deutlich stärker; die Stärke ist ungemessen, weil Berufungen nicht in die gemessene Stärke zählen.
 - Der Wahl-Moment kann bei 130 % UI und 720 Pixeln Höhe den unteren Rand der wachsenden Karte abschneiden (`ScrollContainer` schneidet ab); bei 100 % ist Platz.
+
+### Etappe 7: Cluster Gefolge, Herdenführer, zweites Zurücksetzen des Baums (05.12.2026)
+
+**Fertig:**
+- **Cluster „Gefolge“** im äußeren Ring (`passive_tree.tres`): 180°, Sektor Beständigkeit und Zerstörung (Zone 5),
+  Thema Angriff, 6 kleine Knoten „+1 % Schaden der Begleiter“ (`DamageBonusEffect` mit Tag Begleiter 512, wie Seelenband),
+  großer Knoten „Gefolge“ +6 % Schaden der Begleiter und 10 % schnellerer Angriff (`CompanionBoostEffect`). Farbe
+  Geisterorange-Gold `(1, 0.74, 0.4)` (Regel 14; Nachbarn Seelenhunger violett, Opfergabe magenta, Blutrausch rot).
+- **Schlüsselknoten Herdenführer** (`CompanionLeaderRule`, `src/config/meta/rules/`, mit `validate`): Treffer der
+  Begleiter ×2, alle anderen Treffer ×0,3. Der Faktor multipliziert die übrigen Schadens-Regeln
+  (`CharacterRules.get_hit_damage_factor(..., is_companion_hit)`, neuer Parameter statt neuer öffentlicher Funktion –
+  `CharacterRules` steht an der gdlint-Grenze). Dungeon: Begleiter = `AbilityHit.SOURCE_EMBER_SPIRITS` (Stöße, Erbe,
+  Opferglut, Wiederkehr). Boss-Kampf: `BossArenaConditions._is_companion_spell` (aus den Tags des Zaubers in
+  `for_arena`), Kunstwerke zählen nie als Begleiter. Zeichen `PassiveKeystoneDef.Glyph.HERD` (großer Punkt mit Winkel,
+  drei kleine dahinter), am Ende der Liste angehängt (die `.tres` speichert Zahlen).
+- **Baum:** 32 Cluster, 18 im äußeren Ring, 18 Schlüsselknoten, 333 Knoten (vorher 324). Gefolge hängt nach innen an
+  Blutrausch (gleicher Winkel), der Wegknoten `way:seele:opfer:0` entfällt (Seelenhunger und Opfergabe sind jetzt je 18°
+  vom Gefolge entfernt, ohne Wegknoten). Herdenführer 18 Punkte vom Start, der große Knoten 17. Keine Überlappung, alles
+  erreichbar.
+- **Spielstand Schema 32:** Migration 31 → 32 leert `meta_progression.passive_nodes` (wie 29 → 30). Relikte in Fassungen,
+  Meisterschaften (ruhen bis zum nächsten großen Knoten ihres Themas), Berufung, Level und Kills bleiben. Hinweis über
+  den CHANGELOG (Patchnotes beim Versionswechsel), kein eigener Hinweis-Mechanismus (wie Schema 30).
+- Text „Cluster“ im Regeln-Fenster: 32 statt 31 (`PassiveTreeConfig.info_terms`). Die Liste der Schlüsselknoten und der
+  Themen im Regeln-Fenster und in der Enzyklopädie baut sich aus der Config und zeigt Herdenführer/Gefolge von selbst;
+  ein eigener Eintrag zu Begleiter-Knoten kommt mit Etappe 8. „Gefolge“ und „Herdenführer“ stecken in keinem anderen
+  Namen und umgekehrt (geprüft gegen alle `display_name`/`notable_name`), keine `kept_names`.
+- Tests: `test_companion_leader_rule.gd` (6, vorher rot gesehen: Klasse und Parameter fehlten), `test_passive_tree_gefolge.gd`
+  (6: Lage, Werte, Farbe gegen die Nachbarn, Zeichen, Effekte erreichen die Glutgeister in Dungeon und Arena und ändern
+  am Feuerball nichts), `test_save_follower_tree.gd` (5), je ein Test in `test_dungeon_hit_applier_keystones.gd` und
+  `test_boss_arena_keystones.gd`; nachgezogen: `test_passive_tree_real.gd` (32/18/18, 280–340 Knoten, Ring-Reihenfolge,
+  IDs), `test_passive_tree_config.gd`, `test_passive_specialization_config.gd` (Angriff 7 Cluster),
+  `test_passive_keystone_glyphs.gd`, `test_passive_tree_info_builder.gd`, `test_dungeon_info_passive_tree.gd`,
+  `test_character_rules.gd`, `test_save_data.gd`, `test_save_passive_specializations.gd` (ein Dokument der Version 30
+  läuft jetzt auch durch die Stufe 32, der Baum ist danach leer; geprüft wird stattdessen, dass die Berufung bleibt).
+
+**Bewusst anders als im PRD:**
+- **Knotenzahl 333:** Die Spanne im Test ist auf 280–340 erweitert (vorher 330). Gefolge braucht 7 Knoten, den
+  Schlüsselknoten samt Weg und einen Wegknoten nach innen; ein Wegknoten entfällt.
+- **Herdenführer gilt für Treffer, nicht für Takte** (Brand, Pfützen, Felder, Explosionen aus Regeln im Boss-Kampf), wie
+  alle Schadens-Regeln (Am Abgrund, Reine Lehre). Im Dungeon rechnet der Brand vom schon veränderten Treffer, im
+  Boss-Kampf vom Wurf davor – das gilt für alle Schadens-Regeln gleich und bleibt so.
+- Herdenführer ist eine Regel (`PassiveRuleDef`), kein Effekt: Regeln zählen nie zur gemessenen Stärke.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- **Lage 180°** in der 36°-Lücke zwischen Seelenhunger und Opfergabe (die einzige freie Lücke im Sektor
+  Beständigkeit/Zerstörung); Zone 5 wie Opfergabe und Blutrausch.
+- **Farbe** Geisterorange-Gold, passend zu den Glutgeistern, deutlich anders als die violetten/roten Nachbarn.
+- **Herdenführer ×2 / ×0,3 multiplikativ** nach den anderen Schadens-Regeln (additiv hätten −70 % und +40 % Am Abgrund
+  sich fast aufgehoben). Text: „Begleiter machen doppelten Schaden. Dafür machen alle deine anderen Zauber und
+  Fähigkeiten 70 % weniger.“
+- **Was „Begleiter“ ist:** Dungeon – jeder Treffer der Glutgeister, auch Erbe, Opferglut und Wiederkehr; nicht: Karten
+  (Feuerwelle …), Kunstwerke, Donnerschlag, Feuertod, Scherbenregen (je ×0,3). Boss-Kampf – jeder Treffer des Zaubers,
+  wenn er das Tag Begleiter hat; Kunstwerke (Glutorbit, Rachefeuer, Phönixfeder) ×0,3. Randfall: Treffer, die über die
+  Feuerball-Waffe kommen (zweiter Feuerball, Glutkern-Explosion), unterscheidet die Arena nicht vom Zauber – mit
+  Glutgeistern würden sie als Begleiter zählen (selten, die Figur zaubert mit Glutgeistern keinen Feuerball).
+- **Meisterschaften bleiben** beim Zurücksetzen (sie ruhen, bis wieder ein großer Knoten ihres Themas vergeben ist).
+- Die kleinen Knoten haben nur eine Variante (+1 % Schaden der Begleiter), wie im PRD.
+
+**Erwartete Simulationswerte:** unverändert. `measure_ladder.gd -- 100 0` vorher und nachher Zeile für Zeile gleich
+(Kein Gear 100 … Endgear 850 / 1378). Die Effekte des Gefolges passen nur zu Begleitern (am Feuerball kommt nur die Form
+der Begleiter an, die er nicht nutzt), Herdenführer ist eine Regel.
+
+**Prüfpunkte im Spiel:**
+1. Spiel mit vorhandenem Spielstand starten: Die Patchnotes nennen das Zurücksetzen; im Passivbaum sind alle Punkte frei,
+   Relikte in den Fassungen sind noch da, gewählte Meisterschaften erscheinen wieder, sobald ein großer Knoten ihres
+   Themas vergeben ist.
+2. Passivbaum, äußerer Ring ganz links (zwischen Seelenhunger und Opfergabe): Cluster „Gefolge“ in Orange-Gold, dahinter
+   Herdenführer mit dem neuen Zeichen (großer Punkt mit Winkel, drei kleine Punkte). Passen Abstände und Wege
+   (Gefolge hängt direkt an Blutrausch)? Tooltips lesen.
+3. Mit Glutgeistern und Herdenführer in den Friedhof: Die Zahlen der Geister sind doppelt so groß; Kartenfähigkeiten
+   (Feuerwelle, Meteorschauer) und Kunstwerke treffen deutlich schwächer. Im Boss-Kampf ebenso.
+4. Mit einem anderen Zauber (Feuerball) und Herdenführer: alles trifft mit 30 % – der Knoten soll sich nur für Begleiter
+   lohnen.
+5. Charakterfenster und Stufen-Einschätzung ändern sich durch Gefolge/Herdenführer nicht (zählen nicht zur Stärke).

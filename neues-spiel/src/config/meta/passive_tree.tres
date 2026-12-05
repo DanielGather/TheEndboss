@@ -36,6 +36,8 @@
 [ext_resource type="Script" path="res://src/config/meta/rules/projectile_specialization_rule.gd" id="projectile_spec"]
 [ext_resource type="Script" path="res://src/config/meta/rules/area_specialization_rule.gd" id="area_spec"]
 [ext_resource type="Script" path="res://src/config/dungeon/aura_tick_speed_effect.gd" id="aura_tick"]
+[ext_resource type="Script" path="res://src/config/dungeon/companion_boost_effect.gd" id="companion_boost"]
+[ext_resource type="Script" path="res://src/config/meta/rules/companion_leader_rule.gd" id="companion_leader"]
 
 [sub_resource type="Resource" id="Zone_0_way_stats"]
 script = ExtResource("stats")
@@ -2159,6 +2161,62 @@ zone = 2
 min_points = 30
 bonus = SubResource("Threshold_agility_30_bonus")
 
+[sub_resource type="Resource" id="Small_gefolge_0_effect_0"]
+script = ExtResource("damage")
+percent = 1.0
+affected_tags = 512
+
+[sub_resource type="Resource" id="Small_gefolge_0"]
+script = ExtResource("bonus")
+description = "+1 % Schaden der Begleiter"
+effects = Array[ExtResource("effect")]([SubResource("Small_gefolge_0_effect_0")])
+
+[sub_resource type="Resource" id="Notable_gefolge_effect_0"]
+script = ExtResource("damage")
+percent = 6.0
+affected_tags = 512
+
+[sub_resource type="Resource" id="Notable_gefolge_effect_1"]
+script = ExtResource("companion_boost")
+attack_speed_percent = 10.0
+
+[sub_resource type="Resource" id="Notable_gefolge"]
+script = ExtResource("bonus")
+description = "+6 % Schaden der Begleiter, Begleiter greifen 10 % schneller an"
+effects = Array[ExtResource("effect")]([SubResource("Notable_gefolge_effect_0"), SubResource("Notable_gefolge_effect_1")])
+
+[sub_resource type="Resource" id="Cluster_gefolge"]
+script = ExtResource("cluster")
+id = &"gefolge"
+zone = 5
+color = Color(1, 0.74, 0.4, 1)
+ring = 3
+angle_deg = 180.0
+small_node_count = 6
+small_variants = Array[ExtResource("bonus")]([SubResource("Small_gefolge_0")])
+notable_name = "Gefolge"
+notable = SubResource("Notable_gefolge")
+specialization_theme = &"angriff"
+
+[sub_resource type="Resource" id="Keystone_bonus_herdenfuehrer_rule_0"]
+script = ExtResource("companion_leader")
+companion_damage_percent = 100.0
+other_damage_reduction_percent = 70.0
+
+[sub_resource type="Resource" id="Keystone_bonus_herdenfuehrer"]
+script = ExtResource("bonus")
+description = "Begleiter machen doppelten Schaden. Dafür machen alle deine anderen Zauber und Fähigkeiten 70 % weniger."
+rules = Array[ExtResource("rule")]([SubResource("Keystone_bonus_herdenfuehrer_rule_0")])
+
+[sub_resource type="Resource" id="Keystone_herdenfuehrer"]
+script = ExtResource("keystone")
+id = &"herdenfuehrer"
+display_name = "Herdenführer"
+description = "Begleiter machen doppelten Schaden. Dafür machen alle deine anderen Zauber und Fähigkeiten 70 % weniger."
+glyph = 18
+attach_cluster_id = &"gefolge"
+bonus = SubResource("Keystone_bonus_herdenfuehrer")
+
 [resource]
 script = ExtResource("tree")
 xp_per_level = Array[int]([20, 30, 45, 60, 80, 100, 125, 150, 180, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 220, 260, 300, 340, 380, 420, 460, 500, 540, 580, 620, 660, 700, 740, 780, 820, 860, 900, 940, 980, 1020, 1060, 1100])
@@ -2166,8 +2224,8 @@ max_level = 51
 path_spacing = 350.0
 radial_path_spacing = 125.0
 zones = Array[ExtResource("zone")]([SubResource("Zone_0"), SubResource("Zone_1"), SubResource("Zone_2"), SubResource("Zone_3"), SubResource("Zone_4"), SubResource("Zone_5")])
-clusters = Array[ExtResource("cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_krit"), SubResource("Cluster_tempo"), SubResource("Cluster_erneuerung"), SubResource("Cluster_leben"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_sammler"), SubResource("Cluster_ausdauer"), SubResource("Cluster_panzer"), SubResource("Cluster_blutrausch"), SubResource("Cluster_flaechenglut"), SubResource("Cluster_wucht"), SubResource("Cluster_geschosse"), SubResource("Cluster_sturm"), SubResource("Cluster_windlauf"), SubResource("Cluster_quell"), SubResource("Cluster_festung"), SubResource("Cluster_seele"), SubResource("Cluster_opfer"), SubResource("Cluster_feuersbrunst"), SubResource("Cluster_inferno"), SubResource("Cluster_henker"), SubResource("Cluster_meisterschuetze"), SubResource("Cluster_raureif"), SubResource("Cluster_schwarmbrecher"), SubResource("Cluster_schutzwall"), SubResource("Cluster_siechtum"), SubResource("Cluster_weitblick"), SubResource("Cluster_grosswild"), SubResource("Cluster_gewitter")])
-keystones = Array[ExtResource("keystone")]([SubResource("Keystone_glaskanone"), SubResource("Keystone_blinkfeuer"), SubResource("Keystone_scharfschuetze"), SubResource("Keystone_aschenmeer"), SubResource("Keystone_schnellzauber"), SubResource("Keystone_windglut"), SubResource("Keystone_trollblut"), SubResource("Keystone_bollwerk"), SubResource("Keystone_blutzoll"), SubResource("Keystone_seelenfeuer"), SubResource("Keystone_kaltes_blut"), SubResource("Keystone_zauberecho"), SubResource("Keystone_gleichklang"), SubResource("Keystone_ruhepol"), SubResource("Keystone_reine_lehre"), SubResource("Keystone_am_abgrund"), SubResource("Keystone_geisterhaut")])
+clusters = Array[ExtResource("cluster")]([SubResource("Cluster_glut"), SubResource("Cluster_krit"), SubResource("Cluster_tempo"), SubResource("Cluster_erneuerung"), SubResource("Cluster_leben"), SubResource("Cluster_raub"), SubResource("Cluster_fokus"), SubResource("Cluster_sammler"), SubResource("Cluster_ausdauer"), SubResource("Cluster_panzer"), SubResource("Cluster_blutrausch"), SubResource("Cluster_flaechenglut"), SubResource("Cluster_wucht"), SubResource("Cluster_geschosse"), SubResource("Cluster_sturm"), SubResource("Cluster_windlauf"), SubResource("Cluster_quell"), SubResource("Cluster_festung"), SubResource("Cluster_seele"), SubResource("Cluster_opfer"), SubResource("Cluster_feuersbrunst"), SubResource("Cluster_inferno"), SubResource("Cluster_henker"), SubResource("Cluster_meisterschuetze"), SubResource("Cluster_raureif"), SubResource("Cluster_schwarmbrecher"), SubResource("Cluster_schutzwall"), SubResource("Cluster_siechtum"), SubResource("Cluster_weitblick"), SubResource("Cluster_grosswild"), SubResource("Cluster_gewitter"), SubResource("Cluster_gefolge")])
+keystones = Array[ExtResource("keystone")]([SubResource("Keystone_glaskanone"), SubResource("Keystone_blinkfeuer"), SubResource("Keystone_scharfschuetze"), SubResource("Keystone_aschenmeer"), SubResource("Keystone_schnellzauber"), SubResource("Keystone_windglut"), SubResource("Keystone_trollblut"), SubResource("Keystone_bollwerk"), SubResource("Keystone_blutzoll"), SubResource("Keystone_seelenfeuer"), SubResource("Keystone_kaltes_blut"), SubResource("Keystone_zauberecho"), SubResource("Keystone_gleichklang"), SubResource("Keystone_ruhepol"), SubResource("Keystone_reine_lehre"), SubResource("Keystone_am_abgrund"), SubResource("Keystone_geisterhaut"), SubResource("Keystone_herdenfuehrer")])
 sockets = Array[ExtResource("socket")]([SubResource("Socket_wucht_geschosse"), SubResource("Socket_fokus_sammler"), SubResource("Socket_ausdauer_panzer"), SubResource("Socket_panzer_blutrausch"), SubResource("Socket_festung_schutzwall")])
 specialization_themes = Array[ExtResource("spec_theme")]([SubResource("Theme_angriff"), SubResource("Theme_krit"), SubResource("Theme_leben"), SubResource("Theme_erneuerung"), SubResource("Theme_tempo"), SubResource("Theme_geschosse"), SubResource("Theme_flaechen"), SubResource("Theme_elemente")])
 zone_thresholds = Array[ExtResource("zone_threshold")]([SubResource("Threshold_destruction_10"), SubResource("Threshold_destruction_20"), SubResource("Threshold_destruction_30"), SubResource("Threshold_resilience_10"), SubResource("Threshold_resilience_20"), SubResource("Threshold_resilience_30"), SubResource("Threshold_agility_10"), SubResource("Threshold_agility_20"), SubResource("Threshold_agility_30")])
