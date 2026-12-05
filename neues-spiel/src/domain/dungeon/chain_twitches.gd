@@ -1,10 +1,10 @@
 class_name ChainTwitches
 extends RefCounted
-## Die Nachzuckungen des Kettenblitzes (Talent Nachzucken, PRD Talentbäume der Zauber 5): Jeder
-## getroffene Gegner nimmt nach einer Zeit noch einmal einen Teil des Treffers. Der Treffer ist
-## schon fertig (Element, Quelle, als Takt `AbilityHit.is_burn`: kein Zustand, kein Auslöser) und
-## wartet hier, bis seine Zeit um ist; lebt sein Gegner dann nicht mehr, entfällt er. Zustand eines
-## Laufs.
+## Treffer des Kettenblitzes, die später landen (PRD Talentbäume der Zauber 5): die Nachzuckungen
+## (Talent Nachzucken: jeder getroffene Gegner nimmt nach einer Zeit noch einmal einen Teil des
+## Treffers, als Takt `AbilityHit.is_burn`) und die Sprünge des Wanderfunkens. Der Treffer ist schon
+## fertig (Element, Quelle) und wartet hier, bis seine Zeit um ist; lebt sein Gegner dann nicht
+## mehr, entfällt er. Zustand eines Laufs.
 
 var _hits: Array[AbilityHit] = []
 var _remaining_ms: Array[float] = []

@@ -15,6 +15,14 @@ extends RefCounted
 ##   (`ChainLightningPath.add_return_strike`).
 ## - Nachzucken: Getroffene Gegner nehmen nach einer Zeit noch einmal einen Teil des Treffers
 ##   (`ChainTwitches`).
+## - Formen des vierten Rangs (`form`): Wanderfunke (langsame Kette ohne feste Zahl, `ChainShape`),
+##   Donnerkeil (Einschläge im ersten Ziel statt Sprüngen) und Gewitterwand (Linie statt Sprüngen,
+##   beide `ChainLightningForms`), mit ihren Vertiefungen und Meisterkarten.
+## - Kettenreaktion (`ChainReaction`), Überlast, Restladung, Sturmlauf, Auge des Sturms
+##   (`ChainLightningStartSpell`).
+
+## Die Form des vierten Rangs (eine Wahl; ohne Talent `NONE`).
+enum Form { NONE, WANDERING_SPARK, THUNDERBOLT, THUNDER_WALL }
 
 ## Weitsprung: Zuschlag auf den Sprung-Umkreis in Prozent, additiv.
 var jump_radius_bonus_percent: float = 0.0
@@ -39,6 +47,44 @@ var return_damage_percent: float = 0.0
 var twitch_delay_ms: float = 0.0
 ## Nachzucken: Anteil des Treffers in Prozent; 0 = ohne Nachzucken.
 var twitch_percent: float = 0.0
+## Die Form des vierten Rangs.
+var form: Form = Form.NONE
+## Wanderfunke: Zeit von Sprung zu Sprung (ms), Verlust je Sprung und Ende in Prozent, Obergrenze.
+var wander_step_ms: float = 0.0
+var wander_loss_percent: float = 0.0
+var wander_end_percent: float = 0.0
+var wander_max_jumps: int = 0
+## Dauerläufer: kleineres Ende des Wanderfunkens in Prozent; 0 = ohne.
+var endurance_end_percent: float = 0.0
+## Endlosfunke: springt auch auf schon getroffene Gegner; kleinerer Verlust je Sprung (0 = ohne).
+var rejumps: bool = false
+var endless_loss_percent: float = 0.0
+## Donnerkeil: Schaden jedes weiteren Einschlags in Prozent des ersten.
+var thunderbolt_percent: float = 0.0
+## Hammerschlag: Prozentpunkte Krit-Chance mehr je weiterem Einschlag; 0 = ohne.
+var crit_step_points: float = 0.0
+## Weltendonner: Umkreis um das erste Ziel (0 = ohne) und Zuschlag dort in Prozent.
+var world_thunder_radius_px: float = 0.0
+var world_thunder_bonus_percent: float = 0.0
+## Gewitterwand: Schaden in der Linie in Prozent des ersten Einschlags und Breite der Linie.
+var wall_percent: float = 0.0
+var wall_width_px: float = 0.0
+## Sturmwand: Die Linie geht in beide Richtungen.
+var wall_both_directions: bool = false
+## Breite Front: Faktoren auf die Breite der Linie und die Dauer der Zustände ihrer Treffer.
+var wall_width_factor: float = 1.0
+var wall_status_duration_factor: float = 1.0
+## Kettenreaktion: höchstens so viele Sprünge mehr je Wurf; 0 = ohne.
+var reaction_max_jumps: int = 0
+## Überlast: Zuschlag in Prozent, wenn ein Wurf höchstens `overload_max_targets` Gegner trifft.
+var overload_percent: float = 0.0
+var overload_max_targets: int = 0
+## Restladung: so viel Prozent der vollen Abklingzeit spart ein Wurf ohne Krit; 0 = ohne.
+var residual_cooldown_percent: float = 0.0
+## Sturmlauf: Nach einem Blink ist der nächste Wurf sofort bereit.
+var ready_after_blink: bool = false
+## Auge des Sturms: Sprünge mehr im Stand; 0 = ohne.
+var standing_extra_jumps: int = 0
 
 
 ## Der Zuschlag der Statik nach dieser gelaufenen Strecke in Prozent: je volle Stufe, höchstens
@@ -57,3 +103,32 @@ func is_fully_charged(walked_px: float) -> bool:
 
 func has_twitch() -> bool:
 	return twitch_percent > 0.0
+
+
+## Springt die Kette in Zweigen weiter (ohne Form oder als Wanderfunke)? Donnerkeil und
+## Gewitterwand springen nicht.
+func jumps_in_branches() -> bool:
+	return form == Form.NONE or form == Form.WANDERING_SPARK
+
+
+func is_wandering() -> bool:
+	return form == Form.WANDERING_SPARK
+
+
+## Wanderfunke: Verlust je Sprung in Prozent (mit Endlosfunke der kleinere).
+func get_wander_loss_percent() -> float:
+	if endless_loss_percent <= 0.0:
+		return wander_loss_percent
+	return minf(wander_loss_percent, endless_loss_percent)
+
+
+## Wanderfunke: Ende in Prozent des ersten Treffers (mit Dauerläufer das kleinere).
+func get_wander_end_percent() -> float:
+	if endurance_end_percent <= 0.0:
+		return wander_end_percent
+	return minf(wander_end_percent, endurance_end_percent)
+
+
+## Gewitterwand: Breite der Linie mit Breiter Front.
+func get_wall_width_px() -> float:
+	return wall_width_px * wall_width_factor

@@ -98,6 +98,7 @@ func test_an_option_for_one_ability_applies_to_that_ability_only() -> void:
 		AbilityUpgradeOption.Scope.FIREWAVE: DungeonAbility.Id.FIREWAVE,
 		AbilityUpgradeOption.Scope.FLAME_CLOAK: DungeonAbility.Id.FLAME_CLOAK,
 		AbilityUpgradeOption.Scope.METEOR_SHOWER: DungeonAbility.Id.METEOR_SHOWER,
+		AbilityUpgradeOption.Scope.CHAIN_LIGHTNING: DungeonAbility.Id.CHAIN_LIGHTNING,
 	}
 
 	for option_scope in scopes:
@@ -122,8 +123,10 @@ func test_an_option_for_the_start_spell_applies_to_each_ability_that_can_be_one(
 	assert_false(option.applies_to(DungeonAbility.Id.FIREWAVE))
 
 
-func test_the_start_spell_scope_comes_last_because_the_configs_store_numbers() -> void:
-	assert_eq(AbilityUpgradeOption.Scope.START_SPELL, AbilityUpgradeOption.Scope.size() - 1)
+func test_the_scopes_keep_their_numbers_because_the_configs_store_numbers() -> void:
+	# Neue Geltungen kommen ans Ende (Kettenblitz: PRD Talentbäume der Zauber, Etappe 4).
+	assert_eq(AbilityUpgradeOption.Scope.START_SPELL, 9)
+	assert_eq(AbilityUpgradeOption.Scope.CHAIN_LIGHTNING, 10)
 	assert_eq(AbilityUpgradeOption.Scope.FIREBALL, 2)
 
 

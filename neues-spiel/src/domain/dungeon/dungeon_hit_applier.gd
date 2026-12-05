@@ -179,6 +179,8 @@ func _apply_talents(
 	var status := StatusParams.for_hit(_content.status_effects, hit, status_power)
 	if status != null and hit.corruption != null:
 		status.extend_duration(hit.corruption.condition_duration_factor)
+	if status != null and hit.status_duration_factor != 1.0:
+		status.extend_duration(hit.status_duration_factor)
 	if status != null:
 		_rule_effects.boost_status(status)
 		enemy.conditions.apply(

@@ -19,8 +19,10 @@ enum Scope {
 	EMBER_QUAKE,
 	WORLD_BLAZE,
 	## Für den Start-Zauber des Laufs, was immer er ist (PRD Kettenblitz 4.1): Karten, die nichts
-	## Feuerball-Eigenes tun. Steht am Ende, weil die `.tres` die Werte als Zahl speichern.
+	## Feuerball-Eigenes tun. Die `.tres` speichern die Werte als Zahl: Neue kommen nur ans Ende.
 	START_SPELL,
+	## Nur für den Kettenblitz als Start-Zauber (seine Meisterkarten, PRD Talentbäume der Zauber 4).
+	CHAIN_LIGHTNING,
 }
 
 @export_group("Anzeige")
@@ -235,7 +237,9 @@ static func _scope_of(ability_id: DungeonAbility.Id) -> Scope:
 			ability_scope = Scope.EMBER_QUAKE
 		DungeonAbility.Id.WORLD_BLAZE:
 			ability_scope = Scope.WORLD_BLAZE
-		DungeonAbility.Id.CHAIN_LIGHTNING, DungeonAbility.Id.PULSE, DungeonAbility.Id.FROST_LANCE:
+		DungeonAbility.Id.CHAIN_LIGHTNING:
+			ability_scope = Scope.CHAIN_LIGHTNING
+		DungeonAbility.Id.PULSE, DungeonAbility.Id.FROST_LANCE:
 			# Noch keine eigenen Karten; die des Start-Zaubers haben `START_SPELL`.
 			ability_scope = Scope.UNSET
 		DungeonAbility.Id.EMBER_BEAM, DungeonAbility.Id.EMBER_SPIRITS:

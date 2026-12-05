@@ -73,6 +73,9 @@ var shatter_radius_px: float = 0.0
 ## Schmelzpunkt, Meisterschaft „Geduld“; Nachbesserung 2 zum PRD Zauber, Auslöser, Runenwörter): Je
 ## Wurf (Sekunde) zählt nur der erste Takt am Ziel. Schaden, Lebensraub und Zustände wirken.
 var is_minor_tick: bool = false
+## Faktor auf die Dauer des Zustands, den dieser Treffer auflegt (Talent Breite Front der
+## Gewitterwand: der Schock hält länger); 1 = unverändert.
+var status_duration_factor: float = 1.0
 
 
 ## Setzt den Lebensraub-Koeffizienten aller Treffer und gibt sie zurück.

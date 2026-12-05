@@ -108,9 +108,14 @@ class ChainArea:
 
 
 ## Wie ein Zweig springt: wie oft, mit welchem Faktor je Sprung (aus der Form, je Ziel), ab welchem
-## Schaden, und ob er ohne neues Ziel erneut einschlägt.
+## Schaden, und ob er ohne neues Ziel erneut einschlägt. Donnerkeil und Gewitterwand springen nicht;
+## der Wanderfunke springt bis unter `end_damage`, danach noch `after_end` Mal, höchstens
+## `count` Mal, mit Endlosfunke (`rejumps`) auch auf schon getroffene Ziele.
 class JumpRun:
 	var count: int
+	var end_damage: float = 0.0
+	var after_end: int = 0
+	var rejumps: bool = false
 	var shape: ChainShape
 	var config: ChainLightningConfig
 	var start_damage: float
@@ -135,6 +140,16 @@ class JumpRun:
 		run.repeat_growth = shape.get_repeat_growth()
 		run.repeats_on_last = repeats
 		run.radius_px = shape.get_jump_radius(config)
+		var talents := shape.talents
+		if talents == null:
+			return run
+		if not talents.jumps_in_branches():
+			run.count = 0
+		if talents.is_wandering():
+			run.count = talents.wander_max_jumps
+			run.end_damage = first_damage * talents.get_wander_end_percent() / 100.0
+			run.after_end = shape.extra_jumps
+			run.rejumps = talents.rejumps
 		return run
 
 
@@ -150,11 +165,19 @@ static func _jump_from(
 	var current := start_index
 	var jump_damage := jumps.start_damage
 	var repeat_damage := jumps.repeat_damage
+	var after_end := jumps.after_end
 	for _jump in jumps.count:
 		repeat_damage *= jumps.repeat_growth
 		var next := _find_next(current, area, jumps.radius_px)
+		if next < 0 and jumps.rejumps:
+			next = _find_struck(current, area, jumps.radius_px)
 		if next >= 0:
-			jump_damage *= jumps.shape.get_jump_factor_onto(next, jumps.config)
+			var next_damage := jump_damage * jumps.shape.get_jump_factor_onto(next, jumps.config)
+			if next_damage < jumps.end_damage:
+				if after_end <= 0:
+					break
+				after_end -= 1
+			jump_damage = next_damage
 			links.append(_roll_link(next, area.centers[next], jump_damage, false, stats, rng))
 			area.struck[next] = true
 			current = next
@@ -168,7 +191,8 @@ static func _jump_from(
 ## Talent Rückschlag (nur im Dungeon): Hat die Hauptkette das erste Ziel verlassen, springt der
 ## Blitz an ihrem Ende zu ihm zurück und trifft es mit `percent` von `first_hit_damage` (vor Krit,
 ## eigener Krit-Wurf). Das Glied steht hinter den Sprüngen der Hauptkette, vor den Gabeln; die
-## Optik zieht es vom letzten Ziel zurück. Ohne Sprung oder mit `percent` 0 nichts.
+## Optik zieht es vom letzten Ziel zurück. Ohne Sprung (auch beim Donnerkeil, der nur im ersten Ziel
+## einschlägt) oder mit `percent` 0 nichts.
 static func add_return_strike(
 	links: Array[SpellImpact],
 	first_hit_damage: float,
@@ -179,9 +203,12 @@ static func add_return_strike(
 	var main_end := 1
 	while main_end < links.size() and not links[main_end].from_first:
 		main_end += 1
-	if percent <= 0.0 or main_end < 2:
-		return
 	var first := links[0]
+	var has_left_first := false
+	for index in range(1, main_end):
+		has_left_first = has_left_first or links[index].target_index != first.target_index
+	if percent <= 0.0 or not has_left_first:
+		return
 	var damage := first_hit_damage * percent / 100.0
 	links.insert(
 		main_end, _roll_link(first.target_index, first.position, damage, false, stats, rng)
@@ -212,6 +239,29 @@ static func _roll_link(
 	return SpellImpact.create(index, hit_position, roll, is_repeat)
 
 
+## Endlosfunke: das nächste schon getroffene Sprungziel außer `current` (Abstand der Kreise), oder
+## -1.
+static func _find_struck(current: int, area: ChainArea, jump_radius_px: float) -> int:
+	var next := -1
+	var next_gap := INF
+	for index in area.struck:
+		if index == current or not area.jumpable[index]:
+			continue
+		var gap := _gap(current, index, area)
+		if gap <= jump_radius_px and gap < next_gap:
+			next_gap = gap
+			next = index
+	return next
+
+
+static func _gap(from_index: int, to_index: int, area: ChainArea) -> float:
+	return (
+		area.centers[from_index].distance_to(area.centers[to_index])
+		- area.radii[from_index]
+		- area.radii[to_index]
+	)
+
+
 ## Das nächste noch nicht getroffene Sprungziel (Abstand der Kreise, der Rand zählt mit), oder -1.
 static func _find_next(current: int, area: ChainArea, jump_radius_px: float) -> int:
 	var next := -1
@@ -219,11 +269,7 @@ static func _find_next(current: int, area: ChainArea, jump_radius_px: float) -> 
 	for index in area.centers.size():
 		if area.struck.has(index) or not area.jumpable[index]:
 			continue
-		var gap := (
-			area.centers[current].distance_to(area.centers[index])
-			- area.radii[current]
-			- area.radii[index]
-		)
+		var gap := _gap(current, index, area)
 		if gap <= jump_radius_px and gap < next_gap:
 			next_gap = gap
 			next = index

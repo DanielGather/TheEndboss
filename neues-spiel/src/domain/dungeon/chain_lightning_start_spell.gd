@@ -6,8 +6,9 @@ extends InstantStartSpell
 ## (`ChainLightningPath`). Findet er kein neues Ziel, endet die Kette. Blinkfeuer und Seelenernte
 ## zählt `InstantStartSpell`. Die Talente des Kettenblitz-Baums (nur im Dungeon,
 ## `EffectiveAbilityStats.chain_talents`) wirken auf die Kette (`ChainShape.with_talents`), Statik
-## und Entladung über die Strecke, die die Figur seit dem letzten Wurf gelaufen ist, Nachzucken über
-## `advance_ground`. Zustand eines Laufs.
+## und Entladung über die Strecke, die die Figur seit dem letzten Wurf gelaufen ist, Nachzucken, die
+## Sprünge des Wanderfunkens und die Kettenreaktion über `advance_ground`, Donnerkeil und
+## Gewitterwand über `ChainLightningForms`. Zustand eines Laufs.
 
 var _config: ChainLightningConfig
 ## Der Weg des letzten Wurfs (Mitten der getroffenen Gegner in ihrer Reihenfolge), für die Anzeige.
@@ -18,6 +19,14 @@ var _last_links: Array[SpellImpact] = []
 var _last_blasts: Array[SpellImpact] = []
 ## Die Nachzuckungen (Talent Nachzucken), die noch warten.
 var _twitches: ChainTwitches = ChainTwitches.new()
+## Die Sprünge des Wanderfunkens (und was an seinem Ende explodiert), die noch warten.
+var _delayed: ChainTwitches = ChainTwitches.new()
+## Die Würfe, deren Kettenreaktion noch aussteht.
+var _reactions: Array[ChainReaction] = []
+## Stand die Figur im letzten Bild still (Talent Auge des Sturms)?
+var _is_standing: bool = false
+## Ist die Figur seit dem letzten Wurf geblinkt (Talent Sturmlauf)?
+var _has_blinked: bool = false
 ## Die Strecke, die die Figur seit dem letzten Wurf gelaufen ist (Talent Statik; ein Blink zählt
 ## mit), und wo sie zuletzt stand.
 var _walked_px: float = 0.0
@@ -53,21 +62,67 @@ func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
 
 
 func note_figure_position(position: Vector2) -> void:
+	_is_standing = false
 	if _last_figure_position != Vector2.INF:
 		_walked_px += _last_figure_position.distance_to(position)
+		_is_standing = position.is_equal_approx(_last_figure_position)
 	_last_figure_position = position
 
 
-## Ein Bild der Nachzuckungen: die fälligen an Gegnern, die noch leben.
+func on_blink() -> void:
+	super()
+	_has_blinked = true
+
+
+## Wie beim Basiszauber; mit Sturmlauf ist der Wurf nach einem Blink sofort bereit.
+func plan_cast(
+	delta_ms: float,
+	origin: Vector2,
+	enemies: Array[TargetCandidate],
+	stats: EffectiveAbilityStats,
+	while_no_target: DungeonConfig.NoTargetCooldown
+) -> TargetCandidate:
+	if _has_blinked and stats.chain_talents.ready_after_blink:
+		auto_cast.cooldown.start_ms(0.0)
+	_has_blinked = false
+	return super(delta_ms, origin, enemies, stats, while_no_target)
+
+
+## Ein Bild dessen, was ein Wurf nachwirken lässt: die fälligen Nachzuckungen und Sprünge des
+## Wanderfunkens an Gegnern, die noch leben, und die Sprünge der Kettenreaktion.
 func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
-	return _twitches.advance(delta_ms, enemies)
+	var hits := _twitches.advance(delta_ms, enemies)
+	hits.append_array(_delayed.advance(delta_ms, enemies))
+	var waiting: Array[ChainReaction] = []
+	for reaction in _reactions:
+		hits.append_array(_react(reaction, delta_ms, enemies))
+		if not reaction.is_done():
+			waiting.append(reaction)
+	_reactions = waiting
+	return hits
+
+
+## Die Sprünge einer Kettenreaktion in diesem Bild als Treffer (zucken mit Nachzucken nach).
+func _react(
+	reaction: ChainReaction, delta_ms: float, enemies: Array[TargetCandidate]
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	for jump in reaction.advance(delta_ms, enemies):
+		hits.append(
+			AbilityHit.create(
+				enemies[jump.target_index].id, jump.damage_roll.damage, jump.damage_roll.is_crit
+			)
+		)
+	_queue_twitches(hits, reaction.stats, PackedFloat32Array())
+	return _attribute(hits, reaction.stats)
 
 
 ## Ein Wurf: der erste Einschlag im Gegner `first_target_id` (ist er inzwischen tot, im nächsten
-## Gegner in Reichweite von `origin`), dann die Sprünge, mit den Ketten-Runen und den Talenten der
-## Werte (`EffectiveAbilityStats.chain_shape`, `chain_talents`). Jeder Treffer würfelt seinen Krit
-## selbst. Der Wurf verbraucht die Ladung der Statik; der Kugelblitz zündet am Ende der Kette vor
-## dem Rückschlag.
+## Gegner in Reichweite von `origin`), dann die Sprünge oder die Form des vierten Rangs, mit den
+## Ketten-Runen und den Talenten der Werte (`EffectiveAbilityStats.chain_shape`, `chain_talents`).
+## Jeder Treffer würfelt seinen Krit selbst. Der Wurf verbraucht die Ladung der Statik; der
+## Kugelblitz zündet am Ende der Kette vor dem Rückschlag. Gibt die Treffer zurück, die sofort
+## landen; die Sprünge des Wanderfunkens kommen später über `advance_ground`.
 func strike(
 	stats: EffectiveAbilityStats,
 	origin: Vector2,
@@ -94,11 +149,9 @@ func strike(
 		radii.append(enemy.radius)
 		jumpable.append(true)
 		shocked.append(enemy.is_shocked)
-	var roll_stats := _take_roll_stats(stats)
-	roll_stats = SpellCombatStats.create(
-		roll_stats.damage * charge_factor, roll_stats.crit_chance, roll_stats.crit_damage, 0.0
-	)
-	var shape := stats.chain_shape.with_talents(talents, shocked)
+	var roll_stats := _take_roll_stats(stats).with_damage_factor(charge_factor)
+	var bonus_jumps := talents.standing_extra_jumps if _is_standing else 0
+	var shape := stats.chain_shape.with_talents(talents, shocked, bonus_jumps)
 	var links := ChainLightningPath.link_chain(
 		first_index,
 		centers,
@@ -111,10 +164,20 @@ func strike(
 		rng,
 		shape
 	)
+	_add_form_strikes(links, centers, radii, stats, roll_stats, shape, rng)
 	if is_discharge and stats.trade_shape.allows_crit():
 		ChainLightningPath.force_first_crit(links, roll_stats.crit_damage)
-	var blast_hits := RuneWordHits.ball_lightning_in_crowd(links, enemies, stats.rune_words)
+	var overload_factor := ChainLightningForms.get_overload_factor(links, talents)
+	if overload_factor != 1.0:
+		ChainLightningForms.scale_links(links, overload_factor)
+		roll_stats = roll_stats.with_damage_factor(overload_factor)
+	var thunder := ChainLightningForms.world_thunder_strikes(
+		links, centers, radii, talents, roll_stats, rng
+	)
+	var extra_hits := RuneWordHits.ball_lightning_in_crowd(links, enemies, stats.rune_words)
 	_last_blasts = RuneWordHits.ball_lightning_marks(links, stats.rune_words)
+	_last_blasts.append_array(_world_thunder_marks(links, talents))
+	var end_link := _get_main_end(links)
 	ChainLightningPath.add_return_strike(
 		links,
 		roll_stats.damage * shape.get_first_hit_factor(),
@@ -123,33 +186,196 @@ func strike(
 		rng
 	)
 	_last_links = links
+	var delays := ChainLightningForms.get_link_delays(
+		links, talents.wander_step_ms if talents.is_wandering() else 0.0
+	)
 	var hits: Array[AbilityHit] = []
 	for link in links:
-		hits.append(
+		var hit := AbilityHit.create(
+			enemies[link.target_index].id, link.damage_roll.damage, link.damage_roll.is_crit
+		)
+		if talents.form == ChainLightningTalents.Form.THUNDER_WALL:
+			hit.status_duration_factor = talents.wall_status_duration_factor
+		hits.append(hit)
+		_last_path.append(link.position)
+	_queue_twitches(hits, stats, delays)
+	for strike_link in thunder:
+		extra_hits.append(
 			AbilityHit.create(
-				enemies[link.target_index].id, link.damage_roll.damage, link.damage_roll.is_crit
+				enemies[strike_link.target_index].id,
+				strike_link.damage_roll.damage,
+				strike_link.damage_roll.is_crit
 			)
 		)
-		_last_path.append(link.position)
-	_queue_twitches(hits, stats)
-	hits.append_array(blast_hits)
-	return _attribute(hits, stats)
+	_attribute(hits, stats)
+	_attribute(extra_hits, stats)
+	_spend_residual_charge(hits, extra_hits, stats)
+	var last_delay := 0.0
+	for delay in delays:
+		last_delay = maxf(last_delay, delay)
+	_note_reaction(hits, extra_hits, end_link, enemies, stats, shape, roll_stats, last_delay, rng)
+	return _land_or_wait(hits, delays, extra_hits, last_delay)
 
 
-## Nachzucken: Jeder Treffer der Kette zuckt nach der Zeit des Talents mit seinem Anteil nach, als
-## Takt mit dem Element der Werte (kein Krit, kein Zustand, kein Auslöser je Treffer, kein Stapel
-## der Kunstwerke), dem Zauber zugeordnet. Ein Kill durch Zucken ist ein Kill des Kettenblitzes.
-func _queue_twitches(link_hits: Array[AbilityHit], stats: EffectiveAbilityStats) -> void:
+## Donnerkeil (weitere Einschläge im ersten Ziel, so viele wie die Kette Sprünge hätte) und
+## Gewitterwand (die Linie von der Figur durch das Ziel) hinter dem ersten Einschlag, vor den
+## Gabeln. Ohne diese Formen nichts.
+func _add_form_strikes(
+	links: Array[SpellImpact],
+	centers: Array[Vector2],
+	radii: PackedFloat32Array,
+	stats: EffectiveAbilityStats,
+	roll_stats: SpellCombatStats,
+	shape: ChainShape,
+	rng: RandomNumberGenerator
+) -> void:
+	var talents := stats.chain_talents
+	var first_hit_damage := roll_stats.damage * shape.get_first_hit_factor()
+	var strikes: Array[SpellImpact] = []
+	if talents.form == ChainLightningTalents.Form.THUNDERBOLT:
+		strikes = ChainLightningForms.thunderbolt_strikes(
+			links[0],
+			shape.get_jump_count(_config),
+			talents.thunderbolt_percent,
+			first_hit_damage,
+			talents.crit_step_points,
+			stats.trade_shape.allows_crit(),
+			roll_stats,
+			rng
+		)
+	elif talents.form == ChainLightningTalents.Form.THUNDER_WALL:
+		var skip: Dictionary[int, bool] = {}
+		for link in links:
+			skip[link.target_index] = true
+		var origin := _last_figure_position
+		if origin == Vector2.INF:
+			origin = centers[links[0].target_index]
+		strikes = ChainLightningForms.wall_strikes(
+			links[0].target_index,
+			origin,
+			centers,
+			radii,
+			skip,
+			ChainLightningForms.WallLine.create(talents, first_hit_damage, stats.range_px),
+			roll_stats,
+			rng
+		)
+	for index in strikes.size():
+		links.insert(1 + index, strikes[index])
+
+
+## Weltendonner: eine Blitzkugel um das erste Ziel für die Optik (wie der Kugelblitz); ohne leer.
+static func _world_thunder_marks(
+	links: Array[SpellImpact], talents: ChainLightningTalents
+) -> Array[SpellImpact]:
+	var marks: Array[SpellImpact] = []
+	if talents.world_thunder_radius_px <= 0.0:
+		return marks
+	var first := links[0]
+	var mark := SpellImpact.create(first.target_index, first.position, first.damage_roll, true)
+	mark.blast_radius_px = talents.world_thunder_radius_px
+	mark.blast_center = first.position
+	marks.append(mark)
+	return marks
+
+
+## Das letzte Glied der Hauptkette (vor den Gabeln).
+static func _get_main_end(links: Array[SpellImpact]) -> SpellImpact:
+	var main_end := 1
+	while main_end < links.size() and not links[main_end].from_first:
+		main_end += 1
+	return links[main_end - 1]
+
+
+## Restladung: Trifft kein Treffer des Wurfs kritisch, wird die laufende Abklingzeit um den Anteil
+## der vollen kürzer.
+func _spend_residual_charge(
+	hits: Array[AbilityHit], extra_hits: Array[AbilityHit], stats: EffectiveAbilityStats
+) -> void:
+	var percent := stats.chain_talents.residual_cooldown_percent
+	if percent <= 0.0:
+		return
+	for hit in hits + extra_hits:
+		if hit.is_crit:
+			return
+	auto_cast.cooldown.shorten(stats.cooldown_ms * percent / 100.0)
+
+
+## Kettenreaktion: merkt sich den Wurf, bis sein letzter Treffer gelandet ist.
+func _note_reaction(
+	hits: Array[AbilityHit],
+	extra_hits: Array[AbilityHit],
+	end_link: SpellImpact,
+	enemies: Array[TargetCandidate],
+	stats: EffectiveAbilityStats,
+	shape: ChainShape,
+	roll_stats: SpellCombatStats,
+	wait_ms: float,
+	rng: RandomNumberGenerator
+) -> void:
+	var max_jumps := stats.chain_talents.reaction_max_jumps
+	if max_jumps <= 0:
+		return
+	var struck_ids: Array[String] = []
+	for hit in hits + extra_hits:
+		struck_ids.append(hit.target_id)
+	var reaction := ChainReaction.create(
+		struck_ids,
+		enemies[end_link.target_index].id,
+		end_link.position,
+		ChainLightningForms.get_damage_before_crit(end_link, roll_stats.crit_damage),
+		shape.get_jump_factor(_config),
+		shape.get_jump_radius(_config),
+		max_jumps,
+		roll_stats,
+		wait_ms,
+		rng
+	)
+	reaction.stats = stats
+	_reactions.append(reaction)
+
+
+## Die Treffer ohne Wartezeit kommen sofort zurück, die des Wanderfunkens warten (`delays`); die
+## Explosionen und Einschläge um das Ziel (`extra_hits`) nach `last_delay`.
+func _land_or_wait(
+	hits: Array[AbilityHit],
+	delays: PackedFloat32Array,
+	extra_hits: Array[AbilityHit],
+	last_delay: float
+) -> Array[AbilityHit]:
+	var landing: Array[AbilityHit] = []
+	for index in hits.size():
+		if delays[index] > 0.0:
+			_delayed.add(hits[index], delays[index])
+		else:
+			landing.append(hits[index])
+	for hit in extra_hits:
+		if last_delay > 0.0:
+			_delayed.add(hit, last_delay)
+		else:
+			landing.append(hit)
+	return landing
+
+
+## Nachzucken: Jeder Treffer der Kette zuckt nach der Zeit des Talents (beim Wanderfunken nach
+## seiner Landung, `delays`) mit seinem Anteil nach, als Takt mit dem Element der Werte (kein Krit,
+## kein Zustand, kein Auslöser je Treffer, kein Stapel der Kunstwerke), dem Zauber zugeordnet. Ein
+## Kill durch Zucken ist ein Kill des Kettenblitzes.
+func _queue_twitches(
+	link_hits: Array[AbilityHit], stats: EffectiveAbilityStats, delays: PackedFloat32Array
+) -> void:
 	var talents := stats.chain_talents
 	if not talents.has_twitch():
 		return
-	for hit in link_hits:
+	for index in link_hits.size():
+		var hit := link_hits[index]
 		var twitch := AbilityHit.create(hit.target_id, hit.amount * talents.twitch_percent / 100.0)
 		twitch.is_burn = true
 		twitch.is_minor_tick = true
 		twitch.element = stats.element
 		twitch.source_ability_id = get_source_id()
-		_twitches.add(twitch, talents.twitch_delay_ms)
+		var delay := delays[index] if index < delays.size() else 0.0
+		_twitches.add(twitch, delay + talents.twitch_delay_ms)
 
 
 ## Der Weg des letzten Wurfs: die Mitten der getroffenen Gegner in ihrer Reihenfolge.

@@ -23,10 +23,13 @@ var shocked_targets: Array[bool] = []
 
 
 ## Diese Ketten-Runen mit den Talenten `chain_talents` für einen Wurf an Zielen, von denen
-## `shocked` die geschockten nennt. Das Original bleibt unverändert.
-func with_talents(chain_talents: ChainLightningTalents, shocked: Array[bool]) -> ChainShape:
+## `shocked` die geschockten nennt, und `bonus_jumps` Sprüngen mehr (Auge des Sturms). Das
+## Original bleibt unverändert.
+func with_talents(
+	chain_talents: ChainLightningTalents, shocked: Array[bool], bonus_jumps: int = 0
+) -> ChainShape:
 	var shaped := ChainShape.new()
-	shaped.extra_jumps = extra_jumps
+	shaped.extra_jumps = extra_jumps + bonus_jumps
 	shaped.fork_count = fork_count
 	shaped.jump_growth_percent = jump_growth_percent
 	shaped.first_hit_price_percent = first_hit_price_percent
@@ -47,11 +50,15 @@ func get_jump_radius(config: ChainLightningConfig) -> float:
 
 
 ## Faktor eines Sprungs auf den Schaden des vorigen (mit Erdung um ihren Abzug kleiner; sie und
-## Überspannung multiplizieren sich).
+## Überspannung multiplizieren sich). Der Wanderfunke ersetzt den Anteil der Config durch seinen
+## Verlust; Überspannung und Erdung kommen darauf.
 func get_jump_factor(config: ChainLightningConfig) -> float:
 	var factor := config.jump_damage_percent / 100.0
 	if jump_growth_percent > 0.0:
 		factor = 1.0 + jump_growth_percent / 100.0
+	if talents != null and talents.is_wandering():
+		factor = 1.0 - talents.get_wander_loss_percent() / 100.0
+		factor *= 1.0 + jump_growth_percent / 100.0
 	if talents != null:
 		factor *= 1.0 - talents.jump_loss_percent / 100.0
 	return factor
