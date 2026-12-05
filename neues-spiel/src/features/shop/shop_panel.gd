@@ -84,7 +84,7 @@ static func get_group(offer: ShopOfferDef, game_content: GameContent) -> Group:
 	var item := game_content.get_item(offer.item_id)
 	if item is BagItemDef:
 		return Group.BAGS
-	if item is RuneItemDef:
+	if item is RuneItemDef or item is TriggerRuneItemDef:
 		return Group.SKILLS
 	return Group.FORGE
 

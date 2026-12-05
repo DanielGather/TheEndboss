@@ -122,6 +122,8 @@ var beam_shape: BeamShape = BeamShape.new()
 var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Fallen-Runen an der Runenmine ändern (Kettenzündung).
 var trap_shape: TrapShape = TrapShape.new()
+## Was die auslösenden Unterstützungs-Runen ändern (Widerhall, Todesfunke, Überladung).
+var support_triggers: SupportTriggerShape = SupportTriggerShape.new()
 ## Was die Geschoss-Runen an der Bahn der Geschosse ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (Verweilen, Strudel).
@@ -355,6 +357,31 @@ func set_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float)
 func set_chain_fuse(radius_px: float, bonus_percent: float) -> void:
 	trap_shape.chain_radius_px = maxf(trap_shape.chain_radius_px, radius_px)
 	trap_shape.chain_bonus_percent = maxf(trap_shape.chain_bonus_percent, bonus_percent)
+
+
+## Widerhall: Es gelten der größte Anteil und die größte Obergrenze (zwei zählen nicht doppelt).
+func set_reverb(damage_percent: float, max_per_second: int) -> void:
+	support_triggers.reverb_percent = maxf(support_triggers.reverb_percent, damage_percent)
+	support_triggers.reverb_per_second = maxi(support_triggers.reverb_per_second, max_per_second)
+
+
+## Todesfunke: Es gelten die stärksten Werte (zwei zählen nicht doppelt).
+func set_death_spark(damage_percent: float, radius_px: float, max_per_second: int) -> void:
+	var shape := support_triggers
+	shape.spark_percent = maxf(shape.spark_percent, damage_percent)
+	shape.spark_radius_px = maxf(shape.spark_radius_px, radius_px)
+	shape.spark_per_second = maxi(shape.spark_per_second, max_per_second)
+
+
+## Überladung: Es gelten der kürzeste Abstand und die stärksten Werte (zwei zählen nicht doppelt).
+func set_overcharge(every_nth_cast: int, damage_percent: float, size_factor: float) -> void:
+	var shape := support_triggers
+	var is_first := not shape.has_overcharge()
+	shape.overcharge_every = (
+		every_nth_cast if is_first else mini(shape.overcharge_every, every_nth_cast)
+	)
+	shape.overcharge_damage_percent = maxf(shape.overcharge_damage_percent, damage_percent)
+	shape.overcharge_size_factor = maxf(shape.overcharge_size_factor, size_factor)
 
 
 ## Abpraller: Die Abpraller addieren sich, der Abzug je Abprall kommt vom ersten.

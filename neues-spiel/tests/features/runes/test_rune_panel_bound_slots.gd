@@ -129,6 +129,23 @@ func test_the_picker_of_the_trigger_slot_lists_only_trigger_runes() -> void:
 	assert_eq(panel.get_trigger_slot().get_rune_item_id(), "rune_trigger_kill_1")
 
 
+# Etappe 11 (PRD 5.3): Drei gleiche Auslöser-Runen verschmelzen in ihrer Zeile wie
+# Unterstützungs-Runen.
+func test_three_equal_trigger_runes_can_be_merged_in_the_picker() -> void:
+	start_game_with(_character("warlock_staff", {"rune_trigger_kill_1": 3, "ingot_copper": 1}))
+	var panel := _build_panel()
+	panel.get_trigger_slot().pressed.emit()
+	var picker := panel.get_picker()
+
+	var button := picker.get_merge_button("rune_trigger_kill_1")
+	assert_not_null(button)
+	assert_false(button.disabled)
+
+	button.pressed.emit()
+
+	assert_string_starts_with(picker.get_list_texts()[0], "Todes-Auslöser (Stufe 2) ×1")
+
+
 func test_an_empty_trigger_list_says_where_trigger_runes_are_missing() -> void:
 	start_game_with(_character("warlock_staff", {}))
 	var panel := _build_panel()

@@ -38,6 +38,13 @@ func with_area_scale(factor: float) -> SpellCombatStats:
 	return adapted
 
 
+## Dieselben Werte mit `factor` mal dem Schaden (Überladung). Das Original bleibt unverändert.
+func with_damage_factor(factor: float) -> SpellCombatStats:
+	var adapted := create(damage * factor, crit_chance, crit_damage, cooldown_reduction)
+	adapted.area_scale = area_scale
+	return adapted
+
+
 ## Die Werte des Zaubers aus den Endwerten des Charakters (jeweils der begrenzte `total`).
 static func from_final_stats(final_stats: FinalStats) -> SpellCombatStats:
 	return create(

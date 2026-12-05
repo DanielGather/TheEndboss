@@ -62,6 +62,8 @@ var _held_aim: Vector2 = Vector2.ZERO
 var _is_fire_held: bool = false
 ## Der gebundene Zauber eines Boss-Stabs (PRD Zauber, Auslöser, Runenwörter 5.2); `null` = keiner.
 var _bound: ArenaBoundCaster = null
+## Was etwas auslöst: Auslöser-Rune, Widerhall, Todesfunke, Überladung (PRD 5.3, 5.4).
+var _triggers: ArenaTriggers = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -110,9 +112,11 @@ static func create(
 	weapon.fireball_missed.connect(caster.missed.emit)
 	caster.hit_registered.connect(caster._on_own_hit)
 	caster.missed.connect(caster._on_own_miss)
-	caster._bound = ArenaBoundCaster.create_for(GameState.get_bound_spell(), weapon, player, caster)
+	var bound_spell := GameState.get_bound_spell()
+	caster._bound = ArenaBoundCaster.create_for(bound_spell, weapon, player, caster)
 	if caster._bound != null:
 		caster.add_child(caster._bound)
+	caster._triggers = ArenaTriggers.create(caster, caster._bound, bound_spell)
 	return caster
 
 
@@ -235,6 +239,7 @@ func launch_at(aim_point: Vector2) -> void:
 		return
 	_launch_copies(aim_point, copies, shape)
 	_casting.count_cast()
+	_triggers.on_cast(_player.position)
 	var echo := _rules.get_spell_echo()
 	if echo != null:
 		_echoes.add(echo.echo_delay_ms, func() -> void: _launch_copies(aim_point, copies, shape))
@@ -273,6 +278,7 @@ func advance(
 ) -> Array[BossConditions.BurnTick]:
 	_is_standing = _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
+	_triggers.advance(delta_ms, targets, _player.position, _vitals)
 	_weapon.advance_in(delta_ms, play_rect, targets)
 	_spell.advance(delta_ms)
 	_channel_beam(delta_ms, targets)
@@ -292,9 +298,10 @@ func advance(
 
 
 ## Die Figur ist geblinkt (Blinkfeuer: die nächsten Würfe sind kritisch; Meisterschaft „Leichter
-## Fuß“: kurz schneller).
+## Fuß“: kurz schneller; der Blink-Auslöser wirkt am Startpunkt).
 func on_blink() -> void:
 	_spell.on_blink()
+	_triggers.on_blink(_player.position)
 	_player.boost_speed_after_blink(_rules)
 
 
@@ -395,7 +402,9 @@ func _adapt_stats() -> SpellCombatStats:
 	var area_rule := _rules.get_standstill_area()
 	if area_rule != null:
 		stats = stats.with_area_scale(area_rule.get_area_factor(_is_standing))
-	return _casting.adapt_combat_stats(stats, get_boost().trade_shape.allows_crit())
+	return _triggers.adapt_stats(
+		_casting.adapt_combat_stats(stats, get_boost().trade_shape.allows_crit())
+	)
 
 
 ## Ein Frame des Glutstrahls (PRD Zauber, Auslöser, Runenwörter 4.2): Wurde `fire` seit dem letzten
@@ -423,6 +432,7 @@ func _channel_beam(delta_ms: float, targets: Array[CombatTarget]) -> void:
 				impacts.clear()
 				break
 			_casting.count_cast()
+			_triggers.on_cast(_player.position)
 		for impact in impacts:
 			var target_id := targets[impact.target_index].target_id
 			if impact.is_repeat:
@@ -452,6 +462,7 @@ func _lead_spirits(delta_ms: float, targets: Array[CombatTarget]) -> void:
 			impacts.clear()
 			break
 		_casting.count_cast()
+		_triggers.on_cast(_player.position)
 	for impact in impacts:
 		var target_id := targets[impact.target_index].target_id
 		if impact.is_repeat:

@@ -60,6 +60,10 @@ var _full_cooldown_ms: float = 0.0
 var _last_level: int = 0
 ## Der gebundene Zauber eines Boss-Stabs (PRD Zauber, Auslöser, Runenwörter 5.2); `null` = keiner.
 var _bound: DungeonBoundCaster = null
+## Was etwas auslöst: Auslöser-Rune, Widerhall, Todesfunke, Überladung (PRD 5.3, 5.4).
+var _triggers: DungeonTriggers = DungeonTriggers.new()
+## Die Werte des letzten Wurfs vor der Überladung (Nova des Todesfunkens); `null` vor dem ersten.
+var _last_stats: EffectiveAbilityStats = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -88,9 +92,10 @@ static func create(
 	caster._effects_for = effects_for
 	caster._rng = rng
 	caster._use_start_spell(GameState.get_start_ability_id())
-	caster._bound = DungeonBoundCaster.create_for(
-		GameState.get_bound_spell(), view, player, content, rng
-	)
+	var bound_spell := GameState.get_bound_spell()
+	caster._bound = DungeonBoundCaster.create_for(bound_spell, view, player, content, rng)
+	caster._triggers = DungeonTriggers.create(caster._bound, bound_spell)
+	behaviors.enemies_died.connect(caster._on_enemies_died)
 	return caster
 
 
@@ -188,6 +193,7 @@ func cast(
 		_specialization = vitals.get_rules().get_specialization()
 		_casting = SpecializationCasting.create(_specialization.casting)
 		_give_specialization()
+	_triggers.advance(delta_ms, vitals)
 	if _bound != null:
 		_bound.cast(delta_ms, targets, character_stats)
 	_echoes.advance(delta_ms)
@@ -207,6 +213,8 @@ func cast(
 	stats = _casting.adapt_ability_stats(
 		_apply_keystones(stats, vitals.get_rules(), is_standing, beam == null and spirits == null)
 	)
+	_last_stats = stats
+	stats = _triggers.adapt_stats(stats)
 	_full_cooldown_ms = stats.cooldown_ms
 	if beam != null:
 		_channel_beam(beam, delta_ms, targets, stats)
@@ -220,6 +228,7 @@ func cast(
 	if target == null:
 		return
 	_casting.count_cast()
+	_triggers.on_cast()
 	var body_center := _player.position
 	_player.play_cast(
 		target.position.x - body_center.x, func() -> void: _release(stats, body_center, target)
@@ -254,6 +263,8 @@ func advance(
 	hits.append_array(_own_hits)
 	_own_hits = []
 	_note_specialization(hits)
+	if _last_stats != null:
+		hits.append_array(_triggers.on_main_hits(hits, targets, _last_stats))
 	if with_lifesteal:
 		var lifesteal := spell.get_ability_def(_content.abilities).traits.lifesteal_coefficient
 		hits = AbilityHit.scale_lifesteal_all(hits, lifesteal)
@@ -298,6 +309,19 @@ func _note_specialization(hits: Array[AbilityHit]) -> void:
 		_casting.note_hit(has_crit)
 	for miss in _view.get_shots().take_miss_count():
 		spell.get_cooldown().shorten(_casting.take_miss_refund_ms(_full_cooldown_ms))
+
+
+## Die Figur ist geblinkt (Blinkfeuer des Start-Zaubers; der Blink-Auslöser wirkt dort, wo sie vor
+## dem Blink stand).
+func on_blink() -> void:
+	spell.on_blink()
+	var start := _last_player_position
+	_triggers.on_blink(_player.position if start == Vector2.INF else start)
+
+
+## Die Toten eines Bildes: Kills des Start-Zaubers zünden den Todes-Auslöser und den Todesfunken.
+func _on_enemies_died(deaths: Array[EnemyDeath]) -> void:
+	_triggers.on_deaths(deaths, spell.get_source_id(), _last_stats)
 
 
 ## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): ein Zauber ohne Flug
@@ -393,6 +417,7 @@ func _channel_beam(
 			hits.clear()
 			break
 		_casting.count_cast()
+		_triggers.on_cast()
 	_own_hits.append_array(hits)
 	_player.channel_speed_factor = beam.get_move_speed_factor()
 	_beam_view.show_beam(
@@ -420,6 +445,7 @@ func _lead_spirits(
 			hits.clear()
 			break
 		_casting.count_cast()
+		_triggers.on_cast()
 	_own_hits.append_array(hits)
 	_spirits_view.show_spirits(
 		delta_ms,

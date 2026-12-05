@@ -58,9 +58,10 @@ func _keystone_effects(display_name: String) -> Array[AbilityUpgradeEffect]:
 
 
 # Glutstrahl und Glutgeister: die acht Runen für jede Fertigkeit plus Bündelung/Streulicht bzw.
-# Rudel/Opferglut; die Frostlanze nimmt wie der Feuerball alle Projektil-Runen.
+# Rudel/Opferglut; die Frostlanze nimmt wie der Feuerball alle Projektil-Runen. Seit Etappe 11
+# passen Widerhall, Todesfunke und Überladung zu jedem Zauber (+3).
 func test_every_spell_has_its_section_with_at_least_eight_fitting_runes() -> void:
-	var expected := {"Frostlanze": 17, "Glutstrahl": 10, "Glutgeister": 10, "Runenmine": 15}
+	var expected := {"Frostlanze": 20, "Glutstrahl": 13, "Glutgeister": 13, "Runenmine": 18}
 	for skill_rune in _content.runes.skill_runes:
 		var section := _find(skill_rune.display_name)
 		assert_not_null(section, skill_rune.display_name)

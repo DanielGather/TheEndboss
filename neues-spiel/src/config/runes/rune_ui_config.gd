@@ -256,7 +256,8 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 ## Titel desselben Fensters für den Auslöser-Platz.
 @export var picker_trigger_title: String = "Auslöser-Rune wählen"
 ## Liste ohne Auslöser-Rune.
-@export var empty_trigger_list_text: String = "Du hast keine Auslöser-Rune im Lager."
+@export
+var empty_trigger_list_text: String = "Keine Auslöser-Rune im Lager. Es gibt sie beim Händler."
 ## Erste Zeile im Infokasten einer Auslöser-Rune.
 @export
 var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Platz eines Boss-Stabs"

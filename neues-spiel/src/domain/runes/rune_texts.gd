@@ -124,6 +124,22 @@ static func build_item_lines(
 	return lines
 
 
+## Die Zeilen im Infokasten einer Auslöser-Rune im Lager (PRD Zauber, Auslöser, Runenwörter 5.3):
+## ihre Art, ihre Beschreibung, jede Stufe (die eigene markiert) und der Hinweis zum Verschmelzen.
+static func build_trigger_item_lines(
+	item: TriggerRuneItemDef, game_content: GameContent, ui: RuneUiConfig
+) -> Array[String]:
+	var lines: Array[String] = [ui.trigger_kind_text, item.trigger_rune.description]
+	var config := game_content.runes.config
+	for level in range(1, item.trigger_rune.lockout_ms_by_level.size() + 1):
+		var line := ui.level_line_format.format(
+			{"level": str(level), "text": item.trigger_rune.describe_level(level)}
+		)
+		lines.append(ui.own_level_mark + line if level == item.level else line)
+	lines.append(ui.item_hint_format.format({"count": str(config.runes_per_merge)}))
+	return lines
+
+
 ## Die Zeilen im Infokasten einer verderbten Rune (PRD Barriere/Schwarzglut/Verderben 6.6): wozu sie
 ## passt und ihre Wirkung auf ihrer Stufe (ein Einzelstück verschmilzt nicht, deshalb nur diese).
 static func build_corrupted_item_lines(
@@ -360,10 +376,9 @@ static func describe_merge_cost(game_content: GameContent, ui: RuneUiConfig) -> 
 	)
 
 
-## Der Tooltip des Knopfs „Verschmelzen“ an dieser Rune.
-static func describe_merge(
-	item: RuneItemDef, game_content: GameContent, ui: RuneUiConfig
-) -> String:
+## Der Tooltip des Knopfs „Verschmelzen“ an einer Rune der Stufe `level` (Unterstützungs- oder
+## Auslöser-Rune).
+static func describe_merge(level: int, game_content: GameContent, ui: RuneUiConfig) -> String:
 	var config := game_content.runes.config
 	return (
 		ui
@@ -371,7 +386,7 @@ static func describe_merge(
 		. format(
 			{
 				"count": str(config.runes_per_merge),
-				"level": str(item.level + 1),
+				"level": str(level + 1),
 				"cost": describe_merge_cost(game_content, ui),
 				"xp": str(config.merge_xp_reward),
 			}

@@ -47,6 +47,8 @@ var beam_shape: BeamShape = BeamShape.new()
 var companion_shape: CompanionShape = CompanionShape.new()
 ## Was die Fallen-Runen an der Runenmine ändern; ohne Rune nichts.
 var trap_shape: TrapShape = TrapShape.new()
+## Was die auslösenden Unterstützungs-Runen ändern (Widerhall, Todesfunke, Überladung).
+var support_triggers: SupportTriggerShape = SupportTriggerShape.new()
 ## Was die Geschoss-Runen an der Bahn der Feuerbälle ändern (Abpraller, Zielsuche).
 var projectile_course: ProjectileCourse = ProjectileCourse.new()
 ## Was die Flächen-Runen am Pulsschlag ändern (liegender Boden, Zug zur Mitte); ohne Rune nichts.
@@ -100,6 +102,7 @@ static func from_effects(
 	boost.beam_shape = tally.beam_shape
 	boost.companion_shape = tally.companion_shape
 	boost.trap_shape = tally.trap_shape
+	boost.support_triggers = tally.support_triggers
 	boost.projectile_course = tally.projectile_course
 	boost.area_shape = tally.area_shape
 	boost.trade_shape = tally.trade_shape

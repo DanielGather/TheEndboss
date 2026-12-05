@@ -18,6 +18,11 @@ extends Resource
 ## weiterer Auslöser den Geist, der als Nächstes erlöschen würde.
 @export var max_extra_spirits: int = 2
 
+@export_group("Auslöser")
+## Abstand der Würfe des Blink-Auslösers, der nach einem Blink mehrmals hintereinander zündet, in
+## Millisekunden (0 = alle zugleich).
+@export var blink_repeat_interval_ms: float = 150.0
+
 
 ## Faktor auf den Schaden eines ausgelösten Zaubers (0,6 bei 60 %).
 func get_damage_factor() -> float:
@@ -33,6 +38,8 @@ func validate() -> Array[String]:
 		problems.append("beam_duration_ms muss größer als 0 sein.")
 	if spirit_lifetime_ms <= 0.0:
 		problems.append("spirit_lifetime_ms muss größer als 0 sein.")
+	if blink_repeat_interval_ms < 0.0:
+		problems.append("blink_repeat_interval_ms darf nicht negativ sein.")
 	if max_extra_spirits < 1:
 		problems.append("max_extra_spirits muss mindestens 1 sein.")
 	return problems

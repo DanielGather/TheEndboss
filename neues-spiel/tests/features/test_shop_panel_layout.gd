@@ -45,8 +45,8 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 		sizes.append(panel.get_group_cards(group_index).size())
 	# Fähigkeiten: seit PRD Zauber, Auslöser, Runenwörter 4.1 mit der Fertigkeits-Rune Frostlanze.
 	# Seit Etappe 2 mit dem Glutstrahl, seit Etappe 3 mit den Glutgeistern, Rudel und Opferglut, seit
-	# Etappe 4 mit Runenmine und Kettenzündung.
-	assert_eq(sizes, [3, 3, 1, 17] as Array[int])
+	# Etappe 4 mit Runenmine und Kettenzündung, seit Etappe 11 mit den fünf Auslöser-Runen.
+	assert_eq(sizes, [3, 3, 1, 22] as Array[int])
 
 
 func test_no_group_is_wider_than_three_cards() -> void:
@@ -69,6 +69,9 @@ func test_a_rune_has_a_one_line_name_and_a_level_badge() -> void:
 	assert_true((rune_card.get_node("%LevelBadge") as Control).visible)
 	assert_eq(_text(rune_card, "LevelBadge"), "Stufe 1")
 	assert_false((cards[0].get_node("%LevelBadge") as Control).visible, "eine Tasche hat keine")
+	# Seit Etappe 11 die Auslöser-Runen hinter der Kettenzündung, ebenso mit Plakette.
+	assert_eq(_text(cards[18], "NameLabel"), "Krit-Auslöser")
+	assert_eq(_text(cards[18], "LevelBadge"), "Stufe 1")
 
 
 func test_the_missing_gold_is_formatted_like_a_price() -> void:

@@ -428,6 +428,10 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 		view.value_text = relic.get_badge_text(rolls_t)
 	elif item is CorruptedRuneItemDef:
 		_set_corrupted_rune(view, grid_entry, item as CorruptedRuneItemDef)
+	elif item is TriggerRuneItemDef:
+		view.extra_tooltip_lines = RuneTexts.build_trigger_item_lines(
+			item as TriggerRuneItemDef, GameState.game_content, GameState.game_content.runes.ui
+		)
 	elif item is RuneItemDef:
 		var loadout := GameState.get_staff_loadout() as StaffLoadout
 		view.extra_tooltip_lines = RuneTexts.build_item_lines(

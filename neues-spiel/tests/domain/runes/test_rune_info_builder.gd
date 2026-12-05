@@ -160,7 +160,8 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 	# Glutgeister (aus dem Friedhof) und die Begleiter-Runen Rudel und Opferglut.
 	# Seit Etappe 4 Kettenzündung, Sog und Zeitzünder (die Runenmine hat keine Quelle, sie liegt beim
 	# Händler offen).
-	assert_eq(hidden.size(), 36)
+	# Seit Etappe 11 Widerhall, Todesfunke, Überladung und die fünf Auslöser-Runen.
+	assert_eq(hidden.size(), 44)
 	assert_true(hidden.has("Glutgeister"))
 	assert_true(hidden.has("Kettenblitz"))
 	assert_true(hidden.has("Frostlanze"))
@@ -191,7 +192,7 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 34)
+	assert_eq(hidden.size(), 42)
 
 
 # PRD Kettenblitz/Pulsschlag 8, Etappe 10: Eine Fertigkeits-Rune zählt als gefunden, sobald sie
@@ -224,8 +225,8 @@ func test_every_skill_rune_has_its_own_section_with_numbers_from_the_configs() -
 	var sections := RuneInfoBuilder.build(_content)
 
 	# Seit Etappe 4 passen Sog und Zeitzünder zum Feuerball; die Runenmine nimmt die Flächen-Runen,
-	# Kettenzündung und die Runen für alle.
-	var expected_fitting := {"Feuerball": 17, "Kettenblitz": 11, "Pulsschlag": 14, "Runenmine": 15}
+	# Kettenzündung und die Runen für alle; seit Etappe 11 Widerhall, Todesfunke und Überladung.
+	var expected_fitting := {"Feuerball": 20, "Kettenblitz": 14, "Pulsschlag": 17, "Runenmine": 18}
 	for skill_name: String in expected_fitting:
 		var section := _find(sections, skill_name)
 		assert_not_null(section, skill_name)

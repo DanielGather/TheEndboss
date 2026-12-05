@@ -64,6 +64,9 @@ var debuffs: PlayerDebuffs = PlayerDebuffs.new()
 ## Faktor auf jeden Schaden an der Figur (`take_damage`; Zusatzbonus Glaskern einer verderbten
 ## Rune, gesetzt vom Zaubernden). 1 = unverändert; tödliche Treffer betrifft er nicht.
 var damage_taken_factor: float = 1.0
+## Wie oft die Figur Schaden genommen hat (jeder Treffer, auch einer, den die Barriere schluckt):
+## Der Schmerz-Auslöser zählt daran mit (PRD Zauber, Auslöser, Runenwörter 5.3).
+var damage_taken_count: int = 0
 
 var _invulnerability_remaining_ms: float = 0.0
 ## Wie sich die Barriere auflädt; `null` = gar nicht.
@@ -124,6 +127,7 @@ func is_life_full() -> bool:
 func take_damage(amount: float) -> void:
 	if amount <= 0.0:
 		return
+	damage_taken_count += 1
 	_barrier_delay_remaining_ms = (
 		_barrier_config.recharge_delay_ms if _barrier_config != null else 0.0
 	)

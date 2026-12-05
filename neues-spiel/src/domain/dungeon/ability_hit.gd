@@ -19,6 +19,11 @@ const SOURCE_EMBER_BEAM: StringName = &"ember_beam"
 const SOURCE_EMBER_SPIRITS: StringName = &"ember_spirits"
 ## Die Quelle der Treffer der Runenmine (PRD Zauber, Auslöser, Runenwörter 4.4).
 const SOURCE_RUNE_MINE: StringName = &"rune_mine"
+## Die Quelle eines Widerhalls (Rune Widerhall, PRD Zauber, Auslöser, Runenwörter 5.4): Er gehört
+## keinem Zauber, damit er nichts auslöst (keinen Widerhall, keinen Todesfunken, keinen Auslöser).
+const SOURCE_REVERB: StringName = &"reverb"
+## Die Quelle einer Nova der Rune Todesfunke; sie löst ebenso nichts aus.
+const SOURCE_DEATH_SPARK: StringName = &"death_spark"
 
 var target_id: String
 var amount: float

@@ -81,8 +81,9 @@ func test_every_rune_has_a_picture_of_one_cell() -> void:
 	# Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit PRD Kettenblitz/Pulsschlag 6 mit den
 	# 15 Runen für Kette, Geschosse, Flächen und Tausch) in je 3 Stufen.
 	# Seit Etappe 2 der Glutstrahl und die zwei Kanal-Runen, seit Etappe 3 die Glutgeister und die zwei
-	# Begleiter-Runen, seit Etappe 4 die Runenmine, Kettenzündung, Sog und Zeitzünder.
-	assert_eq(rune_ids.size(), 7 + 31 * 3)
+	# Begleiter-Runen, seit Etappe 4 die Runenmine, Kettenzündung, Sog und Zeitzünder, seit Etappe 11
+	# Widerhall, Todesfunke und Überladung.
+	assert_eq(rune_ids.size(), 7 + 34 * 3)
 	for rune_item_id in rune_ids:
 		var icon_def := _icons.get_icon(_content.runes.get_item(rune_item_id).icon_ref)
 		assert_not_null(icon_def, rune_item_id)

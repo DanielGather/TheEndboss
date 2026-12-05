@@ -165,14 +165,17 @@ func _show_list(ui: RuneUiConfig, is_skill_slot: bool) -> void:
 		)
 		row.tooltip_text = "\n".join(RuneTexts.build_item_lines(item, game_content, ui, skill))
 		row.pressed.connect(_on_row_pressed.bind(rune_item_id))
-		_add_merge_button(row.get_parent() as HBoxContainer, item, count, ui)
+		if not item.is_skill_rune():
+			_add_merge_button(
+				row.get_parent() as HBoxContainer, rune_item_id, item.level, count, ui
+			)
 	if not is_skill_slot:
 		_show_pieces(skill, ui)
 	_empty_list_label.visible = _rows.is_empty()
 
 
 ## Je Auslöser-Rune im Besitz eine Zeile (PRD Zauber, Auslöser, Runenwörter 5.3): Name, Anzahl und
-## Wirkung ihrer Stufe. Verschmelzen kommt mit Etappe 11.
+## Wirkung ihrer Stufe, dahinter der Knopf zum Verschmelzen.
 func _show_trigger_list(quantities: Dictionary[String, int], ui: RuneUiConfig) -> void:
 	var runes := GameState.game_content.runes
 	for trigger_item_id in runes.get_trigger_item_ids():
@@ -190,15 +193,10 @@ func _show_trigger_list(quantities: Dictionary[String, int], ui: RuneUiConfig) -
 			ui
 		)
 		row.tooltip_text = "\n".join(
-			PackedStringArray(
-				[
-					ui.trigger_kind_text,
-					item.description,
-					item.trigger_rune.describe_level(item.level)
-				]
-			)
+			RuneTexts.build_trigger_item_lines(item, GameState.game_content, ui)
 		)
 		row.pressed.connect(_on_row_pressed.bind(trigger_item_id))
+		_add_merge_button(row.get_parent() as HBoxContainer, trigger_item_id, item.level, count, ui)
 
 
 ## Je verderbte Rune im Besitz eine Zeile (Einzelstück, PRD Barriere/Schwarzglut/Verderben 6.6);
@@ -267,26 +265,28 @@ func _describe(item: RuneItemDef, ui: RuneUiConfig) -> String:
 	return RuneTexts.describe_level(item.support_rune, item.level, ui)
 
 
-## Hinter einer Unterstützungs-Rune, von der genug zum Verschmelzen da sind, steht der Knopf dazu
-## (gesperrt mit Grund, solange etwas fehlt).
+## Hinter einer Unterstützungs- oder Auslöser-Rune (Item-ID, Stufe), von der genug zum Verschmelzen
+## da sind, steht der Knopf dazu (gesperrt mit Grund, solange etwas fehlt).
 func _add_merge_button(
-	line: HBoxContainer, item: RuneItemDef, count: int, ui: RuneUiConfig
+	line: HBoxContainer, rune_item_id: String, level: int, count: int, ui: RuneUiConfig
 ) -> void:
 	var config := GameState.game_content.runes.config
-	if item.is_skill_rune() or item.level >= config.max_level or count < config.runes_per_merge:
+	if level >= config.max_level or count < config.runes_per_merge:
 		return
 	var button := Button.new()
 	button.text = ui.merge_button_text
 	button.theme_type_variation = &"SecondaryButton"
 	button.custom_minimum_size.y = ui.list_row_height_px
-	var check := GameState.check_rune_merge(item.id)
+	var check := GameState.check_rune_merge(rune_item_id)
 	button.disabled = not check.is_ok
 	button.tooltip_text = (
-		RuneTexts.describe_merge(item, GameState.game_content, ui) if check.is_ok else check.message
+		RuneTexts.describe_merge(level, GameState.game_content, ui)
+		if check.is_ok
+		else check.message
 	)
-	button.pressed.connect(_on_merge_pressed.bind(item.id))
+	button.pressed.connect(_on_merge_pressed.bind(rune_item_id))
 	line.add_child(button)
-	_merge_buttons[item.id] = button
+	_merge_buttons[rune_item_id] = button
 
 
 ## Die Rune im Platz (ein Stapel oder eine verderbte Rune); `null`, wenn er frei ist.

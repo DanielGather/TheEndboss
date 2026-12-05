@@ -2,7 +2,7 @@ class_name TriggerRuneDef
 extends Resource
 ## Eine Auslöser-Rune (PRD Zauber, Auslöser, Runenwörter 5.3): Sie steckt im Auslöser-Platz eines
 ## Boss-Stabs und bestimmt, wann der gebundene Zauber wirkt. Drei Stufen, verschmelzbar, nie
-## verderbt (Annahme A5). Was sie auslöst, setzt Etappe 11 um; hier stehen Anzeige und Werte.
+## verderbt (Annahme A5). Was sie auslöst, führt `TriggerRuneState` (Sperrzeit, Takt, Blink).
 
 ## Wann die Rune auslöst.
 enum Kind {
@@ -40,6 +40,16 @@ enum Kind {
 ## Wirkung einer Stufe im Infokasten und im Fenster „Rune wählen“. Platzhalter: {lockout} =
 ## Sperrzeit in Sekunden, {count} = Zahl der Stufe.
 @export var level_format: String = "Sperrzeit {lockout} s"
+
+
+## Die Sperrzeit dieser Stufe in Millisekunden (Stufe außerhalb 1 bis 3: die nächste vorhandene).
+func get_lockout_ms(level: int) -> int:
+	return lockout_ms_by_level[clampi(level, 1, lockout_ms_by_level.size()) - 1]
+
+
+## Die Zahl dieser Stufe (Takt: jeder wievielte Wurf; Blink: wie oft hintereinander; sonst 0).
+func get_count(level: int) -> int:
+	return count_by_level[clampi(level, 1, count_by_level.size()) - 1]
 
 
 ## Die Wirkung dieser Stufe als Text (Stufe außerhalb 1 bis 3: die nächste vorhandene).

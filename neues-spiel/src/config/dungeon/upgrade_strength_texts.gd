@@ -150,6 +150,20 @@ var split_beam_format: String = "Spaltet sich auf {count} weitere Ziele mit {per
 ## Kettenzündung; Platzhalter `{radius}` (Umkreis) und `{percent}` (Zuschlag der so gezündeten).
 @export
 var chain_fuse_format: String = "Zündet Minen im Umkreis {radius}, diese +{percent} % Schaden"
+## Widerhall; Platzhalter `{percent}` (Anteil des Krit-Treffers) und `{count}` (je Sekunde).
+@export var reverb_format: String = (
+	"Krits treffen dasselbe Ziel noch einmal mit {percent} % " + "(höchstens {count}× je Sekunde)"
+)
+## Todesfunke; Platzhalter `{percent}` (Anteil eines Treffers), `{radius}` und `{count}`.
+@export var death_spark_format: String = (
+	"Kills lösen eine Nova aus: {percent} % eines Treffers im Umkreis {radius} "
+	+ "(höchstens {count}× je Sekunde)"
+)
+## Überladung; Platzhalter `{count}` (jeder wievielte Wurf), `{percent}` (Schaden) und `{size}`
+## (Faktor auf die Flächen).
+@export var overcharge_format: String = (
+	"Jeder {count}. Wurf macht {percent} % Schaden " + "und ist {size}-mal so groß"
+)
 ## Sog; Platzhalter `{radius}` (Umkreis) und `{percent}` (weniger Tempo).
 @export
 var projectile_pull_format: String = "Zieht Gegner im Umkreis {radius} heran, −{percent} % Tempo"
@@ -701,6 +715,38 @@ func describe_chain_fuse(radius_px: float, bonus_percent: float) -> String:
 	)
 
 
+func describe_reverb(damage_percent: float, max_per_second: int) -> String:
+	return reverb_format.format(
+		{"percent": format_number(damage_percent), "count": str(max_per_second)}
+	)
+
+
+func describe_death_spark(damage_percent: float, radius_px: float, max_per_second: int) -> String:
+	return (
+		death_spark_format
+		. format(
+			{
+				"percent": format_number(damage_percent),
+				"radius": format_number(radius_px),
+				"count": str(max_per_second),
+			}
+		)
+	)
+
+
+func describe_overcharge(every_nth_cast: int, damage_percent: float, size_factor: float) -> String:
+	return (
+		overcharge_format
+		. format(
+			{
+				"count": str(every_nth_cast),
+				"percent": format_number(damage_percent),
+				"size": format_number(size_factor),
+			}
+		)
+	)
+
+
 func describe_projectile_pull(radius_px: float, speed_price_percent: float) -> String:
 	return projectile_pull_format.format(
 		{"radius": format_number(radius_px), "percent": format_number(speed_price_percent)}
@@ -878,6 +924,9 @@ func validate() -> Array[String]:
 		"companion_boost_format": PackedStringArray(["speed", "range", "seconds"]),
 		"companion_return_format": PackedStringArray(["percent", "radius"]),
 		"chain_fuse_format": PackedStringArray(["radius", "percent"]),
+		"reverb_format": PackedStringArray(["percent", "count"]),
+		"death_spark_format": PackedStringArray(["percent", "radius", "count"]),
+		"overcharge_format": PackedStringArray(["count", "percent", "size"]),
 		"projectile_pull_format": PackedStringArray(["radius", "percent"]),
 		"delayed_blast_format": PackedStringArray(["seconds", "percent", "radius"]),
 		"burnout_format": PackedStringArray(["seconds", "percent", "radius"]),

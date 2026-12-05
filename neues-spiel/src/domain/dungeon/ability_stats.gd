@@ -130,6 +130,7 @@ static func compute(
 	effective.beam_shape = tally.beam_shape
 	effective.companion_shape = tally.companion_shape
 	effective.trap_shape = tally.trap_shape
+	effective.support_triggers = tally.support_triggers
 	effective.projectile_course = tally.projectile_course
 	effective.area_shape = tally.area_shape
 	effective.trade_shape = trade

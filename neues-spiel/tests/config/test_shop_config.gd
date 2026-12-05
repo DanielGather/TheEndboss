@@ -53,6 +53,12 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		# Neu (Etappe 4): die Fallen-Rune, die nicht aus Truhen fällt, und die Runenmine (PRD 4.7:
 		# Händler, 600 Gold).
 		["rune_chain_fuse_1", 1, 120, 0],
+		# Neu (PRD Zauber, Auslöser, Runenwörter 5.3, Etappe 11): die fünf Auslöser-Runen, nur hier.
+		["rune_trigger_crit_1", 1, 250, 0],
+		["rune_trigger_kill_1", 1, 250, 0],
+		["rune_trigger_blink_1", 1, 250, 0],
+		["rune_trigger_cadence_1", 1, 250, 0],
+		["rune_trigger_pain_1", 1, 250, 0],
 		["skill_rune_chain_lightning", 1, 300, 1],
 		["skill_rune_pulse", 1, 300, 1],
 		["skill_rune_frost_lance", 1, 300, 1],

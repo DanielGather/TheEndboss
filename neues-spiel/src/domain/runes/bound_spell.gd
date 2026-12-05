@@ -9,7 +9,8 @@ extends RefCounted
 
 ## Der gebundene Zauber (nie der Hauptzauber).
 var ability_id: DungeonAbility.Id
-## Die Auslöser-Rune und ihre Stufe (was sie auslöst, setzt Etappe 11 um).
+## Die Auslöser-Rune und ihre Stufe (was sie auslöst: `TriggerRuneState`, `DungeonTriggers`,
+## `ArenaTriggers`).
 var trigger: TriggerRuneDef
 var trigger_level: int
 ## Schlüsselknoten und Knoten der Berufung, die zu seinen Tags passen.

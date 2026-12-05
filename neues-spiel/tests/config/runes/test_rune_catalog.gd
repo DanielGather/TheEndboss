@@ -39,6 +39,10 @@ const SUPPORT_IDS: Array[StringName] = [
 	&"chain_fuse",
 	&"pull",
 	&"delayed_blast",
+	# Etappe 11: die auslösenden Runen für jeden Zauber.
+	&"reverb",
+	&"death_spark",
+	&"overcharge",
 ]
 ## Die Runen für Kette und Geschosse (PRD Kettenblitz/Pulsschlag 6, Etappe 7), für Flächen und
 ## Auren (Etappe 8) und die Tausch-Runen (Etappe 9): Sie zählen vorerst nicht zur Spielerstärke und
@@ -62,6 +66,10 @@ const SPELL_RUNE_IDS: Array[StringName] = [
 	# PRD Zauber, Auslöser, Runenwörter 4.6 (Etappe 4): Sog und Zeitzünder.
 	&"pull",
 	&"delayed_blast",
+	# Etappe 11 (PRD 5.4): Widerhall, Todesfunke und Überladung.
+	&"reverb",
+	&"death_spark",
+	&"overcharge",
 ]
 ## Die Kanal-Runen (PRD Zauber, Auslöser, Runenwörter 4.6, Etappe 2): Sie zählen nicht zur
 ## Spielerstärke und fallen halb so oft wie die übrigen Runen der Zauber (Gewicht 0,3), damit ein

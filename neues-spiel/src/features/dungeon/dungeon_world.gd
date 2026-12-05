@@ -436,7 +436,7 @@ func get_fireball() -> DungeonFireball:
 func _try_blink() -> void:
 	if _is_playing():
 		if _blink.try_blink(_read_movement_input(), _ability_character_stats.cooldown_reduction):
-			_caster.spell.on_blink()
+			_caster.on_blink()
 
 
 ## Ist diese Fähigkeit in diesem Lauf freigeschaltet? Der Feuerball ist es immer.
