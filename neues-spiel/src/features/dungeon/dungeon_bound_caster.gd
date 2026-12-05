@@ -112,9 +112,9 @@ func cast(
 	var stats := _compute_stats(character_stats)
 	var fires := _pending
 	_pending = []
+	_fire_waiting_pulses(delta_ms, targets, stats)
 	for pending in fires:
 		_release(pending, targets, stats)
-	_fire_waiting_pulses(delta_ms, targets, stats)
 	_channel_beam(delta_ms, targets, stats)
 	_lead_spirits(delta_ms, targets, stats)
 

@@ -8245,9 +8245,10 @@ keine Pulsschlag-Talente).
 - **Schwarzes Loch** hält die Gegner fest, die der **Mittelschlag** trifft („in der Mitte“), nicht jeden Getroffenen
   des Pulses. Stufe 2 (+25 %) gilt für jeden Treffer des Pulsschlags (Puls, Mittelschlag, weitere Pulse) an einem gerade
   Festgehaltenen.
-- Statt „Nachdruck und Unterkühlung multiplizieren sich nicht“ gilt allgemein die stärkste Verlangsamung: Nachdruck
-  nutzt das Feld von Gegenwind (Feuerball-Talent; die stärkere noch laufende bleibt), Kälte nimmt die Welt wie bisher
-  als Minimum dazu.
+- „Nachdruck und Unterkühlung multiplizieren sich nicht“: Die Welt nimmt wie bisher die stärkere aus Kälte und dem
+  Feld von Gegenwind (Feuerball-Talent), das Nachdruck mitnutzt. Nachdruck überschreibt dort keine stärkere noch
+  laufende Verlangsamung; eine stärkere neue übernimmt die längere Restzeit. Gegenwind überschreibt (unverändert)
+  immer, auch einen stärkeren Nachdruck (nur mit einem gebundenen Feuerball denkbar).
 
 **Von Claude Code entschieden:**
 - Feuerwalze: „Laufrichtung“ = die Richtung des letzten Schritts der Figur; im Stand bleibt sie, vor dem ersten Schritt
@@ -8307,3 +8308,19 @@ nicht zur Spielerstärke).
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11554 Tests, 11548 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert,
 `dungeon_spellcaster.gd` 637/1000, `pulse_start_spell.gd` 450/1000 (18 öffentliche Funktionen).
+
+**Nachtrag (nach dem Gesamtlauf, nur mit den betroffenen Testdateien geprüft):**
+- Wartende Pulse laufen jetzt **vor** den neuen Würfen des Bildes (Haupt- und gebundener Zauber): Sonst lief ein eben
+  gelegter Puls schon im Bild des Wurfs ab, und bei einem langen Bild (Deckel `max_frame_delta_ms` 1000) käme der
+  Mittelschlag vor dem Zug. Zähes Feuer heilt nach den Würfen des Bildes.
+- Weg durch die Welt getestet (`test_dungeon_pulse_forms`, 4): zweiter Puls des Zwillingspulses am Hauptzauber erst nach
+  0,25 s, Zähes Feuer heilt die Figur, Standhaft im Schadensfaktor der Figur, Mittelschlag des gebundenen Pulsschlags.
+- Festgehaltene Elite-Gegner teleportieren nicht (wie eingefroren, `TeleportRuntime`); der Magier hält über
+  `super.move` mit. Andere Bewegungen außerhalb von `DungeonEnemy.move` gibt es nicht.
+- Von Claude Code entschieden: Weitere Pulse des Zwillingspulses und der Mittelschlag sind **volle Treffer** (nicht
+  `is_minor_tick` wie der Dornenschlag): Sie zählen für Krit-Auslöser, Widerhall, Meisterschaften und Kunstwerke.
+  Zwillingspuls und Implosion geben also mehr Gelegenheiten je Wurf. Bitte prüfen.
+- Für Etappe 7: Leistung von Lawine Stufe 2 mit Brandung (die Walze deckt gut das Fünffache der Kreisfläche, Etappe 5
+  maß 17 ms für 150 gestoßene Gegner) mit der Bildzeit messen; Optik der Walze (noch voller Ring) und des Zugs der
+  Implosion.
+

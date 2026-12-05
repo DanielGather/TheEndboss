@@ -524,6 +524,9 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 	_pending_strikes = []
 	if _fx != null:
 		_fx.set_crowd_size(targets.size())
+	var pulse := spell as PulseStartSpell
+	if pulse != null:
+		hits.append_array(_fire_waiting_pulses(pulse, delta_ms, targets))
 	for strike in strikes:
 		var struck := (
 			(instant as PulseStartSpell).strike_thorns(strike.stats, strike.origin, targets, _rng)
@@ -532,17 +535,16 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
-	var pulse := spell as PulseStartSpell
 	if pulse != null:
-		hits.append_array(_fire_waiting_pulses(pulse, delta_ms, targets))
+		_heal_by_tough_fire(pulse)
 	var mines := spell as RuneMineStartSpell
 	if mines != null:
 		_mines_view.show_mines(delta_ms, mines.get_mines(), mines.take_explosions())
 	return hits
 
 
-## Die wartenden Pulse des Pulsschlags (Zwillingspuls, Mittelschlag der Implosion) mit ihrem Ring;
-## danach heilt Zähes Feuer, was die Pulse dieses Bildes gesammelt haben.
+## Die wartenden Pulse des Pulsschlags (Zwillingspuls, Mittelschlag der Implosion) mit ihrem Ring.
+## Vor den neuen Würfen dieses Bildes, damit ein eben gelegter Puls nicht schon dieses Bild wartet.
 func _fire_waiting_pulses(
 	pulse: PulseStartSpell, delta_ms: float, targets: Array[TargetCandidate]
 ) -> Array[AbilityHit]:
@@ -558,6 +560,11 @@ func _fire_waiting_pulses(
 				_last_stats.element,
 				_last_stats.area_shape.pull_px
 			)
+	return hits
+
+
+## Zähes Feuer (Pulsschlag-Talent): heilt, was die Pulse dieses Bildes gesammelt haben.
+func _heal_by_tough_fire(pulse: PulseStartSpell) -> void:
 	var heal_percent := pulse.take_heal_percent()
 	if heal_percent > 0.0 and _vitals != null:
 		var healed := _vitals.heal(
@@ -565,7 +572,6 @@ func _fire_waiting_pulses(
 		)
 		if healed > 0.0:
 			life_paid.emit(_vitals.hp, _vitals.max_hp)
-	return hits
 
 
 ## Standhaft (Pulsschlag-Talent): Faktor auf den Schaden an der Figur mit den Gegnern im Radius;
