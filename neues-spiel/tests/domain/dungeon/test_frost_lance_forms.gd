@@ -578,12 +578,22 @@ func test_ice_birth_throws_at_most_two_lances_per_second() -> void:
 		assert_gt(lance.velocity.x, 0.0, "zum nächsten Gegner")
 
 
-## Die Grenze gilt je Sekunde: Eine Sekunde später darf wieder eine Lanze fliegen.
-func test_ice_birth_may_throw_again_a_second_later() -> void:
+## Nur ein Tod der Horde (`EnemyDeath`) gebiert eine Lanze: Ein Eingefrorener, der verschwindet,
+## ohne zu sterben (ein Schatz-Goblin flieht), nicht (Nachtrag zu Etappe 9). Die Grenze gilt je
+## Sekunde: Eine Sekunde später darf wieder eine Lanze fliegen.
+func test_ice_birth_needs_a_real_death_and_may_throw_again_a_second_later() -> void:
 	var stats := _stats([IceBirthEffect.new()] as Array[AbilityUpgradeEffect])
 	var ground := FrostLanceGround.new()
 	ground.note_launch(stats, _rng, _lance)
 	var living := TargetCandidate.create("9", Vector2(900.0, 0.0), 10.0)
+	var goblin := TargetCandidate.create("goblin", Vector2.ZERO, 10.0)
+	goblin.is_frozen = true
+	ground.advance(FRAME_MS, [goblin, living] as Array[TargetCandidate])
+	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
+	ground.note_deaths([] as Array[EnemyDeath])
+	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
+	assert_true(ground.take_births().is_empty(), "geflohen, nicht gestorben")
+
 	for wave in 2:
 		var frozen := TargetCandidate.create(str(wave), Vector2.ZERO, 10.0)
 		frozen.is_frozen = true
@@ -593,23 +603,6 @@ func test_ice_birth_may_throw_again_a_second_later() -> void:
 		ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
 		assert_eq(ground.take_births().size(), 1, "Welle %d" % wave)
 		ground.advance(1000.0, [living] as Array[TargetCandidate])
-
-
-## Nachtrag zu Etappe 9: Ein Eingefrorener, der verschwindet, ohne zu sterben (ein Schatz-Goblin
-## flieht), gebiert keine Lanze; nur ein Tod der Horde (`EnemyDeath`) zählt.
-func test_ice_birth_needs_a_real_death_not_a_fled_goblin() -> void:
-	var ground := FrostLanceGround.new()
-	ground.note_launch(_stats([IceBirthEffect.new()] as Array[AbilityUpgradeEffect]), _rng, _lance)
-	var goblin := TargetCandidate.create("1", Vector2.ZERO, 10.0)
-	goblin.is_frozen = true
-	var living := TargetCandidate.create("9", Vector2(900.0, 0.0), 10.0)
-	ground.advance(FRAME_MS, [goblin, living] as Array[TargetCandidate])
-
-	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
-	ground.note_deaths([] as Array[EnemyDeath])
-	ground.advance(FRAME_MS, [living] as Array[TargetCandidate])
-
-	assert_true(ground.take_births().is_empty())
 
 
 ## Die Tode dieser Gegner, wie die Horde sie meldet.
