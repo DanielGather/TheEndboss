@@ -8429,3 +8429,92 @@ Regeln-Seite (verdeckt/offen) und Ergebnis-Bildschirm nur über Tests geprüft, 
 - `dungeon_world.gd`/`boss_arena.gd` unverändert; `dungeon_info_builder.gd` 901 Zeilen (vorher größer).
 - Block B (Etappe 13) kann `TalentFormPreview` übernehmen, braucht aber je Zauber einen Zweig in `_build` und
   `_find_ability`.
+
+### Etappe 8: Version 2 – Block B ausgeschrieben, Dopplungs-Prüfung, Etappen 9 bis 13 (05.12.2026)
+
+**Stand:** reine Dokument-Etappe, kein Code. `docs/PRD_Talentbaeume_Zauber.md` ist auf **Version 2** gehoben und als
+**„vorläufig freigegeben durch Claude Code im Auftrag, Daniels Prüfung steht aus“** markiert (Daniel hat die
+Spielentscheidungen für die Nacht übertragen).
+
+**Fertig:**
+- Abschnitt 7 schreibt die vier Bäume aus: Frostlanze (Wege Kälte, Scherben, Wucht), Glutstrahl (Hitze, Schwenk,
+  Standfest), Glutgeister (Meute, Opfer, Wächter), Runenmine (Sprengkraft, Minenfeld, Köder). Je Baum 20 Talente mit ID,
+  Form, Voraussetzung, Startwerten und der Angabe, ob sie am gebundenen Zweitzauber wirken; Schwellen wie Block A
+  (200 bis 15.000 Kills); je Form eine Meisterkarte mit zwei Stufen und eine neue Geltung (`Scope` 12 bis 15).
+  Je Baum ein Abschnitt „Zusammenspiel“ mit den PRD-5-Runen, Runenwörtern, Berufungen (Frostweber, Seelenrufer,
+  Runenmeister, Pyromant, Sturmrufer), Herdenführer und dem Zweitzauber.
+- 7.0 gemeinsame Regeln: Rang 1 als Werte-Rang, IDs, eine Talent-Sammlung und eine Text-Resource je Baum, „nur Haupt“
+  für Talente mit Abklingzeit, Leben, Blink, Stand oder Bewegung der Figur, „Nebentakt“ = `is_minor_tick` (neben dem Takt des Glutstrahls), Obergrenzen,
+  Wechsel-Runen, Glyphen-Farben je Baum (Vorschlag).
+- Mechaniken, die vor der Umsetzung am Code zu prüfen sind, tragen „(*)“ (Kälte ohne Schaden, Festhalten ohne
+  Dungeon-Bosse, Laufziel der Lockrune, Erbe für Irrlicht-Kugeln, Beute für Sammelgeister). 7.5 ist an Namen und Texten
+  der Configs geprüft, nicht am Code.
+- 7.5 Dopplungs-Prüfung gegen Runen, Runenwörter, Verderbnis-Boni, Kunstwerke, Karten (`label`), Schlüsselknoten,
+  Meisterschaften, Berufungen, Stabeigenschaften, Relikte, Feuerball- und Block-A-Talente.
+- Namen per Skript gegen alle `display_name`, `notable_name`, `label`, `name`, `title` und `term` der Configs geprüft (88 neue Namen, keine
+  Gleichheit, keine Überschneidung außer nie verdeckten Elementen, Tags und Begriffen und „Schwarm“/„Quell“, siehe Risiken;
+  dabei „Kühlung“ in „Kühler Kopf“ umbenannt, weil es in „Unterkühlung“ steckt). Je Baum per
+  Skript gezählt: 2/3/3/3/3/3/1/2 Optionen.
+- Abschnitt 10: Etappen 9 bis 12 (je Zauber ein Baum, je in zwei Teilen: Ränge 1–3, dann 4–8 mit Karten) und 13 (Optik,
+  Vorschau, Farben, Regeln-Fenster/Enzyklopädie) mit Klassen, Dateien, Grenzen und Prüfschritten. Abschnitte 0, 3,
+  11 (neues Kriterium 7), 12 (A4 erledigt), 13 (Prüfliste für Daniel) angepasst; Abschnitt 5 hat einen Hinweis, dass
+  die Block-A-Tabellen der Text von Version 1 sind und NOTES gilt.
+
+**Bewusst anders als im PRD (Version 1):**
+- **Fünf Formen geschärft**, weil sie Runen aus PRD 5 doppelten (Abschnitt 0 verbietet das): Eisspeer-Fächer läuft im
+  Ziel zusammen statt auseinander (Mehrfachprojektile), Frostkern platzt in Kälte ohne Schaden (Glutbersten,
+  Wintergrab), Prisma heizt je Nebenstrahl auf (Streulicht heizt nicht), Schweißbrenner ist ein Kegel (Bündelung macht
+  nur schneller), Schwarm wächst mit Kills auf Zeit (Rudel, Geisterschar geben fest mehr Geister).
+- **„Schwarm“ heißt „Geisterschwarm“:** „Schwarm“ ist schon ein Dungeon-Modifikator (`modifiers/swarm.tres`).
+- **Leuchtfeuer** trifft je Runde einmal mit 5 Takten statt mit Dauer-Takten: Ein kreisender Strahl streift jeden
+  Gegner nur etwa eine Zehntelsekunde, mit gewöhnlichen Takten käme kaum Schaden an.
+- Zwei Talente beim Schreiben verworfen: „Fluchtspeer“ (Lanze beim Blink) und „Fluchtmine“ (Mine am Blink-Startpunkt)
+  täten, was der Blink-Auslöser mit gebundenem Zauber schon tut; ersetzt durch Eisgeburt und Letzte Reserve. Vier reine
+  Zahlen-Talente des Entwurfs (Scherben 90 %, Umkreis des Zersplitterns +50 %, Wand länger, Kegel breiter) ersetzt durch
+  Glaseis, Frostsaat, Bruchkante und Vorgewärmt (Vorgabe: keine Talente, die nur Zahlen sind).
+- Neuer Begriff **Nebentakt** (`is_minor_tick`) neben dem Takt des Glutstrahls; je Quelle steht, ob er kritisch sein
+  kann und einen Zustand auflegt. Die Eiswand legt als einzige Fläche Kälte auf (Feuerpfützen legen keinen Brand).
+- **Kälte ohne Schaden** (Reifbahn, Frostkern, Frostkaskade) trägt Frost statt NONE (Ausnahme zur Entscheidung „0 Schaden
+  ist NONE“); die Kälte-Formel ist dafür noch nicht gelesen ((*), Etappe 9 prüft zuerst).
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Rang 1 behält je Baum ein „+10 % Schaden“ (wie Glutkraft, Hochspannung, Glutdruck); alle anderen Talente ändern
+  Verhalten. Glutkrallen (+10 %) steht damit neben Seelenband (+10 % Begleiter), wie Hochspannung neben Aufgeladen.
+- Frostlanze: Wucht-Weg über das erste Ziel (Eisnagel hält 0,8 s, Nachsetzen gibt die halbe Abklingzeit bei schnellem
+  Tod); Kälte-Talente tun mit Blitzwechsel nichts (Hinweis im Talente-Screen); Dampfstoß löscht Brand in einem Schlag
+  (+50 %, zählt für die Frostlanze); Gletscher hält auch Elite fest, Dungeon-Bosse nie.
+- Glutstrahl: Überhitzen bis +150 %, Plasmaflamme bis +200 % (+250 % mit Überhitzen); Kühler Kopf halbiert die
+  Verlangsamung (Antwort auf „20 % langsamer“ aus PRD 5); Spektrum gibt den Nebenstrahlen die beiden fehlenden
+  Elemente.
+- Glutgeister: Koloss rechnet den Schaden aller Geister (Rudel macht ihn stärker statt zahlreicher); Irrlichter
+  schießen mit +25 % Umkreis; Sammelgeister sammeln EP und Gold am Ort der Geister; Feuertaufe 200 % für den ersten
+  Stoß jedes neuen Geists.
+- Runenmine: Drei Antworten auf „Fernkämpfer laufen nicht auf Minen“ (Minenwurf, Lockrune, Fernzünder), je eine in
+  einem Weg; Lockrune ist ein Laufziel, kein Zug (Strudel gewinnt); Dungeon-Bosse folgen ihr nicht.
+- Unter-35-%-Talente (Notfrost, Letztes Geleit, Letzte Reserve) nutzen dieselbe Schwelle wie Letzter Schlag; mit „Am
+  Abgrund“ gelten sie immer (gewollt, beim Balancing beachten).
+- „Im Stand“ heißt wie bei der Ruhigen Hand „seit 0,5 s nicht bewegt“ (Verankert, Festbrennen, Eingegraben).
+- Glyphen-Farben (Vorschlag, Etappe 13 mit `ui-ux-pro-max`): Frostlanze Eisweiß/Eisblau, Glutstrahl Weißglut/Orangerot,
+  Glutgeister Geisterorange/Nebelviolett, Runenmine Bernsteinrot/Patina – jeweils mit einer zweiten Farbe weg vom
+  Orange des Feuerballs.
+
+**Simulationswerte:** keine geändert (kein Code; neue Talente zählen später mit Power-Faktoren 1 nicht zur Stärke).
+
+**Prüfpunkte im Spiel:** keine – im Spiel ist nichts sichtbar. Zu prüfen ist das Dokument: `docs/PRD_Talentbaeume_Zauber.md`,
+Abschnitt 7 (Tabellen 7.1 bis 7.4, Dopplungen 7.5) und Abschnitt 13 (Prüfliste). Die Zauber kann Daniel vorab über
+die Dev-Leiste „Start-Zauber wechseln“ anspielen, um die Richtung der Wege zu beurteilen.
+
+**Gesamtlauf:** kein `tools/check.ps1` (nur Dokumente geändert, kein Skript, keine `.tres`).
+
+**Risiken für die nächsten Etappen:**
+- Gdlint-Grenzen: `FireballFlight` (die Lanze fliegt mit ihm) und `PlayerVitals` stehen an der Grenze von 20 öffentlichen
+  Funktionen und bekommen keine neue; Frostlanzen-Formen und Eiswand als eigene Klassen. `DungeonSpellcaster` 639 Zeilen,
+  `UpgradeStrengthTexts` 958 (je Baum eine eigene Text-Resource), `dungeon_world.gd` 956 – Sammelgeister braucht die
+  EP-/Gold-Kugeln über eine Hilfsklasse.
+- Lockrune und Gletscher/Eiskerker greifen in die Bewegung der Gegner (`DungeonEnemy.move`, wie das Festhalten).
+- Viele Treffer: Schweißbrenner (bis 8 je Takt), Geisterschwarm (bis 12 Geister), Lichterbrut, Kernsplitter – Grenzen
+  stehen im PRD; Bildzeit in Etappe 13 mit den Formen messen.
+- Enzyklopädie: „Schwarm“ (Modifikator) steckt in Geisterschwarm, „Quell“ (Knoten des Passivbaums) in Wärmequelle;
+  in Etappe 13 gegen `kept_names` prüfen.
+- Die Tests „Zauber ohne Baum“ laufen auf der Runenmine; ab Etappe 12 hat jeder Zauber einen Baum (Test-Pool nötig).
+- Die Werte sind Startwerte ohne Spieltest der vier Zauber; Stärke ungemessen (zählen nicht zum Budget).
