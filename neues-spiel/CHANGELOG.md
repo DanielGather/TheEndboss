@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Überschriften in Pixelschrift (Pixelify Sans): Spieltitel, Fenstertitel, Boss-, Rezept-, Talent- und Kapitelnamen, Banner und Fehlermeldungen. Sie steht nur in Größen, in denen jeder Schriftpixel auf ganzen Bildschirmpixeln liegt, damit sie scharf bleibt. Fließtext, Werte, Zahlen-Überschriften und kleine Bereichstitel bleiben bei Inter, weil in der Pixelschrift „5“ und „S“, „c“ und „o“ klein kaum zu unterscheiden sind.
 - Behoben: Kleine Texte (Tooltips, Runenliste, Inventar) wirkten verwaschen, einzelne Buchstaben wie „E“ und „s“ unsauber: Inter wird jetzt mit vollem Hinting auf ganze Pixel gesetzt.
 - Behoben: Texte mit Zahlen passen jetzt zur Zahl, statt Notlösungen wie „Relikt(e)“ oder „Glutgeist(er)“ zu zeigen: „+1 Sprung“, „1 Kill“, „Trägt 1 Relikt, das verloren geht“, „1 Unterstützungs-Rune“, „2 Meisterwerke oder Kunstwerke“, „1 Berufungspunkt frei“, „1×1 · 1 Feld“, Bannring „Verbannungen +1“ (Karten, Runen, Talente, Einschmelzen, Prägen, Herstellen, Passivbaum, Berufung, Relikte, Regeln und Enzyklopädie).
 - Neu: Verderbte Runen erklären ihren Zusatzbonus: Mit gehaltener Alt-Taste zeigt der Infokasten im Lager, was der Bonus genau tut, bei Entfesselt auch den Preis, den er der Rune erlässt. Im Runen-Fenster stehen diese Zeilen immer im Infokasten des Platzes und der Auswahlliste, auch wenn die Rune als Leitrune steckt, im Stab nicht wirkt oder von einer anderen überdeckt wird.

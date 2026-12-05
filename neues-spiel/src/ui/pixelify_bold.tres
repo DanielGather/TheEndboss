@@ -1,0 +1,14 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" uid="uid://bk6a0it6a20ya" path="res://assets/fonts/PixelifySans-Variable.ttf" id="1_pixelify"]
+[ext_resource type="FontVariation" path="res://src/ui/inter_semibold.tres" id="2_inter"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_inter")])
+base_font = ExtResource("1_pixelify")
+variation_opentype = {
+2003265652: 700
+}
+opentype_features = {
+"liga": 0
+}
