@@ -166,6 +166,8 @@ func _build_spell(content: DungeonContent) -> void:
 	if ability_id == DungeonAbility.Id.FIREBALL or ability_id == DungeonAbility.Id.FROST_LANCE:
 		_shots_view = _create_shots_view(_main_view)
 		_spell = DungeonSpellcaster.create_start_spell(ability_id, _shots_view, content)
+		# Nachsetzen der Frostlanze wirkt nur am Hauptzauber (keine eigene Abklingzeit).
+		_shots_view.get_shots().lance_follow_up = null
 		return
 	if ability_id == DungeonAbility.Id.EMBER_SPIRITS:
 		_spirit_config = create_extra_spirit_config(content.abilities.ember_spirits)

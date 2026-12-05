@@ -18,6 +18,8 @@ var freeze_remaining_ms: float = 0.0
 var immunity_remaining_ms: float = 0.0
 ## Wie oft er schon zersplittert ist (die Ansicht zeigt jedes neue Zersplittern, Etappe 5).
 var shatter_count: int = 0
+## Wie oft er schon eingefroren wurde (Talente der Frostlanze erkennen daran ein neues Einfrieren).
+var freeze_count: int = 0
 ## Ist er seit dem letzten `take_thaw` aufgetaut oder zersplittert (Scherbenregen des Frostwebers)?
 var _has_thawed: bool = false
 ## Faktor auf das Verfallen der Kälte aus dem letzten Frost-Treffer (Frostweber; 1 = unverändert).
@@ -57,11 +59,30 @@ func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool)
 	)
 	if chill < MAX_CHILL:
 		return
+	_freeze(status, is_elite)
+
+
+## Friert ihn sofort ein, ohne Kälte zu füllen (Talente der Frostlanze: Schockfrost), mit den Regeln
+## und Zuschlägen aus `status`. Eingefroren oder kurz nach dem Auftauen nicht. Gibt zurück, ob er
+## jetzt eingefroren ist.
+func freeze_now(status: StatusParams, is_elite: bool) -> bool:
+	if is_frozen() or immunity_remaining_ms > 0.0:
+		return false
+	_rules = status.rules
+	_decay_factor = status.chill_decay_factor
+	chill = MAX_CHILL
+	_freeze(status, is_elite)
+	return true
+
+
+## Das Einfrieren mit den Regeln aus `status` (Elite kürzer).
+func _freeze(status: StatusParams, is_elite: bool) -> void:
 	var elite_factor := _rules.freeze_elite_duration_factor if is_elite else 1.0
 	freeze_remaining_ms = (
 		_rules.freeze_duration_ms * elite_factor * status.duration_factor + status.freeze_bonus_ms
 	)
 	_freeze_full_ms = freeze_remaining_ms
+	freeze_count += 1
 
 
 ## Zersplittern (Frostlanze, PRD Zauber, Auslöser, Runenwörter 4.1): Das Einfrieren endet sofort,

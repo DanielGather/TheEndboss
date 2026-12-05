@@ -48,6 +48,8 @@ var chain_shape: ChainShape = ChainShape.new()
 var chain_talents: ChainLightningTalents = ChainLightningTalents.new()
 ## Die Sonderverhalten der Pulsschlag-Talente (nur im Dungeon); ohne Talent alle aus.
 var pulse_talents: PulseTalents = PulseTalents.new()
+## Die Sonderverhalten der Frostlanzen-Talente (nur im Dungeon); ohne Talent alle aus.
+var lance_talents: FrostLanceTalents = FrostLanceTalents.new()
 ## Was die Kanal-Runen am Glutstrahl ändern; ohne Rune nichts.
 var beam_shape: BeamShape = BeamShape.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern; ohne Rune nichts.
@@ -147,6 +149,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.chain_shape = chain_shape
 	adapted.chain_talents = chain_talents
 	adapted.pulse_talents = pulse_talents
+	adapted.lance_talents = lance_talents
 	adapted.beam_shape = beam_shape
 	adapted.companion_shape = companion_shape
 	adapted.trap_shape = trap_shape

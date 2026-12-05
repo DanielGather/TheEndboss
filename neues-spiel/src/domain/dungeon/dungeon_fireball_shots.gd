@@ -38,6 +38,11 @@ var source_id: StringName = AbilityHit.SOURCE_FIREBALL
 ## Die Frostlanze, wenn sie diese Geschosse wirft: Jedes Geschoss füllt mehr Kälte und zersplittert
 ## mit seinem direkten Treffer (`_mark`); `null` = der Feuerball.
 var frost_lance: FrostLanceConfig = null
+## Nachsetzen der Frostlanze (nur am Hauptzauber); `null` = keines.
+var lance_follow_up: FrostLanceFollowUp = null
+## Die Talente der Frostlanze des letzten Wurfs und seine Nummer (`FrostLanceShots`).
+var _lance_talents: FrostLanceTalents = FrostLanceTalents.new()
+var _lance_cast_count: int = 0
 var _wick_shot_count: int = 0
 ## Talent Ruhige Hand: wie lange die Figur schon steht (ms) und wo sie zuletzt war.
 var _still_ms: float = 0.0
@@ -81,6 +86,8 @@ func launch_shot(
 	stats: EffectiveAbilityStats, base_angle_rad: float, muzzle: Vector2, rng: RandomNumberGenerator
 ) -> Array[FireballFlight]:
 	stats = _with_steady_hand(stats)
+	_lance_talents = stats.lance_talents
+	_lance_cast_count += 1
 	_soul_harvest.set_trait(stats.talents.soul_harvest)
 	stats = stats.with_damage_factor(_soul_harvest.get_damage_factor())
 	var is_forced_crit := blink_crits.take_shot()
@@ -306,7 +313,9 @@ func _advance_flight(
 	ProjectileCourse.seek_in_crowd(flight, enemies, delta_ms)
 	ProjectileCourse.pull_in_crowd(flight, enemies, delta_ms, _pulls)
 	RuneWordShots.steer(flight)
+	var from := flight.position
 	flight.advance(delta_ms / 1000.0)
+	hits.append_array(FrostLanceShots.chill_path(flight, from, enemies, get_hit_radius(flight)))
 	_drop_trail(flight)
 	var is_caught := (
 		flight.is_returning
@@ -348,6 +357,7 @@ func _ends_at_strike(
 	if _sticks(flight, strike, enemies):
 		step.add_impact(flight.position, flight.element)
 		return true
+	FrostLanceShots.note_strike(flight, strike.hits[0])
 	hits.append_array(strike.hits)
 	_seed_puddle(flight, strike.hits[0].amount)
 	if flight.get_shatter_count() <= 0:
@@ -408,6 +418,7 @@ func _explode_charges(
 			hit.status_power_bonus = flight.status_power_bonus
 			hit.corruption = flight.corruption
 			hit.chill_factor = flight.chill_factor
+			hit.lance = flight.lance
 			hits.append(hit)
 	return hits
 
@@ -459,16 +470,15 @@ func _drop_trail(flight: FireballFlight) -> void:
 
 ## Geschosse der Frostlanze: Alle ihre Treffer füllen mehr Kälte; der direkte Treffer zersplittert,
 ## außer beim zweiten Geschoss des Zwillingsfeuers (ein Kunstwerk; im Boss-Kampf ein
-## Effekt-Treffer). Beim Feuerball nichts.
+## Effekt-Treffer); dazu tragen sie die Talente ihres Baums (`FrostLanceShots`). Beim Feuerball
+## nichts.
 func _mark(flights: Array[FireballFlight]) -> void:
 	if frost_lance == null:
 		return
 	for flight in flights:
-		flight.chill_factor = frost_lance.chill_factor
-		flight.is_lance = true
-		if not flight.is_twin:
-			flight.shatter_share = frost_lance.shatter_damage_percent / 100.0
-			flight.shatter_radius_px = frost_lance.shatter_radius_px
+		FrostLanceShots.mark(
+			flight, frost_lance, _lance_talents, lance_follow_up, _lance_cast_count
+		)
 
 
 ## Lässt die wartenden Zwillinge laufen; gibt die zurück, die jetzt starten.

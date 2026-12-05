@@ -9,7 +9,8 @@ extends RefCounted
 
 ## Die Scherben im Dungeon um `center` (die Stelle des getroffenen Gegners) als Treffer: Frost,
 ## mit Quelle, Lebensraub-Anteil und Zuschlag der Zustandsstärke des Lanzen-Treffers `hit`, ohne
-## Krit und ohne die Zusatzboni verderbter Runen (die wirkten schon am Treffer).
+## Krit und ohne die Zusatzboni verderbter Runen (die wirkten schon am Treffer). Die Scherben tragen
+## die Marke der Lanze und ihren Schaden (Splitterkette, `FrostLanceHitRules`).
 static func shards_in_crowd(
 	hit: AbilityHit, center: Vector2, candidates: Array[TargetCandidate]
 ) -> Array[AbilityHit]:
@@ -21,6 +22,8 @@ static func shards_in_crowd(
 		shard.source_ability_id = hit.source_ability_id
 		shard.lifesteal_coefficient = hit.lifesteal_coefficient
 		shard.status_power_bonus = hit.status_power_bonus
+		shard.lance = hit.lance
+		shard.shard_amount = amount
 		shards.append(shard)
 	return shards
 

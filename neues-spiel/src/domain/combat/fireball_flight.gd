@@ -104,6 +104,9 @@ var is_split_part: bool = false
 var spiral_origin: Vector2 = Vector2.INF
 ## Ist es eine Frostlanze (Etappe 5: eigenes Bild statt Feuerball)? Nur für die Anzeige.
 var is_lance: bool = false
+## Nur im Dungeon: die Marke der Frostlanze mit ihren Talenten (`FrostLanceShots`); jeder Treffer
+## trägt sie. `null` = keine Lanze.
+var lance: FrostLanceMark = null
 ## Die Meisterschaften „Geschosse“ und „Flächen“ (PRD Berufungen und Passivbaum 5.4): mehr Schaden
 ## am ersten Ziel, größer nach einer Flugstrecke, stärkere Explosionen; `null` = keine.
 var specialization: SpecializationRules = null
@@ -372,6 +375,7 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		hit.status_power_bonus = status_power_bonus
 		hit.corruption = corruption
 		hit.chill_factor = chill_factor
+		hit.lance = lance
 		if explosion_radius > 0.0:
 			hit.chill_fill = explosion_chill_fill
 	if talents != null and talents.pierces_all:

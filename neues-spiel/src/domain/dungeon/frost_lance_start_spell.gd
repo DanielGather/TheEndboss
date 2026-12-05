@@ -5,11 +5,14 @@ extends StartSpell
 ## Feuerballs (`DungeonFireballShots`, die die Szene `DungeonFireball` zeigt), also mit allen
 ## Projektil-Runen, Kunstwerken und Relikten der Geschosse. Eigen sind ihr die Grundwerte der Config
 ## (langsam, schwer, Frost), der Durchschlag und die Zeichen an ihren Geschossen (doppelte Kälte,
-## Zersplittern); beides setzt `create` an die Geschosse. Talente des Feuerballs hat sie nicht.
-## Zustand eines Laufs.
+## Zersplittern); beides setzt `create` an die Geschosse. Talente des Feuerballs hat sie nicht; ihre
+## eigenen (PRD Talentbäume der Zauber 7.1) tragen die Geschosse (`FrostLanceShots`), Nachsetzen
+## verkürzt hier die Abklingzeit. Zustand eines Laufs.
 
 var _shots: DungeonFireballShots
 var _config: FrostLanceConfig
+## Nachsetzen: beobachtet die ersten Ziele der Lanzen.
+var _follow_up: FrostLanceFollowUp = FrostLanceFollowUp.new()
 
 
 ## Die Geschosse gehören ab jetzt der Frostlanze (Quelle ihrer Treffer, Zeichen der Lanze).
@@ -19,6 +22,7 @@ static func create(shots: DungeonFireballShots, config: FrostLanceConfig) -> Fro
 	spell._config = config
 	shots.source_id = AbilityHit.SOURCE_FROST_LANCE
 	shots.frost_lance = config
+	shots.lance_follow_up = spell._follow_up
 	return spell
 
 
@@ -41,6 +45,22 @@ func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
 ## Die Szene tauscht das Blinkfeuer der Geschosse beim Start; darum wird es jedes Mal gelesen.
 func on_blink() -> void:
 	_shots.blink_crits.on_blink()
+
+
+## Nachsetzen: Ist das erste Ziel einer Lanze schnell gestorben, wird die laufende Abklingzeit um
+## den Anteil des Talents kürzer (einmal je Wurf); dann wie jeder Start-Zauber.
+func plan_cast(
+	delta_ms: float,
+	origin: Vector2,
+	enemies: Array[TargetCandidate],
+	stats: EffectiveAbilityStats,
+	while_no_target: DungeonConfig.NoTargetCooldown
+) -> TargetCandidate:
+	if _follow_up.advance(delta_ms, enemies):
+		var cooldown := auto_cast.cooldown
+		var share := stats.lance_talents.follow_up_cooldown_percent / 100.0
+		cooldown.shorten(cooldown.get_remaining_ms() * share)
+	return super(delta_ms, origin, enemies, stats, while_no_target)
 
 
 ## Die Werte des nächsten Wurfs: der Durchschlag der Lanze kommt zu dem der Runen dazu.

@@ -91,6 +91,18 @@ var slow_ms: float = 0.0
 var hold_ms: float = 0.0
 ## Schwarzes Loch Stufe 2: so viel Prozent mehr Schaden an einem festgehaltenen Gegner; 0 = ohne.
 var held_damage_bonus_percent: float = 0.0
+## Die Marke der Frostlanze, von der der Treffer kommt (ihre Talente, PRD Talentbäume der Zauber
+## 7.1, `FrostLanceHitRules`); `null` = keine Lanze.
+var lance: FrostLanceMark = null
+## Ist das der Treffer am ersten Ziel einer Lanze (Eisnagel)?
+var is_lance_first_target: bool = false
+## Kälte ohne Schaden (Reifbahn, Frostkern): Der Treffer hat keinen Schaden (`amount` 0) und legt
+## so viel Kälte auf, wie ein Treffer mit diesem Schaden (vor den Faktoren des Gegners) es täte;
+## 0 = keine.
+var cold_only_amount: float = 0.0
+## Ist das eine Scherbe der Frostlanze: ihr Schaden vor den Faktoren der Gegner (Splitterkette:
+## Weitere Eingefrorene zersplittern mit demselben); 0 = keine Scherbe.
+var shard_amount: float = 0.0
 
 
 ## Der Aufprall dieses Treffers: Brandung des Pulsschlags oder Aufprall der Feuerball-Talente;

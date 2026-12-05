@@ -129,6 +129,7 @@ static func compute(
 	effective.chain_shape = tally.chain_shape
 	effective.chain_talents = tally.chain_talents
 	effective.pulse_talents = tally.pulse_talents
+	effective.lance_talents = tally.lance_talents
 	effective.beam_shape = tally.beam_shape
 	effective.companion_shape = tally.companion_shape
 	effective.trap_shape = tally.trap_shape

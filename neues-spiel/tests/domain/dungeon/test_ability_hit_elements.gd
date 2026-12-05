@@ -23,6 +23,8 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/ember_puddle_field.gd",  # Feuer; Boden von Verweilen: des Zaubers
 	"res://src/domain/dungeon/ember_beam_start_spell.gd",  # Glutstrahl (Element der Werte)
 	"res://src/domain/dungeon/ember_spirits_start_spell.gd",  # Glutgeister (Element der Werte)
+	"res://src/domain/dungeon/frost_lance_hit_rules.gd",  # Glaseis, Splitterkette: Frost (Scherben)
+	"res://src/domain/dungeon/frost_lance_shots.gd",  # Reifbahn: Frost ohne Schaden
 	"res://src/domain/dungeon/enemy_horde.gd",  # Brand: Feuer
 	"res://src/domain/dungeon/enemy_impact.gd",  # ohne Element
 	"res://src/domain/dungeon/firestorm_ability.gd",  # Feuersturm, Weltenbrand (Tags)

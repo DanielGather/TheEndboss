@@ -255,6 +255,8 @@ var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent}
 @export var chain_lightning_talents: ChainLightningTalentTexts = ChainLightningTalentTexts.new()
 ## Die Texte der Pulsschlag-Talente (eigene Resource wie die des Kettenblitzes).
 @export var pulse_talents: PulseTalentTexts = PulseTalentTexts.new()
+## Die Texte der Frostlanzen-Talente (eigene Resource wie die des Kettenblitzes).
+@export var frost_lance_talents: FrostLanceTalentTexts = FrostLanceTalentTexts.new()
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -955,4 +957,6 @@ func validate() -> Array[String]:
 		problems.append("chain_lightning_talents: %s" % talent_problem)
 	for talent_problem in pulse_talents.validate():
 		problems.append("pulse_talents: %s" % talent_problem)
+	for talent_problem in frost_lance_talents.validate():
+		problems.append("frost_lance_talents: %s" % talent_problem)
 	return problems

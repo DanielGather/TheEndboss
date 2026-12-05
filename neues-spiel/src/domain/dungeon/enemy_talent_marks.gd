@@ -3,7 +3,8 @@ extends RefCounted
 ## Was Feuerball-Talente an einem Gegner hinterlassen: Ascheschleier (weniger Schaden, solange er
 ## versengt ist), Gegenwind (langsamer nach einem Stoß) und Brennpunkt (mehr Schaden je Treffer).
 ## Dazu die Pulsschlag-Talente: Nachdruck (langsamer, dieselbe Verlangsamung wie Gegenwind, die
-## stärkere gilt) und Schwarzes Loch (festgehalten, mehr Schaden). Zustand eines Laufs.
+## stärkere gilt) und Schwarzes Loch (festgehalten, mehr Schaden). Dazu die Frostlanzen-Talente
+## Eisnagel (festgehalten, mit Sperre) und Glaseis (von der Lanze eingefroren). Zustand eines Laufs.
 
 ## Ascheschleier: so viel Prozent weniger Schaden macht er, solange er versengt ist.
 var ash_veil_percent: float = 0.0
@@ -15,6 +16,12 @@ var focus_percent: float = 0.0
 var focus_remaining_ms: float = 0.0
 ## Schwarzes Loch: so lange ist er noch festgehalten (ms; er läuft nicht, greift aber an).
 var hold_remaining_ms: float = 0.0
+## Eisnagel (Frostlanze): so lange hält ihn kein weiterer Nagel fest (ms).
+var nail_lockout_ms: float = 0.0
+## Glaseis (Frostlanze): die Lanze, die ihn eingefroren hat, und die wievielte Einfrierung es war
+## (`EnemyChill.freeze_count`); `null` = keine.
+var glass_ice: FrostLanceMark = null
+var glass_ice_freeze: int = 0
 
 
 ## Lässt die Zustände ablaufen (das gedeckelte Delta in Millisekunden).
@@ -22,6 +29,7 @@ func advance(delta_ms: float) -> void:
 	slow_remaining_ms = maxf(0.0, slow_remaining_ms - delta_ms)
 	focus_remaining_ms = maxf(0.0, focus_remaining_ms - delta_ms)
 	hold_remaining_ms = maxf(0.0, hold_remaining_ms - delta_ms)
+	nail_lockout_ms = maxf(0.0, nail_lockout_ms - delta_ms)
 	if focus_remaining_ms <= 0.0:
 		focus_percent = 0.0
 
@@ -52,6 +60,14 @@ func on_pulse_hit(hit: AbilityHit) -> void:
 		slow_percent = hit.slow_percent
 		slow_remaining_ms = maxf(slow_remaining_ms, hit.slow_ms)
 	hold_remaining_ms = maxf(hold_remaining_ms, hit.hold_ms)
+
+
+## Eisnagel: hält ihn `hold_ms` fest, wenn kein Nagel der letzten `lockout_ms` ihn hielt.
+func nail(hold_ms: float, lockout_ms: float) -> void:
+	if hold_ms <= 0.0 or nail_lockout_ms > 0.0:
+		return
+	hold_remaining_ms = maxf(hold_remaining_ms, hold_ms)
+	nail_lockout_ms = lockout_ms
 
 
 func is_held() -> bool:
