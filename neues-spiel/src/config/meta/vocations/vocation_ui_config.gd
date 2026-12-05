@@ -14,6 +14,8 @@ extends Resource
 @export var not_loaded_text: String = "Kein Spiel geladen."
 ## Freie Punkte, groß in der Mitte. Platzhalter: {free}.
 @export var points_format: String = "{free} Berufungspunkte frei"
+## Dieselbe Zeile bei genau einem freien Punkt. Platzhalter: {free}.
+@export var points_one_format: String = "{free} Berufungspunkt frei"
 ## Darunter: verdiente Punkte und Obergrenze. Platzhalter: {earned}, {max}.
 @export var earned_format: String = "{earned} von höchstens {max} verdient"
 ## Woher der nächste Punkt kommt (Boss mit Stufen). Platzhalter: {boss}, {tier}.
@@ -177,6 +179,7 @@ func validate() -> Array[String]:
 		"back_button_text",
 		"not_loaded_text",
 		"points_format",
+		"points_one_format",
 		"earned_format",
 		"next_point_format",
 		"next_point_single_format",

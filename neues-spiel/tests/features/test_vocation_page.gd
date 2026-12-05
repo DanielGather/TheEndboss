@@ -84,6 +84,13 @@ func test_after_the_victory_six_cards_show_name_and_both_core_rules() -> void:
 	assert_eq(page.get_main_button().text, "Wähle eine Karte")
 
 
+# Wunsch von Daniel, 05.12.2026: „1 Berufungspunkt frei“, aber „3 Berufungspunkte frei“.
+func test_one_free_point_is_singular() -> void:
+	start_game_with(_character({"deathknight": 1}))
+
+	assert_eq(_text(_open(), "VocationPointsLabel"), "1 Berufungspunkt frei")
+
+
 func test_the_header_shows_points_and_where_the_next_one_comes_from() -> void:
 	start_game_with(_character({"deathknight": 1, "warlock": 2}))
 	var screen := _open()

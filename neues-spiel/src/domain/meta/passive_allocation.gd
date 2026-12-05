@@ -76,9 +76,13 @@ static func plan_allocate_path(
 	if available_points <= 0:
 		return Outcome.failure(ErrorCodes.PASSIVE_NO_POINTS, "Kein Punkt frei.")
 	if path.size() > available_points:
+		var message := CountText.pick(
+			available_points,
+			"Der Weg dorthin braucht %d Punkte, frei ist %d.",
+			"Der Weg dorthin braucht %d Punkte, frei sind %d."
+		)
 		return Outcome.failure(
-			ErrorCodes.PASSIVE_NO_POINTS,
-			"Der Weg dorthin braucht %d Punkte, frei sind %d." % [path.size(), available_points]
+			ErrorCodes.PASSIVE_NO_POINTS, message % [path.size(), available_points]
 		)
 	var updated := allocated_ids.duplicate()
 	updated.append_array(path)

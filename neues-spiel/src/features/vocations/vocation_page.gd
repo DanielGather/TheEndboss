@@ -197,9 +197,11 @@ func _refresh_title() -> void:
 func _refresh_points() -> void:
 	var catalog := _catalog()
 	var records := GameState.save_data.boss_records
-	_points_label.text = ui_config.points_format.format(
-		{"free": GameState.get_available_vocation_points()}
+	var free_points := GameState.get_available_vocation_points()
+	var points_format := CountText.pick(
+		free_points, ui_config.points_one_format, ui_config.points_format
 	)
+	_points_label.text = points_format.format({"free": free_points})
 	var earned := mini(
 		VocationAllocation.count_earned_points(records), catalog.max_allocatable_points
 	)

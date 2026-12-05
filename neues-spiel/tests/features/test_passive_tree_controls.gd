@@ -160,7 +160,7 @@ func test_a_click_without_enough_points_allocates_nothing_and_says_why() -> void
 	_click(view, _screen_of(view, "glut:notable"))
 
 	assert_eq(GameState.get_allocated_passive_nodes().size(), 0)
-	assert_eq(_text(page, "PassiveMessageLabel"), "Der Weg dorthin braucht 8 Punkte, frei sind 1.")
+	assert_eq(_text(page, "PassiveMessageLabel"), "Der Weg dorthin braucht 8 Punkte, frei ist 1.")
 
 
 # Wert-Vorschau
