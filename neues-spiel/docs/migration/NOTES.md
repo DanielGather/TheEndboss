@@ -7349,3 +7349,85 @@ Enzyklopädie-Abschnitte für die Auslöser und die drei Runen; die Fähigkeitsl
 (250 %); im Dungeon Widerhall am ersten Krit (140 % statt 100 % des Wurfs) und eine Nova, die den Nachbarn eines
 Feuerball-Kills tötet (Quelle `death_spark`); Kauf einer Auslöser-Rune beim Händler über `GameState.buy_offer`. Kein Code
 geändert. CHANGELOG auf eine Zeile gekürzt.
+
+### Etappe 12: Optik, Fähigkeitsleiste, Regeln-Fenster und Enzyklopädie für Block B (03.12.2026)
+
+**Fertig:**
+- **Vorab (eigener Commit a04f2cc3):** Im Boss-Kampf zählen für Todes-Auslöser und Todesfunken nur Diener (Adds),
+  keine Käfige, Siegel, Kristalle oder Anker (`ArenaTriggers._note_kills`; Entscheidung des Koordinators). Der Text des
+  Todes-Auslösers im Katalog sagt das jetzt.
+- **Optik (`TriggerFxView`, Werte in `TriggerFxLook` = `RuneCatalog.trigger_look`):** Ein Lichtfaden läuft in einem
+  leichten Bogen vom Auslöser (Krit-Treffer, Ort des Kills, Blink-Startpunkt, Figur) zur Stabspitze, in der
+  Akzentfarbe des gebundenen Zaubers (Schein + heller Kern + Kopf, additiv), und lässt die Stabspitze aufleuchten
+  (Ring, Funken, kurzes `PointLight2D`). Widerhall: zwei Echo-Ringe am Ziel; Todesfunke: Nova bis an ihren Umkreis
+  mit Funken; Überladung: Entladung mit gezackten Blitzen an der Stabspitze beim überladenen Wurf. Farben aus den
+  Akzentfarben der drei Runen. Höchstens 24 Effekte und 120 Funken zugleich. Dungeon über den Gegnern
+  (`EnemyView.MAX_Z_INDEX`), Arena am `PlayerSpellcaster` (z 10). `DungeonBoundCaster.fire` und
+  `ArenaBoundCaster.fire(at, source)` zeigen den Faden; der Ursprung (Leiche, Blink-Start, Figur) wird in der Arena
+  getrennt vom Ziel übergeben.
+- **Fähigkeitsleiste:** Platz `ability_secondary` (Rechtsklick) ist `AbilityBarSlotDef.Ability.BOUND_SPELL`: Bild des
+  gebundenen Zaubers (`AbilityBarConfig.get_spell_icon`), Sperrzeit der Auslöser-Rune wie eine Abklingzeit
+  (`TriggerRuneState.get_lockout_progress`/`get_lockout_left_ms`), Aufblitzen bei jeder Auslösung (`get_fire_count`
+  steigt; `AbilitySlot.flash`, Farbe/Dauer in der Config, bei „Blitzen verringern“ ×0,3). Ohne gebundenen Zauber im
+  Boss-Kampf ein freier Platz, im Dungeon ausgeblendet (`hide_unused_bound_slot`); die Dungeon-Leiste hat dafür jetzt
+  die Bilder aller sieben Zauber. Beide Spellcaster tragen `trigger_state` als Feld (`PlayerSpellcaster` steht bei 20
+  öffentlichen Funktionen). `boss_arena.gd` bleibt bei 959, `dungeon_world.gd` bei 956 Zeilen.
+- **Regeln-Fenster und Enzyklopädie:** neue Seite `InfoSection.Category.TRIGGERS` „Zweitzauber und Auslöser“
+  (`TriggerInfoBuilder`, Texte in `TriggerInfoConfig` an `BoundSpellConfig.info`): Regeln mit den vier Boss-Stäben aus
+  den Items und 60 % aus der Config, „Was ein ausgelöster Zauber tut“ für alle sieben Zauber (1 s, 6 s, höchstens 2 aus
+  der Config), je Auslöser-Rune ein Abschnitt mit allen Stufen und 250 Gold aus dem Händler, „Auslösende
+  Unterstützungs-Runen“ mit Widerhall, Todesfunke, Überladung. Auch im Regeln-Fenster des Dungeons
+  (`RULES_CATEGORIES`) und im Enzyklopädie-Kapitel „Stäbe und Runen“ (zwischen Runen und Verderben); ungefundene
+  Auslöser-Runen bleiben dort „???“. Begriffe mit „i“: Bindungsplatz, Auslöser, Sperrzeit.
+- **Tests:** `test_trigger_fx_look`, `test_trigger_fx_view`, `test_trigger_info_builder`, `test_ability_bar_bound_spell`,
+  `test_dungeon_trigger_fx` (Faden ab dem Krit-Ziel, Dev-Knopf, Widerhall/Nova/Überladung, Leiste mit Sperrzeit und
+  Blitz in der echten Welt), `test_arena_triggers` (Faden ab dem Ort des Kills, Leiste der Arena), Zähl-Tests (Seiten,
+  Leiste, `BoundSpellConfig.validate`) nachgezogen.
+
+**Bewusst anders als im PRD:**
+- „Zum Ursprung des Zaubers“ heißt immer zur Stabspitze, auch bei Pulsschlag und Runenmine, die am Ziel wirken.
+- Takt- und Blink-Auslöser haben keine Sperrzeit; ihr Platz zeigt nur das Bild und blitzt (kein Zähler bis zum n-ten Wurf).
+- Runen-Fenster: Die Verbindung von Bindungs- und Auslöser-Platz bleibt der Pfeil „⟶“ aus Etappe 9, keine gezeichnete Linie.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Im Dungeon steht der Platz nur da, wenn ein gebundener Zauber im Stab steckt; im Boss-Kampf immer (wie die freien
+  Plätze 1–3).
+- Der Dev-Knopf „Zweitzauber auslösen“ zeigt den Faden ab der Figur, lässt den Platz aber nicht blitzen (er ist kein
+  Auslöser).
+- Akzentfarbe der Seite: helles Türkis (0,56; 0,9; 0,84), anders als Zauber und Auslöser-Runen. Abschnitte der
+  Auslöser-Runen in deren eigener Farbe.
+- „Blitzen verringern“: Licht und helle Flächen der Optik ×0,35, Aufblitzen des Platzes ×0,3; Bewegung bleibt.
+- Faden 150 ms Lauf + 170 ms Nachlauf, Aufleuchten 240 ms, Echo 300 ms, Nova 320 ms, Entladung 300 ms.
+
+**Erwartete Simulationswerte:** unverändert (nur Darstellung und Texte). Die zwei bekannten roten Tests in
+`test_reference_builds.gd` (Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15) bleiben rot.
+
+**Bildzeit (grob):** Hilfsszene mit `tools/screenshot.gd`, eine `TriggerFxView` dauerhaft an der Obergrenze (24 Effekte,
+jedes Bild nachgefüllt): Bildabstand 1,9 ms statt 0,24 ms ohne Effekte; vier Ansichten zugleich 6,8 ms. Im Spiel gibt es
+eine Ansicht je Kampf.
+
+**Bilder** (`tools/screenshot.gd` mit danach gelöschten Hilfsszenen; selbst angesehen), Ordner
+`C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\zauber2_e12\`: `fx_1920x1080.png` (Frostlanzen-Faden im Lauf,
+Feuerball-Faden angekommen, Widerhall, Nova, Überladung; Leiste der Arena mit Pulsschlag in der Sperrzeit, Leiste des
+Dungeons mit Blitz), `fx_1280x720.png`, `fx_1920x1080_blitzen_verringern.png`, `regeln_1920x1080.png`,
+`regeln_1280x720_130.png` (Seite „Zweitzauber und Auslöser“), `begriffe_1920x1080_unten.png` (die drei neuen Begriffe).
+In der Hilfsszene ist das Bild der Figur nicht skaliert (ohne `place_at`, das `config.scale` setzt), die Stabspitze aber schon,
+deshalb liegt sie dort ein Stück neben dem Stab. In der echten Arena und Welt per Einmal-Test geprüft: Die Optik ist
+sichtbar und liegt im Koordinatenraum der Figur.
+
+**Prüfpunkte im Spiel (Daniels Blick):**
+1. Boss-Stab mit gebundenem Zauber und Krit-Auslöser im Boss-Kampf: Bei einem Krit läuft ein Faden in der Farbe des
+   gebundenen Zaubers vom Ziel zur Stabspitze, die Stabspitze leuchtet auf, der Rechtsklick-Platz zeigt den Zauber,
+   blitzt und läuft 1,5 s wie eine Abklingzeit ab.
+2. Todes-Auslöser in der Arena: Nur getötete Diener zünden, keine Käfige oder Siegel.
+3. Im Dungeon erscheint der Platz links neben Blink nur mit gebundenem Zauber.
+4. Widerhall (Ringe am Ziel), Todesfunke (Nova), Überladung (Entladung am Stab) gut zu erkennen, aber nicht zu grell;
+   mit „Blitzen verringern“ deutlich ruhiger. Der Faden endet an der Stabspitze.
+5. Rechtsklick-Platz: Im Bild wirkt er neben den runden Nachbarn eckig (Sperrzeit-Abdeckung); bei 130 % UI wurden nur die
+   Regeln-Seiten fotografiert, nicht Leiste und Effekte.
+6. Regeln-Fenster (Esc) und Enzyklopädie: Seite „Zweitzauber und Auslöser“, Begriffe Bindungsplatz, Auslöser, Sperrzeit;
+   ungefundene Auslöser-Runen in der Enzyklopädie „???“.
+
+**Gesamtlauf `check.ps1`:** 1278 Skripte, 11 301 Tests, 11 295 grün, 2 rot (die bekannten), 4 riskant/ausstehend.
+gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die `.tres` aus dem Config-Commit;
+Regel 7).

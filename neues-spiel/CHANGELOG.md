@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Ausgelöste Zauber sind zu sehen: Ein Lichtfaden läuft vom Auslöser zur Stabspitze, Widerhall, Todesfunke und Überladung haben eigene Effekte, und der Rechtsklick-Platz der Fähigkeitsleiste zeigt den gebundenen Zauber mit seiner Sperrzeit. Neue Seite „Zweitzauber und Auslöser“ im Regeln-Fenster und in der Enzyklopädie. Im Boss-Kampf zählen für Todes-Auslöser und Todesfunken nur die Diener.
 - Neu: Die fünf Auslöser-Runen zünden den gebundenen Zauber (Krit, Tod, Blink, Takt, Schmerz; je mit Sperrzeit, beim Händler, verschmelzbar), dazu aus Truhen die Runen Widerhall, Todesfunke und Überladung für jeden Zauber.
 - Neu: Ein gebundener Zauber im Boss-Stab kann jetzt wirken: einmal, mit 60 % seines Schadens, am Ziel des Auslösers, mit seinem eigenen Element. Die Runen des Stabs gelten nur für den Hauptzauber. Ein ausgelöster Glutstrahl brennt 1 Sekunde, ein ausgelöster Glutgeist bleibt 6 Sekunden (höchstens 2 zusätzliche). Die Auslöser-Runen selbst wirken erst im nächsten Schritt.
 - Neu: Runen-Fenster der vier Boss-Stäbe (Stab des Hexers, Knochenzepter, Runenzepter, Hirtenstab der Seelen): ein Bindungsplatz für eine zweite Fertigkeits-Rune und ein Auslöser-Platz, verbunden mit einem Pfeil. Ein gebundener Zauber wirkt nie von selbst, nur über eine Auslöser-Rune; fehlt sie, sagt das Fenster es. Dieselbe Rune passt nicht in beide Zauber-Plätze. Die Auslöser-Runen und das Auslösen im Kampf folgen in den nächsten Schritten.
