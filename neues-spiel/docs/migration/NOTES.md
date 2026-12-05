@@ -7199,3 +7199,64 @@ Auslöser-Stapels. Alle grün (betroffene Testdateien einzeln), kein Code geänd
 eigenen Aufbau für ihn (ohne Unterstützungs-Runen, A4). Für Etappe 11: Verschmelzen von Auslöser-Runen (`RuneMerge`
 kennt nur `RuneItemDef`), Quelle festlegen, Enzyklopädie/`FoundItems.get_hidden_rune_names` um Auslöser-Runen erweitern,
 Tooltip im Raster (`item_grid_board` zeigt für sie bisher nur die allgemeinen Zeilen).
+
+### Etappe 10: Ausgelöstes Wirken je Zauber (03.12.2026)
+
+**Fertig:**
+- **Config:** `BoundSpellConfig` (`src/config/runes/bound_spell_config.gd/.tres`, im `RuneCatalog` als `bound_spell`):
+  `triggered_damage_percent` 60, `beam_duration_ms` 1000, `spirit_lifetime_ms` 6000, `max_extra_spirits` 2, mit
+  `validate()` und Test.
+- **Domain:** `StaffLoadout` liest den Bindungs- und den Auslöser-Platz (`bound_skill_rune`, `trigger_rune`,
+  `trigger_level`, `has_bound_spell()`: nur Boss-Stab, beide Runen, nicht derselbe Zauber wie der Hauptzauber).
+  `BoundSpell` (Fähigkeit, Auslöser, Stufe, passende Effekte, Config) baut `GameState.get_bound_spell()`.
+  `TriggeredSpirits` führt die zusätzlichen Glutgeister auf Zeit (höchstens 2).
+- **Dungeon:** `DungeonBoundCaster` neben dem Start-Zauber im `DungeonSpellcaster` (eigene Instanz des Zaubers, eigene
+  Geschosse/Minen/Geister/Optik). `fire(at, target_id)` / `fire_at_figure()`; Treffer laufen über
+  `DungeonSpellcaster.advance` mit eigener Quelle (`AbilityHit.source_ability_id`), eigenem Element und eigenem
+  Lebensraub-Anteil. `dungeon_world.gd` unverändert.
+- **Boss-Kampf:** `ArenaBoundCaster` als Kind des `PlayerSpellcaster`; eigene `FireballWeapon` für Feuerball und
+  Frostlanze. Treffer gehen über die Signale des `PlayerSpellcaster` (Boss-Mechaniken je Treffer bleiben: je Wurf nur
+  der erste Einschlag ein Treffer, die weiteren Effekt-Treffer). `BossArenaConditions` schaltet für seine Treffer Element,
+  Zuschlag, Verderbnis, Frostlanze und Begleiter um (`use_bound_spell`). Ein ausgelöstes Geschoss, das die Arena
+  verlässt, heilt den Warlock wie ein Fehlschuss. `boss_arena.gd` unverändert.
+- **Dev-Werkzeug:** Knopf „Zweitzauber auslösen“ im Dev-Panel des Dungeons (Text in `DungeonDevConfig`), nur mit
+  gebundenem Zauber und Auslöser-Rune zu sehen; löst an der Figur aus.
+- **Tests:** je Zauber ein Test im Dungeon und in der Arena (Quelle, Ziel, Element; Strahl 1 s, Geister bis 2 und
+  Ablauf, Mine am Ziel), „wirkt nie von selbst“, „ohne Auslöser kein gebundener Zauber“, 60 % ohne Runen des Stabs
+  (Schwere Glut Stufe 3 im Stab wirkt nur auf den Hauptzauber), Dev-Knopf.
+
+**Bewusst anders als im PRD:**
+- Ohne Ziel (Dev-Knopf, später Schmerz-Auslöser) fliegen Feuerball und Frostlanze auf den nächsten Gegner, Kettenblitz
+  und Mine wirken an der Figur.
+- Arena: Die ausgelöste Mine liegt am Ziel ohne die Reichweiten-Grenze des Hauptzaubers.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Für den gebundenen Zauber gelten Schlüsselknoten und Berufung nach seinen Tags, aber keine Talente, keine
+  Stabeigenschaft, keine Meisterschaften/Spezialisierung, kein Blinkfeuer, kein Zauberecho und keine Kunstwerke.
+- Der ausgelöste Glutstrahl bremst die Figur nicht.
+- Ein dritter Auslöser bei zwei zusätzlichen Geistern erneuert den, der am kürzesten lebt.
+- Ausgelöste Geschosse starten an der Stabspitze (im Käfig auf seinem Rand) und fliegen zum Ziel.
+- Treffer und Kills tragen die Quelle des gebundenen Zaubers (Statistik; ausgelöste Glutgeister zählen für
+  Herdenführer als Begleiter).
+- Treffer des gebundenen Zaubers zählen nicht für die Meisterschaften des Hauptzaubers („Geduld“, „Zweite Chance“).
+
+**Erwartete Simulationswerte:** unverändert. Keine Referenzfigur und keine Simulation hat einen gebundenen Zauber; er
+wirkt nur über Auslöser (Etappe 11). Die zwei bekannten roten Budget-Tests in `test_reference_builds.gd` bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Boss-Stab mit Fertigkeits-Rune im Bindungsplatz und Auslöser-Rune (Dev-Knöpfe) anlegen, Dungeon starten: Der
+   gebundene Zauber wirkt nie von selbst.
+2. Dev-Panel, „Zweitzauber auslösen“: Der Zauber wirkt einmal an der Figur, mit seiner eigenen Optik und Farbe
+   (z. B. Frostlanze blau, während der Hauptzauber Feuerball ist). Strahl 1 s, Geist 6 s, höchstens 2 zusätzliche.
+3. Ohne Auslöser-Rune ist der Knopf nicht zu sehen.
+4. Im Boss-Kampf ist noch nichts zu sehen: Es gibt dort keinen Dev-Knopf, die Auslöser kommen in Etappe 11 (dort nur
+   per Test geprüft).
+
+**Gesamtlauf `check.ps1`:** 1267 Skripte, 11 208 Tests, 11 202 grün, 4 Risky/Pending, 2 rot (die zwei bekannten in
+`test_reference_builds.gd`). gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die
+`.tres` aus dem Config-Commit; Regel 7).
+
+**Hinweise für die nächsten Etappen:** Etappe 11 ruft `DungeonSpellcaster.get_bound().fire(...)` /
+`PlayerSpellcaster.get_bound().fire(...)` aus den Auslösern; Sperrzeit und Stufe stehen in `BoundSpell.trigger` /
+`trigger_level`. `PlayerSpellcaster` hat jetzt 20 öffentliche Funktionen (gdlint-Grenze erreicht). Ein Kill des
+gebundenen Zaubers selbst sollte den Tod-Auslöser nicht erneut zünden (Schleife).
