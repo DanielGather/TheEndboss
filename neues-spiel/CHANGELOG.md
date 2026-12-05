@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Die Runenmine hat einen eigenen Talentbaum mit acht Rängen, den Formen Springmine, Glyphenkreis und Zeitbombe und drei neuen seltenen Meisterkarten.
 - Neu: Die Glutgeister haben einen eigenen Talentbaum mit acht Rängen, den Formen Geisterschwarm, Koloss und Irrlichter und drei neuen seltenen Meisterkarten.
 - Neu: Der Glutstrahl hat einen eigenen Talentbaum mit acht Rängen, den Formen Prisma, Schweißbrenner und Leuchtfeuer und drei neuen seltenen Meisterkarten.
 - Neu: Die Frostlanze hat einen eigenen Talentbaum mit acht Rängen, den Formen Eisspeer-Fächer, Gletscher und Frostkern und drei neuen seltenen Meisterkarten.

@@ -142,8 +142,8 @@ func test_lure_rune_gives_enemies_near_an_armed_mine_a_goal() -> void:
 
 
 ## Lockrune am Gegner: Ein gelockter Fernkämpfer läuft auf die Mine zu, statt Abstand zur Figur zu
-## halten, und erreicht sie; danach hält er wieder Abstand. Der Treffer der Explosion mit Strudel
-## zieht trotzdem zur Mitte (der Zug gewinnt).
+## halten, und erreicht sie; ohne neue Lockung folgt er ihr nicht mehr. (Lockrune und Strudel
+## zusammen: test_dungeon_hit_applier_rune_mine.gd.)
 func test_a_lured_ranged_enemy_walks_onto_the_mine() -> void:
 	var lure := LureRuneEffect.new()
 	var marks_hit := AbilityHit.create("2", 0.0)

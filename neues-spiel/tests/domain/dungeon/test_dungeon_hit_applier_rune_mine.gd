@@ -101,3 +101,20 @@ func test_a_tar_mark_slows_and_a_ban_mark_holds() -> void:
 	assert_lt(slowed.marks.get_speed_factor(), 1.0)
 	assert_eq(held.marks.hold_remaining_ms, 150.0)
 	assert_true(_numbers.amounts.is_empty())
+
+
+## Lockrune und Strudel zusammen: Die Lockrune ist ein Laufziel, kein Zug. Der Zug von Strudel kommt
+## mit dem Treffer der Explosion (`push` zur Mitte) und versetzt den gelockten Gegner trotzdem.
+func test_the_pull_of_a_vortex_wins_over_the_lure() -> void:
+	var enemy := _spawn()
+	var lure := _mark(enemy)
+	lure.lure_to = Vector2(700.0, 500.0)
+	lure.lure_ms = 300.0
+	_apply(lure)
+	var blast := AbilityHit.create(str(enemy.id), 10.0)
+	blast.push = Vector2(-40.0, 0.0)
+
+	_apply(blast)
+
+	assert_eq(enemy.position, Vector2(460.0, 500.0), "der Zug versetzt ihn weg vom Laufziel")
+	assert_true(enemy.marks.is_lured())

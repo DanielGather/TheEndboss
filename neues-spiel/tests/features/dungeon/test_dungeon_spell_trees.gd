@@ -431,3 +431,34 @@ func test_a_bound_ember_spirit_takes_the_form_of_the_colossus() -> void:
 
 	assert_has(hit_ids, "target")
 	assert_has(hit_ids, "beside", "der Stoß des Koloss trifft im Umkreis")
+
+
+## Die ausgelöste Mine nimmt die Form an (Etappe 12): Als Zeitbombe zündet sie nicht bei
+## Berührung, sondern nach der Zündzeit der Form.
+func test_a_bound_rune_mine_takes_the_form_of_the_time_bomb() -> void:
+	var tree := game_content.mastery.get_tree(&"rune_mine")
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"rune_mine":
+		AbilityMasteryProgress.create(
+			&"rune_mine", tree.ranks[3].required_kills, [0, 0, 0, 2] as Array[int]
+		)
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_RUNE_MINE, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var character_stats: AbilityCharacterStats = _world._ability_character_stats
+	var fuse_ms := (tree.ranks[3].options[2].effects[0] as TimeBombEffect).fuse_ms
+	var aim := _world.get_player().position + Vector2(150, 0)
+	var targets: Array[TargetCandidate] = [TargetCandidate.create("target", aim, 10.0)]
+	var hit_times: Array[float] = []
+	bound.fire(aim, "target")
+	var elapsed_ms := 0.0
+	while elapsed_ms < fuse_ms + 500.0:
+		bound.cast(FRAME_MS, targets, character_stats)
+		for hit in bound.advance(FRAME_MS, targets, Vector2(3000.0, 3000.0), false):
+			if hit.amount > 0.0:
+				hit_times.append(elapsed_ms)
+		elapsed_ms += FRAME_MS
+
+	assert_false(hit_times.is_empty(), "die Bombe ist gezündet")
+	assert_gt(hit_times[0], fuse_ms - 100.0, "nicht bei Berührung")

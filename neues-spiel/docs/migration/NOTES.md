@@ -8837,3 +8837,100 @@ nicht zur Spielerstärke). Budget-Grenzen unberührt.
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11737 Tests, 11731 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. Danach nur noch NOTES korrigiert und der Test „gebundener
 Geist als Koloss“ ergänzt (einzeln grün, 14/14 in `test_dungeon_spell_trees`, gdformat/gdlint sauber).
+
+### Etappe 12: Runenmine Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten (03.12.2026)
+
+Vorweg ein eigener kleiner Commit **Vorbereitung**: Die Tests für „Zauber ohne Baum“ (`test_talents_spell_list`,
+`test_talent_spell_entry`) nahmen bisher die Runenmine als Beispiel; sie nehmen ihr jetzt den Baum aus einer Kopie des
+Pools.
+
+**Fertig:**
+- Baum `rune_mine_mastery.tres` mit acht Rängen (200 / 1.000 / 2.000 / 3.500 / 5.500 / 8.000 / 11.500 / 15.000 Kills),
+  Startwerte, Formen (rund/eckig) und Voraussetzungen aus PRD 7.4, Power-Faktoren 1, im `MasteryPoolConfig` nach den
+  Glutgeistern; Glyphe `rune_mine_glyph_layout.tres` in Bernsteinrot (gewählt) / Patina (wählbar) auf dunklem
+  Braun-Grün (Regel 14), ohne leere Plätze. Damit hat jeder Zauber einen Baum.
+- Ränge 1–3: Schwarzpulver (`DamageBonusEffect`), Stolperdraht; Hohlladung, Minenwurf, Lockrune; Nachbeben, Nachschub,
+  Fesselrune. Ränge 4–8: Formen Springmine, Glyphenkreis, Zeitbombe; Doppelsprung, Runenzirkel, Pechfalle; Fernzünder,
+  Minenläufer, Dichtes Feld; Meisterkarte; Letzte Reserve, Eingegraben. `RuneMineTalents` am Tally und an
+  `EffectiveAbilityStats` (auch in `with_damage_factor`).
+- Meisterkarten Bombardement, Glyphenbann, Zweitzündung in `dungeon_abilities.tres` (selten, zwei Stufen, verlangen
+  Form + `mine_meisterkarte`), Geltung `AbilityUpgradeOption.Scope.RUNE_MINE` (15, am Ende).
+- Neu in `domain/dungeon`: `RuneMineBlasts` (Explosionen an einem Ort, auch verzögert: Nachbeben, Doppelsprung),
+  `RuneMineMarks` (Treffer ohne Schaden für Lockrune, Pechfalle, Glyphenbann), `RuneMineTalentState` (Zustand einer
+  Mine: Sprungziel, geteilt, Folgemine, Ring). `RuneMine` kennt Gruppe und Berührer, `RuneMineField` zählt die
+  Höchstzahl je Gruppe und kennt den Berührer (Boss-Kampf: alles aus, alte Tests grün). `RuneMineStartSpell`
+  151 → 453 Zeilen.
+- Lockrune am Gegner: `AbilityHit.lure_to`/`lure_ms` → `EnemyTalentMarks` (Laufziel mit 300 ms Gedächtnis) →
+  `DungeonEnemy.move` läuft auf das Ziel statt auf die Figur. Fesselrune: `AbilityHit.elite_hold_ms`, die Treffer ohne
+  Schaden gehen über `on_pulse_hit(hit, is_elite)`.
+- 21 neue Effekte in `src/config/mastery/effects/` (je mit `validate()`), Texte in `RuneMineTalentTexts` und
+  `RuneMineFormTexts`; `upgrade_strength_texts.gd` 970 → 974 Zeilen.
+- Regeln-Fenster und Enzyklopädie: achter Abschnitt „Runenmine-Talente“ aus dem `TalentInfoBuilder`, Karten bei den
+  Upgrades, verdeckt ohne Rune wie die anderen Bäume.
+- Tests: `test_rune_mine_talents` (14), `test_rune_mine_forms` (11: Sprung, Ring mit höchstens 8 kleinen Minen,
+  Zeitbombe 3 s, Kettenzündung zündet sie früher, Doppelsprung, Pechfalle, drei Meisterkarten),
+  `test_dungeon_hit_applier_rune_mine` (3: Lock-, Pech- und Bann-Zeichen wirken, zählen aber für nichts; Lockrune
+  und Strudel zusammen: der Zug gewinnt), `test_rune_mine_tree` (11, mit Akzeptanzkriterium 6: jeder der sieben Zauber
+  hat einen Baum), `test_rune_mine_master_cards` (5), `test_dungeon_world_rune_mine_forms` (2: Ring und
+  Minenläufer auf dem echten Weg), `test_dungeon_spell_trees` (+1: gebundene Mine als Zeitbombe),
+  `test_dungeon_info_talents*` (acht Abschnitte, Runenmine verdeckt), `test_ability_upgrade_option` (Geltung 15),
+  Kartenlisten. Lockrune am Fernkämpfer (läuft auf die Mine, danach nicht mehr) steht in `test_rune_mine_talents`.
+  **Reihenfolge ehrlich:** Die Domain-Tests entstanden nach der Logik (rot waren nur drei Tests, die echte Fehler
+  zeigten: Reihenfolge Fernzünder/Feld, Minenläufer vor dem Scharfwerden, Nachbeben im selben Bild); die Config-Tests
+  nach den `.tres`.
+
+**Bewusst anders als im PRD:**
+- „Dungeon-Bosse nicht“ (Lockrune, Fesselrune): Der Dungeon hat noch keine Bosse, es gibt keine Ausnahme. Elite stehen bei
+  der Fesselrune 0,5 s.
+- Lockrune ist kein Zug, sondern ein Laufziel über Treffer ohne Schaden (je Bild, mit 300 ms Gedächtnis, neuer Wert
+  `memory_ms`). Zieht Strudel, gilt der Zug (der Stoß kommt mit dem Treffer). Auch der Schatzgoblin wird gelockt.
+- Pechfalle und Glyphenbann wirken ebenfalls über Treffer ohne Schaden (Glyphenbann hält in Schritten von 150 ms,
+  neuer Wert `step_ms`), damit die Verlangsamung/das Festhalten über die bestehenden Gegner-Zeichen läuft.
+- Commits: die Logik der Ränge 1–8 in einem Commit (wie Etappe 11), die Formen hängen am selben Umbau.
+- Die Sprünge der Springmine und des Doppelsprungs sind nur als bewegte Mine bzw. Explosion zu sehen; Lock-, Pech- und
+  Bannwirkung haben keine eigene Optik (Etappe 13).
+
+**Von Claude Code entschieden:**
+- Hohlladung: Berührer ist der erste Gegner im Kontaktkreis; bei Zündung über die Höchstzahl, Kette, Zeit oder
+  Fernzünder gibt es keinen.
+- Nachbeben: eigener Krit-Wurf aus denselben Werten; Flächen-Meisterschaft, Mahlstrom und Strudel wirken, aber kein
+  Verweilen-Boden und keine Fesselrune am Beben.
+- Nachschub nur am Hauptzauber, Sperre 1 s (neuer Wert `lockout_ms`).
+- Springmine springt ab dem Bild nach dem Scharfwerden; ohne Ziel in 160 bleibt sie liegen. Doppelsprung trifft den
+  nächsten **anderen** Gegner nach der Flugzeit (Abstand / 300 px/s), nur einmal; Folgeminen springen nicht weiter.
+- Bombardement teilt nur, wenn ein zweiter Gegner in Reichweite ist; sonst springt die Mine ungeteilt mit 100 %.
+- Glyphenkreis: kleine Minen mit Umkreis 60 × AOE-Faktor, eigene Gruppe mit Grenze 8 (die älteste zündet); der Ring
+  zählt als ganz, solange alle vier liegen, Glyphenbann gilt innerhalb des Abstands 70.
+- Zeitbombe: Berührung zündet nie, Kettenzündung schon; Letzte Reserve macht Bomben nicht sofort scharf (sie ticken),
+  der Zuschlag gilt. Zweitzündung: die neue Bombe zählt nicht zur Höchstzahl und legt keine weitere.
+- Fernzünder: Die Explosion reicht den doppelten Umkreis, damit der Auslöser auch getroffen wird; mit der Zeitbombe aus.
+- Minenläufer zählt nur scharfe Minen im Kontaktkreis; die Mine zündet nicht (die Figur ist kein Gegner).
+- Eingegraben: Stand = gleiche Position beim Planen; wirkt als Faktor auf die Abklingzeit (1 / 1,3).
+- Dichtes Feld, Letzte Reserve, Eingegraben, Nachschub, Minenläufer, Runenzirkel und der Ring nur am Hauptzauber.
+
+**Simulationswerte:** unverändert (die Balancing-Simulation rechnet nur Feuerball-Talente; Runenminen-Talente zählen
+nicht zur Spielerstärke). Budget-Grenzen unberührt.
+
+**Prüfpunkte im Spiel** (Stab mit Runenmine als Hauptzauber, Talente → Runenmine, Debug „+200 Kills“ bis 15.000):
+1. Baum mit acht Rängen in Bernsteinrot/Patina, keine leeren Kreise; Tooltips nennen die Werte.
+2. Stolperdraht: Minen zünden früher; Hohlladung: eine große Zahl am Auslöser; Minenwurf: Minen landen vor dir.
+3. Lockrune: Gegner (auch Bogenschützen) laufen auf scharfe Minen zu; Fesselrune: Überlebende bleiben 1 s stehen.
+4. Nachbeben: eine zweite, kleinere Explosion etwas größer; Nachschub: nach einer Berührung sofort die nächste Mine.
+5. Springmine: Minen springen Gegner an; Doppelsprung: zweite Explosion beim Nachbarn; Bombardement: zwei Minen.
+6. Glyphenkreis: jedes 5. (mit Runenzirkel 3.) Legen ein Ring aus vier kleinen Minen; Glyphenbann: Gegner im Ring
+   stehen still.
+7. Zeitbombe: Minen zünden nach 3 s statt bei Berührung; Pechfalle: Gegner um sie langsamer; Zweitzündung: eine
+   zweite Bombe am selben Ort.
+8. Fernzünder, Minenläufer (schneller über eigener Mine), Dichtes Feld (8 Minen), Letzte Reserve, Eingegraben.
+9. Level-ups: die Meisterkarte der Form nur mit der Runenmine als Hauptzauber. Boss-Kampf unverändert.
+
+**Zeilen:** `dungeon_world.gd` 956 und `boss_arena.gd` 959 unverändert, `dungeon_spellcaster.gd` 680 → 682,
+`dungeon_enemy.gd` 247 → 255, `rune_mine_field.gd` 82 → 103; kein neues Spielstand-Feld.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11783 Tests, 11777 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Danach nur noch zwei Tests ergänzt (Lockrune mit Strudel,
+Akzeptanzkriterium 6) und ein Testkommentar berichtigt (einzeln grün, gdformat/gdlint sauber).
+
+**Nicht durch Tests belegt:** Der Schatzgoblin wird gelockt; die Kettenzündung zündet auch die kleinen Minen des Rings;
+die Zeichen ohne Schaden (jedes Bild) ändern nicht, wem ein Kill zählt (geprüft sind nur Leben, Schadenszahl und
+Kill-Zähler).

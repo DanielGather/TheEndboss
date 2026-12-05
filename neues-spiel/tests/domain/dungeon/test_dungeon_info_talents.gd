@@ -13,7 +13,7 @@ func test_the_talents_page_explains_the_trees_and_has_one_section_per_tree() -> 
 	var sections := _talent_sections(_build())
 	var texts := _game_content.dungeon.info_ui
 
-	assert_eq(sections.size(), 7)
+	assert_eq(sections.size(), 8)
 	assert_eq(sections[0].heading, texts.talents_heading)
 	assert_eq(
 		_texts_of(_build(), texts.talents_heading),
@@ -25,6 +25,7 @@ func test_the_talents_page_explains_the_trees_and_has_one_section_per_tree() -> 
 	assert_eq(sections[4].heading, "Frostlanze-Talente", "Etappe 9 der Talentbäume der Zauber")
 	assert_eq(sections[5].heading, "Glutstrahl-Talente", "Etappe 10 der Talentbäume der Zauber")
 	assert_eq(sections[6].heading, "Glutgeister-Talente", "Etappe 11 der Talentbäume der Zauber")
+	assert_eq(sections[7].heading, "Runenmine-Talente", "Etappe 12 der Talentbäume der Zauber")
 
 
 func test_each_rank_names_its_threshold_and_its_options() -> void:
