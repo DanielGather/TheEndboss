@@ -6872,3 +6872,45 @@ Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/
 - Lanze und Hitzeflimmern lesen den Bildschirm (`hint_screen_texture`) wie der Pulsschlag; auf schwacher Grafik im Spiel prüfen.
 - Die Bildzeit wurde nur mit je einem Zauber gemessen, nicht mit allen vier zugleich.
 - Der Sog-Wirbel ist eher schwach (`vortex_alpha` 0,45); bei Bedarf in `fireball_sprite_config`/`course_look` anheben.
+
+### Etappe 6: Drei Berufungen – Frostweber, Runenmeister, Seelenrufer (05.12.2026)
+
+**Fertig:**
+- Drei neue Berufungen mit je acht Knoten in `vocation_catalog.tres` (PRD 4.8), Zeichen `VocationDef.Emblem` FROST, RUNE, SOUL (`VocationEmblem`: Eiskristall, Rune, Seelenflamme), Akzentfarben Gletschertürkis `(0.2, 0.8, 0.72)`, Bernsteingold `(0.85, 0.6, 0.17)`, Nebelviolett `(0.66, 0.5, 0.86)` (Regel 14; nur Schein, Text bleibt in der Textfarbe).
+- **Frostweber:** Raureif (+8 % Frostschaden) → Zäher Frost (Kälte verfällt 30 % langsamer, `EnemyChill._decay_factor`) → Langer Winter (Einfrieren +0,5 s) → Eisbrecher (+15 % gegen eingefrorene Gegner, im Boss-Kampf gegen den spröden Boss) → Kern **Scherbenregen** (`ShatterRainRule`, `ShatterRain.hits_around`: stirbt oder taut ein eingefrorener Gegner, 15 % seines maximalen Lebens als Frostschaden im Umkreis 120; im Boss-Kampf endet „spröde“ → 300 % des letzten Treffers als Frostschaden). Zäher Frost → Frostmantel (+10 Barriere) → Klamme Glieder (unterkühlte Gegner machen 8 % weniger Schaden, auch Pfeile und Schleim) → Kern **Eispanzer** (`IceArmor`: jedes Einfrieren 5 % der vollen Barriere, höchstens 4 je Sekunde; ein Boss, der spröde wird, 30 %).
+- **Runenmeister** (`StaffRuneRule` → `StaffRuneRules`, durchgereicht an `StaffLoadout`, `StaffRules`, `VoraciousSlots`, `RuneSocketing`, `RuneMerge`, `RuneCorruption`, `StaffRuneCleanup`): Schmelztiegel (Verschmelzen kostet kein Material) → Runenchor (+5 % Schaden je wirkender Unterstützungs-Rune, `CharacterRules.create(..., active_support_runes)`) → Leichte Last / Fairer Handel (Runen-Preise auf Abklingzeit bzw. Schaden um ein Fünftel kleiner) → Kern **Fünfter Platz** (+1 Platz in jedem Stab, auch über 4). Runenchor → Ruhige Hand (Verderben zerbricht keine Rune, „Zerbrechen“ wird „Nichts“) → Wortgewalt (Runenwörter eine Stufe höher) → Kern **Gebändigte Glut** (`CorruptionBonusDef.tamed()`: Aderlass ohne Lebenskosten, Instabil fällt nie aus, Glaskern ohne Mehrschaden, Einzelgängerin nie schwächer, Leitrune wirkt auch selbst, Gefräßig belegt einen Platz; je Bonus ein Test).
+- **Seelenrufer** (`CompanionShape` mit neuen Feldern, `CompanionBoostEffect`, `CompanionReturnEffect`, `CompanionInheritEffect`): Seelenband (+10 % Schaden der Begleiter) → Rastlose Geister (10 % schnellerer Angriff) → Geisterschar (+1 Geist) → Weiter Ruf (+20 % Reichweite) → Kern **Erbe**. Rastlose Geister → Rascher Atem (Neubildung 1 s schneller) → Weite Seele (+15 % Wirkungsbereich) → Kern **Wiederkehr** (erlöschende Geister explodieren mit 200 % eines Stoßes im Umkreis 100 und kehren sofort zurück).
+- Alles wirkt im Dungeon und im Boss-Kampf; Tests je Kernregel in beiden (`test_dungeon_hit_applier_frostweber.gd`, `test_boss_arena_frostweber.gd`, `test_seelenrufer_spirits.gd`, `test_staff_rune_rules.gd`, `test_game_state_staff_rune_rules.gd`, `test_vocation_node_effects_zauber2.gd`). Boss-Mechaniken zählen weiter nur den ersten Stoß je Takt (Erbe-Treffer und Explosionen sind Effekt-Treffer).
+- Gemessene Stärke (PRD Berufungen 5.7): ohne Berufung, auch am Stab (`GameState.get_staff_loadout(false)` für `_measure_power`, Wert-Vorschau, Dungeon- und Boss-Auswahl). Wird ein Knoten mit Platz zurückgenommen oder die Berufung gewechselt, räumt `StaffRuneCleanup` die Runen aus nicht mehr vorhandenen Plätzen ins Lager.
+- Regeln-Fenster und Enzyklopädie (Seite „Berufungen“) zeigen die drei neuen Abschnitte von selbst (`VocationInfoBuilder` aus dem Katalog); die Barriere-Quellen nennen Frostmantel und Eispanzer (`CorruptionInfoConfig.barrier_lines`). Kein neuer verdeckbarer Name steckt in einem anderen (geprüft gegen alle `display_name`; „Frost“, „Zäh“ und „Weite“ sind Element, Boss-Affix und Rahmen-Typ, nie verdeckt), deshalb keine neuen `kept_names`.
+- Auswahlfenster mit sechs Karten: Karten teilen sich die Breite (`VocationCard` mit `SIZE_EXPAND_FILL`, `card_min_size.x` 380 → 270), die Auswahl liegt in einem `ScrollContainer` (`vocation_page.tscn`). Bildschirmfotos selbst angesehen: 1280×720 bei 100 % wie vorher in einer Reihe, bei 130 % passt die Reihe in die Breite, die Karten scrollen senkrecht (Kopf und Hinweiszeile bleiben stehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/voc_100d.png`, `…/voc_130d.png` (vorher bei 130 % ragte die Reihe links und rechts hinaus: `…/voc_130.png`).
+- `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht länger; in `boss_arena.gd` nur eine Zeile geändert (`_conditions.weaken_player_damage(boss_damage)` für Klamme Glieder). Kein neues Spielstand-Feld (Schema 31).
+
+**Bewusst anders als im PRD:**
+- Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus den Configs nach.
+- Erbe übernimmt nur Sammellinse und Ausdehnung als Flächen-Runen (Größe und Schaden der Explosionen). Verweilen, Pulsieren, Strudel und Lebensquell legen Bodenflächen des Feuerballs und passen weiter nicht zu Glutgeistern; Sog und Zeitzünder (PRD 4.4, nicht in der Erbe-Liste) auch nicht. Abpraller und Zielsuche passen mit Erbe nicht (statt „passen, tun nichts“: sonst belegt eine wirkungslose Rune einen Platz).
+- „Runenwörter zählen eine Stufe höher“ (Wortgewalt) ist eingetragen (`StaffRuneRule.rune_word_level_bonus`), wirkt aber erst mit den Runenwörtern (Etappe 13).
+
+**Von Claude Code entschieden:**
+- Scherbenregen: Das Zersplittern der Frostlanze zählt als Auftauen. Stirbt ein Gegner an dem Treffer, der ihn auftaut, regnet es trotzdem (er war eingefroren). Der Regen trifft nie den Gegner selbst. Tötet er weitere eingefrorene Gegner, regnet es auch um sie (Kette; jeder Tote regnet einmal).
+- Boss-Kampf: Scherbenregen und Eispanzer gelten nur für Bosse (Diener haben keine Frostleiste). Der Regen ist 300 % des letzten Treffers vor Faktoren, ein Effekt-Treffer; „spröde“ wird ein Bild später über die Zähler der Frostleiste erkannt. Ein spröder Boss zählt für Eisbrecher als eingefroren.
+- Klamme Glieder im Boss-Kampf: Der Boss macht 8 % weniger Schaden, solange er Kälte trägt oder spröde ist.
+- Opferglut und Wiederkehr wachsen mit dem Wirkungsbereich (`area_factor`), sonst täte „+15 % Wirkungsbereich“ den Geistern nichts. Das ändert Opferglut aus Etappe 3 (vorher fester Umkreis).
+- Erbe mit Mehrfachprojektilen/Feuerring: je 2 zusätzliche Geschosse ein Geist, höchstens `max_spirits`; der Schadens-Preis kommt über den gewöhnlichen Preis der Rune.
+- Runenchor zählt die wirkenden Unterstützungs-Runen des aktiven Stabs (nicht die Fertigkeits-Rune).
+- Auswahlfenster: Bei großer UI scrollt die Kartenreihe senkrecht statt zwei Reihen (zwei Reihen à drei Karten wären noch höher).
+
+**Simulationswerte:** keine erwarteten Werte geändert. Die gemessene Stärke zählt keine Berufung (auch nicht den Fünften Platz); `balancing_ladder.tres` nicht angefasst. Die zwei bekannten roten Budget-Tests bleiben rot.
+
+**Prüfpunkte im Spiel:**
+1. Berufungs-Fenster: sechs Karten in einer Reihe, Zeichen und Akzentfarben der neuen drei (Türkis, Bernstein, Violett) gut unterscheidbar; bei 130 % UI scrollen die Karten, nichts ragt hinaus. Der Wahl-Moment bei 130 %: wächst die Karte unten leicht ins Abgeschnittene?
+2. Frostweber im Dungeon: Eingefrorene Gegner, die auftauen oder sterben, lassen Frostschaden um sich regnen (Zahlen in Frost-Farbe). Mit Eispanzer füllt Einfrieren die Barriere sichtbar. Unterkühlte Gegner treffen schwächer (schwer zu sehen).
+3. Frostweber im Boss-Kampf: Endet „spröde“, ein großer Frost-Treffer am Boss; wird er spröde, füllt sich die Barriere um 30 %.
+4. Runenmeister: ein fünfter Platz im Runen-Fenster des Stabs; Verschmelzen ohne Barren; Verderben zerbricht nichts. Fünften Platz zurücknehmen → die Rune darin liegt im Lager. Gebändigte Glut: Aderlass kostet kein Leben mehr (Lebensbalken).
+5. Seelenrufer: Geister greifen schneller und weiter an, mit Wiederkehr explodieren erlöschende Geister und sind sofort wieder da (kein Loch in der Geisterzahl). Mit Erbe passen Durchbohren, Glutbersten, Schnelle Geschosse, Mehrfachprojektile und Feuerring in den Stab der Glutgeister.
+6. Nicht sichtbar: Runenchor, Leichte Last, Fairer Handel und Wortgewalt (Wortgewalt wirkt erst mit Etappe 13).
+
+**Risiken:**
+- Die Texte gebändigter Zusatzboni (`describe()` der gezähmten Kopie) sind nicht angepasst; die Runen-Ansicht zeigt weiter den Nachteil an, auch wenn er nicht mehr wirkt.
+- Erbe macht die Glutgeister mit vielen Runen deutlich stärker; die Stärke ist ungemessen, weil Berufungen nicht in die gemessene Stärke zählen.
+- Der Wahl-Moment kann bei 130 % UI und 720 Pixeln Höhe den unteren Rand der wachsenden Karte abschneiden (`ScrollContainer` schneidet ab); bei 100 % ist Platz.

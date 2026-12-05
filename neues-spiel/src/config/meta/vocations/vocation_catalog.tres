@@ -18,6 +18,14 @@
 [ext_resource type="Script" path="res://src/config/meta/rules/missing_life_damage_rule.gd" id="rule_missing"]
 [ext_resource type="Script" path="res://src/config/meta/rules/barrier_recharge_rule.gd" id="rule_recharge"]
 [ext_resource type="Script" path="res://src/config/meta/rules/overheal_barrier_rule.gd" id="rule_overheal"]
+[ext_resource type="Script" path="res://src/config/meta/rules/frozen_target_damage_rule.gd" id="rule_frozen"]
+[ext_resource type="Script" path="res://src/config/meta/rules/chilled_enemy_weakness_rule.gd" id="rule_chilled"]
+[ext_resource type="Script" path="res://src/config/meta/rules/shatter_rain_rule.gd" id="rule_shatter"]
+[ext_resource type="Script" path="res://src/config/meta/rules/freeze_barrier_rule.gd" id="rule_freeze_barrier"]
+[ext_resource type="Script" path="res://src/config/meta/rules/staff_rune_rule.gd" id="rule_staff"]
+[ext_resource type="Script" path="res://src/config/runes/pack_effect.gd" id="pack"]
+[ext_resource type="Script" path="res://src/config/dungeon/companion_boost_effect.gd" id="companion_boost"]
+[ext_resource type="Script" path="res://src/config/dungeon/companion_return_effect.gd" id="companion_return"]
 
 [sub_resource type="Resource" id="Stats_zuendfunke"]
 script = ExtResource("stats")
@@ -444,9 +452,434 @@ glow_color = Color(0.95, 0.38, 0.42, 1)
 emblem = 2
 nodes = Array[ExtResource("node")]([SubResource("Node_dickes_blut"), SubResource("Node_durst"), SubResource("Node_wundfieber"), SubResource("Node_zaehne_zeigen"), SubResource("Node_schmerzrausch"), SubResource("Node_blutschild"), SubResource("Node_gerinnung"), SubResource("Node_ueberfluss")])
 
+[sub_resource type="Resource" id="Effect_raureif"]
+script = ExtResource("damage")
+percent = 8.0
+affected_tags = 32
+
+[sub_resource type="Resource" id="Bonus_raureif"]
+script = ExtResource("bonus")
+description = "+8 % Frostschaden"
+effects = Array[ExtResource("effect")]([SubResource("Effect_raureif")])
+
+[sub_resource type="Resource" id="Node_raureif"]
+script = ExtResource("node")
+id = &"raureif"
+display_name = "Raureif"
+bonus = SubResource("Bonus_raureif")
+
+[sub_resource type="Resource" id="Rule_zaeher_frost"]
+script = ExtResource("rule_boost")
+chill_decay_slow_percent = 30.0
+
+[sub_resource type="Resource" id="Bonus_zaeher_frost"]
+script = ExtResource("bonus")
+description = "Kälte verfällt 30 % langsamer"
+rules = Array[ExtResource("rule")]([SubResource("Rule_zaeher_frost")])
+
+[sub_resource type="Resource" id="Node_zaeher_frost"]
+script = ExtResource("node")
+id = &"zaeher_frost"
+display_name = "Zäher Frost"
+parent_id = &"raureif"
+bonus = SubResource("Bonus_zaeher_frost")
+
+[sub_resource type="Resource" id="Rule_langer_winter"]
+script = ExtResource("rule_boost")
+freeze_duration_bonus_ms = 500.0
+
+[sub_resource type="Resource" id="Bonus_langer_winter"]
+script = ExtResource("bonus")
+description = "Einfrieren hält 0,5 s länger"
+rules = Array[ExtResource("rule")]([SubResource("Rule_langer_winter")])
+
+[sub_resource type="Resource" id="Node_langer_winter"]
+script = ExtResource("node")
+id = &"langer_winter"
+display_name = "Langer Winter"
+parent_id = &"zaeher_frost"
+bonus = SubResource("Bonus_langer_winter")
+
+[sub_resource type="Resource" id="Rule_eisbrecher"]
+script = ExtResource("rule_frozen")
+damage_percent = 15.0
+
+[sub_resource type="Resource" id="Bonus_eisbrecher"]
+script = ExtResource("bonus")
+description = "+15 % Schaden gegen eingefrorene Gegner (im Boss-Kampf: spröde)"
+rules = Array[ExtResource("rule")]([SubResource("Rule_eisbrecher")])
+
+[sub_resource type="Resource" id="Node_eisbrecher"]
+script = ExtResource("node")
+id = &"eisbrecher"
+display_name = "Eisbrecher"
+parent_id = &"langer_winter"
+bonus = SubResource("Bonus_eisbrecher")
+
+[sub_resource type="Resource" id="Rule_scherbenregen"]
+script = ExtResource("rule_shatter")
+max_hp_percent = 15.0
+radius_px = 120.0
+lifesteal_coefficient = 0.5
+boss_hit_percent = 300.0
+
+[sub_resource type="Resource" id="Bonus_scherbenregen"]
+script = ExtResource("bonus")
+description = "Eingefrorene Gegner zersplittern in der Fläche: Stirbt oder taut ein eingefrorener Gegner, trifft er alle anderen im Umkreis 120 mit 15 % seines vollen Lebens als Frostschaden. Im Boss-Kampf: Endet „spröde“, nimmt der Boss 300 % seines letzten Treffers als Frostschaden."
+rules = Array[ExtResource("rule")]([SubResource("Rule_scherbenregen")])
+
+[sub_resource type="Resource" id="Node_scherbenregen"]
+script = ExtResource("node")
+id = &"scherbenregen"
+display_name = "Scherbenregen"
+parent_id = &"eisbrecher"
+is_core = true
+bonus = SubResource("Bonus_scherbenregen")
+
+[sub_resource type="Resource" id="Stats_frostmantel"]
+script = ExtResource("stats")
+barrier = 10.0
+
+[sub_resource type="Resource" id="Bonus_frostmantel"]
+script = ExtResource("bonus")
+description = "+10 Barriere"
+stats = SubResource("Stats_frostmantel")
+
+[sub_resource type="Resource" id="Node_frostmantel"]
+script = ExtResource("node")
+id = &"frostmantel"
+display_name = "Frostmantel"
+parent_id = &"zaeher_frost"
+bonus = SubResource("Bonus_frostmantel")
+
+[sub_resource type="Resource" id="Rule_klamme_glieder"]
+script = ExtResource("rule_chilled")
+damage_reduction_percent = 8.0
+
+[sub_resource type="Resource" id="Bonus_klamme_glieder"]
+script = ExtResource("bonus")
+description = "Unterkühlte Gegner machen 8 % weniger Schaden (im Boss-Kampf: solange der Boss Frost auf der Leiste hat oder spröde ist)"
+rules = Array[ExtResource("rule")]([SubResource("Rule_klamme_glieder")])
+
+[sub_resource type="Resource" id="Node_klamme_glieder"]
+script = ExtResource("node")
+id = &"klamme_glieder"
+display_name = "Klamme Glieder"
+parent_id = &"frostmantel"
+bonus = SubResource("Bonus_klamme_glieder")
+
+[sub_resource type="Resource" id="Rule_eispanzer"]
+script = ExtResource("rule_freeze_barrier")
+barrier_percent = 5.0
+max_per_second = 4
+brittle_barrier_percent = 30.0
+
+[sub_resource type="Resource" id="Bonus_eispanzer"]
+script = ExtResource("bonus")
+description = "Einfrieren gibt dir Barriere: Jeder Gegner, den du einfrierst, füllt 5 % deiner vollen Barriere, höchstens viermal je Sekunde. Im Boss-Kampf: Wird ein Boss spröde, füllt das 30 %. Ohne Barriere füllt es nichts."
+rules = Array[ExtResource("rule")]([SubResource("Rule_eispanzer")])
+
+[sub_resource type="Resource" id="Node_eispanzer"]
+script = ExtResource("node")
+id = &"eispanzer"
+display_name = "Eispanzer"
+parent_id = &"klamme_glieder"
+is_core = true
+bonus = SubResource("Bonus_eispanzer")
+
+[sub_resource type="Resource" id="Vocation_frostweber"]
+script = ExtResource("vocation")
+id = &"frostweber"
+display_name = "Frostweber"
+description = "Kälte als Kontrolle: Eingefrorene Gegner zersplittern in der Fläche, oder jedes Einfrieren füllt deine Barriere."
+accent_color = Color(0.2, 0.8, 0.72, 1)
+glow_color = Color(0.88, 0.97, 1, 1)
+emblem = 3
+nodes = Array[ExtResource("node")]([SubResource("Node_raureif"), SubResource("Node_zaeher_frost"), SubResource("Node_langer_winter"), SubResource("Node_eisbrecher"), SubResource("Node_scherbenregen"), SubResource("Node_frostmantel"), SubResource("Node_klamme_glieder"), SubResource("Node_eispanzer")])
+
+[sub_resource type="Resource" id="Rule_schmelztiegel"]
+script = ExtResource("rule_staff")
+free_merge = true
+
+[sub_resource type="Resource" id="Bonus_schmelztiegel"]
+script = ExtResource("bonus")
+description = "Verschmelzen von Runen kostet kein Material"
+rules = Array[ExtResource("rule")]([SubResource("Rule_schmelztiegel")])
+
+[sub_resource type="Resource" id="Node_schmelztiegel"]
+script = ExtResource("node")
+id = &"schmelztiegel"
+display_name = "Schmelztiegel"
+bonus = SubResource("Bonus_schmelztiegel")
+
+[sub_resource type="Resource" id="Rule_runenchor"]
+script = ExtResource("rule_staff")
+damage_percent_per_active_rune = 5.0
+
+[sub_resource type="Resource" id="Bonus_runenchor"]
+script = ExtResource("bonus")
+description = "+5 % Schaden je wirkender Unterstützungs-Rune im Stab"
+rules = Array[ExtResource("rule")]([SubResource("Rule_runenchor")])
+
+[sub_resource type="Resource" id="Node_runenchor"]
+script = ExtResource("node")
+id = &"runenchor"
+display_name = "Runenchor"
+parent_id = &"schmelztiegel"
+bonus = SubResource("Bonus_runenchor")
+
+[sub_resource type="Resource" id="Rule_leichte_last"]
+script = ExtResource("rule_staff")
+cooldown_price_reduction_percent = 20.0
+
+[sub_resource type="Resource" id="Bonus_leichte_last"]
+script = ExtResource("bonus")
+description = "Runen-Preise auf die Abklingzeit sind um ein Fünftel kleiner"
+rules = Array[ExtResource("rule")]([SubResource("Rule_leichte_last")])
+
+[sub_resource type="Resource" id="Node_leichte_last"]
+script = ExtResource("node")
+id = &"leichte_last"
+display_name = "Leichte Last"
+parent_id = &"runenchor"
+bonus = SubResource("Bonus_leichte_last")
+
+[sub_resource type="Resource" id="Rule_fairer_handel"]
+script = ExtResource("rule_staff")
+damage_price_reduction_percent = 20.0
+
+[sub_resource type="Resource" id="Bonus_fairer_handel"]
+script = ExtResource("bonus")
+description = "Runen-Preise auf den Schaden sind um ein Fünftel kleiner"
+rules = Array[ExtResource("rule")]([SubResource("Rule_fairer_handel")])
+
+[sub_resource type="Resource" id="Node_fairer_handel"]
+script = ExtResource("node")
+id = &"fairer_handel"
+display_name = "Fairer Handel"
+parent_id = &"leichte_last"
+bonus = SubResource("Bonus_fairer_handel")
+
+[sub_resource type="Resource" id="Rule_fuenfter_platz"]
+script = ExtResource("rule_staff")
+extra_support_slots = 1
+
+[sub_resource type="Resource" id="Bonus_fuenfter_platz"]
+script = ExtResource("bonus")
+description = "+1 Platz für Unterstützungs-Runen in jedem Stab, auch über die Höchstzahl von 4 hinaus. Ohne diese Kernregel kommt die Rune im zusätzlichen Platz ins Lager zurück."
+rules = Array[ExtResource("rule")]([SubResource("Rule_fuenfter_platz")])
+
+[sub_resource type="Resource" id="Node_fuenfter_platz"]
+script = ExtResource("node")
+id = &"fuenfter_platz"
+display_name = "Fünfter Platz"
+parent_id = &"fairer_handel"
+is_core = true
+bonus = SubResource("Bonus_fuenfter_platz")
+
+[sub_resource type="Resource" id="Rule_ruhige_hand"]
+script = ExtResource("rule_staff")
+corruption_never_shatters = true
+
+[sub_resource type="Resource" id="Bonus_ruhige_hand"]
+script = ExtResource("bonus")
+description = "Verderben zerbricht keine Rune mehr (der Ausgang „Zerbricht“ wird zu „Nichts“)"
+rules = Array[ExtResource("rule")]([SubResource("Rule_ruhige_hand")])
+
+[sub_resource type="Resource" id="Node_ruhige_hand"]
+script = ExtResource("node")
+id = &"ruhige_hand"
+display_name = "Ruhige Hand"
+parent_id = &"runenchor"
+bonus = SubResource("Bonus_ruhige_hand")
+
+[sub_resource type="Resource" id="Rule_wortgewalt"]
+script = ExtResource("rule_staff")
+rune_word_level_bonus = 1
+
+[sub_resource type="Resource" id="Bonus_wortgewalt"]
+script = ExtResource("bonus")
+description = "Runenwörter zählen eine Stufe höher (wirkt, sobald es Runenwörter gibt)"
+rules = Array[ExtResource("rule")]([SubResource("Rule_wortgewalt")])
+
+[sub_resource type="Resource" id="Node_wortgewalt"]
+script = ExtResource("node")
+id = &"wortgewalt"
+display_name = "Wortgewalt"
+parent_id = &"ruhige_hand"
+bonus = SubResource("Bonus_wortgewalt")
+
+[sub_resource type="Resource" id="Rule_gebaendigte_glut"]
+script = ExtResource("rule_staff")
+tames_corruption = true
+
+[sub_resource type="Resource" id="Bonus_gebaendigte_glut"]
+script = ExtResource("bonus")
+description = "Zweischneidige Verderbnis-Boni verlieren ihren Nachteil: Aderlass kostet kein Leben, Instabil fällt nie aus, Glaskern lässt dich nicht mehr Schaden nehmen, Einzelgängerin wird nie schwächer, die Leitrune wirkt auch selbst, Gefräßig belegt nur einen Platz."
+rules = Array[ExtResource("rule")]([SubResource("Rule_gebaendigte_glut")])
+
+[sub_resource type="Resource" id="Node_gebaendigte_glut"]
+script = ExtResource("node")
+id = &"gebaendigte_glut"
+display_name = "Gebändigte Glut"
+parent_id = &"wortgewalt"
+is_core = true
+bonus = SubResource("Bonus_gebaendigte_glut")
+
+[sub_resource type="Resource" id="Vocation_runenmeister"]
+script = ExtResource("vocation")
+id = &"runenmeister"
+display_name = "Runenmeister"
+description = "Stab und Runen: ein fünfter Platz für Unterstützungs-Runen, oder Verderbnis-Boni ohne ihren Nachteil."
+accent_color = Color(0.85, 0.6, 0.17, 1)
+glow_color = Color(1, 0.88, 0.55, 1)
+emblem = 4
+nodes = Array[ExtResource("node")]([SubResource("Node_schmelztiegel"), SubResource("Node_runenchor"), SubResource("Node_leichte_last"), SubResource("Node_fairer_handel"), SubResource("Node_fuenfter_platz"), SubResource("Node_ruhige_hand"), SubResource("Node_wortgewalt"), SubResource("Node_gebaendigte_glut")])
+
+[sub_resource type="Resource" id="Effect_seelenband"]
+script = ExtResource("damage")
+percent = 10.0
+affected_tags = 512
+
+[sub_resource type="Resource" id="Bonus_seelenband"]
+script = ExtResource("bonus")
+description = "+10 % Schaden der Begleiter"
+effects = Array[ExtResource("effect")]([SubResource("Effect_seelenband")])
+
+[sub_resource type="Resource" id="Node_seelenband"]
+script = ExtResource("node")
+id = &"seelenband"
+display_name = "Seelenband"
+bonus = SubResource("Bonus_seelenband")
+
+[sub_resource type="Resource" id="Effect_rastlose_geister"]
+script = ExtResource("companion_boost")
+attack_speed_percent = 10.0
+
+[sub_resource type="Resource" id="Bonus_rastlose_geister"]
+script = ExtResource("bonus")
+description = "Begleiter greifen 10 % schneller an"
+effects = Array[ExtResource("effect")]([SubResource("Effect_rastlose_geister")])
+
+[sub_resource type="Resource" id="Node_rastlose_geister"]
+script = ExtResource("node")
+id = &"rastlose_geister"
+display_name = "Rastlose Geister"
+parent_id = &"seelenband"
+bonus = SubResource("Bonus_rastlose_geister")
+
+[sub_resource type="Resource" id="Effect_geisterschar"]
+script = ExtResource("pack")
+extra_spirits = 1
+
+[sub_resource type="Resource" id="Bonus_geisterschar"]
+script = ExtResource("bonus")
+description = "+1 Geist"
+effects = Array[ExtResource("effect")]([SubResource("Effect_geisterschar")])
+
+[sub_resource type="Resource" id="Node_geisterschar"]
+script = ExtResource("node")
+id = &"geisterschar"
+display_name = "Geisterschar"
+parent_id = &"rastlose_geister"
+bonus = SubResource("Bonus_geisterschar")
+
+[sub_resource type="Resource" id="Effect_weiter_ruf"]
+script = ExtResource("companion_boost")
+range_percent = 20.0
+
+[sub_resource type="Resource" id="Bonus_weiter_ruf"]
+script = ExtResource("bonus")
+description = "Begleiter haben 20 % mehr Reichweite"
+effects = Array[ExtResource("effect")]([SubResource("Effect_weiter_ruf")])
+
+[sub_resource type="Resource" id="Node_weiter_ruf"]
+script = ExtResource("node")
+id = &"weiter_ruf"
+display_name = "Weiter Ruf"
+parent_id = &"geisterschar"
+bonus = SubResource("Bonus_weiter_ruf")
+
+[sub_resource type="Resource" id="Rule_erbe"]
+script = ExtResource("rule_staff")
+inherited_rune_ids = Array[StringName]([&"pierce", &"burst", &"swift_projectiles", &"multi_projectile", &"fire_ring", &"lens", &"expansion"])
+
+[sub_resource type="Resource" id="Bonus_erbe"]
+script = ExtResource("bonus")
+description = "Begleiter erben deine Unterstützungs-Runen: Der Stoß eines Geists zählt als Geschoss, seine Explosionen als Fläche. Durchbohren lässt ihn durch so viele weitere Gegner stürzen, Glutbersten lässt jeden Stoß explodieren, Schnelle Geschosse macht den Sturz schneller, je 2 zusätzliche Geschosse aus Mehrfachprojektilen und Feuerring geben einen weiteren Geist (mit dem Schadens-Preis der Rune), Sammellinse und Ausdehnung wirken auf die Explosionen."
+rules = Array[ExtResource("rule")]([SubResource("Rule_erbe")])
+
+[sub_resource type="Resource" id="Node_erbe"]
+script = ExtResource("node")
+id = &"erbe"
+display_name = "Erbe"
+parent_id = &"weiter_ruf"
+is_core = true
+bonus = SubResource("Bonus_erbe")
+
+[sub_resource type="Resource" id="Effect_rascher_atem"]
+script = ExtResource("companion_boost")
+reform_faster_ms = 1000.0
+
+[sub_resource type="Resource" id="Bonus_rascher_atem"]
+script = ExtResource("bonus")
+description = "Geister bilden sich 1 s schneller neu"
+effects = Array[ExtResource("effect")]([SubResource("Effect_rascher_atem")])
+
+[sub_resource type="Resource" id="Node_rascher_atem"]
+script = ExtResource("node")
+id = &"rascher_atem"
+display_name = "Rascher Atem"
+parent_id = &"rastlose_geister"
+bonus = SubResource("Bonus_rascher_atem")
+
+[sub_resource type="Resource" id="Stats_weite_seele"]
+script = ExtResource("stats")
+area_of_effect = 0.15
+
+[sub_resource type="Resource" id="Bonus_weite_seele"]
+script = ExtResource("bonus")
+description = "+15 % Wirkungsbereich"
+stats = SubResource("Stats_weite_seele")
+
+[sub_resource type="Resource" id="Node_weite_seele"]
+script = ExtResource("node")
+id = &"weite_seele"
+display_name = "Weite Seele"
+parent_id = &"rascher_atem"
+bonus = SubResource("Bonus_weite_seele")
+
+[sub_resource type="Resource" id="Effect_wiederkehr"]
+script = ExtResource("companion_return")
+explosion_percent = 200.0
+radius_px = 100.0
+
+[sub_resource type="Resource" id="Bonus_wiederkehr"]
+script = ExtResource("bonus")
+description = "Erlischt ein Begleiter, explodiert er und kehrt sofort zurück: 200 % eines Treffers im Umkreis 100, am Gegner, der der Figur am nächsten ist."
+effects = Array[ExtResource("effect")]([SubResource("Effect_wiederkehr")])
+
+[sub_resource type="Resource" id="Node_wiederkehr"]
+script = ExtResource("node")
+id = &"wiederkehr"
+display_name = "Wiederkehr"
+parent_id = &"weite_seele"
+is_core = true
+bonus = SubResource("Bonus_wiederkehr")
+
+[sub_resource type="Resource" id="Vocation_seelenrufer"]
+script = ExtResource("vocation")
+id = &"seelenrufer"
+display_name = "Seelenrufer"
+description = "Herr der Begleiter: Geister erben deine Runen, oder erlöschende Geister explodieren und kehren sofort zurück."
+accent_color = Color(0.66, 0.5, 0.86, 1)
+glow_color = Color(0.88, 0.84, 1, 1)
+emblem = 5
+nodes = Array[ExtResource("node")]([SubResource("Node_seelenband"), SubResource("Node_rastlose_geister"), SubResource("Node_geisterschar"), SubResource("Node_weiter_ruf"), SubResource("Node_erbe"), SubResource("Node_rascher_atem"), SubResource("Node_weite_seele"), SubResource("Node_wiederkehr")])
+
 [resource]
 script = ExtResource("catalog")
-vocations = Array[ExtResource("vocation")]([SubResource("Vocation_pyromant"), SubResource("Vocation_sturmrufer"), SubResource("Vocation_blutmagier")])
+vocations = Array[ExtResource("vocation")]([SubResource("Vocation_pyromant"), SubResource("Vocation_sturmrufer"), SubResource("Vocation_blutmagier"), SubResource("Vocation_frostweber"), SubResource("Vocation_runenmeister"), SubResource("Vocation_seelenrufer")])
 unlock_boss_id = "deathknight"
 locked_format = "Schaltet sich mit dem ersten Sieg über den Boss {boss} frei."
 max_allocatable_points = 6

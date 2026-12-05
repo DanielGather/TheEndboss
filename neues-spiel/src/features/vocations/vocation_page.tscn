@@ -144,20 +144,38 @@ size_flags_vertical = 3
 theme_type_variation = &"WideGapVBox"
 alignment = 1
 
-[node name="VocationChoiceTitleLabel" type="Label" parent="VocationChoiceBox"]
+[node name="VocationChoiceScroll" type="ScrollContainer" parent="VocationChoiceBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VocationChoiceMargin" type="MarginContainer" parent="VocationChoiceBox/VocationChoiceScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"ScreenMargin"
+
+[node name="VocationChoiceCenter" type="VBoxContainer" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"WideGapVBox"
+alignment = 1
+
+[node name="VocationChoiceTitleLabel" type="Label" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin/VocationChoiceCenter"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DetailTitleLabel"
 horizontal_alignment = 1
 
-[node name="VocationChoiceSubtitleLabel" type="Label" parent="VocationChoiceBox"]
+[node name="VocationChoiceSubtitleLabel" type="Label" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin/VocationChoiceCenter"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="VocationCardRow" type="HBoxContainer" parent="VocationChoiceBox"]
+[node name="VocationCardRow" type="HBoxContainer" parent="VocationChoiceBox/VocationChoiceScroll/VocationChoiceMargin/VocationChoiceCenter"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"WideGapHBox"
