@@ -219,6 +219,17 @@ func test_the_welding_torch_burns_a_short_hot_cone() -> void:
 		row.append(_enemy("row_%d" % index, Vector2(70 + 10 * index, 0)))
 	assert_eq(_last_tick(_burn(1, row, stats), "target").size(), 8)
 
+	# Nachbesserung 10: Mit Streulicht nimmt ein Gegner im Kegel nur seinen Nebentakt des Kegels,
+	# nicht dazu den Nebenstrahl der Rune.
+	before_each()
+	var split := SplitBeamEffect.new()
+	split.extra_targets = 2
+	split.damage_percent = 40.0
+	var with_split := _stats([_torch(), split] as Array[AbilityUpgradeEffect])
+	var last_split := _last_tick(_burn(70, enemies, with_split), "target")
+	assert_eq(_hits_on(last_split, "cone").size(), 1)
+	assert_almost_eq(_hits_on(last_split, "cone")[0].amount, last_split[0].amount, TOLERANCE)
+
 
 ## Vorgewärmt: Stirbt das Ziel, wechselt der Brenner auf einen Gegner, der schon im Kegel war, und
 ## behält die volle Hitze. Ohne Vorgewärmt nimmt er den nächsten Gegner und beginnt kalt.
@@ -330,6 +341,14 @@ func test_heat_shield_lowers_the_damage_at_full_heat() -> void:
 	assert_almost_eq(_spell.get_damage_taken_factor(), 0.85, TOLERANCE)
 	_spell.is_main = false
 	assert_eq(_spell.get_damage_taken_factor(), 1.0)
+
+	# Nachbesserung 10: Mit Leuchtfeuer (ohne Hitze) schützt er, solange die Strahlen kreisen.
+	before_each()
+	var circling := _stats([_beacon(), shield] as Array[AbilityUpgradeEffect])
+	_burn(1, enemies, circling)
+	assert_almost_eq(_spell.get_damage_taken_factor(), 0.85, TOLERANCE)
+	_burn(1, [] as Array[TargetCandidate], circling)
+	assert_eq(_spell.get_damage_taken_factor(), 1.0, "ohne Gegner kreist es nicht")
 
 
 ## Kühler Kopf: beim Strahlen 10 % statt 20 % langsamer.

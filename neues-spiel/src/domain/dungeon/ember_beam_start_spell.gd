@@ -163,6 +163,9 @@ func channel(
 	for _tick in step.tick_count:
 		hits.append(_main_tick(target.id, heated_tick, crit_chance, is_standing, stats, rng))
 		for index in sides.targets.size():
+			# Wer im Kegel steht, nimmt dessen Nebentakt, nicht dazu einen Nebenstrahl der Rune.
+			if _cone_ids.has(sides.targets[index].id):
+				continue
 			var side := _roll_minor(
 				sides.targets[index], tick_damage * sides.factors[index], crit_chance, stats, rng
 			)
@@ -213,11 +216,13 @@ func take_heal_percent() -> float:
 	return percent
 
 
-## Hitzeschild: der Faktor auf den Schaden an der Figur (bei voller Hitze am Hauptzauber kleiner).
+## Hitzeschild: der Faktor auf den Schaden an der Figur (bei voller Hitze am Hauptzauber kleiner;
+## mit dem Leuchtfeuer, das keine Hitze kennt, solange es kreist).
 func get_damage_taken_factor() -> float:
 	if not is_main or _talents.shield_percent <= 0.0 or not is_burning():
 		return 1.0
-	return 1.0 - _talents.shield_percent / 100.0 if _channel.is_heat_full() else 1.0
+	var is_shielded := _talents.form == EmberBeamTalents.Form.BEACON or _channel.is_heat_full()
+	return 1.0 - _talents.shield_percent / 100.0 if is_shielded else 1.0
 
 
 ## Brennt der Strahl gerade?
