@@ -151,6 +151,18 @@ static func describe_corrupted_name(
 	)
 
 
+## Der Hinweis, dass Gebändigte Glut (Runenmeister, `staff_rules`) den Nachteil des zweischneidigen
+## Zusatzbonus `bonus` aufhebt; leer ohne Bonus, bei einem gewöhnlichen Bonus oder ohne die Regel.
+static func describe_tamed_hint(
+	bonus: CorruptionBonusDef, staff_rules: StaffRuneRules, ui: RuneUiConfig
+) -> String:
+	if bonus == null or not bonus.is_double_edged:
+		return ""
+	if staff_rules == null or not staff_rules.tames_corruption:
+		return ""
+	return ui.tamed_bonus_hint_format.format({"bonus": bonus.display_name})
+
+
 ## Der Zusatzbonus dieses Stücks, oder `null` (kein Stück, kein Bonus oder unbekannt).
 static func find_bonus(piece: CorruptedRune, game_content: GameContent) -> CorruptionBonusDef:
 	var corruption := game_content.runes.corruption

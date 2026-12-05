@@ -89,9 +89,10 @@ var next_point_locked_format: String = "Nächster Punkt: {boss} (noch gesperrt, 
 ## Mindestgröße einer Auswahl-Karte in Pixeln der Basisauflösung. Die Breite ist die schmalste
 ## Karte: Sechs Karten müssen auch bei 130 % UI-Größe nebeneinander passen; ist mehr Platz, werden
 ## sie breiter.
-@export var card_min_size: Vector2 = Vector2(270, 560)
-## Durchmesser des Zeichens auf der Karte in Pixeln.
-@export var emblem_size_px: float = 170.0
+@export var card_min_size: Vector2 = Vector2(270, 440)
+## Durchmesser des Zeichens auf der Karte in Pixeln. Klein genug, dass bei 1280×720 und 130 %
+## UI-Größe beide Kernregeln ohne Scrollen zu sehen sind.
+@export var emblem_size_px: float = 90.0
 ## Radius eines kleinen Knotens im Baum in Pixeln.
 @export var node_radius_px: float = 28.0
 ## Radius einer Kernregel im Baum in Pixeln.

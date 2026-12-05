@@ -6988,3 +6988,30 @@ der Begleiter an, die er nicht nutzt), Herdenführer ist eine Regel.
 4. Mit einem anderen Zauber (Feuerball) und Herdenführer: alles trifft mit 30 % – der Knoten soll sich nur für Begleiter
    lohnen.
 5. Charakterfenster und Stufen-Einschätzung ändern sich durch Gefolge/Herdenführer nicht (zählen nicht zur Stärke).
+
+### Nachbesserung 6: Hinweis bei Gebändigter Glut, kompaktere Berufungs-Karten (05.12.2026)
+
+**Fertig:**
+- **Gebändigte Glut im Runen-Fenster:** Der Tooltip eines Runenplatzes mit einer verderbten Rune, deren Zusatzbonus
+  zweischneidig ist, nennt jetzt „Gebändigte Glut: Der Nachteil von „<Bonus>“ wirkt nicht.“, sobald der Runenmeister die
+  Kernregel hat (`RuneTexts.describe_tamed_hint`, Text `RuneUiConfig.tamed_bonus_hint_format`). Was wirkt, rechnete
+  der Stab schon gebändigt (Etappe 6); nur der Hinweis fehlte. Das Zeichen der Rune (Raute mit Markierung
+  „zweischneidig“) bleibt, weil es die Art des Bonus zeigt. Test `test_rune_texts_tamed_hint.gd` (3; mit der Umsetzung
+  geschrieben, nicht vorher rot gesehen).
+- **Berufungs-Karten kompakter:** Zeichen 170 → 90 Pixel, Mindesthöhe der Karte 560 → 440 (`VocationUiConfig`,
+  Standard im Skript, keine `.tres` geändert). Bilder 1280×720 selbst angesehen:
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/voc_130f.png` (130 %) und
+  `…/voc_100e.png` (100 %, mit Zeichen 110; mit 90 noch etwas kleiner).
+
+**Bewusst so gelassen:** Bei 1280×720 und 130 % UI sind jetzt bei vier Karten beide Kernregeln ganz zu sehen; bei
+Runenmeister (Gebändigte Glut, der längste Text) und Seelenrufer (Wiederkehr) fehlen die letzten zwei bis drei Zeilen
+ohne Scrollen (vorher fehlte bei allen die zweite Regel fast ganz). In der Debug-Version kostet die Zeile
+„Debug-Werkzeuge“ dort rund 45 Pixel. Mehr ginge nur mit kürzeren Kernregel-Texten oder zwei Reihen (noch höher);
+beides nicht gemacht.
+
+**Von Claude Code entschieden:** Zeichen 90 Pixel auch bei 100 % (kleiner als vorher, die Karte wirkt ruhiger; bei
+Bedarf in `VocationUiConfig.emblem_size_px` wieder größer stellen).
+
+**Prüfpunkte im Spiel:** Runenmeister mit Gebändigter Glut, verderbte Rune mit Aderlass (oder Glaskern, Gefräßig …) in
+den Stab: Tooltip des Platzes zeigt den Hinweis; ohne die Kernregel nicht. Berufungs-Fenster bei 100 % und 130 %:
+Gefallen die kleineren Zeichen?

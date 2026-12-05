@@ -323,6 +323,11 @@ func _build_slot_tooltip(
 			GameState.get_corrupted_runes().get_rune(socketed.instance_id),
 			game_content
 		)
+		var tamed_hint := RuneTexts.describe_tamed_hint(
+			_find_bonus(socketed), GameState.get_staff_rune_rules(), ui
+		)
+		if not tamed_hint.is_empty():
+			lines.append(tamed_hint)
 	if is_guide:
 		lines.append(ui.guide_text)
 	elif is_overridden:

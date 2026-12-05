@@ -135,6 +135,10 @@ var boosted_level_format: String = "Stufe {level}, wirkt in diesem Stab als Stuf
 var level_capped_format: String = "Mehr als Stufe {max} gibt es nicht: Sie wirkt als Stufe {max}."
 ## Hinweis an einer Leitrune im Tooltip ihres Platzes.
 @export var guide_text: String = "Wirkt selbst nicht: Sie hebt die Rune im Platz rechts daneben."
+## Hinweis im Tooltip eines Platzes, wenn Gebändigte Glut (Runenmeister) den Nachteil eines
+## zweischneidigen Zusatzbonus aufhebt; {bonus} = Name des Bonus.
+@export
+var tamed_bonus_hint_format: String = "Gebändigte Glut: Der Nachteil von „{bonus}“ wirkt nicht."
 ## Tooltip eines Platzes, den eine gefräßige Rune links daneben mitbelegt; {name} = ihr Name.
 @export var blocked_slot_tooltip_format: String = (
 	"Belegt von {name} (Gefräßig: zwei Plätze). " + "Klicken: tauschen oder herausnehmen"
@@ -421,6 +425,7 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"part_separator": PackedStringArray([]),
 		"price_separator": PackedStringArray([]),
 		"level_line_format": PackedStringArray(["level", "text"]),
+		"tamed_bonus_hint_format": PackedStringArray(["bonus"]),
 		"effective_level_line_format": PackedStringArray(["level", "text"]),
 		"own_level_mark": PackedStringArray([]),
 		"support_kind_format": PackedStringArray(["tags"]),
