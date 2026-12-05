@@ -4,8 +4,8 @@ extends UiStateTestCase
 # Eintrag je Zauber. Bekannte Zauber zeigen Namen, Kills und den nächsten Rang, unbekannte ein
 # Schloss und „???“; ein Zauber ohne Baum zeigt beim Anklicken seine Kills und „Talente folgen“.
 # Erwartete Werte aus der echten Config: Feuerball Rang 1 ab 200, Rang 2 ab 1.000 Kills;
-# Die Runenmine bekommt ihren Baum als letzte (Etappe 12): Sie steht hier für einen Zauber ohne
-# Baum.
+# Seit Etappe 12 hat jeder Zauber einen Baum: Für „Zauber ohne Baum“ nehmen die Tests der Runenmine
+# ihren Baum aus einem Test-Pool (`_start_without_mine_tree`).
 
 const TalentsScreenScene = preload("res://src/features/talents/talents_screen.tscn")
 const FIREBALL: StringName = &"fireball"
@@ -18,6 +18,21 @@ func _save(kills: Dictionary[StringName, int], found: PackedStringArray = []) ->
 		mastery[ability_id] = AbilityMasteryProgress.create(ability_id, kills[ability_id])
 	var save := SaveData.create_new(game_content).with_ability_mastery(mastery)
 	return save.with_meta_progression(save.meta_progression.with_found_items(found))
+
+
+## Startet das Spiel mit einem Inhalt, dessen Talent-Pool keinen Baum der Runenmine hat (eine Kopie;
+## der geladene Pool bleibt unverändert). `after_each` stellt den echten Inhalt wieder her.
+func _start_without_mine_tree(save: SaveData) -> void:
+	var content := game_content.duplicate() as GameContent
+	var pool := game_content.mastery.duplicate() as MasteryPoolConfig
+	var trees: Array[AbilityMasteryTreeDef] = []
+	for tree in game_content.mastery.trees:
+		if tree.ability_id != MINE:
+			trees.append(tree)
+	pool.trees = trees
+	content.mastery = pool
+	GameState.setup(content, SaveService)
+	start_game_with(save)
 
 
 func _build_screen(is_debug_build: bool = false) -> TalentsScreen:
@@ -91,7 +106,7 @@ func test_an_unknown_spell_is_locked_and_hides_its_name() -> void:
 
 
 func test_a_known_spell_without_tree_says_its_talents_follow() -> void:
-	start_game_with(_save({MINE: 1234}, [RuneItemDef.skill_item_id(MINE)]))
+	_start_without_mine_tree(_save({MINE: 1234}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen()
 	var mine := _entry(screen, MINE)
 
@@ -116,7 +131,7 @@ func test_a_known_spell_without_tree_says_its_talents_follow() -> void:
 
 
 func test_the_info_box_keeps_its_place_without_a_tree() -> void:
-	start_game_with(_save({}, [RuneItemDef.skill_item_id(MINE)]))
+	_start_without_mine_tree(_save({}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen()
 	await wait_process_frames(2)
 	var fireball_x := (screen.get_node("%DetailPanel") as Control).global_position.x
@@ -140,7 +155,7 @@ func test_clicking_the_shown_spell_again_keeps_the_selection() -> void:
 
 
 func test_back_to_the_fireball_the_tree_returns() -> void:
-	start_game_with(_save({FIREBALL: 50}, [RuneItemDef.skill_item_id(MINE)]))
+	_start_without_mine_tree(_save({FIREBALL: 50}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen()
 	_entry(screen, MINE).pressed.emit()
 
@@ -164,7 +179,7 @@ func test_new_kills_update_the_entry() -> void:
 
 
 func test_the_dev_kills_go_to_the_spell_without_tree() -> void:
-	start_game_with(_save({}, [RuneItemDef.skill_item_id(MINE)]))
+	_start_without_mine_tree(_save({}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen(true)
 	_entry(screen, MINE).pressed.emit()
 

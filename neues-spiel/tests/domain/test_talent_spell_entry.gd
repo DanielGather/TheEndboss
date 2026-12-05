@@ -4,7 +4,8 @@ extends GutTest
 # Fertigkeits-Rune einen Eintrag (Reihenfolge des Runen-Katalogs). Bekannt ist ein Zauber, dessen
 # Rune der Spieler schon einmal hatte (gefunden oder in einem Stab), der Start-Zauber des Stabs
 # immer, und einer mit Kills. Erwartete Werte aus der echten Config: Feuerball Rang 1 ab 200,
-# Rang 2 ab 1.000 Kills; die Runenmine bekommt ihren Baum als letzte (Etappe 12).
+# Rang 2 ab 1.000 Kills. Seit Etappe 12 hat jeder Zauber einen Baum: „Zauber ohne Baum“ prüft die
+# Runenmine mit einem Test-Pool ohne ihren Baum.
 
 var _content: GameContent
 
@@ -77,8 +78,16 @@ func test_a_spell_with_kills_is_known_even_without_a_recorded_rune() -> void:
 
 func test_a_spell_without_a_tree_has_no_next_rank() -> void:
 	var save := _with_kills(_new_save(), AbilityHit.SOURCE_RUNE_MINE, 1234)
+	var content := _content.duplicate() as GameContent
+	var pool := _content.mastery.duplicate() as MasteryPoolConfig
+	var trees: Array[AbilityMasteryTreeDef] = []
+	for tree in _content.mastery.trees:
+		if tree.ability_id != AbilityHit.SOURCE_RUNE_MINE:
+			trees.append(tree)
+	pool.trees = trees
+	content.mastery = pool
 
-	var mine := _find(TalentSpellEntry.list_all(save, _content), AbilityHit.SOURCE_RUNE_MINE)
+	var mine := _find(TalentSpellEntry.list_all(save, content), AbilityHit.SOURCE_RUNE_MINE)
 
 	assert_false(mine.has_tree())
 	assert_eq(mine.get_next_rank(), 0)
