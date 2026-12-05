@@ -171,8 +171,8 @@ var tamed_bonus_hint_format: String = "Gebändigte Glut: Der Nachteil von „{bo
 )
 ## Zeile im Regeln-Fenster, woher eine Fertigkeits-Rune kommt; {name} = Rune, {boss} = Boss.
 @export var skill_rune_source_format: String = (
-	"{name}: sicher beim ersten Sieg über {boss}. Wer ihn schon besiegt hat, findet sie in "
-	+ "einer Tasche oder im Lager."
+	"{name}: sicher beim ersten Sieg im Boss-Kampf „{boss}“. Wer ihn schon besiegt hat, findet "
+	+ "sie in einer Tasche oder im Lager."
 )
 ## Dieselbe Zeile für eine Rune aus einem Dungeon; {name} = Rune, {dungeon} = Dungeon,
 ## {tier} = Stufe.
@@ -276,15 +276,26 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 		+ "ab Boss-Stufe {boss_tier} auf Stufe {boss_level}."
 	),
 	(
-		"Der Händler verkauft Durchbohren, Schnelle Geschosse, Schwere Glut, Frost- und "
-		+ "Blitzwechsel, Verzweigung, Ausdehnung und Blutmagie auf Stufe 1, nach dem ersten Sieg "
-		+ "über ihren Boss auch die Fertigkeits-Runen Kettenblitz und Pulsschlag."
-	),
-	(
 		"Verschmelzen (im Fenster „Rune wählen“): {merge_count} gleiche Runen einer Stufe werden "
 		+ "eine der nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."
 	),
 ]
+## Die Unterstützungs-Runen, die der Händler verkauft (aus der `ShopConfig`, in ihrer Reihenfolge).
+## Platzhalter: {names}.
+@export var info_shop_runes_format: String = (
+	"Der Händler verkauft diese Unterstützungs-Runen " + "auf Stufe 1: {names}."
+)
+## Die davon, die nie aus Truhen oder von Bossen kommen (nicht im Beute-Pool der
+## `RuneDropConfig`). Platzhalter: {names}.
+@export var info_shop_only_format: String = (
+	"Nur beim Händler, nie aus Truhen " + "oder von Bossen: {names}."
+)
+## Hängt an die Quelle einer Fertigkeits-Rune, die der Händler danach verkauft. Platzhalter: {gold}.
+@export var skill_rune_shop_after_format: String = "Danach liegt sie beim Händler für {gold} Gold."
+## Eine Fertigkeits-Rune ohne Quelle, die der Händler von Anfang an verkauft (Runenmine).
+## Platzhalter: {name}, {gold}.
+@export
+var skill_rune_shop_only_format: String = "{name}: von Anfang an beim Händler für {gold} Gold."
 ## Überschrift der Rune in der Beute eines Bosses („i“ der Boss-Auswahl).
 @export var boss_rune_heading: String = "Rune"
 ## Die Zeile dazu. Platzhalter: {percent} = Chance, {level} = Stufe der Rune auf dieser Boss-Stufe.
@@ -314,19 +325,22 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 		+ "jeder Rune („passt zu …“). Eine Rune, die nicht passt, steckt im Stab, wirkt aber nicht."
 	),
 	(
-		"Stäbe: Salve, Lehrmeister, Resonanz, Blutpakt, Runengeflecht und Seelenernte wirken mit "
-		+ "jedem Zauber. Brennglas bündelt nur zusätzliche Geschosse, also nur mit dem Feuerball."
+		"Stäbe: Lehrmeister, Resonanz, Blutpakt, Runengeflecht, Seelenernte und Salve wirken mit "
+		+ "jedem Zauber; Glutstrahl und Glutgeister werfen nicht und bekommen von der Salve nur "
+		+ "den Schadensbonus. Brennglas bündelt nur zusätzliche Geschosse, also nur mit Feuerball "
+		+ "und Frostlanze."
 	),
 	(
 		"Schlüsselknoten: Blinkfeuer wirkt mit jedem Zauber (die nächsten Würfe bzw. Pulse nach "
-		+ "einem Blink). Windglut nur mit dem Feuerball."
+		+ "einem Blink). Windglut nur mit Feuerball und Frostlanze."
 	),
 	(
-		"Scharfschütze: Der Bonus gilt nur Geschossen (Feuerball), der Preis trifft Flächen "
-		+ "(Pulsschlag). Aschenmeer: Der Bonus gilt nur Flächen (Pulsschlag), der Preis trifft "
-		+ "Geschosse (Feuerball). Mit dem Kettenblitz wirkt von beiden nichts."
+		"Scharfschütze: Der Bonus gilt nur Geschossen (Feuerball, Frostlanze), der Preis trifft "
+		+ "Flächen (Pulsschlag, Runenmine). Aschenmeer: Der Bonus gilt nur Flächen (Pulsschlag, "
+		+ "Runenmine), der Preis trifft Geschosse (Feuerball, Frostlanze). Steckt Kettenblitz, "
+		+ "Glutstrahl oder Glutgeister im Stab, wirkt von beiden nichts."
 	),
-	"Flächen-Knoten des Passivbaums: Pulsschlag und die Flächen-Fähigkeiten aus Karten.",
+	"Flächen-Knoten des Passivbaums: Pulsschlag, Runenmine und die Flächen-Fähigkeiten aus Karten.",
 	(
 		"Feuerball-Talente und die Meisterkarten des Feuerballs: nur mit dem Feuerball im Stab. "
 		+ "Mit einem anderen Zauber werden die Meisterkarten im Lauf nicht angeboten."
@@ -337,13 +351,25 @@ var overridden_text: String = "Wirkt nicht: Die Wechsel-Rune davor wechselt das 
 	),
 	(
 		"Kunstwerke: Zwillingsfeuer, Glutkern und Spiegelbild hängen am Geschoss und wirken nur "
-		+ "mit dem Feuerball. Alle anderen wirken mit jedem Zauber; Glutsprung und Aschenwirbel "
-		+ "hören auf Treffer und Kills deines Start-Zaubers."
+		+ "mit Feuerball und Frostlanze. Alle anderen wirken mit jedem Zauber; Glutsprung und "
+		+ "Aschenwirbel hören auf Treffer und Kills deines Start-Zaubers."
 	),
-	"Relikte Zwillingsdocht und Spiegelscherbe: nur mit dem Feuerball.",
+	"Relikte Zwillingsdocht und Spiegelscherbe: nur mit Feuerball und Frostlanze.",
 	(
-		"Warlock und Deathknight heilen sich an Geschossen, die die Arena verlassen. Kettenblitz "
-		+ "und Pulsschlag verlassen die Arena nie und heilen sie nie."
+		"Warlock und Deathknight heilen sich an Geschossen, die die Arena verlassen, also an "
+		+ "Feuerball und Frostlanze. Kettenblitz, Pulsschlag, Glutstrahl, Glutgeister und "
+		+ "Runenminen verlassen die Arena nie und heilen sie nie."
+	),
+	(
+		"Zauberecho und Instabil (Zusatzbonus verderbter Runen) wirken nicht auf Glutstrahl und "
+		+ "Glutgeister, weil diese nicht werfen; das Zauberecho verlängert dann auch ihre "
+		+ "Abklingzeit nicht."
+	),
+	(
+		"Begleiter: Gefolge und Herdenführer im Passivbaum und die Knoten der Berufung "
+		+ "Seelenrufer stärken nur Begleiter, heute die Glutgeister. Herdenführer schwächt dafür "
+		+ "alle anderen Treffer (Karten, Kunstwerke, Scherbenregen, jeder Zauber ohne Tag "
+		+ "Begleiter); Takte wie Brand und Feuerpfützen ändert er nicht."
 	),
 ]
 ## Überschrift des Abschnitts der Begriffe.
@@ -462,6 +488,10 @@ func _get_placeholders() -> Dictionary[String, PackedStringArray]:
 		"skill_rune_waiting_format": PackedStringArray(["name"]),
 		"skill_rune_source_format": PackedStringArray(["name", "boss"]),
 		"skill_rune_dungeon_source_format": PackedStringArray(["name", "dungeon", "tier"]),
+		"skill_rune_shop_after_format": PackedStringArray(["gold"]),
+		"skill_rune_shop_only_format": PackedStringArray(["name", "gold"]),
+		"info_shop_runes_format": PackedStringArray(["names"]),
+		"info_shop_only_format": PackedStringArray(["names"]),
 		"info_skill_kind_text": PackedStringArray([]),
 		"info_skill_dungeon_format": PackedStringArray(["text"]),
 		"info_skill_boss_format": PackedStringArray(["text"]),

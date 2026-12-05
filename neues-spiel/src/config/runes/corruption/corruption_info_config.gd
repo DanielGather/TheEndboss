@@ -189,7 +189,7 @@ var black_ember_intro_format: String = "{description} Sie bezahlt das Verderben 
 		+ "Schutzschicht und der Schlüsselknoten Geisterhaut (dein Leben wird zu Barriere), "
 		+ "dazu in den Berufungen die Knoten Blutschild und Frostmantel (je +10 Barriere), "
 		+ "die Kernregel Überfluss (Überheilung wird zu Barriere) und die Kernregel "
-		+ "Eispanzer des Frostwebers (jedes Einfrieren füllt sie, im Boss-Kampf das "
+		+ "Eispanzer (Frostweber: jedes Einfrieren füllt sie, im Boss-Kampf das "
 		+ "Spröde-Werden des Bosses). Gilt im Dungeon und im Boss-Kampf."
 	),
 ]

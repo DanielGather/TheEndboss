@@ -161,6 +161,11 @@ extends Resource
 		+ "(die große Fassung auch ein 1×2-Relikt)."
 	),
 	"Sektor": "Ein Drittel des Baums mit einem Thema: Zerstörung, Gewandtheit oder Beständigkeit.",
+	"Begleiter-Knoten":
+	(
+		"Knoten, die nur Begleiter stärken: der Cluster Gefolge und der Schlüsselknoten "
+		+ "Herdenführer. Ohne Zauber mit dem Tag Begleiter im Stab nützen sie nichts."
+	),
 }
 
 @export_group("Anordnung")

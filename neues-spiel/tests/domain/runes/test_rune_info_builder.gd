@@ -52,7 +52,8 @@ func test_the_sources_come_from_the_configs() -> void:
 	assert_string_contains(text, "Silber-Truhe: 21 %")
 	assert_string_contains(text, "Gold-Truhe: 70 %")
 	assert_string_contains(text, "Boss-Sieg: 35 %")
-	assert_string_contains(text, "Verzweigung, Ausdehnung und Blutmagie")
+	# Seit PRD Zauber, Auslöser, Runenwörter Etappe 8 aus den Waren der ShopConfig gebaut.
+	assert_string_contains(text, "Verzweigung, Ausdehnung, Blutmagie")
 	assert_string_contains(text, "ab Boss-Stufe 3 auf Stufe 2")
 	assert_string_contains(text, "3 gleiche Runen")
 	assert_string_contains(text, "1 × Kupferbarren und gibt 10 Juwelier-EP")

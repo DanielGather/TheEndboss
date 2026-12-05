@@ -66,6 +66,7 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 	}
 	for source_line in ui.info_sources_lines:
 		section.add(InfoLine.create(source_line.format(placeholders)))
+	_add_shop_lines(section, game_content, ui)
 	for skill_rune in game_content.runes.skill_runes:
 		var source_text := _describe_skill_source(skill_rune, game_content, ui)
 		if not source_text.is_empty():
@@ -73,8 +74,62 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 	return section
 
 
-## Woher eine Fertigkeits-Rune kommt (Boss-Sieg oder Dungeon-Abschluss); leer ohne Quelle.
+## Die Unterstützungs-Runen des Händlers in der Reihenfolge der `ShopConfig`, und die davon, die
+## nur er verkauft (nicht im Beute-Pool der `RuneDropConfig`).
+static func _add_shop_lines(
+	section: InfoSection, game_content: GameContent, ui: RuneUiConfig
+) -> void:
+	if game_content.shop_config == null:
+		return
+	var sold: PackedStringArray = []
+	var shop_only: PackedStringArray = []
+	for offer in game_content.shop_config.offers:
+		var rune_item := game_content.get_item(offer.item_id) as RuneItemDef
+		if offer.is_consumable() or rune_item == null or rune_item.is_skill_rune():
+			continue
+		var rune := rune_item.support_rune
+		sold.append(rune.display_name)
+		if game_content.runes.drops.weights.get(rune.id, 0.0) <= 0.0:
+			shop_only.append(rune.display_name)
+	var separator := ui.info_name_separator
+	if not sold.is_empty():
+		section.add(
+			InfoLine.create(ui.info_shop_runes_format.format({"names": separator.join(sold)}))
+		)
+	if not shop_only.is_empty():
+		section.add(
+			InfoLine.create(ui.info_shop_only_format.format({"names": separator.join(shop_only)}))
+		)
+
+
+## Woher eine Fertigkeits-Rune kommt und ob der Händler sie danach (oder von Anfang an) verkauft;
+## leer ohne Quelle und ohne Ware.
 static func _describe_skill_source(
+	skill_rune: SkillRuneDef, game_content: GameContent, ui: RuneUiConfig
+) -> String:
+	var reach_text := _describe_skill_reach(skill_rune, game_content, ui)
+	var price := _find_offer_price(RuneItemDef.skill_item_id(skill_rune.id), game_content)
+	if price <= 0:
+		return reach_text
+	if reach_text.is_empty():
+		return ui.skill_rune_shop_only_format.format(
+			{"name": skill_rune.display_name, "gold": str(price)}
+		)
+	return reach_text + " " + ui.skill_rune_shop_after_format.format({"gold": str(price)})
+
+
+## Der Preis dieser Ware beim Händler; 0, wenn er sie nicht verkauft.
+static func _find_offer_price(item_id: String, game_content: GameContent) -> int:
+	if game_content.shop_config == null:
+		return 0
+	for offer in game_content.shop_config.offers:
+		if offer.item_id == item_id:
+			return offer.price
+	return 0
+
+
+## Wodurch eine Fertigkeits-Rune sicher kommt (Boss-Sieg oder Dungeon-Abschluss); leer ohne Quelle.
+static func _describe_skill_reach(
 	skill_rune: SkillRuneDef, game_content: GameContent, ui: RuneUiConfig
 ) -> String:
 	var encounter := game_content.get_boss_encounter(skill_rune.first_victory_boss_id)
