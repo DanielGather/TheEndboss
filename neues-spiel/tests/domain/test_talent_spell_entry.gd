@@ -4,7 +4,7 @@ extends GutTest
 # Fertigkeits-Rune einen Eintrag (Reihenfolge des Runen-Katalogs). Bekannt ist ein Zauber, dessen
 # Rune der Spieler schon einmal hatte (gefunden oder in einem Stab), der Start-Zauber des Stabs
 # immer, und einer mit Kills. Erwartete Werte aus der echten Config: Feuerball Rang 1 ab 200,
-# Rang 2 ab 1.000 Kills; Kettenblitz und Pulsschlag haben noch keinen Baum.
+# Rang 2 ab 1.000 Kills; die Runenmine bekommt ihren Baum als letzte (Etappe 12).
 
 var _content: GameContent
 
@@ -76,13 +76,13 @@ func test_a_spell_with_kills_is_known_even_without_a_recorded_rune() -> void:
 
 
 func test_a_spell_without_a_tree_has_no_next_rank() -> void:
-	var save := _with_kills(_new_save(), AbilityHit.SOURCE_CHAIN_LIGHTNING, 1234)
+	var save := _with_kills(_new_save(), AbilityHit.SOURCE_RUNE_MINE, 1234)
 
-	var chain := _find(TalentSpellEntry.list_all(save, _content), AbilityHit.SOURCE_CHAIN_LIGHTNING)
+	var mine := _find(TalentSpellEntry.list_all(save, _content), AbilityHit.SOURCE_RUNE_MINE)
 
-	assert_false(chain.has_tree())
-	assert_eq(chain.get_next_rank(), 0)
-	assert_eq(chain.get_next_rank_kills(), 0)
+	assert_false(mine.has_tree())
+	assert_eq(mine.get_next_rank(), 0)
+	assert_eq(mine.get_next_rank_kills(), 0)
 
 
 func test_the_fireball_names_its_next_rank_and_threshold() -> void:

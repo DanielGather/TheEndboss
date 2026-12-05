@@ -409,6 +409,9 @@ func _unlock_all_ranks() -> void:
 
 
 func _show_ability(ability_id: StringName) -> void:
+	# Ein Klick auf den gezeigten Zauber verwirft die Auswahl nicht.
+	if ability_id == _ability_id:
+		return
 	_ability_id = ability_id
 	_selected = Vector2i(-1, -1)
 	_draft = null

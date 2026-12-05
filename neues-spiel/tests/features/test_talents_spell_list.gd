@@ -4,11 +4,12 @@ extends UiStateTestCase
 # Eintrag je Zauber. Bekannte Zauber zeigen Namen, Kills und den nächsten Rang, unbekannte ein
 # Schloss und „???“; ein Zauber ohne Baum zeigt beim Anklicken seine Kills und „Talente folgen“.
 # Erwartete Werte aus der echten Config: Feuerball Rang 1 ab 200, Rang 2 ab 1.000 Kills;
-# Kettenblitz und Pulsschlag haben noch keinen Baum.
+# Die Runenmine bekommt ihren Baum als letzte (Etappe 12): Sie steht hier für einen Zauber ohne
+# Baum.
 
 const TalentsScreenScene = preload("res://src/features/talents/talents_screen.tscn")
 const FIREBALL: StringName = &"fireball"
-const CHAIN: StringName = &"chain_lightning"
+const MINE: StringName = &"rune_mine"
 
 
 func _save(kills: Dictionary[StringName, int], found: PackedStringArray = []) -> SaveData:
@@ -81,30 +82,30 @@ func test_an_unknown_spell_is_locked_and_hides_its_name() -> void:
 	start_game_with(_save({}))
 	var screen := _build_screen()
 
-	var chain := _entry(screen, CHAIN)
-	assert_true(chain.disabled)
-	assert_eq(chain.get_name_text(), "🔒 ???")
-	assert_eq(chain.get_kills_text(), "Rune noch nicht gefunden")
-	assert_eq(chain.get_rank_text(), "")
-	assert_false(chain.tooltip_text.contains("Kettenblitz"), "der Name bleibt verdeckt")
+	var mine := _entry(screen, MINE)
+	assert_true(mine.disabled)
+	assert_eq(mine.get_name_text(), "🔒 ???")
+	assert_eq(mine.get_kills_text(), "Rune noch nicht gefunden")
+	assert_eq(mine.get_rank_text(), "")
+	assert_false(mine.tooltip_text.contains("Runenmine"), "der Name bleibt verdeckt")
 
 
 func test_a_known_spell_without_tree_says_its_talents_follow() -> void:
-	start_game_with(_save({CHAIN: 1234}, [RuneItemDef.skill_item_id(CHAIN)]))
+	start_game_with(_save({MINE: 1234}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen()
-	var chain := _entry(screen, CHAIN)
+	var mine := _entry(screen, MINE)
 
-	assert_eq(chain.get_name_text(), "Kettenblitz")
-	assert_eq(chain.get_kills_text(), "1.234 Kills")
-	assert_eq(chain.get_rank_text(), "Talente folgen")
+	assert_eq(mine.get_name_text(), "Runenmine")
+	assert_eq(mine.get_kills_text(), "1.234 Kills")
+	assert_eq(mine.get_rank_text(), "Talente folgen")
 
-	chain.pressed.emit()
+	mine.pressed.emit()
 
-	assert_eq(_text(screen, "TreeTitleLabel"), "Kettenblitz-Talente")
+	assert_eq(_text(screen, "TreeTitleLabel"), "Runenmine-Talente")
 	assert_eq(_text(screen, "KillsLabel"), "1.234 Kills")
 	assert_eq(
 		_text(screen, "NextRankLabel"),
-		"Die Talente für Kettenblitz folgen. Deine Kills zählen schon jetzt für seinen Baum."
+		"Die Talente für Runenmine folgen. Deine Kills zählen schon jetzt für seinen Baum."
 	)
 	assert_true(_visible(screen, "AbilityList"), "die Leiste bleibt")
 	assert_false(_visible(screen, "Glyph"))
@@ -115,12 +116,12 @@ func test_a_known_spell_without_tree_says_its_talents_follow() -> void:
 
 
 func test_the_info_box_keeps_its_place_without_a_tree() -> void:
-	start_game_with(_save({}, [RuneItemDef.skill_item_id(CHAIN)]))
+	start_game_with(_save({}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen()
 	await wait_process_frames(2)
 	var fireball_x := (screen.get_node("%DetailPanel") as Control).global_position.x
 
-	_entry(screen, CHAIN).pressed.emit()
+	_entry(screen, MINE).pressed.emit()
 	await wait_process_frames(2)
 
 	assert_almost_eq(
@@ -128,10 +129,20 @@ func test_the_info_box_keeps_its_place_without_a_tree() -> void:
 	)
 
 
-func test_back_to_the_fireball_the_tree_returns() -> void:
-	start_game_with(_save({FIREBALL: 50}, [RuneItemDef.skill_item_id(CHAIN)]))
+func test_clicking_the_shown_spell_again_keeps_the_selection() -> void:
+	start_game_with(_save({FIREBALL: 200}))
 	var screen := _build_screen()
-	_entry(screen, CHAIN).pressed.emit()
+	screen.select_node(0, 1)
+
+	_entry(screen, FIREBALL).pressed.emit()
+
+	assert_false((screen.get_node("%ConfirmButton") as Button).disabled, "die Auswahl bleibt")
+
+
+func test_back_to_the_fireball_the_tree_returns() -> void:
+	start_game_with(_save({FIREBALL: 50}, [RuneItemDef.skill_item_id(MINE)]))
+	var screen := _build_screen()
+	_entry(screen, MINE).pressed.emit()
 
 	_entry(screen, FIREBALL).pressed.emit()
 
@@ -153,13 +164,13 @@ func test_new_kills_update_the_entry() -> void:
 
 
 func test_the_dev_kills_go_to_the_spell_without_tree() -> void:
-	start_game_with(_save({}, [RuneItemDef.skill_item_id(CHAIN)]))
+	start_game_with(_save({}, [RuneItemDef.skill_item_id(MINE)]))
 	var screen := _build_screen(true)
-	_entry(screen, CHAIN).pressed.emit()
+	_entry(screen, MINE).pressed.emit()
 
 	(screen.get_node("%DevRow").get_child(0) as Button).pressed.emit()
 
-	assert_eq(GameState.get_mastery_progress(CHAIN).total_kills, 200)
+	assert_eq(GameState.get_mastery_progress(MINE).total_kills, 200)
 	assert_eq(_text(screen, "KillsLabel"), "200 Kills")
 
 
@@ -182,4 +193,4 @@ func test_an_unknown_entry_does_not_give_its_color_away() -> void:
 	var screen := _build_screen()
 	var ui := load("res://src/config/mastery/mastery_ui_config.tres") as MasteryUiConfig
 
-	assert_eq(_entry(screen, CHAIN).get_accent_color(), ui.locked_color)
+	assert_eq(_entry(screen, MINE).get_accent_color(), ui.locked_color)

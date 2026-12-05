@@ -7867,13 +7867,20 @@ voller Lauf.
   Screen wie bisher, solange nur der Feuerball einen Baum hat.
 - Verdeckte Zauber stehen an ihrem festen Platz in der Leiste (nicht ans Ende sortiert), damit sich die Reihenfolge
   beim Finden nicht verschiebt.
+- Ein Klick auf den schon gezeigten Zauber verwirft eine unbestätigte Auswahl nicht (Nachtrag, Test).
+
+**Für spätere Etappen:** Die Farben der Glyphe (`chosen_color`, Linien) sind feste Feuerfarben in `MasteryUiConfig`;
+ein Kettenblitz-Baum sähe bis Etappe 7 orange aus. Die Tests für „Zauber ohne Baum“ nutzen die Runenmine (Baum erst in
+Etappe 12).
 
 **Simulationswerte:** unverändert (nur Oberfläche).
 
 **Bilder** (`tools/screenshot.gd` mit einer danach gelöschten Hilfsszene: Hauptszene, Feuerball 2.500, Kettenblitz
 1.234, Pulsschlag 87 Kills, Frostlanze-Rune im Lager; selbst angesehen), Ordner
 `C:\Users\gathe\AppData\Local\Temp\theendboss_screenshots\talente_e2\`: `fb_1920x1080.png`, `fb_1280x720.png`,
-`fb_1920x1080_130.png` (UI 130 %, passt jetzt wieder ohne Abschneiden), `chain_1280x720.png` (Kettenblitz ohne Baum;
+`fb_1920x1080_130.png` (UI 130 %, passt jetzt wieder ohne Abschneiden), `respec_1920x1080_130.png` (130 %, Talent
+gewählt, Umwählen kostet 1 Gold: die Kostenzeile neben dem Knopf bricht im schmaleren Infokasten auf vier Zeilen um,
+lesbar, aber eng), `chain_1280x720.png` (Kettenblitz ohne Baum;
 noch mit 180 px Leiste), `before_1920x1080_130.png` (vorher, ohne Leiste).
 
 **Prüfpunkte im Spiel:**
