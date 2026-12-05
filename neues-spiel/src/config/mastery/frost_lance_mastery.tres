@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="AbilityMasteryTreeDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/mastery/ability_mastery_tree_def.gd" id="1_tree"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_rank_def.gd" id="2_rank"]
+[ext_resource type="Script" path="res://src/config/mastery/mastery_node_def.gd" id="3_node"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="4_damage"]
+[ext_resource type="Resource" path="res://src/config/mastery/frost_lance_glyph_layout.tres" id="6_layout"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="7_effect"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/lance_chill_effect.gd" id="e_chill"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/frost_path_effect.gd" id="e_path"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/glass_ice_effect.gd" id="e_glass"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/ice_nail_effect.gd" id="e_nail"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/flash_freeze_effect.gd" id="e_flash"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/shatter_chain_effect.gd" id="e_chain"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/follow_up_effect.gd" id="e_follow"]
+
+[sub_resource type="Resource" id="eisdorn_damage"]
+script = ExtResource("4_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="eisdorn"]
+script = ExtResource("3_node")
+id = &"lance_eisdorn"
+display_name = "Eisdorn"
+description = "Die Frostlanze trifft härter: +10 % Schaden."
+icon = "🧊"
+effects = Array[ExtResource("7_effect")]([SubResource("eisdorn_damage")])
+
+[sub_resource type="Resource" id="klirrkaelte_chill"]
+script = ExtResource("e_chill")
+chill_percent = 25.0
+
+[sub_resource type="Resource" id="klirrkaelte"]
+script = ExtResource("3_node")
+id = &"lance_klirrkaelte"
+display_name = "Klirrkälte"
+description = "Die Lanze füllt 25 % mehr Kälte (Faktor 2,5 statt 2,0). Nur, solange sie Frost ist."
+icon = "❄"
+effects = Array[ExtResource("7_effect")]([SubResource("klirrkaelte_chill")])
+
+[sub_resource type="Resource" id="rank_1"]
+script = ExtResource("2_rank")
+required_kills = 200
+options = Array[ExtResource("3_node")]([SubResource("eisdorn"), SubResource("klirrkaelte")])
+
+[sub_resource type="Resource" id="reifbahn_path"]
+script = ExtResource("e_path")
+distance_px = 40.0
+chill_percent = 25.0
+
+[sub_resource type="Resource" id="reifbahn"]
+script = ExtResource("3_node")
+id = &"lance_reifbahn"
+shape = 1
+display_name = "Reifbahn"
+description = "Gegner, an denen die Lanze bis zu 40 px vorbeifliegt, ohne sie zu treffen, bekommen 25 % der Kälte eines Lanzentreffers, aber keinen Schaden (einmal je Lanze und Gegner)."
+icon = "🌫"
+effects = Array[ExtResource("7_effect")]([SubResource("reifbahn_path")])
+
+[sub_resource type="Resource" id="glaseis_glass"]
+script = ExtResource("e_glass")
+damage_percent = 60.0
+
+[sub_resource type="Resource" id="glaseis"]
+script = ExtResource("3_node")
+id = &"lance_glaseis"
+shape = 1
+display_name = "Glaseis"
+description = "Gegner, die die Frostlanze eingefroren hat, zersplittern auch am nächsten vollen Treffer jeder anderen Quelle (Karte, Kunstwerk, Zweitzauber): 60 % dieses Treffers als Scherben im Umkreis. Takte von Brand, Pfützen und Flächen lösen es nicht aus."
+icon = "💎"
+effects = Array[ExtResource("7_effect")]([SubResource("glaseis_glass")])
+
+[sub_resource type="Resource" id="eisnagel_nail"]
+script = ExtResource("e_nail")
+hold_ms = 800.0
+elite_hold_ms = 400.0
+lockout_ms = 3000.0
+
+[sub_resource type="Resource" id="eisnagel"]
+script = ExtResource("3_node")
+id = &"lance_eisnagel"
+shape = 1
+display_name = "Eisnagel"
+description = "Das erste Ziel jeder Lanze steht 0,8 s still (Elite 0,4 s); es greift weiter an. Denselben Gegner nagelt die Lanze höchstens alle 3 s fest."
+icon = "📌"
+effects = Array[ExtResource("7_effect")]([SubResource("eisnagel_nail")])
+
+[sub_resource type="Resource" id="rank_2"]
+script = ExtResource("2_rank")
+required_kills = 1000
+options = Array[ExtResource("3_node")]([SubResource("reifbahn"), SubResource("glaseis"), SubResource("eisnagel")])
+
+[sub_resource type="Resource" id="schockfrost_flash"]
+script = ExtResource("e_flash")
+radius_px = 90.0
+min_chill_percent = 50.0
+
+[sub_resource type="Resource" id="schockfrost"]
+script = ExtResource("3_node")
+id = &"lance_schockfrost"
+required_node_ids = Array[StringName]([&"lance_reifbahn"])
+shape = 1
+display_name = "Schockfrost"
+description = "Friert ein Treffer der Lanze einen Gegner ein, frieren alle Gegner im Umkreis 90 mit ein, die mindestens 50 % Kälte tragen und nicht gerade aufgetaut sind. Mitgefrorene lösen keinen weiteren Schockfrost aus."
+icon = "🥶"
+effects = Array[ExtResource("7_effect")]([SubResource("schockfrost_flash")])
+
+[sub_resource type="Resource" id="splitterkette_chain"]
+script = ExtResource("e_chain")
+max_extra_shatters = 4
+
+[sub_resource type="Resource" id="splitterkette"]
+script = ExtResource("3_node")
+id = &"lance_splitterkette"
+required_node_ids = Array[StringName]([&"lance_glaseis"])
+shape = 1
+display_name = "Splitterkette"
+description = "Treffen die Scherben eines Zersplitterns einen anderen eingefrorenen Gegner, zersplittert auch er, mit Scherben vom selben Treffer; höchstens 4 weitere je Lanze."
+icon = "🔗"
+effects = Array[ExtResource("7_effect")]([SubResource("splitterkette_chain")])
+
+[sub_resource type="Resource" id="nachsetzen_follow"]
+script = ExtResource("e_follow")
+window_ms = 1000.0
+cooldown_percent = 50.0
+
+[sub_resource type="Resource" id="nachsetzen"]
+script = ExtResource("3_node")
+id = &"lance_nachsetzen"
+required_node_ids = Array[StringName]([&"lance_eisnagel"])
+shape = 1
+display_name = "Nachsetzen"
+description = "Stirbt das erste Ziel einer Lanze innerhalb von 1 s nach ihrem Treffer (durch was auch immer), wird die laufende Abklingzeit um die Hälfte kürzer; einmal je Wurf. Nur mit der Frostlanze als Hauptzauber."
+icon = "⏩"
+effects = Array[ExtResource("7_effect")]([SubResource("nachsetzen_follow")])
+
+[sub_resource type="Resource" id="rank_3"]
+script = ExtResource("2_rank")
+required_kills = 2000
+options = Array[ExtResource("3_node")]([SubResource("schockfrost"), SubResource("splitterkette"), SubResource("nachsetzen")])
+
+[resource]
+script = ExtResource("1_tree")
+ability_id = &"frost_lance"
+display_name = "Frostlanze"
+ranks = Array[ExtResource("2_rank")]([SubResource("rank_1"), SubResource("rank_2"), SubResource("rank_3")])
+glyph_layout = ExtResource("6_layout")

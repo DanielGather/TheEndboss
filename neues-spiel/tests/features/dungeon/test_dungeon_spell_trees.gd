@@ -262,3 +262,32 @@ func test_the_bound_spell_of_the_boss_fight_has_no_talents() -> void:
 	)
 
 	assert_eq(GameState.get_bound_spell().effects.size(), without)
+
+
+## Die Frostlanzen-Talente (Etappe 9) wirken an der gebundenen Lanze: Klirrkälte füllt mehr Kälte.
+## Nachsetzen hat sie nicht (keine eigene Abklingzeit).
+func test_a_bound_frost_lance_gets_its_talents_but_no_follow_up() -> void:
+	var mastery: Dictionary[StringName, AbilityMasteryProgress] = {
+		&"frost_lance": AbilityMasteryProgress.create(&"frost_lance", 2000, [1, 2, 2] as Array[int])
+	}
+	_start_with(AbilityHit.SOURCE_PULSE, AbilityHit.SOURCE_FROST_LANCE, mastery)
+	_world = build_world()
+	var bound := _world._caster.get_bound()
+	var aim := _world.get_player().position + Vector2(150, 0)
+	bound.fire(aim, "far")
+	bound.cast(
+		FRAME_MS,
+		[TargetCandidate.create("far", aim, 20.0)] as Array[TargetCandidate],
+		_world._ability_character_stats
+	)
+
+	var shots := bound._shots_view.get_shots()
+	var tree := game_content.mastery.get_tree(&"frost_lance")
+	var biting := tree.ranks[0].options[1].effects[0] as LanceChillEffect
+	var lance := game_content.dungeon.abilities.frost_lance
+	assert_almost_eq(
+		shots.get_flights()[0].chill_factor,
+		lance.chill_factor * (1.0 + biting.chill_percent / 100.0),
+		0.0001
+	)
+	assert_null(shots.lance_follow_up)
