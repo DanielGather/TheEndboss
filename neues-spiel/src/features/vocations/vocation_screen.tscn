@@ -15,6 +15,7 @@ script = ExtResource("1_screen")
 [node name="ScreenLayer" type="CanvasLayer" parent="."]
 
 [node name="VocationBackdrop" type="ColorRect" parent="ScreenLayer"]
+texture_filter = 2
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_backdrop")
 anchors_preset = 15
@@ -25,6 +26,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="ScreenLayer"]
+texture_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -37,6 +39,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="VocationChoiceShow" type="Control" parent="ScreenLayer"]
+texture_filter = 2
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15

@@ -42,6 +42,7 @@ unique_name_in_owner = true
 layer = -1
 
 [node name="LetterboxFill" type="ColorRect" parent="LetterboxLayer"]
+texture_filter = 2
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
@@ -83,6 +84,7 @@ camera = NodePath("../Camera")
 layer = 1
 
 [node name="HudMargin" type="MarginContainer" parent="HudLayer"]
+texture_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -121,13 +123,16 @@ horizontal_alignment = 1
 layer = 3
 
 [node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="InfoPopup" parent="PauseLayer" instance=ExtResource("97_info_popup")]
+texture_filter = 2
 unique_name_in_owner = true
 
 [node name="ResultLayer" type="CanvasLayer" parent="."]
 layer = 2
 
 [node name="ResultScreen" parent="ResultLayer" instance=ExtResource("14_result")]
+texture_filter = 2
 unique_name_in_owner = true
