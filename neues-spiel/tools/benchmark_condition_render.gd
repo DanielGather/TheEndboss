@@ -25,6 +25,8 @@ extends Node
 ##              oft wie mit der Rune). Jeder dritte Wurf ist kritisch (Licht). `none` = ohne.
 ##              Mit Zauber liegt ein kariertes Bodenbild unter allem (zeigt Brechung und Boden).
 ##   Fenster    BreitexHöhe des Fensters für das Bildschirmfoto (Standard: wie gestartet).
+##              Seit PRD Zauber, Auslöser, Runenwörter Etappe 5 auch `lance`, `beam`, `spirits`,
+##              `mines`: Dauerlast der vier neuen Zauber (`benchmark_spell_load.gd`).
 ##   Treffer    Das Wort `hits` (PRD Barriere/Schwarzglut/Verderben 6.3, Etappe 4): Die Geschosse
 ##              prüfen Treffer gegen die ganze Horde und schlagen dort ein (sonst fliegen sie ohne
 ##              Ziele); dazu die Zeit der Geschosse je Bild (Flug, Treffer, Einschläge).
@@ -62,6 +64,7 @@ const SHOT_DELAY_S: Dictionary[String, float] = {"chain": 0.075, "pulse": 0.12}
 const FLOOR_TILE_PX: int = 48
 const FLOOR_COLORS: Array[Color] = [Color(0.16, 0.15, 0.13), Color(0.22, 0.2, 0.17)]
 const FLOOR_Z_INDEX: int = -1000
+const SPELL_LOAD: GDScript = preload("res://tools/benchmark_spell_load.gd")
 const ELEMENT_NAMES: Dictionary[String, Element.Kind] = {
 	"fire": Element.Kind.FIRE, "frost": Element.Kind.FROST, "lightning": Element.Kind.LIGHTNING
 }
@@ -96,7 +99,8 @@ func _ready() -> void:
 	add_child(fireball)
 	var spell_name := arguments[7] if arguments.size() > 7 else "none"
 	var spell_fx := _build_spell_fx(spell_name)
-	if spell_fx != null:
+	var spell_load: RefCounted = SPELL_LOAD.create_for(spell_name, self, horde, fireball, AREA)
+	if spell_fx != null or spell_load != null:
 		add_child(_build_floor())
 	if arguments.size() > 8:
 		var size_parts := arguments[8].split("x")
@@ -140,6 +144,8 @@ func _ready() -> void:
 		):
 			var spot := Vector2(rng.randf() * AREA.x, rng.randf() * AREA.y)
 			highlights.play(element, spot - Vector2(60.0, 0.0), spot)
+		if spell_load != null:
+			spell_load.call("step", rng)
 		if spell_fx != null:
 			var every := CHAIN_EVERY_MS if spell_fx is ChainLightningFx else PULSE_EVERY_MS
 			if Time.get_ticks_msec() - last_cast_ms >= every:
