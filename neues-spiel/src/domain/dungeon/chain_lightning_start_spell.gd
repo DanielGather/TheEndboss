@@ -85,6 +85,7 @@ func strike(
 			)
 		)
 		_last_path.append(link.position)
+	hits.append_array(RuneWordHits.ball_lightning_in_crowd(links, enemies, stats.rune_words))
 	return _attribute(hits, stats)
 
 

@@ -36,6 +36,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/relics/ash_fields.gd",  # Feuer
 	"res://src/domain/relics/spark_chain.gd",  # Element des Funkens
 	"res://src/domain/relics/vulcan_heart.gd",  # Feuer
+	"res://src/domain/runes/rune_word_hits.gd",  # Kugelblitz: des Zaubers; Gewitterzelle: Blitz
 	"res://src/domain/runes/support_trigger_hits.gd",  # Widerhall: des Treffers; Nova: des Zaubers
 	"res://src/features/artwork/artwork_actives.gd",  # Feuer, der Zug ohne Element
 ]

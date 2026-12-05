@@ -24,6 +24,7 @@ const SOURCE_RUNE_MINE: StringName = &"rune_mine"
 const SOURCE_REVERB: StringName = &"reverb"
 ## Die Quelle einer Nova der Rune Todesfunke; sie löst ebenso nichts aus.
 const SOURCE_DEATH_SPARK: StringName = &"death_spark"
+const SOURCE_STORM_CELL: StringName = &"storm_cell"
 
 var target_id: String
 var amount: float
@@ -59,6 +60,9 @@ var is_thunder_strike: bool = false
 ## Faktor auf die Kälte, die dieser Treffer auflegt (Frostlanze: doppelt, PRD Zauber, Auslöser,
 ## Runenwörter 4.1); 1 = wie jeder Frost-Treffer. Wirkt nur mit dem Element Frost.
 var chill_factor: float = 1.0
+## Feste Kälte, die dieser Treffer zusätzlich auflegt (Explosion mit Runenwort Wintergrab; Punkte
+## bis `EnemyChill.MAX_CHILL`); 0 = keine. Wirkt nur mit dem Element Frost.
+var chill_fill: float = 0.0
 ## Zersplittern (Frostlanze): Trifft er einen eingefrorenen Gegner, geht dieser Anteil seines
 ## Schadens als Frostschaden an alle Gegner im Umkreis `shatter_radius_px` (auch an ihn), und das
 ## Einfrieren endet. 0 = er zersplittert nicht (auch die Scherben selbst nicht).

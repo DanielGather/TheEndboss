@@ -235,7 +235,7 @@ func cast(
 		_apply_keystones(stats, vitals.get_rules(), is_standing, beam == null and spirits == null)
 	)
 	_last_stats = stats
-	stats = _triggers.adapt_stats(stats)
+	stats = _triggers.adapt_stats(stats, vitals.get_hp_fraction())
 	_full_cooldown_ms = stats.cooldown_ms
 	if beam != null:
 		_channel_beam(beam, delta_ms, targets, stats)

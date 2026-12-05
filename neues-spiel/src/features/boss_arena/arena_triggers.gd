@@ -19,6 +19,10 @@ var _bound: ArenaBoundCaster = null
 var _bound_ability_id: DungeonAbility.Id = DungeonAbility.Id.FIREBALL
 var _rune: TriggerRuneState = null
 var _support: SupportTriggerState = SupportTriggerState.new()
+## Sperrfeuer, Herzfeuer und Gewitterzelle der Runenwörter (Etappe 13).
+var _words: RuneWordCasting = RuneWordCasting.new()
+## Das Leben der Figur (Herzfeuer; `null` vor dem ersten Bild).
+var _vitals: PlayerVitals = null
 ## Die Kampfzeit (Summe der Bilder) für die Obergrenzen je Sekunde.
 var _now_ms: float = 0.0
 var _blink_start: Vector2 = Vector2.ZERO
@@ -34,6 +38,10 @@ var _kinds: Dictionary[int, CombatTarget.Kind] = {}
 var _reverbs: Array[PendingHit] = []
 ## Orte von Kills, an denen eine Nova wartet.
 var _spark_points: Array[Vector2] = []
+## Gewitterzelle: der Schaden des letzten Treffers des Hauptzaubers je Ziel und die Blitze, die im
+## nächsten Bild treffen.
+var _last_damages: Dictionary[int, float] = {}
+var _storm_bolts: Array[PendingHit] = []
 
 
 ## Ein Treffer, der im nächsten Bild als Effekt-Treffer kommt.
@@ -75,6 +83,7 @@ func advance(
 	delta_ms: float, targets: Array[CombatTarget], player_position: Vector2, vitals: PlayerVitals
 ) -> void:
 	_now_ms += delta_ms
+	_vitals = vitals
 	_note_kills(targets)
 	if _rune != null:
 		for _fire in _rune.advance(delta_ms):
@@ -90,8 +99,11 @@ func advance(
 		_kinds[target.target_id] = target.kind
 
 
-## Die Werte des nächsten Wurfs: überladen, wenn er der n-te ist (mehr Schaden, größere Flächen).
+## Die Werte des nächsten Wurfs: Runenwörter (Herzfeuer, Sperrfeuer), dann überladen, wenn er der
+## n-te ist (mehr Schaden, größere Flächen).
 func adapt_stats(stats: SpellCombatStats) -> SpellCombatStats:
+	var life_fraction := _vitals.get_hp_fraction() if _vitals != null else 1.0
+	stats = _words.adapt_combat_stats(stats, _caster.get_boost().rune_words, life_fraction)
 	var shape := _caster.get_boost().support_triggers
 	if not _support.is_next_overcharged(shape):
 		return stats
@@ -105,6 +117,7 @@ func on_cast(player_position: Vector2) -> void:
 	if fx != null and _support.is_next_overcharged(_caster.get_boost().support_triggers):
 		fx.show_overcharge()
 	_support.count_cast()
+	_words.count_cast()
 	if _rune != null and _rune.count_cast():
 		_bound.fire(_aim(player_position, _targets), player_position)
 
@@ -125,6 +138,7 @@ func _on_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id: int) -> 
 	if not _is_main():
 		return
 	_hit_points[target_id] = hit_position
+	_last_damages[target_id] = damage_roll.damage
 	if not damage_roll.is_crit or damage_roll.is_minor_tick:
 		return
 	if _rune != null and _rune.try_fire(TriggerRuneDef.Kind.CRIT):
@@ -143,15 +157,17 @@ func _on_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id: int) -> 
 
 
 func _on_effect_hit(
-	hit_position: Vector2, _damage_roll: DamageRoll, _lifesteal_factor: float, target_id: int
+	hit_position: Vector2, damage_roll: DamageRoll, _lifesteal_factor: float, target_id: int
 ) -> void:
 	if _is_main():
 		_hit_points[target_id] = hit_position
+		_last_damages[target_id] = damage_roll.damage
 
 
-## Getroffene Diener, die nicht mehr da sind, sind tot: Todes-Auslöser und Todesfunke am Ort des
-## letzten Treffers. Andere Ziele (Boss, Käfig, Siegel, …) zählen nicht. Ohne Ziele (Kampf vorbei)
-## zählt nichts.
+## Getroffene Diener, die nicht mehr da sind, sind tot: Todes-Auslöser, Todesfunke und
+## Gewitterzelle am Ort des letzten Treffers. Andere Ziele (Boss, Käfig, Siegel, …) zählen nicht.
+## Ohne Ziele (Kampf vorbei) zählt nichts. Die Gewitterzelle prüft keinen Schock: Ihre Wechsel-Rune
+## macht jeden Treffer des Zaubers zum Blitz, jeder Getroffene ist also geschockt.
 func _note_kills(targets: Array[CombatTarget]) -> void:
 	var hit_points := _hit_points
 	_hit_points = {}
@@ -170,12 +186,19 @@ func _note_kills(targets: Array[CombatTarget]) -> void:
 			_bound.fire(_aim(point, targets), point)
 		if _support.take_spark(shape, _now_ms):
 			_spark_points.append(point)
+		var damage: float = _last_damages.get(target_id, 0.0)
+		_last_damages.erase(target_id)
+		var words := _caster.get_boost().rune_words
+		if _words.take_storm_bolt(words, _now_ms):
+			_storm_bolts.append_array(_storm_bolt_at(point, damage, words, targets))
 
 
 ## Widerhalle und Novas treffen jetzt (als Effekt-Treffer, ohne selbst etwas auszulösen).
 func _report(targets: Array[CombatTarget]) -> void:
 	var pending := _reverbs
 	_reverbs = []
+	pending.append_array(_storm_bolts)
+	_storm_bolts = []
 	for point in _spark_points:
 		pending.append_array(_nova_at(point, targets))
 		if fx != null:
@@ -216,6 +239,31 @@ func _nova_at(center: Vector2, targets: Array[CombatTarget]) -> Array[PendingHit
 		nova.target_id = target.target_id
 		hits.append(nova)
 	return hits
+
+
+## Gewitterzelle: der Blitz eines Dieners, der an `point` starb, am nächsten Boss oder Diener,
+## dessen Kreis höchstens die Sprungweite entfernt ist (keiner: kein Blitz).
+func _storm_bolt_at(
+	point: Vector2, last_damage: float, words: RuneWordShape, targets: Array[CombatTarget]
+) -> Array[PendingHit]:
+	var bolts: Array[PendingHit] = []
+	var nearest: CombatTarget = null
+	var nearest_gap := words.storm_radius_px
+	for target in targets:
+		if target.kind != CombatTarget.Kind.BOSS and target.kind != CombatTarget.Kind.ADD:
+			continue
+		var gap := point.distance_to(target.hitbox.center) - target.hitbox.radius
+		if gap <= nearest_gap:
+			nearest_gap = gap
+			nearest = target
+	if nearest == null:
+		return bolts
+	var bolt := PendingHit.new()
+	bolt.position = nearest.hitbox.center
+	bolt.damage_roll = DamageRoll.create(last_damage * words.storm_damage_percent / 100.0, false)
+	bolt.target_id = nearest.target_id
+	bolts.append(bolt)
+	return bolts
 
 
 ## Wohin ein ausgelöster Zauber ohne getroffenen Gegner zielt: Runenmine und Pulsschlag an `point`,

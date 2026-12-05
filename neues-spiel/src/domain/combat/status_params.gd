@@ -22,6 +22,9 @@ var spread_count: int = 0
 var spread_radius_px: float = 0.0
 ## Kälte: Kälte je Treffer = Schaden / maximales Leben des Gegners × dieser Wert.
 var chill_buildup_factor: float = 0.0
+## Kälte: so viel Kälte bzw. Frostleiste füllt der Treffer zusätzlich, unabhängig vom Schaden
+## (Runenwort Wintergrab; 0 = nichts).
+var chill_flat: float = 0.0
 ## Schock: so viel Prozent mehr Schaden machen Krits auf den geschockten Gegner.
 var shock_crit_damage_bonus_percent: float = 0.0
 ## Faktor auf die Dauer von Schock, Einfrieren und Spröde (Nachbrenner); der Brand hat ihn schon in
@@ -94,7 +97,8 @@ func extend_duration(factor: float) -> void:
 ## lassen ihn springen. `status_power` ist die Zustandsstärke dieses Treffers (0,5 = +50 %, PRD
 ## 8.2): Sie vervielfacht den Brand-Schaden (Grundwert und Zuschlag), die Kälte je Treffer und den
 ## Krit-Zuschlag des Schocks, im Moment des Auflegens. Die Kälte wächst dazu mit dem Faktor des
-## Treffers (`AbilityHit.chill_factor`, Frostlanze).
+## Treffers (`AbilityHit.chill_factor`, Frostlanze), dazu die feste Kälte des Treffers
+## (`AbilityHit.chill_fill`, Wintergrab).
 static func for_hit(
 	config: StatusEffectConfig, hit: AbilityHit, status_power: float = 0.0
 ) -> StatusParams:
@@ -103,6 +107,7 @@ static func for_hit(
 	var params := for_element(config, hit.element, status_power, hit.talents)
 	if params != null:
 		params.chill_buildup_factor *= hit.chill_factor
+		params.chill_flat = hit.chill_fill
 	return params
 
 

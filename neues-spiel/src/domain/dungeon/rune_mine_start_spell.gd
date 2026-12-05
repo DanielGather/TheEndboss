@@ -131,6 +131,7 @@ func _explode_all(mines: Array[RuneMine], enemies: Array[TargetCandidate]) -> Ar
 			var factor := 1.0
 			if specialization != null:
 				factor = specialization.get_factor(gap, mine.radius_px, reached.size())
+			factor *= stats.rune_words.get_maelstrom_factor(gap, mine.radius_px)
 			var hit := AbilityHit.create(enemy.id, damage * factor, mine.damage_roll.is_crit)
 			var to_center := mine.position - enemy.position
 			if not to_center.is_zero_approx():
@@ -138,7 +139,12 @@ func _explode_all(mines: Array[RuneMine], enemies: Array[TargetCandidate]) -> Ar
 			mine_hits.append(hit)
 		if stats.area_shape.ground != null:
 			_ground.spawn_sized(
-				mine.position, mine.radius_px, damage, stats.area_shape.ground, stats.element
+				mine.position,
+				mine.radius_px,
+				damage,
+				stats.area_shape.ground,
+				stats.element,
+				stats.rune_words.ground_growth_percent_per_s
 			)
 		_explosions.append(AreaPulse.create(mine.position, mine.radius_px, mine_hits))
 		hits.append_array(_attribute(mine_hits, stats))

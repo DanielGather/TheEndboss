@@ -15,6 +15,10 @@ var is_elite: bool
 ## Die Fähigkeit, deren Treffer ihn tötete (`AbilityHit.source_ability_id`); leer = nicht
 ## zuordenbar, zählt dann für keinen Talentbaum (PRD Feuerball-Talentbaum 4.1).
 var source_ability_id: StringName = &""
+## War er beim Tod geschockt, und wie viel Schaden machte der Treffer, der ihn tötete (Runenwort
+## Gewitterzelle)?
+var was_shocked: bool = false
+var last_hit_damage: float = 0.0
 
 
 static func create(

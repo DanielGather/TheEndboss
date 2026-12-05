@@ -131,6 +131,7 @@ func apply_to_flight(flight: FireballFlight) -> void:
 	flight.pierce_hits_remaining = pierce_hits
 	flight.is_lance = is_lance
 	projectile_course.apply_to(flight)
+	RuneWordShots.apply_to(flight, rune_words, rune_words.winter_boss_frost_points)
 	if explosion_radius <= 0.0:
 		return
 	flight.explosion_radius = explosion_radius

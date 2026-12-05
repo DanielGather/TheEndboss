@@ -116,7 +116,9 @@ func _strike_line(
 		rng,
 		_boost.chain_shape
 	)
-	return _on_rims(links, origin, targets)
+	var placed := _on_rims(links, origin, targets)
+	placed.append_array(RuneWordHits.ball_lightning_in_arena(placed, targets, _boost.rune_words))
+	return placed
 
 
 ## Die Einschläge auf dem Rand der Ziele, jeweils auf der Seite, von der der Blitz kommt (die Bosse

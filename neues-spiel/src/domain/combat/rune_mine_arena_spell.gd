@@ -141,6 +141,7 @@ func _explode_all(mines: Array[RuneMine], targets: Array[CombatTarget]) -> Array
 			var factor := 1.0
 			if specialization != null:
 				factor = specialization.get_factor(gap, mine.radius_px, reached.size())
+			factor *= _boost.rune_words.get_maelstrom_factor(gap, mine.radius_px)
 			var impact := SpellImpact.create(
 				index,
 				PulseArenaSpell.rim_towards(mine.position, targets[index].hitbox),
@@ -152,7 +153,14 @@ func _explode_all(mines: Array[RuneMine], targets: Array[CombatTarget]) -> Array
 			not reached.is_empty() and targets[reached[0]].kind == CombatTarget.Kind.CAGE
 		)
 		if shape.ground != null and not is_caged:
-			_ground.spawn_sized(mine.position, mine.radius_px, damage, shape.ground, _boost.element)
+			_ground.spawn_sized(
+				mine.position,
+				mine.radius_px,
+				damage,
+				shape.ground,
+				_boost.element,
+				_boost.rune_words.ground_growth_percent_per_s
+			)
 		_explosions.append(AreaPulse.create(mine.position, mine.radius_px, [] as Array[AbilityHit]))
 	_harvest(mini(1, impacts.size()))
 	return impacts

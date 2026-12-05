@@ -44,7 +44,9 @@ func add(status: StatusParams, hit_damage: float, max_hp: float) -> void:
 	_rules = status.rules
 	_decay_factor = status.chill_decay_factor
 	_since_last_hit_ms = 0.0
-	frost = minf(MAX_FROST, frost + hit_damage / max_hp * status.chill_buildup_factor)
+	frost = minf(
+		MAX_FROST, frost + hit_damage / max_hp * status.chill_buildup_factor + status.chill_flat
+	)
 	if frost < MAX_FROST and not is_equal_approx(frost, MAX_FROST):
 		return
 	frost = 0.0

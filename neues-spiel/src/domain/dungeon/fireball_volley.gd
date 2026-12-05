@@ -43,5 +43,8 @@ static func launch(
 		flight.hit_radius_scale = stats.talents.size_multiplier
 		flight.visual_scale = stats.talents.size_multiplier
 		stats.projectile_course.apply_to(flight)
+		RuneWordShots.apply_to(flight, stats.rune_words, stats.rune_words.winter_chill_points)
+		if plan.is_ring:
+			RuneWordShots.start_spiral(flight, muzzle)
 		flights.append(flight)
 	return flights

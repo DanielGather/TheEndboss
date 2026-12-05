@@ -87,6 +87,7 @@ func strike(
 		var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
 		if specialization != null:
 			factor *= specialization.get_factor(gap, radius, reached.size())
+		factor *= _boost.rune_words.get_maelstrom_factor(gap, radius)
 		impacts.append(
 			SpellImpact.create(
 				index,
@@ -97,7 +98,14 @@ func strike(
 	_harvest(impacts.size())
 	var is_caged := targets[reached[0]].kind == CombatTarget.Kind.CAGE
 	if shape.ground != null and not is_caged:
-		_ground.spawn_sized(origin, radius, roll.damage, shape.ground, _boost.element)
+		_ground.spawn_sized(
+			origin,
+			radius,
+			roll.damage,
+			shape.ground,
+			_boost.element,
+			_boost.rune_words.ground_growth_percent_per_s
+		)
 	return impacts
 
 

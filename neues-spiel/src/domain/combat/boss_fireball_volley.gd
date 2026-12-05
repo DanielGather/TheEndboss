@@ -106,7 +106,9 @@ func launch(
 	if plan != null and plan.is_ember_core:
 		effects.mark_ember_core(flight)
 	launched.append(flight)
-	launched.append_array(_launch_extra_projectiles(origin, direction_rad, boosted, rng))
+	launched.append_array(
+		_launch_extra_projectiles(origin, direction_rad, boosted, rng, stats.projectile_factor)
+	)
 	# Ruhepol: Die Explosionen dieses Wurfs wachsen oder schrumpfen.
 	for launched_flight in launched:
 		launched_flight.explosion_radius *= stats.area_scale
@@ -160,6 +162,7 @@ func advance_in(
 	var still_flying: Array[FireballFlight] = []
 	for flight in _flights:
 		ProjectileCourse.seek_in_arena(flight, targets, delta_ms)
+		RuneWordShots.steer(flight)
 		flight.advance(delta_ms / 1000.0)
 		var hit_radius := config.hit_radius * flight.get_size_growth()
 		var struck := flight.find_first_target(targets, hit_radius)
@@ -171,6 +174,9 @@ func advance_in(
 			continue
 		if ProjectileCourse.bounce(flight, play_rect):
 			still_flying.append(flight)
+			var parts := RuneWordShots.split_on_bounce(flight)
+			still_flying.append_array(parts)
+			step.released_flights.append_array(parts)
 			continue
 		var status := flight.get_status_in(
 			null, config.hit_radius, play_rect, config.arena_exit_margin
@@ -218,6 +224,8 @@ func _resolve_hit(
 		flight.pierce_hits_remaining -= 1
 		flight.register_strike(struck.target_id)
 	_report_hit(flight, struck, targets, step, first_target_factor)
+	if pierces:
+		RuneWordShots.hunt_in_arena(flight, targets)
 	return pierces
 
 
@@ -259,11 +267,10 @@ func _report_hit(
 				flight.explosion_radius,
 				reached.size()
 			)
+		var blast := DamageRoll.create(explosion_damage * area_factor, false)
+		blast.chill_fill = flight.explosion_chill_fill
 		step.add_effect_hit(
-			flight.position,
-			DamageRoll.create(explosion_damage * area_factor, false),
-			flight.explosion_lifesteal_coefficient,
-			target.target_id
+			flight.position, blast, flight.explosion_lifesteal_coefficient, target.target_id
 		)
 
 
@@ -344,12 +351,20 @@ func _launch_boosted(
 
 
 ## Die zusätzlichen Feuerbälle der Schlüsselknoten: je einer im Fächer um die Flugrichtung, mit
-## seinem Anteil am Schaden.
+## seinem Anteil am Schaden. Mit Sperrfeuer (`projectile_factor` über 1) fliegt jeder Schuss
+## mehrfach; die Geschosse des Rings fliegen mit Sonnenrad eine Spirale.
 func _launch_extra_projectiles(
-	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
+	origin: Vector2,
+	direction_rad: float,
+	stats: SpellCombatStats,
+	rng: RandomNumberGenerator,
+	projectile_factor: int = 1
 ) -> Array[FireballFlight]:
 	var extras: Array[FireballFlight] = []
-	for plan: AbilityProjectilePlan in boost.projectile_plans.slice(1):
+	var plans := RuneWordCasting.multiply_plans(
+		boost.projectile_plans, projectile_factor, boost.rune_words.barrage_spread_deg
+	)
+	for plan: AbilityProjectilePlan in plans.slice(1):
 		var share := SpellCombatStats.create(
 			stats.damage * plan.damage_multiplier,
 			stats.crit_chance,
@@ -358,6 +373,8 @@ func _launch_extra_projectiles(
 		)
 		var angle := direction_rad + deg_to_rad(plan.angle_offset_deg)
 		var extra := _launch_boosted(origin, angle, share, rng)
+		if plan.is_ring:
+			RuneWordShots.start_spiral(extra, origin)
 		if plan.delay_ms <= 0.0:
 			extras.append(extra)
 			continue

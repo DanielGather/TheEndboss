@@ -90,6 +90,17 @@ var corruption: CorruptionShape = null
 var chill_factor: float = 1.0
 var shatter_share: float = 0.0
 var shatter_radius_px: float = 0.0
+## Runenwort Wintergrab: feste Kälte (Dungeon) bzw. Frostleiste (Boss-Kampf), die seine Explosion an
+## jedem Getroffenen füllt; 0 = keine.
+var explosion_chill_fill: float = 0.0
+## Die Zusatzregeln der Runenwörter seines Zaubers (`RuneWordShots`); `null` = keine. Dazu sein
+## Stand: wie oft er mit Jägerinstinkt schon durchschlagen hat, ob er sich mit Querschläger schon
+## geteilt hat und (Sonnenrad, nur Geschosse des Rings) die Mitte seiner Spirale (`Vector2.INF` =
+## fliegt keine Spirale).
+var rune_words: RuneWordShape = null
+var hunt_pierces: int = 0
+var has_split: bool = false
+var spiral_origin: Vector2 = Vector2.INF
 ## Ist es eine Frostlanze (Etappe 5: eigenes Bild statt Feuerball)? Nur für die Anzeige.
 var is_lance: bool = false
 ## Die Meisterschaften „Geschosse“ und „Flächen“ (PRD Berufungen und Passivbaum 5.4): mehr Schaden
@@ -360,6 +371,8 @@ func strike_crowd(candidates: Array[TargetCandidate], hit_radius: float) -> Crow
 		hit.status_power_bonus = status_power_bonus
 		hit.corruption = corruption
 		hit.chill_factor = chill_factor
+		if explosion_radius > 0.0:
+			hit.chill_fill = explosion_chill_fill
 	if talents != null and talents.pierces_all:
 		return CrowdStrike.create(hits, false)
 	if pierce_hits_remaining > 0:

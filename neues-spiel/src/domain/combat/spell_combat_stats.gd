@@ -18,6 +18,9 @@ var cooldown_reduction: float
 ## Faktor auf die Flächen dieses Wurfs (Explosion, Pulsschlag; Schlüsselknoten Ruhepol), 1 =
 ## unverändert. Nur der Wurf selbst liest ihn; abgeleitete Werte beginnen wieder bei 1.
 var area_scale: float = 1.0
+## So viel-mal so viele Geschosse hat dieser Wurf (Runenwort Sperrfeuer), 1 = unverändert. Nur der
+## Wurf selbst liest ihn.
+var projectile_factor: int = 1
 
 
 static func create(
@@ -35,6 +38,7 @@ static func create(
 func with_area_scale(factor: float) -> SpellCombatStats:
 	var adapted := create(damage, crit_chance, crit_damage, cooldown_reduction)
 	adapted.area_scale = area_scale * factor
+	adapted.projectile_factor = projectile_factor
 	return adapted
 
 
@@ -42,6 +46,7 @@ func with_area_scale(factor: float) -> SpellCombatStats:
 func with_damage_factor(factor: float) -> SpellCombatStats:
 	var adapted := create(damage * factor, crit_chance, crit_damage, cooldown_reduction)
 	adapted.area_scale = area_scale
+	adapted.projectile_factor = projectile_factor
 	return adapted
 
 

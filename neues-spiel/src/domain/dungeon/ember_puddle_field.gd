@@ -39,16 +39,19 @@ func spawn(
 
 ## Legt eine Pfütze mit eigenem Radius an (Lavafeld des Glutkraters: Radius aus dem Meteor; Boden
 ## der Rune Verweilen: Radius des Pulses; der `radius_px` von `spec` gilt dann nicht). Ohne
-## Flächenbrand; `element` ist das Element ihrer Takte.
+## Flächenbrand; `element` ist das Element ihrer Takte. Mit `growth_percent_per_s` (Runenwort
+## Weltenherz) wächst sie je Sekunde um diesen Anteil ihres Radius beim Legen.
 func spawn_sized(
 	puddle_position: Vector2,
 	radius_px: float,
 	hit_damage: float,
 	spec: FirePuddleParams,
-	element: Element.Kind = Element.Kind.FIRE
+	element: Element.Kind = Element.Kind.FIRE,
+	growth_percent_per_s: float = 0.0
 ) -> void:
 	var puddle := _add(puddle_position, radius_px, hit_damage * spec.damage_percent / 100.0, spec)
 	puddle.element = element
+	puddle.growth_px_per_s = radius_px * growth_percent_per_s / 100.0
 
 
 func _add(
@@ -83,6 +86,7 @@ func advance(delta_ms: float, targets: Array[TargetCandidate]) -> Array[AbilityH
 		var active_ms := minf(delta_ms, puddle.remaining_ms)
 		puddle.remaining_ms -= active_ms
 		puddle.until_next_tick_ms -= active_ms
+		puddle.radius_px += puddle.growth_px_per_s * active_ms / 1000.0
 		while puddle.until_next_tick_ms <= 0.0:
 			puddle.until_next_tick_ms += puddle.tick_ms
 			hits.append_array(_tick(puddle, targets))

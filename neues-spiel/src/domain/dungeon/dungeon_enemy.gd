@@ -29,6 +29,8 @@ var has_entered_world: bool = false
 ## Die Fähigkeit, deren Treffer ihn sterben ließ (`AbilityHit.source_ability_id`); leer, solange er
 ## lebt oder wenn die Quelle nicht zuordenbar ist.
 var killed_by_ability_id: StringName = &""
+## Der Schaden des letzten Treffers vor dem Abzug durch Affixe (Runenwort Gewitterzelle).
+var last_hit_damage: float = 0.0
 ## Versengt (Feuerball-Talent): wie lange noch (ms), wie viel mehr Schaden er nimmt (Prozent) und
 ## sein Farbton so lange. 0 ms = nicht versengt.
 var scorch_remaining_ms: float = 0.0
@@ -175,6 +177,7 @@ func is_dying() -> bool:
 func take_damage(amount: float, source_id: StringName = &"") -> bool:
 	if is_dying():
 		return false
+	last_hit_damage = amount
 	var remaining := amount
 	for runtime in _affix_runtimes:
 		remaining = runtime.absorb_damage(remaining)

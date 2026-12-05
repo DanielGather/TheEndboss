@@ -305,6 +305,7 @@ func _advance_flight(
 	FireballShatter.seek(flight, enemies, delta_ms)
 	ProjectileCourse.seek_in_crowd(flight, enemies, delta_ms)
 	ProjectileCourse.pull_in_crowd(flight, enemies, delta_ms, _pulls)
+	RuneWordShots.steer(flight)
 	flight.advance(delta_ms / 1000.0)
 	_drop_trail(flight)
 	var is_caught := (
@@ -319,9 +320,11 @@ func _advance_flight(
 			return false
 		if strike.ends_flight:
 			return _turn_back_or_end(flight, flight.position, step)
+		RuneWordShots.hunt_in_crowd(flight, enemies)
 	if flight.can_turn_back() and flight.has_reached_range():
 		flight.turn_back()
 	if not flight.is_returning and ProjectileCourse.bounce(flight, world):
+		_new_shards.append_array(RuneWordShots.split_on_bounce(flight))
 		return true
 	var status := flight.get_status_in(null, config.hit_radius, world, config.arena_exit_margin)
 	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:

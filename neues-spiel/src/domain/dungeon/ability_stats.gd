@@ -152,7 +152,9 @@ static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityPr
 			)
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:
-			plans.append(AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier))
+			plans.append(
+				AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier, 0.0, true)
+			)
 	return _focused(plans, tally)
 
 

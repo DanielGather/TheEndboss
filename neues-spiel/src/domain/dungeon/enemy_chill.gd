@@ -52,7 +52,9 @@ func add(status: StatusParams, hit_damage: float, max_hp: float, is_elite: bool)
 	_rules = status.rules
 	_decay_factor = status.chill_decay_factor
 	_since_frost_hit_ms = 0.0
-	chill = minf(MAX_CHILL, chill + hit_damage / max_hp * status.chill_buildup_factor)
+	chill = minf(
+		MAX_CHILL, chill + hit_damage / max_hp * status.chill_buildup_factor + status.chill_flat
+	)
 	if chill < MAX_CHILL:
 		return
 	var elite_factor := _rules.freeze_elite_duration_factor if is_elite else 1.0

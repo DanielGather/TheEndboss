@@ -7431,3 +7431,66 @@ sichtbar und liegt im Koordinatenraum der Figur.
 **Gesamtlauf `check.ps1`:** 1278 Skripte, 11 301 Tests, 11 295 grün, 2 rot (die bekannten), 4 riskant/ausstehend.
 gdformat und gdlint sauber. Der Logik-Commit allein ist rot (die Tests brauchen die `.tres` aus dem Config-Commit;
 Regel 7).
+
+### Etappe 13: Runenwörter – Katalog, Erkennen im Stab, zehn Zusatzregeln (03.12.2026)
+
+**Fertig:**
+- **Katalog:** `RuneWordDef` (Kennung, Name, Beschreibung ohne Runenfolge, Akzentfarbe, Tags, Runenfolge, Zusatzregel je
+  Stufe) und `RuneWordCatalog` (`max_word_level` 3, `level_count` 4 wegen Wortgewalt, `validate` gegen die Runen: Rune
+  fehlt, unter zwei Runen, doppelte Kennung oder Folge) in `src/config/runes/words/`, `rune_word_catalog.tres` am
+  Runen-Katalog (`RuneCatalog.words`, in `RuneCatalog.validate`). Die zehn Wörter mit den Folgen und Stufe-1-Werten aus
+  PRD 6.3, Stufen 2–4 selbst gesetzt (siehe unten). Jede Zusatzregel ist eine eigene Klasse (`RuneWordEffect` +
+  zehn Unterklassen, `strength_format` für den Text, `validate`).
+- **Erkennen:** `RuneWords.find` beim Bauen des Stabs (`StaffLoadout.rune_words`, Effekte nach den Zusatzboni):
+  benachbarte Platznummern, genau die Reihenfolge, nur wirkende Runen (Leitrune, unpassende und überstimmte
+  Wechsel-Runen unterbrechen wie ein leerer Platz), verderbte zählen als ihre Rune, Stufe = niedrigste wirkende Stufe
+  gedeckelt auf 3, plus Wortgewalt (`StaffRuneRules.rune_word_level_bonus`, jetzt verdrahtet). Jede Rune in höchstens
+  einem Wort, links gewinnt; dasselbe Wort zählt einmal. Funktioniert mit fünf Plätzen (Weltenherz + Mahlstrom).
+- **Zusatzregeln** (`RuneWordShape` in `AbilityEffectTally`, `EffectiveAbilityStats`, `BossFireballBoost`), je Dungeon
+  und Boss-Kampf: Sperrfeuer (`RuneWordCasting` zählt Würfe, `multiply_plans`; Arena über
+  `SpellCombatStats.projectile_factor`), Sonnenrad (Ring-Pläne tragen `is_ring`, `RuneWordShots.steer` hält 55° zur
+  Richtung weg vom Abschussort, +2 Durchschlag), Jägerinstinkt (`hunt_in_crowd`/`hunt_in_arena` nach jedem
+  Durchschlag), Querschläger (`split_on_bounce`, Kopie mit allen Werten), Wintergrab (`chill_fill` an Explosions-
+  treffern → `StatusParams.chill_flat` → `EnemyChill`/`BossFrostGauge`; `DamageRoll.chill_fill` in der Arena),
+  Gewitterzelle (`EnemyDeath.was_shocked`/`last_hit_damage`, Blitz im nächsten Bild, Quelle `SOURCE_STORM_CELL`,
+  höchstens 4/s), Kugelblitz (`RuneWordHits` am Ende jedes Zweigs, Arena als erneute Einschläge), Herzfeuer (Zuschlag in
+  `DungeonTriggers`/`ArenaTriggers.adapt_stats`, Kosten über `CorruptionShape.cast_life_cost_share`), Mahlstrom (Faktor
+  in Pulsschlag und Runenmine, beide Modi), Weltenherz (`EmberPuddle.growth_px_per_s`, alle vier `spawn_sized`).
+- **Tests:** `test_rune_word_catalog`, `test_rune_words` (Erkennen), `test_rune_word_projectiles` und
+  `test_rune_word_areas` (jede Regel im Dungeon und im Boss-Kampf, Vergleich mit der umgekehrten Folge);
+  `HIT_SOURCES` um `rune_word_hits.gd` ergänzt. `dungeon_world.gd` (956) und `boss_arena.gd` (959) unverändert.
+
+**Bewusst anders als im PRD:**
+- Gewitterzelle im Boss-Kampf prüft keinen Schock: Die Blitzwechsel-Rune im Wort macht jeden Treffer zum Blitz, jeder
+  getroffene Diener gilt als geschockt. Wie bei Todes-Auslöser und Todesfunke zählen nur Diener.
+- Gewitterzelle zündet nur bei Kills des Hauptzaubers (wie die anderen Todes-Regeln), sonst entstünde eine Kette.
+- Wintergrab im Boss-Kampf: Bosse frieren nicht ein (PRD Elemente 6.6), die Explosion füllt die Frostleiste um 6
+  (statt 30 Kälte).
+- Herzfeuer misst das Leben im Dungeon vor den Kosten des Wurfs, im Boss-Kampf danach (1 % Unterschied an der Schwelle).
+- Sonnenrad: Die Zielsuche lenkt Ring-Geschosse nicht mehr, die Spirale hat Vorrang.
+
+**Von Claude Code entschieden (bitte prüfen):**
+- Stufen 2/3/4: Sperrfeuer jeder 4./3./2. Wurf; Sonnenrad +3/+4/+5 Durchschlag; Jägerinstinkt 15/20/25 %; Querschläger
+  3/3/4 Teile; Wintergrab 40/50/60 Kälte (Boss 8/10/12); Gewitterzelle 65/80/95 %; Kugelblitz 65/80/95 % mit Umkreis
+  90/100/110 (Stufe 1: 50 %, 80); Herzfeuer +30/40/50 %; Mahlstrom +40/50/60 %; Weltenherz 25/30/35 % je Sekunde.
+- Werte ohne Zahl im PRD: Spirale 55°, Sonnenrad +2 Durchschlag auf Stufe 1, Querschläger-Fächer 30°, Sperrfeuer-Versatz
+  7°, Sprungweite der Gewitterzelle 250, Kugelblitz 50 % des letzten Treffers, nie kritisch.
+- Wörter mit Tags: Sperrfeuer, Sonnenrad, Jägerinstinkt, Querschläger, Wintergrab nur mit Geschossen; Kugelblitz mit
+  Kette; Mahlstrom, Weltenherz mit Fläche (sonst täte die Regel nichts).
+- Herzfeuer-Kosten erlässt Gebändigte Glut nicht (sie gilt nur für verderbte Boni).
+- Akzentfarben je Wort (für Etappe 14/15 schon in der Config).
+
+**Erwartete Simulationswerte:** unverändert. Kein Referenz-Aufbau in `balancing_ladder.tres` bildet ein Wort, und die
+Wörter ändern keine Summe der Spielerstärke (Faktor 1, Gewicht 0). Die zwei bekannten roten Tests in
+`test_reference_builds.gd` (Endgear 1378 statt 1490, Anteil Stab und Runen 0,171 > 0,15) bleiben rot.
+
+**Prüfpunkte im Spiel:** Außer den Wirkungen im Kampf ist nichts zu sehen: kein Name im Runen-Fenster, keine eigene
+Optik, keine Regeln-Seite (Etappen 14 und 15). Prüfen: Feuerball mit Mehrfachprojektile → Schnellfeuer (jeder 5. Wurf
+doppelt), Feuerring → Schnelle Geschosse (Ring dreht ein), Zielsuche → Durchbohren (springt von Gegner zu Gegner),
+Abpraller → Mehrfachprojektile (teilt sich am Rand), Frostwechsel → Glutbersten (friert Gruppen schneller ein),
+Blitzwechsel → Durchbohren (Blitze bei Kills), Blutmagie → Schwere Glut (mehr Schaden bei vollem Leben, Leben sinkt je
+Wurf); Kettenblitz mit Überspannung → Gabelblitz (Explosion am Ende); Pulsschlag mit Strudel → Sammellinse (innen
+mehr) und Ausdehnung → Verweilen → Pulsieren (Boden wächst). Umgekehrte Reihenfolge: nichts davon.
+
+**Gesamtlauf:** `tools/check.ps1`: 11353 Tests, 11347 grün, 2 rot (die bekannten), 4 riskant/ausstehend wie zuvor;
+gdformat und gdlint sauber.

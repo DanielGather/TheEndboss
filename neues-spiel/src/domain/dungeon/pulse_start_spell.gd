@@ -82,13 +82,21 @@ func strike(
 			var factor := PulseWave.get_damage_factor(gap, radius, _config.edge_damage_percent)
 			if specialization != null:
 				factor *= specialization.get_factor(gap, radius, reached.size())
+			factor *= stats.rune_words.get_maelstrom_factor(gap, radius)
 			var hit := AbilityHit.create(enemy.id, roll.damage * factor, roll.is_crit)
 			var to_center := origin - enemy.position
 			if not to_center.is_zero_approx():
 				hit.push = to_center.normalized() * shape.get_pull_distance(gap)
 			hits.append(hit)
 		if shape.ground != null:
-			_ground.spawn_sized(origin, radius, roll.damage, shape.ground, stats.element)
+			_ground.spawn_sized(
+				origin,
+				radius,
+				roll.damage,
+				shape.ground,
+				stats.element,
+				stats.rune_words.ground_growth_percent_per_s
+			)
 	_last_pulse = AreaPulse.create(origin, radius, hits)
 	return _attribute(hits, stats)
 

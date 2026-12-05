@@ -237,7 +237,14 @@ func register_hit(
 	var power := _status_power + _fireball_status_bonus + extra_power
 	var duration := _corruption.condition_duration_factor
 	_conditions.apply(
-		target_id, _fireball_element, power, roll.damage, max_hp, duration, _chill_factor
+		target_id,
+		_fireball_element,
+		power,
+		roll.damage,
+		max_hp,
+		duration,
+		_chill_factor,
+		roll.chill_fill
 	)
 	_last_hit_id = target_id
 	_last_hit_damage = roll.damage
