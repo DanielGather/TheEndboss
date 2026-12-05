@@ -142,7 +142,7 @@ func _sync_enemies(enemies: Array[DungeonEnemy]) -> void:
 		_enemy_views[enemy.id] = view
 	for enemy_id: int in _enemy_views.keys():
 		if not seen.has(enemy_id):
-			_shatter_if_frozen(enemy_id, _enemy_views[enemy_id].position)
+			_shatter_if_frozen(enemy_id, _enemy_views[enemy_id])
 			_free_view(_enemy_views[enemy_id])
 			_enemy_views.erase(enemy_id)
 
@@ -196,13 +196,20 @@ func get_shatter_fx() -> FrostShatterFx:
 	return _shatter_fx
 
 
-## Ein Gegner ist weg (gestorben): War er eingefroren, zerspringt der Eisblock.
-func _shatter_if_frozen(enemy_id: int, at: Vector2) -> void:
+## Ein Gegner ist weg (gestorben): War er eingefroren, zerspringt der Eisblock; hat ihn die
+## Frostlanze im selben Bild zersplittert (und getötet), zeigt es ihr Zersplittern.
+func _shatter_if_frozen(enemy_id: int, view: EnemyView) -> void:
 	var last: ConditionSnapshot = _snapshots.get(enemy_id)
 	_snapshots.erase(enemy_id)
 	_condition_keys.erase(enemy_id)
-	if last != null and last.is_frozen:
-		_highlights.play(Element.Kind.FROST, at, at)
+	if last == null or not last.is_frozen:
+		return
+	var at := view.position
+	var shatters := view.enemy.conditions.chill.shatter_count if view.enemy != null else 0
+	if _shatter_fx != null and shatters > last.shatters:
+		_shatter_fx.play(at, _shatter_radius_px)
+		return
+	_highlights.play(Element.Kind.FROST, at, at)
 
 
 func _sync_arrows(arrows: Array[EnemyArrow]) -> void:

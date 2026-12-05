@@ -6824,7 +6824,7 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 - **Runenmine:** `RuneMineView` neu: Runenzeichen (Kreis, Dreieck, Kerben) am Boden, dreht sich vergrößert bis zum Scharfwerden und rastet dann mit Aufblitzen ein, atmet danach; im Boss-Kampf blinkt es 0,7 s vor dem Ende der Zündschnur. Explosion mit Feuerschein, Ring, Glut und Licht (höchstens 3), Bodenriss (1,4 s); zünden Minen im selben Bild, läuft eine Zündschnur zwischen ihnen (Kette). Im Dungeon liegen Zeichen und Risse unter den Gegnern (`put_ground_at`), im Boss-Kampf über den Zielen.
 - **Sog:** Wirbel aus drei Bögen um das Geschoss (`ProjectileCourseMarks`, Umkreis = Sog-Umkreis). **Zeitzünder:** `DelayedChargeMarks` zeigt jede steckende Ladung als blinkende Kupferglut mit einem Ring, der sich bis zur Explosion schließt (kurz davor schneller).
 - Töne: zehn neue Ereignisse (`SoundEvent.Id` 84–93). Mit vorhandenen Dateien belegt: Zersplittern (`elements/shatter.wav`, tiefer), Anbrennen und Weißglut des Strahls und Opferglut (`elements/burn_spread.wav`, je anders gestimmt), Explosion der Mine (`hits/cage_blast.wav`). Still: Wurf der Lanze, Stoß und Neubildung der Geister, Legen und Scharfwerden der Mine.
-- Alles beachtet „Blitzen verringern“ (Lichter, Aufblitzen, Blinken gedämpft bzw. halbiert) und „Animationen reduzieren“ (Zeitlupe). Hilfsklasse `FxSparks` (Funken ohne Nodes, feste Obergrenze).
+- Alles beachtet „Blitzen verringern“ (Lichter, Aufblitzen, Blinken gedämpft bzw. halbiert) und „Animationen reduzieren“ (Zeitlupe); mit Test belegt sind das gedämpfte Licht des Strahls und die Zeitlupe, der Rest ist im Spiel zu prüfen. Hilfsklasse `FxSparks` (Funken ohne Nodes, feste Obergrenze).
 - `dungeon_world.gd` (956) und `boss_arena.gd` (959) nicht angefasst; `PlayerSpellcaster` ohne neue öffentliche Funktion, `FireballFlight` nur die Variable `is_lance`.
 
 **Bildzeit** (`tools/benchmark_condition_render.tscn`, 150 Gegner, 600 Bilder, 1920×1080, Median aus 3 Läufen):
@@ -6839,7 +6839,9 @@ Logik-Commit allein ist rot (Dev-Zeile und Knopf in `vocation_page.tscn`, Kapite
 
 Die Runenmine lag zuerst bei 7,53 ms (+13 %): Die Bodenrisse waren 14 kantengeglättete Linienzüge je Riss. Jetzt ein `draw_multiline` je Riss und Farbe ohne Kantenglättung. Die Lichter kosten kaum etwas (ohne: 7,49 ms). Die Frostlanze ist nicht genau vergleichbar: Das Werkzeug fror vorher Gegner ohne Regeln ein, `shatter()` brach mit Fehler ab; jetzt friert es über `EnemyConditions.apply` richtig ein.
 
-Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/after_lance.png` (Lanzen als Eiskristalle mit Nebel, zwei Zersplittern mit Ring und Scherben), `…/after_beam.png` (weißglühender Strahl mit zwei Nebenstrahlen und Schein), `…/after_spirits.png` (acht Flammengeister im Kreis, eine Opferglut), `…/after_mines.png` (zwei Runenzeichen; im letzten Bild keine Explosion, die prüfen die Tests). Vorher-Bilder: `…/before_*.png`.
+Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/089404678718/scratchpad/after_lance.png` (Lanzen als Eiskristalle mit Nebel, zwei Zersplittern mit Ring und Scherben), `…/after_beam.png` (weißglühender Strahl mit zwei Nebenstrahlen und Schein), `…/after_spirits.png` (acht Flammengeister im Kreis, eine Opferglut), `…/after_mines_chain.png` (Kettenzündung dreier Minen: Feuerschein, Ringe, glühende Bodenrisse, Zündschnüre; für das Bild zündete die Kette vorübergehend vor dem Ende des Aufwärmens), `…/after_lance_runes.png` (Lanzen mit Sog: schwacher Wirbel um die Geschosse). Vorher-Bilder: `…/before_*.png`. Shader ohne Fehler (Ausgabe der Läufe nach `ERROR`/`SHADER` durchsucht).
+
+**Nicht auf dem Bildschirm gesehen** (nur Tests): die Ladung des Zeitzünders (das Werkzeug erzeugt keine), alles im Boss-Kampf (Lanze, Zersplittern am Boss, Strahl, Geister und Minen über den Zielen, Blinken der Mine vor der Zündschnur). Das gehört in Daniels Prüfung (Prüfpunkte 2–6).
 
 **Bewusst anders als im PRD:**
 - Tests und Umsetzung sind zusammen entstanden (nicht erst rot gesehen); die Tests rechnen ihre Werte aus den Configs nach.
@@ -6849,7 +6851,9 @@ Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/
 **Von Claude Code entschieden:**
 - Eine Wechsel-Rune färbt die neuen Ansichten **nicht** um: Strahl, Geister und Minen behalten ihre Glut-Farben, die Lanze ihr Eis. Die Treffer selbst (Zahlen, Zustände) zeigen das gewechselte Element wie bisher.
 - Keine gemeinsame Funken-Obergrenze über alle Zauber, nur feste Obergrenzen je Ansicht (Strahl 60, Geister 160, Minen über `max_blasts`).
-- Im Dungeon ersetzt das Zersplittern den gewöhnlichen Auftau-Höhepunkt desselben Gegners (sonst zwei Effekte und zwei Töne übereinander).
+- Im Dungeon ersetzt das Zersplittern den gewöhnlichen Auftau-Höhepunkt desselben Gegners (sonst zwei Effekte und zwei Töne übereinander), auch wenn die Lanze ihn im selben Bild tötet (dann statt des zerspringenden Eisblocks).
+- Im Boss-Kampf sitzt das Zersplittern auf der Mitte des getroffenen Ziels und reicht bis an den Umkreis samt Trefferkreis (wie die Regel).
+- Die Ladungen des Zeitzünders werden im Dungeon über allen Gegnern gezeichnet (sie stecken im Gegner, sonst verdeckt ihn sein Bild).
 - Die Zeitlupe des Zersplitterns gilt nur für das Bild des Effekts, nie für das Spiel.
 - Bodenrisse ohne Kantenglättung (Bildzeit, siehe oben).
 
@@ -6867,3 +6871,4 @@ Bildschirmfotos (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/
 **Risiken:**
 - Lanze und Hitzeflimmern lesen den Bildschirm (`hint_screen_texture`) wie der Pulsschlag; auf schwacher Grafik im Spiel prüfen.
 - Die Bildzeit wurde nur mit je einem Zauber gemessen, nicht mit allen vier zugleich.
+- Der Sog-Wirbel ist eher schwach (`vortex_alpha` 0,45); bei Bedarf in `fireball_sprite_config`/`course_look` anheben.

@@ -43,6 +43,20 @@ func test_a_plain_or_twin_flight_stays_a_fireball() -> void:
 	assert_false(_projectile_for(twin).is_lance_shown())
 
 
+func test_a_lance_keeps_the_marks_of_its_course_runes() -> void:
+	var flight := FlightFixture.flight_at(Vector2.ZERO)
+	flight.is_lance = true
+	var course := ProjectileCourse.new()
+	course.pull_radius_px = 100.0
+	flight.rune_course = course
+	var projectile := _projectile_for(flight)
+	var marks := projectile.get_node_or_null("CourseMarks") as ProjectileCourseMarks
+
+	assert_true(projectile.is_lance_shown())
+	assert_not_null(marks)
+	assert_true(marks.has_vortex())
+
+
 func test_the_lance_boost_marks_its_flights() -> void:
 	var boost := BossFireballBoost.new()
 	FrostLanceArenaSpell.apply_lance(boost, load(LANCE_PATH) as FrostLanceConfig)

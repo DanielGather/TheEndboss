@@ -79,6 +79,9 @@ func _ready() -> void:
 	_steady_hand_view.setup(steady_hand_view_config)
 	add_child(_steady_hand_view)
 	_charge_marks = DelayedChargeMarks.create(sprite_config.course_look)
+	# Die Ladung steckt im Gegner: über allen Gegnern zeichnen (deren Tiefe folgt der Höhe).
+	_charge_marks.z_as_relative = false
+	_charge_marks.z_index = EnemyView.MAX_Z_INDEX
 	add_child(_charge_marks)
 
 

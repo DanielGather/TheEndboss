@@ -119,9 +119,10 @@ func is_lance_shown() -> bool:
 ## Das Aussehen der Frostlanze, wenn dieses Geschoss eine ist (der zweite Feuerball des
 ## Zwillingsfeuers bleibt ein Feuerball); sonst `null`.
 func _get_lance_look() -> FrostLanceLook:
-	if not flight.is_lance or flight.is_twin or GameState.game_content == null:
+	var content := GameState.game_content
+	if not flight.is_lance or flight.is_twin or content == null or content.dungeon == null:
 		return null
-	var lance := GameState.game_content.dungeon.abilities.frost_lance
+	var lance := content.dungeon.abilities.frost_lance
 	return lance.look if lance != null else null
 
 

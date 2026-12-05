@@ -8,6 +8,7 @@ extends ArenaCombatTestCase
 
 const STATUS_PATH: String = "res://src/config/combat/status_effect_config.tres"
 const LANCE_PATH: String = "res://src/config/dungeon/frost_lance_config.tres"
+const NUMBER_SCENE: PackedScene = preload("res://src/features/boss_arena/damage_number.tscn")
 const BOSS: int = BossCharacter.BOSS_TARGET_ID
 const ADD: int = 7
 const FAR_ADD: int = 8
@@ -88,6 +89,25 @@ func test_a_direct_hit_on_the_brittle_boss_shatters_ice_on_boss_and_near_adds() 
 	assert_almost_eq(by_target.get(ADD, 0.0), shard, TOLERANCE)
 	assert_false(by_target.has(FAR_ADD), "außerhalb des Umkreises")
 	assert_true(glue.get_conditions().get_target(BOSS).frost.is_brittle(), "spröde bleibt")
+
+
+# Etappe 5: Das Zersplittern ist in der Ebene der Zahlen zu sehen (`FrostShatterFx`), um die Mitte
+# des Bosses.
+func test_the_shatter_is_shown_in_the_number_layer() -> void:
+	var boss := _fake_boss()
+	var glue := BossArenaConditions.create(_rules, _lance_boost(), 0.0, boss, null)
+	var layer := add_child_autofree(Node2D.new()) as Node2D
+	_make_brittle(glue, boss)
+
+	_direct_hit(glue, BOSS, 100.0)
+	glue.show_number(
+		NUMBER_SCENE, layer, Vector2.ZERO, DamageRoll.create(100.0, false), BOSS, false
+	)
+	glue.advance(16.0, boss.targets)
+
+	var shatter_fx := layer.get_node_or_null("FrostShatterFx") as FrostShatterFx
+	assert_not_null(shatter_fx)
+	assert_eq(shatter_fx.get_active_count(), 1)
 
 
 func test_no_shatter_on_a_boss_that_is_not_brittle() -> void:

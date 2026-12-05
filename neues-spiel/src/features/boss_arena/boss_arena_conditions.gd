@@ -338,9 +338,7 @@ func _take_shatter_ticks(
 ) -> Array[BossConditions.BurnTick]:
 	var ticks: Array[BossConditions.BurnTick] = []
 	for shatter in _pending_shatters:
-		var shatter_fx := _get_shatter_fx()
-		if shatter_fx != null and tops.has(shatter.target_id):
-			shatter_fx.play(tops[shatter.target_id], _shatter_radius_px)
+		_show_shatter(shatter.target_id, targets)
 		ticks.append_array(
 			FrostShatter.ticks_in_arena(
 				shatter.target_id, shatter.damage, _shatter_radius_px, targets
@@ -382,12 +380,25 @@ func _show_boss_changes(center: Vector2) -> void:
 	_boss_snapshot = now
 
 
+## Das Bild des Zersplitterns um die Mitte des getroffenen Ziels, bis an den Umkreis samt seinem
+## Trefferkreis.
+func _show_shatter(target_id: int, targets: Array[CombatTarget]) -> void:
+	var shatter_fx := _get_shatter_fx()
+	if shatter_fx == null:
+		return
+	for target in targets:
+		if target.target_id == target_id:
+			shatter_fx.play(target.hitbox.center, _shatter_radius_px + target.hitbox.radius)
+			return
+
+
 ## Das Bild des Zersplitterns in der Ebene der Zahlen, sobald es sie gibt (ohne Look der Lanze
 ## keins).
 func _get_shatter_fx() -> FrostShatterFx:
-	if _shatter_fx != null or _number_layer == null or GameState.game_content == null:
+	var content := GameState.game_content
+	if _shatter_fx != null or _number_layer == null or content == null or content.dungeon == null:
 		return _shatter_fx
-	var lance := GameState.game_content.dungeon.abilities.frost_lance
+	var lance := content.dungeon.abilities.frost_lance
 	if lance == null or lance.look == null:
 		return null
 	_shatter_fx = FrostShatterFx.create(lance.look)

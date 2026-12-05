@@ -95,3 +95,21 @@ func test_in_the_dungeon_a_shattered_enemy_shows_the_shatter() -> void:
 	views.sync(horde)
 
 	assert_eq(views.get_shatter_fx().get_active_count(), 1)
+
+
+func test_a_frozen_enemy_the_lance_shatters_and_kills_at_once_still_shows_the_shatter() -> void:
+	var content := load(CONTENT_PATH) as DungeonContent
+	var views := (load(ENEMIES_SCENE_PATH) as PackedScene).instantiate() as DungeonEnemies
+	views.setup(content.dungeon_config)
+	add_child_autofree(views)
+	var horde := EnemyHorde.new()
+	var enemy := horde.spawn(content.enemies[0], Vector2(200, 200), RandomNumberGenerator.new())
+	var freeze := StatusParams.for_element(content.status_effects, Element.Kind.FROST, 0.0)
+	enemy.conditions.apply(freeze, enemy.get_def().hp, &"test", enemy.get_def().hp, false)
+	views.sync(horde)
+
+	enemy.conditions.chill.shatter()
+	views.sync(EnemyHorde.new())
+
+	assert_eq(views.get_shatter_fx().get_active_count(), 1, "statt des gewöhnlichen Eisblocks")
+	assert_eq(views.get_highlights().get_active_count(Element.Kind.FROST), 0)
