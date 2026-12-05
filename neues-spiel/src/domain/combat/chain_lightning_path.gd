@@ -73,7 +73,7 @@ static func link_chain(
 	var first_hit_damage := first_damage * chain_shape.get_first_hit_factor()
 	var fork_indices: Array[int] = []
 	for _fork in chain_shape.fork_count:
-		var fork_index := _find_next(first_index, area, config.jump_radius_px)
+		var fork_index := _find_next(first_index, area, chain_shape.get_jump_radius(config))
 		fork_indices.append(fork_index)
 		if fork_index >= 0:
 			area.struck[fork_index] = true
@@ -107,11 +107,12 @@ class ChainArea:
 	var struck: Dictionary[int, bool] = {}
 
 
-## Wie ein Zweig springt: wie oft, mit welchem Faktor je Sprung, ab welchem Schaden, und ob er ohne
-## neues Ziel erneut einschlägt.
+## Wie ein Zweig springt: wie oft, mit welchem Faktor je Sprung (aus der Form, je Ziel), ab welchem
+## Schaden, und ob er ohne neues Ziel erneut einschlägt.
 class JumpRun:
 	var count: int
-	var factor: float
+	var shape: ChainShape
+	var config: ChainLightningConfig
 	var start_damage: float
 	var repeat_damage: float
 	var repeat_growth: float
@@ -127,12 +128,13 @@ class JumpRun:
 	) -> JumpRun:
 		var run := JumpRun.new()
 		run.count = shape.get_jump_count(config)
-		run.factor = shape.get_jump_factor(config)
+		run.shape = shape
+		run.config = config
 		run.start_damage = first_damage
 		run.repeat_damage = first_hit_damage * config.repeat_damage_percent / 100.0
 		run.repeat_growth = shape.get_repeat_growth()
 		run.repeats_on_last = repeats
-		run.radius_px = config.jump_radius_px
+		run.radius_px = shape.get_jump_radius(config)
 		return run
 
 
@@ -149,10 +151,10 @@ static func _jump_from(
 	var jump_damage := jumps.start_damage
 	var repeat_damage := jumps.repeat_damage
 	for _jump in jumps.count:
-		jump_damage *= jumps.factor
 		repeat_damage *= jumps.repeat_growth
 		var next := _find_next(current, area, jumps.radius_px)
 		if next >= 0:
+			jump_damage *= jumps.shape.get_jump_factor_onto(next, jumps.config)
 			links.append(_roll_link(next, area.centers[next], jump_damage, false, stats, rng))
 			area.struck[next] = true
 			current = next
@@ -161,6 +163,39 @@ static func _jump_from(
 			break
 		links.append(_roll_link(current, area.centers[current], repeat_damage, true, stats, rng))
 	return links
+
+
+## Talent Rückschlag (nur im Dungeon): Hat die Hauptkette das erste Ziel verlassen, springt der
+## Blitz an ihrem Ende zu ihm zurück und trifft es mit `percent` von `first_hit_damage` (vor Krit,
+## eigener Krit-Wurf). Das Glied steht hinter den Sprüngen der Hauptkette, vor den Gabeln; die
+## Optik zieht es vom letzten Ziel zurück. Ohne Sprung oder mit `percent` 0 nichts.
+static func add_return_strike(
+	links: Array[SpellImpact],
+	first_hit_damage: float,
+	percent: float,
+	stats: SpellCombatStats,
+	rng: RandomNumberGenerator
+) -> void:
+	var main_end := 1
+	while main_end < links.size() and not links[main_end].from_first:
+		main_end += 1
+	if percent <= 0.0 or main_end < 2:
+		return
+	var first := links[0]
+	var damage := first_hit_damage * percent / 100.0
+	links.insert(
+		main_end, _roll_link(first.target_index, first.position, damage, false, stats, rng)
+	)
+
+
+## Talent Entladung: Der erste Einschlag trifft kritisch (sein Schaden mal `crit_damage`); war er es
+## schon, bleibt er.
+static func force_first_crit(links: Array[SpellImpact], crit_damage: float) -> void:
+	var first := links[0]
+	if first.damage_roll.is_crit:
+		return
+	var roll := DamageRoll.create(first.damage_roll.damage * crit_damage, true)
+	links[0] = SpellImpact.create(first.target_index, first.position, roll, first.is_repeat)
 
 
 ## Ein Glied mit eigenem Krit-Wurf.

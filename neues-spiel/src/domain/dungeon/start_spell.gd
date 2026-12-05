@@ -34,6 +34,12 @@ func adapt(stats: EffectiveAbilityStats, _hp_fraction: float) -> EffectiveAbilit
 	return stats
 
 
+## Wo die Figur in diesem Bild steht (einmal je Bild; Talent Statik des Kettenblitzes zählt daraus
+## die gelaufene Strecke). Ohne Eigenes nichts.
+func note_figure_position(_position: Vector2) -> void:
+	pass
+
+
 ## Die Abklingzeit (die Anzeige liest sie, Krit-Glut verkürzt sie).
 func get_cooldown() -> AbilityCooldown:
 	return auto_cast.cooldown

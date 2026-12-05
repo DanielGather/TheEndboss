@@ -225,6 +225,7 @@ func cast(
 	_echoes.advance(delta_ms)
 	var is_standing := _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
+	spell.note_figure_position(_player.position)
 	var disabled := _content.dev_config.get_disabled_ability_ids(is_debug_build)
 	if disabled.has(spell.get_ability_id()):
 		return

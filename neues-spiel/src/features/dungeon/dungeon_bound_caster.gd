@@ -108,6 +108,7 @@ func get_extra_spirit_count() -> int:
 func cast(
 	delta_ms: float, targets: Array[TargetCandidate], character_stats: AbilityCharacterStats
 ) -> void:
+	_spell.note_figure_position(_player.position)
 	var stats := _compute_stats(character_stats)
 	var fires := _pending
 	_pending = []
@@ -117,7 +118,8 @@ func cast(
 	_lead_spirits(delta_ms, targets, stats)
 
 
-## Ein Bild der eigenen Geschosse und Minen: Gibt alle Treffer seit dem letzten Bild zurück, im Lauf
+## Ein Bild der eigenen Geschosse, Minen und Nachzuckungen (Kettenblitz): Gibt alle Treffer seit
+## dem letzten Bild zurück, im Lauf
 ## mit dem Lebensraub-Anteil seiner Fähigkeit (`with_lifesteal`).
 func advance(
 	delta_ms: float, targets: Array[TargetCandidate], world_size: Vector2, with_lifesteal: bool
@@ -127,6 +129,9 @@ func advance(
 	if _shots_view != null:
 		_shots_view.play_area = _main_view.play_area
 		hits.append_array(_shots_view.advance(delta_ms, targets, world_size, _player.position))
+	var chain := _spell as ChainLightningStartSpell
+	if chain != null:
+		hits.append_array(chain.advance_ground(delta_ms, targets))
 	var mines := _spell as RuneMineStartSpell
 	if mines != null:
 		hits.append_array(mines.advance_ground(delta_ms, targets))

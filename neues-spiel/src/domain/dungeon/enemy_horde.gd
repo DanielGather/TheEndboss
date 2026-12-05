@@ -72,7 +72,7 @@ func count_alive_of(enemy_id: String) -> int:
 
 
 ## Die Gegner, die noch Ziel sein können (nicht die, die gerade sterben); die ID ist die Nummer als
-## Text, der Radius der der Hitbox.
+## Text, der Radius der der Hitbox, dazu ob er geschockt ist.
 func get_targets() -> Array[TargetCandidate]:
 	var targets: Array[TargetCandidate] = []
 	for enemy in _enemies:
@@ -80,7 +80,12 @@ func get_targets() -> Array[TargetCandidate]:
 		if enemy.is_dying() or (goblin != null and not goblin.is_targetable()):
 			continue
 		targets.append(
-			TargetCandidate.create(str(enemy.id), enemy.position, enemy.get_hitbox_radius())
+			TargetCandidate.create(
+				str(enemy.id),
+				enemy.position,
+				enemy.get_hitbox_radius(),
+				enemy.conditions.shock.is_shocked()
+			)
 		)
 	return targets
 

@@ -15,6 +15,24 @@ var fork_count: int = 0
 var jump_growth_percent: float = 0.0
 ## Überspannung: Abzug vom ersten Treffer in Prozent (der Preis der Rune).
 var first_hit_price_percent: float = 0.0
+## Die Talente des Kettenblitz-Baums für einen Wurf im Dungeon (`with_talents`, PRD Talentbäume der
+## Zauber 5); `null` = keine (Boss-Kampf: dort wirken Talente nicht).
+var talents: ChainLightningTalents = null
+## Je Ziel des Wurfs (Index wie die Mitten): Ist es geschockt? Nur für das Talent Leitfähig.
+var shocked_targets: Array[bool] = []
+
+
+## Diese Ketten-Runen mit den Talenten `chain_talents` für einen Wurf an Zielen, von denen
+## `shocked` die geschockten nennt. Das Original bleibt unverändert.
+func with_talents(chain_talents: ChainLightningTalents, shocked: Array[bool]) -> ChainShape:
+	var shaped := ChainShape.new()
+	shaped.extra_jumps = extra_jumps
+	shaped.fork_count = fork_count
+	shaped.jump_growth_percent = jump_growth_percent
+	shaped.first_hit_price_percent = first_hit_price_percent
+	shaped.talents = chain_talents
+	shaped.shocked_targets = shocked
+	return shaped
 
 
 ## Sprünge eines Wurfs mit diesem Kettenblitz.
@@ -22,16 +40,41 @@ func get_jump_count(config: ChainLightningConfig) -> int:
 	return config.jump_count + extra_jumps
 
 
-## Faktor eines Sprungs auf den Schaden des vorigen.
+## Umkreis, in dem der Blitz sein nächstes Ziel sucht (mit Weitsprung größer).
+func get_jump_radius(config: ChainLightningConfig) -> float:
+	var bonus_percent := talents.jump_radius_bonus_percent if talents != null else 0.0
+	return config.jump_radius_px * (1.0 + bonus_percent / 100.0)
+
+
+## Faktor eines Sprungs auf den Schaden des vorigen (mit Erdung um ihren Abzug kleiner; sie und
+## Überspannung multiplizieren sich).
 func get_jump_factor(config: ChainLightningConfig) -> float:
+	var factor := config.jump_damage_percent / 100.0
 	if jump_growth_percent > 0.0:
-		return 1.0 + jump_growth_percent / 100.0
-	return config.jump_damage_percent / 100.0
+		factor = 1.0 + jump_growth_percent / 100.0
+	if talents != null:
+		factor *= 1.0 - talents.jump_loss_percent / 100.0
+	return factor
 
 
-## Faktor auf den ersten Treffer (und die Gabeln, die zu ihm gehören).
+## Faktor eines Sprungs auf das Ziel `target_index`: mit Leitfähig auf ein geschocktes Ziel
+## mindestens dessen Anteil (kein Verlust), sonst `get_jump_factor`.
+func get_jump_factor_onto(target_index: int, config: ChainLightningConfig) -> float:
+	var factor := get_jump_factor(config)
+	if talents == null or talents.shocked_jump_percent <= 0.0:
+		return factor
+	if target_index >= shocked_targets.size() or not shocked_targets[target_index]:
+		return factor
+	return maxf(factor, talents.shocked_jump_percent / 100.0)
+
+
+## Faktor auf den ersten Treffer (und die Gabeln, die zu ihm gehören); Überspannung und Erdung
+## multiplizieren sich.
 func get_first_hit_factor() -> float:
-	return 1.0 - first_hit_price_percent / 100.0
+	var factor := 1.0 - first_hit_price_percent / 100.0
+	if talents != null:
+		factor *= 1.0 + talents.first_hit_bonus_percent / 100.0
+	return factor
 
 
 ## Faktor, um den ein erneuter Einschlag im selben Ziel (Boss-Kampf) je Sprung wächst: Mit

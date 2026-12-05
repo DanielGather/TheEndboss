@@ -30,8 +30,9 @@ func on_blink() -> void:
 	_blink_crits.on_blink()
 
 
-## Ein Bild des liegenden Bodens (Rune Verweilen): die Takte an `enemies`, dem Zauber zugeordnet.
-## Ohne Boden leer.
+## Ein Bild des liegenden Bodens (Rune Verweilen) und dessen, was ein Wurf nachwirken lässt
+## (Talent Nachzucken des Kettenblitzes): die Takte an `enemies`, dem Zauber zugeordnet. Ohne beides
+## leer.
 func advance_ground(_delta_ms: float, _enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
 	return [] as Array[AbilityHit]
 

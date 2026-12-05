@@ -251,6 +251,8 @@ var shatter_format: String = "Zerfällt beim Treffer in {count} Splitter mit je 
 ## Glutsamen; Platzhalter `{seconds}`, `{radius}`, `{percent}` und `{tick}` (Takt in Sekunden).
 @export
 var ember_seed_format: String = "Pfütze {seconds} s, Radius {radius}, {percent} % je {tick} s"
+## Die Texte der Kettenblitz-Talente (eigene Resource, damit dieser Katalog nicht weiter wächst).
+@export var chain_lightning_talents: ChainLightningTalentTexts = ChainLightningTalentTexts.new()
 
 
 ## Eine Zahl für die Anzeige: höchstens zwei Nachkommastellen, Komma statt Punkt ("0,5", "5").
@@ -947,4 +949,6 @@ func validate() -> Array[String]:
 				property_name, str(get(property_name)), required_placeholders[property_name]
 			)
 		)
+	for talent_problem in chain_lightning_talents.validate():
+		problems.append("chain_lightning_talents: %s" % talent_problem)
 	return problems

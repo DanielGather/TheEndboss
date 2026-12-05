@@ -116,6 +116,8 @@ var converted_element: Element.Kind = Element.Kind.NONE
 var status_power_bonus_percent: float = 0.0
 ## Was die Ketten-Runen am Kettenblitz ändern (Verzweigung, Gabelblitz, Überspannung).
 var chain_shape: ChainShape = ChainShape.new()
+## Die Sonderverhalten der Kettenblitz-Talente; die Talent-Effekte tragen sich dort ein.
+var chain_talents: ChainLightningTalents = ChainLightningTalents.new()
 ## Was die Kanal-Runen am Glutstrahl ändern (Bündelung, Streulicht).
 var beam_shape: BeamShape = BeamShape.new()
 ## Was die Begleiter-Runen an den Glutgeistern ändern (Rudel, Opferglut).

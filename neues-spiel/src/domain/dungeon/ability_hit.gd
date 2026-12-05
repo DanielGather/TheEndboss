@@ -39,7 +39,8 @@ var source_ability_id: StringName = &""
 var talents: FireballTalents = null
 ## Wohin und wie weit der Treffer den Gegner stößt (Rückstoß); null = gar nicht.
 var push: Vector2 = Vector2.ZERO
-## Ist das ein Takt eines Brandes oder einer Feuerpfütze (eigene Schadenszahl, kein Trefferton)?
+## Ist das ein Takt eines Brandes, einer Feuerpfütze oder ein Nachzucken des Kettenblitzes (eigene
+## Schadenszahl, kein Trefferton, kein Zustand, kein Auslöser)?
 var is_burn: bool = false
 ## Enthält `amount` schon den Elementfaktor des Gegners? Nur Brand-Takte: Sie rechnen mit dem
 ## Schaden nach allen Faktoren (PRD Elemente und Zustände 5.1). Feuerpfützen und Aschefelder rechnen
