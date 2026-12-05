@@ -2,8 +2,9 @@ extends ArenaCombatTestCase
 
 # Neu (PRD Zauber, Auslöser, Runenwörter 5.3, 5.4, Etappe 11): Im Boss-Kampf zünden die
 # Auslöser-Runen den gebundenen Zauber, höchstens so oft, wie die Sperrzeit erlaubt; nur der
-# Hauptzauber löst aus. Ein Kill ist ein getroffener Diener (oder ein Ziel), der im nächsten Bild
-# fehlt; der Boss zählt nie. Widerhall und Nova treffen im nächsten Bild als Effekt-Treffer.
+# Hauptzauber löst aus. Ein Kill ist ein getroffener Diener, der im nächsten Bild fehlt; der Boss
+# und andere Ziele (Käfig, Siegel, …) zählen nie. Widerhall und Nova treffen im nächsten Bild als
+# Effekt-Treffer.
 
 const STAFF: String = "staff-triggers"
 const MAX_FRAMES: int = 400
@@ -108,6 +109,35 @@ func test_an_add_that_is_still_there_or_hit_by_the_bound_spell_is_no_kill() -> v
 	triggers.advance(16.0, _targets(arena, false), player, null)
 
 	assert_eq(_pending_of(arena), 0)
+
+
+# Entscheidung des Koordinators (Risiko aus Etappe 11): Im Boss-Kampf zählen für den Todes-Auslöser
+# und den Todesfunken nur Diener, keine Käfige, Siegel, Kristalle oder Anker.
+func test_a_destroyed_cage_or_seal_is_no_kill() -> void:
+	var arena := _arena_with(&"trigger_kill", AbilityHit.SOURCE_FIREBALL, &"death_spark")
+	var triggers: ArenaTriggers = arena._caster._triggers
+	var player := player_of(arena).position
+	var center := target_of(arena).get_hitbox().center
+	var with_objects := _targets(arena, false)
+	with_objects.append(
+		CombatTarget.create(
+			101, CircleHitbox.create(center + Vector2(0, 60), 20.0), CombatTarget.Kind.CAGE
+		)
+	)
+	with_objects.append(
+		CombatTarget.create(
+			102, CircleHitbox.create(center + Vector2(0, -60), 20.0), CombatTarget.Kind.SEAL
+		)
+	)
+	triggers.advance(16.0, with_objects, player, null)
+	arena._caster.hit_registered.emit(center, DamageRoll.create(10.0, false), 101)
+	arena._caster.hit_registered.emit(center, DamageRoll.create(10.0, false), 102)
+	watch_signals(arena._caster)
+
+	triggers.advance(16.0, _targets(arena, false), player, null)
+
+	assert_eq(_pending_of(arena), 0, "kein Todes-Auslöser")
+	assert_signal_not_emitted(arena._caster, "effect_hit_registered", "keine Nova des Todesfunkens")
 
 
 func test_a_blink_fires_twice_at_the_nearest_target() -> void:

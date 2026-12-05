@@ -4,12 +4,12 @@ extends RefCounted
 ## dem Start-Zauber im `PlayerSpellcaster`: die Auslöser-Rune eines Boss-Stabs zündet den
 ## gebundenen Zauber, die auslösenden Unterstützungs-Runen wirken auch ohne Bindungsplatz
 ## (Widerhall, Todesfunke, Überladung). Wie im Dungeon (`DungeonTriggers`), mit zwei Unterschieden
-## der Arena: Ein Kill ist ein Diener oder ein Ziel (Siegel, Käfigwand, …), das der Hauptzauber
-## getroffen hat und das im nächsten Bild nicht mehr da ist (der Boss zählt nicht); Widerhall und
-## Nova treffen im nächsten Bild als Effekt-Treffer. Ohne Gegner am Auslöser (Kill, Blink, Takt,
-## Schmerz) zielt ein ausgelöster Zauber auf das nächste Ziel; nur Runenmine und Pulsschlag wirken
-## am Ort selbst. Nur der Hauptzauber löst aus: Treffer des gebundenen Zaubers, eines Widerhalls
-## und einer Nova zählen nicht, so entsteht keine Kette. Zustand eines Kampfs.
+## der Arena: Ein Kill ist ein Diener des Bosses, den der Hauptzauber getroffen hat und der im
+## nächsten Bild nicht mehr da ist (Boss, Käfige, Siegel, Kristalle und Anker zählen nicht);
+## Widerhall und Nova treffen im nächsten Bild als Effekt-Treffer. Ohne Gegner am Auslöser (Kill,
+## Blink, Takt, Schmerz) zielt ein ausgelöster Zauber auf das nächste Ziel; nur Runenmine und
+## Pulsschlag wirken am Ort selbst. Nur der Hauptzauber löst aus: Treffer des gebundenen Zaubers,
+## eines Widerhalls und einer Nova zählen nicht, so entsteht keine Kette. Zustand eines Kampfs.
 
 var _caster: PlayerSpellcaster
 var _bound: ArenaBoundCaster = null
@@ -134,8 +134,9 @@ func _on_effect_hit(
 		_hit_points[target_id] = hit_position
 
 
-## Getroffene Ziele (außer dem Boss), die nicht mehr da sind, sind tot: Todes-Auslöser und
-## Todesfunke am Ort des letzten Treffers. Ohne Ziele (Kampf vorbei) zählt nichts.
+## Getroffene Diener, die nicht mehr da sind, sind tot: Todes-Auslöser und Todesfunke am Ort des
+## letzten Treffers. Andere Ziele (Boss, Käfig, Siegel, …) zählen nicht. Ohne Ziele (Kampf vorbei)
+## zählt nichts.
 func _note_kills(targets: Array[CombatTarget]) -> void:
 	var hit_points := _hit_points
 	_hit_points = {}
@@ -147,7 +148,7 @@ func _note_kills(targets: Array[CombatTarget]) -> void:
 	var shape := _caster.get_boost().support_triggers
 	for target_id in hit_points:
 		var kind: CombatTarget.Kind = _kinds.get(target_id, CombatTarget.Kind.BOSS)
-		if alive.has(target_id) or kind == CombatTarget.Kind.BOSS:
+		if alive.has(target_id) or kind != CombatTarget.Kind.ADD:
 			continue
 		var point := hit_points[target_id]
 		if _rune != null and _rune.try_fire(TriggerRuneDef.Kind.KILL):
