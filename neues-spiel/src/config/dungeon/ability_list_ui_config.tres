@@ -436,7 +436,7 @@ script = ExtResource("3_term")
 term = "Bindungsplatz"
 explanation = "Ein zweiter Platz für eine Fertigkeits-Rune, den nur die Boss-Stäbe haben. Der Zauber darin, der gebundene Zauber, wirkt nie von selbst, nur wenn die Rune im Auslöser-Platz ihn zündet; dann einmal, mit einem Teil seines Schadens. Die Seite „Zweitzauber und Auslöser“ erklärt alles."
 affected_abilities = "Jeder Zauber als gebundener Zauber"
-boosted_by = "Schlüsselknoten und Berufung, wo sie zu seinen Tags passen. Die Unterstützungs-Runen des Stabs und die Karten des Laufs gelten nicht für ihn."
+boosted_by = "Schlüsselknoten und Berufung, wo sie zu seinen Tags passen, im Dungeon auch die Talente seines Zaubers. Die Unterstützungs-Runen des Stabs und die Karten des Laufs gelten nicht für ihn."
 color = Color(0.56, 0.9, 0.84, 1)
 
 [sub_resource type="Resource" id="Term_trigger"]
