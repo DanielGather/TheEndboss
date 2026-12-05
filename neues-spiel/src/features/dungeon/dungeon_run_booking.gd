@@ -9,8 +9,8 @@ extends RefCounted
 ## Bucht das Ergebnis. `is_cleared`: Zählt die Stufe als geschafft? `pity`: der Pech-Ausgleich des
 ## Laufs (auch nach dem Tod zählen alle Versuche). `goblins`: die Schatz-Goblins des Laufs (der
 ## Lauf selbst zählt mit, für „der erste Goblin im n-ten Lauf“). `run_gold`: das Gold der
-## eingesammelten Truhen und Gold-Kugeln. Gibt zurück, was der Lauf zum Talentbaum des
-## Start-Zaubers und zum Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für
+## eingesammelten Truhen und Gold-Kugeln. Gibt zurück, was der Lauf zu den Talentbäumen der
+## Zauber und zum Charakter-Level beigetragen hat und ob das erste Eisenerz dabei war, für
 ## den Ergebnis-Bildschirm.
 static func book(
 	result: DungeonRunResult,
@@ -23,6 +23,10 @@ static func book(
 ) -> CombatRunReports:
 	var spell_source := DungeonAbility.get_source_id(GameState.get_start_ability_id())
 	var spell_kills_before := GameState.get_mastery_progress(spell_source).total_kills
+	var mastery_pool := GameState.game_content.mastery
+	var tree_kills_before := MasteryRunReport.kills_by_tree(
+		mastery_pool, GameState.save_data.ability_mastery
+	)
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
@@ -54,6 +58,12 @@ static func book(
 		loot_hint,
 		DungeonUnlockHint.join(
 			PackedStringArray([DungeonUnlockHint.describe_new(unlocked_before), skill_rune_hint])
+		),
+		MasteryRunReport.list_others(
+			mastery_pool,
+			tree_kills_before,
+			MasteryRunReport.kills_by_tree(mastery_pool, GameState.save_data.ability_mastery),
+			spell_source
 		)
 	)
 

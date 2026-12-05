@@ -10,7 +10,8 @@ extends RefCounted
 ## Der Inhalt für diesen Dungeon und diese Stufe. `full_stats` sind die Endwerte des Charakters mit
 ## Ausrüstung, `dungeon_stats` die im Dungeon (`DungeonStatCalc`), `ability_names` die Namen der
 ## Fähigkeiten (aus `AbilityListUiConfig`). `known_rune_word_ids` sind die Runenwörter, die der
-## Spieler kennt; die übrigen stehen auf ihrer Seite als „???“.
+## Spieler kennt; die übrigen stehen auf ihrer Seite als „???“. `hidden_talent_ids`: Zauber, deren
+## Talentbaum samt Meisterkarten verdeckt ist (Fertigkeits-Rune nie gehabt, `TalentInfoBuilder`).
 static func build(
 	game_content: GameContent,
 	dungeon: DungeonDef,
@@ -18,7 +19,8 @@ static func build(
 	full_stats: FinalStats,
 	dungeon_stats: FinalStats,
 	ability_list_ui: AbilityListUiConfig,
-	known_rune_word_ids: PackedStringArray = PackedStringArray()
+	known_rune_word_ids: PackedStringArray = PackedStringArray(),
+	hidden_talent_ids: Array[StringName] = []
 ) -> DungeonInfoData:
 	var content := game_content.dungeon
 	var texts := content.info_ui
@@ -35,7 +37,7 @@ static func build(
 	):
 		data.add_section(ability_section)
 	data.add_section(_build_blink(content.dungeon_config.blink, texts))
-	for upgrade_section in _build_upgrades(content, game_content.mastery, texts):
+	for upgrade_section in _build_upgrades(content, game_content.mastery, texts, hidden_talent_ids):
 		data.add_section(upgrade_section)
 	data.add_section(_build_terms(ability_list_ui, texts))
 	var elements := game_content.element_config
@@ -72,7 +74,7 @@ static func build(
 		data.add_section(shop_section)
 	for artwork_section in _build_artwork_effects(game_content):
 		data.add_section(artwork_section)
-	for talent_section in _build_talents(game_content.mastery, texts):
+	for talent_section in TalentInfoBuilder.build(game_content.mastery, texts, hidden_talent_ids):
 		data.add_section(talent_section)
 	for ladder_section in LadderInfoBuilder.build(game_content, texts):
 		data.add_section(ladder_section)
@@ -124,49 +126,6 @@ static func _build_passive_tree(
 	for keystone in config.keystones:
 		keystones.add(InfoLine.create(_describe_keystone(keystone, texts)))
 	return [intro, keystones] as Array[InfoSection]
-
-
-## Die Talentbäume: wie sie funktionieren, dann je Baum jeder Rang mit Schwelle und Optionen.
-static func _build_talents(
-	mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
-) -> Array[InfoSection]:
-	var intro := InfoSection.create(texts.talents_heading, InfoSection.Category.TALENTS)
-	intro.add(
-		InfoLine.create(
-			texts.talents_intro_text.format(
-				{"gold": GermanNumberFormat.format_whole_number(mastery.respec_gold_cost)}
-			)
-		)
-	)
-	var sections: Array[InfoSection] = [intro]
-	for tree in mastery.trees:
-		var section := InfoSection.create(
-			texts.talent_tree_heading_format.format({"name": tree.display_name}),
-			InfoSection.Category.TALENTS
-		)
-		for rank_index in tree.ranks.size():
-			var rank := tree.ranks[rank_index]
-			var rank_text := (
-				texts
-				. talent_rank_format
-				. format(
-					{
-						"rank": rank_index + 1,
-						"kills": GermanNumberFormat.format_whole_number(rank.required_kills),
-					}
-				)
-			)
-			section.add(InfoLine.create(rank_text, InfoLine.Tone.BETTER))
-			for option in rank.options:
-				section.add(
-					InfoLine.create(
-						texts.talent_option_format.format(
-							{"name": option.display_name, "description": option.description}
-						)
-					)
-				)
-		sections.append(section)
-	return sections
 
 
 static func _build_rules(
@@ -827,9 +786,13 @@ static func _build_terms(
 
 
 ## Alle Upgrades des Pools, ein Abschnitt je Seltenheit (Ersatzkarten bleiben außen vor). Eine
-## Karte, die Talente voraussetzt, nennt sie.
+## Karte, die Talente voraussetzt, nennt sie; die Karte eines verdeckten Baums ist eine Zeile
+## `upgrade_hidden_card_text`.
 static func _build_upgrades(
-	content: DungeonContent, mastery: MasteryPoolConfig, texts: DungeonInfoUiConfig
+	content: DungeonContent,
+	mastery: MasteryPoolConfig,
+	texts: DungeonInfoUiConfig,
+	hidden_talent_ids: Array[StringName]
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	for rarity in UpgradeRarity.DISPLAY_ORDER:
@@ -843,6 +806,9 @@ static func _build_upgrades(
 				option.rarity == rarity
 				and not content.upgrade_pool.filler_upgrade_ids.has(option.id)
 			):
+				if TalentInfoBuilder.is_hidden_card(option, mastery, hidden_talent_ids):
+					section.add(InfoLine.create(texts.upgrade_hidden_card_text))
+					continue
 				section.add(
 					InfoLine.create(option.label).with_swatch(rarity_color).with_color(rarity_color)
 				)

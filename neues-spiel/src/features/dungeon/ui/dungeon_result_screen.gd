@@ -116,7 +116,7 @@ func get_orb_gold_text() -> String:
 
 ## Zeigt die Berichte nach der Buchung: Talentbaum, Level-up und den Einmal-Hinweis zur Beute.
 func show_reports(reports: CombatRunReports) -> void:
-	show_mastery(reports.mastery)
+	show_mastery(reports.mastery, reports.other_masteries)
 	show_level_up(reports.level_up)
 	_loot_hint_label.text = DungeonUnlockHint.join(
 		PackedStringArray([reports.loot_hint, reports.unlock_hint])
@@ -124,9 +124,10 @@ func show_reports(reports: CombatRunReports) -> void:
 	_loot_hint_label.visible = not _loot_hint_label.text.is_empty()
 
 
-## Zeigt, was der Lauf zum Talentbaum des Feuerballs beigetragen hat (`null` = nichts zu zeigen).
-func show_mastery(report: MasteryRunReport) -> void:
-	_mastery_row.show_report(report)
+## Zeigt, was der Lauf zum Talentbaum des Start-Zaubers (`null` = nichts zu zeigen) und zu denen
+## weiterer Zauber (`others`) beigetragen hat.
+func show_mastery(report: MasteryRunReport, others: Array[MasteryRunReport] = []) -> void:
+	_mastery_row.show_report(report, others)
 
 
 ## Zeigt ein Level-up aus diesem Lauf (`null` = nichts zu zeigen).

@@ -31,7 +31,7 @@ func show_tree(
 	config: MasteryUiConfig,
 	selected: Vector2i
 ) -> void:
-	_config = config
+	_config = config.with_tree_colors(tree.glyph_layout)
 	if tree != _tree:
 		_tree = tree
 		_build_buttons()
@@ -49,7 +49,7 @@ func show_tree(
 			node,
 			button_state,
 			describe_lock(tree, button.rank_index, button.option_index, button_state, config),
-			config,
+			_config,
 			selected == Vector2i(button.rank_index, button.option_index),
 			TalentElementHint.describe(node, converted_element, elements, config)
 		)

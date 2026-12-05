@@ -61,6 +61,11 @@ func is_done() -> bool:
 	return _is_done
 
 
+## Wo die Reaktion anfängt: am Ende der Hauptkette (für die Optik).
+func get_start_position() -> Vector2:
+	return _end_position
+
+
 ## Ein Bild: Ist der Wurf ganz gelandet (im Bild davor), zählt es die Toten unter den Getroffenen
 ## und gibt die Sprünge zurück (Index in `enemies` und Schaden); sonst nichts.
 func advance(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[SpellImpact]:

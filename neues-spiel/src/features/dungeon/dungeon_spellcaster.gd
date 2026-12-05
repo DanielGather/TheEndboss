@@ -519,6 +519,10 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		return hits
 	instant.track_kills(delta_ms, targets)
 	hits.append_array(instant.advance_ground(delta_ms, targets))
+	if _last_stats != null:
+		ChainLightningFx.show_late_strikes(
+			_fx, instant as ChainLightningStartSpell, _last_stats.element
+		)
 	_ground_view.show_puddles(instant.get_ground())
 	var strikes := _pending_strikes
 	_pending_strikes = []
@@ -552,13 +556,8 @@ func _fire_waiting_pulses(
 	for fired in pulse.advance_pulses(delta_ms, targets):
 		hits.append_array(fired.hits)
 		if _fx != null and _last_stats != null:
-			_fx.show_strike(
-				fired.center,
-				fired.center,
-				impacts_of(fired.hits),
-				fired.radius,
-				_last_stats.element,
-				_last_stats.area_shape.pull_px
+			(_fx as PulseFx).show_pulse(
+				fired, impacts_of(fired.hits), _last_stats.element, _last_stats.area_shape.pull_px
 			)
 	return hits
 
@@ -616,12 +615,9 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 		var muzzle := _player.get_muzzle_position()
 		_fx.show_strike(muzzle, muzzle, chain.get_last_strike_impacts(), 0.0, strike.stats.element)
 		return
-	var pulse := (spell as PulseStartSpell).get_last_pulse()
-	_fx.show_strike(
-		pulse.center,
-		pulse.center,
+	(_fx as PulseFx).show_pulse(
+		(spell as PulseStartSpell).get_last_pulse(),
 		impacts_of(hits),
-		pulse.radius,
 		strike.stats.element,
 		strike.stats.area_shape.pull_px
 	)

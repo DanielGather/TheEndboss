@@ -5,7 +5,9 @@ extends StartSpellFx
 ## gleichzeitig; eine weitere fällt weg), auch wenn niemand im Kreis war (Boss-Kampf: man sieht,
 ## dass gezaubert wurde und wie weit der Puls reicht). Die Stärke der Welle folgt dem Schaden
 ## (`PulseConfig.edge_damage_percent` am Rand). Lichter (nur bei Krits) höchstens
-## `max_highlight_lights` gleichzeitig, Glut nur bis `particle_enemy_limit` Gegnern.
+## `max_highlight_lights` gleichzeitig, Glut nur bis `particle_enemy_limit` Gegnern. Die Formen
+## der Talente (`show_pulse`, nur im Dungeon): die Feuerwalze als Halbkreis in Laufrichtung, die
+## Implosion von außen nach innen mit Glutstrichen zur Mitte.
 
 var _config: PulseConfig = null
 var _look: PulseLook = null
@@ -30,6 +32,26 @@ func show_strike(
 	element: Element.Kind,
 	pull_px: float = 0.0
 ) -> void:
+	_play(origin, impacts, radius, element, pull_px, Vector2.ZERO, false)
+
+
+## Ein Puls des Dungeons mit seiner Form (`AreaPulse.facing`, `runs_inward`): Mitte und Radius aus
+## dem Puls, `impacts` seine Treffer.
+func show_pulse(
+	pulse: AreaPulse, impacts: Array[SpellImpact], element: Element.Kind, pull_px: float = 0.0
+) -> void:
+	_play(pulse.center, impacts, pulse.radius, element, pull_px, pulse.facing, pulse.runs_inward)
+
+
+func _play(
+	origin: Vector2,
+	impacts: Array[SpellImpact],
+	radius: float,
+	element: Element.Kind,
+	pull_px: float,
+	facing: Vector2,
+	inward: bool
+) -> void:
 	StartSpellFx._play_strike_sounds(
 		impacts, SoundEvent.Id.PULSE_CAST, SoundEvent.Id.PULSE_HIT, SoundEvent.Id.PULSE_CRIT
 	)
@@ -47,7 +69,9 @@ func show_strike(
 		get_flash_factor(),
 		_allows_particles(),
 		is_crit and _look.crit_light_energy > 0.0 and get_lit_count() < _max_lights(),
-		pull_px
+		pull_px,
+		facing,
+		inward
 	)
 	_ground.queue_redraw()
 

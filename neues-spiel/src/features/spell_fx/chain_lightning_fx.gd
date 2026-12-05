@@ -8,7 +8,9 @@ extends StartSpellFx
 ## Blitz ins Leere bis zum Zielpunkt (höchstens `arena_range_px`), ohne Funken. Lichter (nur bei
 ## Krits) höchstens `max_highlight_lights` gleichzeitig. Explosionen des Runenworts Kugelblitz
 ## (`SpellImpact.blast_radius_px`) sind keine Glieder: Je Explosion wächst eine Blitzkugel mit Ring
-## und zuckenden Armen in den Farben des Blitzes (höchstens `max_ball_blasts`).
+## und zuckenden Armen in den Farben des Blitzes (höchstens `max_ball_blasts`). Die Gewitterwand
+## (`SpellImpact.wall_width_px`, Kettenblitz-Talent) ist eine leuchtende Bahn so breit wie die Wand
+## mit einem zuckenden Blitz darin, die schnell aufflammt und verblasst (zählt mit den Blitzkugeln).
 
 
 ## Eine Blitzkugel: Mitte, Umkreis, Alter, Farben und die Knicke ihrer Arme (Anteile des Radius).
@@ -26,6 +28,19 @@ var _config: ChainLightningConfig = null
 var _look: ChainLightningLook = null
 var _bolts: Array[ChainLightningBolt] = []
 var _blasts: Array[BallBlast] = []
+var _walls: Array[WallSweep] = []
+
+
+## Eine Gewitterwand: Anfang, Ende, Breite, Alter, Farben und der Zickzack des Blitzes darin.
+class WallSweep:
+	extends RefCounted
+	var from: Vector2
+	var to: Vector2
+	var width: float
+	var age_ms: float = 0.0
+	var core: Color
+	var halo: Color
+	var bolt: PackedVector2Array
 
 
 static func create(config: ChainLightningConfig, elements: ElementConfig) -> ChainLightningFx:
@@ -59,10 +74,13 @@ func show_strike(
 		core = element_look.condition_highlight_color
 		halo = element_look.condition_color
 	_start_blasts(impacts, core, halo)
+	_start_walls(impacts, core, halo)
+	var links := build_links(origin, aim_point, impacts, _look, _config.arena_range_px, _rng)
+	if links.is_empty():
+		return
 	var bolt := _take_free()
 	if bolt == null:
 		return
-	var links := build_links(origin, aim_point, impacts, _look, _config.arena_range_px, _rng)
 	var flicker_rate := _look.flicker_per_s
 	var reroll_interval_ms := 0.0
 	if _elements != null and InterfaceService.is_flashing_reduced():
@@ -83,6 +101,11 @@ func show_strike(
 ## Wie viele Blitzkugeln des Kugelblitzes gerade zu sehen sind.
 func get_blast_count() -> int:
 	return _blasts.size()
+
+
+## Wie viele Gewitterwände gerade zu sehen sind.
+func get_wall_count() -> int:
+	return _walls.size()
 
 
 func get_active_count() -> int:
@@ -118,8 +141,25 @@ func advance(delta_s: float) -> void:
 	_blasts.assign(
 		_blasts.filter(func(blast: BallBlast) -> bool: return blast.age_ms < _look.ball_blast_ms)
 	)
-	if any_active or not _blasts.is_empty():
+	for wall in _walls:
+		wall.age_ms += delta_s * 1000.0
+	_walls.assign(
+		_walls.filter(func(wall: WallSweep) -> bool: return wall.age_ms < _look.ball_blast_ms)
+	)
+	if any_active or not _blasts.is_empty() or not _walls.is_empty():
 		_ground.queue_redraw()
+
+
+## Kettenblitz: zeigt die Sprünge von Wanderfunke und Kettenreaktion, die in diesem Bild gelandet
+## sind, je vom vorigen Einschlag aus (Dungeon, Haupt- und gebundener Zauber). Ohne Kettenblitz oder
+## Optik nichts.
+static func show_late_strikes(
+	fx: StartSpellFx, chain: ChainLightningStartSpell, element: Element.Kind
+) -> void:
+	if chain == null or fx == null:
+		return
+	for late in chain.get_late_strikes():
+		fx.show_strike(late.origin, late.origin, late.impacts, 0.0, element)
 
 
 ## Die Glieder eines Wurfs: von `origin` zum ersten Einschlag, dann von Einschlag zu Einschlag; ein
@@ -141,7 +181,7 @@ static func build_links(
 		return links
 	var from := origin
 	for impact in impacts:
-		if impact.blast_radius_px > 0.0:
+		if impact.blast_radius_px > 0.0 or impact.wall_width_px > 0.0:
 			continue
 		var start := impacts[0].position if impact.from_first else from
 		if impact.is_repeat:
@@ -171,6 +211,42 @@ func _draw_ground() -> void:
 		bolt.draw_ground(_ground)
 	for blast in _blasts:
 		_draw_blast(blast)
+	for wall in _walls:
+		_draw_wall(wall)
+
+
+## Je Gewitterwand eine Bahn (höchstens `max_ball_blasts` zugleich, wie die Blitzkugeln).
+func _start_walls(impacts: Array[SpellImpact], core: Color, halo: Color) -> void:
+	for impact in impacts:
+		if impact.wall_width_px <= 0.0 or _walls.size() >= _look.max_ball_blasts:
+			continue
+		var wall := WallSweep.new()
+		wall.from = impact.wall_from
+		wall.to = impact.position
+		wall.width = impact.wall_width_px
+		wall.core = core
+		wall.halo = halo
+		wall.bolt = ChainLightningBolt.jag(impact.wall_from, impact.position, _look, _rng)
+		_walls.append(wall)
+	if not _walls.is_empty():
+		_ground.queue_redraw()
+
+
+## Die Wand flammt schnell über ihre ganze Länge auf (von der Figur aus) und verblasst: eine weiche
+## Bahn in der Breite der Wand, darüber zwei Randlinien und der Blitz in der Mitte.
+func _draw_wall(wall: WallSweep) -> void:
+	var share := clampf(wall.age_ms / _look.ball_blast_ms, 0.0, 1.0)
+	var reach := minf(1.0, share * 4.0)
+	var fade := (1.0 - share) * get_flash_factor()
+	var end := wall.from.lerp(wall.to, reach)
+	var across := (wall.to - wall.from).orthogonal().normalized() * wall.width / 2.0
+	_ground.draw_line(wall.from, end, Color(wall.halo, 0.28 * fade), wall.width, true)
+	_ground.draw_line(wall.from + across, end + across, Color(wall.core, 0.5 * fade), 1.5, true)
+	_ground.draw_line(wall.from - across, end - across, Color(wall.core, 0.5 * fade), 1.5, true)
+	var shown := maxi(2, ceili(wall.bolt.size() * reach))
+	_ground.draw_polyline(
+		wall.bolt.slice(0, shown), Color(wall.core, fade), _look.ball_ring_width_px, true
+	)
 
 
 ## Je Explosion (gleiche Mitte nur einmal) eine Blitzkugel.

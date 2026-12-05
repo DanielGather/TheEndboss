@@ -34,6 +34,8 @@ var _main_view: DungeonFireball
 var _shots_view: DungeonFireball = null
 ## Die Optik je Zauber (`null`, wo er sie nicht braucht).
 var _fx: StartSpellFx = null
+## Das Element des letzten Wurfs (Farbe der nachträglich landenden Kettenblitz-Sprünge).
+var _element: Element.Kind = Element.Kind.NONE
 var _beam_view: EmberBeamView = null
 var _spirits_view: EmberSpiritsView = null
 var _mines_view: RuneMineView = null
@@ -133,6 +135,7 @@ func advance(
 	var chain := _spell as ChainLightningStartSpell
 	if chain != null:
 		hits.append_array(chain.advance_ground(delta_ms, targets))
+		ChainLightningFx.show_late_strikes(_fx, chain, _element)
 	var mines := _spell as RuneMineStartSpell
 	if mines != null:
 		hits.append_array(mines.advance_ground(delta_ms, targets))
@@ -259,6 +262,7 @@ func _strike(
 	targets: Array[TargetCandidate]
 ) -> void:
 	var instant := _spell as InstantStartSpell
+	_element = stats.element
 	var struck := instant.strike(stats, origin, target_id, targets, _rng)
 	_hits.append_array(struck)
 	if _fx == null:
@@ -270,12 +274,9 @@ func _strike(
 			var muzzle := _player.get_muzzle_position()
 			_fx.show_strike(muzzle, muzzle, chain.get_last_strike_impacts(), 0.0, stats.element)
 		return
-	var pulse := (_spell as PulseStartSpell).get_last_pulse()
-	_fx.show_strike(
-		pulse.center,
-		pulse.center,
+	(_fx as PulseFx).show_pulse(
+		(_spell as PulseStartSpell).get_last_pulse(),
 		DungeonSpellcaster.impacts_of(struck),
-		pulse.radius,
 		stats.element,
 		stats.area_shape.pull_px
 	)
@@ -292,11 +293,9 @@ func _fire_waiting_pulses(
 	for fired in pulse.advance_pulses(delta_ms, targets):
 		_hits.append_array(fired.hits)
 		if _fx != null:
-			_fx.show_strike(
-				fired.center,
-				fired.center,
+			(_fx as PulseFx).show_pulse(
+				fired,
 				DungeonSpellcaster.impacts_of(fired.hits),
-				fired.radius,
 				stats.element,
 				stats.area_shape.pull_px
 			)

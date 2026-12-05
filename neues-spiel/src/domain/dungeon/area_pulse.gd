@@ -13,6 +13,11 @@ var is_echo: bool = false
 var pushes: bool = false
 ## Eigene Farbe der Welle (Glutbeben); Alpha 0 = die Farbe der Feuerwelle.
 var tint: Color = Color(0, 0, 0, 0)
+## Pulsschlag-Form Feuerwalze: die Richtung des Halbkreises; `Vector2.ZERO` = ein voller Kreis. Nur
+## für die Optik.
+var facing: Vector2 = Vector2.ZERO
+## Pulsschlag-Form Implosion: Läuft die Welle von außen nach innen? Nur für die Optik.
+var runs_inward: bool = false
 
 
 static func create(

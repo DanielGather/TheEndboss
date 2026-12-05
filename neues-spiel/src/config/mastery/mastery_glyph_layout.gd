@@ -22,6 +22,17 @@ extends Resource
 ## zur ersten Option von Rang 1.
 @export var connections: Array[Vector2i] = []
 
+@export_group("Farben")
+## Rahmen und Leuchten eines gewählten Knotens (Akzentfarbe des Zaubers, Regel 14). Der Feuerball:
+## Feuerfarbe.
+@export var chosen_color: Color = Color(1.0, 0.45, 0.1, 1.0)
+## Rahmen eines wählbaren (pulsierenden) Knotens.
+@export var available_color: Color = Color(1.0, 0.82, 0.4, 1.0)
+## Pfeil von einem gewählten zu einem wählbaren Knoten.
+@export var line_open_color: Color = Color(0.85, 0.66, 0.3, 1.0)
+## Pfeil zwischen gewählten Knoten.
+@export var line_active_color: Color = Color(1.0, 0.55, 0.15, 1.0)
+
 @export_group("Hintergrund")
 ## Hintergrundbild der Glyphe (z. B. eine Flammenform); leer = nur Linien und Kreise.
 @export var background_texture: Texture2D

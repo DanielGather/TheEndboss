@@ -22,6 +22,12 @@ var from_first: bool = false
 ## und ihre Mitte; die Optik zeichnet dort eine Blitzkugel statt eines Glieds.
 var blast_radius_px: float = 0.0
 var blast_center: Vector2 = Vector2.ZERO
+## So viel später landet das Glied (Wanderfunke, nur im Dungeon); die Optik zeichnet es erst dann.
+var delay_ms: float = 0.0
+## Eine Gewitterwand (Kettenblitz-Talent): Breite der Linie (größer als 0) von `wall_from` bis
+## `position`; die Optik zeichnet dort eine Linie statt eines Glieds.
+var wall_from: Vector2 = Vector2.ZERO
+var wall_width_px: float = 0.0
 
 
 static func create(

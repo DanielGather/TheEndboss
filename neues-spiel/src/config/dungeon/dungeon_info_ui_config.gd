@@ -357,6 +357,16 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var talent_rank_format: String = "Rang {rank} – ab {kills} Kills"
 ## Eine Option eines Rangs; Platzhalter `{name}` und `{description}`.
 @export var talent_option_format: String = "{name}: {description}"
+## Überschrift des Baums eines Zaubers, dessen Fertigkeits-Rune der Spieler nie hatte (PRD
+## Talentbäume der Zauber 9); nennt den Zauber nicht.
+@export var talent_tree_hidden_heading: String = "???-Talente"
+## Einzige Zeile eines solchen Baums.
+@export var talent_tree_hidden_text: String = (
+	"Hattest du die Fertigkeits-Rune dieses Zaubers einmal," + " stehen hier seine Talente."
+)
+## Statt einer Meisterkarte eines solchen Baums auf der Seite der Upgrades (Name, Wirkung und
+## Bedingung verdeckt).
+@export var upgrade_hidden_card_text: String = "??? – Meisterkarte eines unbekannten Zaubers"
 ## Unter einer Karte, die Talente voraussetzt (Meisterkarte); Platzhalter `{talents}` (Namen).
 @export var upgrade_requires_talents_format: String = "Nur mit den Talenten {talents}"
 
@@ -655,6 +665,9 @@ func validate() -> Array[String]:
 		"talent_rank_format": PackedStringArray(["rank", "kills"]),
 		"talent_option_format": PackedStringArray(["name", "description"]),
 		"upgrade_requires_talents_format": PackedStringArray(["talents"]),
+		"talent_tree_hidden_heading": PackedStringArray(),
+		"talent_tree_hidden_text": PackedStringArray(),
+		"upgrade_hidden_card_text": PackedStringArray(),
 		"passive_tree_heading": PackedStringArray(),
 		"passive_tree_intro_format":
 		PackedStringArray(["xp_per_kill", "points_per_level", "max_level"]),

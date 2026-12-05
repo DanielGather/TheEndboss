@@ -23,6 +23,8 @@ var _twitches: ChainTwitches = ChainTwitches.new()
 var _delayed: ChainTwitches = ChainTwitches.new()
 ## Die Würfe, deren Kettenreaktion noch aussteht.
 var _reactions: Array[ChainReaction] = []
+## Was die Optik von Wanderfunke und Kettenreaktion erst beim Landen zeigt.
+var _late: ChainLateStrikes = ChainLateStrikes.new()
 ## Stand die Figur im letzten Bild still (Talent Auge des Sturms)?
 var _is_standing: bool = false
 ## Ist die Figur seit dem letzten Wurf geblinkt (Talent Sturmlauf)?
@@ -97,6 +99,7 @@ func plan_cast(
 ## Ein Bild dessen, was ein Wurf nachwirken lässt: die fälligen Nachzuckungen und Sprünge des
 ## Wanderfunkens an Gegnern, die noch leben, und die Sprünge der Kettenreaktion.
 func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
+	_late.advance(delta_ms, enemies)
 	var hits := _twitches.advance(delta_ms, enemies)
 	hits.append_array(_delayed.advance(delta_ms, enemies))
 	var waiting: Array[ChainReaction] = []
@@ -113,7 +116,9 @@ func _react(
 	reaction: ChainReaction, delta_ms: float, enemies: Array[TargetCandidate]
 ) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
-	for jump in reaction.advance(delta_ms, enemies):
+	var jumps := reaction.advance(delta_ms, enemies)
+	_late.add_strike(reaction.get_start_position(), jumps)
+	for jump in jumps:
 		hits.append(
 			AbilityHit.create(
 				enemies[jump.target_index].id, jump.damage_roll.damage, jump.damage_roll.is_crit
@@ -188,6 +193,7 @@ func strike(
 		roll_stats = roll_stats.with_damage_factor(overload_factor)
 	_last_blasts = RuneWordHits.ball_lightning_marks(links, stats.rune_words)
 	_last_blasts.append_array(_world_thunder_marks(links, talents))
+	_last_blasts.append_array(_wall_marks(links[0], centers, stats))
 	var end_link := _get_main_end(links)
 	ChainLightningPath.add_return_strike(
 		links,
@@ -201,7 +207,11 @@ func strike(
 		links, talents.wander_step_ms if talents.is_wandering() else 0.0
 	)
 	var hits: Array[AbilityHit] = []
-	for link in links:
+	var link_ids: Array[String] = []
+	for index in links.size():
+		var link := links[index]
+		link.delay_ms = delays[index]
+		link_ids.append(enemies[link.target_index].id)
 		var hit := AbilityHit.create(
 			enemies[link.target_index].id, link.damage_roll.damage, link.damage_roll.is_crit
 		)
@@ -224,6 +234,8 @@ func strike(
 	var last_delay := 0.0
 	for delay in delays:
 		last_delay = maxf(last_delay, delay)
+	if last_delay > 0.0:
+		_late.add_cast(links, link_ids, _last_blasts)
 	_note_reaction(hits, extra_hits, end_link, enemies, stats, shape, roll_stats, last_delay, rng)
 	return _land_or_wait(hits, delays, extra_hits, last_delay)
 
@@ -288,6 +300,25 @@ static func _world_thunder_marks(
 	mark.blast_center = first.position
 	marks.append(mark)
 	return marks
+
+
+## Gewitterwand: die Linie für die Optik, von der Figur durch das erste Ziel bis zur Reichweite (mit
+## Sturmwand auch dahinter), so breit wie die Wand; ohne die Form leer.
+func _wall_marks(
+	first: SpellImpact, centers: Array[Vector2], stats: EffectiveAbilityStats
+) -> Array[SpellImpact]:
+	var talents := stats.chain_talents
+	if talents.form != ChainLightningTalents.Form.THUNDER_WALL:
+		return [] as Array[SpellImpact]
+	var target := centers[first.target_index]
+	var origin := _last_figure_position if _last_figure_position != Vector2.INF else target
+	var unit := Vector2.RIGHT if target.is_equal_approx(origin) else origin.direction_to(target)
+	var mark := SpellImpact.create(
+		first.target_index, origin + unit * stats.range_px, first.damage_roll, true
+	)
+	mark.wall_from = origin - unit * stats.range_px if talents.wall_both_directions else origin
+	mark.wall_width_px = talents.get_wall_width_px()
+	return [mark] as Array[SpellImpact]
 
 
 ## Das letzte Glied der Hauptkette (vor den Gabeln).
@@ -418,11 +449,26 @@ func get_last_blasts() -> Array[SpellImpact]:
 	return _last_blasts
 
 
-## Was die Optik vom letzten Wurf zeigt: die Glieder, dann die Explosionen.
+## Was die Optik vom letzten Wurf sofort zeigt: die Glieder, dann die Explosionen und die Linie
+## der Gewitterwand. Beim Wanderfunken nur die Glieder ohne Wartezeit; der Rest kommt beim Landen
+## (`get_late_strikes`).
 func get_last_strike_impacts() -> Array[SpellImpact]:
-	var impacts := _last_links.duplicate()
-	impacts.append_array(_last_blasts)
+	var impacts: Array[SpellImpact] = []
+	var is_wandering := false
+	for link in _last_links:
+		if link.delay_ms > 0.0:
+			is_wandering = true
+		else:
+			impacts.append(link)
+	if not is_wandering:
+		impacts.append_array(_last_blasts)
 	return impacts
+
+
+## Was in diesem Bild (seit dem letzten `advance_ground`) nachträglich landet: Sprünge des
+## Wanderfunkens und der Kettenreaktion, je mit Ausgangspunkt.
+func get_late_strikes() -> Array[ChainLateStrikes.Strike]:
+	return _late.get_strikes()
 
 
 ## Der Index des Gegners mit dieser ID, sonst der des nächsten in Reichweite, sonst -1.

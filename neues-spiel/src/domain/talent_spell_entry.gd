@@ -41,6 +41,18 @@ static func list_all(save_data: SaveData, game_content: GameContent) -> Array[Ta
 	return entries
 
 
+## Die Zauber mit Talentbaum, deren Fertigkeits-Rune der Spieler nie hatte (unbekannt wie in der
+## Leiste): Regeln-Fenster und Enzyklopädie verdecken ihre Bäume (PRD Talentbäume der Zauber 9).
+static func list_hidden_tree_ids(
+	save_data: SaveData, game_content: GameContent
+) -> Array[StringName]:
+	var hidden: Array[StringName] = []
+	for entry in list_all(save_data, game_content):
+		if entry.has_tree() and not entry.is_known:
+			hidden.append(entry.ability_id)
+	return hidden
+
+
 ## Hat der Zauber schon einen Talentbaum?
 func has_tree() -> bool:
 	return tree != null

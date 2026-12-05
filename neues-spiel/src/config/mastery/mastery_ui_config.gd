@@ -95,6 +95,9 @@ extends Resource
 @export var result_kills_format: String = "{name}-Kills: +{gained} (gesamt {total})"
 ## Hinweis auf einen neuen Rang; Platzhalter `{rank}`.
 @export var new_rank_format: String = "Neuer Rang verfügbar: Rang {rank}!"
+## Hinweis auf einen neuen Rang eines weiteren Zaubers (gebundener Zauber, PRD Talentbäume der
+## Zauber 8); Platzhalter `{name}` (Zauber) und `{rank}`.
+@export var other_new_rank_format: String = "{name}: neuer Rang {rank} verfügbar!"
 ## Knopf zum Talente-Screen.
 @export var to_talents_button_text: String = "Zu den Talenten"
 
@@ -147,7 +150,8 @@ extends Resource
 @export var arrow_size_px: float = 11.0
 ## Farbe einer Linie zu einem gesperrten Rang.
 @export var line_color: Color = Color(0.52, 0.46, 0.42, 1.0)
-## Farbe einer Linie von einem gewählten zu einem wählbaren Knoten.
+## Farbe einer Linie von einem gewählten zu einem wählbaren Knoten (je Baum aus seinem
+## `MasteryGlyphLayout`, `with_tree_colors`).
 @export var line_open_color: Color = Color(0.85, 0.66, 0.3, 1.0)
 ## Farbe einer Linie zwischen gewählten Knoten.
 @export var line_active_color: Color = Color(1.0, 0.55, 0.15, 1.0)
@@ -186,6 +190,17 @@ extends Resource
 @export var pulse_min_alpha: float = 0.65
 
 
+## Eine Kopie mit den Farben eines Baums (gewählt, wählbar, Pfeile; PRD Talentbäume der Zauber 8):
+## Jeder Baum leuchtet in der Akzentfarbe seines Zaubers.
+func with_tree_colors(layout: MasteryGlyphLayout) -> MasteryUiConfig:
+	var colored := duplicate() as MasteryUiConfig
+	colored.chosen_color = layout.chosen_color
+	colored.available_color = layout.available_color
+	colored.line_open_color = layout.line_open_color
+	colored.line_active_color = layout.line_active_color
+	return colored
+
+
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -215,6 +230,7 @@ func validate() -> Array[String]:
 		"names_separator": PackedStringArray(),
 		"result_kills_format": PackedStringArray(["name", "gained", "total"]),
 		"new_rank_format": PackedStringArray(["rank"]),
+		"other_new_rank_format": PackedStringArray(["name", "rank"]),
 		"to_talents_button_text": PackedStringArray(),
 		"dev_add_kills_format": PackedStringArray(["kills"]),
 		"dev_unlock_all_text": PackedStringArray(),

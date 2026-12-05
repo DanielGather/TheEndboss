@@ -7,7 +7,10 @@ extends Node2D
 ## der Mitte auf (`_draw`, additiv), am Boden bleibt eine Brandspur, die verblasst
 ## (`draw_ground`), ein kritischer Puls leuchtet kurz (`PointLight2D`). Die Stärke der Welle folgt
 ## dem Schaden (`PulseWave.get_damage_factor` an der Front). Mit der Rune Strudel wirbeln
-## Glutstriche vom Rand zur Mitte (Etappe 10). Läuft über sein eigenes Alter.
+## Glutstriche vom Rand zur Mitte (Etappe 10). Formen der Pulsschlag-Talente (PRD Talentbäume der
+## Zauber 8): Mit einer Richtung (Feuerwalze) zeigen Welle, Brandspur und Glut nur den Halbkreis
+## davor; nach innen (Implosion) läuft die Front vom Rand zur Mitte, ohne Glut nach außen, dafür
+## mit den Glutstrichen des Sogs. Läuft über sein eigenes Alter.
 
 ## Ein additives Material für die Kerne aller Wellen.
 static var _shared_material: CanvasItemMaterial = null
@@ -28,6 +31,10 @@ var _scorch_color: Color = Color.WHITE
 var _has_light: bool = false
 ## Wie weit der Puls Gegner zur Mitte zieht (Rune Strudel); 0 = keine Striche.
 var _pull_px: float = 0.0
+## Die Richtung des Halbkreises (Feuerwalze); `Vector2.ZERO` = ein voller Ring.
+var _facing: Vector2 = Vector2.ZERO
+## Läuft die Front von außen nach innen (Implosion)?
+var _inward: bool = false
 var _quad: Node2D = null
 var _particles: GPUParticles2D = null
 ## Die Striche des Strudels in einem eigenen Kind nach der Druckwelle: Ihr Shader bräche sie sonst
@@ -75,10 +82,14 @@ func play(
 	flash_factor: float,
 	with_particles: bool,
 	with_light: bool,
-	pull_px: float = 0.0
+	pull_px: float = 0.0,
+	facing: Vector2 = Vector2.ZERO,
+	inward: bool = false
 ) -> void:
 	position = center
 	_pull_px = pull_px
+	_facing = facing.normalized()
+	_inward = inward
 	_radius = radius
 	_edge_damage_percent = edge_damage_percent
 	_wave_color = colors[0]
@@ -92,7 +103,7 @@ func play(
 	if _particles != null:
 		_particles.emitting = false
 		_tune_particles()
-		if with_particles:
+		if with_particles and not inward:
 			_particles.restart()
 	_has_light = with_light and _light != null
 	if _light != null:
@@ -115,6 +126,16 @@ func get_center() -> Vector2:
 	return position
 
 
+## Die Richtung des Halbkreises; `Vector2.ZERO` bei einem vollen Ring.
+func get_facing() -> Vector2:
+	return _facing
+
+
+## Läuft die Front von außen nach innen (Implosion)?
+func runs_inward() -> bool:
+	return _inward
+
+
 func get_wave_color() -> Color:
 	return _wave_color
 
@@ -132,8 +153,11 @@ func has_particles() -> bool:
 
 
 ## Der Radius der Front jetzt: läuft schnell an und wird langsamer (ease-out), am Ende der Radius.
+## Nach innen: vom Radius aus, immer schneller zur Mitte (wie ein Sog).
 func get_front_radius() -> float:
 	var travel := clampf(_age_ms / _look.expand_ms, 0.0, 1.0)
+	if _inward:
+		return _radius * (1.0 - travel * travel)
 	return _radius * (1.0 - pow(1.0 - travel, 3.0))
 
 
@@ -169,7 +193,7 @@ func get_total_ms() -> float:
 
 ## Wirbeln Glutstriche nach innen (Rune Strudel)?
 func shows_vortex() -> bool:
-	return _pull_px > 0.0 and _look.vortex_streak_count > 0
+	return (_pull_px > 0.0 or _inward) and _look.vortex_streak_count > 0
 
 
 ## Wie weit die Striche des Strudels jetzt nach innen sind (0 am Rand, 1 am Ende ihres Wegs); -1,
@@ -200,6 +224,7 @@ func advance(delta_ms: float) -> void:
 		)
 		_quad.set_instance_shader_parameter(&"distortion_px", _look.distortion_px)
 		_quad.set_instance_shader_parameter(&"wave_color", _wave_color)
+		_quad.set_instance_shader_parameter(&"facing", _facing)
 		_quad.queue_redraw()
 	if _light != null:
 		_light.enabled = has_light()
@@ -219,15 +244,26 @@ func draw_ground(canvas: CanvasItem) -> void:
 		return
 	var scorch := _scorch_color
 	scorch.a *= fade * get_wave_strength()
+	var arc_start := 0.0
+	var arc_size := TAU
+	if _facing != Vector2.ZERO:
+		arc_start = _facing.angle() - PI / 2.0
+		arc_size = PI
 	canvas.draw_arc(
-		position, front - _look.trail_width_px * 0.5, 0.0, TAU, 64, scorch, _look.trail_width_px
+		position,
+		front - _look.trail_width_px * 0.5,
+		arc_start,
+		arc_start + arc_size,
+		64,
+		scorch,
+		_look.trail_width_px
 	)
 	var ember := _ember_color
 	ember.a = fade * 0.8
 	for index in _look.trail_ember_count:
 		# Feste Lage je Punkt (keine Zufallszahl, damit die Spur nicht springt).
 		var seed_value := fposmod(sin(index * 12.9898) * 43758.5453, 1.0)
-		var angle := TAU * (index + seed_value * 0.6) / _look.trail_ember_count
+		var angle := arc_start + arc_size * (index + seed_value * 0.6) / _look.trail_ember_count
 		var depth := front - _look.trail_width_px * seed_value
 		var flicker := 0.6 + 0.4 * sin(_age_ms * 0.02 + index)
 		StartSpellFx.draw_glow(
@@ -324,6 +360,9 @@ func _build_particles() -> GPUParticles2D:
 ## Tempo und Farbe der Glut für diesen Radius und diese Farben.
 func _tune_particles() -> void:
 	var process := _particles.process_material as ParticleProcessMaterial
+	var is_half := _facing != Vector2.ZERO
+	process.direction = Vector3(_facing.x, _facing.y, 0.0) if is_half else Vector3(1.0, 0.0, 0.0)
+	process.spread = 90.0 if is_half else 180.0
 	var speed := _radius / (_look.ember_lifetime_ms / 1000.0)
 	process.initial_velocity_min = speed * 0.6
 	process.initial_velocity_max = speed * 1.05

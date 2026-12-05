@@ -142,12 +142,15 @@ func strike(
 	if reached.is_empty():
 		_missed_pulses += 1
 		_last_pulse = AreaPulse.create(origin, radius, [] as Array[AbilityHit])
+		_last_pulse.facing = direction
+		_last_pulse.runs_inward = talents.is_implosion()
 		return [] as Array[AbilityHit]
 	_pulse_count += 1
 	_cast_count += 1
 	var roll_stats := _take_roll_stats(stats)
 	var roll := _roll(roll_stats, talents.get_pulse_damage_factor(0) * _take_buildup(talents), rng)
 	var hits := _pulse(stats, origin, radius, reached, roll, direction)
+	_last_pulse.runs_inward = talents.is_implosion()
 	if direction != Vector2.ZERO and talents.rolling_ember != null:
 		_ground.spawn_sized(
 			origin + direction * radius / 2.0,
@@ -421,6 +424,7 @@ func _pulse(
 			stats.rune_words.ground_growth_percent_per_s
 		)
 	_last_pulse = AreaPulse.create(origin, radius, hits)
+	_last_pulse.facing = direction
 	return _attribute(hits, stats)
 
 
