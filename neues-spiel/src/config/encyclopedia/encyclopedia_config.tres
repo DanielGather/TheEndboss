@@ -59,7 +59,7 @@ categories = Array[int]([27, 28, 29, 30, 31, 8, 22, 21, 18, 20])
 script = ExtResource("2_chapter")
 title = "Stäbe und Runen"
 accent_color = Color(0.91, 0.63, 0.23, 1)
-categories = Array[int]([34, 36])
+categories = Array[int]([34, 38, 36])
 
 [sub_resource type="Resource" id="shop"]
 script = ExtResource("2_chapter")

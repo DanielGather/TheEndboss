@@ -23,6 +23,8 @@ icon = SubResource("AtlasTexture_fireball")
 [sub_resource type="Resource" id="Resource_secondary"]
 script = ExtResource("2_slot")
 action = &"ability_secondary"
+ability = 3
+placeholder_text = "+"
 
 [sub_resource type="Resource" id="Resource_blink"]
 script = ExtResource("2_slot")

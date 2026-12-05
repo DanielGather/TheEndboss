@@ -431,6 +431,30 @@ affected_abilities = "Runenmine"
 boosted_by = "Die Rune Kettenzündung (eine Explosion zündet Minen in der Nähe mit, stärker), Flächen-Runen für die Explosion."
 color = Color(0.85, 0.3, 0.15, 1)
 
+[sub_resource type="Resource" id="Term_bound_slot"]
+script = ExtResource("3_term")
+term = "Bindungsplatz"
+explanation = "Ein zweiter Platz für eine Fertigkeits-Rune, den nur die Boss-Stäbe haben. Der Zauber darin, der gebundene Zauber, wirkt nie von selbst, nur wenn die Rune im Auslöser-Platz ihn zündet; dann einmal, mit einem Teil seines Schadens. Die Seite „Zweitzauber und Auslöser“ erklärt alles."
+affected_abilities = "Jeder Zauber als gebundener Zauber"
+boosted_by = "Schlüsselknoten und Berufung, wo sie zu seinen Tags passen. Die Unterstützungs-Runen des Stabs und die Karten des Laufs gelten nicht für ihn."
+color = Color(0.56, 0.9, 0.84, 1)
+
+[sub_resource type="Resource" id="Term_trigger"]
+script = ExtResource("3_term")
+term = "Auslöser"
+explanation = "Wann der gebundene Zauber wirkt: bei einem Krit, einem Kill, einem Blink, jedem n-ten Wurf oder wenn du Schaden nimmst, je nach Auslöser-Rune. Nur der Hauptzauber löst aus. Ein Lichtfaden läuft dann vom Auslöser zur Stabspitze."
+affected_abilities = "Der gebundene Zauber eines Boss-Stabs"
+boosted_by = "Höhere Stufen der Auslöser-Rune (Verschmelzen): kürzere Sperrzeit, beim Takt öfter, beim Blink mehr Würfe."
+color = Color(0.72, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="Term_lockout"]
+script = ExtResource("3_term")
+term = "Sperrzeit"
+explanation = "So lange löst eine Auslöser-Rune nach dem Zünden nicht erneut aus, auch wenn viele Geschosse zugleich kritisch treffen. Sie läuft wie eine Abklingzeit auf dem Platz des gebundenen Zaubers in der Fähigkeitsleiste ab."
+affected_abilities = "Krit-Auslöser, Todes-Auslöser, Schmerz-Auslöser"
+boosted_by = "Höhere Stufen der Auslöser-Rune. Abklingzeitverringerung wirkt nicht auf sie."
+color = Color(0.82, 0.82, 0.9, 1)
+
 [resource]
 script = ExtResource("1_config")
 fireball = SubResource("Resource_fireball")
@@ -446,4 +470,4 @@ frost_lance = SubResource("Resource_frost_lance")
 ember_beam = SubResource("Resource_ember_beam")
 ember_spirits = SubResource("Resource_ember_spirits")
 rune_mine = SubResource("Resource_rune_mine")
-terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold"), SubResource("Term_channel"), SubResource("Term_heat_up"), SubResource("Term_companion"), SubResource("Term_trap")])
+terms = Array[ExtResource("3_term")]([SubResource("Term_1"), SubResource("Term_2"), SubResource("Term_3"), SubResource("Term_4"), SubResource("Term_5"), SubResource("Term_6"), SubResource("Term_7"), SubResource("Term_8"), SubResource("Term_9"), SubResource("Term_10"), SubResource("Term_percent"), SubResource("Term_lethal"), SubResource("Term_phase_floor"), SubResource("Term_element"), SubResource("Term_start_spell"), SubResource("Term_chain"), SubResource("Term_jump"), SubResource("Term_trade_rune"), SubResource("Term_weakness"), SubResource("Term_resistance"), SubResource("Term_burn"), SubResource("Term_chill"), SubResource("Term_freeze"), SubResource("Term_frost_bar"), SubResource("Term_brittle"), SubResource("Term_shock"), SubResource("Term_area"), SubResource("Term_status_power"), SubResource("Term_barrier"), SubResource("Term_black_ember"), SubResource("Term_corrupted"), SubResource("Term_overload"), SubResource("Term_effective_level"), SubResource("Term_guide_rune"), SubResource("Term_vocation"), SubResource("Term_core_rule"), SubResource("Term_specialization"), SubResource("Term_zone_threshold"), SubResource("Term_channel"), SubResource("Term_heat_up"), SubResource("Term_companion"), SubResource("Term_trap"), SubResource("Term_bound_slot"), SubResource("Term_trigger"), SubResource("Term_lockout")])

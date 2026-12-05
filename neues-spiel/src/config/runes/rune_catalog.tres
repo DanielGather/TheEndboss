@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://src/config/runes/skill_rune_def.gd" id="skill"]
 [ext_resource type="Script" path="res://src/config/runes/support_rune_def.gd" id="support"]
 [ext_resource type="Script" path="res://src/config/runes/trigger_rune_def.gd" id="trigger"]
+[ext_resource type="Resource" path="res://src/config/combat/trigger_fx_look.tres" id="trigger_look"]
 [ext_resource type="Script" path="res://src/config/dungeon/ability_upgrade_effect.gd" id="effect"]
 [ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="ap"]
 [ext_resource type="Script" path="res://src/config/dungeon/directional_ring_effect.gd" id="ring"]
@@ -1654,7 +1655,7 @@ level_format = "Sperrzeit {lockout} s"
 script = ExtResource("trigger")
 id = &"trigger_kill"
 display_name = "Todes-Auslöser"
-description = "Auslöser-Rune: Ein Kill durch den Hauptzauber wirkt den gebundenen Zauber am Ort des Todes. Im Boss-Kampf zählen Diener und Ziele."
+description = "Auslöser-Rune: Ein Kill durch den Hauptzauber wirkt den gebundenen Zauber am Ort des Todes. Im Boss-Kampf zählen nur die Diener des Bosses."
 accent_color = Color(0.78, 0.25, 0.32, 1)
 kind = 1
 lockout_ms_by_level = Array[int]([1500, 1200, 1000])
@@ -1836,6 +1837,7 @@ drops = ExtResource("rune_drops")
 black_ember = ExtResource("black_ember")
 corruption = ExtResource("corruption")
 bound_spell = ExtResource("bound_spell")
+trigger_look = ExtResource("trigger_look")
 config = SubResource("rune_config")
 skill_runes = Array[ExtResource("skill")]([SubResource("skill_fireball"), SubResource("skill_chain_lightning"), SubResource("skill_pulse"), SubResource("skill_frost_lance"), SubResource("skill_ember_beam"), SubResource("skill_ember_spirits"), SubResource("skill_rune_mine")])
 support_runes = Array[ExtResource("support")]([SubResource("rune_multi_projectile"), SubResource("rune_pierce"), SubResource("rune_fire_ring"), SubResource("rune_burst"), SubResource("rune_swift_projectiles"), SubResource("rune_heavy_ember"), SubResource("rune_rapid_fire"), SubResource("rune_frost_conversion"), SubResource("rune_lightning_conversion"), SubResource("rune_branching"), SubResource("rune_fork_strike"), SubResource("rune_surge"), SubResource("rune_ricochet"), SubResource("rune_seeking"), SubResource("rune_lens"), SubResource("rune_expansion"), SubResource("rune_lingering"), SubResource("rune_pulsing"), SubResource("rune_vortex"), SubResource("rune_blood_magic"), SubResource("rune_storm_step"), SubResource("rune_cold_precision"), SubResource("rune_all_on_crit"), SubResource("rune_life_spring"), SubResource("rune_focus_beam"), SubResource("rune_split_beam"), SubResource("rune_pack"), SubResource("rune_burnout"), SubResource("rune_chain_fuse"), SubResource("rune_pull"), SubResource("rune_delayed_blast"), SubResource("rune_reverb"), SubResource("rune_death_spark"), SubResource("rune_overcharge")])
