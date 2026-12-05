@@ -60,6 +60,8 @@ var _spirits_view: EmberSpiritsView = null
 var _mines_view: RuneMineView = null
 var _held_aim: Vector2 = Vector2.ZERO
 var _is_fire_held: bool = false
+## Der gebundene Zauber eines Boss-Stabs (PRD Zauber, Auslöser, Runenwörter 5.2); `null` = keiner.
+var _bound: ArenaBoundCaster = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, wohin, mit welchen Werten.
@@ -108,7 +110,15 @@ static func create(
 	weapon.fireball_missed.connect(caster.missed.emit)
 	caster.hit_registered.connect(caster._on_own_hit)
 	caster.missed.connect(caster._on_own_miss)
+	caster._bound = ArenaBoundCaster.create_for(GameState.get_bound_spell(), weapon, player, caster)
+	if caster._bound != null:
+		caster.add_child(caster._bound)
 	return caster
+
+
+## Der gebundene Zauber des Stabs (er wirkt nur, wenn ein Auslöser ihn zündet); `null` = keiner.
+func get_bound() -> ArenaBoundCaster:
+	return _bound
 
 
 ## Boss und Kunstwerke des Kampfs, sobald es sie gibt: Das Spiegelbild schießt mit der Waffe mit.
@@ -139,13 +149,18 @@ func _give_specialization(specialization: SpecializationRules) -> void:
 		mines.specialization = specialization.area
 
 
-## Ein eigener Treffer des Zaubers (Meisterschaft „Geduld“).
+## Ein eigener Treffer des Zaubers (Meisterschaft „Geduld“); die des gebundenen Zaubers zählen
+## nicht.
 func _on_own_hit(_hit_position: Vector2, damage_roll: DamageRoll, _target_id: int) -> void:
+	if _bound != null and _bound.is_reporting():
+		return
 	_casting.note_hit(damage_roll.is_crit)
 
 
 ## Ein eigener Fehlschuss (Meisterschaft „Zweite Chance“): Ein Teil der Abklingzeit kommt zurück.
 func _on_own_miss(_impact_position: Vector2) -> void:
+	if _bound != null and _bound.is_reporting():
+		return
 	shorten_cooldown(_casting.take_miss_refund_ms(get_cooldown_duration_ms()))
 
 
@@ -169,6 +184,8 @@ func refresh_stats(final_stats: FinalStats) -> void:
 		final_stats.move_speed.total,
 		GameState.game_content.character_config.move_speed.default_value
 	)
+	if _bound != null:
+		_bound.refresh_stats(final_stats)
 
 
 ## Faktor auf die Heilung der Regeneration (Rune Lebensquell: halb), sonst 1.
@@ -263,6 +280,9 @@ func advance(
 	_echoes.advance(delta_ms)
 	_release_strikes(targets)
 	_tend_mines(delta_ms, targets)
+	if _bound != null:
+		var muzzle := _clamp_to_cage(_player.get_muzzle_position())
+		_bound.advance(delta_ms, play_rect, targets, muzzle)
 	var instant := _spell as InstantArenaSpell
 	if instant == null:
 		return [] as Array[BossConditions.BurnTick]

@@ -1812,6 +1812,28 @@ func get_start_ability_id() -> DungeonAbility.Id:
 	return loadout.get_start_ability_id() if loadout != null else DungeonAbility.BASE_ABILITY
 
 
+## Der gebundene Zauber des Stabs im aktiven Raster (PRD Zauber, Auslöser, Runenwörter 5.2), mit den
+## Schlüsselknoten und Knoten der Berufung, die zu seinen Tags passen, ohne die Runen des Stabs;
+## `null` ohne Fertigkeits-Rune im Bindungsplatz oder ohne Auslöser-Rune.
+func get_bound_spell() -> BoundSpell:
+	var loadout := get_staff_loadout() as StaffLoadout
+	if loadout == null or not loadout.has_bound_spell() or game_content.runes.bound_spell == null:
+		return null
+	var ability_id := loadout.bound_skill_rune.ability_id
+	var tags := _get_ability_tags(ability_id)
+	var effects := PassiveAllocation.active_effects_for_tags(
+		_passive_tree, get_allocated_passive_nodes(), tags
+	)
+	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	return BoundSpell.create(
+		ability_id,
+		loadout.trigger_rune,
+		loadout.trigger_level,
+		effects,
+		game_content.runes.bound_spell
+	)
+
+
 ## Die Grenzen der Upgrades (kürzeste Abklingzeit, kleinster Schaden); `null` ohne Inhalt.
 func get_upgrade_limits() -> UpgradeLimits:
 	if game_content == null or game_content.dungeon == null:

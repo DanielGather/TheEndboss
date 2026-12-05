@@ -95,6 +95,13 @@ var _shatter_fx: FrostShatterFx = null
 ## Ist der Zauber ein Begleiter-Zauber (Tag Begleiter, die Glutgeister)? Dann zählen seine Treffer
 ## für Herdenführer als Treffer der Begleiter (PRD Zauber, Auslöser, Runenwörter 4.9).
 var _is_companion_spell: bool = false
+## Der gebundene Zauber (PRD Zauber, Auslöser, Runenwörter 5.2): die Features des Start-Zaubers und
+## seine, und ob jeder ein Begleiter-Zauber ist (`null`: kein gebundener). Solange
+## `use_bound_spell(true)` gilt, rechnen Treffer mit seinen.
+var _main_boost: BossFireballBoost = null
+var _is_main_companion: bool = false
+var _bound_boost: BossFireballBoost = null
+var _is_bound_companion: bool = false
 
 
 ## `config` leer: kein Zustand. `boost` gibt Element und Zuschlag des Feuerballs, `boss` oder
@@ -111,12 +118,9 @@ static func create(
 	arena_conditions._conditions = BossConditions.create(config)
 	arena_conditions._rule_effects = ArenaRuleEffects.create(arena_conditions._conditions)
 	arena_conditions._config = config
-	arena_conditions._fireball_element = boost.element
-	arena_conditions._fireball_status_bonus = boost.status_power_bonus
-	arena_conditions._corruption = boost.corruption_shape
+	arena_conditions._main_boost = boost
+	arena_conditions._use_boost(boost)
 	arena_conditions._status_power = status_power
-	arena_conditions._chill_factor = boost.chill_factor
-	arena_conditions._shatter_share = boost.shatter_share
 	arena_conditions._shatter_radius_px = boost.shatter_radius_px
 	arena_conditions._boss = boss
 	arena_conditions._practice_target = practice_target
@@ -145,8 +149,38 @@ static func for_arena(
 	var status_power := GameState.get_final_stats().status_power.total
 	var arena_conditions := create(config, boost, status_power, boss, practice_target, elements)
 	arena_conditions._is_companion_spell = (spell_tags & AbilityTag.Tag.COMPANION) != 0
+	arena_conditions._is_main_companion = arena_conditions._is_companion_spell
 	caster.hit_registered.connect(arena_conditions.note_direct_hit)
+	if caster.get_bound() != null:
+		caster.get_bound().attach_conditions(arena_conditions)
 	return arena_conditions
+
+
+## Der gebundene Zauber des Stabs: seine Features (Element, Zuschlag, Frostlanze) und ob er ein
+## Begleiter-Zauber ist. Den Umkreis des Zersplitterns hat nur eine Frostlanze; er gilt für beide.
+func set_bound_spell(boost: BossFireballBoost, is_companion: bool) -> void:
+	_bound_boost = boost
+	_is_bound_companion = is_companion
+	_shatter_radius_px = maxf(_shatter_radius_px, boost.shatter_radius_px)
+
+
+## Ab jetzt gemeldete Treffer gehören dem gebundenen Zauber (`is_bound`) oder wieder dem
+## Start-Zauber: Element, Zuschlag, Zusatzboni, Frostlanze und Begleiter wechseln mit.
+func use_bound_spell(is_bound: bool) -> void:
+	var boost := _bound_boost if is_bound else _main_boost
+	if boost == null:
+		return
+	_use_boost(boost)
+	_is_companion_spell = _is_bound_companion if is_bound else _is_main_companion
+
+
+## Element, Zuschlag, Zusatzboni und Frostlanze der Treffer aus diesen Features.
+func _use_boost(boost: BossFireballBoost) -> void:
+	_fireball_element = boost.element
+	_fireball_status_bonus = boost.status_power_bonus
+	_corruption = boost.corruption_shape
+	_chill_factor = boost.chill_factor
+	_shatter_share = boost.shatter_share
 
 
 ## Ab jetzt gelten das Leben und die Regeln dieser Figur (`ArenaRuleEffects`); `player` ist die

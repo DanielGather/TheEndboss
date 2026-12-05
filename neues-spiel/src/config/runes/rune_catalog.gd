@@ -13,6 +13,9 @@ extends Resource
 @export var black_ember: BlackEmberConfig
 ## Verderben: Kosten, Ausgänge und Zusatzboni (PRD Barriere/Schwarzglut/Verderben 6).
 @export var corruption: RuneCorruptionConfig
+## Wie ein gebundener Zauber wirkt, wenn ein Auslöser ihn zündet (PRD Zauber, Auslöser,
+## Runenwörter 5.2).
+@export var bound_spell: BoundSpellConfig
 ## Die Fertigkeits-Runen.
 @export var skill_runes: Array[SkillRuneDef] = []
 ## Die Unterstützungs-Runen in der Reihenfolge des Regeln-Fensters.
@@ -144,6 +147,11 @@ func validate() -> Array[String]:
 	else:
 		for corruption_problem in corruption.validate(self):
 			problems.append("corruption: %s" % corruption_problem)
+	if bound_spell == null:
+		problems.append("bound_spell fehlt.")
+	else:
+		for bound_problem in bound_spell.validate():
+			problems.append("bound_spell: %s" % bound_problem)
 	if ui == null:
 		problems.append("ui fehlt.")
 	else:

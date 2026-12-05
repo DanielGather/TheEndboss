@@ -7,7 +7,8 @@ extends PanelContainer
 ## entscheidet nichts: Es meldet die Wünsche, die Welt führt sie aus (Call down, signal up). Nur der
 ## Zustands-Schalter (PRD Elemente und Zustände 9) wirkt selbst auf die Horde, über
 ## `EnemyConditionDevTool`, und der Schalter „Start-Zauber wechseln“ (PRD Kettenblitz/Pulsschlag 8)
-## auf den Zaubernden des Laufs. Texte stehen in `DungeonDevConfig`.
+## auf den Zaubernden des Laufs, ebenso „Zweitzauber auslösen“ (PRD Zauber, Auslöser, Runenwörter 7,
+## im Code gebaut). Texte stehen in `DungeonDevConfig`.
 
 ## Der Spieler will dieses Upgrade (ohne die Ziehung, aber mit seiner Maximalstufe).
 signal give_requested(option_id: String)
@@ -30,6 +31,8 @@ var _option_ids: Array[String] = []
 var _caster: DungeonSpellcaster = null
 ## Die Start-Zauber der Auswahl (die Fähigkeiten der Fertigkeits-Runen), in ihrer Reihenfolge.
 var _spell_ids: Array[DungeonAbility.Id] = []
+## Knopf „Zweitzauber auslösen“ (nur mit gebundenem Zauber zu sehen).
+var _bound_button: Button = Button.new()
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _upgrade_select: OptionButton = %UpgradeSelect
@@ -57,6 +60,9 @@ func _ready() -> void:
 	_magnet_pull_button.pressed.connect(magnet_pull_requested.emit)
 	_condition_button.pressed.connect(_on_condition_pressed)
 	_spell_button.pressed.connect(_on_spell_pressed)
+	_bound_button.visible = false
+	_bound_button.pressed.connect(fire_bound_spell)
+	_spell_button.get_parent().add_sibling(_bound_button)
 
 
 ## Füllt die Auswahl mit allen Upgrades und setzt die Texte; der Zustands-Schalter wirkt auf
@@ -75,6 +81,8 @@ func setup(
 	_is_debug_build = is_debug_build
 	_caster = caster
 	_spell_button.text = texts.start_spell_button_text
+	_bound_button.text = texts.bound_spell_button_text
+	_bound_button.visible = caster != null and caster.get_bound() != null
 	_spell_select.clear()
 	_spell_ids.clear()
 	if GameState.game_content != null and GameState.game_content.runes != null:
@@ -149,6 +157,14 @@ func switch_start_spell(ability_id: DungeonAbility.Id) -> bool:
 	if not _is_debug_build or _caster == null:
 		return false
 	_caster.switch_start_spell(ability_id)
+	return true
+
+
+## Löst den gebundenen Zauber an der Figur aus (nur im Debug-Build); gibt zurück, ob es einen gab.
+func fire_bound_spell() -> bool:
+	if not _is_debug_build or _caster == null or _caster.get_bound() == null:
+		return false
+	_caster.get_bound().fire_at_figure()
 	return true
 
 

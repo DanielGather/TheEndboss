@@ -13,6 +13,12 @@ var staff: StaffItemDef
 var staff_instance_id: String = ""
 ## Die Fertigkeits-Rune: Sie bestimmt, was der Stab zaubert.
 var skill_rune: SkillRuneDef
+## Die Fertigkeits-Rune im Bindungsplatz (PRD Zauber, Auslöser, Runenwörter 5.1); `null`: keine,
+## der Stab hat den Platz nicht, sie ist unbekannt oder derselbe Zauber wie der Hauptzauber.
+var bound_skill_rune: SkillRuneDef = null
+## Die Auslöser-Rune im Auslöser-Platz und ihre Stufe; `null` und 0 ohne.
+var trigger_rune: TriggerRuneDef = null
+var trigger_level: int = 0
 ## Alle Unterstützungs-Runen im Stab in der Reihenfolge ihrer Plätze, auch die, die nicht passen.
 var runes: Array[LoadoutRune] = []
 ## Wie viele Plätze für Unterstützungs-Runen der Stab hat (mit Qualität und gewürfelten Plätzen).
@@ -94,6 +100,7 @@ static func build(
 	loadout.staff = staff_def
 	loadout.skill_rune = skill
 	loadout.staff_rune_rules = staff_rune_rules
+	loadout._collect_bound_spell(staff_def, rune_set, catalog)
 	var ability_tags: int = game_content.dungeon.abilities.get_ability_tags().get(
 		skill.ability_id, 0
 	)
@@ -145,6 +152,12 @@ static func build(
 ## Die Fähigkeit, mit der Lauf und Boss-Kampf beginnen.
 func get_start_ability_id() -> DungeonAbility.Id:
 	return skill_rune.ability_id
+
+
+## Wirkt ein gebundener Zauber? Nur mit einer Fertigkeits-Rune im Bindungsplatz und einer
+## Auslöser-Rune; ohne Auslöser tut er nichts (PRD Zauber, Auslöser, Runenwörter 5.1).
+func has_bound_spell() -> bool:
+	return bound_skill_rune != null and trigger_rune != null
 
 
 ## Die Tags der Fertigkeit mit diesem Aufbau: Eine Wechsel-Rune tauscht das Element-Tag
@@ -314,6 +327,20 @@ static func build_trait_effects(staff_def: StaffItemDef) -> Array[AbilityUpgrade
 			SoulHarvestEffect.create(staff_def.staff_trait as StaffTraitSoulHarvest)
 		)
 	return trait_effects
+
+
+## Bindungs- und Auslöser-Rune, wenn der Stab die Plätze hat. Die Unterstützungs-Runen gelten nicht
+## für den gebundenen Zauber (Annahme A4): `effects` bleibt die des Hauptzaubers.
+func _collect_bound_spell(
+	staff_def: StaffItemDef, rune_set: StaffRuneSet, catalog: RuneCatalog
+) -> void:
+	if not staff_def.has_bound_spell_slots:
+		return
+	var bound := catalog.get_skill_rune(rune_set.bound_skill_rune_id)
+	if bound != null and bound.id != skill_rune.id:
+		bound_skill_rune = bound
+	trigger_rune = catalog.get_trigger_rune(rune_set.trigger_rune_id)
+	trigger_level = rune_set.trigger_level if trigger_rune != null else 0
 
 
 func _collect_effects(ability_tags: int) -> void:

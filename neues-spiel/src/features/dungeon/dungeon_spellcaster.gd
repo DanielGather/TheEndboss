@@ -58,6 +58,8 @@ var _casting: SpecializationCasting = SpecializationCasting.create(null)
 ## Die volle Abklingzeit des letzten Wurfs (Erstattung, EP-Kugeln) und das zuletzt gesehene Level.
 var _full_cooldown_ms: float = 0.0
 var _last_level: int = 0
+## Der gebundene Zauber eines Boss-Stabs (PRD Zauber, Auslöser, Runenwörter 5.2); `null` = keiner.
+var _bound: DungeonBoundCaster = null
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -86,7 +88,15 @@ static func create(
 	caster._effects_for = effects_for
 	caster._rng = rng
 	caster._use_start_spell(GameState.get_start_ability_id())
+	caster._bound = DungeonBoundCaster.create_for(
+		GameState.get_bound_spell(), view, player, content, rng
+	)
 	return caster
+
+
+## Der gebundene Zauber des Stabs (er wirkt nur, wenn ein Auslöser ihn zündet); `null` = keiner.
+func get_bound() -> DungeonBoundCaster:
+	return _bound
 
 
 ## Dev-Schalter „Start-Zauber wechseln“ (PRD Kettenblitz/Pulsschlag 8, nur im Debug-Build): Ab jetzt
@@ -113,13 +123,13 @@ func switch_start_spell(ability_id: DungeonAbility.Id) -> void:
 
 ## Baut den Start-Zauber dieser Fähigkeit mit Optik und Boden; die Kunstwerke hören auf ihn.
 func _use_start_spell(ability_id: DungeonAbility.Id) -> void:
-	spell = _create_start_spell(ability_id, _view, _content)
+	spell = create_start_spell(ability_id, _view, _content)
 	_fx = StartSpellFx.create_for(
 		spell.get_ability_id(), _content.abilities, GameState.game_content.element_config
 	)
 	if _fx != null:
 		_view.add_child(_fx)
-		_fx.put_ground_at(_ground_z_of(spell.get_ability_id(), _content.abilities))
+		_fx.put_ground_at(ground_z_of(spell.get_ability_id(), _content.abilities))
 	if spell is InstantStartSpell:
 		_ground_view = EmberPuddlesView.new()
 		_view.add_child(_ground_view)
@@ -178,6 +188,8 @@ func cast(
 		_specialization = vitals.get_rules().get_specialization()
 		_casting = SpecializationCasting.create(_specialization.casting)
 		_give_specialization()
+	if _bound != null:
+		_bound.cast(delta_ms, targets, character_stats)
 	_echoes.advance(delta_ms)
 	var is_standing := _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
@@ -232,7 +244,8 @@ func launch_volley(stats: EffectiveAbilityStats, body_center: Vector2, aim_point
 
 
 ## Ein Bild der Geschosse: Gibt ihre Treffer zurück, im Lauf mit dem Lebensraub-Anteil des Zaubers
-## (`with_lifesteal`); im Sterben der Figur ohne ihn, wie bisher.
+## (`with_lifesteal`); im Sterben der Figur ohne ihn, wie bisher. Die Treffer des gebundenen Zaubers
+## kommen danach, mit seinem eigenen Anteil und ohne die Meisterschaften.
 func advance(
 	delta_ms: float, targets: Array[TargetCandidate], world_size: Vector2, with_lifesteal: bool
 ) -> Array[AbilityHit]:
@@ -241,10 +254,12 @@ func advance(
 	hits.append_array(_own_hits)
 	_own_hits = []
 	_note_specialization(hits)
-	if not with_lifesteal:
-		return hits
-	var lifesteal := spell.get_ability_def(_content.abilities).traits.lifesteal_coefficient
-	return AbilityHit.scale_lifesteal_all(hits, lifesteal)
+	if with_lifesteal:
+		var lifesteal := spell.get_ability_def(_content.abilities).traits.lifesteal_coefficient
+		hits = AbilityHit.scale_lifesteal_all(hits, lifesteal)
+	if _bound != null:
+		hits.append_array(_bound.advance(delta_ms, targets, world_size, with_lifesteal))
+	return hits
 
 
 ## Nach dem Einsammeln eines Bildes: `orb_count` EP-Kugeln verkürzen die laufende Abklingzeit
@@ -287,7 +302,7 @@ func _note_specialization(hits: Array[AbilityHit]) -> void:
 
 ## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): ein Zauber ohne Flug
 ## mit dem Blinkfeuer der Schlüsselknoten, sonst ein Geschoss der Szene (Frostlanze oder Feuerball).
-static func _create_start_spell(
+static func create_start_spell(
 	ability_id: DungeonAbility.Id, view: DungeonFireball, content: DungeonContent
 ) -> StartSpell:
 	var passive_tally := AbilityEffectTally.from_effects(GameState.get_passive_effects())
@@ -481,7 +496,7 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 	_fx.show_strike(
 		pulse.center,
 		pulse.center,
-		_impacts_of(hits),
+		impacts_of(hits),
 		pulse.radius,
 		strike.stats.element,
 		strike.stats.area_shape.pull_px
@@ -489,7 +504,7 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 
 
 ## Die Treffer eines Pulses als Einschläge für die Optik (nur Schaden und Krit-Flag zählen dort).
-static func _impacts_of(hits: Array[AbilityHit]) -> Array[SpellImpact]:
+static func impacts_of(hits: Array[AbilityHit]) -> Array[SpellImpact]:
 	var impacts: Array[SpellImpact] = []
 	for index in hits.size():
 		var roll := DamageRoll.create(hits[index].amount, hits[index].is_crit)
@@ -498,7 +513,7 @@ static func _impacts_of(hits: Array[AbilityHit]) -> Array[SpellImpact]:
 
 
 ## Die Tiefe des Bodens (Nachleuchten, Brandspur) aus dem Look des Zaubers.
-static func _ground_z_of(ability_id: DungeonAbility.Id, abilities: DungeonAbilitiesConfig) -> int:
+static func ground_z_of(ability_id: DungeonAbility.Id, abilities: DungeonAbilitiesConfig) -> int:
 	if ability_id == DungeonAbility.Id.CHAIN_LIGHTNING:
 		return abilities.chain_lightning.look.dungeon_ground_z_index
 	return abilities.pulse.look.dungeon_ground_z_index

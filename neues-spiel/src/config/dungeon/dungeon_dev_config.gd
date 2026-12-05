@@ -67,6 +67,9 @@ extends Resource
 ## Knopf: mitten im Lauf zum gewählten Start-Zauber wechseln (PRD Kettenblitz/Pulsschlag 8); die
 ## Auswahl nennt die Fertigkeits-Runen.
 @export var start_spell_button_text: String = "Start-Zauber wechseln"
+## Knopf: den gebundenen Zauber eines Boss-Stabs von Hand auslösen, an der Figur (PRD Zauber,
+## Auslöser, Runenwörter 7); nur mit gebundenem Zauber und Auslöser-Rune zu sehen.
+@export var bound_spell_button_text: String = "Zweitzauber auslösen"
 
 @export_group("Dev-Panel: Beute")
 ## Knopf: ein Schatz-Goblin sofort, an der Ecke am weitesten von der Figur.
