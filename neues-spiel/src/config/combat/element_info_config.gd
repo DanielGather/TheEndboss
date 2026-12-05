@@ -14,7 +14,8 @@ extends Resource
 @export_multiline var elements_intro_text: String = (
 	"Jeder Treffer hat ein Element: Feuer, Frost oder Blitz. Es bestimmt, welchen Zustand er "
 	+ "auflegt und ob eine Schwäche oder Resistenz des Gegners greift. Der Kettenblitz macht "
-	+ "Blitzschaden, Feuerball, Pulsschlag und alle anderen Fähigkeiten Feuerschaden; "
+	+ "Blitzschaden, die Frostlanze Frostschaden, alle anderen Zauber und Fähigkeiten "
+	+ "Feuerschaden; "
 	+ "Wechsel-Runen im Stab machen deinen Zauber zu Frost oder Blitz. "
 	+ "Aufprall-Treffer haben kein Element."
 )

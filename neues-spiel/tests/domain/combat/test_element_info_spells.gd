@@ -10,3 +10,10 @@ func test_the_introduction_names_the_chain_lightning_as_lightning() -> void:
 
 	assert_string_contains(intro, "Der Kettenblitz macht Blitzschaden")
 	assert_false(intro.contains("Deine Fähigkeiten machen Feuerschaden"))
+
+
+# PRD Zauber, Auslöser, Runenwörter, Etappe 8: Die Frostlanze ist von sich aus Frost.
+func test_the_introduction_names_the_frost_lance_as_frost() -> void:
+	var intro := _build(1).find_section("Elemente").lines[0].text
+
+	assert_string_contains(intro, "die Frostlanze Frostschaden")
