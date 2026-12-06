@@ -10464,3 +10464,37 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   Gemessen (check.ps1): Budget-Figur 1416 → 1466 (der stärkste Stab der Suche 1535 → 1609), höchster
   Anteil von Stab und Runen 17,1 % → 18,4 % (Grenze 15 %); beide Tests waren schon vorher rot und
   bleiben es bis zum Balancing.
+
+### Etappe 11: Regeln-Fenster, Enzyklopädie, Texte, Dev-Werkzeug (07.12.2026)
+
+- **Seite „Ausrüstung und Affixe“** (`InfoSection.Category.ITEM_AFFIXES`, am Ende des Enums, Beschriftung
+  am selben Index in `category_labels`): im Regeln-Fenster nach „Beute“ (`RULES_CATEGORIES`) und in der
+  Enzyklopädie als erste Seite des Kapitels „Handwerk“. Gebaut von `GearInfoBuilder` aus
+  `GearAffixConfig`, den `GearSourceDef` der Dungeons und Bosse, `QualityConfig` und `SocketConfig`; alle
+  Texte in `GearInfoConfig` (an `DungeonInfoUiConfig.gear_info`). Abschnitte: Aufbau mit Beispielzeile
+  aus dem echten Infokasten (`GearAffixLines.build_line`), Tiers, Bereiche je Affix (T6 bis T1),
+  Pools je Item-Art (seltene Affixe = geringeres Gewicht als das höchste im Pool), Fenster je Quelle
+  (`GearDropInfoBuilder.describe_window`, dafür öffentlich), Qualität und Sockel beim Fund, Begriffe.
+- **Entscheidung: ein Abschnitt je Quelle, eine Zeile je Fenster.** Zuerst stand jede Quelle in einer
+  Zeile; bei 1280×720 brach sie mitten in „Stufe 6–9“ um. Bereiche halten mit geschütztem Leerzeichen
+  und Wortverbinder um den Strich zusammen (`tier_range_format`).
+- **Begriffe** Grundwert, Affix, Tier, Wurf, Qualität als `StatTermDef` in `GearInfoConfig.terms`
+  (nicht in der allgemeinen Begriffs-Seite), mit „i“-Tooltip wie beim Damage-Meter.
+- **Veraltete Texte:** Erste Schritte Punkt 3 (finden statt herstellen), Juwelier nur Rahmen,
+  Einschmelzen (nur Rahmen haben ein Rezept), Seite „Qualität“ mit der Chance beim Fund je Stufe
+  (`quality_lines`, `quality_normal_format`), Stab-Beschreibungen, Knochen und Geisteressenz „zurzeit
+  ohne Verwendung“, Relikt-Hinweis, Shop-Gruppe „Materialien“ (Knochen wird weiter verkauft), Profil-Kachel
+  „Stücke hergestellt“ (der Zähler enthält alte Schmiede-Stücke, deshalb nicht „Rahmen“), Überschrift
+  „Kunstwerk-Effekte“. Kommentare `FeatureFlags.smithing`, `add_item_with_full_failure`,
+  `JewelcraftingCraft`. Ein Test hält die Texte fest (`test_forge_texts_after_item_rework.gd`).
+- **Dev-Werkzeug „Stück mit Werten“:** `DebugGearPiece.plan` (rein) prüft gegen den Pool der Item-Art
+  (Grundwert aus `base_values`, genau zwei verschiedene Affixe, Stückzahl-Affixe ohne Tier, Sockel nur an
+  Sockel-Teilen bis `max_sockets`), Fehlercode `GEAR_DEBUG_INVALID_PIECE`. Ob ein Stückzahl-Affix auf
+  Stufe 1 der Quelle schon fallen kann, prüft es bewusst nicht. `GameState.add_debug_gear_piece` legt es
+  über `add_debug_equipment_to_storage(…, fixed_affixes)` ins Lager; ein Kunstwerk ohne Effekt lädt.
+  Formular `DebugGearForm` im Debug-Item-Geber, aus Code gebaut (keine `.tscn`-Änderung).
+- **Offen / bemerkt:** Einschmelzen wählt die Essenz nach Qualität (`ItemSalvage`), PRD 4.10 nennt das
+  beste Tier. `RelicImprintConfig.socket_rule_format` („ab Meisterwerk …“) beschreibt noch die alten
+  Sockelregeln. Knochen und Geisteressenz fallen und werden verkauft, haben aber keine Verwendung.
+  Kommentare mit `SmithingCraft` bleiben in `outcome.gd`, `craft_result.gd`, `crafting_state.gd`,
+  `smelting_craft.gd`, `smelting_craft_plan.gd`.

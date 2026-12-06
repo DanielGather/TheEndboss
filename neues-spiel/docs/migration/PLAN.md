@@ -1206,7 +1206,13 @@ Branch `feat/elemente-zustaende`.
 - [x] **Schicht 4: Verbessern, Veredeln, Qualitäts-Wurf beim Herstellen, Stations-Skills und Spielstand-Felder
   entfernt** — `UpgradePanel` → `ItemDetailPanel`, Juwelier stellt nur Rahmen her, `SCHEMA_VERSION` 37 mit
   Stufe 36 → 37. Siehe NOTES „Abbau 3“ — *neu*
-- [ ] **Geschuldet aus Abbau 3:** `EncyclopediaInfoConfig.first_steps_lines` (Punkt 3 nennt noch Herstellen),
-  veraltete Kommentare (`FeatureFlags.smithing`, `SMITHING_STORAGE_FULL`, „nach dem Muster von SmithingCraft“),
-  ungenutzte `SoundEvent`-IDs `CRAFT_LEVEL_UP`/`CRAFT_QUALITY_HIGH`/`CRAFT_MASTERPIECE_ART`,
-  `InfoSection.Category.ITEM_UPGRADES` ohne Seite
+- [x] **Geschuldet aus Abbau 3, Texte (erledigt in Etappe 11):** `EncyclopediaInfoConfig.first_steps_lines`
+  Punkt 3, Kommentare `FeatureFlags.smithing`, `SMITHING_STORAGE_FULL`, „nach dem Muster von SmithingCraft“
+- [ ] **Geschuldet aus Abbau 3, Rest:** ungenutzte `SoundEvent`-IDs
+  `CRAFT_LEVEL_UP`/`CRAFT_QUALITY_HIGH`/`CRAFT_MASTERPIECE_ART`, `InfoSection.Category.ITEM_UPGRADES` ohne Seite
+  (in keinem Kapitel und nicht im Regeln-Fenster; der Enum-Wert bleibt wegen der Indizes)
+- [x] **Etappe 11: Regeln-Fenster und Enzyklopädie, Begriffe, veraltete Texte, Dev-Werkzeug** — Seite
+  `ITEM_AFFIXES` „Ausrüstung und Affixe“ (`GearInfoBuilder`, `GearInfoConfig` an `DungeonInfoUiConfig.gear_info`,
+  Kapitel Handwerk), Begriffe Grundwert, Affix, Tier, Wurf, Qualität; Seiten Qualität, Einschmelzen, Juwelier,
+  Erste Schritte und Item-Texte ohne Herstellen; `DebugGearPiece` + `GameState.add_debug_gear_piece` +
+  `DebugGearForm` (Stück mit gewählten Werten). CHANGELOG. Siehe NOTES „Etappe 11“ — *neu*
