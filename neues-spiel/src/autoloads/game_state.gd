@@ -1917,6 +1917,7 @@ func get_bound_spell() -> BoundSpell:
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)
 	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	effects.append_array(_get_gear_effects_for(tags))
 	return BoundSpell.create(
 		ability_id,
 		loadout.trigger_rune,
@@ -1960,6 +1961,7 @@ func get_passive_effects_for(ability_id: DungeonAbility.Id) -> Array[AbilityUpgr
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)
 	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	effects.append_array(_get_gear_effects_for(tags))
 	return effects
 
 
@@ -1985,6 +1987,7 @@ func get_character_rules() -> CharacterRules:
 	)
 	for bonus in _get_tree_combat_bonuses():
 		rules.append_array(bonus.rules)
+	rules.append_array(_collect_gear_affix_effects().rules)
 	# Reine Lehre zählt die leeren Plätze des Stabs im aktiven Raster (ohne Stab: keine), der
 	# Runenmeister die wirkenden Runen.
 	var loadout := get_staff_loadout() as StaffLoadout
@@ -2218,7 +2221,25 @@ func _get_start_ability_passive_effects(loadout: StaffLoadout) -> Array[AbilityU
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)
 	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
+	effects.append_array(_get_gear_effects_for(tags))
 	return effects
+
+
+## Die Effekt-Affixe der Ausrüstung im aktiven Raster, die zu einem Zauber mit diesen Tags passen
+## (PRD Item-Affixe 4.9: Ein Affix verstärkt nur, was er nennt).
+func _get_gear_effects_for(tags: int) -> Array[AbilityUpgradeEffect]:
+	return _collect_gear_affix_effects().get_effects_for(tags)
+
+
+func _collect_gear_affix_effects() -> GearAffixEffects:
+	if save_data == null:
+		return GearAffixEffects.new()
+	return GearAffixEffects.collect(
+		save_data.active_grid,
+		save_data.meta_progression.gear,
+		save_data.item_qualities,
+		game_content
+	)
 
 
 func _get_ability_tags(ability_id: DungeonAbility.Id) -> int:
