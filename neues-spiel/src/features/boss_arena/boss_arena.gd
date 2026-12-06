@@ -168,6 +168,7 @@ var _damage_recorder: BossDamageRecorder = null
 @onready var _artwork_effect_bar: ArtworkEffectBar = %ArtworkEffectBar
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _announcement: Label = %Announcement
+@onready var _damage_meter_panel: DamageMeterPanel = %DamageMeterPanel
 
 
 func _ready() -> void:
@@ -203,6 +204,7 @@ func _ready() -> void:
 	_encounter.start()
 	_encounter.damage_meter = DamageMeterTally.from_config(damage_meter_config)
 	_vitals.damage_meter = _encounter.damage_meter
+	_damage_meter_panel.bind(_encounter.damage_meter, _encounter.get_fight_time_ms)
 	_damage_recorder = BossDamageRecorder.create(_encounter, _boss, _practice_target)
 	_damage_recorder.warns_unattributed = is_debug_build
 	if boss_loot_rng == null:
@@ -488,7 +490,11 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 		_deal_damage(
 			tick.position, tick.to_roll(), tick.lifesteal_coefficient, tick.target_id, true
 		)
-	if Input.is_action_pressed(&"fire") and _is_fighting():
+	# Ein Klick, der auf dem Damage-Meter beginnt, gehört dem Meter (Ziehen, Schließen).
+	var is_firing := (
+		Input.is_action_pressed(&"fire") and not _damage_meter_panel.is_holding_pointer()
+	)
+	if is_firing and _is_fighting():
 		_caster.try_cast_at(aim_point)
 	_update_player_health_bar()
 	_update_aim_cursor(aim_point)

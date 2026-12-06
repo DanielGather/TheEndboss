@@ -143,6 +143,7 @@ var _arena: DungeonArena = null
 @onready var _fireball: DungeonFireball = %Fireball
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _hud: DungeonHud = %Hud
+@onready var _damage_meter_panel: DamageMeterPanel = %DamageMeterPanel
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _upgrade_bar: UpgradeBar = %UpgradeBar
 @onready var _dev_panel: DevUpgradePanel = %DevPanel
@@ -313,6 +314,9 @@ func start_run() -> void:
 		return
 	_run.damage_meter = DamageMeterTally.from_config(damage_meter_config)
 	_vitals.damage_meter = _run.damage_meter
+	_damage_meter_panel.bind(
+		_run.damage_meter, func() -> float: return _run.get_elapsed_seconds() * 1000.0
+	)
 	_hud.visible = true
 	_hud.show_tier(_dungeon.display_name, _tier)
 	_hud.show_hp(_vitals.hp, _vitals.max_hp)

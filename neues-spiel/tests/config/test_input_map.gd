@@ -73,6 +73,11 @@ func test_fire_is_the_left_mouse_button_and_has_no_key() -> void:
 	assert_eq(_physical_keycodes_of(&"fire"), [] as Array[Key])
 
 
+func test_the_damage_meter_is_toggled_with_the_t_key() -> void:
+	# PRD Damage-Meter E10.
+	assert_eq(_physical_keycodes_of(&"toggle_damage_meter"), [KEY_T] as Array[Key])
+
+
 func test_debug_toggle_is_the_h_key() -> void:
 	assert_eq(_physical_keycodes_of(&"debug_toggle"), [KEY_H] as Array[Key])
 

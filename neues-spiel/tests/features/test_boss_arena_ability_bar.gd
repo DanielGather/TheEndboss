@@ -83,11 +83,13 @@ func test_there_is_no_hint_text_below_the_bar() -> void:
 
 func test_there_is_no_button_on_the_screen_to_throw_a_fireball() -> void:
 	# Beschluss 13: Der Knopf `throwFireball()` der Referenz entfällt. Die einzigen Knöpfe der Arena
-	# gehören dem Ergebnis-Bildschirm, dem Pausenmenü, dem Regeln-Fenster und den Debug-Knöpfen.
+	# gehören dem Ergebnis-Bildschirm, dem Pausenmenü, dem Regeln-Fenster, den Debug-Knöpfen und dem
+	# Schließen-Knopf des Damage-Meters (PRD Damage-Meter A5).
 	var arena := build_arena_with_boss()
 	var result_screen := result_screen_of(arena)
 	var pause_menu := arena.get_node("%PauseMenu") as PauseMenu
 	var rules_window := arena.get_node("%InfoPopup") as DungeonInfoPopup
+	var damage_meter := arena.get_node("%DamageMeterPanel") as DamageMeterPanel
 
 	var buttons_outside_the_result := 0
 	for button in arena.find_children("*", "Button", true, false):
@@ -96,6 +98,7 @@ func test_there_is_no_button_on_the_screen_to_throw_a_fireball() -> void:
 			or result_screen.is_ancestor_of(button)
 			or pause_menu.is_ancestor_of(button)
 			or rules_window.is_ancestor_of(button)
+			or damage_meter.is_ancestor_of(button)
 		)
 		if not is_in_a_window:
 			buttons_outside_the_result += 1

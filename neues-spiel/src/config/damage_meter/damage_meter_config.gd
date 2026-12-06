@@ -43,9 +43,20 @@ const OWNERS_WITH_OWN_ACCENT: Array[StringName] = [
 ## (1, 0) = oben rechts (E11).
 @export var default_anchor: Vector2 = Vector2(1.0, 0.0)
 ## Breite des Meters (px, vor dem UI-Maßstab).
-@export var panel_width_px: float = 300.0
+@export var panel_width_px: float = 490.0
 ## Höhe eines Balkens (px, vor dem UI-Maßstab).
-@export var bar_height_px: float = 14.0
+@export var bar_height_px: float = 6.0
+## Abstand des Meters zum Bildrand (px, vor dem UI-Maßstab); es bleibt immer ganz im Bild.
+@export var screen_margin_px: float = 16.0
+## Platz oben, den das Meter frei lässt (px, vor dem UI-Maßstab): die Leisten des HUD (Leben und
+## EXP im Dungeon) laufen bis an den rechten Rand.
+@export var top_reserved_px: float = 72.0
+## Breite der Spalten „DPS“ und „Gesamt“ (px, vor dem UI-Maßstab), rechtsbündig.
+@export var value_column_px: float = 96.0
+## Breite der Spalte „Anteil“ (px, vor dem UI-Maßstab), rechtsbündig.
+@export var share_column_px: float = 60.0
+## Farbe der Bahn hinter jedem Balken (der Balken selbst hat die Farbe seiner Zeile).
+@export var bar_track_color: Color = Color(1.0, 1.0, 1.0, 0.08)
 
 @export_group("Auswertung")
 ## Breite eines Zeitfensters im DPS-Verlauf (ms).
@@ -171,6 +182,24 @@ const OWNERS_WITH_OWN_ACCENT: Array[StringName] = [
 @export_group("Texte")
 ## Titel des Live-Meters.
 @export var meter_title: String = "Schaden"
+## Hinweis im Meter, solange noch kein Schaden gezählt ist.
+@export var empty_text: String = "Noch kein Schaden. Sobald du triffst, steht hier jeder Zauber."
+## Überschrift der Spalte mit den Namen.
+@export var column_name_text: String = "Quelle"
+## Überschrift der Spalte DPS seit Erhalt.
+@export var column_dps_text: String = "DPS"
+## Überschrift der Spalte Gesamtschaden.
+@export var column_total_text: String = "Gesamt"
+## Überschrift der Spalte Anteil am Gesamtschaden.
+@export var column_share_text: String = "Anteil"
+## Tooltip der Kopfzeile (Ziehen und Rechtsklick).
+@export var header_tooltip: String = "Ziehen zum Verschieben, Rechtsklick für mehr"
+## Eintrag im Kontextmenü, der das Meter ausblendet.
+@export var hide_text: String = "Ausblenden"
+## Eine Zahl in Tausend (ab 10.000); Platzhalter `{number}` (z. B. „12,3“).
+@export var thousands_format: String = "{number} Tsd."
+## Eine Zahl in Millionen; Platzhalter `{number}` (z. B. „1,2“).
+@export var millions_format: String = "{number} Mio."
 ## Gesamt-DPS in der Kopfzeile; Platzhalter `{dps}`.
 @export var total_dps_format: String = "{dps} DPS"
 ## Was nicht mehr ins Meter passt, bei genau einer Zeile; Platzhalter `{count}`.
@@ -219,6 +248,12 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(ConfigChecks.find_positive_problems("panel_width_px", panel_width_px))
 	problems.append_array(ConfigChecks.find_positive_problems("bar_height_px", bar_height_px))
+	for property_name: String in [
+		"screen_margin_px", "top_reserved_px", "value_column_px", "share_column_px"
+	]:
+		problems.append_array(
+			ConfigChecks.find_non_negative_problems(property_name, float(get(property_name)))
+		)
 	problems.append_array(
 		ConfigChecks.find_positive_problems("timeline_bucket_ms", timeline_bucket_ms)
 	)
@@ -262,6 +297,15 @@ func _find_template_list_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var templates: Dictionary[String, PackedStringArray] = {
 		"meter_title": PackedStringArray(),
+		"empty_text": PackedStringArray(),
+		"column_name_text": PackedStringArray(),
+		"column_dps_text": PackedStringArray(),
+		"column_total_text": PackedStringArray(),
+		"column_share_text": PackedStringArray(),
+		"header_tooltip": PackedStringArray(),
+		"hide_text": PackedStringArray(),
+		"thousands_format": PackedStringArray(["number"]),
+		"millions_format": PackedStringArray(["number"]),
 		"total_dps_format": PackedStringArray(["dps"]),
 		"more_rows_one_format": PackedStringArray(["count"]),
 		"more_rows_format": PackedStringArray(["count"]),
