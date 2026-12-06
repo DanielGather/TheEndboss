@@ -9321,7 +9321,7 @@ ist `test_damage_meter_config.gd` rot, weil er die echte `.tres` lädt.
 - Welt (+6 Zeilen, keine neue öffentliche Funktion): `@export var damage_meter_config`, Meter beim `start_run`
   anlegen und an `PlayerVitals` hängen, `record_choice` nach `_unlocked.sync`, `warns_unattributed =
   is_debug_build`. `dungeon_world.tscn` verweist auf `damage_meter_config.tres` (eigener Commit).
-- Tests: `test_damage_taken.gd` (5), `test_damage_meter_attribution.gd` (10: ausgelöste Treffer, Pfützen, jede
+- Tests: `test_damage_taken.gd` (5), `test_damage_meter_attribution.gd` (11: ausgelöste Treffer, Pfützen, jede
   Karten-Fähigkeit in ihrer Zeile), `test_dungeon_damage_meter.gd` (7: Summe angerichtet = verlorenes Leben plus
   Schild auch an einem geschützten Elite, nichts unter „Sonstiges“, Kills und `source_ability_id` unverändert, Brand
   unter dem Entzünder, Gnadenstoß, Karten und Verschmelzung, ohne Meter), `test_player_vitals_damage_meter.gd` (3).
@@ -9360,4 +9360,7 @@ einer Trefferstelle die Zeile).
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11978 Tests, 11972 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend. Die Warnung `DAMAGE_METER_UNATTRIBUTED` erscheint dabei nur in
 Welt-Tests, die selbst gebaute Treffer ohne Quelle anwenden (`AbilityHit.create` direkt, `burn.ignite` ohne
-Meter-Quelle); die Welt-Tests mit echten Zaubern (auch gebundener Pulsschlag, Dornenschlag) lösen sie nicht aus.
+Meter-Quelle); geprüft an allen Tests mit der Warnung. Weil sie je Welt nur einmal je Art warnt, kann sie in diesen
+Tests eine echte Lücke derselben Art verdecken. Zusätzlich durchgesehen: jede `AbilityHit.create`-Stelle in `src`
+setzt eine Quelle, läuft durch `claim_meter_all`/`_attribute`/`_claim` oder hat Schaden 0. Einen Test, der die
+Treffer jedes echten Start-Zaubers durch den `DungeonHitApplier` schickt, gibt es noch nicht.

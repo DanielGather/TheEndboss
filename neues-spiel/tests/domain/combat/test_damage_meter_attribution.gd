@@ -99,7 +99,7 @@ func test_claiming_keeps_parts_that_are_already_set() -> void:
 	assert_eq(plain.meter_source.part_id, DamageMeterSource.PART_DIRECT)
 
 
-func test_puddle_ticks_and_afterglow_belong_to_the_owner_of_the_field() -> void:
+func test_puddle_ticks_belong_to_the_owner_of_the_field() -> void:
 	var field := EmberPuddleField.new()
 	field.meter_source = _source(DamageMeterSource.OWNER_PULSE, DamageMeterSource.PART_GROUND)
 	var spec := FirePuddleParams.new()
