@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Neu: Im Dungeon-Fenster nennt der Reiter „Beute“ jetzt auch die Ausrüstung des Dungeons: Fundchancen je Gegner, was Truhen und der Schatz-Goblin geben, die möglichen Teile und Stäbe und in welchen Tiers die Würfe auf der gewählten Stufe liegen (Tier 1 ist der beste). Darunter stehen die Tiers aller Stufen, die gewählte ist hervorgehoben; im Friedhof zusätzlich, ab welcher Stufe „+1 Durchschlag“, „+1 Kettensprung“ und „+1 Geschoss“ fallen können.
 - Neu: Im Charakter-Fenster steht unter den Werten der Block „Weitere Boni“: alle Affixe deiner angelegten Ausrüstung, die nicht in die Charakterwerte gehen (etwa „+12 % Frostschaden“, „+1 Geschoss“, „+4 % Schaden gegen Elite und Bosse“), je Affix zusammengezählt und mit Qualität, so wie sie wirken. Ohne solche Affixe ist der Block nicht zu sehen.
 - Neu: Gefundene Ausrüstung und Stäbe leuchten am Boden in der Farbe ihrer Qualität (Gut grün, Erlesen blau, Meisterwerk violett, Kunstwerk gold), mit einem sanften Puls; normale Funde leuchten nicht. Mit „Animationen reduzieren“ bleibt der Schein ruhig.
 - Neu: Der Infokasten und das Detail-Fenster (Rechtsklick) eines Ausrüstungsteils zeigen jeden gewürfelten Platz mit Tier und Bereich, zum Beispiel „Leben +31 (T2, 30–39)“: oben abgesetzt der Grundwert, darunter die zwei Affixe. Effekt-Affixe stehen als Satz („+9,5 % Frostschaden (T3, 8–11)“). Der Tier-Vermerk hat je Stufe eine eigene Farbe von kräftigem Rosa (T1) bis gedämpft (T6). Die Zahl ist dein Wurf ohne Qualität; die Qualität steht wie bisher in ihrer eigenen Zeile.

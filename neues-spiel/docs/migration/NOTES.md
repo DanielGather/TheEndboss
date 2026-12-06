@@ -10444,3 +10444,8 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   Summen aus `GearAffixEffects.totals` – dieselbe Rechnung wie im Kampf, also **mal Qualität**, anders
   als die rohen Zeilen im Infokasten. Die Obergrenze 100 % der Effekte steht nicht in der Zeile (nur
   über viele Stücke erreichbar). Zwei gleiche Stückzahl-Affixe heißen „+2 Geschosse“.
+- **Beute im Dungeon-Fenster:** `GearDropInfoBuilder` hängt an die Seite „Beute“ (Kategorie `DROPS`) einen
+  Abschnitt „Ausrüstung“ aus `dungeon.loot.gear` und `dungeon.gear_affixes`: Fundchancen, Truhen,
+  Teile, Stäbe, Tiers der gewählten Stufe (`BossLootInfoBuilder.describe_tiers`, dafür öffentlich),
+  Stückzahl-Affixe ab ihrer Stufe und je Fenster eine Zeile, die gewählte mit `Tone.BETTER`. Texte in
+  `DungeonInfoUiConfig` (Gruppe „Ausrüstung im Dungeon“).

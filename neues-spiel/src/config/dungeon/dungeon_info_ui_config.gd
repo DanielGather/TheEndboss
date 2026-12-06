@@ -356,6 +356,41 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var boss_loot_affixes_format: String = "{count} Affixe aus: {names}"
 ## Trennt die Namen in den beiden Zeilen.
 @export var boss_loot_name_separator: String = ", "
+
+@export_group("Ausrüstung im Dungeon")
+## Überschrift der Ausrüstung eines Dungeons auf der Seite „Beute“ (PRD Item-Affixe 7).
+@export var gear_drop_heading: String = "Ausrüstung"
+## Fundchancen je Gegner; Platzhalter `{normal}` und `{elite}` (Prozent).
+@export var gear_drop_chances_format: String = (
+	"Fundchancen: {normal} % je normalem Gegner," + " {elite} % je Elite-Gegner."
+)
+## Stücke aus Truhen und vom Schatz-Goblin; Platzhalter `{bronze}` (Prozent), `{bronze_count}`,
+## `{silver}`, `{gold}` und `{goblin}` (Stückzahlen; „Stück“ ist Einzahl und Mehrzahl).
+@export var gear_drop_chests_format: String = (
+	"Truhen: Bronze zu {bronze} % mit {bronze_count} Stück, Silber mit {silver} Stück, Gold mit"
+	+ " {gold} Stück; der Schatz-Goblin gibt {goblin} Stück."
+)
+## Die Teile, die hier fallen; Platzhalter `{names}`.
+@export var gear_drop_pieces_format: String = "Teile: {names}"
+## Ein Stab, der auf dieser Stufe fallen kann; Platzhalter `{percent}` (Anteil an den Funden) und
+## `{names}`.
+@export var gear_drop_one_staff_format: String = "Stab ({percent} % der Funde): {names}"
+## Mehrere Stäbe; Platzhalter wie `gear_drop_one_staff_format`.
+@export var gear_drop_staffs_format: String = "Stäbe ({percent} % der Funde): {names}"
+## Die Stückzahl-Affixe, die auf dieser Stufe fallen können; Platzhalter `{names}`.
+@export var gear_drop_count_affixes_format: String = "Auf dieser Stufe auch möglich: {names}"
+## Zeile über den Fenstern aller Stufen.
+@export var gear_drop_windows_heading: String = "Tiers je Stufe:"
+## Ein Fenster über mehrere Stufen; Platzhalter `{from}`, `{to}` und `{tiers}`.
+@export var gear_drop_window_format: String = "Stufe {from}–{to}: {tiers}"
+## Ein Fenster über genau eine Stufe; Platzhalter `{from}` und `{tiers}`.
+@export var gear_drop_window_one_stage_format: String = "Stufe {from}: {tiers}"
+## Das letzte Fenster, offen nach oben; Platzhalter `{from}` und `{tiers}`.
+@export var gear_drop_window_open_format: String = "ab Stufe {from}: {tiers}"
+## Tiers eines Fensters; Platzhalter `{worst}` und `{best}`.
+@export var gear_drop_window_tiers_format: String = "T{worst} bis T{best}"
+## Ein Fenster mit einem Tier; Platzhalter `{tier}`.
+@export var gear_drop_window_single_tier_format: String = "T{tier}"
 ## Überschrift des Materials nach dem Sieg.
 @export var boss_material_heading: String = "Material nach dem Sieg"
 ## Material, das immer kommt; Platzhalter `{item}` und `{quantity}`.
@@ -681,6 +716,18 @@ func validate() -> Array[String]:
 		"boss_loot_single_tier_format": PackedStringArray(["count", "tier"]),
 		"boss_loot_base_values_format": PackedStringArray(["names"]),
 		"boss_loot_affixes_format": PackedStringArray(["count", "names"]),
+		"gear_drop_chances_format": PackedStringArray(["normal", "elite"]),
+		"gear_drop_chests_format":
+		PackedStringArray(["bronze", "bronze_count", "silver", "gold", "goblin"]),
+		"gear_drop_pieces_format": PackedStringArray(["names"]),
+		"gear_drop_one_staff_format": PackedStringArray(["percent", "names"]),
+		"gear_drop_staffs_format": PackedStringArray(["percent", "names"]),
+		"gear_drop_count_affixes_format": PackedStringArray(["names"]),
+		"gear_drop_window_format": PackedStringArray(["from", "to", "tiers"]),
+		"gear_drop_window_one_stage_format": PackedStringArray(["from", "tiers"]),
+		"gear_drop_window_open_format": PackedStringArray(["from", "tiers"]),
+		"gear_drop_window_tiers_format": PackedStringArray(["worst", "best"]),
+		"gear_drop_window_single_tier_format": PackedStringArray(["tier"]),
 		"boss_material_guaranteed_format": PackedStringArray(["item", "quantity"]),
 		"boss_material_chance_format": PackedStringArray(["item", "quantity", "percent"]),
 		"quantity_single_format": PackedStringArray(["count"]),
@@ -774,6 +821,8 @@ func validate() -> Array[String]:
 		"transformation_rules_heading",
 		"boss_loot_heading",
 		"boss_material_heading",
+		"gear_drop_heading",
+		"gear_drop_windows_heading",
 		"goblin_heading",
 		"goblin_jackpot_text",
 		"chest_heading",

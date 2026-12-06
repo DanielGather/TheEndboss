@@ -96,7 +96,7 @@ static func _build_items(
 		offer.add(InfoLine.create(texts.boss_loot_quality_format.format({"quality": quality_name})))
 	var source := loot_table.gear_source if content.gear_affixes != null else null
 	if source != null:
-		offer.add(InfoLine.create(_describe_tiers(source.get_window(tier), texts)))
+		offer.add(InfoLine.create(describe_tiers(source.get_window(tier), texts)))
 	var sections: Array[InfoSection] = [offer]
 	for item in _get_droppable_items(loot_table, content):
 		if item is StaffItemDef and content.staff_config != null:
@@ -106,8 +106,9 @@ static func _build_items(
 	return sections
 
 
-## Mit welchen Tiers jeder Platz eines Teils auf dieser Stufe würfelt.
-static func _describe_tiers(window: GearTierWindowDef, texts: DungeonInfoUiConfig) -> String:
+## Mit welchen Tiers jeder Platz eines Teils auf dieser Stufe würfelt (auch für die Dungeons,
+## `GearDropInfoBuilder`).
+static func describe_tiers(window: GearTierWindowDef, texts: DungeonInfoUiConfig) -> String:
 	var values: Dictionary[String, String] = {
 		"count": str(GearAffixConfig.AFFIXES_PER_PIECE),
 		"worst": str(window.worst_tier),
