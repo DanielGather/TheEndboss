@@ -9364,3 +9364,73 @@ Meter-Quelle); geprüft an allen Tests mit der Warnung. Weil sie je Welt nur ein
 Tests eine echte Lücke derselben Art verdecken. Zusätzlich durchgesehen: jede `AbilityHit.create`-Stelle in `src`
 setzt eine Quelle, läuft durch `claim_meter_all`/`_attribute`/`_claim` oder hat Schaden 0. Einen Test, der die
 Treffer jedes echten Start-Zaubers durch den `DungeonHitApplier` schickt, gibt es noch nicht.
+
+### Damage-Meter Etappe 4: Boss-Kampf – Zuordnung und Zählung (06.12.2026)
+
+**Fertig:**
+- Messen statt Rückgabewert: `TargetHealth` (`src/domain/combat/target_health.gd`) hält Leben, das bisher vom Schild
+  Geschluckte und die besiegten Ziele des Kampfs; `TargetHealth.damage_between(before, after, dealt)` macht daraus ein
+  `DamageTaken` (effektiv = verlorenes Leben + geschluckter Schild, Rest Overkill, Kill = mehr besiegte Ziele).
+  `BossCharacter.get_target_health(target_id)` mit den privaten Haken `_get_target_life` (Standard: Leben des Boss)
+  und `_get_shield_absorbed_total` (Standard: 0); überschrieben vom `DeathknightBoss` (Boss, Kettenglieder, Schild)
+  und vom `SoulShepherdBoss` (über `SoulShepherdState.get_target_life`: Boss, Seelen, Anker, Käfig, Schildträger).
+  `BossShield.get_absorbed_total()` zählt alles, was das Schild je geschluckt hat.
+- `BossDamageRecorder` (`src/features/boss_arena/boss_damage_recorder.gd`, RefCounted, kein Node): `measure(target_id)`
+  vor dem Treffer, `record(target_id, before, roll, dealt_damage, is_tick)` danach; am Übungsziel (E13) Leben und
+  Niederlagen des `PracticeTargetState`. Bucht in `BossEncounter.damage_meter` mit `get_fight_time_ms()` (reine
+  Kampfdauer). Debug-Build: `push_warning("DAMAGE_METER_UNATTRIBUTED: …")` einmal je Art.
+- Arena (+13 Zeilen, keine neue öffentliche Funktion, jetzt 972 Zeilen): `@export var damage_meter_config`, in `_ready`
+  Meter anlegen (`DamageMeterTally.from_config`), an `PlayerVitals.damage_meter` hängen (Heilung und Absorb wie im
+  Dungeon), Recorder anlegen; `_deal_damage` misst davor und bucht danach. Takte gehen als `BurnTick.to_roll()`, die
+  Kunstwerke reichen `hit.meter_source` weiter, die Phönixfeder baut `PhoenixFeatherRevive.create_roll()`.
+  `boss_arena.tscn` verweist auf `damage_meter_config.tres` (eigener Commit; die drei anderen Arenen erben es).
+- Zuordnung nach Anhang A.3: Feuerball/Frostlanze in `BossFireballVolley._launch_boosted` (auch Zwilling, Spiegelbild,
+  Fächer), Splash und Zeitzünder als Teile, Abpraller und `ArtworkOffense.force_crit` behalten die Quelle;
+  Kettenblitz, Pulsschlag, Runenmine (Einschläge `SpellImpact.claim_meter_all`, Boden über
+  `EmberPuddleField.meter_source`), Kugelblitz als Teil, Glutstrahl, Glutgeister (Stoß, Erbe, Explosion); Widerhall
+  und Zersplittern erben die Zeile ihres Treffers (`part_of`), Donnerschlag ebenso; Todesfunke, Gewitterzelle,
+  Feuertod (samt seinem Brand) und Scherbenregen eigene Zeilen. Brand: `BossConditions.apply(..., hit_meter_source)` →
+  `EnemyBurn.ignite` → `BurnTick.meter_source`; `BossArenaConditions.register_hit` reicht die Quelle an jeden Zustand
+  und an `ArenaRuleEffects.on_hit` weiter; `boost_hit` kopiert sie.
+- Tests: `test_target_health.gd` (9), `test_boss_meter_sources.gd` (7), `test_boss_shield.gd` (+1),
+  `test_boss_arena_damage_meter.gd` (12: Config in allen vier Arenen, Meter an den Vitals, echter Feuerball = verlorenes
+  Leben und nichts unter „Sonstiges“, Brand unter dem Feuerball, Übungsziel mit Kill und Overkill, Abwehr zählt nichts,
+  mehrere Ziele, Deathknight-Schild auch bei Rückkehr im selben Schlag, Kettenglied, Käfig, Schildträger;
+  `get_damage_dealt` jeweils unverändert).
+
+**Bewusst anders als im PRD:**
+- Keine Rückgabe aus `take_damage_on`: Die Bosse geben Schaden an viele Stellen weiter (Schild, Ketten, Seelen,
+  Anker, Käfig, Träger, Phasengrenzen). Statt jede Stelle umzubauen, misst der Recorder das Ziel davor und danach.
+  Das Schild wird über den Zähler `get_absorbed_total` gemessen, nicht über seinen Stand, weil es im selben Schlag
+  zerbrechen und voll wiederkommen kann.
+- Das Meter liegt an `BossEncounter` (Feld `damage_meter`), nicht an der Arena: `boss_arena.gd` hat schon 20
+  öffentliche Funktionen. Zugriff für Etappe 5–8: `arena.get_encounter().damage_meter` (oder
+  `arena.get_player_vitals().damage_meter`, dasselbe Objekt), Laufzeit `arena.get_encounter().get_fight_time_ms()`.
+- Die Boss-Simulation zählt nicht: Sie nutzt dieselben Zauber-Klassen (die Würfe tragen ihre Quelle), legt aber kein
+  Meter an.
+
+**Von Claude Code entschieden:**
+- Der Riss der schwächsten Kette beim Blinzeln in der Fessel (`DeathknightBoss._catch_blink`, unendlicher Schaden) zählt
+  nicht (wie in Etappe 1 entschieden): eine Boss-Mechanik, die nicht durch `_deal_damage` geht.
+- Kettenglied, Käfig, Anker sind kein Kill (der Kampf zählt sie nicht als besiegt); Schildträger, Opferseelen, Boss
+  und Übungsziel schon (`get_kill_count` bzw. `defeat_count`).
+- Ein Treffer an einem schon zerbrochenen Käfig, einem toten Ziel oder einem immunen Boss ändert nichts und zählt nicht.
+- Schaden, der an einer Phasen- oder Erntegrenze verpufft oder ohne Überlauf am brechenden Schild hängen bleibt, ist
+  Overkill. Overkill rechnet mit dem Schaden nach dem Faktor des Ziels (erschöpft mehr, im Strahlenkreuz weniger).
+- Takt im Meter sind nur Brand und Boden (Teile `burn`, `ground`), wie im Dungeon. Donnerschlag, Zersplittern,
+  Feuertod und Scherbenregen kommen zwar als Takte der Arena, zählen aber als Treffer. Takte sind nie Krit.
+- Der gebundene Zauber nutzt dieselben Klassen und landet in der Zeile seines Zaubers. Im Boss-Kampf gibt es keine
+  Kartenwahl: Alle Zeilen gelten ab Kampfbeginn als aktiv.
+- Würfe mit Schaden 0 werden nicht gebucht.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 12007 Tests, 12001 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`, gleiche Werte wie vorher: 1378 statt 1490, 0,171 > 0,15), 4 riskant/ausstehend. Die Warnung
+`DAMAGE_METER_UNATTRIBUTED` im Boss-Kampf erscheint nur in Arena-Tests, die selbst gebaute Würfe ohne Quelle
+(`DamageRoll.create` direkt über die Signale des Casters, `_on_effect_hit` oder `register_hit`) anwenden; einzeln
+nachgeprüft an `test_arena_rune_words.gd` (echte Würfe, keine Warnung). Weil sie je Arena nur einmal je Art warnt, kann
+sie dort eine echte Lücke derselben Art verdecken. Ende-zu-Ende geprüft sind der Feuerball (direkt und Brand); einen Test,
+der jeden echten Start-Zauber, die Runenwörter und die Kunstwerke durch die Arena schickt, gibt es noch nicht.
+
+**Prüfpunkte im Spiel:** nichts Sichtbares – das Meter zählt nur, angezeigt wird es erst in Etappe 5. Im Debug-Build
+darf in der Ausgabe des Editors während eines Boss-Kampfs (auch am Übungsziel) keine Warnung
+`DAMAGE_METER_UNATTRIBUTED` stehen.

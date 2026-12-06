@@ -1119,3 +1119,9 @@ Branch `feat/elemente-zustaende`.
   Entzünder, Zählung im `DungeonHitApplier` (`DungeonRun.damage_meter`, Gnadenstoß als Teil), Heilung und Absorb in
   `PlayerVitals`, Kartenwahl und aktive Zeit (`DungeonMeterCards`), Meter in der Welt. Nichts Sichtbares. Siehe NOTES
   „Damage-Meter Etappe 3“ — *neu*
+- [x] **Etappe 4: Boss-Kampf – Zuordnung und Zählung** — `BossDamageRecorder` misst Leben und Schild des
+  getroffenen Ziels vor und nach jedem Treffer (`TargetHealth`, `BossCharacter.get_target_health`,
+  `BossShield.get_absorbed_total`), auch Kettenglied, Käfig, Schildträger und Übungsziel; `meter_source` an jeder
+  Trefferstelle nach Anhang A.3 (Brand unter dem Entzünder, Widerhall, Zersplittern, Donnerschlag als Teile);
+  Meter an `BossEncounter.damage_meter`, Heilung und Absorb über `PlayerVitals`. Nichts Sichtbares. Siehe NOTES
+  „Damage-Meter Etappe 4“ — *neu*
