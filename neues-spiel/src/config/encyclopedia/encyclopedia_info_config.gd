@@ -117,7 +117,8 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 @export var quality_lines: Array[String] = [
 	(
 		"Die Qualität würfelt der Fund: Ausrüstung, Schmuck und Stäbe fallen im Dungeon und bei"
-		+ " Bossen, je Stufe mit der Chance unten."
+		+ " Bossen, je Stufe mit der Chance unten. Boss-Beute hat mindestens die Qualität ihrer"
+		+ " Boss-Stufe."
 	),
 	"Sie erhöht alle Werte des Stücks, beim Stab den Angriffsschaden. Rahmen haben keine Qualität.",
 ]

@@ -34,8 +34,10 @@ func test_the_shop_does_not_sell_forge_additives() -> void:
 
 
 func test_the_artwork_heading_does_not_name_the_forge() -> void:
-	var heading := QualityConfig.new().info_forge_effects_heading
+	var quality := QualityConfig.new()
+	var heading := quality.info_forge_effects_heading
 	assert_false(heading.contains("Schmiede"), heading)
+	assert_ne(heading, quality.info_effects_heading, "zwei Abschnitte, zwei Überschriften")
 
 
 func test_the_profile_tile_does_not_claim_only_equipment_is_crafted() -> void:
