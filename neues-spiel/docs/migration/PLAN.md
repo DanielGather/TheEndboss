@@ -1185,3 +1185,8 @@ Branch `feat/elemente-zustaende`.
 - [x] **Rechnung liest gewürfelte Werte und gespeicherte Sockel** (erste Hälfte der PRD-Etappe 7) —
   `ActiveItem.rolled_stats`, `CharacterStats` mit `GearAffixStore`, `ItemSockets.of` mit gespeicherter Zahl.
   Siehe NOTES „Rechnung liest die gewürfelten Werte“ — *neu*
+- [x] **Etappe 8: Effekt- und Regel-Affixe** — `GearAffixEffects` (ein Effekt je Affix, Tag-Filter), in
+  `GameState` an Stab-Fertigkeit, übrige Zauber, gebundenen Zauber und Regeln der Figur gehängt. Siehe NOTES
+  „Effekt- und Regel-Affixe wirken“ — *neu*
+- [ ] **Offen: Effekt- und Regel-Affixe in der gemessenen Stärke** (`PlayerPower`, Simulation; Faktoren je
+  Affix)

@@ -10268,3 +10268,27 @@ Qualität, Veredelung und Rahmen. `CharacterStats.compute_final_stats` bekommt d
 (Grundsatz aus Etappe 4b), ist das dasselbe, und die 13 alten Teile rechnen bis zu ihrem Abbau unverändert.
 Die Referenzfiguren der Balancing-Leiter tragen noch die alten Teile. Die Tests entstanden vor dem Code,
 liefen aber erst danach (kein roter Lauf).
+
+
+### Effekt- und Regel-Affixe wirken (PRD-Etappe 8, 06.12.2026)
+
+**Fertig:** `GearAffixEffects.collect` baut aus den gewürfelten Stücken im aktiven Raster je Affix einen
+Effekt (gleiche Affixe summiert, Tier-Werte mal Qualität, Stückzahlen nie): `DamageBonusEffect` mit Tags,
+`ProjectileSpeedBonusEffect`, `AuraTickSpeedEffect`, `PiercingEffect`, `ExtraJumpsEffect`,
+`AdditionalProjectilesEffect`; „Schaden gegen …“ wird eine `TargetKindDamageRule`. `GameState` hängt sie an
+die Fertigkeit des Stabs (`get_boss_ability_effects`, Dungeon und Boss-Kampf), an die übrigen Zauber
+(`get_passive_effects_for`), an den gebundenen Zauber und an `get_character_rules`.
+
+**Filter (Daniel: nur verstärken, was es auch ist):** `get_effects_for(tags)` verlangt beides:
+`applies_to_tags` des Effekts und, wo der Effekt ein Tag braucht (`get_needed_tags`: Geschoss-Eigenschaften
+Projektil, Sprünge Kette), dass der Zauber es trägt. Mit dem Element-Wechsel der Rune (dieselben Tags wie die
+Baum-Effekte daneben).
+
+**Bewusst anders / offen:**
+- Geprüft ist an den Sammelstellen (`GameState`) und an der Summe (`AbilityEffectTally`), nicht mit je einem
+  Lauf in Dungeon-Welt und Arena je Affix. Beide lesen ausschließlich diese Sammelstellen.
+- Die gemessene Stärke (`PlayerPower`) und die Simulation kennen die Effekt- und Regel-Affixe **nicht**; sie
+  zählen nur die Charakterwerte der Stücke. Das PRD sieht dafür Faktoren je Affix vor (`power_dps_factor`);
+  sie fehlen noch und gehören zum zurückgestellten Balancing.
+- Offen aus dem PRD: Die Frostlanze verwirft im Dungeon Durchschlag ohne ihr Talent; „+1 Durchschlag“ tut
+  dort nichts.
