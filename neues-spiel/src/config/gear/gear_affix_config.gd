@@ -31,6 +31,15 @@ const AFFIXES_PER_PIECE: int = 2
 ## sie in dieser Reihenfolge fallen. Leer = keine.
 @export var starter_pieces: Array[GearStarterPieceDef] = []
 
+@export_group("Wartende Funde")
+## Zeile im Inventar, wenn gefundene Ausrüstung keinen Platz im Lager hatte; Platzhalter `{count}`.
+@export var pending_format: String = "{count} gefundene Ausrüstungsteile warten auf Platz im Lager"
+## Dieselbe Zeile für genau ein Stück; Platzhalter `{count}`.
+@export
+var pending_one_format: String = "{count} gefundenes Ausrüstungsteil wartet auf Platz im Lager"
+## Knopf daneben.
+@export var pending_button_text: String = "Ins Lager legen"
+
 @export_group("Würfeln")
 ## Der Grundwert eines Stücks ist so viel mal größer als derselbe Wert als Affix. Beispiel: 1,5.
 @export var base_value_factor: float = 1.5
@@ -105,6 +114,11 @@ func validate() -> Array[String]:
 			continue
 		for problem in starter.validate():
 			problems.append("starter_pieces[%d]: %s" % [starter_index, problem])
+	for format_name: String in ["pending_format", "pending_one_format"]:
+		if not String(get(format_name)).contains("{count}"):
+			problems.append('%s braucht den Platzhalter "{count}".' % format_name)
+	if pending_button_text.strip_edges().is_empty():
+		problems.append("pending_button_text darf nicht leer sein.")
 	problems.append_array(
 		ConfigChecks.find_positive_problems("base_value_factor", base_value_factor)
 	)

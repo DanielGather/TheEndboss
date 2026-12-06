@@ -313,6 +313,16 @@ func drop_dev_items(item_quantities: Dictionary[String, int], drop_position: Vec
 		_drops.spawn(drop_position, rolled_drop, _config.item_drop, _bonus_rng)
 
 
+## Dev: ein gewürfeltes Ausrüstungsteil dieses Dungeons und dieser Stufe an diesem Ort. Ohne
+## Ausrüstungs-Beute im Dungeon nichts.
+func drop_dev_gear(drop_position: Vector2) -> void:
+	var gear_drop := _gear.roll_find()
+	if gear_drop == null:
+		return
+	var gear_item := RolledItemDrop.create_gear(gear_drop)
+	_drops.spawn(drop_position, gear_item, _config.item_drop, _gear_field_rng)
+
+
 ## Die Items, die in diesem Lauf selten eingesammelt wurden (ID -> wahr).
 func get_rare_item_ids() -> Dictionary[String, bool]:
 	return _rare_item_ids

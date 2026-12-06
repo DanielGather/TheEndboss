@@ -42,6 +42,9 @@ static func create(
 	section.goblin_requested.connect(func() -> void: goblin.spawn_now(player.position))
 	section.chest_requested.connect(tools._drop_chest)
 	section.iron_requested.connect(tools._drop_iron)
+	section.gear_requested.connect(
+		func() -> void: loot.drop_dev_gear(player.position + DROP_OFFSET)
+	)
 	section.pity_reset_requested.connect(tools._reset_pity)
 	section.dummy_toggled.connect(tools._toggle_dummy)
 	section.simulation_requested.connect(tools._simulate)

@@ -90,3 +90,23 @@ func test_the_switch_shows_the_dummy_dungeon() -> void:
 	_section(world).dummy_toggled.emit(true)
 
 	assert_true(dev_config.show_dummy_dungeon)
+
+
+func test_the_gear_button_drops_a_rolled_piece_next_to_the_player() -> void:
+	dungeon.loot.gear = load("res://src/config/loot/crypt/crypt_gear.tres") as GearDropConfig
+	var world := build_world()
+
+	_section(world).gear_requested.emit()
+
+	var drops := world.get_loot().get_item_drops().get_drops()
+	assert_eq(drops.size(), 1)
+	assert_not_null(drops[0].drop.gear)
+	assert_false(drops[0].drop.gear.is_starter, "ein Fund, kein Start-Teil")
+
+
+func test_the_gear_button_does_nothing_in_a_dungeon_without_gear() -> void:
+	var world := build_world()
+
+	_section(world).gear_requested.emit()
+
+	assert_eq(world.get_loot().get_item_drops().get_drops().size(), 0)

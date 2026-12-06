@@ -75,6 +75,12 @@ func roll_for_chest(chest_tier: ChestTier.Tier) -> Array[GearDrop]:
 	return found
 
 
+## Ein Fund dieses Dungeons und dieser Stufe, ohne Chance davor (Dev-Werkzeug); `null`, wenn hier
+## keine Ausrüstung fällt.
+func roll_find() -> GearDrop:
+	return _roll_find() if is_active() else null
+
+
 func _roll_find() -> GearDrop:
 	var item_id := GearFind.roll_item_id(_gear, _tier, _rng)
 	return GearFind.roll_piece(item_id, _gear.source, _tier, _origin_id, _content, _rng)

@@ -2379,6 +2379,19 @@ func collect_dungeon_gear(gear: Array[GearDrop]) -> Outcome:
 	return Outcome.success()
 
 
+## Legt die wartende Ausrüstung ins Lager, so weit Platz ist (PRD Item-Affixe 4.6). Erfolg, wenn
+## mindestens ein Stück abgelegt wurde; sonst GRID_NO_SPACE.
+func place_pending_gear() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var placement := GearGrant.grant(save_data, [] as Array[GearDrop], game_content)
+	if placement.placed.is_empty():
+		return Outcome.failure(ErrorCodes.GRID_NO_SPACE, "Im Lager ist kein Platz.")
+	_commit(placement.save_data)
+	return Outcome.success()
+
+
 ## Wie viele der sicheren Start-Teile die Figur noch bekommt (PRD Item-Affixe 4.6).
 func get_owed_starter_piece_count() -> int:
 	if not has_game() or game_content.gear_affixes == null:

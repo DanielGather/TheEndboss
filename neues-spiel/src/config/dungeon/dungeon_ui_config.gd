@@ -328,6 +328,15 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var loot_heading: String = "Beute:"
 ## Eine Zeile der Beute; Platzhalter `{quantity}` und `{name}`. Referenz: "3× Kupfererz".
 @export var loot_entry_format: String = "{quantity}× {name}"
+## Eine Zeile je gefundenem Ausrüstungsteil (PRD Item-Affixe 7); Platzhalter `{name}` (mit
+## Qualität), `{tiers}` und `{sockets}` (leer ohne Sockel). Beispiel: "Helm (Gut) · T6 / T5 / T4".
+@export var result_gear_format: String = "{name} · {tiers}{sockets}"
+## Ein Tier in dieser Zeile; Platzhalter `{tier}`.
+@export var result_gear_tier_format: String = "T{tier}"
+## Trenner zwischen Grundwert und Affixen in dieser Zeile.
+@export var result_gear_tier_separator: String = " / "
+## Die Sockel am Ende dieser Zeile; Platzhalter `{count}`.
+@export var result_gear_socket_format: String = " · {count} Sockel"
 ## Text, wenn nichts eingesammelt wurde (neu; die Referenz lässt die Zeile weg).
 @export var no_loot_text: String = "Keine Beute eingesammelt."
 ## Kantenlänge des Symbols eines Items der Beute in Pixeln der Basisauflösung.
@@ -512,6 +521,9 @@ func validate() -> Array[String]:
 		"result_goblin_killed_text": PackedStringArray(),
 		"result_goblin_escaped_text": PackedStringArray(),
 		"result_orb_gold_format": PackedStringArray(["gold"]),
+		"result_gear_format": PackedStringArray(["name", "tiers", "sockets"]),
+		"result_gear_tier_format": PackedStringArray(["tier"]),
+		"result_gear_socket_format": PackedStringArray(["count"]),
 		"damage_format": PackedStringArray(["damage"]),
 		"loot_heading": PackedStringArray(),
 		"loot_entry_format": PackedStringArray(["quantity", "name"]),

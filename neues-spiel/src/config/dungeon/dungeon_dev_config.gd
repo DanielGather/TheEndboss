@@ -76,6 +76,8 @@ extends Resource
 @export var goblin_button_text: String = "Schatz-Goblin jetzt"
 ## Knöpfe: eine Truhe dieser Stufe neben der Figur (Reihenfolge Bronze, Silber, Gold).
 @export var chest_button_texts: Array[String] = ["Truhe Bronze", "Truhe Silber", "Truhe Gold"]
+## Knopf: ein gewürfeltes Ausrüstungsteil dieses Dungeons und dieser Stufe neben die Figur.
+@export var gear_button_text: String = "Ausrüstung geben"
 ## Knopf: Eisen neben die Figur (Mengen darunter).
 @export var iron_button_text: String = "Eisen geben"
 ## So viel Eisenerz legt „Eisen geben“ neben die Figur.

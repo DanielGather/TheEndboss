@@ -66,6 +66,10 @@ func _ready() -> void:
 	pending_relics.name = "PendingRelics"
 	add_child(pending_relics)
 	move_child(pending_relics, 1)
+	var pending_gear := PendingGearRow.new()
+	pending_gear.name = "PendingGear"
+	add_child(pending_gear)
+	move_child(pending_gear, 2)
 	for board: ItemGridBoard in [_active_board, _storage_board]:
 		_connect_board(board)
 	_window_manager.windows_changed.connect(_update_open_bag_marks)

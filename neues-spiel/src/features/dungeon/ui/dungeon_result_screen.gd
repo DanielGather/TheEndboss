@@ -37,6 +37,9 @@ signal passive_tree_requested
 
 var _shown_loot: Dictionary[String, int] = {}
 
+## Die gefundene Ausrüstung, unter der übrigen Beute.
+var _gear_list: GearResultList = null
+
 @onready var _panel: TitledPanel = %Panel
 @onready var _tier_label: Label = %TierLabel
 @onready var _tier_outcome_label: Label = %TierOutcomeLabel
@@ -61,6 +64,10 @@ var _shown_loot: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
+	_gear_list = GearResultList.new()
+	_gear_list.name = "GearList"
+	_gear_list.theme_type_variation = &"TightVBox"
+	_loot_list.add_sibling(_gear_list)
 	_loot_heading_label.text = ui_config.loot_heading
 	_no_loot_label.text = ui_config.no_loot_text
 	_retry_button.text = ui_config.retry_button
@@ -149,6 +156,7 @@ func show_result(result: DungeonRunResult, game_content: GameContent) -> void:
 	_show_numbers(result)
 	_orb_gold_label.visible = result.orb_gold > 0
 	_orb_gold_label.text = ui_config.result_orb_gold_format.format({"gold": str(result.orb_gold)})
+	_gear_list.show_gear(result.gear, game_content, ui_config)
 	_show_loot(result.loot, game_content)
 	_damage_button.show_for(damage_meter)
 	visible = true
@@ -207,6 +215,16 @@ func show_tier_outcome(
 		_next_tier_button.grab_focus()
 
 
+## Die Zeilen der gefundenen Ausrüstung, die gerade zu sehen sind.
+func get_gear_texts() -> Array[String]:
+	return _gear_list.get_texts()
+
+
+## Die Liste der gefundenen Ausrüstung (für Tests).
+func get_gear_list() -> GearResultList:
+	return _gear_list
+
+
 ## Die Zeilen der Beute, die gerade zu sehen sind (Menge und Name).
 func get_loot_texts() -> Array[String]:
 	return _loot_list.get_texts()
@@ -231,4 +249,6 @@ func _show_loot(
 		rare_item_ids,
 		game_content.loot_feedback.rare_color
 	)
-	_no_loot_label.visible = _loot_list.get_child_count() == 0
+	_no_loot_label.visible = (
+		_loot_list.get_child_count() == 0 and _gear_list.get_child_count() == 0
+	)
