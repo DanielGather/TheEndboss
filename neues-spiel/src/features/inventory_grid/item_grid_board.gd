@@ -73,6 +73,8 @@ var _frame_result: FrameBonusResult = FrameBonusResult.new()
 var _frame_displays: Array[FrameDisplay] = []
 ## Die Rahmen-Items dieses Rasters je Instanz (für Name und Boni im Infokasten).
 var _frame_items: Dictionary[String, GridEquipmentItemDef] = {}
+## Füllt die Ansichten der Items; je `refresh()` neu, mit den Rahmen dieses Rasters.
+var _look: GridItemLook = null
 
 @onready var _items: Control = %Items
 @onready var _frame_layer: FrameBonusLayer = %FrameLayer
@@ -128,6 +130,15 @@ func refresh() -> void:
 		var item := game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
 		if is_jewelcrafting_on and item != null and item.shape != null and item.frame != null:
 			_frame_items[grid_entry.instance_id] = item
+	_look = GridItemLook.create(
+		ui_config,
+		frame_ui_config,
+		forge_ui_config,
+		sale_ui_config,
+		grid_name,
+		_frame_result,
+		_frame_items
+	)
 	# Rahmen zuletzt: Ihr Griff liegt über den Items (PRD_Rahmen_Umrandung 4); als Umrandung nimmt
 	# ein Rahmen die Maus nur am Griff an, ein Klick daneben trifft das Item darunter.
 	var frames_last: Array[GridItemEntry] = []
@@ -379,75 +390,16 @@ func _get_entries() -> Array[GridItemEntry]:
 	return GameState.save_data.holdings.get_container_entries(get_container_id())
 
 
-## Eine Ansicht für diesen Eintrag. Ausrüstung bekommt Werte und Qualität, ein Relikt seinen Look
-## (Stufe, Wurf), Material eine Mengenzahl, eine Tasche Marke, Streifen und ihre Zeilen im
-## Infokasten.
+## Eine Ansicht für diesen Eintrag. Was sie zeigt (Werte, Qualität, Zeilen des Infokastens, Sockel,
+## Marken), füllt `GridItemLook`.
 func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	var view := item_view_scene.instantiate() as GridItemView
 	view.is_mirror_allowed = GameState.game_content.inventory_grid_config.allow_mirror
 	view.show_label = GameState.game_content.feature_flags.inventory_labels
 	view.container_id = get_container_id()
-	var upgrade_level := 0
-	var item_stats := StatBlock.new()
-	var equipment := item as GridEquipmentItemDef
-	if equipment != null:
-		upgrade_level = ItemUpgrade.get_item_upgrade_level(
-			GameState.save_data.item_upgrades, grid_entry.instance_id
-		)
-		var quality_tier := ItemQuality.get_tier(
-			GameState.save_data.item_qualities, grid_entry.instance_id
-		)
-		item_stats = CharacterStats.compute_item_stats(
-			item.id,
-			upgrade_level,
-			GameState.game_content,
-			_frame_result.get_stat_bonus(grid_entry.instance_id),
-			GameState.game_content.quality_config.get_stat_factor(quality_tier),
-			_refine_bonus_of(grid_entry.instance_id)
-		)
-		_set_frame_look(view, grid_entry, equipment)
-		view.extra_tooltip_lines.append_array(_build_refinement_lines(grid_entry.instance_id))
-		_set_sockets(view, grid_entry, equipment, quality_tier)
-		if equipment is StaffItemDef:
-			_set_staff_runes(view, grid_entry, equipment as StaffItemDef, quality_tier)
-		view.sale_line = _build_sale_line(item.id, quality_tier)
-		if sale_ui_config != null:
-			view.sale_color = sale_ui_config.gold_color
-		view.quality_look = QualityLook.create(
-			equipment,
-			quality_tier,
-			GameState.save_data.item_artwork_effects.get(grid_entry.instance_id, ""),
-			GameState.game_content
-		)
-	elif item is RelicItemDef:
-		var relic := (item as RelicItemDef).relic
-		var rolls_t: PackedFloat32Array = GameState.get_relics().relic_rolls.get(
-			grid_entry.instance_id, PackedFloat32Array()
-		)
-		view.quality_look = RelicLook.create(relic, rolls_t, GameState.game_content)
-		view.value_text = relic.get_badge_text(rolls_t)
-	elif item is CorruptedRuneItemDef:
-		_set_corrupted_rune(view, grid_entry, item as CorruptedRuneItemDef)
-	elif item is TriggerRuneItemDef:
-		view.extra_tooltip_lines = RuneTexts.build_trigger_item_lines(
-			item as TriggerRuneItemDef, GameState.game_content, GameState.game_content.runes.ui
-		)
-	elif item is RuneItemDef:
-		var loadout := GameState.get_staff_loadout() as StaffLoadout
-		view.extra_tooltip_lines = RuneTexts.build_item_lines(
-			item as RuneItemDef,
-			GameState.game_content,
-			GameState.game_content.runes.ui,
-			loadout.skill_rune if loadout != null else null
-		)
-	else:
-		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
-		if _opens_window(item):
-			view.hint_tooltip_lines = [ui_config.tooltip_bag_hint] as Array[String]
-		view.has_stripes = ItemCategory.is_container_kind(ItemCategory.of(item))
-		view.marker_text = _build_marker_text(grid_entry, item)
+	var shown := _look.apply(view, grid_entry, item)
 	_items.add_child(view)
-	view.show_entry(grid_entry, grid_name, item, item_stats, upgrade_level)
+	view.show_entry(grid_entry, grid_name, item, shown.item_stats, shown.upgrade_level)
 	view.position = (
 		_get_origin() + Vector2(grid_entry.get_position()) * float(ui_config.cell_size_px)
 	)
@@ -458,242 +410,6 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	view.selected.connect(_on_item_selected)
 	view.activated.connect(_on_item_activated)
 	view.quick_move_requested.connect(_on_quick_move_requested)
-
-
-## "Verkaufswert: 6 Gold" (PRD Gold 4); ohne Goldwerte im Inhalt keine Zeile.
-func _build_sale_line(item_id: String, quality_tier: ItemQuality.Tier) -> String:
-	if sale_ui_config == null or GameState.game_content.gold_config == null:
-		return ""
-	var sale_value := ItemSaleValue.get_value(item_id, quality_tier, GameState.game_content)
-	return sale_ui_config.tooltip_format.format({"gold": sale_ui_config.format_gold(sale_value)})
-
-
-## Die Marke oben links: bei einer Tasche ihre Innengröße ("▦ 5×4"), bei einer Station "⚒", sonst
-## keine.
-func _build_marker_text(grid_entry: GridItemEntry, item: ItemDef) -> String:
-	if item is StationItemDef:
-		return ui_config.station_marker_text
-	var bag := item as BagItemDef
-	if bag == null or bag.container_def == null:
-		return ""
-	var inner := _get_bag_size(grid_entry, bag)
-	return ui_config.bag_marker_format % [inner.x, inner.y]
-
-
-## Zeilen im Infokasten: bei einem Stapel "27 / 50 im Stapel", bei einer Tasche Innengröße und
-## Filter und der Hinweis zum Öffnen.
-## Öffnet ein Doppelklick dieses Item in einem Fenster (eine Tasche mit Innenraster, eine Station)?
-func _opens_window(item: ItemDef) -> bool:
-	var bag := item as BagItemDef
-	return item is StationItemDef or (bag != null and bag.container_def != null)
-
-
-func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[String]:
-	var lines: Array[String] = []
-	var stackable := item as StackableItemDef
-	if stackable != null:
-		lines.append(
-			ui_config.tooltip_stack_format.format(
-				{"count": grid_entry.count, "max": stackable.stack_max}
-			)
-		)
-	var bag := item as BagItemDef
-	if bag != null and bag.container_def != null:
-		var inner := _get_bag_size(grid_entry, bag)
-		lines.append(
-			ui_config.tooltip_bag_format.format(
-				{
-					"width": inner.x,
-					"height": inner.y,
-					"filter": _build_filter_text(bag.container_def)
-				}
-			)
-		)
-	if forge_ui_config != null:
-		lines.append_array(
-			ForgeAdditiveText.build_lines(GameState.game_content, forge_ui_config, item.id)
-		)
-	return lines
-
-
-## Die Innengröße dieser Tasche samt Ausbau.
-func _get_bag_size(grid_entry: GridItemEntry, bag: BagItemDef) -> Vector2i:
-	var growth := GameState.save_data.holdings.growth
-	return growth.grow_bag(grid_entry.instance_id, bag.container_def).size
-
-
-## Die erlaubten Kategorien einer Tasche als Text ("Material, Schmuck"), "Alles" ohne Filter.
-func _build_filter_text(container_def: ContainerDef) -> String:
-	if container_def.accepted_categories.is_empty() and container_def.accepted_item_ids.is_empty():
-		return ui_config.bag_filter_all_text
-	var names: Array[String] = []
-	for kind in container_def.accepted_categories:
-		names.append(ui_config.get_kind_text(kind))
-	# Einzeln genannte Items (z. B. die Taschen, die ein Rucksack aufnimmt) mit ihrem Namen.
-	for accepted_id in container_def.accepted_item_ids:
-		var accepted_item := GameState.game_content.get_item(accepted_id)
-		names.append(accepted_id if accepted_item == null else accepted_item.display_name)
-	return ui_config.bag_filter_separator.join(names)
-
-
-## Rahmenfarbe und Zusatzzeilen des Infokastens: für einen Rahmen sein Typ, seine Boni und der
-## Stand, für ein Item der Bonus seines Rahmens und der des voll umrahmten Rasters.
-func _set_frame_look(
-	view: GridItemView, grid_entry: GridItemEntry, item: GridEquipmentItemDef
-) -> void:
-	var game_content := GameState.game_content
-	if not CharacterStats.is_jewelcrafting_enabled(game_content):
-		return
-	if item.frame != null:
-		view.tile_tint = _dim_if_in_storage(frame_ui_config.frame_color)
-		var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
-		var type_def := _get_frame_type(grid_entry.instance_id)
-		view.extra_tooltip_lines = FrameTooltipLines.for_frame(
-			type_def, item.shape, status, game_content.frame_types, frame_ui_config
-		)
-		return
-
-	var lines: Array[String] = []
-	var frame_instance_id: String = _frame_result.frame_of_item.get(grid_entry.instance_id, "")
-	if not frame_instance_id.is_empty() and _frame_items.has(frame_instance_id):
-		lines.append(
-			FrameTooltipLines.for_item_in_frame(
-				_frame_items[frame_instance_id].display_name,
-				_frame_result.frame_statuses[frame_instance_id],
-				game_content.frame_types,
-				frame_ui_config
-			)
-		)
-	if _frame_result.is_grid_full:
-		lines.append(FrameTooltipLines.for_full_grid(game_content.frame_types, frame_ui_config))
-	view.extra_tooltip_lines = lines
-
-
-func _get_frame_type(frame_instance_id: String) -> FrameTypeDef:
-	return FrameTypeRoll.resolve(
-		frame_instance_id,
-		GameState.save_data.meta_progression.frame_types,
-		GameState.game_content.frame_types
-	)
-
-
-func _refine_bonus_of(instance_id: String) -> StatBlock:
-	var refinement := GameState.save_data.meta_progression.get_refinement(instance_id)
-	return null if refinement == null else refinement.get_stat_bonus()
-
-
-## Die Zeilen "Veredelt: Leben +10 %" und "Extra-Sockel: +1" (PRD Essenzen 2).
-func _build_refinement_lines(instance_id: String) -> Array[String]:
-	var lines: Array[String] = []
-	var refinement := GameState.save_data.meta_progression.get_refinement(instance_id)
-	var config := GameState.game_content.essence_config
-	if refinement == null or config == null:
-		return lines
-	for stat_key in refinement.stat_bonuses:
-		lines.append(
-			(
-				config.tooltip_refined_format
-				% [
-					Stats.get_definition(stat_key).label,
-					roundi(refinement.stat_bonuses[stat_key] * 100.0)
-				]
-			)
-		)
-	if refinement.extra_sockets > 0:
-		lines.append(config.tooltip_extra_sockets_format % refinement.extra_sockets)
-	return lines
-
-
-## Eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.4): ihr Zusatzbonus als Zeile in seiner
-## Akzentfarbe, darunter wozu sie passt und ihre Wirkung.
-func _set_corrupted_rune(
-	view: GridItemView, grid_entry: GridItemEntry, item: CorruptedRuneItemDef
-) -> void:
-	var game_content := GameState.game_content
-	var ui := game_content.runes.ui
-	var piece := GameState.get_corrupted_runes().get_rune(grid_entry.instance_id)
-	var bonus := RuneTexts.find_bonus(piece, game_content)
-	if bonus != null:
-		view.accent_tooltip_line = game_content.runes.corruption.bonus_line_format.format(
-			{"bonus": bonus.display_name}
-		)
-		view.accent_tooltip_color = bonus.accent_color
-	view.corrupted_bonus = bonus
-	view.extra_tooltip_lines = RuneTexts.build_corrupted_item_lines(item, ui, bonus)
-	view.detail_tooltip_lines = RuneTexts.build_corrupted_detail_lines(
-		item.support_rune, item.level, bonus, game_content
-	)
-
-
-## Sockel-Punkte und die Zeilen der Sockel unter den übrigen Zeilen (PRD_Sockel_Praegen 5.3).
-## Ein Stab zeigt seine Runenplätze als Punkte (wie Sockel) und im Infokasten seine Eigenschaft in
-## seiner Akzentfarbe, die Plätze und die Runen darin.
-func _set_staff_runes(
-	view: GridItemView,
-	grid_entry: GridItemEntry,
-	staff: StaffItemDef,
-	quality_tier: ItemQuality.Tier
-) -> void:
-	var game_content := GameState.game_content
-	if game_content.runes == null or game_content.staff_config == null:
-		return
-	var rune_set := GameState.get_staff_runes().get_set(grid_entry.instance_id)
-	var staff_rules := GameState.get_staff_rune_rules()
-	var pips := RuneWordPips.build(
-		staff,
-		quality_tier,
-		rune_set,
-		game_content,
-		grid_entry.instance_id,
-		GameState.get_corrupted_runes(),
-		staff_rules
-	)
-	view.socket_colors = pips.colors
-	view.socket_links = pips.links
-	view.socket_link_colors = pips.link_colors
-	view.socket_pips_along_shape = true
-	view.accent_tooltip_line = StaffTexts.describe_trait(staff, game_content.staff_config)
-	view.accent_tooltip_color = staff.accent_color
-	view.extra_tooltip_lines.append_array(
-		RuneTexts.build_staff_lines(
-			staff,
-			quality_tier,
-			rune_set,
-			game_content,
-			game_content.runes.ui,
-			grid_entry.instance_id,
-			GameState.get_corrupted_runes(),
-			staff_rules
-		)
-	)
-
-
-func _set_sockets(
-	view: GridItemView,
-	grid_entry: GridItemEntry,
-	equipment: GridEquipmentItemDef,
-	quality_tier: ItemQuality.Tier
-) -> void:
-	var game_content := GameState.game_content
-	var sockets := ItemSockets.of(
-		grid_entry.instance_id,
-		equipment,
-		quality_tier,
-		GameState.get_relics(),
-		game_content,
-		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id)
-	)
-	view.socket_colors = SocketPips.build_colors(sockets, game_content)
-	view.socket_links = SocketPips.build_links(sockets)
-	view.socket_lines = SocketPips.build_lines(sockets, game_content)
-	view.detail_tooltip_lines = SocketPips.build_detail_lines(sockets, game_content)
-
-
-func _dim_if_in_storage(color: Color) -> Color:
-	var shown_color := color
-	if grid_name == GridLayouts.GridName.STORAGE:
-		shown_color.a *= frame_ui_config.storage_dim_factor
-	return shown_color
 
 
 ## Liegen Rahmen in diesem Raster als Umrandung (das aktive Raster, PRD_Rahmen_Umrandung 3.1)?
@@ -730,7 +446,7 @@ func _build_frame_display(grid_entry: GridItemEntry, item: GridEquipmentItemDef)
 		frame_shape, item.shape.get_bonus_cells(), placement
 	)
 	var status: FrameStatus = _frame_result.frame_statuses.get(grid_entry.instance_id, null)
-	var type_color := _get_frame_type(grid_entry.instance_id).accent_color
+	var type_color := GridItemLook.get_frame_type(grid_entry.instance_id).accent_color
 	if status == null:
 		return FrameDisplay.create(
 			grid_entry.instance_id, frame_cells, bonus_cells, "", false, true, true, type_color
