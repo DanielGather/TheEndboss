@@ -150,6 +150,27 @@ func test_dragging_past_the_edge_keeps_the_meter_inside() -> void:
 	assert_eq(_stored().anchor, Vector2(0.0, 0.0))
 
 
+func test_a_lost_release_ends_the_drag_at_the_next_motion() -> void:
+	# Kommt das Loslassen nicht an (Pause mitten im Ziehen), endet das Ziehen bei der nächsten
+	# Bewegung ohne gedrückte Taste; danach verschiebt Bewegung nichts mehr.
+	var panel := build_bound_panel(new_tally())
+	await wait_for_layout()
+	var header := panel.get_header()
+	header.gui_input.emit(_mouse_button(Vector2(20.0, 10.0), true))
+	header.gui_input.emit(_motion(Vector2(20.0 - 600.0, 10.0)))
+
+	var hover := _motion(Vector2(20.0 - 900.0, 10.0))
+	hover.button_mask = 0
+	header.gui_input.emit(hover)
+	var stored_anchor := _stored().anchor
+	var resting_position := panel.position
+	header.gui_input.emit(_motion(Vector2(20.0 - 1200.0, 10.0)))
+
+	assert_lt(stored_anchor.x, 1.0, "gespeichert")
+	assert_eq(_stored().anchor, stored_anchor)
+	assert_eq(panel.position, resting_position)
+
+
 func test_a_press_on_the_meter_holds_the_pointer_until_release() -> void:
 	var panel := build_bound_panel(new_tally())
 	await wait_for_layout()

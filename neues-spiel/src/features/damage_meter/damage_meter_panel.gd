@@ -327,6 +327,10 @@ func _on_header_gui_input(event: InputEvent) -> void:
 	if motion == null or not _is_dragging:
 		return
 	_header.accept_event()
+	if not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		# Das Loslassen kam nicht an (etwa weil die Pause dazwischen kam): Ziehen endet hier.
+		_finish_drag()
+		return
 	_drag_anchor = _anchor_for(_get_pointer(motion) + _drag_offset)
 	_place()
 
@@ -344,8 +348,11 @@ func _on_header_button(button: InputEventMouseButton) -> void:
 		_drag_anchor = _settings.anchor
 		_drag_offset = position - _get_pointer(button)
 		return
-	if not _is_dragging:
-		return
+	if _is_dragging:
+		_finish_drag()
+
+
+func _finish_drag() -> void:
 	_is_dragging = false
 	_apply_settings(_settings.with_anchor(_drag_anchor))
 
@@ -356,12 +363,11 @@ func _get_pointer(event: InputEventMouse) -> Vector2:
 	return _header.get_global_transform() * event.position
 
 
-## Öffnet das Menü am Zeiger (`header_position` in der Kopfzeile, umgerechnet in Bildschirm-
-## Koordinaten, in denen ein Popup liegt).
+## Öffnet das Menü am Zeiger (`header_position` in der Kopfzeile, umgerechnet in die Ebene, in der
+## das Popup eingebettet liegt, wie das Zusatz-Menü der Schmiede).
 func _open_context_menu(header_position: Vector2) -> void:
-	var canvas_position := _header.get_global_transform_with_canvas() * header_position
-	var screen_position := get_viewport().get_screen_transform() * canvas_position
-	_context_menu.popup(Rect2i(Vector2i(screen_position), Vector2i.ZERO))
+	var menu_position := _header.get_global_transform_with_canvas() * header_position
+	_context_menu.popup(Rect2i(Vector2i(menu_position), Vector2i.ZERO))
 
 
 func _on_menu_id_pressed(item_id: int) -> void:
