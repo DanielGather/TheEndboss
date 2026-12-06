@@ -1,10 +1,10 @@
 class_name RecipeList
 extends VBoxContainer
-## Die linke Spalte der Rezept-Fenster (RecipeList.tsx in TheIdle): alle Rezepte mit Symbol, Name
-## und Level; ein Klick wählt das Rezept (die Detail-Spalte daneben zeigt dann die Einzelheiten).
+## Die linke Spalte der Rezept-Fenster (RecipeList.tsx in TheIdle): alle Rezepte mit Symbol und
+## Name (ein gesperrtes mit seinem Grund); ein Klick wählt das Rezept (die Detail-Spalte daneben
+## zeigt dann die Einzelheiten).
 ## Rechts im Eintrag steht, wie viel vom Ergebnis-Item im Besitz ist. Gemeinsam für Schmelze,
-## Schmiede, ... Die Liste braucht nur, was jedes Rezept hat: ID, Ergebnis-Item und
-## Freischalt-Level.
+## Schmiede, ... Die Liste braucht nur, was jedes Rezept hat: ID und Ergebnis-Item.
 ##
 ## Die Liste zeigt nur, was sie bekommt (`show_recipes`), und kennt den `GameState` nicht. Die
 ## Einträge bleiben erhalten, solange die Zahl der Rezepte gleich bleibt (der Fokus geht nicht
@@ -31,13 +31,14 @@ func _ready() -> void:
 
 
 ## Zeigt diese Rezepte. `owned_quantities` ordnet jeder Item-ID die Menge im Besitz zu (fehlend =
-## 0); `selected_recipe_id` ist das gewählte Rezept (leer = keins). Ein Rezept, dessen Ergebnis-Item
+## 0); `lock_texts` nennt je Rezept-ID den Grund eines gesperrten Rezepts (fehlend = frei);
+## `selected_recipe_id` ist das gewählte Rezept (leer = keins). Ein Rezept, dessen Ergebnis-Item
 ## es nicht gibt, wird übersprungen. `section_titles` (leer = keine Gruppen) hat einen Titel je
 ## Rezept in `recipes`.
 func show_recipes(
 	recipes: Array[RecipeDef],
 	game_content: GameContent,
-	skill_level: int,
+	lock_texts: Dictionary[String, String],
 	owned_quantities: Dictionary[String, int],
 	selected_recipe_id: String,
 	section_titles: Array[String] = []
@@ -59,7 +60,7 @@ func show_recipes(
 		_entries[entry_index].show_recipe(
 			recipe,
 			game_content.get_item(recipe.output_item_id),
-			skill_level < recipe.required_level,
+			lock_texts.get(recipe.id, ""),
 			owned_quantities.get(recipe.output_item_id, 0),
 			recipe.id == selected_recipe_id
 		)

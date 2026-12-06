@@ -3,7 +3,7 @@ extends Resource
 ## Maße und Texte der Rezeptübersicht, die Schmiede und Juwelier teilen (`RecipePicker`,
 ## `RecipeInfo`): ein großes Fenster mit einer Karte je Rezept. Jede Karte zeigt die Form des
 ## Stücks (so viele Felder belegt es im Raster), Name, Kosten, Größe und Werte. Die Rezepte selbst
-## (Barren, Level, XP) stehen in den Rezept-Configs; hier stehen nur Darstellung und Vorlagen.
+## (Barren, Freischaltung) stehen in den Rezept-Configs; hier stehen nur Darstellung und Vorlagen.
 
 @export_group("Fenster")
 ## Titel der Rezeptübersicht.
@@ -23,7 +23,7 @@ extends Resource
 @export var text_width_px: int = 190
 ## Kantenlänge eines Felds in der Formvorschau in Pixeln.
 @export var preview_cell_px: int = 16
-## Deckkraft der Teile einer gesperrten Karte (0 bis 1); die Zeile mit Schloss und Level bleibt
+## Deckkraft der Teile einer gesperrten Karte (0 bis 1); die Zeile mit Schloss und Grund bleibt
 ## voll deckend.
 @export var locked_alpha: float = 0.45
 
@@ -32,11 +32,11 @@ extends Resource
 @export var nothing_selected_text: String = "Wähle ein Rezept."
 ## Die Barren eines Rezepts; `{count}` Stück.
 @export var cost_format: String = "{count} Barren"
-## Zeile unter dem Namen; `{cost}` die Barren, `{xp}` die XP-Belohnung.
-@export var subtitle_format: String = "{cost} · +{xp} XP"
-## Zeile unter dem Namen, wenn das Level noch fehlt (mit Schloss, damit es nicht nur die blasse
-## Karte zeigt); `{level}` das benötigte Level, `{cost}` die Barren.
-@export var locked_subtitle_format: String = "🔒 ab Lvl {level} · {cost}"
+## Zeile unter dem Namen; `{cost}` die Barren.
+@export var subtitle_format: String = "{cost}"
+## Zeile unter dem Namen, wenn das Rezept noch gesperrt ist (mit Schloss, damit es nicht nur die
+## blasse Karte zeigt); `{reason}` der Sperrtext des Rezepts, `{cost}` die Barren.
+@export var locked_subtitle_format: String = "🔒 {reason} · {cost}"
 ## Größe des Stücks im Raster; `{width}` Spalten, `{height}` Zeilen, `{cells}` belegte Felder.
 @export var footprint_format: String = "{width}×{height} · {cells} Felder"
 ## Dieselbe Zeile für ein Stück mit genau einem Feld; Platzhalter wie `footprint_format`.
@@ -106,8 +106,8 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht leer sein." % text_name)
 	var placeholders: Dictionary[String, Array] = {
 		"cost_format": ["{count}"],
-		"subtitle_format": ["{cost}", "{xp}"],
-		"locked_subtitle_format": ["{level}", "{cost}"],
+		"subtitle_format": ["{cost}"],
+		"locked_subtitle_format": ["{reason}", "{cost}"],
 		"footprint_format": ["{width}", "{height}", "{cells}"],
 		"footprint_one_format": ["{width}", "{height}", "{cells}"],
 		"socket_format": ["{sockets}"],

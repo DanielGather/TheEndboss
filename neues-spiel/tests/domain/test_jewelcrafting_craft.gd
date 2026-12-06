@@ -1,9 +1,9 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 8), nach dem Muster von test_smithing_craft.gd.
-# Erwartet nach PRD Juwelier v2 (Abschnitt 4): craft_copper_wedge_frame = Level 1, +60 XP, 20 x
-# ingot_copper -> copper_wedge_frame. Die Kurve des Juweliers (Abschnitt 5): xp_per_level[0] = 60,
-# 45 vorhandene + 60 XP heben Level 1 auf Level 2 (XP 105).
+# Erwartet nach PRD Juwelier v2 (Abschnitt 4): craft_copper_wedge_frame = 20 x ingot_copper ->
+# copper_wedge_frame. Ein Juwelier-Level und XP gibt es nicht mehr (Daniel, 06.12.2026); ein Rezept
+# kann an einer Freischaltung hängen (`_gated_recipe`: Krypta Stufe 2).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const RECIPE_ID: String = "craft_copper_wedge_frame"
@@ -17,14 +17,18 @@ func before_all() -> void:
 
 func _state(
 	inventory: Dictionary[String, int],
-	skills: SkillSet = SkillSet.create_initial(),
 	storage_grid: Array[GridItemEntry] = [],
-	stats: AccountStats = AccountStats.create_empty()
+	stats: AccountStats = AccountStats.create_empty(),
+	dungeon_progress: Dictionary[String, DungeonProgressEntry] = {}
 ) -> CraftingState:
 	return CraftingState.create(
-		skills,
 		SaveFixture.holdings_with(inventory, _game_content, ItemHoldings.create([], storage_grid)),
-		stats
+		stats,
+		{},
+		{},
+		{},
+		{},
+		dungeon_progress
 	)
 
 
@@ -58,7 +62,7 @@ func _full_storage_grid() -> Array[GridItemEntry]:
 # plan_jewelcrafting_craft
 
 
-func test_it_approves_the_wedge_frame_with_20_ingots_at_level_1() -> void:
+func test_it_approves_the_wedge_frame_with_20_ingots_on_a_new_character() -> void:
 	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(
 		_base_state(), RECIPE_ID, _game_content
 	)
@@ -79,28 +83,31 @@ func test_it_rejects_an_unknown_recipe_id() -> void:
 	assert_eq(outcome.message, "Unbekanntes Rezept: craft_nothing")
 
 
-func test_it_rejects_a_recipe_above_the_jewelcrafting_level() -> void:
+func test_it_rejects_a_recipe_whose_requirement_is_not_met() -> void:
 	var content := ContentFixture.build_content()
 	content.jewelcrafting_recipes = [_gated_recipe()]
-
-	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(_base_state(), "gated", content)
-
-	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW)
-	assert_eq(outcome.message, "Benötigt Juwelier-Level 5")
-
-
-func test_the_smithing_level_does_not_unlock_a_jewelcrafting_recipe() -> void:
-	var content := ContentFixture.build_content()
-	content.jewelcrafting_recipes = [_gated_recipe()]
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.SMITHING, SkillProgress.create(5, 9999)
-	)
 
 	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(
-		_state({"ingot_copper": 20}, skills), "gated", content
+		_state({"ingot_copper": 20}, [], AccountStats.create_empty(), _crypt_cleared(1)),
+		"gated",
+		content
 	)
 
-	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW)
+	assert_eq(outcome.code, ErrorCodes.RECIPE_LOCKED)
+	assert_eq(outcome.message, "Schaffe Krypta Stufe 2")
+
+
+func test_the_requirement_of_the_recipe_unlocks_it() -> void:
+	var content := _game_content.duplicate() as GameContent
+	content.jewelcrafting_recipes = [_gated_recipe()] as Array[JewelcraftingRecipeDef]
+
+	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(
+		_state({"ingot_copper": 20}, [], AccountStats.create_empty(), _crypt_cleared(2)),
+		"gated",
+		content
+	)
+
+	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
 
 
 func test_it_rejects_19_ingots() -> void:
@@ -114,24 +121,22 @@ func test_it_rejects_19_ingots() -> void:
 
 func test_it_rejects_a_full_storage_so_no_material_is_lost() -> void:
 	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(
-		_state({"ingot_copper": 21}, SkillSet.create_initial(), _full_storage_grid()),
-		RECIPE_ID,
-		_game_content
+		_state({"ingot_copper": 21}, _full_storage_grid()), RECIPE_ID, _game_content
 	)
 
 	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_STORAGE_FULL)
 	assert_eq(outcome.message, "Das Lager ist voll")
 
 
-func test_the_checks_come_in_the_order_level_material_storage() -> void:
+func test_the_checks_come_in_the_order_lock_material_storage() -> void:
 	var content := ContentFixture.build_content()
 	content.jewelcrafting_recipes = [_gated_recipe()]
 
 	var outcome := JewelcraftingCraft.plan_jewelcrafting_craft(
-		_state({}, SkillSet.create_initial(), _full_storage_grid()), "gated", content
+		_state({}, _full_storage_grid()), "gated", content
 	)
 
-	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW)
+	assert_eq(outcome.code, ErrorCodes.RECIPE_LOCKED)
 
 
 # apply_jewelcrafting_craft
@@ -155,37 +160,27 @@ func test_it_puts_the_frame_into_the_storage_grid() -> void:
 	assert_eq(state.account_stats.equipment_crafted_count, 1)
 
 
-func test_it_grants_60_xp_to_jewelcrafting_only_and_fires_a_crafted_event() -> void:
+func test_it_fires_exactly_one_crafted_event_without_xp() -> void:
 	var result := _craft(_base_state())
 
-	assert_eq(result.state.skills.jewelcrafting.level, 2, "60 XP erreichen Level 2")
-	assert_eq(result.state.skills.jewelcrafting.xp, 60)
-	assert_eq(result.state.skills.smithing.xp, 0)
-	assert_eq(result.state.skills.smelting.xp, 0)
-	assert_eq(result.events.size(), 2, "Herstellen und Level-up")
+	assert_eq(result.events.size(), 1)
 	assert_eq(result.events[0].kind, GameEvent.Kind.CRAFTED)
 	assert_eq(result.events[0].skill_type, Skills.SkillType.JEWELCRAFTING)
-	assert_eq(result.events[0].message, "+1x copper_wedge_frame (+60 XP)")
+	assert_eq(result.events[0].message, "+1x copper_wedge_frame")
 
 
-func test_it_fires_a_level_up_event_when_the_xp_cross_the_next_level() -> void:
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(1, 45)
-	)
+func test_it_keeps_the_progress_that_unlocks_recipes() -> void:
+	var progress := _crypt_cleared(2)
 
-	var result := _craft(_state({"ingot_copper": 20}, skills))
+	var crafted := _craft(_state({"ingot_copper": 20}, [], AccountStats.create_empty(), progress))
 
-	assert_eq(result.state.skills.jewelcrafting.level, 2)
-	assert_eq(result.state.skills.jewelcrafting.xp, 105)
-	assert_eq(result.events.size(), 2)
-	assert_eq(result.events[1].kind, GameEvent.Kind.LEVEL_UP)
-	assert_eq(result.events[1].message, "jewelcrafting ist jetzt Level 2! Neu: Achteck, Winkel")
+	assert_same(crafted.state.dungeon_progress, progress)
 
 
 func test_it_continues_numbering_with_the_shared_crafted_counter() -> void:
 	var stats := AccountStats.create(5, 0.0, 0, 0, 0, 0)
 
-	var state := _craft(_state({"ingot_copper": 20}, SkillSet.create_initial(), [], stats)).state
+	var state := _craft(_state({"ingot_copper": 20}, [], stats)).state
 
 	assert_eq(state.holdings.storage_grid[0].instance_id, "crafted-5")
 	assert_eq(state.account_stats.equipment_crafted_count, 6)
@@ -214,7 +209,6 @@ func test_it_does_not_mutate_the_state_it_was_given() -> void:
 
 	assert_eq(SmeltingFixture.quantities(state), {"ingot_copper": 20})
 	assert_eq(state.holdings.storage_grid.size(), 1, "nur der Stapel Barren")
-	assert_eq(state.skills.jewelcrafting.xp, 0)
 
 
 func _gated_recipe() -> JewelcraftingRecipeDef:
@@ -222,33 +216,12 @@ func _gated_recipe() -> JewelcraftingRecipeDef:
 		_game_content.get_jewelcrafting_recipe(RECIPE_ID).duplicate() as JewelcraftingRecipeDef
 	)
 	gated.id = "gated"
-	gated.required_level = 5
+	gated.unlock_requirement = DungeonUnlockRequirement.new()
+	gated.unlock_requirement.dungeon_id = "crypt"
+	gated.unlock_requirement.tier = 2
+	gated.unlock_requirement.locked_text = "Schaffe Krypta Stufe 2"
 	return gated
 
 
-# Alte Spielstände (PRD Juwelier v2, Abschnitt 5): Das Level wird gespeichert, beim nächsten
-# Herstellen aber aus den XP und der neuen Kurve berechnet. Es braucht keine Migration.
-# Kumulierte Schwellen der neuen Kurve (von Hand): Level 19 ab 5420 XP, Level 20 ab 6220 XP.
-
-
-func test_a_saved_level_below_the_new_curve_is_recalculated_on_the_next_craft() -> void:
-	var old_save_skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(10, 6000)
-	)
-
-	var result := _craft(_state({"ingot_copper": 20}, old_save_skills))
-
-	assert_eq(result.state.skills.jewelcrafting.xp, 6060)
-	assert_eq(result.state.skills.jewelcrafting.level, 19)
-	assert_eq(result.events[1].kind, GameEvent.Kind.LEVEL_UP)
-
-
-func test_a_saved_level_that_matches_the_xp_does_not_level_up_again() -> void:
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(13, 2400)
-	)
-
-	var result := _craft(_state({"ingot_copper": 20}, skills))
-
-	assert_eq(result.state.skills.jewelcrafting.level, 13)
-	assert_eq(result.events.size(), 1)
+func _crypt_cleared(tier: int) -> Dictionary[String, DungeonProgressEntry]:
+	return SmeltingFixture.crypt_cleared(tier)

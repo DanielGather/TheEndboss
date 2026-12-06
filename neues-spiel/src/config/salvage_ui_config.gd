@@ -25,12 +25,6 @@ extends Resource
 @export_group("Ertrag")
 ## Eine Zeile Material (Barren oder Essenz); Platzhalter `{count}` und `{name}`.
 @export var material_format: String = "{count}× {name}"
-## Eine Zeile Berufs-XP; Platzhalter `{xp}` und `{skill}`.
-@export var xp_format: String = "+{xp} {skill}-XP"
-## Name des Berufs Schmieden in der XP-Zeile.
-@export var smithing_name: String = "Schmiede"
-## Name des Berufs Juwelier in der XP-Zeile.
-@export var jewelcrafting_name: String = "Juwelier"
 ## Trenner, wenn der Ertrag in einer Zeile steht.
 @export var yield_separator: String = ", "
 
@@ -65,13 +59,6 @@ var bulk_default_kinds: Array[ItemCategory.Kind] = [ItemCategory.Kind.GEAR, Item
 @export var bulk_valuable_one_format: String = "Darunter {count} Meisterwerk oder Kunstwerk!"
 
 
-## Der Name eines Berufs in der XP-Zeile.
-func get_skill_name(skill_type: Skills.SkillType) -> String:
-	if skill_type == Skills.SkillType.JEWELCRAFTING:
-		return jewelcrafting_name
-	return smithing_name
-
-
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
@@ -80,8 +67,6 @@ func validate() -> Array[String]:
 		"upgrade_not_refunded": upgrade_not_refunded,
 		"confirm_button": confirm_button,
 		"cancel_button": cancel_button,
-		"smithing_name": smithing_name,
-		"jewelcrafting_name": jewelcrafting_name,
 		"bulk_open_button": bulk_open_button,
 		"bulk_window_title": bulk_window_title,
 		"bulk_max_tier_label": bulk_max_tier_label,
@@ -100,7 +85,6 @@ func validate() -> Array[String]:
 		"relics_lost_one_format": [relics_lost_one_format, ["{count}"]],
 		"done_format": [done_format, ["{yield}"]],
 		"material_format": [material_format, ["{count}", "{name}"]],
-		"xp_format": [xp_format, ["{xp}", "{skill}"]],
 		"bulk_count_format": [bulk_count_format, ["{count}"]],
 		"bulk_confirm_format": [bulk_confirm_format, ["{count}"]],
 		"bulk_valuable_format": [bulk_valuable_format, ["{count}"]],

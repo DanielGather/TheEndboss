@@ -5,7 +5,7 @@ extends BossResultScreenTestCase
 # Items) und einmal je Spielstand den Hinweis zum ersten Eisenerz. Ohne Material und nach einer
 # Niederlage bleibt der Abschnitt weg.
 
-const HINT: String = "Eisenerz gefunden! Schmelze es ab Schmelze-Level 10 zu Eisenbarren."
+const HINT: String = "Eisenerz gefunden! Schmelze es im Schmelzofen zu Eisenbarren."
 
 
 func _heading(screen: BossResultScreen) -> Label:

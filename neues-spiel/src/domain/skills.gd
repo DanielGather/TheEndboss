@@ -1,8 +1,9 @@
 class_name Skills
 extends RefCounted
-## Die Fertigkeiten des Spiels. Es gibt nur Handwerk auf Knopfdruck: Schmelzen, Schmieden und
-## Juwelier (Umplanung "kein Idle-Spiel", siehe docs/migration/PLAN.md). Ein neuer Skill = ein
-## Eintrag in `SkillType`, ein Feld und ein Zweig in `GameContent` sowie eine `SkillConfig`.
+## Die Berufe des Spiels: Schmelzen, Schmieden und Juwelier (Umplanung "kein Idle-Spiel", siehe
+## docs/migration/PLAN.md). Level und XP haben sie seit dem 06.12.2026 nicht mehr; der Typ benennt
+## noch den Beruf eines Rezepts, eines Ereignisses und des Mitleids-Zählers. Die Nummern stehen im
+## Spielstand (`skills`, `quality_pity`): keinen Eintrag entfernen oder umsortieren.
 
 enum SkillType {
 	SMELTING,

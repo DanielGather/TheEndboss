@@ -12,5 +12,4 @@ quantity = 10
 script = ExtResource("2_xsgqi")
 id = "smelt_ingot_copper"
 output_item_id = "ingot_copper"
-xp_reward = 10
 inputs = Array[ExtResource("1_e47rd")]([SubResource("Resource_v562a")])

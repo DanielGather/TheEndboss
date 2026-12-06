@@ -91,8 +91,8 @@ func test_a_small_relic_goes_into_an_allocated_socket_for_the_usual_cost() -> vo
 	assert_eq(sockets[0].relic_id, "glutsplitter")
 	assert_almost_eq(sockets[0].rolls_t[0], 0.7, 0.0001, "der Wurf zieht mit")
 	assert_null(after.holdings.find_entry("relic-0"), "das Relikt verschwindet aus dem Lager")
-	# Dieselben Kosten und dieselbe Juwelier-EP wie beim Prägen auf ein Item.
-	assert_eq((plan as RelicImprintPlan).xp, (item_plan as RelicImprintPlan).xp)
+	# Dieselben Kosten wie beim Prägen auf ein Item.
+	assert_eq((plan as RelicImprintPlan).cost, (item_plan as RelicImprintPlan).cost)
 	assert_eq(
 		after.holdings.get_quantities()["ingot_copper"],
 		_after(_imprint(before, RING, "relic-0")).holdings.get_quantities()["ingot_copper"]

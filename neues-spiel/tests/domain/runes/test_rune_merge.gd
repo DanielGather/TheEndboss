@@ -27,7 +27,6 @@ func test_three_equal_runes_become_one_of_the_next_level() -> void:
 	assert_eq(
 		plan.holdings_after.count_of(config.merge_cost_item_id), 2 - config.merge_cost_quantity
 	)
-	assert_eq(plan.xp_reward, config.merge_xp_reward)
 	assert_eq(config.runes_per_merge, 3)
 	assert_eq(config.merge_cost_quantity, 1)
 	assert_eq(holdings.count_of("rune_pierce_1"), 4, "der Eingang bleibt unverändert")

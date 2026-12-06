@@ -12,10 +12,7 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 		return sections
 
 	var rules := InfoSection.create(config.info_heading, InfoSection.Category.SALVAGE)
-	var shares := {
-		"ingots": roundi(config.ingot_refund_share * 100.0),
-		"xp": roundi(config.xp_refund_share * 100.0),
-	}
+	var shares := {"ingots": roundi(config.ingot_refund_share * 100.0)}
 	for rule_line in config.info_rules_lines:
 		rules.add(InfoLine.create(rule_line.format(shares)))
 	sections.append(rules)

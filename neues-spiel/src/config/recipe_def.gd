@@ -12,12 +12,17 @@ extends Resource
 @export var id: String = ""
 ## ID des hergestellten Items.
 @export var output_item_id: String = ""
-## Benötigtes Level im Skill des Rezepts. Mindestens 1.
-@export var required_level: int = 1
-## XP, die ein Herstellen im Skill gibt. Ganze Zahl größer als 0 (kein Centi-XP).
-@export var xp_reward: int = 0
 ## Benötigte Zutaten. Mindestens eine.
 @export var inputs: Array[RecipeInput] = []
+
+@export_group("Freischaltung")
+## Was geschafft sein muss, damit das Rezept verfügbar ist (eine Stufe eines Dungeons oder ein
+## besiegter Boss); ihr `locked_text` steht so lange am Rezept. Leer = immer verfügbar. Die
+## Stationen haben kein Level mehr (Daniel, 06.12.2026).
+@export var unlock_requirement: DungeonUnlockRequirement
+## true = das Rezept ist noch gar nicht verfügbar, egal was geschafft ist (z. B. Mithril, bis sein
+## Dungeon da ist). Es bleibt sichtbar, lässt sich aber nicht herstellen.
+@export var is_locked: bool = false
 
 ## Der Skill, in dem dieses Rezept hergestellt wird.
 @abstract func get_skill_type() -> Skills.SkillType
@@ -31,18 +36,13 @@ extends Resource
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob die Items existieren, doppelte IDs und
-## ob das Level in den Skill passt, prüft `GameContent`.
+## die Freischaltung (`RecipeUnlockCheck`) prüft `GameContent`.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if id.is_empty():
 		problems.append("id fehlt.")
 	if output_item_id.is_empty():
 		problems.append("output_item_id fehlt.")
-	if required_level < 1:
-		problems.append("required_level muss mindestens 1 sein (ist %d)." % required_level)
-	if xp_reward <= 0:
-		problems.append("xp_reward muss größer als 0 sein (ist %d)." % xp_reward)
-
 	if inputs.is_empty():
 		problems.append("inputs ist leer: ein Rezept braucht mindestens eine Zutat.")
 	for input_index in inputs.size():

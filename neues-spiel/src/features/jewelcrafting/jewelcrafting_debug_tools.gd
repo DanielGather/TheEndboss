@@ -60,7 +60,6 @@ func _ready() -> void:
 	_tier_option.item_selected.connect(_on_tier_selected)
 	GameState.load_state_changed.connect(_on_game_changed)
 	GameState.grid_changed.connect(refresh)
-	GameState.skill_changed.connect(_on_skill_changed)
 	refresh()
 
 
@@ -152,13 +151,7 @@ func _on_roll_pressed() -> void:
 		var percent := 100.0 * tier_count / ROLL_COUNT
 		summary_parts.append("%s %s %%" % [tier_name, ("%.1f" % percent).replace(".", ",")])
 	var summary := (
-		"%d Würfe (%s, Juwelier-Level %d): %s"
-		% [
-			ROLL_COUNT,
-			output_item.display_name,
-			GameState.save_data.skills.jewelcrafting.level,
-			" · ".join(summary_parts)
-		]
+		"%d Würfe (%s): %s" % [ROLL_COUNT, output_item.display_name, " · ".join(summary_parts)]
 	)
 	print(summary)
 	_show_message(summary)
@@ -171,10 +164,6 @@ func _on_reset_pity_pressed() -> void:
 
 
 func _on_game_changed(_new_state: int) -> void:
-	refresh()
-
-
-func _on_skill_changed(_skill_type: Skills.SkillType) -> void:
 	refresh()
 
 

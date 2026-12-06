@@ -12,7 +12,7 @@ func test_the_hint_of_the_prd() -> void:
 	assert_eq(feedback.first_iron_item_id, "raw_ore_iron")
 	assert_eq(
 		feedback.first_iron_hint_text,
-		"Eisenerz gefunden! Schmelze es ab Schmelze-Level 10 zu Eisenbarren."
+		"Eisenerz gefunden! Schmelze es im Schmelzofen zu Eisenbarren."
 	)
 	assert_eq(feedback.validate(), [] as Array[String])
 

@@ -42,7 +42,8 @@ func test_an_empty_text_is_rejected() -> void:
 	broken.bags_heading = ""
 	broken.recipe_format = "{name}"
 
-	assert_eq(broken.validate().size(), 5, "ein leerer Text, vier fehlende Platzhalter")
+	# recipe_format braucht {name}, {inputs}, {stats} und {lock}.
+	assert_eq(broken.validate().size(), 4, "ein leerer Text, drei fehlende Platzhalter")
 
 
 func test_every_control_is_an_action_of_the_input_map() -> void:
@@ -115,12 +116,24 @@ func test_every_recipe_stands_on_the_page_of_its_craft() -> void:
 	for category in recipes_by_category:
 		for recipe: RecipeDef in recipes_by_category[category]:
 			_assert_any_contains(
-				category,
-				(
-					"%s (Level %d)"
-					% [_content.get_display_name(recipe.output_item_id), recipe.required_level]
-				)
+				category, "%s: " % _content.get_display_name(recipe.output_item_id)
 			)
+
+
+func test_no_recipe_names_a_level_or_xp_and_locked_ones_name_their_reason() -> void:
+	for category: InfoSection.Category in [
+		InfoSection.Category.SMELTING,
+		InfoSection.Category.SMITHING,
+		InfoSection.Category.JEWELCRAFTING,
+	]:
+		for line in _lines(category):
+			assert_false(line.contains("Level"), line)
+			assert_false(line.contains(" EP"), line)
+			assert_false(line.contains("XP"), line)
+	var smelting := _lines(InfoSection.Category.SMELTING)
+	assert_has(smelting, "Kupferbarren: 10 Kupfererz")
+	assert_has(smelting, "Eisenbarren: 10 Eisenerz · Schaffe Krypta Stufe 1")
+	assert_has(smelting, "Mithril-Barren: 1 Mithril-Erz · Noch nicht verfügbar")
 
 
 func test_the_smelter_explains_the_coal() -> void:
@@ -131,7 +144,9 @@ func test_the_qualities_have_bonus_chance_and_pity() -> void:
 	var lines := _lines(InfoSection.Category.QUALITY)
 
 	assert_has(lines, "Meisterwerk: alle Werte +20 %")
-	assert_has(lines, "Meisterwerk: 3 % bis 5 %")
+	assert_has(lines, "Meisterwerk: 3 %")
+	for line in lines:
+		assert_false(line.contains("Level"), line)
 	assert_has(lines, "Spätestens jedes 30. Stück ist mindestens Meisterwerk.")
 
 

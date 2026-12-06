@@ -227,7 +227,7 @@ func test_start_loads_through_the_save_service_it_was_given() -> void:
 func test_content_problems_are_logged_loudly_one_by_one() -> void:
 	var broken_content := ContentFixture.build_content()
 	broken_content.items[2].icon_ref = ""
-	broken_content.smelting_recipes[0].xp_reward = 0
+	broken_content.smelting_recipes[0].output_quantity = 0
 
 	var problem_count := game_state.report_content_problems(broken_content)
 

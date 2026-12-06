@@ -16,14 +16,6 @@ extends Resource
 ## Globale Zeitwerte (Deckel für das Frame-Delta der Echtzeit-Läufe).
 @export var game_config: GameConfig
 
-@export_group("Skills")
-## Levelkurve des Schmelzens.
-@export var smelting_skill: SkillConfig
-## Levelkurve des Schmiedens.
-@export var smithing_skill: SkillConfig
-## Levelkurve des Juweliers.
-@export var jewelcrafting_skill: SkillConfig
-
 @export_group("Items")
 ## Alle Items: Rohstoffe, Barren und Ausrüstung.
 @export var items: Array[ItemDef] = []
@@ -214,25 +206,6 @@ func get_boss_loot_table(boss_id: String) -> BossLootTable:
 	return null
 
 
-func get_skill_config(skill_type: Skills.SkillType) -> SkillConfig:
-	var skill_config: SkillConfig = null
-	match skill_type:
-		Skills.SkillType.SMELTING:
-			skill_config = smelting_skill
-		Skills.SkillType.SMITHING:
-			skill_config = smithing_skill
-		Skills.SkillType.JEWELCRAFTING:
-			skill_config = jewelcrafting_skill
-		_:
-			assert(false, "Unbekannter SkillType: %d" % skill_type)
-	return skill_config
-
-
-## Die Levelkurve des Skills (skillLevelCurves.ts in TheIdle, dort curveForSkill).
-func get_level_curve(skill_type: Skills.SkillType) -> LevelCurve:
-	return get_skill_config(skill_type).build_level_curve()
-
-
 ## Ordnet jeder Ausrüstungs-ID ihre flachen Boni zu (Eingabe für `StatCalculator.compute_stats`).
 func get_equipment_stats_by_item_id() -> Dictionary[String, StatBlock]:
 	var stats_by_item_id: Dictionary[String, StatBlock] = {}
@@ -319,19 +292,15 @@ func validate() -> Array[String]:
 
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
-	problems.append_array(_validate_recipes(smelting_recipe_list, "Schmelz-Rezept", smelting_skill))
+	problems.append_array(_validate_recipes(smelting_recipe_list, "Schmelz-Rezept"))
 
 	var smithing_recipe_list: Array[RecipeDef] = []
 	smithing_recipe_list.assign(smithing_recipes)
-	problems.append_array(
-		_validate_recipes(smithing_recipe_list, "Schmiede-Rezept", smithing_skill)
-	)
+	problems.append_array(_validate_recipes(smithing_recipe_list, "Schmiede-Rezept"))
 
 	var jewelcrafting_recipe_list: Array[RecipeDef] = []
 	jewelcrafting_recipe_list.assign(jewelcrafting_recipes)
-	problems.append_array(
-		_validate_recipes(jewelcrafting_recipe_list, "Juwelier-Rezept", jewelcrafting_skill)
-	)
+	problems.append_array(_validate_recipes(jewelcrafting_recipe_list, "Juwelier-Rezept"))
 	return problems
 
 
@@ -452,14 +421,6 @@ func _validate_configs() -> Array[String]:
 						% consumable.id
 					)
 				)
-
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		var skill_config := get_skill_config(skill_type)
-		var skill_label := "Skill %s" % Skills.get_key_name(skill_type)
-		if skill_config == null:
-			problems.append("%s: Config fehlt." % skill_label)
-		else:
-			_append_prefixed(problems, skill_label, skill_config.validate())
 	return problems
 
 
@@ -855,10 +816,8 @@ func _find_drop_reference_problems(enemy_def: EnemyDef) -> Array[String]:
 
 
 ## Prüft eine Rezept-Liste: leere Einträge, das Rezept selbst, doppelte IDs, die Items der Ausgabe
-## und der Zutaten sowie das benötigte Level gegen das Höchstlevel des Skills.
-func _validate_recipes(
-	recipes: Array[RecipeDef], recipe_label: String, skill_config: SkillConfig
-) -> Array[String]:
+## und der Zutaten sowie die Freischaltung (`RecipeUnlockCheck`).
+func _validate_recipes(recipes: Array[RecipeDef], recipe_label: String) -> Array[String]:
 	var problems: Array[String] = []
 	var seen_ids: Dictionary[String, bool] = {}
 	for recipe_index in recipes.size():
@@ -868,14 +827,14 @@ func _validate_recipes(
 			continue
 		var prefix := '%s "%s"' % [recipe_label, recipe.id]
 		_append_prefixed(problems, prefix, recipe.validate())
-		_append_prefixed(problems, prefix, _find_reference_problems(recipe, skill_config))
+		_append_prefixed(problems, prefix, _find_reference_problems(recipe))
 		if seen_ids.has(recipe.id):
 			problems.append('doppelte %s-ID "%s".' % [recipe_label, recipe.id])
 		seen_ids[recipe.id] = true
 	return problems
 
 
-func _find_reference_problems(recipe: RecipeDef, skill_config: SkillConfig) -> Array[String]:
+func _find_reference_problems(recipe: RecipeDef) -> Array[String]:
 	var problems: Array[String] = []
 	if not recipe.output_item_id.is_empty():
 		var output_item := get_item(recipe.output_item_id)
@@ -895,13 +854,7 @@ func _find_reference_problems(recipe: RecipeDef, skill_config: SkillConfig) -> A
 				'inputs[%d]: Item "%s" ist unbekannt.' % [input_index, recipe_input.item_id]
 			)
 
-	if skill_config != null and recipe.required_level > skill_config.max_level:
-		problems.append(
-			(
-				"required_level (%d) liegt über dem Höchstlevel %d des Skills."
-				% [recipe.required_level, skill_config.max_level]
-			)
-		)
+	problems.append_array(RecipeUnlockCheck.find_problems(recipe, self))
 	return problems
 
 

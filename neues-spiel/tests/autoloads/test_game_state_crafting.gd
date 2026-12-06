@@ -6,9 +6,9 @@ extends GameStateTestCase
 # speichert. Ein Fehlschlag ist ein `Outcome` mit Code und ändert nichts. (Das Schmieden von
 # Ausrüstung ist seit dem 06.12.2026 abgebaut; den Juwelier prüft test_game_state_jewelcrafting.gd.)
 #
-# Erwartete Werte (aus recipes.config.ts und den Skill-Configs, von Hand):
-#   smelt_ingot_copper: Level 1, 10 raw_ore_copper -> 1 ingot_copper, +10 Schmelz-XP
-#   smelting.tres: Level 2 ab 50 XP.
+# Erwartete Werte (aus den Rezepten, von Hand):
+#   smelt_ingot_copper: frei, 10 raw_ore_copper -> 1 ingot_copper, ohne XP
+#   smelt_ingot_iron: erst ab Krypta Stufe 1 (test_game_state_station_unlocks.gd)
 # Der Ausgangszustand ist ein neuer Charakter (Starter-Items im Lager) mit einem Inventar.
 
 
@@ -31,24 +31,13 @@ func test_smelting_consumes_the_ore_and_books_the_ingot() -> void:
 	)
 
 
-func test_smelting_grants_the_xp_to_smelting_only() -> void:
-	start_with(_smelting_character(10))
-
-	game_state.craft_smelting_recipe("smelt_ingot_copper")
-
-	assert_eq(game_state.save_data.skills.smelting.xp, 10)
-	assert_eq(game_state.save_data.skills.smelting.level, 1)
-	assert_eq(game_state.save_data.skills.smithing.xp, 0)
-
-
-func test_smelting_announces_the_skill_the_inventory_and_the_stacks_but_not_the_stats() -> void:
+func test_smelting_announces_the_inventory_and_the_stacks_but_no_skill_and_not_the_stats() -> void:
 	start_with(_smelting_character(10))
 
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	assert_signal_emit_count(game_state, "inventory_changed", 1)
-	assert_signal_emit_count(game_state, "skill_changed", 1)
-	assert_signal_emitted_with_parameters(game_state, "skill_changed", [Skills.SkillType.SMELTING])
+	assert_signal_not_emitted(game_state, "skill_changed")
 	assert_signal_emit_count(game_state, "grid_changed", 1)
 	assert_signal_not_emitted(game_state, "stats_changed")
 	assert_signal_not_emitted(game_state, "account_stats_changed")
@@ -61,23 +50,8 @@ func test_smelting_adds_a_crafted_event() -> void:
 
 	assert_eq(game_state.events.size(), 1)
 	assert_eq(game_state.events[0].kind, GameEvent.Kind.CRAFTED)
-	assert_eq(game_state.events[0].message, "+1x ingot_copper (+10 XP)")
+	assert_eq(game_state.events[0].message, "+1x ingot_copper")
 	assert_signal_emit_count(game_state, "events_added", 1)
-
-
-func test_a_level_up_adds_the_level_up_event_after_the_crafted_event() -> void:
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.SMELTING, SkillProgress.create(1, 40)
-	)
-	start_with(_smelting_character(10).with_skills(skills))
-
-	game_state.craft_smelting_recipe("smelt_ingot_copper")
-
-	assert_eq(game_state.save_data.skills.smelting.level, 2)
-	assert_eq(game_state.events.size(), 2)
-	assert_eq(game_state.events[0].kind, GameEvent.Kind.CRAFTED)
-	assert_eq(game_state.events[1].kind, GameEvent.Kind.LEVEL_UP)
-	assert_eq(game_state.events[1].message, "smelting ist jetzt Level 2!")
 
 
 func test_smelting_saves_once_and_the_saved_state_is_the_state_of_the_game() -> void:
@@ -107,13 +81,13 @@ func test_smelting_an_unknown_recipe_is_refused() -> void:
 	assert_rejected_without_effect(outcome, ErrorCodes.SMELTING_UNKNOWN_RECIPE, state_before)
 
 
-func test_smelting_above_the_level_is_refused() -> void:
-	start_with(character_with_inventory({"raw_ore_iron": 1}))
+func test_smelting_a_locked_recipe_is_refused() -> void:
+	start_with(character_with_inventory({"raw_ore_iron": 10}))
 	var state_before := game_state.save_data
 
 	var outcome := game_state.craft_smelting_recipe("smelt_ingot_iron")
 
-	assert_rejected_without_effect(outcome, ErrorCodes.RECIPE_LEVEL_TOO_LOW, state_before)
+	assert_rejected_without_effect(outcome, ErrorCodes.RECIPE_LOCKED, state_before)
 
 
 func test_smelting_replaces_the_state_instead_of_changing_it() -> void:

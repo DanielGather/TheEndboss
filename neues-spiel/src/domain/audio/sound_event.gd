@@ -17,6 +17,8 @@ enum Id {
 	CRAFT_DONE,
 	CRAFT_QUALITY_HIGH,
 	CRAFT_MASTERPIECE_ART,
+	## Unbenutzt, seit die Stationen kein Level mehr haben (06.12.2026). Bleibt, damit die Nummern
+	## der folgenden Ereignisse in der `AudioConfig` gleich bleiben.
 	CRAFT_LEVEL_UP,
 	# Spieler
 	FIREBALL_CAST,

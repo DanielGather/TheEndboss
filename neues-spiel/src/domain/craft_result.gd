@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Der Zustand nach dem Herstellen. Der übergebene Zustand bleibt unverändert.
 var state: CraftingState
-## `CRAFTED` und, wenn ein Level erreicht wurde, `LEVEL_UP` (in dieser Reihenfolge).
+## `CRAFTED` je hergestelltem Stück; Einschmelzen meldet nichts.
 var events: Array[GameEvent] = []
 
 

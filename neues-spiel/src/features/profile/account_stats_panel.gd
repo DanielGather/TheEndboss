@@ -1,7 +1,7 @@
 class_name AccountStatsPanel
 extends VBoxContainer
-## Die Account-Stats (AccountStatsPanel.tsx in TheIdle): neun Kacheln mit Zahl und Beschriftung:
-## Gesamtlevel, Ausrüstung gecraftet, Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills
+## Die Account-Stats (AccountStatsPanel.tsx in TheIdle): Kacheln mit Zahl und Beschriftung:
+## Ausrüstung gecraftet, Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills
 ## und (neu, Vorbereitung der Rangliste) Gesamtspielzeit, beste Dungeon-Laufzeit, meiste Kills in
 ## einem Lauf, dazu die Schatz-Goblins (gesehen, erlegt, entkommen; PRD_Beute_Fortschrittskette
 ## 7.5). Lokal kommen alle Zahlen aus dem Spielstand (`AccountSummary`), nicht aus einer
@@ -38,7 +38,6 @@ func _ready() -> void:
 	_not_loaded_label.text = ui_config.not_loaded_text
 	_build_groups()
 	GameState.load_state_changed.connect(_on_load_state_changed)
-	GameState.skill_changed.connect(_on_skill_changed)
 	GameState.account_stats_changed.connect(refresh)
 	GameState.boss_records_changed.connect(refresh)
 	visibility_changed.connect(_on_visibility_changed)
@@ -74,7 +73,6 @@ func _build_groups() -> void:
 ## Die Zahlen, Gruppe für Gruppe: Allgemein, Bosse, Dungeon, Schatz-Goblins.
 func _get_values(summary: AccountSummary) -> Array[float]:
 	return [
-		summary.total_level,
 		summary.play_time_ms,
 		summary.total_damage_dealt,
 		summary.equipment_crafted_count,
@@ -95,7 +93,6 @@ func _get_formatters() -> Array[Callable]:
 	var thousands := GermanNumberFormat.format_whole_number
 	var duration := _format_duration_ms
 	return [
-		count,
 		duration,
 		thousands,
 		count,
@@ -126,8 +123,4 @@ func _on_visibility_changed() -> void:
 
 
 func _on_load_state_changed(_new_state: int) -> void:
-	refresh()
-
-
-func _on_skill_changed(_skill_type: Skills.SkillType) -> void:
 	refresh()

@@ -91,23 +91,22 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ## Ablauf beim Juwelier.
 @export var jewelcrafting_lines: Array[String] = [
 	"Der Juwelier steht im Lager. Barren hinein, Rahmen und Schmuck heraus.",
-	"Schmuck bekommt eine Qualität, die mit deinem Level steigt.",
 	"Rahmen bekommen einen gewürfelten Typ (Seite Rahmen). Hier prägst du auch Relikte.",
 ]
 ## Überschrift der Rezepte.
 @export var recipes_heading: String = "Rezepte"
-## Ein Rezept; Platzhalter `{name}`, `{level}`, `{inputs}`, `{xp}` und `{stats}`.
-@export var recipe_format: String = "{name} (Level {level}): {inputs} · {xp} EP{stats}"
+## Ein Rezept; Platzhalter `{name}`, `{inputs}`, `{stats}` und `{lock}` (die Voraussetzung, leer bei
+## einem freien Rezept).
+@export var recipe_format: String = "{name}: {inputs}{stats}{lock}"
+## Die Voraussetzung eines Rezepts hinter seiner Zeile; Platzhalter `{reason}` (z. B. "Schaffe
+## Krypta Stufe 1").
+@export var recipe_lock_format: String = " · {reason}"
 ## Die Werte des Ergebnisses; Platzhalter `{stats}`.
 @export var recipe_stats_format: String = " · {stats}"
 ## Eine Zutat; Platzhalter `{count}` und `{name}`.
 @export var input_format: String = "{count} {name}"
 ## Trennzeichen zwischen Zutaten, Werten und Stufen.
 @export var separator: String = ", "
-## Überschrift des Berufslevels.
-@export var skill_heading: String = "Berufslevel"
-## Das Berufslevel; Platzhalter `{max}` und `{list}`.
-@export var skill_format: String = "Höchstes Level {max}. EP bis zum nächsten Level: {list}."
 ## Eine Chance; Platzhalter `{quality}` und `{percent}`.
 @export var chance_format: String = "{quality} {percent} %"
 
@@ -118,8 +117,8 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 @export var quality_format: String = "{quality}: alle Werte +{percent} %"
 ## Überschrift der Chancen des Juweliers.
 @export var jewelry_chances_heading: String = "Chancen bei Schmuck"
-## Eine Chance des Juweliers; Platzhalter `{quality}`, `{start}` und `{max}`.
-@export var jewelry_chance_format: String = "{quality}: {start} % bis {max} %"
+## Eine Chance des Juweliers; Platzhalter `{quality}` und `{percent}`.
+@export var jewelry_chance_format: String = "{quality}: {percent} %"
 ## Garantie des Juweliers; Platzhalter `{quality}` und `{count}`.
 @export var pity_format: String = "Spätestens jedes {count}. Stück ist mindestens {quality}."
 ## Steht statt des Namens eines noch nicht gefundenen Stücks.
@@ -229,13 +228,13 @@ func _find_template_problems() -> Array[String]:
 		"level_one_format": PackedStringArray(["xp", "points", "max"]),
 		"level_xp_format": PackedStringArray(["list"]),
 		"station_heading_format": PackedStringArray(["station"]),
-		"recipe_format": PackedStringArray(["name", "level", "inputs", "xp", "stats"]),
+		"recipe_format": PackedStringArray(["name", "inputs", "stats", "lock"]),
+		"recipe_lock_format": PackedStringArray(["reason"]),
 		"recipe_stats_format": PackedStringArray(["stats"]),
 		"input_format": PackedStringArray(["count", "name"]),
-		"skill_format": PackedStringArray(["max", "list"]),
 		"chance_format": PackedStringArray(["quality", "percent"]),
 		"quality_format": PackedStringArray(["quality", "percent"]),
-		"jewelry_chance_format": PackedStringArray(["quality", "start", "max"]),
+		"jewelry_chance_format": PackedStringArray(["quality", "percent"]),
 		"pity_format": PackedStringArray(["quality", "count"]),
 		"upgrade_item_format": PackedStringArray(["name", "steps"]),
 		"upgrade_step_format": PackedStringArray(["percent", "cost"]),

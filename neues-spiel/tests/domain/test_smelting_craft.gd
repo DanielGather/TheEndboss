@@ -2,13 +2,14 @@ extends GutTest
 
 # Neu geschrieben, ohne TS-Vorlage (Beschluss 20): In TheIdle schmilzt die Zeit-Engine
 # (`resolveProcessing` in processing.ts); nur die Schmiede stellt sofort her. Vorbild für Aufbau und
-# Tests ist smithingCraft.test.ts, die Regeln kommen aus recipes.config.ts: Material, Level, XP und
-# Menge. Diese Datei prüft `plan_smelting_craft`, `apply_smelting_craft` steht in
+# Tests ist smithingCraft.test.ts, die Regeln kommen aus den Rezepten: Material, Freischaltung und
+# Menge (die Freischaltung im Einzelnen prüft test_recipe_unlock.gd). Diese Datei prüft
+# `plan_smelting_craft`, `apply_smelting_craft` steht in
 # test_smelting_craft_apply.gd.
 #
 # Erwartete Werte (von Hand aus recipes.config.ts, nicht aus dem Godot-Code):
-#   smelt_ingot_copper:  Level 1,  10 raw_ore_copper -> 1 ingot_copper
-#   smelt_ingot_iron:    Level 10,  1 raw_ore_iron   -> 1 ingot_iron
+#   smelt_ingot_copper:  frei,              10 raw_ore_copper -> 1 ingot_copper
+#   smelt_ingot_iron:    ab Krypta Stufe 1, 10 raw_ore_iron   -> 1 ingot_iron
 # Die Tests zum Platz nutzen einen kleinen Inhalt (`SmeltingFixture`: 2 Erz -> 1 Barren, ein Lager
 # mit wenigen Feldern): Material liegt als Stapel im Lager, das Ergebnis braucht ein freies Feld
 # oder einen Stapel, auf den es passt.
@@ -27,7 +28,7 @@ func _plan(state: CraftingState, recipe_id: String, content: GameContent = null)
 	return SmeltingCraft.plan_smelting_craft(state, recipe_id, used_content)
 
 
-func test_it_approves_a_known_recipe_when_level_and_material_are_there() -> void:
+func test_it_approves_a_known_free_recipe_when_the_material_is_there() -> void:
 	var outcome := _plan(SmeltingFixture.state({"raw_ore_copper": 10}), "smelt_ingot_copper")
 
 	assert_true(outcome.is_ok, "erwartet einen gültigen Plan, bekam %s" % outcome.code)
@@ -53,17 +54,21 @@ func test_a_jeweler_recipe_id_is_unknown_to_the_smelter() -> void:
 	assert_eq(outcome.code, ErrorCodes.SMELTING_UNKNOWN_RECIPE)
 
 
-func test_it_rejects_a_recipe_above_the_characters_smelting_level() -> void:
-	# smelt_ingot_iron braucht Level 10.
-	var outcome := _plan(SmeltingFixture.state({"raw_ore_iron": 1}, 9), "smelt_ingot_iron")
+func test_it_rejects_a_recipe_whose_requirement_is_not_met() -> void:
+	# smelt_ingot_iron braucht Krypta Stufe 1; betreten allein reicht nicht.
+	var state := SmeltingFixture.state({"raw_ore_iron": 10}, SmeltingFixture.crypt_cleared(0))
+
+	var outcome := _plan(state, "smelt_ingot_iron")
 
 	assert_false(outcome.is_ok)
-	assert_eq(outcome.code, ErrorCodes.RECIPE_LEVEL_TOO_LOW)
-	assert_eq(outcome.message, "Benötigt Level 10.")
+	assert_eq(outcome.code, ErrorCodes.RECIPE_LOCKED)
+	assert_eq(outcome.message, "Schaffe Krypta Stufe 1")
 
 
-func test_it_accepts_a_recipe_at_exactly_the_required_level() -> void:
-	var outcome := _plan(SmeltingFixture.state({"raw_ore_iron": 10}, 10), "smelt_ingot_iron")
+func test_it_accepts_a_recipe_at_exactly_the_required_tier() -> void:
+	var state := SmeltingFixture.state({"raw_ore_iron": 10}, SmeltingFixture.crypt_cleared(1))
+
+	var outcome := _plan(state, "smelt_ingot_iron")
 
 	assert_true(outcome.is_ok, outcome.code)
 
@@ -77,10 +82,10 @@ func test_it_rejects_when_the_material_is_not_enough() -> void:
 	assert_eq(outcome.message, "Nicht genug Material.")
 
 
-func test_it_checks_the_level_before_the_material() -> void:
-	var outcome := _plan(SmeltingFixture.state({}, 1), "smelt_ingot_iron")
+func test_it_checks_the_lock_before_the_material() -> void:
+	var outcome := _plan(SmeltingFixture.state({}), "smelt_ingot_iron")
 
-	assert_eq(outcome.code, ErrorCodes.RECIPE_LEVEL_TOO_LOW)
+	assert_eq(outcome.code, ErrorCodes.RECIPE_LOCKED)
 
 
 func test_it_rejects_a_result_that_finds_no_free_cell_so_no_material_is_lost() -> void:
@@ -144,4 +149,3 @@ func test_planning_does_not_change_the_state() -> void:
 	_plan(state, "smelt_ingot_copper")
 
 	assert_eq(state.holdings.count_of("raw_ore_copper"), 12)
-	assert_eq(state.skills.smelting.xp, 0)

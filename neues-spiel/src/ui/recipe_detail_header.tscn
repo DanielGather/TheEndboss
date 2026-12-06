@@ -24,6 +24,8 @@ theme_type_variation = &"DetailTitleLabel"
 autowrap_mode = 3
 
 [node name="MetaRow" type="HBoxContainer" parent="Texts"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_type_variation = &"TightHBox"
 
@@ -33,10 +35,11 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 
-[node name="LevelLabel" type="Label" parent="Texts/MetaRow"]
+[node name="LockLabel" type="Label" parent="Texts/MetaRow"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
-theme_type_variation = &"DimLabel"
+theme_type_variation = &"DangerLabel"
 
 [node name="OwnedLabel" type="Label" parent="Texts"]
 unique_name_in_owner = true

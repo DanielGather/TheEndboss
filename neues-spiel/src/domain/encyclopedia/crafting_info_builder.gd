@@ -1,7 +1,7 @@
 class_name CraftingInfoBuilder
 extends RefCounted
-## Die Handwerks-Seiten der Enzyklopädie: Schmelzen, Schmieden und Juwelier (Ablauf, Rezepte,
-## Berufslevel), Qualität und Verbessern. Texte aus der `EncyclopediaInfoConfig`, Zahlen aus den
+## Die Handwerks-Seiten der Enzyklopädie: Schmelzen, Schmieden und Juwelier (Ablauf, Rezepte),
+## Qualität und Verbessern. Texte aus der `EncyclopediaInfoConfig`, Zahlen aus den
 ## Configs des Spiels. Reine Funktion (Regel 5).
 
 
@@ -46,7 +46,6 @@ static func _build_smelting(
 	return [
 		_build_flow(StationItemDef.StationType.SMELTER, lines, category, content, texts),
 		_build_recipes(recipes, category, content, texts),
-		_build_skill(Skills.SkillType.SMELTING, category, content, texts),
 	]
 
 
@@ -59,7 +58,6 @@ static func _build_smithing(
 		_build_flow(
 			StationItemDef.StationType.FORGE, texts.smithing_lines, category, content, texts
 		),
-		_build_skill(Skills.SkillType.SMITHING, category, content, texts),
 	]
 
 
@@ -74,7 +72,6 @@ static func _build_jewelcrafting(
 			StationItemDef.StationType.JEWELER, texts.jewelcrafting_lines, category, content, texts
 		),
 		_build_recipes(recipes, category, content, texts),
-		_build_skill(Skills.SkillType.JEWELCRAFTING, category, content, texts),
 	]
 
 
@@ -97,7 +94,8 @@ static func _build_flow(
 	return section
 
 
-## Die Rezepte nach Level, mit dem Symbol des Ergebnisses.
+## Die Rezepte in der Reihenfolge der Config, mit dem Symbol des Ergebnisses; ein Rezept mit
+## Voraussetzung nennt sie dahinter.
 static func _build_recipes(
 	recipes: Array[RecipeDef],
 	category: InfoSection.Category,
@@ -105,25 +103,32 @@ static func _build_recipes(
 	texts: EncyclopediaInfoConfig
 ) -> InfoSection:
 	var section := InfoSection.create(texts.recipes_heading, category)
-	var sorted: Array[RecipeDef] = recipes.duplicate()
-	sorted.sort_custom(
-		func(first: RecipeDef, second: RecipeDef) -> bool:
-			return first.required_level < second.required_level
-	)
-	for recipe in sorted:
+	for recipe in recipes:
 		var item := content.get_item(recipe.output_item_id)
 		var values := {
 			"name": content.get_display_name(recipe.output_item_id),
-			"level": str(recipe.required_level),
 			"inputs": _describe_cost(recipe.inputs, content, texts),
-			"xp": str(recipe.xp_reward),
 			"stats": _describe_stats(item as GridEquipmentItemDef, texts),
+			"lock": _describe_lock(recipe, texts),
 		}
 		var line := InfoLine.create(texts.recipe_format.format(values))
 		if item != null:
 			line.with_icon(item.icon_ref)
 		section.add(line)
 	return section
+
+
+## Was das Rezept freischaltet (sein `locked_text`) oder dass es noch nicht verfügbar ist; leer
+## bei einem freien Rezept.
+static func _describe_lock(recipe: RecipeDef, texts: EncyclopediaInfoConfig) -> String:
+	var reason := ""
+	if recipe.is_locked:
+		reason = Eligibility.NOT_AVAILABLE_TEXT
+	elif recipe.unlock_requirement != null:
+		reason = recipe.unlock_requirement.locked_text
+	if reason.is_empty():
+		return ""
+	return texts.recipe_lock_format.format({"reason": reason.trim_suffix(".")})
 
 
 static func _describe_stats(item: GridEquipmentItemDef, texts: EncyclopediaInfoConfig) -> String:
@@ -152,22 +157,6 @@ static func _describe_cost(
 	return texts.separator.join(parts)
 
 
-static func _build_skill(
-	skill_type: Skills.SkillType,
-	category: InfoSection.Category,
-	content: GameContent,
-	texts: EncyclopediaInfoConfig
-) -> InfoSection:
-	var skill := content.get_skill_config(skill_type)
-	var section := InfoSection.create(texts.skill_heading, category)
-	var values := {
-		"max": str(skill.max_level),
-		"list": EncyclopediaInfoBuilder.join_numbers(skill.xp_per_level, texts),
-	}
-	section.add(InfoLine.create(texts.skill_format.format(values)))
-	return section
-
-
 static func _build_quality(
 	content: GameContent, texts: EncyclopediaInfoConfig
 ) -> Array[InfoSection]:
@@ -178,17 +167,10 @@ static func _build_quality(
 	for tier_def in config.tiers:
 		var bonus := {"quality": tier_def.display_name, "percent": _percent(tier_def.stat_bonus)}
 		tiers.add(InfoLine.create(texts.quality_format.format(bonus)).with_color(tier_def.color))
-		if tier_def.chance_max <= 0.0:
+		if tier_def.craft_chance <= 0.0:
 			continue
-		var chance := {
-			"quality": tier_def.display_name,
-			"start": _percent(tier_def.chance_start),
-			"max": _percent(tier_def.chance_max),
-		}
+		var chance := {"quality": tier_def.display_name, "percent": _percent(tier_def.craft_chance)}
 		chances.add(InfoLine.create(texts.jewelry_chance_format.format(chance)))
-	chances.add(
-		InfoLine.create(config.info_level_hint.format({"levels": str(config.levels_to_max)}))
-	)
 	if config.pity_enabled:
 		var pity := {
 			"quality": config.get_tier_def(ItemQuality.Tier.MASTERWORK).display_name,

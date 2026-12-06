@@ -39,10 +39,9 @@ extends Resource
 ## Knopf hinter einer Rune der Liste, von der genug zum Verschmelzen da sind.
 @export var merge_button_text: String = "Verschmelzen"
 ## Tooltip dieses Knopfs. Platzhalter: {count} = Runen je Verschmelzen, {level} = die Stufe danach,
-## {cost} = Kosten, {xp} = Juwelier-EP.
+## {cost} = Kosten.
 @export var merge_tooltip_format: String = (
-	"{count} gleiche Runen werden eine der Stufe {level}. "
-	+ "Kostet {cost}, gibt {xp} Juwelier-EP."
+	"{count} gleiche Runen werden eine der Stufe {level}. " + "Kostet {cost}."
 )
 ## Die Kosten des Verschmelzens im Text. Platzhalter: {quantity}, {item}.
 @export var merge_cost_format: String = "{quantity} × {item}"
@@ -342,7 +341,7 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 @export var info_sources_heading: String = "Woher Runen kommen"
 ## Die Quellen, eine Zeile je Eintrag. Platzhalter: {silver}, {gold}, {boss} = Chancen in Prozent,
 ## {boss_tier} = ab dieser Boss-Stufe fällt Stufe {boss_level}, {merge_count} = Runen je
-## Verschmelzen, {merge_cost} = Kosten, {merge_xp} = Juwelier-EP.
+## Verschmelzen, {merge_cost} = Kosten.
 @export var info_sources_lines: Array[String] = [
 	"Jeder Spielstand beginnt mit dem Lehrlingsstab und der Fertigkeits-Rune Feuerball.",
 	"Silber-Truhe: {silver} % auf eine Unterstützungs-Rune der Stufe 1. Gold-Truhe: {gold} %.",
@@ -352,7 +351,7 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 	),
 	(
 		"Verschmelzen (im Fenster „Rune wählen“): {merge_count} gleiche Runen einer Stufe werden "
-		+ "eine der nächsten. Das kostet {merge_cost} und gibt {merge_xp} Juwelier-EP."
+		+ "eine der nächsten. Das kostet {merge_cost}."
 	),
 ]
 ## Die Unterstützungs-Runen, die der Händler verkauft (aus der `ShopConfig`, in ihrer Reihenfolge).

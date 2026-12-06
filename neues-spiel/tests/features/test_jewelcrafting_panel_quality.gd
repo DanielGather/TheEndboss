@@ -30,4 +30,4 @@ func test_a_frame_keeps_the_plain_message() -> void:
 
 	_craft_as_player(panel, "craft_copper_setting_frame")
 
-	assert_eq(_feedback(panel).text, "Fassung hergestellt, +25 XP.")
+	assert_eq(_feedback(panel).text, "Fassung hergestellt.")

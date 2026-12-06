@@ -38,7 +38,7 @@ func test_the_explanations_say_what_is_lost_and_what_stays() -> void:
 	assert_string_contains(config.reset_explanation, "Konto-Statistik")
 	assert_string_contains(config.reset_explanation, "Nur die Einstellungen bleiben")
 	assert_string_contains(config.restart_explanation, "Die Konto-Statistik bleibt")
-	assert_string_contains(config.restart_explanation, "außer dem Gesamtlevel")
+	assert_false(config.restart_explanation.contains("Gesamtlevel"), "es gibt keins mehr")
 
 
 func test_an_empty_text_is_reported() -> void:
@@ -52,7 +52,7 @@ func test_a_missing_tile_label_is_reported() -> void:
 	var config := ProfileUiConfig.new()
 	config.tile_labels.pop_back()
 
-	assert_eq(config.validate(), ["tile_labels hat 11 Einträge statt 12"] as Array[String])
+	assert_eq(config.validate(), ["tile_labels hat 10 Einträge statt 11"] as Array[String])
 
 
 func test_a_missing_group_heading_is_reported() -> void:

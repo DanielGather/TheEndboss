@@ -1,17 +1,15 @@
 class_name JewelcraftingUiConfig
 extends Resource
 ## Die Texte des Juwelier-Fensters (PRD Juwelier 9.4), nach dem Muster der `SmithingUiConfig`. Die
-## Meldungen unter dem Herstellen-Knopf (Level zu niedrig, Material fehlt, Lager voll) kommen aus
+## Meldungen unter dem Herstellen-Knopf (gesperrt, Material fehlt, Lager voll) kommen aus
 ## der Domain (`plan_jewelcrafting_craft`, Fehlercodes `JEWELCRAFTING_*`).
 ##
-## Rezepte (Level, XP, Material) stehen in den Rezept-Configs, die Boni am Rahmen (`FrameDef`),
+## Rezepte (Freischaltung, Material) stehen in den Rezept-Configs, die Boni am Rahmen (`FrameDef`),
 ## Farben der Formvorschau in der `FrameUiConfig`, Symbolgrößen in `RecipeUiConfig`.
 
 @export_group("Fenster")
 ## Titel des Fensters.
 @export var panel_title: String = "Juwelier"
-## Name des Skills im Abzeichen oben im Fenster.
-@export var skill_name: String = "Juwelier"
 ## Hinweis, solange noch kein Spielstand geladen ist.
 @export var not_loaded: String = "Der Spielstand ist noch nicht geladen."
 ## Hinweis, solange kein Rezept gewählt ist.
@@ -52,14 +50,10 @@ var shape_legend: String = "Kupferfarben: Rahmen. Getönt: Bonusfelder, hier leg
 @export var active_only_hint: String = "Wirkt nur im aktiven Raster."
 ## Überschrift über dem benötigten Material (angezeigt in Großbuchstaben).
 @export var materials_heading: String = "Materialien"
-## Benötigtes Juwelier-Level; `%d` ist das Level.
-@export var level_format: String = "Juwelier-Level %d"
-## Belohnung; `%d` sind die XP.
-@export var reward_format: String = "Belohnung: +%d XP"
 ## Beschriftung des Knopfs.
 @export var craft_button: String = "Herstellen"
-## Meldung nach dem Herstellen; zuerst `%s` (Name des Rahmens), dann `%d` (XP).
-@export var crafted_format: String = "%s hergestellt, +%d XP."
+## Meldung nach dem Herstellen; `%s` ist der Name des Stücks.
+@export var crafted_format: String = "%s hergestellt."
 ## Zusatz zur Meldung nach dem Herstellen eines Kunstwerks; `%s` ist der Name des Effekts. Er wird
 ## hinter `crafted_format` gehängt.
 @export var crafted_effect_format: String = "Effekt: %s."
@@ -78,7 +72,6 @@ func validate() -> Array[String]:
 		problems.append("list_height_px muss größer als 0 sein (ist %d)." % list_height_px)
 	var plain_texts: Dictionary[String, String] = {
 		"panel_title": panel_title,
-		"skill_name": skill_name,
 		"not_loaded": not_loaded,
 		"nothing_selected": nothing_selected,
 		"jewelry_group_title": jewelry_group_title,
@@ -95,8 +88,6 @@ func validate() -> Array[String]:
 			problems.append("%s darf nicht leer sein." % text_name)
 
 	var number_templates: Dictionary[String, String] = {
-		"level_format": level_format,
-		"reward_format": reward_format,
 		"bonus_cells_format": bonus_cells_format,
 	}
 	for template_name in number_templates:
@@ -124,8 +115,6 @@ func validate() -> Array[String]:
 	if not crafted_effect_format.contains("%s"):
 		problems.append('crafted_effect_format braucht den Platzhalter "%s" (Name des Effekts).')
 
-	var name_position := crafted_format.find("%s")
-	var xp_position := crafted_format.find("%d")
-	if name_position == -1 or xp_position == -1 or name_position > xp_position:
-		problems.append('crafted_format braucht erst "%s" (Name) und danach "%d" (XP).')
+	if not crafted_format.contains("%s"):
+		problems.append('crafted_format braucht den Platzhalter "%s" (Name des Stücks).')
 	return problems

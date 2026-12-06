@@ -1,7 +1,7 @@
 extends MainTestCase
 
 # Neu (PRD UI-Überarbeitung, Etappe 4): Der Hauptrahmen ist eine Seitenleiste. Oben Titel,
-# Gesamtlevel und Version, darunter die Navigation in Gruppen (Kampf, Figur, Handwerk, Konto) mit
+# Version, darunter die Navigation in Gruppen (Kampf, Figur, Handwerk, Konto) mit
 # Lucide-Symbolen, unten Einstellungen, Patchnotes und Beenden. Ein Marker gleitet zum gewählten
 # Eintrag, eine neue Seite blendet weich ein; mit "Animationen reduzieren" sofort. Die
 # Debug-Spalte ist eine Schublade rechts, zu beim Start, F2 klappt sie auf und zu (Wunsch von
@@ -57,11 +57,13 @@ func _action(action_name: StringName) -> InputEventAction:
 	return event
 
 
-func test_the_sidebar_holds_title_level_and_version_at_the_top() -> void:
+func test_the_sidebar_holds_title_and_version_at_the_top_and_no_total_level() -> void:
 	var main := build_main()
 	var sidebar := main.get_node("%Sidebar") as Control
 
-	assert_true(sidebar.is_ancestor_of(main.get_node("%TotalLevelLabel")))
+	assert_null(main.get_node_or_null("%TotalLevelLabel"))
+	var brand := (main.get_node("%VersionLabel") as Control).get_parent()
+	assert_eq(brand.get_child_count(), 2, "Titel und Version, keine Lücke dazwischen")
 	assert_true(sidebar.is_ancestor_of(main.get_node("%VersionLabel")))
 	assert_true(sidebar.is_ancestor_of(_navigation(main)))
 

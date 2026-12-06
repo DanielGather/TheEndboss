@@ -5,7 +5,9 @@ extends RefCounted
 ## 1:1 übernommen. Ein neuer Code kommt in der Phase dazu, die ihn zum ersten Mal erzeugt.
 
 # Rezepte (eligibility.ts)
-const RECIPE_LEVEL_TOO_LOW: String = "RECIPE_LEVEL_TOO_LOW"
+## Das Rezept ist noch nicht freigeschaltet (neu, Daniel 06.12.2026: Die Stationen haben kein
+## Level mehr; ein Rezept hängt an einer Dungeon-Stufe, einem Boss oder ist noch gesperrt).
+const RECIPE_LOCKED: String = "RECIPE_LOCKED"
 const RECIPE_MISSING_MATERIALS: String = "RECIPE_MISSING_MATERIALS"
 
 # Raster (inventoryGrid.ts)
@@ -103,13 +105,11 @@ const QUICK_MOVE_NO_PLACE: String = "QUICK_MOVE_NO_PLACE"
 
 # Schmieden (smithingCraft.ts)
 const SMITHING_UNKNOWN_RECIPE: String = "SMITHING_UNKNOWN_RECIPE"
-const SMITHING_LEVEL_TOO_LOW: String = "SMITHING_LEVEL_TOO_LOW"
 const SMITHING_MISSING_MATERIALS: String = "SMITHING_MISSING_MATERIALS"
 const SMITHING_STORAGE_FULL: String = "SMITHING_STORAGE_FULL"
 
 # Juwelier: Rahmen herstellen (neu, nach dem Muster der Schmiede)
 const JEWELCRAFTING_UNKNOWN_RECIPE: String = "JEWELCRAFTING_UNKNOWN_RECIPE"
-const JEWELCRAFTING_LEVEL_TOO_LOW: String = "JEWELCRAFTING_LEVEL_TOO_LOW"
 const JEWELCRAFTING_MISSING_MATERIALS: String = "JEWELCRAFTING_MISSING_MATERIALS"
 const JEWELCRAFTING_STORAGE_FULL: String = "JEWELCRAFTING_STORAGE_FULL"
 
@@ -128,8 +128,8 @@ const BOSS_RESULT_INVALID_TIER: String = "BOSS_RESULT_INVALID_TIER"
 # Schaffbarkeit eines Bosses ohne Ausrüstung (neu, PRD Boss3_Seelenhirte, Abschnitt 12)
 const BOSS_NOT_FEASIBLE: String = "BOSS_NOT_FEASIBLE"
 
-# Schmelzen (neu: in TheIdle schmilzt die Zeit-Engine, processing.ts). Level und Material nutzen
-# RECIPE_LEVEL_TOO_LOW und RECIPE_MISSING_MATERIALS.
+# Schmelzen (neu: in TheIdle schmilzt die Zeit-Engine, processing.ts). Freischaltung und Material
+# nutzen RECIPE_LOCKED und RECIPE_MISSING_MATERIALS.
 const SMELTING_UNKNOWN_RECIPE: String = "SMELTING_UNKNOWN_RECIPE"
 const SMELTING_UNKNOWN_OUTPUT_ITEM: String = "SMELTING_UNKNOWN_OUTPUT_ITEM"
 const SMELTING_INVENTORY_FULL: String = "SMELTING_INVENTORY_FULL"
@@ -178,8 +178,6 @@ const SAVE_UNKNOWN_RELIC: String = "SAVE_UNKNOWN_RELIC"
 ## Würfe oder Sockel gehören zu keiner passenden Instanz (kein Relikt, keine Ausrüstung), oder einem
 ## Relikt im Lager fehlen seine Würfe.
 const SAVE_RELIC_UNKNOWN_INSTANCE: String = "SAVE_RELIC_UNKNOWN_INSTANCE"
-## Prägen ist erst ab einem Juwelier-Level möglich (PRD_Sockel_Praegen 6.3).
-const RELIC_IMPRINT_LOCKED: String = "RELIC_IMPRINT_LOCKED"
 ## Das Item gibt es nicht oder es hat keine Sockel.
 const RELIC_IMPRINT_UNKNOWN_ITEM: String = "RELIC_IMPRINT_UNKNOWN_ITEM"
 ## Das Relikt liegt nicht im Lager.

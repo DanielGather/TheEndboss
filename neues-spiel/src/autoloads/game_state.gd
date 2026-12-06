@@ -32,7 +32,8 @@ signal load_state_changed(new_state: LoadState)
 ## Die Endwerte können sich geändert haben (aktives Raster oder Upgrade-Stufen). Die UI liest
 ## `get_final_stats()` neu, statt Werte zu cachen (Regel 9).
 signal stats_changed
-## Level oder XP dieses Skills haben sich geändert.
+## Level oder XP dieses Skills haben sich geändert. Seit dem Wegfall der Stations-Level (Daniel,
+## 06.12.2026) nur noch beim Laden gemeldet; verschwindet mit `SaveData.skills`.
 signal skill_changed(skill_type: Skills.SkillType)
 ## Die Menge eines Materials (Rohstoffe, Barren) hat sich geändert, in welchem Container auch
 ## immer sie liegt.
@@ -246,7 +247,7 @@ func get_active_artwork_effects() -> ArtworkEffectSet:
 # Aktionen
 
 
-## Schmilzt ein Rezept sofort (ohne Produktionszeit): Material weg, Barren ins Inventar, XP.
+## Schmilzt ein Rezept sofort (ohne Produktionszeit): Material weg, Barren ins Inventar.
 func craft_smelting_recipe(recipe_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -256,9 +257,7 @@ func craft_smelting_recipe(recipe_id: String) -> Outcome:
 	var plan := SmeltingCraft.plan_smelting_craft(state, recipe_id, game_content)
 	if not plan.is_ok:
 		return plan
-	_commit_crafting(
-		SmeltingCraft.apply_smelting_craft(state, plan as SmeltingCraftPlan, game_content)
-	)
+	_commit_crafting(SmeltingCraft.apply_smelting_craft(state, plan as SmeltingCraftPlan))
 	return Outcome.success()
 
 
@@ -274,7 +273,7 @@ func fill_smelter_with_ore(station_id: String) -> Outcome:
 
 
 ## Schmilzt bis zu `max_ingots` Barren im Ofen (Erz und Kohle aus den Fächern, Barren in die
-## Ausgabe, XP). Erfolg ist ein `SmeltResult`.
+## Ausgabe). Erfolg ist ein `SmeltResult`.
 func smelt_in_smelter(station_id: String, max_ingots: int) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -342,7 +341,7 @@ func fill_jeweler_with_ingots(station_id: String) -> Outcome:
 
 
 ## Stellt das Rezept in der Juwelier-Station her (Barren aus der Eingabe, das Stück in die Ausgabe,
-## Qualität bei Schmuck, XP). Erfolg ist ein `JewelerResult`.
+## Qualität bei Schmuck). Erfolg ist ein `JewelerResult`.
 func craft_in_jeweler(station_id: String, recipe_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -384,7 +383,7 @@ func empty_jeweler_output(station_id: String) -> Outcome:
 	return _commit_bulk_transfer(plan)
 
 
-## Stellt ein Juwelier-Rezept sofort her: Barren weg, der Rahmen ins Lager, XP.
+## Stellt ein Juwelier-Rezept sofort her: Barren weg, der Rahmen ins Lager.
 func craft_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -472,6 +471,16 @@ func add_debug_equipment_to_storage(
 	return Outcome.success()
 
 
+## Ob dieses Rezept freigeschaltet ist (Erfolg), sonst `RECIPE_LOCKED` mit dem Text für den Spieler
+## (`Eligibility.get_recipe_lock`: die Voraussetzung des Rezepts gegen Dungeon-Fortschritt und
+## Boss-Rekorde). Die Rezept-Fenster zeigen ihn am gesperrten Rezept.
+func get_recipe_lock(recipe: RecipeDef) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return Eligibility.get_recipe_lock(recipe, save_data.dungeon_progress, save_data.boss_records)
+
+
 ## Der Mitleids-Zähler dieses Berufs: Herstellungen mit Qualitätswurf ohne mindestens Meisterwerk.
 func get_quality_pity(skill_type: Skills.SkillType) -> int:
 	if not has_game():
@@ -502,8 +511,8 @@ func debug_force_next_quality(tier: ItemQuality.Tier, artwork_effect_id: String)
 	return Outcome.success()
 
 
-## Dev: Würfelt count Mal die Qualität dieses Rezepts (mit dem Level des Spielers und dem Stand
-## des Mitleids-Zählers, der von Wurf zu Wurf weiterläuft) und zählt die Stufen. Verbraucht kein
+## Dev: Würfelt count Mal die Qualität dieses Rezepts (mit dem Stand des Mitleids-Zählers, der
+## von Wurf zu Wurf weiterläuft) und zählt die Stufen. Verbraucht kein
 ## Material, legt nichts ins Lager, speichert nicht und nimmt den Zufallsgenerator des Spiels nicht
 ## in Anspruch. Ein Rezept ohne Qualitätswurf (Rahmen, unbekannt) gibt eine leere Zählung.
 func debug_roll_distribution(recipe_id: String, count: int) -> Dictionary[ItemQuality.Tier, int]:
@@ -515,16 +524,10 @@ func debug_roll_distribution(recipe_id: String, count: int) -> Dictionary[ItemQu
 		return counts
 
 	var test_rng := RandomNumberGenerator.new()
-	var skill_level := save_data.skills.jewelcrafting.level
 	var pity_counter := get_quality_pity(Skills.SkillType.JEWELCRAFTING)
 	for roll_index in count:
 		var rolled := QualityRoll.roll(
-			game_content.quality_config,
-			game_content.artwork_effect_pool,
-			skill_level,
-			recipe.required_level,
-			pity_counter,
-			test_rng
+			game_content.quality_config, game_content.artwork_effect_pool, pity_counter, test_rng
 		)
 		pity_counter = rolled.new_pity_counter
 		counts[rolled.tier] = counts.get(rolled.tier, 0) + 1
@@ -600,7 +603,7 @@ func destroy_item(instance_id: String) -> Outcome:
 	return Outcome.success()
 
 
-## Schmilzt Ausrüstung ein (PRD Einschmelzen): Barren, Essenz und Berufs-XP kommen zurück,
+## Schmilzt Ausrüstung ein (PRD Einschmelzen): Barren und Essenz kommen zurück,
 ## Upgrade-Stufe, Qualität und geprägte Relikte der Stücke verschwinden. `ItemSalvage` entscheidet;
 ## passt der Ertrag nicht in Taschen und Lager, ändert sich nichts. Erfolg: der `SalvagePlan`.
 func salvage_items(instance_ids: Array[String]) -> Outcome:
@@ -609,7 +612,7 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 		return plan
 
 	var salvage_plan := plan as SalvagePlan
-	var salvaged := ItemSalvage.apply_salvage(_crafting_state(), salvage_plan, game_content)
+	var salvaged := ItemSalvage.apply_salvage(_crafting_state(), salvage_plan)
 	var item_upgrades: Dictionary[String, int] = save_data.item_upgrades.duplicate()
 	var relics := save_data.meta_progression.relics
 	for instance_id in salvage_plan.instance_ids:
@@ -619,7 +622,6 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 	var salvaged_state := salvaged.state
 	var updated_save_data := (
 		save_data
-		. with_skills(salvaged_state.skills)
 		. with_holdings(salvaged_state.holdings)
 		. with_item_upgrades(item_upgrades)
 		. with_quality_data(
@@ -811,24 +813,13 @@ func check_rune_merge(rune_item_id: String) -> Outcome:
 	)
 
 
-## Verschmilzt einmal gleiche Runen zu einer der nächsten Stufe; kostet Barren und gibt
-## Juwelier-EP. Erfolg: der `RuneMergePlan`.
+## Verschmilzt einmal gleiche Runen zu einer der nächsten Stufe; kostet Barren. Erfolg: der
+## `RuneMergePlan`.
 func merge_runes(rune_item_id: String) -> Outcome:
 	var plan := check_rune_merge(rune_item_id)
 	if not plan.is_ok:
 		return plan
-	var merge_plan := plan as RuneMergePlan
-	var skill_type := Skills.SkillType.JEWELCRAFTING
-	var progress := save_data.skills.get_progress(skill_type)
-	var xp_application := game_content.get_level_curve(skill_type).apply_xp(
-		progress.xp, progress.level, merge_plan.xp_reward
-	)
-	var skills := save_data.skills.with_progress(
-		skill_type, SkillProgress.create(xp_application.new_level, xp_application.new_xp)
-	)
-	_replace_save_data(save_data.with_holdings(merge_plan.holdings_after).with_skills(skills))
-	if xp_application.leveled_up:
-		_add_events([GameEvent.level_up(skill_type, xp_application.new_level)] as Array[GameEvent])
+	_replace_save_data(save_data.with_holdings((plan as RuneMergePlan).holdings_after))
 	_request_save()
 	return plan
 
@@ -2500,13 +2491,14 @@ func _require_game() -> Outcome:
 
 func _crafting_state() -> CraftingState:
 	return CraftingState.create(
-		save_data.skills,
 		save_data.holdings,
 		save_data.account_stats,
 		save_data.item_qualities,
 		save_data.item_artwork_effects,
 		save_data.quality_pity,
-		save_data.meta_progression.frame_types
+		save_data.meta_progression.frame_types,
+		save_data.dungeon_progress,
+		save_data.boss_records
 	)
 
 
@@ -2566,7 +2558,6 @@ func _commit_crafting(
 	var crafted := result.state
 	var updated_save_data := (
 		save_data
-		. with_skills(crafted.skills)
 		. with_holdings(crafted.holdings)
 		. with_account_stats(crafted.account_stats)
 		. with_quality_data(

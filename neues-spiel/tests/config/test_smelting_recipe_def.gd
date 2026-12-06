@@ -17,13 +17,14 @@ extends GutTest
 
 const RECIPES_DIRECTORY: String = "res://src/config/recipes"
 
-# Erwartung aus RECIPE_DEFS (recipes.config.ts) in TheIdle, ohne die Sägewerk-Rezepte:
-# [id, Ausgabe-Item, Ausgabe-Menge, benötigtes Level, XP, Zutat-Item, Zutat-Menge]
+# Erwartung aus RECIPE_DEFS (recipes.config.ts) in TheIdle, ohne die Sägewerk-Rezepte und ohne
+# Level und XP (entfallen am 06.12.2026; die Freischaltung prüft test_recipe_unlocks.gd):
+# [id, Ausgabe-Item, Ausgabe-Menge, Zutat-Item, Zutat-Menge]
 const EXPECTED_RECIPES: Array = [
-	["smelt_ingot_copper", "ingot_copper", 1, 1, 10, "raw_ore_copper", 10],
+	["smelt_ingot_copper", "ingot_copper", 1, "raw_ore_copper", 10],
 	# Seit 20.11.2026 wie Kupfer 10 Erz je Barren (TheIdle: 1; Entscheidung von Daniel).
-	["smelt_ingot_iron", "ingot_iron", 1, 10, 30, "raw_ore_iron", 10],
-	["smelt_ingot_mithril", "ingot_mithril", 1, 20, 80, "raw_ore_mithril", 1],
+	["smelt_ingot_iron", "ingot_iron", 1, "raw_ore_iron", 10],
+	["smelt_ingot_mithril", "ingot_mithril", 1, "raw_ore_mithril", 1],
 ]
 
 
@@ -32,8 +33,6 @@ func _build_recipe() -> SmeltingRecipeDef:
 	recipe.id = "smelt_test"
 	recipe.output_item_id = "ingot_copper"
 	recipe.output_quantity = 1
-	recipe.required_level = 1
-	recipe.xp_reward = 10
 	recipe.inputs = [RecipeInput.create("raw_ore_copper", 2)]
 	return recipe
 
@@ -119,24 +118,11 @@ func test_recipe_without_id_or_output_item_is_rejected() -> void:
 	assert_string_contains(problems[1], "output_item_id")
 
 
-func test_required_level_below_1_is_rejected() -> void:
+func test_a_new_recipe_is_free() -> void:
 	var recipe := _build_recipe()
-	recipe.required_level = 0
 
-	var problems := recipe.validate()
-
-	assert_eq(problems.size(), 1)
-	assert_string_contains(problems[0], "required_level")
-
-
-func test_non_positive_xp_reward_is_rejected() -> void:
-	var recipe := _build_recipe()
-	recipe.xp_reward = 0
-
-	var problems := recipe.validate()
-
-	assert_eq(problems.size(), 1)
-	assert_string_contains(problems[0], "xp_reward")
+	assert_null(recipe.unlock_requirement)
+	assert_false(recipe.is_locked)
 
 
 func test_a_recipe_without_inputs_is_rejected() -> void:
@@ -171,8 +157,6 @@ func test_smelting_recipes_have_the_values_of_the_reference_project() -> void:
 			continue
 		assert_eq(recipe.output_item_id, expected_recipe[1], recipe.id)
 		assert_eq(recipe.output_quantity, expected_recipe[2], recipe.id)
-		assert_eq(recipe.required_level, expected_recipe[3], recipe.id)
-		assert_eq(recipe.xp_reward, expected_recipe[4], recipe.id)
 		assert_eq(recipe.inputs.size(), 1, recipe.id)
-		assert_eq(recipe.inputs[0].item_id, expected_recipe[5], recipe.id)
-		assert_eq(recipe.inputs[0].quantity, expected_recipe[6], recipe.id)
+		assert_eq(recipe.inputs[0].item_id, expected_recipe[3], recipe.id)
+		assert_eq(recipe.inputs[0].quantity, expected_recipe[4], recipe.id)

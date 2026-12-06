@@ -7,7 +7,7 @@ extends Resource
 
 ## Wie viele Kacheln jede Gruppe hat, in der Reihenfolge von `group_headings`. Die Werte dazu
 ## liefert `AccountStatsPanel` in derselben Reihenfolge.
-const GROUP_TILE_COUNTS: Array[int] = [4, 2, 3, 3]
+const GROUP_TILE_COUNTS: Array[int] = [3, 2, 3, 3]
 
 @export_group("Kopfzeile")
 ## Überschrift der Seite (oben links, wie „Charakter“).
@@ -20,11 +20,10 @@ const GROUP_TILE_COUNTS: Array[int] = [4, 2, 3, 3]
 @export var not_loaded_text: String = "Der Spielstand ist noch nicht geladen."
 ## Überschriften der Gruppen von links nach rechts (Anzahl wie `GROUP_TILE_COUNTS`).
 @export var group_headings: Array[String] = ["Allgemein", "Bosse", "Dungeon", "Schatz-Goblins"]
-## Beschriftungen aller Kacheln, Gruppe für Gruppe von oben nach unten: Allgemein (Gesamtlevel,
-## Spielzeit, Schaden, hergestellte Ausrüstung), Bosse (Versuche, Siege), Dungeon (Kills, beste
+## Beschriftungen aller Kacheln, Gruppe für Gruppe von oben nach unten: Allgemein
+## (Spielzeit, Schaden, hergestellte Ausrüstung), Bosse (Versuche, Siege), Dungeon (Kills, beste
 ## Laufzeit, meiste Kills in einem Lauf), Schatz-Goblins (gesehen, erlegt, entkommen).
 @export var tile_labels: Array[String] = [
-	"Gesamtlevel",
 	"Gesamtspielzeit",
 	"Schaden insgesamt",
 	"Ausrüstung hergestellt",
@@ -50,10 +49,10 @@ const GROUP_TILE_COUNTS: Array[int] = [4, 2, 3, 3]
 	+ " Nur die Einstellungen bleiben."
 )
 ## Eine Zeile über „Neustart (Statistiken behalten)“: was verloren geht und was bleibt
-## (`GameState.restart_keeping_records`; das Gesamtlevel kommt aus den Berufen und beginnt neu).
+## (`GameState.restart_keeping_records`).
 @export var restart_explanation: String = (
-	"Löscht ebenso Inventar, Level, Passivbaum, Talente und Boss-Stufen. Die Konto-Statistik bleibt"
-	+ " (außer dem Gesamtlevel), auch Versuche, Siege und Bestzeit je Boss."
+	"Löscht ebenso Inventar, Level, Passivbaum, Talente und Boss-Stufen. Die Konto-Statistik bleibt,"
+	+ " auch Versuche, Siege und Bestzeit je Boss."
 )
 
 

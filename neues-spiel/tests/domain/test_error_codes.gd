@@ -30,7 +30,8 @@ func test_every_code_is_upper_snake_case() -> void:
 
 
 func test_recipe_codes_match_the_reference_project() -> void:
-	assert_eq(ErrorCodes.RECIPE_LEVEL_TOO_LOW, "RECIPE_LEVEL_TOO_LOW")
+	# Neu statt RECIPE_LEVEL_TOO_LOW: Die Stationen haben kein Level mehr (Daniel, 06.12.2026).
+	assert_eq(ErrorCodes.RECIPE_LOCKED, "RECIPE_LOCKED")
 	assert_eq(ErrorCodes.RECIPE_MISSING_MATERIALS, "RECIPE_MISSING_MATERIALS")
 
 
@@ -45,7 +46,6 @@ func test_grid_codes_match_the_reference_project() -> void:
 
 func test_smithing_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.SMITHING_UNKNOWN_RECIPE, "SMITHING_UNKNOWN_RECIPE")
-	assert_eq(ErrorCodes.SMITHING_LEVEL_TOO_LOW, "SMITHING_LEVEL_TOO_LOW")
 	assert_eq(ErrorCodes.SMITHING_MISSING_MATERIALS, "SMITHING_MISSING_MATERIALS")
 	assert_eq(ErrorCodes.SMITHING_STORAGE_FULL, "SMITHING_STORAGE_FULL")
 
@@ -65,7 +65,7 @@ func test_the_boss_result_code_is_new() -> void:
 
 
 func test_smelting_codes_are_new_and_few() -> void:
-	# Level und Material nutzen RECIPE_LEVEL_TOO_LOW / RECIPE_MISSING_MATERIALS (Eligibility).
+	# Freischaltung und Material nutzen RECIPE_LOCKED / RECIPE_MISSING_MATERIALS (Eligibility).
 	assert_eq(ErrorCodes.SMELTING_UNKNOWN_RECIPE, "SMELTING_UNKNOWN_RECIPE")
 	assert_eq(ErrorCodes.SMELTING_UNKNOWN_OUTPUT_ITEM, "SMELTING_UNKNOWN_OUTPUT_ITEM")
 	assert_eq(ErrorCodes.SMELTING_INVENTORY_FULL, "SMELTING_INVENTORY_FULL")

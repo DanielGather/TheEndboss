@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_salvage")
 ingot_refund_share = 0.2
-xp_refund_share = 0.2
 essence_normal_item_id = "essence_small"
 essence_good_item_id = "essence_small"
 essence_fine_item_id = "essence_medium"

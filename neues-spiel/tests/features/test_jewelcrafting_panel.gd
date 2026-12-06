@@ -1,13 +1,13 @@
 extends UiStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 8 und 9.4), nach dem Muster von test_smithing_panel.gd und
-# test_smithing_panel_crafting.gd: das Juwelier-Fenster mit Skill-Stand, Rezeptliste, Detail
+# test_smithing_panel_crafting.gd: das Juwelier-Fenster mit Rezeptliste, Detail
 # (Formvorschau, Boni, Material) und dem Herstellen-Knopf.
 #
-# Erwartete Werte aus der Config: craft_copper_wedge_frame = 20 Kupferbarren, Level 1, 60 XP,
+# Erwartete Werte aus der Config: craft_copper_wedge_frame = 20 Kupferbarren,
 # Ergebnis "Kupferner Keilrahmen" mit +10 % und weiteren +10 % bei vollem Rahmen, 9 Bonusfelder.
-# Level 2 beginnt bei 60 XP, Level 3 bei 150 XP. Seit dem Abbau des Schmucks (06.12.2026) stehen in
-# der Liste nur noch die 19 Rahmen. Doppelfassung: 10 Kupferbarren, ab Level 3.
+# Seit dem Abbau des Schmucks (06.12.2026) stehen in der Liste nur noch die 19 Rahmen; alle sind
+# ohne Level herstellbar, XP gibt es nicht mehr (Daniel, 06.12.2026). Doppelfassung: 10 Barren.
 
 const JewelcraftingPanelScene = preload("res://src/features/jewelcrafting/jewelcrafting_panel.tscn")
 const RECIPE_ID: String = "craft_copper_wedge_frame"
@@ -53,11 +53,8 @@ func _craft_button(panel: JewelcraftingPanel) -> Button:
 	return _detail(panel).get_node("%CraftButton") as Button
 
 
-func _character(inventory: Dictionary[String, int], level: int = 1, xp: int = 0) -> SaveData:
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(level, xp)
-	)
-	return new_character_with_inventory(inventory).with_skills(skills)
+func _character(inventory: Dictionary[String, int]) -> SaveData:
+	return new_character_with_inventory(inventory)
 
 
 func test_before_the_game_is_loaded_the_panel_says_so() -> void:
@@ -67,14 +64,16 @@ func test_before_the_game_is_loaded_the_panel_says_so() -> void:
 	assert_false((panel.get_node("%LoadedContent") as Control).visible)
 
 
-func test_the_title_and_the_skill_name_are_juwelier() -> void:
+func test_the_title_is_juwelier_and_there_is_no_skill_badge() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({}, 2, 70))
+	start_game_with(_character({}))
 
 	assert_eq((panel.get_node("%TitledPanel") as TitledPanel).title, "Juwelier")
-	assert_eq(
-		((panel.get_node("%SkillBadge") as Node).get_node("%LevelLabel") as Label).text, "Lvl 2"
-	)
+	assert_null(panel.get_node_or_null("%SkillBadge"))
+	assert_eq(panel.find_children("*", "ProgressBar", true, false).size(), 0)
+	# Das "i" bleibt rechts oben in seiner Zeile.
+	var info_button := panel.get_node("%InfoButton") as Control
+	assert_eq((info_button.get_parent() as BoxContainer).alignment, BoxContainer.ALIGNMENT_END)
 
 
 func test_the_list_shows_the_19_frames_and_starts_with_the_wedge() -> void:
@@ -102,12 +101,12 @@ func test_a_heading_stands_right_before_the_first_frame_of_its_group() -> void:
 
 	assert_eq((children[0] as Label).text, "GROß", "zuerst die Überschrift der ersten Gruppe")
 	assert_eq((children[1] as RecipeListEntry).get_recipe_id(), RECIPE_ID)
-	assert_eq((children[6] as RecipeListEntry).get_recipe_id(), "craft_copper_lightning_frame")
+	assert_eq((children[6] as RecipeListEntry).get_recipe_id(), "craft_copper_pillar_frame")
 	assert_eq((children[7] as Label).text, "KLEIN")
 	assert_eq((children[8] as RecipeListEntry).get_recipe_id(), "craft_copper_setting_frame")
 
 
-func test_the_recipes_are_listed_by_group_and_then_by_level() -> void:
+func test_the_recipes_are_listed_by_group_and_then_by_their_order_in_the_catalog() -> void:
 	var panel := _build_panel()
 	start_game_with(_character({}))
 
@@ -115,31 +114,31 @@ func test_the_recipes_are_listed_by_group_and_then_by_level() -> void:
 	for entry in _entries(panel):
 		recipe_ids.append(entry.get_recipe_id())
 
-	# Von Hand nach PRD Juwelier v2 (Abschnitt 4): je Gruppe nach Level, bei Gleichstand nach der
-	# Reihenfolge im Katalog (sort_order).
+	# Von Hand aus den Rahmen-Configs: je Gruppe nach der Reihenfolge im Katalog (sort_order). Ein
+	# Level, das früher davor sortierte, gibt es nicht mehr.
 	var expected_ids: Array[String] = []
 	var expected_frames: Array[String] = [
-		# Groß
+		# Groß (sort_order 0 bis 5)
 		"wedge",
-		"bar",
 		"crystal",
 		"stairs",
-		"pillar",
 		"lightning",
-		# Klein
+		"bar",
+		"pillar",
+		# Klein (sort_order 1 bis 10)
 		"setting",
 		"rail",
-		"rod",
 		"angle",
 		"octagon",
-		"zigzag",
-		"double_setting",
 		"boot",
+		"rod",
 		"tee",
+		"zigzag",
 		"cross",
-		# Mehrfach
-		"diagonal_double_setting",
+		"double_setting",
+		# Mehrfach (sort_order 1 bis 3)
 		"triple_setting",
+		"diagonal_double_setting",
 		"chest_and_ring",
 	]
 	for frame_name in expected_frames:
@@ -176,7 +175,7 @@ func test_choosing_the_frame_shows_shape_bonuses_and_material() -> void:
 	assert_eq(
 		_label(panel, "CompleteBonusLabel").text, "Voll (alle Bonusfelder belegt): weitere +10 %"
 	)
-	assert_eq(_label(panel, "RewardLabel").text, "Belohnung: +60 XP")
+	assert_null(_detail(panel).get_node_or_null("%RewardLabel"), "keine XP-Belohnung mehr")
 
 
 func test_the_button_is_off_with_a_reason_when_the_material_is_missing() -> void:
@@ -211,7 +210,7 @@ func test_the_button_is_off_with_a_reason_when_the_storage_is_full() -> void:
 	assert_eq(_label(panel, "BlockedLabel").text, "Das Lager ist voll")
 
 
-func test_pressing_make_crafts_the_frame_into_the_storage_with_xp() -> void:
+func test_pressing_make_crafts_the_frame_into_the_storage_without_xp() -> void:
 	var panel := _build_panel()
 	start_game_with(_character({"ingot_copper": 25}))
 	_choose(panel)
@@ -223,7 +222,7 @@ func test_pressing_make_crafts_the_frame_into_the_storage_with_xp() -> void:
 	for grid_entry in GameState.save_data.storage_grid:
 		found_frame = found_frame or grid_entry.item_id == "copper_wedge_frame"
 	assert_true(found_frame, "der Rahmen liegt im Lager")
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 60)
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0)
 	assert_eq(repository.saved_documents.size(), 1)
 
 
@@ -234,11 +233,7 @@ func test_after_making_the_panel_shows_the_numbers_and_confirms() -> void:
 
 	_craft_button(panel).pressed.emit()
 
-	assert_eq(
-		((panel.get_node("%SkillBadge") as Node).get_node("%XpDetailLabel") as Label).text,
-		"0 / 90 XP"
-	)
-	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt, +60 XP.")
+	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt.")
 	assert_true(_craft_button(panel).disabled, "die Barren sind aufgebraucht")
 
 
@@ -258,38 +253,23 @@ func test_the_detail_has_a_hidden_stats_area_for_jewelry() -> void:
 	assert_false(stat_list.visible)
 
 
-func test_the_double_setting_is_locked_below_level_3_with_the_reason() -> void:
+func test_the_double_setting_can_be_made_by_a_new_character() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 10}, 2, 60))
-
-	_choose(panel, "craft_copper_double_setting_frame")
-
-	assert_true(_craft_button(panel).disabled)
-	assert_eq(_label(panel, "BlockedLabel").text, "Benötigt Juwelier-Level 3")
-
-
-func test_the_double_setting_can_be_made_at_level_3() -> void:
-	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 10}, 3, 150))
+	start_game_with(_character({"ingot_copper": 10}))
 
 	_choose(panel, "craft_copper_double_setting_frame")
 
 	assert_false(_craft_button(panel).disabled)
+	assert_false(_label(panel, "BlockedLabel").visible)
 
 
-func test_the_locked_recipes_are_marked_in_the_list_by_level() -> void:
+func test_no_recipe_is_locked_in_the_list_of_a_new_character() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({}, 3, 150))
+	start_game_with(_character({}))
 
-	var locked_ids: Array[String] = []
 	for entry in _entries(panel):
-		if entry.modulate.a < 1.0:  # gesperrte Rezepte sind abgeblendet
-			locked_ids.append(entry.get_recipe_id())
-
-	assert_has(locked_ids, "craft_copper_crystal_frame", "Level 7")
-	assert_has(locked_ids, "craft_copper_lightning_frame", "Level 13")
-	assert_does_not_have(locked_ids, "craft_copper_setting_frame", "Level 1")
-	assert_does_not_have(locked_ids, "craft_copper_double_setting_frame", "Level 3 ist erreicht")
+		assert_eq(entry.modulate.a, 1.0, entry.get_recipe_id())  # gesperrte wären abgeblendet
+		assert_false((entry.get_node("%LockLabel") as Label).visible, entry.get_recipe_id())
 
 
 # Die Liste hat eine eigene Spalte (Platz für die Dev-Werkzeuge der Crafting-Qualität darunter).

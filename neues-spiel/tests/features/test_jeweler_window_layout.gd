@@ -1,16 +1,16 @@
 extends BagUiTestCase
 
-# Neu (PRD GUI-Untermenüs P6, Stationsrahmen aus P4, Vorbild Schmiede P5): Oben die Berufszeile und
-# rechts daneben der Enzyklopädie-Knopf; das erste herstellbare Rezept ist vorgewählt (nie ein
+# Neu (PRD GUI-Untermenüs P6, Stationsrahmen aus P4, Vorbild Schmiede P5): Oben rechts der
+# Enzyklopädie-Knopf (die Berufszeile mit Level und XP ist am 06.12.2026 entfallen); das erste
+# herstellbare Rezept ist vorgewählt (nie ein
 # leerer Detailbereich); ein leerer Juwelier sagt, was zu tun ist; unten links die Nebenaktionen,
 # rechts als einzige Hauptaktion "Herstellen · N Barren". Gesperrte Knöpfe nennen ihren Grund, und
 # beim Öffnen liegt der Fokus auf dem sinnvollen nächsten Knopf. Die Übersicht fokussiert das
 # gewählte Rezept.
 #
 # Erwartete Werte aus den Configs: Die Übersicht beginnt mit der Gruppe Groß, dort steht der
-# Kupferne Keilrahmen (20 Barren, Lvl 1) zuerst; die Fassung (10 Barren, Lvl 1) ist der erste Rahmen
-# der Gruppe Klein. Das Fertig-Fach fasst 7 × 6 Felder (42 Ringe mit je einem Feld),
-# Juwelier-Level 1.
+# Kupferne Keilrahmen (20 Barren) zuerst; die Fassung (10 Barren) ist der erste Rahmen
+# der Gruppe Klein. Das Fertig-Fach fasst 7 × 6 Felder (42 Ringe mit je einem Feld).
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const STATION: String = "jeweler-1"
@@ -68,14 +68,17 @@ func _open_picker(content: JewelerWindowContent) -> RecipePicker:
 	return content.get_recipe_picker()
 
 
-func test_the_head_row_has_the_skill_and_the_encyclopedia_on_the_right() -> void:
+func test_the_head_row_has_only_the_encyclopedia_on_the_right_and_no_skill_line() -> void:
 	_start()
 	var content := _open()
 
 	var encyclopedia := content.get_node("%EncyclopediaButton") as EncyclopediaButton
 	var head := encyclopedia.get_parent()
-	assert_eq(head, content.get_node("%SkillLine").get_parent(), "eine Zeile")
-	assert_eq(head.get_child(head.get_child_count() - 1), encyclopedia, "ganz rechts")
+	assert_null(content.get_node_or_null("%SkillLine"), "kein Level, kein XP-Balken")
+	assert_eq(content.find_children("*", "ProgressBar", true, false).size(), 0)
+	assert_eq(head.get_child_count(), 1)
+	assert_eq((head as BoxContainer).alignment, BoxContainer.ALIGNMENT_END, "ganz rechts")
+	assert_eq(head.get_index(), 0, "die Zeile bleibt die oberste")
 	assert_eq(encyclopedia.page, InfoSection.Category.JEWELCRAFTING)
 
 

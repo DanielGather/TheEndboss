@@ -11,9 +11,9 @@ extends StationWindowContent
 ## Oberfläche. Die Knöpfe rufen die Aktionen des `GameState`; Fehler und Ergebnisse kommen als
 ## Kurzmeldung, ein Kunstwerk öffnet zusätzlich sein Pop-up.
 ##
-## PRD GUI-Untermenüs P6 (Stationsrahmen aus P4, wie die Schmiede in P5): oben Berufszeile und
-## Enzyklopädie-Knopf; beim Öffnen ist das erste herstellbare Rezept gewählt (sonst das erste,
-## dessen Level reicht), so dass der Detailbereich nie leer ist; bis der Spieler selbst wählt, folgt
+## PRD GUI-Untermenüs P6 (Stationsrahmen aus P4, wie die Schmiede in P5): oben rechts der
+## Enzyklopädie-Knopf; beim Öffnen ist das erste herstellbare Rezept gewählt (sonst das erste
+## freigeschaltete), so dass der Detailbereich nie leer ist; bis der Spieler selbst wählt, folgt
 ## diese Vorwahl den Barren. Ein leerer Juwelier nennt den nächsten Schritt. Unten links die
 ## Nebenaktionen, rechts die einzige Hauptaktion "Herstellen · N Barren"; gesperrt steht ihr Grund
 ## im Knopf, beim Leeren im Tooltip. Der Fokus liegt beim Öffnen auf dem sinnvollen nächsten Knopf.
@@ -69,21 +69,20 @@ func _ready() -> void:
 	_focus_next_step.call_deferred()
 
 
-## Die Rezepte der Übersicht in der Reihenfolge Schmuck, Groß, Klein, Mehrfach, darin nach Level.
+## Die Rezepte der Übersicht in der Reihenfolge Schmuck, Groß, Klein, Mehrfach.
 func _build_choices() -> Array[RecipeChoice]:
 	var game_content := GameState.game_content
-	var level := GameState.save_data.skills.jewelcrafting.level
 	var choices: Array[RecipeChoice] = []
 	for recipe: JewelcraftingRecipeDef in JewelcraftingPanel.sort_recipes_by_catalog(
 		game_content.jewelcrafting_recipes, game_content
 	):
-		var choice := _build_choice(recipe, level)
+		var choice := _build_choice(recipe)
 		if choice != null:
 			choices.append(choice)
 	return choices
 
 
-func _build_choice(recipe: JewelcraftingRecipeDef, skill_level: int) -> RecipeChoice:
+func _build_choice(recipe: JewelcraftingRecipeDef) -> RecipeChoice:
 	var game_content := GameState.game_content
 	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
 	if output_item == null:
@@ -94,7 +93,12 @@ func _build_choice(recipe: JewelcraftingRecipeDef, skill_level: int) -> RecipeCh
 		group_title = jewelcrafting_ui_config.get_group_title(output_item.frame.catalog_group)
 		detail_lines = _build_frame_lines(game_content.frame_types)
 	return RecipeChoice.from_recipe(
-		recipe, group_title, detail_lines, skill_level, game_content, _summary.ui_config
+		recipe,
+		group_title,
+		detail_lines,
+		GameState.get_recipe_lock(recipe),
+		game_content,
+		_summary.ui_config
 	)
 
 
@@ -117,8 +121,8 @@ func _build_frame_lines(type_config: FrameTypeConfig) -> Array[String]:
 	return lines
 
 
-## Das erste Rezept der Übersicht, das sich jetzt herstellen ließe; sonst das erste, dessen Level
-## reicht; sonst das erste überhaupt.
+## Das erste Rezept der Übersicht, das sich jetzt herstellen ließe; sonst das erste
+## freigeschaltete; sonst das erste überhaupt.
 func _find_default_recipe_id() -> String:
 	var choices := _build_choices()
 	if choices.is_empty():
@@ -164,7 +168,7 @@ func _update_summary() -> void:
 	var recipe := GameState.game_content.get_jewelcrafting_recipe(_selected_recipe_id)
 	var choice: RecipeChoice = null
 	if recipe != null:
-		choice = _build_choice(recipe, GameState.save_data.skills.jewelcrafting.level)
+		choice = _build_choice(recipe)
 	if choice == null:
 		_summary.show_empty(_summary.ui_config.nothing_selected_text)
 		return
@@ -179,10 +183,7 @@ func _update_quality_line() -> void:
 	_quality_label.visible = has_quality
 	if has_quality:
 		_quality_label.text = QualityRecipeLine.build(
-			game_content.quality_config,
-			GameState.save_data.skills.jewelcrafting.level,
-			recipe.required_level,
-			GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
+			game_content.quality_config, GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
 		)
 
 
@@ -192,12 +193,10 @@ func _get_quality_info_frame_types() -> FrameTypeConfig:
 
 
 ## Die Box zeigt die Chancen des gewählten Rezepts, wenn es einen Qualitätswurf hat.
-func _get_quality_info_recipe_level() -> int:
+func _has_quality_info_chances() -> bool:
 	var game_content := GameState.game_content
 	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	if recipe == null or not QualityRoll.is_quality_recipe(recipe, game_content):
-		return QualityInfoBox.NO_RECIPE
-	return recipe.required_level
+	return recipe != null and QualityRoll.is_quality_recipe(recipe, game_content)
 
 
 ## Die Hauptaktion mit den Barren des Rezepts; gesperrt steht der Grund im Knopf.
@@ -258,19 +257,13 @@ func _on_fill_pressed() -> void:
 
 
 func _on_craft_pressed() -> void:
-	var level_before := CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
 	var outcome := GameState.craft_in_jeweler(station_instance_id, _selected_recipe_id)
 	if not outcome.is_ok:
 		_report_failure(outcome)
 		return
 	var jeweler_result := outcome as JewelerResult
 	var quality_config := GameState.game_content.quality_config
-	CraftingSounds.play_success(
-		jeweler_result.tier,
-		quality_config.craft_flash_min_tier,
-		level_before,
-		CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
-	)
+	CraftingSounds.play_success(jeweler_result.tier, quality_config.craft_flash_min_tier)
 	var recipe := GameState.game_content.get_jewelcrafting_recipe(_selected_recipe_id)
 	var output_item := (
 		GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef

@@ -1,8 +1,8 @@
 class_name RecipeCard
 extends PanelContainer
 ## Eine Karte der Rezeptübersicht: ein `RecipeInfo` in einem Kasten, der sich beim Darüberfahren
-## hervorhebt und beim Anklicken (oder mit Enter) das Rezept wählt. Ein gesperrtes Rezept (Level
-## fehlt) ist abgedunkelt, nur die Zeile mit Schloss und Level bleibt hell, und es lässt sich nicht
+## hervorhebt und beim Anklicken (oder mit Enter) das Rezept wählt. Ein gesperrtes Rezept
+## ist abgedunkelt, nur die Zeile mit Schloss und Grund bleibt hell, und es lässt sich nicht
 ## wählen.
 
 ## Der Spieler hat diese Karte gewählt.

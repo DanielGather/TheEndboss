@@ -4,10 +4,10 @@ extends RefCounted
 ## (Glutkohle) und Ausgabe (Barren). Drei reine Schritte im Muster `plan_*` (Regel 5), kein I/O,
 ## keine Zeit; Zustand und Speichern gehören `GameState`:
 ##   1. `plan_fill_ore`     - alles Erz aus Lager und Taschen in die Eingabe legen
-##   2. `smelt`             - Erz (und Kohle) aus den Fächern verbrauchen, Barren in die Ausgabe,
-##                            XP gutschreiben; sofort, ohne Produktionszeit
+##   2. `smelt`             - Erz (und Kohle) aus den Fächern verbrauchen, Barren in die Ausgabe;
+##                            sofort, ohne Produktionszeit
 ##   3. `plan_empty_output` - die Ausgabe in Taschen und Lager leeren
-## Welches Erz zu welchem Barren wird, was es kostet und welches Level es braucht, steht in den
+## Welches Erz zu welchem Barren wird, was es kostet und was es freischaltet, steht in den
 ## Schmelz-Rezepten (`SmeltingRecipeDef`); was Glutkohle bringt, in der `SmelterConfig`. Material in
 ## den Fächern zählt für andere Berufe nicht (`ItemHoldings.get_quantities`).
 
@@ -33,11 +33,11 @@ static func plan_fill_ore(
 
 
 ## Schmilzt bis zu `max_ingots` Barren, einen nach dem anderen. Jeder Barren nimmt das Erz des
-## ersten Rezepts, für das genug in der Eingabe liegt und das Level reicht (Reihenfolge der Rezepte
+## ersten freigeschalteten Rezepts, für das genug in der Eingabe liegt (Reihenfolge der Rezepte
 ## in der Config), und wenn Glutkohle im Zusatzfach liegt und dadurch Erz spart, auch Kohle. Er
 ## landet in der Ausgabe; ist sie voll, hört das Schmelzen auf (`stop_code`). Erfolg ist ein
 ## `SmeltResult` mit dem neuen Zustand. Fehlschlag, wenn nicht ein einziger Barren entsteht:
-## SMELTER_UNKNOWN_STATION, RECIPE_LEVEL_TOO_LOW (Erz da, aber das Level reicht nicht),
+## SMELTER_UNKNOWN_STATION, RECIPE_LOCKED (Erz da, aber sein Rezept ist noch gesperrt),
 ## SMELTER_OUTPUT_FULL oder SMELTER_NOTHING_TO_SMELT (nicht genug Erz).
 static func smelt(
 	state: CraftingState, station_id: String, max_ingots: int, game_content: GameContent
@@ -87,22 +87,23 @@ static func plan_empty_output(
 	)
 
 
-## Ein Barren: Erfolg ist ein `_SmeltStep`, Fehlschlag SMELTER_OUTPUT_FULL, RECIPE_LEVEL_TOO_LOW
-## oder SMELTER_NOTHING_TO_SMELT.
+## Ein Barren: Erfolg ist ein `_SmeltStep`, Fehlschlag SMELTER_OUTPUT_FULL, RECIPE_LOCKED (mit dem
+## Text des ersten gesperrten Rezepts, für das Erz da wäre) oder SMELTER_NOTHING_TO_SMELT.
 static func _smelt_one(
 	state: CraftingState, bays: StationBays, game_content: GameContent
 ) -> Outcome:
 	var holdings := state.holdings
-	var level := state.skills.smelting.level
-	var is_level_blocking := false
+	var first_lock: Outcome = null
 	for recipe in game_content.smelting_recipes:
 		var input_container := _get_container(holdings, bays.input_id, game_content)
 		var additive_container := _get_container(holdings, bays.additive_id, game_content)
 		var ore_costs := _get_ore_costs(recipe, additive_container, game_content)
 		if not _has_ore(input_container, ore_costs):
 			continue
-		if not Eligibility.meets_level_requirement(level, recipe.required_level):
-			is_level_blocking = true
+		var lock := Eligibility.get_recipe_lock(recipe, state.dungeon_progress, state.boss_records)
+		if not lock.is_ok:
+			if first_lock == null:
+				first_lock = lock
 			continue
 
 		var after_input := input_container
@@ -138,11 +139,11 @@ static func _smelt_one(
 			. with_next_stack_number(id_source.next_counter)
 		)
 		var craft_result := SmeltingCraft.apply_smelting_craft(
-			state, SmeltingCraftPlan.create(recipe, holdings_after), game_content
+			state, SmeltingCraftPlan.create(recipe, holdings_after)
 		)
 		return _SmeltStep.create(craft_result, recipe.output_quantity)
-	if is_level_blocking:
-		return Outcome.failure(ErrorCodes.RECIPE_LEVEL_TOO_LOW, "Das Level reicht nicht.")
+	if first_lock != null:
+		return first_lock
 	return Outcome.failure(ErrorCodes.SMELTER_NOTHING_TO_SMELT, "Nicht genug Erz im Ofen.")
 
 

@@ -23,8 +23,6 @@ extends Resource
 @export var merge_cost_item_id: String = "ingot_copper"
 ## Wie viel davon (mindestens 0). Beispiel: 1.
 @export var merge_cost_quantity: int = 1
-## Juwelier-EP je Verschmelzen (mindestens 0). Beispiel: 10.
-@export var merge_xp_reward: int = 10
 
 @export_group("Lager")
 ## Wie viele gleiche Runen auf ein Feld im Lager passen (mindestens 1). Beispiel: 99.
@@ -56,8 +54,8 @@ func validate() -> Array[String]:
 		problems.append("runes_per_merge muss mindestens 2 sein (ist %d)." % runes_per_merge)
 	if merge_cost_item_id.is_empty():
 		problems.append("merge_cost_item_id fehlt.")
-	if merge_cost_quantity < 0 or merge_xp_reward < 0:
-		problems.append("merge_cost_quantity und merge_xp_reward dürfen nicht negativ sein.")
+	if merge_cost_quantity < 0:
+		problems.append("merge_cost_quantity darf nicht negativ sein.")
 	if stack_max < 1:
 		problems.append("stack_max muss mindestens 1 sein (ist %d)." % stack_max)
 	problems.append_array(

@@ -53,7 +53,7 @@ func test_a_masterwork_or_an_artwork_resets_the_counter() -> void:
 func test_the_30th_craft_without_a_masterwork_is_at_least_a_masterwork() -> void:
 	# Zähler 29 heißt: 29 Herstellungen ohne Meisterwerk, die 30. ist garantiert.
 	for seed_value in 300:
-		var result := QualityRoll.roll(_config, _pool, 1, 1, 29, _rng(seed_value))
+		var result := QualityRoll.roll(_config, _pool, 29, _rng(seed_value))
 
 		assert_gte(result.tier, TIER.MASTERWORK, "Seed %d" % seed_value)
 		assert_eq(result.new_pity_counter, 0)
@@ -62,7 +62,7 @@ func test_the_30th_craft_without_a_masterwork_is_at_least_a_masterwork() -> void
 func test_the_29th_craft_is_not_guaranteed() -> void:
 	var found_plain_result := false
 	for seed_value in 300:
-		var result := QualityRoll.roll(_config, _pool, 1, 1, 28, _rng(seed_value))
+		var result := QualityRoll.roll(_config, _pool, 28, _rng(seed_value))
 		found_plain_result = found_plain_result or result.tier < TIER.MASTERWORK
 
 	assert_true(found_plain_result, "bei Zähler 28 gibt es noch normale Ergebnisse")
@@ -70,16 +70,12 @@ func test_the_29th_craft_is_not_guaranteed() -> void:
 
 func test_a_rolled_artwork_stays_an_artwork_when_the_pity_hits() -> void:
 	var artwork_config := _config.duplicate(true) as QualityConfig
-	artwork_config.get_tier_def(TIER.ARTWORK).chance_start = 1.0
-	artwork_config.get_tier_def(TIER.ARTWORK).chance_max = 1.0
-	artwork_config.get_tier_def(TIER.GOOD).chance_start = 0.0
-	artwork_config.get_tier_def(TIER.GOOD).chance_max = 0.0
-	artwork_config.get_tier_def(TIER.FINE).chance_start = 0.0
-	artwork_config.get_tier_def(TIER.FINE).chance_max = 0.0
-	artwork_config.get_tier_def(TIER.MASTERWORK).chance_start = 0.0
-	artwork_config.get_tier_def(TIER.MASTERWORK).chance_max = 0.0
+	artwork_config.get_tier_def(TIER.ARTWORK).craft_chance = 1.0
+	artwork_config.get_tier_def(TIER.GOOD).craft_chance = 0.0
+	artwork_config.get_tier_def(TIER.FINE).craft_chance = 0.0
+	artwork_config.get_tier_def(TIER.MASTERWORK).craft_chance = 0.0
 
-	var result := QualityRoll.roll(artwork_config, _pool, 1, 1, 29, _rng(1))
+	var result := QualityRoll.roll(artwork_config, _pool, 29, _rng(1))
 
 	assert_eq(result.tier, TIER.ARTWORK)
 	assert_ne(result.effect_id, "")
@@ -92,7 +88,7 @@ func test_with_pity_the_masterwork_comes_within_30_crafts_for_every_seed() -> vo
 		var counter := 0
 		var crafts_until_masterwork := 0
 		while true:
-			var result := QualityRoll.roll(_config, _pool, 1, 1, counter, rng)
+			var result := QualityRoll.roll(_config, _pool, counter, rng)
 			crafts_until_masterwork += 1
 			counter = result.new_pity_counter
 			if result.tier >= TIER.MASTERWORK:
@@ -104,7 +100,7 @@ func test_with_the_pity_switched_off_there_is_no_guarantee_and_the_counter_stays
 	var config := _config_without_pity()
 	var any_plain_result := false
 	for seed_value in 300:
-		var result := QualityRoll.roll(config, _pool, 1, 1, 29, _rng(seed_value))
+		var result := QualityRoll.roll(config, _pool, 29, _rng(seed_value))
 		any_plain_result = any_plain_result or result.tier < TIER.MASTERWORK
 		assert_eq(result.new_pity_counter, 29)
 
@@ -116,7 +112,7 @@ func test_with_the_pity_switched_off_there_is_no_guarantee_and_the_counter_stays
 
 func test_only_an_artwork_gets_an_effect() -> void:
 	for seed_value in 200:
-		var result := QualityRoll.roll(_config, _pool, 1, 1, 0, _rng(seed_value))
+		var result := QualityRoll.roll(_config, _pool, 0, _rng(seed_value))
 
 		assert_eq(result.effect_id != "", result.tier == TIER.ARTWORK)
 

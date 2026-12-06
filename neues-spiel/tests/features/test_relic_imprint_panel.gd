@@ -1,7 +1,7 @@
 extends UiStateTestCase
 
 # PRD_Sockel_Praegen 6, Etappe 4: Das Fenster „Prägen“ listet Items mit Sockeln und Relikte im Lager
-# (ein 1×2-Relikt passt nicht auf einen Hut, mit Grund), prägt mit Kosten und XP, leert nach
+# (ein 1×2-Relikt passt nicht auf einen Hut, mit Grund), prägt mit Kosten (ohne XP), leert nach
 # Rückfrage, und die Zerstören-Rückfrage eines Items warnt vor seinen Relikten.
 
 const PanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
@@ -46,7 +46,7 @@ func test_imprinting_costs_ingots_and_fills_the_socket() -> void:
 	panel.select_item(HAT)
 	panel.select_relic("relic-0")
 
-	assert_eq(panel.get_imprint_button().text, "Prägen (5 Kupferbarren, +15 XP)")
+	assert_eq(panel.get_imprint_button().text, "Prägen (5 Kupferbarren)")
 	panel.get_imprint_button().pressed.emit()
 
 	assert_eq(GameState.get_relics().get_sockets(HAT)[0].relic_id, "glutsplitter")

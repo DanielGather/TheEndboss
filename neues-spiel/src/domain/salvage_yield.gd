@@ -1,14 +1,12 @@
 class_name SalvageYield
 extends RefCounted
-## Was Einschmelzen zurückgibt (PRD Einschmelzen 3.1): Barren je Item-ID, Essenzen je Item-ID und
-## Berufs-XP je Beruf. Für ein Stück (`ItemSalvage.get_yield`) oder die Summe mehrerer.
+## Was Einschmelzen zurückgibt (PRD Einschmelzen 3.1): Barren je Item-ID und Essenzen je Item-ID.
+## Für ein Stück (`ItemSalvage.get_yield`) oder die Summe mehrerer.
 
 ## Barren je Item-ID.
 var ingots: Dictionary[String, int] = {}
 ## Essenzen je Item-ID.
 var essences: Dictionary[String, int] = {}
-## XP je Beruf.
-var xp_by_skill: Dictionary[Skills.SkillType, int] = {}
 
 
 ## Ein Ertrag ohne alles.
@@ -25,9 +23,4 @@ func plus(other: SalvageYield) -> SalvageYield:
 	total.essences = essences.duplicate()
 	for essence_id in other.essences:
 		total.essences[essence_id] = total.essences.get(essence_id, 0) + other.essences[essence_id]
-	total.xp_by_skill = xp_by_skill.duplicate()
-	for skill_type in other.xp_by_skill:
-		total.xp_by_skill[skill_type] = (
-			total.xp_by_skill.get(skill_type, 0) + other.xp_by_skill[skill_type]
-		)
 	return total

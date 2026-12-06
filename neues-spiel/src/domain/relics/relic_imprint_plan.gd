@@ -1,7 +1,7 @@
 class_name RelicImprintPlan
 extends Outcome
 ## Ein gültiges Prägen oder Umprägen (`RelicImprint`): wohin, welches Relikt mit welchem Wurf,
-## woher (Lager-Instanz oder Sockel eines anderen Items), Kosten und XP.
+## woher (Lager-Instanz oder Sockel eines anderen Items) und Kosten.
 
 ## Das Item, das das Relikt bekommt.
 var item_instance_id: String
@@ -14,9 +14,8 @@ var replaced_index: int
 ## Umprägen: das Item, von dem das Relikt kommt (leer beim Prägen), und seine Stelle dort.
 var source_instance_id: String = ""
 var source_index: int = -1
-## Kosten und Juwelier-XP.
+## Kosten.
 var cost: Array[RecipeInput] = []
-var xp: int
 
 
 func _init() -> void:
@@ -28,8 +27,7 @@ static func create(
 	new_minted: MintedRelic,
 	new_relic_instance_id: String,
 	new_replaced_index: int,
-	new_cost: Array[RecipeInput],
-	new_xp: int
+	new_cost: Array[RecipeInput]
 ) -> RelicImprintPlan:
 	var plan := RelicImprintPlan.new()
 	plan.item_instance_id = target_instance_id
@@ -37,5 +35,4 @@ static func create(
 	plan.relic_instance_id = new_relic_instance_id
 	plan.replaced_index = new_replaced_index
 	plan.cost = new_cost
-	plan.xp = new_xp
 	return plan

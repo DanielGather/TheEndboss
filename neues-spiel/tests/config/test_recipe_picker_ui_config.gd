@@ -51,31 +51,35 @@ func test_the_footprint_of_a_frame_is_its_area() -> void:
 	assert_eq(config.describe_footprint(shape), "3×2 · 5 Felder")
 
 
-func test_a_choice_for_an_open_recipe_shows_cost_and_xp() -> void:
+func test_a_choice_for_an_open_recipe_shows_only_its_cost() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
 	var config := load(CONFIG_PATH) as RecipePickerUiConfig
 
-	# craft_copper_setting_frame: Level 1, 10 Kupferbarren, +25 XP, ergibt die "Fassung".
+	# craft_copper_setting_frame: 10 Kupferbarren, ergibt die "Fassung".
 	var choice := RecipeChoice.from_recipe(
 		content.get_jewelcrafting_recipe("craft_copper_setting_frame"),
 		"Klein",
 		[] as Array[String],
-		1,
+		Outcome.success(),
 		content,
 		config
 	)
 
 	assert_eq(choice.title, "Fassung")
-	assert_eq(choice.subtitle, "10 Barren · +25 XP")
+	assert_eq(choice.subtitle, "10 Barren")
 	assert_false(choice.is_locked)
 
 
-func test_a_choice_for_a_recipe_above_the_level_is_locked() -> void:
+func test_a_choice_for_a_locked_recipe_names_its_reason() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
 	var config := load(CONFIG_PATH) as RecipePickerUiConfig
 	var recipe := content.get_jewelcrafting_recipe("craft_copper_bar_frame")
 
-	var choice := RecipeChoice.from_recipe(recipe, "Groß", [] as Array[String], 1, content, config)
+	var lock := Outcome.failure(ErrorCodes.RECIPE_LOCKED, "Schaffe Krypta Stufe 1")
+
+	var choice := RecipeChoice.from_recipe(
+		recipe, "Groß", [] as Array[String], lock, content, config
+	)
 
 	assert_true(choice.is_locked)
-	assert_eq(choice.subtitle, "🔒 ab Lvl 5 · 20 Barren")
+	assert_eq(choice.subtitle, "🔒 Schaffe Krypta Stufe 1 · 20 Barren")

@@ -3,7 +3,8 @@ extends BagUiTestCase
 # Neu (PRD Inventar 5.5): Die Juwelier-Station als Item im Lager. Doppelklick öffnet ihr Fenster mit
 # Rezeptauswahl, zwei Fächern, Chancenzeile und drei Knöpfen. Spielstand: die Station "jeweler-1" im
 # Lager bei 6,2 (3 x 3), dazu `start_with_jeweler`. Seit dem Abbau des Schmucks (06.12.2026) stellt
-# sie nur Rahmen her. Fassung: 10 Kupferbarren, Level 1, +25 XP; Riegel: 20 Barren, ab Level 5.
+# sie nur Rahmen her. Fassung: 10 Kupferbarren; Riegel: 20 Barren; beide ohne Level und ohne XP
+# (Daniel, 06.12.2026).
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const STATION: String = "jeweler-1"
@@ -13,9 +14,7 @@ const SETTING: String = "craft_copper_setting_frame"
 const BAR: String = "craft_copper_bar_frame"
 
 
-func start_with_jeweler(
-	ingots: Array = [], loose: Dictionary[String, int] = {}, level: int = 1
-) -> void:
+func start_with_jeweler(ingots: Array = [], loose: Dictionary[String, int] = {}) -> void:
 	var base := new_character_with_inventory({})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
@@ -23,13 +22,7 @@ func start_with_jeweler(
 	var holdings := base.holdings.with_storage_grid(storage)
 	holdings = holdings.with_container_entries(INPUT, _stacks("in", ingots))
 	holdings = SaveFixture.holdings_with(loose, game_content, holdings)
-	var level_xp := game_content.get_level_curve(Skills.SkillType.JEWELCRAFTING).xp_to_reach_level(
-		level
-	)
-	var skills := base.skills.with_progress(
-		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(level, level_xp)
-	)
-	start_game_with(base.with_holdings(holdings).with_skills(skills))
+	start_game_with(base.with_holdings(holdings))
 
 
 func _stacks(prefix: String, stacks: Array) -> Array[GridItemEntry]:
@@ -117,16 +110,13 @@ func test_the_picker_lists_the_frame_groups() -> void:
 	assert_eq(picker.get_cards().size(), 19, "Keilrahmen und die 18 Rahmen des Katalogs")
 
 
-func test_a_recipe_above_the_level_is_a_locked_card() -> void:
+func test_no_recipe_is_a_locked_card_for_a_new_character() -> void:
 	start_with_jeweler()
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
 
 	for card in _open_picker(content).get_cards():
-		if card.get_recipe_id() == BAR:
-			assert_false(card.is_choosable())
-		if card.get_recipe_id() == SETTING:
-			assert_true(card.is_choosable())
+		assert_true(card.is_choosable(), card.get_recipe_id())
 
 
 func test_the_first_craftable_recipe_is_chosen_at_first() -> void:
@@ -141,7 +131,7 @@ func test_the_first_craftable_recipe_is_chosen_at_first() -> void:
 
 
 func test_choosing_a_frame_shows_it_and_no_chances() -> void:
-	start_with_jeweler([["ingot_copper", 20]], {}, 5)
+	start_with_jeweler([["ingot_copper", 20]])
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
 
@@ -176,7 +166,7 @@ func test_crafting_makes_the_piece_the_xp_and_the_toast() -> void:
 	var holdings := GameState.save_data.holdings
 	assert_eq(SmelterFixture.count_in(holdings, INPUT, "ingot_copper"), 0)
 	assert_eq(holdings.get_container_entries(OUTPUT).size(), 1)
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 25)
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0, "keine Juwelier-XP mehr")
 	assert_string_contains(_manager(grids).get_toast().get_message(), "Fassung")
 	assert_false(_button(content, "EmptyButton").disabled)
 

@@ -2,12 +2,11 @@ class_name GameEvent
 extends RefCounted
 ## Rückmeldung an die UI nach einer Spieleraktion (ResolveEvent in resolveActions.ts). Ereignisse
 ## werden nie gespeichert, `GameState` hält nur die letzten (Phase 5, `MAX_KEPT_EVENTS`). Die Art
-## ist ein Enum (Regel 4): `CRAFTED` ersetzt "processed", `LEVEL_UP` bleibt. "gathered" und
-## "processing_stopped" entfallen mit Gathering und Tick.
+## ist ein Enum (Regel 4): `CRAFTED` ersetzt "processed". "gathered" und "processing_stopped"
+## entfallen mit Gathering und Tick, "level_up" mit den Stations-Leveln (Daniel, 06.12.2026).
 
 enum Kind {
 	CRAFTED,
-	LEVEL_UP,
 }
 
 ## Was passiert ist.
@@ -29,25 +28,8 @@ static func create(
 	return event
 
 
-## Ein Stück oder eine Menge wurde hergestellt: "+1x iron_hat (+30 XP)".
+## Ein Stück oder eine Menge wurde hergestellt: "+1x ingot_copper".
 static func crafted(
-	crafting_skill: Skills.SkillType, output_item_id: String, output_quantity: int, xp_reward: int
+	crafting_skill: Skills.SkillType, output_item_id: String, output_quantity: int
 ) -> GameEvent:
-	return create(
-		Kind.CRAFTED,
-		crafting_skill,
-		"+%dx %s (+%d XP)" % [output_quantity, output_item_id, xp_reward]
-	)
-
-
-## Der Skill hat ein neues Level erreicht: "smithing ist jetzt Level 2!". Schaltet das Level
-## Inhalte frei, nennt `unlocked_names` sie: "jewelcrafting ist jetzt Level 5! Neu: Kreuz, Riegel".
-static func level_up(
-	leveled_skill: Skills.SkillType, new_level: int, unlocked_names: Array[String] = []
-) -> GameEvent:
-	var message := (
-		"%s ist jetzt Level %d!" % [Skills.get_key_name(leveled_skill).to_lower(), new_level]
-	)
-	if not unlocked_names.is_empty():
-		message += " Neu: %s" % ", ".join(unlocked_names)
-	return create(Kind.LEVEL_UP, leveled_skill, message)
+	return create(Kind.CRAFTED, crafting_skill, "+%dx %s" % [output_quantity, output_item_id])

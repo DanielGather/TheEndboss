@@ -1,7 +1,7 @@
 class_name MainScreen
 extends Control
 ## Die Hauptszene (`App.tsx` und `featureRegistry.ts` in TheIdle): links die Seitenleiste (PRD
-## UI-Überarbeitung, Etappe 4) mit Titel, Gesamtlevel (`TotalLevelLabel`) und Version, darunter
+## UI-Überarbeitung, Etappe 4) mit Titel und Version, darunter
 ## die Navigation in Gruppen (`FeatureEntry.nav_group`, Überschriften in der
 ## `NavigationUiConfig`) mit einem Eintrag je eingeschaltetem Feature (`FeatureFlags`) und
 ## seinem Symbol, unten Einstellungen, Patchnotes und Beenden. Rechts daneben das Panel des

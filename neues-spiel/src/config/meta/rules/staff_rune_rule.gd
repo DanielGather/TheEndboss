@@ -7,7 +7,7 @@ extends PassiveRuleDef
 ## Regeln zählen zusammen.
 
 @export_group("Handwerk")
-## Verschmelzen kostet kein Material (die Juwelier-EP gibt es weiter).
+## Verschmelzen kostet kein Material.
 @export var free_merge: bool = false
 ## Verderben zerbricht keine Rune mehr: Der Ausgang „Zerbricht“ wird zu „Nichts“.
 @export var corruption_never_shatters: bool = false

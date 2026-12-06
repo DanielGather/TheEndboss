@@ -1,7 +1,8 @@
 class_name SkillProgress
 extends RefCounted
 ## Level und XP eines Skills (`{ level, xp }` in characterSave.ts). Nach `create` wird das Objekt
-## nie verändert; `LevelCurve.apply_xp` liefert die Werte für ein neues.
+## nie verändert. Seit dem 06.12.2026 wird der Stand nur noch gelesen und gespeichert
+## (die Stationen haben kein Level mehr), bis das Feld aus dem Spielstand verschwindet.
 
 ## Aktuelles Level. Mindestens 1.
 var level: int

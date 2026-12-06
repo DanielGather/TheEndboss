@@ -1,7 +1,7 @@
 class_name JewelcraftingPanel
 extends VBoxContainer
-## Das Juwelier-Fenster (nach dem Muster von `SmithingPanel`): oben der Skill-Stand, links die Liste
-## der herstellbaren Rahmen nach Level sortiert, rechts (nach dem Anklicken) das Detail mit
+## Das Juwelier-Fenster (nach dem Muster von `SmithingPanel`): links die Liste
+## der herstellbaren Rahmen, rechts (nach dem Anklicken) das Detail mit
 ## Formvorschau und Boni (Rahmen) oder Werten (Schmuck), Material und dem Knopf "Herstellen". Das
 ## Herstellen ist sofort; das Ergebnis landet im Lager.
 ##
@@ -25,7 +25,6 @@ var _artwork_popup: ArtworkCraftedPopup = null
 @onready var _titled_panel: TitledPanel = %TitledPanel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _loaded_content: VBoxContainer = %LoadedContent
-@onready var _skill_badge: SkillBadge = %SkillBadge
 @onready var _info_button: InfoButton = %InfoButton
 @onready var _recipe_layout: RecipeLayout = %RecipeLayout
 @onready var _list_column: VBoxContainer = %ListColumn
@@ -35,7 +34,7 @@ var _artwork_popup: ArtworkCraftedPopup = null
 
 
 ## Die Rezepte in der Reihenfolge des Fensters: zuerst die Gruppe Schmuck, dann die Rahmen nach
-## Gruppe (Groß, Klein, Mehrfach). In jeder Gruppe nach benötigtem Level, bei Gleichstand nach
+## Gruppe (Groß, Klein, Mehrfach). In jeder Gruppe nach
 ## `sort_order` des Rahmens, dann nach Name des Ergebnisses. Die übergebene Liste bleibt gleich.
 static func sort_recipes_by_catalog(
 	recipes: Array[JewelcraftingRecipeDef], game_content: GameContent
@@ -58,8 +57,6 @@ static func _is_listed_before(
 		return first_frame == null
 	if first_frame != null and first_frame.catalog_group != second_frame.catalog_group:
 		return first_frame.catalog_group < second_frame.catalog_group
-	if first.required_level != second.required_level:
-		return first.required_level < second.required_level
 	if first_frame != null and first_frame.sort_order != second_frame.sort_order:
 		return first_frame.sort_order < second_frame.sort_order
 	return _get_name(first, game_content) < _get_name(second, game_content)
@@ -93,8 +90,9 @@ func _ready() -> void:
 		_debug_tools = JewelcraftingDebugTools.new()
 		_list_column.add_child(_debug_tools)
 	GameState.load_state_changed.connect(_on_load_state_changed)
-	GameState.skill_changed.connect(_on_skill_changed)
 	GameState.inventory_changed.connect(refresh)
+	GameState.dungeon_progress_changed.connect(refresh)
+	GameState.boss_records_changed.connect(refresh)
 	GameState.grid_changed.connect(refresh)
 	refresh()
 
@@ -108,21 +106,20 @@ func refresh() -> void:
 
 	var game_content := GameState.game_content
 	var save_data := GameState.save_data
-	var progress := save_data.skills.get_progress(Skills.SkillType.JEWELCRAFTING)
-	_skill_badge.show_skill(
-		ui_config.skill_name, progress, game_content.get_level_curve(Skills.SkillType.JEWELCRAFTING)
-	)
-
 	# Rahmen liegen nur in den Rastern: aktives Raster und Lager zusammen zählen.
 	var owned_quantities := OwnedItems.count_items_in_grids(
 		save_data.active_grid, save_data.storage_grid
 	)
 	var recipes := sort_recipes_by_catalog(game_content.jewelcrafting_recipes, game_content)
 	var section_titles: Array[String] = []
+	var lock_texts: Dictionary[String, String] = {}
 	for recipe in recipes:
 		section_titles.append(_get_group_title(recipe, game_content))
+		var lock := GameState.get_recipe_lock(recipe)
+		if not lock.is_ok:
+			lock_texts[recipe.id] = lock.message
 	_recipe_list.show_recipes(
-		recipes, game_content, progress.level, owned_quantities, _selected_recipe_id, section_titles
+		recipes, game_content, lock_texts, owned_quantities, _selected_recipe_id, section_titles
 	)
 
 	var selected_recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
@@ -137,19 +134,16 @@ func refresh() -> void:
 			owned_quantities.get(selected_recipe.output_item_id, 0),
 			GameState.check_jewelcrafting_recipe(selected_recipe.id)
 		)
-		_detail.show_quality_line(_build_quality_line(selected_recipe, progress.level))
+		_detail.show_quality_line(_build_quality_line(selected_recipe))
 
 
 ## Die Kurzzeile mit den Qualitäts-Chancen; leer bei einem Rezept ohne Qualitätswurf (Rahmen).
-func _build_quality_line(recipe: JewelcraftingRecipeDef, skill_level: int) -> String:
+func _build_quality_line(recipe: JewelcraftingRecipeDef) -> String:
 	var game_content := GameState.game_content
 	if not QualityRoll.is_quality_recipe(recipe, game_content):
 		return ""
 	return QualityRecipeLine.build(
-		game_content.quality_config,
-		skill_level,
-		recipe.required_level,
-		GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
+		game_content.quality_config, GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
 	)
 
 
@@ -174,13 +168,10 @@ func _setup_info_button() -> void:
 func _build_info_box() -> Control:
 	var game_content := GameState.game_content
 	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	var recipe_level := QualityInfoBox.NO_RECIPE
-	if recipe != null and QualityRoll.is_quality_recipe(recipe, game_content):
-		recipe_level = recipe.required_level
+	var has_chances := recipe != null and QualityRoll.is_quality_recipe(recipe, game_content)
 	var box := InfoBoxScene.instantiate() as QualityInfoBox
-	var skill_level := GameState.save_data.skills.get_progress(Skills.SkillType.JEWELCRAFTING).level
 	var pity_counter := GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
-	box.ready.connect(box.show_info.bind(game_content, skill_level, recipe_level, pity_counter))
+	box.ready.connect(box.show_info.bind(game_content, has_chances, pity_counter))
 	return box
 
 
@@ -212,7 +203,6 @@ func _on_recipe_selected(recipe_id: String) -> void:
 
 
 func _on_craft_requested(recipe_id: String) -> void:
-	var level_before := CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
 	var outcome := GameState.craft_jewelcrafting_recipe(recipe_id)
 	if not outcome.is_ok:
 		CraftingSounds.play_failure()
@@ -221,10 +211,7 @@ func _on_craft_requested(recipe_id: String) -> void:
 
 	var recipe := GameState.game_content.get_jewelcrafting_recipe(recipe_id)
 	CraftingSounds.play_success(
-		_read_crafted_tier(),
-		GameState.game_content.quality_config.craft_flash_min_tier,
-		level_before,
-		CraftingSounds.read_skill_level(Skills.SkillType.JEWELCRAFTING)
+		_read_crafted_tier(), GameState.game_content.quality_config.craft_flash_min_tier
 	)
 	_show_crafted_message(recipe)
 
@@ -260,14 +247,12 @@ func _show_crafted_message(recipe: JewelcraftingRecipeDef) -> void:
 		game_content
 	)
 	if quality_look == null:
-		_detail.show_feedback(
-			ui_config.crafted_format % [output_item.display_name, recipe.xp_reward], false
-		)
+		_detail.show_feedback(ui_config.crafted_format % output_item.display_name, false)
 		return
 
 	_play_craft_moment(output_item, quality_look)
 
-	var message := ui_config.crafted_format % [quality_look.name_text, recipe.xp_reward]
+	var message := ui_config.crafted_format % quality_look.name_text
 	var effect := game_content.artwork_effect_pool.get_effect(
 		GameState.save_data.item_artwork_effects.get(crafted_instance_id, "")
 	)
@@ -309,8 +294,3 @@ func get_artwork_popup() -> ArtworkCraftedPopup:
 
 func _on_load_state_changed(_new_state: int) -> void:
 	refresh()
-
-
-func _on_skill_changed(skill_type: Skills.SkillType) -> void:
-	if skill_type == Skills.SkillType.JEWELCRAFTING:
-		refresh()

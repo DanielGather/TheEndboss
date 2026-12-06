@@ -154,14 +154,13 @@ func test_a_reserved_id_in_the_active_grid_is_checked_too() -> void:
 # Die erste Ablehnung in der Reihenfolge der Prüfungen
 
 
-func test_the_checks_run_in_the_order_skills_containers_ids_upgrades() -> void:
+func test_the_checks_run_in_the_order_containers_ids_upgrades() -> void:
+	# Ein Skill-Level prüft nur noch der `SaveDictReader` (ab 1); ein Höchstlevel gibt es nicht
+	# mehr, die Stationen haben kein Level (Daniel, 06.12.2026).
 	var document := SaveFixture.rich_document()
 	document["skills"]["smelting"]["level"] = 99
 	document["storage_grid"][0]["item_id"] = "does_not_exist"
 	document["item_upgrades"]["crafted-1000"] = 1
-	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
-
-	document["skills"]["smelting"]["level"] = 3
 	assert_rejected(read_document(document), ErrorCodes.SAVE_UNKNOWN_ITEM, "does_not_exist")
 
 	document["storage_grid"][0]["item_id"] = "iron_hat"

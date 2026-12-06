@@ -405,14 +405,8 @@ func _update_action_button() -> void:
 	var check := GameState.check_imprint_relic(
 		_selected_item_id, _selected_relic_id, _overwrite_index, _is_free()
 	)
-	var xp := 0
 	var relic_entry := GameState.save_data.holdings.find_entry(_selected_relic_id)
-	if relic_entry != null:
-		var relic := game_content.relics.get_relic(relic_entry.item_id)
-		xp = config.get_imprint_xp(relic.tier) if relic != null else 0
-	_imprint_button.text = config.imprint_button_format.format(
-		{"cost": _cost_text(check), "xp": str(xp)}
-	)
+	_imprint_button.text = config.imprint_button_format.format({"cost": _cost_text(check)})
 	_imprint_button.disabled = not check.is_ok
 	_imprint_button.tooltip_text = "" if check.is_ok else check.message
 	if relic_entry == null:

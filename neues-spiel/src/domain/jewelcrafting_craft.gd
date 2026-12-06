@@ -3,9 +3,9 @@ extends RefCounted
 ## Sofortiges Herstellen beim Juwelier (PRD Juwelier 8), nach dem Muster von `SmithingCraft`. Es
 ## gibt keine Produktionszeit. Zwei reine Schritte, kein I/O, keine Zeit:
 ##   1. `plan_jewelcrafting_craft`  - ENTSCHEIDUNG: darf dieses Rezept jetzt hergestellt werden?
-##      (Rezept bekannt, Level, Material, Platz im Lager)
-##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, Rahmen oder Schmuck ins Lager, XP
-##      gutschreiben; bei Schmuck wird die Qualität gewürfelt (`QualityRoll`), bei einem Rahmen sein
+##      (Rezept bekannt, freigeschaltet, Material, Platz im Lager)
+##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, Rahmen oder Schmuck ins Lager;
+##      bei Schmuck wird die Qualität gewürfelt (`QualityRoll`), bei einem Rahmen sein
 ##      Typ (`FrameTypeRoll`, PRD_Rahmen_Umrandung 3.2); der Zufallsgenerator ist ein Parameter. Nur
 ##      mit einem gültigen Plan aufrufbar.
 ## Zustand und Speichern gehören `GameState` (`craft_jewelcrafting_recipe`). Ein Rahmen zählt als
@@ -19,7 +19,7 @@ const INSTANCE_ID_PREFIX: String = "crafted-"
 
 ## Entscheidet, ob das Rezept jetzt hergestellt werden darf. Erfolg ist ein
 ## `JewelcraftingCraftPlan`. Fehlschlag, in dieser Reihenfolge: JEWELCRAFTING_UNKNOWN_RECIPE,
-## JEWELCRAFTING_LEVEL_TOO_LOW, JEWELCRAFTING_MISSING_MATERIALS, JEWELCRAFTING_STORAGE_FULL (kein
+## RECIPE_LOCKED, JEWELCRAFTING_MISSING_MATERIALS, JEWELCRAFTING_STORAGE_FULL (kein
 ## Platz im Lager, dann wird auch kein Material verbraucht).
 static func plan_jewelcrafting_craft(
 	state: CraftingState, recipe_id: String, game_content: GameContent
@@ -30,13 +30,9 @@ static func plan_jewelcrafting_craft(
 			ErrorCodes.JEWELCRAFTING_UNKNOWN_RECIPE, "Unbekanntes Rezept: %s" % recipe_id
 		)
 
-	if not Eligibility.meets_level_requirement(
-		state.skills.jewelcrafting.level, recipe.required_level
-	):
-		return Outcome.failure(
-			ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW,
-			"Benötigt Juwelier-Level %d" % recipe.required_level
-		)
+	var lock := Eligibility.get_recipe_lock(recipe, state.dungeon_progress, state.boss_records)
+	if not lock.is_ok:
+		return lock
 
 	if not Eligibility.has_enough_inputs(recipe.inputs, state.holdings.get_quantities()):
 		return Outcome.failure(ErrorCodes.JEWELCRAFTING_MISSING_MATERIALS, "Nicht genug Material")
@@ -55,9 +51,9 @@ static func plan_jewelcrafting_craft(
 	return JewelcraftingCraftPlan.create(recipe, (addition as HoldingsAddition).holdings)
 
 
-## Führt einen gültigen Plan aus: zieht das Material ab, legt den Rahmen ins Lager, schreibt die XP
-## dem Juwelier gut und zählt das gefertigte Stück. Gibt den neuen Zustand und die Ereignisse
-## zurück; der übergebene Zustand bleibt unverändert.
+## Führt einen gültigen Plan aus: zieht das Material ab, legt den Rahmen ins Lager und zählt das
+## gefertigte Stück. Gibt den neuen Zustand und das Ereignis zurück; der übergebene Zustand bleibt
+## unverändert.
 static func apply_jewelcrafting_craft(
 	state: CraftingState,
 	plan: JewelcraftingCraftPlan,
@@ -67,37 +63,14 @@ static func apply_jewelcrafting_craft(
 ) -> CraftResult:
 	var recipe := plan.recipe
 
-	var jewelcrafting_progress := state.skills.jewelcrafting
-	var xp_application := game_content.get_level_curve(Skills.SkillType.JEWELCRAFTING).apply_xp(
-		jewelcrafting_progress.xp, jewelcrafting_progress.level, recipe.xp_reward
-	)
-
 	var events: Array[GameEvent] = [
 		GameEvent.crafted(
-			Skills.SkillType.JEWELCRAFTING,
-			recipe.output_item_id,
-			recipe.get_output_quantity(),
-			recipe.xp_reward
+			Skills.SkillType.JEWELCRAFTING, recipe.output_item_id, recipe.get_output_quantity()
 		)
 	]
-	if xp_application.leveled_up:
-		var unlocked_names := _find_unlocked_names(
-			jewelcrafting_progress.level, xp_application.new_level, game_content
-		)
-		events.append(
-			GameEvent.level_up(
-				Skills.SkillType.JEWELCRAFTING, xp_application.new_level, unlocked_names
-			)
-		)
-
-	var skills := state.skills.with_progress(
-		Skills.SkillType.JEWELCRAFTING,
-		SkillProgress.create(xp_application.new_level, xp_application.new_xp)
-	)
 	var instance_id := _next_crafted_instance_id(state)
 	var quality_roll := _roll_quality(state, recipe, game_content, rng, forced_roll)
-	var crafted_state := CraftingState.create(
-		skills,
+	var crafted_state := state.derive(
 		plan.holdings_after,
 		AccountStats.add_crafted_equipment(state.account_stats),
 		_with_rolled_quality(state.item_qualities, instance_id, quality_roll),
@@ -108,25 +81,8 @@ static func apply_jewelcrafting_craft(
 	return CraftResult.create(crafted_state, events)
 
 
-## Die Namen der Ergebnisse aller Rezepte, die ein Level-up von `old_level` auf `new_level`
-## freischaltet, alphabetisch (für den Hinweis "Neu: ..." in der Level-up-Meldung).
-static func _find_unlocked_names(
-	old_level: int, new_level: int, game_content: GameContent
-) -> Array[String]:
-	var unlocked_names: Array[String] = []
-	for recipe in game_content.jewelcrafting_recipes:
-		if recipe.required_level <= old_level or recipe.required_level > new_level:
-			continue
-		var output_item := game_content.get_item(recipe.output_item_id)
-		if output_item != null:
-			unlocked_names.append(output_item.display_name)
-	unlocked_names.sort()
-	return unlocked_names
-
-
 ## Würfelt die Qualität, wenn das Rezept eine bekommt (Schmuck, kein Rahmen); sonst null. Ein
-## erzwungenes Ergebnis (Dev) ersetzt den Wurf. Das Level des Rezepts steht im Rezept, das des
-## Berufs im Zustand vor dem Herstellen.
+## erzwungenes Ergebnis (Dev) ersetzt den Wurf.
 static func _roll_quality(
 	state: CraftingState,
 	recipe: JewelcraftingRecipeDef,
@@ -140,12 +96,7 @@ static func _roll_quality(
 		return forced_roll
 	var pity_counter: int = state.quality_pity.get(Skills.SkillType.JEWELCRAFTING, 0)
 	return QualityRoll.roll(
-		game_content.quality_config,
-		game_content.artwork_effect_pool,
-		state.skills.jewelcrafting.level,
-		recipe.required_level,
-		pity_counter,
-		rng
+		game_content.quality_config, game_content.artwork_effect_pool, pity_counter, rng
 	)
 
 

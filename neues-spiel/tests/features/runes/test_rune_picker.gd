@@ -217,8 +217,7 @@ func test_three_equal_runes_can_be_merged_in_the_picker() -> void:
 	var button := picker.get_merge_button("rune_pierce_1")
 	assert_false(button.disabled)
 	assert_eq(
-		button.tooltip_text,
-		"3 gleiche Runen werden eine der Stufe 2. Kostet 1 × Kupferbarren, gibt 10 Juwelier-EP."
+		button.tooltip_text, "3 gleiche Runen werden eine der Stufe 2. Kostet 1 × Kupferbarren."
 	)
 
 	button.pressed.emit()

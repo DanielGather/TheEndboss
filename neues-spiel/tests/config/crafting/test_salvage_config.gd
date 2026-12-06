@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.1, Regel 8): `SalvageConfig` und die sechs Essenzen.
-# Werte von Daniel (22.11.2026): 20 % Barren, 20 % XP, Essenz je Qualität.
+# Werte von Daniel (22.11.2026): 20 % Barren, Essenz je Qualität.
 
 const CONFIG_DIRECTORY: String = "res://src/config/crafting"
 const CONFIG_PATH: String = "res://src/config/crafting/salvage_config.tres"
@@ -32,7 +32,7 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	var config := load(CONFIG_PATH) as SalvageConfig
 
 	assert_almost_eq(config.ingot_refund_share, 0.2, 0.0001)
-	assert_almost_eq(config.xp_refund_share, 0.2, 0.0001)
+	assert_false("xp_refund_share" in config, "Einschmelzen gibt keine Berufs-XP mehr")
 	var expected: Array[String] = [
 		"essence_small", "essence_small", "essence_medium", "essence_large", "essence_splendid"
 	]
@@ -49,9 +49,9 @@ func test_a_full_ingot_refund_is_refused() -> void:
 
 func test_a_share_outside_zero_to_one_is_refused() -> void:
 	var config := _valid_config()
-	config.xp_refund_share = 1.5
+	config.ingot_refund_share = -0.1
 
-	assert_string_contains(" ".join(config.validate()), "xp_refund_share")
+	assert_string_contains(" ".join(config.validate()), "ingot_refund_share")
 
 
 func test_a_missing_essence_is_refused() -> void:

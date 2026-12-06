@@ -2,7 +2,7 @@ extends UiStateTestCase
 
 # Smoke-Test der Hauptszene (Phase 5b, Vorgabe): Hauptszene instanziieren, Kupfererz geben,
 # `smelt_ingot_copper` herstellen. Erwartet (aus `recipes.config.ts` nachgerechnet): 10 Kupfererz
-# weg, 1 Kupferbarren im Inventar, +10 Schmelz-XP, Spielstand gespeichert (Fälschung als
+# weg, 1 Kupferbarren im Inventar, keine Schmelz-XP, Spielstand gespeichert (Fälschung als
 # `SaveRepository`). Kein Tick, kein Warten: Alles geschieht auf Knopfdruck.
 #
 # Der Test klickt wie ein Spieler: Er gibt das Erz über den Debug-Item-Geber (er bucht über
@@ -58,6 +58,6 @@ func test_smelting_ore_gives_an_ingot_and_xp_and_saves() -> void:
 	assert_eq(holdings.count_of("raw_ore_copper"), 0, "10 Kupfererz verbraucht")
 	assert_eq(holdings.count_of("ingot_copper"), 1, "1 Kupferbarren")
 	var progress := GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING)
-	assert_eq(progress.xp, 10, "+10 Schmelz-XP")
+	assert_eq(progress.xp, 0, "keine Schmelz-XP mehr")
 	assert_eq(repository.saved_documents.size(), 1, "genau einmal gespeichert")
 	assert_eq(repository.saved_documents[0], GameState.save_data.to_dict())

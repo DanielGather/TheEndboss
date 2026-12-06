@@ -1,9 +1,9 @@
 extends GutTest
 
 # Neu (PRD Inventar 5.2): `SmelterCraft.smelt`, das Schmelzen im Ofen. Erwartete Werte von Hand aus
-# den Rezepten (Kupfer: 10 Erz -> 1 Barren, +10 XP, Level 1; Eisen: 1 Erz -> 1 Barren, +30 XP,
-# Level 10) und aus der `SmelterConfig` (Glutkohle: 3 Erz weniger, 1 Kohle je Barren, also 7 Erz).
-# Skill-Kurve des Schmelzens: 50 XP für Level 2.
+# den Rezepten (Kupfer: 10 Erz -> 1 Barren, frei; Eisen: 10 Erz -> 1 Barren, ab Krypta Stufe 1;
+# Mithril: 1 Erz -> 1 Barren, im Spiel noch gesperrt) und aus der `SmelterConfig` (Glutkohle: 3 Erz
+# weniger, 1 Kohle je Barren, also 7 Erz). XP gibt es nicht mehr (Daniel, 06.12.2026).
 
 const ORE := "raw_ore_copper"
 const INGOT := "ingot_copper"
@@ -37,28 +37,15 @@ func test_ten_ore_make_one_ingot_in_the_output_and_nothing_stays_in_the_input() 
 	assert_eq(holdings.get_container_entries(SmelterFixture.INPUT_ID).size(), 0)
 
 
-func test_the_xp_of_the_recipe_is_booked_for_every_ingot() -> void:
-	var outcome := _smelt(SmelterFixture.state([[ORE, 30]]))
-
-	var progress := (outcome as SmeltResult).state.skills.smelting
-	assert_eq(progress.level, 1)
-	assert_eq(progress.xp, 30)
-
-
-func test_enough_xp_levels_the_smelting_up_and_reports_it() -> void:
+func test_every_ingot_reports_one_crafted_event_and_nothing_else() -> void:
 	var outcome := _smelt(SmelterFixture.state([[ORE, 50]]))
 
 	var smelt_result := outcome as SmeltResult
-	assert_eq(smelt_result.state.skills.smelting.level, 2, "5 Barren = 50 XP")
-	var crafted_events := 0
-	var level_ups := 0
+	assert_eq(smelt_result.ingots_made, 5)
+	assert_eq(smelt_result.events.size(), 5)
 	for game_event in smelt_result.events:
-		if game_event.kind == GameEvent.Kind.CRAFTED:
-			crafted_events += 1
-		if game_event.kind == GameEvent.Kind.LEVEL_UP:
-			level_ups += 1
-	assert_eq(crafted_events, 5)
-	assert_eq(level_ups, 1)
+		assert_eq(game_event.kind, GameEvent.Kind.CRAFTED)
+		assert_eq(game_event.message, "+1x ingot_copper")
 
 
 func test_with_coal_an_ingot_costs_seven_ore_and_one_coal() -> void:
@@ -83,8 +70,20 @@ func test_the_limit_of_ingots_is_respected() -> void:
 
 
 func test_coal_is_not_used_when_it_saves_no_ore() -> void:
-	# Mithril kostet 1 Erz je Barren: Die Kohle spart nichts und bleibt liegen.
-	var outcome := _smelt(SmelterFixture.state([["raw_ore_mithril", 2]], [[COAL, 2]], [], {}, 20))
+	# Mithril kostet 1 Erz je Barren: Die Kohle spart nichts und bleibt liegen. Im Spiel ist das
+	# Rezept noch gesperrt; hier steht es in einem Inhalt, in dem es frei ist.
+	var content := _content.duplicate() as GameContent
+	var mithril := (
+		_content.get_smelting_recipe("smelt_ingot_mithril").duplicate() as SmeltingRecipeDef
+	)
+	mithril.is_locked = false
+	content.smelting_recipes = [mithril] as Array[SmeltingRecipeDef]
+	var outcome := SmelterCraft.smelt(
+		SmelterFixture.state([["raw_ore_mithril", 2]], [[COAL, 2]]),
+		SmelterFixture.STATION_ID,
+		1000,
+		content
+	)
 
 	var holdings := _result_holdings(outcome)
 	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.ADDITIVE_ID, COAL), 2)
@@ -94,7 +93,11 @@ func test_coal_is_not_used_when_it_saves_no_ore() -> void:
 func test_coal_saves_iron_ore_like_copper_ore() -> void:
 	# Wunsch von Daniel (20.11.2026): 10 Eisenerz je Barren, mit Glutkohle 7. 20 Erz und 2 Kohle:
 	# zwei Barren zu je 7 Erz, 6 Erz bleiben (zu wenig für einen dritten ohne Kohle).
-	var outcome := _smelt(SmelterFixture.state([["raw_ore_iron", 20]], [[COAL, 2]], [], {}, 10))
+	var outcome := _smelt(
+		SmelterFixture.state(
+			[["raw_ore_iron", 20]], [[COAL, 2]], [], {}, SmeltingFixture.crypt_cleared(1)
+		)
+	)
 
 	var holdings := _result_holdings(outcome)
 	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.OUTPUT_ID, "ingot_iron"), 2)
@@ -102,10 +105,10 @@ func test_coal_saves_iron_ore_like_copper_ore() -> void:
 	assert_eq(SmelterFixture.count_in(holdings, SmelterFixture.ADDITIVE_ID, COAL), 0)
 
 
-func test_iron_ore_needs_its_level_and_copper_is_smelted_around_it() -> void:
+func test_iron_ore_needs_its_unlock_and_copper_is_smelted_around_it() -> void:
 	var blocked := _smelt(SmelterFixture.state([["raw_ore_iron", 10]]))
 	assert_false(blocked.is_ok)
-	assert_eq(blocked.code, ErrorCodes.RECIPE_LEVEL_TOO_LOW)
+	assert_eq(blocked.code, ErrorCodes.RECIPE_LOCKED)
 
 	var mixed := _smelt(SmelterFixture.state([["raw_ore_iron", 10], [ORE, 10]]))
 	var holdings := _result_holdings(mixed)
@@ -163,7 +166,6 @@ func test_the_given_state_stays_unchanged() -> void:
 	_smelt(state)
 
 	assert_eq(SmelterFixture.count_in(state.holdings, SmelterFixture.INPUT_ID, ORE), 10)
-	assert_eq(state.skills.smelting.xp, 0)
 
 
 func test_a_station_that_is_not_in_the_storage_is_unknown() -> void:

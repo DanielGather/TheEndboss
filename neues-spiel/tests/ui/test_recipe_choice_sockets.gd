@@ -20,9 +20,10 @@ func _choice(output_item_id: String) -> RecipeChoice:
 	var recipe := SmithingRecipeDef.new()
 	recipe.id = "craft_%s" % output_item_id
 	recipe.output_item_id = output_item_id
-	recipe.xp_reward = 5
 	recipe.inputs = [RecipeInput.create("ingot_copper", 1)]
-	return RecipeChoice.from_recipe(recipe, "", [] as Array[String], 99, _content, _ui)
+	return RecipeChoice.from_recipe(
+		recipe, "", [] as Array[String], Outcome.success(), _content, _ui
+	)
 
 
 func test_helmet_shows_its_socket_range_and_the_essence_maximum() -> void:

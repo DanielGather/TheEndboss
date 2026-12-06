@@ -1,8 +1,8 @@
 class_name RecipeChoice
 extends RefCounted
 ## Ein Rezept, wie die Rezeptübersicht es zeigt (`RecipePicker`, `RecipeInfo`): das Stück mit Form
-## und Werten, Name, Zeile mit Kosten und XP, Gruppe und ob das Level noch fehlt. Schmiede und
-## Juwelier bauen daraus ihre Liste; die Übersicht liest nur dieses Objekt und kennt weder
+## und Werten, Name, Zeile mit Kosten, Gruppe und ob es noch gesperrt ist. Der
+## Juwelier baut daraus ihre Liste; die Übersicht liest nur dieses Objekt und kennt weder
 ## Spielstand noch Rezepte.
 
 ## Das Rezept.
@@ -13,9 +13,9 @@ var group_title: String
 var item: GridEquipmentItemDef
 ## Name des Stücks.
 var title: String
-## Zeile unter dem Namen: Kosten und XP, oder "ab Lvl X", wenn gesperrt.
+## Zeile unter dem Namen: die Kosten; gesperrt davor Schloss und Grund.
 var subtitle: String
-## Fehlt das Level für dieses Rezept?
+## Ist das Rezept noch nicht freigeschaltet?
 var is_locked: bool
 ## Weitere Zeilen statt der Werte (bei einem Rahmen seine Boni); leer = die Werte des Stücks.
 var detail_lines: Array[String] = []
@@ -25,13 +25,15 @@ var has_sockets: bool = false
 var socket_line: String = ""
 
 
-## Baut die Auswahl-Daten für dieses Rezept. Null, wenn das Ergebnis keine Ausrüstung ist (das
+## Baut die Auswahl-Daten für dieses Rezept. `lock` sagt, ob es freigeschaltet ist
+## (`GameState.get_recipe_lock`: Erfolg = frei, sonst steht der Grund in der Meldung). Null,
+## wenn das Ergebnis keine Ausrüstung ist (das
 ## prüft schon `GameContent.validate()`).
 static func from_recipe(
 	recipe: SmithingRecipeDef,
 	group_title_text: String,
 	extra_lines: Array[String],
-	skill_level: int,
+	lock: Outcome,
 	game_content: GameContent,
 	ui_config: RecipePickerUiConfig
 ) -> RecipeChoice:
@@ -43,16 +45,16 @@ static func from_recipe(
 	choice.group_title = group_title_text
 	choice.item = output_item
 	choice.title = output_item.display_name
-	choice.is_locked = not Eligibility.meets_level_requirement(skill_level, recipe.required_level)
+	choice.is_locked = not lock.is_ok
 	choice.detail_lines = extra_lines
 	_set_socket_line(choice, game_content.socket_config, ui_config)
 	if choice.is_locked:
 		choice.subtitle = ui_config.locked_subtitle_format.format(
-			{"level": recipe.required_level, "cost": build_cost_text(recipe, ui_config)}
+			{"reason": lock.message, "cost": build_cost_text(recipe, ui_config)}
 		)
 	else:
 		choice.subtitle = ui_config.subtitle_format.format(
-			{"cost": build_cost_text(recipe, ui_config), "xp": recipe.xp_reward}
+			{"cost": build_cost_text(recipe, ui_config)}
 		)
 	return choice
 

@@ -13,7 +13,7 @@ const PASSIVE_TREE_PATH: String = "res://src/config/meta/passive_tree.tres"
 
 
 ## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
-## Schmiede-Rezept, beide Skills bis Level 3, Raster in Referenzgröße (4 x 6 und 12 x 12), dazu ein
+## Schmiede-Rezept, Raster in Referenzgröße (4 x 6 und 12 x 12), dazu ein
 ## kleiner Dungeon (`DungeonContentFixture`: ein Nahkämpfer mit einem Kupfererz-Drop).
 static func build_content() -> GameContent:
 	var content := GameContent.new()
@@ -24,9 +24,6 @@ static func build_content() -> GameContent:
 	content.mastery = load(MASTERY_POOL_PATH) as MasteryPoolConfig
 	content.meta_progression = load(META_PROGRESSION_PATH) as MetaProgressionConfig
 	content.passive_tree = load(PASSIVE_TREE_PATH) as PassiveTreeConfig
-	content.smelting_skill = build_skill(3, [10, 20])
-	content.smithing_skill = build_skill(3, [10, 20])
-	content.jewelcrafting_skill = build_skill(3, [10, 20])
 	content.items = [
 		build_stackable("raw_ore_copper"),
 		build_stackable("ingot_copper"),
@@ -83,13 +80,6 @@ static func build_upgrade_step(
 	return step
 
 
-static func build_skill(max_level: int, steps: Array[int]) -> SkillConfig:
-	var skill_config := SkillConfig.new()
-	skill_config.max_level = max_level
-	skill_config.xp_per_level = steps
-	return skill_config
-
-
 static func build_stackable(item_id: String) -> StackableItemDef:
 	var stackable := StackableItemDef.new()
 	stackable.id = item_id
@@ -115,8 +105,6 @@ static func build_smelting_recipe(
 	var recipe := SmeltingRecipeDef.new()
 	recipe.id = recipe_id
 	recipe.output_item_id = output_item_id
-	recipe.required_level = 1
-	recipe.xp_reward = 10
 	recipe.inputs = [RecipeInput.create(input_item_id, 2)]
 	return recipe
 
@@ -127,7 +115,5 @@ static func build_smithing_recipe(
 	var recipe := SmithingRecipeDef.new()
 	recipe.id = recipe_id
 	recipe.output_item_id = output_item_id
-	recipe.required_level = 1
-	recipe.xp_reward = 30
 	recipe.inputs = [RecipeInput.create(input_item_id, 3)]
 	return recipe

@@ -1,14 +1,12 @@
 class_name AccountSummary
 extends RefCounted
 ## Die Zahlen des Profils (AccountStatsPanel.tsx in TheIdle), aus dem Spielstand berechnet.
-## In der Referenz kommen Gesamtlevel, gefertigte Ausrüstung, Boss-Versuche und -Siege aus einer
+## In der Referenz kommen gefertigte Ausrüstung, Boss-Versuche und -Siege aus einer
 ## Server-View (`AccountStatsViewRow`), die Kampf-Zähler aus `accountStats`. Lokal gibt es keine
-## View: Das Gesamtlevel ist die Summe der Level von Schmelzen und Schmieden (Beschluss 37), die
-## Boss-Zahlen sind die Summen über `boss_records` (Beschluss 9). Nach `from_save_data` wird das
+## View: Die Boss-Zahlen sind die Summen über `boss_records` (Beschluss 9). Nach
+## `from_save_data` wird das
 ## Objekt nie verändert.
 
-## Summe der Skill-Level.
-var total_level: int
 ## Gefertigte Ausrüstungsstücke.
 var equipment_crafted_count: int
 ## Boss-Kämpfe, über alle Bosse.
@@ -34,7 +32,6 @@ var treasure_goblins_escaped: int
 
 static func from_save_data(save_data: SaveData) -> AccountSummary:
 	var summary := AccountSummary.new()
-	summary.total_level = save_data.skills.get_total_level()
 	summary.equipment_crafted_count = save_data.account_stats.equipment_crafted_count
 	summary.total_damage_dealt = save_data.account_stats.total_damage_dealt
 	summary.dungeon_kill_count = save_data.account_stats.dungeon_kill_count

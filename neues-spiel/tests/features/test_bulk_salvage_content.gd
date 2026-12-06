@@ -4,7 +4,7 @@ extends UiStateTestCase
 # Kupferhüte (hat-1, hat-2), im aktiven Raster ein dritter (hat-a, nie dabei). Erwartet aus der
 # echten Config: Der Kupferhut hat seit dem Item-Umbau kein Rezept mehr, gibt also nur 1 Kleine
 # Essenz und bringt beim Verkaufen seinen Beute-Wert (10 Gold). Der Rahmen „Riegel“
-# (20 Kupferbarren, 60 XP, 20 %) gibt 4 Kupferbarren, 1 Kleine Essenz und 12 Juwelier-XP.
+# (20 Kupferbarren, 20 %) gibt 4 Kupferbarren und 1 Kleine Essenz; Berufs-XP gibt es nicht mehr.
 
 const ContentScene = preload("res://src/features/inventory_grid/bulk_salvage_content.tscn")
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
@@ -68,7 +68,7 @@ func test_the_preview_counts_the_storage_and_sums_the_return() -> void:
 	assert_string_contains(preview, "2 Stück aus Lager und Taschen bringen:")
 	assert_string_contains(preview, "2× Kleine Essenz")
 	assert_false(preview.contains("Kupferbarren"), "ohne Rezept keine Barren")
-	assert_false(preview.contains("-XP"), "ohne Rezept keine Berufs-XP")
+	assert_false(preview.contains("XP"), "keine Berufs-XP")
 	assert_false(_button(content, "SalvageButton").disabled)
 
 
@@ -211,8 +211,8 @@ func test_selling_and_salvaging_gear_keeps_the_frame() -> void:
 		assert_true(holdings.has_instance("frame"), button_name)
 
 
-# Ein Rahmen hat ein Rezept (Juwelier): Barren und Berufs-XP kommen anteilig zurück.
-func test_salvaging_a_frame_gives_ingots_essence_and_jeweler_xp() -> void:
+# Ein Rahmen hat ein Rezept (Juwelier): Die Barren kommen anteilig zurück, Berufs-XP nicht mehr.
+func test_salvaging_a_frame_gives_ingots_and_essence_but_no_xp() -> void:
 	_start_with_kinds()
 	var content := _build()
 	_check(content, "GearCheck").button_pressed = false
@@ -222,17 +222,14 @@ func test_salvaging_a_frame_gives_ingots_essence_and_jeweler_xp() -> void:
 	var preview := _text(content, "PreviewLabel")
 	assert_string_contains(preview, "4× Kupferbarren")
 	assert_string_contains(preview, "1× Kleine Essenz")
-	assert_string_contains(preview, "+12 Juwelier-XP")
+	assert_false(preview.contains("XP"), preview)
 
 	_button(content, "SalvageButton").pressed.emit()
 	_button(content, "ConfirmButton").pressed.emit()
 
 	assert_false(GameState.save_data.holdings.has_instance("frame"))
 	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 4)
-	assert_eq(
-		_text(content, "ResultLabel"),
-		"Eingeschmolzen: 4× Kupferbarren, 1× Kleine Essenz, +12 Juwelier-XP"
-	)
+	assert_eq(_text(content, "ResultLabel"), "Eingeschmolzen: 4× Kupferbarren, 1× Kleine Essenz")
 
 
 # Neu (PRD Gold 4, Etappe 3): dieselbe Wahl verkaufen. Kupferhut = 10 Gold.

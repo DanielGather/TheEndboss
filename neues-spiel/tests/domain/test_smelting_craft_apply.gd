@@ -5,11 +5,11 @@ extends GutTest
 # instance id and a non-overlapping spot"): das Ergebnis ist eine Menge im Inventar, kein Stück im
 # Raster, und der Fertigungszähler bleibt.
 #
-# Erwartete Werte (von Hand aus recipes.config.ts und den Skill-Configs, nicht aus dem Godot-Code):
-#   smelt_ingot_copper:  Level 1,  10 raw_ore_copper -> 1 ingot_copper,  +10 XP
-#   smelt_ingot_iron:    Level 10,  1 raw_ore_iron   -> 1 ingot_iron,    +30 XP
-#   smelt_ingot_mithril: Level 20,  1 raw_ore_mithril-> 1 ingot_mithril, +80 XP
-#   smelting.tres: xp_per_level[0] = 50 (40 vorhandene + 10 XP heben Level 1 auf 2).
+# Erwartete Werte (von Hand aus den Rezepten, nicht aus dem Godot-Code):
+#   smelt_ingot_copper:  frei,               10 raw_ore_copper -> 1 ingot_copper
+#   smelt_ingot_iron:    ab Krypta Stufe 1,  10 raw_ore_iron   -> 1 ingot_iron
+#   smelt_ingot_mithril: noch gesperrt (test_recipe_unlock.gd)
+# XP und Level-ups gibt es nicht mehr (Daniel, 06.12.2026).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -26,7 +26,7 @@ func _craft(
 	var used_content := _game_content if content == null else content
 	var outcome := SmeltingCraft.plan_smelting_craft(state, recipe_id, used_content)
 	assert_true(outcome.is_ok, "erwartet einen gültigen Plan, bekam %s" % outcome.code)
-	return SmeltingCraft.apply_smelting_craft(state, outcome as SmeltingCraftPlan, used_content)
+	return SmeltingCraft.apply_smelting_craft(state, outcome as SmeltingCraftPlan)
 
 
 func test_it_puts_the_result_as_a_stack_into_the_storage() -> void:
@@ -60,64 +60,49 @@ func test_it_gives_the_whole_output_quantity_of_the_recipe() -> void:
 	)
 
 	assert_eq(result.state.holdings.count_of("ingot_copper"), 3)
-	assert_eq(result.events[0].message, "+3x ingot_copper (+10 XP)")
+	assert_eq(result.events[0].message, "+3x ingot_copper")
 
 
-func test_it_grants_the_recipes_xp_to_smelting_only_and_fires_a_crafted_event() -> void:
+func test_it_fires_exactly_one_crafted_event_without_xp() -> void:
 	var result := _craft(SmeltingFixture.state({"raw_ore_copper": 10}))
 
-	assert_eq(result.state.skills.smelting.level, 1)
-	assert_eq(result.state.skills.smelting.xp, 10)
-	assert_eq(result.state.skills.smithing.level, 1)
-	assert_eq(result.state.skills.smithing.xp, 0)
 	assert_eq(result.events.size(), 1)
 	assert_eq(result.events[0].kind, GameEvent.Kind.CRAFTED)
 	assert_eq(result.events[0].skill_type, Skills.SkillType.SMELTING)
-	assert_eq(result.events[0].message, "+1x ingot_copper (+10 XP)")
+	assert_eq(result.events[0].message, "+1x ingot_copper")
 
 
-func test_it_fires_a_level_up_event_when_the_xp_crosses_the_next_smelting_level() -> void:
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.SMELTING, SkillProgress.create(1, 40)
-	)
-	var state := CraftingState.create(
-		skills,
-		SaveFixture.holdings_with({"raw_ore_copper": 10}, _game_content),
-		AccountStats.create_empty()
-	)
+func test_it_keeps_the_progress_that_unlocks_recipes() -> void:
+	var progress := SmeltingFixture.crypt_cleared(1)
+	var records: Dictionary[String, BossRecord] = {"warlock": BossRecord.create_empty()}
 
-	var result := _craft(state)
+	var crafted := _craft(SmeltingFixture.state({"raw_ore_copper": 10}, progress, records)).state
 
-	assert_eq(result.state.skills.smelting.level, 2)
-	assert_eq(result.state.skills.smelting.xp, 50)
-	assert_eq(result.events.size(), 2)
-	assert_eq(result.events[1].kind, GameEvent.Kind.LEVEL_UP)
-	assert_eq(result.events[1].skill_type, Skills.SkillType.SMELTING)
-	assert_eq(result.events[1].message, "smelting ist jetzt Level 2!")
+	assert_same(crafted.dungeon_progress, progress)
+	assert_same(crafted.boss_records, records)
 
 
-func test_it_takes_input_output_and_xp_of_every_real_recipe_from_the_config() -> void:
-	# [Rezept, benötigtes Level, Zutat, Menge, Ergebnis, XP]
+func test_it_takes_input_and_output_of_every_unlocked_real_recipe_from_the_config() -> void:
+	# [Rezept, Zutat, Menge, Ergebnis]; Mithril ist gesperrt (test_recipe_unlock.gd).
 	var expected_recipes: Array = [
-		["smelt_ingot_copper", 1, "raw_ore_copper", 10, "ingot_copper", 10],
-		["smelt_ingot_iron", 10, "raw_ore_iron", 10, "ingot_iron", 30],
-		["smelt_ingot_mithril", 20, "raw_ore_mithril", 1, "ingot_mithril", 80],
+		["smelt_ingot_copper", "raw_ore_copper", 10, "ingot_copper"],
+		["smelt_ingot_iron", "raw_ore_iron", 10, "ingot_iron"],
 	]
 	for expected: Array in expected_recipes:
-		var inventory: Dictionary[String, int] = {expected[2]: expected[3]}
+		var inventory: Dictionary[String, int] = {expected[1]: expected[2]}
 
-		var result := _craft(SmeltingFixture.state(inventory, expected[1]), expected[0])
+		var result := _craft(
+			SmeltingFixture.state(inventory, SmeltingFixture.crypt_cleared(1)), expected[0]
+		)
 
-		assert_eq(result.state.holdings.count_of(expected[2]), 0, "%s: Zutat" % expected[0])
-		assert_eq(result.state.holdings.count_of(expected[4]), 1, "%s: Ergebnis" % expected[0])
-		assert_eq(result.state.skills.smelting.xp, expected[5], "%s: XP" % expected[0])
+		assert_eq(result.state.holdings.count_of(expected[1]), 0, "%s: Zutat" % expected[0])
+		assert_eq(result.state.holdings.count_of(expected[3]), 1, "%s: Ergebnis" % expected[0])
 
 
 func test_it_leaves_account_stats_and_unrelated_items_untouched() -> void:
 	var stats := AccountStats.create(3, 480.0, 17, 0, 0, 0)
 	var storage_entries: Array[GridItemEntry] = [GridFixture.entry("keep-1", "iron_hat", 0, 0)]
 	var state := CraftingState.create(
-		SkillSet.create_initial(),
 		SaveFixture.holdings_with(
 			{"raw_ore_copper": 10}, _game_content, ItemHoldings.create([], storage_entries)
 		),
@@ -139,6 +124,4 @@ func test_it_does_not_mutate_the_state_it_was_given() -> void:
 	_craft(state)
 
 	assert_eq(SmeltingFixture.quantities(state), {"raw_ore_copper": 10})
-	assert_eq(state.skills.smelting.level, 1)
-	assert_eq(state.skills.smelting.xp, 0)
 	assert_eq(state.account_stats.equipment_crafted_count, 0)

@@ -64,6 +64,5 @@ func _build_recipe(output_item_id: String) -> JewelcraftingRecipeDef:
 	var recipe := JewelcraftingRecipeDef.new()
 	recipe.id = "craft_%s" % output_item_id
 	recipe.output_item_id = output_item_id
-	recipe.xp_reward = 5
 	recipe.inputs = [RecipeInput.create("ingot_copper", 1)]
 	return recipe

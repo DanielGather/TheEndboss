@@ -79,7 +79,7 @@ func _open_recipe_picker(
 ## Das "i" der Qualität (PRD Crafting-Qualität 7.1): beim Darüberfahren die Übersicht der
 ## Qualitätsstufen und Kunstwerk-Effekte (`QualityInfoBox`, kompakt ohne Effekt-Erklärungen), per
 ## Klick als Fenster mit allen Erklärungen. `skill` ist der
-## Beruf der Station (Level und Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe, an
+## Beruf der Station (Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe, an
 ## die Stelle `index` (-1 = ans Ende; der Stationsrahmen will die Hauptaktion ganz rechts).
 func _add_quality_info_button(
 	parent: Control, skill: Skills.SkillType, index: int = -1
@@ -103,10 +103,10 @@ func get_quality_info_popup() -> PopupPanel:
 	return _quality_info_popup
 
 
-## Das Level des gewählten Rezepts, wenn die Box seine Chancen zeigen soll; sonst
-## `QualityInfoBox.NO_RECIPE` (nur die Zuschläge). Die Unterklasse überschreibt es.
-func _get_quality_info_recipe_level() -> int:
-	return QualityInfoBox.NO_RECIPE
+## Soll die Box die Chancen zeigen (das gewählte Rezept hat einen Qualitätswurf)? Sonst nur die
+## Zuschläge. Die Unterklasse überschreibt es.
+func _has_quality_info_chances() -> bool:
+	return false
 
 
 ## Die Kunstwerk-Effekte dieser Station; Standard: die des Juweliers.
@@ -125,8 +125,7 @@ func _build_quality_info_box(skill: Skills.SkillType, is_compact: bool = false) 
 	box.ready.connect(
 		box.show_info.bind(
 			GameState.game_content,
-			GameState.save_data.skills.get_progress(skill).level,
-			_get_quality_info_recipe_level(),
+			_has_quality_info_chances(),
 			GameState.get_quality_pity(skill),
 			_get_quality_info_effect_pool(),
 			_get_quality_info_frame_types()
@@ -161,7 +160,8 @@ func _refresh() -> void:
 ## Ruft `_refresh` bei jeder Änderung auf, die die Anzeige betrifft.
 func _connect_refresh() -> void:
 	GameState.grid_changed.connect(_refresh)
-	GameState.skill_changed.connect(_refresh.unbind(1))
+	GameState.dungeon_progress_changed.connect(_refresh)
+	GameState.boss_records_changed.connect(_refresh)
 	GameState.load_state_changed.connect(_refresh.unbind(1))
 
 

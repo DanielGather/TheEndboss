@@ -77,7 +77,8 @@ func test_the_screen_follows_the_game() -> void:
 	start_game_with(SaveFixture.rich_save())
 
 	var first_tile := screen.find_children("*", "AccountStatTile", true, false)[0]
-	assert_eq((first_tile.get_node("%ValueLabel") as Label).text, "6")
+	# Die erste Kachel ist die Gesamtspielzeit (3 600 000 ms im Fixture-Stand).
+	assert_eq((first_tile.get_node("%ValueLabel") as Label).text, "60:00")
 	assert_true((screen.get_node("%ResetProgressButton") as Control).visible)
 
 

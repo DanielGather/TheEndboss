@@ -22,9 +22,9 @@ func test_an_empty_button_text_is_refused() -> void:
 
 func test_a_missing_placeholder_is_refused() -> void:
 	var config := SalvageUiConfig.new()
-	config.xp_format = "+{xp} XP"
+	config.material_format = "{count}×"
 
-	assert_string_contains(" ".join(config.validate()), "{skill}")
+	assert_string_contains(" ".join(config.validate()), "{name}")
 
 
 func test_masterwork_as_default_bulk_tier_is_refused() -> void:
@@ -32,13 +32,6 @@ func test_masterwork_as_default_bulk_tier_is_refused() -> void:
 	config.bulk_default_max_tier = ItemQuality.Tier.MASTERWORK
 
 	assert_string_contains(" ".join(config.validate()), "bulk_default_max_tier")
-
-
-func test_the_skill_names_come_from_the_config() -> void:
-	var config := SalvageUiConfig.new()
-
-	assert_eq(config.get_skill_name(Skills.SkillType.SMITHING), "Schmiede")
-	assert_eq(config.get_skill_name(Skills.SkillType.JEWELCRAFTING), "Juwelier")
 
 
 func test_frames_are_never_preselected() -> void:

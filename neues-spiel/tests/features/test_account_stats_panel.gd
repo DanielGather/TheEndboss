@@ -2,14 +2,15 @@ extends UiStateTestCase
 
 # Portiert aus AccountStatsPanel.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür). Seit
 # PRD GUI-Untermenüs P10 in vier Gruppen (Allgemein, Bosse, Dungeon, Schatz-Goblins).
-# Ursprünglich sechs Kacheln mit Zahl und Beschriftung: Gesamtlevel, Ausrüstung gecraftet,
+# Ursprünglich sechs Kacheln mit Zahl und Beschriftung: Gesamtlevel (entfallen am 06.12.2026, die
+# Stationen haben kein Level mehr), Ausrüstung gecraftet,
 # Boss-Versuche, Boss-Siege, Schaden insgesamt, Dungeon-Kills. Lokal kommen alle Zahlen aus dem
 # Spielstand (`AccountSummary`), nicht aus einer Server-View; "Produzierte Ressourcen" entfällt
 # mit den `accountResourceTotals` (Beschluss 19). Schaden und Kills haben Tausenderpunkte
 # ("1.234.567", `formatTotal`). Das Panel liest nur den `GameState` (Beschluss 35).
 #
-# Erwartete Zahlen aus `SaveFixture.rich_save()` (Kopf von save_fixture.gd): Schmelzen Level 3 und
-# Schmieden Level 2 = Gesamtlevel 6; 2 gefertigt; Warlock 5 Versuche und 2 Siege; 480,5 Schaden
+# Erwartete Zahlen aus `SaveFixture.rich_save()` (Kopf von save_fixture.gd):
+# 2 gefertigt; Warlock 5 Versuche und 2 Siege; 480,5 Schaden
 # (angezeigt 481, `Math.round`); 17 Kills.
 
 const AccountStatsPanelScene = preload("res://src/features/profile/account_stats_panel.tscn")
@@ -91,7 +92,7 @@ func test_the_tiles_stand_in_four_groups_with_headings() -> void:
 		headings.append(heading.text)
 		tile_counts.append(group.find_children("*", "AccountStatTile", true, false).size())
 	assert_eq(headings, ["Allgemein", "Bosse", "Dungeon", "Schatz-Goblins"] as Array[String])
-	assert_eq(tile_counts, [4, 2, 3, 3] as Array[int])
+	assert_eq(tile_counts, [3, 2, 3, 3] as Array[int])
 
 
 func test_the_tiles_have_german_labels_in_order() -> void:
@@ -106,7 +107,6 @@ func test_the_tiles_have_german_labels_in_order() -> void:
 		labels,
 		(
 			[
-				"Gesamtlevel",
 				"Gesamtspielzeit",
 				"Schaden insgesamt",
 				"Ausrüstung hergestellt",
@@ -124,14 +124,14 @@ func test_the_tiles_have_german_labels_in_order() -> void:
 	)
 
 
-func test_a_new_character_shows_level_two_and_zeros() -> void:
+func test_a_new_character_shows_zeros_and_no_total_level() -> void:
 	var panel := _build_panel()
 
 	start_game_with(new_character_with_inventory({}))
 
 	assert_eq(
 		_values(panel),
-		["3", "0:00", "0", "0", "0", "0", "0", "0:00", "0", "0", "0", "0"] as Array[String]
+		["0:00", "0", "0", "0", "0", "0", "0:00", "0", "0", "0", "0"] as Array[String]
 	)
 
 
@@ -142,7 +142,7 @@ func test_the_numbers_come_from_the_save() -> void:
 
 	assert_eq(
 		_values(panel),
-		["6", "60:00", "481", "2", "5", "2", "17", "2:05", "40", "0", "0", "0"] as Array[String]
+		["60:00", "481", "2", "5", "2", "17", "2:05", "40", "0", "0", "0"] as Array[String]
 	)
 
 
@@ -153,7 +153,7 @@ func test_the_treasure_goblins_come_from_the_save() -> void:
 
 	start_game_with(SaveFixture.rich_save().with_account_stats(stats))
 
-	assert_eq(_values(panel).slice(9), ["3", "2", "1"] as Array[String])
+	assert_eq(_values(panel).slice(8), ["3", "2", "1"] as Array[String])
 
 
 func test_large_numbers_have_thousands_dots() -> void:
@@ -165,8 +165,8 @@ func test_large_numbers_have_thousands_dots() -> void:
 	start_game_with(save_data)
 
 	var values := _values(panel)
-	assert_eq(values[2], "1.234.567")
-	assert_eq(values[6], "1.500")
+	assert_eq(values[1], "1.234.567")
+	assert_eq(values[5], "1.500")
 
 
 func test_a_panel_built_after_the_game_started_shows_the_state_at_once() -> void:
@@ -174,7 +174,7 @@ func test_a_panel_built_after_the_game_started_shows_the_state_at_once() -> void
 
 	var panel := _build_panel()
 
-	assert_eq(_values(panel)[0], "6")
+	assert_eq(_values(panel)[0], "60:00")
 
 
 # Aktualisierung
@@ -187,8 +187,8 @@ func test_a_combat_result_updates_damage_and_kills() -> void:
 	GameState.record_combat_totals(CombatRunTotals.create(2500.0, 4))
 
 	var values := _values(panel)
-	assert_eq(values[2], "2.500")
-	assert_eq(values[6], "4")
+	assert_eq(values[1], "2.500")
+	assert_eq(values[5], "4")
 
 
 func test_a_boss_result_updates_attempts_and_wins() -> void:
@@ -199,8 +199,8 @@ func test_a_boss_result_updates_attempts_and_wins() -> void:
 	GameState.record_boss_result("warlock", false, 60000, 1, "0.1.0")
 
 	var values := _values(panel)
-	assert_eq(values[4], "2", "Boss-Versuche")
-	assert_eq(values[5], "1", "Boss-Siege")
+	assert_eq(values[3], "2", "Boss-Versuche")
+	assert_eq(values[4], "1", "Boss-Siege")
 
 
 func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
@@ -216,36 +216,17 @@ func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
 	GameState.boss_records_changed.emit()
 
 	var values := _values(panel)
-	assert_eq(values[4], "4")
-	assert_eq(values[5], "3")
+	assert_eq(values[3], "4")
+	assert_eq(values[4], "3")
 
 
-func test_crafting_updates_the_counter_and_the_total_level() -> void:
+func test_crafting_updates_the_counter() -> void:
 	var panel := _build_panel()
-	# 55 Juwelier-XP + 25 aus der Fassung = 80: Level 2 beginnt bei 60 XP (jewelcrafting.tres).
-	var skills := SkillSet.create(
-		SkillProgress.create_initial(), SkillProgress.create_initial(), SkillProgress.create(1, 55)
-	)
-	start_game_with(new_character_with_inventory({"ingot_copper": 10}).with_skills(skills))
+	start_game_with(new_character_with_inventory({"ingot_copper": 10}))
 
 	GameState.craft_jewelcrafting_recipe("craft_copper_setting_frame")
 
-	var values := _values(panel)
-	assert_eq(values[0], "4", "Gesamtlevel: 1 + 1 + 2")
-	assert_eq(values[3], "1", "ein Stück gefertigt")
-
-
-func test_the_total_level_listens_to_the_skill_signal() -> void:
-	# Jedes Herstellen meldet auch die Zähler; deshalb ändert der Test den Stand hinter dem Rücken
-	# des Panels, damit nur das Signal `skill_changed` die Kachel auffrischen kann.
-	var panel := _build_panel()
-	start_game_with(new_character_with_inventory({}))
-	var skills := SkillSet.create(SkillProgress.create(4, 0), SkillProgress.create(3, 0))
-	GameState.save_data = GameState.save_data.with_skills(skills)
-
-	GameState.skill_changed.emit(Skills.SkillType.SMELTING)
-
-	assert_eq(_values(panel)[0], "8")
+	assert_eq(_values(panel)[2], "1", "ein Stück gefertigt")
 
 
 func test_a_reset_shows_the_new_character() -> void:
@@ -256,16 +237,17 @@ func test_a_reset_shows_the_new_character() -> void:
 
 	assert_eq(
 		_values(panel),
-		["3", "0:00", "0", "0", "0", "0", "0", "0:00", "0", "0", "0", "0"] as Array[String]
+		["0:00", "0", "0", "0", "0", "0", "0:00", "0", "0", "0", "0"] as Array[String]
 	)
 
 
 func test_opening_the_page_counts_the_tiles_up_from_zero() -> void:
 	# PRD UI-Überarbeitung 5.4: Kennzahl-Kacheln zählen beim Öffnen hoch.
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(false))
-	start_game_with(SaveData.create_new(game_content))
+	# Die Kachel „Ausrüstung hergestellt“ (2 Stück im Fixture-Stand) zählt als ganze Zahl hoch.
+	start_game_with(SaveFixture.rich_save())
 	var panel := _build_panel()
-	var first_label := _tiles(panel)[0].get_node("%ValueLabel") as Label
+	var first_label := _tiles(panel)[2].get_node("%ValueLabel") as Label
 	var final_text := first_label.text
 	panel.visible = false
 

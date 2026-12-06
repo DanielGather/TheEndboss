@@ -57,7 +57,7 @@ func _after(outcome: Outcome) -> SaveData:
 	return (outcome as RelicImprintResult).save_data
 
 
-func test_a_small_relic_goes_into_a_free_socket_for_ingots_and_xp() -> void:
+func test_a_small_relic_goes_into_a_free_socket_for_ingots_without_xp() -> void:
 	var before := _save()
 
 	var after := _after(_imprint(before, RING, "relic-0"))
@@ -68,13 +68,7 @@ func test_a_small_relic_goes_into_a_free_socket_for_ingots_and_xp() -> void:
 	assert_null(after.holdings.find_entry("relic-0"), "das Relikt verschwindet aus dem Lager")
 	assert_false(after.meta_progression.relics.relic_rolls.has("relic-0"))
 	assert_eq(after.holdings.get_quantities()["ingot_copper"], 45)
-	assert_eq(
-		(
-			after.skills.get_progress(Skills.SkillType.JEWELCRAFTING).xp
-			- before.skills.get_progress(Skills.SkillType.JEWELCRAFTING).xp
-		),
-		15
-	)
+	assert_same(after.skills, before.skills, "Prägen gibt keine Juwelier-XP mehr")
 
 
 func test_a_large_relic_needs_two_free_sockets() -> void:

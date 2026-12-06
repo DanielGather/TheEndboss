@@ -1,10 +1,11 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 7.1, Etappe 5): Die Infobox des Juweliers zeigt die
-# Qualitätsstufen mit Bonus und den aktuellen Chancen des gewählten Rezepts, den Mitleids-Stand und
+# Qualitätsstufen mit Bonus und den Chancen (bei einem Rezept mit Qualitätswurf), den
+# Mitleids-Stand und
 # alle sechs Kunstwerk-Effekte mit ihren echten Zahlen. Erwartet aus der Config nachgerechnet:
-# Gut 25 %, Erlesen 10 %, Meisterwerk 3 %, Kunstwerk 0,1 % beim Abstand 0; Normal ist der Rest
-# (100 - 38,1 = 61,9 %). Bei Abstand 10: 30 / 15 / 5 / 0,1 %, Normal 49,9 %.
+# Gut 25 %, Erlesen 10 %, Meisterwerk 3 %, Kunstwerk 0,1 %; Normal ist der Rest
+# (100 - 38,1 = 61,9 %). Die Chancen hängen nicht mehr an einem Level (Daniel, 06.12.2026).
 
 const QualityInfoBoxScene = preload("res://src/ui/quality_info_box.tscn")
 
@@ -22,7 +23,7 @@ func _build_box() -> QualityInfoBox:
 func test_each_tier_row_shows_name_bonus_and_chance_of_the_recipe() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 0)
+	box.show_info(_game_content, true, 0)
 
 	assert_eq(
 		box.get_tier_rows(),
@@ -39,36 +40,29 @@ func test_each_tier_row_shows_name_bonus_and_chance_of_the_recipe() -> void:
 	)
 
 
-func test_the_chances_grow_with_the_skill_level() -> void:
-	var box := _build_box()
-
-	box.show_info(_game_content, 11, 1, 0)
-
-	assert_eq(box.get_tier_rows()[0] as Array, ["Normal", "+0 %", "49,9 %"])
-	assert_eq((box.get_tier_rows()[3] as Array)[2], "5 %")
-
-
 func test_without_a_quality_recipe_the_rows_have_no_chance() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, QualityInfoBox.NO_RECIPE, 0)
+	box.show_info(_game_content, false, 0)
 
 	assert_eq((box.get_tier_rows()[3] as Array).size(), 2)
 	assert_eq((box.get_tier_rows()[3] as Array)[1], "+20 %")
 
 
-func test_the_level_hint_names_the_levels_to_the_maximum() -> void:
+func test_no_hint_speaks_of_a_level_any_more() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 0)
+	box.show_info(_game_content, true, 0)
 
-	assert_string_contains(box.get_hint_texts()[0], "voll bei +10")
+	assert_null(box.get_node_or_null("%LevelHintLabel"))
+	for hint_text in box.get_hint_texts():
+		assert_false(hint_text.contains("Level"), hint_text)
 
 
 func test_the_pity_line_counts_down() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 12)
+	box.show_info(_game_content, true, 12)
 
 	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 18 Herstellungen.")
 
@@ -76,7 +70,7 @@ func test_the_pity_line_counts_down() -> void:
 func test_the_last_craft_before_the_pity_is_singular() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 29)
+	box.show_info(_game_content, true, 29)
 
 	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 1 Herstellung.")
 
@@ -88,7 +82,7 @@ func test_without_pity_there_is_no_pity_line() -> void:
 	content.quality_config = config
 	var box := _build_box()
 
-	box.show_info(content, 1, 1, 0)
+	box.show_info(content, true, 0)
 
 	for hint_text in box.get_hint_texts():
 		assert_false(hint_text.begins_with("Garantiert"))
@@ -97,7 +91,7 @@ func test_without_pity_there_is_no_pity_line() -> void:
 func test_all_six_effects_are_listed_with_their_real_numbers() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 0)
+	box.show_info(_game_content, true, 0)
 
 	var effects := box.get_effect_entries()
 	assert_eq(effects.size(), 6)
@@ -111,7 +105,7 @@ func test_all_six_effects_are_listed_with_their_real_numbers() -> void:
 func test_the_effect_note_explains_random_stacking_and_scope() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 0)
+	box.show_info(_game_content, true, 0)
 
 	assert_has(
 		box.get_hint_texts(),
@@ -130,7 +124,7 @@ func test_the_effect_note_explains_random_stacking_and_scope() -> void:
 func test_the_frame_types_show_chance_and_effect() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 0, null, _game_content.frame_types)
+	box.show_info(_game_content, true, 0, null, _game_content.frame_types)
 
 	var entries := box.get_frame_type_entries()
 	assert_eq(entries.size(), 16)
@@ -145,7 +139,7 @@ func test_the_frame_types_show_chance_and_effect() -> void:
 func test_without_frame_types_the_box_shows_none() -> void:
 	var box := _build_box()
 
-	box.show_info(_game_content, 1, 1, 0)
+	box.show_info(_game_content, true, 0)
 
 	assert_true(box.get_frame_type_entries().is_empty())
 	assert_eq(box.get_frame_rules_text(), "")

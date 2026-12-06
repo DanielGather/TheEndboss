@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://bcg7jlmv1d3l2" path="res://src/features/debug/debug_item_giver.tscn" id="5_debug"]
 [ext_resource type="PackedScene" uid="uid://bwp212abc4wlv" path="res://src/features/main/load_failure_dialog.tscn" id="6_dialog"]
 [ext_resource type="Resource" uid="uid://c4vmm38bvkno1" path="res://src/config/display_config.tres" id="7_display"]
-[ext_resource type="PackedScene" uid="uid://dk0apjo3qpiih" path="res://src/features/main/total_level_label.tscn" id="8_level"]
 [ext_resource type="PackedScene" path="res://src/ui/patch_notes_dialog.tscn" id="9_patch_notes"]
 [ext_resource type="Resource" path="res://src/config/patch_notes_ui_config.tres" id="10_patch_notes_config"]
 [ext_resource type="PackedScene" path="res://src/features/debug/debug_balancing_panel.tscn" id="11_balancing"]
@@ -56,10 +55,6 @@ theme_type_variation = &"TightVBox"
 layout_mode = 2
 theme_type_variation = &"AppTitleLabel"
 text = "TheEndboss"
-
-[node name="TotalLevelLabel" parent="GameLayout/Sidebar/SidebarBody/Brand" unique_id=1948853460 instance=ExtResource("8_level")]
-unique_name_in_owner = true
-layout_mode = 2
 
 [node name="VersionLabel" type="Label" parent="GameLayout/Sidebar/SidebarBody/Brand" unique_id=166685762]
 unique_name_in_owner = true

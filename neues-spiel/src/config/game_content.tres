@@ -19,9 +19,7 @@
 [ext_resource type="Resource" path="res://src/config/recipes/smelt_ingot_copper.tres" id="17_haeyq"]
 [ext_resource type="Resource" path="res://src/config/recipes/smelt_ingot_iron.tres" id="18_eokf4"]
 [ext_resource type="Resource" path="res://src/config/recipes/smelt_ingot_mithril.tres" id="19_qngse"]
-[ext_resource type="Resource" path="res://src/config/skills/smelting.tres" id="20_sq1m7"]
 [ext_resource type="Script" path="res://src/config/smithing_recipe_def.gd" id="21_ce3kk"]
-[ext_resource type="Resource" path="res://src/config/skills/smithing.tres" id="27_sj2dd"]
 [ext_resource type="Resource" path="res://src/config/inventory_grid_config.tres" id="28_k3m9q"]
 [ext_resource type="Resource" path="res://src/config/item_upgrade_config.tres" id="29_w7n2d"]
 [ext_resource type="Resource" path="res://src/config/items/warlock_helm.tres" id="30_wl000"]
@@ -44,7 +42,6 @@
 [ext_resource type="Resource" path="res://src/config/items/deathknight_signet.tres" id="957_dk"]
 [ext_resource type="Resource" path="res://src/config/boss_loot/deathknight_loot.tres" id="960_dkloot"]
 [ext_resource type="Resource" path="res://src/config/items/copper_wedge_frame.tres" id="47_jw001"]
-[ext_resource type="Resource" path="res://src/config/skills/jewelcrafting.tres" id="48_jw002"]
 [ext_resource type="Script" path="res://src/config/jewelcrafting_recipe_def.gd" id="49_jw003"]
 [ext_resource type="Resource" path="res://src/config/recipes/craft_copper_wedge_frame.tres" id="50_jw004"]
 [ext_resource type="Resource" path="res://src/config/items/copper_crystal_frame.tres" id="600_ci"]
@@ -163,9 +160,6 @@
 script = ExtResource("15_2xm2w")
 character_config = ExtResource("1_1a3cb")
 game_config = ExtResource("2_p8tax")
-smelting_skill = ExtResource("20_sq1m7")
-smithing_skill = ExtResource("27_sj2dd")
-jewelcrafting_skill = ExtResource("48_jw002")
 items = Array[ExtResource("3_cyv36")]([ExtResource("4_bomp6"), ExtResource("5_5p4iq"), ExtResource("6_slpjn"), ExtResource("7_p4sko"), ExtResource("8_mi25f"), ExtResource("9_f283e"), ExtResource("10_wtcx4"), ExtResource("11_bv6kv"), ExtResource("12_cusyj"), ExtResource("13_2svbn"), ExtResource("14_8g3xs"), ExtResource("30_wl000"), ExtResource("31_wl001"), ExtResource("32_wl002"), ExtResource("33_wl003"), ExtResource("34_wl004"), ExtResource("35_wl005"), ExtResource("36_wl006"), ExtResource("37_wl007"), ExtResource("38_wl008"), ExtResource("39_wl009"), ExtResource("47_jw001"), ExtResource("600_ci"), ExtResource("601_ci"), ExtResource("602_ci"), ExtResource("603_ci"), ExtResource("604_ci"), ExtResource("605_ci"), ExtResource("606_ci"), ExtResource("607_ci"), ExtResource("608_ci"), ExtResource("609_ci"), ExtResource("610_ci"), ExtResource("611_ci"), ExtResource("612_ci"), ExtResource("613_ci"), ExtResource("614_ci"), ExtResource("615_ci"), ExtResource("616_ci"), ExtResource("617_ci"), ExtResource("800_jw"), ExtResource("801_jw"), ExtResource("802_jw"), ExtResource("900_bag"), ExtResource("901_bag"), ExtResource("902_bag"), ExtResource("913_bag"), ExtResource("903_station"), ExtResource("904_coal"), ExtResource("906_forge"), ExtResource("907_bone"), ExtResource("908_spirit"), ExtResource("910_ess0"), ExtResource("910_ess1"), ExtResource("910_ess2"), ExtResource("910_ess3"), ExtResource("910_ess4"), ExtResource("910_ess5"), ExtResource("909_jeweler"), ExtResource("950_dk"), ExtResource("951_dk"), ExtResource("952_dk"), ExtResource("953_dk"), ExtResource("954_dk"), ExtResource("955_dk"), ExtResource("956_dk"), ExtResource("957_dk"), ExtResource("item_iron_helmet"), ExtResource("item_iron_pauldrons"), ExtResource("item_iron_gloves"), ExtResource("item_iron_greaves"), ExtResource("item_iron_boots"), ExtResource("item_novice_staff"), ExtResource("item_copper_staff"), ExtResource("item_iron_staff_resonance"), ExtResource("item_iron_staff_volley"), ExtResource("item_warlock_staff"), ExtResource("item_deathknight_staff"), ExtResource("item_deathknight_rune_staff"), ExtResource("item_soul_shepherd_staff"), ExtResource("914_black_ember"), ExtResource("915_rune_tablet"), ExtResource("item_gear_head"), ExtResource("item_gear_chest"), ExtResource("item_gear_shoulders"), ExtResource("item_gear_legs"), ExtResource("item_gear_hands"), ExtResource("item_gear_feet"), ExtResource("item_gear_neck"), ExtResource("item_gear_ring")])
 gear_affixes = ExtResource("gear_affixes")
 smelting_recipes = Array[ExtResource("16_ls4jl")]([ExtResource("17_haeyq"), ExtResource("18_eokf4"), ExtResource("19_qngse")])

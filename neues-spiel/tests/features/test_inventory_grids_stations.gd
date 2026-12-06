@@ -160,7 +160,7 @@ func test_the_fill_button_takes_the_ore_from_the_storage_and_says_how_much() -> 
 	assert_false(_button(content, "SmeltAllButton").disabled)
 
 
-func test_the_smelt_all_button_makes_the_ingots_and_the_xp() -> void:
+func test_the_smelt_all_button_makes_the_ingots_without_xp() -> void:
 	start_with_smelter([["raw_ore_copper", 30]])
 	var grids := _build_grids()
 	var content := _open_smelter(grids)
@@ -170,7 +170,7 @@ func test_the_smelt_all_button_makes_the_ingots_and_the_xp() -> void:
 	assert_eq(_manager(grids).get_toast().get_message(), "3 Barren geschmolzen")
 	var holdings := GameState.save_data.holdings
 	assert_eq(SmelterFixture.count_in(holdings, OUTPUT, "ingot_copper"), 3)
-	assert_eq(GameState.save_data.skills.smelting.xp, 30)
+	assert_eq(GameState.save_data.skills.smelting.xp, 0, "keine Schmelz-XP mehr")
 	assert_false(_button(content, "EmptyButton").disabled)
 
 

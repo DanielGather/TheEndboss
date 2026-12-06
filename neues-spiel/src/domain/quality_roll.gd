@@ -4,24 +4,19 @@ extends RefCounted
 ## eigenen Zufall: Der `RandomNumberGenerator` kommt als Parameter (Regel 5), die Werte stehen in
 ## der `QualityConfig` und im `ArtworkEffectPool`.
 ##
-## Ablauf von `roll`: Die Chance jeder Stufe wächst mit dem Abstand zwischen Berufslevel und
-## Rezept-Level (`get_chances`). Ein einziger Zufallswert entscheidet, von oben nach unten geprüft
+## Ablauf von `roll`: Jede Stufe hat eine feste Chance (`get_chances`; Berufs-Level gibt es nicht
+## mehr, Daniel 06.12.2026). Ein einziger Zufallswert entscheidet, von oben nach unten geprüft
 ## (Kunstwerk, Meisterwerk, Erlesen, Gut, sonst Normal). Dann greift das Mitleid: Hat der Beruf
 ## `pity_threshold_masterwork - 1` Herstellungen ohne mindestens Meisterwerk hinter sich, ist das
 ## Ergebnis mindestens Meisterwerk (ein gewürfeltes Kunstwerk bleibt Kunstwerk). Ein Kunstwerk
 ## zieht außerdem seinen Effekt aus dem Pool.
 
 
-## Die Chance jeder Stufe außer Normal (Normal ist der Rest): `lerp(chance_start, chance_max, t)`
-## mit `t = clamp((Berufslevel - Rezept-Level) / levels_to_max, 0, 1)`.
-static func get_chances(
-	config: QualityConfig, skill_level: int, recipe_level: int
-) -> Dictionary[ItemQuality.Tier, float]:
-	var progress := clampf(float(skill_level - recipe_level) / config.levels_to_max, 0.0, 1.0)
+## Die Chance jeder Stufe außer Normal (Normal ist der Rest): ihr `craft_chance`.
+static func get_chances(config: QualityConfig) -> Dictionary[ItemQuality.Tier, float]:
 	var chances: Dictionary[ItemQuality.Tier, float] = {}
 	for tier: ItemQuality.Tier in _tiers_from_top():
-		var tier_def := config.get_tier_def(tier)
-		chances[tier] = lerpf(tier_def.chance_start, tier_def.chance_max, progress)
+		chances[tier] = config.get_tier_def(tier).craft_chance
 	return chances
 
 
@@ -64,14 +59,9 @@ static func next_pity_counter(
 ## Würfelt die Qualität einer Herstellung (siehe Klassenkommentar). `pity_counter` ist der Stand des
 ## Berufs vor dieser Herstellung.
 static func roll(
-	config: QualityConfig,
-	pool: ArtworkEffectPool,
-	skill_level: int,
-	recipe_level: int,
-	pity_counter: int,
-	rng: RandomNumberGenerator
+	config: QualityConfig, pool: ArtworkEffectPool, pity_counter: int, rng: RandomNumberGenerator
 ) -> QualityRollResult:
-	var rolled_tier := pick_tier(get_chances(config, skill_level, recipe_level), rng.randf())
+	var rolled_tier := pick_tier(get_chances(config), rng.randf())
 	if _is_pity_due(config, pity_counter) and rolled_tier < ItemQuality.Tier.MASTERWORK:
 		rolled_tier = ItemQuality.Tier.MASTERWORK
 	var effect_id := ""

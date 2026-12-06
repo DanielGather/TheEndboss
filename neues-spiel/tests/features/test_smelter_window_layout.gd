@@ -1,7 +1,8 @@
 extends BagUiTestCase
 
-# Neu (PRD GUI-Untermenüs P4, gemeinsamer Stationsrahmen): Oben die Berufszeile und rechts daneben
-# der Enzyklopädie-Knopf; ein leerer Ofen sagt, was zu tun ist; unten links die Nebenaktionen,
+# Neu (PRD GUI-Untermenüs P4, gemeinsamer Stationsrahmen): Oben rechts der
+# Enzyklopädie-Knopf (die Berufszeile mit Level und XP ist am 06.12.2026 entfallen); ein leerer
+# Ofen sagt, was zu tun ist; unten links die Nebenaktionen,
 # rechts "1 Barren" und als einzige Hauptaktion "Alles schmelzen · N Barren". Gesperrte Knöpfe
 # nennen ihren Grund, und beim Öffnen liegt der Fokus auf dem sinnvollen nächsten Knopf.
 #
@@ -60,14 +61,17 @@ func _full_output() -> Array:
 	return output
 
 
-func test_the_head_row_has_the_skill_and_the_encyclopedia_on_the_right() -> void:
+func test_the_head_row_has_only_the_encyclopedia_on_the_right_and_no_skill_line() -> void:
 	_start()
 	var content := _open()
 
 	var encyclopedia := content.get_node("%EncyclopediaButton") as EncyclopediaButton
 	var head := encyclopedia.get_parent()
-	assert_eq(head, content.get_node("%SkillLine").get_parent(), "eine Zeile")
-	assert_eq(head.get_child(head.get_child_count() - 1), encyclopedia, "ganz rechts")
+	assert_null(content.get_node_or_null("%SkillLine"), "kein Level, kein XP-Balken")
+	assert_eq(content.find_children("*", "ProgressBar", true, false).size(), 0)
+	assert_eq(head.get_child_count(), 1)
+	assert_eq((head as BoxContainer).alignment, BoxContainer.ALIGNMENT_END, "ganz rechts")
+	assert_eq(head.get_index(), 0, "die Zeile bleibt die oberste")
 	assert_eq(encyclopedia.page, InfoSection.Category.SMELTING)
 
 
@@ -96,6 +100,23 @@ func test_smelt_all_is_the_only_main_action_and_names_the_ingots() -> void:
 		if button.theme_type_variation == &"PrimaryButton":
 			primaries.append(button.name)
 	assert_eq(primaries, ["SmeltAllButton"] as Array[String])
+
+
+func test_locked_iron_names_its_reason_and_is_smelted_once_the_crypt_is_cleared() -> void:
+	# Eisen schmelzen braucht Krypta Stufe 1 (Daniel, 06.12.2026); das offene Fenster folgt dem
+	# Fortschritt, ohne dass sich im Ofen etwas ändert.
+	_start([["raw_ore_iron", 20]])
+	var content := _open()
+	assert_true(_button(content, "SmeltAllButton").disabled)
+	assert_eq(_button(content, "SmeltAllButton").text, "Schaffe Krypta Stufe 1")
+	assert_eq(_button(content, "SmeltOneButton").tooltip_text, "Schaffe Krypta Stufe 1")
+
+	GameState.record_dungeon_result(game_content.dungeon.get_dungeon("crypt"), 1, true)
+
+	assert_false(_button(content, "SmeltAllButton").disabled)
+	assert_eq(_button(content, "SmeltAllButton").text, "Alles schmelzen · 2 Barren")
+	_button(content, "SmeltAllButton").pressed.emit()
+	assert_eq(SmelterFixture.count_in(GameState.save_data.holdings, OUTPUT, "ingot_iron"), 2)
 
 
 func test_disabled_buttons_name_their_reason() -> void:

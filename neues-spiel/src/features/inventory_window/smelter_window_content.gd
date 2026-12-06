@@ -9,7 +9,7 @@ extends StationWindowContent
 ## Wer es einhängt, ruft erst `setup` auf (vor dem Einhängen in den Baum) und verbindet die Signale
 ## der Raster (`get_boards`).
 ##
-## PRD GUI-Untermenüs P4 (gemeinsamer Stationsrahmen): oben Berufszeile und Enzyklopädie-Knopf, ein
+## PRD GUI-Untermenüs P4 (gemeinsamer Stationsrahmen): oben rechts der Enzyklopädie-Knopf, ein
 ## leerer Ofen nennt den nächsten Schritt, unten links die Nebenaktionen und rechts die einzige
 ## Hauptaktion "Alles schmelzen · N Barren". Gesperrte Knöpfe nennen ihren Grund (im Text der
 ## Hauptaktion, sonst im Tooltip); beim Öffnen liegt der Fokus auf dem sinnvollen nächsten Knopf.

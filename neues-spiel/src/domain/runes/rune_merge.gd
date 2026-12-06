@@ -2,8 +2,8 @@ class_name RuneMerge
 extends RefCounted
 ## Runen verschmelzen (PRD Stäbe/Runen/Passivbaum 5.8, Muster `EssenceMerge`): Mehrere gleiche
 ## Unterstützungs-Runen einer Stufe werden eine der nächsten, ebenso Auslöser-Runen (PRD Zauber,
-## Auslöser, Runenwörter 5.3). Das kostet Barren und gibt
-## Juwelier-EP (`RuneConfig`). Reine Entscheidung (Regel 5): Der Plan trägt den Besitz danach,
+## Auslöser, Runenwörter 5.3). Das kostet Barren (`RuneConfig`). Reine Entscheidung (Regel 5):
+## Der Plan trägt den Besitz danach,
 ## `GameState` übernimmt ihn.
 
 
@@ -61,4 +61,4 @@ static func plan_merge(
 		return Outcome.failure(
 			ErrorCodes.RUNE_MERGE_NO_SPACE, "Im Lager ist kein Platz für die neue Rune."
 		)
-	return RuneMergePlan.create(insertion.holdings, result_item_id, config.merge_xp_reward)
+	return RuneMergePlan.create(insertion.holdings, result_item_id)

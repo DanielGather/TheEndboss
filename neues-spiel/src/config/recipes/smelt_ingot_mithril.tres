@@ -11,6 +11,5 @@ item_id = "raw_ore_mithril"
 script = ExtResource("2_xepf3")
 id = "smelt_ingot_mithril"
 output_item_id = "ingot_mithril"
-required_level = 20
-xp_reward = 80
 inputs = Array[ExtResource("1_7wqej")]([SubResource("Resource_ll40s")])
+is_locked = true

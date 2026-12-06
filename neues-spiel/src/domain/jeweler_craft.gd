@@ -5,10 +5,10 @@ extends RefCounted
 ## der Zufall kommt als Parameter; Zustand und Speichern gehören `GameState`:
 ##   1. `plan_fill_ingots`  - alle Barren aus Lager und Taschen in die Eingabe legen
 ##   2. `craft`             - ein Rezept herstellen: Barren aus der Eingabe, der Rahmen oder das
-##                            Schmuckstück in die Ausgabe, XP gutschreiben
+##                            Schmuckstück in die Ausgabe
 ##   3. `plan_empty_output` - das Fertige ins Lager räumen
-## Die Regeln des Juweliers (Qualität nach Level-Abstand, Meisterwerk-Garantie, Kunstwerk-Effekte,
-## XP) bleiben die von `JewelcraftingCraft`; die Station ändert nur, woher das Material kommt und
+## Die Regeln des Juweliers (Freischaltung, Qualität, Meisterwerk-Garantie, Kunstwerk-Effekte)
+## bleiben die von `JewelcraftingCraft`; die Station ändert nur, woher das Material kommt und
 ## wohin das Stück geht.
 
 
@@ -32,7 +32,7 @@ static func plan_fill_ingots(
 ## Stellt das Rezept einmal her. Das Material kommt aus der Eingabe, das Stück bekommt die
 ## Instanz-ID `crafted-<n>` und (Schmuck) eine gewürfelte Qualität und liegt in der Ausgabe. Erfolg
 ## ist ein `JewelerResult`. Fehlschlag, in dieser Reihenfolge: JEWELER_UNKNOWN_STATION,
-## JEWELCRAFTING_UNKNOWN_RECIPE, JEWELCRAFTING_LEVEL_TOO_LOW, JEWELCRAFTING_MISSING_MATERIALS (zu
+## JEWELCRAFTING_UNKNOWN_RECIPE, RECIPE_LOCKED, JEWELCRAFTING_MISSING_MATERIALS (zu
 ## wenig Barren in der Eingabe), JEWELER_OUTPUT_FULL (kein Platz in der Ausgabe; dann wird nichts
 ## verbraucht).
 static func craft(
@@ -51,13 +51,9 @@ static func craft(
 		return Outcome.failure(
 			ErrorCodes.JEWELCRAFTING_UNKNOWN_RECIPE, "Unbekanntes Rezept: %s" % recipe_id
 		)
-	if not Eligibility.meets_level_requirement(
-		state.skills.jewelcrafting.level, recipe.required_level
-	):
-		return Outcome.failure(
-			ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW,
-			"Benötigt Juwelier-Level %d" % recipe.required_level
-		)
+	var lock := Eligibility.get_recipe_lock(recipe, state.dungeon_progress, state.boss_records)
+	if not lock.is_ok:
+		return lock
 
 	var holdings := state.holdings
 	var input_container := _get_container(holdings, bays.input_id, game_content)

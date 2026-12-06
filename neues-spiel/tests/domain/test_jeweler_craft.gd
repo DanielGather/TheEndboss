@@ -1,8 +1,9 @@
 extends GutTest
 
 # Neu (PRD Inventar 5.5): `JewelerCraft.craft`, das Herstellen in der Juwelier-Station. Erwartete
-# Werte von Hand aus den Rezepten (Fassung: 10 Kupferbarren, +25 XP, Level 1; Riegel:
-# 20 Kupferbarren, Level 5, +60 XP). Seit dem Abbau des Schmucks (06.12.2026) stellt der Juwelier
+# Werte von Hand aus den Rezepten (Fassung: 10 Kupferbarren; Riegel:
+# 20 Kupferbarren; beide frei, ohne XP). Seit dem Abbau des Schmucks (06.12.2026) stellt der
+# Juwelier
 # nur noch Rahmen her; ein Rahmen bekommt nie eine Qualität, auch keine erzwungene (`forced_roll`).
 
 const SETTING_RECIPE := "craft_copper_setting_frame"
@@ -44,12 +45,13 @@ func test_the_frame_lands_in_the_output_and_the_ingots_leave_the_input() -> void
 	assert_eq(JewelerFixture.count_in(holdings, JewelerFixture.INPUT_ID, INGOT), 7)
 
 
-func test_xp_and_the_crafted_counter_are_booked_like_in_the_old_jeweler() -> void:
+func test_the_crafted_counter_and_one_event_are_booked_like_in_the_old_jeweler() -> void:
 	var outcome := _craft(JewelerFixture.state([[INGOT, 10]])) as JewelerResult
 
-	assert_eq(outcome.state.skills.jewelcrafting.xp, 25)
 	assert_eq(outcome.state.account_stats.equipment_crafted_count, 1)
+	assert_eq(outcome.events.size(), 1)
 	assert_eq(outcome.events[0].kind, GameEvent.Kind.CRAFTED)
+	assert_eq(outcome.events[0].message, "+1x copper_setting_frame")
 
 
 func test_the_next_piece_gets_the_next_instance_id() -> void:
@@ -66,7 +68,6 @@ func test_the_given_state_stays_unchanged() -> void:
 	_craft(state)
 
 	assert_eq(JewelerFixture.count_in(state.holdings, JewelerFixture.INPUT_ID, INGOT), 10)
-	assert_eq(state.skills.jewelcrafting.xp, 0)
 
 
 func test_the_ingots_in_the_storage_do_not_count() -> void:
@@ -81,17 +82,10 @@ func test_the_ingots_in_the_storage_do_not_count() -> void:
 func test_a_frame_never_gets_a_quality() -> void:
 	var roll := QualityRollResult.create(ItemQuality.Tier.MASTERWORK, "", 0)
 
-	var outcome := (
-		_craft(JewelerFixture.state([[INGOT, 20]], [], {}, 5), BAR_RECIPE, roll) as JewelerResult
-	)
+	var outcome := _craft(JewelerFixture.state([[INGOT, 20]]), BAR_RECIPE, roll) as JewelerResult
 
 	assert_eq(outcome.tier, ItemQuality.Tier.NORMAL)
 	assert_false(outcome.state.item_qualities.has(outcome.instance_id))
-	assert_eq(outcome.state.skills.jewelcrafting.xp, _xp_at_level_5() + 60)
-
-
-func _xp_at_level_5() -> int:
-	return _content.get_level_curve(Skills.SkillType.JEWELCRAFTING).xp_to_reach_level(5)
 
 
 # Fehler
@@ -103,10 +97,24 @@ func test_too_few_ingots_in_the_station_is_refused() -> void:
 	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_MISSING_MATERIALS)
 
 
-func test_a_recipe_above_the_level_is_refused() -> void:
-	var outcome := _craft(JewelerFixture.state([[INGOT, 20]]), BAR_RECIPE)
+func test_a_locked_recipe_is_refused_before_the_ingots_are_checked() -> void:
+	var content := _content.duplicate() as GameContent
+	var locked := (
+		_content.get_jewelcrafting_recipe(BAR_RECIPE).duplicate() as JewelcraftingRecipeDef
+	)
+	locked.is_locked = true
+	content.jewelcrafting_recipes = [locked] as Array[JewelcraftingRecipeDef]
 
-	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW)
+	var outcome := JewelerCraft.craft(
+		JewelerFixture.state(),
+		JewelerFixture.STATION_ID,
+		BAR_RECIPE,
+		RandomNumberGenerator.new(),
+		content
+	)
+
+	assert_eq(outcome.code, ErrorCodes.RECIPE_LOCKED)
+	assert_eq(outcome.message, "Noch nicht verfügbar.")
 
 
 func test_an_unknown_recipe_is_refused() -> void:

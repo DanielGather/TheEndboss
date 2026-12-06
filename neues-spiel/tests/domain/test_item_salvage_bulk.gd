@@ -27,10 +27,7 @@ func _state(qualities: Dictionary[String, int] = {}) -> CraftingState:
 	]
 	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "iron_hat", 0, 0, 0)]
 	return CraftingState.create(
-		SkillSet.create_initial(),
-		ItemHoldings.create(active, storage),
-		AccountStats.create_empty(),
-		qualities
+		ItemHoldings.create(active, storage), AccountStats.create_empty(), qualities
 	)
 
 
@@ -98,8 +95,6 @@ func test_bags_count_but_station_compartments_do_not() -> void:
 			[GridItemEntry.create("hat-f", "iron_hat", 0, 0, 0)]
 		)
 	)
-	var state := CraftingState.create(
-		SkillSet.create_initial(), holdings, AccountStats.create_empty()
-	)
+	var state := CraftingState.create(holdings, AccountStats.create_empty())
 
 	assert_eq(_bulk(state), _ids(["hat-1", "hat-2", "boss-1", "ring-1", "hat-b"]))

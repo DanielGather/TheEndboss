@@ -206,7 +206,6 @@ func test_merging_costs_no_material_for_the_rune_master() -> void:
 	var plan := RuneMerge.plan_merge(holdings, "rune_pierce_1", _content, true) as RuneMergePlan
 	assert_not_null(plan)
 	assert_eq(plan.holdings_after.count_of("rune_pierce_2"), 1)
-	assert_eq(plan.xp_reward, _content.runes.config.merge_xp_reward, "die EP gibt es weiter")
 
 
 func test_corrupting_never_shatters_a_rune_for_the_rune_master() -> void:

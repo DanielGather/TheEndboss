@@ -4,7 +4,7 @@ extends GutTest
 # (erstes Eisenerz) unter der Beute, wenn die Buchung ihn meldet; sonst bleibt die Zeile weg.
 
 const ResultScreenScene = preload("res://src/features/dungeon/ui/dungeon_result_screen.tscn")
-const HINT: String = "Eisenerz gefunden! Schmelze es ab Schmelze-Level 10 zu Eisenbarren."
+const HINT: String = "Eisenerz gefunden! Schmelze es im Schmelzofen zu Eisenbarren."
 
 
 func _build_screen() -> DungeonResultScreen:

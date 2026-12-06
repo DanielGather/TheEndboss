@@ -8,8 +8,9 @@ extends GutTest
 #   "rejects a recipe that outputs equipment", "rejects a dangling input item_id"
 # - smithingRecipes.config.test.ts: "rejects a duplicate id", "rejects an output that is not an
 #   equipment item", "rejects a dangling output_item_id", "rejects a required_level outside the
-#   smithing level range" (Obergrenze), "rejects a dangling input item_id"
-# Ein elfter Test (Obergrenze des Levels für Schmelz-Rezepte) hat keine TS-Vorlage.
+#   smithing level range" (entfällt mit den Stations-Leveln am 06.12.2026; an seiner Stelle steht
+#   die Freischaltung des Rezepts), "rejects a dangling input item_id"
+# Der Test zur Freischaltung eines Schmelz-Rezepts hat keine TS-Vorlage.
 # - inventoryGrid.test.ts: validateInventoryGridConfig (5 Tests). "rejects an equipment item that
 #   lost its shape" meldet hier das Pflichtfeld `shape` (Regel 4); die Form selbst prüft
 #   `GridEquipmentItemDef.validate()`, die Starter-Items und das Passen ins leere Raster
@@ -73,11 +74,18 @@ func test_a_smelting_recipe_with_an_unknown_input_item_is_rejected() -> void:
 	assert_string_contains(problems[0], "does_not_exist")
 
 
-func test_a_smelting_recipe_above_the_smelting_level_range_is_rejected() -> void:
+func test_a_smelting_recipe_whose_requirement_names_an_unknown_dungeon_is_rejected() -> void:
 	var content := ContentFixture.build_content()
-	content.smelting_recipes[0].required_level = 4
+	var requirement := DungeonUnlockRequirement.new()
+	requirement.dungeon_id = "no_such_dungeon"
+	requirement.locked_text = "Schaffe etwas"
+	content.smelting_recipes[0].unlock_requirement = requirement
 
-	_assert_single_problem(content.validate(), "required_level")
+	var problems := content.validate()
+
+	_assert_single_problem(problems, "unlock_requirement")
+	assert_string_contains(problems[0], "smelt_ingot_copper")
+	assert_string_contains(problems[0], "no_such_dungeon")
 
 
 # smithingRecipes.config.test.ts
@@ -104,11 +112,18 @@ func test_a_smithing_recipe_with_an_unknown_output_item_is_rejected() -> void:
 	_assert_single_problem(content.validate(), "output_item_id")
 
 
-func test_a_smithing_required_level_above_the_smithing_level_range_is_rejected() -> void:
+func test_a_smithing_recipe_whose_requirement_has_no_text_is_rejected() -> void:
 	var content := ContentFixture.build_content()
-	content.smithing_recipes[0].required_level = 999
+	var requirement := DungeonUnlockRequirement.new()
+	requirement.kind = DungeonUnlockRequirement.Kind.BOSS_DEFEATED
+	requirement.boss_id = "no_such_boss"
+	content.smithing_recipes[0].unlock_requirement = requirement
 
-	_assert_single_problem(content.validate(), "required_level")
+	var problems := content.validate()
+
+	assert_eq(problems.size(), 2, "Probleme: %s" % [problems])
+	assert_string_contains(problems[0], "locked_text fehlt")
+	assert_string_contains(problems[1], 'Boss "no_such_boss" ist unbekannt')
 
 
 func test_a_smithing_recipe_with_an_unknown_input_item_is_rejected() -> void:

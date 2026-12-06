@@ -216,7 +216,6 @@ func test_a_claimed_id_never_equals_a_crafted_id_even_with_the_same_number() -> 
 	# Beide Zähler beginnen bei 0 und wachsen unabhängig: crafted-3 und boss-loot-3 sind
 	# verschiedene Instanz-IDs und liegen nebeneinander im Lager.
 	var crafted_state := CraftingState.create(
-		SkillSet.create_initial(),
 		SaveFixture.holdings_with({"ingot_copper": 10}, _game_content),
 		AccountStats.create(3, 0.0, 0, 0, 0, 0)
 	)

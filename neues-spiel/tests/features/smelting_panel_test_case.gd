@@ -10,8 +10,11 @@ func build_panel() -> SmeltingPanel:
 	return add_child_autofree(SmeltingPanelScene.instantiate()) as SmeltingPanel
 
 
-func badge_text(panel: SmeltingPanel, node_name: String) -> String:
-	return (panel.get_node("%SkillBadge").get_node("%" + node_name) as Label).text
+## Bucht die Krypta bis zu dieser Stufe als geschafft (wie nach einem Lauf): Das schaltet Eisen
+## frei.
+func clear_crypt(tier: int = 1) -> void:
+	GameState.record_dungeon_result(game_content.dungeon.get_dungeon("crypt"), tier, true)
+	repository.saved_documents.clear()
 
 
 func list_of(panel: SmeltingPanel) -> RecipeList:

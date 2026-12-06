@@ -9,9 +9,9 @@ extends MainRealFileTestCase
 # (Beschluss 36). Ausrüstung wird nicht mehr hergestellt (sie fällt im Dungeon): Der Hut kommt über
 # den Debug-Item-Geber ins Lager (`GameState.add_debug_equipment_to_storage`, Instanz `debug-0`).
 #
-# Erwartete Zahlen aus den Configs gerechnet: craft_copper_setting_frame = 10 Kupferbarren, 25 XP
-# (Juwelier-Level 2 ab 60 XP); der Kupferhut gibt +5 Leben (Basis 100); Gesamtlevel = Level
-# Schmelzen + Level Schmieden + Level Juwelier = 1 + 1 + 1.
+# Erwartete Zahlen aus den Configs gerechnet: craft_copper_setting_frame = 10 Kupferbarren, ohne XP;
+# der Kupferhut gibt +5 Leben (Basis 100). Ein Gesamtlevel zeigt die Kopfzeile nicht mehr (die
+# Stationen haben seit dem 06.12.2026 kein Level).
 
 
 func before_each() -> void:
@@ -48,7 +48,7 @@ func test_a_crafted_piece_is_still_there_after_a_restart() -> void:
 	start_game()
 	assert_has(_storage_instance_ids(), "crafted-0")
 	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 0, "10 - 10 Barren")
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 25)
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0, "keine Juwelier-XP mehr")
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 1)
 
 
@@ -70,16 +70,6 @@ func test_the_character_screen_shows_the_equipped_piece_after_a_restart() -> voi
 	assert_eq((first_row.get_node("%NameLabel") as Label).text, "Leben")
 	assert_eq((first_row.get_node("%ValueLabel") as Label).text, "105")
 	assert_eq((first_row.get_node("%BonusLabel") as Label).text, "+5")
-
-
-func test_the_total_level_in_the_header_follows_the_game_across_a_restart() -> void:
-	var first_main := start_game()
-	assert_eq((first_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")
-	first_main.free()
-
-	var second_main := start_game()
-
-	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")
 
 
 func test_resetting_the_progress_needs_the_confirmation() -> void:
@@ -113,6 +103,6 @@ func test_resetting_the_progress_survives_a_restart_without_a_backup_file() -> v
 	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(GameState.save_data.storage_grid.size(), 3, "die drei Starter-Items")
-	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")
+	assert_null(second_main.get_node_or_null("%TotalLevelLabel"))
 	var files := DirAccess.get_files_at(test_directory)
 	assert_eq(Array(files), ["savegame.json"], "keine Sicherung der alten Datei")

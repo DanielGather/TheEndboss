@@ -1,14 +1,15 @@
 extends GutTest
 
 # Portiert aus AccountStatsPanel.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür). Das
-# Panel zeigt sechs Zahlen: Gesamtlevel (`total_character_level`), gefertigte Ausrüstung, Boss-
+# Panel zeigt dort sechs Zahlen: Gesamtlevel (entfällt hier, die Stationen haben seit dem
+# 06.12.2026 kein Level mehr), gefertigte Ausrüstung, Boss-
 # Versuche und -Siege (`AccountStatsViewRow`, in der Referenz Server-Werte), Schaden insgesamt und
 # Dungeon-Kills (`accountStats`). Lokal gibt es keine View: `AccountSummary.from_save_data` rechnet
-# alle sechs aus dem Spielstand. Das Gesamtlevel ist die Summe der Level von Schmelzen und Schmieden
-# (Beschluss 37), Boss-Versuche und -Siege sind die Summen über `boss_records` (Beschluss 9).
+# sie aus dem Spielstand. Boss-Versuche und -Siege sind die Summen über `boss_records`
+# (Beschluss 9).
 #
-# Erwartete Zahlen aus `SaveFixture.rich_save()` (Kopf von save_fixture.gd): Schmelzen Level 3,
-# Schmieden Level 2, 2 gefertigt, 480,5 Schaden, 17 Kills, Warlock 5 Versuche und 2 Siege.
+# Erwartete Zahlen aus `SaveFixture.rich_save()` (Kopf von save_fixture.gd):
+# 2 gefertigt, 480,5 Schaden, 17 Kills, Warlock 5 Versuche und 2 Siege.
 
 
 func _save_with_bosses(records: Dictionary[String, BossRecord]) -> SaveData:
@@ -21,12 +22,6 @@ func _save_with_bosses(records: Dictionary[String, BossRecord]) -> SaveData:
 		records,
 		rich.boss_loot_claim_count
 	)
-
-
-func test_the_total_level_is_the_sum_of_the_skill_levels() -> void:
-	var summary := AccountSummary.from_save_data(SaveFixture.rich_save())
-
-	assert_eq(summary.total_level, 6, "3 (Schmelzen) + 2 (Schmieden) + 1 (Juwelier)")
 
 
 func test_the_counters_come_from_the_account_stats() -> void:
@@ -63,12 +58,11 @@ func test_without_any_boss_record_the_boss_numbers_are_zero() -> void:
 	assert_eq(summary.boss_wins, 0)
 
 
-func test_a_new_character_has_level_three_and_no_counters() -> void:
+func test_a_new_character_has_no_counters() -> void:
 	var content := SaveFixture.load_content()
 
 	var summary := AccountSummary.from_save_data(SaveData.create_new(content))
 
-	assert_eq(summary.total_level, 3)
 	assert_eq(summary.equipment_crafted_count, 0)
 	assert_eq(summary.boss_attempts, 0)
 	assert_eq(summary.boss_wins, 0)

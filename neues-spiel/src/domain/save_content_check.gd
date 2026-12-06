@@ -6,7 +6,6 @@ extends RefCounted
 ## stammen, wo die Bedeutung gleich ist, von dort.
 ##
 ## Die Prüfungen laufen in dieser Reihenfolge, die erste Ablehnung gewinnt:
-##   1. Skills: Level nicht über dem Höchstlevel der `SkillConfig` (SAVE_INVALID_SKILL)
 ##   2. Container (Raster und Taschen): bekannte Items (SAVE_UNKNOWN_ITEM), jedes Item passt in den
 ##      Filter seines Containers (SAVE_CONTAINER_REJECTS_ITEM; Taschen und Stationen nur im Lager,
 ##      im aktiven Raster nur Ausrüstung), jedes Item hat eine gültige Form (GRID_UNKNOWN_ITEM),
@@ -36,7 +35,6 @@ extends RefCounted
 ## Erfolg, wenn der Spielstand zum Inhalt passt, sonst die erste Ablehnung als `Outcome.failure()`.
 static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 	var checks: Array[Callable] = [
-		_check_skills,
 		_check_grid_items,
 		_check_instance_ids,
 		_check_item_upgrades,
@@ -239,21 +237,6 @@ static func _corrupted_failure(detail: String) -> Outcome:
 
 static func _relic_failure(code: String, detail: String) -> Outcome:
 	return Outcome.failure(code, "meta_progression.relics: " + detail)
-
-
-static func _check_skills(save_data: SaveData, game_content: GameContent) -> Outcome:
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		var max_level := game_content.get_skill_config(skill_type).max_level
-		var level := save_data.skills.get_progress(skill_type).level
-		if level > max_level:
-			return Outcome.failure(
-				ErrorCodes.SAVE_INVALID_SKILL,
-				(
-					"%s.%s: Level %d liegt über dem Höchstlevel %d."
-					% [SaveData.KEY_SKILLS, SaveData.get_skill_key(skill_type), level, max_level]
-				)
-			)
-	return Outcome.success()
 
 
 static func _check_grid_items(save_data: SaveData, game_content: GameContent) -> Outcome:

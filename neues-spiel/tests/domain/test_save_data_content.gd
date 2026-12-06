@@ -18,36 +18,20 @@ extends SaveReaderTestCase
 # Skills
 
 
-func test_a_skill_level_above_the_maximum_of_the_skill_config_is_rejected() -> void:
+func test_a_stored_skill_level_of_any_height_still_loads_and_is_written_back() -> void:
+	# Die Stationen haben kein Level mehr (Daniel, 06.12.2026), es gibt kein Höchstlevel, gegen das
+	# sich prüfen ließe. Das Feld bleibt im Spielstand (Schema 36), bis ein späterer Schritt es
+	# entfernt: Ein alter Stand lädt und schreibt seine Werte unverändert zurück.
 	var document := SaveFixture.rich_document()
-	document["skills"]["smelting"]["level"] = 21
-
-	var outcome := read_document(document)
-
-	assert_rejected(outcome, ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
-	assert_string_contains(outcome.message, "20")
-
-
-func test_a_skill_level_at_the_maximum_is_accepted() -> void:
-	var document := SaveFixture.rich_document()
+	document["skills"]["smelting"] = {"level": 21, "xp": 99999}
 	document["skills"]["smithing"]["level"] = 20
 
 	var save_data := assert_loaded(read_document(document))
 
+	assert_eq(save_data.skills.smelting.level, 21)
+	assert_eq(save_data.skills.smelting.xp, 99999)
 	assert_eq(save_data.skills.smithing.level, 20)
-
-
-func test_the_maximum_level_comes_from_each_skills_own_config() -> void:
-	# Im Fixture-Inhalt haben beide Skills Höchstlevel 3.
-	var content := ContentFixture.build_content()
-	content.smithing_skill = ContentFixture.build_skill(5, [10, 20, 30, 40])
-	var document := SaveData.create_new(content).to_dict()
-	document["skills"]["smelting"]["level"] = 4
-	document["skills"]["smithing"]["level"] = 5
-
-	var outcome := read_document(document, content)
-
-	assert_rejected(outcome, ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
+	assert_eq(save_data.to_dict()["skills"], document["skills"])
 
 
 # Unbekannte Items

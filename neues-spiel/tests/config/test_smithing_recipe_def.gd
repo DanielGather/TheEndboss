@@ -2,13 +2,12 @@ extends GutTest
 
 # Portiert aus smithingRecipes.config.test.ts (TheIdle). Welche hier laufen und welche in
 # test_game_content.gd stehen, hängt davon ab, was ein Test braucht (Regel 4):
-# - Das Rezept prüft sich selbst: "rejects a non-positive xp_reward", "rejects a recipe without
-#   inputs", "rejects a non-positive input quantity" und die Untergrenze von "rejects a
-#   required_level outside the smithing level range".
+# - Das Rezept prüft sich selbst: "rejects a recipe without inputs" und "rejects a non-positive
+#   input quantity". "rejects a non-positive xp_reward" und "rejects a required_level outside the
+#   smithing level range" entfallen: Rezepte haben seit dem 06.12.2026 weder Level noch XP.
 # - "rejects an output that is not an equipment item" prüft `describe_output_problem`.
 # - "rejects a duplicate id", "rejects a dangling output_item_id", "rejects a dangling input
-#   item_id" und die Obergrenze des Levels brauchen die Item-Liste und die Skill-Config und stehen
-#   in test_game_content.gd.
+#   item_id" brauchen die Item-Liste und stehen in test_game_content.gd.
 # Dazu kommen Zusätze ohne TS-Vorlage (Skill der Klasse).
 # Seit dem 06.12.2026 gibt es keine Schmiede-Rezepte mehr (Ausrüstung wird gefunden, nicht
 # geschmiedet); geprüft wird nur noch die Rezept-Klasse an einem im Test gebauten Rezept.
@@ -18,8 +17,6 @@ func _build_recipe() -> SmithingRecipeDef:
 	var recipe := SmithingRecipeDef.new()
 	recipe.id = "craft_test"
 	recipe.output_item_id = "iron_hat"
-	recipe.required_level = 1
-	recipe.xp_reward = 30
 	recipe.inputs = [RecipeInput.create("ingot_copper", 3)]
 	return recipe
 
@@ -34,26 +31,6 @@ func test_an_output_that_is_not_an_equipment_item_is_rejected() -> void:
 	var problem := _build_recipe().describe_output_problem(stackable)
 
 	assert_string_contains(problem, "kein Ausrüstungs-Item")
-
-
-func test_a_required_level_below_1_is_rejected() -> void:
-	var recipe := _build_recipe()
-	recipe.required_level = 0
-
-	var problems := recipe.validate()
-
-	assert_eq(problems.size(), 1)
-	assert_string_contains(problems[0], "required_level")
-
-
-func test_a_non_positive_xp_reward_is_rejected() -> void:
-	var recipe := _build_recipe()
-	recipe.xp_reward = 0
-
-	var problems := recipe.validate()
-
-	assert_eq(problems.size(), 1)
-	assert_string_contains(problems[0], "xp_reward")
 
 
 func test_a_recipe_without_inputs_is_rejected() -> void:

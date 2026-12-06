@@ -6,7 +6,7 @@ extends PanelContainer
 ## XP-Belohnung und der Knopf "Herstellen". Alle Texte stehen in der `JewelcraftingUiConfig`.
 ##
 ## Ist das Rezept nicht herstellbar, ist der Knopf aus und darunter steht die Meldung der Domain
-## (`JEWELCRAFTING_LEVEL_TOO_LOW`, `_MISSING_MATERIALS`, `_STORAGE_FULL`). Der Baustein bekommt den
+## (`RECIPE_LOCKED`, `JEWELCRAFTING_MISSING_MATERIALS`, `_STORAGE_FULL`). Der Baustein bekommt den
 ## Grund als `Outcome` und kennt den `GameState` nicht; das Panel führt die Aktion aus.
 
 ## Der Spieler will dieses Rezept herstellen.
@@ -30,7 +30,6 @@ var _recipe_id: String = ""
 @onready var _active_only_label: Label = %ActiveOnlyLabel
 @onready var _materials_heading: Label = %MaterialsHeading
 @onready var _materials: RecipeMaterials = %Materials
-@onready var _reward_label: Label = %RewardLabel
 @onready var _craft_button: Button = %CraftButton
 @onready var _quality_line_label: Label = %QualityLineLabel
 @onready var _blocked_label: Label = %BlockedLabel
@@ -68,8 +67,7 @@ func show_recipe(
 	_header.show_header(
 		output_item,
 		EquipmentSlotLabels.get_label(output_item.equipment_slot),
-		ui_config.level_format % recipe.required_level,
-		blocker.code == ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW,
+		blocker.message if blocker.code == ErrorCodes.RECIPE_LOCKED else "",
 		owned_quantity
 	)
 
@@ -77,7 +75,6 @@ func show_recipe(
 	_show_stats(output_item)
 
 	_materials.show_materials(recipe.inputs, game_content, inventory)
-	_reward_label.text = ui_config.reward_format % recipe.xp_reward
 	_craft_button.disabled = not blocker.is_ok
 	_blocked_label.visible = not blocker.is_ok
 	_blocked_label.text = blocker.message

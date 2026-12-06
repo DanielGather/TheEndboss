@@ -29,7 +29,6 @@ func test_three_equal_trigger_runes_become_one_of_the_next_level() -> void:
 	assert_eq(plan.holdings_after.count_of("rune_trigger_crit_1"), 0)
 	assert_eq(plan.holdings_after.count_of("rune_trigger_crit_2"), 1)
 	assert_eq(plan.holdings_after.count_of(config.merge_cost_item_id), 0)
-	assert_eq(plan.xp_reward, config.merge_xp_reward)
 
 
 func test_a_trigger_rune_on_its_top_level_or_too_few_cannot_be_merged() -> void:

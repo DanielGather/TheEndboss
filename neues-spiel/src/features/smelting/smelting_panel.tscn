@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://src/features/smelting/smelting_panel.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="2_panel"]
-[ext_resource type="PackedScene" path="res://src/ui/skill_badge.tscn" id="3_badge"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_layout.tscn" id="4_layout"]
 [ext_resource type="PackedScene" path="res://src/ui/recipe_list.tscn" id="5_list"]
 [ext_resource type="PackedScene" path="res://src/features/smelting/smelting_recipe_detail.tscn" id="6_detail"]
@@ -24,14 +23,10 @@ text = "Der Spielstand ist noch nicht geladen."
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SkillBadge" parent="TitledPanel/LoadedContent" instance=ExtResource("3_badge")]
-unique_name_in_owner = true
-layout_mode = 2
-
 [node name="RecipeLayout" parent="TitledPanel/LoadedContent" instance=ExtResource("4_layout")]
 unique_name_in_owner = true
 layout_mode = 2
-empty_text = "Wähle links einen Barren aus, um Material und Belohnung zu sehen."
+empty_text = "Wähle links einen Barren aus, um das Material zu sehen."
 
 [node name="RecipeList" parent="TitledPanel/LoadedContent/RecipeLayout" instance=ExtResource("5_list")]
 unique_name_in_owner = true

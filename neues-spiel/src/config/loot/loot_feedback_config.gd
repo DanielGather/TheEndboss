@@ -8,9 +8,8 @@ extends Resource
 ## Bei diesem Item erscheint einmal im Spielstand der Hinweis im Ergebnisfenster (Item-ID).
 @export var first_iron_item_id: String = "raw_ore_iron"
 ## Der Hinweis beim ersten Fund, im Ergebnisfenster des Dungeon-Laufs oder Boss-Kampfs.
-@export_multiline var first_iron_hint_text: String = (
-	"Eisenerz gefunden! Schmelze es ab Schmelze-Level 10" + " zu Eisenbarren."
-)
+@export_multiline
+var first_iron_hint_text: String = "Eisenerz gefunden! Schmelze es im Schmelzofen zu Eisenbarren."
 
 @export_group("Seltene Beute")
 ## Unabhängige Einträge einer Beute-Tabelle unter dieser Chance (0 bis 1) gelten als selten, dazu

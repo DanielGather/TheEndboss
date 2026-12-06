@@ -1,16 +1,16 @@
 class_name ItemSalvage
 extends RefCounted
 ## Einschmelzen von Ausrüstung (PRD Einschmelzen, neu, nicht in TheIdle): Ein überflüssiges Stück
-## gibt einen Teil seiner Barren und Berufs-XP zurück und dazu eine Essenz nach seiner Qualität.
+## gibt einen Teil seiner Barren zurück und dazu eine Essenz nach seiner Qualität.
 ## Zwei reine Schritte (Regel 5), kein I/O:
 ##   1. `plan_salvage`  - ENTSCHEIDUNG: Sind es Ausrüstungsstücke im Besitz, und passt alles, was
 ##      zurückkommt, in Taschen und Lager?
-##   2. `apply_salvage` - AKTION: Besitz übernehmen, XP gutschreiben, Qualität und Effekt vergessen.
+##   2. `apply_salvage` - AKTION: Besitz übernehmen, Qualität und Effekt vergessen.
 ## Upgrade-Stufen und Relikte der Stücke räumt `GameState` auf (wie beim Zerstören).
 
 
-## Was ein Stück dieser Art und Stufe zurückgibt. Barren und XP kommen aus dem Rezept, das das Stück
-## herstellt (Schmiede oder Juwelier); ohne Rezept gibt es nur die Essenz.
+## Was ein Stück dieser Art und Stufe zurückgibt. Die Barren kommen aus dem Rezept, das das Stück
+## herstellt (Juwelier); ohne Rezept gibt es nur die Essenz.
 static func get_yield(
 	item_id: String, tier: ItemQuality.Tier, game_content: GameContent
 ) -> SalvageYield:
@@ -24,9 +24,6 @@ static func get_yield(
 		var refunded := roundi(recipe_input.quantity * config.ingot_refund_share)
 		if refunded > 0:
 			salvage_yield.ingots[recipe_input.item_id] = refunded
-	var refunded_xp := roundi(recipe.xp_reward * config.xp_refund_share)
-	if refunded_xp > 0:
-		salvage_yield.xp_by_skill[recipe.get_skill_type()] = refunded_xp
 	return salvage_yield
 
 
@@ -125,32 +122,15 @@ static func plan_salvage(
 	return SalvagePlan.create(unique_ids, total_yield, holdings)
 
 
-## Führt einen gültigen Plan aus: übernimmt den Besitz, schreibt die XP den Berufen gut (mit
-## `LEVEL_UP`-Ereignis bei einem neuen Level) und vergisst Qualität und Kunstwerk-Effekt der
-## Stücke. Der übergebene Zustand bleibt unverändert.
-static func apply_salvage(
-	state: CraftingState, plan: SalvagePlan, game_content: GameContent
-) -> CraftResult:
-	var skills := state.skills
-	var events: Array[GameEvent] = []
-	for skill_type in plan.total_yield.xp_by_skill:
-		var progress := skills.get_progress(skill_type)
-		var xp_application := game_content.get_level_curve(skill_type).apply_xp(
-			progress.xp, progress.level, plan.total_yield.xp_by_skill[skill_type]
-		)
-		skills = skills.with_progress(
-			skill_type, SkillProgress.create(xp_application.new_level, xp_application.new_xp)
-		)
-		if xp_application.leveled_up:
-			events.append(GameEvent.level_up(skill_type, xp_application.new_level))
-
+## Führt einen gültigen Plan aus: übernimmt den Besitz und vergisst Qualität und Kunstwerk-Effekt
+## der Stücke. Der übergebene Zustand bleibt unverändert.
+static func apply_salvage(state: CraftingState, plan: SalvagePlan) -> CraftResult:
 	var qualities: Dictionary[String, int] = state.item_qualities.duplicate()
 	var effects: Dictionary[String, String] = state.item_artwork_effects.duplicate()
 	for instance_id in plan.instance_ids:
 		qualities.erase(instance_id)
 		effects.erase(instance_id)
-	var salvaged_state := CraftingState.create(
-		skills,
+	var salvaged_state := state.derive(
 		plan.holdings_after,
 		state.account_stats,
 		qualities,
@@ -158,7 +138,7 @@ static func apply_salvage(
 		state.quality_pity,
 		state.frame_types
 	)
-	return CraftResult.create(salvaged_state, events)
+	return CraftResult.create(salvaged_state, [] as Array[GameEvent])
 
 
 ## Das Schmiede- oder Juwelier-Rezept, das dieses Item herstellt, oder null.

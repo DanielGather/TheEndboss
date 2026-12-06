@@ -2,7 +2,7 @@ class_name RecipeUiConfig
 extends Resource
 ## Die Darstellung der Rezept-Fenster (RECIPE_ICON_UI in recipeUi.config.ts in TheIdle): Größen der
 ## Rezept-Symbole, dazu Breite der Liste und Abblendung gesperrter Einträge (in der Referenz
-## `index.css`). Gemeinsam für Schmelze und Schmiede. Die Rezepte selbst (Level, XP, Material)
+## `index.css`). Gemeinsam für Schmelze und Schmiede. Die Rezepte selbst (Freischaltung, Material)
 ## stehen in den Rezept-Configs, Farben und Abstände der Spalten im Theme (`src/ui/theme.tres`).
 
 @export_group("Symbole")
@@ -20,7 +20,7 @@ extends Resource
 @export_group("Liste")
 ## Breite der Rezeptliste links, in Pixeln der Basisauflösung 1920x1080.
 @export var list_width_px: int = 260
-## Deckkraft (0 bis 1) eines gesperrten Listeneintrags, dessen Level noch fehlt.
+## Deckkraft (0 bis 1) eines gesperrten Listeneintrags (das Rezept ist noch nicht freigeschaltet).
 @export var locked_entry_opacity: float = 0.55
 
 

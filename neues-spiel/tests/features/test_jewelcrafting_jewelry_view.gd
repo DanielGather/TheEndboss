@@ -1,8 +1,9 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier v2, Abschnitt 6): Schmuck im Juwelier-Fenster. Sortierung:
-# zuerst die Gruppe Schmuck, danach Groß, Klein, Mehrfach; in jeder Gruppe nach benötigtem Level,
-# dann nach `sort_order`, dann nach Name. Das Detail eines Schmuckstücks zeigt seine Werte statt der
+# zuerst die Gruppe Schmuck, danach Groß, Klein, Mehrfach; in jeder Gruppe
+# nach `sort_order`, dann nach Name (ein Level gibt es nicht mehr, Daniel 06.12.2026). Das
+# Detail eines Schmuckstücks zeigt seine Werte statt der
 # Formvorschau und der Rahmen-Boni. Die Rezepte baut der Test selbst; die echten Rezepte prüfen
 # test_jewelry_recipes.gd und test_jewelcrafting_panel.gd.
 
@@ -16,14 +17,10 @@ func before_all() -> void:
 	_content = load(GAME_CONTENT_PATH) as GameContent
 
 
-func _recipe(
-	output_item_id: String, required_level: int, recipe_id: String = ""
-) -> JewelcraftingRecipeDef:
+func _recipe(output_item_id: String, recipe_id: String = "") -> JewelcraftingRecipeDef:
 	var recipe := JewelcraftingRecipeDef.new()
 	recipe.id = recipe_id if not recipe_id.is_empty() else "craft_%s" % output_item_id
 	recipe.output_item_id = output_item_id
-	recipe.required_level = required_level
-	recipe.xp_reward = 10
 	recipe.inputs = [RecipeInput.create("ingot_copper", 2)]
 	return recipe
 
@@ -43,13 +40,15 @@ func _node(detail: JewelcraftingRecipeDetail, node_name: String) -> Control:
 # Sortierung
 
 
-func test_jewelry_is_listed_before_the_frames_sorted_by_level() -> void:
+func test_jewelry_is_listed_before_the_frames_sorted_by_name() -> void:
+	# Schmuck hat keinen Rahmen und damit keine Reihenfolge im Katalog: Er steht nach Namen
+	# (Kupfer-Siegelring, Kupferkette, Kupferring), dann die Rahmen Groß vor Klein.
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_signet_ring", 8),
-		_recipe("copper_wedge_frame", 1),
-		_recipe("copper_necklace", 3),
-		_recipe("copper_setting_frame", 1),
-		_recipe("copper_ring", 1),
+		_recipe("copper_signet_ring"),
+		_recipe("copper_wedge_frame"),
+		_recipe("copper_necklace"),
+		_recipe("copper_setting_frame"),
+		_recipe("copper_ring"),
 	]
 
 	var sorted_recipes := JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
@@ -61,9 +60,9 @@ func test_jewelry_is_listed_before_the_frames_sorted_by_level() -> void:
 		sorted_ids,
 		(
 			[
-				"copper_ring",
-				"copper_necklace",
 				"copper_signet_ring",
+				"copper_necklace",
+				"copper_ring",
 				"copper_wedge_frame",
 				"copper_setting_frame",
 			]
@@ -72,15 +71,15 @@ func test_jewelry_is_listed_before_the_frames_sorted_by_level() -> void:
 	)
 
 
-func test_frames_of_one_group_are_sorted_by_level_before_sort_order() -> void:
-	# Klein: Winkel (sort_order 3) ab Level 2 steht hinter Schiene (sort_order 2) und Fassung
-	# (sort_order 1), beide ab Level 1; Groß: Kristall (Level 7) hinter dem Keilrahmen (Level 1).
+func test_frames_of_one_group_are_sorted_by_sort_order() -> void:
+	# Klein: Winkel (sort_order 3) steht hinter Schiene (sort_order 2) und Fassung
+	# (sort_order 1); Groß: Kristall (sort_order 1) hinter dem Keilrahmen (sort_order 0).
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_angle_frame", 2),
-		_recipe("copper_crystal_frame", 7),
-		_recipe("copper_rail_frame", 1),
-		_recipe("copper_setting_frame", 1),
-		_recipe("copper_wedge_frame", 1),
+		_recipe("copper_angle_frame"),
+		_recipe("copper_crystal_frame"),
+		_recipe("copper_rail_frame"),
+		_recipe("copper_setting_frame"),
+		_recipe("copper_wedge_frame"),
 	]
 
 	var sorted_recipes := JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
@@ -105,8 +104,8 @@ func test_frames_of_one_group_are_sorted_by_level_before_sort_order() -> void:
 
 func test_two_frames_with_the_same_level_and_order_are_sorted_by_name() -> void:
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_ring", 1),
-		_recipe("copper_necklace", 1),
+		_recipe("copper_ring"),
+		_recipe("copper_necklace"),
 	]
 
 	var sorted_recipes := JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
@@ -116,7 +115,7 @@ func test_two_frames_with_the_same_level_and_order_are_sorted_by_name() -> void:
 
 func test_the_sorting_does_not_change_the_given_list() -> void:
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_wedge_frame", 1), _recipe("copper_ring", 1)
+		_recipe("copper_wedge_frame"), _recipe("copper_ring")
 	]
 
 	JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
@@ -130,7 +129,7 @@ func test_the_sorting_does_not_change_the_given_list() -> void:
 func test_the_detail_of_jewelry_shows_its_stats_and_hides_the_frame_parts() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_signet_ring", 8))
+	_show(detail, _recipe("copper_signet_ring"))
 
 	assert_true(_node(detail, "StatsHeading").visible)
 	assert_true(_node(detail, "StatList").visible)
@@ -154,7 +153,7 @@ func test_the_detail_of_jewelry_shows_its_stats_and_hides_the_frame_parts() -> v
 func test_the_stats_of_jewelry_are_the_values_of_the_item() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_ring", 1))
+	_show(detail, _recipe("copper_ring"))
 
 	var first_line := _node(detail, "StatList").get_child(0) as Label
 	assert_string_contains(first_line.text, "1,5")
@@ -164,7 +163,7 @@ func test_the_stats_of_jewelry_are_the_values_of_the_item() -> void:
 func test_the_detail_of_a_frame_shows_the_frame_parts_and_no_stats() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_setting_frame", 1))
+	_show(detail, _recipe("copper_setting_frame"))
 
 	assert_false(_node(detail, "StatsHeading").visible)
 	assert_false(_node(detail, "StatList").visible)
@@ -175,18 +174,18 @@ func test_the_detail_of_a_frame_shows_the_frame_parts_and_no_stats() -> void:
 func test_switching_from_jewelry_back_to_a_frame_restores_the_frame_parts() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_ring", 1))
-	_show(detail, _recipe("copper_setting_frame", 1))
+	_show(detail, _recipe("copper_ring"))
+	_show(detail, _recipe("copper_setting_frame"))
 
 	assert_true(_node(detail, "Preview").visible)
 	assert_false(_node(detail, "StatList").visible)
 
 
-func test_the_detail_of_jewelry_shows_level_reward_and_material_like_a_frame() -> void:
+func test_the_detail_of_jewelry_shows_material_and_button_like_a_frame_but_no_reward() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_necklace", 3))
+	_show(detail, _recipe("copper_necklace"))
 
-	assert_eq((_node(detail, "RewardLabel") as Label).text, "Belohnung: +10 XP")
+	assert_null(detail.get_node_or_null("%RewardLabel"))
 	assert_true((_node(detail, "CraftButton") as Button).visible)
 	assert_false((_node(detail, "CraftButton") as Button).disabled)

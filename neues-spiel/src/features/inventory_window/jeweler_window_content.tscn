@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://src/ui/skill_line.tscn" id="90_skill"]
 [ext_resource type="Script" path="res://src/features/inventory_window/jeweler_window_content.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/jeweler_ui_config.tres" id="2_config"]
 [ext_resource type="Resource" path="res://src/config/jewelcrafting_ui_config.tres" id="3_jewelcrafting"]
@@ -19,13 +18,7 @@ compartment_scene = ExtResource("4_compartment")
 
 [node name="HeadRow" type="HBoxContainer" parent="."]
 layout_mode = 2
-
-[node name="SkillLine" parent="HeadRow" instance=ExtResource("90_skill")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-skill_type = 2
-skill_name = "Juwelier"
+alignment = 2
 
 [node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("6_enc")]
 unique_name_in_owner = true

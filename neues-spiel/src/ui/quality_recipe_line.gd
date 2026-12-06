@@ -1,16 +1,15 @@
 class_name QualityRecipeLine
 extends RefCounted
 ## Die Kurzzeile unter dem Herstellen-Knopf (PRD Crafting-Qualität 7.2): die Chancen der
-## gewählten Rezept-Stufen und, wenn das Mitleid an ist, in wie vielen Herstellungen ein Meisterwerk
+## Stufen aus `recipe_line_tiers` und, wenn das Mitleid an ist, in wie vielen Herstellungen ein
+## Meisterwerk
 ## garantiert ist. Zum Beispiel "Meisterwerk 4 % · Kunstwerk 0,1 % · garantiert Meisterwerk in 12".
 ## Die Zahlen kommen aus `QualityRoll`, die Texte aus der `QualityConfig`.
 
 
-## Die Zeile für dieses Rezept. `pity_counter` ist der Stand des Berufs.
-static func build(
-	config: QualityConfig, skill_level: int, recipe_level: int, pity_counter: int
-) -> String:
-	var chances := QualityRoll.get_chances(config, skill_level, recipe_level)
+## Die Zeile eines Rezepts mit Qualitätswurf. `pity_counter` ist der Stand des Berufs.
+static func build(config: QualityConfig, pity_counter: int) -> String:
+	var chances := QualityRoll.get_chances(config)
 	var parts: Array[String] = []
 	for tier in config.recipe_line_tiers:
 		var chance_values := {

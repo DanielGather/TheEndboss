@@ -2,7 +2,7 @@ class_name JewelerUiConfig
 extends Resource
 ## Die Texte des Juwelier-Station-Fensters (PRD Inventar 5.5): Knöpfe, Rezeptauswahl, Infozeile und
 ## die Kurzmeldungen. Gruppen-Überschriften und Rahmen-Boni kommen aus der `JewelcraftingUiConfig`,
-## Rezepte (Barren, Level, XP) aus den Rezept-Configs und die Chancen der Qualität aus der
+## Rezepte (Barren, Freischaltung) aus den Rezept-Configs und die Chancen der Qualität aus der
 ## `QualityConfig`; das Fenster setzt sie nur in diese Texte ein.
 
 @export_group("Knöpfe")

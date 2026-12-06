@@ -105,13 +105,13 @@ func test_every_frame_has_its_own_frame_def_with_the_start_bonuses() -> void:
 		seen_defs.append(frame_def)
 
 
-## Kosten und XP je Gruppe (PRD Juwelier v2, Abschnitt 4; Level je Rahmen: test_frame_recipes.gd):
-## Klein 10 Barren / 25 XP, Mehrfach 15 / 35, Groß (mit Keilrahmen) 20 / 60.
-func test_every_frame_costs_and_gives_by_its_group() -> void:
-	var cost_and_xp_by_group: Dictionary[FrameDef.CatalogGroup, Array] = {
-		FrameDef.CatalogGroup.SMALL: [10, 25],
-		FrameDef.CatalogGroup.MULTI: [15, 35],
-		FrameDef.CatalogGroup.LARGE: [20, 60],
+## Kosten je Gruppe (PRD Juwelier v2, Abschnitt 4): Klein 10 Barren, Mehrfach 15, Groß (mit
+## Keilrahmen) 20. Level und XP gibt es nicht mehr (Daniel, 06.12.2026).
+func test_every_frame_costs_by_its_group() -> void:
+	var cost_by_group: Dictionary[FrameDef.CatalogGroup, int] = {
+		FrameDef.CatalogGroup.SMALL: 10,
+		FrameDef.CatalogGroup.MULTI: 15,
+		FrameDef.CatalogGroup.LARGE: 20,
 	}
 	for frame_row: Array in FrameCatalogFixture.catalog():
 		var recipe := _content.get_jewelcrafting_recipe("craft_%s" % frame_row[0])
@@ -119,8 +119,7 @@ func test_every_frame_costs_and_gives_by_its_group() -> void:
 		assert_eq(recipe.output_item_id, frame_row[0])
 		assert_eq(recipe.inputs.size(), 1, frame_row[0])
 		assert_eq(recipe.inputs[0].item_id, "ingot_copper", frame_row[0])
-		assert_eq(recipe.inputs[0].quantity, cost_and_xp_by_group[frame_row[2]][0], frame_row[0])
-		assert_eq(recipe.xp_reward, cost_and_xp_by_group[frame_row[2]][1], frame_row[0])
+		assert_eq(recipe.inputs[0].quantity, cost_by_group[frame_row[2]], frame_row[0])
 
 
 func test_the_wedge_frame_costs_20_ingots_like_the_large_frames_and_belongs_to_that_group() -> void:

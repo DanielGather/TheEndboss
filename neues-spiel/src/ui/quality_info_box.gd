@@ -1,14 +1,12 @@
 class_name QualityInfoBox
 extends PanelContainer
 ## Die Infobox im Juwelier-Fenster (PRD Crafting-Qualität 7.1): die Qualitätsstufen mit Bonus und
-## den aktuellen Chancen des gewählten Rezepts, der Mitleids-Stand und alle Kunstwerk-Effekte mit
+## den Chancen (bei einem Rezept mit Qualitätswurf), der Mitleids-Stand und alle
+## Kunstwerk-Effekte mit
 ## den echten Zahlen aus ihren Configs. Eine Szene für Tooltip und angepinntes Fenster. Alle Texte
 ## stehen in der `QualityConfig`, die Effekt-Erklärungen in den Effekt-Configs. Beim Juwelier
 ## stehen darunter die Rahmen-Typen mit Chance und Wirkung (Daniel 23.11.2026, Texte in der
 ## `FrameTypeConfig`, `FrameTypeTexts`).
-
-## Kein Rezept gewählt: die Tabelle zeigt nur die Boni, keine Chancen.
-const NO_RECIPE: int = -1
 
 ## Im Tooltip: die Effekte nur mit Name und Chance, keine Rahmen-Typen, dazu ein Hinweis aufs
 ## Fenster (sonst würde der Tooltip höher als der Bildschirm). Vor `show_info` setzen.
@@ -21,7 +19,6 @@ var _frame_type_entries: Array[Array] = []
 @onready var _title_label: Label = %TitleLabel
 @onready var _tiers_heading: Label = %TiersHeading
 @onready var _tier_grid: GridContainer = %TierGrid
-@onready var _level_hint_label: Label = %LevelHintLabel
 @onready var _pity_label: Label = %PityLabel
 @onready var _effects_heading: Label = %EffectsHeading
 @onready var _effect_list: GridContainer = %EffectList
@@ -31,13 +28,13 @@ var _frame_type_entries: Array[Array] = []
 @onready var _frames_hint_label: Label = %FramesHintLabel
 
 
-## Zeigt die Box für diesen Spielstand: Berufslevel, Level des gewählten Rezepts (`NO_RECIPE` =
-## keins) und Mitleids-Zähler des Berufs. `effect_pool` sind die Kunstwerk-Effekte der Station (leer
-## = die des Juweliers). `frame_types` zeigt darunter die Rahmen-Typen (null = keine).
+## Zeigt die Box für diesen Spielstand: ob die Tabelle die Chancen zeigt (`has_chances`: das
+## gewählte Rezept hat einen Qualitätswurf; sonst nur die Boni) und der Mitleids-Zähler des
+## Berufs. `effect_pool` sind die Kunstwerk-Effekte der Station (leer = die des Juweliers).
+## `frame_types` zeigt darunter die Rahmen-Typen (null = keine).
 func show_info(
 	game_content: GameContent,
-	skill_level: int,
-	recipe_level: int,
+	has_chances: bool,
 	pity_counter: int,
 	effect_pool: ArtworkEffectPool = null,
 	frame_types: FrameTypeConfig = null
@@ -47,8 +44,7 @@ func show_info(
 	_title_label.text = config.info_title
 	_tiers_heading.text = config.info_tiers_heading.to_upper()
 	_effects_heading.text = config.info_effects_heading.to_upper()
-	_show_tiers(config, skill_level, recipe_level)
-	_level_hint_label.text = config.info_level_hint.format({"levels": str(config.levels_to_max)})
+	_show_tiers(config, has_chances)
 	_pity_label.visible = config.pity_enabled
 	var crafts_until_pity := QualityRoll.get_crafts_until_pity(config, pity_counter)
 	var pity_format := CountText.pick(
@@ -70,14 +66,14 @@ func show_info(
 	_show_frame_types(frame_types, config)
 
 
-## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name, Bonus und (mit gewähltem Rezept) Chance.
+## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name, Bonus und (mit `has_chances`) Chance.
 func get_tier_rows() -> Array[Array]:
 	return _tier_rows
 
 
-## Die Hinweise von oben nach unten, nur die sichtbaren: Level-Hinweis, Mitleid, Effekt-Hinweis.
+## Die Hinweise von oben nach unten, nur die sichtbaren: Mitleid, Effekt-Hinweis.
 func get_hint_texts() -> Array[String]:
-	var hints: Array[String] = [_level_hint_label.text]
+	var hints: Array[String] = []
 	if _pity_label.visible:
 		hints.append(_pity_label.text)
 	hints.append(_effects_hint_label.text)
@@ -130,14 +126,13 @@ func _show_frame_types(frame_types: FrameTypeConfig, config: QualityConfig) -> v
 		_frame_type_list.add_child(type_cell)
 
 
-func _show_tiers(config: QualityConfig, skill_level: int, recipe_level: int) -> void:
+func _show_tiers(config: QualityConfig, has_recipe: bool) -> void:
 	_clear_children(_tier_grid)
 	_tier_rows.clear()
-	var has_recipe := recipe_level != NO_RECIPE
 	_tier_grid.columns = 3 if has_recipe else 2
 	var chances: Dictionary[ItemQuality.Tier, float] = {}
 	if has_recipe:
-		chances = QualityRoll.get_chances(config, skill_level, recipe_level)
+		chances = QualityRoll.get_chances(config)
 	var remaining_chance := 1.0
 	for chance: float in chances.values():
 		remaining_chance -= chance

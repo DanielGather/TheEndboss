@@ -1,7 +1,7 @@
 class_name RecipeInfo
 extends HBoxContainer
 ## Ein Rezept auf einen Blick: links die Form des Stücks (jedes Feld, das es im Raster belegt; bei
-## einem Rahmen zusätzlich die Bonusfelder), rechts Name, Zeile mit Kosten und XP, Größe im Raster,
+## einem Rahmen zusätzlich die Bonusfelder), rechts Name, Zeile mit Kosten, Größe im Raster,
 ## die Sockel (prägbar oder nicht) und die Werte (bei einem Rahmen seine Boni). Der Baustein steckt
 ## in jeder Karte der Übersicht und zeigt als Zusammenfassung das gewählte Rezept im Fenster der
 ## Station. Er liest nur ein `RecipeChoice` und kennt den Spielstand nicht; Maße und Texte stehen
@@ -41,7 +41,7 @@ func show_choice(choice: RecipeChoice) -> void:
 	_title_label.text = choice.title
 	_subtitle_label.text = choice.subtitle
 	_subtitle_label.visible = true
-	# Gesperrt: Schloss und Level hell, damit der Grund lesbar bleibt (PRD GUI-Untermenüs G8).
+	# Gesperrt: Schloss und Grund hell, damit der Grund lesbar bleibt (PRD GUI-Untermenüs G8).
 	_subtitle_label.theme_type_variation = (
 		&"InventoryLockedLabel" if choice.is_locked else &"InventoryDimLabel"
 	)
@@ -66,7 +66,7 @@ func show_choice(choice: RecipeChoice) -> void:
 
 
 ## Macht alles außer der Zeile unter dem Namen blass (`alpha` 0 bis 1, 1 = normal): So sieht ein
-## gesperrtes Rezept gesperrt aus, und sein Grund ("🔒 ab Lvl X") bleibt lesbar.
+## gesperrtes Rezept gesperrt aus, und sein Grund ("🔒 Schaffe Krypta Stufe 1") bleibt lesbar.
 func set_dimmed(alpha: float) -> void:
 	for part: CanvasItem in [
 		_preview_box, _title_label, _footprint_label, _socket_label, _stat_list, _detail_label

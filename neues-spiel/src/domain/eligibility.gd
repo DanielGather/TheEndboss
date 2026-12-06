@@ -1,11 +1,12 @@
 class_name Eligibility
 extends RefCounted
 ## Reine Entscheidung "darf dieses Rezept jetzt hergestellt werden?" (eligibility.ts). Die UI
-## übersetzt den Code in einen Text, die Herstell-Logik prüft weiterhin die beiden Einzelprüfungen.
+## übersetzt den Code in einen Text. Die Stationen haben kein Level mehr (Daniel, 06.12.2026): Was
+## ein Rezept sperrt, steht am Rezept (`RecipeDef.unlock_requirement`, `is_locked`) und hängt am
+## Fortschritt in den Dungeons und an den Boss-Rekorden.
 
-
-static func meets_level_requirement(skill_level: int, required_level: int) -> bool:
-	return skill_level >= required_level
+## Meldung eines Rezepts, das noch gar nicht verfügbar ist (`RecipeDef.is_locked`).
+const NOT_AVAILABLE_TEXT: String = "Noch nicht verfügbar."
 
 
 ## `available_quantities` ordnet jeder Item-ID die vorhandene Menge zu (fehlt sie, ist es 0).
@@ -18,15 +19,32 @@ static func has_enough_inputs(
 	return true
 
 
-## Erfolg, wenn nichts blockiert, sonst der erste Grund als Fehlschlag: zuerst das Level
-## (`RECIPE_LEVEL_TOO_LOW`), dann das Material (`RECIPE_MISSING_MATERIALS`).
-static func get_recipe_blocker(
-	recipe: RecipeDef, skill_level: int, available_quantities: Dictionary[String, int]
+## Erfolg, wenn das Rezept freigeschaltet ist, sonst `RECIPE_LOCKED` mit dem Text für den Spieler:
+## "Noch nicht verfügbar." für ein gesperrtes Rezept, sonst der `locked_text` seiner Voraussetzung.
+static func get_recipe_lock(
+	recipe: RecipeDef,
+	dungeon_progress: Dictionary[String, DungeonProgressEntry],
+	boss_records: Dictionary[String, BossRecord]
 ) -> Outcome:
-	if not meets_level_requirement(skill_level, recipe.required_level):
-		return Outcome.failure(
-			ErrorCodes.RECIPE_LEVEL_TOO_LOW, "Benötigt Level %d." % recipe.required_level
-		)
+	if recipe.is_locked:
+		return Outcome.failure(ErrorCodes.RECIPE_LOCKED, NOT_AVAILABLE_TEXT)
+	var requirement := recipe.unlock_requirement
+	if not DungeonProgress.is_requirement_met(requirement, dungeon_progress, boss_records):
+		return Outcome.failure(ErrorCodes.RECIPE_LOCKED, requirement.locked_text)
+	return Outcome.success()
+
+
+## Erfolg, wenn nichts blockiert, sonst der erste Grund als Fehlschlag: zuerst die Freischaltung
+## (`RECIPE_LOCKED`), dann das Material (`RECIPE_MISSING_MATERIALS`).
+static func get_recipe_blocker(
+	recipe: RecipeDef,
+	available_quantities: Dictionary[String, int],
+	dungeon_progress: Dictionary[String, DungeonProgressEntry],
+	boss_records: Dictionary[String, BossRecord]
+) -> Outcome:
+	var lock := get_recipe_lock(recipe, dungeon_progress, boss_records)
+	if not lock.is_ok:
+		return lock
 	if not has_enough_inputs(recipe.inputs, available_quantities):
 		return Outcome.failure(ErrorCodes.RECIPE_MISSING_MATERIALS, "Nicht genug Material.")
 	return Outcome.success()

@@ -2,10 +2,10 @@ class_name RelicImprint
 extends RefCounted
 ## Prägen beim Juwelier (PRD_Sockel_Praegen 6). Entscheidung und Aktion getrennt (Regel 5):
 ##   - Prägen: ein Relikt aus dem Lager in freie Sockel eines Items (oder an die Stelle eines
-##     geprägten, das dabei zerstört wird: Überprägen); kostet Barren, gibt Juwelier-XP, das Relikt
-##     verschwindet aus dem Lager.
+##     geprägten, das dabei zerstört wird: Überprägen); kostet Barren, das Relikt verschwindet aus
+##     dem Lager.
 ##   - Umprägen: ein geprägtes Relikt mit unverändertem Wurf auf ein anderes Item mit genug freien
-##     Sockeln; kostet Barren, keine XP.
+##     Sockeln; kostet Barren.
 ##   - Leeren: ein geprägtes Relikt zerstören, kostenlos.
 ## Ziel kann auch eine vergebene Fassung des Passivbaums sein (`TreeSockets`, nur 1×1-Relikte; die
 ## große Fassung nimmt ein Relikt bis 1×2).
@@ -23,11 +23,6 @@ static func plan_imprint(
 	game_content: GameContent
 ) -> Outcome:
 	var config := game_content.relic_imprint
-	var level := save_data.skills.get_progress(Skills.SkillType.JEWELCRAFTING).level
-	if level < config.min_level:
-		return Outcome.failure(
-			ErrorCodes.RELIC_IMPRINT_LOCKED, "Prägen ab Juwelier-Level %d." % config.min_level
-		)
 	var sockets := _sockets_of(save_data, item_instance_id, game_content)
 	if sockets == null or sockets.count == 0:
 		return Outcome.failure(
@@ -70,13 +65,12 @@ static func plan_imprint(
 		MintedRelic.create(relic.id, relics.relic_rolls[relic_instance_id]),
 		relic_instance_id,
 		replaced_index,
-		cost,
-		config.get_imprint_xp(relic.tier)
+		cost
 	)
 
 
 ## Plant das Umprägen des geprägten Relikts `minted_index` von `source_instance_id` auf
-## `target_instance_id`. Erfolg ist ein `RelicImprintPlan` (ohne XP).
+## `target_instance_id`. Erfolg ist ein `RelicImprintPlan`.
 static func plan_remint(
 	save_data: SaveData,
 	source_instance_id: String,
@@ -113,14 +107,14 @@ static func plan_remint(
 		cost = game_content.relic_imprint.get_remint_cost(relic.tier)
 	if not Eligibility.has_enough_inputs(cost, save_data.holdings.get_quantities()):
 		return Outcome.failure(ErrorCodes.RELIC_IMPRINT_MISSING_MATERIALS, "Nicht genug Material")
-	var plan := RelicImprintPlan.create(target_instance_id, minted, "", -1, cost, 0)
+	var plan := RelicImprintPlan.create(target_instance_id, minted, "", -1, cost)
 	plan.source_instance_id = source_instance_id
 	plan.source_index = minted_index
 	return plan
 
 
 ## Führt einen Plan aus (Prägen oder Umprägen): Kosten ab, Relikt aus dem Lager oder vom alten Item,
-## an das Ziel-Item, Juwelier-XP dazu (mit Level-up-Ereignis).
+## an das Ziel-Item.
 static func apply(
 	save_data: SaveData, plan: RelicImprintPlan, game_content: GameContent
 ) -> RelicImprintResult:
@@ -139,26 +133,11 @@ static func apply(
 	else:
 		target_sockets.append(plan.minted)
 	relics = relics.with_sockets(plan.item_instance_id, target_sockets)
-	var progress := save_data.skills.get_progress(Skills.SkillType.JEWELCRAFTING)
-	var xp_application := game_content.get_level_curve(Skills.SkillType.JEWELCRAFTING).apply_xp(
-		progress.xp, progress.level, plan.xp
-	)
-	var events: Array[GameEvent] = []
-	if xp_application.leveled_up:
-		events.append(
-			GameEvent.level_up(
-				Skills.SkillType.JEWELCRAFTING, xp_application.new_level, [] as Array[String]
-			)
-		)
-	var skills := save_data.skills.with_progress(
-		Skills.SkillType.JEWELCRAFTING,
-		SkillProgress.create(xp_application.new_level, xp_application.new_xp)
-	)
 	return RelicImprintResult.create(
-		save_data.with_holdings(holdings).with_skills(skills).with_meta_progression(
+		save_data.with_holdings(holdings).with_meta_progression(
 			save_data.meta_progression.with_relics(relics)
 		),
-		events
+		[] as Array[GameEvent]
 	)
 
 

@@ -45,15 +45,24 @@ static func is_tier_unlocked(
 	return dungeon.has_tier(tier) and tier <= get_highest_unlocked_tier(progress, dungeon, config)
 
 
-## Ist der Dungeon freigeschaltet? Ohne Voraussetzung immer; sonst muss die genannte Stufe des
-## genannten Dungeons geschafft sein oder vom genannten Boss mindestens eine Stufe (`boss_records`,
-## Boss-ID -> Rekord; die Siege allein zählen nicht, sie überleben den Neustart im Profil).
+## Ist der Dungeon freigeschaltet? Ohne Voraussetzung immer, sonst `is_requirement_met`.
 static func is_dungeon_unlocked(
 	progress: Dictionary[String, DungeonProgressEntry],
 	dungeon: DungeonDef,
 	boss_records: Dictionary[String, BossRecord] = {}
 ) -> bool:
-	var requirement := dungeon.unlock_requirement
+	return is_requirement_met(dungeon.unlock_requirement, progress, boss_records)
+
+
+## Ist diese Voraussetzung erfüllt (eines Dungeons oder eines Rezepts, `Eligibility`)? Ohne
+## Voraussetzung immer; sonst muss die genannte Stufe des genannten Dungeons geschafft sein oder vom
+## genannten Boss mindestens eine Stufe (`boss_records`, Boss-ID -> Rekord; die Siege allein zählen
+## nicht, sie überleben den Neustart im Profil).
+static func is_requirement_met(
+	requirement: DungeonUnlockRequirement,
+	progress: Dictionary[String, DungeonProgressEntry],
+	boss_records: Dictionary[String, BossRecord]
+) -> bool:
 	if requirement == null:
 		return true
 	if requirement.kind == DungeonUnlockRequirement.Kind.BOSS_DEFEATED:

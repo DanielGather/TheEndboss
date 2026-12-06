@@ -1,7 +1,8 @@
 class_name RecipeListEntry
 extends MarginContainer
-## Ein Eintrag der Rezeptliste (ein `<li>` in RecipeList.tsx in TheIdle): Symbol, Name, "Lvl N" und
-## rechts "×Menge" im Besitz, bei 0 gedämpft. Ein gesperrtes Rezept (Level fehlt) ist abgeblendet,
+## Ein Eintrag der Rezeptliste (ein `<li>` in RecipeList.tsx in TheIdle): Symbol, Name und rechts
+## "×Menge" im Besitz, bei 0 gedämpft. Ein gesperrtes Rezept ist abgeblendet und nennt unter dem
+## Namen seinen Grund (z. B. "Schaffe Krypta Stufe 1"),
 ## das gewählte hat den "gedrückten" Rahmen. Ein Klick meldet die Rezept-ID.
 ##
 ## Der Knopf (`%Frame`) liegt unter dem Inhalt und füllt den Eintrag; der Inhalt fängt keine Klicks.
@@ -18,7 +19,7 @@ var _recipe_id: String = ""
 @onready var _frame: Button = %Frame
 @onready var _recipe_icon: RecipeIcon = %RecipeIcon
 @onready var _name_label: Label = %NameLabel
-@onready var _level_label: Label = %LevelLabel
+@onready var _lock_label: Label = %LockLabel
 @onready var _owned_label: Label = %OwnedLabel
 
 
@@ -30,15 +31,21 @@ func get_recipe_id() -> String:
 	return _recipe_id
 
 
-## Zeigt dieses Rezept mit seinem Ergebnis-Item. `owned_quantity` ist die Menge dieses Items im
-## Besitz.
+## Zeigt dieses Rezept mit seinem Ergebnis-Item. `lock_text` ist der Grund, warum es gesperrt ist
+## (leer = frei), `owned_quantity` die Menge dieses Items im Besitz.
 func show_recipe(
-	recipe: RecipeDef, output_item: ItemDef, is_locked: bool, owned_quantity: int, is_selected: bool
+	recipe: RecipeDef,
+	output_item: ItemDef,
+	lock_text: String,
+	owned_quantity: int,
+	is_selected: bool
 ) -> void:
+	var is_locked := not lock_text.is_empty()
 	_recipe_id = recipe.id
 	_recipe_icon.show_item(output_item, ui_config.list_icon_size_px)
 	_name_label.text = output_item.display_name
-	_level_label.text = "Lvl %d" % recipe.required_level
+	_lock_label.text = lock_text
+	_lock_label.visible = is_locked
 	_owned_label.text = "×%d" % owned_quantity
 	_owned_label.theme_type_variation = &"DimLabel" if owned_quantity == 0 else &""
 	modulate.a = ui_config.locked_entry_opacity if is_locked else 1.0

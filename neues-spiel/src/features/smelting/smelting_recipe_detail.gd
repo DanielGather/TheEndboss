@@ -1,7 +1,7 @@
 class_name SmeltingRecipeDetail
 extends PanelContainer
 ## Die rechte Spalte der Schmelze (SmeltingRecipeDetail.tsx in TheIdle): was das gewählte Rezept
-## ergibt, das benötigte Material (mit vorhandener Menge), die XP-Belohnung und der Knopf. Anders
+## ergibt, das benötigte Material (mit vorhandener Menge) und der Knopf. Anders
 ## als in der Referenz läuft das Schmelzen nicht über die Zeit (Beschluss 20): keine Dauer, kein
 ## Stop, der Knopf stellt sofort her.
 ##
@@ -17,7 +17,6 @@ var _recipe_id: String = ""
 @onready var _header: RecipeDetailHeader = %Header
 @onready var _result_label: Label = %ResultLabel
 @onready var _materials: RecipeMaterials = %Materials
-@onready var _reward_label: Label = %RewardLabel
 @onready var _craft_button: Button = %CraftButton
 @onready var _blocked_label: Label = %BlockedLabel
 @onready var _feedback_label: Label = %FeedbackLabel
@@ -40,16 +39,14 @@ func show_recipe(
 	_header.show_header(
 		output_item,
 		"",
-		"Schmelz-Level %d" % recipe.required_level,
-		blocker.code == ErrorCodes.RECIPE_LEVEL_TOO_LOW,
+		blocker.message if blocker.code == ErrorCodes.RECIPE_LOCKED else "",
 		inventory.get(output_item.id, 0)
 	)
 	_result_label.text = "%d× %s" % [recipe.output_quantity, output_item.display_name]
 	_materials.show_materials(recipe.inputs, game_content, inventory)
-	_reward_label.text = "Belohnung: +%d XP" % recipe.xp_reward
 	_craft_button.disabled = not blocker.is_ok
 	_blocked_label.visible = not blocker.is_ok
-	_blocked_label.text = _describe_blocker(blocker, recipe)
+	_blocked_label.text = _describe_blocker(blocker)
 
 
 ## Zeigt eine Meldung unter dem Knopf: der Erfolg des letzten Herstellens oder der Grund, warum es
@@ -66,14 +63,10 @@ func clear_feedback() -> void:
 
 ## Der Text zum Grund (BLOCKER_MESSAGES in der Referenz). Ein anderer Grund zeigt die Meldung der
 ## Domain.
-func _describe_blocker(blocker: Outcome, recipe: SmeltingRecipeDef) -> String:
-	var blocker_text := blocker.message
-	match blocker.code:
-		ErrorCodes.RECIPE_LEVEL_TOO_LOW:
-			blocker_text = "Benötigt Schmelz-Level %d" % recipe.required_level
-		ErrorCodes.RECIPE_MISSING_MATERIALS:
-			blocker_text = "Nicht genug Material"
-	return blocker_text
+func _describe_blocker(blocker: Outcome) -> String:
+	if blocker.code == ErrorCodes.RECIPE_MISSING_MATERIALS:
+		return "Nicht genug Material"
+	return blocker.message
 
 
 func _on_craft_button_pressed() -> void:

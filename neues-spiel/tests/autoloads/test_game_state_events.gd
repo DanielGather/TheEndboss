@@ -2,10 +2,9 @@ extends GameStateTestCase
 
 # Neu, ohne TS-Vorlage: Der `GameState` hält die letzten Ereignisse (neueste zuerst, höchstens 20)
 # und meldet nur die neuen mit `events_added`. In TheIdle waren es die `events` des Stores.
-# Erwartete Werte (aus recipes.config.ts, von Hand): smelt_ingot_copper: 10 raw_ore_copper -> 1
-# ingot_copper, +10 Schmelz-XP; craft_copper_setting_frame: 10 ingot_copper -> 1
-# copper_setting_frame, +25 Juwelier-XP. smelting.tres: Level 2 ab 50 XP; jewelcrafting.tres:
-# Level 2 ab 60 XP.
+# Erwartete Werte (aus den Rezepten, von Hand): smelt_ingot_copper: 10 raw_ore_copper -> 1
+# ingot_copper; craft_copper_setting_frame: 10 ingot_copper -> 1 copper_setting_frame. XP und
+# Level-up-Ereignisse gibt es nicht mehr (Daniel, 06.12.2026).
 
 
 func _smelting_character(ore_quantity: int) -> SaveData:
@@ -30,8 +29,8 @@ func test_a_newer_event_stands_before_an_older_one() -> void:
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 	game_state.craft_jewelcrafting_recipe("craft_copper_setting_frame")
 
-	assert_eq(game_state.events[0].message, "+1x copper_setting_frame (+25 XP)")
-	assert_eq(game_state.events[1].message, "+1x ingot_copper (+10 XP)")
+	assert_eq(game_state.events[0].message, "+1x copper_setting_frame")
+	assert_eq(game_state.events[1].message, "+1x ingot_copper")
 
 
 func test_the_oldest_event_is_dropped_first_when_the_list_is_full() -> void:
@@ -43,22 +42,15 @@ func test_the_oldest_event_is_dropped_first_when_the_list_is_full() -> void:
 
 	assert_eq(game_state.events.size(), GameStateScript.MAX_KEPT_EVENTS)
 	for kept_event in game_state.events:
-		assert_ne(
-			kept_event.message,
-			"+1x copper_setting_frame (+25 XP)",
-			"das älteste ist herausgefallen"
-		)
+		assert_ne(kept_event.message, "+1x copper_setting_frame", "das älteste ist herausgefallen")
 
 
 func test_events_added_carries_only_the_new_events() -> void:
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.SMELTING, SkillProgress.create(1, 40)
-	)
-	start_with(_smelting_character(20).with_skills(skills))
+	start_with(_smelting_character(20))
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	var last_added: Array = get_signal_parameters(game_state, "events_added", 1)[0]
 
-	assert_eq(last_added.size(), 1, "nur das zweite Herstellen (ohne Level-Up)")
-	assert_eq(game_state.events.size(), 3)
+	assert_eq(last_added.size(), 1, "nur das zweite Herstellen")
+	assert_eq(game_state.events.size(), 2)

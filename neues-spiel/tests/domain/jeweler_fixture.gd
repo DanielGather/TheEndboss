@@ -28,20 +28,9 @@ static func holdings(
 
 
 static func state(
-	ingots: Array = [],
-	output: Array = [],
-	loose: Dictionary[String, int] = {},
-	jewelcrafting_level: int = 1
+	ingots: Array = [], output: Array = [], loose: Dictionary[String, int] = {}
 ) -> CraftingState:
-	var level_xp := content().get_level_curve(Skills.SkillType.JEWELCRAFTING).xp_to_reach_level(
-		jewelcrafting_level
-	)
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.JEWELCRAFTING, SkillProgress.create(jewelcrafting_level, level_xp)
-	)
-	return CraftingState.create(
-		skills, holdings(ingots, output, loose), AccountStats.create_empty()
-	)
+	return CraftingState.create(holdings(ingots, output, loose), AccountStats.create_empty())
 
 
 static func count_in(holdings_to_read: ItemHoldings, container_id: String, item_id: String) -> int:

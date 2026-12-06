@@ -1,27 +1,19 @@
 class_name RelicImprintConfig
 extends Resource
-## Prägen beim Juwelier (PRD_Sockel_Praegen 6): Mindest-Level, Kosten und Juwelier-XP je Aktion und
+## Prägen beim Juwelier (PRD_Sockel_Praegen 6): Kosten je Aktion und
 ## Stufe (Selten; Legendär und Verflucht teilen sich einen Satz), dazu die Texte des Fensters
 ## „Prägen“. Die Kosten sind Listen, damit später z. B. Eisenbarren dazukommen, ohne Code.
-
-@export_group("Freischaltung")
-## Ab diesem Juwelier-Level lässt sich prägen.
-@export var min_level: int = 1
 
 @export_group("Prägen")
 ## Kosten, ein seltenes Relikt zu prägen.
 @export var rare_imprint_cost: Array[RecipeInput] = []
-## Juwelier-XP für ein seltenes Relikt.
-@export var rare_imprint_xp: int = 15
 ## Kosten, ein legendäres oder verfluchtes Relikt zu prägen.
 @export var major_imprint_cost: Array[RecipeInput] = []
-## Juwelier-XP für ein legendäres oder verfluchtes Relikt.
-@export var major_imprint_xp: int = 40
 
 @export_group("Umprägen")
-## Kosten, ein seltenes Relikt umzuprägen (ohne XP).
+## Kosten, ein seltenes Relikt umzuprägen.
 @export var rare_remint_cost: Array[RecipeInput] = []
-## Kosten, ein legendäres oder verfluchtes Relikt umzuprägen (ohne XP).
+## Kosten, ein legendäres oder verfluchtes Relikt umzuprägen.
 @export var major_remint_cost: Array[RecipeInput] = []
 
 @export_group("Texte")
@@ -50,10 +42,10 @@ extends Resource
 @export var needs_sockets_format: String = "braucht {count} freie Sockel"
 ## Derselbe Grund bei genau einem nötigen Sockel; Platzhalter `{count}`.
 @export var needs_sockets_one_format: String = "braucht {count} freien Sockel"
-## Knopf Prägen, solange kein Relikt gewählt ist (ohne Kosten und XP).
+## Knopf Prägen, solange kein Relikt gewählt ist (ohne Kosten).
 @export var imprint_button_text: String = "Prägen"
-## Knopf Prägen; Platzhalter `{cost}` und `{xp}`.
-@export var imprint_button_format: String = "Prägen ({cost}, +{xp} XP)"
+## Knopf Prägen; Platzhalter `{cost}`.
+@export var imprint_button_format: String = "Prägen ({cost})"
 ## Knopf Überprägen an einem belegten Sockel.
 @export var overwrite_button_text: String = "Überprägen"
 ## Bestätigung beim Überprägen und Leeren; Platzhalter `{relic}` (Name und Wurf).
@@ -96,11 +88,6 @@ func get_imprint_cost(tier: RelicDef.Tier) -> Array[RecipeInput]:
 	return rare_imprint_cost if tier == RelicDef.Tier.RARE else major_imprint_cost
 
 
-## Juwelier-XP des Prägens für ein Relikt dieser Stufe.
-func get_imprint_xp(tier: RelicDef.Tier) -> int:
-	return rare_imprint_xp if tier == RelicDef.Tier.RARE else major_imprint_xp
-
-
 ## Kosten des Umprägens für ein Relikt dieser Stufe.
 func get_remint_cost(tier: RelicDef.Tier) -> Array[RecipeInput]:
 	return rare_remint_cost if tier == RelicDef.Tier.RARE else major_remint_cost
@@ -126,11 +113,6 @@ func format_cost(cost: Array[RecipeInput], game_content: GameContent) -> String:
 ## Prüft sich selbst (Regel 8).
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	if min_level < 1:
-		problems.append("min_level muss mindestens 1 sein (ist %d)." % min_level)
-	for xp_name: String in ["rare_imprint_xp", "major_imprint_xp"]:
-		if int(get(xp_name)) < 0:
-			problems.append("%s darf nicht negativ sein." % xp_name)
 	for cost_name: String in [
 		"rare_imprint_cost", "major_imprint_cost", "rare_remint_cost", "major_remint_cost"
 	]:
@@ -145,7 +127,7 @@ func validate() -> Array[String]:
 	var templates := {
 		"needs_sockets_format": ["count"],
 		"needs_sockets_one_format": ["count"],
-		"imprint_button_format": ["cost", "xp"],
+		"imprint_button_format": ["cost"],
 		"destroy_confirm_format": ["relic"],
 		"remint_hint_format": ["relic"],
 		"remint_confirm_format": ["item", "cost"],

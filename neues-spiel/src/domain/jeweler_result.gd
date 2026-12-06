@@ -6,7 +6,7 @@ extends Outcome
 
 ## Der Zustand nach dem Herstellen. Der übergebene Zustand bleibt unverändert.
 var state: CraftingState
-## `CRAFTED` und, wenn ein Level erreicht wurde, `LEVEL_UP`.
+## `CRAFTED` für das hergestellte Stück.
 var events: Array[GameEvent] = []
 ## Die Instanz-ID des neuen Stücks (`crafted-<n>`).
 var instance_id: String

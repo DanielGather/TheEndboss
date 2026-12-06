@@ -25,10 +25,10 @@ func test_the_state_is_still_there_after_closing_and_restarting() -> void:
 	var holdings := GameState.save_data.holdings
 	assert_eq(holdings.count_of("ingot_copper"), 1)
 	assert_eq(holdings.count_of("raw_ore_copper"), 0)
-	assert_eq(GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING).xp, 10)
+	assert_eq(GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING).xp, 0)
 	var smelting_panel := second_main.find_child("SmeltingPanel", true, false)
-	var badge := smelting_panel.get_node("%SkillBadge")
-	assert_eq((badge.get_node("%XpDetailLabel") as Label).text, "10 / 50 XP")
+	var copper_entry := smelting_panel.get_node("%RecipeList").get_child(0)
+	assert_eq((copper_entry.get_node("%OwnedLabel") as Label).text, "×1")
 
 
 func test_a_damaged_file_shows_the_dialog_and_leaves_the_file_alone() -> void:

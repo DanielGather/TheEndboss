@@ -1,17 +1,12 @@
 class_name QualityConfig
 extends Resource
-## Alle Werte der Crafting-Qualität (PRD Crafting-Qualität 3): die fünf Stufen, wie schnell die
-## Chancen mit dem Level wachsen, der Mitleids-Zähler und welche Berufe überhaupt Qualität haben.
+## Alle Werte der Crafting-Qualität (PRD Crafting-Qualität 3): die fünf Stufen mit ihren
+## Chancen, der Mitleids-Zähler und welche Berufe überhaupt Qualität haben.
 ## Die Wurf-Logik kommt in einer späteren Etappe in die Domain und liest nur diese Config.
 
 @export_group("Stufen")
 ## Genau eine Definition je Stufe von `ItemQuality.Tier`.
 @export var tiers: Array[QualityTierDef] = []
-
-@export_group("Chancen")
-## Wie viele Level das Berufslevel über dem Rezept-Level liegen muss, damit die Chancen ihr
-## Maximum (`chance_max`) erreichen. Dazwischen wachsen sie gleichmäßig.
-@export var levels_to_max: int = 10
 
 @export_group("Mitleid")
 ## Ob der Mitleids-Zähler für Meisterwerk gilt.
@@ -87,10 +82,6 @@ extends Resource
 @export var info_tiers_heading: String = "Qualitätsstufen"
 ## Bonus einer Stufe in der Tabelle. Platzhalter: {percent} (Bonus auf alle Werte in Prozent).
 @export var info_bonus_format: String = "+{percent} %"
-## Hinweis unter der Tabelle. Platzhalter: {levels} (Level über dem Rezept für die volle Chance).
-@export var info_level_hint: String = (
-	"Chancen steigen, je weiter dein Level über dem Rezept-Level liegt " + "(voll bei +{levels})."
-)
 ## Mitleids-Zeile (entfällt, wenn das Mitleid aus ist). Platzhalter: {quality} (Name der Stufe)
 ## und {count} (Herstellungen bis zur Garantie).
 @export var info_pity_format: String = "Garantiert {quality} in {count} Herstellungen."
@@ -155,8 +146,6 @@ func get_stat_factor(tier: ItemQuality.Tier) -> float:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_find_tier_problems())
-	if levels_to_max < 1:
-		problems.append("levels_to_max muss mindestens 1 sein (ist %d)." % levels_to_max)
 	if pity_threshold_masterwork < 1:
 		problems.append(
 			"pity_threshold_masterwork muss mindestens 1 sein (ist %d)." % pity_threshold_masterwork
@@ -285,7 +274,6 @@ func _find_info_problems() -> Array[String]:
 	var templates: Dictionary[String, Array] = {
 		"info_bonus_format": [info_bonus_format, ["percent"]],
 		"info_effect_chance_format": [info_effect_chance_format, ["name", "chance"]],
-		"info_level_hint": [info_level_hint, ["levels"]],
 		"info_pity_format": [info_pity_format, ["quality", "count"]],
 		"info_pity_one_format": [info_pity_one_format, ["quality", "count"]],
 	}
@@ -330,28 +318,23 @@ func _find_tier_problems() -> Array[String]:
 	return problems
 
 
-## Die Summe der Chancen aller Stufen darf nie über 100 % liegen, weder am Start noch am Maximum
-## noch beim Fund.
+## Die Summe der Chancen aller Stufen darf nie über 100 % liegen, weder beim Herstellen noch beim
+## Fund.
 func _find_chance_sum_problems() -> Array[String]:
 	var problems: Array[String] = []
-	var start_sum := 0.0
-	var max_sum := 0.0
+	var craft_sum := 0.0
 	var find_sum := 0.0
 	for tier_def in tiers:
 		if tier_def != null:
-			start_sum += tier_def.chance_start
-			max_sum += tier_def.chance_max
+			craft_sum += tier_def.craft_chance
 			find_sum += tier_def.find_chance
 	if find_sum > 1.0:
 		problems.append(
 			"Die Summe der Fund-Chancen darf 100 %% nicht übersteigen (ist %s)." % find_sum
 		)
-	if start_sum > 1.0 or max_sum > 1.0:
+	if craft_sum > 1.0:
 		problems.append(
-			(
-				"Die Summe der Chancen darf 100 %% nicht übersteigen (Start %s, Maximum %s)."
-				% [start_sum, max_sum]
-			)
+			"Die Summe der Herstell-Chancen darf 100 %% nicht übersteigen (ist %s)." % craft_sum
 		)
 	return problems
 

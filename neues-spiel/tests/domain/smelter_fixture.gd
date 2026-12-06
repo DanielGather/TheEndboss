@@ -34,16 +34,16 @@ static func state(
 	additive: Array = [],
 	output: Array = [],
 	loose: Dictionary[String, int] = {},
-	smelting_level: int = 1
+	dungeon_progress: Dictionary[String, DungeonProgressEntry] = {}
 ) -> CraftingState:
-	var level_xp := content().get_level_curve(Skills.SkillType.SMELTING).xp_to_reach_level(
-		smelting_level
-	)
-	var skills := SkillSet.create_initial().with_progress(
-		Skills.SkillType.SMELTING, SkillProgress.create(smelting_level, level_xp)
-	)
 	return CraftingState.create(
-		skills, holdings(input, additive, output, loose), AccountStats.create_empty()
+		holdings(input, additive, output, loose),
+		AccountStats.create_empty(),
+		{},
+		{},
+		{},
+		{},
+		dungeon_progress
 	)
 
 

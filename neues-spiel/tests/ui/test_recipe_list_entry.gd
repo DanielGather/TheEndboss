@@ -1,13 +1,15 @@
 extends GutTest
 
 # Portiert aus RecipeList.tsx (TheIdle, ein Listeneintrag), ohne TS-Test (die Referenz hat keinen
-# dafür): Symbol, Name, "Lvl N" und rechts "×Menge" im Besitz (bei 0 gedämpft). Ein gesperrtes
-# Rezept (Level fehlt) ist abgeblendet (`opacity: 0.55`, hier
+# dafür): Symbol, Name und rechts "×Menge" im Besitz (bei 0 gedämpft). Ein gesperrtes
+# Rezept nennt unter dem Namen seinen Grund (statt "Lvl N": Die Stationen haben seit dem 06.12.2026
+# kein Level mehr) und ist abgeblendet (`opacity: 0.55`, hier
 # `RecipeUiConfig.locked_entry_opacity`), das gewählte hat den "gedrückten" Rahmen. Ein Klick meldet
 # die Rezept-ID. Der Eintrag zeigt nur, was er bekommt: Er kennt weder den `GameState` noch den
 # Inhalt.
 
 const RecipeListEntryScene = preload("res://src/ui/recipe_list_entry.tscn")
+const LOCK_TEXT := "Schaffe Krypta Stufe 1"
 
 var game_content: GameContent
 var entry: RecipeListEntry
@@ -27,19 +29,27 @@ func _show(
 ) -> void:
 	var recipe := game_content.get_smelting_recipe(recipe_id)
 	var output_item := game_content.get_item(recipe.output_item_id)
-	entry.show_recipe(recipe, output_item, is_locked, owned_quantity, is_selected)
+	var lock_text := LOCK_TEXT if is_locked else ""
+	entry.show_recipe(recipe, output_item, lock_text, owned_quantity, is_selected)
 
 
 func _label(node_name: String) -> Label:
 	return entry.get_node("%" + node_name) as Label
 
 
-func test_it_shows_name_level_and_owned_quantity() -> void:
+func test_it_shows_name_and_owned_quantity_and_no_second_line_for_a_free_recipe() -> void:
 	_show("smelt_ingot_iron", false, 3)
 
 	assert_eq(_label("NameLabel").text, "Eisenbarren")
-	assert_eq(_label("LevelLabel").text, "Lvl 10")
+	assert_false(_label("LockLabel").visible)
 	assert_eq(_label("OwnedLabel").text, "×3")
+
+
+func test_a_locked_recipe_names_its_reason_under_the_name() -> void:
+	_show("smelt_ingot_iron", true)
+
+	assert_true(_label("LockLabel").visible)
+	assert_eq(_label("LockLabel").text, LOCK_TEXT)
 
 
 func test_none_owned_is_shown_dimmed() -> void:
@@ -75,11 +85,12 @@ func test_an_unlocked_recipe_is_fully_visible() -> void:
 	assert_eq(entry.modulate.a, 1.0)
 
 
-func test_the_fade_is_undone_when_the_level_is_reached() -> void:
+func test_the_fade_and_the_reason_are_undone_when_the_recipe_is_unlocked() -> void:
 	_show("smelt_ingot_mithril", true)
 	_show("smelt_ingot_mithril", false)
 
 	assert_eq(entry.modulate.a, 1.0)
+	assert_false(_label("LockLabel").visible)
 
 
 func test_the_chosen_recipe_is_marked() -> void:
@@ -112,6 +123,6 @@ func test_the_icon_shows_the_output_item() -> void:
 
 
 func test_the_content_does_not_swallow_clicks_meant_for_the_button() -> void:
-	for node_name: String in ["NameLabel", "LevelLabel", "OwnedLabel"]:
+	for node_name: String in ["NameLabel", "LockLabel", "OwnedLabel"]:
 		assert_eq(_label(node_name).mouse_filter, Control.MOUSE_FILTER_IGNORE, node_name)
 	assert_eq((entry.get_node("%Content") as Control).mouse_filter, Control.MOUSE_FILTER_IGNORE)

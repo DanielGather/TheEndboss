@@ -6,7 +6,7 @@ extends Outcome
 
 ## Der Zustand nach dem Schmelzen. Der übergebene Zustand bleibt unverändert.
 var state: CraftingState
-## `CRAFTED` je Barren-Rezept und, wenn ein Level erreicht wurde, `LEVEL_UP`.
+## `CRAFTED` je Barren.
 var events: Array[GameEvent] = []
 ## Wie viele Barren entstanden sind (mindestens 1).
 var ingots_made: int

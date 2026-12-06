@@ -62,7 +62,6 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 		"boss_level": str(drops.boss_higher_level),
 		"merge_count": str(game_content.runes.config.runes_per_merge),
 		"merge_cost": RuneTexts.describe_merge_cost(game_content, ui),
-		"merge_xp": str(game_content.runes.config.merge_xp_reward),
 	}
 	for source_line in ui.info_sources_lines:
 		section.add(InfoLine.create(source_line.format(placeholders)))

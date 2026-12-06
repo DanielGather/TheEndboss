@@ -22,7 +22,7 @@ func test_the_page_explains_the_shares_and_the_essences() -> void:
 	for section in sections:
 		assert_eq(section.category, InfoSection.Category.SALVAGE)
 	assert_eq(sections[0].heading, "Einschmelzen")
-	assert_string_contains(_lines(sections[0])[0], "20 % der Barren und 20 % der Berufs-XP")
+	assert_string_contains(_lines(sections[0])[0], "20 % der Barren des Rezepts")
 	var essence_lines := _lines(sections[1])
 	assert_eq(essence_lines.size(), 5)
 	assert_has(essence_lines, "Kunstwerk: Prächtige Essenz")

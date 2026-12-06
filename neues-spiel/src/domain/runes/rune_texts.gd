@@ -457,7 +457,6 @@ static func describe_merge(level: int, game_content: GameContent, ui: RuneUiConf
 				"count": str(config.runes_per_merge),
 				"level": str(level + 1),
 				"cost": describe_merge_cost(game_content, ui),
-				"xp": str(config.merge_xp_reward),
 			}
 		)
 	)

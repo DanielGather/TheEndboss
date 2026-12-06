@@ -1,16 +1,13 @@
 class_name SalvageConfig
 extends Resource
-## Die Regeln des Einschmelzens (PRD Einschmelzen 3.1): Wie viel von Barren und Berufs-XP eines
+## Die Regeln des Einschmelzens (PRD Einschmelzen 3.1): Wie viel von den Barren eines
 ## hergestellten Stücks zurückkommt und welche Essenz jede Qualitätsstufe bringt (eine je Stück).
-## Welche Barren und XP ein Stück gekostet hat, steht im Rezept, das es herstellt.
+## Welche Barren ein Stück gekostet hat, steht im Rezept, das es herstellt.
 
 @export_group("Rückgabe")
 ## Anteil der Barren aus dem Rezept des Stücks, je Zutat gerundet (0,2 = 20 %: 3 Barren → 1). Unter
 ## 1, sonst wäre Herstellen gratis. Ein Stück ohne Rezept (Beute) gibt keine Barren.
 @export_range(0.0, 1.0, 0.01) var ingot_refund_share: float = 0.2
-## Anteil der XP des Rezepts, die sein Beruf (Schmieden oder Juwelier) beim Einschmelzen bekommt,
-## gerundet (0,2: 48 XP → 10).
-@export_range(0.0, 1.0, 0.01) var xp_refund_share: float = 0.2
 
 @export_group("Essenz je Qualität")
 ## Item-ID der Essenz für ein Stück der Stufe Normal.
@@ -27,9 +24,9 @@ extends Resource
 @export_group("Regeln-Fenster")
 ## Überschrift der Seite "Einschmelzen" im Regeln-Fenster (Regel 12).
 @export var info_heading: String = "Einschmelzen"
-## Die Regeln als Zeilen; Platzhalter `{ingots}` und `{xp}` (Anteile in Prozent).
+## Die Regeln als Zeilen; Platzhalter `{ingots}` (Anteil in Prozent).
 @export var info_rules_lines: Array[String] = [
-	"Einschmelzen gibt {ingots} % der Barren und {xp} % der Berufs-XP des Rezepts zurück (gerundet).",
+	"Einschmelzen gibt {ingots} % der Barren des Rezepts zurück (gerundet).",
 	"Stücke ohne Rezept (Boss- und Dungeon-Beute) geben nur die Essenz.",
 	"Upgrade-Stufen werden nicht erstattet, geprägte Relikte gehen verloren.",
 	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
@@ -69,9 +66,6 @@ func validate() -> Array[String]:
 	)
 	if ingot_refund_share >= 1.0:
 		problems.append("ingot_refund_share muss unter 1 liegen (ist %s)." % ingot_refund_share)
-	problems.append_array(
-		ConfigChecks.find_range_problems("xp_refund_share", xp_refund_share, 0.0, 1.0)
-	)
 	if info_heading.strip_edges().is_empty() or info_essence_heading.strip_edges().is_empty():
 		problems.append("info_heading und info_essence_heading dürfen nicht leer sein.")
 	if info_rules_lines.is_empty():

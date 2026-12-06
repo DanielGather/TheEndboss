@@ -191,7 +191,6 @@ func test_bulk_salvage_never_offers_a_staff() -> void:
 func _crafting_state(holdings: ItemHoldings) -> CraftingState:
 	var save_data := SaveData.create_new(_content).with_holdings(holdings)
 	return CraftingState.create(
-		save_data.skills,
 		save_data.holdings,
 		save_data.account_stats,
 		save_data.item_qualities,

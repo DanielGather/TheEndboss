@@ -112,8 +112,6 @@ func test_the_real_content_bundles_all_configs() -> void:
 
 	assert_not_null(content.character_config)
 	assert_not_null(content.game_config)
-	assert_not_null(content.smelting_skill)
-	assert_not_null(content.smithing_skill)
 	assert_not_null(content.inventory_grid_config)
 	assert_not_null(content.item_upgrade_config)
 	assert_not_null(content.feature_flags)
@@ -182,17 +180,6 @@ func test_items_and_recipes_are_found_by_id_and_unknown_ids_give_null() -> void:
 	assert_null(content.get_smithing_recipe("smelt_ingot_copper"))
 
 
-func test_each_skill_has_its_own_config_and_level_curve() -> void:
-	var content := ContentFixture.build_content()
-	content.smithing_skill = ContentFixture.build_skill(4, [60, 120, 180])
-
-	assert_same(content.get_skill_config(Skills.SkillType.SMELTING), content.smelting_skill)
-	assert_same(content.get_skill_config(Skills.SkillType.SMITHING), content.smithing_skill)
-	assert_eq(content.get_level_curve(Skills.SkillType.SMELTING).max_level, 3)
-	assert_eq(content.get_level_curve(Skills.SkillType.SMITHING).max_level, 4)
-	assert_eq(content.get_level_curve(Skills.SkillType.SMITHING).xp_to_reach_level(3), 180)
-
-
 func test_the_equipment_stats_are_listed_by_item_id_without_resources() -> void:
 	var content := ContentFixture.build_content()
 
@@ -246,15 +233,13 @@ func test_missing_configs_are_reported() -> void:
 	var content := ContentFixture.build_content()
 	content.character_config = null
 	content.game_config = null
-	content.smelting_skill = null
-	content.smithing_skill = null
 	content.inventory_grid_config = null
 	content.item_upgrade_config = null
 	content.feature_flags = null
 
 	var problems := content.validate()
 
-	assert_eq(problems.size(), 7, "Probleme: %s" % [problems])
+	assert_eq(problems.size(), 5, "Probleme: %s" % [problems])
 
 
 func test_missing_or_broken_talent_trees_are_reported() -> void:
@@ -270,7 +255,7 @@ func test_missing_or_broken_talent_trees_are_reported() -> void:
 func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
 	var content := ContentFixture.build_content()
 	content.items[2].icon_ref = ""
-	content.smelting_recipes[0].xp_reward = 0
+	content.smelting_recipes[0].output_quantity = 0
 
 	var problems := content.validate()
 
@@ -278,7 +263,7 @@ func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
 	assert_string_contains(problems[0], "iron_hat")
 	assert_string_contains(problems[0], "icon_ref")
 	assert_string_contains(problems[1], "smelt_ingot_copper")
-	assert_string_contains(problems[1], "xp_reward")
+	assert_string_contains(problems[1], "output_quantity")
 
 
 func test_invalid_feature_flags_are_reported_with_their_name() -> void:
@@ -297,13 +282,6 @@ func test_invalid_feature_flags_are_reported_with_their_name() -> void:
 	content.feature_flags.vocations = false
 
 	_assert_single_problem(content.validate(), "feature_flags")
-
-
-func test_an_invalid_skill_config_is_reported_with_the_skill_name() -> void:
-	var content := ContentFixture.build_content()
-	content.smithing_skill = ContentFixture.build_skill(3, [10])
-
-	_assert_single_problem(content.validate(), "SMITHING")
 
 
 func test_an_empty_slot_in_a_list_is_reported() -> void:
