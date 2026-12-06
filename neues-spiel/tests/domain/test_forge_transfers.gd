@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu (PRD Inventar 5.3): "Barren einfüllen" (`ForgeCraft.plan_fill_ingots`), "Fertiges → Lager"
 # (`ForgeCraft.plan_empty_output`) und das Hineinziehen auf die Schmiede. Fächer: Barren 2 x 2
-# (20 je Feld), Zusatz 2 x 1, Fertig 4 x 4 (nur Ausrüstung).
+# (20 je Feld), Fertig 4 x 4 (nur Ausrüstung). Seit dem Item-Umbau stellt die Schmiede nichts mehr
+# her; die Fächer und diese Schritte bleiben.
 
 const INGOT := "ingot_copper"
 
@@ -22,9 +23,7 @@ func _empty(holdings: ItemHoldings) -> Outcome:
 
 
 func test_all_ingots_go_into_the_forge_but_ore_stays() -> void:
-	var holdings := ForgeFixture.holdings(
-		[], [], [], {INGOT: 12, "ingot_iron": 5, "raw_ore_copper": 8}
-	)
+	var holdings := ForgeFixture.holdings([], [], {INGOT: 12, "ingot_iron": 5, "raw_ore_copper": 8})
 
 	var plan := _fill(holdings) as BulkTransferPlan
 
@@ -35,7 +34,7 @@ func test_all_ingots_go_into_the_forge_but_ore_stays() -> void:
 
 func test_what_does_not_fit_stays_in_the_storage() -> void:
 	# 2 x 2 Felder zu je 20 Barren = 80.
-	var holdings := ForgeFixture.holdings([], [], [], {INGOT: 90})
+	var holdings := ForgeFixture.holdings([], [], {INGOT: 90})
 
 	var plan := _fill(holdings) as BulkTransferPlan
 
@@ -44,7 +43,7 @@ func test_what_does_not_fit_stays_in_the_storage() -> void:
 
 
 func test_without_ingots_there_is_nothing_to_fill_in() -> void:
-	var outcome := _fill(ForgeFixture.holdings([], [], [], {"raw_ore_copper": 5}))
+	var outcome := _fill(ForgeFixture.holdings([], [], {"raw_ore_copper": 5}))
 
 	assert_eq(outcome.code, ErrorCodes.FORGE_NO_INGOTS)
 
@@ -52,13 +51,13 @@ func test_without_ingots_there_is_nothing_to_fill_in() -> void:
 func test_a_full_input_refuses_more_ingots() -> void:
 	var full_input: Array = [[INGOT, 20], [INGOT, 20], [INGOT, 20], [INGOT, 20]]
 
-	var outcome := _fill(ForgeFixture.holdings(full_input, [], [], {INGOT: 5}))
+	var outcome := _fill(ForgeFixture.holdings(full_input, [], {INGOT: 5}))
 
 	assert_eq(outcome.code, ErrorCodes.FORGE_INPUT_FULL)
 
 
 func test_the_finished_pieces_go_into_the_storage_with_their_instance_ids() -> void:
-	var holdings := ForgeFixture.holdings([], [], [["iron_hat", 1]])
+	var holdings := ForgeFixture.holdings([], [["iron_hat", 1]])
 
 	var outcome := _empty(holdings)
 
@@ -74,7 +73,7 @@ func test_an_empty_output_has_nothing_to_empty() -> void:
 
 
 func test_an_ingot_dropped_on_the_forge_goes_into_the_ingot_compartment() -> void:
-	var holdings := ForgeFixture.holdings([], [], [], {INGOT: 6})
+	var holdings := ForgeFixture.holdings([], [], {INGOT: 6})
 	var ingot_stack_id := holdings.storage_grid[1].instance_id
 
 	var outcome := InventoryTransfer.plan_insert_into_container(
@@ -88,7 +87,7 @@ func test_an_ingot_dropped_on_the_forge_goes_into_the_ingot_compartment() -> voi
 func test_bone_dust_dropped_on_the_forge_is_refused_because_there_is_no_additive_compartment(
 ) -> void:
 	# PRD Essenzen 4: Der Zusatz kommt aus Taschen und Lager, die Schmiede hat kein Zusatzfach mehr.
-	var holdings := ForgeFixture.holdings([], [], [], {"bone_dust": 2})
+	var holdings := ForgeFixture.holdings([], [], {"bone_dust": 2})
 	var dust_stack_id := holdings.storage_grid[1].instance_id
 
 	var outcome := InventoryTransfer.plan_insert_into_container(
@@ -99,7 +98,7 @@ func test_bone_dust_dropped_on_the_forge_is_refused_because_there_is_no_additive
 
 
 func test_ore_is_refused_by_the_forge() -> void:
-	var holdings := ForgeFixture.holdings([], [], [], {"raw_ore_copper": 2})
+	var holdings := ForgeFixture.holdings([], [], {"raw_ore_copper": 2})
 	var ore_stack_id := holdings.storage_grid[1].instance_id
 
 	var outcome := InventoryTransfer.plan_insert_into_container(

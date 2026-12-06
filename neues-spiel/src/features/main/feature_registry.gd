@@ -55,6 +55,10 @@ func validate() -> Array[String]:
 		seen_features[entry.feature] = true
 
 	for feature: FeatureFlags.Feature in FeatureFlags.Feature.values():
+		# Die Schmiede hat seit dem Item-Umbau (06.12.2026) kein Modul mehr; ihr Enum-Wert bleibt
+		# nur, damit die gespeicherten Nummern der übrigen Features gleich bleiben.
+		if feature == FeatureFlags.Feature.SMITHING:
+			continue
 		if not seen_features.has(feature):
 			problems.append("Feature %s hat keinen Eintrag." % FeatureFlags.Feature.keys()[feature])
 	return problems

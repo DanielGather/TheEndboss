@@ -6,7 +6,6 @@ extends ItemGridBoardTestCase
 
 const ViewScene = preload("res://src/features/inventory_grid/grid_item_view.tscn")
 const FRAME_CONFIG_PATH: String = "res://src/config/frame_ui_config.tres"
-const FORGE_CONFIG_PATH: String = "res://src/config/forge_ui_config.tres"
 const SALE_CONFIG_PATH: String = "res://src/config/economy/sale_ui_config.tres"
 const ORE: String = "ore-1"
 
@@ -69,7 +68,6 @@ func _look(grid_name: GridLayouts.GridName) -> GridItemLook:
 	return GridItemLook.create(
 		ui_config,
 		load(FRAME_CONFIG_PATH) as FrameUiConfig,
-		load(FORGE_CONFIG_PATH) as ForgeUiConfig,
 		load(SALE_CONFIG_PATH) as SaleUiConfig,
 		grid_name,
 		FrameBonusResult.new(),

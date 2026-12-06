@@ -1,22 +1,22 @@
 extends GutTest
 
-# PRD_Beute_Fortschrittskette 11: fünf Eisenteile in der Schmiede, je zu einem Kupferteil. Gleiche
-# Form, Platz und Symbol wie das Gegenstück; Werte = Kupfer × 1,5, gerundet wie bei Kupfer (Leben
-# ganz, sonst zwei Nachkommastellen, halbe nach oben), fest in den Item-Dateien. Rezept: so viele
-# Eisenbarren wie das Gegenstück Kupferbarren, Zusatzmaterial verdoppelt (die Kupferrezepte haben
-# keins), XP × 1,6, Schmiede-Level 10 bis 14. Verbessern wie beim Gegenstück, in Eisenbarren.
+# PRD_Beute_Fortschrittskette 11: fünf Eisenteile, je zu einem Kupferteil. Gleiche Form, Platz und
+# Symbol wie das Gegenstück; Werte = Kupfer × 1,5, gerundet wie bei Kupfer (Leben ganz, sonst zwei
+# Nachkommastellen, halbe nach oben), fest in den Item-Dateien. Seit dem Item-Umbau (PRD
+# Item-Affixe 5) gibt es keine Schmiede-Rezepte mehr: die Teile fallen im Dungeon. Verbessern wie
+# beim Gegenstück, in Eisenbarren.
 # `iron_hat` und `iron_shoulders` sind die Kupferteile (Spielstände) und bleiben, wie sie sind.
 # Erwartete Werte von Hand aus den Kupfer-Dateien gerechnet.
 
 const CONTENT_PATH: String = "res://src/config/game_content.tres"
 
-## Eisenteil -> [Kupferteil, Name, Schmiede-Level, Barren, XP].
+## Eisenteil -> [Kupferteil, Name].
 const PAIRS: Dictionary[String, Array] = {
-	"iron_helmet": ["iron_hat", "Eisenhelm", 10, 3, 48],
-	"iron_pauldrons": ["iron_shoulders", "Eisenschultern", 11, 5, 56],
-	"iron_gloves": ["copper_gloves", "Eisenhandschuhe", 12, 3, 40],
-	"iron_greaves": ["copper_legs", "Eisenbeinschienen", 13, 5, 64],
-	"iron_boots": ["copper_boots", "Eisenstiefel", 14, 2, 48],
+	"iron_helmet": ["iron_hat", "Eisenhelm"],
+	"iron_pauldrons": ["iron_shoulders", "Eisenschultern"],
+	"iron_gloves": ["copper_gloves", "Eisenhandschuhe"],
+	"iron_greaves": ["copper_legs", "Eisenbeinschienen"],
+	"iron_boots": ["copper_boots", "Eisenstiefel"],
 }
 
 var _content: GameContent
@@ -28,13 +28,6 @@ func before_each() -> void:
 
 func _item(item_id: String) -> GridEquipmentItemDef:
 	return _content.get_item(item_id) as GridEquipmentItemDef
-
-
-func _recipe_for(item_id: String) -> SmithingRecipeDef:
-	for recipe in _content.smithing_recipes:
-		if recipe.output_item_id == item_id:
-			return recipe
-	return null
 
 
 func test_every_iron_item_has_the_shape_slot_and_symbol_of_its_copper_part() -> void:
@@ -93,22 +86,6 @@ func test_the_values_are_one_and_a_half_times_the_copper_values() -> void:
 			)
 
 
-func test_every_recipe_costs_iron_ingots_like_its_copper_recipe_and_gives_more_xp() -> void:
-	for iron_id in PAIRS:
-		var recipe := _recipe_for(iron_id)
-		var copper_recipe := _recipe_for(PAIRS[iron_id][0])
-		assert_not_null(recipe, iron_id)
-		assert_eq(recipe.required_level, PAIRS[iron_id][2], iron_id)
-		assert_eq(
-			recipe.inputs.size(), 1, "%s: nur Barren (Kupfer hat kein Zusatzmaterial)" % iron_id
-		)
-		assert_eq(recipe.inputs[0].item_id, "ingot_iron", iron_id)
-		assert_eq(recipe.inputs[0].quantity, PAIRS[iron_id][3], iron_id)
-		assert_eq(recipe.inputs[0].quantity, copper_recipe.inputs[0].quantity, iron_id)
-		assert_eq(recipe.xp_reward, PAIRS[iron_id][4], iron_id)
-		assert_eq(recipe.xp_reward, roundi(copper_recipe.xp_reward * 1.6), iron_id)
-
-
 func test_upgrading_works_like_the_copper_part_but_in_iron_ingots() -> void:
 	var upgrades := _content.item_upgrade_config
 	for iron_id in PAIRS:
@@ -128,7 +105,6 @@ func test_upgrading_works_like_the_copper_part_but_in_iron_ingots() -> void:
 func test_the_copper_hat_and_shoulders_keep_their_ids() -> void:
 	assert_eq(_item("iron_hat").display_name, "Kupferhut")
 	assert_eq(_item("iron_shoulders").display_name, "Kupferschultern")
-	assert_eq(_recipe_for("iron_hat").inputs[0].item_id, "ingot_copper")
 
 
 func test_the_content_with_the_iron_gear_is_valid() -> void:

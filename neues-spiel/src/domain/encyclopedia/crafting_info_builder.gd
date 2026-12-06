@@ -54,31 +54,11 @@ static func _build_smithing(
 	content: GameContent, texts: EncyclopediaInfoConfig
 ) -> Array[InfoSection]:
 	var category := InfoSection.Category.SMITHING
-	var chances := InfoSection.create(texts.forge_chances_heading, category)
-	for additive in content.forge_config.additives:
-		var additive_name := texts.no_additive_text
-		if not additive.item_id.is_empty():
-			additive_name = content.get_display_name(additive.item_id)
-		var parts := PackedStringArray()
-		var additive_chances := additive.get_chances()
-		for tier in additive_chances:
-			if additive_chances[tier] <= 0.0:
-				continue
-			var chance := {
-				"quality": content.quality_config.get_tier_def(tier).display_name,
-				"percent": _percent(additive_chances[tier]),
-			}
-			parts.append(texts.chance_format.format(chance))
-		var values := {"name": additive_name, "chances": texts.separator.join(parts)}
-		chances.add(InfoLine.create(texts.forge_chance_format.format(values)))
-	var recipes: Array[RecipeDef] = []
-	recipes.assign(content.smithing_recipes)
+	# Seit dem Item-Umbau (PRD Item-Affixe 5) stellt die Schmiede nichts her: keine Rezepte.
 	return [
 		_build_flow(
 			StationItemDef.StationType.FORGE, texts.smithing_lines, category, content, texts
 		),
-		chances,
-		_build_recipes(recipes, category, content, texts),
 		_build_skill(Skills.SkillType.SMITHING, category, content, texts),
 	]
 

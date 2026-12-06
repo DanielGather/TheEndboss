@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Ausrüstung, Schmuck und Stäbe werden nicht mehr hergestellt, sie fallen im Dungeon. Schmiede-Zusätze und das Veredeln entfallen. Die Schmiede bleibt im Lager und wird zur Werkbank zum Umschmieden (folgt); der Juwelier stellt weiter Rahmen her. Einschmelzen gibt für Ausrüstung eine Essenz.
 - Neu: Affixe wie „Frostschaden“, „Schaden mit Geschossen“, „Schaden gegen Elite und Bosse“, „Geschosstempo“, „+1 Geschoss“, „+1 Durchschlag“ und „+1 Kettensprung“ wirken im Dungeon und im Boss-Kampf. Jeder Affix verstärkt nur Zauber, zu denen er passt: Frostschaden macht einen Feuerball nicht stärker. Gleiche Affixe auf mehreren Stücken zählen zusammen.
 - Neu: Der Ergebnis-Bildschirm nach dem Dungeon nennt jedes gefundene Ausrüstungsteil mit Qualität, Tiers und Sockeln. Funde, die im Lager keinen Platz hatten, stehen als Zeile im Inventar und lassen sich mit „Ins Lager legen“ nachholen.
 - Neu: Ausrüstung und Stäbe fallen im Dungeon: sehr selten von normalen Gegnern, öfter von Elite-Gegnern, aus Truhen und vom Schatz-Goblin. Jedes Stück würfelt beim Fund seine Qualität, einen Grundwert, zwei Affixe mit Tier (Krypta T6 bis T4, Friedhof T4 bis T1, je nach Stufe) und seine Sockel. Eine neue Figur bekommt von den ersten zwei Gegnern sicher Handschuhe und eine Brust. Ist das Lager voll, wartet ein Fund, bis Platz ist. Grundwert und Charakterwert-Affixe zählen in deine Werte, mal Qualität und Rahmen.

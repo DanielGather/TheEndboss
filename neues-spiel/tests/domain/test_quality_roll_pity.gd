@@ -174,21 +174,6 @@ func test_a_forced_artwork_keeps_the_chosen_effect() -> void:
 # Wo gewürfelt wird
 
 
-func test_jewelry_of_the_jeweler_gets_a_roll() -> void:
-	var content := _content
-
-	assert_true(
-		QualityRoll.is_quality_recipe(
-			content.get_jewelcrafting_recipe("craft_copper_ring"), content
-		)
-	)
-	assert_true(
-		QualityRoll.is_quality_recipe(
-			content.get_jewelcrafting_recipe("craft_copper_necklace"), content
-		)
-	)
-
-
 func test_frames_never_get_a_roll() -> void:
 	var content := _content
 
@@ -204,24 +189,9 @@ func test_frames_never_get_a_roll() -> void:
 	)
 
 
-func test_smithing_and_smelting_get_no_roll_while_only_the_jeweler_is_enabled() -> void:
+func test_smelting_gets_no_roll_while_only_the_jeweler_is_enabled() -> void:
 	var content := _content
 
 	assert_false(
-		QualityRoll.is_quality_recipe(content.get_smithing_recipe("craft_iron_hat"), content)
-	)
-	assert_false(
 		QualityRoll.is_quality_recipe(content.get_smelting_recipe("smelt_ingot_copper"), content)
-	)
-
-
-func test_enabling_the_smithing_skill_in_the_config_is_enough_to_roll_there() -> void:
-	var content := _content.duplicate() as GameContent
-	content.quality_config = _config.duplicate(true) as QualityConfig
-	content.quality_config.quality_enabled_skills = [
-		Skills.SkillType.JEWELCRAFTING, Skills.SkillType.SMITHING
-	]
-
-	assert_true(
-		QualityRoll.is_quality_recipe(content.get_smithing_recipe("craft_iron_hat"), content)
 	)

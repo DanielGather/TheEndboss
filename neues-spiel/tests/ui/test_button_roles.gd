@@ -13,11 +13,9 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/talents/talents_screen.tscn": ["ConfirmButton"],
 	"res://src/features/jewelcrafting/artwork_crafted_popup.tscn": ["CloseButton"],
 	"res://src/features/jewelcrafting/jewelcrafting_recipe_detail.tscn": ["CraftButton"],
-	"res://src/features/smithing/smithing_recipe_detail.tscn": ["CraftButton"],
 	"res://src/features/smelting/smelting_recipe_detail.tscn": ["CraftButton"],
 	"res://src/features/inventory_grid/upgrade_panel.tscn": ["UpgradeButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn": ["SmeltAllButton"],
-	"res://src/features/inventory_window/forge_window_content.tscn": ["ForgeButton"],
 	"res://src/features/inventory_window/jeweler_window_content.tscn": ["CraftButton"],
 	"res://src/features/inventory_window/bag_window_content.tscn":
 	["MergeAllButton", "CollectButton"],
@@ -43,8 +41,7 @@ const CALM_BUTTONS: Dictionary[String, Array] = {
 	"res://src/features/inventory_grid/upgrade_panel.tscn": ["CancelDestroyButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn":
 	["FillButton", "EmptyButton", "SmeltOneButton"],
-	"res://src/features/inventory_window/forge_window_content.tscn":
-	["PickRecipeButton", "FillButton", "EmptyButton"],
+	"res://src/features/inventory_window/forge_window_content.tscn": ["FillButton", "EmptyButton"],
 	"res://src/features/inventory_window/jeweler_window_content.tscn":
 	["PickRecipeButton", "FillButton", "EmptyButton"],
 	"res://src/features/dungeon/ui/level_up_overlay.tscn": ["RerollButton"],

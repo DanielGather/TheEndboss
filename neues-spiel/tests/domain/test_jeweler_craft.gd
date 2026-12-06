@@ -1,12 +1,12 @@
 extends GutTest
 
 # Neu (PRD Inventar 5.5): `JewelerCraft.craft`, das Herstellen in der Juwelier-Station. Erwartete
-# Werte von Hand aus den Rezepten (Kupferring: 2 Kupferbarren, +10 XP, Level 1; Riegel:
-# 20 Kupferbarren, Level 5, +60 XP). Die Qualität prüft ein erzwungener Wurf (`forced_roll`), damit
-# kein Zufall im Test steckt; die Regeln des Wurfs selbst prüfen die Tests von `JewelcraftingCraft`.
+# Werte von Hand aus den Rezepten (Fassung: 10 Kupferbarren, +25 XP, Level 1; Riegel:
+# 20 Kupferbarren, Level 5, +60 XP). Seit dem Abbau des Schmucks (06.12.2026) stellt der Juwelier
+# nur noch Rahmen her; ein Rahmen bekommt nie eine Qualität, auch keine erzwungene (`forced_roll`).
 
-const RING_RECIPE := "craft_copper_ring"
-const FRAME_RECIPE := "craft_copper_bar_frame"
+const SETTING_RECIPE := "craft_copper_setting_frame"
+const BAR_RECIPE := "craft_copper_bar_frame"
 const INGOT := "ingot_copper"
 
 var _content: GameContent
@@ -17,7 +17,7 @@ func before_all() -> void:
 
 
 func _craft(
-	state: CraftingState, recipe_id: String = RING_RECIPE, forced_roll: QualityRollResult = null
+	state: CraftingState, recipe_id: String = SETTING_RECIPE, forced_roll: QualityRollResult = null
 ) -> Outcome:
 	return JewelerCraft.craft(
 		state,
@@ -32,28 +32,28 @@ func _craft(
 # Ergebnis
 
 
-func test_the_ring_lands_in_the_output_and_the_ingots_leave_the_input() -> void:
-	var outcome := _craft(JewelerFixture.state([[INGOT, 7]])) as JewelerResult
+func test_the_frame_lands_in_the_output_and_the_ingots_leave_the_input() -> void:
+	var outcome := _craft(JewelerFixture.state([[INGOT, 17]])) as JewelerResult
 
 	assert_true(outcome.is_ok)
 	var holdings := outcome.state.holdings
 	var output := holdings.get_container_entries(JewelerFixture.OUTPUT_ID)
 	assert_eq(output.size(), 1)
-	assert_eq(output[0].item_id, "copper_ring")
+	assert_eq(output[0].item_id, "copper_setting_frame")
 	assert_eq(output[0].instance_id, "crafted-0")
-	assert_eq(JewelerFixture.count_in(holdings, JewelerFixture.INPUT_ID, INGOT), 5)
+	assert_eq(JewelerFixture.count_in(holdings, JewelerFixture.INPUT_ID, INGOT), 7)
 
 
 func test_xp_and_the_crafted_counter_are_booked_like_in_the_old_jeweler() -> void:
-	var outcome := _craft(JewelerFixture.state([[INGOT, 2]])) as JewelerResult
+	var outcome := _craft(JewelerFixture.state([[INGOT, 10]])) as JewelerResult
 
-	assert_eq(outcome.state.skills.jewelcrafting.xp, 10)
+	assert_eq(outcome.state.skills.jewelcrafting.xp, 25)
 	assert_eq(outcome.state.account_stats.equipment_crafted_count, 1)
 	assert_eq(outcome.events[0].kind, GameEvent.Kind.CRAFTED)
 
 
 func test_the_next_piece_gets_the_next_instance_id() -> void:
-	var first := _craft(JewelerFixture.state([[INGOT, 6]])) as JewelerResult
+	var first := _craft(JewelerFixture.state([[INGOT, 20]])) as JewelerResult
 
 	var second := _craft(first.state) as JewelerResult
 
@@ -61,11 +61,11 @@ func test_the_next_piece_gets_the_next_instance_id() -> void:
 
 
 func test_the_given_state_stays_unchanged() -> void:
-	var state := JewelerFixture.state([[INGOT, 2]])
+	var state := JewelerFixture.state([[INGOT, 10]])
 
 	_craft(state)
 
-	assert_eq(JewelerFixture.count_in(state.holdings, JewelerFixture.INPUT_ID, INGOT), 2)
+	assert_eq(JewelerFixture.count_in(state.holdings, JewelerFixture.INPUT_ID, INGOT), 10)
 	assert_eq(state.skills.jewelcrafting.xp, 0)
 
 
@@ -78,21 +78,11 @@ func test_the_ingots_in_the_storage_do_not_count() -> void:
 # Qualität
 
 
-func test_a_ring_gets_the_rolled_quality_and_artwork_effect() -> void:
-	var roll := QualityRollResult.create(ItemQuality.Tier.ARTWORK, "crit_ember", 0)
-
-	var outcome := _craft(JewelerFixture.state([[INGOT, 2]]), RING_RECIPE, roll) as JewelerResult
-
-	assert_eq(outcome.tier, ItemQuality.Tier.ARTWORK)
-	assert_eq(outcome.effect_id, "crit_ember")
-	assert_eq(outcome.state.item_qualities[outcome.instance_id], ItemQuality.Tier.ARTWORK)
-
-
 func test_a_frame_never_gets_a_quality() -> void:
 	var roll := QualityRollResult.create(ItemQuality.Tier.MASTERWORK, "", 0)
 
 	var outcome := (
-		_craft(JewelerFixture.state([[INGOT, 20]], [], {}, 5), FRAME_RECIPE, roll) as JewelerResult
+		_craft(JewelerFixture.state([[INGOT, 20]], [], {}, 5), BAR_RECIPE, roll) as JewelerResult
 	)
 
 	assert_eq(outcome.tier, ItemQuality.Tier.NORMAL)
@@ -108,13 +98,13 @@ func _xp_at_level_5() -> int:
 
 
 func test_too_few_ingots_in_the_station_is_refused() -> void:
-	var outcome := _craft(JewelerFixture.state([[INGOT, 1]]))
+	var outcome := _craft(JewelerFixture.state([[INGOT, 9]]))
 
 	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_MISSING_MATERIALS)
 
 
 func test_a_recipe_above_the_level_is_refused() -> void:
-	var outcome := _craft(JewelerFixture.state([[INGOT, 20]]), FRAME_RECIPE)
+	var outcome := _craft(JewelerFixture.state([[INGOT, 20]]), BAR_RECIPE)
 
 	assert_eq(outcome.code, ErrorCodes.JEWELCRAFTING_LEVEL_TOO_LOW)
 
@@ -124,22 +114,23 @@ func test_an_unknown_recipe_is_refused() -> void:
 
 
 func test_a_full_output_is_refused_and_costs_nothing() -> void:
+	# Das Fertig-Fach (7 x 6) ist mit 42 Ringen (je ein Feld) belegt.
 	var rings: Array = []
 	for ring_index in 42:
-		rings.append(["copper_ring", 1])
-	var state := JewelerFixture.state([[INGOT, 2]], rings)
+		rings.append(["warlock_ring", 1])
+	var state := JewelerFixture.state([[INGOT, 10]], rings)
 
 	var outcome := _craft(state)
 
 	assert_eq(outcome.code, ErrorCodes.JEWELER_OUTPUT_FULL)
-	assert_eq(JewelerFixture.count_in(state.holdings, JewelerFixture.INPUT_ID, INGOT), 2)
+	assert_eq(JewelerFixture.count_in(state.holdings, JewelerFixture.INPUT_ID, INGOT), 10)
 
 
 func test_an_unknown_station_is_refused() -> void:
 	var outcome := JewelerCraft.craft(
-		JewelerFixture.state([[INGOT, 2]]),
+		JewelerFixture.state([[INGOT, 10]]),
 		"nope",
-		RING_RECIPE,
+		SETTING_RECIPE,
 		RandomNumberGenerator.new(),
 		_content
 	)
@@ -148,10 +139,10 @@ func test_an_unknown_station_is_refused() -> void:
 
 
 func test_a_forge_is_no_jeweler() -> void:
-	var state := ForgeFixture.state([[INGOT, 2]])
+	var state := ForgeFixture.state([[INGOT, 10]])
 
 	var outcome := JewelerCraft.craft(
-		state, ForgeFixture.STATION_ID, RING_RECIPE, RandomNumberGenerator.new(), _content
+		state, ForgeFixture.STATION_ID, SETTING_RECIPE, RandomNumberGenerator.new(), _content
 	)
 
 	assert_eq(outcome.code, ErrorCodes.JEWELER_UNKNOWN_STATION)

@@ -2,8 +2,12 @@ extends GameStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 4, Etappe 2): `GameState.salvage_items` schmilzt Ausrüstung
 # ein, räumt Upgrade-Stufe, Qualität und geprägte Relikte der Stücke mit auf und speichert einmal.
-# Erwartet aus der echten Config: Kupferhut (iron_hat, craft_iron_hat: 3 Kupferbarren, 30 XP) bei
-# 20 % -> 1 Kupferbarren (0,6), 6 Schmiede-XP und eine kleine Essenz (Normal und Gut).
+# Erwartet aus der echten Config: Der Kupferhut (iron_hat) hat seit dem Item-Umbau kein Rezept
+# mehr und gibt nur eine kleine Essenz (Normal und Gut). Der Rahmen „Riegel“
+# (craft_copper_bar_frame: 20 Kupferbarren, 60 XP) gibt bei 20 % dazu 4 Kupferbarren und
+# 12 Juwelier-XP.
+
+const FRAME: String = "frame-1"
 
 
 func _with_relic_on_the_hat(base: SaveData) -> SaveData:
@@ -19,7 +23,7 @@ func _ids(raw_ids: Array) -> Array[String]:
 	return typed_ids
 
 
-func test_salvaging_the_hat_gives_ingots_essence_and_xp_and_saves() -> void:
+func test_salvaging_the_hat_gives_only_the_essence_and_saves() -> void:
 	start_with(character_with_hat_in_the_storage())
 	var copper_before := game_state.save_data.holdings.count_of("ingot_copper")
 
@@ -27,9 +31,31 @@ func test_salvaging_the_hat_gives_ingots_essence_and_xp_and_saves() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_false(game_state.save_data.holdings.has_instance(HAT))
-	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), copper_before + 1)
+	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), copper_before)
 	assert_eq(game_state.save_data.holdings.count_of("essence_small"), 1)
-	assert_eq(game_state.save_data.skills.smithing.xp, 6)
+	assert_eq(game_state.save_data.skills.smithing.xp, 0)
+	assert_eq(game_state.save_data.skills.jewelcrafting.xp, 0)
+	assert_saved_once()
+	assert_signal_emitted(game_state, "inventory_changed")
+	assert_signal_not_emitted(game_state, "skill_changed")
+
+
+func test_salvaging_a_frame_gives_ingots_essence_and_xp_and_saves() -> void:
+	var base := character_with_inventory({})
+	var storage: Array[GridItemEntry] = []
+	storage.append_array(base.storage_grid)
+	storage.append(GridItemEntry.create(FRAME, "copper_bar_frame", 6, 0, 0))
+	start_with(base.with_storage_grid(storage))
+	var copper_before := game_state.save_data.holdings.count_of("ingot_copper")
+
+	var outcome := game_state.salvage_items(_ids([FRAME]))
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_false(game_state.save_data.holdings.has_instance(FRAME))
+	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), copper_before + 4)
+	assert_eq(game_state.save_data.holdings.count_of("essence_small"), 1)
+	assert_eq(game_state.save_data.skills.jewelcrafting.xp, 12)
+	assert_eq(game_state.save_data.skills.smithing.xp, 0)
 	assert_saved_once()
 	assert_signal_emitted(game_state, "inventory_changed")
 	assert_signal_emitted(game_state, "skill_changed")

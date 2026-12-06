@@ -1,11 +1,10 @@
 extends GutTest
 
 # Neu, ohne Vorbild in TheIdle (PRD_Rahmen_Umrandung 3.2, Etappe 1): Beim Herstellen eines Rahmens
-# würfelt der Juwelier dessen Typ mit dem übergebenen Zufall und merkt ihn an der Instanz; Schmuck
-# bekommt keinen. Keil = Rahmen ab Level 1 aus 20 Kupferbarren; Kupferring = Schmuck aus 2.
+# würfelt der Juwelier dessen Typ mit dem übergebenen Zufall und merkt ihn an der Instanz.
+# Keil = Rahmen ab Level 1 aus 20 Kupferbarren.
 
 const WEDGE := "craft_copper_wedge_frame"
-const RING := "craft_copper_ring"
 const INGOT := "ingot_copper"
 
 var _content: GameContent
@@ -41,13 +40,6 @@ func test_the_type_comes_from_the_given_random() -> void:
 	var expected := FrameTypeRoll.roll(_content.frame_types, expected_rng)
 
 	assert_eq(_craft(WEDGE, 5).frame_type_id, expected)
-
-
-func test_jewelry_gets_no_type() -> void:
-	var result := _craft(RING)
-
-	assert_false(result.state.frame_types.has(result.instance_id))
-	assert_eq(result.frame_type_id, "")
 
 
 func test_earlier_types_stay() -> void:

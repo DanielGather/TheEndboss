@@ -100,25 +100,21 @@ static func get_hidden_corruption_bonus_names(
 	return names
 
 
-## Die noch nie gefundenen Beutestücke.
+## Die noch nie gefundenen Beutestücke: Ausrüstung, die ein Boss anbietet und die der Spieler noch
+## nie hatte. Alles andere ist kein Geheimnis (Rahmen aus Rezepten, der Starter-Stab, gewöhnliche
+## Dungeon-Ausrüstung, PRD Item-Affixe 4.6).
 static func get_hidden_items(
 	save_data: SaveData, game_content: GameContent
 ) -> Array[GridEquipmentItemDef]:
-	var known := save_data.meta_progression.found_item_ids.duplicate()
-	for recipe in game_content.smithing_recipes:
-		known.append(recipe.output_item_id)
-	for recipe in game_content.jewelcrafting_recipes:
-		known.append(recipe.output_item_id)
-	# Den Starter-Stab hat jeder von Anfang an.
-	if game_content.staff_config != null:
-		known.append(game_content.staff_config.starter_staff_item_id)
-	# Gewöhnliche Dungeon-Ausrüstung ist kein Geheimnis (PRD Item-Affixe 4.6).
-	if game_content.dungeon != null:
-		for dungeon_def in game_content.dungeon.dungeons:
-			if dungeon_def != null and dungeon_def.loot != null and dungeon_def.loot.gear != null:
-				known.append_array(dungeon_def.loot.gear.get_item_ids())
+	var found := save_data.meta_progression.found_item_ids
+	var boss_item_ids: Dictionary[String, bool] = {}
+	for table in game_content.boss_loot_tables:
+		if table == null:
+			continue
+		for drop in table.drops:
+			boss_item_ids[drop.item_id] = true
 	var hidden: Array[GridEquipmentItemDef] = []
 	for item in game_content.items:
-		if item is GridEquipmentItemDef and not known.has(item.id):
+		if item is GridEquipmentItemDef and boss_item_ids.has(item.id) and not found.has(item.id):
 			hidden.append(item as GridEquipmentItemDef)
 	return hidden

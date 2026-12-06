@@ -85,9 +85,8 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ]
 ## Ablauf in der Schmiede.
 @export var smithing_lines: Array[String] = [
-	"Die Schmiede steht im Lager. Barren hinein, Rezept wählen, Rüstung ins Fach „Fertig“.",
-	"Die Qualität hängt nur vom Zusatz ab (siehe „Chancen je Zusatz“).",
-	"Auch Essenzen lassen sich als Zusatz wählen (Seite Essenzen).",
+	"Die Schmiede steht im Lager. Sie stellt keine Ausrüstung mehr her: Die fällt im Dungeon.",
+	"Ihre Fächer nehmen Barren auf. Die Werkbank zum Umschmieden folgt.",
 ]
 ## Ablauf beim Juwelier.
 @export var jewelcrafting_lines: Array[String] = [
@@ -109,12 +108,6 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 @export var skill_heading: String = "Berufslevel"
 ## Das Berufslevel; Platzhalter `{max}` und `{list}`.
 @export var skill_format: String = "Höchstes Level {max}. EP bis zum nächsten Level: {list}."
-## Überschrift der Chancen der Schmiede.
-@export var forge_chances_heading: String = "Chancen je Zusatz"
-## Name des Eintrags ohne Zusatz.
-@export var no_additive_text: String = "Ohne Zusatz"
-## Chancen eines Zusatzes; Platzhalter `{name}` und `{chances}`.
-@export var forge_chance_format: String = "{name}: {chances}, sonst Normal"
 ## Eine Chance; Platzhalter `{quality}` und `{percent}`.
 @export var chance_format: String = "{quality} {percent} %"
 
@@ -240,7 +233,6 @@ func _find_template_problems() -> Array[String]:
 		"recipe_stats_format": PackedStringArray(["stats"]),
 		"input_format": PackedStringArray(["count", "name"]),
 		"skill_format": PackedStringArray(["max", "list"]),
-		"forge_chance_format": PackedStringArray(["name", "chances"]),
 		"chance_format": PackedStringArray(["quality", "percent"]),
 		"quality_format": PackedStringArray(["quality", "percent"]),
 		"jewelry_chance_format": PackedStringArray(["quality", "start", "max"]),

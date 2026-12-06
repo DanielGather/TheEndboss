@@ -1,7 +1,7 @@
 extends GutTest
 
-# Neu (Regel 8): `RecipePickerUiConfig`, die Maße und Texte der Rezeptübersicht von Schmiede und
-# Juwelier, und `RecipeChoice`, das ein Rezept für die Übersicht aufbereitet.
+# Neu (Regel 8): `RecipePickerUiConfig`, die Maße und Texte der Rezeptübersicht des Juweliers, und
+# `RecipeChoice`, das ein Rezept für die Übersicht aufbereitet.
 
 const CONFIG_PATH: String = "res://src/config/recipe_picker_ui_config.tres"
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
@@ -55,17 +55,18 @@ func test_a_choice_for_an_open_recipe_shows_cost_and_xp() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
 	var config := load(CONFIG_PATH) as RecipePickerUiConfig
 
+	# craft_copper_setting_frame: Level 1, 10 Kupferbarren, +25 XP, ergibt die "Fassung".
 	var choice := RecipeChoice.from_recipe(
-		content.get_smithing_recipe("craft_iron_hat"),
-		"Kupfer",
+		content.get_jewelcrafting_recipe("craft_copper_setting_frame"),
+		"Klein",
 		[] as Array[String],
 		1,
 		content,
 		config
 	)
 
-	assert_eq(choice.title, "Kupferhut")
-	assert_eq(choice.subtitle, "3 Barren · +30 XP")
+	assert_eq(choice.title, "Fassung")
+	assert_eq(choice.subtitle, "10 Barren · +25 XP")
 	assert_false(choice.is_locked)
 
 

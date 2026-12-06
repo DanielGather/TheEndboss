@@ -234,7 +234,7 @@ func _read_crafted_tier() -> ItemQuality.Tier:
 	var crafted_instance_id := (
 		"%s%d"
 		% [
-			SmithingCraft.INSTANCE_ID_PREFIX,
+			JewelcraftingCraft.INSTANCE_ID_PREFIX,
 			GameState.save_data.account_stats.equipment_crafted_count - 1
 		]
 	)
@@ -249,7 +249,7 @@ func _show_crafted_message(recipe: JewelcraftingRecipeDef) -> void:
 	var crafted_instance_id := (
 		"%s%d"
 		% [
-			SmithingCraft.INSTANCE_ID_PREFIX,
+			JewelcraftingCraft.INSTANCE_ID_PREFIX,
 			GameState.save_data.account_stats.equipment_crafted_count - 1
 		]
 	)

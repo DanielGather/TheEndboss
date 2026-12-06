@@ -2,14 +2,16 @@ extends MainRealFileTestCase
 
 # Neu, ohne TS-Vorlage: die Abläufe der Screens aus Phase 6a, so wie der Spieler sie im Fenster
 # ausprobiert, mit dem echten `LocalFileSaveRepository` in einem Temp-Verzeichnis (nie `user://`):
-# Barren geben, in der Schmiede einen Kupferhut herstellen, ihn ins aktive Raster legen (das
-# Raster-UI kommt in 6b, hier macht das `GameState.move_grid_item`), neu starten und im
-# Charakter-Screen die Werte sehen; und der Weg Profil -> "Fortschritt zurücksetzen" ->
-# Bestätigen -> Neustart ohne Sicherungsdatei (Beschluss 36).
+# Barren geben, beim Juwelier eine Fassung herstellen, neu starten und sie wiederfinden; einen
+# Kupferhut ins aktive Raster legen (das Raster-UI kommt in 6b, hier macht das
+# `GameState.move_grid_item`), neu starten und im Charakter-Screen die Werte sehen; und der Weg
+# Profil -> "Fortschritt zurücksetzen" -> Bestätigen -> Neustart ohne Sicherungsdatei
+# (Beschluss 36). Ausrüstung wird nicht mehr hergestellt (sie fällt im Dungeon): Der Hut kommt über
+# den Debug-Item-Geber ins Lager (`GameState.add_debug_equipment_to_storage`, Instanz `debug-0`).
 #
-# Erwartete Zahlen aus den Configs gerechnet: craft_iron_hat = 3 Kupferbarren, 30 XP (Schmiede-
-# Level 2 ab 60 XP); der Kupferhut gibt +5 Leben (Basis 100); Gesamtlevel = Level Schmelzen +
-# Level Schmieden = 1 + 1.
+# Erwartete Zahlen aus den Configs gerechnet: craft_copper_setting_frame = 10 Kupferbarren, 25 XP
+# (Juwelier-Level 2 ab 60 XP); der Kupferhut gibt +5 Leben (Basis 100); Gesamtlevel = Level
+# Schmelzen + Level Schmieden + Level Juwelier = 1 + 1 + 1.
 
 
 func before_each() -> void:
@@ -18,15 +20,15 @@ func before_each() -> void:
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
 
 
-func _craft_the_hat(main: MainScreen) -> void:
+func _craft_the_frame(main: MainScreen) -> void:
 	find_button(main, "+10 Kupferbarren").pressed.emit()
-	find_button(main, "Schmiede").pressed.emit()
-	var smithing_panel := main.find_child("SmithingPanel", true, false)
-	for entry_node in smithing_panel.get_node("%RecipeList").get_children():
+	find_button(main, "Juwelier").pressed.emit()
+	var jewelcrafting_panel := main.find_child("JewelcraftingPanel", true, false)
+	for entry_node in jewelcrafting_panel.get_node("%RecipeList").get_children():
 		var entry := entry_node as RecipeListEntry
-		if entry.get_recipe_id() == "craft_iron_hat":
+		if entry != null and entry.get_recipe_id() == "craft_copper_setting_frame":
 			(entry.get_node("%Frame") as Button).pressed.emit()
-	(smithing_panel.get_node("%Detail").get_node("%CraftButton") as Button).pressed.emit()
+	(jewelcrafting_panel.get_node("%Detail").get_node("%CraftButton") as Button).pressed.emit()
 
 
 func _storage_instance_ids() -> Array[String]:
@@ -39,22 +41,23 @@ func _storage_instance_ids() -> Array[String]:
 func test_a_crafted_piece_is_still_there_after_a_restart() -> void:
 	var first_main := start_game()
 
-	_craft_the_hat(first_main)
+	_craft_the_frame(first_main)
 
 	assert_has(_storage_instance_ids(), "crafted-0")
 	first_main.free()
 	start_game()
 	assert_has(_storage_instance_ids(), "crafted-0")
-	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 7, "10 - 3 Barren")
-	assert_eq(GameState.save_data.skills.smithing.xp, 30)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 0, "10 - 10 Barren")
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 25)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 1)
 
 
 func test_the_character_screen_shows_the_equipped_piece_after_a_restart() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	var given := GameState.add_debug_equipment_to_storage("iron_hat")
+	assert_true(given.is_ok, "%s: %s" % [given.code, given.message])
 	var move := GridMove.create(
-		"crafted-0", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
+		"debug-0", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
 	)
 	assert_true(GameState.move_grid_item(move).is_ok)
 	first_main.free()
@@ -81,7 +84,7 @@ func test_the_total_level_in_the_header_follows_the_game_across_a_restart() -> v
 
 func test_resetting_the_progress_needs_the_confirmation() -> void:
 	var main := start_game()
-	_craft_the_hat(main)
+	_craft_the_frame(main)
 	find_button(main, "Profil").pressed.emit()
 
 	find_button(main, "Fortschritt zurücksetzen").pressed.emit()
@@ -92,7 +95,7 @@ func test_resetting_the_progress_needs_the_confirmation() -> void:
 
 func test_resetting_the_progress_survives_a_restart_without_a_backup_file() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	_craft_the_frame(first_main)
 	find_button(first_main, "Profil").pressed.emit()
 	find_button(first_main, "Fortschritt zurücksetzen").pressed.emit()
 
@@ -107,7 +110,7 @@ func test_resetting_the_progress_survives_a_restart_without_a_backup_file() -> v
 	assert_eq(
 		SaveFixture.material_quantities(GameState.save_data.holdings, GameState.game_content), {}
 	)
-	assert_eq(GameState.save_data.skills.smithing.xp, 0)
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(GameState.save_data.storage_grid.size(), 3, "die drei Starter-Items")
 	assert_eq((second_main.get_node("%TotalLevelLabel") as Label).text, "Gesamtlevel 3")

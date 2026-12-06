@@ -2,14 +2,15 @@ extends BagUiTestCase
 
 # Neu (PRD Inventar 5.5): Die Juwelier-Station als Item im Lager. Doppelklick öffnet ihr Fenster mit
 # Rezeptauswahl, zwei Fächern, Chancenzeile und drei Knöpfen. Spielstand: die Station "jeweler-1" im
-# Lager bei 6,2 (3 x 3), dazu `start_with_jeweler`.
+# Lager bei 6,2 (3 x 3), dazu `start_with_jeweler`. Seit dem Abbau des Schmucks (06.12.2026) stellt
+# sie nur Rahmen her. Fassung: 10 Kupferbarren, Level 1, +25 XP; Riegel: 20 Barren, ab Level 5.
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const STATION: String = "jeweler-1"
 const INPUT: String = "jeweler-1/ingots"
 const OUTPUT: String = "jeweler-1/output"
-const RING: String = "craft_copper_ring"
-const FRAME: String = "craft_copper_bar_frame"
+const SETTING: String = "craft_copper_setting_frame"
+const BAR: String = "craft_copper_bar_frame"
 
 
 func start_with_jeweler(
@@ -105,18 +106,15 @@ func test_the_station_opens_a_window_with_two_compartments() -> void:
 	assert_eq(container_ids, [INPUT, OUTPUT] as Array[String])
 
 
-func test_the_picker_lists_jewelry_first_and_then_the_frame_groups() -> void:
+func test_the_picker_lists_the_frame_groups() -> void:
 	start_with_jeweler()
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
 
 	var picker := _open_picker(content)
 
-	assert_eq(
-		picker.get_group_titles(),
-		["SCHMUCK", "Groß".to_upper(), "KLEIN", "MEHRFACH"] as Array[String]
-	)
-	assert_eq(picker.get_cards().size(), GameState.game_content.jewelcrafting_recipes.size())
+	assert_eq(picker.get_group_titles(), ["Groß".to_upper(), "KLEIN", "MEHRFACH"] as Array[String])
+	assert_eq(picker.get_cards().size(), 19, "Keilrahmen und die 18 Rahmen des Katalogs")
 
 
 func test_a_recipe_above_the_level_is_a_locked_card() -> void:
@@ -125,9 +123,9 @@ func test_a_recipe_above_the_level_is_a_locked_card() -> void:
 	var content := _open_jeweler(grids)
 
 	for card in _open_picker(content).get_cards():
-		if card.get_recipe_id() == FRAME:
+		if card.get_recipe_id() == BAR:
 			assert_false(card.is_choosable())
-		if card.get_recipe_id() == RING:
+		if card.get_recipe_id() == SETTING:
 			assert_true(card.is_choosable())
 
 
@@ -138,33 +136,22 @@ func test_the_first_craftable_recipe_is_chosen_at_first() -> void:
 
 	var content := _open_jeweler(grids)
 
-	assert_eq(_recipe_summary(content).get_title_text(), "Kupferring")
+	assert_eq(_recipe_summary(content).get_title_text(), "Fassung")
 	assert_false(_button(content, "CraftButton").disabled)
 
 
-func test_choosing_jewelry_shows_it_and_the_chances() -> void:
-	start_with_jeweler([["ingot_copper", 10]])
-	var grids := _build_grids()
-	var content := _open_jeweler(grids)
-
-	_choose_recipe(content, RING)
-
-	assert_false(_picker(content).visible)
-	assert_eq(_recipe_summary(content).get_title_text(), "Kupferring")
-	assert_eq(_label_text(content, "InfoLabel"), "Beim Juwelier: 10 Barren")
-	assert_true((content.get_node("%QualityLabel") as Control).visible)
-	assert_false(_button(content, "CraftButton").disabled)
-
-
-func test_choosing_a_frame_shows_no_chances() -> void:
+func test_choosing_a_frame_shows_it_and_no_chances() -> void:
 	start_with_jeweler([["ingot_copper", 20]], {}, 5)
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
 
-	_choose_recipe(content, FRAME)
+	_choose_recipe(content, BAR)
 
+	assert_false(_picker(content).visible)
 	assert_eq(_recipe_summary(content).get_title_text(), "Riegel")
+	assert_eq(_label_text(content, "InfoLabel"), "Beim Juwelier: 20 Barren")
 	assert_false((content.get_node("%QualityLabel") as Control).visible)
+	assert_false(_button(content, "CraftButton").disabled)
 
 
 func test_the_fill_button_takes_the_ingots_from_the_storage() -> void:
@@ -182,24 +169,24 @@ func test_crafting_makes_the_piece_the_xp_and_the_toast() -> void:
 	start_with_jeweler([["ingot_copper", 10]])
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
-	_choose_recipe(content, RING)
+	_choose_recipe(content, SETTING)
 
 	_button(content, "CraftButton").pressed.emit()
 
 	var holdings := GameState.save_data.holdings
-	assert_eq(SmelterFixture.count_in(holdings, INPUT, "ingot_copper"), 8)
+	assert_eq(SmelterFixture.count_in(holdings, INPUT, "ingot_copper"), 0)
 	assert_eq(holdings.get_container_entries(OUTPUT).size(), 1)
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 10)
-	assert_string_contains(_manager(grids).get_toast().get_message(), "Kupferring")
+	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 25)
+	assert_string_contains(_manager(grids).get_toast().get_message(), "Fassung")
 	assert_false(_button(content, "EmptyButton").disabled)
 
 
 func test_the_craft_button_is_off_when_the_ingots_are_not_enough() -> void:
-	start_with_jeweler([["ingot_copper", 1]])
+	start_with_jeweler([["ingot_copper", 9]])
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
 
-	_choose_recipe(content, RING)
+	_choose_recipe(content, SETTING)
 
 	assert_true(_button(content, "CraftButton").disabled)
 
@@ -208,7 +195,7 @@ func test_the_empty_button_moves_the_piece_into_the_storage() -> void:
 	start_with_jeweler([["ingot_copper", 10]])
 	var grids := _build_grids()
 	var content := _open_jeweler(grids)
-	_choose_recipe(content, RING)
+	_choose_recipe(content, SETTING)
 	_button(content, "CraftButton").pressed.emit()
 
 	_button(content, "EmptyButton").pressed.emit()
@@ -219,25 +206,20 @@ func test_the_empty_button_moves_the_piece_into_the_storage() -> void:
 	assert_true(_button(content, "EmptyButton").disabled)
 
 
-func test_the_info_button_shows_tiers_artwork_effects_and_the_chances_of_the_recipe() -> void:
+func test_the_info_button_shows_the_tiers_with_their_bonuses() -> void:
 	# PRD Crafting-Qualität 7.1, Wunsch von Daniel (14.11.2026): Das "i" der Station zeigt die
-	# Qualitätsstufen und die Kunstwerk-Effekte; mit gewähltem Schmuck-Rezept auch seine Chancen.
-	# Seit PRD GUI-Untermenüs P6 ist der Kupferring vorgewählt; ein Rahmen hat keinen
-	# Qualitätswurf, mit ihm zeigt die Box nur die Zuschläge.
+	# Qualitätsstufen und die Kunstwerk-Effekte. Ein Rahmen hat keinen Qualitätswurf, mit ihm
+	# zeigt die Box nur die Zuschläge (Chancen gäbe es nur zu einem Rezept mit Wurf).
 	start_with_jeweler()
 	var content := _open_jeweler(_build_grids())
 	var button := content.get_node("ButtonRow/QualityInfoButton") as InfoButton
-	_choose_recipe(content, "craft_copper_setting_frame")
+	_choose_recipe(content, SETTING)
 
 	assert_eq(button.text, "i")
-	var without_recipe := button.tooltip_factory.call() as QualityInfoBox
-	add_child_autofree(without_recipe)
-	assert_eq(without_recipe.get_tier_rows().size(), 5)
-	assert_eq(without_recipe.get_tier_rows()[0].size(), 2, "ohne Rezept nur die Zuschläge")
-	_choose_recipe(content, RING)
-	var with_recipe := button.tooltip_factory.call() as QualityInfoBox
-	add_child_autofree(with_recipe)
-	assert_eq(with_recipe.get_tier_rows()[0].size(), 3, "mit Chance")
+	var without_chances := button.tooltip_factory.call() as QualityInfoBox
+	add_child_autofree(without_chances)
+	assert_eq(without_chances.get_tier_rows().size(), 5)
+	assert_eq(without_chances.get_tier_rows()[0].size(), 2, "ein Rahmen: nur die Zuschläge")
 	button.pressed.emit()
 	assert_true(content.get_quality_info_popup().visible)
 

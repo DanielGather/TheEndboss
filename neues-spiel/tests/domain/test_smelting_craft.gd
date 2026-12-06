@@ -45,8 +45,10 @@ func test_it_rejects_an_unknown_recipe_id() -> void:
 	assert_eq(outcome.message, "Unbekanntes Rezept: smelt_does_not_exist")
 
 
-func test_a_smithing_recipe_id_is_unknown_to_the_smelter() -> void:
-	var outcome := _plan(SmeltingFixture.state({"ingot_copper": 3}), "craft_iron_hat")
+func test_a_jeweler_recipe_id_is_unknown_to_the_smelter() -> void:
+	# Schmiede-Rezepte gibt es seit dem Item-Umbau nicht mehr; ein Rahmen-Rezept des Juweliers
+	# (20 Kupferbarren) ist das Rezept eines anderen Berufs.
+	var outcome := _plan(SmeltingFixture.state({"ingot_copper": 20}), "craft_copper_bar_frame")
 
 	assert_eq(outcome.code, ErrorCodes.SMELTING_UNKNOWN_RECIPE)
 

@@ -7,8 +7,10 @@ extends BagUiTestCase
 # beim Öffnen liegt der Fokus auf dem sinnvollen nächsten Knopf. Die Übersicht fokussiert das
 # gewählte Rezept.
 #
-# Erwartete Werte aus den Configs: Kupferring 2 Barren (Lvl 1, 1 × 1 Feld), Kupferhalskette
-# 3 Barren ab Lvl 3, das Fertig-Fach fasst 7 × 6 Felder (42 Kupferringe), Juwelier-Level 1.
+# Erwartete Werte aus den Configs: Die Übersicht beginnt mit der Gruppe Groß, dort steht der
+# Kupferne Keilrahmen (20 Barren, Lvl 1) zuerst; die Fassung (10 Barren, Lvl 1) ist der erste Rahmen
+# der Gruppe Klein. Das Fertig-Fach fasst 7 × 6 Felder (42 Ringe mit je einem Feld),
+# Juwelier-Level 1.
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const STATION: String = "jeweler-1"
@@ -34,13 +36,13 @@ func _start(
 	start_game_with(base.with_holdings(holdings))
 
 
-## Ein Kupferring auf jedem Feld: das Fertig-Fach ist voll.
+## Ein Ring auf jedem Feld: das Fertig-Fach ist voll.
 func _full_output() -> Array[GridItemEntry]:
 	var output: Array[GridItemEntry] = []
 	for row in OUTPUT_SIZE.y:
 		for column in OUTPUT_SIZE.x:
 			output.append(
-				GridItemEntry.create("ring-%d-%d" % [column, row], "copper_ring", column, row, 0)
+				GridItemEntry.create("ring-%d-%d" % [column, row], "warlock_ring", column, row, 0)
 			)
 	return output
 
@@ -95,31 +97,33 @@ func test_with_ingots_the_info_line_counts_them() -> void:
 
 
 func test_the_first_craftable_recipe_is_chosen_and_craft_names_the_ingots() -> void:
+	# 10 Barren reichen nicht für den Keilrahmen (20), aber für die Fassung.
 	_start(10)
 	var content := _open()
 
-	assert_eq(_summary_title(content), "Kupferring")
+	assert_eq(_summary_title(content), "Fassung")
 	assert_false(_button(content, "CraftButton").disabled)
-	assert_eq(_button(content, "CraftButton").text, "Herstellen · 2 Barren")
+	assert_eq(_button(content, "CraftButton").text, "Herstellen · 10 Barren")
 
 
 func test_without_ingots_the_first_unlocked_recipe_is_shown_and_craft_names_why() -> void:
 	_start()
 	var content := _open()
 
-	assert_eq(_summary_title(content), "Kupferring", "nie ein leerer Detailbereich")
+	assert_eq(_summary_title(content), "Kupferner Keilrahmen", "nie ein leerer Detailbereich")
 	assert_true(_button(content, "CraftButton").disabled)
 	assert_eq(_button(content, "CraftButton").text, "Nicht genug Barren beim Juwelier")
 
 
 func test_until_the_player_chooses_the_choice_follows_the_ingots() -> void:
-	_start(1, [], {"ingot_copper": 1})
+	_start(5, [], {"ingot_copper": 5})
 	var content := _open()
+	assert_eq(_summary_title(content), "Kupferner Keilrahmen", "noch nichts herstellbar")
 	assert_true(_button(content, "CraftButton").disabled)
 
 	_button(content, "FillButton").pressed.emit()
 
-	assert_eq(_summary_title(content), "Kupferring")
+	assert_eq(_summary_title(content), "Fassung")
 	assert_false(_button(content, "CraftButton").disabled, "jetzt herstellbar")
 
 
@@ -165,7 +169,7 @@ func test_a_disabled_empty_button_names_its_reason() -> void:
 
 
 func test_a_full_output_stands_in_the_main_button() -> void:
-	_start(10, _full_output())
+	_start(20, _full_output())
 	var content := _open()
 
 	assert_true(_button(content, "CraftButton").disabled)
@@ -190,7 +194,7 @@ func test_the_focus_starts_on_filling_when_the_jeweler_is_empty() -> void:
 
 
 func test_the_focus_starts_on_emptying_when_the_output_is_full() -> void:
-	_start(10, _full_output())
+	_start(20, _full_output())
 	var content := _open()
 	await wait_frames(2)
 
@@ -206,4 +210,4 @@ func test_the_picker_focuses_the_chosen_recipe() -> void:
 
 	var focused := picker.get_viewport().gui_get_focus_owner() as RecipeCard
 	assert_not_null(focused, "eine Karte hat den Fokus")
-	assert_eq(focused.get_recipe_id(), "craft_copper_ring", "die vorgewählte")
+	assert_eq(focused.get_recipe_id(), "craft_copper_setting_frame", "die vorgewählte")

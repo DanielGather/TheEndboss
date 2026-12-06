@@ -42,7 +42,6 @@ func test_the_first_panel_starts_the_workshop_ambience() -> void:
 
 func test_the_workshop_screens_name_the_workshop_ambience() -> void:
 	assert_eq(_ambience_of(FeatureFlags.Feature.SMELTING), AmbienceScene.Id.WORKSHOP)
-	assert_eq(_ambience_of(FeatureFlags.Feature.SMITHING), AmbienceScene.Id.WORKSHOP)
 	assert_eq(_ambience_of(FeatureFlags.Feature.CHARACTER), AmbienceScene.Id.WORKSHOP)
 	assert_eq(_ambience_of(FeatureFlags.Feature.PROFILE), AmbienceScene.Id.WORKSHOP)
 

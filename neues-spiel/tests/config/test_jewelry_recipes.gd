@@ -2,21 +2,10 @@ extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier v2, Abschnitt 7 und 9): die Ausgabe-Prüfung des Juweliers. Ein
 # Juwelier-Rezept darf einen Rahmen oder Schmuck (Slot RING oder NECK) ergeben, andere Ausrüstung
-# bleibt verboten.
+# bleibt verboten. (Die drei Schmuck-Rezepte selbst sind seit dem 06.12.2026 abgebaut; die Prüfung
+# der Rezept-Klasse gibt es noch.)
 
 const SLOT := GridEquipmentItemDef.EquipmentSlot
-
-# Die Rezepte des Schmucks (PRD Juwelier v2, Abschnitt 3): Kupferring Level 1, 2 Kupferbarren,
-# 10 XP; Kupferkette Level 3, 3 Barren, 15 XP; Kupfer-Siegelring Level 8, 4 Barren, 20 XP.
-
-const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
-
-# Zeile: Rezept-ID, Ausgabe-Item, Level, XP, Menge Kupferbarren.
-const EXPECTED_RECIPES: Array[Array] = [
-	["craft_copper_ring", "copper_ring", 1, 10, 2],
-	["craft_copper_necklace", "copper_necklace", 3, 15, 3],
-	["craft_copper_signet_ring", "copper_signet_ring", 8, 20, 4],
-]
 
 
 func _build_equipment(item_slot: GridEquipmentItemDef.EquipmentSlot) -> GridEquipmentItemDef:
@@ -78,28 +67,3 @@ func _build_recipe(output_item_id: String) -> JewelcraftingRecipeDef:
 	recipe.xp_reward = 5
 	recipe.inputs = [RecipeInput.create("ingot_copper", 1)]
 	return recipe
-
-
-func test_the_jewelry_recipes_have_the_values_of_the_prd() -> void:
-	var content := load(GAME_CONTENT_PATH) as GameContent
-
-	for expected: Array in EXPECTED_RECIPES:
-		var recipe := content.get_jewelcrafting_recipe(expected[0])
-		assert_not_null(recipe, expected[0])
-		if recipe == null:
-			continue
-		assert_eq(recipe.output_item_id, expected[1], expected[0])
-		assert_eq(recipe.required_level, expected[2], expected[0])
-		assert_eq(recipe.xp_reward, expected[3], expected[0])
-		assert_eq(recipe.inputs.size(), 1, expected[0])
-		assert_eq(recipe.inputs[0].item_id, "ingot_copper", expected[0])
-		assert_eq(recipe.inputs[0].quantity, expected[4], expected[0])
-		assert_eq(recipe.get_output_quantity(), 1, expected[0])
-		assert_eq(recipe.validate(), [] as Array[String], expected[0])
-
-
-func test_the_real_game_content_with_the_jewelry_recipes_is_valid() -> void:
-	var content := load(GAME_CONTENT_PATH) as GameContent
-
-	assert_eq(content.jewelcrafting_recipes.size(), 22)
-	assert_eq(content.validate(), [] as Array[String])

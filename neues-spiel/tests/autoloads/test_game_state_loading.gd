@@ -130,7 +130,7 @@ func test_every_action_is_refused_while_no_game_is_loaded() -> void:
 	var move := GridMove.create("x", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0))
 	var outcomes: Array[Outcome] = [
 		game_state.craft_smelting_recipe("smelt_ingot_copper"),
-		game_state.craft_smithing_recipe("craft_iron_hat"),
+		game_state.craft_jewelcrafting_recipe("craft_copper_setting_frame"),
 		game_state.upgrade_item("crafted-0"),
 		game_state.move_grid_item(move),
 		game_state.claim_boss_loot("warlock", "warlock_helm"),

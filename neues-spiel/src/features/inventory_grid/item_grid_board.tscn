@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://src/features/inventory_grid/grid_preview_layer.gd" id="4_layer"]
 [ext_resource type="Resource" path="res://src/config/frame_ui_config.tres" id="5_frame_cfg"]
 [ext_resource type="Script" path="res://src/features/inventory_grid/frame_bonus_layer.gd" id="6_frame_layer"]
-[ext_resource type="Resource" path="res://src/config/forge_ui_config.tres" id="9_forge_cfg"]
 [ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="10_sale_cfg"]
 
 [node name="ItemGridBoard" type="Control"]
@@ -16,7 +15,6 @@ script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 item_view_scene = ExtResource("3_view")
 frame_ui_config = ExtResource("5_frame_cfg")
-forge_ui_config = ExtResource("9_forge_cfg")
 sale_ui_config = ExtResource("10_sale_cfg")
 
 [node name="Items" type="Control" parent="."]

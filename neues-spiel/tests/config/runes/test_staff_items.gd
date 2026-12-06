@@ -1,7 +1,8 @@
 extends GutTest
 
 # Neu (PRD Stäbe/Runen/Passivbaum 4, Etappe 1): die sechs Stäbe, ihre Eigenschaften, die
-# `StaffConfig`, Rezepte und Boss-Beute. Erwartete Werte aus der Tabelle in PRD 4.3.
+# `StaffConfig` und Boss-Beute. Erwartete Werte aus der Tabelle in PRD 4.3. Rezepte gibt es seit
+# dem Item-Umbau (PRD Item-Affixe 5) nicht mehr: auch Stäbe fallen im Dungeon.
 
 const STAFF_CONFIG_PATH: String = "res://src/config/runes/staff_config.tres"
 
@@ -71,26 +72,6 @@ func test_the_staff_config_is_valid_and_matches_the_prd() -> void:
 	assert_eq(config.starter_staff_item_id, "novice_staff")
 	assert_same(_content.staff_config, config)
 	assert_eq(_content.validate(), [] as Array[String])
-
-
-func test_the_forge_makes_three_staffs() -> void:
-	# Mengen und XP wie das 2×3-Teil derselben Stufe (Kupferbeinschienen 5 Barren / 40 XP ab
-	# Level 1, Eisenbeinschienen 5 Barren / 64 XP ab Level 13).
-	var copper := _content.get_smithing_recipe("craft_copper_staff")
-	var copper_legs := _content.get_smithing_recipe("craft_copper_legs")
-	assert_eq(copper.output_item_id, "copper_staff")
-	assert_eq(copper.required_level, copper_legs.required_level)
-	assert_eq(copper.xp_reward, copper_legs.xp_reward)
-	assert_eq(copper.inputs[0].item_id, "ingot_copper")
-	assert_eq(copper.inputs[0].quantity, copper_legs.inputs[0].quantity)
-	var iron_greaves := _content.get_smithing_recipe("craft_iron_greaves")
-	for staff_id: String in ["iron_staff_resonance", "iron_staff_volley"]:
-		var recipe := _content.get_smithing_recipe("craft_" + staff_id)
-		assert_eq(recipe.output_item_id, staff_id)
-		assert_eq(recipe.required_level, iron_greaves.required_level, staff_id)
-		assert_eq(recipe.xp_reward, iron_greaves.xp_reward, staff_id)
-		assert_eq(recipe.inputs[0].item_id, "ingot_iron", staff_id)
-		assert_eq(recipe.inputs[0].quantity, iron_greaves.inputs[0].quantity, staff_id)
 
 
 func test_warlock_and_deathknight_drop_their_staff_with_weight_six() -> void:

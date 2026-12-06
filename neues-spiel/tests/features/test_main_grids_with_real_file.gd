@@ -2,20 +2,24 @@ extends MainRealFileTestCase
 
 # Neu, ohne TS-Vorlage: die Abläufe der Raster-UI aus Phase 6b, so wie der Spieler sie im Fenster
 # ausprobiert, mit dem echten `LocalFileSaveRepository` in einem Temp-Verzeichnis (nie `user://`):
-# einen Kupferhut herstellen, ihn im Charakter-Screen ins aktive Raster ziehen (das Loslassen ist
-# `_drop_data` des Rasters, wie Godot es aufruft), per Rechtsklick wählen, im Verbessern-Fenster auf
-# "Verbessern" drücken, das Spiel schließen, neu starten: Raster, Stufe und Werte sind wieder da,
+# einen Kupferhut ins Lager bekommen, ihn im Charakter-Screen ins aktive Raster ziehen (das
+# Loslassen ist `_drop_data` des Rasters, wie Godot es aufruft), per Rechtsklick wählen, im
+# Verbessern-Fenster auf "Verbessern" drücken, das Spiel schließen, neu starten: Raster, Stufe und
+# Werte sind wieder da,
 # und die Datei ist die einzige im Ordner. Dazu ein ungültiges Ablegen, das nichts ändert und
 # nichts schreibt.
 #
-# Erwartete Zahlen aus den Configs gerechnet: craft_iron_hat = 3 Kupferbarren; Upgrade-Stufe 1 des
+# Ausrüstung wird nicht mehr hergestellt (sie fällt im Dungeon): Der Hut kommt über den
+# Debug-Item-Geber ins Lager (`GameState.add_debug_equipment_to_storage`, Instanz `debug-0`).
+#
+# Erwartete Zahlen aus den Configs gerechnet: Upgrade-Stufe 1 des
 # Kupferhuts = +5 % für 2 Kupferbarren; der Hut gibt +5 Leben (Basis 100), auf Stufe 1 also
 # 5 * 1,05 = 5,25 und insgesamt 105.25 (die Werteübersicht zeigt zwei Nachkommastellen mit Punkt).
 # Aktives Raster 4 x 6; der Hut (2 x 2) liegt im Lager auf der ersten freien Stelle und wird bei
 # Spalte 0, Zeile 0 abgelegt: Der Zeiger hängt mit der Mitte am Zeiger, also an der Ecke
 # (2 + 44, 2 + 44) Pixel des Rasters (Rahmen 2 px, Zelle 44 px).
 
-const HAT: String = "crafted-0"
+const HAT: String = "debug-0"
 ## Der Zeiger, bei dem ein 2 x 2 großes Item mit der oberen linken Zelle bei 0,0 liegt.
 const POINTER_FOR_THE_TOP_LEFT_CELL: Vector2 = Vector2(46, 46)
 
@@ -26,15 +30,11 @@ func before_each() -> void:
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
 
 
-func _craft_the_hat(main: MainScreen) -> void:
+## Zehn Kupferbarren (für das Verbessern) und ein Kupferhut im Lager.
+func _give_the_hat(main: MainScreen) -> void:
 	find_button(main, "+10 Kupferbarren").pressed.emit()
-	find_button(main, "Schmiede").pressed.emit()
-	var smithing_panel := main.find_child("SmithingPanel", true, false)
-	for entry_node in smithing_panel.get_node("%RecipeList").get_children():
-		var entry := entry_node as RecipeListEntry
-		if entry.get_recipe_id() == "craft_iron_hat":
-			(entry.get_node("%Frame") as Button).pressed.emit()
-	(smithing_panel.get_node("%Detail").get_node("%CraftButton") as Button).pressed.emit()
+	var given := GameState.add_debug_equipment_to_storage("iron_hat")
+	assert_true(given.is_ok, "%s: %s" % [given.code, given.message])
 
 
 func _board(main: MainScreen, grid_name: GridLayouts.GridName) -> ItemGridBoard:
@@ -71,7 +71,7 @@ func _first_stat_value(main: MainScreen) -> String:
 
 func test_a_dragged_item_is_still_in_the_active_grid_after_a_restart() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	_give_the_hat(first_main)
 	find_button(first_main, "Charakter").pressed.emit()
 
 	_drop_the_hat_into_the_active_grid(first_main)
@@ -92,7 +92,7 @@ func test_a_dragged_item_is_still_in_the_active_grid_after_a_restart() -> void:
 
 func test_a_rotated_item_keeps_its_rotation_across_a_restart() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	_give_the_hat(first_main)
 	find_button(first_main, "Charakter").pressed.emit()
 	var drag_data := GridDragData.create(HAT, "iron_hat", GridLayouts.GridName.STORAGE, 0)
 	drag_data.rotate_clockwise()
@@ -108,7 +108,7 @@ func test_a_rotated_item_keeps_its_rotation_across_a_restart() -> void:
 
 func test_an_upgrade_through_the_panel_is_still_there_after_a_restart() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	_give_the_hat(first_main)
 	find_button(first_main, "Charakter").pressed.emit()
 	_drop_the_hat_into_the_active_grid(first_main)
 	_right_click_the_hat(first_main)
@@ -120,9 +120,7 @@ func test_an_upgrade_through_the_panel_is_still_there_after_a_restart() -> void:
 	first_main.free()
 	var second_main := start_game()
 	assert_eq(GameState.save_data.item_upgrades, {HAT: 1})
-	assert_eq(
-		GameState.save_data.holdings.count_of("ingot_copper"), 5, "10 - 3 (Hut) - 2 (Stufe 1)"
-	)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 8, "10 - 2 (Stufe 1)")
 	find_button(second_main, "Charakter").pressed.emit()
 	assert_eq(_first_stat_value(second_main), "105.25")
 	var badge := (
@@ -134,7 +132,7 @@ func test_an_upgrade_through_the_panel_is_still_there_after_a_restart() -> void:
 
 func test_an_invalid_drop_changes_neither_the_game_nor_the_file() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	_give_the_hat(first_main)
 	find_button(first_main, "Charakter").pressed.emit()
 	_drop_the_hat_into_the_active_grid(first_main)
 	var saved_text_before := FileAccess.get_file_as_string(save_path)
@@ -153,7 +151,7 @@ func test_an_invalid_drop_changes_neither_the_game_nor_the_file() -> void:
 
 func test_the_save_directory_holds_only_the_save_file_after_the_flow() -> void:
 	var first_main := start_game()
-	_craft_the_hat(first_main)
+	_give_the_hat(first_main)
 	find_button(first_main, "Charakter").pressed.emit()
 	_drop_the_hat_into_the_active_grid(first_main)
 	_right_click_the_hat(first_main)

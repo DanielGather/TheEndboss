@@ -18,13 +18,14 @@ func _with_item(item_id: String) -> SaveData:
 	return SaveData.create_new(_content).with_storage_grid([entry] as Array[GridItemEntry])
 
 
-func test_boss_gear_is_hidden_at_first_and_crafted_gear_is_not() -> void:
+func test_boss_gear_is_hidden_at_first_and_crafted_frames_are_not() -> void:
 	var hidden_ids := PackedStringArray()
 	for item in FoundItems.get_hidden_items(SaveData.create_new(_content), _content):
 		hidden_ids.append(item.id)
 
 	assert_gt(hidden_ids.size(), 0)
-	for recipe in _content.smithing_recipes:
+	assert_gt(_content.jewelcrafting_recipes.size(), 0)
+	for recipe in _content.jewelcrafting_recipes:
 		assert_false(hidden_ids.has(recipe.output_item_id), recipe.output_item_id)
 
 

@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://itfr4rcltgc1" path="res://src/features/main/feature_entry.gd" id="1_3eom8"]
 [ext_resource type="PackedScene" uid="uid://btagkfyey0so1" path="res://src/features/smelting/smelting_panel.tscn" id="2_slv24"]
 [ext_resource type="Script" uid="uid://d0iklxvtiy00d" path="res://src/features/main/feature_registry.gd" id="3_tr0cq"]
-[ext_resource type="PackedScene" uid="uid://b3s4puf04vgh5" path="res://src/features/smithing/smithing_panel.tscn" id="4_smith"]
 [ext_resource type="PackedScene" uid="uid://c5ma6537b2ap6" path="res://src/features/character/character_screen.tscn" id="5_char"]
 [ext_resource type="PackedScene" uid="uid://kjmeyr0grt7" path="res://src/features/profile/profile_screen.tscn" id="6_profile"]
 [ext_resource type="PackedScene" uid="uid://d4g88fskti5xb" path="res://src/features/boss_arena/boss_select_panel.tscn" id="7_boss_select"]
@@ -33,14 +32,6 @@ label = "Schmelze"
 panel_scene = ExtResource("2_slv24")
 nav_group = 2
 icon = ExtResource("icon_flame_kindling")
-
-[sub_resource type="Resource" id="Resource_58vi2"]
-script = ExtResource("1_3eom8")
-feature = 1
-label = "Schmiede"
-panel_scene = ExtResource("4_smith")
-nav_group = 2
-icon = ExtResource("icon_hammer")
 
 [sub_resource type="Resource" id="Resource_jewel"]
 script = ExtResource("1_3eom8")
@@ -124,4 +115,4 @@ icon = ExtResource("icon_crown")
 
 [resource]
 script = ExtResource("3_tr0cq")
-entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_58vi2"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop"), SubResource("Resource_encyclopedia"), SubResource("Resource_vocations")])
+entries = Array[ExtResource("1_3eom8")]([SubResource("Resource_73jtf"), SubResource("Resource_jewel"), SubResource("Resource_hmtjk"), SubResource("Resource_db8fa"), SubResource("Resource_dryeu"), SubResource("Resource_wqrsu"), SubResource("Resource_talents"), SubResource("Resource_passive_tree"), SubResource("Resource_shop"), SubResource("Resource_encyclopedia"), SubResource("Resource_vocations")])

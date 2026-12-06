@@ -361,7 +361,7 @@ static func _check_grid_entry(
 
 static func _check_instance_ids(save_data: SaveData, _game_content: GameContent) -> Outcome:
 	var issued_count_by_prefix: Dictionary[String, int] = {
-		SmithingCraft.INSTANCE_ID_PREFIX: save_data.account_stats.equipment_crafted_count,
+		JewelcraftingCraft.INSTANCE_ID_PREFIX: save_data.account_stats.equipment_crafted_count,
 		BossLootClaim.INSTANCE_ID_PREFIX: save_data.boss_loot_claim_count,
 		ItemHoldings.STACK_ID_PREFIX: save_data.holdings.next_stack_number,
 		GearAffixStore.INSTANCE_ID_PREFIX: save_data.meta_progression.gear.next_number,

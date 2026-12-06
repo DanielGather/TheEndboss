@@ -19,7 +19,8 @@ func test_the_display_follows_the_gold() -> void:
 
 	GameState.sell_items(["hat-1"] as Array[String])
 
-	assert_eq(label.text, "6 Gold")
+	# iron_hat steht mit 10 Gold in `loot_values` (gold_config.tres), Qualität Normal.
+	assert_eq(label.text, "10 Gold")
 
 
 func test_the_storage_shows_gold_and_the_tooltip_the_value() -> void:
@@ -28,5 +29,5 @@ func test_the_storage_shows_gold_and_the_tooltip_the_value() -> void:
 	assert_not_null(grids.get_node("%GoldDisplay") as GoldDisplay)
 
 	var items := grids.get_node("%StorageBoard").get_node("%Items")
-	assert_eq((items.get_child(0) as GridItemView).sale_line, "Verkaufswert: 6 Gold")
+	assert_eq((items.get_child(0) as GridItemView).sale_line, "Verkaufswert: 10 Gold")
 	assert_eq((items.get_child(0) as GridItemView).sale_color, Color("f2b84b"), "Goldfarbe")

@@ -1,8 +1,8 @@
 extends UpgradePanelTestCase
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.5, Etappe 3): "Einschmelzen" im Verbessern-Fenster, vor
-# "Zerstören", mit Rückfrage und Vorschau. Erwartet aus der echten Config: Kupferhut (iron_hat,
-# 3 Kupferbarren, 30 XP) bei 20 % -> 1 Kupferbarren, 1 Kleine Essenz, 6 Schmiede-XP.
+# "Zerstören", mit Rückfrage und Vorschau. Erwartet aus der echten Config: Der Kupferhut (iron_hat)
+# hat seit dem Item-Umbau kein Rezept mehr und gibt nur 1 Kleine Essenz, keine Barren und keine XP.
 
 
 func before_each() -> void:
@@ -39,9 +39,9 @@ func test_the_question_shows_what_comes_back() -> void:
 	assert_false(_button(panel, "SalvageButton").visible)
 	var question := label_text(panel, "ConfirmSalvageLabel")
 	assert_string_contains(question, "einschmelzen? Du bekommst:")
-	assert_string_contains(question, "1× Kupferbarren")
 	assert_string_contains(question, "1× Kleine Essenz")
-	assert_string_contains(question, "+6 Schmiede-XP")
+	assert_false(question.contains("Kupferbarren"), "ohne Rezept keine Barren")
+	assert_false(question.contains("-XP"), "ohne Rezept keine Berufs-XP")
 	assert_false(question.contains("Upgrade-Stufen"))
 
 
@@ -67,10 +67,8 @@ func test_confirming_salvages_the_item_and_says_what_came_back() -> void:
 	assert_eq(GameState.save_data.holdings.count_of("essence_small"), 1)
 	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.UI_ITEM_DESTROYED), 1)
 	assert_true(is_shown(panel, "SalvageDoneLabel"))
-	assert_eq(
-		label_text(panel, "SalvageDoneLabel"),
-		"Eingeschmolzen: 1× Kupferbarren, 1× Kleine Essenz, +6 Schmiede-XP"
-	)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 0)
+	assert_eq(label_text(panel, "SalvageDoneLabel"), "Eingeschmolzen: 1× Kleine Essenz")
 
 
 func test_cancelling_keeps_the_item() -> void:

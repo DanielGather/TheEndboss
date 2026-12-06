@@ -1,8 +1,8 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Gold 3.2, Etappe 3): `ItemSale`. Erwartet aus der echten Config:
-# Kupferhut (3 Kupferbarren zu 2 Gold) Normal 6, Meisterwerk 18 Gold. Lager: hat-1, hat-2; aktives
-# Raster: hat-a; Fach einer Schmiede: hat-f.
+# Kupferhut (ohne Rezept, Beute-Wert 10 Gold) Normal 10, Meisterwerk × 3 = 30 Gold. Lager: hat-1,
+# hat-2; aktives Raster: hat-a; Fach einer Schmiede: hat-f.
 
 var _content: GameContent
 
@@ -43,7 +43,7 @@ func test_pieces_of_storage_and_bags_sell_for_their_value() -> void:
 	var plan := _plan(_save(qualities), ["hat-1", "hat-2", "hat-b", "hat-1"]) as SalePlan
 
 	assert_eq(plan.instance_ids, ["hat-1", "hat-2", "hat-b"] as Array[String])
-	assert_eq(plan.gold_amount, 6 + 18 + 6)
+	assert_eq(plan.gold_amount, 10 + 30 + 10)
 
 
 func test_what_cannot_be_sold_is_refused() -> void:
@@ -88,8 +88,8 @@ func test_selling_takes_the_piece_with_all_its_data_and_gives_gold() -> void:
 
 	var sold := ItemSale.apply_sale(save_data, plan)
 
-	# 6 × 1,25 = 7,5, abgerundet 7
-	assert_eq(sold.meta_progression.economy.gold_amount, 107)
+	# 10 × 1,25 = 12,5, abgerundet 12
+	assert_eq(sold.meta_progression.economy.gold_amount, 112)
 	assert_false(sold.holdings.has_instance("hat-1"))
 	assert_true(sold.holdings.has_instance("hat-2"))
 	assert_false(sold.item_upgrades.has("hat-1"))

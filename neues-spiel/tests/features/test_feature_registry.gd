@@ -3,9 +3,10 @@ extends GutTest
 # Portiert aus featureRegistry.ts (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): die
 # Navigation der Hauptszene hat einen Eintrag je Feature (Beschriftung und Panel); die
 # eingeschalteten Features (`FeatureFlags`) erscheinen in der Reihenfolge des Enums. Holzfäller,
-# Bergbau und Sägewerk entfallen (Beschluss 19). Belegt sind Schmelze, Schmiede, Charakter und
+# Bergbau und Sägewerk entfallen (Beschluss 19). Belegt sind Schmelze, Juwelier, Charakter und
 # Profil (6a) mit einem Panel, der Boss (7a) und der Dungeon (8c) mit einer Vollbild-Szene (Arena
-# und Dungeon-Welt mit Start-Bildschirm, siehe test_feature_entry.gd).
+# und Dungeon-Welt mit Start-Bildschirm, siehe test_feature_entry.gd). Die Schmiede hat seit dem
+# Abbau des Schmiedens von Ausrüstung (06.12.2026) keinen Eintrag mehr; der Enum-Wert bleibt.
 #
 # Regel 8: Config-Test, der alle `.tres` der Klasse lädt und `validate()` aufruft, plus die Werte
 # (Beschriftungen wie in `FEATURE_REGISTRY` der Referenz).
@@ -46,8 +47,8 @@ func test_all_feature_registry_files_are_valid() -> void:
 
 
 func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
-	# FEATURE_REGISTRY in featureRegistry.ts: Schmelze, Schmiede, Juwelier (neu), Boss, Dungeon,
-	# Charakter, Profil.
+	# FEATURE_REGISTRY in featureRegistry.ts: Schmelze, Juwelier (neu), Boss, Dungeon, Charakter,
+	# Profil (die Schmiede der Referenz entfällt).
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	assert_not_null(registry, "%s lässt sich nicht als FeatureRegistry laden" % REGISTRY_PATH)
 	if registry == null:
@@ -55,7 +56,6 @@ func test_the_real_registry_has_the_labels_of_the_reference_project() -> void:
 
 	var expected_labels: Dictionary[FeatureFlags.Feature, String] = {
 		FeatureFlags.Feature.SMELTING: "Schmelze",
-		FeatureFlags.Feature.SMITHING: "Schmiede",
 		FeatureFlags.Feature.JEWELCRAFTING: "Juwelier",
 		FeatureFlags.Feature.BOSS: "Boss",
 		FeatureFlags.Feature.DUNGEON: "Dungeon",
@@ -75,7 +75,6 @@ func test_the_built_features_have_a_scene_and_the_others_do_not() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 	var built_features: Array[FeatureFlags.Feature] = [
 		FeatureFlags.Feature.SMELTING,
-		FeatureFlags.Feature.SMITHING,
 		FeatureFlags.Feature.JEWELCRAFTING,
 		FeatureFlags.Feature.BOSS,
 		FeatureFlags.Feature.DUNGEON,
@@ -122,7 +121,6 @@ func test_the_entries_are_sorted_into_the_groups_of_the_sidebar() -> void:
 		FeatureFlags.Feature.TALENTS: FeatureEntry.NavGroup.CHARACTER,
 		FeatureFlags.Feature.PASSIVE_TREE: FeatureEntry.NavGroup.CHARACTER,
 		FeatureFlags.Feature.SMELTING: FeatureEntry.NavGroup.CRAFTING,
-		FeatureFlags.Feature.SMITHING: FeatureEntry.NavGroup.CRAFTING,
 		FeatureFlags.Feature.JEWELCRAFTING: FeatureEntry.NavGroup.CRAFTING,
 		FeatureFlags.Feature.SHOP: FeatureEntry.NavGroup.TRADE,
 		FeatureFlags.Feature.PROFILE: FeatureEntry.NavGroup.ACCOUNT,
@@ -144,10 +142,13 @@ func test_an_entry_without_symbol_is_rejected() -> void:
 	assert_string_contains(" ".join(registry.validate()), "icon")
 
 
-func test_the_real_registry_covers_every_feature_of_the_flags() -> void:
+func test_the_real_registry_covers_every_feature_of_the_flags_but_smithing() -> void:
 	var registry := load(REGISTRY_PATH) as FeatureRegistry
 
 	for feature: FeatureFlags.Feature in FeatureFlags.Feature.values():
+		if feature == FeatureFlags.Feature.SMITHING:
+			assert_null(registry.get_entry(feature), "die Schmiede hat keinen Eintrag mehr")
+			continue
 		assert_not_null(registry.get_entry(feature), FeatureFlags.Feature.keys()[feature])
 
 

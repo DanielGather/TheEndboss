@@ -55,13 +55,15 @@ func test_a_label_built_after_the_game_started_shows_the_state_at_once() -> void
 
 
 func test_leveling_up_by_crafting_raises_the_total_level() -> void:
-	# 55 Schmiede-XP + 30 aus dem Hut = 85: Level 2 beginnt bei 60 XP (smithing.tres).
+	# 55 Juwelier-XP + 25 aus der Fassung = 80: Level 2 beginnt bei 60 XP (jewelcrafting.tres).
 	var label := _build_label()
-	var skills := SkillSet.create(SkillProgress.create_initial(), SkillProgress.create(1, 55))
-	start_game_with(new_character_with_inventory({"ingot_copper": 3}).with_skills(skills))
+	var skills := SkillSet.create(
+		SkillProgress.create_initial(), SkillProgress.create_initial(), SkillProgress.create(1, 55)
+	)
+	start_game_with(new_character_with_inventory({"ingot_copper": 10}).with_skills(skills))
 	assert_eq(label.text, "Gesamtlevel 3")
 
-	GameState.craft_smithing_recipe("craft_iron_hat")
+	GameState.craft_jewelcrafting_recipe("craft_copper_setting_frame")
 
 	assert_eq(label.text, "Gesamtlevel 4")
 

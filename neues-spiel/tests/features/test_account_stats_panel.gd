@@ -222,14 +222,16 @@ func test_the_boss_counters_listen_to_the_boss_records_signal() -> void:
 
 func test_crafting_updates_the_counter_and_the_total_level() -> void:
 	var panel := _build_panel()
-	# 55 Schmiede-XP + 30 aus dem Kupferhut = 85: Level 2 beginnt bei 60 XP.
-	var skills := SkillSet.create(SkillProgress.create_initial(), SkillProgress.create(1, 55))
-	start_game_with(new_character_with_inventory({"ingot_copper": 3}).with_skills(skills))
+	# 55 Juwelier-XP + 25 aus der Fassung = 80: Level 2 beginnt bei 60 XP (jewelcrafting.tres).
+	var skills := SkillSet.create(
+		SkillProgress.create_initial(), SkillProgress.create_initial(), SkillProgress.create(1, 55)
+	)
+	start_game_with(new_character_with_inventory({"ingot_copper": 10}).with_skills(skills))
 
-	GameState.craft_smithing_recipe("craft_iron_hat")
+	GameState.craft_jewelcrafting_recipe("craft_copper_setting_frame")
 
 	var values := _values(panel)
-	assert_eq(values[0], "4", "Gesamtlevel: 1 + 2 + 1")
+	assert_eq(values[0], "4", "Gesamtlevel: 1 + 1 + 2")
 	assert_eq(values[3], "1", "ein Stück gefertigt")
 
 

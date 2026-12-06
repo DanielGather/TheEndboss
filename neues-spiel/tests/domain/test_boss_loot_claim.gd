@@ -217,13 +217,14 @@ func test_a_claimed_id_never_equals_a_crafted_id_even_with_the_same_number() -> 
 	# verschiedene Instanz-IDs und liegen nebeneinander im Lager.
 	var crafted_state := CraftingState.create(
 		SkillSet.create_initial(),
-		SaveFixture.holdings_with({"ingot_copper": 3}, _game_content),
+		SaveFixture.holdings_with({"ingot_copper": 10}, _game_content),
 		AccountStats.create(3, 0.0, 0, 0, 0, 0)
 	)
-	var crafted_plan := SmithingCraft.plan_smithing_craft(
-		crafted_state, "craft_iron_hat", _game_content
+	# craft_copper_setting_frame braucht genau die 10 Kupferbarren: Danach liegt nur die Fassung da.
+	var crafted_plan := JewelcraftingCraft.plan_jewelcrafting_craft(
+		crafted_state, "craft_copper_setting_frame", _game_content
 	)
-	var crafted_holdings := (crafted_plan as SmithingCraftPlan).holdings_after
+	var crafted_holdings := (crafted_plan as JewelcraftingCraftPlan).holdings_after
 	assert_eq(crafted_holdings.storage_grid[0].instance_id, "crafted-3")
 
 	var claimed := _claimed(BossLootClaimState.create(crafted_holdings, 3), WARLOCK, "warlock_ring")

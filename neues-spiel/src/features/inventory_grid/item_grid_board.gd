@@ -51,8 +51,6 @@ enum DropKind {
 @export var item_view_scene: PackedScene
 ## Farben, Maße und Texte der Rahmen (Juwelier): Bonusfelder, Füllstand, Leuchten, Vorschau.
 @export var frame_ui_config: FrameUiConfig
-## Die Texte der Schmiede, für die Wirkung der Zusätze im Infokasten.
-@export var forge_ui_config: ForgeUiConfig
 ## Texte von Gold und Verkaufen, für die Zeile "Verkaufswert" im Infokasten.
 @export var sale_ui_config: SaleUiConfig
 
@@ -131,13 +129,7 @@ func refresh() -> void:
 		if is_jewelcrafting_on and item != null and item.shape != null and item.frame != null:
 			_frame_items[grid_entry.instance_id] = item
 	_look = GridItemLook.create(
-		ui_config,
-		frame_ui_config,
-		forge_ui_config,
-		sale_ui_config,
-		grid_name,
-		_frame_result,
-		_frame_items
+		ui_config, frame_ui_config, sale_ui_config, grid_name, _frame_result, _frame_items
 	)
 	# Rahmen zuletzt: Ihr Griff liegt über den Items (PRD_Rahmen_Umrandung 4); als Umrandung nimmt
 	# ein Rahmen die Maus nur am Griff an, ein Klick daneben trifft das Item darunter.

@@ -9,8 +9,12 @@ extends RefCounted
 ##      Typ (`FrameTypeRoll`, PRD_Rahmen_Umrandung 3.2); der Zufallsgenerator ist ein Parameter. Nur
 ##      mit einem gültigen Plan aufrufbar.
 ## Zustand und Speichern gehören `GameState` (`craft_jewelcrafting_recipe`). Ein Rahmen zählt als
-## gefertigte Ausrüstung und teilt sich den Zähler und das Präfix der Instanz-IDs mit der Schmiede
-## (`SmithingCraft.INSTANCE_ID_PREFIX`).
+## gefertigte Ausrüstung.
+
+## Präfix der Instanz-IDs gefertigter Stücke. Zusammen mit `equipment_crafted_count` ergibt sich
+## `crafted-<n>`; `SaveData.from_dict` prüft, dass keine ID mit diesem Präfix den Zähler
+## vorwegnimmt. (Bis zum Abbau des Schmiedens von Ausrüstung am 06.12.2026 an `SmithingCraft`.)
+const INSTANCE_ID_PREFIX: String = "crafted-"
 
 
 ## Entscheidet, ob das Rezept jetzt hergestellt werden darf. Erfolg ist ein
@@ -191,4 +195,4 @@ static func _with_rolled_frame_type(
 
 
 static func _next_crafted_instance_id(state: CraftingState) -> String:
-	return "%s%d" % [SmithingCraft.INSTANCE_ID_PREFIX, state.account_stats.equipment_crafted_count]
+	return "%s%d" % [INSTANCE_ID_PREFIX, state.account_stats.equipment_crafted_count]

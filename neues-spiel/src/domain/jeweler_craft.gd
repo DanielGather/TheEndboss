@@ -71,7 +71,8 @@ static func craft(
 		)
 
 	var instance_id := (
-		"%s%d" % [SmithingCraft.INSTANCE_ID_PREFIX, state.account_stats.equipment_crafted_count]
+		"%s%d"
+		% [JewelcraftingCraft.INSTANCE_ID_PREFIX, state.account_stats.equipment_crafted_count]
 	)
 	var id_source := InstanceIdSource.create(
 		ItemHoldings.STACK_ID_PREFIX.trim_suffix("-"), holdings.next_stack_number

@@ -1,8 +1,8 @@
 extends MainTestCase
 
 # Portiert aus App.tsx und featureRegistry.ts (TheIdle), ohne TS-Test (die Referenz hat keinen
-# dafür): welches Panel zu welchem Feature der Navigation gehört. Panels haben Schmelze, Schmiede,
-# Juwelier, Boss (die Boss-Auswahl), Dungeon (das Dungeon-Fenster), Charakter und Profil. Die
+# dafür): welches Panel zu welchem Feature der Navigation gehört. Panels haben Schmelze, Juwelier,
+# Boss (die Boss-Auswahl), Dungeon (das Dungeon-Fenster), Charakter und Profil. Die
 # Boss-Auswahl öffnet die Arena (test_main_fullscreen.gd), das Dungeon-Fenster die Welt
 # (test_main_dungeon.gd).
 # Ein Eintrag ohne Szene zeigt den Platzhalter "kommt später" (in der echten Registry gibt es
@@ -25,12 +25,6 @@ func test_smelting_shows_the_smelting_panel() -> void:
 	var main := build_main()
 
 	assert_true(main.get_panel(FeatureFlags.Feature.SMELTING) is SmeltingPanel)
-
-
-func test_smithing_shows_the_smithing_panel() -> void:
-	var main := build_main()
-
-	assert_true(main.get_panel(FeatureFlags.Feature.SMITHING) is SmithingPanel)
 
 
 func test_the_jeweler_shows_the_jewelcrafting_panel() -> void:
@@ -76,7 +70,7 @@ func test_the_shop_shows_the_shop_panel() -> void:
 func test_every_feature_has_a_real_panel() -> void:
 	var main := build_main()
 
-	assert_eq(panels(main).size(), 10, "elf Einträge, der Passivbaum ist ein Vollbild")
+	assert_eq(panels(main).size(), 9, "zehn Einträge, der Passivbaum ist ein Vollbild")
 	for panel in panels(main):
 		assert_false(panel is BossArena)
 		assert_false(panel is PlaceholderPanel)
@@ -85,7 +79,7 @@ func test_every_feature_has_a_real_panel() -> void:
 func test_a_feature_without_a_scene_shows_the_placeholder() -> void:
 	var main := _build_main_with_an_unbuilt_dungeon()
 
-	assert_eq(panels(main).size(), 10)
+	assert_eq(panels(main).size(), 9)
 	assert_true(main.get_panel(FeatureFlags.Feature.DUNGEON) is PlaceholderPanel)
 
 

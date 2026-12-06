@@ -7,7 +7,8 @@ extends MainRealFileTestCase
 # Spiel mitten im Lauf ab (auch in der Pause), ist die Datei danach unverändert, Byte für Byte;
 # schließt der Spieler das Fenster, schreibt der `SaveService` den Stand von vor dem Lauf. Erst das
 # Ende bucht Beute, Kills und Schaden, und das überlebt einen Neustart. Der ganze Weg des Spielers:
-# Erz aus dem Dungeon, schmelzen, schmieden, ausrüsten, Neustart behält alles.
+# Erz aus dem Dungeon, schmelzen, ein Stück ausrüsten, Neustart behält alles (Ausrüstung wird nicht
+# mehr geschmiedet, sie fällt im Dungeon; hier legt sie der Debug-Item-Geber ins Lager).
 #
 # Eingesammelt wird über `DungeonRun.collect_loot` (wie die Welt es beim Aufnehmen tut): Ein Lauf
 # mit echten Drops dauert Minuten und hängt vom Zufall ab.
@@ -149,8 +150,8 @@ func test_the_end_of_a_run_is_booked_and_survives_a_restart() -> void:
 	assert_eq(GameState.save_data.account_stats.total_damage_dealt, 12.0)
 
 
-func test_ore_from_the_dungeon_is_smelted_smithed_equipped_and_kept_after_a_restart() -> void:
-	# Kupferbarren = 10 Kupfererz (recipes.config.ts), Kupferhandschuhe = 3 Kupferbarren.
+func test_ore_from_the_dungeon_is_smelted_and_kept_with_equipped_gear_after_a_restart() -> void:
+	# Kupferbarren = 10 Kupfererz (recipes.config.ts).
 	var main := start_game()
 	var world := _enter_dungeon(main)
 	_play_a_bit(world, 30)
@@ -163,13 +164,13 @@ func test_ore_from_the_dungeon_is_smelted_smithed_equipped_and_kept_after_a_rest
 	for ingot in 3:
 		assert_true(GameState.craft_smelting_recipe("smelt_ingot_copper").is_ok, "schmelzen")
 	var instances_before := _storage_instance_ids()
-	assert_true(GameState.craft_smithing_recipe("craft_copper_gloves").is_ok, "schmieden")
-	var crafted_ids := _storage_instance_ids().filter(
+	assert_true(GameState.add_debug_equipment_to_storage("copper_gloves").is_ok, "Handschuhe")
+	var new_ids := _storage_instance_ids().filter(
 		func(instance_id: String) -> bool: return not instances_before.has(instance_id)
 	)
-	assert_eq(crafted_ids.size(), 1, "ein neues Item im Lager")
+	assert_eq(new_ids.size(), 1, "ein neues Item im Lager")
 	var move := GridMove.create(
-		crafted_ids[0], GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
+		new_ids[0], GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
 	)
 	var base_stats := GameState.get_final_stats()
 	assert_true(GameState.move_grid_item(move).is_ok, "ausrüsten")
@@ -177,9 +178,9 @@ func test_ore_from_the_dungeon_is_smelted_smithed_equipped_and_kept_after_a_rest
 
 	start_game()
 	assert_eq(GameState.save_data.holdings.count_of("raw_ore_copper"), 0)
-	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 0)
+	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 3, "30 Erz = 3 Barren")
 	assert_eq(GameState.save_data.active_grid.size(), 1)
-	assert_eq(GameState.save_data.active_grid[0].instance_id, crafted_ids[0])
+	assert_eq(GameState.save_data.active_grid[0].instance_id, new_ids[0])
 	assert_eq(GameState.save_data.active_grid[0].item_id, "copper_gloves")
 	var changed_stat_count := 0
 	for stat_key: Stats.StatKey in Stats.StatKey.values():

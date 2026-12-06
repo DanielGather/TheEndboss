@@ -10,8 +10,6 @@ extends RefCounted
 var ui_config: InventoryGridUiConfig
 ## Farben und Texte der Rahmen.
 var frame_ui_config: FrameUiConfig
-## Texte der Schmiede-Zusätze; `null` = keine Zeilen dazu.
-var forge_ui_config: ForgeUiConfig
 ## Texte und Farbe des Verkaufswerts; `null` = keine Zeile dazu.
 var sale_ui_config: SaleUiConfig
 ## Welches Raster die Items zeigt (im Lager sind Rahmen gedämpft).
@@ -25,7 +23,6 @@ var frame_items: Dictionary[String, GridEquipmentItemDef] = {}
 static func create(
 	grid_ui_config: InventoryGridUiConfig,
 	frame_config: FrameUiConfig,
-	forge_config: ForgeUiConfig,
 	sale_config: SaleUiConfig,
 	shown_grid_name: GridLayouts.GridName,
 	shown_frame_result: FrameBonusResult,
@@ -34,7 +31,6 @@ static func create(
 	var look := GridItemLook.new()
 	look.ui_config = grid_ui_config
 	look.frame_ui_config = frame_config
-	look.forge_ui_config = forge_config
 	look.sale_ui_config = sale_config
 	look.grid_name = shown_grid_name
 	look.frame_result = shown_frame_result
@@ -165,10 +161,6 @@ func _build_container_lines(grid_entry: GridItemEntry, item: ItemDef) -> Array[S
 					"filter": _build_filter_text(bag.container_def)
 				}
 			)
-		)
-	if forge_ui_config != null:
-		lines.append_array(
-			ForgeAdditiveText.build_lines(GameState.game_content, forge_ui_config, item.id)
 		)
 	return lines
 

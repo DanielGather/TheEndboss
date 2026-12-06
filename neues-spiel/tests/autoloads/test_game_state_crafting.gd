@@ -1,14 +1,14 @@
 extends GameStateTestCase
 
-# Neu, ohne TS-Vorlage: In TheIdle sind `craftSmithingRecipe` und der Tick (`processing.ts`)
-# Aktionen des Stores: plan, apply, `set(...)`, `persist`. Hier führt der `GameState` das für beide
-# Handwerke aus: `plan_*` entscheidet, `apply_*` wendet an, der Zustand wird ersetzt, die Signale
-# kommen, der `SaveService` speichert. Ein Fehlschlag ist ein `Outcome` mit Code und ändert nichts.
+# Neu, ohne TS-Vorlage: In TheIdle ist der Tick (`processing.ts`) eine Aktion des Stores: plan,
+# apply, `set(...)`, `persist`. Hier führt der `GameState` das für das Schmelzen aus: `plan_*`
+# entscheidet, `apply_*` wendet an, der Zustand wird ersetzt, die Signale kommen, der `SaveService`
+# speichert. Ein Fehlschlag ist ein `Outcome` mit Code und ändert nichts. (Das Schmieden von
+# Ausrüstung ist seit dem 06.12.2026 abgebaut; den Juwelier prüft test_game_state_jewelcrafting.gd.)
 #
 # Erwartete Werte (aus recipes.config.ts und den Skill-Configs, von Hand):
 #   smelt_ingot_copper: Level 1, 10 raw_ore_copper -> 1 ingot_copper, +10 Schmelz-XP
-#   craft_iron_hat:     Level 1, 3 ingot_copper -> 1 iron_hat (ins Lager), +30 Schmiede-XP
-#   smelting.tres: Level 2 ab 50 XP. smithing.tres: Level 2 ab 60 XP.
+#   smelting.tres: Level 2 ab 50 XP.
 # Der Ausgangszustand ist ein neuer Charakter (Starter-Items im Lager) mit einem Inventar.
 
 
@@ -127,100 +127,3 @@ func test_smelting_replaces_the_state_instead_of_changing_it() -> void:
 		SaveFixture.material_quantities(state_before.holdings, game_content), {"raw_ore_copper": 10}
 	)
 	assert_eq(state_before.skills.smelting.xp, 0)
-
-
-# Schmieden
-
-
-func test_smithing_puts_the_piece_into_the_storage_and_consumes_the_ingots() -> void:
-	start_with(character_with_inventory({"ingot_copper": 3}))
-
-	var outcome := game_state.craft_smithing_recipe("craft_iron_hat")
-
-	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(SaveFixture.material_quantities(game_state.save_data.holdings, game_content), {})
-	assert_eq(game_state.save_data.storage_grid.size(), 4, "3 Starter-Items und das neue Stück")
-	assert_eq(game_state.save_data.storage_grid[3].instance_id, "crafted-0")
-	assert_eq(game_state.save_data.storage_grid[3].item_id, "iron_hat")
-	assert_eq(game_state.save_data.account_stats.equipment_crafted_count, 1)
-
-
-func test_smithing_grants_the_xp_to_smithing_only_and_adds_the_event() -> void:
-	start_with(character_with_inventory({"ingot_copper": 3}))
-
-	game_state.craft_smithing_recipe("craft_iron_hat")
-
-	assert_eq(game_state.save_data.skills.smithing.xp, 30)
-	assert_eq(game_state.save_data.skills.smelting.xp, 0)
-	assert_eq(game_state.events[0].message, "+1x iron_hat (+30 XP)")
-
-
-func test_smithing_announces_inventory_storage_skill_and_counter_but_not_the_stats() -> void:
-	# Das neue Stück liegt im Lager: Die Endwerte ändern sich erst, wenn es ins aktive Raster kommt.
-	start_with(character_with_inventory({"ingot_copper": 3}))
-
-	game_state.craft_smithing_recipe("craft_iron_hat")
-
-	assert_signal_emit_count(game_state, "inventory_changed", 1)
-	assert_signal_emit_count(game_state, "grid_changed", 1)
-	assert_signal_emitted_with_parameters(game_state, "skill_changed", [Skills.SkillType.SMITHING])
-	assert_signal_emit_count(game_state, "account_stats_changed", 1)
-	assert_signal_not_emitted(game_state, "stats_changed")
-	assert_signal_not_emitted(game_state, "item_upgrades_changed")
-
-
-func test_smithing_saves_once() -> void:
-	start_with(character_with_inventory({"ingot_copper": 3}))
-
-	game_state.craft_smithing_recipe("craft_iron_hat")
-
-	assert_saved_once()
-
-
-func test_every_crafted_piece_gets_its_own_instance_id() -> void:
-	start_with(character_with_inventory({"ingot_copper": 6}))
-
-	game_state.craft_smithing_recipe("craft_iron_hat")
-	game_state.craft_smithing_recipe("craft_iron_hat")
-
-	var instance_ids: Array[String] = []
-	for grid_entry in game_state.save_data.storage_grid:
-		instance_ids.append(grid_entry.instance_id)
-	assert_has(instance_ids, "crafted-0")
-	assert_has(instance_ids, "crafted-1")
-
-
-func test_smithing_without_enough_material_changes_nothing_and_saves_nothing() -> void:
-	start_with(character_with_inventory({"ingot_copper": 2}))
-	var state_before := game_state.save_data
-
-	var outcome := game_state.craft_smithing_recipe("craft_iron_hat")
-
-	assert_rejected_without_effect(outcome, ErrorCodes.SMITHING_MISSING_MATERIALS, state_before)
-
-
-func test_smithing_with_a_full_storage_loses_no_material() -> void:
-	# Das Lager ist mit Ringen (1 Zelle) gefüllt, die Barren liegen in einem Erzbeutel darin.
-	start_with(
-		SaveFixture.with_full_storage(
-			SaveData.create_new(game_content), {"ingot_copper": 3}, game_content
-		)
-	)
-	var state_before := game_state.save_data
-
-	var outcome := game_state.craft_smithing_recipe("craft_iron_hat")
-
-	assert_rejected_without_effect(outcome, ErrorCodes.SMITHING_STORAGE_FULL, state_before)
-	assert_eq(
-		SaveFixture.material_quantities(game_state.save_data.holdings, game_content),
-		{"ingot_copper": 3}
-	)
-
-
-func test_smithing_an_unknown_recipe_is_refused() -> void:
-	start_with(character_with_inventory({"ingot_copper": 3}))
-	var state_before := game_state.save_data
-
-	var outcome := game_state.craft_smithing_recipe("craft_does_not_exist")
-
-	assert_rejected_without_effect(outcome, ErrorCodes.SMITHING_UNKNOWN_RECIPE, state_before)

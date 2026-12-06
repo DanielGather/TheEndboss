@@ -3,7 +3,8 @@ extends UiStateTestCase
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 8, Etappe 3): Die Dev-Werkzeuge im Juwelier-Fenster
 # (nur Debug-Build): "Nächste Qualität erzwingen" (Auswahl der Stufe, bei Kunstwerk des Effekts),
 # "1.000x würfeln" (Verteilung in Meldung und Konsole, ohne Material und ohne Speichern) und der
-# Mitleids-Zähler mit Zurücksetzen.
+# Mitleids-Zähler mit Zurücksetzen. Seit dem Abbau des Schmucks (06.12.2026) gibt es kein Rezept mit
+# Qualitätswurf mehr: Geprüft wird, was die Werkzeuge selbst tun, nicht mehr das gefertigte Stück.
 
 const JewelcraftingPanelScene = preload("res://src/features/jewelcrafting/jewelcrafting_panel.tscn")
 const TIER := ItemQuality.Tier
@@ -19,8 +20,13 @@ func _tools(panel: JewelcraftingPanel) -> JewelcraftingDebugTools:
 	return found[0] as JewelcraftingDebugTools
 
 
-func _character(inventory: Dictionary[String, int]) -> SaveData:
-	return new_character_with_inventory(inventory)
+func _character(inventory: Dictionary[String, int], pity_counter: int = 0) -> SaveData:
+	var pity: Dictionary[Skills.SkillType, int] = {}
+	if pity_counter > 0:
+		pity[Skills.SkillType.JEWELCRAFTING] = pity_counter
+	return new_character_with_inventory(inventory).with_quality_data(
+		{} as Dictionary[String, int], {} as Dictionary[String, String], pity
+	)
 
 
 func _node(tools: JewelcraftingDebugTools, node_name: String) -> Control:
@@ -79,53 +85,31 @@ func test_the_effect_list_is_only_usable_for_an_artwork() -> void:
 	assert_true(effect_option.disabled)
 
 
-func test_forcing_a_tier_marks_the_next_craft() -> void:
+func test_forcing_a_tier_notes_it_for_the_next_craft() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 2}))
+	start_game_with(_character({}))
 	var tools := _tools(panel)
 	_select_tier(tools, TIER.MASTERWORK)
 
 	(_node(tools, "ForceButton") as Button).pressed.emit()
-	GameState.craft_jewelcrafting_recipe("craft_copper_ring")
 
-	var ring_id := ""
-	for grid_entry in GameState.save_data.storage_grid:
-		if grid_entry.item_id == "copper_ring":
-			ring_id = grid_entry.instance_id
-	assert_eq(GameState.save_data.item_qualities[ring_id], TIER.MASTERWORK)
+	assert_true(GameState.has_forced_quality())
 	assert_string_contains((_node(tools, "MessageLabel") as Label).text, "Meisterwerk")
 
 
-func test_forcing_an_artwork_uses_the_chosen_effect() -> void:
+func test_forcing_an_artwork_takes_the_chosen_effect() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 2}))
+	start_game_with(_character({}))
 	var tools := _tools(panel)
 	_select_tier(tools, TIER.ARTWORK)
 	var effect_option := _node(tools, "EffectOption") as OptionButton
 	effect_option.select(effect_option.get_item_index(2))
 
 	(_node(tools, "ForceButton") as Button).pressed.emit()
-	GameState.craft_jewelcrafting_recipe("craft_copper_ring")
 
-	assert_eq(GameState.save_data.item_artwork_effects.values(), ["spark_shield"])
+	assert_true(GameState.has_forced_quality(), "mit Effekt ist das Kunstwerk gültig")
 	assert_eq(effect_option.get_item_text(effect_option.selected), "Funkenschild")
-
-
-func test_rolling_1000_times_shows_the_distribution_and_changes_nothing() -> void:
-	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 5}))
-	_choose_recipe(panel, "craft_copper_ring")
-	var tools := _tools(panel)
-	var state_before := GameState.save_data
-
-	(_node(tools, "RollButton") as Button).pressed.emit()
-
-	var message := (_node(tools, "MessageLabel") as Label).text
-	assert_string_contains(message, "1000")
-	assert_string_contains(message, "Normal")
-	assert_string_contains(message, "Gut")
-	assert_same(GameState.save_data, state_before)
-	assert_eq(repository.saved_documents.size(), 0)
+	assert_string_contains((_node(tools, "MessageLabel") as Label).text, "Kunstwerk")
 
 
 func test_rolling_without_a_chosen_piece_of_jewelry_says_so() -> void:
@@ -143,11 +127,8 @@ func test_rolling_without_a_chosen_piece_of_jewelry_says_so() -> void:
 
 func test_the_pity_counter_is_shown_and_can_be_reset() -> void:
 	var panel := _build_panel()
-	start_game_with(_character({"ingot_copper": 2}))
+	start_game_with(_character({}, 1))
 	var tools := _tools(panel)
-	_select_tier(tools, TIER.GOOD)
-	(_node(tools, "ForceButton") as Button).pressed.emit()
-	GameState.craft_jewelcrafting_recipe("craft_copper_ring")
 
 	assert_eq((_node(tools, "PityLabel") as Label).text, "Mitleid: 1 / 30")
 

@@ -1,8 +1,7 @@
 extends GutTest
 
 # Neu (Enzyklopädie, Etappe 3): die Seiten, die es nur dort gibt, mit den echten Inhalten. Erwartete
-# Werte stehen in den Configs (Knochenstaub: Gut 35 %, Erlesen 25 %, Meisterwerk 10 %; Glutkohle
-# spart 3 Erz; Meisterwerk +20 %; Krit höchstens 100 %).
+# Werte stehen in den Configs (Glutkohle spart 3 Erz; Meisterwerk +20 %; Krit höchstens 100 %).
 
 const CONFIG_PATH: String = "res://src/config/encyclopedia/encyclopedia_info_config.tres"
 
@@ -126,16 +125,6 @@ func test_every_recipe_stands_on_the_page_of_its_craft() -> void:
 
 func test_the_smelter_explains_the_coal() -> void:
 	_assert_any_contains(InfoSection.Category.SMELTING, "1 Stück spart 3 Erz")
-
-
-func test_the_forge_names_the_chances_of_each_additive() -> void:
-	_assert_any_contains(
-		InfoSection.Category.SMITHING,
-		"%s: Gut 35 %%, Erlesen 25 %%, Meisterwerk 10 %%" % _content.get_display_name("bone_dust")
-	)
-	_assert_any_contains(
-		InfoSection.Category.SMITHING, "Ohne Zusatz: Gut 20 %, Erlesen 5 %, sonst Normal"
-	)
 
 
 func test_the_qualities_have_bonus_chance_and_pity() -> void:

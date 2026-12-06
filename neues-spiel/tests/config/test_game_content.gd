@@ -9,7 +9,7 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
-# Alle 50 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 5 Eisenteile (Schmiede,
+# Alle 50 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 5 Eisenteile (Beute im Dungeon,
 # PRD_Beute_Fortschrittskette 11), 19 Rahmen (Kupferner Keilrahmen und die 18 des Rahmenkatalogs,
 # Juwelier), 10 Warlock-Teile und 8 Deathknight-Teile (Boss-Beute).
 const ALL_EQUIPMENT_IDS: Array[String] = [
@@ -130,7 +130,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
-	assert_eq(content.smithing_recipes.size(), 13)
+	assert_eq(content.smithing_recipes.size(), 0, "Ausrüstung fällt im Dungeon (Item-Umbau)")
 
 
 func test_every_item_and_recipe_file_is_part_of_the_real_content() -> void:
