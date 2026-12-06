@@ -107,12 +107,12 @@ func test_the_values_are_the_rolled_values_of_the_piece() -> void:
 	start_with_hat()
 	var panel := build_panel_with_hat_selected()
 
-	assert_true(is_shown(panel, "StatList"))
-	var lines := stat_lines(panel)
-	assert_eq(lines.size(), 2, "Leben und Lebensregeneration")
-	if lines.is_empty():
-		return
-	assert_eq(lines[0], "+9 Leben")
+	assert_true(is_shown(panel, "AffixBlock"))
+	assert_false(is_shown(panel, "StatList"), "kein Wert doppelt")
+	assert_eq(
+		stat_lines(panel),
+		["Leben +9 (T6, 9–23)", "Lebensregeneration +0,04/s (T6, 0,04–0,1)"] as Array[String]
+	)
 
 
 func test_a_frame_without_values_shows_no_empty_values_section() -> void:
@@ -128,6 +128,7 @@ func test_a_frame_without_values_shows_no_empty_values_section() -> void:
 	assert_true(is_shown(panel, "Content"))
 	assert_false(is_shown(panel, "StatsHeading"), "keine Überschrift über einer leeren Liste")
 	assert_false(is_shown(panel, "StatList"))
+	assert_false(is_shown(panel, "AffixBlock"))
 
 
 func test_nothing_of_the_upgrade_is_left_in_the_panel() -> void:

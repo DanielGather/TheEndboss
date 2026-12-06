@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="3_icon"]
 [ext_resource type="PackedScene" path="res://src/ui/item_stat_list.tscn" id="4_stats"]
+[ext_resource type="Script" path="res://src/ui/gear_affix_block.gd" id="5_affixes"]
 
 [node name="ItemTooltip" type="VBoxContainer"]
 texture_filter = 2
@@ -36,6 +37,13 @@ layout_mode = 2
 [node name="StatList" parent="." instance=ExtResource("4_stats")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="AffixBlock" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"TightVBox"
+script = ExtResource("5_affixes")
 
 [node name="NoStatsLabel" type="Label" parent="."]
 unique_name_in_owner = true

@@ -129,6 +129,7 @@ func _count(id: StringName) -> CountGearAffixDef:
 	affix.id = id
 	affix.display_name = String(id)
 	affix.description = "+{w}"
+	affix.description_plural = "+{w}"
 	return affix
 
 

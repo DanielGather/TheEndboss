@@ -5,8 +5,9 @@ extends VBoxContainer
 ## Item (Beschluss 39) zeigt es Name, Qualität und Werte, bei einem Stab seine Runen, bei einem
 ## Relikt seinen Wurf, und die Aktionen Einschmelzen, Verkaufen und Zerstören.
 ##
-## Das Panel liest nur den `GameState` und ruft dessen Aktionen auf. Die Werte rechnet
-## `CharacterStats.compute_item_stats`: dieselbe Skalierung wie die Endwerte. Es hält keinen
+## Das Panel liest nur den `GameState` und ruft dessen Aktionen auf. Ein gewürfeltes Stück zeigt
+## seine Plätze wie der Infokasten (`GearAffixLines`: roher Wurf, Tier, Bereich); die Qualität hat
+## ihre eigene Zeile. Werte ohne Würfe rechnet `CharacterStats.compute_item_stats`. Es hält keinen
 ## Spielzustand (Beschluss 35): `refresh()` liest den Stand neu, einmal in `_ready()` und bei jedem
 ## Signal, das die Anzeige ändert; nur die gewählte Instanz und die Meldung sind Zustand der
 ## Oberfläche. Ist die gewählte Instanz nicht mehr in einem Raster (oder das Spiel nicht geladen),
@@ -38,6 +39,7 @@ var _quality_labels: Array[Label] = []
 @onready var _sub_label: Label = %SubLabel
 @onready var _stats_heading: Label = %StatsHeading
 @onready var _stat_list: ItemStatList = %StatList
+@onready var _affix_block: GearAffixBlock = %AffixBlock
 @onready var _destroy_button: Button = %DestroyButton
 @onready var _confirm_destroy: VBoxContainer = %ConfirmDestroy
 @onready var _confirm_destroy_label: Label = %ConfirmDestroyLabel
@@ -116,6 +118,7 @@ func refresh() -> void:
 	var game_content := GameState.game_content
 	_rune_heading.visible = false
 	_rune_panel.visible = false
+	_affix_block.show_lines([] as Array[GearAffixLine])
 	_show_sub_line(game_content.get_item(selected_entry.item_id))
 	var is_relic := game_content.get_item(selected_entry.item_id) is RelicItemDef
 	_salvage_button.visible = not is_relic and not _confirm_salvage.visible
@@ -131,12 +134,15 @@ func refresh() -> void:
 	if item is StaffItemDef:
 		_show_staff(selected_entry)
 		return
+	var item_affixes := _get_item_affixes(selected_entry)
+	if item_affixes != null and game_content.gear_affixes != null:
+		# Dieselben Zeilen wie im Infokasten: roher Wurf mit Tier und Bereich (PRD Item-Affixe 7).
+		_stats_heading.visible = true
+		_stat_list.visible = false
+		_affix_block.show_lines(GearAffixLines.build(item_affixes, game_content.gear_affixes))
+		return
 	var item_stats := CharacterStats.compute_item_stats(
-		selected_entry.item_id,
-		game_content,
-		null,
-		_get_quality_factor(selected_entry),
-		_get_item_affixes(selected_entry)
+		selected_entry.item_id, game_content, null, _get_quality_factor(selected_entry), null
 	)
 	# Ein Rahmen hat keine Werte: keine Überschrift über einer leeren Liste.
 	var has_stats := ItemStatList.has_any_stat(item_stats)

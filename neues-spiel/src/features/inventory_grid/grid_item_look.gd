@@ -57,13 +57,20 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 		var quality_tier := ItemQuality.get_tier(
 			GameState.save_data.item_qualities, grid_entry.instance_id
 		)
+		var item_affixes := GameState.save_data.meta_progression.gear.get_affixes(
+			grid_entry.instance_id
+		)
 		shown.item_stats = CharacterStats.compute_item_stats(
 			item.id,
 			GameState.game_content,
 			frame_result.get_stat_bonus(grid_entry.instance_id),
 			GameState.game_content.quality_config.get_stat_factor(quality_tier),
-			GameState.save_data.meta_progression.gear.get_affixes(grid_entry.instance_id)
+			item_affixes
 		)
+		if item_affixes != null and GameState.game_content.gear_affixes != null:
+			view.affix_lines = GearAffixLines.build(
+				item_affixes, GameState.game_content.gear_affixes
+			)
 		_set_frame_look(view, grid_entry, equipment)
 		_set_sockets(view, grid_entry, equipment, quality_tier)
 		if equipment is StaffItemDef:

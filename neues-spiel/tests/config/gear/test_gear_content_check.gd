@@ -29,6 +29,7 @@ func _affixes() -> GearAffixConfig:
 	pierce.id = &"pierce"
 	pierce.display_name = "Durchschlag"
 	pierce.description = "+{w} Durchschlag"
+	pierce.description_plural = "+{w} Durchschläge"
 	config.affixes = [_stat(&"life"), _stat(&"barrier"), _stat(&"regen"), pierce]
 	for slot: GridEquipmentItemDef.EquipmentSlot in GearAffixConfig.GEAR_SLOTS:
 		var pool := GearAffixPoolDef.new()

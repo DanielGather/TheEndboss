@@ -41,6 +41,7 @@ func test_the_detail_panel_shows_the_runes_of_a_selected_staff() -> void:
 	assert_true(rune_panel.visible)
 	assert_eq(rune_panel.get_staff_name_text(), "Eisenstab der Salve")
 	assert_false((panel.get_node("%StatList") as Control).visible, "ein Stab hat keine Werte")
+	assert_false((panel.get_node("%AffixBlock") as Control).visible)
 	assert_false((panel.get_node("%StatsHeading") as Control).visible)
 
 
@@ -53,7 +54,7 @@ func test_the_detail_panel_shows_other_gear_as_before() -> void:
 
 	assert_false((panel.get_node("%RunePanel") as Control).visible)
 	assert_true((panel.get_node("%StatsHeading") as Control).visible)
-	assert_true((panel.get_node("%StatList") as Control).visible, "die Werte des Stücks")
+	assert_true((panel.get_node("%AffixBlock") as Control).visible, "die Werte des Stücks")
 
 
 func test_the_button_of_the_character_screen_opens_the_runes_of_the_active_staff() -> void:

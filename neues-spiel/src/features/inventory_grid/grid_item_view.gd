@@ -63,6 +63,9 @@ var extra_tooltip_lines: Array[String] = []
 ## Akzentfarbe); leer = keine.
 var accent_tooltip_line: String = ""
 var accent_tooltip_color: Color = Color.WHITE
+## Die gewürfelten Werte des Stücks mit Tier und Bereich (`GearAffixLines`); sie ersetzen im
+## Infokasten die Werte-Liste. Leer = keine (Stab, Rahmen, alles außer Ausrüstung).
+var affix_lines: Array[GearAffixLine] = []
 ## Die Qualität des Items (Randfarbe, Name und Zeilen im Infokasten); null = Normal. Das Raster
 ## setzt sie vor `show_entry`.
 var quality_look: QualityLook = null
@@ -552,6 +555,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	lines.append_array(socket_lines)
 	tooltip.set_accent_line(accent_tooltip_line, accent_tooltip_color)
 	tooltip.set_sale_line(sale_line, sale_color)
+	tooltip.set_affix_lines(affix_lines)
 	tooltip.show_item(
 		_item,
 		_item_stats,

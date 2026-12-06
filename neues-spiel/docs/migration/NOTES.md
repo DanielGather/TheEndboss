@@ -10413,3 +10413,25 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
 - Bewusst behalten: `InfoSection.Category.ITEM_UPGRADES` (Position in `category_labels`), `Category.SMITHING`,
   `FeatureFlags.Feature.SMITHING`, drei jetzt stumme `SoundEvent`-IDs (Nummern stehen in `AudioConfig`).
 - Balancing unberührt: Mess-Tabelle der Referenzfiguren byte-gleich, rot nur die zwei bekannten Stab-Tests.
+
+### Etappe 10: Anzeige (07.12.2026)
+
+- **Zeilen eines Stücks (Entscheidung):** Eine Affix-Zeile zeigt den **rohen** Wurf mit Tier und dem
+  ungeskalierten Bereich des Tiers, „Leben +31 (T2, 30–39)“. Die Grundwert-Zeile nimmt den Bereich mal
+  `base_value_factor` (Leben T2 als Grundwert: 45–59), damit Wert und Bereich immer zusammenpassen; die
+  Grenzen rechnet `GearAffixValues.get_value` bei Wurf 0 und 1, gerundet wie der Wert. Die Qualität
+  wird **nicht** in die Zeile eingerechnet (sonst läge ein guter Wurf eines Meisterwerks über seinem
+  Bereich); sie bleibt die eigene Zeile „Qualität: … (+N %)“, ebenso der Rahmen-Bonus. Effekt-Affixe
+  stehen als Satz („+9,5 % Frostschaden (T3, 8–11)“), Stückzahl-Affixe ohne Tier und Bereich, in
+  Einzahl oder Mehrzahl (`CountGearAffixDef.description_plural`). Eine Quelle für alle Anzeigen:
+  `GearAffixLines` / `GearAffixLine`.
+- **Infokasten und Detail-Fenster:** Für ein Stück mit Würfen ersetzt der Block `GearAffixBlock` die
+  Werte-Liste (sonst stünde jeder Wert doppelt da): Grundwert oben, dünne Linie, darunter die Affixe.
+  Stäbe, Rahmen und Relikte zeigen wie bisher die Werte-Liste. Die mit Qualität und Rahmen
+  verrechneten Endwerte eines einzelnen Stücks stehen damit nirgends mehr als Zahl, nur in den
+  Charakterwerten.
+- **Tier-Farben:** sechs Farben in `GearAffixConfig.tier_colors`, eine Rosa-Familie von kräftig (T1)
+  bis gedämpft (T6), weil Grau, Grün, Blau, Violett und Gold die Qualitäten tragen und Rot Gefahr
+  heißt. `validate()` prüft 4,5 : 1 gegen den Hintergrund des Infokastens über Weiß gelegt; ein Test
+  hält `tooltip_background_color` gleich dem `TooltipPanel` im Theme. „T2“ steht immer als Text da.
+- **Nicht in dieser Etappe:** Regeln-Fenster-Seite „Ausrüstung und Affixe“ und Begriffe (PRD-Etappe 11).

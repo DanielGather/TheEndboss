@@ -21,6 +21,8 @@ func test_the_values_stand_right_under_the_head() -> void:
 	assert_eq(heading.get_parent(), panel.get_node("%Content"))
 	assert_eq(heading.get_index(), panel.get_node("%Header").get_index() + 1)
 	assert_eq(panel.get_node("%StatList").get_index(), heading.get_index() + 1)
+	assert_eq(panel.get_node("%AffixBlock").get_index(), heading.get_index() + 2)
+	assert_true((panel.get_node("%AffixBlock") as Control).visible, "der Helm hat Würfe")
 
 
 func test_salvage_and_sale_stand_together_under_their_heading() -> void:

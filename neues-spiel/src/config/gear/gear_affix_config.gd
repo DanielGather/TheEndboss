@@ -47,6 +47,31 @@ var pending_one_format: String = "{count} gefundenes Ausrüstungsteil wartet auf
 ## 1). Mit 0,5 fallen drei Tiers im Verhältnis 4 : 2 : 1 vom schlechtesten zum besten.
 @export var better_tier_weight_factor: float = 0.5
 
+@export_group("Anzeige")
+## Zeile eines Charakterwerts im Infokasten; Platzhalter `{name}` (Name des Werts) und `{value}`
+## (Wert mit Vorzeichen und Einheit), z. B. "Leben +31". Effekt-Affixe nehmen ihre `description`.
+@export var stat_line_format: String = "{name} {value}"
+## Tier und Bereich hinter dem Wert; Platzhalter `{tier}`, `{min}` und `{max}`, z. B. "(T2, 30–39)".
+## Der Bereich ist der rohe Bereich des Tiers, beim Grundwert mal `base_value_factor`.
+@export var tier_format: String = "(T{tier}, {min}–{max})"
+## Farbe des Tier-Vermerks je Tier, Index 0 = T1 (bester) bis Index 5 = T6: eine Familie in Rosa,
+## von kräftig (T1) bis gedämpft (T6). Rosa, weil Grau, Grün, Blau, Violett und Gold schon die
+## Qualitäten tragen und Rot Gefahr heißt. Die Farbe ist nie der einzige Träger: „T2“ steht immer
+## als Text daneben.
+@export var tier_colors: Array[Color] = [
+	Color(1.0, 0.42, 0.78),
+	Color(0.95, 0.50, 0.79),
+	Color(0.89, 0.56, 0.78),
+	Color(0.82, 0.60, 0.75),
+	Color(0.76, 0.62, 0.72),
+	Color(0.70, 0.63, 0.68),
+]
+## Hintergrund des Infokastens (Theme `TooltipPanel`), gegen den `validate` die Tier-Farben prüft.
+## Ein halb durchsichtiger Hintergrund wird über Weiß gelegt gerechnet (der ungünstigste Fall).
+@export var tooltip_background_color: Color = Color(0, 0, 0, 0.9019608)
+## Kleinster Kontrast der Tier-Farben zum Hintergrund (Regel 14: 4,5 : 1).
+@export var min_tier_contrast: float = 4.5
+
 
 ## Der Affix mit dieser ID, oder `null`.
 func get_affix(affix_id: StringName) -> GearAffixDef:
@@ -62,6 +87,18 @@ func get_pool(equipment_slot: GridEquipmentItemDef.EquipmentSlot) -> GearAffixPo
 		if pool != null and pool.equipment_slot == equipment_slot:
 			return pool
 	return null
+
+
+## Die Farbe des Tier-Vermerks für `tier` (1 bis 6); ohne Eintrag Weiß.
+func get_tier_color(tier: int) -> Color:
+	if tier < 1 or tier > tier_colors.size():
+		return Color.WHITE
+	return tier_colors[tier - 1]
+
+
+## Der Hintergrund des Infokastens über Weiß gelegt: der hellste Grund, den der Text haben kann.
+func get_tooltip_background_over_white() -> Color:
+	return Color.WHITE.lerp(Color(tooltip_background_color, 1.0), tooltip_background_color.a)
 
 
 ## Bleiben bei dieser Item-Art neben jedem möglichen Grundwert genug Affixe, wenn von den
@@ -127,6 +164,35 @@ func validate() -> Array[String]:
 			"better_tier_weight_factor", better_tier_weight_factor, 0.01, 1.0
 		)
 	)
+	problems.append_array(_find_display_problems())
+	return problems
+
+
+func _find_display_problems() -> Array[String]:
+	var problems: Array[String] = []
+	problems.append_array(
+		ConfigChecks.find_template_problems("stat_line_format", stat_line_format, ["name", "value"])
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems("tier_format", tier_format, ["tier", "min", "max"])
+	)
+	if tier_colors.size() != GearAffixDef.TIER_COUNT:
+		problems.append(
+			(
+				"tier_colors braucht %d Farben (hat %d)."
+				% [GearAffixDef.TIER_COUNT, tier_colors.size()]
+			)
+		)
+	var background := get_tooltip_background_over_white()
+	for tier in range(1, tier_colors.size() + 1):
+		var contrast := ColorContrast.ratio(get_tier_color(tier), background)
+		if contrast < min_tier_contrast:
+			problems.append(
+				(
+					"T%d: Die Farbe hat auf dem Infokasten nur %.1f : 1 Kontrast (nötig %.1f)."
+					% [tier, contrast, min_tier_contrast]
+				)
+			)
 	return problems
 
 

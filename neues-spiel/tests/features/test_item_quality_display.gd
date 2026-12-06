@@ -116,16 +116,16 @@ func test_the_tooltip_has_the_quality_line() -> void:
 	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")
 
 
-func test_the_tooltip_values_include_the_quality() -> void:
+## Etappe 10 (NOTES): Die Zeile zeigt den rohen Wurf mit Tier und Bereich; die Qualität steht in
+## ihrer eigenen Zeile und wird nicht eingerechnet, sonst passten Wert und Bereich nicht zusammen.
+func test_the_tooltip_rows_show_the_raw_roll_and_the_quality_its_own_line() -> void:
 	_start_with_ring(TIER.MASTERWORK)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
 
-	var first_stat := tooltip.get_node("%StatList").get_child(0) as Label
+	var rows := tooltip.get_affix_block().get_row_texts()
 
-	assert_string_contains(
-		first_stat.text, Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0432), "3,6 % x 1,2"
-	)
-	assert_string_contains(first_stat.text, "Kritische Trefferchance")
+	assert_eq(rows[0], "Kritische Trefferchance +3,6 % (T4, 3,6–5,4)", "0,024 x 1,5 ohne Qualität")
+	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")
 
 
 func test_the_tooltip_of_an_artwork_shows_the_effect_name_and_explanation() -> void:
@@ -139,7 +139,7 @@ func test_the_tooltip_of_an_artwork_shows_the_effect_name_and_explanation() -> v
 	assert_has(texts, "Qualität: Kunstwerk (+30 %)")
 
 
-func test_the_values_with_a_frame_use_quality_times_frame() -> void:
+func test_with_a_frame_the_row_stays_the_raw_roll() -> void:
 	var base := new_character_with_inventory({})
 	var active: Array[GridItemEntry] = [
 		GridItemEntry.create("frame-1", "copper_setting_frame", 0, 0, 0),
@@ -161,10 +161,8 @@ func test_the_values_with_a_frame_use_quality_times_frame() -> void:
 	)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
 
-	var first_stat := tooltip.get_node("%StatList").get_child(0) as Label
-
-	assert_string_contains(
-		first_stat.text,
-		Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.05832),
-		"3,6 % x 1,2 (Meisterwerk) x 1,35 (voller Rahmen: +25 % + 10 %) = 5,832 %"
+	# Die Zeile bleibt der rohe Wurf; Qualität und Rahmen stehen in eigenen Zeilen.
+	assert_eq(
+		tooltip.get_affix_block().get_row_texts()[0], "Kritische Trefferchance +3,6 % (T4, 3,6–5,4)"
 	)
+	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")

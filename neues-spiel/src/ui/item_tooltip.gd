@@ -33,12 +33,14 @@ var _footer_lines: Array[String] = []
 var _sale_line: String = ""
 var _sale_color: Color = Color.WHITE
 var _sale_label: Label = null
+var _affix_lines: Array[GearAffixLine] = []
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _name_label: Label = %NameLabel
 @onready var _category_label: Label = %CategoryLabel
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _stat_list: ItemStatList = %StatList
+@onready var _affix_block: GearAffixBlock = %AffixBlock
 @onready var _no_stats_label: Label = %NoStatsLabel
 @onready var _stats_separator: HSeparator = %StatsSeparator
 @onready var _description_separator: HSeparator = %DescriptionSeparator
@@ -92,6 +94,19 @@ func set_accent_line(text: String, color: Color) -> void:
 	_accent_color = color
 
 
+## Die gewürfelten Werte des Stücks (`GearAffixLines`, PRD Item-Affixe 7): Grundwert abgesetzt
+## oben, darunter die Affixe, je mit Tier und Bereich. Sie ersetzen die Werte-Liste, sonst stünde
+## jeder Wert doppelt da; leer = die Werte-Liste wie bisher (Stäbe, Rahmen, Relikte). Vor
+## `show_item` aufrufen.
+func set_affix_lines(lines: Array[GearAffixLine]) -> void:
+	_affix_lines = lines
+
+
+## Der Block der gewürfelten Werte (für Tests).
+func get_affix_block() -> GearAffixBlock:
+	return _affix_block
+
+
 ## Die erste Zeile im Fuß (der Verkaufswert) in dieser Farbe; leer = keine. Vor `show_item`
 ## aufrufen.
 func set_sale_line(text: String, color: Color) -> void:
@@ -106,10 +121,12 @@ func _refresh() -> void:
 	_icon.show_item(_item)
 	_show_name()
 
-	var has_stats := ItemStatList.has_any_stat(_item_stats)
+	var has_affixes := not _affix_lines.is_empty()
+	var has_stats := not has_affixes and ItemStatList.has_any_stat(_item_stats)
+	_affix_block.show_lines(_affix_lines)
 	_stat_list.visible = has_stats
-	_no_stats_label.visible = not has_stats and _should_have_stats()
-	_stats_separator.visible = has_stats or _no_stats_label.visible
+	_no_stats_label.visible = not has_stats and not has_affixes and _should_have_stats()
+	_stats_separator.visible = has_stats or has_affixes or _no_stats_label.visible
 	if has_stats:
 		_stat_list.show_stats(_item_stats)
 	_show_details_lines()

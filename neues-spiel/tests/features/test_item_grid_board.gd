@@ -86,14 +86,19 @@ func test_an_item_remembers_its_grid() -> void:
 
 
 func test_the_tooltip_of_an_item_has_its_rolled_values() -> void:
-	# Warlock-Helm: Grundwert Leben T6, Wurf 0 = 6 * 1,5 = 9 Leben; normale Qualität, kein Rahmen.
+	# Warlock-Helm: Grundwert Leben T6, Wurf 0 = 6 * 1,5 = 9 Leben, Bereich 6–15 mal 1,5 = 9–22,5
+	# (gerundet 23); Lebensregeneration T6, Wurf 0 = 0,04 (Bereich 0,04–0,1).
 	start_with_set_helm()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
 	var tooltip := view_of(board, SET_HELM)._make_custom_tooltip("") as ItemTooltip
 	add_child_autofree(tooltip)
 
-	assert_eq((tooltip.get_node("%StatList").get_child(0) as Label).text, "+9 Leben")
+	assert_eq(
+		tooltip.get_affix_block().get_row_texts(),
+		["Leben +9 (T6, 9–23)", "Lebensregeneration +0,04/s (T6, 0,04–0,1)"] as Array[String]
+	)
+	assert_false((tooltip.get_node("%StatList") as Control).visible, "kein Wert doppelt")
 
 
 func test_before_the_game_is_loaded_the_grid_is_empty_and_does_not_fail() -> void:

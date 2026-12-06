@@ -40,6 +40,7 @@ func _count_affix() -> CountGearAffixDef:
 	affix.id = &"extra_projectile"
 	affix.display_name = "+1 Geschoss"
 	affix.description = "+{w} Geschoss"
+	affix.description_plural = "+{w} Geschosse"
 	affix.kind = CountGearAffixDef.Kind.PROJECTILE
 	affix.count = 1
 	affix.extra_projectile_damage_percent = 50.0
@@ -168,3 +169,10 @@ func test_a_count_affix_rejects_tiers_a_count_below_one_and_a_projectile_without
 	assert_has(problems, "Ein Stückzahl-Affix hat keine Tiers.")
 	assert_has(problems, "count muss mindestens 1 sein (ist 0).")
 	assert_has(problems, "angle_offset_deg muss endlich und größer als 0 sein (ist 0.0).")
+
+
+func test_a_count_affix_needs_a_plural_with_its_value() -> void:
+	var affix := _count_affix()
+	affix.description_plural = "Geschosse"
+
+	assert_has(affix.validate(), 'description_plural braucht den Platzhalter "{w}".')

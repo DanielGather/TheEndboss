@@ -54,9 +54,6 @@ func is_shown(panel: ItemDetailPanel, unique_name: String) -> bool:
 	return (panel.get_node("%" + unique_name) as Control).visible
 
 
-## Die Zeilen der Werte, die das Panel zeigt ("+9 Leben").
+## Die Zeilen der gewürfelten Werte, die das Panel zeigt ("Leben +9 (T6, 9–23)").
 func stat_lines(panel: ItemDetailPanel) -> Array[String]:
-	var lines: Array[String] = []
-	for stat_label in panel.get_node("%StatList").get_children():
-		lines.append((stat_label as Label).text)
-	return lines
+	return (panel.get_node("%AffixBlock") as GearAffixBlock).get_row_texts()

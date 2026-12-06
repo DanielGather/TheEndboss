@@ -233,6 +233,7 @@ script = ExtResource("6_bbmxn")
 id = &"extra_pierce"
 display_name = "Durchschlag"
 description = "+{w} Durchschlag"
+description_plural = "+{w} Durchschläge"
 step = 1.0
 
 [sub_resource type="Resource" id="Resource_dfxrp"]
@@ -241,6 +242,7 @@ kind = 1
 id = &"extra_chain_jump"
 display_name = "Kettensprung"
 description = "+{w} Kettensprung"
+description_plural = "+{w} Kettensprünge"
 step = 1.0
 
 [sub_resource type="Resource" id="Resource_oi431"]
@@ -251,6 +253,7 @@ angle_offset_deg = 15.0
 id = &"extra_projectile"
 display_name = "Zusätzliches Geschoss"
 description = "+{w} Geschoss"
+description_plural = "+{w} Geschosse"
 step = 1.0
 
 [sub_resource type="Resource" id="Resource_pq3do"]

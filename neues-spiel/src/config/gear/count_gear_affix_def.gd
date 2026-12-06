@@ -12,6 +12,9 @@ enum Kind { PIERCE, CHAIN_JUMP, PROJECTILE }
 @export var kind: Kind = Kind.PIERCE
 ## Um wie viel (mindestens 1).
 @export var count: int = 1
+## Zeile für mehr als eins (summiert über mehrere Stücke); `{w}` wird durch die Zahl ersetzt, z. B.
+## "+{w} Geschosse". `description` gilt für genau eins.
+@export var description_plural: String = ""
 
 @export_group("Zusätzliches Geschoss")
 ## Nur bei `PROJECTILE`: So viel von seinem Schaden macht das zusätzliche Geschoss, in Prozent
@@ -29,6 +32,9 @@ func validate() -> Array[String]:
 	var problems := super.validate()
 	if not tier_min_values.is_empty() or not tier_max_values.is_empty():
 		problems.append("Ein Stückzahl-Affix hat keine Tiers.")
+	problems.append_array(
+		ConfigChecks.find_template_problems("description_plural", description_plural, ["w"])
+	)
 	if count < 1:
 		problems.append("count muss mindestens 1 sein (ist %d)." % count)
 	if kind != Kind.PROJECTILE:
