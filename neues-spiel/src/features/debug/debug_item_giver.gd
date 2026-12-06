@@ -7,6 +7,7 @@ extends VBoxContainer
 ## Knopf "Alle Rahmen prüfen" schreibt für jeden Rahmen eine Zeile in die Konsole (PRD
 ## Rahmenkatalog 6). Dazu je Relikt ein Knopf mit einem Regler für den Wurf (PRD_Sockel_Praegen 11)
 ## und eine Zeile für verderbte Runen mit Stufe und Bonus (PRD Barriere/Schwarzglut/Verderben 7).
+## Dazu das Formular „Stück mit Werten“ (`DebugGearForm`, Item-Umbau Teil 1, Etappe 11).
 ##
 ## Er bucht über `GameState.collect_dungeon_loot`, nicht an den Spielregeln vorbei: Die
 ## 16-Slot-Regel
@@ -55,6 +56,17 @@ func _ready() -> void:
 	_add_staff_and_rune_buttons()
 	_add_rune_word_buttons()
 	_add_corrupted_rune_row()
+	_add_gear_form()
+
+
+## Das Formular „Stück mit Werten“ (Item-Umbau Teil 1, Etappe 11): ein Rüstungs- oder Schmuckstück
+## mit gewähltem Grundwert, zwei Affixen, Tiers, Würfen, Qualität und Sockeln ins Lager.
+func _add_gear_form() -> void:
+	if GameState.game_content.gear_affixes == null:
+		return
+	var gear_form := DebugGearForm.new()
+	add_child(gear_form)
+	move_child(gear_form, _button_grid.get_index())
 
 
 ## Je Stab ein Knopf (ins Lager) und je Rune und Stufe einer (PRD Stäbe/Runen/Passivbaum).
