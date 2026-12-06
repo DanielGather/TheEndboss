@@ -54,6 +54,10 @@ var pending_one_format: String = "{count} gefundenes Ausrüstungsteil wartet auf
 ## Tier und Bereich hinter dem Wert; Platzhalter `{tier}`, `{min}` und `{max}`, z. B. "(T2, 30–39)".
 ## Der Bereich ist der rohe Bereich des Tiers, beim Grundwert mal `base_value_factor`.
 @export var tier_format: String = "(T{tier}, {min}–{max})"
+## Wie `tier_format`, für ein Stück ab Qualität Gut: Der Wert vorne enthält dann die Qualität, die
+## Klammer nennt den Aufschlag; Platzhalter dazu `{quality}` (Prozent ohne Zeichen), z. B.
+## "(T2, 30–39 · +20 % Qualität)" (Daniel 07.12.).
+@export var quality_tier_format: String = "(T{tier}, {min}–{max} · +{quality} % Qualität)"
 ## Farbe des Tier-Vermerks je Tier, Index 0 = T1 (bester) bis Index 5 = T6: eine Familie in Rosa,
 ## von kräftig (T1) bis gedämpft (T6). Rosa, weil Grau, Grün, Blau, Violett und Gold schon die
 ## Qualitäten tragen und Rot Gefahr heißt. Die Farbe ist nie der einzige Träger: „T2“ steht immer
@@ -178,6 +182,11 @@ func _find_display_problems() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems("tier_format", tier_format, ["tier", "min", "max"])
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"quality_tier_format", quality_tier_format, ["tier", "min", "max", "quality"]
+		)
 	)
 	if bonus_panel_title.strip_edges().is_empty():
 		problems.append("bonus_panel_title darf nicht leer sein.")

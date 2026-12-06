@@ -6,8 +6,9 @@ extends VBoxContainer
 ## Relikt seinen Wurf, und die Aktionen Einschmelzen, Verkaufen und Zerstören.
 ##
 ## Das Panel liest nur den `GameState` und ruft dessen Aktionen auf. Ein gewürfeltes Stück zeigt
-## seine Plätze wie der Infokasten (`GearAffixLines`: roher Wurf, Tier, Bereich); die Qualität hat
-## ihre eigene Zeile. Werte ohne Würfe rechnet `CharacterStats.compute_item_stats`. Es hält keinen
+## seine Plätze wie der Infokasten (`GearAffixLines`: Wert mit Qualität, Tier, Bereich des
+## Wurfs); die Qualität hat zusätzlich ihre eigene Zeile. Werte ohne Würfe rechnet
+## `CharacterStats.compute_item_stats`. Es hält keinen
 ## Spielzustand (Beschluss 35): `refresh()` liest den Stand neu, einmal in `_ready()` und bei jedem
 ## Signal, das die Anzeige ändert; nur die gewählte Instanz und die Meldung sind Zustand der
 ## Oberfläche. Ist die gewählte Instanz nicht mehr in einem Raster (oder das Spiel nicht geladen),
@@ -136,10 +137,14 @@ func refresh() -> void:
 		return
 	var item_affixes := _get_item_affixes(selected_entry)
 	if item_affixes != null and game_content.gear_affixes != null:
-		# Dieselben Zeilen wie im Infokasten: roher Wurf mit Tier und Bereich (PRD Item-Affixe 7).
+		# Dieselben Zeilen wie im Infokasten: Wert mit Qualität, Tier und Bereich des Wurfs.
 		_stats_heading.visible = true
 		_stat_list.visible = false
-		_affix_block.show_lines(GearAffixLines.build(item_affixes, game_content.gear_affixes))
+		_affix_block.show_lines(
+			GearAffixLines.build(
+				item_affixes, game_content.gear_affixes, _get_quality_factor(selected_entry)
+			)
+		)
 		return
 	var item_stats := CharacterStats.compute_item_stats(
 		selected_entry.item_id, game_content, null, _get_quality_factor(selected_entry), null

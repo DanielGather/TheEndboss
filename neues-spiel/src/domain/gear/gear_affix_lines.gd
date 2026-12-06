@@ -1,19 +1,23 @@
 class_name GearAffixLines
 extends RefCounted
 ## Die Zeilen eines gewürfelten Stücks für alle Anzeigen (PRD Item-Affixe 7), eine Quelle für
-## Infokasten und Detail-Fenster. Eine Zeile zeigt den rohen Wurf mit Tier und dem Bereich dieses
-## Tiers, „Leben +31 (T2, 30–39)“; beim Grundwert ist der Bereich mal `base_value_factor`, damit
-## Wert und Bereich immer zusammenpassen. Die Qualität steckt nicht in der Zeile, sie hat im
-## Infokasten ihre eigene Zeile (Etappe 10, NOTES). Effekt-Affixe stehen als Satz („+6 %
-## Frostschaden“), Stückzahl-Affixe ohne Tier und Bereich. Texte und Farben aus der
-## `GearAffixConfig`. Rein (Regel 5).
+## Infokasten und Detail-Fenster. Vorne steht der Wert, der wirkt (Wurf mal Qualität), dahinter
+## Tier, der Bereich des Wurfs und ab Gut der Aufschlag: „Leben +37,2 (T2, 30–39 · +20 %
+## Qualität)“ (Daniel 07.12.: der Endwert muss klar im Infokasten stehen). Beim Grundwert ist der
+## Bereich mal `base_value_factor`, damit Wurf und Bereich immer zusammenpassen. Der Rahmenbonus
+## steht weiter in seiner eigenen Zeile. Effekt-Affixe stehen als Satz („+6 % Frostschaden“),
+## Stückzahl-Affixe ohne Tier, Bereich und Qualität (wie im Kampf, `GearAffixEffects`). Texte und
+## Farben aus der `GearAffixConfig`. Rein (Regel 5).
 
 
 ## Grundwert und Affixe des Stücks, der Grundwert zuerst. Unbekannte Affixe fehlen.
-static func build(item_affixes: ItemAffixes, config: GearAffixConfig) -> Array[GearAffixLine]:
+## `quality_factor` ist der Faktor der Qualität des Stücks (`QualityConfig.get_stat_factor`).
+static func build(
+	item_affixes: ItemAffixes, config: GearAffixConfig, quality_factor: float = 1.0
+) -> Array[GearAffixLine]:
 	var lines: Array[GearAffixLine] = []
 	for rolled in item_affixes.get_all():
-		var line := build_line(rolled, rolled == item_affixes.base_value, config)
+		var line := build_line(rolled, rolled == item_affixes.base_value, config, quality_factor)
 		if line != null:
 			lines.append(line)
 	return lines
@@ -21,7 +25,7 @@ static func build(item_affixes: ItemAffixes, config: GearAffixConfig) -> Array[G
 
 ## Die Zeile eines Platzes; `null` für einen unbekannten Affix.
 static func build_line(
-	rolled: RolledAffix, is_base_value: bool, config: GearAffixConfig
+	rolled: RolledAffix, is_base_value: bool, config: GearAffixConfig, quality_factor: float = 1.0
 ) -> GearAffixLine:
 	var affix := config.get_affix(rolled.affix_id)
 	if affix == null:
@@ -31,12 +35,15 @@ static func build_line(
 	line.tier = rolled.tier
 	line.is_base_value = is_base_value
 	line.is_effect = not affix is StatGearAffixDef
-	line.value = GearAffixValues.get_value(rolled, is_base_value, config)
-	line.text = describe_value(affix, line.value, config)
-	line.range_min = line.value
-	line.range_max = line.value
+	line.roll_value = GearAffixValues.get_value(rolled, is_base_value, config)
+	line.value = line.roll_value
+	line.range_min = line.roll_value
+	line.range_max = line.roll_value
 	if not affix.has_tiers():
+		line.text = describe_value(affix, line.value, config)
 		return line
+	line.value = line.roll_value * quality_factor
+	line.text = describe_value(affix, line.value, config)
 	line.range_min = GearAffixValues.get_value(
 		RolledAffix.create(rolled.affix_id, rolled.tier, 0.0), is_base_value, config
 	)
@@ -44,14 +51,16 @@ static func build_line(
 		RolledAffix.create(rolled.affix_id, rolled.tier, 1.0), is_base_value, config
 	)
 	line.tier_color = config.get_tier_color(rolled.tier)
+	var has_quality := quality_factor > 1.0
+	var template := config.quality_tier_format if has_quality else config.tier_format
 	line.tier_text = (
-		config
-		. tier_format
+		template
 		. format(
 			{
 				"tier": str(rolled.tier),
 				"min": _format_range_number(affix, line.range_min),
 				"max": _format_range_number(affix, line.range_max),
+				"quality": _format_number((quality_factor - 1.0) * 100.0),
 			}
 		)
 	)

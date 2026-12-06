@@ -109,9 +109,9 @@ func test_selecting_another_item_removes_the_quality_lines_and_color() -> void:
 	assert_false(name_label.has_theme_color_override(&"font_color"))
 
 
-## Wie im Infokasten (Etappe 10, NOTES): Die Zeile zeigt den rohen Wurf mit Tier und Bereich, die
-## Qualität steht in ihrer eigenen Zeile.
-func test_the_rows_in_the_panel_show_the_raw_roll() -> void:
+## Wie im Infokasten (Daniel 07.12.): Vorne der Wert, der wirkt, in der Klammer der Bereich des
+## Wurfs und der Aufschlag der Qualität.
+func test_the_rows_in_the_panel_show_the_value_with_quality() -> void:
 	_start_with_ring(TIER.MASTERWORK)
 	var panel := build_panel()
 
@@ -121,5 +121,5 @@ func test_the_rows_in_the_panel_show_the_raw_roll() -> void:
 	assert_gt(lines.size(), 0, "die gewürfelten Werte des Stücks stehen da")
 	if lines.is_empty():
 		return
-	# 0,024 x 1,5 = 3,6 %, ohne Meisterwerk.
-	assert_eq(lines[0], "Kritische Trefferchance +3,6 % (T4, 3,6–5,4)")
+	# 0,024 x 1,5 = 3,6 %; mal 1,2 (Meisterwerk) = 4,32 % → 4,3 %.
+	assert_eq(lines[0], "Kritische Trefferchance +4,3 % (T4, 3,6–5,4 · +20 % Qualität)")

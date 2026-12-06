@@ -116,15 +116,16 @@ func test_the_tooltip_has_the_quality_line() -> void:
 	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")
 
 
-## Etappe 10 (NOTES): Die Zeile zeigt den rohen Wurf mit Tier und Bereich; die Qualität steht in
-## ihrer eigenen Zeile und wird nicht eingerechnet, sonst passten Wert und Bereich nicht zusammen.
-func test_the_tooltip_rows_show_the_raw_roll_and_the_quality_its_own_line() -> void:
+## Daniel 07.12.: Der Endwert steht klar im Infokasten. Vorne der Wert mit Qualität, in der Klammer
+## Tier, Bereich des Wurfs und der Aufschlag; die Qualitätszeile bleibt.
+func test_the_tooltip_rows_show_the_value_with_quality_and_name_the_bonus() -> void:
 	_start_with_ring(TIER.MASTERWORK)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
 
 	var rows := tooltip.get_affix_block().get_row_texts()
 
-	assert_eq(rows[0], "Kritische Trefferchance +3,6 % (T4, 3,6–5,4)", "0,024 x 1,5 ohne Qualität")
+	# 0,024 x 1,5 = 3,6 %; mal 1,2 = 4,32 % → 4,3 %.
+	assert_eq(rows[0], "Kritische Trefferchance +4,3 % (T4, 3,6–5,4 · +20 % Qualität)")
 	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")
 
 
@@ -161,8 +162,9 @@ func test_with_a_frame_the_row_stays_the_raw_roll() -> void:
 	)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
 
-	# Die Zeile bleibt der rohe Wurf; Qualität und Rahmen stehen in eigenen Zeilen.
+	# Die Zeile rechnet die Qualität ein, nicht den Rahmen; der Rahmen steht in seiner eigenen Zeile.
 	assert_eq(
-		tooltip.get_affix_block().get_row_texts()[0], "Kritische Trefferchance +3,6 % (T4, 3,6–5,4)"
+		tooltip.get_affix_block().get_row_texts()[0],
+		"Kritische Trefferchance +4,3 % (T4, 3,6–5,4 · +20 % Qualität)"
 	)
 	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")

@@ -1,8 +1,8 @@
 extends GutTest
 ## `GearAffixLines`: die Zeilen eines Stücks für jede Anzeige (Infokasten, Detail-Fenster). Eine
-## Zeile zeigt den rohen Wurf mit Tier und dem Bereich dieses Tiers (Etappe 10, NOTES); der
-## Grundwert nimmt den Bereich mal `base_value_factor`, damit Wert und Bereich immer passen. Die
-## Qualität steckt nicht in der Zeile, sie hat ihre eigene Zeile im Infokasten.
+## Zeile zeigt vorne den Wert, der wirkt (Wurf mal Qualität), dahinter Tier, den Bereich des Wurfs
+## und ab Gut den Aufschlag (Daniel 07.12.); der Grundwert nimmt den Bereich mal
+## `base_value_factor`, damit Wurf und Bereich immer passen.
 ##
 ## Erwartung von Hand aus `gear_affix_config.tres` (PRD Item-Affixe 4.4):
 ## Leben T2 = 30–39, Schritt 1; als Grundwert 45–58,5 → 45–59.
@@ -106,20 +106,47 @@ func test_each_tier_has_its_own_colour_from_the_config() -> void:
 	assert_ne(config.get_tier_color(1), config.get_tier_color(6))
 
 
-## Ein Stück in Qualität Gut (+5 %): Die Zeile zeigt den rohen Wurf, und der liegt im gezeigten
-## Bereich. Mit der Qualität eingerechnet läge der beste Wurf darüber; deshalb bleibt sie draußen.
-func test_a_good_piece_shows_a_value_inside_its_range() -> void:
+## Ein Meisterwerk (+20 %, Daniel 07.12.): Vorne steht der Wert, der wirkt (Wurf mal Qualität),
+## in der Klammer der Bereich des Wurfs und der Aufschlag. Leben T2 Wurf 0,1 = 31 → 31 × 1,2 = 37,2;
+## Frostschaden T5 Wurf 0,5 = 5,5 % → 6,6 %.
+func test_a_masterwork_shows_the_value_with_quality_and_names_the_bonus() -> void:
 	var piece := _piece(
-		RolledAffix.create(&"life", 2, 1.0), [RolledAffix.create(&"life_regen", 3, 1.0)]
-	)
-	var good_factor := (
-		(load("res://src/config/crafting/quality_config.tres") as QualityConfig)
-		. get_stat_factor(ItemQuality.Tier.GOOD)
+		RolledAffix.create(&"barrier", 6, 0.0),
+		[RolledAffix.create(&"life", 2, 0.1), RolledAffix.create(&"frost_damage", 5, 0.5)]
 	)
 
-	for line in GearAffixLines.build(piece, config):
-		assert_between(line.value, line.range_min, line.range_max, line.text)
-		assert_gt(line.value * good_factor, line.range_max, "mit Qualität außerhalb")
+	var lines := GearAffixLines.build(piece, config, 1.2)
+
+	assert_eq(lines[1].text, "Leben +37,2")
+	assert_eq(lines[1].tier_text, "(T2, 30–39 · +20 % Qualität)")
+	assert_almost_eq(lines[1].roll_value, 31.0, 0.001)
+	assert_almost_eq(lines[1].value, 37.2, 0.001)
+	assert_eq(lines[2].text, "+6,6 % Frostschaden")
+	assert_eq(lines[2].tier_text, "(T5, 4–7 · +20 % Qualität)")
+
+
+## Normal (Faktor 1): kein Aufschlag, keine Erwähnung der Qualität.
+func test_a_normal_piece_names_no_quality() -> void:
+	var piece := _piece(RolledAffix.create(&"life", 2, 0.1), [])
+
+	var lines := GearAffixLines.build(piece, config, 1.0)
+
+	assert_eq(lines[0].tier_text, "(T2, 45–59)")
+	assert_eq(lines[0].value, lines[0].roll_value)
+
+
+## Eine Stückzahl bleibt ganz: Die Qualität ändert „+1 Geschoss“ nicht (wie im Kampf,
+## `GearAffixEffects`).
+func test_a_count_affix_ignores_quality() -> void:
+	var piece := _piece(
+		RolledAffix.create(&"crit_chance", 6, 0.0),
+		[RolledAffix.create(&"extra_projectile", RolledAffix.NO_TIER, 0.0)]
+	)
+
+	var lines := GearAffixLines.build(piece, config, 1.3)
+
+	assert_eq(lines[1].text, "+1 Geschoss")
+	assert_eq(lines[1].tier_text, "")
 
 
 func test_every_roll_of_every_affix_lies_inside_its_shown_range() -> void:
@@ -132,7 +159,7 @@ func test_every_roll_of_every_affix_lies_inside_its_shown_range() -> void:
 				for is_base_value: bool in [false, true]:
 					var line := GearAffixLines.build_line(rolled, is_base_value, config)
 					assert_between(
-						line.value,
+						line.roll_value,
 						line.range_min,
 						line.range_max,
 						"%s T%d %s" % [affix.id, tier, is_base_value]

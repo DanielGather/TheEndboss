@@ -10416,15 +10416,17 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
 
 ### Etappe 10: Anzeige (07.12.2026)
 
-- **Zeilen eines Stücks (Entscheidung):** Eine Affix-Zeile zeigt den **rohen** Wurf mit Tier und dem
-  ungeskalierten Bereich des Tiers, „Leben +31 (T2, 30–39)“. Die Grundwert-Zeile nimmt den Bereich mal
-  `base_value_factor` (Leben T2 als Grundwert: 45–59), damit Wert und Bereich immer zusammenpassen; die
-  Grenzen rechnet `GearAffixValues.get_value` bei Wurf 0 und 1, gerundet wie der Wert. Die Qualität
-  wird **nicht** in die Zeile eingerechnet (sonst läge ein guter Wurf eines Meisterwerks über seinem
-  Bereich); sie bleibt die eigene Zeile „Qualität: … (+N %)“, ebenso der Rahmen-Bonus. Effekt-Affixe
-  stehen als Satz („+9,5 % Frostschaden (T3, 8–11)“), Stückzahl-Affixe ohne Tier und Bereich, in
-  Einzahl oder Mehrzahl (`CountGearAffixDef.description_plural`). Eine Quelle für alle Anzeigen:
-  `GearAffixLines` / `GearAffixLine`.
+- **Zeilen eines Stücks (Entscheidung, am 07.12. von Daniel geändert):** Vorne steht der Wert, der
+  wirkt (Wurf mal Qualität), dahinter Tier, der ungeskalierte Bereich des Wurfs und ab Gut der Aufschlag:
+  „Leben +37,2 (T2, 30–39 · +20 % Qualität)“ (`GearAffixConfig.quality_tier_format`; bei Normal
+  `tier_format` ohne Aufschlag). Daniel: „Es muss klar im Infokasten stehen.“ Zuerst zeigte die Zeile den
+  rohen Wurf; dann stand der wirkende Wert nirgends am Stück. Die Grundwert-Zeile nimmt den Bereich mal
+  `base_value_factor` (Leben T2 als Grundwert: 45–59), damit Wurf und Bereich immer zusammenpassen
+  (`GearAffixLine.roll_value` liegt immer im Bereich, `value` ist der Endwert). Der Rahmen-Bonus wird
+  nicht eingerechnet, er hat seine eigene Zeile. Effekt-Affixe stehen als Satz („+9,5 % Frostschaden
+  (T3, 8–11)“), Stückzahl-Affixe ohne Tier, Bereich und Qualität, in Einzahl oder Mehrzahl
+  (`CountGearAffixDef.description_plural`), wie im Kampf (`GearAffixEffects` skaliert nur Affixe mit
+  Tier). Eine Quelle für alle Anzeigen: `GearAffixLines` / `GearAffixLine`.
 - **Infokasten und Detail-Fenster:** Für ein Stück mit Würfen ersetzt der Block `GearAffixBlock` die
   Werte-Liste (sonst stünde jeder Wert doppelt da): Grundwert oben, dünne Linie, darunter die Affixe.
   Stäbe, Rahmen und Relikte zeigen wie bisher die Werte-Liste. Die mit Qualität und Rahmen
@@ -10443,8 +10445,8 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   Nach der Bild-Prüfung Radius 50 statt 34 und Deckkraft 0,75 statt 0,55: Bei 34 verdeckte das
   44 px große Ausrüstungsbild den Schein fast ganz, Gut und Normal waren kaum zu unterscheiden.
 - **„Weitere Boni“ (Charakter-Fenster):** `GearBonusPanel` zeigt `GameState.get_gear_bonus_lines()`, die
-  Summen aus `GearAffixEffects.totals` – dieselbe Rechnung wie im Kampf, also **mal Qualität**, anders
-  als die rohen Zeilen im Infokasten. Die Obergrenze 100 % der Effekte steht nicht in der Zeile (nur
+  Summen aus `GearAffixEffects.totals` – dieselbe Rechnung wie im Kampf, also **mal Qualität**, wie die
+  Zeilen im Infokasten. Die Obergrenze 100 % der Effekte steht nicht in der Zeile (nur
   über viele Stücke erreichbar). Zwei gleiche Stückzahl-Affixe heißen „+2 Geschosse“.
 - **Beute im Dungeon-Fenster:** `GearDropInfoBuilder` hängt an die Seite „Beute“ (Kategorie `DROPS`) einen
   Abschnitt „Ausrüstung“ aus `dungeon.loot.gear` und `dungeon.gear_affixes`: Fundchancen, Truhen,

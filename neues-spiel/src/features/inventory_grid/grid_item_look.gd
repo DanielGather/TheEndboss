@@ -69,7 +69,9 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 		)
 		if item_affixes != null and GameState.game_content.gear_affixes != null:
 			view.affix_lines = GearAffixLines.build(
-				item_affixes, GameState.game_content.gear_affixes
+				item_affixes,
+				GameState.game_content.gear_affixes,
+				GameState.game_content.quality_config.get_stat_factor(quality_tier)
 			)
 		_set_frame_look(view, grid_entry, equipment)
 		_set_sockets(view, grid_entry, equipment, quality_tier)
