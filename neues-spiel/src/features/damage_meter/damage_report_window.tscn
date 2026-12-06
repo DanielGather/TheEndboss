@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/damage_meter/damage_report_window.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/ui_modal.tscn" id="2_modal"]
+[ext_resource type="Script" path="res://src/ui/ui_tabs.gd" id="3_tabs"]
+[ext_resource type="Script" path="res://src/features/damage_meter/damage_report_table.gd" id="4_table"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="5_meter"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_report_ui_config.tres" id="6_ui"]
+[ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="7_dungeon_ui"]
+
+[node name="DamageReportWindow" type="Control"]
+process_mode = 3
+top_level = true
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+meter_config = ExtResource("5_meter")
+ui_config = ExtResource("6_ui")
+dungeon_ui = ExtResource("7_dungeon_ui")
+
+[node name="Modal" parent="." instance=ExtResource("2_modal")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Head" type="HBoxContainer" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"WideGapHBox"
+
+[node name="Tabs" type="Container" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_tabs")
+
+[node name="Pages" type="VBoxContainer" parent="Modal"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DamagePage" type="ScrollContainer" parent="Modal/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="Table" type="VBoxContainer" parent="Modal/Pages/DamagePage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("4_table")
+
+[node name="CardsPage" type="ScrollContainer" parent="Modal/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CardsBox" type="VBoxContainer" parent="Modal/Pages/CardsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HealPage" type="ScrollContainer" parent="Modal/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="HealBox" type="VBoxContainer" parent="Modal/Pages/HealPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Footer" type="HBoxContainer" parent="Modal"]
+layout_mode = 2
+alignment = 2
+
+[node name="CloseButton" type="Button" parent="Modal/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
