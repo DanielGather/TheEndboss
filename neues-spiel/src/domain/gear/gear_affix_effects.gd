@@ -12,6 +12,9 @@ extends RefCounted
 var effects: Array[AbilityUpgradeEffect] = []
 ## Die Regeln der Figur (Schaden je Zielart).
 var rules: Array[PassiveRuleDef] = []
+## Je Effekt- und Regel-Affix die Summe über alle Stücke, mal Qualität, wie sie wirkt; in der
+## Reihenfolge des ersten Vorkommens. Für die Anzeige „Weitere Boni“ im Charakter-Fenster.
+var totals: Dictionary[StringName, float] = {}
 
 
 ## Die Effekte und Regeln aller gewürfelten Stücke in diesem Raster.
@@ -46,6 +49,7 @@ static func collect(
 			totals[affix.id] = totals.get(affix.id, 0.0) + value
 	for affix_id in totals:
 		collected._add(config.get_affix(affix_id), totals[affix_id])
+	collected.totals = totals
 	return collected
 
 

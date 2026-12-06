@@ -187,3 +187,15 @@ func test_stat_affixes_pieces_outside_the_grid_and_a_missing_store_give_nothing(
 	assert_eq(only_stats.rules.size(), 0)
 	assert_eq(GearAffixEffects.collect(no_grid, gear, {}, content).effects.size(), 0)
 	assert_eq(GearAffixEffects.collect(grid, null, {}, content).effects.size(), 0)
+
+
+## Die Summe je Affix, wie sie wirkt (mal Qualität), für die Anzeige „Weitere Boni“. Frostschaden
+## T5 Wurf 1 = 7 % auf zwei Stücken, eines Gut (+5 %): 7 + 7,35 = 14,35 %. Ohne Charakterwerte.
+func test_the_totals_per_affix_are_what_works() -> void:
+	var qualities: Dictionary[String, int] = {"loot-1": ItemQuality.Tier.GOOD}
+
+	var collected := _collect(_frost_and_projectile(), _frost_and_projectile(), qualities)
+
+	assert_eq(collected.totals.keys(), [&"frost_damage", &"projectile_damage"])
+	assert_almost_eq(collected.totals[&"frost_damage"], 14.35, CLOSE_ENOUGH)
+	assert_false(collected.totals.has(&"life"), "Charakterwerte stehen in den Werten")

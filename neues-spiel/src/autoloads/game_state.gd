@@ -2029,6 +2029,22 @@ func _get_gear_effects_for(tags: int) -> Array[AbilityUpgradeEffect]:
 	return _collect_gear_affix_effects().get_effects_for(tags)
 
 
+## Die Effekt- und Regel-Affixe der Stücke im aktiven Raster als Zeilen, je Affix summiert und mal
+## Qualität, wie sie wirken („+12 % Frostschaden“, „+1 Geschoss“). Für „Weitere Boni“ im
+## Charakter-Fenster (PRD Item-Affixe 7). Leer ohne Spiel oder ohne solche Affixe.
+func get_gear_bonus_lines() -> Array[String]:
+	var lines: Array[String] = []
+	if not has_game() or game_content.gear_affixes == null:
+		return lines
+	var config := game_content.gear_affixes
+	var totals := _collect_gear_affix_effects().totals
+	for affix_id in totals:
+		lines.append(
+			GearAffixLines.describe_value(config.get_affix(affix_id), totals[affix_id], config)
+		)
+	return lines
+
+
 func _collect_gear_affix_effects() -> GearAffixEffects:
 	if save_data == null:
 		return GearAffixEffects.new()

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/features/passive_tree/passive_tree_screen.tscn" id="6_passive_tree"]
 [ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="90_enc"]
 [ext_resource type="PackedScene" path="res://src/features/character/skill_damage_panel.tscn" id="92_skill"]
+[ext_resource type="PackedScene" path="res://src/features/character/gear_bonus_panel.tscn" id="93_bonus"]
 
 [node name="CharacterScreen" type="VBoxContainer"]
 script = ExtResource("0_script")
@@ -47,6 +48,10 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="StatList" parent="Columns/FigureColumn" instance=ExtResource("1_stats")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GearBonusPanel" parent="Columns/FigureColumn" instance=ExtResource("93_bonus")]
 unique_name_in_owner = true
 layout_mode = 2
 

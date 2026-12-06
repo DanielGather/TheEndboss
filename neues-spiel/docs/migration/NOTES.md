@@ -10440,3 +10440,7 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   additiver Schein (`loot_glow.gdshader`) unter dem Bild in `QualityTierDef.color`, sanfter Puls,
   ruhig mit „Animationen reduzieren“. Stäbe leuchten mit ihrer Qualität. Noch nicht umgesetzt aus PRD
   4.7: Lichtsäule ab Erlesen und der Ton für Kunstwerke.
+- **„Weitere Boni“ (Charakter-Fenster):** `GearBonusPanel` zeigt `GameState.get_gear_bonus_lines()`, die
+  Summen aus `GearAffixEffects.totals` – dieselbe Rechnung wie im Kampf, also **mal Qualität**, anders
+  als die rohen Zeilen im Infokasten. Die Obergrenze 100 % der Effekte steht nicht in der Zeile (nur
+  über viele Stücke erreichbar). Zwei gleiche Stückzahl-Affixe heißen „+2 Geschosse“.

@@ -71,6 +71,9 @@ var pending_one_format: String = "{count} gefundenes Ausrüstungsteil wartet auf
 @export var tooltip_background_color: Color = Color(0, 0, 0, 0.9019608)
 ## Kleinster Kontrast der Tier-Farben zum Hintergrund (Regel 14: 4,5 : 1).
 @export var min_tier_contrast: float = 4.5
+## Überschrift des Blocks im Charakter-Fenster mit den Effekt- und Regel-Affixen des aktiven
+## Rasters.
+@export var bonus_panel_title: String = "Weitere Boni"
 
 
 ## Der Affix mit dieser ID, oder `null`.
@@ -176,6 +179,8 @@ func _find_display_problems() -> Array[String]:
 	problems.append_array(
 		ConfigChecks.find_template_problems("tier_format", tier_format, ["tier", "min", "max"])
 	)
+	if bonus_panel_title.strip_edges().is_empty():
+		problems.append("bonus_panel_title darf nicht leer sein.")
 	if tier_colors.size() != GearAffixDef.TIER_COUNT:
 		problems.append(
 			(
