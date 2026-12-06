@@ -16,6 +16,9 @@ var quality_factor: float = 1.0
 ## Veredelung durch eine Essenz je Wert (0,1 = +10 %, PRD Essenzen 2); `null` = keine. Wirkt nach
 ## Qualität und Upgrade, vor dem Rahmen.
 var refine_bonus: StatBlock = null
+## Die gewürfelten Charakterwerte dieser Instanz (`GearAffixValues.to_stat_block`, PRD Item-Affixe
+## 4.9); `null` = keine. Sie zählen wie die festen Werte der Definition und kommen zu ihnen dazu.
+var rolled_stats: StatBlock = null
 
 
 static func create(
@@ -23,7 +26,8 @@ static func create(
 	bonus_percent: float,
 	item_frame_bonus: StatBlock = null,
 	item_quality_factor: float = 1.0,
-	item_refine_bonus: StatBlock = null
+	item_refine_bonus: StatBlock = null,
+	item_rolled_stats: StatBlock = null
 ) -> ActiveItem:
 	var active_item := ActiveItem.new()
 	active_item.item_id = item_id_of_instance
@@ -31,6 +35,7 @@ static func create(
 	active_item.frame_bonus = item_frame_bonus
 	active_item.quality_factor = item_quality_factor
 	active_item.refine_bonus = item_refine_bonus
+	active_item.rolled_stats = item_rolled_stats
 	return active_item
 
 

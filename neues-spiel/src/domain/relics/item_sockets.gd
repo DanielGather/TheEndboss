@@ -1,8 +1,9 @@
 class_name ItemSockets
 extends RefCounted
-## Die Sockel einer Item-Instanz (PRD_Sockel_Praegen 5): wie viele es hat (`SocketRules`, nie
-## gespeichert) und welche Relikte darauf geprägt sind, in Sockel-Reihenfolge. Was über die Zahl der
-## Sockel hinausgeht (nach einer Config-Änderung), passt nicht mehr und wirkt nicht. Rein.
+## Die Sockel einer Item-Instanz (PRD_Sockel_Praegen 5): wie viele es hat (`SocketRules`; bei einem
+## gefundenen Stück die gespeicherte Zahl aus `GearAffixStore`) und welche Relikte darauf geprägt
+## sind, in Sockel-Reihenfolge. Was über die Zahl der Sockel hinausgeht (nach einer
+## Config-Änderung), passt nicht mehr und wirkt nicht. Rein.
 
 ## Die Zahl der Sockel.
 var count: int = 0
@@ -23,14 +24,17 @@ static func of(
 	quality: ItemQuality.Tier,
 	relics: RelicHoldings,
 	game_content: GameContent,
-	extra_sockets: int = 0
+	extra_sockets: int = 0,
+	gear: GearAffixStore = null
 ) -> ItemSockets:
-	return with_count(
-		instance_id,
-		SocketRules.count_for(item, quality, game_content.socket_config, extra_sockets),
-		relics,
-		game_content
+	var socket_count := SocketRules.count_for(
+		item, quality, game_content.socket_config, extra_sockets
 	)
+	# Ein gefundenes Stück hat seine Sockelzahl beim Fund gewürfelt (PRD Item-Affixe 4.7).
+	var item_affixes := gear.get_affixes(instance_id) if gear != null else null
+	if item_affixes != null:
+		socket_count = mini(item_affixes.socket_count, game_content.socket_config.max_sockets)
+	return with_count(instance_id, socket_count, relics, game_content)
 
 
 ## Die Sockel eines Trägers mit fester Sockelzahl (z. B. einer Fassung des Passivbaums).

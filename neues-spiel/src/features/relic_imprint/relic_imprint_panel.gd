@@ -582,7 +582,8 @@ func _sockets_of(grid_entry: GridItemEntry) -> ItemSockets:
 		ItemQuality.get_tier(GameState.save_data.item_qualities, grid_entry.instance_id),
 		GameState.get_relics(),
 		GameState.game_content,
-		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id)
+		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id),
+		GameState.save_data.meta_progression.gear
 	)
 
 

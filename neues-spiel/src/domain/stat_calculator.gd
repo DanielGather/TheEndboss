@@ -99,9 +99,13 @@ static func _compute_breakdown(
 	var percent_bonus := passive_percent
 
 	for active_item in active_items:
-		if not equipment_stats_by_item_id.has(active_item.item_id):
+		var item_value := 0.0
+		if equipment_stats_by_item_id.has(active_item.item_id):
+			item_value = equipment_stats_by_item_id[active_item.item_id].get_value(stat_key)
+		if active_item.rolled_stats != null:
+			item_value += active_item.rolled_stats.get_value(stat_key)
+		if item_value == 0.0:
 			continue
-		var item_value := equipment_stats_by_item_id[active_item.item_id].get_value(stat_key)
 		var upgraded_value := (
 			item_value
 			* active_item.quality_factor

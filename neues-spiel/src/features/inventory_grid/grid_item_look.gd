@@ -70,7 +70,8 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 			GameState.game_content,
 			frame_result.get_stat_bonus(grid_entry.instance_id),
 			GameState.game_content.quality_config.get_stat_factor(quality_tier),
-			_refine_bonus_of(grid_entry.instance_id)
+			_refine_bonus_of(grid_entry.instance_id),
+			GameState.save_data.meta_progression.gear.get_affixes(grid_entry.instance_id)
 		)
 		_set_frame_look(view, grid_entry, equipment)
 		view.extra_tooltip_lines.append_array(_build_refinement_lines(grid_entry.instance_id))
@@ -329,7 +330,8 @@ func _set_sockets(
 		quality_tier,
 		GameState.get_relics(),
 		game_content,
-		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id)
+		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id),
+		GameState.save_data.meta_progression.gear
 	)
 	view.socket_colors = SocketPips.build_colors(sockets, game_content)
 	view.socket_links = SocketPips.build_links(sockets)

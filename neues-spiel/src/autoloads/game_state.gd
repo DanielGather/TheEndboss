@@ -223,7 +223,9 @@ func _compute_final_stats(passive_bonus: StatBlock, percent_bonus: StatBlock) ->
 		percent_bonus,
 		save_data.meta_progression.frame_types,
 		save_data.meta_progression.item_refinements,
-		save_data.holdings.growth.active_rows
+		save_data.holdings.growth.active_rows,
+		null,
+		save_data.meta_progression.gear
 	)
 
 
@@ -829,7 +831,8 @@ func get_active_relics() -> RelicEffectSet:
 			ItemQuality.get_tier(save_data.item_qualities, grid_entry.instance_id),
 			get_relics(),
 			game_content,
-			save_data.meta_progression.get_extra_sockets(grid_entry.instance_id)
+			save_data.meta_progression.get_extra_sockets(grid_entry.instance_id),
+			save_data.meta_progression.gear
 		)
 		for index in sockets.minted.size():
 			var relic := game_content.relics.get_relic(sockets.minted[index].relic_id)
@@ -1351,7 +1354,12 @@ func _release_unfit_relics() -> void:
 	for instance_id in save_data.meta_progression.item_refinements:
 		extra_sockets[instance_id] = save_data.meta_progression.get_extra_sockets(instance_id)
 	var released := RelicSocketCleanup.release_unfit(
-		save_data.holdings, save_data.item_qualities, relics, game_content, extra_sockets
+		save_data.holdings,
+		save_data.item_qualities,
+		relics,
+		game_content,
+		extra_sockets,
+		save_data.meta_progression.gear
 	)
 	if released == relics:
 		return

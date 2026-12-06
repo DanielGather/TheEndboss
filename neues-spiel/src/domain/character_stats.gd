@@ -22,18 +22,36 @@ static func compute_item_stats(
 	game_content: GameContent,
 	frame_bonus: StatBlock = null,
 	quality_factor: float = 1.0,
-	refine_bonus: StatBlock = null
+	refine_bonus: StatBlock = null,
+	item_affixes: ItemAffixes = null
 ) -> StatBlock:
 	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
-	if equipment == null or equipment.stats == null:
+	if equipment == null:
+		return StatBlock.new()
+	var own_stats := equipment.stats
+	if item_affixes != null and game_content.gear_affixes != null:
+		own_stats = _sum_blocks(
+			own_stats, GearAffixValues.to_stat_block(item_affixes, game_content.gear_affixes)
+		)
+	if own_stats == null:
 		return StatBlock.new()
 
 	var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
 		item_id, upgrade_level, game_content.item_upgrade_config
 	)
 	return StatCalculator.scale_item_stats(
-		equipment.stats, upgrade_bonus_percent, frame_bonus, quality_factor, refine_bonus
+		own_stats, upgrade_bonus_percent, frame_bonus, quality_factor, refine_bonus
 	)
+
+
+## Beide Blöcke zusammen; `fixed` darf fehlen.
+static func _sum_blocks(fixed: StatBlock, rolled: StatBlock) -> StatBlock:
+	if fixed == null:
+		return rolled
+	var values: Dictionary[Stats.StatKey, float] = {}
+	for definition in Stats.get_definitions():
+		values[definition.key] = fixed.get_value(definition.key) + rolled.get_value(definition.key)
+	return StatBlock.with_values(values)
 
 
 ## Die Endwerte aus dem aktiven Raster. Nur Items im aktiven Raster zählen, das Lager nicht (es
@@ -50,7 +68,8 @@ static func compute_item_stats(
 ## Zeilen des aktiven Rasters (`ContainerGrowth`). Der Grundwert des Angriffsschadens kommt vom
 ## Stab im aktiven Raster (`StaffItemDef.attack_damage`); `staff` nennt ihn für eine Figur ohne
 ## Raster-Eintrag (Referenzfigur). Ohne Stab gilt der Bezugswert der `CharacterConfig` (so rechnen
-## Spielerstärke und Dungeon-Gewichtung ihre Vergleichsfigur).
+## Spielerstärke und Dungeon-Gewichtung ihre Vergleichsfigur). `gear` sind die gewürfelten Werte der
+## gefundenen Stücke (`MetaProgressionState.gear`, PRD Item-Affixe 4.9); `null` = keine.
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	item_upgrades: Dictionary[String, int],
@@ -61,7 +80,8 @@ static func compute_final_stats(
 	frame_types: Dictionary[String, String] = {},
 	item_refinements: Dictionary[String, ItemRefinement] = {},
 	extra_active_rows: int = 0,
-	staff: StaffItemDef = null
+	staff: StaffItemDef = null,
+	gear: GearAffixStore = null
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(
 		active_grid, game_content, frame_types, extra_active_rows
@@ -82,7 +102,8 @@ static func compute_final_stats(
 				game_content.quality_config.get_stat_factor(
 					ItemQuality.get_tier(item_qualities, grid_entry.instance_id)
 				),
-				_refine_bonus_of(item_refinements, grid_entry.instance_id)
+				_refine_bonus_of(item_refinements, grid_entry.instance_id),
+				_rolled_stats_of(gear, grid_entry.instance_id, game_content)
 			)
 		)
 
@@ -110,6 +131,18 @@ static func _find_staff(
 		if staff != null:
 			return staff
 	return null
+
+
+## Die gewürfelten Charakterwerte dieser Instanz (PRD Item-Affixe 4.9), oder null.
+static func _rolled_stats_of(
+	gear: GearAffixStore, instance_id: String, game_content: GameContent
+) -> StatBlock:
+	if gear == null or game_content.gear_affixes == null:
+		return null
+	var item_affixes := gear.get_affixes(instance_id)
+	if item_affixes == null:
+		return null
+	return GearAffixValues.to_stat_block(item_affixes, game_content.gear_affixes)
 
 
 ## Die Veredelung dieser Instanz als Werteblock, oder null.
