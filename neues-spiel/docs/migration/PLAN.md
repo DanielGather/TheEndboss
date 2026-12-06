@@ -1173,3 +1173,11 @@ Branch `feat/elemente-zustaende`.
   Einschmelzen, Zerstören und beide Resets vergessen ein Stück. `SCHEMA_VERSION` 35: Ältere Spielstände laden
   nicht mehr; die Migrationskette v1 → v34 samt ihren Tests ist entfernt. CHANGELOG. Siehe NOTES „Item-Umbau
   Teil 1, Etappe 3“ — *neu*
+- [x] **Etappe 4a: Ausrüstung fällt im Dungeon** — `GearFind` (Qualität, Teil, Werte, Kunstwerk-Effekt),
+  `GearDrop`, `GearRunDrops` (je Toter und Truhe, eigener Zufall), zwei Start-Teile für die ersten Gegner einer
+  neuen Figur (`GearAffixConfig.starter_pieces`), `DungeonRunLoot` lässt fallen, `DungeonRun`/`-Result` tragen,
+  `GearGrant` legt ins Lager oder lässt warten (`GearAffixStore.pending`), Instanz-IDs `loot-<n>`.
+  `SCHEMA_VERSION` 36 mit Stufe 35 → 36. Gefundene Stücke wirken noch nicht (Etappe 7). CHANGELOG. Siehe NOTES
+  „Item-Umbau Teil 1, Etappe 4a“ — *neu*
+- [ ] **Etappe 4b: Boss-Angebot gewürfelt, Dev-Items und Fixtures, wartende Funde im Inventar, Ausrüstung in
+  der Beuteliste**

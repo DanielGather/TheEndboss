@@ -10178,3 +10178,59 @@ Inhalt.
 **Prüfpunkte im Spiel:** Spiel starten: Es erscheint der Dialog, dass der Spielstand nicht geladen werden
 konnte, mit „Neu anfangen“. Danach beginnt eine neue Figur; im Ordner des Spielstands liegt die alte Datei als
 `savegame.corrupt-<Zeit>.json`. Lautstärke und Anzeige sind wie vorher.
+
+
+### Etappe 4a: Ausrüstung fällt im Dungeon (06.12.2026)
+
+Etappe 4 ist geteilt: **4a** (dieser Eintrag) würfelt, lässt fallen, bucht und speichert; **4b** bringt das
+gewürfelte Boss-Angebot, gewürfelte Dev-Items und Fixtures, die Zeile „wartet auf Platz“ im Inventar und die
+Ausrüstung in der Beuteliste des Ergebnis-Bildschirms.
+
+**Fertig:**
+- `GearFind` würfelt einen Fund: Qualität nach `QualityTierDef.find_chance`, das Teil nach den Gewichten der
+  `GearDropConfig` (ab der passenden Stufe auch ein Stab), Grundwert, Affixe und Sockelzahl über `GearRoll`,
+  bei Kunstwerk den Effekt (Schmuck aus `artwork_effect_pool`, Rüstung aus `forge_artwork_effect_pool`).
+  `GearDrop` ist der Fund (Item, Qualität, Effekt, gewürfelte Werte, Marke „Start-Teil“).
+- `GearRunDrops` ist der Zustand eines Laufs: je Toter und je Truhe, ob und was fällt, mit eigenem Zufall
+  (`run_seed + GEAR_SEED_OFFSET`), damit diese Würfe die übrige Beute nicht verschieben. Ohne
+  `DungeonLootConfig.gear` fällt nichts.
+- Start-Teile (Daniel, 06.12.): `GearAffixConfig.starter_pieces` (Handschuhe mit Angriffsschaden, Brust mit
+  Leben), Qualität Normal, alles T6, kein Sockel. Die ersten zwei Toten einer neuen Figur lassen sie fallen.
+  Gezählt wird erst, was der Spieler einsammelt (`GearAffixStore.starter_granted`); was liegen bleibt, schuldet
+  der nächste Lauf wieder.
+- `DungeonRunLoot` lässt die Funde fallen (größeres Bild, `ItemDropLootConfig.gear_sprite_size_px`) und kündigt
+  sie wie einen seltenen Drop an; `DungeonRun.collect_gear` sammelt, `DungeonRunResult.gear` trägt sie,
+  `DungeonRunBooking` bucht über `GameState.collect_dungeon_gear`.
+- `GearGrant` legt ins Lager (Muster `RelicGrant`): Instanz-ID `loot-<n>`, Qualität und Kunstwerk-Effekt in
+  den bestehenden Feldern, gewürfelte Werte im `GearAffixStore`. Was keinen Platz findet, wartet in
+  `GearAffixStore.pending` und wird beim nächsten Buchen zuerst abgelegt.
+- Spielstand Version 36: `meta_progression.gear` = `{pieces, pending, next_number, starter_granted}`;
+  `SaveMigration` hebt 35 → 36 an (die erste Stufe der neuen Kette, `OLDEST_UPGRADABLE_VERSION`).
+  `SaveContentCheck`: `loot-<n>` nur mit n < `next_number`; wartende Funde werden wie Stücke geprüft.
+
+**Bewusst anders / Entscheidungen:**
+- Der Zähler der Instanz-IDs liegt im `GearAffixStore`, nicht in `SaveData` (gdlint-Grenze). Beide Resets
+  leeren ihn mit dem Inventar; weil kein Fund einen Reset überlebt, ist das sicher (Test mit Stab, der eine
+  `loot-`-ID, aber keinen Eintrag unter `pieces` hat).
+- Ein Stab aus dem Dungeon ist wie ein hergestellter: Instanz und Qualität, keine gewürfelten Werte.
+- Ein Fund, dessen Item es nicht mehr gibt, wartet nicht ewig, sondern entfällt.
+- `pending` hat keine Obergrenze (nichts geht verloren, PRD 4.6); sichtbar wird es erst mit 4b.
+- Wieder kam der Domain-Code vor den Tests (wie in Etappe 2 und 3). Nachgeholt: Drei Schutzstellen gezielt
+  kaputt gemacht (wartende Funde, Zählung der Start-Teile, Zähler der Instanz-IDs) und fünf Tests rot gesehen.
+
+**Noch ohne Wirkung:** Gefundene Stücke haben im Kampf keine Werte (die Rechnung liest erst ab Etappe 7 die
+gewürfelten Werte; die neutralen Teile haben keine festen). Die Sockel zeigt das Raster noch nach der alten
+Regel aus der Qualität, nicht nach der gewürfelten Zahl. Der Drop leuchtet noch nicht in der Qualitätsfarbe,
+sondern wie ein seltener Drop (Anzeige: Etappe 10).
+
+**Rechnung, was ein Lauf bringt** (Chancen der Config mal die Messung aus Etappe 0: 350–920 Kills, 10–100
+Elite, 0,4–2,6 Truhen, Goblin 0,34 je Lauf): normale Gegner 0,07–0,18, Elite 0,15–1,5, Truhen 0,2–2,
+Goblin 0,34 – zusammen etwa 1 bis 4 Stücke je Lauf.
+
+**Offene Fragen:** Reihenfolge der nächsten Etappen (Vorschlag: die Rechnung direkt nach Etappe 4 umstellen,
+die alten Teile zuletzt entfernen – sonst hat eine neue Figur nach dem Abbau des Herstellens keine wirkende
+Ausrüstung).
+
+**Prüfpunkte im Spiel:** Neue Figur, Krypta Stufe 1: Die ersten zwei Gegner lassen Handschuhe und Brust fallen;
+einsammeln, Lauf beenden: Beide liegen im Lager. Infokasten: noch ohne Werte. Elite, Truhen und der Goblin
+lassen gelegentlich weitere Teile fallen.
