@@ -9551,3 +9551,70 @@ und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
   `meter_before_720.png`; nachher `meter_after_100.png`, `meter_after_720.png` (1280 x 720), `meter_after_130.png`
   (UI 130 %), alle unter `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/`.
 - Prüfpunkt im Spiel: Meter mit vielen Quellen bei UI-Größe 100 % und kleinem Fenster: alle Namen ganz lesbar.
+
+### Damage-Meter Etappe 6: Auswertungsfenster (06.12.2026)
+
+**Fertig:**
+- `DamageReportWindow` (`src/features/damage_meter/damage_report_window.tscn` + `.gd`): `top_level`, Maus durch,
+  `PROCESS_MODE_ALWAYS`, `texture_filter = 2`; ein `UiModal` (Titel „Schadensauswertung“, Linie unter dem Kopf und
+  Strich unter dem Reiter in der Akzentfarbe des Meters, Regel 14). Kopf: Gesamtschaden, Gesamt-DPS, Laufzeit, Kills,
+  Overkill (Erklärungen als Tooltip). Reiter „Schaden“, „Karten“, „Heilung“ (`UiTabs`), unten „Schließen“; Esc, ✕
+  und ein Klick daneben schließen es ebenfalls (`closed`). Jede Auswertung beginnt auf „Schaden“, nach DPS sortiert
+  und zugeklappt.
+- `DamageReportTable`: je Quelle 13 Spalten (Quelle, Schaden, Anteil, DPS, DPS Lauf, Aktiv, Treffer, Krit, Max.,
+  Max. Krit, Ø, Kills, Overkill), Zahlen rechtsbündig und kompakt (`DamageMeterTexts`), Erklärung jeder Spalte als
+  Tooltip der Überschrift. Die Überschriften sind Knöpfe: Klick sortiert, noch ein Klick dreht die Richtung, die
+  sortierte Spalte trägt „↓“/„↑“. Eine Quelle mit mehreren Teilen klappt per Klick auf (Pfeil vor dem Namen), die
+  Teile stehen eingerückt und gedämpft darunter, gleich sortiert. Vor dem Namen ein Marker in der Farbe der Quelle
+  (`DamageMeterColors`), darunter bei Karten-Fähigkeiten „Stufe N“ bzw. „Stufe N · Wandlung“
+  (`DamageMeterCardProgress`). Die Überschrift bleibt stehen, die Zeilen scrollen darunter; ist die Tabelle breiter
+  als das Fenster, scrollt die ganze Seite waagerecht.
+- `DamageReportSections`: „Karten“ als Tabelle (Zeit, Karte, Seltenheit als `RatingBadge` mit Farbe aus
+  `UpgradePoolConfig` und Wort aus `DungeonUiConfig`, Stufe); „Heilung“ je Quelle mit Summe, HPS und Anteil samt
+  Summenzeile, darunter „Absorb“ (Barriere). Ohne Einträge steht je ein Hinweis.
+- Domain: `DamageMeterCardPick` kennt jetzt `granted_owner_id` (Zeile der Fähigkeit, die die Karte gibt) und
+  `transforms_option_id`; `DamageMeterCardProgress.get_level/get_transformation`. `DamageMeterTexts.format_rate`
+  (unter 100 mit einer Nachkommastelle, darüber wie `format_amount`). `RatingBadge.get_dot_color()` für Tests.
+- Config: `DamageReportUiConfig` (`src/config/damage_meter/damage_report_ui_config.gd` + `.tres`): alle Texte,
+  Tooltips, Spalten (Überschrift, Erklärung, Breite), Standard-Sortierung, Einrückung, Symbole; `validate()`.
+- Tests: `test_damage_report_window.gd` (17: Kopf, alle Zellen einer Zeile, Standard DPS mit Pfeil, Sortieren und
+  Richtung, nach Name, Gleichstand stabil, Aufklappen mit Teilwerten, ohne Teile kein Knopf, Teile folgen ihrer Zeile,
+  Stufe und Wandlung, leerer Lauf, Reiter, Wiederöffnen setzt zurück, Schließen per Knopf und Esc, Prozessmodus,
+  Überschrift und Zellen bündig, Überschrift samt Pfeil und breiteste Zahl passen in jede Spalte),
+  `test_damage_report_sections.gd` (7), `test_damage_report_ui_config.gd` (6), `test_damage_meter_card_progress.gd`
+  (7), `test_damage_meter_texts.gd` (+1).
+- Screenshots: `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_100.png` (UI 100 %, 1920 x 1080, Feuerball aufgeklappt),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_130.png` (UI 130 %), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_720.png` (1280 x 720),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_cards.png` (Karten), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_heal.png` (Heilung, 1280 x 720).
+  Hilfsszene `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_shot.tscn` (Umgebung `SHOT_TAB`).
+
+**Bewusst anders als im PRD:**
+- Reiter statt einer langen Seite (Schaden, Karten, Heilung; Etappe 7 fügt „Verlauf“ hinzu): die Tabelle allein
+  füllt das Fenster.
+- `PROCESS_MODE_ALWAYS` statt `WHEN_PAUSED`: Der Ergebnisbildschirm (Etappe 8) öffnet das Fenster ohne Pause; im
+  pausierten Baum verhält es sich gleich.
+- Kurze Spaltenüberschriften „DPS Lauf“, „Max.“, „Max. Krit“, „Ø“; der volle Begriff steht im Tooltip. Mit den
+  langen Wörtern passte die Tabelle bei 100 % nicht ins Fenster.
+- „Gewählte Karten“: Verschmelzungen und Wandlungen erkennt man an ihrer Seltenheit („Verschmelzung“, „Wandlung“ in
+  ihrer Farbe), kein eigenes Kennzeichen.
+
+**Von Claude Code entschieden:**
+- Aufklappen nur bei mindestens zwei Teilen (ein einziger Teil wiederholt die Zeile).
+- „Treffer“ = Treffer + Takte; „Krit“ zählt nur über Treffer (Takte können nicht kritten), ohne Treffer „–“;
+  „Max. Krit“ ohne Krit „–“.
+- Gleichstand wird immer nach ID entschieden (`sort_custom` ist nicht stabil); sortieren nach Name beginnt
+  aufsteigend, jede andere Spalte absteigend.
+- Feste Spaltenbreiten (in der Config), damit Überschrift und Zellen auch mit Scrollbalken bündig bleiben; ein Test
+  prüft, dass jede Überschrift samt Pfeil und die breitesten Zahlen passen.
+- Die Summenzeile beim Absorb nur bei mehr als einer Quelle (heute gibt es nur die Barriere).
+- HPS und DPS unter 100 mit einer Nachkommastelle („3,4“), sonst wären kleine Quellen alle „0“ oder „1“.
+- Die Kennzahlen im Kopf haben eine Mindestbreite (`head_block_min_width_px` 170), damit sie nicht aneinanderstoßen.
+- Kills ohne Tooltip (selbsterklärend); Laufzeit „Kampfzeit ohne Pausen“.
+- Eigene Config `DamageReportUiConfig` statt weiterer Felder in `DamageMeterConfig` (die schon über 40 Felder hat).
+
+**Prüfpunkte im Spiel (ab Etappe 8, wenn es einen Knopf gibt):**
+- Lesbarkeit der gedämpften Teilzeilen und der Stufe unter dem Namen; Pfeil und Rahmen beim Überfahren einer Zeile.
+- Sortieren per Klick, Pfeil an der richtigen Spalte; Aufklappen per Klick.
+- Bei UI 130 % ist die Tabelle breiter als das Fenster: waagerechter Scrollbalken unten (Screenshot), Überschrift
+  scrollt mit.
+- Esc im Pausenmenü schließt nur das Fenster, nicht auch das Menü (`UiModal` verbraucht das Ereignis).

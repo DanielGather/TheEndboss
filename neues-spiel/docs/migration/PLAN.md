@@ -1130,3 +1130,8 @@ Branch `feat/elemente-zustaende`.
   `refresh_interval_ms`), Ziehen an der Kopfzeile, immer im Bild, Kontextmenü, Taste T (`toggle_damage_meter`),
   Sichtbarkeit und Lage in den Einstellungen des Geräts (`DamageMeterSettings`), „Position zurücksetzen“ im
   Einstellungen-Fenster, Klick auf das Meter feuert im Boss-Kampf nicht. Siehe NOTES „Damage-Meter Etappe 5“ — *neu*
+- [x] **Etappe 6: Auswertungsfenster** — `DamageReportWindow` (`open_report(tally, run_ms)`, `closed`): Kopf mit
+  Gesamtschaden, Gesamt-DPS, Laufzeit, Kills, Overkill; Reiter „Schaden“ (`DamageReportTable`: 13 Spalten,
+  Sortieren per Klick mit Pfeil, Teile aufklappbar, Stufe und Wandlung der Karten-Fähigkeiten), „Karten“ (Zeit,
+  Seltenheit als Plakette, Stufe) und „Heilung“ (Summe, HPS, Anteil, Absorb); Texte in `DamageReportUiConfig`.
+  Noch kein Knopf im Ergebnisbildschirm (Etappe 8). Siehe NOTES „Damage-Meter Etappe 6“ — *neu*
