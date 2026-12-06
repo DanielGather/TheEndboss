@@ -1140,3 +1140,10 @@ Branch `feat/elemente-zustaende`.
   Zeigerlinie und Tooltip mit Zeit, Karte und Werten), die `chart_max_lines` stärksten Linien an, weitere über
   Schalter mit Linienprobe; Farbe und Strichart je Linie (`DamageChartModel`, `DamageChartPath`). Siehe NOTES
   „Damage-Meter Etappe 7“ — *neu*
+- [x] **Etappe 8: Knöpfe, Regeln-Fenster, Enzyklopädie, Abschluss** — `DamageReportButton` „Schaden anzeigen“ im
+  Ergebnis-Bildschirm von Dungeon und Boss-Kampf und im Pausenmenü (je eine `DamageReportWindow`, Zählwerk über
+  `damage_meter` am Bildschirm, `DamageMeterPanel.get_run_ms`; Esc schließt nur die Auswertung), Knopf zur
+  Enzyklopädie im Auswertungsfenster (`shows_encyclopedia`, aus im Pausenmenü und bei offener Boss-Beute); Seite
+  „Schadensstatistik“ (`InfoSection.Category.DAMAGE_METER`, `DamageMeterInfoBuilder`, Texte in
+  `DamageMeterInfoConfig` an der `DungeonInfoUiConfig`, vier Begriffe mit „i“), Kapitel in der Enzyklopädie, Taste T
+  unter „Erste Schritte“; CHANGELOG. Siehe NOTES „Damage-Meter Etappe 8“ und „Damage-Meter: Abschluss“ — *neu*

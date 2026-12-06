@@ -9728,3 +9728,91 @@ Vom Orchestrator auf den Screenshots `chart_100.png` und `report_cards.png` gese
   `chart_smoothing_window_ms` in `damage_meter_config.tres` ändern (0 = jedes Fenster für sich).
 - Linienfarben unterscheidbar; der Hover nennt „Mittel über 20 s“.
 - Reiter mit der Maus wechseln: der grüne Rahmen sitzt immer am gewählten Reiter.
+
+### Damage-Meter Etappe 8: Knöpfe, Regeln-Fenster, Enzyklopädie, Abschluss (06.12.2026)
+
+**Fertig:**
+- `DamageReportButton` (`src/features/damage_meter/damage_report_button.gd`, `extends Button`): „Schaden anzeigen“
+  (E9, Text `DamageMeterConfig.open_report_text`) im Ergebnis-Bildschirm des Dungeons (Sieg, Tod, Aufgeben), im
+  Ergebnis-Bildschirm des Boss-Kampfs (Sieg, Niederlage, Aufgeben) und im Pausenmenü beider Kämpfe. Jeder dieser
+  Bildschirme hat eine eigene `DamageReportWindow` als Kind und ein `@export var damage_meter: DamageMeterPanel`, das
+  `dungeon_world.tscn` und `boss_arena.tscn` auf ihr Live-Meter setzen (alle Arenen erben die Szene). Der Knopf öffnet
+  `open_report(meter.get_tally(), meter.get_run_ms())` (neu: `DamageMeterPanel.get_run_ms()`); ohne Meter oder
+  Zählwerk bleibt er versteckt. Schließt sich die Auswertung, bekommt er den Fokus zurück. Keine neue Zeile in
+  `dungeon_world.gd`/`boss_arena.gd` (beide am Limit).
+- Esc: `UiModal` schluckt Esc der offenen Auswertung, der Ergebnis-Bildschirm bleibt; im Pausenmenü prüft
+  `_unhandled_input` zusätzlich `_damage_report.is_open()`, ein zweites Esc setzt fort.
+- „Nochmal“ beginnt ein neues Zählwerk: Die Hauptszene baut die Welt bzw. Arena neu (`_restart_fullscreen_scene`),
+  jede hat ihr `DamageMeterTally`; Test `test_a_new_run_starts_a_new_count`.
+- Knopf zur Enzyklopädie im Fuß des Auswertungsfensters (`EncyclopediaButton`, Seite `DAMAGE_METER`), schaltbar über
+  `DamageReportWindow.shows_encyclopedia`.
+- Regel 12: Seite „Schadensstatistik“ (`InfoSection.Category.DAMAGE_METER`, am Ende des Enums = 40, Beschriftung in
+  `category_labels`, in `RULES_CATEGORIES`). `DamageMeterInfoBuilder.build(texts)` (`src/domain/combat/`) baut die
+  Erklärung und die Begriffe DPS seit Erhalt, Effektiver Schaden, Overkill, Absorb mit „i“-Tooltip wie auf der Seite
+  „Begriffe“ (`term_line_format`, `term_tooltip_format`). Texte in der neuen `DamageMeterInfoConfig` (`.tres` mit
+  vier `StatTermDef`), erreichbar als `DungeonInfoUiConfig.damage_meter_info`; `validate()` meldet fehlende Texte.
+- Enzyklopädie: neues Kapitel „Schadensstatistik“ (Akzent `ff7a59` wie das Meter) mit der Seite; Taste T
+  („Damage-Meter ein- und ausblenden“) in `EncyclopediaInfoConfig.controls` unter „Erste Schritte“.
+- CHANGELOG 0.1.8: der Eintrag der Schadensanzeige um Auswertung und Seite ergänzt.
+- Tests: `test_dungeon_damage_report.gd` (Ergebnis-Bildschirm, Esc, Pausenmenü, zweites Esc, neues Zählwerk),
+  `test_boss_arena_damage_report.gd` (Niederlage, Enzyklopädie erst nach abgeholter Beute, Pausenmenü),
+  `test_pause_menu.gd` (ohne Meter kein Knopf), `test_damage_meter_info_builder.gd`, `test_damage_meter_info_config.gd`,
+  Seitenzahl in `test_dungeon_info_pages.gd`, Taste T in `test_encyclopedia_info_builder.gd`.
+- Screenshots (selbst angesehen), alle unter `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/`:
+  `e8_dungeon_result.png`, `e8_dungeon_pause.png`, `e8_boss_result.png`, `e8_boss_pause.png` (Knopf zwischen den
+  vorhandenen, gleiche Höhe, Rolle „Secondary“), `e8_dungeon_report_pause.png` (ohne Enzyklopädie-Knopf),
+  `e8_dungeon_report_result.png` (mit), `e8_report_pause_720.png` (1280 x 720: Fenster frei von der Blink-Leiste),
+  `e8_rules.png` (Seite „Schadensstatistik“).
+
+**Bewusst anders als im PRD:**
+- Kein Knopf zur Enzyklopädie in der Auswertung des Pausenmenüs und, solange nach einem Boss-Sieg die Beute noch nicht
+  abgeholt ist, auch nicht im Ergebnis-Bildschirm: Die Hauptszene schließt für die Enzyklopädie den laufenden Kampf
+  (`main.gd` `_open_encyclopedia`), das bräche den Lauf ab bzw. verlöre die Auswahl. Im Pausenmenü des Dungeons steht die
+  Seite im Regeln-Fenster („Dungeon-Regeln“). Vorbild: `SettingsWindow.shows_encyclopedia`.
+- „Taste T“ steht wörtlich im Text der Config: Die Tastenbelegung ist nicht änderbar, die übrigen Regeltexte nennen
+  ihre Tasten ebenso („Blink (Leertaste)“).
+
+**Von Claude Code entschieden:**
+- Knopf zwischen „Wiederholen“/„Weiterspielen“-Reihe und „Zurück“ bzw. im Pausenmenü nach „Regeln“, Rolle
+  `SecondaryButton`: zusätzliche Information, nicht die Hauptaktion; der Fokus startet weiter auf „Wiederholen“ bzw.
+  „Weiterspielen“.
+- Eine Auswertung je Bildschirm (drei Instanzen) statt einer geteilten: Jede liegt auf der Ebene ihres Bildschirms
+  (Ergebnis 2, Pause 3), ohne Umhängen und ohne neue Zeilen in Welt und Arena.
+- Die Seitentexte hängen an der `DungeonInfoUiConfig`, weil der Builder nur den `GameContent` sieht und die
+  `DamageMeterConfig` dort nicht steht; die Seite selbst nennt keine Zahlen aus der Meter-Config (Mindestzeit ohne
+  Wert), damit kein zweiter Wert entsteht.
+- Kapitel „Schadensstatistik“ nach „Fähigkeiten“ als eigenes Kapitel (Regel 12: neue Art von Inhalt, neue Seite).
+- Die Seite steht im Regeln-Fenster des Dungeons (auch in der Dungeon-Auswahl) und in der Enzyklopädie, nicht in den
+  „Boss-Regeln“: Die zeigen nur die Mechaniken des Bosses (`build_rules_info`, Daniels Wunsch vom Boss-Info-Umbau).
+  Im Boss-Kampf erreicht man sie über die Enzyklopädie nach dem Kampf.
+
+**Prüfpunkte im Spiel:**
+- Nach einem Dungeon-Lauf und nach einem Boss-Kampf „Schaden anzeigen“: Zahlen wie im Live-Meter, Esc zurück zum
+  Ergebnis, „Wiederholen“ zeigt danach ein leeres Meter.
+- Im Pausenmenü „Schaden anzeigen“, Esc schließt nur die Auswertung, ein zweites Esc spielt weiter.
+- Nach einem Boss-Sieg: „Mehr in der Enzyklopädie“ erst nach dem Abholen der Beute.
+- Seite „Schadensstatistik“ im Regeln-Fenster und in der Enzyklopädie lesen, „i“ an den vier Begriffen.
+
+### Damage-Meter: Abschluss (06.12.2026)
+
+PRD_Damage_Meter Etappen 1–8 fertig (dazu Nachbesserung 2 zu 6/7), alles auf `feat/damage-meter`, nicht gepusht.
+
+**Abnahme (PRD §9):**
+- [x] `tools/check.ps1` grün – bis auf die zwei bekannten roten Budget-Tests in `test_reference_builds.gd` (Stab,
+  seit dem Stab-Schaden-Umbau rot, nicht vom Meter).
+- [x] Drei Zeilen nach DPS sortiert, faire DPS der spät gewählten Feuerwelle: DPS seit Erhalt mit Mindestzeit
+  (`test_damage_meter_tally_dps.gd`: `test_a_card_taken_in_minute_eight_counts_its_dps_since_then`,
+  `test_a_freshly_taken_card_counts_at_least_the_warm_up_time`, `test_rows_are_sorted_by_dps_since_gain`); im echten
+  Lauf von Daniel zu prüfen.
+- [x] Verschieben, Ein- und Ausblenden, Position und Sichtbarkeit nach Neustart, Zurücksetzen in den Einstellungen
+  (Etappe 5: `DamageMeterSettings` in den Einstellungen des Geräts, `test_local_settings_damage_meter.gd`,
+  `test_interface_service_damage_meter.gd`, `test_damage_meter_panel_controls.gd`).
+- [x] „Schaden anzeigen“ am Laufende mit Tabelle, Unterzeilen, Karten, Heilung/Absorb und DPS-Verlauf, ebenso im
+  Pausenmenü und im Boss-Kampf (Etappen 6–8).
+- [x] Spielstand unverändert: keine neue `schema_version`, nichts im Spielstand; das Meter lebt nur im Lauf
+  (`DungeonRun.damage_meter`, `BossEncounter.damage_meter`), die Lage des Meters steht in den Einstellungen des Geräts.
+- [x] Abweichungen in NOTES (je Etappe „Bewusst anders“; TheIdle hat kein Damage-Meter).
+
+**Gesamtergebnis:** Das Meter beobachtet nur – keine Spielmechanik geändert, Schaden, Kills und Beute laufen wie
+vorher (die Zählung sitzt hinter den bestehenden Trefferstellen). Offene Punkte für Daniel: Spieltest der Werte im
+echten Lauf (Mindestzeit, Glättung 20 s, Linienfarben), Lesbarkeit der Seite „Schadensstatistik“.
