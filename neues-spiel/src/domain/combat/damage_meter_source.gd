@@ -190,6 +190,12 @@ static func owner_of_ability(ability_id: DungeonAbility.Id) -> StringName:
 	return StringName(DungeonAbility.get_key_name(ability_id).to_lower())
 
 
+## Die Quelle eines ausgelösten Treffers (PRD A1, Regel 1): die Zeile des Auslösers `trigger` mit
+## dem Teil `part_id` (Widerhall, Aufprall, Zersplittern, …); `null`, wenn der Auslöser keine hat.
+static func part_of(trigger: DamageMeterSource, part_id: StringName) -> DamageMeterSource:
+	return trigger.with_part(part_id) if trigger != null else null
+
+
 ## Dieselbe Zeile mit einem anderen Teil, z. B. die Brand-Takte eines Treffers (`PART_BURN`).
 func with_part(new_part_id: StringName) -> DamageMeterSource:
 	return DamageMeterSource.create(owner_id, new_part_id)

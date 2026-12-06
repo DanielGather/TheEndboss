@@ -59,4 +59,8 @@ func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[Abil
 	for target_id in Targeting.find_enemies_in_radius(center, enemies, explosion_radius_px):
 		hits.append(AbilityHit.create(target_id, explosion_damage))
 	AbilityHit.set_element_all(hits, Element.Kind.FIRE)
+	AbilityHit.claim_meter_all(
+		hits,
+		DamageMeterSource.create(DamageMeterSource.OWNER_PHOENIX_ASH, DamageMeterSource.PART_DIRECT)
+	)
 	return AbilityHit.tag_all(hits, effect.lifesteal_coefficient)

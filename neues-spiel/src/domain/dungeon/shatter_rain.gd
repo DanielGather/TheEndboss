@@ -21,5 +21,8 @@ static func hits_around(
 		var hit := AbilityHit.create(target_id, damage)
 		hit.element = Element.Kind.FROST
 		hit.lifesteal_coefficient = rule.lifesteal_coefficient
+		hit.meter_source = DamageMeterSource.create(
+			DamageMeterSource.OWNER_SHATTER_RAIN, DamageMeterSource.PART_DIRECT
+		)
 		hits.append(hit)
 	return hits

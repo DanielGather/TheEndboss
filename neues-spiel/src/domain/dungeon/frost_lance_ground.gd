@@ -260,6 +260,9 @@ func _hold_and_tick(
 			tick.chill_factor = wall.chill_factor
 			tick.status_power_bonus = wall.status_power_bonus
 			tick.lance = wall.mark
+			tick.meter_source = DamageMeterSource.create(
+				DamageMeterSource.OWNER_FROST_LANCE, DamageMeterSource.PART_ICE_WALL
+			)
 			hits.append(tick)
 	return hits
 
@@ -275,6 +278,9 @@ func _melt(wall: IceWall, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
 		origin.shatter_share = 1.0
 		origin.shatter_radius_px = wall.mark.shatter_radius_px
 		origin.source_ability_id = AbilityHit.SOURCE_FROST_LANCE
+		origin.meter_source = DamageMeterSource.create(
+			DamageMeterSource.OWNER_FROST_LANCE, DamageMeterSource.PART_SHATTER
+		)
 		origin.status_power_bonus = wall.status_power_bonus
 		origin.lance = wall.mark
 		shards.append_array(FrostShatter.shards_in_crowd(origin, wall.held[enemy_id], enemies))

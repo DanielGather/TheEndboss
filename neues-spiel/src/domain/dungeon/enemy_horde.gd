@@ -236,6 +236,7 @@ func _create_burn_hit(enemy: DungeonEnemy, damage: float) -> AbilityHit:
 	hit.element = Element.Kind.FIRE
 	hit.lifesteal_coefficient = enemy.conditions.burn.lifesteal_coefficient
 	hit.source_ability_id = enemy.conditions.burn.source_ability_id
+	hit.meter_source = enemy.conditions.burn.meter_source
 	return hit
 
 

@@ -188,7 +188,12 @@ func _apply_talents(
 		_rule_effects.boost_status(status)
 		var freezes_before := enemy.conditions.chill.freeze_count
 		enemy.conditions.apply(
-			status, amount, hit.source_ability_id, enemy.get_def().hp, enemy.elite != null
+			status,
+			amount,
+			hit.source_ability_id,
+			enemy.get_def().hp,
+			enemy.elite != null,
+			hit.meter_source
 		)
 		FrostLanceHitRules.on_status(hit, enemy, status, freezes_before, _horde)
 		_rule_effects.spread_shock(enemy, status)
@@ -295,6 +300,9 @@ func _apply_corruption(
 		var imprint_hit := AbilityHit.create(hit.target_id, bonus_amount * foreign[element])
 		imprint_hit.element = element
 		imprint_hit.source_ability_id = hit.source_ability_id
+		imprint_hit.meter_source = DamageMeterSource.part_of(
+			hit.meter_source, DamageMeterSource.PART_IMPRINT
+		)
 		imprint_hit.lifesteal_coefficient = hit.lifesteal_coefficient
 		imprint_hit.status_power_bonus = hit.status_power_bonus
 		imprint_hit.corruption = shape.get_conditions_only()

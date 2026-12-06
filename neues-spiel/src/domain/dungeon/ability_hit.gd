@@ -149,6 +149,17 @@ static func attribute_all(hits: Array[AbilityHit], source_id: StringName) -> Arr
 	return hits
 
 
+## Gibt allen Treffern ohne Meter-Quelle die Quelle `source` (Damage-Meter) und gibt sie zurück;
+## Treffer, deren Entstehung schon einen Teil gesetzt hat (Splash, Splitter, …), behalten ihn.
+static func claim_meter_all(
+	hits: Array[AbilityHit], source: DamageMeterSource
+) -> Array[AbilityHit]:
+	for hit in hits:
+		if hit.meter_source == null:
+			hit.meter_source = source
+	return hits
+
+
 ## Setzt das Element aller Treffer und gibt sie zurück.
 static func set_element_all(
 	hits: Array[AbilityHit], element_kind: Element.Kind

@@ -267,10 +267,14 @@ func advance(
 		_flights.append_array(_new_shards)
 		_new_shards = []
 	hits.append_array(_explode_charges(delta_ms, enemies, step))
+	_puddles.meter_source = DamageMeterSource.create(source_id, DamageMeterSource.PART_PUDDLE)
 	hits.append_array(_puddles.advance(delta_ms, enemies))
 	for explosion_position in _puddles.take_explosions():
 		step.add_impact(explosion_position, Element.Kind.FIRE)
 	step.hits = AbilityHit.attribute_all(hits, source_id)
+	AbilityHit.claim_meter_all(
+		step.hits, DamageMeterSource.create(source_id, DamageMeterSource.PART_DIRECT)
+	)
 	step.hits.append_array(_take_pulls())
 	return step
 
@@ -366,6 +370,7 @@ func _ends_at_strike(
 		step.add_impact(flight.position, flight.element)
 		return true
 	FrostLanceShots.note_strike(flight, strike.hits[0])
+	_claim_strike(flight, strike.hits)
 	hits.append_array(strike.hits)
 	hits.append_array(FrostLanceShots.burst_core(flight, strike.hits[0], enemies))
 	_seed_puddle(flight, strike.hits[0].amount)
@@ -374,6 +379,21 @@ func _ends_at_strike(
 	_new_shards.append_array(FireballShatter.split(flight, strike.hits[0].amount))
 	step.add_impact(flight.position, flight.element)
 	return true
+
+
+## Die Teile eines Treffers im Damage-Meter: der direkte Treffer und die Explosion um ihn, bei
+## einem Splitter (Splitterglut, Suchsplitter) beides „Splitter“.
+func _claim_strike(flight: FireballFlight, strike_hits: Array[AbilityHit]) -> void:
+	var main_part := (
+		DamageMeterSource.PART_SHARD if flight.is_shard() else DamageMeterSource.PART_DIRECT
+	)
+	var splash_part := (
+		DamageMeterSource.PART_SHARD if flight.is_shard() else DamageMeterSource.PART_SPLASH
+	)
+	for index in strike_hits.size():
+		strike_hits[index].meter_source = DamageMeterSource.create(
+			source_id, main_part if index == 0 else splash_part
+		)
 
 
 ## Zeitzünder: Hat das Geschoss die Rune (und ist kein Splitter), bleibt es im getroffenen Gegner
@@ -408,6 +428,7 @@ func _explode_charges(
 	var centers: Dictionary[String, Vector2] = {}
 	for enemy in enemies:
 		centers[enemy.id] = enemy.position
+	var charge_source := DamageMeterSource.create(source_id, DamageMeterSource.PART_DELAYED_BLAST)
 	for charge in _charges.advance(delta_ms, centers):
 		var flight := charge.flight
 		step.add_impact(charge.position, flight.element)
@@ -428,6 +449,7 @@ func _explode_charges(
 			hit.corruption = flight.corruption
 			hit.chill_factor = flight.chill_factor
 			hit.lance = flight.lance
+			hit.meter_source = charge_source
 			hits.append(hit)
 	return hits
 

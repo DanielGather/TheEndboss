@@ -21,6 +21,9 @@ static func shards_in_crowd(
 		var shard := AbilityHit.create(target_id, amount)
 		shard.element = Element.Kind.FROST
 		shard.source_ability_id = hit.source_ability_id
+		shard.meter_source = DamageMeterSource.part_of(
+			hit.meter_source, DamageMeterSource.PART_SHATTER
+		)
 		shard.lifesteal_coefficient = hit.lifesteal_coefficient
 		shard.status_power_bonus = hit.status_power_bonus
 		shard.lance = hit.lance

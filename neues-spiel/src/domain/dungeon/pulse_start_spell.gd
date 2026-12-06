@@ -249,12 +249,16 @@ func strike_thorns(
 	)
 	for hit in hits:
 		hit.is_minor_tick = true
+		hit.meter_source = DamageMeterSource.create(
+			get_source_id(), DamageMeterSource.PART_THORN_PULSE
+		)
 	return hits
 
 
 ## Ein Bild des liegenden Bodens: die fälligen Takte (`is_burn`, mit dem Element, das der Boden
 ## beim Puls bekam), dem Pulsschlag zugeordnet.
 func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
+	_ground.meter_source = DamageMeterSource.create(get_source_id(), DamageMeterSource.PART_GROUND)
 	return AbilityHit.attribute_all(_ground.advance(delta_ms, enemies), get_source_id())
 
 
@@ -375,6 +379,7 @@ func _strike_center(waiting: WaitingPulse, enemies: Array[TargetCandidate]) -> A
 		hit.slow_percent = talents.slow_percent
 		hit.slow_ms = talents.slow_ms
 		hits.append(hit)
+	_claim_part(hits, DamageMeterSource.PART_IMPLOSION)
 	return AreaPulse.create(waiting.center, waiting.radius, _attribute(hits, waiting.stats))
 
 

@@ -68,6 +68,9 @@ func _hit_all(field: Field, targets: Array[TargetCandidate]) -> Array[AbilityHit
 		if target.position.distance_to(field.center) <= field.radius + target.radius:
 			var hit := AbilityHit.create(target.id, field.damage_per_tick, false)
 			hit.source_ability_id = SOURCE
+			hit.meter_source = DamageMeterSource.create(
+				DamageMeterSource.OWNER_ASH_CROWN, DamageMeterSource.PART_DIRECT
+			)
 			hit.lifesteal_coefficient = 0.0
 			hit.is_burn = true
 			hit.element = Element.Kind.FIRE

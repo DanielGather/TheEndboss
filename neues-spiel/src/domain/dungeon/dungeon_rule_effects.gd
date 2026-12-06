@@ -163,6 +163,9 @@ func _explode(dead: DungeonEnemy) -> Array[AbilityHit]:
 		var hit := AbilityHit.create(target_id, damage)
 		hit.element = Element.Kind.FIRE
 		hit.source_ability_id = burn.source_ability_id
+		hit.meter_source = DamageMeterSource.create(
+			DamageMeterSource.OWNER_FIRE_DEATH, DamageMeterSource.PART_DIRECT
+		)
 		hit.lifesteal_coefficient = rule.lifesteal_coefficient
 		hits.append(hit)
 		var neighbor := _horde.get_enemy(int(target_id))
@@ -184,6 +187,9 @@ func _strike(hit: AbilityHit, enemy: DungeonEnemy) -> Array[AbilityHit]:
 		strike.element = Element.Kind.LIGHTNING
 		strike.is_thunder_strike = true
 		strike.source_ability_id = hit.source_ability_id
+		strike.meter_source = DamageMeterSource.part_of(
+			hit.meter_source, DamageMeterSource.PART_THUNDER_STRIKE
+		)
 		strike.lifesteal_coefficient = hit.lifesteal_coefficient
 		hits.append(strike)
 	return hits

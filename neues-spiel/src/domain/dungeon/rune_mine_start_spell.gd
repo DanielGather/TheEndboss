@@ -178,6 +178,7 @@ func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[A
 	detonated.append_array(_remote_detonations(enemies, talents))
 	_resupply(detonated, talents)
 	_note_runner(talents)
+	_ground.meter_source = DamageMeterSource.create(get_source_id(), DamageMeterSource.PART_GROUND)
 	var hits := AbilityHit.attribute_all(_ground.advance(delta_ms, enemies), get_source_id())
 	for blast in _blasts.take_due(delta_ms):
 		var blast_hits := RuneMineBlasts.hits_in(

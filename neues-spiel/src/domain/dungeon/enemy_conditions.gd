@@ -14,12 +14,18 @@ var shock: EnemyShock = EnemyShock.new()
 
 ## Legt den Zustand aus `status` auf, aus dem angerichteten Schaden `hit_damage` (nach allen
 ## Faktoren) der Fähigkeit `source_id`, an einem Gegner mit `max_hp` Leben (Kälte).
+## `hit_meter_source`: die Quelle des Treffers im Damage-Meter (der Brand erbt sie); `null` = keine.
 func apply(
-	status: StatusParams, hit_damage: float, source_id: StringName, max_hp: float, is_elite: bool
+	status: StatusParams,
+	hit_damage: float,
+	source_id: StringName,
+	max_hp: float,
+	is_elite: bool,
+	hit_meter_source: DamageMeterSource = null
 ) -> void:
 	match status.element:
 		Element.Kind.FIRE:
-			burn.ignite(status, hit_damage, source_id)
+			burn.ignite(status, hit_damage, source_id, hit_meter_source)
 		Element.Kind.FROST:
 			chill.add(status, hit_damage, max_hp, is_elite)
 		Element.Kind.LIGHTNING:

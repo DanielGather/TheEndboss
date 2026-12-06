@@ -22,7 +22,12 @@ static func ball_lightning_in_crowd(
 		var damage := link.damage_roll.damage * words.ball_damage_percent / 100.0
 		for enemy_id in Targeting.find_enemies_in_radius(center, enemies, words.ball_radius_px):
 			hits.append(AbilityHit.create(enemy_id, damage))
-	return hits
+	return AbilityHit.claim_meter_all(
+		hits,
+		DamageMeterSource.create(
+			DamageMeterSource.OWNER_CHAIN_LIGHTNING, DamageMeterSource.PART_BALL_LIGHTNING
+		)
+	)
 
 
 ## Kugelblitz im Boss-Kampf: wie im Dungeon an Boss und Dienern im Umkreis, als erneute Einschläge
@@ -87,6 +92,9 @@ static func storm_bolt_in_crowd(
 	var bolt := AbilityHit.create(nearest.id, last_hit_damage * words.storm_damage_percent / 100.0)
 	bolt.element = Element.Kind.LIGHTNING
 	bolt.source_ability_id = AbilityHit.SOURCE_STORM_CELL
+	bolt.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_STORM_CELL, DamageMeterSource.PART_DIRECT
+	)
 	hits.append(bolt)
 	return hits
 
