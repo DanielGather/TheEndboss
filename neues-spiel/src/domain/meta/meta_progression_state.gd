@@ -57,6 +57,9 @@ var passive_specializations: Dictionary[String, String] = {}
 ## Die Kennungen der Runenwörter, die der Spieler kennt (`RuneWordDiscovery`, seit Schema 34). Eine
 ## Kennung, die es nicht mehr gibt, bleibt stehen und wird übergangen.
 var known_rune_word_ids: PackedStringArray = PackedStringArray()
+## Was die Rüstungs- und Schmuckstücke gewürfelt haben, je Instanz (PRD Item-Affixe 6.2, seit
+## Schema 35).
+var gear: GearAffixStore = GearAffixStore.create_empty()
 
 
 static func create(
@@ -193,25 +196,25 @@ func with_known_rune_words(word_ids: PackedStringArray) -> MetaProgressionState:
 	return state
 
 
-## Dieser Stand ohne die Veredelung dieser Stücke (eingeschmolzen, zerstört).
-func without_refinements_of(instance_ids: Array[String]) -> MetaProgressionState:
+## Dieser Stand mit diesen gewürfelten Stücken.
+func with_gear(gear_store: GearAffixStore) -> MetaProgressionState:
+	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
+	state.gear = gear_store
+	return state
+
+
+## Dieser Stand ohne das, was er je Stück weiß: Veredelung und gewürfelte Werte dieser Stücke
+## (verkauft, eingeschmolzen, zerstört).
+func without_item_data_of(instance_ids: Array[String]) -> MetaProgressionState:
 	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
 	for instance_id in instance_ids:
 		refinements.erase(instance_id)
-	return with_item_refinements(refinements)
+	return with_item_refinements(refinements).with_gear(gear.without_pieces(instance_ids))
 
 
 ## Die Veredelung dieses Stücks, oder null.
 func get_refinement(instance_id: String) -> ItemRefinement:
 	return item_refinements.get(instance_id, null)
-
-
-## Die Veredelung für das Dokument (Instanz-ID -> `ItemRefinement.to_dict`).
-func refinements_to_dict() -> Dictionary:
-	var document := {}
-	for instance_id in item_refinements:
-		document[instance_id] = item_refinements[instance_id].to_dict()
-	return document
 
 
 ## Die Extra-Sockel dieses Stücks (0 ohne Veredelung).
@@ -243,4 +246,5 @@ func _copy(
 	state.vocation = vocation
 	state.passive_specializations = passive_specializations.duplicate()
 	state.known_rune_word_ids = known_rune_word_ids.duplicate()
+	state.gear = gear
 	return state

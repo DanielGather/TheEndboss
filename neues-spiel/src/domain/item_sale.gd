@@ -72,7 +72,7 @@ static func apply_sale(save_data: SaveData, plan: SalePlan) -> SaveData:
 			. with_holdings(sold_save.holdings.without_instance(instance_id))
 			. without_quality_of(instance_id)
 		)
-	var meta := save_data.meta_progression.without_refinements_of(plan.instance_ids)
+	var meta := save_data.meta_progression.without_item_data_of(plan.instance_ids)
 	var economy := meta.economy.with_gold(meta.economy.gold_amount + plan.gold_amount)
 	return sold_save.with_item_upgrades(item_upgrades).with_meta_progression(
 		meta.with_economy(economy)

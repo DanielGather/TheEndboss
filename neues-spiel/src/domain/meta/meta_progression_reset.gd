@@ -43,4 +43,5 @@ static func _without_inventory_data(kept: MetaProgressionState) -> MetaProgressi
 		. with_staff_runes(StaffRunes.create_empty())
 		. with_corrupted_runes(CorruptedRunes.create_empty())
 		. with_vocation(VocationState.create_empty())
+		. with_gear(GearAffixStore.create_empty())
 	)

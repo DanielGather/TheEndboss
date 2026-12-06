@@ -31,6 +31,7 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"vocation": VocationState.create_empty().to_dict(),
 		"passive_specializations": {},
 		"known_rune_words": [],
+		"gear": {},
 	}
 	return document
 

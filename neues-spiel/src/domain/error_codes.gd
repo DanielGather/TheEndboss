@@ -81,6 +81,13 @@ const RUNE_DISMANTLE_NO_SPACE: String = "RUNE_DISMANTLE_NO_SPACE"
 const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.
 const SAVE_INVALID_STAFF_RUNES: String = "SAVE_INVALID_STAFF_RUNES"
+## Die gewürfelten Werte der Ausrüstung im Spielstand haben nicht die erwartete Form oder passen
+## nicht zum Inhalt: unbekannter Affix, Grundwert ohne Charakterwert, Tier passt nicht zur Art des
+## Affixes (PRD Item-Affixe 6.2).
+const SAVE_INVALID_GEAR_AFFIXES: String = "SAVE_INVALID_GEAR_AFFIXES"
+## Gewürfelte Werte gehören zu einer Instanz, die es nicht gibt oder die weder Rüstung noch
+## Schmuck ist.
+const SAVE_GEAR_AFFIXES_UNKNOWN_INSTANCE: String = "SAVE_GEAR_AFFIXES_UNKNOWN_INSTANCE"
 ## Die verderbten Runen im Spielstand haben nicht die erwartete Form (PRD
 ## Barriere/Schwarzglut/Verderben 6.6).
 const SAVE_INVALID_CORRUPTED_RUNES: String = "SAVE_INVALID_CORRUPTED_RUNES"

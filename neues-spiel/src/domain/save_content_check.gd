@@ -44,12 +44,37 @@ static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 		_check_artwork_effects,
 		_check_consumables,
 		_check_relics,
-		_check_corrupted_runes
+		_check_corrupted_runes,
+		_check_gear
 	]
 	for single_check in checks:
 		var outcome: Outcome = single_check.call(save_data, game_content)
 		if not outcome.is_ok:
 			return outcome
+	return Outcome.success()
+
+
+## Gewürfelte Werte gehören zu einem Rüstungs- oder Schmuckstück, das es gibt
+## (SAVE_GEAR_AFFIXES_UNKNOWN_INSTANCE sonst), und passen zu den Affixen des Inhalts
+## (SAVE_INVALID_GEAR_AFFIXES sonst, `GearAffixCheck`).
+static func _check_gear(save_data: SaveData, game_content: GameContent) -> Outcome:
+	var item_id_by_instance_id := _map_instances_to_items(save_data)
+	var gear := save_data.meta_progression.gear
+	for instance_id in gear.pieces:
+		var item := game_content.get_item(item_id_by_instance_id.get(instance_id, ""))
+		var equipment := item as GridEquipmentItemDef
+		if equipment == null or not GearAffixConfig.GEAR_SLOTS.has(equipment.equipment_slot):
+			return Outcome.failure(
+				ErrorCodes.SAVE_GEAR_AFFIXES_UNKNOWN_INSTANCE,
+				'gear: "%s" ist kein Rüstungs- oder Schmuckstück im Besitz.' % instance_id
+			)
+		var problem := GearAffixCheck.find_problem(
+			gear.pieces[instance_id], game_content.gear_affixes
+		)
+		if not problem.is_empty():
+			return Outcome.failure(
+				ErrorCodes.SAVE_INVALID_GEAR_AFFIXES, 'gear: "%s": %s' % [instance_id, problem]
+			)
 	return Outcome.success()
 
 

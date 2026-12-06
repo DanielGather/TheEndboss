@@ -662,7 +662,7 @@ func destroy_item(instance_id: String) -> Outcome:
 					save_data
 					. meta_progression
 					. with_relics(relics)
-					. without_refinements_of([instance_id])
+					. without_item_data_of([instance_id])
 					. with_economy(save_data.meta_progression.economy.without_bag(instance_id))
 					. with_corrupted_runes(get_corrupted_runes().without_rune(instance_id))
 				)
@@ -701,7 +701,7 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 		)
 	)
 	updated_save_data = updated_save_data.with_meta_progression(
-		save_data.meta_progression.with_relics(relics).without_refinements_of(
+		save_data.meta_progression.with_relics(relics).without_item_data_of(
 			salvage_plan.instance_ids
 		)
 	)

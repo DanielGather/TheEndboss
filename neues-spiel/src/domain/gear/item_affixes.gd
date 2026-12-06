@@ -1,0 +1,78 @@
+class_name ItemAffixes
+extends RefCounted
+## Was ein Rüstungs- oder Schmuckstück gewürfelt hat (PRD Item-Affixe 4.1): seinen Grundwert, seine
+## Affixe, die Zahl seiner Sockel und woher es kommt. Liegt je Instanz in `GearAffixStore`. Die
+## Affixe sind eine Liste, damit später mehr als zwei möglich sind (Verderben in Teil 2; Daniel am
+## 06.12.2026: zwei offensive und zwei defensive vielleicht in einem späteren Update). Nach `create`
+## nie verändert.
+
+## Der Grundwert des Stücks, immer ein Charakterwert.
+var base_value: RolledAffix = null
+## Die Affixe des Stücks, heute zwei; keiner gleich dem Grundwert, keiner doppelt.
+var affixes: Array[RolledAffix] = []
+## So viele Sockel hat das Stück (beim Fund gewürfelt, PRD 4.7).
+var socket_count: int = 0
+## Woher das Stück kommt: die ID des Dungeons oder des Bosses. Bestimmt in Teil 2 die Tier-Grenze
+## beim Umschmieden.
+var origin_id: String = ""
+
+
+static func create(
+	rolled_base: RolledAffix, rolled_affixes: Array[RolledAffix], sockets: int, origin: String
+) -> ItemAffixes:
+	assert(rolled_base != null, "Ein Stück braucht einen Grundwert.")
+	assert(sockets >= 0, "Sockel sind nie negativ: %d" % sockets)
+	var item_affixes := ItemAffixes.new()
+	item_affixes.base_value = rolled_base
+	item_affixes.affixes = rolled_affixes.duplicate()
+	item_affixes.socket_count = sockets
+	item_affixes.origin_id = origin
+	return item_affixes
+
+
+## Grundwert und Affixe in einer Liste, der Grundwert zuerst.
+func get_all() -> Array[RolledAffix]:
+	var all: Array[RolledAffix] = [base_value]
+	all.append_array(affixes)
+	return all
+
+
+func to_dict() -> Dictionary:
+	var written_affixes: Array = []
+	for rolled in affixes:
+		written_affixes.append(rolled.to_dict())
+	return {
+		"base": base_value.to_dict(),
+		"affixes": written_affixes,
+		"sockets": socket_count,
+		"origin": origin_id,
+	}
+
+
+## Aus dem Dokument; `null`, wenn Schlüssel oder Werte nicht passen.
+static func from_dict(raw: Variant) -> ItemAffixes:
+	if typeof(raw) != TYPE_DICTIONARY:
+		return null
+	var document := raw as Dictionary
+	if document.size() != 4 or not document.has_all(["base", "affixes", "sockets", "origin"]):
+		return null
+	var rolled_base := RolledAffix.from_dict(document["base"])
+	var raw_sockets: Variant = document["sockets"]
+	if rolled_base == null or typeof(document["affixes"]) != TYPE_ARRAY:
+		return null
+	if typeof(raw_sockets) not in [TYPE_INT, TYPE_FLOAT] or float(raw_sockets) < 0.0:
+		return null
+	if (
+		float(raw_sockets) != floorf(float(raw_sockets))
+		or typeof(document["origin"]) != TYPE_STRING
+	):
+		return null
+	var rolled_affixes: Array[RolledAffix] = []
+	var seen_ids: Array[StringName] = [rolled_base.affix_id]
+	for raw_affix: Variant in document["affixes"] as Array:
+		var rolled := RolledAffix.from_dict(raw_affix)
+		if rolled == null or seen_ids.has(rolled.affix_id):
+			return null
+		seen_ids.append(rolled.affix_id)
+		rolled_affixes.append(rolled)
+	return create(rolled_base, rolled_affixes, int(raw_sockets), document["origin"] as String)

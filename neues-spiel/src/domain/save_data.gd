@@ -102,11 +102,15 @@ extends RefCounted
 ## zurückgesetzt, die Kette der Stufen 1 bis 34 in `SaveMigration` ist entfernt (PRD Item-Affixe
 ## 6.4). Was oben über das Anheben älterer Dokumente steht, ist nur noch Geschichte.
 ##
+## Version 35 (PRD Item-Affixe 6.2): `meta_progression.gear` (je Rüstungs- und Schmuckstück sein
+## Grundwert, seine Affixe mit Tier und Wurf, seine Sockel und seine Herkunft). Die erste Version
+## nach dem Zurücksetzen; ein Dokument der Version 34 wird abgelehnt.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 34
+const SCHEMA_VERSION: int = 35
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -626,7 +630,7 @@ func _meta_to_dictionary() -> Dictionary:
 		"first_consumable_found": meta_progression.first_consumable_found,
 		"relics": meta_progression.relics.to_dict(),
 		"frame_types": meta_progression.frame_types.duplicate(),
-		"item_refinements": meta_progression.refinements_to_dict(),
+		"item_refinements": _refinements_to_dictionary(),
 		"economy": meta_progression.economy.to_dict(),
 		"found_items": Array(meta_progression.found_item_ids),
 		"staff_runes": meta_progression.staff_runes.to_dict(),
@@ -634,7 +638,16 @@ func _meta_to_dictionary() -> Dictionary:
 		"vocation": meta_progression.vocation.to_dict(),
 		"passive_specializations": meta_progression.passive_specializations.duplicate(),
 		"known_rune_words": Array(meta_progression.known_rune_word_ids),
+		"gear": meta_progression.gear.to_dict(),
 	}
+
+
+## Die Veredelung für das Dokument (Instanz-ID -> `ItemRefinement.to_dict`).
+func _refinements_to_dictionary() -> Dictionary:
+	var document := {}
+	for instance_id in meta_progression.item_refinements:
+		document[instance_id] = meta_progression.item_refinements[instance_id].to_dict()
+	return document
 
 
 func _pity_to_dictionary() -> Dictionary:

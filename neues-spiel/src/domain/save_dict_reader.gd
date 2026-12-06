@@ -68,6 +68,7 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"vocation",
 	"passive_specializations",
 	"known_rune_words",
+	"gear",
 ]
 const _BOSS_RECORD_KEYS: Array[String] = [
 	"attempts",
@@ -383,8 +384,15 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		ErrorCodes.SAVE_INVALID_META_PROGRESSION,
 		"%s.vocation: eine Berufung (Text) und eine Liste von Knoten (Texte) erwartet." % label
 	)
+	var gear := GearAffixStore.from_dict(document["gear"])
+	_require(
+		gear != null,
+		ErrorCodes.SAVE_INVALID_GEAR_AFFIXES,
+		"%s.gear: je Stück Grundwert, Affixe, Sockel und Herkunft erwartet." % label
+	)
 	return (
 		meta
+		. with_gear(gear if gear != null else GearAffixStore.create_empty())
 		. with_found_items(_read_passive_nodes(document["found_items"], "%s.found_items" % label))
 		. with_staff_runes(staff_runes if staff_runes != null else StaffRunes.create_empty())
 		. with_corrupted_runes(

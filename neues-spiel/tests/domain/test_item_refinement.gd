@@ -98,7 +98,7 @@ func test_forgetting_refinements_of_salvaged_items() -> void:
 	}
 	var meta := MetaProgressionState.create_empty().with_item_refinements(refinements)
 
-	var after := meta.without_refinements_of(["hat-1"] as Array[String])
+	var after := meta.without_item_data_of(["hat-1"] as Array[String])
 
 	assert_null(after.get_refinement("hat-1"))
 	assert_not_null(after.get_refinement("hat-2"))
