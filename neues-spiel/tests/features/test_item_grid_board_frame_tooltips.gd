@@ -34,18 +34,19 @@ func test_an_item_outside_the_frame_has_no_extra_tooltip_line() -> void:
 
 
 func test_the_values_in_the_tooltip_include_the_frame_bonus() -> void:
-	# iron_hat gibt +5 Leben, im Rahmen vom Typ Leben +25 %: 6,25.
+	# hat-1 gibt +9 Leben, im Rahmen vom Typ Leben +25 %: 9 * 1,25 = 11,25.
 	_start_with_hat_in_the_frame()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
-	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 6.25, 0.0001)
+	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 11.25, 0.0001)
 
 
 func test_the_values_in_a_full_frame_include_both_bonuses() -> void:
+	# Voller Rahmen: +25 % + 10 % = +35 %, 9 * 1,35 = 12,15 Leben.
 	_start_with_the_frame_full()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
-	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 6.75, 0.0001)
+	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 12.15, 0.0001)
 
 
 func test_the_frame_tooltip_lists_the_bonuses_and_the_fill_level() -> void:

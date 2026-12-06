@@ -178,7 +178,9 @@ func refresh() -> void:
 				current_level,
 				game_content,
 				null,
-				_get_quality_factor(selected_entry)
+				_get_quality_factor(selected_entry),
+				null,
+				_get_item_affixes(selected_entry)
 			)
 		)
 		_blocked_label.visible = false
@@ -230,15 +232,33 @@ func _show_staff(selected_entry: GridItemEntry) -> void:
 	_rune_panel.show_staff(selected_entry.instance_id)
 
 
+## Die gewürfelten Werte dieses Stücks (PRD Item-Affixe 4.1), oder `null` (Stab, Rahmen).
+func _get_item_affixes(selected_entry: GridItemEntry) -> ItemAffixes:
+	return GameState.save_data.meta_progression.gear.get_affixes(selected_entry.instance_id)
+
+
 ## Je Wert eine Zeile: Name links, „jetzt → danach“ rechts.
 func _show_stat_changes(selected_entry: GridItemEntry, current_level: int) -> void:
 	var game_content := GameState.game_content
 	var quality_factor := _get_quality_factor(selected_entry)
+	var item_affixes := _get_item_affixes(selected_entry)
 	var before := CharacterStats.compute_item_stats(
-		selected_entry.item_id, current_level, game_content, null, quality_factor
+		selected_entry.item_id,
+		current_level,
+		game_content,
+		null,
+		quality_factor,
+		null,
+		item_affixes
 	)
 	var after := CharacterStats.compute_item_stats(
-		selected_entry.item_id, current_level + 1, game_content, null, quality_factor
+		selected_entry.item_id,
+		current_level + 1,
+		game_content,
+		null,
+		quality_factor,
+		null,
+		item_affixes
 	)
 	for old_cell in _stat_changes.get_children():
 		_stat_changes.remove_child(old_cell)

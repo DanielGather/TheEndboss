@@ -27,20 +27,20 @@ func _choice(output_item_id: String) -> RecipeChoice:
 
 
 func test_helmet_shows_its_socket_range_and_the_essence_maximum() -> void:
-	var choice := _choice("iron_helmet")
+	var choice := _choice("gear_head")
 
 	assert_true(choice.has_sockets)
 	assert_eq(choice.socket_line, "◆ Prägbar: 1–2 Sockel\n   mit Essenz bis 4")
 
 
 func test_boots_have_no_sockets() -> void:
-	var choice := _choice("copper_boots")
+	var choice := _choice("gear_feet")
 
 	assert_false(choice.has_sockets)
 	assert_eq(choice.socket_line, "Keine Sockel")
 
 
 func test_ring_shows_its_socket_range() -> void:
-	var choice := _choice("copper_ring")
+	var choice := _choice("gear_ring")
 
 	assert_eq(choice.socket_line, "◆ Prägbar: 1–2 Sockel\n   mit Essenz bis 4")

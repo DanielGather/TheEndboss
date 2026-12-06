@@ -47,12 +47,12 @@ func test_a_stackable_item_is_not_a_valid_jewelcrafting_output() -> void:
 
 func test_the_game_content_accepts_a_ring_recipe_and_rejects_a_boots_recipe() -> void:
 	var content := ContentFixture.build_content()
-	content.items.append(load("res://src/config/items/copper_ring.tres") as ItemDef)
-	content.items.append(load("res://src/config/items/copper_boots.tres") as ItemDef)
+	content.items.append(load("res://src/config/items/gear_ring.tres") as ItemDef)
+	content.items.append(load("res://src/config/items/gear_feet.tres") as ItemDef)
 
-	content.jewelcrafting_recipes = [_build_recipe("copper_ring")]
+	content.jewelcrafting_recipes = [_build_recipe("gear_ring")]
 	var ring_problems := " ".join(content.validate())
-	content.jewelcrafting_recipes = [_build_recipe("copper_boots")]
+	content.jewelcrafting_recipes = [_build_recipe("gear_feet")]
 	var boots_problems := " ".join(content.validate())
 
 	assert_false(ring_problems.contains("weder Rahmen noch Schmuck"), ring_problems)

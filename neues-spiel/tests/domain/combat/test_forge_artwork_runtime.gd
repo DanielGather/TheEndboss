@@ -63,7 +63,7 @@ func test_after_a_hit_the_heat_waits_five_seconds_before_it_rises_again() -> voi
 
 func test_the_offense_multiplies_every_hit_by_the_heat() -> void:
 	var effect_set := ArtworkEffectSet.from_grid(
-		[GridItemEntry.create("a", "copper_gloves", 0, 0, 0)] as Array[GridItemEntry],
+		[GridItemEntry.create("a", "gear_hands", 0, 0, 0)] as Array[GridItemEntry],
 		{"a": "heat_build_up"} as Dictionary[String, String],
 		ArtworkEffectPool.new(),
 		_pool

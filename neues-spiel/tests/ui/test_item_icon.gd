@@ -71,11 +71,11 @@ func test_an_item_without_a_picture_shows_a_colored_placeholder() -> void:
 func test_equipment_shows_its_own_picture_fitted_into_the_square() -> void:
 	# Seit PRD Stäbe/Runen/Passivbaum 8: jedes Ausrüstungsteil hat ein Formbild. Im quadratischen
 	# Symbol wird es mit festem Seitenverhältnis eingepasst und weich gezeichnet.
-	icon.show_item(_item("copper_legs"))
+	icon.show_item(_item("gear_legs"))
 
 	assert_true(_picture().visible)
 	assert_false(_placeholder().visible)
-	assert_eq(_picture().texture.resource_path, "res://assets/items/equipment/copper_legs.png")
+	assert_eq(_picture().texture.resource_path, "res://assets/items/equipment/gear_legs.png")
 	assert_eq(_picture().stretch_mode, TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 	assert_eq(_picture().texture_filter, CanvasItem.TEXTURE_FILTER_LINEAR)
 
@@ -96,7 +96,7 @@ func test_a_resource_placeholder_is_round() -> void:
 
 func test_an_equipment_placeholder_is_a_rounded_square() -> void:
 	icon.config = _build_config(Color.RED)
-	icon.show_item(_item("iron_hat"))
+	icon.show_item(_item("gear_head"))
 
 	assert_eq(_placeholder_style().corner_radius_top_left, 9)
 
@@ -118,7 +118,7 @@ func test_the_border_comes_from_the_config() -> void:
 
 func test_an_item_without_an_entry_gets_the_fallback_color() -> void:
 	icon.config = _build_config(Color.RED)
-	icon.show_item(_item("iron_hat"))
+	icon.show_item(_item("gear_head"))
 
 	assert_eq(_placeholder_style().bg_color, Color.MAGENTA)
 

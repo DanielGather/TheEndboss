@@ -63,7 +63,7 @@ func test_the_next_goal_is_named_with_its_progress() -> void:
 
 
 func test_an_item_in_the_new_row_survives_loading_and_leaves_without_the_victories() -> void:
-	var entry := GridItemEntry.create("hat", "iron_hat", 0, 5, 0)
+	var entry := GridItemEntry.create("hat", "gear_head", 0, 5, 0)
 	var save_data := _save(1, 1, 1).with_active_grid([entry] as Array[GridItemEntry])
 	save_data = save_data.with_boss_records(
 		_records({"warlock": 1, "deathknight": 1, "soul_shepherd": 1})

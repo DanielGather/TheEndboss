@@ -7,8 +7,9 @@ extends ArenaCombatTestCase
 # Ausrüstung bei offener Arena (`stats_changed`) gilt für den nächsten Blink.
 #
 # Erwartet wird von Hand gerechnet: Basis-Abklingzeit 5 s (Blink) und 0,5 s (Feuerball); mit 40 %
-# Verringerung 3 s und 300 ms; Warlock-Stiefel +5 % Verringerung (`warlock_boots.tres`): 4,75 s
-# und 475 ms. Ein Frame mit `run_frame_with_aim(1.0)` lässt 1000 ms vergehen (der Deckel).
+# Verringerung 3 s und 300 ms; die Warlock-Stiefel tragen den gewürfelten Grundwert
+# Abklingzeitverringerung T2 mit Wurf 0 (`single_value`: 0,04 * 1,5 = +6 %): 4,7 s und 470 ms.
+# Ein Frame mit `run_frame_with_aim(1.0)` lässt 1000 ms vergehen (der Deckel).
 
 const AIM_LEFT: Vector2 = Vector2(100.0, 902.0)
 
@@ -44,14 +45,14 @@ func test_without_a_cooldown_reduction_the_blink_cooldown_is_the_base_cooldown()
 
 
 func test_equipment_that_adds_cooldown_reduction_shortens_the_blink_cooldown() -> void:
-	# Warlock-Stiefel: +5 %: 4750 ms.
-	start_game_with_active_item("warlock_boots")
+	# Warlock-Stiefel: +6 %: 5000 ms * 0,94 = 4700 ms.
+	start_game_with_active_item("warlock_boots", single_value(&"cooldown_reduction", 2))
 	var arena := build_arena()
 	Input.action_press(&"move_right")
 
 	arena.try_blink()
 
-	assert_almost_eq(arena.get_blink().cooldown.get_remaining_ms(), 4750.0, 0.001)
+	assert_almost_eq(arena.get_blink().cooldown.get_remaining_ms(), 4700.0, 0.001)
 
 
 func test_one_cooldown_reduction_shortens_both_the_blink_and_the_fireball_cooldown() -> void:
@@ -70,7 +71,8 @@ func test_one_cooldown_reduction_shortens_both_the_blink_and_the_fireball_cooldo
 
 
 func test_equipment_that_adds_cooldown_reduction_shortens_both_cooldowns() -> void:
-	start_game_with_active_item("warlock_boots")
+	# +6 %: 5000 ms * 0,94 = 4700 ms (Blink) und 500 ms * 0,94 = 470 ms (Feuerball).
+	start_game_with_active_item("warlock_boots", single_value(&"cooldown_reduction", 2))
 	var arena := build_arena()
 	Input.action_press(&"move_right")
 	Input.action_press(&"fire")
@@ -78,17 +80,12 @@ func test_equipment_that_adds_cooldown_reduction_shortens_both_cooldowns() -> vo
 	arena.try_blink()
 	arena.run_frame_with_aim(0.0, AIM_LEFT)
 
-	assert_almost_eq(arena.get_blink().cooldown.get_remaining_ms(), 4750.0, 0.001, "Blink")
-	assert_almost_eq(weapon_of(arena).get_cooldown().get_remaining_ms(), 475.0, 0.001, "Feuerball")
+	assert_almost_eq(arena.get_blink().cooldown.get_remaining_ms(), 4700.0, 0.001, "Blink")
+	assert_almost_eq(weapon_of(arena).get_cooldown().get_remaining_ms(), 470.0, 0.001, "Feuerball")
 
 
 func test_equipping_while_the_arena_is_open_changes_the_next_blink() -> void:
-	var base := new_character_with_inventory({})
-	var boots := GridItemEntry.create("boots-1", "warlock_boots", 6, 0, 0)
-	var storage: Array[GridItemEntry] = []
-	storage.append_array(base.storage_grid)
-	storage.append(boots)
-	start_game_with(base.with_storage_grid(storage))
+	start_game_with_stored_item("boots-1", "warlock_boots", single_value(&"cooldown_reduction", 2))
 	var arena := build_arena()
 	Input.action_press(&"move_left")
 	arena.try_blink()
@@ -103,7 +100,7 @@ func test_equipping_while_the_arena_is_open_changes_the_next_blink() -> void:
 	Input.action_press(&"move_right")
 	arena.try_blink()
 
-	assert_almost_eq(arena.get_blink().cooldown.get_remaining_ms(), 4750.0, 0.001)
+	assert_almost_eq(arena.get_blink().cooldown.get_remaining_ms(), 4700.0, 0.001)
 
 
 func test_the_blink_config_has_no_value_for_the_cooldown_reduction() -> void:

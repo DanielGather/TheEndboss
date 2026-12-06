@@ -43,11 +43,15 @@ func _pick_up_everything(world: DungeonWorld) -> void:
 		play_frames(world, 60)
 
 
-func _stored_item_ids() -> Array[String]:
-	var item_ids: Array[String] = []
+## Die im Lauf gefundenen Stücke im Lager. Die Starter-Items des Test-Inhalts
+## (`SaveFixture.load_content`: starter-0-gear_head, starter-1-gear_hands, starter-2-gear_feet)
+## liegen schon vorher dort und tragen keine gewürfelten Werte; sie zählen nicht mit.
+func _found_entries() -> Array[GridItemEntry]:
+	var found: Array[GridItemEntry] = []
 	for grid_entry in GameState.save_data.storage_grid:
-		item_ids.append(grid_entry.item_id)
-	return item_ids
+		if not grid_entry.instance_id.begins_with("starter-"):
+			found.append(grid_entry)
+	return found
 
 
 func test_the_first_two_kills_of_a_new_character_drop_the_starter_pieces() -> void:
@@ -78,11 +82,13 @@ func test_collected_starter_pieces_lie_in_the_storage_after_the_run() -> void:
 	var gear := GameState.save_data.meta_progression.gear
 	assert_eq(gear.starter_granted, 2)
 	assert_eq(GameState.get_owed_starter_piece_count(), 0)
-	assert_has(_stored_item_ids(), "gear_hands")
-	assert_has(_stored_item_ids(), "gear_chest")
-	for grid_entry in GameState.save_data.storage_grid:
-		if grid_entry.item_id not in ["gear_hands", "gear_chest"]:
-			continue
+	var found_item_ids: Array[String] = []
+	for grid_entry in _found_entries():
+		found_item_ids.append(grid_entry.item_id)
+	assert_has(found_item_ids, "gear_hands")
+	assert_has(found_item_ids, "gear_chest")
+	assert_eq(found_item_ids.size(), gear.pieces.size(), "jedes gefundene Stück trägt Werte")
+	for grid_entry in _found_entries():
 		var piece := gear.get_affixes(grid_entry.instance_id)
 		assert_not_null(piece, grid_entry.item_id)
 		if piece != null:

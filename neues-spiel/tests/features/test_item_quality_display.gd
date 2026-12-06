@@ -1,11 +1,11 @@
 extends ItemGridBoardTestCase
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 7.4, Etappe 4): Raster und Infokasten zeigen die
-# Qualität. Randfarbe ab Gut (Gold mit Glanz beim Kunstwerk), Name "Kupferring (Meisterwerk)", die
+# Qualität. Randfarbe ab Gut (Gold mit Glanz beim Kunstwerk), Name "Ring (Meisterwerk)", die
 # Zeile "Qualität: ..." und bei einem Kunstwerk der Effekt mit Erklärung. Die Werte im Infokasten
-# schließen die Qualität ein. Erwartet aus Config und PRD (von Hand): Kupferring +1,5 % Krit-Chance,
-# Meisterwerk x 1,2 = 1,8 %; Randfarben Gut 5fd35f, Erlesen 4fa3ff, Meisterwerk 9b6bff, Kunstwerk
-# ffc23d.
+# schließen die Qualität ein. Erwartet aus Config und PRD (von Hand): Der Ring würfelt
+# `_ring_values` (Grundwert Krit-Chance T4 mit Wurf 0: 0,024 * 1,5 = 3,6 %), Meisterwerk x 1,2 =
+# 4,32 %; Randfarben Gut 5fd35f, Erlesen 4fa3ff, Meisterwerk 9b6bff, Kunstwerk ffc23d.
 
 const TIER := ItemQuality.Tier
 const RING: String = "ring-1"
@@ -13,14 +13,26 @@ const RING: String = "ring-1"
 
 func _start_with_ring(tier: ItemQuality.Tier, effect_id: String = "") -> void:
 	var base := new_character_with_inventory({})
-	var active: Array[GridItemEntry] = [GridItemEntry.create(RING, "copper_ring", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create(RING, "gear_ring", 0, 0, 0)]
 	var qualities: Dictionary[String, int] = {}
 	if tier != TIER.NORMAL:
 		qualities[RING] = tier
 	var effects: Dictionary[String, String] = {}
 	if not effect_id.is_empty():
 		effects[RING] = effect_id
-	start_game_with(base.with_active_grid(active).with_quality_data(qualities, effects, {}))
+	start_game_with(
+		SaveFixture.with_affixes(
+			base.with_active_grid(active).with_quality_data(qualities, effects, {}),
+			RING,
+			_ring_values()
+		)
+	)
+
+
+## Die gewürfelten Werte des Rings: nur der Grundwert Krit-Chance T4 mit Wurf 0
+## (0,024 * 1,5 = 0,036).
+func _ring_values() -> ItemAffixes:
+	return SaveFixture.rolled_piece(&"crit_chance", 4, 0.0)
 
 
 func _tooltip_of(view: GridItemView) -> ItemTooltip:
@@ -41,7 +53,7 @@ func test_a_normal_ring_keeps_the_normal_border_and_name() -> void:
 
 	assert_null(view.quality_look)
 	assert_eq(view.get_tile_border_color(), ui_config.tile_border_color)
-	assert_eq((_tooltip_of(view).get_node("%NameLabel") as Label).text, "Kupferring")
+	assert_eq((_tooltip_of(view).get_node("%NameLabel") as Label).text, "Ring")
 
 
 func test_each_quality_draws_its_border_color() -> void:
@@ -74,7 +86,7 @@ func test_hovering_or_selecting_still_wins_over_the_quality_border() -> void:
 
 func test_the_quality_ring_in_the_storage_has_its_border_too() -> void:
 	var base := new_character_with_inventory({})
-	var storage: Array[GridItemEntry] = [GridItemEntry.create(RING, "copper_ring", 0, 0, 0)]
+	var storage: Array[GridItemEntry] = [GridItemEntry.create(RING, "gear_ring", 0, 0, 0)]
 	var qualities: Dictionary[String, int] = {RING: TIER.FINE}
 	start_game_with(
 		base.with_storage_grid(storage).with_quality_data(
@@ -93,7 +105,7 @@ func test_the_tooltip_names_the_quality_in_the_item_name_and_color() -> void:
 
 	var name_label := tooltip.get_node("%NameLabel") as Label
 
-	assert_eq(name_label.text, "Kupferring (Meisterwerk)")
+	assert_eq(name_label.text, "Ring (Meisterwerk)")
 	assert_eq(name_label.get_theme_color(&"font_color"), Color("9b6bff"))
 
 
@@ -111,8 +123,9 @@ func test_the_tooltip_values_include_the_quality() -> void:
 	var first_stat := tooltip.get_node("%StatList").get_child(0) as Label
 
 	assert_string_contains(
-		first_stat.text, Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.018), "1,5 % x 1,2"
+		first_stat.text, Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0432), "3,6 % x 1,2"
 	)
+	assert_string_contains(first_stat.text, "Kritische Trefferchance")
 
 
 func test_the_tooltip_of_an_artwork_shows_the_effect_name_and_explanation() -> void:
@@ -130,16 +143,20 @@ func test_the_values_with_a_frame_use_quality_times_frame() -> void:
 	var base := new_character_with_inventory({})
 	var active: Array[GridItemEntry] = [
 		GridItemEntry.create("frame-1", "copper_setting_frame", 0, 0, 0),
-		GridItemEntry.create(RING, "copper_ring", 1, 1, 0),
+		GridItemEntry.create(RING, "gear_ring", 1, 1, 0),
 	]
 	var qualities: Dictionary[String, int] = {RING: TIER.MASTERWORK}
 	var precision: Dictionary[String, String] = {"frame-1": "praezision"}
 	start_game_with(
-		(
-			base
-			. with_active_grid(active)
-			. with_quality_data(qualities, {} as Dictionary[String, String], {})
-			. with_meta_progression(base.meta_progression.with_frame_types(precision))
+		SaveFixture.with_affixes(
+			(
+				base
+				. with_active_grid(active)
+				. with_quality_data(qualities, {} as Dictionary[String, String], {})
+				. with_meta_progression(base.meta_progression.with_frame_types(precision))
+			),
+			RING,
+			_ring_values()
 		)
 	)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
@@ -148,6 +165,6 @@ func test_the_values_with_a_frame_use_quality_times_frame() -> void:
 
 	assert_string_contains(
 		first_stat.text,
-		Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.0243),
-		"1,5 % x 1,2 x 1,2 = 2,16 %"
+		Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.05832),
+		"3,6 % x 1,2 (Meisterwerk) x 1,35 (voller Rahmen: +25 % + 10 %) = 5,832 %"
 	)

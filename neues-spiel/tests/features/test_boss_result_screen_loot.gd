@@ -140,7 +140,7 @@ func test_an_item_that_is_not_part_of_the_loot_is_logged_with_its_code() -> void
 	# Inhalts unmöglich): Die Domain lehnt es ab, der Bildschirm zeigt die Meldung und loggt den Code.
 	start_game_with(SaveData.create_new(game_content))
 	var screen := build_screen()
-	var offered: Array[String] = ["iron_hat"]
+	var offered: Array[String] = ["gear_head"]
 	screen.show_victory(WARLOCK, BossLootOffer.create(offered))
 
 	card_buttons(screen)[0].pressed.emit()

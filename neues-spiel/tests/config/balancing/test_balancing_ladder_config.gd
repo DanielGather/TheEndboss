@@ -11,10 +11,19 @@ func _figure(display_name: String) -> ReferenceCharacterDef:
 	return figure
 
 
-func _gear(item_id: String, upgrade_level: int = 0) -> ReferenceGearDef:
+func _gear(
+	item_id: String,
+	base_affix_id: StringName = &"",
+	base_tier: int = 6,
+	affix_ids: Array[StringName] = [],
+	affix_tiers: Array[int] = []
+) -> ReferenceGearDef:
 	var gear := ReferenceGearDef.new()
 	gear.item_id = item_id
-	gear.upgrade_level = upgrade_level
+	gear.base_affix_id = base_affix_id
+	gear.base_tier = base_tier
+	gear.affix_ids = affix_ids
+	gear.affix_tiers = affix_tiers
 	return gear
 
 
@@ -68,13 +77,15 @@ func test_the_real_game_content_knows_the_ladder() -> void:
 
 func test_a_figure_needs_a_name_and_valid_gear() -> void:
 	var figure := _figure("")
-	figure.gear = [_gear("", -1), null] as Array[ReferenceGearDef]
+	figure.gear = [_gear("", &"", 7, [&"crit_chance"]), null] as Array[ReferenceGearDef]
 
 	var problems := figure.validate()
 
 	assert_true(problems.has("display_name fehlt."))
 	assert_true(problems.has("gear[0]: item_id fehlt."))
-	assert_true(problems.has("gear[0]: upgrade_level muss mindestens 0 sein (ist -1)."))
+	assert_true(problems.has("gear[0]: base_tier muss 1 bis 6 sein (ist 7)."))
+	assert_true(problems.has("gear[0]: affix_tiers braucht 1 Werte (hat 0)."))
+	assert_true(problems.has("gear[0]: Affixe ohne Grundwert: base_affix_id fehlt."))
 	assert_true(problems.has("gear[1] fehlt."))
 
 
@@ -88,10 +99,14 @@ func test_two_figures_with_the_same_name_are_rejected() -> void:
 	assert_eq(ladder.validate(), ['Referenzfigur "Frisch" kommt mehrfach vor.'] as Array[String])
 
 
-func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure() -> void:
+func test_the_game_content_checks_items_affixes_talents_and_nodes_of_a_figure() -> void:
 	var figure := _figure("Test")
 	figure.gear = (
-		[_gear("raw_ore_copper"), _gear("copper_angle_frame"), _gear("warlock_ring", 4)]
+		[
+			_gear("raw_ore_copper"),
+			_gear("copper_angle_frame"),
+			_gear("warlock_ring", &"fire_damage")
+		]
 		as Array[ReferenceGearDef]
 	)
 	figure.talent_node_ids = [&"fireball_glutkraft", &"gibt_es_nicht"] as Array[StringName]
@@ -105,8 +120,14 @@ func test_the_game_content_checks_items_upgrades_talents_and_nodes_of_a_figure()
 	assert_true(
 		problems.has('Referenzfigur "Test": "copper_angle_frame" ist keine Ausrüstung ohne Rahmen.')
 	)
+	# Ein Grundwert ist immer ein Charakterwert (`GearAffixCheck`); Feuerschaden ist keiner.
 	assert_true(
-		problems.has('Referenzfigur "Test": "warlock_ring" hat nur 3 Upgrade-Stufen (verlangt 4).')
+		(
+			problems
+			. has(
+				'Referenzfigur "Test": "warlock_ring": Der Grundwert "fire_damage" ist kein Charakterwert.'
+			)
+		)
 	)
 	assert_true(problems.has('Referenzfigur "Test": Talent-Knoten "gibt_es_nicht" gibt es nicht.'))
 	assert_true(

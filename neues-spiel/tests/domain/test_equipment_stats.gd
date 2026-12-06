@@ -2,10 +2,11 @@ extends GutTest
 
 # Portiert aus equipment.config.test.ts (TheIdle), 3 Tests.
 #
-# Die Items kommen aus der echten Config (`game_content.tres`), wie die Referenz-Tests EQUIPMENT_
-# ITEM_DEFS importieren. Offen aus Phase 1: Die Config in TheIdle hat für den Kupferhut 5 Leben und
-# 0,05 Leben/s, der Test dort erwartet +10 und +0,25 und ist deshalb rot. Entschieden (siehe
-# docs/migration/NOTES.md): Die Config-Werte gelten, der Test erwartet hier +5 und +0,05.
+# Die Referenz prüft dort die festen Werte von Kupferhut und Kupferschultern (EQUIPMENT_ITEM_DEFS).
+# Seit dem Item-Umbau (PRD Item-Affixe 4.1) hat ein Stück keine festen Werte mehr: Es zählt mit
+# seinen gewürfelten (`ActiveItem.rolled_stats`). Von Hand aus der gear_affix_config.tres: Der Helm
+# würfelt Leben T6 als Grundwert (6 * 1,5 = 9) und Lebensregeneration T6 (0,04); die Schulterplatten
+# Leben T5 als Grundwert (12 * 1,5 = 18) und Lebensregeneration T5 (0,08), alle mit Wurf 0.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.0001
@@ -34,16 +35,22 @@ func _compute_with_active_items(active_items: Array[ActiveItem]) -> FinalStats:
 	)
 
 
-func test_copper_hat_grants_5_hp_and_0_05_regen_per_second_in_the_active_grid() -> void:
-	var active_items: Array[ActiveItem] = [ActiveItem.create("iron_hat", 0.0)]
+func _rolled(item_affixes: ItemAffixes) -> StatBlock:
+	return GearAffixValues.to_stat_block(item_affixes, _game_content.gear_affixes)
+
+
+func test_a_helm_grants_its_rolled_hp_and_regen_in_the_active_grid() -> void:
+	var active_items: Array[ActiveItem] = [
+		ActiveItem.create("gear_head", 0.0, null, 1.0, null, _rolled(SaveFixture.hat_values()))
+	]
 
 	var result := _compute_with_active_items(active_items)
 
-	assert_eq(result.max_hp.total, 105.0)
-	assert_almost_eq(result.hp_regen.total, 1.05, CLOSE_ENOUGH)
+	assert_eq(result.max_hp.total, 109.0)
+	assert_almost_eq(result.hp_regen.total, 1.04, CLOSE_ENOUGH)
 
 
-func test_copper_hat_has_no_effect_when_it_is_not_in_the_active_grid() -> void:
+func test_a_helm_has_no_effect_when_it_is_not_in_the_active_grid() -> void:
 	var active_items: Array[ActiveItem] = []
 
 	var result := _compute_with_active_items(active_items)
@@ -52,10 +59,24 @@ func test_copper_hat_has_no_effect_when_it_is_not_in_the_active_grid() -> void:
 	assert_eq(result.hp_regen.total, 1.0)
 
 
-func test_copper_shoulders_grant_15_hp_and_0_15_regen_per_second_in_the_active_grid() -> void:
-	var active_items: Array[ActiveItem] = [ActiveItem.create("iron_shoulders", 0.0)]
+func test_a_helm_without_rolled_values_grants_nothing() -> void:
+	var active_items: Array[ActiveItem] = [ActiveItem.create("gear_head", 0.0)]
 
 	var result := _compute_with_active_items(active_items)
 
-	assert_eq(result.max_hp.total, 115.0)
-	assert_almost_eq(result.hp_regen.total, 1.15, CLOSE_ENOUGH)
+	assert_eq(result.max_hp.total, 100.0)
+	assert_eq(result.hp_regen.total, 1.0)
+
+
+func test_shoulders_grant_their_rolled_hp_and_regen_in_the_active_grid() -> void:
+	var shoulder_values := SaveFixture.rolled_piece(
+		&"life", 5, 0.0, [SaveFixture.rolled(&"life_regen", 5, 0.0)]
+	)
+	var active_items: Array[ActiveItem] = [
+		ActiveItem.create("gear_shoulders", 0.0, null, 1.0, null, _rolled(shoulder_values))
+	]
+
+	var result := _compute_with_active_items(active_items)
+
+	assert_eq(result.max_hp.total, 118.0)
+	assert_almost_eq(result.hp_regen.total, 1.08, CLOSE_ENOUGH)

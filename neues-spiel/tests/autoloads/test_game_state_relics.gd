@@ -55,7 +55,7 @@ func test_loading_puts_relics_from_gloves_back_into_the_storage() -> void:
 	var base := character_with_inventory({})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create("gloves-1", "copper_gloves", 6, 0, 0))
+	storage.append(GridItemEntry.create("gloves-1", "gear_hands", 6, 0, 0))
 	var minted: Array[MintedRelic] = [MintedRelic.create("glutsplitter", PackedFloat32Array([0.4]))]
 	repository.load_outcome = LoadedSave.create(
 		base.with_storage_grid(storage).with_meta_progression(

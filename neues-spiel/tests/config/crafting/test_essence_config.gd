@@ -195,10 +195,10 @@ func test_the_real_content_knows_the_essences() -> void:
 func test_the_content_refuses_an_essence_that_is_no_material() -> void:
 	var content := ContentFixture.build_content()
 	content.essence_config = _valid_config()
-	content.essence_config.essences[0].item_id = "iron_hat"
+	content.essence_config.essences[0].item_id = "gear_head"
 	content.essence_config.essences[0].next_item_id = "essence_medium"
 
-	assert_string_contains(" ".join(content.validate()), "iron_hat")
+	assert_string_contains(" ".join(content.validate()), "gear_head")
 
 
 # Die Essenz-Tasche (PRD Essenzen 3): nimmt nur Essenzen, liegt von Anfang an im Lager.
@@ -212,9 +212,7 @@ func test_the_essence_bag_takes_all_six_essences_and_nothing_else() -> void:
 	assert_eq(bag.validate(), [] as Array[String])
 	for essence_id in ESSENCE_IDS:
 		assert_true(bag.container_def.accepts(content.get_item(essence_id)), essence_id)
-	for other_id: String in [
-		"spirit_essence", "bone_dust", "ingot_copper", "copper_ring", "bag_ore"
-	]:
+	for other_id: String in ["spirit_essence", "bone_dust", "ingot_copper", "gear_ring", "bag_ore"]:
 		assert_false(bag.container_def.accepts(content.get_item(other_id)), other_id)
 
 

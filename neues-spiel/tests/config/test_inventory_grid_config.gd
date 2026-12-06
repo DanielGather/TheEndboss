@@ -71,7 +71,7 @@ func test_the_storage_size_is_checked_like_the_active_size() -> void:
 
 func test_a_blank_starter_item_id_is_rejected() -> void:
 	var config := InventoryGridConfig.new()
-	config.starter_storage_item_ids = ["iron_hat", ""] as Array[String]
+	config.starter_storage_item_ids = ["gear_head", ""] as Array[String]
 
 	_assert_single_problem(config.validate(), "starter_storage_item_ids[1]")
 
@@ -79,7 +79,7 @@ func test_a_blank_starter_item_id_is_rejected() -> void:
 func test_the_same_starter_item_may_be_listed_twice() -> void:
 	# Die Instanz-ID enthält den Index (`starter-<index>-<item_id>`), doppelte Einträge sind erlaubt.
 	var config := InventoryGridConfig.new()
-	config.starter_storage_item_ids = ["iron_hat", "iron_hat"] as Array[String]
+	config.starter_storage_item_ids = ["gear_head", "gear_head"] as Array[String]
 
 	assert_eq(config.validate(), [] as Array[String])
 

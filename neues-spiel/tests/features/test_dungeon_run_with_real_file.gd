@@ -164,7 +164,7 @@ func test_ore_from_the_dungeon_is_smelted_and_kept_with_equipped_gear_after_a_re
 	for ingot in 3:
 		assert_true(GameState.craft_smelting_recipe("smelt_ingot_copper").is_ok, "schmelzen")
 	var instances_before := _storage_instance_ids()
-	assert_true(GameState.add_debug_equipment_to_storage("copper_gloves").is_ok, "Handschuhe")
+	assert_true(GameState.add_debug_equipment_to_storage("gear_hands").is_ok, "Handschuhe")
 	var new_ids := _storage_instance_ids().filter(
 		func(instance_id: String) -> bool: return not instances_before.has(instance_id)
 	)
@@ -181,7 +181,7 @@ func test_ore_from_the_dungeon_is_smelted_and_kept_with_equipped_gear_after_a_re
 	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 3, "30 Erz = 3 Barren")
 	assert_eq(GameState.save_data.active_grid.size(), 1)
 	assert_eq(GameState.save_data.active_grid[0].instance_id, new_ids[0])
-	assert_eq(GameState.save_data.active_grid[0].item_id, "copper_gloves")
+	assert_eq(GameState.save_data.active_grid[0].item_id, "gear_hands")
 	var changed_stat_count := 0
 	for stat_key: Stats.StatKey in Stats.StatKey.values():
 		var after: float = GameState.get_final_stats().get_breakdown(stat_key).total

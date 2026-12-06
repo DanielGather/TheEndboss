@@ -1,6 +1,6 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (PRD Gold 3.2): `ItemSaleValue`. iron_hat kostet in der `ContentFixture`
+# Neu, ohne TS-Vorlage (PRD Gold 3.2): `ItemSaleValue`. gear_head kostet in der `ContentFixture`
 # 3 Kupferbarren, bei 2 Gold je Barren also 6; boss_hat hat kein Rezept und einen eigenen Wert (40).
 # Faktoren 1 / 1,25 / 1,75 / 3 / 8, abgerundet: 6, 7 (7,5), 10 (10,5), 18, 48.
 
@@ -25,7 +25,7 @@ func test_a_crafted_item_is_worth_its_ingots_times_the_quality() -> void:
 
 	for tier: ItemQuality.Tier in TIER.values():
 		assert_eq(
-			ItemSaleValue.get_value("iron_hat", tier, content),
+			ItemSaleValue.get_value("gear_head", tier, content),
 			expected[tier],
 			ItemQuality.get_key_name(tier)
 		)

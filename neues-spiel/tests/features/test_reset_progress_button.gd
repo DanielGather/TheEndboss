@@ -10,7 +10,7 @@ extends UiStateTestCase
 # "resetting" der Referenz (wartet auf den Server) entfällt, das Zurücksetzen ist sofort fertig.
 #
 # Erwartete Werte: Ein neuer Charakter (`SaveData.create_new`) hat beide Skills auf Level 1 ohne XP,
-# ein leeres Inventar, die Starter-Items iron_hat, copper_gloves und copper_boots im Lager, ein
+# ein leeres Inventar, die Starter-Items gear_head, gear_hands und gear_feet im Lager, ein
 # leeres aktives Raster und alle Zähler auf null (inventoryGrid.config.ts).
 
 const ResetButtonScene = preload("res://src/features/profile/reset_progress_button.tscn")

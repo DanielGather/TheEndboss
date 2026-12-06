@@ -6,7 +6,7 @@ extends GameStateTestCase
 
 func _save_with(grid_name: String) -> SaveData:
 	var base := character_with_inventory({})
-	var ring := GridItemEntry.create("crafted-0", "copper_ring", 0, 0, 0)
+	var ring := GridItemEntry.create("crafted-0", "gear_ring", 0, 0, 0)
 	var entries: Array[GridItemEntry] = [ring]
 	var save := base.with_active_grid([] as Array[GridItemEntry])
 	save = save.with_storage_grid([] as Array[GridItemEntry])

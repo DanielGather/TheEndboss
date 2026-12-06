@@ -8,8 +8,8 @@ extends GutTest
 # 4 × 4 mit der Fläche 2 × 2 bei (1, 1), Ring 1 Feld, Eisenhelm 2 × 2; aktives Raster 8 × 6.
 
 const OCTAGON := "copper_octagon_frame"
-const RING := "copper_ring"
-const HAT := "iron_hat"
+const RING := "gear_ring"
+const HAT := "gear_head"
 const GRID := Vector2i(8, 6)
 
 var _content: GameContent

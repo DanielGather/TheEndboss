@@ -79,7 +79,7 @@ func test_an_open_bag_can_be_marked_and_unmarked() -> void:
 
 
 func test_the_view_names_the_container_it_lies_in() -> void:
-	var view := build_view("iron_hat", 0, 0, GridLayouts.GridName.ACTIVE)
+	var view := build_view("gear_head", 0, 0, GridLayouts.GridName.ACTIVE)
 	assert_eq(view.get_container_id(), ContainerIds.ACTIVE)
 
 	var stack_view := _build_stack(5)

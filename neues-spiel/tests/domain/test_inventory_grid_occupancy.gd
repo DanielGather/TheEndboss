@@ -1,8 +1,8 @@
 extends GutTest
 
 # Neu (PRD Inventar 3.1, "Belegt X / Y Felder"): `InventoryGrid.count_occupied_cells` zählt die
-# Zellen der Formen. Erwartete Werte von Hand aus den Formen: iron_hat "XX","XX" = 4 Zellen,
-# iron_shoulders "XXX" = 3, copper_ring "X" = 1.
+# Zellen der Formen. Erwartete Werte von Hand aus den Formen: gear_head "XX","XX" = 4 Zellen,
+# gear_shoulders "XXX" = 3, gear_ring "X" = 1.
 
 var _game_content: GameContent
 
@@ -23,17 +23,17 @@ func test_an_empty_grid_has_no_occupied_cells() -> void:
 
 func test_the_cells_of_all_shapes_add_up() -> void:
 	var entries: Array[GridItemEntry] = [
-		GridItemEntry.create("a", "iron_hat", 0, 0, 0),
-		GridItemEntry.create("b", "iron_shoulders", 4, 0, 0),
-		GridItemEntry.create("c", "copper_ring", 0, 4, 0),
+		GridItemEntry.create("a", "gear_head", 0, 0, 0),
+		GridItemEntry.create("b", "gear_shoulders", 4, 0, 0),
+		GridItemEntry.create("c", "gear_ring", 0, 4, 0),
 	]
 
 	assert_eq(_count(entries), 8)
 
 
 func test_rotation_does_not_change_the_count() -> void:
-	var upright: Array[GridItemEntry] = [GridItemEntry.create("a", "iron_shoulders", 0, 0, 0)]
-	var turned: Array[GridItemEntry] = [GridItemEntry.create("a", "iron_shoulders", 0, 0, 1)]
+	var upright: Array[GridItemEntry] = [GridItemEntry.create("a", "gear_shoulders", 0, 0, 0)]
+	var turned: Array[GridItemEntry] = [GridItemEntry.create("a", "gear_shoulders", 0, 0, 1)]
 
 	assert_eq(_count(upright), _count(turned))
 

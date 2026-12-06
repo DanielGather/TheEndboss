@@ -23,7 +23,7 @@ func test_every_quarter_turn_from_0_to_3_is_accepted() -> void:
 
 
 func test_an_entry_hands_out_its_placement() -> void:
-	var entry := GridItemEntry.create("crafted-3", "iron_hat", 2, 5, 1)
+	var entry := GridItemEntry.create("crafted-3", "gear_head", 2, 5, 1)
 
 	var placement := entry.get_placement()
 
@@ -38,7 +38,7 @@ func test_a_placement_is_not_mirrored_unless_said_so() -> void:
 
 
 func test_an_entry_hands_out_its_mirroring_with_the_placement() -> void:
-	var entry := GridItemEntry.create("crafted-3", "iron_hat", 2, 5, 1, true)
+	var entry := GridItemEntry.create("crafted-3", "gear_head", 2, 5, 1, true)
 
 	assert_true(entry.is_mirrored)
 	assert_true(entry.get_placement().is_mirrored)

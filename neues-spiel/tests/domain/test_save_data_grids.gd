@@ -40,7 +40,7 @@ func test_an_equipment_item_without_a_shape_in_a_grid_is_rejected() -> void:
 	var document := SaveData.create_new(content).to_dict()
 	(content.items[2] as GridEquipmentItemDef).shape = null
 
-	assert_rejected(read_document(document, content), ErrorCodes.GRID_UNKNOWN_ITEM, "iron_hat")
+	assert_rejected(read_document(document, content), ErrorCodes.GRID_UNKNOWN_ITEM, "gear_head")
 
 
 func test_an_equipment_item_with_an_invalid_shape_in_a_grid_is_rejected() -> void:
@@ -50,7 +50,7 @@ func test_an_equipment_item_with_an_invalid_shape_in_a_grid_is_rejected() -> voi
 		PackedStringArray(["X", "XX"])
 	)
 
-	assert_rejected(read_document(document, content), ErrorCodes.GRID_UNKNOWN_ITEM, "iron_hat")
+	assert_rejected(read_document(document, content), ErrorCodes.GRID_UNKNOWN_ITEM, "gear_head")
 
 
 # Doppelte Instanz-IDs
@@ -58,10 +58,10 @@ func test_an_equipment_item_with_an_invalid_shape_in_a_grid_is_rejected() -> voi
 
 func test_the_same_instance_id_twice_in_one_grid_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
-	document["storage_grid"][1]["instance_id"] = "starter-0-iron_hat"
+	document["storage_grid"][1]["instance_id"] = "starter-0-gear_head"
 
 	assert_rejected(
-		read_document(document), ErrorCodes.GRID_DUPLICATE_INSTANCE, "starter-0-iron_hat"
+		read_document(document), ErrorCodes.GRID_DUPLICATE_INSTANCE, "starter-0-gear_head"
 	)
 
 
@@ -134,7 +134,7 @@ func test_an_id_with_a_reserved_prefix_and_no_clean_number_is_rejected() -> void
 
 
 func test_ids_with_other_prefixes_are_not_checked_against_a_counter() -> void:
-	for free_id: String in ["starter-99-iron_hat", "my-hat", "crafted", "boss-loot"]:
+	for free_id: String in ["starter-99-gear_head", "my-hat", "crafted", "boss-loot"]:
 		var document := SaveFixture.rich_document()
 		document["storage_grid"][0]["instance_id"] = free_id
 
@@ -146,7 +146,6 @@ func test_ids_with_other_prefixes_are_not_checked_against_a_counter() -> void:
 func test_a_reserved_id_in_the_active_grid_is_checked_too() -> void:
 	var document := SaveFixture.rich_document()
 	document["active_grid"][0]["instance_id"] = "boss-loot-3"
-	document["item_upgrades"].erase("crafted-0")
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INSTANCE_ID_NOT_ISSUED, "boss-loot-3")
 
@@ -163,7 +162,7 @@ func test_the_checks_run_in_the_order_containers_ids_upgrades() -> void:
 	document["item_upgrades"]["crafted-1000"] = 1
 	assert_rejected(read_document(document), ErrorCodes.SAVE_UNKNOWN_ITEM, "does_not_exist")
 
-	document["storage_grid"][0]["item_id"] = "iron_hat"
+	document["storage_grid"][0]["item_id"] = "gear_head"
 	assert_rejected(
 		read_document(document), ErrorCodes.SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE, "crafted-1000"
 	)
@@ -175,12 +174,12 @@ func test_the_checks_run_in_the_order_containers_ids_upgrades() -> void:
 func test_a_valid_layout_is_kept_as_it_is() -> void:
 	var save_data := assert_loaded(read_document(SaveFixture.rich_document()))
 
-	assert_eq(GridFixture.describe(save_data.active_grid), ["crafted-0:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(save_data.active_grid), ["crafted-0:gear_head@0,0/0"])
 	assert_eq(
 		GridFixture.describe(save_data.storage_grid),
 		[
-			"starter-0-iron_hat:iron_hat@0,0/0",
-			"crafted-1:copper_gloves@2,0/0",
+			"starter-0-gear_head:gear_head@0,0/0",
+			"crafted-1:gear_hands@2,0/0",
 			"boss-loot-0:warlock_ring@4,0/0",
 			"starter-bag-0-bag_ore:bag_ore@5,0/0",
 			"stack-0:ingot_copper@0,2/0"
@@ -191,7 +190,7 @@ func test_a_valid_layout_is_kept_as_it_is() -> void:
 func test_an_item_that_overlaps_another_moves_to_the_first_free_spot_of_its_grid() -> void:
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = [
-		_grid_entry("starter-8-a", "iron_hat", 0, 0), _grid_entry("starter-9-b", "iron_hat", 0, 0)
+		_grid_entry("starter-8-a", "gear_head", 0, 0), _grid_entry("starter-9-b", "gear_head", 0, 0)
 	]
 	document["item_upgrades"] = {}
 
@@ -199,19 +198,19 @@ func test_an_item_that_overlaps_another_moves_to_the_first_free_spot_of_its_grid
 
 	assert_eq(
 		GridFixture.describe(save_data.active_grid),
-		["starter-8-a:iron_hat@0,0/0", "starter-9-b:iron_hat@2,0/0"]
+		["starter-8-a:gear_head@0,0/0", "starter-9-b:gear_head@2,0/0"]
 	)
 
 
 func test_an_item_that_sticks_out_of_its_grid_moves_to_the_first_free_spot() -> void:
-	# iron_hat ist 2 Spalten breit, das aktive Raster 8 Spalten: Spalte 7 reicht über den Rand.
+	# gear_head ist 2 Spalten breit, das aktive Raster 8 Spalten: Spalte 7 reicht über den Rand.
 	var document := SaveFixture.rich_document()
-	document["active_grid"] = [_grid_entry("starter-8-a", "iron_hat", 7, 0)]
+	document["active_grid"] = [_grid_entry("starter-8-a", "gear_head", 7, 0)]
 	document["item_upgrades"] = {}
 
 	var save_data := assert_loaded(read_document(document))
 
-	assert_eq(GridFixture.describe(save_data.active_grid), ["starter-8-a:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(save_data.active_grid), ["starter-8-a:gear_head@0,0/0"])
 
 
 func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() -> void:
@@ -221,12 +220,12 @@ func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() ->
 		active_entries.append(
 			_grid_entry(
 				"starter-%d-h" % hat_index,
-				"iron_hat",
+				"gear_head",
 				(hat_index % 4) * 2,
 				floori(hat_index / 4.0) * 2
 			)
 		)
-	active_entries.append(_grid_entry("starter-12-h", "iron_hat", 0, 0))
+	active_entries.append(_grid_entry("starter-12-h", "gear_head", 0, 0))
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = active_entries
 	document["storage_grid"] = []
@@ -236,13 +235,14 @@ func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() ->
 	var save_data := assert_loaded(read_document(document))
 
 	assert_eq(save_data.active_grid.size(), 12)
-	assert_eq(GridFixture.describe(save_data.storage_grid), ["starter-12-h:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(save_data.storage_grid), ["starter-12-h:gear_head@0,0/0"])
 
 
 func test_repairing_loses_no_item_and_keeps_every_instance_id_and_upgrade() -> void:
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = [
-		_grid_entry("crafted-0", "iron_hat", 0, 0), _grid_entry("crafted-1", "iron_hat", 0, 0)
+		_grid_entry("crafted-0", "warlock_helm", 0, 0),
+		_grid_entry("crafted-1", "warlock_helm", 0, 0)
 	]
 	document["storage_grid"] = []
 	document["bag_contents"] = {}

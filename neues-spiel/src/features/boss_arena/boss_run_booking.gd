@@ -110,8 +110,17 @@ static func roll_loot_offer(
 		return null
 	var tier_def := encounter.tiers.get_tier(tier) if encounter.tiers else null
 	if tier_def == null:
-		return BossLootOffer.roll(loot_table, rng)
-	return BossLootOffer.roll(loot_table, rng, tier_def.extra_offered_items, tier_def.loot_quality)
+		return BossLootOffer.roll(
+			loot_table, rng, 0, ItemQuality.Tier.NORMAL, GameState.game_content, tier
+		)
+	return BossLootOffer.roll(
+		loot_table,
+		rng,
+		tier_def.extra_offered_items,
+		tier_def.loot_quality,
+		GameState.game_content,
+		tier
+	)
 
 
 ## Das Material des Bosses (`material_loot`, ohne Pech-Ausgleich und ohne Mengen-Faktor).

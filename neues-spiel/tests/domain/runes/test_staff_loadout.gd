@@ -68,7 +68,7 @@ func _from_grid(active_ids: Array, storage_ids: Array, staff_runes: StaffRunes) 
 func test_without_a_staff_in_the_active_grid_there_is_no_loadout() -> void:
 	var runes := StaffRunes.create({"stored-0": _rune_set([])})
 
-	var outcome := _from_grid(["iron_hat"], ["novice_staff"], runes)
+	var outcome := _from_grid(["gear_head"], ["novice_staff"], runes)
 
 	assert_eq(outcome.code, ErrorCodes.RUN_NO_STAFF)
 	assert_eq(outcome.message, "Lege einen Stab mit einer Fertigkeits-Rune ins aktive Raster.")
@@ -84,7 +84,7 @@ func test_a_staff_without_a_skill_rune_gives_no_loadout() -> void:
 func test_the_active_staff_with_its_skill_rune_is_the_loadout() -> void:
 	var runes := StaffRunes.create({"active-1": _rune_set([["pierce", 1]])})
 
-	var loadout := _from_grid(["iron_hat", "novice_staff"], [], runes) as StaffLoadout
+	var loadout := _from_grid(["gear_head", "novice_staff"], [], runes) as StaffLoadout
 
 	assert_eq(loadout.staff.id, "novice_staff")
 	assert_eq(loadout.staff_instance_id, "active-1")

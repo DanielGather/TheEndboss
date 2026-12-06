@@ -1,9 +1,9 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.1/3.2): `ItemSalvage`. Inhalt aus der kleinen
-# `ContentFixture`: iron_hat kostet 3 Kupferbarren, test_ring (Juwelier)
+# `ContentFixture`: gear_head kostet 3 Kupferbarren, test_ring (Juwelier)
 # 5 Kupferbarren, boss_hat hat kein Rezept. Die Zahlen der Config stehen hier im Test.
-# Erwartet bei 20 % Barren: iron_hat -> 1 Barren (0,6); test_ring -> 1 Barren. Berufs-XP gibt es
+# Erwartet bei 20 % Barren: gear_head -> 1 Barren (0,6); test_ring -> 1 Barren. Berufs-XP gibt es
 # nicht mehr (Daniel, 06.12.2026). Essenz je Stück: Normal und Gut klein, Erlesen mittel,
 # Meisterwerk groß, Kunstwerk prächtig.
 
@@ -38,12 +38,12 @@ func _content() -> GameContent:
 ## Lager: hat-1 (0,0), hat-2 (2,0), boss-1 (4,0), ring-1 (6,0); aktives Raster: hat-a (0,0).
 func _state(qualities: Dictionary[String, int] = {}) -> CraftingState:
 	var storage: Array[GridItemEntry] = [
-		GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0),
-		GridItemEntry.create("hat-2", "iron_hat", 2, 0, 0),
+		GridItemEntry.create("hat-1", "gear_head", 0, 0, 0),
+		GridItemEntry.create("hat-2", "gear_head", 2, 0, 0),
 		GridItemEntry.create("boss-1", "boss_hat", 4, 0, 0),
 		GridItemEntry.create("ring-1", "test_ring", 6, 0, 0),
 	]
-	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "iron_hat", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "gear_head", 0, 0, 0)]
 	var effects: Dictionary[String, String] = {}
 	for instance_id in qualities:
 		if qualities[instance_id] == TIER.ARTWORK:
@@ -60,7 +60,7 @@ func _ids(raw_ids: Array) -> Array[String]:
 
 
 func test_the_yield_of_a_crafted_item_rounds_the_ingots() -> void:
-	var salvage_yield := ItemSalvage.get_yield("iron_hat", TIER.NORMAL, _content())
+	var salvage_yield := ItemSalvage.get_yield("gear_head", TIER.NORMAL, _content())
 
 	assert_eq(salvage_yield.ingots, {"ingot_copper": 1} as Dictionary[String, int])
 	assert_eq(salvage_yield.essences, {"essence_small": 1} as Dictionary[String, int])
@@ -85,7 +85,7 @@ func test_the_size_of_the_essence_grows_with_the_quality() -> void:
 
 	for tier: ItemQuality.Tier in expected:
 		assert_eq(
-			ItemSalvage.get_yield("iron_hat", tier, content).essences,
+			ItemSalvage.get_yield("gear_head", tier, content).essences,
 			{expected[tier]: 1} as Dictionary[String, int],
 			str(tier)
 		)
@@ -103,7 +103,7 @@ func test_a_half_ingot_is_rounded_up() -> void:
 	content.salvage_config.ingot_refund_share = 0.5
 
 	assert_eq(
-		ItemSalvage.get_yield("iron_hat", TIER.NORMAL, content).ingots,
+		ItemSalvage.get_yield("gear_head", TIER.NORMAL, content).ingots,
 		{"ingot_copper": 2} as Dictionary[String, int],
 		"3 x 0,5 = 1,5 wird 2"
 	)
@@ -113,7 +113,7 @@ func test_less_than_half_an_ingot_gives_none() -> void:
 	var content := _content()
 	content.salvage_config.ingot_refund_share = 0.1
 
-	assert_true(ItemSalvage.get_yield("iron_hat", TIER.NORMAL, content).ingots.is_empty())
+	assert_true(ItemSalvage.get_yield("gear_head", TIER.NORMAL, content).ingots.is_empty())
 
 
 func test_the_plan_sums_up_all_items_and_puts_the_materials_into_the_storage() -> void:
@@ -181,8 +181,8 @@ func test_material_is_not_equipment_and_is_refused() -> void:
 func test_without_space_for_the_return_nothing_is_salvaged() -> void:
 	var content := _content()
 	content.inventory_grid_config.storage_grid_size = Vector2i(2, 2)
-	var storage: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0)]
-	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "iron_hat", 0, 0, 0)]
+	var storage: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "gear_head", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "gear_head", 0, 0, 0)]
 	var state := CraftingState.create(
 		ItemHoldings.create(active, storage), AccountStats.create_empty()
 	)

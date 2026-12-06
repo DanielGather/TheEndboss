@@ -232,7 +232,7 @@ func test_content_problems_are_logged_loudly_one_by_one() -> void:
 	var problem_count := game_state.report_content_problems(broken_content)
 
 	assert_eq(problem_count, 2)
-	assert_push_error("iron_hat")
+	assert_push_error("gear_head")
 	assert_push_error("smelt_ingot_copper")
 
 

@@ -9,10 +9,11 @@ extends ArenaCombatTestCase
 # `account_stats.total_damage_dealt` gebucht wird. Feuerball und Abklingzeit:
 # test_boss_arena_stats.gd.
 #
-# Erwartet wird von Hand gerechnet: Basis-Leben 100, Kupferhandschuhe +50 Leben
-# (`copper_gloves.tres`), Kupferstiefel +0,15 Leben pro Sekunde (`copper_boots.tres`),
-# Warlock-Ring +5 % Lebensraub (`warlock_ring.tres`), Übungsziel (900, 300) mit Radius 60 und
-# Leben 100. Ein Treffer braucht rund 54 Frames; Seed 14: kein Krit.
+# Erwartet wird von Hand gerechnet: Basis-Leben 100. Die Stücke tragen je einen gewürfelten
+# Grundwert (`single_value`, Wurf 0, `gear_affix_config.tres`): Handschuhe Leben T1 = 36 * 1,5 =
+# +54 Leben, Stiefel Lebensregeneration T4 = 0,12 * 1,5 = +0,18 Leben pro Sekunde, Warlock-Ring
+# Lebensraub T1 = 0,048 * 1,5 = +7,2 %. Übungsziel (900, 300) mit Radius 60 und Leben 100. Ein
+# Treffer braucht rund 54 Frames; Seed 14: kein Krit.
 
 const TARGET_POINT: Vector2 = Vector2(900.0, 300.0)
 
@@ -47,20 +48,16 @@ func test_the_max_hp_stat_sets_the_life() -> void:
 
 
 func test_equipment_that_adds_life_makes_the_life_bigger() -> void:
-	start_game_with_active_item("copper_gloves")
+	# Handschuhe mit +54 Leben: 100 + 54.
+	start_game_with_active_item("gear_hands", single_value(&"life", 1))
 	var arena := build_arena()
 
-	assert_eq(_vitals_of(arena).max_hp, 150.0)
-	assert_eq(_vitals_of(arena).hp, 150.0)
+	assert_eq(_vitals_of(arena).max_hp, 154.0)
+	assert_eq(_vitals_of(arena).hp, 154.0)
 
 
 func test_equipping_while_the_arena_is_open_raises_the_maximum_but_does_not_heal() -> void:
-	var base := new_character_with_inventory({})
-	var gloves := GridItemEntry.create("gloves-1", "copper_gloves", 6, 0, 0)
-	var storage: Array[GridItemEntry] = []
-	storage.append_array(base.storage_grid)
-	storage.append(gloves)
-	start_game_with(base.with_storage_grid(storage))
+	start_game_with_stored_item("gloves-1", "gear_hands", single_value(&"life", 1))
 	var arena := build_arena()
 	_vitals_of(arena).take_damage(30.0)
 
@@ -69,18 +66,18 @@ func test_equipping_while_the_arena_is_open_raises_the_maximum_but_does_not_heal
 	)
 	assert_true(GameState.move_grid_item(equip).is_ok)
 
-	assert_eq(_vitals_of(arena).max_hp, 150.0)
+	assert_eq(_vitals_of(arena).max_hp, 154.0)
 	assert_eq(_vitals_of(arena).hp, 70.0, "höheres Maximum heilt nicht")
 
 
 func test_taking_the_equipment_off_while_the_arena_is_open_cuts_the_life_to_the_new_maximum(
 ) -> void:
-	start_game_with_active_item("copper_gloves")
+	start_game_with_active_item("gear_hands", single_value(&"life", 1))
 	var arena := build_arena()
-	assert_eq(_vitals_of(arena).hp, 150.0)
+	assert_eq(_vitals_of(arena).hp, 154.0)
 
 	var unequip := GridMove.create(
-		"test-copper_gloves", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
+		"test-gear_hands", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
 	)
 	assert_true(GameState.move_grid_item(unequip).is_ok)
 
@@ -102,14 +99,14 @@ func test_the_hp_regen_stat_heals_per_second() -> void:
 
 
 func test_equipment_that_adds_hp_regen_heals() -> void:
-	# Kupferstiefel: +0,15 pro Sekunde, eine Sekunde (das Delta ist auf 1000 ms gedeckelt).
-	start_game_with_active_item("copper_boots")
+	# Stiefel: +0,18 pro Sekunde, eine Sekunde (das Delta ist auf 1000 ms gedeckelt).
+	start_game_with_active_item("gear_feet", single_value(&"life_regen", 4))
 	var arena := build_arena()
 	_vitals_of(arena).take_damage(50.0)
 
 	arena.run_frame_with_aim(1.0, Vector2(100.0, 902.0))
 
-	assert_almost_eq(_vitals_of(arena).hp, 50.15, 0.0001)
+	assert_almost_eq(_vitals_of(arena).hp, 50.18, 0.0001)
 
 
 func test_without_hp_regen_nothing_heals() -> void:
@@ -211,15 +208,15 @@ func test_without_a_heal_there_is_no_heal_number() -> void:
 
 
 func test_equipment_that_adds_lifesteal_heals_on_a_hit() -> void:
-	# Warlock-Ring: +5 % Lebensraub (und +5 % Krit-Chance, +5 % Verringerung, keine Regeneration).
-	# Schaden 1 (kein Krit mit Seed 14: 0,9965 gegen 10 %): +0,05.
-	start_game_with_active_item("warlock_ring")
+	# Warlock-Ring: +7,2 % Lebensraub, sonst nichts. Schaden 1 (kein Krit mit Seed 14: 0,9965 gegen
+	# 5 %): +0,072.
+	start_game_with_active_item("warlock_ring", single_value(&"lifesteal", 1))
 	var arena := build_arena()
 	_vitals_of(arena).take_damage(50.0)
 
 	_hit_the_target_once(arena)
 
-	assert_almost_eq(_vitals_of(arena).hp, 50.05, 0.0001)
+	assert_almost_eq(_vitals_of(arena).hp, 50.072, 0.0001)
 
 
 func test_the_lifesteal_counts_the_full_damage_before_the_overflow() -> void:

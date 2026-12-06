@@ -65,13 +65,9 @@ func test_the_hp_signal_comes_when_a_hit_heals_by_lifesteal() -> void:
 
 
 func test_the_hp_signal_comes_when_equipment_raises_only_the_maximum() -> void:
-	# Das Leben bleibt (100), nur das Maximum steigt (150): Die Leiste braucht den neuen Bruchteil.
-	var base := new_character_with_inventory({})
-	var gloves := GridItemEntry.create("gloves-1", "copper_gloves", 6, 0, 0)
-	var storage: Array[GridItemEntry] = []
-	storage.append_array(base.storage_grid)
-	storage.append(gloves)
-	start_game_with(base.with_storage_grid(storage))
+	# Das Leben bleibt (100), nur das Maximum steigt (Handschuhe mit Leben T1, Wurf 0: 36 * 1,5 =
+	# +54, also 154): Die Leiste braucht den neuen Bruchteil.
+	start_game_with_stored_item("gloves-1", "gear_hands", single_value(&"life", 1))
 	var arena := build_arena()
 	watch_signals(arena)
 
@@ -83,16 +79,17 @@ func test_the_hp_signal_comes_when_equipment_raises_only_the_maximum() -> void:
 	assert_signal_emit_count(arena, "player_hp_changed", 1)
 	var arguments: Array = get_signal_parameters(arena, "player_hp_changed", 0)
 	assert_eq(arguments[0] as float, 100.0)
-	assert_eq(arguments[1] as float, 150.0)
+	assert_eq(arguments[1] as float, 154.0)
 
 
 func test_the_hp_signal_comes_when_the_maximum_changes_with_the_equipment() -> void:
-	start_game_with_active_item("copper_gloves")
+	start_game_with_active_item("gear_hands", single_value(&"life", 1))
 	var arena := build_arena()
+	assert_eq(_vitals_of(arena).max_hp, 154.0)
 	watch_signals(arena)
 
 	var unequip := GridMove.create(
-		"test-copper_gloves", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
+		"test-gear_hands", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
 	)
 	assert_true(GameState.move_grid_item(unequip).is_ok)
 
@@ -100,19 +97,18 @@ func test_the_hp_signal_comes_when_the_maximum_changes_with_the_equipment() -> v
 
 
 func test_the_hp_signal_does_not_come_when_the_equipment_changes_nothing_about_the_life() -> void:
-	# Die Kupferstiefel geben Tempo und Regeneration, kein Leben: Maximum und Leben bleiben.
-	var base := new_character_with_inventory({})
-	var boots := GridItemEntry.create("boots-1", "copper_boots", 6, 0, 0)
-	var storage: Array[GridItemEntry] = []
-	storage.append_array(base.storage_grid)
-	storage.append(boots)
-	start_game_with(base.with_storage_grid(storage))
+	# Die Stiefel geben Tempo (Bewegungstempo T2, Wurf 0: 40 * 1,5 = +60), kein Leben: Maximum und
+	# Leben bleiben.
+	start_game_with_stored_item("boots-1", "gear_feet", single_value(&"move_speed", 2))
 	var arena := build_arena()
 	watch_signals(arena)
+	watch_signals(GameState)
 
 	var equip := GridMove.create(
 		"boots-1", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
 	)
 	assert_true(GameState.move_grid_item(equip).is_ok)
 
+	assert_signal_emit_count(GameState, "stats_changed", 1, "die Werte haben sich geändert")
+	assert_almost_eq(GameState.get_final_stats().move_speed.total, 460.0, 0.0001)
 	assert_signal_not_emitted(arena, "player_hp_changed")

@@ -56,7 +56,7 @@ func test_a_smelting_recipe_with_an_unknown_output_item_is_rejected() -> void:
 
 func test_a_smelting_recipe_that_outputs_equipment_is_rejected() -> void:
 	var content := ContentFixture.build_content()
-	content.smelting_recipes[0].output_item_id = "iron_hat"
+	content.smelting_recipes[0].output_item_id = "gear_head"
 
 	var problems := content.validate()
 
@@ -155,7 +155,7 @@ func test_an_uneven_shape_is_explained_instead_of_failing_silently() -> void:
 	var problems := content.validate()
 
 	_assert_single_problem(problems, "unterschiedlich lang")
-	assert_string_contains(problems[0], "iron_hat")
+	assert_string_contains(problems[0], "gear_head")
 
 
 func test_an_equipment_item_without_a_shape_is_rejected() -> void:
@@ -165,7 +165,7 @@ func test_an_equipment_item_without_a_shape_is_rejected() -> void:
 	var problems := content.validate()
 
 	_assert_single_problem(problems, "shape fehlt")
-	assert_string_contains(problems[0], "iron_hat")
+	assert_string_contains(problems[0], "gear_head")
 
 
 func test_a_starter_item_that_is_not_equipment_is_rejected() -> void:
@@ -185,7 +185,7 @@ func test_a_shape_that_cannot_fit_into_the_active_grid_is_rejected() -> void:
 	var problems := content.validate()
 
 	_assert_single_problem(problems, "passt nicht")
-	assert_string_contains(problems[0], "iron_hat")
+	assert_string_contains(problems[0], "gear_head")
 	assert_string_contains(problems[0], "aktive Raster")
 
 

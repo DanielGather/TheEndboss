@@ -38,7 +38,7 @@ func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> voi
 
 
 func test_a_new_character_gets_the_starter_items_in_the_storage() -> void:
-	# starter_storage_item_ids = [iron_hat, copper_gloves, copper_boots]: zwei 2 x 2-Teile und ein L
+	# starter_storage_item_ids = [gear_head, gear_hands, gear_feet]: zwei 2 x 2-Teile und ein L
 	# aus drei Zellen, nebeneinander ab der ersten freien Stelle
 	# (InventoryGrid.build_starter_storage_grid).
 	var save_data := SaveData.create_new(_game_content)
@@ -46,9 +46,9 @@ func test_a_new_character_gets_the_starter_items_in_the_storage() -> void:
 	assert_eq(
 		GridFixture.describe(save_data.storage_grid),
 		[
-			"starter-0-iron_hat:iron_hat@0,0/0",
-			"starter-1-copper_gloves:copper_gloves@2,0/0",
-			"starter-2-copper_boots:copper_boots@4,0/0"
+			"starter-0-gear_head:gear_head@0,0/0",
+			"starter-1-gear_hands:gear_hands@2,0/0",
+			"starter-2-gear_feet:gear_feet@4,0/0"
 		]
 	)
 
@@ -148,7 +148,7 @@ func test_to_dict_writes_upgrades_boss_records_the_claim_counter_and_the_stack_c
 	var document := SaveFixture.rich_save().to_dict()
 
 	assert_eq(document["next_stack_number"], 2)
-	assert_eq(document["item_upgrades"], {"crafted-0": 2, "boss-loot-0": 1})
+	assert_eq(document["item_upgrades"], {"boss-loot-0": 1})
 	assert_eq(
 		document["boss_records"],
 		{
@@ -174,7 +174,7 @@ func test_to_dict_writes_both_grids_entry_by_entry() -> void:
 		[
 			{
 				"instance_id": "crafted-0",
-				"item_id": "iron_hat",
+				"item_id": "gear_head",
 				"column": 0,
 				"row": 0,
 				"rotation_quarter_turns": 0,
@@ -204,7 +204,7 @@ func test_to_dict_writes_the_stack_count_and_the_contents_of_a_bag() -> void:
 
 func test_to_dict_writes_a_rotation() -> void:
 	var save_data := SaveFixture.rich_save()
-	save_data.active_grid[0] = SaveFixture.entry("crafted-0", "iron_hat", 1, 2, 3)
+	save_data.active_grid[0] = SaveFixture.entry("crafted-0", "gear_head", 1, 2, 3)
 
 	var written: Dictionary = save_data.to_dict()["active_grid"][0]
 
@@ -215,7 +215,7 @@ func test_to_dict_writes_a_rotation() -> void:
 
 func test_to_dict_writes_a_mirrored_item_as_mirrored() -> void:
 	var save_data := SaveFixture.rich_save()
-	save_data.active_grid[0] = SaveFixture.entry("crafted-0", "iron_hat", 1, 2, 1, true)
+	save_data.active_grid[0] = SaveFixture.entry("crafted-0", "gear_head", 1, 2, 1, true)
 
 	var written: Dictionary = save_data.to_dict()["active_grid"][0]
 

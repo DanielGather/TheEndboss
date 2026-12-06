@@ -56,7 +56,7 @@ func test_a_full_input_refuses_more_ingots() -> void:
 
 
 func test_the_finished_pieces_go_into_the_storage_with_their_instance_ids() -> void:
-	var holdings := JewelerFixture.holdings([], [["copper_ring", 1]])
+	var holdings := JewelerFixture.holdings([], [["gear_ring", 1]])
 
 	var outcome := _empty(holdings)
 

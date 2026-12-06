@@ -25,7 +25,7 @@ func _save(allocated: PackedStringArray = PackedStringArray([LARGE_NODE, SMALL_N
 		SaveData.create_new(_content), {"ingot_copper": 50}, _content
 	)
 	var storage := base.holdings.storage_grid.duplicate()
-	storage.append(SaveFixture.entry(RING, "copper_ring", 11, 11))
+	storage.append(SaveFixture.entry(RING, "gear_ring", 11, 11))
 	storage.append(SaveFixture.entry("relic-0", "glutsplitter", 11, 0))
 	storage.append(SaveFixture.entry("relic-1", _large_relic_id(), 9, 0))
 	storage.append(SaveFixture.entry("relic-2", "glutsplitter", 11, 2))

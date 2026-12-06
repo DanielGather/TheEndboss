@@ -17,7 +17,7 @@ func _actives(effect_ids: Array[String]) -> ArtworkActives:
 	var grid: Array[GridItemEntry] = []
 	var effects: Dictionary[String, String] = {}
 	for index in effect_ids.size():
-		grid.append(GridItemEntry.create("i%d" % index, "copper_gloves", index * 3, 0, 0))
+		grid.append(GridItemEntry.create("i%d" % index, "gear_hands", index * 3, 0, 0))
 		effects["i%d" % index] = effect_ids[index]
 	var effect_set := ArtworkEffectSet.from_grid(grid, effects, ArtworkEffectPool.new(), _pool)
 	var offense := ArtworkOffense.create(effect_set)

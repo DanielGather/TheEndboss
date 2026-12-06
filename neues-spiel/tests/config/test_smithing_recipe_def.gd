@@ -16,7 +16,7 @@ extends GutTest
 func _build_recipe() -> SmithingRecipeDef:
 	var recipe := SmithingRecipeDef.new()
 	recipe.id = "craft_test"
-	recipe.output_item_id = "iron_hat"
+	recipe.output_item_id = "gear_head"
 	recipe.inputs = [RecipeInput.create("ingot_copper", 3)]
 	return recipe
 
@@ -66,7 +66,7 @@ func test_a_smithing_recipe_belongs_to_the_smithing_skill_and_makes_one_piece() 
 
 func test_an_equipment_output_has_no_output_problem() -> void:
 	var equipment := GridEquipmentItemDef.new()
-	equipment.id = "iron_hat"
+	equipment.id = "gear_head"
 
 	assert_eq(_build_recipe().describe_output_problem(equipment), "")
 

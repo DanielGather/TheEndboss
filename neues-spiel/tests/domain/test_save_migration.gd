@@ -22,7 +22,7 @@ func test_the_jewelcrafting_progress_survives_saving_and_loading() -> void:
 
 func test_a_mirrored_item_stays_mirrored_after_saving_and_loading() -> void:
 	var original := SaveFixture.rich_save()
-	original.active_grid[0] = SaveFixture.entry("crafted-0", "iron_hat", 0, 0, 1, true)
+	original.active_grid[0] = SaveFixture.entry("crafted-0", "gear_head", 0, 0, 1, true)
 
 	var reloaded := assert_loaded(read_document(SaveFixture.through_json(original.to_dict())))
 

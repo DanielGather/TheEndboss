@@ -13,7 +13,7 @@ func before_all() -> void:
 
 
 func _actives(effect_id: String) -> ArtworkActives:
-	var grid: Array[GridItemEntry] = [GridItemEntry.create("i0", "copper_gloves", 0, 0, 0)]
+	var grid: Array[GridItemEntry] = [GridItemEntry.create("i0", "gear_hands", 0, 0, 0)]
 	var effects: Dictionary[String, String] = {"i0": effect_id}
 	var effect_set := ArtworkEffectSet.from_grid(grid, effects, ArtworkEffectPool.new(), _pool)
 	var offense := ArtworkOffense.create(effect_set)

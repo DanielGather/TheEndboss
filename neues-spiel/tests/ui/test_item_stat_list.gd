@@ -6,7 +6,7 @@ extends GutTest
 # Charakterwerte. Ein Wert 0 gilt als "nicht auf diesem Item vorhanden" und fehlt. Der Baustein
 # liest die Werte nur (aus dem `StatBlock` der Ausrüstung, also aus der Config) und rechnet nichts.
 #
-# Erwartete Texte aus `equipment.config.ts` und `formatStatBonus` gerechnet: Kupferhut (iron_hat) =
+# Erwartete Texte aus `equipment.config.ts` und `formatStatBonus` gerechnet: Kupferhut (gear_head) =
 # 5 Leben und 0,05 Lebensregeneration; Kupferbeinschienen = 15 Leben, 0,1 Lebensregeneration und
 # 0,1 Angriffsschaden; Kupferstiefel = 0,15 Lebensregeneration und 50 Bewegungstempo. Die
 # Zahlen haben ein Komma ("0,05"), Prozent sind ganze Zahlen mit " %", Werte pro Sekunde haben "/s"
@@ -36,8 +36,9 @@ func _shown_texts(list: ItemStatList) -> Array[String]:
 	return texts
 
 
-func _stats_of_item(item_id: String) -> StatBlock:
-	return (game_content.get_item(item_id) as GridEquipmentItemDef).stats
+## Die Charakterwerte, die ein Stück mit diesen Würfen gibt (gear_affix_config.tres).
+func _rolled_stats(item_affixes: ItemAffixes) -> StatBlock:
+	return GearAffixValues.to_stat_block(item_affixes, game_content.gear_affixes)
 
 
 # Anzeige
@@ -133,36 +134,51 @@ func test_the_lines_are_accent_coloured() -> void:
 	assert_eq((list.get_child(0) as Label).theme_type_variation, &"AccentLabel")
 
 
-# Werte der echten Ausrüstung (Config)
+# Gewürfelte Werte echter Ausrüstung (gear_affix_config.tres, von Hand; Grundwert mal 1,5)
 
 
-func test_the_copper_hat_shows_its_configured_values() -> void:
+func test_a_helm_shows_its_rolled_values() -> void:
+	# Grundwert Leben T6, Wurf 0: 6 * 1,5 = 9; Lebensregeneration T6, Wurf 0: 0,04.
 	var list := _build_list()
 
-	list.show_stats(_stats_of_item("iron_hat"))
+	list.show_stats(_rolled_stats(SaveFixture.hat_values()))
 
-	assert_eq(_shown_texts(list), ["+5 Leben", "+0,05 Lebensregeneration/s"] as Array[String])
+	assert_eq(_shown_texts(list), ["+9 Leben", "+0,04 Lebensregeneration/s"] as Array[String])
 
 
-func test_the_copper_greaves_show_their_configured_values() -> void:
+func test_greaves_show_their_rolled_values_in_the_order_of_the_stats() -> void:
+	# Grundwert Bewegungstempo T6, Wurf 0: 8 * 1,5 = 12; Lebensregeneration T5, Wurf 0: 0,08;
+	# Lebensraub T6, Wurf 0: 0,008.
 	var list := _build_list()
+	var greaves := SaveFixture.rolled_piece(
+		&"move_speed",
+		6,
+		0.0,
+		[SaveFixture.rolled(&"life_regen", 5, 0.0), SaveFixture.rolled(&"lifesteal", 6, 0.0)]
+	)
 
-	list.show_stats(_stats_of_item("copper_legs"))
+	list.show_stats(_rolled_stats(greaves))
 
 	assert_eq(
 		_shown_texts(list),
-		["+15 Leben", "+0,1 Lebensregeneration/s", "+0,1 Angriffsschaden"] as Array[String]
+		["+0,08 Lebensregeneration/s", "+12 Bewegungstempo", "+0,8 % Lebensraub"] as Array[String]
 	)
 
 
-func test_the_copper_boots_show_their_configured_values() -> void:
+func test_boots_show_only_their_character_values() -> void:
+	# Grundwert Abklingzeitverringerung T6, Wurf 0: 0,008 * 1,5 = 0,012; Leben T6, Wurf 0: 6. Der
+	# Schaden gegen normale Gegner ist kein Charakterwert und steht nicht in dieser Liste.
 	var list := _build_list()
-
-	list.show_stats(_stats_of_item("copper_boots"))
-
-	assert_eq(
-		_shown_texts(list), ["+0,15 Lebensregeneration/s", "+50 Bewegungstempo"] as Array[String]
+	var boots := SaveFixture.rolled_piece(
+		&"cooldown_reduction",
+		6,
+		0.0,
+		[SaveFixture.rolled(&"life", 6, 0.0), SaveFixture.rolled(&"normal_damage", 6, 0.0)]
 	)
+
+	list.show_stats(_rolled_stats(boots))
+
+	assert_eq(_shown_texts(list), ["+6 Leben", "+1,2 % Abklingzeitverringerung"] as Array[String])
 
 
 # has_any_stat

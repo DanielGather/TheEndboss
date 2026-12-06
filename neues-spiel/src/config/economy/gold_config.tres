@@ -10,20 +10,7 @@ material_values = Dictionary[String, int]({
 "ingot_mithril": 50
 })
 loot_values = Dictionary[String, int]({
-"copper_boots": 10,
-"copper_gloves": 10,
-"copper_legs": 10,
-"copper_necklace": 10,
-"copper_ring": 10,
-"copper_signet_ring": 10,
 "copper_staff": 20,
-"iron_boots": 40,
-"iron_gloves": 40,
-"iron_greaves": 40,
-"iron_hat": 10,
-"iron_helmet": 40,
-"iron_pauldrons": 40,
-"iron_shoulders": 10,
 "iron_staff_resonance": 60,
 "iron_staff_volley": 60,
 "deathknight_amulet": 120,

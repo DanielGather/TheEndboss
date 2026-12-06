@@ -144,7 +144,7 @@ func test_with_the_feature_off_the_board_shows_no_frame_extras() -> void:
 	assert_false(board.get_frame_layer().is_glowing())
 	assert_eq(view_of(board, FRAME).tile_tint, Color.TRANSPARENT)
 	assert_true(view_of(board, HAT).extra_tooltip_lines.is_empty())
-	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 5.0, 0.0001, "kein Rahmenbonus")
+	assert_almost_eq(view_of(board, HAT)._item_stats.max_hp, 9.0, 0.0001, "kein Rahmenbonus")
 	game_content.feature_flags = original_flags
 
 
@@ -154,7 +154,7 @@ func test_a_click_on_an_item_on_a_frame_cell_hits_the_item() -> void:
 	_start_with(
 		(
 			[
-				GridItemEntry.create("ring-on-frame", "copper_ring", 1, 0, 0),
+				GridItemEntry.create("ring-on-frame", "gear_ring", 1, 0, 0),
 				GridItemEntry.create(FRAME, "copper_octagon_frame", 0, 0, 0),
 			]
 			as Array[GridItemEntry]

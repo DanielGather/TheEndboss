@@ -6,30 +6,30 @@ extends GutTest
 
 
 func test_create_sets_every_field() -> void:
-	var entry := GridItemEntry.create("crafted-3", "iron_hat", 2, 5, 1)
+	var entry := GridItemEntry.create("crafted-3", "gear_head", 2, 5, 1)
 
 	assert_eq(entry.instance_id, "crafted-3")
-	assert_eq(entry.item_id, "iron_hat")
+	assert_eq(entry.item_id, "gear_head")
 	assert_eq(entry.column, 2)
 	assert_eq(entry.row, 5)
 	assert_eq(entry.rotation_quarter_turns, 1)
 
 
 func test_the_position_is_a_vector_of_column_and_row() -> void:
-	var entry := GridItemEntry.create("a", "iron_hat", 2, 5, 0)
+	var entry := GridItemEntry.create("a", "gear_head", 2, 5, 0)
 
 	assert_eq(entry.get_position(), Vector2i(2, 5))
 
 
 func test_every_quarter_turn_from_0_to_3_is_accepted() -> void:
 	for quarter_turns: int in [0, 1, 2, 3]:
-		var entry := GridItemEntry.create("a", "iron_hat", 0, 0, quarter_turns)
+		var entry := GridItemEntry.create("a", "gear_head", 0, 0, quarter_turns)
 
 		assert_eq(entry.rotation_quarter_turns, quarter_turns)
 
 
 func test_an_entry_holds_one_piece_unless_told_otherwise() -> void:
-	assert_eq(GridItemEntry.create("a", "iron_hat", 0, 0, 0).count, 1)
+	assert_eq(GridItemEntry.create("a", "gear_head", 0, 0, 0).count, 1)
 
 
 func test_a_stack_keeps_its_count() -> void:

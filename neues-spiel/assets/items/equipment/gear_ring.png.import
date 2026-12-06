@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7c3177s2yiwb"
-path="res://.godot/imported/copper_signet_ring.png-8e66179e0445ffe74a25685edc56a32d.ctex"
+uid="uid://c8hito5dwgtqt"
+path="res://.godot/imported/gear_ring.png-8615bd59027cc698dfff4cd69a4710ce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/equipment/copper_signet_ring.png"
-dest_files=["res://.godot/imported/copper_signet_ring.png-8e66179e0445ffe74a25685edc56a32d.ctex"]
+source_file="res://assets/items/equipment/gear_ring.png"
+dest_files=["res://.godot/imported/gear_ring.png-8615bd59027cc698dfff4cd69a4710ce.ctex"]
 
 [params]
 

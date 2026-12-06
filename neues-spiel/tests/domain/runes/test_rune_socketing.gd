@@ -17,7 +17,7 @@ func before_all() -> void:
 func _holdings(runes: Dictionary[String, int]) -> ItemHoldings:
 	var storage: Array[GridItemEntry] = [
 		GridItemEntry.create(STAFF_ID, "iron_staff_volley", 0, 0, 0),
-		GridItemEntry.create("hat-1", "iron_hat", 2, 0, 0),
+		GridItemEntry.create("hat-1", "gear_head", 2, 0, 0),
 	]
 	return SaveFixture.holdings_with(runes, _content, ItemHoldings.create([], storage))
 
@@ -141,7 +141,7 @@ func test_only_a_staff_takes_runes_and_only_owned_runes_fit() -> void:
 	assert_eq(not_a_staff.code, ErrorCodes.RUNE_UNKNOWN_STAFF)
 	assert_eq(nothing.code, ErrorCodes.RUNE_UNKNOWN_STAFF)
 	assert_eq(_insert(holdings, empty, "rune_burst_1", 0).code, ErrorCodes.RUNE_NOT_OWNED)
-	assert_eq(_insert(holdings, empty, "iron_hat", 0).code, ErrorCodes.RUNE_NOT_OWNED)
+	assert_eq(_insert(holdings, empty, "gear_head", 0).code, ErrorCodes.RUNE_NOT_OWNED)
 
 
 func test_a_removed_rune_returns_to_the_storage() -> void:

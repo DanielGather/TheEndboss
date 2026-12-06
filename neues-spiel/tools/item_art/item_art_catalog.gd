@@ -89,31 +89,13 @@ static func get_entries() -> Array[ItemArtEntry]:
 	return entries
 
 
-## Die 31 Ausrüstungsteile, Zeichnung je Item nach der Tabelle in PRD 8.4.
+## Die 25 Ausrüstungsteile, Zeichnung je Item nach der Tabelle in PRD 8.4.
 static func get_equipment_entries() -> Array[ItemArtEntry]:
 	return [
 		_equipment(
-			"copper_boots", BOOT, COPPER, ItemArtEntry.Motif.BOOTS, ItemArtEntry.Style.PLAIN
+			"gear_neck", TALL_2, COPPER, ItemArtEntry.Motif.NECKLACE, ItemArtEntry.Style.PLAIN
 		),
-		_equipment(
-			"copper_gloves", SQUARE, COPPER, ItemArtEntry.Motif.GLOVES, ItemArtEntry.Style.PLAIN
-		),
-		_equipment(
-			"copper_legs", TALL_BLOCK, COPPER, ItemArtEntry.Motif.GREAVES, ItemArtEntry.Style.PLAIN
-		),
-		_equipment(
-			"copper_necklace", TALL_2, COPPER, ItemArtEntry.Motif.NECKLACE, ItemArtEntry.Style.PLAIN
-		),
-		_equipment(
-			"copper_ring", SINGLE, COPPER, ItemArtEntry.Motif.RING, ItemArtEntry.Style.PLAIN
-		),
-		_equipment(
-			"copper_signet_ring",
-			SINGLE,
-			COPPER,
-			ItemArtEntry.Motif.SIGNET_RING,
-			ItemArtEntry.Style.PLAIN
-		),
+		_equipment("gear_ring", SINGLE, COPPER, ItemArtEntry.Motif.RING, ItemArtEntry.Style.PLAIN),
 		_equipment(
 			"deathknight_amulet",
 			SINGLE,
@@ -173,22 +155,16 @@ static func get_equipment_entries() -> Array[ItemArtEntry]:
 		_equipment(
 			"gear_chest", TALL_BLOCK, IRON, ItemArtEntry.Motif.CUIRASS, ItemArtEntry.Style.PLATED
 		),
-		_equipment("iron_boots", BOOT, IRON, ItemArtEntry.Motif.BOOTS, ItemArtEntry.Style.PLATED),
+		_equipment("gear_feet", BOOT, IRON, ItemArtEntry.Motif.BOOTS, ItemArtEntry.Style.PLATED),
 		_equipment(
-			"iron_gloves", SQUARE, IRON, ItemArtEntry.Motif.GLOVES, ItemArtEntry.Style.PLATED
+			"gear_hands", SQUARE, IRON, ItemArtEntry.Motif.GLOVES, ItemArtEntry.Style.PLATED
 		),
 		_equipment(
-			"iron_greaves", TALL_BLOCK, IRON, ItemArtEntry.Motif.GREAVES, ItemArtEntry.Style.PLATED
+			"gear_legs", TALL_BLOCK, IRON, ItemArtEntry.Motif.GREAVES, ItemArtEntry.Style.PLATED
 		),
-		_equipment("iron_hat", SQUARE, COPPER, ItemArtEntry.Motif.HAT, ItemArtEntry.Style.PLAIN),
+		_equipment("gear_head", SQUARE, IRON, ItemArtEntry.Motif.HELMET, ItemArtEntry.Style.PLATED),
 		_equipment(
-			"iron_helmet", SQUARE, IRON, ItemArtEntry.Motif.HELMET, ItemArtEntry.Style.PLATED
-		),
-		_equipment(
-			"iron_pauldrons", WIDE_3, IRON, ItemArtEntry.Motif.SHOULDERS, ItemArtEntry.Style.PLATED
-		),
-		_equipment(
-			"iron_shoulders", WIDE_3, COPPER, ItemArtEntry.Motif.SHOULDERS, ItemArtEntry.Style.PLAIN
+			"gear_shoulders", WIDE_3, IRON, ItemArtEntry.Motif.SHOULDERS, ItemArtEntry.Style.PLATED
 		),
 		_equipment(
 			"warlock_boots", WIDE_2, WARLOCK, ItemArtEntry.Motif.SHOES, ItemArtEntry.Style.ARCANE

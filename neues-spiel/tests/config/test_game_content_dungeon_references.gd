@@ -43,12 +43,12 @@ func test_rejects_an_unknown_item() -> void:
 
 
 func test_rejects_equipment_which_cannot_live_in_the_quantity_inventory() -> void:
-	var drop := EnemyFixture.build_drop("iron_hat")
+	var drop := EnemyFixture.build_drop("gear_head")
 
 	var problems := _content_with_drops([drop] as Array[ItemDropDef]).validate()
 
 	assert_eq(problems.size(), 1, "Probleme: %s" % [problems])
-	assert_string_contains(problems[0], '"iron_hat" ist Ausrüstung')
+	assert_string_contains(problems[0], '"gear_head" ist Ausrüstung')
 	assert_string_contains(problems[0], "nur Rohstoffe")
 
 
@@ -67,7 +67,7 @@ func test_every_drop_of_every_enemy_is_checked_and_reported_with_its_position() 
 		[EnemyFixture.build_drop("raw_ore_copper"), EnemyFixture.build_drop("nope")]
 		as Array[ItemDropDef]
 	)
-	content.dungeon.enemies[1].drops = [EnemyFixture.build_drop("iron_hat")] as Array[ItemDropDef]
+	content.dungeon.enemies[1].drops = [EnemyFixture.build_drop("gear_head")] as Array[ItemDropDef]
 
 	var problems := content.validate()
 

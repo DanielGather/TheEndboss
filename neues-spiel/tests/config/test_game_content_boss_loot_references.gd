@@ -19,8 +19,8 @@ func _assert_single_problem(problems: Array[String], expected_text: String) -> v
 		assert_string_contains(problems[0], expected_text)
 
 
-## Eine gültige Tabelle für den Fixture-Inhalt: iron_hat ist die einzige Ausrüstung.
-func _table(boss_id: String, item_id: String = "iron_hat") -> BossLootTable:
+## Eine gültige Tabelle für den Fixture-Inhalt: gear_head ist die einzige Ausrüstung.
+func _table(boss_id: String, item_id: String = "gear_head") -> BossLootTable:
 	var drop := BossLootDrop.new()
 	drop.item_id = item_id
 	drop.drop_chance = 1.0
@@ -73,7 +73,7 @@ func test_a_duplicate_boss_id_is_rejected() -> void:
 func test_a_drop_item_used_by_two_tables_is_rejected() -> void:
 	var content := _content_with([_table("first"), _table("second")] as Array[BossLootTable])
 
-	_assert_single_problem(content.validate(), "iron_hat")
+	_assert_single_problem(content.validate(), "gear_head")
 
 
 func test_every_real_drop_is_equipment_of_the_item_list_with_stats() -> void:
@@ -137,7 +137,7 @@ func test_an_empty_slot_in_the_table_list_is_reported() -> void:
 func test_a_table_is_found_by_its_boss_id_and_an_unknown_id_gives_null() -> void:
 	var warlock_table := _table("warlock")
 	var content := _content_with(
-		[warlock_table, _table("other", "iron_hat")] as Array[BossLootTable]
+		[warlock_table, _table("other", "gear_head")] as Array[BossLootTable]
 	)
 
 	assert_same(content.get_boss_loot_table("warlock"), warlock_table)

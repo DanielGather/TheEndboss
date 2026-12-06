@@ -2,7 +2,7 @@ extends GameStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 4, Etappe 2): `GameState.salvage_items` schmilzt Ausrüstung
 # ein, räumt Upgrade-Stufe, Qualität und geprägte Relikte der Stücke mit auf und speichert einmal.
-# Erwartet aus der echten Config: Der Kupferhut (iron_hat) hat seit dem Item-Umbau kein Rezept
+# Erwartet aus der echten Config: Der Kupferhut (gear_head) hat seit dem Item-Umbau kein Rezept
 # mehr und gibt nur eine kleine Essenz (Normal und Gut). Der Rahmen „Riegel“
 # (craft_copper_bar_frame: 20 Kupferbarren) gibt bei 20 % dazu 4 Kupferbarren. Berufs-XP gibt es
 # nicht mehr (Daniel, 06.12.2026).

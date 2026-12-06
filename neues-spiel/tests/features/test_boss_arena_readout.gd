@@ -6,7 +6,7 @@ extends ArenaCombatTestCase
 # Endwerten) und das Leben der Spielfigur. Sie gibt es nur im Debug-Build, jeden Frame frisch.
 # Die Zeilen selbst: test_practice_report.gd. Erwartet wird von Hand gerechnet: Basis-Charakterwerte
 # (Schaden 1, Leben 100, keine Verringerung), Feuerball 0,5 s, Blink 5 s, mit 40 % Verringerung
-# 0,3 s und 3 s.
+# 0,3 s und 3 s. Ausrüstung trägt je einen gewürfelten Grundwert (`single_value`, Wurf 0, mal 1,5).
 
 const TARGET_POINT: Vector2 = Vector2(900.0, 300.0)
 
@@ -122,16 +122,16 @@ func test_the_cooldowns_show_the_reduction_of_the_final_stats() -> void:
 
 
 func test_equipment_that_adds_cooldown_reduction_shows_in_the_blink_line() -> void:
-	# Warlock-Stiefel: +5 %: 4,75 s.
-	start_game_with_active_item("warlock_boots")
+	# Warlock-Stiefel: Abklingzeitverringerung T2 = 0,04 * 1,5 = +6 %: 5 s * 0,94 = 4,7 s.
+	start_game_with_active_item("warlock_boots", single_value(&"cooldown_reduction", 2))
 	var arena := build_arena()
 
-	assert_eq(_lines_of(arena)[5], "Blink: bereit (Abklingzeit 4.75 s)")
+	assert_eq(_lines_of(arena)[5], "Blink: bereit (Abklingzeit 4.7 s)")
 
 
 func test_the_damage_line_follows_the_attack_damage_of_the_equipment() -> void:
-	# Kupferbeinschienen: +0,1 Schaden: Der letzte Schaden ist 1,1.
-	start_game_with_active_item("copper_legs")
+	# Beinschienen: Angriffsschaden T2 = 0,10 * 1,5 = +0,15: Der letzte Schaden ist 1,15.
+	start_game_with_active_item("gear_legs", single_value(&"attack_damage", 2))
 	var arena := build_arena()
 	Input.action_press(&"fire")
 	arena.run_frame_with_aim(FRAME_S, TARGET_POINT)
@@ -140,7 +140,7 @@ func test_the_damage_line_follows_the_attack_damage_of_the_equipment() -> void:
 	run_until_resolved(arena, TARGET_POINT)
 	arena.run_frame_with_aim(FRAME_S, TARGET_POINT)
 
-	assert_eq(_lines_of(arena)[2], "Letzter Schaden: 1.1")
+	assert_eq(_lines_of(arena)[2], "Letzter Schaden: 1.15")
 
 
 func test_the_player_line_follows_the_life_of_the_figure() -> void:
@@ -153,7 +153,8 @@ func test_the_player_line_follows_the_life_of_the_figure() -> void:
 
 
 func test_the_player_line_follows_the_maximum_life_of_the_equipment() -> void:
-	start_game_with_active_item("copper_gloves")
+	# Handschuhe: Leben T1 = 36 * 1,5 = +54 Leben.
+	start_game_with_active_item("gear_hands", single_value(&"life", 1))
 	var arena := build_arena()
 
-	assert_eq(_lines_of(arena)[6], "Spieler: Leben 150 / 150")
+	assert_eq(_lines_of(arena)[6], "Spieler: Leben 154 / 154")

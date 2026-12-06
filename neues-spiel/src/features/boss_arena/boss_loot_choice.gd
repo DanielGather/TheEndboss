@@ -66,7 +66,14 @@ func _build_cards(offer: BossLootOffer, game_content: GameContent) -> void:
 			continue
 		var card := card_scene.instantiate() as BossLootCard
 		_cards.add_child(card)
-		card.show_item(item, is_enabled, offer.quality, game_content)
+		var gear_drop := offer.get_gear(item_id)
+		card.show_item(
+			item,
+			is_enabled,
+			offer.get_quality_of(item_id),
+			game_content,
+			gear_drop.affixes if gear_drop != null else null
+		)
 		card.chosen.connect(_on_card_chosen)
 
 

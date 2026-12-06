@@ -22,12 +22,10 @@ func before_each() -> void:
 	var storage: Array[GridItemEntry] = [
 		GridItemEntry.create(ORE_BAG, "bag_ore", 0, 0, 0),
 		GridItemEntry.create(BACKPACK, "bag_leather_backpack", 3, 0, 0),
-		GridItemEntry.create("hat", "iron_hat", 0, 3, 0),
+		GridItemEntry.create("hat", "gear_head", 0, 3, 0),
 		GridItemEntry.create("ore", "raw_ore_copper", 4, 3, 0, false, 30),
 	]
-	var pack_entries: Array[GridItemEntry] = [
-		GridItemEntry.create("boots", "copper_boots", 1, 1, 0)
-	]
+	var pack_entries: Array[GridItemEntry] = [GridItemEntry.create("boots", "gear_feet", 1, 1, 0)]
 	_holdings = ItemHoldings.create([], storage).with_bag_entries(BACKPACK, pack_entries)
 
 
@@ -46,7 +44,7 @@ func test_an_item_moves_from_the_storage_into_a_bag_at_the_chosen_cell() -> void
 	var plan := result as GridMovePlan
 	assert_eq(
 		GridFixture.describe(plan.resulting_holdings.get_bag_entries(BACKPACK)),
-		["boots:copper_boots@1,1/0", "hat:iron_hat@3,3/0"]
+		["boots:gear_feet@1,1/0", "hat:gear_head@3,3/0"]
 	)
 	assert_eq(plan.resulting_holdings.find_container_id("hat"), BACKPACK)
 	assert_eq(plan.resulting_holdings.storage_grid.size(), 3)
@@ -69,7 +67,7 @@ func test_an_item_moves_inside_its_bag() -> void:
 	assert_true(result.is_ok, result.code)
 	assert_eq(
 		GridFixture.describe((result as GridMovePlan).resulting_holdings.get_bag_entries(BACKPACK)),
-		["boots:copper_boots@0,0/0"]
+		["boots:gear_feet@0,0/0"]
 	)
 
 

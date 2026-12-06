@@ -18,16 +18,8 @@ const CONFIG_DIRECTORY: String = "res://src/config"
 const ITEM_UPGRADE_CONFIG_PATH: String = "res://src/config/item_upgrade_config.tres"
 
 # Erwartung aus ITEM_UPGRADE_DEFS in TheIdle (shared/game-rules/itemUpgrades.config.ts): je Item
-# drei Schritte. Die fünf Kupferteile geben +5 %, +10 % und +15 % und kosten Kupferbarren, die
-# zehn Warlock-Teile (Boss-Beute) geben je +5 % und kosten Eisenbarren.
-const EXPECTED_COPPER_COSTS: Dictionary[String, Array] = {
-	"iron_hat": [2, 4, 6],
-	"iron_shoulders": [3, 5, 8],
-	"copper_gloves": [2, 4, 6],
-	"copper_legs": [3, 5, 8],
-	"copper_boots": [2, 3, 5],
-}
-const EXPECTED_COPPER_BONUS_PERCENTS: Array[float] = [5.0, 10.0, 15.0]
+# drei Schritte. Die zehn Warlock-Teile (Boss-Beute) geben je +5 % und kosten Eisenbarren. Die
+# Kupfer- und Eisenteile der Schmiede gibt es seit dem Item-Umbau nicht mehr.
 const EXPECTED_WARLOCK_IRON_COSTS: Dictionary[String, Array] = {
 	"warlock_helm": [2, 4, 6],
 	"warlock_chestplate": [3, 6, 9],
@@ -130,28 +122,19 @@ func _assert_steps(
 			)
 
 
-func test_the_real_config_has_the_values_of_the_reference_project() -> void:
+func test_the_real_config_has_an_entry_for_every_piece_and_none_for_the_removed_ones() -> void:
 	var config := _load_real_config()
 	if config == null:
 		return
 
-	# Dazu die 19 Rahmen (Einträge ohne Schritte, "nicht verbesserbar"), die 3 Schmuckstücke und die
-	# 5 Eisenteile (deren Schritte prüft test_iron_gear.gd), die 8 Stäbe (ohne Werte, also
-	# ohne Schritte) und die 8 neutralen Teile (ohne Schritte, PRD Item-Affixe 4.2).
+	# Dazu die 19 Rahmen (Einträge ohne Schritte, "nicht verbesserbar"), die 8 Stäbe (ohne Werte,
+	# also ohne Schritte) und die 8 neutralen Teile (ohne Schritte, PRD Item-Affixe 4.2).
 	assert_eq(
 		config.upgrades.size(),
-		(
-			EXPECTED_COPPER_COSTS.size()
-			+ EXPECTED_WARLOCK_IRON_COSTS.size()
-			+ EXPECTED_DEATHKNIGHT_IRON_COSTS.size()
-			+ 19
-			+ 3
-			+ 5
-			+ 8
-			+ 8
-		)
+		EXPECTED_WARLOCK_IRON_COSTS.size() + EXPECTED_DEATHKNIGHT_IRON_COSTS.size() + 19 + 8 + 8
 	)
-	_assert_steps(config, EXPECTED_COPPER_COSTS, "ingot_copper", EXPECTED_COPPER_BONUS_PERCENTS)
+	for neutral_id: String in ["gear_head", "gear_ring"]:
+		assert_eq(config.get_steps(neutral_id).size(), 0, neutral_id)
 
 
 func test_the_real_config_has_the_warlock_values_of_the_reference_project() -> void:
@@ -170,10 +153,10 @@ func test_the_real_config_has_the_warlock_values_of_the_reference_project() -> v
 func test_the_steps_of_an_item_are_found_by_its_id() -> void:
 	var steps := _valid_steps()
 	var config := _config_with(
-		[_def("iron_hat", steps), _def("locked", [])] as Array[ItemUpgradeDef]
+		[_def("gear_head", steps), _def("locked", [])] as Array[ItemUpgradeDef]
 	)
 
-	assert_eq(config.get_steps("iron_hat"), steps)
+	assert_eq(config.get_steps("gear_head"), steps)
 	assert_eq(config.get_steps("locked").size(), 0, "steps: [] heißt nicht verbesserbar")
 	assert_eq(config.get_steps("unknown").size(), 0, "ohne Eintrag ebenfalls")
 
@@ -182,7 +165,7 @@ func test_the_steps_of_an_item_are_found_by_its_id() -> void:
 
 
 func test_an_empty_steps_list_means_not_upgradable_and_is_valid() -> void:
-	var config := _config_with([_def("iron_hat", [])] as Array[ItemUpgradeDef])
+	var config := _config_with([_def("gear_head", [])] as Array[ItemUpgradeDef])
 
 	assert_eq(config.validate(), [] as Array[String])
 
@@ -190,12 +173,12 @@ func test_an_empty_steps_list_means_not_upgradable_and_is_valid() -> void:
 func test_a_duplicate_item_id_is_rejected() -> void:
 	var config := _config_with(
 		(
-			[_def("iron_hat", _valid_steps()), _def("iron_hat", _valid_steps())]
+			[_def("gear_head", _valid_steps()), _def("gear_head", _valid_steps())]
 			as Array[ItemUpgradeDef]
 		)
 	)
 
-	_assert_single_problem(config.validate(), 'doppelte Item-ID "iron_hat"')
+	_assert_single_problem(config.validate(), 'doppelte Item-ID "gear_head"')
 
 
 func test_a_step_without_a_positive_bonus_percent_is_rejected() -> void:
@@ -203,12 +186,12 @@ func test_a_step_without_a_positive_bonus_percent_is_rejected() -> void:
 		var steps: Array[ItemUpgradeStepDef] = [
 			ContentFixture.build_upgrade_step(invalid_bonus, "ingot_copper", 2)
 		]
-		var config := _config_with([_def("iron_hat", steps)] as Array[ItemUpgradeDef])
+		var config := _config_with([_def("gear_head", steps)] as Array[ItemUpgradeDef])
 
 		var problems := config.validate()
 
 		_assert_single_problem(problems, "bonus_percent")
-		assert_string_contains(problems[0], "iron_hat")
+		assert_string_contains(problems[0], "gear_head")
 		assert_string_contains(problems[0], "Schritt 1")
 
 
@@ -216,7 +199,7 @@ func test_a_step_without_any_cost_is_rejected() -> void:
 	var step := ItemUpgradeStepDef.new()
 	step.bonus_percent = 5.0
 	var steps: Array[ItemUpgradeStepDef] = [step]
-	var config := _config_with([_def("iron_hat", steps)] as Array[ItemUpgradeDef])
+	var config := _config_with([_def("gear_head", steps)] as Array[ItemUpgradeDef])
 
 	_assert_single_problem(config.validate(), "cost")
 
@@ -226,7 +209,7 @@ func test_a_cost_quantity_that_is_not_above_zero_is_rejected() -> void:
 		var steps: Array[ItemUpgradeStepDef] = [
 			ContentFixture.build_upgrade_step(5.0, "ingot_copper", invalid_quantity)
 		]
-		var config := _config_with([_def("iron_hat", steps)] as Array[ItemUpgradeDef])
+		var config := _config_with([_def("gear_head", steps)] as Array[ItemUpgradeDef])
 
 		_assert_single_problem(config.validate(), "quantity")
 
@@ -244,7 +227,7 @@ func test_an_empty_slot_in_a_list_is_reported() -> void:
 	var steps_with_gap: Array[ItemUpgradeStepDef] = [
 		ContentFixture.build_upgrade_step(5.0, "ingot_copper", 2), null
 	]
-	var config := _config_with([_def("iron_hat", steps_with_gap), null] as Array[ItemUpgradeDef])
+	var config := _config_with([_def("gear_head", steps_with_gap), null] as Array[ItemUpgradeDef])
 
 	var problems := config.validate()
 

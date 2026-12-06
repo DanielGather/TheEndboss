@@ -4,7 +4,7 @@ extends GameStateTestCase
 # Verschieben und Beute-Abholen über Edge Functions; hier führt der `GameState` die Regeln selbst
 # aus (`plan_grid_move`, `plan_boss_loot_claim`).
 #
-# Erwartete Werte (aus der Config, von Hand): iron_hat 2 x 2 Zellen, warlock_ring 1 Zelle. Aktives
+# Erwartete Werte (aus der Config, von Hand): gear_head 2 x 2 Zellen, warlock_ring 1 Zelle. Aktives
 # Raster 4 x 6, Lager 12 x 12. Die Starter-Items liegen im Lager bei Spalte 0, Zeile 0.
 
 # Verschieben
@@ -17,7 +17,7 @@ func test_moving_an_item_from_the_storage_into_the_active_grid() -> void:
 	var outcome := game_state.move_grid_item(move)
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(GridFixture.describe(game_state.save_data.active_grid), ["hat-1:iron_hat@2,2/0"])
+	assert_eq(GridFixture.describe(game_state.save_data.active_grid), ["hat-1:gear_head@2,2/0"])
 	for grid_entry in game_state.save_data.storage_grid:
 		assert_ne(grid_entry.instance_id, HAT, "es liegt nicht mehr im Lager")
 	assert_signal_emit_count(game_state, "grid_changed", 1)
@@ -117,7 +117,7 @@ func test_claiming_an_item_that_does_not_belong_to_the_boss_is_refused() -> void
 	start_with(SaveData.create_new(game_content))
 	var state_before := game_state.save_data
 
-	var outcome := game_state.claim_boss_loot("warlock", "iron_hat")
+	var outcome := game_state.claim_boss_loot("warlock", "gear_head")
 
 	assert_rejected_without_effect(outcome, ErrorCodes.BOSS_LOOT_ITEM_NOT_DROPPABLE, state_before)
 

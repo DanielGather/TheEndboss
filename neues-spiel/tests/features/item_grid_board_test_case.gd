@@ -6,17 +6,25 @@ extends UiStateTestCase
 ## die sie selbst bauen.
 ##
 ## Der Standard-Spielstand (`start_with_standard_save`), von Hand aus den Configs:
-##   - aktives Raster (4 x 6): hat-1 (iron_hat, 2 x 2) bei Spalte 0, Zeile 0
-##   - Lager (12 x 12): die Starter-Items starter-0-iron_hat (2 x 2) bei 0,0,
-##     starter-1-copper_gloves (2 x 2) bei 2,0 und starter-2-copper_boots (L-Form) bei 4,0,
-##     dazu shoulders-1 (iron_shoulders, 3 x 1) bei Spalte 6, Zeile 0
+##   - aktives Raster (4 x 6): hat-1 (gear_head, 2 x 2) bei Spalte 0, Zeile 0
+##   - Lager (12 x 12): die Starter-Items starter-0-gear_head (2 x 2) bei 0,0,
+##     starter-1-gear_hands (2 x 2) bei 2,0 und starter-2-gear_feet (L-Form) bei 4,0,
+##     dazu shoulders-1 (gear_shoulders, 3 x 1) bei Spalte 6, Zeile 0
+## Gewürfelte Werte (gear_affix_config.tres, von Hand): hat-1 trägt `SaveFixture.hat_values`
+## (9 Leben, 0,04 Lebensregeneration, 1 Sockel), shoulders-1 `shoulder_values` (18 Leben, 0,08
+## Lebensregeneration); die Starter-Items tragen keine (ein Test, der sie braucht, ruft
+## `give_starter_hat_values`: 27 Leben). `start_with_set_helm` legt dazu den Warlock-Helm helm-1
+## (2 x 2, `SaveFixture.hat_values`) bei Spalte 2, Zeile 0 ins aktive Raster: Nur Boss-Beute hat
+## noch Upgrade-Schritte (je +5 %).
 ## Die Zeiger- und Zellmaße stehen in der echten Config (Zelle 44 px, Rahmen 2 px).
 
 const BoardScene = preload("res://src/features/inventory_grid/item_grid_board.tscn")
 const CONFIG_PATH: String = "res://src/config/inventory_grid_ui_config.tres"
 const HAT: String = "hat-1"
 const SHOULDERS: String = "shoulders-1"
-const STARTER_HAT: String = "starter-0-iron_hat"
+const STARTER_HAT: String = "starter-0-gear_head"
+## Ein Set-Teil (Warlock-Helm), siehe `start_with_set_helm`.
+const SET_HELM: String = "helm-1"
 ## Kantenlänge einer Zelle und Dicke des Rahmens (`cell_size_px`, `grid_border_width_px`).
 const CELL: float = 44.0
 const BORDER: float = 2.0
@@ -39,14 +47,53 @@ func after_each() -> void:
 func start_with_standard_save(
 	item_upgrades: Dictionary[String, int] = {}, inventory: Dictionary[String, int] = {}
 ) -> void:
+	start_game_with(standard_save(item_upgrades, inventory))
+
+
+## Der Standard-Spielstand und dazu der Warlock-Helm helm-1 (9 Leben, 0,04 Lebensregeneration) im
+## aktiven Raster bei Spalte 2, Zeile 0, auf dieser Upgrade-Stufe.
+func start_with_set_helm(upgrade_level: int = 0) -> void:
+	var item_upgrades: Dictionary[String, int] = {}
+	if upgrade_level > 0:
+		item_upgrades[SET_HELM] = upgrade_level
+	var save_data := standard_save(item_upgrades)
+	var active: Array[GridItemEntry] = []
+	active.append_array(save_data.active_grid)
+	active.append(GridItemEntry.create(SET_HELM, "warlock_helm", 2, 0, 0))
+	start_game_with(
+		SaveFixture.with_affixes(
+			save_data.with_active_grid(active), SET_HELM, SaveFixture.hat_values()
+		)
+	)
+
+
+## Gibt dem Starter-Helm im geladenen Spiel gewürfelte Werte: Grundwert Leben T4 mit Wurf 0
+## (18 * 1,5 = 27 Leben), kein Affix.
+func give_starter_hat_values() -> void:
+	GameState.save_data = SaveFixture.with_affixes(
+		GameState.save_data, STARTER_HAT, SaveFixture.rolled_piece(&"life", 4, 0.0)
+	)
+
+
+func standard_save(
+	item_upgrades: Dictionary[String, int] = {}, inventory: Dictionary[String, int] = {}
+) -> SaveData:
 	var base := new_character_with_inventory(inventory)
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(SHOULDERS, "iron_shoulders", 6, 0, 0))
-	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
-	start_game_with(
-		base.with_active_grid(active).with_storage_grid(storage).with_item_upgrades(item_upgrades)
+	storage.append(GridItemEntry.create(SHOULDERS, "gear_shoulders", 6, 0, 0))
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
+	var save_data := base.with_active_grid(active).with_storage_grid(storage).with_item_upgrades(
+		item_upgrades
 	)
+	save_data = SaveFixture.with_affixes(save_data, HAT, SaveFixture.hat_values())
+	return SaveFixture.with_affixes(save_data, SHOULDERS, shoulder_values())
+
+
+## Die gewürfelten Werte der Schulterplatten "shoulders-1": Grundwert Leben T5 mit Wurf 0
+## (12 * 1,5 = 18 Leben) und Lebensregeneration T5 mit Wurf 0 (0,08 Leben/s).
+func shoulder_values() -> ItemAffixes:
+	return SaveFixture.rolled_piece(&"life", 5, 0.0, [SaveFixture.rolled(&"life_regen", 5, 0.0)])
 
 
 func build_board(grid_name: GridLayouts.GridName) -> ItemGridBoard:
@@ -129,7 +176,7 @@ func instance_ids_of(board: ItemGridBoard) -> Array[String]:
 	return instance_ids
 
 
-## Der Zeiger, bei dem ein 2 x 2 großes Item (der Kupferhut) mit seiner oberen linken Zelle bei
+## Der Zeiger, bei dem ein 2 x 2 großes Item (der Helm) mit seiner oberen linken Zelle bei
 ## (column, row) liegt.
 func starter_hat_pointer_at(column: int, row: int) -> Vector2:
 	return pointer_for(column, row, Vector2i(2, 2))

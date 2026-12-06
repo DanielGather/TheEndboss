@@ -17,15 +17,17 @@ static func compute_stats(
 	known_tree: PassiveTree = null
 ) -> FinalStats:
 	var grid: Array[GridItemEntry] = []
-	var upgrades: Dictionary[String, int] = {}
+	var gear := GearAffixStore.create_empty()
 	var qualities: Dictionary[String, int] = {}
 	var frame_types: Dictionary[String, String] = {}
 	if with_gear:
 		grid = build_grid(figure)
 		for gear_index in figure.gear.size():
 			var instance_id := "reference-%d" % gear_index
-			upgrades[instance_id] = figure.gear[gear_index].upgrade_level
 			qualities[instance_id] = figure.gear[gear_index].quality
+			var item_affixes := figure.gear[gear_index].build_affixes()
+			if item_affixes != null:
+				gear = gear.with_piece(instance_id, item_affixes)
 		for frame_index in figure.frames.size():
 			frame_types["reference-frame-%d" % frame_index] = figure.frames[frame_index].type_id
 	var passive_bonus: StatBlock = null
@@ -39,7 +41,7 @@ static func compute_stats(
 		passive_percent = loadout.with_percent_stats(passive_percent)
 	return CharacterStats.compute_final_stats(
 		grid,
-		upgrades,
+		{},
 		content,
 		qualities,
 		passive_bonus,
@@ -47,7 +49,8 @@ static func compute_stats(
 		frame_types,
 		{},
 		0,
-		content.get_item(figure.staff_item_id) as StaffItemDef if with_staff else null
+		content.get_item(figure.staff_item_id) as StaffItemDef if with_staff else null,
+		gear
 	)
 
 

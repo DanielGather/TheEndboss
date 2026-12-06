@@ -25,7 +25,7 @@ func _character() -> SaveData:
 	var base := SaveData.create_new(content)
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(HAT, "iron_hat", 6, 6, 0))
+	storage.append(GridItemEntry.create(HAT, "gear_head", 6, 6, 0))
 	storage.append(GridItemEntry.create("ore-a", "raw_ore_copper", 8, 6, 0, false, 30))
 	storage.append(GridItemEntry.create("ore-b", "raw_ore_copper", 9, 6, 0, false, 40))
 	return base.with_storage_grid(storage)
@@ -40,7 +40,7 @@ func test_moving_an_item_into_a_bag_at_a_chosen_cell() -> void:
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
 	assert_eq(
 		GridFixture.describe(game_state.save_data.holdings.get_bag_entries(BACKPACK)),
-		["hat-1:iron_hat@1,1/0"]
+		["hat-1:gear_head@1,1/0"]
 	)
 	assert_signal_emit_count(game_state, "grid_changed", 1)
 	assert_saved_once()

@@ -6,14 +6,14 @@ extends GameStateTestCase
 
 func _find_ring() -> GridItemEntry:
 	for grid_entry in game_state.save_data.storage_grid:
-		if grid_entry.item_id == "copper_ring":
+		if grid_entry.item_id == "gear_ring":
 			return grid_entry
 	return null
 
 
 func test_destroying_an_artwork_ring_removes_its_quality_and_effect() -> void:
 	start_with(character_with_inventory({}))
-	game_state.add_debug_equipment_to_storage("copper_ring", ItemQuality.Tier.ARTWORK, "twin_fire")
+	game_state.add_debug_equipment_to_storage("gear_ring", ItemQuality.Tier.ARTWORK, "twin_fire")
 	var ring_instance_id := _find_ring().instance_id
 
 	var outcome := game_state.destroy_item(ring_instance_id)
@@ -26,8 +26,8 @@ func test_destroying_an_artwork_ring_removes_its_quality_and_effect() -> void:
 
 func test_destroying_one_ring_keeps_the_quality_data_of_the_other() -> void:
 	start_with(character_with_inventory({}))
-	game_state.add_debug_equipment_to_storage("copper_ring", ItemQuality.Tier.ARTWORK, "twin_fire")
-	game_state.add_debug_equipment_to_storage("copper_ring", ItemQuality.Tier.ARTWORK, "ember_core")
+	game_state.add_debug_equipment_to_storage("gear_ring", ItemQuality.Tier.ARTWORK, "twin_fire")
+	game_state.add_debug_equipment_to_storage("gear_ring", ItemQuality.Tier.ARTWORK, "ember_core")
 	var destroyed_instance_id := _find_ring().instance_id
 
 	game_state.destroy_item(destroyed_instance_id)
@@ -44,7 +44,7 @@ func test_destroying_keeps_the_pity_counter_of_the_skill() -> void:
 			{} as Dictionary[String, int], {} as Dictionary[String, String], pity
 		)
 	)
-	game_state.add_debug_equipment_to_storage("copper_ring", ItemQuality.Tier.ARTWORK, "twin_fire")
+	game_state.add_debug_equipment_to_storage("gear_ring", ItemQuality.Tier.ARTWORK, "twin_fire")
 
 	game_state.destroy_item(_find_ring().instance_id)
 

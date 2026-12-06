@@ -17,7 +17,7 @@ func _defense_with(effect_ids: Array[String]) -> ArtworkDefense:
 	var assigned: Dictionary[String, String] = {}
 	for index in effect_ids.size():
 		var instance_id := "crafted-%d" % index
-		grid.append(GridItemEntry.create(instance_id, "copper_ring", 0, 0, 0))
+		grid.append(GridItemEntry.create(instance_id, "gear_ring", 0, 0, 0))
 		assigned[instance_id] = effect_ids[index]
 	return ArtworkDefense.create(ArtworkEffectSet.from_grid(grid, assigned, _pool))
 

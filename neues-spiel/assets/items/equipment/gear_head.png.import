@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://04cwgvxsty4j"
-path="res://.godot/imported/iron_shoulders.png-16cc3f23c9331f8f91cdcfa836651128.ctex"
+uid="uid://d02hrr15lygod"
+path="res://.godot/imported/gear_head.png-aa84f58af2d2455e1e856e8e5fcac081.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/equipment/iron_shoulders.png"
-dest_files=["res://.godot/imported/iron_shoulders.png-16cc3f23c9331f8f91cdcfa836651128.ctex"]
+source_file="res://assets/items/equipment/gear_head.png"
+dest_files=["res://.godot/imported/gear_head.png-aa84f58af2d2455e1e856e8e5fcac081.ctex"]
 
 [params]
 

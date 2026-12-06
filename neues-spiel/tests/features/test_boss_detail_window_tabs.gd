@@ -59,11 +59,16 @@ func test_another_tier_keeps_the_chosen_tab() -> void:
 
 
 func test_the_soul_shepherd_explains_his_equipment_scaling_before_the_fight() -> void:
-	# Kupferhandschuhe (+50 Leben): Der Boss passt sich nicht an (Anteil 0), die Faktoren bleiben 1;
-	# die Heilbremse bleibt.
-	var gloves := GridItemEntry.create("test-gloves", "copper_gloves", 0, 0, 0)
-	var save := new_character_with_inventory({}).with_active_grid([gloves] as Array[GridItemEntry])
+	# Handschuhe mit +54 Leben (Grundwert Leben T1, Wurf 0: 36 * 1,5): Der Boss passt sich nicht an
+	# (Anteil 0), die Faktoren bleiben 1; die Heilbremse bleibt.
+	var gloves := GridItemEntry.create("test-gloves", "gear_hands", 0, 0, 0)
+	var save := SaveFixture.with_affixes(
+		new_character_with_inventory({}).with_active_grid([gloves] as Array[GridItemEntry]),
+		"test-gloves",
+		SaveFixture.rolled_piece(&"life", 1, 0.0)
+	)
 	var window := _open_with(save, 2)
+	assert_almost_eq(GameState.get_final_stats().max_hp.total, 154.0, 0.0001)
 
 	var equipment_tab := window.get_tab_titles().find("Ausrüstung")
 	assert_gt(equipment_tab, 0)

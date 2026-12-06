@@ -14,8 +14,8 @@ extends GridItemViewTestCase
 # `InputEvent` gebaut, und `NOTIFICATION_DRAG_BEGIN`/`_END` (die Godot an alle Knoten schickt) von
 # Hand ausgelöst.
 #
-# Erwartete Werte (aus der Config, von Hand): Zellgröße 44 px. iron_hat (Kupferhut) 2 x 2 Zellen,
-# iron_shoulders ("XXX") 3 x 1, copper_boots (["X.", "XX"]) L-Form mit den Zellen (0,0), (0,1),
+# Erwartete Werte (aus der Config, von Hand): Zellgröße 44 px. gear_head (Helm) 2 x 2 Zellen,
+# gear_shoulders ("XXX") 3 x 1, gear_feet (["X.", "XX"]) L-Form mit den Zellen (0,0), (0,1),
 # (1,1). Gedreht um eine Vierteldrehung wird aus 3 x 1 ein 1 x 3.
 
 # Aufbau: `GridItemViewTestCase` (Hilfen), die Tests sind nach Thema auf drei Dateien verteilt
@@ -23,19 +23,19 @@ extends GridItemViewTestCase
 
 
 func test_the_view_is_as_large_as_the_cells_of_its_shape() -> void:
-	assert_eq(build_view("iron_hat").size, Vector2(2 * CELL, 2 * CELL))
-	assert_eq(build_view("iron_shoulders").size, Vector2(3 * CELL, 1 * CELL))
+	assert_eq(build_view("gear_head").size, Vector2(2 * CELL, 2 * CELL))
+	assert_eq(build_view("gear_shoulders").size, Vector2(3 * CELL, 1 * CELL))
 
 
 func test_a_rotated_item_swaps_width_and_height() -> void:
-	assert_eq(build_view("iron_shoulders", 1).size, Vector2(1 * CELL, 3 * CELL))
-	assert_eq(build_view("iron_shoulders", 2).size, Vector2(3 * CELL, 1 * CELL))
-	assert_eq(build_view("iron_shoulders", 3).size, Vector2(1 * CELL, 3 * CELL))
+	assert_eq(build_view("gear_shoulders", 1).size, Vector2(1 * CELL, 3 * CELL))
+	assert_eq(build_view("gear_shoulders", 2).size, Vector2(3 * CELL, 1 * CELL))
+	assert_eq(build_view("gear_shoulders", 3).size, Vector2(1 * CELL, 3 * CELL))
 
 
 func test_the_view_reacts_only_to_the_cells_of_its_shape() -> void:
 	# L-Form ["X.", "XX"]: Zellen (0,0), (0,1), (1,1); die Zelle (1,0) oben rechts ist leer.
-	var view := build_view("copper_boots")
+	var view := build_view("gear_feet")
 
 	assert_true(view._has_point(Vector2(10, 10)), "Zelle (0,0)")
 	assert_true(view._has_point(Vector2(10, 60)), "Zelle (0,1)")
@@ -44,7 +44,7 @@ func test_the_view_reacts_only_to_the_cells_of_its_shape() -> void:
 
 
 func test_a_point_outside_the_view_hits_nothing() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 
 	assert_false(view._has_point(Vector2(-1, 10)))
 	assert_false(view._has_point(Vector2(10, -1)))
@@ -55,7 +55,7 @@ func test_a_point_outside_the_view_hits_nothing() -> void:
 func test_the_cells_turn_with_the_item() -> void:
 	# ["X.", "XX"] einmal im Uhrzeigersinn gedreht: Zellen (0,0), (1,0), (0,1) (die Lücke wandert
 	# nach unten rechts).
-	var view := build_view("copper_boots", 1)
+	var view := build_view("gear_feet", 1)
 
 	assert_true(view._has_point(Vector2(10, 10)), "Zelle (0,0)")
 	assert_true(view._has_point(Vector2(60, 10)), "Zelle (1,0)")
@@ -64,21 +64,21 @@ func test_the_cells_turn_with_the_item() -> void:
 
 
 func test_the_view_keeps_the_ids_of_the_entry() -> void:
-	var view := build_view("iron_hat", 0, 0, GridLayouts.GridName.ACTIVE)
+	var view := build_view("gear_head", 0, 0, GridLayouts.GridName.ACTIVE)
 
 	assert_eq(view.instance_id, "inst-1")
 	assert_eq(view.grid_name, GridLayouts.GridName.ACTIVE)
 
 
 # PRD Inventar-Look 2.1: Das Item ist EIN Block. Rand und Rundung gibt es nur an den Außenkanten
-# der Form, innen gehen die Zellen nahtlos ineinander über. Erwartete Werte von Hand: iron_hat
+# der Form, innen gehen die Zellen nahtlos ineinander über. Erwartete Werte von Hand: gear_head
 # (2 x 2): die Zelle (0,0) hat Außenkanten links und oben, (1,1) rechts und unten.
-# copper_boots (L-Form (0,0), (0,1), (1,1)): die Zelle (0,1) hat links und unten Außenkanten und
+# gear_feet (L-Form (0,0), (0,1), (1,1)): die Zelle (0,1) hat links und unten Außenkanten und
 # keine rechts (dort liegt (1,1)).
 
 
 func test_the_outer_sides_of_a_block_are_only_its_outline() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 
 	assert_eq(view._get_outer_sides(Vector2i(0, 0)), Vector4i(1, 1, 0, 0))
 	assert_eq(view._get_outer_sides(Vector2i(1, 0)), Vector4i(0, 1, 1, 0))
@@ -87,14 +87,14 @@ func test_the_outer_sides_of_a_block_are_only_its_outline() -> void:
 
 
 func test_an_l_shape_has_no_outer_side_where_its_cells_touch() -> void:
-	var view := build_view("copper_boots")
+	var view := build_view("gear_feet")
 
 	assert_eq(view._get_outer_sides(Vector2i(0, 0)), Vector4i(1, 1, 1, 0))
 	assert_eq(view._get_outer_sides(Vector2i(0, 1)), Vector4i(1, 0, 0, 1))
 
 
 func test_the_style_rounds_only_outer_corners_and_borders_only_outer_sides() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 	var top_left := view._get_style(Vector4i(1, 1, 0, 0), false)
 	var inner := view._get_style(Vector4i(0, 0, 0, 0), false)
 
@@ -107,7 +107,7 @@ func test_the_style_rounds_only_outer_corners_and_borders_only_outer_sides() -> 
 
 
 func test_the_styles_are_built_once_and_reused() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 
 	assert_same(
 		view._get_style(Vector4i(1, 1, 0, 0), false), view._get_style(Vector4i(1, 1, 0, 0), false)
@@ -115,7 +115,7 @@ func test_the_styles_are_built_once_and_reused() -> void:
 
 
 func test_the_gap_is_on_outer_sides_and_inner_sides_overlap() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 	var gap := float(config.item_gap_px)
 	var overlap := float(config.item_seam_overlap_px)
 
@@ -125,13 +125,13 @@ func test_the_gap_is_on_outer_sides_and_inner_sides_overlap() -> void:
 
 
 func test_an_item_without_upgrade_has_no_badge() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 
 	assert_false((view.get_node("%UpgradeBadge") as Label).visible)
 
 
 func test_an_upgraded_item_shows_its_level_as_a_badge() -> void:
-	var view := build_view("iron_hat", 0, 2)
+	var view := build_view("gear_head", 0, 2)
 
 	var badge := view.get_node("%UpgradeBadge") as Label
 	assert_true(badge.visible)
@@ -139,7 +139,7 @@ func test_an_upgraded_item_shows_its_level_as_a_badge() -> void:
 
 
 func test_the_badge_has_the_color_and_size_of_the_config() -> void:
-	var view := build_view("iron_hat", 0, 1)
+	var view := build_view("gear_head", 0, 1)
 
 	var badge := view.get_node("%UpgradeBadge") as Label
 	assert_eq(badge.get_theme_color(&"font_color"), config.upgrade_badge_color)
@@ -147,7 +147,7 @@ func test_the_badge_has_the_color_and_size_of_the_config() -> void:
 
 
 func test_the_icon_has_the_cell_icon_size_of_the_config() -> void:
-	var view := build_view("iron_hat")
+	var view := build_view("gear_head")
 
 	var icon := view.get_node("%Icon") as ItemIcon
 	assert_eq(icon.size, Vector2(config.cell_icon_size_px, config.cell_icon_size_px))
@@ -172,7 +172,7 @@ func test_the_icon_shows_the_picture_or_the_color_of_the_item() -> void:
 func test_the_icon_sits_in_the_upper_left_cell_of_the_shape() -> void:
 	# Die oberste Zeile, darin die linkeste Zelle. Bei der L-Form ["X.", "XX"] ist es (0,0); gedreht
 	# (Zellen (0,0), (1,0), (0,1)) bleibt es (0,0). Das Symbol liegt in der Mitte dieser Zelle.
-	var view := build_view("copper_boots")
+	var view := build_view("gear_feet")
 
 	var icon := view.get_node("%Icon") as Control
 	var cell_center := Vector2(CELL, CELL) / 2.0
@@ -182,7 +182,7 @@ func test_the_icon_sits_in_the_upper_left_cell_of_the_shape() -> void:
 func test_the_icon_sits_in_the_top_row_even_when_a_cell_further_left_lies_lower() -> void:
 	# Die L-Form ["X.", "XX"] dreimal gedreht ist [".X", "XX"]: Die oberste Zeile hat nur die Zelle
 	# (1,0), die linkeste Zelle (0,1) liegt tiefer. Das Symbol liegt oben, in (1,0).
-	var view := build_view("copper_boots", 3)
+	var view := build_view("gear_feet", 3)
 
 	var icon := view.get_node("%Icon") as Control
 	assert_eq(icon.position + icon.size / 2.0, Vector2(1.5 * CELL, 0.5 * CELL))
@@ -190,7 +190,7 @@ func test_the_icon_sits_in_the_top_row_even_when_a_cell_further_left_lies_lower(
 
 func test_the_icon_of_an_item_whose_top_row_starts_right_sits_in_that_cell() -> void:
 	# Aus ["XXX"] einmal gedreht wird eine Spalte (1 x 3); das Symbol liegt oben.
-	var view := build_view("iron_shoulders", 1)
+	var view := build_view("gear_shoulders", 1)
 
 	var icon := view.get_node("%Icon") as Control
 	assert_eq(icon.position + icon.size / 2.0, Vector2(CELL, CELL) / 2.0)
@@ -198,7 +198,7 @@ func test_the_icon_of_an_item_whose_top_row_starts_right_sits_in_that_cell() -> 
 
 func test_the_badge_sits_in_the_lower_right_corner_of_the_icon_cell() -> void:
 	# index.css: right 2px, bottom 1px (hier der Abstand `upgrade_badge_inset_px` für beide).
-	var view := build_view("iron_hat", 0, 1)
+	var view := build_view("gear_head", 0, 1)
 
 	var badge := view.get_node("%UpgradeBadge") as Control
 	var inset := float(config.upgrade_badge_inset_px)

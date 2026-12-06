@@ -136,7 +136,7 @@ func test_a_jewelry_box_does_not_take_material() -> void:
 
 
 func test_gear_is_not_material_and_stays_left_over() -> void:
-	var insertion := ItemHoldings.create_empty().with_material_added("iron_hat", 1, _content)
+	var insertion := ItemHoldings.create_empty().with_material_added("gear_head", 1, _content)
 
 	assert_eq(insertion.leftover_count, 1)
 	assert_eq(insertion.holdings.get_all_entries().size(), 0)

@@ -1,9 +1,9 @@
 extends UiStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.4, Etappe 4): das Fenster "Einschmelzen". Lager: zwei
-# Kupferhüte (hat-1, hat-2), im aktiven Raster ein dritter (hat-a, nie dabei). Erwartet aus der
-# echten Config: Der Kupferhut hat seit dem Item-Umbau kein Rezept mehr, gibt also nur 1 Kleine
-# Essenz und bringt beim Verkaufen seinen Beute-Wert (10 Gold). Der Rahmen „Riegel“
+# Helme (hat-1, hat-2), im aktiven Raster ein dritter (hat-a, nie dabei). Erwartet aus der
+# echten Config: Der Helm hat seit dem Item-Umbau kein Rezept mehr, gibt also nur 1 Kleine
+# Essenz und bringt beim Verkaufen seinen Beute-Wert (20 Gold). Der Rahmen „Riegel“
 # (20 Kupferbarren, 20 %) gibt 4 Kupferbarren und 1 Kleine Essenz; Berufs-XP gibt es nicht mehr.
 
 const ContentScene = preload("res://src/features/inventory_grid/bulk_salvage_content.tscn")
@@ -20,12 +20,16 @@ func after_each() -> void:
 	super.after_each()
 
 
-func _start(item_upgrades: Dictionary[String, int] = {}) -> void:
+## `first_item_id`: das Item von hat-1 (ein verbessertes Stück muss Boss-Beute sein, nur sie hat
+## Upgrade-Schritte).
+func _start(
+	item_upgrades: Dictionary[String, int] = {}, first_item_id: String = "gear_head"
+) -> void:
 	var storage: Array[GridItemEntry] = [
-		GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0),
-		GridItemEntry.create("hat-2", "iron_hat", 2, 0, 0),
+		GridItemEntry.create("hat-1", first_item_id, 0, 0, 0),
+		GridItemEntry.create("hat-2", "gear_head", 2, 0, 0),
 	]
-	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "iron_hat", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "gear_head", 0, 0, 0)]
 	start_game_with(
 		(
 			new_character_with_inventory({})
@@ -73,7 +77,7 @@ func test_the_preview_counts_the_storage_and_sums_the_return() -> void:
 
 
 func test_upgraded_items_only_count_with_the_checkbox() -> void:
-	_start({"hat-1": 1} as Dictionary[String, int])
+	_start({"hat-1": 1} as Dictionary[String, int], "warlock_helm")
 	var content := _build()
 	assert_eq(content.get_candidate_ids(), ["hat-2"] as Array[String])
 
@@ -150,11 +154,11 @@ func test_the_question_counts_several_masterworks_in_the_plural() -> void:
 	)
 
 
-## Lager wie in `_start`, dazu ein Kupferring und ein Rahmen.
+## Lager wie in `_start`, dazu ein Ring und ein Rahmen.
 func _start_with_kinds() -> void:
 	_start()
 	var storage: Array[GridItemEntry] = GameState.save_data.storage_grid.duplicate()
-	storage.append(GridItemEntry.create("ring", "copper_ring", 4, 0, 0))
+	storage.append(GridItemEntry.create("ring", "gear_ring", 4, 0, 0))
 	storage.append(GridItemEntry.create("frame", "copper_bar_frame", 0, 4, 0))
 	start_game_with(GameState.save_data.with_storage_grid(storage))
 
@@ -232,23 +236,23 @@ func test_salvaging_a_frame_gives_ingots_and_essence_but_no_xp() -> void:
 	assert_eq(_text(content, "ResultLabel"), "Eingeschmolzen: 4× Kupferbarren, 1× Kleine Essenz")
 
 
-# Neu (PRD Gold 4, Etappe 3): dieselbe Wahl verkaufen. Kupferhut = 10 Gold.
+# Neu (PRD Gold 4, Etappe 3): dieselbe Wahl verkaufen. Helm = 20 Gold, zwei Helme = 40 Gold.
 func test_selling_asks_first_and_then_gives_gold() -> void:
 	_start()
 	var content := _build()
-	assert_eq(_button(content, "SellButton").text, "Verkaufen (20 Gold)")
+	assert_eq(_button(content, "SellButton").text, "Verkaufen (40 Gold)")
 
 	_button(content, "SellButton").pressed.emit()
-	assert_string_contains(_text(content, "ConfirmLabel"), "2 Stück für 20 Gold verkaufen?")
+	assert_string_contains(_text(content, "ConfirmLabel"), "2 Stück für 40 Gold verkaufen?")
 	assert_eq(_button(content, "ConfirmButton").text, "Ja, verkaufen")
 	assert_eq(GameState.get_gold_amount(), 0, "erst nach der Rückfrage")
 
 	_button(content, "ConfirmButton").pressed.emit()
 
-	assert_eq(GameState.get_gold_amount(), 20)
+	assert_eq(GameState.get_gold_amount(), 40)
 	assert_true(GameState.save_data.holdings.has_instance("hat-a"))
 	assert_eq(GameState.save_data.holdings.count_of("essence_small"), 0)
-	assert_eq(_text(content, "ResultLabel"), "Verkauft: +20 Gold")
+	assert_eq(_text(content, "ResultLabel"), "Verkauft: +40 Gold")
 	assert_eq(AudioTestHelper.count_voices(SoundEvent.Id.GOLD_EARNED), 1)
 	assert_true(_button(content, "SellButton").disabled)
 
@@ -260,7 +264,7 @@ func test_the_shop_shows_only_the_sale() -> void:
 	add_child_autofree(content)
 
 	assert_false(_button(content, "SalvageButton").visible)
-	assert_eq(_text(content, "PreviewLabel"), "2 Stück aus Lager und Taschen bringen 20 Gold.")
+	assert_eq(_text(content, "PreviewLabel"), "2 Stück aus Lager und Taschen bringen 40 Gold.")
 	assert_eq(
 		_button(content, "SellButton").theme_type_variation,
 		&"PrimaryButton",

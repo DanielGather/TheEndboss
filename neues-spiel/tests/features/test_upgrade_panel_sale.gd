@@ -1,7 +1,7 @@
 extends UpgradePanelTestCase
 
 # Neu, ohne TS-Vorlage (PRD Gold 4, Etappe 3): "Verkaufen" im Verbessern-Fenster, mit Rückfrage und
-# Vergleich zum Einschmelzen. Warlock-Ring im Lager = 40 Gold; der Kupferhut liegt im aktiven
+# Vergleich zum Einschmelzen. Warlock-Ring im Lager = 40 Gold; der Warlock-Helm liegt im aktiven
 # Raster.
 
 

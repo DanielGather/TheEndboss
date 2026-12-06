@@ -2,8 +2,9 @@ extends GutTest
 
 # Neu (PRD Balancing-Leiter 10): Aus einer Referenzfigur werden Endwerte, Spielerstärke und die
 # Aufteilung nach Quelle gerechnet, mit denselben Rechnungen wie für die echte Figur. Echter Inhalt:
-# Warlock-Brustplatte +50 Leben und +0,1 Angriff, Lebensknoten des Passivbaums +0,33 (seit der
-# Härtung vom 18.11.2026), Glutkraft +10 % Schaden.
+# Jedes Teil der Testfigur würfelt den Grundwert Leben T1 (36 x 1,5 = 54 Leben) und den Affix
+# Angriffsschaden T1 (0,12), beide mit Wurf 0 (gear_affix_config.tres); Lebensknoten des
+# Passivbaums +0,33 (seit der Härtung vom 18.11.2026), Glutkraft +10 % Schaden.
 
 var _content: GameContent
 
@@ -22,6 +23,11 @@ func _figure(
 	for item_id in item_ids:
 		var gear := ReferenceGearDef.new()
 		gear.item_id = item_id
+		gear.base_affix_id = &"life"
+		gear.base_tier = 1
+		gear.affix_ids = [&"attack_damage"] as Array[StringName]
+		gear.affix_tiers = [1] as Array[int]
+		gear.roll_t = 0.0
 		figure.gear.append(gear)
 	figure.passive_nodes = passive_nodes
 	figure.talent_node_ids = talent_ids
@@ -42,24 +48,18 @@ func test_a_figure_without_anything_has_the_base_values_and_the_normalized_power
 	)
 
 
-func test_gear_counts_like_equipment_with_quality_and_upgrades() -> void:
+func test_gear_counts_like_equipment_with_its_rolled_values_and_quality() -> void:
 	var figure := _figure(["warlock_chestplate"] as Array[String])
 	var plain := ReferenceCharacterCalc.compute_stats(figure, _content)
-	assert_almost_eq(plain.max_hp.total, 150.0, 0.0001)
+	assert_almost_eq(plain.max_hp.total, 154.0, 0.0001)
+	assert_almost_eq(plain.attack_damage.flat_bonus, 0.12, 0.0001)
 
 	figure.gear[0].quality = ItemQuality.Tier.MASTERWORK
-	figure.gear[0].upgrade_level = 3
 	var better := ReferenceCharacterCalc.compute_stats(figure, _content)
-	var expected := CharacterStats.compute_item_stats(
-		"warlock_chestplate",
-		3,
-		_content,
-		null,
-		_content.quality_config.get_stat_factor(ItemQuality.Tier.MASTERWORK)
-	)
 
-	assert_almost_eq(better.max_hp.total, 100.0 + expected.get_value(Stats.StatKey.MAX_HP), 0.0001)
-	assert_gt(better.max_hp.total, plain.max_hp.total)
+	# Meisterwerk: +20 % auf alle Werte, 54 x 1,2 = 64,8.
+	assert_almost_eq(better.max_hp.total, 164.8, 0.0001)
+	assert_almost_eq(better.attack_damage.flat_bonus, 0.144, 0.0001)
 
 
 func test_passive_nodes_add_their_bonus_and_can_be_left_out() -> void:
@@ -69,12 +69,12 @@ func test_passive_nodes_add_their_bonus_and_can_be_left_out() -> void:
 	assert_almost_eq(
 		# Zwei Wegknoten der Beständigkeit, je +0,25 Leben.
 		ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total,
-		150.5,
+		154.5,
 		0.0001
 	)
 	assert_almost_eq(
 		ReferenceCharacterCalc.compute_stats(figure, _content, true, false).max_hp.total,
-		150.0,
+		154.0,
 		0.0001
 	)
 	assert_eq(
@@ -139,9 +139,9 @@ func test_the_features_of_a_keystone_count_in_the_power() -> void:
 
 
 # Neu (PRD_Rahmen_Umrandung 6, Daniel 23.11.2026): Eine Referenzfigur kann Rahmen mit Typ und Lage
-# haben. Von Hand: Deathknight-Helm (2 x 2, +18 Leben) bei 0, 0 in einem Achteck-Rahmen (Fläche
-# 2 x 2 bei 1, 1 der Form, also Rahmen bei -1, -1) vom Typ Leben: +25 % und volle Fläche +10 %,
-# zusammen 18 x 0,35 = 6,3 Leben mehr.
+# haben. Von Hand: Deathknight-Helm (2 x 2, gewürfelt +54 Leben) bei 0, 0 in einem Achteck-Rahmen
+# (Fläche 2 x 2 bei 1, 1 der Form, also Rahmen bei -1, -1) vom Typ Leben: +25 % und volle Fläche
+# +10 %, zusammen 54 x 0,35 = 18,9 Leben mehr.
 func test_a_frame_of_the_figure_strengthens_the_item_in_its_area() -> void:
 	var figure := _figure(["deathknight_helm"] as Array[String])
 	var without_frame := ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total
@@ -154,7 +154,7 @@ func test_a_frame_of_the_figure_strengthens_the_item_in_its_area() -> void:
 
 	var with_frame := ReferenceCharacterCalc.compute_stats(figure, _content).max_hp.total
 
-	assert_almost_eq(with_frame - without_frame, 6.3, 0.001)
+	assert_almost_eq(with_frame - without_frame, 18.9, 0.001)
 
 
 func test_frames_count_as_gear_in_the_breakdown() -> void:

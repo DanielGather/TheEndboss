@@ -14,7 +14,7 @@ func before_all() -> void:
 func _save(rune_sets: Dictionary[String, StaffRuneSet]) -> SaveData:
 	var storage: Array[GridItemEntry] = [
 		GridItemEntry.create("staff-1", "novice_staff", 0, 0, 0),
-		GridItemEntry.create("hat-1", "iron_hat", 2, 0, 0),
+		GridItemEntry.create("hat-1", "gear_head", 2, 0, 0),
 	]
 	var save_data := SaveData.create_new(_content).with_holdings(ItemHoldings.create([], storage))
 	return save_data.with_meta_progression(

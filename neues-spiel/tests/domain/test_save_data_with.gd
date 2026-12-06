@@ -89,12 +89,12 @@ func test_with_account_stats_replaces_only_the_account_stats() -> void:
 
 func test_with_item_upgrades_replaces_only_the_upgrades() -> void:
 	var original := _base()
-	var new_upgrades: Dictionary[String, int] = {"crafted-0": 3}
+	var new_upgrades: Dictionary[String, int] = {"boss-loot-0": 3}
 
 	var changed := original.with_item_upgrades(new_upgrades)
 
 	assert_same(changed.item_upgrades, new_upgrades)
-	assert_eq(original.item_upgrades["crafted-0"], 2)
+	assert_eq(original.item_upgrades["boss-loot-0"], 1)
 	_assert_everything_but(changed, original, "item_upgrades")
 
 

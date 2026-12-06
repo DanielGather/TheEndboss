@@ -3,7 +3,8 @@ extends RefCounted
 ## Die Beute-Seite im „i“ der Boss-Auswahl (Wunsch von Daniel vom 20.11.2026: man soll vor dem
 ## Kampf wissen, was dort droppen kann; Regel 12). Alles aus den Configs dieser Stufe: die
 ## Item-Auswahl nach dem Sieg (`BossLootTable`: wie viele Teile, mit der Stufe mehr und in besserer
-## Qualität), je Teil ein Abschnitt mit seinen Werten auf dieser Stufe, und das Material
+## Qualität, mit welchen Tiers sie würfeln), je Teil ein Abschnitt mit dem, was es würfeln kann
+## (Grundwerte und Affixe seiner Item-Art, PRD Item-Affixe 4.2 bis 4.5), und das Material
 ## (`material_loot`: was immer kommt, was mit welcher Chance). Ein Boss ohne Items (Seelenhirte)
 ## zeigt nur das Material. Die Texte stehen in der `DungeonInfoUiConfig`.
 
@@ -72,9 +73,9 @@ static func _get_droppable_items(
 	return items
 
 
-## Wie viele Teile zur Wahl stehen und in welcher Qualität, dann je Teil ein Abschnitt mit seinem
-## Namen und seinen Werten auf dieser Stufe (mit dem Faktor der Qualität, wie auf den Karten nach
-## dem Sieg); das Symbol steht vor der ersten Zeile.
+## Wie viele Teile zur Wahl stehen, in welcher Qualität und mit welchen Tiers, dann je Teil ein
+## Abschnitt mit seinem Namen und dem, was es auf dieser Stufe würfeln kann; das Symbol steht vor
+## der ersten Zeile.
 static func _build_items(
 	loot_table: BossLootTable,
 	encounter: BossEncounterConfig,
@@ -93,14 +94,29 @@ static func _build_items(
 	if quality != ItemQuality.Tier.NORMAL:
 		var quality_name := content.quality_config.get_tier_def(quality).display_name
 		offer.add(InfoLine.create(texts.boss_loot_quality_format.format({"quality": quality_name})))
+	var source := loot_table.gear_source if content.gear_affixes != null else null
+	if source != null:
+		offer.add(InfoLine.create(_describe_tiers(source.get_window(tier), texts)))
 	var sections: Array[InfoSection] = [offer]
-	var factor := content.quality_config.get_stat_factor(quality)
 	for item in _get_droppable_items(loot_table, content):
 		if item is StaffItemDef and content.staff_config != null:
 			sections.append(_build_staff(item as StaffItemDef, quality, content.staff_config))
-		else:
-			sections.append(_build_item(item, factor))
+		elif source != null:
+			sections.append(_build_item(item, source, tier, content.gear_affixes, texts))
 	return sections
+
+
+## Mit welchen Tiers jeder Platz eines Teils auf dieser Stufe würfelt.
+static func _describe_tiers(window: GearTierWindowDef, texts: DungeonInfoUiConfig) -> String:
+	var values: Dictionary[String, String] = {
+		"count": str(GearAffixConfig.AFFIXES_PER_PIECE),
+		"worst": str(window.worst_tier),
+		"best": str(window.best_tier),
+		"tier": str(window.best_tier),
+	}
+	if window.worst_tier == window.best_tier:
+		return texts.boss_loot_single_tier_format.format(values)
+	return texts.boss_loot_tiers_format.format(values)
 
 
 ## Ein Stab hat keine Werte, die mit der Qualität wachsen: Sein Abschnitt nennt die Runenplätze
@@ -119,17 +135,59 @@ static func _build_staff(
 	return section
 
 
-static func _build_item(item: GridEquipmentItemDef, quality_factor: float) -> InfoSection:
+## Was ein Rüstungs- oder Schmuckstück würfeln kann: die Grundwerte und die Affixe seiner Item-Art
+## (ein Stückzahl-Affix nur, wenn ihn dieser Boss auf dieser Stufe gibt). Ohne Pool für die Item-Art
+## bleibt der Abschnitt leer.
+static func _build_item(
+	item: GridEquipmentItemDef,
+	source: GearSourceDef,
+	tier: int,
+	affixes: GearAffixConfig,
+	texts: DungeonInfoUiConfig
+) -> InfoSection:
 	var section := InfoSection.create(item.display_name, InfoSection.Category.BOSS_LOOT)
-	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, null, quality_factor)
-	for definition in Stats.get_definitions():
-		var value := stats.get_value(definition.key)
-		if value == 0.0:
+	var pool := affixes.get_pool(item.equipment_slot)
+	if pool == null:
+		return section
+	var base_names: PackedStringArray = []
+	for entry in pool.base_values:
+		base_names.append(affixes.get_affix(entry.affix_id).display_name)
+	var affix_names: PackedStringArray = []
+	for entry in pool.affixes:
+		var affix := affixes.get_affix(entry.affix_id)
+		if affix is CountGearAffixDef and not source.allows_count_affix(entry.affix_id, tier):
 			continue
-		var line := InfoLine.create(Stats.format_bonus(definition, value))
-		if section.lines.is_empty():
-			line.with_icon(item.icon_ref)
-		section.add(line)
+		affix_names.append(affix.display_name)
+	var separator := texts.boss_loot_name_separator
+	section.add(
+		(
+			InfoLine
+			. create(
+				texts.boss_loot_base_values_format.format({"names": separator.join(base_names)})
+			)
+			. with_icon(item.icon_ref)
+		)
+	)
+	(
+		section
+		. add(
+			(
+				InfoLine
+				. create(
+					(
+						texts
+						. boss_loot_affixes_format
+						. format(
+							{
+								"count": str(GearAffixConfig.AFFIXES_PER_PIECE),
+								"names": separator.join(affix_names),
+							}
+						)
+					)
+				)
+			)
+		)
+	)
 	return section
 
 

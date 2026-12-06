@@ -134,4 +134,4 @@ func test_the_real_content_gives_a_shape_to_materials_and_equipment() -> void:
 	var shapes := SaveFixture.load_content().get_item_shapes_by_item_id()
 
 	assert_true(shapes.has("raw_ore_copper"))
-	assert_true(shapes.has("iron_hat"))
+	assert_true(shapes.has("gear_head"))

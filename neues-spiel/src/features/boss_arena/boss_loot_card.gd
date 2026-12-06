@@ -28,12 +28,14 @@ func _ready() -> void:
 
 ## Zeigt dieses Item. `is_enabled` false sperrt den Knopf (während das Item abgeholt wird). Mit
 ## einer Qualität über Normal (Boss-Stufe) stehen Name mit Stufe, ihre Farbe und die Werte samt
-## Zuschlag da, wie das Item ins Lager kommt.
+## Zuschlag da, wie das Item ins Lager kommt. `item_affixes` sind die gewürfelten Werte des
+## angebotenen Stücks (PRD Item-Affixe 4.7); ihre Charakterwerte stehen in der Liste.
 func show_item(
 	item: GridEquipmentItemDef,
 	is_enabled: bool,
 	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
-	game_content: GameContent = null
+	game_content: GameContent = null,
+	item_affixes: ItemAffixes = null
 ) -> void:
 	_item_id = item.id
 	_icon.show_item(item)
@@ -43,13 +45,24 @@ func show_item(
 	var look: QualityLook = null
 	if game_content != null:
 		look = QualityLook.create(item, quality, "", game_content)
-	if look == null:
-		_stat_list.show_stats(item.stats)
-	else:
+	if look != null:
 		_name_label.text = look.name_text
 		_name_label.add_theme_color_override(&"font_color", look.color)
-		var factor := game_content.quality_config.get_stat_factor(quality)
-		_stat_list.show_stats(StatCalculator.scale_item_stats(item.stats, 0.0, null, factor))
+	if game_content == null:
+		_stat_list.show_stats(item.stats)
+	else:
+		# Die gewürfelten Charakterwerte des Stücks mal Qualität, wie es ins Lager kommt.
+		_stat_list.show_stats(
+			CharacterStats.compute_item_stats(
+				item.id,
+				0,
+				game_content,
+				null,
+				game_content.quality_config.get_stat_factor(quality),
+				null,
+				item_affixes
+			)
+		)
 	_choose_button.disabled = not is_enabled
 
 

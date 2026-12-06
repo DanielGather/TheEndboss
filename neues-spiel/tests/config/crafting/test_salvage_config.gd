@@ -73,6 +73,6 @@ func test_the_real_content_knows_the_config_and_all_six_essences() -> void:
 func test_the_content_refuses_an_essence_that_is_no_material() -> void:
 	var content := ContentFixture.build_content()
 	content.salvage_config = _valid_config()
-	content.salvage_config.essence_normal_item_id = "iron_hat"
+	content.salvage_config.essence_normal_item_id = "gear_head"
 
-	assert_string_contains(" ".join(content.validate()), "iron_hat")
+	assert_string_contains(" ".join(content.validate()), "gear_head")

@@ -423,7 +423,9 @@ func check_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 ## Lager ändert nichts (GRID_NO_SPACE). Mit einer Qualität über Normal steht sie samt Effekt
 ## (`artwork_effect_id`, nur bei Kunstwerk) an der Instanz; eine unbekannte Effekt-ID ändert nichts
 ## (SAVE_INVALID_ARTWORK_EFFECT). Ein Rahmen bekommt mit `frame_type_id` diesen Typ statt des festen
-## Wurfs (z. B. „Schutz“ für die Barriere, PRD Barriere/Schwarzglut/Verderben 7).
+## Wurfs (z. B. „Schutz“ für die Barriere, PRD Barriere/Schwarzglut/Verderben 7). Rüstung und
+## Schmuck kommen mit gewürfelten Werten aus ihrer Herkunft (`GearOrigin`: der Boss oder der erste
+## Dungeon, der das Teil gibt, Stufe 1), gewürfelt mit `quality_rng`.
 func add_debug_equipment_to_storage(
 	item_id: String,
 	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
@@ -466,6 +468,14 @@ func add_debug_equipment_to_storage(
 		frame_types[instance_id] = frame_type_id
 		updated = updated.with_meta_progression(
 			updated.meta_progression.with_frame_types(frame_types)
+		)
+	# Rüstung und Schmuck gibt es nie ohne gewürfelte Werte (PRD Item-Affixe 4.1).
+	var rolled := GearOrigin.roll_affixes(item_id, game_content, quality_rng)
+	if rolled != null:
+		updated = updated.with_meta_progression(
+			updated.meta_progression.with_gear(
+				updated.meta_progression.gear.with_piece(instance_id, rolled)
+			)
 		)
 	_commit(updated)
 	return Outcome.success()
@@ -1461,10 +1471,14 @@ func quick_move_item(instance_id: String, open_bag_ids: Array[String]) -> Outcom
 
 
 ## Legt das nach einem Boss-Sieg gewählte Beuteteil ins Lager (Instanz-ID `boss-loot-<n>`), in der
-## Qualität der Boss-Stufe (`quality`, Normal = wie bisher). Ein Fehlschlag (z. B. volles Lager)
-## ändert nichts: Die Auswahl bleibt offen.
+## Qualität der Boss-Stufe (`quality`, Normal = wie bisher). Mit `gear_drop` (dem gewürfelten
+## Stück des Angebots, PRD Item-Affixe 4.7) kommen dessen Qualität, Kunstwerk-Effekt und Werte.
+## Ein Fehlschlag (z. B. volles Lager) ändert nichts: Die Auswahl bleibt offen.
 func claim_boss_loot(
-	boss_id: String, item_id: String, quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+	boss_id: String,
+	item_id: String,
+	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
+	gear_drop: GearDrop = null
 ) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -1478,14 +1492,22 @@ func claim_boss_loot(
 	var claim_plan := plan as BossLootClaimPlan
 	var claimed := BossLootClaim.apply_boss_loot_claim(state, claim_plan)
 	var qualities := save_data.item_qualities.duplicate()
-	if quality != ItemQuality.Tier.NORMAL:
-		qualities[claim_plan.instance_id] = quality
+	var effects := save_data.item_artwork_effects.duplicate()
+	var gear := save_data.meta_progression.gear
+	var claimed_quality := gear_drop.quality if gear_drop != null else quality
+	if claimed_quality != ItemQuality.Tier.NORMAL:
+		qualities[claim_plan.instance_id] = claimed_quality
+	if gear_drop != null and not gear_drop.artwork_effect_id.is_empty():
+		effects[claim_plan.instance_id] = gear_drop.artwork_effect_id
+	if gear_drop != null and gear_drop.affixes != null:
+		gear = gear.with_piece(claim_plan.instance_id, gear_drop.affixes)
 	_commit(
 		(
 			save_data
 			. with_holdings(claimed.holdings)
 			. with_boss_loot_claim_count(claimed.boss_loot_claim_count)
-			. with_quality_data(qualities, save_data.item_artwork_effects, save_data.quality_pity)
+			. with_quality_data(qualities, effects, save_data.quality_pity)
+			. with_meta_progression(save_data.meta_progression.with_gear(gear))
 		)
 	)
 	return Outcome.success()

@@ -7,7 +7,7 @@ extends GutTest
 # Schmuck an).
 
 const FRAME := "copper_setting_frame"
-const RING := "copper_ring"
+const RING := "gear_ring"
 const BACKPACK := "bag_leather_backpack"
 
 var _content: GameContent

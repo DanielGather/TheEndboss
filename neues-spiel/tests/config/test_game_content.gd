@@ -9,30 +9,24 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CONFIG_DIRECTORY: String = "res://src/config"
 const CLOSE_ENOUGH: float = 0.0001
 
-# Alle 50 Ausrüstungs-Items, alphabetisch: 5 Kupferteile, 5 Eisenteile (Beute im Dungeon,
-# PRD_Beute_Fortschrittskette 11), 19 Rahmen (Kupferner Keilrahmen und die 18 des Rahmenkatalogs,
+# Alle 53 Ausrüstungs-Items, alphabetisch: 8 neutrale Teile (Beute im Dungeon, PRD Item-Affixe
+# 4.2), 8 Stäbe, 19 Rahmen (Kupferner Keilrahmen und die 18 des Rahmenkatalogs,
 # Juwelier), 10 Warlock-Teile und 8 Deathknight-Teile (Boss-Beute).
 const ALL_EQUIPMENT_IDS: Array[String] = [
 	"copper_angle_frame",
 	"copper_bar_frame",
 	"copper_boot_frame",
-	"copper_boots",
 	"copper_chest_and_ring_frame",
 	"copper_cross_frame",
 	"copper_crystal_frame",
 	"copper_diagonal_double_setting_frame",
 	"copper_double_setting_frame",
-	"copper_gloves",
-	"copper_legs",
 	"copper_lightning_frame",
-	"copper_necklace",
 	"copper_octagon_frame",
 	"copper_pillar_frame",
 	"copper_rail_frame",
-	"copper_ring",
 	"copper_rod_frame",
 	"copper_setting_frame",
-	"copper_signet_ring",
 	"copper_staff",
 	"copper_stairs_frame",
 	"copper_tee_frame",
@@ -57,13 +51,6 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"gear_neck",
 	"gear_ring",
 	"gear_shoulders",
-	"iron_boots",
-	"iron_gloves",
-	"iron_greaves",
-	"iron_hat",
-	"iron_helmet",
-	"iron_pauldrons",
-	"iron_shoulders",
 	"iron_staff_resonance",
 	"iron_staff_volley",
 	"novice_staff",
@@ -118,9 +105,9 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		90,
+		77,
 		(
-			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 8 neutrale Teile "
+			"6 Ressourcen, 8 neutrale Teile "
 			+ "(PRD Item-Affixe 4.2), 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
 			+ "Materialien Glutkohle, Knochen, Geisteressenz, sechs Essenzen, Schwarzglut und "
@@ -172,7 +159,7 @@ func test_items_and_recipes_are_found_by_id_and_unknown_ids_give_null() -> void:
 	var content := ContentFixture.build_content()
 
 	assert_same(content.get_item("ingot_copper"), content.items[1])
-	assert_same(content.get_item("iron_hat"), content.items[2])
+	assert_same(content.get_item("gear_head"), content.items[2])
 	assert_null(content.get_item("does_not_exist"))
 	assert_same(content.get_smelting_recipe("smelt_ingot_copper"), content.smelting_recipes[0])
 	assert_null(content.get_smelting_recipe("craft_iron_hat"))
@@ -185,8 +172,8 @@ func test_the_equipment_stats_are_listed_by_item_id_without_resources() -> void:
 
 	var stats_by_item_id := content.get_equipment_stats_by_item_id()
 
-	assert_eq(stats_by_item_id.keys(), ["iron_hat"])
-	assert_eq(stats_by_item_id["iron_hat"].max_hp, 5.0)
+	assert_eq(stats_by_item_id.keys(), ["gear_head"])
+	assert_eq(stats_by_item_id["gear_head"].max_hp, 5.0)
 
 
 func test_the_real_equipment_stats_cover_all_equipment_items() -> void:
@@ -199,7 +186,8 @@ func test_the_real_equipment_stats_cover_all_equipment_items() -> void:
 	item_ids.sort()
 
 	assert_eq(item_ids, ALL_EQUIPMENT_IDS)
-	assert_almost_eq(stats_by_item_id["iron_hat"].max_hp, 5.0, CLOSE_ENOUGH)
+	# Rüstung und Schmuck haben keine festen Werte mehr (PRD Item-Affixe 4.1): alles gewürfelt.
+	assert_almost_eq(stats_by_item_id["gear_head"].max_hp, 0.0, CLOSE_ENOUGH)
 
 
 func test_the_equipment_shapes_are_listed_by_item_id_without_resources() -> void:
@@ -207,8 +195,8 @@ func test_the_equipment_shapes_are_listed_by_item_id_without_resources() -> void
 
 	var shape_by_item_id := content.get_equipment_shapes_by_item_id()
 
-	assert_eq(shape_by_item_id.keys(), ["iron_hat"])
-	assert_eq(shape_by_item_id["iron_hat"].rows, PackedStringArray(["XX", "XX"]))
+	assert_eq(shape_by_item_id.keys(), ["gear_head"])
+	assert_eq(shape_by_item_id["gear_head"].rows, PackedStringArray(["XX", "XX"]))
 
 
 func test_the_real_equipment_shapes_cover_all_equipment_items() -> void:
@@ -260,7 +248,7 @@ func test_problems_of_a_child_are_prefixed_with_its_id() -> void:
 	var problems := content.validate()
 
 	assert_eq(problems.size(), 2, "Probleme: %s" % [problems])
-	assert_string_contains(problems[0], "iron_hat")
+	assert_string_contains(problems[0], "gear_head")
 	assert_string_contains(problems[0], "icon_ref")
 	assert_string_contains(problems[1], "smelt_ingot_copper")
 	assert_string_contains(problems[1], "output_quantity")

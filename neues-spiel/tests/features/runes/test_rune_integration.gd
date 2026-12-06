@@ -13,12 +13,15 @@ const STAFF: String = "staff-1"
 func _character() -> SaveData:
 	var active: Array[GridItemEntry] = [
 		GridItemEntry.create(STAFF, "iron_staff_volley", 0, 0, 0),
-		GridItemEntry.create("hat-1", "iron_hat", 2, 0, 0),
+		GridItemEntry.create("hat-1", "warlock_helm", 2, 0, 0),
 	]
 	var holdings := SaveFixture.holdings_with(
 		{"rune_pierce_2": 1}, game_content, ItemHoldings.create(active, [])
 	)
-	var save_data := SaveData.create_new(game_content).with_holdings(holdings)
+	# Der Warlock-Helm hat Upgrade-Schritte (jetzt → danach) und trägt gewürfelte Werte.
+	var save_data := SaveFixture.with_affixes(
+		SaveData.create_new(game_content).with_holdings(holdings), "hat-1", SaveFixture.hat_values()
+	)
 	var supports: Dictionary[int, SocketedRune] = {1: SocketedRune.create(&"burst", 1)}
 	var rune_sets: Dictionary[String, StaffRuneSet] = {
 		STAFF: StaffRuneSet.create(&"fireball", supports)

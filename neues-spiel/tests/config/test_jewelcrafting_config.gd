@@ -90,7 +90,7 @@ func test_a_recipe_for_a_normal_equipment_item_is_rejected_by_the_game_content()
 	var content := ContentFixture.build_content()
 	var recipe := JewelcraftingRecipeDef.new()
 	recipe.id = "craft_hat_at_the_jeweler"
-	recipe.output_item_id = "iron_hat"
+	recipe.output_item_id = "gear_head"
 	recipe.inputs = [RecipeInput.create("ingot_copper", 1)]
 	content.jewelcrafting_recipes = [recipe]
 

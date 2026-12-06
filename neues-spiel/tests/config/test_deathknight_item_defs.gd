@@ -1,9 +1,10 @@
 extends GutTest
 
 # Neu, ohne Vorbild in TheIdle (PRD Boss2_Deathknight 4, Etappe 7): die acht Teile des
-# Deathknight. Je ein Teil auf den Plätzen des Warlock-Sets, mit den Formen der Warlock-Teile und je
-# fünf Werten (Crafting 2, Warlock 4). Wie stark sie sind, stellt die Balancing-Leiter ein (Figur
-# „Deathknight-Gear“ etwa 420); hier geht es um Vollständigkeit und Form.
+# Deathknight. Je ein Teil auf den Plätzen des Warlock-Sets, mit den Formen der Warlock-Teile und
+# ohne feste Werte (jedes Stück würfelt sie, PRD Item-Affixe 4.1). Wie stark sie sind, stellt die
+# Balancing-Leiter ein (Figur „Deathknight-Gear“ etwa 420); hier geht es um Vollständigkeit und
+# Form.
 
 const ITEMS_DIRECTORY: String = "res://src/config/items"
 const LOOT_PATH: String = "res://src/config/boss_loot/deathknight_loot.tres"
@@ -41,14 +42,12 @@ func test_every_deathknight_item_is_valid_with_slot_and_shape() -> void:
 		assert_eq(item.shape.rows, PackedStringArray(expected[2]), item.id)
 
 
-func test_every_deathknight_item_has_five_values() -> void:
+func test_no_deathknight_item_has_fixed_values() -> void:
+	# Seit dem Item-Umbau (PRD Item-Affixe 4.1) würfelt jedes Stück seine Werte.
 	for expected: Array in _expected_items():
 		var item := _load(expected[0])
-		var value_count := 0
 		for key: Stats.StatKey in Stats.StatKey.values():
-			if not is_zero_approx(item.stats.get_value(key)):
-				value_count += 1
-		assert_eq(value_count, 5, item.id)
+			assert_eq(item.stats.get_value(key), 0.0, "%s %s" % [item.id, Stats.get_key_name(key)])
 
 
 func test_the_loot_table_offers_two_of_the_eight_items() -> void:

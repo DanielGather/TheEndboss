@@ -11,17 +11,20 @@ const ORE: String = "ore-1"
 
 
 func test_equipment_gets_its_values_its_upgrade_level_and_a_sale_line() -> void:
-	start_with_standard_save({HAT: 2})
-	var grid_entry := GameState.save_data.active_grid[0]
+	# Warlock-Helm (9 Leben, 0,04 Lebensregeneration) auf Stufe 2 (+10 %): 9 * 1,1 = 9,9 Leben und
+	# 0,04 * 1,1 = 0,044 Lebensregeneration; alle anderen Werte 0.
+	start_with_set_helm(2)
+	var grid_entry := find_entry(GameState.save_data.active_grid, SET_HELM)
 	var item := GameState.game_content.get_item(grid_entry.item_id)
 	var view := ViewScene.instantiate() as GridItemView
 	autofree(view)
 
 	var shown := _look(GridLayouts.GridName.ACTIVE).apply(view, grid_entry, item)
 
-	var expected := CharacterStats.compute_item_stats(
-		"iron_hat", 2, GameState.game_content, null, 1.0, null
-	)
+	var expected_values: Dictionary[Stats.StatKey, float] = {
+		Stats.StatKey.MAX_HP: 9.9, Stats.StatKey.HP_REGEN: 0.044
+	}
+	var expected := StatBlock.with_values(expected_values)
 	assert_eq(shown.upgrade_level, 2)
 	for stat_key: Stats.StatKey in Stats.StatKey.values():
 		assert_almost_eq(

@@ -100,8 +100,8 @@ func test_the_order_of_the_grid_entries_is_kept() -> void:
 	assert_eq(
 		GridFixture.describe(save_data.storage_grid),
 		[
-			"starter-0-iron_hat:iron_hat@0,0/0",
-			"crafted-1:copper_gloves@2,0/0",
+			"starter-0-gear_head:gear_head@0,0/0",
+			"crafted-1:gear_hands@2,0/0",
 			"boss-loot-0:warlock_ring@4,0/0",
 			"starter-bag-0-bag_ore:bag_ore@5,0/0",
 			"stack-0:ingot_copper@0,2/0"

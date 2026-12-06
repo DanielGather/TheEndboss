@@ -57,11 +57,11 @@ func test_a_pity_key_without_a_rule_is_a_problem() -> void:
 
 
 func test_equipment_in_the_boss_material_is_a_problem() -> void:
-	var problems := _content_with_boss_material(LootFixture.entry("iron_hat")).validate()
+	var problems := _content_with_boss_material(LootFixture.entry("gear_head")).validate()
 
 	assert_has(
 		problems,
-		'Boss "warlock": material_loot: "iron_hat" ist Ausrüstung; nur Rohstoffe können droppen.'
+		'Boss "warlock": material_loot: "gear_head" ist Ausrüstung; nur Rohstoffe können droppen.'
 	)
 
 

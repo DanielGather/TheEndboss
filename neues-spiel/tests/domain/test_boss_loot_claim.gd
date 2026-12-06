@@ -90,7 +90,7 @@ func test_it_rejects_an_unknown_boss() -> void:
 
 
 func test_it_rejects_an_item_that_does_not_belong_to_the_bosses_loot() -> void:
-	var equipment_of_another_source := _claim(_state([]), WARLOCK, "iron_hat")
+	var equipment_of_another_source := _claim(_state([]), WARLOCK, "gear_head")
 	var resource_item := _claim(_state([]), WARLOCK, "ingot_copper")
 
 	assert_eq(equipment_of_another_source.code, ErrorCodes.BOSS_LOOT_ITEM_NOT_DROPPABLE)
@@ -121,12 +121,12 @@ func test_an_item_with_a_drop_chance_of_0_can_still_be_claimed() -> void:
 	# Ob es angeboten wurde, prüft niemand (siehe BossLootClaim), nur ob es zur Beute gehört.
 	var content := ContentFixture.build_content()
 	var loot_table := BossLootFixture.table(
-		[BossLootFixture.drop("iron_hat", 0.0)] as Array[BossLootDrop], 1
+		[BossLootFixture.drop("gear_head", 0.0)] as Array[BossLootDrop], 1
 	)
 	loot_table.boss_id = "test_boss"
 	content.boss_loot_tables = [loot_table] as Array[BossLootTable]
 
-	var outcome := _claim(_state([]), "test_boss", "iron_hat", content)
+	var outcome := _claim(_state([]), "test_boss", "gear_head", content)
 
 	assert_true(outcome.is_ok, "erwartet Erfolg, bekam %s" % outcome.code)
 
@@ -151,17 +151,17 @@ func test_an_item_of_the_table_without_a_shape_is_a_data_error_not_a_full_storag
 	# Nach GameContent.validate() unmöglich; hier mit einem absichtlich kaputten Inhalt.
 	var content := ContentFixture.build_content()
 	var loot_table := BossLootFixture.table(
-		[BossLootFixture.drop("iron_hat", 1.0)] as Array[BossLootDrop], 1
+		[BossLootFixture.drop("gear_head", 1.0)] as Array[BossLootDrop], 1
 	)
 	loot_table.boss_id = "test_boss"
 	content.boss_loot_tables = [loot_table] as Array[BossLootTable]
 	(content.items[2] as GridEquipmentItemDef).shape = null
 
-	var outcome := _claim(_state([], 7), "test_boss", "iron_hat", content)
+	var outcome := _claim(_state([], 7), "test_boss", "gear_head", content)
 
 	assert_false(outcome.is_ok)
 	assert_eq(outcome.code, ErrorCodes.GRID_UNKNOWN_ITEM)
-	assert_push_error('Item "iron_hat" (Instanz "boss-loot-7")')
+	assert_push_error('Item "gear_head" (Instanz "boss-loot-7")')
 
 
 # Instanz-ID und Zähler (Beschluss 27)

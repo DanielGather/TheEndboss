@@ -858,7 +858,7 @@ func _find_reference_problems(recipe: RecipeDef) -> Array[String]:
 	return problems
 
 
-## Jedes Teil einer Referenzfigur ist Ausrüstung ohne Rahmen und hat seine Upgrade-Stufe, jeder
+## Jedes Teil einer Referenzfigur ist Ausrüstung ohne Rahmen mit gültigen gewürfelten Werten, jeder
 ## Rahmen ist ein Rahmen mit bekanntem Typ, jeder Talent-Knoten steht im Baum.
 func _validate_reference_characters() -> Array[String]:
 	var problems: Array[String] = []
@@ -875,16 +875,12 @@ func _validate_reference_characters() -> Array[String]:
 					'%s: "%s" ist keine Ausrüstung ohne Rahmen.' % [prefix, gear_def.item_id]
 				)
 				continue
-			var steps: Array[ItemUpgradeStepDef] = []
-			if item_upgrade_config != null:
-				steps = item_upgrade_config.get_steps(gear_def.item_id)
-			if gear_def.upgrade_level > steps.size():
-				problems.append(
-					(
-						'%s: "%s" hat nur %d Upgrade-Stufen (verlangt %d).'
-						% [prefix, gear_def.item_id, steps.size(), gear_def.upgrade_level]
-					)
-				)
+			var item_affixes := gear_def.build_affixes()
+			if item_affixes == null:
+				continue
+			var affix_problem := GearAffixCheck.find_problem(item_affixes, gear_affixes)
+			if not affix_problem.is_empty():
+				problems.append('%s: "%s": %s' % [prefix, gear_def.item_id, affix_problem])
 		for frame_def in figure.frames:
 			var frame_item := get_item(frame_def.item_id) as GridEquipmentItemDef
 			if frame_item == null or frame_item.frame == null:

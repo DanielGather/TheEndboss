@@ -2,7 +2,7 @@ extends GutTest
 
 # Neu (PRD Elemente und Zustände 8.1 bis 8.3, Etappe 5): Die Rahmen-Typen "Weite" und "Nachwirkung"
 # verstärken keine Items, sondern geben je belegtem Bonusfeld ihren Wert direkt (Wirkungsbereich
-# bzw. Zustandsstärke), mit voller Fläche `complete_bonus` mehr. Von Hand: iron_hat (2x2) bei
+# bzw. Zustandsstärke), mit voller Fläche `complete_bonus` mehr. Von Hand: gear_head (2x2) bei
 # Spalte 1, Zeile 1 belegt 4 der 9 Bonusfelder des Keilrahmens; Weite gibt 4 x 2,5 % = 10 %
 # Wirkungsbereich, Nachwirkung 4 x 5 % = 20 % Zustandsstärke. Der Wert läuft durch die Gewichtung
 # des Dungeons und den Lauf bis in den Radius der Feuerwelle.
@@ -20,10 +20,22 @@ func before_all() -> void:
 func _final_stats(type_id: String) -> FinalStats:
 	var grid: Array[GridItemEntry] = [
 		GridFixture.entry("frame-1", "copper_wedge_frame", 0, 0),
-		GridFixture.entry("hat-1", "iron_hat", 1, 1),
+		GridFixture.entry("hat-1", "gear_head", 1, 1),
 	]
 	var types: Dictionary[String, String] = {"frame-1": type_id}
-	return CharacterStats.compute_final_stats(grid, {}, _game_content, {}, null, null, types)
+	return CharacterStats.compute_final_stats(
+		grid,
+		{},
+		_game_content,
+		{},
+		null,
+		null,
+		types,
+		{},
+		0,
+		null,
+		SaveFixture.gear_store({"hat-1": SaveFixture.hat_values()})
+	)
 
 
 func _per_cell(type_id: String) -> float:
@@ -41,7 +53,8 @@ func test_nachwirkung_gives_status_power_and_leaves_the_hat_alone() -> void:
 	var final_stats := _final_stats("nachwirkung")
 
 	assert_almost_eq(final_stats.status_power.total, 4.0 * _per_cell("nachwirkung"), CLOSE_ENOUGH)
-	assert_almost_eq(final_stats.max_hp.flat_bonus, 5.0, CLOSE_ENOUGH, "Hut ohne Rahmenbonus")
+	# Der Helm würfelt 9 Leben (`SaveFixture.hat_values`).
+	assert_almost_eq(final_stats.max_hp.flat_bonus, 9.0, CLOSE_ENOUGH, "Helm ohne Rahmenbonus")
 	assert_eq(final_stats.area_of_effect.total, 0.0)
 
 

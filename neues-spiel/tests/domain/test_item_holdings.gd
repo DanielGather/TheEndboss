@@ -32,7 +32,7 @@ func test_count_of_adds_up_the_stacks_of_every_container() -> void:
 
 	assert_eq(rich.count_of("raw_ore_copper"), 12, "im Erzbeutel")
 	assert_eq(rich.count_of("ingot_copper"), 4, "im Lager")
-	assert_eq(rich.count_of("iron_hat"), 2, "ein Stück aktiv, eines im Lager")
+	assert_eq(rich.count_of("gear_head"), 2, "ein Stück aktiv, eines im Lager")
 	assert_eq(rich.count_of("does_not_exist"), 0)
 
 
@@ -48,8 +48,8 @@ func test_the_quantities_list_every_item_with_its_total() -> void:
 func test_find_entry_looks_into_the_active_grid_the_storage_and_the_bags() -> void:
 	var rich := SaveFixture.rich_save().holdings
 
-	assert_eq(rich.find_entry("crafted-0").item_id, "iron_hat")
-	assert_eq(rich.find_entry("crafted-1").item_id, "copper_gloves")
+	assert_eq(rich.find_entry("crafted-0").item_id, "gear_head")
+	assert_eq(rich.find_entry("crafted-1").item_id, "gear_hands")
 	assert_eq(rich.find_entry("stack-1").item_id, "raw_ore_copper")
 	assert_null(rich.find_entry("nope"))
 	assert_true(rich.has_instance("stack-1"))
@@ -111,19 +111,19 @@ func test_an_empty_bag_has_no_entry_in_the_contents() -> void:
 
 func test_equipment_goes_to_the_first_free_spot_of_the_storage() -> void:
 	var outcome := ItemHoldings.create_empty().add_equipment_to_storage(
-		"iron_hat", "crafted-9", "FULL", "voll", _content
+		"gear_head", "crafted-9", "FULL", "voll", _content
 	)
 
 	assert_true(outcome.is_ok, outcome.code)
 	var storage := (outcome as HoldingsAddition).holdings.storage_grid
-	assert_eq(GridFixture.describe(storage), ["crafted-9:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(storage), ["crafted-9:gear_head@0,0/0"])
 
 
 func test_equipment_with_no_room_fails_with_the_given_code() -> void:
 	var content := _content_with_storage(Vector2i(1, 1))
 
 	var outcome := ItemHoldings.create_empty().add_equipment_to_storage(
-		"iron_hat", "crafted-9", "STORAGE_FULL", "Das Lager ist voll", content
+		"gear_head", "crafted-9", "STORAGE_FULL", "Das Lager ist voll", content
 	)
 
 	assert_false(outcome.is_ok)

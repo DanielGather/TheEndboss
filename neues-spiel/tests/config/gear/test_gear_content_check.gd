@@ -1,6 +1,6 @@
 extends GutTest
 ## `GearContentCheck`: was die Ausrüstungs-Beute nur zusammen mit dem übrigen Inhalt prüfen kann.
-## Der kleine Inhalt der `ContentFixture` hat ein Ausrüstungsteil (`iron_hat`, Kopf) und einen
+## Der kleine Inhalt der `ContentFixture` hat ein Ausrüstungsteil (`gear_head`, Kopf) und einen
 ## Dungeon; der Test hängt ihm Affixe und eine Quelle an und macht sie gezielt kaputt.
 
 const SLOT = GridEquipmentItemDef.EquipmentSlot
@@ -52,7 +52,7 @@ func _gear(piece_id: String) -> GearDropConfig:
 
 
 ## Der kleine Inhalt mit Affixen und einer Ausrüstungs-Beute im ersten Dungeon.
-func _content(piece_id: String = "iron_hat") -> GameContent:
+func _content(piece_id: String = "gear_head") -> GameContent:
 	var content := ContentFixture.build_content()
 	content.gear_affixes = _affixes()
 	content.dungeon.dungeons[0].loot = DungeonLootConfig.new()
@@ -101,13 +101,13 @@ func test_a_piece_must_be_armour_or_jewellery_that_exists() -> void:
 func test_a_staff_drop_must_be_a_staff() -> void:
 	var content := _content()
 	var staff := GearStaffDropDef.new()
-	staff.item_id = "iron_hat"
+	staff.item_id = "gear_head"
 	content.dungeon.dungeons[0].loot.gear.staffs = [staff]
 	content.dungeon.dungeons[0].loot.gear.staff_share_percent = 10.0
 
 	assert_has(
 		_gear_problems(content),
-		'Dungeon "%s": gear: "iron_hat" ist kein Stab.' % content.dungeon.dungeons[0].id
+		'Dungeon "%s": gear: "gear_head" ist kein Stab.' % content.dungeon.dungeons[0].id
 	)
 
 
@@ -165,9 +165,9 @@ func _starter(item_id: String, base_affix_id: StringName) -> GearStarterPieceDef
 func test_a_starter_piece_must_be_gear_with_one_of_its_base_values() -> void:
 	var content := _content()
 	content.gear_affixes.starter_pieces = [
-		_starter("iron_hat", &"life"), _starter("raw_ore_copper", &"life"), null
+		_starter("gear_head", &"life"), _starter("raw_ore_copper", &"life"), null
 	]
-	content.gear_affixes.starter_pieces.append(_starter("iron_hat", &"barrier"))
+	content.gear_affixes.starter_pieces.append(_starter("gear_head", &"barrier"))
 
 	var problems := _gear_problems(content)
 
@@ -176,7 +176,7 @@ func test_a_starter_piece_must_be_gear_with_one_of_its_base_values() -> void:
 	)
 	assert_has(
 		problems,
-		'gear_affixes: Start-Teil "iron_hat": "barrier" ist kein Grundwert seiner Item-Art.'
+		'gear_affixes: Start-Teil "gear_head": "barrier" ist kein Grundwert seiner Item-Art.'
 	)
 	assert_has(problems, "gear_affixes: starter_pieces[2] fehlt.")
 	assert_eq(problems.size(), 3, str(problems))

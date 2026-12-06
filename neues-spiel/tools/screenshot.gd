@@ -237,8 +237,8 @@ func _with_materials(
 ## Beschriftung der Items zeigen.
 func _build_items_save(game_content: GameContent) -> SaveData:
 	var active_grid: Array[GridItemEntry] = [
-		GridItemEntry.create("shot-shoulders", "iron_shoulders", 0, 0, 0),
-		GridItemEntry.create("shot-ring", "copper_ring", 3, 0, 0),
+		GridItemEntry.create("shot-shoulders", "gear_shoulders", 0, 0, 0),
+		GridItemEntry.create("shot-ring", "gear_ring", 3, 0, 0),
 		GridItemEntry.create("shot-warlock-helm", "warlock_helm", 5, 0, 0),
 	]
 	var storage_grid: Array[GridItemEntry] = []
@@ -248,11 +248,11 @@ func _build_items_save(game_content: GameContent) -> SaveData:
 		. append_array(
 			(
 				[
-					GridItemEntry.create("shot-hat", "iron_hat", 0, 4, 0),
-					GridItemEntry.create("shot-gloves", "copper_gloves", 2, 4, 0),
-					GridItemEntry.create("shot-boots", "copper_boots", 4, 4, 0),
-					GridItemEntry.create("shot-legs", "copper_legs", 6, 4, 0),
-					GridItemEntry.create("shot-necklace", "copper_necklace", 8, 4, 0),
+					GridItemEntry.create("shot-hat", "gear_head", 0, 4, 0),
+					GridItemEntry.create("shot-gloves", "gear_hands", 2, 4, 0),
+					GridItemEntry.create("shot-boots", "gear_feet", 4, 4, 0),
+					GridItemEntry.create("shot-legs", "gear_legs", 6, 4, 0),
+					GridItemEntry.create("shot-necklace", "gear_neck", 8, 4, 0),
 					GridItemEntry.create("shot-frame", "copper_bar_frame", 0, 7, 0),
 					GridItemEntry.create("shot-chest", "warlock_chestplate", 9, 4, 0),
 				]

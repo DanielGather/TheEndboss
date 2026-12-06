@@ -74,7 +74,7 @@ func test_a_chosen_item_shows_its_name() -> void:
 
 	assert_false(is_shown(panel, "NoSelectionLabel"))
 	assert_true(is_shown(panel, "Content"))
-	assert_eq(label_text(panel, "NameLabel"), "Kupferhut")
+	assert_eq(label_text(panel, "NameLabel"), "Warlock-Helm")
 
 
 func test_an_item_in_the_storage_can_be_chosen_too() -> void:
@@ -104,11 +104,11 @@ func test_an_unimproved_item_is_on_level_zero_without_a_bonus() -> void:
 
 
 func test_an_improved_item_shows_level_and_total_bonus() -> void:
-	# Stufe 2 = +5 % + 10 % = +15 %.
+	# Stufe 2 = +5 % + 5 % = +10 %.
 	start_with_hat({}, {HAT: 2})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(label_text(panel, "LevelLabel"), "Stufe 2 / 3 · +15 % auf alle Werte")
+	assert_eq(label_text(panel, "LevelLabel"), "Stufe 2 / 3 · +10 % auf alle Werte")
 
 
 func test_the_headings_are_in_capitals_like_the_reference_does() -> void:
@@ -131,37 +131,46 @@ func test_the_next_step_after_the_first_adds_up() -> void:
 	start_with_hat({}, {HAT: 1})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(label_text(panel, "NextStepHeading"), "NÄCHSTE STUFE: +10 % (GESAMT +15 %)")
+	assert_eq(label_text(panel, "NextStepHeading"), "NÄCHSTE STUFE: +5 % (GESAMT +10 %)")
 
 
 func test_the_values_show_now_and_after_the_next_step() -> void:
-	# Kupferhut auf Stufe 1 (+5 %): 5 * 1,05 = 5,25 Leben (PRD GUI-Untermenüs P1: jetzt → danach).
+	# Warlock-Helm (9 Leben) auf Stufe 1 (+5 %): 9 * 1,05 = 9,45 Leben (PRD GUI-Untermenüs P1:
+	# jetzt → danach).
 	start_with_hat()
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(stat_lines(panel)[0], "Leben: +5 → +5,25")
+	var lines := stat_lines(panel)
+	assert_gt(lines.size(), 0, "die gewürfelten Werte des Stücks stehen da")
+	if lines.is_empty():
+		return
+	assert_eq(lines[0], "Leben: +9 → +9,45")
 	assert_true(is_shown(panel, "StatChanges"))
 	assert_false(is_shown(panel, "StatList"))
 
 
 func test_the_values_after_a_later_step_grow() -> void:
-	# Stufe 2 (+15 %) -> 3 (+30 %): 5 * 1,15 = 5,75 und 5 * 1,3 = 6,5 Leben.
+	# Stufe 2 (+10 %) -> 3 (+15 %): 9 * 1,1 = 9,9 und 9 * 1,15 = 10,35 Leben.
 	start_with_hat({}, {HAT: 2})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(stat_lines(panel)[0], "Leben: +5,75 → +6,5")
+	var lines := stat_lines(panel)
+	assert_gt(lines.size(), 0, "die gewürfelten Werte des Stücks stehen da")
+	if lines.is_empty():
+		return
+	assert_eq(lines[0], "Leben: +9,9 → +10,35")
 
 
 func test_the_cost_of_the_next_step_shows_owned_and_needed() -> void:
-	start_with_hat({"ingot_copper": 1})
+	start_with_hat({"ingot_iron": 1})
 	var panel := build_panel_with_hat_selected()
 
 	assert_eq(label_text(panel, "CostHeading"), "KOSTEN")
-	assert_eq(cost_lines(panel), ["Kupferbarren 2 nötig · 1 da"] as Array[String])
+	assert_eq(cost_lines(panel), ["Eisenbarren 2 nötig · 1 da"] as Array[String])
 
 
 func test_missing_material_is_shown_in_red() -> void:
-	start_with_hat({"ingot_copper": 1})
+	start_with_hat({"ingot_iron": 1})
 	var panel := build_panel_with_hat_selected()
 
 	var amount_label := panel.get_node("%Materials").get_child(0).get_node("%AmountLabel") as Label
@@ -169,8 +178,8 @@ func test_missing_material_is_shown_in_red() -> void:
 
 
 func test_the_cost_follows_the_step() -> void:
-	# Stufe 1 -> 2 kostet 4 Kupferbarren.
-	start_with_hat({"ingot_copper": 5}, {HAT: 1})
+	# Stufe 1 -> 2 kostet 4 Eisenbarren.
+	start_with_hat({"ingot_iron": 5}, {HAT: 1})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(cost_lines(panel), ["Kupferbarren 4 nötig · 5 da"] as Array[String])
+	assert_eq(cost_lines(panel), ["Eisenbarren 4 nötig · 5 da"] as Array[String])

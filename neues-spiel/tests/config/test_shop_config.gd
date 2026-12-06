@@ -106,7 +106,7 @@ func test_no_recipe_of_bought_materials_sells_for_its_cost() -> void:
 
 func test_equipment_and_unknown_goods_are_refused() -> void:
 	var config := ShopConfig.new()
-	for bad_id: String in ["iron_hat", "nope"]:
+	for bad_id: String in ["gear_head", "nope"]:
 		var offer := ShopOfferDef.new()
 		offer.item_id = bad_id
 		config.offers.append(offer)
@@ -118,7 +118,7 @@ func test_equipment_and_unknown_goods_are_refused() -> void:
 
 	var problems := " ".join(config.find_content_problems(_content) + config.validate())
 
-	assert_string_contains(problems, '"iron_hat" ist weder')
+	assert_string_contains(problems, '"gear_head" ist weder')
 	assert_string_contains(problems, '"nope" ist kein Verbrauchsgut')
 	assert_string_contains(problems, "Genau eins")
 	assert_string_contains(problems, "price")

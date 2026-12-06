@@ -581,7 +581,7 @@ func _sockets_of(grid_entry: GridItemEntry) -> ItemSockets:
 	)
 
 
-## Name des Items mit Qualität („Kupferring (Meisterwerk)“).
+## Name des Items mit Qualität („Ring (Meisterwerk)“).
 func _item_name(grid_entry: GridItemEntry) -> String:
 	var item := GameState.game_content.get_item(grid_entry.item_id) as GridEquipmentItemDef
 	var look := QualityLook.create(

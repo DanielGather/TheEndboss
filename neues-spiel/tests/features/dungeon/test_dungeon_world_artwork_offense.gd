@@ -12,7 +12,7 @@ func before_each() -> void:
 
 
 func _start_with_effect(effect_id: String) -> void:
-	var ring := GridItemEntry.create("crafted-0", "copper_ring", 0, 0, 0)
+	var ring := GridItemEntry.create("crafted-0", "gear_ring", 0, 0, 0)
 	var entries: Array[GridItemEntry] = [ring]
 	var save := SaveData.create_new(game_content)
 	save = save.with_active_grid(entries)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chahoom2rrrr3"
-path="res://.godot/imported/iron_boots.png-0796858f36d021088ea03ed864c0e0f0.ctex"
+uid="uid://c8vpqkv47yn3r"
+path="res://.godot/imported/gear_shoulders.png-7fbe348ce54d8a86a60d281e010ce2af.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/equipment/iron_boots.png"
-dest_files=["res://.godot/imported/iron_boots.png-0796858f36d021088ea03ed864c0e0f0.ctex"]
+source_file="res://assets/items/equipment/gear_shoulders.png"
+dest_files=["res://.godot/imported/gear_shoulders.png-7fbe348ce54d8a86a60d281e010ce2af.ctex"]
 
 [params]
 

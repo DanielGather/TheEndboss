@@ -8,12 +8,15 @@ extends UiStateTestCase
 #
 # Erwartete Zahlen von Hand aus den Configs gerechnet: Basis (character_config.tres) Leben 100,
 # Regeneration 0, Schaden 1, Tempo 400, Krit-Chance 0,05, Krit-Schaden 2, Lebensraub 0, Abklingzeit
-# 0. Kupferhut (iron_hat) im aktiven Raster: +5 Leben, +0,05 Regeneration. Upgrade-Stufe 2 des Huts
-# = 5 + 10 = 15 % mehr: +5,75 Leben (105,75) und +0,0575 Regeneration (angezeigt 0.06/s). Nur das
-# aktive Raster zählt, das Lager nicht. Aufbau der Zeile: test_stat_row.gd.
+# 0. Der Warlock-Helm hat-1 im aktiven Raster trägt `SaveFixture.hat_values` (Grundwert Leben T6 mit
+# Wurf 0: 6 * 1,5 = 9 Leben; Lebensregeneration T6 mit Wurf 0: 0,04/s). Seine drei Upgrade-Schritte
+# geben je +5 %; Stufe 3 = 15 % mehr: +10,35 Leben (110,35) und +0,046 Regeneration (angezeigt
+# 0.05/s). Ein Stück ohne gewürfelte Werte gibt nichts. Nur das aktive Raster zählt, das Lager
+# nicht. Aufbau der Zeile: test_stat_row.gd.
 
 const StatListScene = preload("res://src/features/character/stat_list.tscn")
 const HAT: String = "hat-1"
+const STARTER_HAT: String = "starter-0-gear_head"
 const CLOSE_ENOUGH: float = 0.0001
 
 
@@ -42,13 +45,23 @@ func _value_texts(list: StatList) -> Array[String]:
 	return texts
 
 
+## Ein neuer Charakter mit dem Warlock-Helm hat-1 (9 Leben, 0,04 Regeneration) im aktiven Raster.
 func _character_with_hat_in_the_active_grid(upgrade_level: int = 0) -> SaveData:
-	var active_grid: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
+	var active_grid: Array[GridItemEntry] = [GridItemEntry.create(HAT, "warlock_helm", 0, 0, 0)]
 	var upgrades: Dictionary[String, int] = {}
 	if upgrade_level > 0:
 		upgrades[HAT] = upgrade_level
-	return new_character_with_inventory({}).with_active_grid(active_grid).with_item_upgrades(
-		upgrades
+	return SaveFixture.with_affixes(
+		new_character_with_inventory({}).with_active_grid(active_grid).with_item_upgrades(upgrades),
+		HAT,
+		SaveFixture.hat_values()
+	)
+
+
+## Ein neuer Charakter, dessen Starter-Helm im Lager gewürfelte Werte trägt (9 Leben).
+func _character_with_rolled_starter_hat() -> SaveData:
+	return SaveFixture.with_affixes(
+		new_character_with_inventory({}), STARTER_HAT, SaveFixture.hat_values()
 	)
 
 
@@ -89,7 +102,7 @@ func test_a_list_built_after_the_game_started_shows_the_state_at_once() -> void:
 
 	var list := _build_list()
 
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
 
 
 # Zeilen
@@ -142,18 +155,18 @@ func test_equipment_in_the_active_grid_adds_its_bonus_to_the_values() -> void:
 
 	start_game_with(_character_with_hat_in_the_active_grid())
 
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105")
-	assert_eq(_row_text(list, 0, "BonusLabel"), "+5")
-	assert_eq(_row_text(list, 1, "ValueLabel"), "0.05/s")
-	assert_eq(_row_text(list, 1, "BonusLabel"), "+0.05/s")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
+	assert_eq(_row_text(list, 0, "BonusLabel"), "+9")
+	assert_eq(_row_text(list, 1, "ValueLabel"), "0.04/s")
+	assert_eq(_row_text(list, 1, "BonusLabel"), "+0.04/s")
 	assert_false((_rows(list)[2].get_node("%BonusLabel") as Label).visible, "Schaden: kein Bonus")
 
 
 func test_equipment_in_the_storage_does_not_count() -> void:
-	# Ein neuer Charakter hat einen Kupferhut im Lager (Starter-Item).
+	# Der Starter-Helm im Lager trägt 9 Leben; sie zählen dort nicht.
 	var list := _build_list()
 
-	start_game_with(new_character_with_inventory({}))
+	start_game_with(_character_with_rolled_starter_hat())
 
 	assert_eq(_row_text(list, 0, "ValueLabel"), "100")
 
@@ -161,11 +174,12 @@ func test_equipment_in_the_storage_does_not_count() -> void:
 func test_the_upgrade_level_of_the_item_counts() -> void:
 	var list := _build_list()
 
-	start_game_with(_character_with_hat_in_the_active_grid(2))
+	# Stufe 3 = +15 %: 9 * 1,15 = 10,35 Leben und 0,04 * 1,15 = 0,046 Regeneration.
+	start_game_with(_character_with_hat_in_the_active_grid(3))
 
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105.75")
-	assert_eq(_row_text(list, 0, "BonusLabel"), "+5.75")
-	assert_eq(_row_text(list, 1, "ValueLabel"), "0.06/s")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "110.35")
+	assert_eq(_row_text(list, 0, "BonusLabel"), "+10.35")
+	assert_eq(_row_text(list, 1, "ValueLabel"), "0.05/s")
 
 
 func test_the_breakdown_of_a_row_shows_base_equipment_and_total() -> void:
@@ -174,7 +188,7 @@ func test_the_breakdown_of_a_row_shows_base_equipment_and_total() -> void:
 
 	(_rows(list)[0].get_node("%Frame") as Button).pressed.emit()
 
-	assert_eq(_row_text(list, 0, "BreakdownLabel"), "Basis 100 · Ausrüstung +5 · Gesamt 105")
+	assert_eq(_row_text(list, 0, "BreakdownLabel"), "Basis 100 · Ausrüstung +9 · Gesamt 109")
 
 
 # Die Anzeige liest die Endwerte (Regel 9)
@@ -201,22 +215,30 @@ func test_every_row_matches_the_final_stats_of_the_game_state() -> void:
 
 
 func test_the_rows_agree_with_an_independent_calculation_of_the_stats() -> void:
-	# Der rechnet `compute_stats` mit denselben Eingaben selbst: Basis aus der Config, ein Kupferhut
-	# mit +15 % (Stufe 2 = 5 + 10), Werte des Huts aus equipment.config.ts.
+	# Der rechnet `compute_stats` mit denselben Eingaben selbst: Basis aus der Config, ein
+	# Warlock-Helm mit +15 % (Stufe 3 = 5 + 5 + 5) und seinen gewürfelten Werten von Hand (9 Leben,
+	# 0,04 Regeneration): 100 + 9 * 1,15 = 110,35 Leben, 0,04 * 1,15 = 0,046 Regeneration.
 	var list := _build_list()
-	start_game_with(_character_with_hat_in_the_active_grid(2))
+	start_game_with(_character_with_hat_in_the_active_grid(3))
 
 	var character_config := game_content.character_config
+	var rolled_values: Dictionary[Stats.StatKey, float] = {
+		Stats.StatKey.MAX_HP: 9.0, Stats.StatKey.HP_REGEN: 0.04
+	}
+	var helm := ActiveItem.create(
+		"warlock_helm", 15.0, null, 1.0, null, StatBlock.with_values(rolled_values)
+	)
 	var expected_stats := StatCalculator.compute_stats(
 		StatCalculator.create_base_stats(character_config),
-		[ActiveItem.create("iron_hat", 15.0)] as Array[ActiveItem],
+		[helm] as Array[ActiveItem],
 		game_content.get_equipment_stats_by_item_id(),
 		character_config
 	)
 
-	assert_almost_eq(expected_stats.max_hp.total, 105.75, CLOSE_ENOUGH)
+	assert_almost_eq(expected_stats.max_hp.total, 110.35, CLOSE_ENOUGH)
+	assert_almost_eq(expected_stats.hp_regen.total, 0.046, CLOSE_ENOUGH)
 	assert_eq(
-		_row_text(list, 0, "ValueLabel"), Stats.format_stat_value(Stats.StatFormat.NUMBER, 105.75)
+		_row_text(list, 0, "ValueLabel"), Stats.format_stat_value(Stats.StatFormat.NUMBER, 110.35)
 	)
 	assert_eq(
 		_row_text(list, 1, "ValueLabel"),
@@ -229,31 +251,31 @@ func test_the_rows_agree_with_an_independent_calculation_of_the_stats() -> void:
 
 func test_moving_equipment_into_the_active_grid_updates_the_rows() -> void:
 	var list := _build_list()
-	start_game_with(new_character_with_inventory({}))
+	start_game_with(_character_with_rolled_starter_hat())
 	assert_eq(_row_text(list, 0, "ValueLabel"), "100")
 
 	var move := GridMove.create(
-		"starter-0-iron_hat", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
+		STARTER_HAT, GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
 	)
 	var outcome := GameState.move_grid_item(move)
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
 
 
 func test_an_upgrade_updates_the_rows() -> void:
 	var list := _build_list()
 	start_game_with(
 		SaveFixture.with_materials(
-			_character_with_hat_in_the_active_grid(), {"ingot_copper": 2}, GameState.game_content
+			_character_with_hat_in_the_active_grid(), {"ingot_iron": 2}, GameState.game_content
 		)
 	)
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
 
 	var outcome := GameState.upgrade_item(HAT)
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105.25", "Stufe 1 = +5 %: 5 * 1,05")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "109.45", "Stufe 1 = +5 %: 9 * 1,05")
 
 
 func test_a_reset_shows_the_base_values_again() -> void:
@@ -280,13 +302,13 @@ func test_a_changed_value_counts_up_from_the_old_one() -> void:
 	# PRD UI-Überarbeitung 5.4: Der Wert zählt bei einer Änderung hoch.
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(false))
 	var list := _build_list()
-	start_game_with(new_character_with_inventory({}))
+	start_game_with(_character_with_rolled_starter_hat())
 	var move := GridMove.create(
-		"starter-0-iron_hat", GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
+		STARTER_HAT, GridLayouts.GridName.ACTIVE, GridPlacement.create(0, 0, 0)
 	)
 
 	assert_true(GameState.move_grid_item(move).is_ok)
 
 	assert_eq(_row_text(list, 0, "ValueLabel"), "100", "beginnt beim alten Wert")
 	await wait_seconds(InterfaceService.get_motion().count_up_duration_s + 0.1)
-	assert_eq(_row_text(list, 0, "ValueLabel"), "105")
+	assert_eq(_row_text(list, 0, "ValueLabel"), "109")

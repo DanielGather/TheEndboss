@@ -11,35 +11,55 @@ staff_item_id = "novice_staff"
 display_name = "Kein Gear"
 gear = Array[ExtResource("3_gear")]([])
 
-[sub_resource type="Resource" id="copper_copper_gloves"]
+[sub_resource type="Resource" id="copper_gear_hands"]
 script = ExtResource("3_gear")
-item_id = "copper_gloves"
+item_id = "gear_hands"
 quality = 1
-upgrade_level = 1
+base_affix_id = &"attack_damage"
+base_tier = 4
+affix_ids = Array[StringName]([&"crit_damage", &"crit_chance"])
+affix_tiers = Array[int]([5, 5])
+roll_t = 0.85
 
-[sub_resource type="Resource" id="copper_copper_legs"]
+[sub_resource type="Resource" id="copper_gear_legs"]
 script = ExtResource("3_gear")
-item_id = "copper_legs"
+item_id = "gear_legs"
 quality = 1
-upgrade_level = 1
+base_affix_id = &"move_speed"
+base_tier = 4
+affix_ids = Array[StringName]([&"life_regen", &"lifesteal"])
+affix_tiers = Array[int]([5, 5])
+roll_t = 0.85
 
-[sub_resource type="Resource" id="copper_copper_boots"]
+[sub_resource type="Resource" id="copper_gear_feet"]
 script = ExtResource("3_gear")
-item_id = "copper_boots"
+item_id = "gear_feet"
 quality = 1
-upgrade_level = 1
+base_affix_id = &"move_speed"
+base_tier = 4
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life"])
+affix_tiers = Array[int]([5, 5])
+roll_t = 0.85
 
-[sub_resource type="Resource" id="copper_copper_necklace"]
+[sub_resource type="Resource" id="copper_gear_neck"]
 script = ExtResource("3_gear")
-item_id = "copper_necklace"
+item_id = "gear_neck"
 quality = 1
-upgrade_level = 1
+base_affix_id = &"crit_damage"
+base_tier = 4
+affix_ids = Array[StringName]([&"lifesteal", &"status_power"])
+affix_tiers = Array[int]([5, 5])
+roll_t = 0.85
 
-[sub_resource type="Resource" id="copper_copper_ring"]
+[sub_resource type="Resource" id="copper_gear_ring"]
 script = ExtResource("3_gear")
-item_id = "copper_ring"
+item_id = "gear_ring"
 quality = 1
-upgrade_level = 1
+base_affix_id = &"attack_damage"
+base_tier = 4
+affix_ids = Array[StringName]([&"crit_chance", &"cooldown_reduction"])
+affix_tiers = Array[int]([5, 5])
+roll_t = 0.85
 
 [sub_resource type="Resource" id="copper_rune_0"]
 script = ExtResource("4_rune")
@@ -51,7 +71,7 @@ script = ExtResource("2_figure")
 staff_item_id = "copper_staff"
 support_runes = Array[ExtResource("4_rune")]([SubResource("copper_rune_0")])
 display_name = "Normales Gear"
-gear = Array[ExtResource("3_gear")]([SubResource("copper_copper_gloves"), SubResource("copper_copper_legs"), SubResource("copper_copper_boots"), SubResource("copper_copper_necklace"), SubResource("copper_copper_ring")])
+gear = Array[ExtResource("3_gear")]([SubResource("copper_gear_hands"), SubResource("copper_gear_legs"), SubResource("copper_gear_feet"), SubResource("copper_gear_neck"), SubResource("copper_gear_ring")])
 passive_nodes = PackedStringArray("way:start:glut:0", "way:start:glut:1", "way:start:glut:2", "glut:small:0", "glut:small:1", "glut:small:2", "glut:small:3", "glut:notable", "glut:small:4", "glut:small:5", "way:glut:wucht:0", "way:start:raub:0", "way:start:raub:1", "way:start:raub:2")
 talent_node_ids = Array[StringName]([&"fireball_glutkraft"])
 
@@ -65,49 +85,81 @@ script = ExtResource("2_figure")
 staff_item_id = "copper_staff"
 support_runes = Array[ExtResource("4_rune")]([SubResource("grind_rune_0")])
 display_name = "Viel gegrindet"
-gear = Array[ExtResource("3_gear")]([SubResource("copper_copper_gloves"), SubResource("copper_copper_legs"), SubResource("copper_copper_boots"), SubResource("copper_copper_necklace"), SubResource("copper_copper_ring")])
+gear = Array[ExtResource("3_gear")]([SubResource("copper_gear_hands"), SubResource("copper_gear_legs"), SubResource("copper_gear_feet"), SubResource("copper_gear_neck"), SubResource("copper_gear_ring")])
 passive_nodes = PackedStringArray("way:start:glut:0", "way:start:glut:1", "way:start:glut:2", "glut:small:0", "glut:small:1", "glut:small:2", "glut:small:3", "glut:notable", "glut:small:4", "glut:small:5", "way:glut:wucht:0", "wucht:small:0", "wucht:small:1", "wucht:small:2", "wucht:notable", "way:wucht:inferno:0", "inferno:small:0", "inferno:small:1", "inferno:small:2", "inferno:small:3", "inferno:notable", "inferno:small:4", "inferno:small:5", "way:flaechenglut:wucht:0", "flaechenglut:small:5", "flaechenglut:small:0", "flaechenglut:small:1", "flaechenglut:small:2")
 talent_node_ids = Array[StringName]([&"fireball_glutkraft"])
 
 [sub_resource type="Resource" id="warlock_warlock_helm"]
 script = ExtResource("3_gear")
 item_id = "warlock_helm"
-upgrade_level = 1
+base_affix_id = &"life"
+base_tier = 3
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life_regen"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_chestplate"]
 script = ExtResource("3_gear")
 item_id = "warlock_chestplate"
-upgrade_level = 1
+base_affix_id = &"life"
+base_tier = 3
+affix_ids = Array[StringName]([&"attack_damage", &"lifesteal"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_trousers"]
 script = ExtResource("3_gear")
 item_id = "warlock_trousers"
-upgrade_level = 1
+base_affix_id = &"move_speed"
+base_tier = 3
+affix_ids = Array[StringName]([&"life_regen", &"lifesteal"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_claws"]
 script = ExtResource("3_gear")
 item_id = "warlock_claws"
-upgrade_level = 1
+base_affix_id = &"attack_damage"
+base_tier = 3
+affix_ids = Array[StringName]([&"crit_damage", &"crit_chance"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_treads"]
 script = ExtResource("3_gear")
 item_id = "warlock_treads"
-upgrade_level = 1
+base_affix_id = &"move_speed"
+base_tier = 3
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_pauldrons"]
 script = ExtResource("3_gear")
 item_id = "warlock_pauldrons"
-upgrade_level = 1
+base_affix_id = &"life"
+base_tier = 3
+affix_ids = Array[StringName]([&"attack_damage", &"barrier"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_necklace"]
 script = ExtResource("3_gear")
 item_id = "warlock_necklace"
-upgrade_level = 1
+base_affix_id = &"crit_damage"
+base_tier = 3
+affix_ids = Array[StringName]([&"lifesteal", &"status_power"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_warlock_ring"]
 script = ExtResource("3_gear")
 item_id = "warlock_ring"
-upgrade_level = 1
+base_affix_id = &"attack_damage"
+base_tier = 3
+affix_ids = Array[StringName]([&"crit_chance", &"cooldown_reduction"])
+affix_tiers = Array[int]([4, 4])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="warlock_rune_0"]
 script = ExtResource("4_rune")
@@ -131,42 +183,74 @@ talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen
 [sub_resource type="Resource" id="deathknight_helm"]
 script = ExtResource("3_gear")
 item_id = "deathknight_helm"
-upgrade_level = 1
+base_affix_id = &"life"
+base_tier = 2
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life_regen"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_harness"]
 script = ExtResource("3_gear")
 item_id = "deathknight_harness"
-upgrade_level = 1
+base_affix_id = &"life"
+base_tier = 2
+affix_ids = Array[StringName]([&"attack_damage", &"lifesteal"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_greaves"]
 script = ExtResource("3_gear")
 item_id = "deathknight_greaves"
-upgrade_level = 1
+base_affix_id = &"move_speed"
+base_tier = 2
+affix_ids = Array[StringName]([&"life_regen", &"lifesteal"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_pauldrons"]
 script = ExtResource("3_gear")
 item_id = "deathknight_pauldrons"
-upgrade_level = 1
+base_affix_id = &"life"
+base_tier = 2
+affix_ids = Array[StringName]([&"attack_damage", &"barrier"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_gauntlets"]
 script = ExtResource("3_gear")
 item_id = "deathknight_gauntlets"
-upgrade_level = 1
+base_affix_id = &"attack_damage"
+base_tier = 2
+affix_ids = Array[StringName]([&"crit_damage", &"crit_chance"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_boots"]
 script = ExtResource("3_gear")
 item_id = "deathknight_boots"
-upgrade_level = 1
+base_affix_id = &"move_speed"
+base_tier = 2
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_amulet"]
 script = ExtResource("3_gear")
 item_id = "deathknight_amulet"
-upgrade_level = 1
+base_affix_id = &"crit_damage"
+base_tier = 2
+affix_ids = Array[StringName]([&"lifesteal", &"status_power"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_signet"]
 script = ExtResource("3_gear")
 item_id = "deathknight_signet"
-upgrade_level = 1
+base_affix_id = &"attack_damage"
+base_tier = 2
+affix_ids = Array[StringName]([&"crit_chance", &"cooldown_reduction"])
+affix_tiers = Array[int]([2, 2])
+roll_t = 0.8
 
 [sub_resource type="Resource" id="deathknight_rune_0"]
 script = ExtResource("4_rune")
@@ -191,49 +275,81 @@ talent_node_ids = Array[StringName]([&"fireball_glutkraft", &"fireball_versengen
 script = ExtResource("3_gear")
 item_id = "deathknight_helm"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"life"
+base_tier = 1
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life_regen"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_harness"]
 script = ExtResource("3_gear")
 item_id = "deathknight_harness"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"life"
+base_tier = 1
+affix_ids = Array[StringName]([&"attack_damage", &"lifesteal"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_greaves"]
 script = ExtResource("3_gear")
 item_id = "deathknight_greaves"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"move_speed"
+base_tier = 1
+affix_ids = Array[StringName]([&"life_regen", &"lifesteal"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_gauntlets"]
 script = ExtResource("3_gear")
 item_id = "deathknight_gauntlets"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"attack_damage"
+base_tier = 1
+affix_ids = Array[StringName]([&"crit_damage", &"crit_chance"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_boots"]
 script = ExtResource("3_gear")
 item_id = "deathknight_boots"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"move_speed"
+base_tier = 1
+affix_ids = Array[StringName]([&"cooldown_reduction", &"life"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_pauldrons"]
 script = ExtResource("3_gear")
 item_id = "deathknight_pauldrons"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"life"
+base_tier = 1
+affix_ids = Array[StringName]([&"attack_damage", &"barrier"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_amulet"]
 script = ExtResource("3_gear")
 item_id = "deathknight_amulet"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"crit_damage"
+base_tier = 1
+affix_ids = Array[StringName]([&"lifesteal", &"status_power"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_deathknight_signet"]
 script = ExtResource("3_gear")
 item_id = "deathknight_signet"
 quality = 3
-upgrade_level = 3
+base_affix_id = &"attack_damage"
+base_tier = 1
+affix_ids = Array[StringName]([&"crit_chance", &"cooldown_reduction"])
+affix_tiers = Array[int]([1, 1])
+roll_t = 0.7
 
 [sub_resource type="Resource" id="endgame_rune_0"]
 script = ExtResource("4_rune")

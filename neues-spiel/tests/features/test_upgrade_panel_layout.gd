@@ -22,7 +22,7 @@ func test_the_level_shows_one_pip_per_step() -> void:
 
 
 func test_the_upgrade_button_spans_the_panel_right_under_the_cost() -> void:
-	start_with_hat({"ingot_copper": 2})
+	start_with_hat({"ingot_iron": 2})
 	var panel := build_panel_with_hat_selected()
 
 	var button := upgrade_button(panel)

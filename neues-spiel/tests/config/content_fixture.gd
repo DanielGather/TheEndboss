@@ -12,7 +12,7 @@ const META_PROGRESSION_PATH: String = "res://src/config/meta/meta_progression_co
 const PASSIVE_TREE_PATH: String = "res://src/config/meta/passive_tree.tres"
 
 
-## 2 Rohstoffe, 1 Ausrüstung (iron_hat, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
+## 2 Rohstoffe, 1 Ausrüstung (gear_head, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
 ## Schmiede-Rezept, Raster in Referenzgröße (4 x 6 und 12 x 12), dazu ein
 ## kleiner Dungeon (`DungeonContentFixture`: ein Nahkämpfer mit einem Kupfererz-Drop).
 static func build_content() -> GameContent:
@@ -27,13 +27,15 @@ static func build_content() -> GameContent:
 	content.items = [
 		build_stackable("raw_ore_copper"),
 		build_stackable("ingot_copper"),
-		build_equipment("iron_hat"),
+		build_equipment("gear_head"),
 	]
 	content.smelting_recipes = [
 		build_smelting_recipe("smelt_ingot_copper", "ingot_copper", "raw_ore_copper")
 	]
-	content.smithing_recipes = [build_smithing_recipe("craft_iron_hat", "iron_hat", "ingot_copper")]
-	content.inventory_grid_config = build_inventory_grid_config(["iron_hat"])
+	content.smithing_recipes = [
+		build_smithing_recipe("craft_iron_hat", "gear_head", "ingot_copper")
+	]
+	content.inventory_grid_config = build_inventory_grid_config(["gear_head"])
 	content.item_upgrade_config = build_item_upgrade_config()
 	content.feature_flags = FeatureFlags.new()
 	content.loot_feedback = LootFeedbackConfig.new()
@@ -58,10 +60,10 @@ static func build_inventory_grid_config(starter_item_ids: Array[String]) -> Inve
 	return grid_config
 
 
-## Ein Eintrag für iron_hat: Schritt 1 = +5 % für 2 Kupferbarren, Schritt 2 = +10 % für 4.
+## Ein Eintrag für gear_head: Schritt 1 = +5 % für 2 Kupferbarren, Schritt 2 = +10 % für 4.
 static func build_item_upgrade_config() -> ItemUpgradeConfig:
 	var upgrade_def := ItemUpgradeDef.new()
-	upgrade_def.item_id = "iron_hat"
+	upgrade_def.item_id = "gear_head"
 	upgrade_def.steps = (
 		[build_upgrade_step(5.0, "ingot_copper", 2), build_upgrade_step(10.0, "ingot_copper", 4)]
 		as Array[ItemUpgradeStepDef]

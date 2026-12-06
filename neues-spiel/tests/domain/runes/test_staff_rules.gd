@@ -89,7 +89,7 @@ func test_the_active_staff_may_move_within_the_active_grid() -> void:
 
 
 func test_a_first_staff_and_other_gear_may_enter_the_active_grid() -> void:
-	var holdings := _holdings(["iron_hat"], ["copper_staff", "copper_gloves"])
+	var holdings := _holdings(["gear_head"], ["copper_staff", "gear_hands"])
 
 	for instance_id: String in ["stored-0", "stored-1"]:
 		var outcome := InventoryGrid.plan_grid_move(
@@ -171,7 +171,7 @@ func test_the_last_staff_cannot_be_salvaged() -> void:
 
 
 func test_bulk_salvage_never_offers_a_staff() -> void:
-	var state := _crafting_state(_holdings([], ["copper_staff", "novice_staff", "iron_hat"]))
+	var state := _crafting_state(_holdings([], ["copper_staff", "novice_staff", "gear_head"]))
 	var kinds: Array[ItemCategory.Kind] = [ItemCategory.Kind.GEAR, ItemCategory.Kind.JEWEL]
 	var no_upgrades: Dictionary[String, int] = {}
 

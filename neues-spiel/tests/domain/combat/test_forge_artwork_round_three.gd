@@ -87,7 +87,7 @@ func test_the_nova_description_names_its_numbers() -> void:
 
 
 func _offense_with(effect_id: String) -> ArtworkOffense:
-	var grid: Array[GridItemEntry] = [GridItemEntry.create("i0", "copper_gloves", 0, 0, 0)]
+	var grid: Array[GridItemEntry] = [GridItemEntry.create("i0", "gear_hands", 0, 0, 0)]
 	var effects: Dictionary[String, String] = {"i0": effect_id}
 	return ArtworkOffense.create(
 		ArtworkEffectSet.from_grid(grid, effects, ArtworkEffectPool.new(), _pool)

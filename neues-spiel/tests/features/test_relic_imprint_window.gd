@@ -8,7 +8,7 @@ extends BagUiTestCase
 # Dev-Knöpfe stehen in einer eingeklappten Zeile (G12); das Fenster passt bei 130 % in die schmalste
 # Fläche (G9).
 #
-# Erwartete Werte: Kupferhut (`iron_hat`) und Kupferring haben 1 Sockel, ab Meisterwerk 2;
+# Erwartete Werte: Helm (`gear_head`) und Ring (`gear_ring`) haben 1 Sockel, ab Meisterwerk 2;
 # Glutsplitter ist 1×1, Seherauge 1×2 (braucht 2 Sockel).
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
@@ -25,12 +25,12 @@ func _start(with_items: bool = true, with_relics: bool = true) -> void:
 	storage.append_array(base.storage_grid)
 	storage.append(GridItemEntry.create(STATION, "station_jeweler", 6, 2, 0))
 	if with_items:
-		storage.append(GridItemEntry.create(IMPRINT_HAT, "iron_hat", 0, 9, 0))
-		storage.append(GridItemEntry.create(IMPRINT_RING, "copper_ring", 2, 9, 0))
+		storage.append(GridItemEntry.create(IMPRINT_HAT, "gear_head", 0, 9, 0))
+		storage.append(GridItemEntry.create(IMPRINT_RING, "gear_ring", 2, 9, 0))
 		storage.append(GridItemEntry.create(IMPRINT_AMULET, "deathknight_amulet", 4, 9, 0))
 	var holdings := base.holdings.with_storage_grid(storage)
 	if not with_items:
-		# Der neue Charakter trägt einen Kupferhut (1 Sockel); ohne Items nehmen wir ihn weg.
+		# Der neue Charakter trägt einen Helm (1 Sockel); ohne Items nehmen wir ihn weg.
 		holdings = holdings.with_active_grid(_without_hats(holdings.active_grid))
 		holdings = holdings.with_storage_grid(_without_hats(holdings.storage_grid))
 	start_game_with(base.with_holdings(holdings))
@@ -42,7 +42,7 @@ func _start(with_items: bool = true, with_relics: bool = true) -> void:
 func _without_hats(entries: Array[GridItemEntry]) -> Array[GridItemEntry]:
 	var kept: Array[GridItemEntry] = []
 	for entry in entries:
-		if entry.item_id != "iron_hat":
+		if entry.item_id != "gear_head":
 			kept.append(entry)
 	return kept
 

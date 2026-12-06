@@ -22,13 +22,13 @@ func before_all() -> void:
 ## bei 4,2, dem Stapel "ore-a" (30 Erz) bei 0,5 und dem Stapel "ore-b" (40 Erz) bei 1,5; im
 ## aktiven Raster der Helm "worn" bei 0,0.
 func _holdings() -> ItemHoldings:
-	var active: Array[GridItemEntry] = [GridItemEntry.create("worn", "iron_hat", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("worn", "gear_head", 0, 0, 0)]
 	var storage: Array[GridItemEntry] = [
 		GridItemEntry.create(ORE_BAG, "bag_ore", 0, 0, 0),
 		GridItemEntry.create(BACKPACK, "bag_leather_backpack", 3, 0, 0),
 		GridItemEntry.create(JEWEL_BOX, "bag_jewelry_box", 6, 0, 0),
-		GridItemEntry.create("hat", "iron_hat", 0, 2, 0),
-		GridItemEntry.create("ring", "copper_ring", 4, 2, 0),
+		GridItemEntry.create("hat", "gear_head", 0, 2, 0),
+		GridItemEntry.create("ring", "gear_ring", 4, 2, 0),
 		GridItemEntry.create("ore-a", "raw_ore_copper", 0, 5, 0, false, 30),
 		GridItemEntry.create("ore-b", "raw_ore_copper", 1, 5, 0, false, 40),
 	]
@@ -63,7 +63,9 @@ func test_a_gear_item_goes_into_the_backpack_and_keeps_its_instance_id() -> void
 	assert_eq(plan.target_container_id, BACKPACK)
 	assert_eq(plan.moved_count, 1)
 	assert_eq(plan.leftover_count, 0)
-	assert_eq(GridFixture.describe(plan.holdings.get_bag_entries(BACKPACK)), ["hat:iron_hat@0,0/0"])
+	assert_eq(
+		GridFixture.describe(plan.holdings.get_bag_entries(BACKPACK)), ["hat:gear_head@0,0/0"]
+	)
 	assert_eq(plan.holdings.find_container_id("hat"), BACKPACK, "der Hut liegt nicht mehr im Lager")
 
 

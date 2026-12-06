@@ -1,7 +1,7 @@
 class_name DungeonContentFixture
 extends RefCounted
 ## Test-Hilfe: ein kleiner, gültiger `DungeonContent` zum gezielten Kaputtmachen (Ablehnungsfälle).
-## Passt zum `ContentFixture` (Items `raw_ore_copper` und `ingot_copper`, Ausrüstung `iron_hat`):
+## Passt zum `ContentFixture` (Items `raw_ore_copper` und `ingot_copper`, Ausrüstung `gear_head`):
 ## ein Nahkämpfer `skeleton_melee` mit einem Kupfererz-Drop, ein Dungeon mit zwei Wellen, die ihn
 ## nennen, die echte globale Skalierung (als Kopie) und ein paar Optionen, davon eine mit
 ## Voraussetzung. Die echten Werte prüfen die Tests der Klassen.

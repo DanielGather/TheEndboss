@@ -162,7 +162,7 @@ func test_a_full_storage_is_refused() -> void:
 	for row in size.y:
 		for column in size.x:
 			storage.append(
-				GridItemEntry.create("x-%d-%d" % [column, row], "copper_ring", column, row, 0)
+				GridItemEntry.create("x-%d-%d" % [column, row], "gear_ring", column, row, 0)
 			)
 	var save_data := _save(1000).with_holdings(ItemHoldings.create([], storage))
 

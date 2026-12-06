@@ -127,7 +127,7 @@ func test_data_that_is_no_drag_of_an_item_is_refused() -> void:
 
 func test_without_a_game_nothing_is_accepted() -> void:
 	var board := build_board(GridLayouts.GridName.ACTIVE)
-	var drag_data := GridDragData.create(STARTER_HAT, "iron_hat", GridLayouts.GridName.STORAGE, 0)
+	var drag_data := GridDragData.create(STARTER_HAT, "gear_head", GridLayouts.GridName.STORAGE, 0)
 
 	assert_false(board._can_drop_data(starter_hat_pointer_at(2, 2), drag_data))
 	assert_false(board.has_preview())

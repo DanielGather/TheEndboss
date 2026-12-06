@@ -4,8 +4,9 @@ extends UiStateTestCase
 # über die Actions `move_*` (`Input.get_vector`), die Geschwindigkeit ausschließlich aus
 # `get_final_stats().move_speed` (Regel 9), das Delta ist auf `max_frame_delta_ms` der `GameConfig`
 # gedeckelt (Beschluss 24), die Grenzen kommen aus der Domain (`ArenaGeometry`). Erwartete Werte
-# von Hand gerechnet: Basis-Tempo 400 (`character_config.tres`), Kupferstiefel +50
-# (`copper_boots.tres`), Startposition (900, 893), Radius der Hitbox 18. Die Szene selbst
+# von Hand gerechnet: Basis-Tempo 400 (`character_config.tres`), die Stiefel tragen den gewürfelten
+# Grundwert Bewegungstempo T2 mit Wurf 0 (`gear_affix_config.tres`: 40 * 1,5 = +60),
+# Startposition (900, 893), Radius der Hitbox 18. Die Szene selbst
 # (Kamera, Hintergrund, Esc, Debug): test_boss_arena.gd.
 
 const BossArenaScene = preload("res://src/features/boss_arena/boss_arena.tscn")
@@ -29,13 +30,16 @@ func _player_of(arena: BossArena) -> PlayerCharacter:
 
 func _character_with_boots(in_the_active_grid: bool) -> SaveData:
 	var base := new_character_with_inventory({})
-	var boots := GridItemEntry.create(BOOTS, "copper_boots", 0, 0, 0)
+	var boots := GridItemEntry.create(BOOTS, "gear_feet", 0, 0, 0)
+	var boot_values := SaveFixture.rolled_piece(&"move_speed", 2, 0.0)
 	if in_the_active_grid:
-		return base.with_active_grid([boots] as Array[GridItemEntry])
+		return SaveFixture.with_affixes(
+			base.with_active_grid([boots] as Array[GridItemEntry]), BOOTS, boot_values
+		)
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(BOOTS, "copper_boots", 6, 0, 0))
-	return base.with_storage_grid(storage)
+	storage.append(GridItemEntry.create(BOOTS, "gear_feet", 6, 0, 0))
+	return SaveFixture.with_affixes(base.with_storage_grid(storage), BOOTS, boot_values)
 
 
 func test_a_frame_moves_the_player_by_speed_times_time() -> void:
@@ -101,14 +105,14 @@ func test_the_speed_comes_from_the_final_stats() -> void:
 
 
 func test_equipment_in_the_active_grid_makes_the_player_faster() -> void:
-	# Kupferstiefel: +50 Tempo, also 450 px/s: 45 px in 0,1 s.
+	# Stiefel: +60 Tempo, also 460 px/s: 46 px in 0,1 s.
 	start_game_with(_character_with_boots(true))
 	var arena := _build_arena()
 	Input.action_press(&"move_right")
 
 	arena.run_frame(0.1)
 
-	assert_almost_eq(_player_of(arena).position.x, 945.0, 0.001)
+	assert_almost_eq(_player_of(arena).position.x, 946.0, 0.001)
 
 
 func test_equipping_while_the_arena_is_open_changes_the_speed() -> void:
@@ -123,7 +127,8 @@ func test_equipping_while_the_arena_is_open_changes_the_speed() -> void:
 	assert_true(GameState.move_grid_item(equip).is_ok)
 	arena.run_frame(0.1)
 
-	assert_almost_eq(_player_of(arena).position.x, 985.0, 0.001)
+	# 940 nach dem ersten Frame ohne Stiefel, danach 46 px in 0,1 s.
+	assert_almost_eq(_player_of(arena).position.x, 986.0, 0.001)
 
 
 func test_a_long_frame_is_capped_to_the_maximum_of_the_game_config() -> void:

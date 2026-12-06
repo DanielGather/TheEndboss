@@ -21,8 +21,21 @@ func before_each() -> void:
 func _build(tier: int = 12, geared: bool = true) -> DungeonInfoData:
 	var items: Array[GridItemEntry] = []
 	if geared:
-		items.append(GridItemEntry.create("hat", "iron_hat", 0, 0, 0))
-	var full := CharacterStats.compute_final_stats(items, {}, _game_content)
+		items.append(GridItemEntry.create("hat", "gear_head", 0, 0, 0))
+	# Der Helm würfelt 9 Leben und 0,04 Lebensregeneration (`SaveFixture.hat_values`).
+	var full := CharacterStats.compute_final_stats(
+		items,
+		{},
+		_game_content,
+		{},
+		null,
+		null,
+		{},
+		{},
+		0,
+		null,
+		SaveFixture.gear_store({"hat": SaveFixture.hat_values()})
+	)
 	var weighted := DungeonStatCalc.compute_dungeon_stats(full, _game_content)
 	return DungeonInfoBuilder.build(_game_content, _dungeon, tier, full, weighted, _list_ui)
 

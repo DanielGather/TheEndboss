@@ -34,9 +34,9 @@ func test_a_bag_inside_a_bag_is_rejected() -> void:
 
 func test_a_gear_item_in_the_ore_bag_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
-	document["bag_contents"]["starter-bag-0-bag_ore"][0]["item_id"] = "iron_hat"
+	document["bag_contents"]["starter-bag-0-bag_ore"][0]["item_id"] = "gear_head"
 
-	assert_rejected(read_document(document), ErrorCodes.SAVE_CONTAINER_REJECTS_ITEM, "iron_hat")
+	assert_rejected(read_document(document), ErrorCodes.SAVE_CONTAINER_REJECTS_ITEM, "gear_head")
 
 
 func test_the_contents_of_a_bag_that_is_not_in_the_storage_are_rejected() -> void:
@@ -75,7 +75,7 @@ func test_an_equipment_item_with_more_than_one_piece_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
 	document["storage_grid"][0]["count"] = 2
 
-	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_STACK_COUNT, "iron_hat")
+	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_STACK_COUNT, "gear_head")
 
 
 func test_a_stack_id_the_counter_has_not_reached_is_rejected() -> void:

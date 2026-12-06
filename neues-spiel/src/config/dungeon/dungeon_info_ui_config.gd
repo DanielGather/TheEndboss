@@ -339,6 +339,23 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var boss_loot_offer_format: String = "Nach dem Sieg wählst du eins von {count} Teilen aus:"
 ## Die Qualität der Teile auf dieser Stufe (nur, wenn besser als normal); Platzhalter `{quality}`.
 @export var boss_loot_quality_format: String = "Auf dieser Stufe in der Qualität „{quality}“."
+## Mit welchen Tiers die Teile auf dieser Stufe würfeln (PRD Item-Affixe 4.5); Platzhalter `{count}`
+## (Affixe je Teil), `{worst}` und `{best}` (Tier 1 ist der beste).
+@export var boss_loot_tiers_format: String = (
+	"Jedes Teil würfelt einen Grundwert und {count} Affixe, auf dieser Stufe in Tier {worst} bis"
+	+ " {best} (Tier 1 ist der beste)."
+)
+## Dieselbe Zeile, wenn auf dieser Stufe nur ein Tier fällt; Platzhalter `{count}` und `{tier}`.
+@export var boss_loot_single_tier_format: String = (
+	"Jedes Teil würfelt einen Grundwert und {count} Affixe, auf dieser Stufe in Tier {tier}"
+	+ " (Tier 1 ist der beste)."
+)
+## Zeile je Teil: die möglichen Grundwerte seiner Item-Art; Platzhalter `{names}`.
+@export var boss_loot_base_values_format: String = "Grundwert: {names}"
+## Zeile je Teil: die möglichen Affixe seiner Item-Art; Platzhalter `{count}` und `{names}`.
+@export var boss_loot_affixes_format: String = "{count} Affixe aus: {names}"
+## Trennt die Namen in den beiden Zeilen.
+@export var boss_loot_name_separator: String = ", "
 ## Überschrift des Materials nach dem Sieg.
 @export var boss_material_heading: String = "Material nach dem Sieg"
 ## Material, das immer kommt; Platzhalter `{item}` und `{quantity}`.
@@ -660,6 +677,10 @@ func validate() -> Array[String]:
 		"chest_chance_format": PackedStringArray(["item", "quantity", "percent", "tier"]),
 		"boss_loot_offer_format": PackedStringArray(["count"]),
 		"boss_loot_quality_format": PackedStringArray(["quality"]),
+		"boss_loot_tiers_format": PackedStringArray(["count", "worst", "best"]),
+		"boss_loot_single_tier_format": PackedStringArray(["count", "tier"]),
+		"boss_loot_base_values_format": PackedStringArray(["names"]),
+		"boss_loot_affixes_format": PackedStringArray(["count", "names"]),
 		"boss_material_guaranteed_format": PackedStringArray(["item", "quantity"]),
 		"boss_material_chance_format": PackedStringArray(["item", "quantity", "percent"]),
 		"quantity_single_format": PackedStringArray(["count"]),

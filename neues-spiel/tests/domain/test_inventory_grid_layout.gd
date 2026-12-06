@@ -90,7 +90,7 @@ func test_resources_have_no_shape_so_they_can_never_be_placed_in_the_grid() -> v
 
 
 func test_the_shoulders_are_read_as_three_cells_in_a_row() -> void:
-	var cells := _content.get_equipment_shapes_by_item_id()["iron_shoulders"].get_cells()
+	var cells := _content.get_equipment_shapes_by_item_id()["gear_shoulders"].get_cells()
 
 	assert_eq(cells, [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)] as Array[Vector2i])
 
@@ -152,7 +152,7 @@ func test_the_instance_ids_contain_the_index_and_the_item_id() -> void:
 		instance_ids.append(grid_entry.instance_id)
 	assert_eq(
 		instance_ids,
-		["starter-0-iron_hat", "starter-1-copper_gloves", "starter-2-copper_boots"] as Array[String]
+		["starter-0-gear_head", "starter-1-gear_hands", "starter-2-gear_feet"] as Array[String]
 	)
 
 
@@ -160,12 +160,12 @@ func test_a_starter_item_without_space_is_skipped_and_the_index_still_counts() -
 	var content := ContentFixture.build_content()
 	content.inventory_grid_config.storage_grid_size = Vector2i(2, 2)
 	content.inventory_grid_config.starter_storage_item_ids = (
-		["iron_hat", "iron_hat"] as Array[String]
+		["gear_head", "gear_head"] as Array[String]
 	)
 
 	var storage_grid := InventoryGrid.build_starter_storage_grid(content)
 
-	assert_eq(GridFixture.describe(storage_grid), ["starter-0-iron_hat:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(storage_grid), ["starter-0-gear_head:gear_head@0,0/0"])
 
 
 func test_without_starter_items_the_storage_starts_empty() -> void:

@@ -8,16 +8,16 @@ extends GutTest
 
 
 func test_create_keeps_the_item_the_source_grid_and_the_rotation() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.STORAGE, 2)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.STORAGE, 2)
 
 	assert_eq(drag_data.instance_id, "hat-1")
-	assert_eq(drag_data.item_id, "iron_hat")
+	assert_eq(drag_data.item_id, "gear_head")
 	assert_eq(drag_data.source_grid, GridLayouts.GridName.STORAGE)
 	assert_eq(drag_data.rotation_quarter_turns, 2)
 
 
 func test_rotating_turns_a_quarter_clockwise() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0)
 
 	drag_data.rotate_clockwise()
 
@@ -25,7 +25,7 @@ func test_rotating_turns_a_quarter_clockwise() -> void:
 
 
 func test_four_quarter_turns_are_a_full_turn() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0)
 	var seen_rotations: Array[int] = []
 
 	for _turn in 4:
@@ -37,7 +37,7 @@ func test_four_quarter_turns_are_a_full_turn() -> void:
 
 func test_rotating_starts_from_the_rotation_the_item_had() -> void:
 	# Ein schon gedrehtes Item dreht beim Ziehen von dort weiter: 3 + 1 ergibt 0.
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 3)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 3)
 
 	drag_data.rotate_clockwise()
 
@@ -45,7 +45,7 @@ func test_rotating_starts_from_the_rotation_the_item_had() -> void:
 
 
 func test_rotating_announces_the_change_once_per_turn() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0)
 	watch_signals(drag_data)
 
 	drag_data.rotate_clockwise()
@@ -55,7 +55,7 @@ func test_rotating_announces_the_change_once_per_turn() -> void:
 
 
 func test_a_new_drag_announces_nothing() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 1)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 1)
 	watch_signals(drag_data)
 
 	assert_signal_not_emitted(drag_data, "rotation_changed")
@@ -63,7 +63,7 @@ func test_a_new_drag_announces_nothing() -> void:
 
 func test_the_signal_comes_after_the_rotation_changed() -> void:
 	# Wer auf das Signal hört, liest schon die neue Drehung.
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0)
 	var rotations_seen: Array[int] = []
 	var remember_rotation := func() -> void: rotations_seen.append(drag_data.rotation_quarter_turns)
 	drag_data.rotation_changed.connect(remember_rotation)
@@ -77,15 +77,15 @@ func test_the_signal_comes_after_the_rotation_changed() -> void:
 
 func test_the_drag_starts_unmirrored_unless_the_item_was_mirrored() -> void:
 	assert_false(
-		GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0).is_mirrored
+		GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0).is_mirrored
 	)
 	assert_true(
-		GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0, true).is_mirrored
+		GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0, true).is_mirrored
 	)
 
 
 func test_mirroring_toggles_and_announces_the_change() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 0)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 0)
 	watch_signals(drag_data)
 
 	drag_data.mirror()
@@ -97,7 +97,7 @@ func test_mirroring_toggles_and_announces_the_change() -> void:
 
 
 func test_mirroring_does_not_change_the_rotation() -> void:
-	var drag_data := GridDragData.create("hat-1", "iron_hat", GridLayouts.GridName.ACTIVE, 2)
+	var drag_data := GridDragData.create("hat-1", "gear_head", GridLayouts.GridName.ACTIVE, 2)
 
 	drag_data.mirror()
 

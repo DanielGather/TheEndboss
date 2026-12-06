@@ -13,7 +13,7 @@ func _start_with_an_item_that_has_no_steps() -> UpgradePanel:
 	var content := ContentFixture.build_content()
 	content.item_upgrade_config.upgrades[0].steps = [] as Array[ItemUpgradeStepDef]
 	GameState.setup(content, SaveService)
-	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
 	repository.load_outcome = LoadedSave.create(
 		(
 			SaveFixture
@@ -31,14 +31,14 @@ func _start_with_an_item_that_has_no_steps() -> UpgradePanel:
 
 
 func test_the_button_has_the_text_of_the_reference_project() -> void:
-	start_with_hat({"ingot_copper": 2})
+	start_with_hat({"ingot_iron": 2})
 	var panel := build_panel_with_hat_selected()
 
 	assert_eq(upgrade_button(panel).text, "Verbessern")
 
 
 func test_with_enough_material_the_button_is_on() -> void:
-	start_with_hat({"ingot_copper": 2})
+	start_with_hat({"ingot_iron": 2})
 	var panel := build_panel_with_hat_selected()
 
 	assert_true(is_shown(panel, "UpgradeButton"))
@@ -47,7 +47,7 @@ func test_with_enough_material_the_button_is_on() -> void:
 
 
 func test_with_too_little_material_the_button_is_off_and_says_why() -> void:
-	start_with_hat({"ingot_copper": 1})
+	start_with_hat({"ingot_iron": 1})
 	var panel := build_panel_with_hat_selected()
 
 	assert_true(upgrade_button(panel).disabled)
@@ -57,7 +57,7 @@ func test_with_too_little_material_the_button_is_off_and_says_why() -> void:
 
 func test_the_reason_is_the_message_of_the_domain() -> void:
 	# Dieselbe Entscheidung wie beim Verbessern: GameState.check_item_upgrade.
-	start_with_hat({"ingot_copper": 1})
+	start_with_hat({"ingot_iron": 1})
 	var panel := build_panel_with_hat_selected()
 
 	var reason := GameState.check_item_upgrade(HAT)
@@ -67,18 +67,18 @@ func test_the_reason_is_the_message_of_the_domain() -> void:
 
 
 func test_exactly_the_needed_amount_is_enough() -> void:
-	start_with_hat({"ingot_copper": 2})
+	start_with_hat({"ingot_iron": 2})
 	var panel := build_panel_with_hat_selected()
 
 	assert_false(upgrade_button(panel).disabled)
-	assert_eq(cost_lines(panel), ["Kupferbarren 2 nötig · 2 da"] as Array[String])
+	assert_eq(cost_lines(panel), ["Eisenbarren 2 nötig · 2 da"] as Array[String])
 
 
 # Höchste Stufe (ITEM_UPGRADE_MAX_LEVEL)
 
 
 func test_on_the_highest_level_the_panel_says_so_and_has_no_button() -> void:
-	start_with_hat({"ingot_copper": 99}, {HAT: 3})
+	start_with_hat({"ingot_iron": 99}, {HAT: 3})
 	var panel := build_panel_with_hat_selected()
 
 	assert_true(is_shown(panel, "MaxLevelLabel"))
@@ -88,27 +88,31 @@ func test_on_the_highest_level_the_panel_says_so_and_has_no_button() -> void:
 
 
 func test_on_the_highest_level_there_is_no_next_step() -> void:
-	start_with_hat({"ingot_copper": 99}, {HAT: 3})
+	start_with_hat({"ingot_iron": 99}, {HAT: 3})
 	var panel := build_panel_with_hat_selected()
 
-	assert_eq(label_text(panel, "LevelLabel"), "Stufe 3 / 3 · +30 % auf alle Werte")
+	assert_eq(label_text(panel, "LevelLabel"), "Stufe 3 / 3 · +15 % auf alle Werte")
 	assert_false(is_shown(panel, "CostHeading"))
 	assert_false(is_shown(panel, "Materials"))
 
 
 func test_on_the_highest_level_the_current_values_are_still_shown() -> void:
-	# Kupferhut auf Stufe 3 (+30 %): 5 * 1,3 = 6,5 Leben.
-	start_with_hat({"ingot_copper": 99}, {HAT: 3})
+	# Warlock-Helm (9 Leben) auf Stufe 3 (+15 %): 9 * 1,15 = 10,35 Leben.
+	start_with_hat({"ingot_iron": 99}, {HAT: 3})
 	var panel := build_panel_with_hat_selected()
 
 	assert_true(is_shown(panel, "NextStepHeading"))
 	assert_eq(label_text(panel, "NextStepHeading"), "AKTUELLE WERTE")
 	assert_true(is_shown(panel, "StatList"))
-	assert_eq(stat_lines(panel)[0], "+6,5 Leben")
+	var lines := stat_lines(panel)
+	assert_gt(lines.size(), 0, "die gewürfelten Werte des Stücks stehen da")
+	if lines.is_empty():
+		return
+	assert_eq(lines[0], "+10,35 Leben")
 
 
 func test_below_the_highest_level_the_max_text_is_hidden() -> void:
-	start_with_hat({"ingot_copper": 99}, {HAT: 2})
+	start_with_hat({"ingot_iron": 99}, {HAT: 2})
 	var panel := build_panel_with_hat_selected()
 
 	assert_false(is_shown(panel, "MaxLevelLabel"))
@@ -156,7 +160,7 @@ func test_the_destroy_button_asks_before_it_destroys() -> void:
 	assert_true(is_shown(panel, "ConfirmDestroy"))
 	assert_false(is_shown(panel, "DestroyButton"))
 	assert_true(
-		label_text(panel, "ConfirmDestroyLabel").begins_with("Kupferhut wirklich zerstören?")
+		label_text(panel, "ConfirmDestroyLabel").begins_with("Warlock-Helm wirklich zerstören?")
 	)
 	assert_true(GameState.save_data.active_grid.size() > 0, "noch nichts zerstört")
 

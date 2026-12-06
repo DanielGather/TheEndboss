@@ -19,25 +19,25 @@ func _count(item_id: String, tier: ItemQuality.Tier = TIER.NORMAL) -> int:
 
 
 func test_head_shoulders_neck_and_ring_have_sockets() -> void:
-	for item_id: String in ["iron_hat", "iron_shoulders", "copper_necklace", "copper_ring"]:
+	for item_id: String in ["gear_head", "gear_shoulders", "gear_neck", "gear_ring"]:
 		assert_eq(_count(item_id), 1, item_id)
 	assert_eq(_count("warlock_helm", TIER.MASTERWORK), 2)
-	assert_eq(_count("copper_ring", TIER.ARTWORK), 2)
+	assert_eq(_count("gear_ring", TIER.ARTWORK), 2)
 
 
 func test_hands_chest_legs_feet_and_frames_have_none() -> void:
 	for item_id: String in [
-		"copper_gloves",
+		"gear_hands",
 		"warlock_chestplate",
-		"copper_legs",
-		"copper_boots",
+		"gear_legs",
+		"gear_feet",
 		"copper_wedge_frame",
 	]:
 		assert_eq(_count(item_id, TIER.MASTERWORK), 0, item_id)
 
 
 func test_a_fixed_count_on_the_item_still_wins() -> void:
-	var gloves := (content.get_item("copper_gloves") as GridEquipmentItemDef).duplicate()
+	var gloves := (content.get_item("gear_hands") as GridEquipmentItemDef).duplicate()
 	gloves.socket_override = 2
 
 	assert_eq(SocketRules.count_for(gloves, TIER.NORMAL, content.socket_config), 2)
@@ -52,8 +52,8 @@ func test_the_config_refuses_unset_as_slot() -> void:
 
 func test_unfit_relics_go_to_the_waiting_finds_and_fitting_ones_stay() -> void:
 	var storage: Array[GridItemEntry] = [
-		GridItemEntry.create("gloves-1", "copper_gloves", 0, 0, 0),
-		GridItemEntry.create("ring-1", "copper_ring", 4, 0, 0),
+		GridItemEntry.create("gloves-1", "gear_hands", 0, 0, 0),
+		GridItemEntry.create("ring-1", "gear_ring", 4, 0, 0),
 	]
 	var holdings := ItemHoldings.create([] as Array[GridItemEntry], storage)
 	var on_gloves: Array[MintedRelic] = [
@@ -77,7 +77,7 @@ func test_unfit_relics_go_to_the_waiting_finds_and_fitting_ones_stay() -> void:
 
 
 func test_when_everything_fits_the_relics_stay_the_same_object() -> void:
-	var storage: Array[GridItemEntry] = [GridItemEntry.create("ring-1", "copper_ring", 0, 0, 0)]
+	var storage: Array[GridItemEntry] = [GridItemEntry.create("ring-1", "gear_ring", 0, 0, 0)]
 	var on_ring: Array[MintedRelic] = [
 		MintedRelic.create("glutsplitter", PackedFloat32Array([0.9]))
 	]

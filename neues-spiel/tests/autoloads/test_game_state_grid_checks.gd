@@ -8,9 +8,9 @@ extends GameStateTestCase
 # mit Code und Meldung der Domain. Die Fragen ändern nichts, melden kein Signal und speichern
 # nicht; das Raster stellt sie bei jeder Mausbewegung über dem Raster (Vorschau grün oder rot).
 #
-# Erwartete Werte (aus der Config, von Hand): iron_hat 2 x 2 Zellen, iron_shoulders 3 x 1 Zellen,
+# Erwartete Werte (aus der Config, von Hand): gear_head 2 x 2 Zellen, gear_shoulders 3 x 1 Zellen,
 # aktives Raster 4 x 6 (Spalten 0 bis 3, Zeilen 0 bis 5), Lager 12 x 12; die Starter-Items liegen im
-# Lager bei Spalte 0, Zeile 0. iron_hat hat drei Upgrade-Schritte (+5/+10/+15 % zu 2/4/6
+# Lager bei Spalte 0, Zeile 0. gear_head hat drei Upgrade-Schritte (+5/+10/+15 % zu 2/4/6
 # Kupferbarren).
 
 const SHOULDERS: String = "shoulders-1"
@@ -22,7 +22,7 @@ func _character_with_shoulders_in_the_storage() -> SaveData:
 	var base := character_with_inventory({})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(SHOULDERS, "iron_shoulders", 6, 0, 0))
+	storage.append(GridItemEntry.create(SHOULDERS, "gear_shoulders", 6, 0, 0))
 	return base.with_storage_grid(storage)
 
 
@@ -44,7 +44,7 @@ func test_an_occupied_target_names_the_code_and_the_message_of_the_move() -> voi
 	# Der Hut liegt im aktiven Raster bei 0,0 (Zellen 0..1, 0..1); das Starter-Item soll bei 1,1 hin.
 	start_with(character_with_hat_in_the_active_grid())
 
-	var outcome := game_state.check_grid_move(_move_to_active("starter-0-iron_hat", 1, 1, 0))
+	var outcome := game_state.check_grid_move(_move_to_active("starter-0-gear_head", 1, 1, 0))
 
 	assert_eq(outcome.code, ErrorCodes.GRID_OVERLAP)
 	assert_eq(outcome.message, "Das Item überlappt ein anderes Item.")
@@ -137,30 +137,30 @@ func test_the_grid_check_agrees_with_the_move() -> void:
 
 
 func test_an_upgrade_with_material_is_ok() -> void:
-	start_with(character_with_hat_in_the_active_grid({"ingot_copper": 2}))
+	start_with(character_with_set_helm_in_the_active_grid({"ingot_iron": 2}))
 
-	var outcome := game_state.check_item_upgrade(HAT)
+	var outcome := game_state.check_item_upgrade(SET_HELM)
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
 
 
 func test_an_item_in_the_storage_can_be_upgraded_too() -> void:
-	start_with(character_with_hat_in_the_storage({"ingot_copper": 2}))
+	start_with(character_with_set_helm_in_the_storage({"ingot_iron": 2}))
 
-	assert_true(game_state.check_item_upgrade(HAT).is_ok)
+	assert_true(game_state.check_item_upgrade(SET_HELM).is_ok)
 
 
 func test_missing_material_names_the_code_and_the_message_of_the_upgrade() -> void:
-	start_with(character_with_hat_in_the_active_grid({"ingot_copper": 1}))
+	start_with(character_with_set_helm_in_the_active_grid({"ingot_iron": 1}))
 
-	var outcome := game_state.check_item_upgrade(HAT)
+	var outcome := game_state.check_item_upgrade(SET_HELM)
 
 	assert_eq(outcome.code, ErrorCodes.ITEM_UPGRADE_MISSING_MATERIALS)
 	assert_eq(outcome.message, "Nicht genug Material")
 
 
 func test_an_unknown_instance_is_named_by_the_upgrade_check() -> void:
-	start_with(character_with_hat_in_the_active_grid({"ingot_copper": 2}))
+	start_with(character_with_set_helm_in_the_active_grid({"ingot_iron": 2}))
 
 	var outcome := game_state.check_item_upgrade("no-such-instance")
 
@@ -169,14 +169,14 @@ func test_an_unknown_instance_is_named_by_the_upgrade_check() -> void:
 
 
 func test_the_highest_level_is_named() -> void:
-	var item_upgrades: Dictionary[String, int] = {HAT: 3}
+	var item_upgrades: Dictionary[String, int] = {SET_HELM: 3}
 	start_with(
-		character_with_hat_in_the_active_grid({"ingot_copper": 100}).with_item_upgrades(
+		character_with_set_helm_in_the_active_grid({"ingot_iron": 100}).with_item_upgrades(
 			item_upgrades
 		)
 	)
 
-	var outcome := game_state.check_item_upgrade(HAT)
+	var outcome := game_state.check_item_upgrade(SET_HELM)
 
 	assert_eq(outcome.code, ErrorCodes.ITEM_UPGRADE_MAX_LEVEL)
 	assert_eq(outcome.message, "Dieses Item hat die höchste Stufe erreicht.")
@@ -186,7 +186,7 @@ func test_an_item_without_steps_is_not_upgradable() -> void:
 	var content := ContentFixture.build_content()
 	content.item_upgrade_config.upgrades[0].steps = [] as Array[ItemUpgradeStepDef]
 	game_state.setup(content, save_service)
-	var active_grid: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
+	var active_grid: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
 	repository.load_outcome = LoadedSave.create(
 		(
 			SaveFixture
@@ -209,10 +209,10 @@ func test_without_a_game_the_upgrade_check_says_so() -> void:
 
 
 func test_the_upgrade_check_changes_nothing_and_saves_nothing() -> void:
-	start_with(character_with_hat_in_the_active_grid({"ingot_copper": 2}))
+	start_with(character_with_set_helm_in_the_active_grid({"ingot_iron": 2}))
 	var state_before := game_state.save_data
 
-	var outcome := game_state.check_item_upgrade(HAT)
+	var outcome := game_state.check_item_upgrade(SET_HELM)
 
 	assert_true(outcome.is_ok)
 	assert_same(game_state.save_data, state_before, "der Zustand bleibt dasselbe Objekt")
@@ -222,13 +222,13 @@ func test_the_upgrade_check_changes_nothing_and_saves_nothing() -> void:
 
 
 func test_the_upgrade_check_agrees_with_the_upgrade() -> void:
-	start_with(character_with_hat_in_the_active_grid({"ingot_copper": 1}))
-	var refused_check := game_state.check_item_upgrade(HAT)
-	var refused_result := game_state.upgrade_item(HAT)
+	start_with(character_with_set_helm_in_the_active_grid({"ingot_iron": 1}))
+	var refused_check := game_state.check_item_upgrade(SET_HELM)
+	var refused_result := game_state.upgrade_item(SET_HELM)
 	assert_eq(refused_result.code, refused_check.code)
 
-	start_with(character_with_hat_in_the_active_grid({"ingot_copper": 2}))
-	var allowed_check := game_state.check_item_upgrade(HAT)
-	var allowed_result := game_state.upgrade_item(HAT)
+	start_with(character_with_set_helm_in_the_active_grid({"ingot_iron": 2}))
+	var allowed_check := game_state.check_item_upgrade(SET_HELM)
+	var allowed_result := game_state.upgrade_item(SET_HELM)
 	assert_true(allowed_check.is_ok)
 	assert_true(allowed_result.is_ok)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8hito5dwgtqt"
-path="res://.godot/imported/copper_ring.png-0d4053c5ea774d0f1eea2f398896660f.ctex"
+uid="uid://chahoom2rrrr3"
+path="res://.godot/imported/gear_feet.png-b7a2aed739c97d54c044e20348aaf4a6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/equipment/copper_ring.png"
-dest_files=["res://.godot/imported/copper_ring.png-0d4053c5ea774d0f1eea2f398896660f.ctex"]
+source_file="res://assets/items/equipment/gear_feet.png"
+dest_files=["res://.godot/imported/gear_feet.png-b7a2aed739c97d54c044e20348aaf4a6.ctex"]
 
 [params]
 

@@ -1,7 +1,7 @@
 class_name ArtworkCraftedPopup
 extends PopupPanel
 ## Das Pop-up nach dem Herstellen eines Kunstwerks (PRD Crafting-Qualität 7.3): in der Mitte des
-## Bildschirms, mit großem Symbol, Rand und Glanz in Gold, dem Namen "Kupferring – Kunstwerk", den
+## Bildschirms, mit großem Symbol, Rand und Glanz in Gold, dem Namen "Ring – Kunstwerk", den
 ## Werten (schon mit dem Bonus der Stufe) und dem Effekt mit Erklärung. Ein Klick, Esc oder der
 ## Knopf schließen es. Der Baustein kennt den `GameState` nicht: Das Juwelier-Fenster gibt ihm Item,
 ## Werte und den `QualityLook`; Texte und Maße stehen in der `QualityConfig`.

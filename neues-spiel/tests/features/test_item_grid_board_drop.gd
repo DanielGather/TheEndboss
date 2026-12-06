@@ -10,9 +10,10 @@ extends ItemGridBoardTestCase
 # Domain). Godot ruft `_drop_data` nur nach einem `_can_drop_data` mit `true` auf; die Tests rufen
 # beides selbst.
 #
-# Erwartete Werte (aus der Config, von Hand): Basis Leben 100 (character_config.tres), jeder
-# Kupferhut +5 Leben; aktives Raster 4 x 6; iron_hat 2 x 2, iron_shoulders 3 x 1. Der
-# Standard-Spielstand steht in `ItemGridBoardTestCase`: hat-1 liegt im aktiven Raster.
+# Erwartete Werte (aus der Config, von Hand): Basis Leben 100 (character_config.tres), der Helm
+# hat-1 würfelt +9 Leben, der Starter-Helm mit `give_starter_hat_values` +27 Leben; aktives Raster
+# 4 x 6; gear_head 2 x 2, gear_shoulders 3 x 1. Der Standard-Spielstand steht in
+# `ItemGridBoardTestCase`: hat-1 liegt im aktiven Raster.
 
 const BASE_MAX_HP: float = 100.0
 const CLOSE_ENOUGH: float = 0.0001
@@ -61,16 +62,17 @@ func test_a_valid_drop_announces_the_new_grids() -> void:
 
 
 func test_a_valid_drop_raises_the_stats_at_once() -> void:
-	# Ein zweiter Kupferhut im aktiven Raster: 100 + 5 + 5 Leben.
+	# Ein zweiter Helm im aktiven Raster: 100 + 9 + 27 Leben.
 	start_with_standard_save()
+	give_starter_hat_values()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
-	assert_almost_eq(_max_hp(), BASE_MAX_HP + 5.0, CLOSE_ENOUGH)
+	assert_almost_eq(_max_hp(), BASE_MAX_HP + 9.0, CLOSE_ENOUGH)
 	watch_signals(GameState)
 
 	board._drop_data(starter_hat_pointer_at(2, 2), drag_data_of(STARTER_HAT))
 
 	assert_signal_emit_count(GameState, "stats_changed", 1)
-	assert_almost_eq(_max_hp(), BASE_MAX_HP + 10.0, CLOSE_ENOUGH)
+	assert_almost_eq(_max_hp(), BASE_MAX_HP + 36.0, CLOSE_ENOUGH)
 
 
 func test_dropping_out_of_the_active_grid_lowers_the_stats_at_once() -> void:
@@ -231,7 +233,7 @@ func test_data_that_is_no_drag_of_an_item_changes_nothing() -> void:
 
 func test_without_a_game_a_drop_changes_nothing_and_says_so() -> void:
 	var board := build_board(GridLayouts.GridName.ACTIVE)
-	var drag_data := GridDragData.create(STARTER_HAT, "iron_hat", GridLayouts.GridName.STORAGE, 0)
+	var drag_data := GridDragData.create(STARTER_HAT, "gear_head", GridLayouts.GridName.STORAGE, 0)
 	watch_signals(board)
 
 	board._drop_data(starter_hat_pointer_at(2, 2), drag_data)

@@ -166,7 +166,9 @@ func _on_item_chosen(item_id: String) -> void:
 	if _offer == null or not _offer.begin_claim(item_id):
 		return
 
-	var claim_outcome := GameState.claim_boss_loot(_boss_id, item_id, _offer.quality)
+	var claim_outcome := GameState.claim_boss_loot(
+		_boss_id, item_id, _offer.get_quality_of(item_id), _offer.get_gear(item_id)
+	)
 	_offer.finish_claim(claim_outcome)
 	if not claim_outcome.is_ok and claim_outcome.code != ErrorCodes.BOSS_LOOT_NO_STORAGE_SPACE:
 		push_error(

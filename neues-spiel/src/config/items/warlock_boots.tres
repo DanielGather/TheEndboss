@@ -10,10 +10,6 @@ rows = PackedStringArray("XX")
 
 [sub_resource type="Resource" id="Resource_ndqg7"]
 script = ExtResource("3_knxei")
-max_hp = 15.0
-hp_regen = 0.05
-move_speed = 50.0
-cooldown_reduction = 0.05
 
 [resource]
 script = ExtResource("1_6ubxk")

@@ -2,9 +2,11 @@ extends GutTest
 
 # Wunsch von Daniel vom 20.11.2026 (Regel 12): Das „i“ der Boss-Auswahl hat die Seite „Beute“, damit
 # man vor dem Kampf weiß, was dort droppen kann: die Item-Auswahl nach dem Sieg (Zahl der Teile und
-# Qualität nach der Stufe), je Teil ein Abschnitt mit seinen Werten auf dieser Stufe, und das
-# Material (PRD_Beute_Fortschrittskette 4.5). Echte Configs: Warlock 2 Teile, auf Stufe 3 eins mehr
-# in „Gut“; Material wie im PRD. Erwartete Werte aus den Item-Configs nachgerechnet.
+# Qualität nach der Stufe), je Teil ein Abschnitt mit dem, was es würfeln kann (PRD Item-Affixe 4.2
+# bis 4.5: Grundwerte und Affixe seiner Item-Art, Tiers nach der Boss-Stufe), und das Material
+# (PRD_Beute_Fortschrittskette 4.5). Echte Configs: Warlock 2 Teile, auf Stufe 3 eins mehr in
+# „Gut“; Tiers 5 bis 4, ab Stufe 3 4 bis 3 (warlock_gear_source.tres); Pools aus
+# gear_affix_config.tres; Material wie im PRD. Erwartete Texte von Hand aus den Configs.
 
 var _content: GameContent
 
@@ -40,32 +42,83 @@ func _warlock_items() -> Array[GridEquipmentItemDef]:
 	return items
 
 
-## Die Zeilen der Werte eines Items mit diesem Faktor, so wie die Karten nach dem Sieg sie zeigen.
-func _expected_stat_lines(item: GridEquipmentItemDef, factor: float) -> Array[String]:
-	var lines: Array[String] = []
-	var stats := StatCalculator.scale_item_stats(item.stats, 0.0, null, factor)
-	for definition in Stats.get_definitions():
-		if stats.get_value(definition.key) != 0.0:
-			lines.append(ItemStatList.format_bonus(definition, stats.get_value(definition.key)))
-	return lines
-
-
 func test_the_offer_says_how_many_items_are_offered() -> void:
 	assert_eq(
 		_texts_of(_build("warlock", 1), "Beute-Auswahl"),
-		["Nach dem Sieg wählst du eins von 2 Teilen aus:"] as Array[String]
+		(
+			[
+				"Nach dem Sieg wählst du eins von 2 Teilen aus:",
+				(
+					"Jedes Teil würfelt einen Grundwert und 2 Affixe, auf dieser Stufe in Tier 5 bis 4"
+					+ " (Tier 1 ist der beste)."
+				),
+			]
+			as Array[String]
+		)
 	)
 
 
-func test_every_item_that_can_drop_has_a_section_with_its_values_and_icon() -> void:
+func test_every_item_that_can_drop_has_a_section_with_its_pool_and_icon() -> void:
 	var info := _build("warlock", 1)
 
 	assert_gt(_warlock_items().size(), 2)
 	for item in _warlock_items():
 		var section := info.find_section(item.display_name)
 		assert_not_null(section, item.display_name)
-		assert_eq(_texts_of(info, item.display_name), _expected_stat_lines(item, 1.0))
+		if section == null:
+			continue
+		assert_eq(section.lines.size(), 2, item.display_name)
+		assert_string_starts_with(section.lines[0].text, "Grundwert: ")
+		assert_string_starts_with(section.lines[1].text, "2 Affixe aus: ")
 		assert_eq(section.lines[0].icon_ref, item.icon_ref, item.display_name)
+
+
+func test_a_piece_lists_the_base_values_and_affixes_of_its_slot() -> void:
+	# Kopf: Grundwerte Leben und Barriere, acht Affixe (Pool HEAD der gear_affix_config.tres).
+	assert_eq(
+		_texts_of(_build("warlock", 1), "Warlock-Helm"),
+		(
+			[
+				"Grundwert: Leben, Barriere",
+				(
+					"2 Affixe aus: Wirkungsbereich, Zustandsstärke, Feuerschaden, Frostschaden,"
+					+ " Blitzschaden, Schaden mit Flächen und Auren, Abklingzeitverringerung,"
+					+ " Lebensregeneration"
+				),
+			]
+			as Array[String]
+		)
+	)
+
+
+func test_a_count_affix_is_listed_only_where_the_boss_gives_it() -> void:
+	# Hände: Der Warlock gibt Durchschlag und Kettensprung, das zusätzliche Geschoss nur der
+	# Deathknight (count_affix_gates der beiden Quellen).
+	var warlock_affixes := _texts_of(_build("warlock", 1), "Warlock-Handschuhe")[1]
+	var deathknight_affixes := _texts_of(_build("deathknight", 1), "Todesritter-Panzerhandschuhe")[1]
+
+	assert_eq(
+		warlock_affixes,
+		(
+			"2 Affixe aus: Schaden mit Geschossen, Geschosstempo, Kritischer Schaden,"
+			+ " Kritische Trefferchance, Durchschlag, Kettensprung"
+		)
+	)
+	assert_string_ends_with(deathknight_affixes, ", Kettensprung, Zusätzliches Geschoss")
+
+
+func test_a_count_affix_is_listed_only_from_the_tier_of_its_gate() -> void:
+	var loot_table := _content.get_boss_loot_table("warlock").duplicate() as BossLootTable
+	loot_table.gear_source = loot_table.gear_source.duplicate(true) as GearSourceDef
+	for gate in loot_table.gear_source.count_affix_gates:
+		gate.from_tier = 3 if gate.affix_id == &"extra_chain_jump" else 1
+	_content.boss_loot_tables = [loot_table] as Array[BossLootTable]
+
+	var early_affixes := _texts_of(_build("warlock", 2), "Warlock-Handschuhe")[1]
+	var late_affixes := _texts_of(_build("warlock", 3), "Warlock-Handschuhe")[1]
+
+	assert_string_ends_with(early_affixes, ", Kritische Trefferchance, Durchschlag")
+	assert_string_ends_with(late_affixes, ", Durchschlag, Kettensprung")
 
 
 func test_a_staff_shows_its_rune_slots_and_its_trait() -> void:
@@ -80,7 +133,7 @@ func test_a_staff_shows_its_rune_slots_and_its_trait() -> void:
 	assert_string_starts_with(texts[2], "Brennglas: ")
 
 
-func test_a_higher_tier_offers_more_items_in_a_better_quality_with_higher_values() -> void:
+func test_a_higher_tier_offers_more_items_in_a_better_quality_and_better_tiers() -> void:
 	var info := _build("warlock", 3)
 
 	assert_eq(
@@ -89,14 +142,29 @@ func test_a_higher_tier_offers_more_items_in_a_better_quality_with_higher_values
 			[
 				"Nach dem Sieg wählst du eins von 3 Teilen aus:",
 				"Auf dieser Stufe in der Qualität „Gut“.",
+				(
+					"Jedes Teil würfelt einen Grundwert und 2 Affixe, auf dieser Stufe in Tier 4 bis 3"
+					+ " (Tier 1 ist der beste)."
+				),
 			]
 			as Array[String]
 		)
 	)
-	var good_factor := _content.quality_config.get_stat_factor(ItemQuality.Tier.GOOD)
-	assert_gt(good_factor, 1.0)
-	var helm := _warlock_items()[0]
-	assert_eq(_texts_of(info, helm.display_name), _expected_stat_lines(helm, good_factor))
+
+
+func test_a_window_with_one_tier_names_only_that_tier() -> void:
+	var loot_table := _content.get_boss_loot_table("warlock").duplicate() as BossLootTable
+	loot_table.gear_source = loot_table.gear_source.duplicate(true) as GearSourceDef
+	loot_table.gear_source.windows[0].best_tier = 5
+	_content.boss_loot_tables = [loot_table] as Array[BossLootTable]
+
+	assert_eq(
+		_texts_of(_build("warlock", 1), "Beute-Auswahl")[1],
+		(
+			"Jedes Teil würfelt einen Grundwert und 2 Affixe, auf dieser Stufe in Tier 5"
+			+ " (Tier 1 ist der beste)."
+		)
+	)
 
 
 func test_the_material_shows_what_always_comes_and_what_has_a_chance() -> void:

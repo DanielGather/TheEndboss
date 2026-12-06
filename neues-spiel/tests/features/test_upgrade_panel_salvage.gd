@@ -1,8 +1,8 @@
 extends UpgradePanelTestCase
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.5, Etappe 3): "Einschmelzen" im Verbessern-Fenster, vor
-# "Zerstören", mit Rückfrage und Vorschau. Erwartet aus der echten Config: Der Kupferhut (iron_hat)
-# hat seit dem Item-Umbau kein Rezept mehr und gibt nur 1 Kleine Essenz, keine Barren und keine XP.
+# "Zerstören", mit Rückfrage und Vorschau. Erwartet aus der echten Config: Der Warlock-Helm (hat-1,
+# normale Qualität) hat kein Rezept und gibt nur 1 Kleine Essenz, keine Barren und keine XP.
 
 
 func before_each() -> void:

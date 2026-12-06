@@ -8,12 +8,17 @@ extends UiStateTestCase
 # (Signal `stats_changed`, Regel 9): Die Tests legen ein Item mit `_drop_data` am Raster ab, wie
 # Godots Drag & Drop es beim Loslassen tut.
 #
-# Erwartete Werte (aus der Config, von Hand): Basis Leben 100, jeder Kupferhut (iron_hat) +5 Leben;
-# Upgrade-Stufe 1 des Huts +5 % (5,25 Leben); aktives Raster 4 x 6, Lager 12 x 12; die
-# Starter-Items liegen im Lager, der Hut starter-0-iron_hat bei Spalte 0, Zeile 0 (2 x 2 Zellen).
+# Erwartete Werte (aus den Configs, von Hand): Basis Leben 100. Der Helm starter-0-gear_head
+# (Lager, Spalte 0, Zeile 0, 2 x 2 Zellen) trägt `SaveFixture.hat_values`: Grundwert Leben T6 mit
+# Wurf 0 = 6 * 1,5 = 9 Leben. Der Warlock-Helm helm-1 trägt dieselben Werte und hat (anders als die
+# neutralen Teile) Upgrade-Schritte: Stufe 1 = +5 % für 2 Eisenbarren (9,45 Leben). Aktives Raster
+# 4 x 6, Lager 12 x 12.
 
 const CharacterScreenScene = preload("res://src/features/character/character_screen.tscn")
 const PASSIVE_TREE_SCENE_PATH = "res://src/features/passive_tree/passive_tree_screen.tscn"
+const STARTER_HAT: String = "starter-0-gear_head"
+## Ein Set-Teil (Warlock-Helm): Nur Boss-Beute hat noch Upgrade-Schritte.
+const SET_HELM: String = "helm-1"
 
 
 func before_each() -> void:
@@ -121,6 +126,13 @@ func _storage_board(screen: Control) -> ItemGridBoard:
 	return screen.find_children("*", "ItemGridBoard", true, false)[1] as ItemGridBoard
 
 
+## Ein neuer Charakter, dessen Starter-Helm gewürfelte Werte trägt (9 Leben, siehe oben).
+func _character_with_rolled_hat(inventory: Dictionary[String, int] = {}) -> SaveData:
+	return SaveFixture.with_affixes(
+		new_character_with_inventory(inventory), STARTER_HAT, SaveFixture.hat_values()
+	)
+
+
 func _max_hp_text(screen: Control) -> String:
 	var first_row := screen.get_node("%StatList").get_node("%Rows").get_child(0)
 	return (first_row.get_node("%ValueLabel") as Label).text
@@ -129,30 +141,28 @@ func _max_hp_text(screen: Control) -> String:
 ## Legt dieses Starter-Item aus dem Lager bei (column, row) ins aktive Raster, so wie Godot beim
 ## Loslassen: `_drop_data` am aktiven Raster mit den Daten des Ziehens.
 func _drop_into_the_active_grid(
-	screen: Control, instance_id: String, column: int, row: int
+	screen: Control, instance_id: String, column: int, row: int, item_id: String = "gear_head"
 ) -> void:
-	var drag_data := GridDragData.create(instance_id, "iron_hat", GridLayouts.GridName.STORAGE, 0)
+	var drag_data := GridDragData.create(instance_id, item_id, GridLayouts.GridName.STORAGE, 0)
 	var pointer := Vector2(2, 2) + Vector2(column + 1, row + 1) * 44.0
 	_active_board(screen)._drop_data(pointer, drag_data)
 
 
 func test_dropping_an_item_into_the_active_grid_raises_the_value_at_once() -> void:
 	var screen := _build_screen()
-	start_game_with(new_character_with_inventory({}))
+	start_game_with(_character_with_rolled_hat())
 	assert_eq(_max_hp_text(screen), "100", "ohne Ausrüstung die Basis")
 
-	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+	_drop_into_the_active_grid(screen, STARTER_HAT, 0, 0)
 
-	assert_eq(_max_hp_text(screen), "105", "der Kupferhut gibt +5 Leben")
+	assert_eq(_max_hp_text(screen), "109", "der Helm gibt +9 Leben")
 
 
 func test_dropping_it_back_into_the_storage_lowers_the_value_at_once() -> void:
 	var screen := _build_screen()
-	start_game_with(new_character_with_inventory({}))
-	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
-	var hat_data := GridDragData.create(
-		"starter-0-iron_hat", "iron_hat", GridLayouts.GridName.ACTIVE, 0
-	)
+	start_game_with(_character_with_rolled_hat())
+	_drop_into_the_active_grid(screen, STARTER_HAT, 0, 0)
+	var hat_data := GridDragData.create(STARTER_HAT, "gear_head", GridLayouts.GridName.ACTIVE, 0)
 
 	_storage_board(screen)._drop_data(Vector2(2, 2) + Vector2(7, 5) * 44.0, hat_data)
 
@@ -161,28 +171,38 @@ func test_dropping_it_back_into_the_storage_lowers_the_value_at_once() -> void:
 
 func test_a_refused_drop_leaves_the_value_alone() -> void:
 	var screen := _build_screen()
-	start_game_with(new_character_with_inventory({}))
-	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+	start_game_with(_character_with_rolled_hat())
+	_drop_into_the_active_grid(screen, STARTER_HAT, 0, 0)
 
 	# Die Handschuhe auf den Hut (aktives Raster 0,0 bis 1,1): überlappt, abgelehnt.
 	var gloves_data := GridDragData.create(
-		"starter-1-copper_gloves", "copper_gloves", GridLayouts.GridName.STORAGE, 0
+		"starter-1-gear_hands", "gear_hands", GridLayouts.GridName.STORAGE, 0
 	)
 	_active_board(screen)._drop_data(Vector2(2, 2) + Vector2(1, 1) * 44.0, gloves_data)
 
-	assert_eq(_max_hp_text(screen), "105")
+	assert_eq(_max_hp_text(screen), "109")
 
 
 func test_upgrading_an_equipped_item_raises_the_value_at_once() -> void:
 	var screen := _build_screen()
-	start_game_with(new_character_with_inventory({"ingot_copper": 5}))
-	_drop_into_the_active_grid(screen, "starter-0-iron_hat", 0, 0)
+	start_game_with(
+		SaveFixture.with_gear_piece(
+			new_character_with_inventory({"ingot_iron": 5}),
+			SET_HELM,
+			"warlock_helm",
+			SaveFixture.hat_values(),
+			false,
+			game_content
+		)
+	)
+	_drop_into_the_active_grid(screen, SET_HELM, 0, 0, "warlock_helm")
+	assert_eq(_max_hp_text(screen), "109", "100 + 9 Leben des Warlock-Helms")
 
-	var outcome := GameState.upgrade_item("starter-0-iron_hat")
+	var outcome := GameState.upgrade_item(SET_HELM)
 
 	assert_true(outcome.is_ok, outcome.message)
-	# 100 + 5 * 1,05 Leben, angezeigt mit zwei Nachkommastellen.
-	assert_eq(_max_hp_text(screen), "105.25")
+	# 100 + 9 * 1,05 Leben, angezeigt mit zwei Nachkommastellen.
+	assert_eq(_max_hp_text(screen), "109.45")
 
 
 func test_the_grid_panels_wrap_so_the_page_fits_a_narrow_screen() -> void:

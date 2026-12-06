@@ -55,9 +55,9 @@ func test_a_grid_shows_the_items_of_its_own_grid_only() -> void:
 		(
 			[
 				"shoulders-1",
-				"starter-0-iron_hat",
-				"starter-1-copper_gloves",
-				"starter-2-copper_boots",
+				"starter-0-gear_head",
+				"starter-1-gear_hands",
+				"starter-2-gear_feet",
 			]
 			as Array[String]
 		)
@@ -86,23 +86,23 @@ func test_an_item_remembers_its_grid() -> void:
 
 
 func test_an_item_shows_its_upgrade_level() -> void:
-	start_with_standard_save({HAT: 2})
+	start_with_set_helm(2)
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
-	var badge := view_of(board, HAT).get_node("%UpgradeBadge") as Label
+	var badge := view_of(board, SET_HELM).get_node("%UpgradeBadge") as Label
 	assert_true(badge.visible)
 	assert_eq(badge.text, "+2")
 
 
 func test_the_tooltip_of_an_item_has_the_values_with_the_bonus_of_its_level() -> void:
-	# Kupferhut auf Stufe 1 (+5 %): 5 * 1,05 = 5,25 Leben.
-	start_with_standard_save({HAT: 1})
+	# Warlock-Helm (9 Leben) auf Stufe 1 (+5 %): 9 * 1,05 = 9,45 Leben.
+	start_with_set_helm(1)
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
-	var tooltip := view_of(board, HAT)._make_custom_tooltip("") as ItemTooltip
+	var tooltip := view_of(board, SET_HELM)._make_custom_tooltip("") as ItemTooltip
 	add_child_autofree(tooltip)
 
-	assert_eq((tooltip.get_node("%StatList").get_child(0) as Label).text, "+5,25 Leben")
+	assert_eq((tooltip.get_node("%StatList").get_child(0) as Label).text, "+9,45 Leben")
 
 
 func test_before_the_game_is_loaded_the_grid_is_empty_and_does_not_fail() -> void:
@@ -147,14 +147,14 @@ func test_the_grid_follows_grid_changed() -> void:
 
 
 func test_the_grid_follows_item_upgrades_changed() -> void:
-	start_with_standard_save()
+	start_with_set_helm()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
-	var upgrades: Dictionary[String, int] = {HAT: 3}
+	var upgrades: Dictionary[String, int] = {SET_HELM: 3}
 	GameState.save_data = GameState.save_data.with_item_upgrades(upgrades)
 
 	GameState.item_upgrades_changed.emit()
 
-	var badge := view_of(board, HAT).get_node("%UpgradeBadge") as Label
+	var badge := view_of(board, SET_HELM).get_node("%UpgradeBadge") as Label
 	assert_eq(badge.text, "+3")
 
 

@@ -20,6 +20,9 @@ var offered_item_ids: Array[String]
 ## nie verändert.
 var quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
 
+## Je angebotenem Item sein schon gewürfeltes Stück (PRD Item-Affixe 4.7: Werte, Sockel, Qualität
+## und Kunstwerk-Effekt stehen beim Anbieten fest); leer ohne Ausrüstungs-Quelle des Bosses.
+var _gear: Dictionary[String, GearDrop] = {}
 var _phase: Phase = Phase.CHOOSING
 var _claiming_item_id: String = ""
 var _claimed_item_id: String = ""
@@ -43,17 +46,47 @@ static func create(
 
 ## Zieht das Angebot nach einem Sieg (`rollBossLootOffer`). `null`, wenn nichts fallen kann (keine
 ## Beute mit `drop_chance` über 0): Dann gibt es nichts zu wählen. `extra_items` und
-## `loot_quality` kommen von der Boss-Stufe.
+## `loot_quality` kommen von der Boss-Stufe. Mit `content` und einer Ausrüstungs-Quelle an der
+## Beute-Tabelle wird jedes angebotene Stück sofort gewürfelt, aus dem Fenster der `boss_tier`.
 static func roll(
 	loot_table: BossLootTable,
 	rng: RandomNumberGenerator,
 	extra_items: int = 0,
-	loot_quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+	loot_quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
+	content: GameContent = null,
+	boss_tier: int = 1
 ) -> BossLootOffer:
 	var item_ids := BossLoot.roll_boss_loot_offer(loot_table, rng, extra_items)
 	if item_ids.is_empty():
 		return null
-	return create(item_ids, loot_quality)
+	var offer := create(item_ids, loot_quality)
+	if content == null or content.gear_affixes == null or loot_table.gear_source == null:
+		return offer
+	for item_id in item_ids:
+		var rolled := GearFind.roll_piece(
+			item_id, loot_table.gear_source, boss_tier, loot_table.boss_id, content, rng
+		)
+		if rolled == null:
+			continue
+		# Mindestens die Qualität der Boss-Stufe; ein besserer Wurf bleibt.
+		offer._gear[item_id] = GearDrop.create(
+			item_id,
+			maxi(rolled.quality, loot_quality) as ItemQuality.Tier,
+			rolled.artwork_effect_id,
+			rolled.affixes
+		)
+	return offer
+
+
+## Das gewürfelte Stück zu diesem angebotenen Item, oder `null` (kein gewürfeltes Angebot).
+func get_gear(item_id: String) -> GearDrop:
+	return _gear.get(item_id, null)
+
+
+## In dieser Qualität kommt dieses Item: die seines gewürfelten Stücks, sonst die des Angebots.
+func get_quality_of(item_id: String) -> ItemQuality.Tier:
+	var gear_drop := get_gear(item_id)
+	return gear_drop.quality if gear_drop != null else quality
 
 
 func get_phase() -> Phase:

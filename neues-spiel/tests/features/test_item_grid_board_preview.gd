@@ -10,8 +10,8 @@ extends ItemGridBoardTestCase
 # Ein Ziehen ändert den Spielstand nie, erst `_drop_data` (test_item_grid_board_drop.gd).
 #
 # Erwartete Werte (aus der Config, von Hand): aktives Raster 4 x 6 (Spalten 0 bis 3, Zeilen 0 bis
-# 5), Lager 12 x 12; iron_hat 2 x 2, iron_shoulders 3 x 1 (gedreht 1 x 3). Der Standard-Spielstand
-# steht in `ItemGridBoardTestCase`: Der Kupferhut hat-1 belegt im aktiven Raster die Zellen 0,0 bis
+# 5), Lager 12 x 12; gear_head 2 x 2, gear_shoulders 3 x 1 (gedreht 1 x 3). Der Standard-Spielstand
+# steht in `ItemGridBoardTestCase`: Der Helm hat-1 belegt im aktiven Raster die Zellen 0,0 bis
 # 1,1.
 
 # Gültig und ungültig
@@ -31,7 +31,7 @@ func test_a_free_spot_accepts_the_item_and_shows_a_green_preview() -> void:
 
 
 func test_an_occupied_spot_refuses_the_item_and_shows_a_red_preview() -> void:
-	# Der Kupferhut belegt 0,0 bis 1,1: Das Starter-Item bei 1,1 überlappt ihn.
+	# Der Helm belegt 0,0 bis 1,1: Das Starter-Item bei 1,1 überlappt ihn.
 	start_with_standard_save()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 

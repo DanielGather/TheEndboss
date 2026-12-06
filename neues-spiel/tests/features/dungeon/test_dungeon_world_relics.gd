@@ -16,11 +16,9 @@ func _start_with_relics(
 ) -> void:
 	var base := SaveData.create_new(game_content)
 	var active := base.active_grid.duplicate()
-	active.append(GridItemEntry.create(RING, "copper_ring", 7, 5, 0))
+	active.append(GridItemEntry.create(RING, "gear_ring", 7, 5, 0))
 	var storage := base.storage_grid.duplicate()
-	var second := GridItemEntry.create(
-		SECOND_RING, "copper_ring", 6, 5 if second_is_active else 9, 0
-	)
+	var second := GridItemEntry.create(SECOND_RING, "gear_ring", 6, 5 if second_is_active else 9, 0)
 	if second_is_active:
 		active.append(second)
 	else:

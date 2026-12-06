@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6hbo67mmcpkr"
-path="res://.godot/imported/iron_greaves.png-e9fedb0a91529bf7768dc1bd4bfde951.ctex"
+uid="uid://by2atm4sblv3o"
+path="res://.godot/imported/gear_neck.png-9b87540297fc5d72149c47de827eac06.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/equipment/iron_greaves.png"
-dest_files=["res://.godot/imported/iron_greaves.png-e9fedb0a91529bf7768dc1bd4bfde951.ctex"]
+source_file="res://assets/items/equipment/gear_neck.png"
+dest_files=["res://.godot/imported/gear_neck.png-9b87540297fc5d72149c47de827eac06.ctex"]
 
 [params]
 

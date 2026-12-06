@@ -10,9 +10,9 @@ const BoardScene = preload("res://src/features/inventory_grid/item_grid_board.ts
 
 func test_an_item_without_a_shape_is_not_shown_and_does_not_fail() -> void:
 	var content := ContentFixture.build_content()
-	(content.get_item("iron_hat") as GridEquipmentItemDef).shape = null
+	(content.get_item("gear_head") as GridEquipmentItemDef).shape = null
 	GameState.setup(content, SaveService)
-	var active_grid: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0)]
+	var active_grid: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "gear_head", 0, 0, 0)]
 	var save_data := SaveData.create_new(content).with_active_grid(active_grid)
 	repository.load_outcome = LoadedSave.create(save_data)
 	var board := BoardScene.instantiate() as ItemGridBoard

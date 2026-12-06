@@ -19,13 +19,13 @@ func before_all() -> void:
 ## bei 4,2, dem Stapel "ore-a" (30 Erz) bei 0,5 und dem Stapel "ore-b" (40 Erz) bei 1,5; im
 ## aktiven Raster der Helm "worn" bei 0,0.
 func _holdings() -> ItemHoldings:
-	var active: Array[GridItemEntry] = [GridItemEntry.create("worn", "iron_hat", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("worn", "gear_head", 0, 0, 0)]
 	var storage: Array[GridItemEntry] = [
 		GridItemEntry.create(ORE_BAG, "bag_ore", 0, 0, 0),
 		GridItemEntry.create(BACKPACK, "bag_leather_backpack", 3, 0, 0),
 		GridItemEntry.create(JEWEL_BOX, "bag_jewelry_box", 6, 0, 0),
-		GridItemEntry.create("hat", "iron_hat", 0, 2, 0),
-		GridItemEntry.create("ring", "copper_ring", 4, 2, 0),
+		GridItemEntry.create("hat", "gear_head", 0, 2, 0),
+		GridItemEntry.create("ring", "gear_ring", 4, 2, 0),
 		GridItemEntry.create("ore-a", "raw_ore_copper", 0, 5, 0, false, 30),
 		GridItemEntry.create("ore-b", "raw_ore_copper", 1, 5, 0, false, 40),
 	]
@@ -214,8 +214,8 @@ func test_shift_click_on_an_item_in_the_active_grid_sends_it_to_the_storage() ->
 func test_shift_click_into_a_full_storage_fails_with_no_space() -> void:
 	var content := SaveFixture.load_content()
 	content.inventory_grid_config.storage_grid_size = Vector2i(1, 1)
-	var storage: Array[GridItemEntry] = [GridItemEntry.create("filler", "copper_ring", 0, 0, 0)]
-	var active: Array[GridItemEntry] = [GridItemEntry.create("worn", "copper_ring", 0, 0, 0)]
+	var storage: Array[GridItemEntry] = [GridItemEntry.create("filler", "gear_ring", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("worn", "gear_ring", 0, 0, 0)]
 	var holdings := ItemHoldings.create(active, storage)
 
 	var outcome := InventoryTransfer.plan_quick_move(holdings, "worn", _no_windows(), content)

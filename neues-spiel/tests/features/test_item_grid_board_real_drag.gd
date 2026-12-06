@@ -108,16 +108,17 @@ func test_dragging_an_item_into_the_active_grid_moves_it() -> void:
 
 
 func test_the_stats_follow_the_drag_into_the_active_grid() -> void:
+	give_starter_hat_values()
 	var target := ACTIVE_POSITION + starter_hat_pointer_at(2, 2)
 
 	await _drag(_storage_hat_point(), target)
 
-	# Zwei Kupferhüte im aktiven Raster: 100 + 5 + 5 Leben.
-	assert_almost_eq(GameState.get_final_stats().max_hp.total, 110.0, 0.0001)
+	# Zwei Helme im aktiven Raster: 100 + 9 (hat-1) + 27 (Starter-Helm) Leben.
+	assert_almost_eq(GameState.get_final_stats().max_hp.total, 136.0, 0.0001)
 
 
 func test_dragging_onto_an_occupied_spot_changes_nothing() -> void:
-	# Der Kupferhut hat-1 belegt im aktiven Raster 0,0 bis 1,1.
+	# Der Helm hat-1 belegt im aktiven Raster 0,0 bis 1,1.
 	var state_before := GameState.save_data
 	var target := ACTIVE_POSITION + starter_hat_pointer_at(1, 1)
 

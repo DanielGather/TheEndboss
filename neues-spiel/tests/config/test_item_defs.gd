@@ -12,7 +12,6 @@ extends GutTest
 # Dazu kommen Zusätze ohne TS-Vorlage (Pflichtfeld shape und stats, Werte der Referenz).
 
 const ITEMS_DIRECTORY: String = "res://src/config/items"
-const CLOSE_ENOUGH: float = 0.0001
 
 # Erwartung aus ITEM_DEFS (items.config.ts) und EQUIPMENT_ITEM_DEFS (equipment.config.ts) in
 # TheIdle. Die Holz- und Brett-Items entfallen mit den Idle-Modulen.
@@ -66,19 +65,6 @@ func _build_stackable() -> StackableItemDef:
 	return stackable
 
 
-func _assert_stats(
-	equipment: GridEquipmentItemDef, expected: Dictionary[Stats.StatKey, float]
-) -> void:
-	for stat_key: Stats.StatKey in Stats.StatKey.values():
-		var expected_value: float = expected.get(stat_key, 0.0)
-		assert_almost_eq(
-			equipment.stats.get_value(stat_key),
-			expected_value,
-			CLOSE_ENOUGH,
-			"%s %s" % [equipment.id, Stats.get_key_name(stat_key)]
-		)
-
-
 # items.config.test.ts
 
 
@@ -94,8 +80,7 @@ func test_all_item_files_are_valid() -> void:
 		assert_eq((item as ItemDef).validate(), [] as Array[String], item.resource_path)
 
 
-## Die Kupferkette ist laut PRD Juwelier v2 bewusst 1x2 (senkrecht) und deshalb ausgenommen, mit ihr
-## das neutrale Amulett, das ihre Form und ihr Bild übernimmt (PRD Item-Affixe 4.2).
+## Das neutrale Amulett ist bewusst 1x2 (senkrecht, PRD Item-Affixe 4.2) und deshalb ausgenommen.
 func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	var jewelry_slots := [
 		GridEquipmentItemDef.EquipmentSlot.NECK, GridEquipmentItemDef.EquipmentSlot.RING
@@ -104,30 +89,17 @@ func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	for equipment: GridEquipmentItemDef in _load_equipment_by_id().values():
 		if equipment.equipment_slot in jewelry_slots:
 			found_slots.append(equipment.equipment_slot)
-			if not equipment.id in ["copper_necklace", "gear_neck"]:
+			if equipment.id != "gear_neck":
 				assert_eq(equipment.shape.rows, PackedStringArray(["X"]), equipment.id)
 
-	# Vier Halsketten (Warlock, Deathknight, Kupferkette, Amulett) und fünf Ringe (Warlock,
-	# Deathknight, Kupferring, Siegelring, neutraler Ring); sonst liefe die Schleife oben ins Leere.
+	# Drei Halsketten (Warlock, Deathknight, Amulett) und drei Ringe (Warlock, Deathknight,
+	# neutraler Ring); sonst liefe die Schleife oben ins Leere.
 	found_slots.sort()
 	var neck_slot := GridEquipmentItemDef.EquipmentSlot.NECK
 	var ring_slot := GridEquipmentItemDef.EquipmentSlot.RING
 	assert_eq(
 		found_slots,
-		(
-			[
-				neck_slot,
-				neck_slot,
-				neck_slot,
-				neck_slot,
-				ring_slot,
-				ring_slot,
-				ring_slot,
-				ring_slot,
-				ring_slot
-			]
-			as Array[int]
-		)
+		[neck_slot, neck_slot, neck_slot, ring_slot, ring_slot, ring_slot] as Array[int]
 	)
 
 
@@ -256,23 +228,21 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 	)
 
 
-func test_equipment_has_the_five_copper_pieces_with_slot_shape_and_icon_of_the_reference() -> void:
+func test_equipment_has_the_neutral_armour_pieces_with_slot_shape_and_icon() -> void:
 	var equipment_by_id := _load_equipment_by_id()
 	var slot := GridEquipmentItemDef.EquipmentSlot
 
-	for copper_id: String in [
-		"copper_boots", "copper_gloves", "copper_legs", "iron_hat", "iron_shoulders"
-	]:
-		assert_has(equipment_by_id, copper_id)
-	if not equipment_by_id.has("iron_hat") or equipment_by_id.size() < 5:
+	for piece_id: String in ["gear_feet", "gear_hands", "gear_legs", "gear_head", "gear_shoulders"]:
+		assert_has(equipment_by_id, piece_id)
+	if not equipment_by_id.has("gear_head") or equipment_by_id.size() < 5:
 		return
 
 	var expected: Array = [
-		["iron_hat", "Kupferhut", "equip-head", slot.HEAD, ["XX", "XX"]],
-		["iron_shoulders", "Kupferschultern", "equip-shoulders", slot.SHOULDERS, ["XXX"]],
-		["copper_gloves", "Kupferhandschuhe", "equip-hands", slot.HANDS, ["XX", "XX"]],
-		["copper_legs", "Kupferbeinschienen", "equip-legs", slot.LEGS, ["XX", "XX", "XX"]],
-		["copper_boots", "Kupferstiefel", "equip-feet", slot.FEET, ["X.", "XX"]],
+		["gear_head", "Helm", "equip-head", slot.HEAD, ["XX", "XX"]],
+		["gear_shoulders", "Schulterplatten", "equip-shoulders", slot.SHOULDERS, ["XXX"]],
+		["gear_hands", "Handschuhe", "equip-hands", slot.HANDS, ["XX", "XX"]],
+		["gear_legs", "Beinschienen", "equip-legs", slot.LEGS, ["XX", "XX", "XX"]],
+		["gear_feet", "Stiefel", "equip-feet", slot.FEET, ["X.", "XX"]],
 	]
 	for expected_item: Array in expected:
 		var equipment := equipment_by_id[expected_item[0]]
@@ -282,38 +252,6 @@ func test_equipment_has_the_five_copper_pieces_with_slot_shape_and_icon_of_the_r
 		assert_eq(equipment.icon_ref, "equip-%s" % equipment.id, equipment.id)
 		assert_eq(equipment.equipment_slot, expected_item[3], equipment.id)
 		assert_eq(equipment.shape.rows, PackedStringArray(expected_item[4]), equipment.id)
-
-
-func test_equipment_has_the_stats_of_the_reference_project() -> void:
-	# Erwartung aus EQUIPMENT_ITEM_DEFS (equipment.config.ts). Der Kupferhut hat dort 5 Leben und
-	# 0,05 Leben/s (die Kommentare nennen +10 und +0,25), siehe docs/migration/NOTES.md.
-	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd, die acht Deathknight-Teile
-	# test_deathknight_item_defs.gd, die fünf Eisenteile test_iron_gear.gd.
-	var equipment_by_id := _load_equipment_by_id()
-	if equipment_by_id.size() != 58:
-		fail_test("Erwartet 58 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
-		return
-
-	_assert_stats(
-		equipment_by_id["iron_hat"], {Stats.StatKey.MAX_HP: 5.0, Stats.StatKey.HP_REGEN: 0.05}
-	)
-	_assert_stats(
-		equipment_by_id["iron_shoulders"],
-		{Stats.StatKey.MAX_HP: 15.0, Stats.StatKey.HP_REGEN: 0.15}
-	)
-	_assert_stats(equipment_by_id["copper_gloves"], {Stats.StatKey.MAX_HP: 50.0})
-	_assert_stats(
-		equipment_by_id["copper_legs"],
-		{
-			Stats.StatKey.MAX_HP: 15.0,
-			Stats.StatKey.HP_REGEN: 0.1,
-			Stats.StatKey.ATTACK_DAMAGE: 0.1,
-		}
-	)
-	_assert_stats(
-		equipment_by_id["copper_boots"],
-		{Stats.StatKey.HP_REGEN: 0.15, Stats.StatKey.MOVE_SPEED: 50.0}
-	)
 
 
 func test_the_grid_label_is_the_short_name_only_for_small_items() -> void:

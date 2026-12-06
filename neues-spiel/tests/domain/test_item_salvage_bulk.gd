@@ -20,12 +20,12 @@ func _content() -> GameContent:
 
 func _state(qualities: Dictionary[String, int] = {}) -> CraftingState:
 	var storage: Array[GridItemEntry] = [
-		GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0),
-		GridItemEntry.create("hat-2", "iron_hat", 2, 0, 0),
+		GridItemEntry.create("hat-1", "gear_head", 0, 0, 0),
+		GridItemEntry.create("hat-2", "gear_head", 2, 0, 0),
 		GridItemEntry.create("boss-1", "boss_hat", 4, 0, 0),
 		GridItemEntry.create("ring-1", "test_ring", 6, 0, 0),
 	]
-	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "iron_hat", 0, 0, 0)]
+	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "gear_head", 0, 0, 0)]
 	return CraftingState.create(
 		ItemHoldings.create(active, storage), AccountStats.create_empty(), qualities
 	)
@@ -89,10 +89,10 @@ func test_bags_count_but_station_compartments_do_not() -> void:
 	var holdings := (
 		_state()
 		. holdings
-		. with_bag_entries("bag-1", [GridItemEntry.create("hat-b", "iron_hat", 0, 0, 0)])
+		. with_bag_entries("bag-1", [GridItemEntry.create("hat-b", "gear_head", 0, 0, 0)])
 		. with_bag_entries(
 			ContainerIds.of_compartment("forge-1", "output"),
-			[GridItemEntry.create("hat-f", "iron_hat", 0, 0, 0)]
+			[GridItemEntry.create("hat-f", "gear_head", 0, 0, 0)]
 		)
 	)
 	var state := CraftingState.create(holdings, AccountStats.create_empty())

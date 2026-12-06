@@ -20,7 +20,7 @@ func _use_effects(effect_ids: Array[String]) -> void:
 	var assigned: Dictionary[String, String] = {}
 	for index in effect_ids.size():
 		var instance_id := "crafted-%d" % index
-		grid.append(GridItemEntry.create(instance_id, "copper_ring", 0, 0, 0))
+		grid.append(GridItemEntry.create(instance_id, "gear_ring", 0, 0, 0))
 		assigned[instance_id] = effect_ids[index]
 	weapon.effects = FireballEffects.create(ArtworkEffectSet.from_grid(grid, assigned, _pool))
 	_effect_hits.clear()

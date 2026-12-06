@@ -10,11 +10,6 @@ rows = PackedStringArray("XX", "XX", "XX")
 
 [sub_resource type="Resource" id="Resource_stats"]
 script = ExtResource("3_stats")
-max_hp = 62.0
-hp_regen = 0.088
-attack_damage = 0.132
-crit_chance = 0.018
-crit_damage = 0.044
 
 [resource]
 script = ExtResource("1_item")

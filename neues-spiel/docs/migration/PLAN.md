@@ -1200,3 +1200,6 @@ Branch `feat/elemente-zustaende`.
   `is_locked` statt Level, Eisen schmelzen nach Krypta Stufe 1, keine Berufs-XP, Level-Anzeigen weg. Siehe
   NOTES „Abbau 2“ — *neu*
 - [ ] **Geschuldet aus Abbau 2:** `SaveData.skills`, `SkillSet`, `SkillProgress`, `skill_changed`
+- [x] **Etappe 7, zweite Hälfte (Schicht 3a): Boss-Sets gewürfelt, 13 alte Teile gelöscht, Referenzfiguren
+  mit gewürfelten Werten** — Budget-Grenzen unverändert, rot nur die zwei bekannten Stab-Tests. Siehe NOTES
+  „Inhalts-Tausch“ — *neu*

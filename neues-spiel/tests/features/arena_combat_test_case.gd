@@ -155,8 +155,35 @@ func last_launch_damage(arena: BossArena) -> DamageRoll:
 
 
 ## Ein neuer Charakter mit diesem Ausrüstungsstück im aktiven Raster, geladen (`stats_changed`
-## wirkt danach auf eine schon offene Arena nur, wenn der Test es selbst auslöst).
-func start_game_with_active_item(item_id: String) -> void:
+## wirkt danach auf eine schon offene Arena nur, wenn der Test es selbst auslöst). Rüstung und
+## Schmuck geben nur, was sie gewürfelt haben: `item_affixes` (z. B. `single_value`); ohne sie gibt
+## das Stück nichts.
+func start_game_with_active_item(item_id: String, item_affixes: ItemAffixes = null) -> void:
 	var base := new_character_with_inventory({})
-	var item := GridItemEntry.create("test-%s" % item_id, item_id, 0, 0, 0)
-	start_game_with(base.with_active_grid([item] as Array[GridItemEntry]))
+	var instance_id := "test-%s" % item_id
+	var item := GridItemEntry.create(instance_id, item_id, 0, 0, 0)
+	var save_data := base.with_active_grid([item] as Array[GridItemEntry])
+	if item_affixes != null:
+		save_data = SaveFixture.with_affixes(save_data, instance_id, item_affixes)
+	start_game_with(save_data)
+
+
+## Ein neuer Charakter mit diesem Stück samt gewürfelten Werten im Lager (Spalte 6, Zeile 0, hinter
+## den Starter-Items), geladen: für das Anlegen bei offener Arena.
+func start_game_with_stored_item(
+	instance_id: String, item_id: String, item_affixes: ItemAffixes
+) -> void:
+	var base := new_character_with_inventory({})
+	var storage: Array[GridItemEntry] = []
+	storage.append_array(base.storage_grid)
+	storage.append(GridItemEntry.create(instance_id, item_id, 6, 0, 0))
+	start_game_with(
+		SaveFixture.with_affixes(base.with_storage_grid(storage), instance_id, item_affixes)
+	)
+
+
+## Gewürfelte Werte mit genau einem Wert: dem Grundwert dieses Affixes, Tier `tier`, Wurf 0. Von
+## Hand aus `gear_affix_config.tres`: Anfang des Tier-Bereichs mal 1,5 (Grundwert), z. B.
+## `single_value(&"life", 1)` = 36 * 1,5 = 54 Leben.
+func single_value(affix_id: StringName, tier: int) -> ItemAffixes:
+	return SaveFixture.rolled_piece(affix_id, tier, 0.0)

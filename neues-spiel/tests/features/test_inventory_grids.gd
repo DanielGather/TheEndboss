@@ -10,21 +10,33 @@ extends UiStateTestCase
 # zum Drehen aus der InputMap. Titel und Texte kommen aus der `InventoryGridUiConfig`.
 #
 # Erwartete Werte (aus der Config, von Hand): Standard-Spielstand wie in `ItemGridBoardTestCase`
-# (hat-1 im aktiven Raster, Starter-Items und shoulders-1 im Lager), iron_hat 2 x 2.
+# (hat-1 im aktiven Raster, Starter-Items und shoulders-1 im Lager), gear_head 2 x 2. Dazu der
+# Warlock-Helm helm-1 im Lager (9 Leben, Stufe 1 für 2 Eisenbarren): Nur Boss-Beute hat noch
+# Upgrade-Schritte.
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const HAT: String = "hat-1"
 const SHOULDERS: String = "shoulders-1"
-const STARTER_HAT: String = "starter-0-iron_hat"
+const STARTER_HAT: String = "starter-0-gear_head"
+const SET_HELM: String = "helm-1"
 
 
 func _start_with_standard_save() -> void:
-	var base := new_character_with_inventory({"ingot_copper": 9})
+	var base := new_character_with_inventory({"ingot_copper": 9, "ingot_iron": 9})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(SHOULDERS, "iron_shoulders", 6, 0, 0))
-	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
-	start_game_with(base.with_active_grid(active).with_storage_grid(storage))
+	storage.append(GridItemEntry.create(SHOULDERS, "gear_shoulders", 6, 0, 0))
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
+	start_game_with(
+		SaveFixture.with_gear_piece(
+			base.with_active_grid(active).with_storage_grid(storage),
+			SET_HELM,
+			"warlock_helm",
+			SaveFixture.hat_values(),
+			false,
+			game_content
+		)
+	)
 
 
 func _build_grids() -> InventoryGrids:
@@ -125,7 +137,7 @@ func test_a_right_click_on_an_item_shows_it_in_the_upgrade_panel() -> void:
 
 	_select_with_a_right_click(grids, HAT)
 
-	assert_eq(_upgrade_panel_name(grids), "Kupferhut")
+	assert_eq(_upgrade_panel_name(grids), "Helm")
 
 
 func test_a_right_click_marks_the_item_in_its_grid() -> void:
@@ -148,7 +160,7 @@ func test_a_second_right_click_moves_the_choice() -> void:
 
 	assert_false(_view_of(grids, HAT).is_selected())
 	assert_true(_view_of(grids, SHOULDERS).is_selected())
-	assert_eq(_upgrade_panel_name(grids), "Kupferschultern")
+	assert_eq(_upgrade_panel_name(grids), "Schulterplatten")
 
 
 func test_the_choice_follows_the_item_into_the_other_grid() -> void:
@@ -161,19 +173,20 @@ func test_the_choice_follows_the_item_into_the_other_grid() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_true(_view_of(grids, HAT).is_selected(), "es bleibt gewählt")
-	assert_eq(_upgrade_panel_name(grids), "Kupferhut")
+	assert_eq(_upgrade_panel_name(grids), "Helm")
 
 
 func test_upgrading_keeps_the_choice() -> void:
 	_start_with_standard_save()
 	var grids := _build_grids()
-	_select_with_a_right_click(grids, HAT)
+	_select_with_a_right_click(grids, SET_HELM)
 
-	var outcome := GameState.upgrade_item(HAT)
+	var outcome := GameState.upgrade_item(SET_HELM)
 
 	assert_true(outcome.is_ok, outcome.message)
-	assert_true(_view_of(grids, HAT).is_selected())
-	assert_eq(_upgrade_panel_name(grids), "Kupferhut")
+	assert_eq(GameState.save_data.item_upgrades, {SET_HELM: 1} as Dictionary[String, int])
+	assert_true(_view_of(grids, SET_HELM).is_selected())
+	assert_eq(_upgrade_panel_name(grids), "Warlock-Helm")
 
 
 # Meldung bei einem abgelehnten Verschieben
@@ -223,11 +236,11 @@ func test_a_valid_move_takes_the_message_away() -> void:
 
 
 func test_a_real_refused_drop_shows_the_message_of_the_domain() -> void:
-	# Das Starter-Item auf den Kupferhut (aktives Raster, Zellen 0,0 bis 1,1) legen.
+	# Das Starter-Item auf den Helm (aktives Raster, Zellen 0,0 bis 1,1) legen.
 	_start_with_standard_save()
 	var grids := _build_grids()
 	var active_board := grids.get_node("%ActiveBoard") as ItemGridBoard
-	var drag_data := GridDragData.create(STARTER_HAT, "iron_hat", GridLayouts.GridName.STORAGE, 0)
+	var drag_data := GridDragData.create(STARTER_HAT, "gear_head", GridLayouts.GridName.STORAGE, 0)
 	var pointer := Vector2(2, 2) + Vector2(2, 2) * 44.0
 
 	active_board._drop_data(pointer, drag_data)

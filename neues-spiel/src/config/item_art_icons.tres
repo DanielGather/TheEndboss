@@ -2,12 +2,8 @@
 
 [ext_resource type="Script" path="res://src/config/item_icon_def.gd" id="def"]
 [ext_resource type="Script" path="res://src/config/item_icon_config.gd" id="config"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/copper_boots.png" id="tex_copper_boots"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/copper_gloves.png" id="tex_copper_gloves"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/copper_legs.png" id="tex_copper_legs"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/copper_necklace.png" id="tex_copper_necklace"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/copper_ring.png" id="tex_copper_ring"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/copper_signet_ring.png" id="tex_copper_signet_ring"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_neck.png" id="tex_gear_neck"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_ring.png" id="tex_gear_ring"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/copper_staff.png" id="tex_copper_staff"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/deathknight_amulet.png" id="tex_deathknight_amulet"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/deathknight_boots.png" id="tex_deathknight_boots"]
@@ -19,13 +15,11 @@
 [ext_resource type="Texture2D" path="res://assets/items/equipment/deathknight_signet.png" id="tex_deathknight_signet"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/deathknight_staff.png" id="tex_deathknight_staff"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/gear_chest.png" id="tex_gear_chest"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_boots.png" id="tex_iron_boots"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_gloves.png" id="tex_iron_gloves"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_greaves.png" id="tex_iron_greaves"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_hat.png" id="tex_iron_hat"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_helmet.png" id="tex_iron_helmet"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_pauldrons.png" id="tex_iron_pauldrons"]
-[ext_resource type="Texture2D" path="res://assets/items/equipment/iron_shoulders.png" id="tex_iron_shoulders"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_feet.png" id="tex_gear_feet"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_hands.png" id="tex_gear_hands"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_legs.png" id="tex_gear_legs"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_head.png" id="tex_gear_head"]
+[ext_resource type="Texture2D" path="res://assets/items/equipment/gear_shoulders.png" id="tex_gear_shoulders"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/iron_staff_resonance.png" id="tex_iron_staff_resonance"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/iron_staff_volley.png" id="tex_iron_staff_volley"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/novice_staff.png" id="tex_novice_staff"]
@@ -152,48 +146,6 @@
 [ext_resource type="Texture2D" path="res://assets/items/equipment/rune_overcharge_2.png" id="tex_rune_overcharge_2"]
 [ext_resource type="Texture2D" path="res://assets/items/equipment/rune_overcharge_3.png" id="tex_rune_overcharge_3"]
 
-[sub_resource type="Resource" id="Icon_copper_boots"]
-script = ExtResource("def")
-icon_ref = "equip-copper_boots"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_boots")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_copper_gloves"]
-script = ExtResource("def")
-icon_ref = "equip-copper_gloves"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_gloves")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_copper_legs"]
-script = ExtResource("def")
-icon_ref = "equip-copper_legs"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_legs")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_copper_necklace"]
-script = ExtResource("def")
-icon_ref = "equip-copper_necklace"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_necklace")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_copper_ring"]
-script = ExtResource("def")
-icon_ref = "equip-copper_ring"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_ring")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_copper_signet_ring"]
-script = ExtResource("def")
-icon_ref = "equip-copper_signet_ring"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_signet_ring")
-spans_shape = true
-
 [sub_resource type="Resource" id="Icon_copper_staff"]
 script = ExtResource("def")
 icon_ref = "equip-copper_staff"
@@ -262,55 +214,6 @@ script = ExtResource("def")
 icon_ref = "equip-deathknight_staff"
 placeholder_color = Color(0.24, 0.31, 0.42, 1)
 texture = ExtResource("tex_deathknight_staff")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_boots"]
-script = ExtResource("def")
-icon_ref = "equip-iron_boots"
-placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_boots")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_gloves"]
-script = ExtResource("def")
-icon_ref = "equip-iron_gloves"
-placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_gloves")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_greaves"]
-script = ExtResource("def")
-icon_ref = "equip-iron_greaves"
-placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_greaves")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_hat"]
-script = ExtResource("def")
-icon_ref = "equip-iron_hat"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_iron_hat")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_helmet"]
-script = ExtResource("def")
-icon_ref = "equip-iron_helmet"
-placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_helmet")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_pauldrons"]
-script = ExtResource("def")
-icon_ref = "equip-iron_pauldrons"
-placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_pauldrons")
-spans_shape = true
-
-[sub_resource type="Resource" id="Icon_iron_shoulders"]
-script = ExtResource("def")
-icon_ref = "equip-iron_shoulders"
-placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_iron_shoulders")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_iron_staff_resonance"]
@@ -1083,7 +986,7 @@ spans_shape = true
 script = ExtResource("def")
 icon_ref = "equip-gear_head"
 placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_helmet")
+texture = ExtResource("tex_gear_head")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_gear_chest"]
@@ -1097,44 +1000,44 @@ spans_shape = true
 script = ExtResource("def")
 icon_ref = "equip-gear_shoulders"
 placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_pauldrons")
+texture = ExtResource("tex_gear_shoulders")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_gear_legs"]
 script = ExtResource("def")
 icon_ref = "equip-gear_legs"
 placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_greaves")
+texture = ExtResource("tex_gear_legs")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_gear_hands"]
 script = ExtResource("def")
 icon_ref = "equip-gear_hands"
 placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_gloves")
+texture = ExtResource("tex_gear_hands")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_gear_feet"]
 script = ExtResource("def")
 icon_ref = "equip-gear_feet"
 placeholder_color = Color(0.5, 0.53, 0.6, 1)
-texture = ExtResource("tex_iron_boots")
+texture = ExtResource("tex_gear_feet")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_gear_neck"]
 script = ExtResource("def")
 icon_ref = "equip-gear_neck"
 placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_necklace")
+texture = ExtResource("tex_gear_neck")
 spans_shape = true
 
 [sub_resource type="Resource" id="Icon_gear_ring"]
 script = ExtResource("def")
 icon_ref = "equip-gear_ring"
 placeholder_color = Color(0.54, 0.32, 0.19, 1)
-texture = ExtResource("tex_copper_ring")
+texture = ExtResource("tex_gear_ring")
 spans_shape = true
 
 [resource]
 script = ExtResource("config")
-icons = Array[ExtResource("def")]([SubResource("Icon_copper_boots"), SubResource("Icon_copper_gloves"), SubResource("Icon_copper_legs"), SubResource("Icon_copper_necklace"), SubResource("Icon_copper_ring"), SubResource("Icon_copper_signet_ring"), SubResource("Icon_copper_staff"), SubResource("Icon_deathknight_amulet"), SubResource("Icon_deathknight_boots"), SubResource("Icon_deathknight_gauntlets"), SubResource("Icon_deathknight_greaves"), SubResource("Icon_deathknight_harness"), SubResource("Icon_deathknight_helm"), SubResource("Icon_deathknight_pauldrons"), SubResource("Icon_deathknight_signet"), SubResource("Icon_deathknight_staff"), SubResource("Icon_iron_boots"), SubResource("Icon_iron_gloves"), SubResource("Icon_iron_greaves"), SubResource("Icon_iron_hat"), SubResource("Icon_iron_helmet"), SubResource("Icon_iron_pauldrons"), SubResource("Icon_iron_shoulders"), SubResource("Icon_iron_staff_resonance"), SubResource("Icon_iron_staff_volley"), SubResource("Icon_novice_staff"), SubResource("Icon_warlock_boots"), SubResource("Icon_warlock_chestplate"), SubResource("Icon_warlock_claws"), SubResource("Icon_warlock_gloves"), SubResource("Icon_warlock_helm"), SubResource("Icon_warlock_necklace"), SubResource("Icon_warlock_pauldrons"), SubResource("Icon_warlock_ring"), SubResource("Icon_warlock_staff"), SubResource("Icon_deathknight_rune_staff"), SubResource("Icon_soul_shepherd_staff"), SubResource("Icon_warlock_treads"), SubResource("Icon_warlock_trousers"), SubResource("Icon_rune_burst_1"), SubResource("Icon_rune_burst_2"), SubResource("Icon_rune_burst_3"), SubResource("Icon_rune_fire_ring_1"), SubResource("Icon_rune_fire_ring_2"), SubResource("Icon_rune_fire_ring_3"), SubResource("Icon_rune_heavy_ember_1"), SubResource("Icon_rune_heavy_ember_2"), SubResource("Icon_rune_heavy_ember_3"), SubResource("Icon_rune_multi_projectile_1"), SubResource("Icon_rune_multi_projectile_2"), SubResource("Icon_rune_multi_projectile_3"), SubResource("Icon_rune_pierce_1"), SubResource("Icon_rune_pierce_2"), SubResource("Icon_rune_pierce_3"), SubResource("Icon_rune_rapid_fire_1"), SubResource("Icon_rune_rapid_fire_2"), SubResource("Icon_rune_rapid_fire_3"), SubResource("Icon_rune_swift_projectiles_1"), SubResource("Icon_rune_swift_projectiles_2"), SubResource("Icon_rune_swift_projectiles_3"), SubResource("Icon_rune_frost_conversion_1"), SubResource("Icon_rune_frost_conversion_2"), SubResource("Icon_rune_frost_conversion_3"), SubResource("Icon_rune_lightning_conversion_1"), SubResource("Icon_rune_lightning_conversion_2"), SubResource("Icon_rune_lightning_conversion_3"), SubResource("Icon_rune_branching_1"), SubResource("Icon_rune_branching_2"), SubResource("Icon_rune_branching_3"), SubResource("Icon_rune_fork_strike_1"), SubResource("Icon_rune_fork_strike_2"), SubResource("Icon_rune_fork_strike_3"), SubResource("Icon_rune_surge_1"), SubResource("Icon_rune_surge_2"), SubResource("Icon_rune_surge_3"), SubResource("Icon_rune_ricochet_1"), SubResource("Icon_rune_ricochet_2"), SubResource("Icon_rune_ricochet_3"), SubResource("Icon_rune_seeking_1"), SubResource("Icon_rune_seeking_2"), SubResource("Icon_rune_seeking_3"), SubResource("Icon_rune_lens_1"), SubResource("Icon_rune_lens_2"), SubResource("Icon_rune_lens_3"), SubResource("Icon_rune_expansion_1"), SubResource("Icon_rune_expansion_2"), SubResource("Icon_rune_expansion_3"), SubResource("Icon_rune_lingering_1"), SubResource("Icon_rune_lingering_2"), SubResource("Icon_rune_lingering_3"), SubResource("Icon_rune_pulsing_1"), SubResource("Icon_rune_pulsing_2"), SubResource("Icon_rune_pulsing_3"), SubResource("Icon_rune_vortex_1"), SubResource("Icon_rune_vortex_2"), SubResource("Icon_rune_vortex_3"), SubResource("Icon_rune_blood_magic_1"), SubResource("Icon_rune_blood_magic_2"), SubResource("Icon_rune_blood_magic_3"), SubResource("Icon_rune_storm_step_1"), SubResource("Icon_rune_storm_step_2"), SubResource("Icon_rune_storm_step_3"), SubResource("Icon_rune_cold_precision_1"), SubResource("Icon_rune_cold_precision_2"), SubResource("Icon_rune_cold_precision_3"), SubResource("Icon_rune_all_on_crit_1"), SubResource("Icon_rune_all_on_crit_2"), SubResource("Icon_rune_all_on_crit_3"), SubResource("Icon_rune_life_spring_1"), SubResource("Icon_rune_life_spring_2"), SubResource("Icon_rune_life_spring_3"), SubResource("Icon_skill_rune_ember_beam"), SubResource("Icon_rune_focus_beam_1"), SubResource("Icon_rune_focus_beam_2"), SubResource("Icon_rune_focus_beam_3"), SubResource("Icon_rune_split_beam_1"), SubResource("Icon_rune_split_beam_2"), SubResource("Icon_rune_split_beam_3"), SubResource("Icon_skill_rune_ember_spirits"), SubResource("Icon_rune_pack_1"), SubResource("Icon_rune_pack_2"), SubResource("Icon_rune_pack_3"), SubResource("Icon_rune_burnout_1"), SubResource("Icon_rune_burnout_2"), SubResource("Icon_rune_burnout_3"), SubResource("Icon_skill_rune_rune_mine"), SubResource("Icon_rune_chain_fuse_1"), SubResource("Icon_rune_chain_fuse_2"), SubResource("Icon_rune_chain_fuse_3"), SubResource("Icon_rune_pull_1"), SubResource("Icon_rune_pull_2"), SubResource("Icon_rune_pull_3"), SubResource("Icon_rune_delayed_blast_1"), SubResource("Icon_rune_delayed_blast_2"), SubResource("Icon_rune_delayed_blast_3"), SubResource("Icon_skill_rune_fireball"), SubResource("Icon_skill_rune_chain_lightning"), SubResource("Icon_skill_rune_pulse"), SubResource("Icon_skill_rune_frost_lance"), SubResource("Icon_rune_reverb_1"), SubResource("Icon_rune_reverb_2"), SubResource("Icon_rune_reverb_3"), SubResource("Icon_rune_death_spark_1"), SubResource("Icon_rune_death_spark_2"), SubResource("Icon_rune_death_spark_3"), SubResource("Icon_rune_overcharge_1"), SubResource("Icon_rune_overcharge_2"), SubResource("Icon_rune_overcharge_3"), SubResource("Icon_gear_head"), SubResource("Icon_gear_chest"), SubResource("Icon_gear_shoulders"), SubResource("Icon_gear_legs"), SubResource("Icon_gear_hands"), SubResource("Icon_gear_feet"), SubResource("Icon_gear_neck"), SubResource("Icon_gear_ring")])
+icons = Array[ExtResource("def")]([SubResource("Icon_copper_staff"), SubResource("Icon_deathknight_amulet"), SubResource("Icon_deathknight_boots"), SubResource("Icon_deathknight_gauntlets"), SubResource("Icon_deathknight_greaves"), SubResource("Icon_deathknight_harness"), SubResource("Icon_deathknight_helm"), SubResource("Icon_deathknight_pauldrons"), SubResource("Icon_deathknight_signet"), SubResource("Icon_deathknight_staff"), SubResource("Icon_iron_staff_resonance"), SubResource("Icon_iron_staff_volley"), SubResource("Icon_novice_staff"), SubResource("Icon_warlock_boots"), SubResource("Icon_warlock_chestplate"), SubResource("Icon_warlock_claws"), SubResource("Icon_warlock_gloves"), SubResource("Icon_warlock_helm"), SubResource("Icon_warlock_necklace"), SubResource("Icon_warlock_pauldrons"), SubResource("Icon_warlock_ring"), SubResource("Icon_warlock_staff"), SubResource("Icon_deathknight_rune_staff"), SubResource("Icon_soul_shepherd_staff"), SubResource("Icon_warlock_treads"), SubResource("Icon_warlock_trousers"), SubResource("Icon_rune_burst_1"), SubResource("Icon_rune_burst_2"), SubResource("Icon_rune_burst_3"), SubResource("Icon_rune_fire_ring_1"), SubResource("Icon_rune_fire_ring_2"), SubResource("Icon_rune_fire_ring_3"), SubResource("Icon_rune_heavy_ember_1"), SubResource("Icon_rune_heavy_ember_2"), SubResource("Icon_rune_heavy_ember_3"), SubResource("Icon_rune_multi_projectile_1"), SubResource("Icon_rune_multi_projectile_2"), SubResource("Icon_rune_multi_projectile_3"), SubResource("Icon_rune_pierce_1"), SubResource("Icon_rune_pierce_2"), SubResource("Icon_rune_pierce_3"), SubResource("Icon_rune_rapid_fire_1"), SubResource("Icon_rune_rapid_fire_2"), SubResource("Icon_rune_rapid_fire_3"), SubResource("Icon_rune_swift_projectiles_1"), SubResource("Icon_rune_swift_projectiles_2"), SubResource("Icon_rune_swift_projectiles_3"), SubResource("Icon_rune_frost_conversion_1"), SubResource("Icon_rune_frost_conversion_2"), SubResource("Icon_rune_frost_conversion_3"), SubResource("Icon_rune_lightning_conversion_1"), SubResource("Icon_rune_lightning_conversion_2"), SubResource("Icon_rune_lightning_conversion_3"), SubResource("Icon_rune_branching_1"), SubResource("Icon_rune_branching_2"), SubResource("Icon_rune_branching_3"), SubResource("Icon_rune_fork_strike_1"), SubResource("Icon_rune_fork_strike_2"), SubResource("Icon_rune_fork_strike_3"), SubResource("Icon_rune_surge_1"), SubResource("Icon_rune_surge_2"), SubResource("Icon_rune_surge_3"), SubResource("Icon_rune_ricochet_1"), SubResource("Icon_rune_ricochet_2"), SubResource("Icon_rune_ricochet_3"), SubResource("Icon_rune_seeking_1"), SubResource("Icon_rune_seeking_2"), SubResource("Icon_rune_seeking_3"), SubResource("Icon_rune_lens_1"), SubResource("Icon_rune_lens_2"), SubResource("Icon_rune_lens_3"), SubResource("Icon_rune_expansion_1"), SubResource("Icon_rune_expansion_2"), SubResource("Icon_rune_expansion_3"), SubResource("Icon_rune_lingering_1"), SubResource("Icon_rune_lingering_2"), SubResource("Icon_rune_lingering_3"), SubResource("Icon_rune_pulsing_1"), SubResource("Icon_rune_pulsing_2"), SubResource("Icon_rune_pulsing_3"), SubResource("Icon_rune_vortex_1"), SubResource("Icon_rune_vortex_2"), SubResource("Icon_rune_vortex_3"), SubResource("Icon_rune_blood_magic_1"), SubResource("Icon_rune_blood_magic_2"), SubResource("Icon_rune_blood_magic_3"), SubResource("Icon_rune_storm_step_1"), SubResource("Icon_rune_storm_step_2"), SubResource("Icon_rune_storm_step_3"), SubResource("Icon_rune_cold_precision_1"), SubResource("Icon_rune_cold_precision_2"), SubResource("Icon_rune_cold_precision_3"), SubResource("Icon_rune_all_on_crit_1"), SubResource("Icon_rune_all_on_crit_2"), SubResource("Icon_rune_all_on_crit_3"), SubResource("Icon_rune_life_spring_1"), SubResource("Icon_rune_life_spring_2"), SubResource("Icon_rune_life_spring_3"), SubResource("Icon_skill_rune_ember_beam"), SubResource("Icon_rune_focus_beam_1"), SubResource("Icon_rune_focus_beam_2"), SubResource("Icon_rune_focus_beam_3"), SubResource("Icon_rune_split_beam_1"), SubResource("Icon_rune_split_beam_2"), SubResource("Icon_rune_split_beam_3"), SubResource("Icon_skill_rune_ember_spirits"), SubResource("Icon_rune_pack_1"), SubResource("Icon_rune_pack_2"), SubResource("Icon_rune_pack_3"), SubResource("Icon_rune_burnout_1"), SubResource("Icon_rune_burnout_2"), SubResource("Icon_rune_burnout_3"), SubResource("Icon_skill_rune_rune_mine"), SubResource("Icon_rune_chain_fuse_1"), SubResource("Icon_rune_chain_fuse_2"), SubResource("Icon_rune_chain_fuse_3"), SubResource("Icon_rune_pull_1"), SubResource("Icon_rune_pull_2"), SubResource("Icon_rune_pull_3"), SubResource("Icon_rune_delayed_blast_1"), SubResource("Icon_rune_delayed_blast_2"), SubResource("Icon_rune_delayed_blast_3"), SubResource("Icon_skill_rune_fireball"), SubResource("Icon_skill_rune_chain_lightning"), SubResource("Icon_skill_rune_pulse"), SubResource("Icon_skill_rune_frost_lance"), SubResource("Icon_rune_reverb_1"), SubResource("Icon_rune_reverb_2"), SubResource("Icon_rune_reverb_3"), SubResource("Icon_rune_death_spark_1"), SubResource("Icon_rune_death_spark_2"), SubResource("Icon_rune_death_spark_3"), SubResource("Icon_rune_overcharge_1"), SubResource("Icon_rune_overcharge_2"), SubResource("Icon_rune_overcharge_3"), SubResource("Icon_gear_head"), SubResource("Icon_gear_chest"), SubResource("Icon_gear_shoulders"), SubResource("Icon_gear_legs"), SubResource("Icon_gear_hands"), SubResource("Icon_gear_feet"), SubResource("Icon_gear_neck"), SubResource("Icon_gear_ring")])

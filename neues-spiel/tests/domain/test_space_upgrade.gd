@@ -137,7 +137,7 @@ func test_levels_beyond_the_config_count_like_the_last_one() -> void:
 
 
 func test_without_the_growth_items_in_the_lost_row_move_to_a_free_place() -> void:
-	var entry := GridItemEntry.create("hat", "iron_hat", 0, 11, 0)
+	var entry := GridItemEntry.create("hat", "gear_head", 0, 11, 0)
 	var layouts := GridLayouts.create([] as Array[GridItemEntry], [entry] as Array[GridItemEntry])
 
 	var growth := ContainerGrowth.create(0, Vector2i(0, 1))

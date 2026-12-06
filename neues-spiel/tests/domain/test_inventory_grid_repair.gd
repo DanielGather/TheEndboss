@@ -1,7 +1,7 @@
 extends GutTest
 
 # Portiert aus inventoryGrid.test.ts (TheIdle), 6 Tests: "repairGridLayouts". Wie in der Referenz
-# laufen sie mit den echten Formen (iron_hat 2 x 2, copper_boots ein L) im echten aktiven Raster aus
+# laufen sie mit den echten Formen (gear_head 2 x 2, gear_feet ein L) im echten aktiven Raster aus
 # `game_content.tres`. Positionen ganz unten sorgen dafür, dass 2 Zeilen hohe Items über den Rand
 # ragen, egal wie groß das Raster in der Config gerade ist.
 #
@@ -22,11 +22,11 @@ func before_all() -> void:
 
 
 func _hat(instance_id: String, column: int, row: int) -> GridItemEntry:
-	return GridFixture.entry(instance_id, "iron_hat", column, row)
+	return GridFixture.entry(instance_id, "gear_head", column, row)
 
 
 func _boots(instance_id: String, column: int, row: int) -> GridItemEntry:
-	return GridFixture.entry(instance_id, "copper_boots", column, row)
+	return GridFixture.entry(instance_id, "gear_feet", column, row)
 
 
 func _repair(
@@ -154,7 +154,7 @@ func test_a_displaced_item_keeps_its_instance_and_item_id() -> void:
 	var repaired := _repair([_boots("crafted-7", 0, _bottom_row)], [])
 
 	assert_eq(repaired.active_grid[0].instance_id, "crafted-7")
-	assert_eq(repaired.active_grid[0].item_id, "copper_boots")
+	assert_eq(repaired.active_grid[0].item_id, "gear_feet")
 
 
 func test_an_item_that_fits_nowhere_stays_unchanged_at_the_end_of_the_storage() -> void:
@@ -170,10 +170,10 @@ func test_an_item_that_fits_nowhere_stays_unchanged_at_the_end_of_the_storage() 
 		GridLayouts.create(active_entries, storage_entries), content
 	)
 
-	assert_eq(GridFixture.describe(repaired.active_grid), ["first:iron_hat@0,0/0"])
+	assert_eq(GridFixture.describe(repaired.active_grid), ["first:gear_head@0,0/0"])
 	assert_eq(
 		GridFixture.describe(repaired.storage_grid),
-		["stored:iron_hat@0,0/0", "second:iron_hat@0,0/0"]
+		["stored:gear_head@0,0/0", "second:gear_head@0,0/0"]
 	)
 
 
@@ -188,4 +188,4 @@ func test_an_active_item_without_space_lands_at_the_first_free_spot_of_the_stora
 
 	var repaired := _repair(active_entries, [])
 
-	assert_eq(GridFixture.describe(repaired.storage_grid), ["b:copper_boots@0,0/0"])
+	assert_eq(GridFixture.describe(repaired.storage_grid), ["b:gear_feet@0,0/0"])

@@ -1,8 +1,10 @@
 extends UiStateTestCase
 
 # PRD_Sockel_Praegen 6, Etappe 4: Das Fenster „Prägen“ listet Items mit Sockeln und Relikte im Lager
-# (ein 1×2-Relikt passt nicht auf einen Hut, mit Grund), prägt mit Kosten (ohne XP), leert nach
-# Rückfrage, und die Zerstören-Rückfrage eines Items warnt vor seinen Relikten.
+# (ein 1×2-Relikt passt nicht auf einen Helm, mit Grund), prägt mit Kosten (ohne XP), leert nach
+# Rückfrage, und die Zerstören-Rückfrage eines Items warnt vor seinen Relikten. Das Item ist ein
+# Warlock-Helm mit `SaveFixture.hat_values` (1 Sockel); sein Name unterscheidet ihn vom Starter-Helm
+# im Lager ("Helm", ebenfalls 1 Sockel).
 
 const PanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
 const UpgradePanelScene = preload("res://src/features/inventory_grid/upgrade_panel.tscn")
@@ -12,8 +14,10 @@ const HAT: String = "hat-1"
 func _start() -> void:
 	var base := new_character_with_inventory({"ingot_copper": 40})
 	var storage := base.storage_grid.duplicate()
-	storage.append(GridItemEntry.create(HAT, "iron_hat", 0, 9, 0))
-	start_game_with(base.with_storage_grid(storage))
+	storage.append(GridItemEntry.create(HAT, "warlock_helm", 0, 9, 0))
+	start_game_with(
+		SaveFixture.with_affixes(base.with_storage_grid(storage), HAT, SaveFixture.hat_values())
+	)
 	GameState.add_debug_relic("glutsplitter", 0.7)
 	GameState.add_debug_relic("seherauge", 1.0)
 
@@ -35,7 +39,7 @@ func test_the_lists_show_items_with_sockets_and_relics_with_their_roll() -> void
 
 	panel.select_item(HAT)
 
-	assert_has(panel.get_item_texts(), "Kupferhut  ◇")
+	assert_has(panel.get_item_texts(), "Warlock-Helm  ◇")
 	assert_has(panel.get_relic_texts(), "Glutsplitter · Wurf 70 %")
 	assert_has(panel.get_relic_texts(), "Seherauge (braucht 2 freie Sockel)")
 
@@ -51,7 +55,8 @@ func test_imprinting_costs_ingots_and_fills_the_socket() -> void:
 
 	assert_eq(GameState.get_relics().get_sockets(HAT)[0].relic_id, "glutsplitter")
 	assert_eq(GameState.save_data.holdings.get_quantities()["ingot_copper"], 35)
-	assert_has(panel.get_item_texts(), "Kupferhut  ◆")
+	assert_has(panel.get_item_texts(), "Warlock-Helm  ◆")
+	assert_has(panel.get_item_texts(), "Helm  ◇", "der Starter-Helm bleibt leer")
 
 
 func test_clearing_asks_first() -> void:

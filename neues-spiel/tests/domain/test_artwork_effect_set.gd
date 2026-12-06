@@ -12,7 +12,7 @@ func before_all() -> void:
 
 
 func _ring(instance_id: String) -> GridItemEntry:
-	return GridItemEntry.create(instance_id, "copper_ring", 0, 0, 0)
+	return GridItemEntry.create(instance_id, "gear_ring", 0, 0, 0)
 
 
 func test_an_empty_grid_has_no_effects() -> void:

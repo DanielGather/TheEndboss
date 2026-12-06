@@ -102,13 +102,13 @@ func test_the_ladder_row_and_the_fighter_know_the_loadout() -> void:
 
 func test_an_unknown_staff_or_rune_of_a_figure_is_reported() -> void:
 	var figure := _use_staff_figure()
-	figure.staff_item_id = "iron_hat"
+	figure.staff_item_id = "gear_head"
 	figure.support_runes = (
 		[_rune(&"no_such_rune", 1), _rune(&"pierce", 9)] as Array[ReferenceRuneDef]
 	)
 
 	var problems := "\n".join(_content.validate())
 
-	assert_string_contains(problems, '"iron_hat" ist kein Stab')
+	assert_string_contains(problems, '"gear_head" ist kein Stab')
 	assert_string_contains(problems, '"no_such_rune"')
 	assert_string_contains(problems, "Stufe 9")

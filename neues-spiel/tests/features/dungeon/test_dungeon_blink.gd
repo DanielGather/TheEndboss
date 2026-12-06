@@ -13,9 +13,7 @@ func after_each() -> void:
 
 
 func _start_with_forge_effect(effect_id: String) -> void:
-	var entries: Array[GridItemEntry] = [
-		GridItemEntry.create("crafted-0", "copper_gloves", 0, 0, 0)
-	]
+	var entries: Array[GridItemEntry] = [GridItemEntry.create("crafted-0", "gear_hands", 0, 0, 0)]
 	var qualities: Dictionary[String, int] = {"crafted-0": ItemQuality.Tier.ARTWORK}
 	var assigned: Dictionary[String, String] = {"crafted-0": effect_id}
 	var save := SaveData.create_new(game_content)

@@ -10,7 +10,7 @@ const TIER := ItemQuality.Tier
 func _document() -> Dictionary:
 	var base_save := SaveFixture.rich_save()
 	var storage: Array[GridItemEntry] = base_save.storage_grid.duplicate()
-	storage.append(SaveFixture.entry("debug-0", "copper_ring", 6, 0))
+	storage.append(SaveFixture.entry("debug-0", "gear_ring", 6, 0))
 	storage.append(SaveFixture.entry("debug-1", "copper_setting_frame", 0, 3))
 	var qualities: Dictionary[String, int] = {"debug-0": TIER.ARTWORK}
 	var effects: Dictionary[String, String] = {"debug-0": "twin_fire"}

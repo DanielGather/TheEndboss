@@ -2,7 +2,7 @@ class_name BagUiTestCase
 extends ItemGridBoardTestCase
 ## Gemeinsame Hilfen der Tests mit Taschen und Stapeln im Inventar (PRD Inventar 3 und 4). Der
 ## Spielstand (`start_with_bags`), von Hand:
-##   - aktives Raster: hat-1 (iron_hat, 2 x 2) bei 0,0
+##   - aktives Raster: hat-1 (gear_head, 2 x 2) bei 0,0
 ##   - Lager: die Starter-Items (Hut bei 0,0, Handschuhe bei 2,0, Stiefel bei 4,0), die Schultern
 ##     bei 6,0, der Erzbeutel "bag-1" (2 x 2) bei 6,2, der Lederrucksack "pack-1" (3 x 3) bei 9,2
 ##     und die Erzstapel "ore-a" (30) bei 6,5 und "ore-b" (40) bei 7,5
@@ -19,15 +19,13 @@ func start_with_bags() -> void:
 	var base := new_character_with_inventory({})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(SHOULDERS, "iron_shoulders", 6, 0, 0))
+	storage.append(GridItemEntry.create(SHOULDERS, "gear_shoulders", 6, 0, 0))
 	storage.append(GridItemEntry.create(BAG, "bag_ore", 6, 2, 0))
 	storage.append(GridItemEntry.create(PACK, "bag_leather_backpack", 9, 2, 0))
 	storage.append(GridItemEntry.create(ORE_A, "raw_ore_copper", 6, 5, 0, false, 30))
 	storage.append(GridItemEntry.create(ORE_B, "raw_ore_copper", 7, 5, 0, false, 40))
-	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
-	var pack_entries: Array[GridItemEntry] = [
-		GridItemEntry.create(PACK_RING, "copper_ring", 1, 1, 0)
-	]
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
+	var pack_entries: Array[GridItemEntry] = [GridItemEntry.create(PACK_RING, "gear_ring", 1, 1, 0)]
 	var holdings := (
 		base
 		. holdings

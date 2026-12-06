@@ -1,20 +1,21 @@
 extends GutTest
-## Die acht neutralen Teile (PRD Item-Affixe 4.2): je Item-Art eines, Form und Bild von einem
-## vorhandenen Teil, ohne feste Werte. Von Hand aus dem PRD.
+## Die acht neutralen Teile (PRD Item-Affixe 4.2): je Item-Art eines, mit der Form der früheren
+## Kupfer- und Eisenteile (der Brustpanzer mit der des Warlock-Brustpanzers), ohne feste Werte. Von
+## Hand aus dem PRD.
 
 const CONTENT_PATH: String = "res://src/config/game_content.tres"
 const ICONS_PATH: String = "res://src/config/item_art_icons.tres"
 const SLOT = GridEquipmentItemDef.EquipmentSlot
-## ID: [Name, Item-Art, Form von]
+## ID: [Name, Item-Art, Form]
 const PIECES: Dictionary[String, Array] = {
-	"gear_head": ["Helm", SLOT.HEAD, "iron_helmet"],
-	"gear_chest": ["Brustpanzer", SLOT.CHEST, "warlock_chestplate"],
-	"gear_shoulders": ["Schulterplatten", SLOT.SHOULDERS, "iron_pauldrons"],
-	"gear_legs": ["Beinschienen", SLOT.LEGS, "iron_greaves"],
-	"gear_hands": ["Handschuhe", SLOT.HANDS, "iron_gloves"],
-	"gear_feet": ["Stiefel", SLOT.FEET, "iron_boots"],
-	"gear_neck": ["Amulett", SLOT.NECK, "copper_necklace"],
-	"gear_ring": ["Ring", SLOT.RING, "copper_ring"],
+	"gear_head": ["Helm", SLOT.HEAD, ["XX", "XX"]],
+	"gear_chest": ["Brustpanzer", SLOT.CHEST, ["XX", "XX", "XX"]],
+	"gear_shoulders": ["Schulterplatten", SLOT.SHOULDERS, ["XXX"]],
+	"gear_legs": ["Beinschienen", SLOT.LEGS, ["XX", "XX", "XX"]],
+	"gear_hands": ["Handschuhe", SLOT.HANDS, ["XX", "XX"]],
+	"gear_feet": ["Stiefel", SLOT.FEET, ["X.", "XX"]],
+	"gear_neck": ["Amulett", SLOT.NECK, ["X", "X"]],
+	"gear_ring": ["Ring", SLOT.RING, ["X"]],
 }
 
 var content: GameContent
@@ -43,11 +44,10 @@ func test_there_is_one_neutral_piece_for_every_gear_slot() -> void:
 		assert_eq(slots.count(slot), 1, "Item-Art %d" % slot)
 
 
-func test_every_piece_has_the_shape_of_the_piece_it_takes_its_picture_from() -> void:
+func test_every_piece_has_its_shape() -> void:
 	for item_id: String in PIECES:
-		var template := _piece(PIECES[item_id][2])
-
-		assert_eq(_piece(item_id).shape.rows, template.shape.rows, item_id)
+		assert_eq(_piece(item_id).shape.rows, PackedStringArray(PIECES[item_id][2]), item_id)
+	assert_eq(_piece("gear_chest").shape.rows, _piece("warlock_chestplate").shape.rows)
 
 
 func test_no_piece_has_fixed_values_or_a_frame() -> void:
@@ -70,7 +70,7 @@ func test_every_piece_has_a_picture_and_the_chest_has_its_own() -> void:
 	)
 	assert_eq(
 		icons.get_texture("equip-gear_head").resource_path,
-		"res://assets/items/equipment/iron_helmet.png"
+		"res://assets/items/equipment/gear_head.png"
 	)
 
 

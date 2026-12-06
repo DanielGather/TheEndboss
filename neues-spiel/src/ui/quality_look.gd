@@ -9,7 +9,7 @@ extends RefCounted
 var tier: ItemQuality.Tier
 ## Farbe der Stufe: Rand im Raster und Name im Infokasten.
 var color: Color
-## Name im Infokasten, zum Beispiel "Kupferring (Meisterwerk)".
+## Name im Infokasten, zum Beispiel "Ring (Meisterwerk)".
 var name_text: String
 ## Zeilen unter den Werten: die Stufe, bei einem Kunstwerk dazu Effekt-Name und Erklärung.
 var lines: Array[String] = []

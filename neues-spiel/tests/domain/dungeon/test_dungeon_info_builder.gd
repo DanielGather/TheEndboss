@@ -54,7 +54,7 @@ func test_a_fixed_modifier_is_not_listed_a_second_time_as_selectable() -> void:
 func test_the_values_in_the_dungeon_show_the_loss_through_the_weights() -> void:
 	var stats := _texts_of(_build(), "Deine Werte im Dungeon")
 
-	assert_eq(stats.size(), 1, "nur die Regeneration des Eisenhuts ändert sich")
+	assert_eq(stats.size(), 1, "nur die Regeneration des Helms ändert sich")
 	assert_string_contains(stats[0], "Lebensregeneration")
 	assert_string_contains(stats[0], "im Dungeon")
 

@@ -11,7 +11,7 @@ func _start_with_effects(effect_ids: Array[String]) -> void:
 	var assigned: Dictionary[String, String] = {}
 	for index in effect_ids.size():
 		var instance_id := "crafted-%d" % index
-		entries.append(GridItemEntry.create(instance_id, "copper_ring", index, 0, 0))
+		entries.append(GridItemEntry.create(instance_id, "gear_ring", index, 0, 0))
 		qualities[instance_id] = ItemQuality.Tier.ARTWORK
 		assigned[instance_id] = effect_ids[index]
 	var save := SaveData.create_new(game_content)

@@ -81,22 +81,22 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"[Mehrfach] Schräge Doppelfassung ins Lager",
 				"[Mehrfach] Brust und Ring ins Lager",
 				"Alle Rahmen prüfen",
-				"[Kunstwerk] Kupferring: Zwillingsfeuer ins Lager",
-				"[Kunstwerk] Kupferring: Glutkern ins Lager",
-				"[Kunstwerk] Kupferring: Funkenschild ins Lager",
-				"[Kunstwerk] Kupferring: Krit-Glut ins Lager",
-				"[Kunstwerk] Kupferring: Phönixfeder ins Lager",
-				"[Kunstwerk] Kupferring: Schmelzpunkt ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Hitzestau ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Glutorbit ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Rachefeuer ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Glutsprung ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Aschenwirbel ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Glutherz ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Feuernova ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Letzter Funke ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Phasenglut ins Lager",
-				"[Kunstwerk] Kupferhandschuhe: Spiegelbild ins Lager",
+				"[Kunstwerk] Ring: Zwillingsfeuer ins Lager",
+				"[Kunstwerk] Ring: Glutkern ins Lager",
+				"[Kunstwerk] Ring: Funkenschild ins Lager",
+				"[Kunstwerk] Ring: Krit-Glut ins Lager",
+				"[Kunstwerk] Ring: Phönixfeder ins Lager",
+				"[Kunstwerk] Ring: Schmelzpunkt ins Lager",
+				"[Kunstwerk] Handschuhe: Hitzestau ins Lager",
+				"[Kunstwerk] Handschuhe: Glutorbit ins Lager",
+				"[Kunstwerk] Handschuhe: Rachefeuer ins Lager",
+				"[Kunstwerk] Handschuhe: Glutsprung ins Lager",
+				"[Kunstwerk] Handschuhe: Aschenwirbel ins Lager",
+				"[Kunstwerk] Handschuhe: Glutherz ins Lager",
+				"[Kunstwerk] Handschuhe: Feuernova ins Lager",
+				"[Kunstwerk] Handschuhe: Letzter Funke ins Lager",
+				"[Kunstwerk] Handschuhe: Phasenglut ins Lager",
+				"[Kunstwerk] Handschuhe: Spiegelbild ins Lager",
 				"[Tasche] Erzbeutel ins Lager",
 				"[Tasche] Lederrucksack ins Lager",
 				"[Tasche] Schmuckschatulle ins Lager",
@@ -150,8 +150,10 @@ func test_a_rune_button_gives_runes_and_a_staff_button_a_staff() -> void:
 func test_equipment_is_not_offered() -> void:
 	var giver := _build_giver()
 
+	# Kein Knopf gibt einen Helm (gear_head "Helm", "Warlock-Helm", "Todesritter-Helm"): Rüstung
+	# kommt nur als Kunstwerk-Träger der Effekte vor (Ring und Handschuhe).
 	for button in _buttons(giver):
-		assert_false(button.text.contains("Kupferhut"), button.text)
+		assert_false(button.text.contains("Helm"), button.text)
 
 
 func test_a_click_books_the_items_into_the_inventory_and_saves() -> void:
@@ -247,13 +249,13 @@ func test_a_second_click_gets_a_new_instance_id() -> void:
 	assert_eq(frame_ids, ["debug-0", "debug-1"] as Array[String])
 
 
-# Kunstwerk-Ringe (PRD Crafting-Qualität 8, Debug-Item-Geber): ein Kupferring als Kunstwerk mit
-# jeweils einem Effekt des Pools, damit sich die Effekte im Spiel ausprobieren lassen.
+# Kunstwerk-Ringe (PRD Crafting-Qualität 8, Debug-Item-Geber): ein Ring (gear_ring) als Kunstwerk
+# mit jeweils einem Effekt des Pools, damit sich die Effekte im Spiel ausprobieren lassen.
 
 
 func _artwork_button(giver: DebugItemGiver, effect_name: String) -> Button:
 	for button in _buttons(giver):
-		if button.text == "[Kunstwerk] Kupferring: %s ins Lager" % effect_name:
+		if button.text == "[Kunstwerk] Ring: %s ins Lager" % effect_name:
 			return button
 	fail_test("kein Knopf für %s" % effect_name)
 	return Button.new()
@@ -272,12 +274,36 @@ func test_an_artwork_button_puts_a_ring_with_that_effect_into_the_storage() -> v
 
 	_artwork_button(giver, "Glutkern").pressed.emit()
 
-	var ring := _find_entry("copper_ring")
+	var ring := _find_entry("gear_ring")
 	assert_not_null(ring, "der Ring liegt im Lager")
 	assert_eq(GameState.save_data.item_qualities[ring.instance_id], ItemQuality.Tier.ARTWORK)
 	assert_eq(GameState.save_data.item_artwork_effects[ring.instance_id], "ember_core")
 	assert_eq(repository.saved_documents.size(), 1, "gespeichert")
-	assert_eq(_message_text(giver), "Kupferring (Kunstwerk, Glutkern) ins Lager gelegt.")
+	assert_eq(_message_text(giver), "Ring (Kunstwerk, Glutkern) ins Lager gelegt.")
+
+
+func test_the_artwork_ring_comes_with_rolled_values_of_the_first_dungeon() -> void:
+	# Rüstung und Schmuck gibt es nie ohne gewürfelte Werte (PRD Item-Affixe 4.1): Der Ring würfelt
+	# wie ein Fund der Krypta auf Stufe 1, deren Tier-Fenster nur T6 enthält, mit einem Grundwert
+	# und zwei Affixen.
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+
+	_artwork_button(giver, "Glutkern").pressed.emit()
+
+	var ring := _find_entry("gear_ring")
+	assert_not_null(ring, "der Ring liegt im Lager")
+	if ring == null:
+		return
+	var rolled := GameState.save_data.meta_progression.gear.get_affixes(ring.instance_id)
+	assert_not_null(rolled, "der Ring trägt gewürfelte Werte")
+	if rolled == null:
+		return
+	assert_eq(rolled.origin_id, "crypt")
+	assert_eq(rolled.affixes.size(), 2)
+	for rolled_affix in rolled.get_all():
+		assert_eq(rolled_affix.tier, 6, str(rolled_affix.affix_id))
+		assert_between(rolled_affix.roll_t, 0.0, 1.0)
 
 
 func test_every_artwork_button_gives_its_own_effect() -> void:
@@ -324,7 +350,7 @@ func test_the_bag_button_puts_an_empty_essence_bag_into_the_storage() -> void:
 
 
 func test_the_ring_item_of_the_artwork_buttons_comes_from_the_config() -> void:
-	assert_eq(DebugItemGiverConfig.new().artwork_ring_item_id, "copper_ring")
+	assert_eq(DebugItemGiverConfig.new().artwork_ring_item_id, "gear_ring")
 	var config := DebugItemGiverConfig.new()
 	config.artwork_ring_item_id = " "
 

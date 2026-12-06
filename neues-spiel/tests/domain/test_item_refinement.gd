@@ -51,33 +51,38 @@ func test_the_save_keeps_the_refinements() -> void:
 
 
 func test_a_refined_stat_counts_in_the_final_stats() -> void:
-	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0)]
-	var item_hp := (_content.get_item("iron_hat") as GridEquipmentItemDef).stats.get_value(HP)
+	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "gear_head", 0, 0, 0)]
+	# Der Helm würfelt 9 Leben (`SaveFixture.hat_values`); +10 % veredelt sind 0,9 mehr.
+	var gear := SaveFixture.gear_store({"hat-1": SaveFixture.hat_values()})
 	var refinements: Dictionary[String, ItemRefinement] = {"hat-1": _refined(0.1)}
 
-	var plain := CharacterStats.compute_final_stats(active, {}, _content)
+	var plain := CharacterStats.compute_final_stats(
+		active, {}, _content, {}, null, null, {}, {}, 0, null, gear
+	)
 	var refined := CharacterStats.compute_final_stats(
-		active, {}, _content, {}, null, null, {}, refinements
+		active, {}, _content, {}, null, null, {}, refinements, 0, null, gear
 	)
 
-	assert_gt(item_hp, 0.0, "der Eisenhut gibt Leben")
-	assert_almost_eq(
-		refined.get_breakdown(HP).total - plain.get_breakdown(HP).total, item_hp * 0.1, 0.0001
-	)
+	assert_almost_eq(refined.get_breakdown(HP).total - plain.get_breakdown(HP).total, 0.9, 0.0001)
 
 
 func test_the_item_stats_show_the_refinement() -> void:
-	var item_hp := (_content.get_item("iron_hat") as GridEquipmentItemDef).stats.get_value(HP)
-
 	var shown := CharacterStats.compute_item_stats(
-		"iron_hat", 0, _content, null, 1.0, _refined(0.1).get_stat_bonus()
+		"gear_head",
+		0,
+		_content,
+		null,
+		1.0,
+		_refined(0.1).get_stat_bonus(),
+		SaveFixture.hat_values()
 	)
 
-	assert_almost_eq(shown.get_value(HP), item_hp * 1.1, 0.0001)
+	# 9 Leben gewürfelt (`SaveFixture.hat_values`), +10 % veredelt.
+	assert_almost_eq(shown.get_value(HP), 9.9, 0.0001)
 
 
 func test_extra_sockets_add_up_to_the_maximum() -> void:
-	var ring := _content.get_item("copper_ring")
+	var ring := _content.get_item("gear_ring")
 	var config := _content.socket_config
 	var base := SocketRules.count_for(ring, ItemQuality.Tier.NORMAL, config)
 
@@ -87,7 +92,7 @@ func test_extra_sockets_add_up_to_the_maximum() -> void:
 
 
 func test_an_item_without_sockets_gets_no_extra_ones() -> void:
-	var gloves := _content.get_item("copper_gloves")
+	var gloves := _content.get_item("gear_hands")
 
 	assert_eq(SocketRules.count_for(gloves, ItemQuality.Tier.NORMAL, _content.socket_config, 2), 0)
 

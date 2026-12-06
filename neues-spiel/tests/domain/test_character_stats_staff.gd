@@ -6,7 +6,8 @@ extends GutTest
 # ändern ihn nicht. Ohne Stab gilt der Bezugswert 1 (so rechnen Spielerstärke und
 # Dungeon-Gewichtung ihre Vergleichsfigur).
 #
-# Erwartete Werte von Hand: Stab des Hexers 1,02; warlock_claws +0,15 Angriffsschaden.
+# Erwartete Werte von Hand: Stab des Hexers 1,02; die Klauen "claws-1" würfeln den Grundwert
+# Angriffsschaden T1 mit Wurf 0: 0,12 * 1,5 = +0,18 (gear_affix_config.tres).
 
 const CLOSE_ENOUGH: float = 0.0001
 
@@ -22,7 +23,27 @@ func _attack(
 	qualities: Dictionary[String, int] = {},
 	upgrades: Dictionary[String, int] = {}
 ) -> StatBreakdown:
-	return CharacterStats.compute_final_stats(grid, upgrades, _content, qualities).attack_damage
+	return _final_stats(grid, qualities, upgrades).attack_damage
+
+
+func _final_stats(
+	grid: Array[GridItemEntry],
+	qualities: Dictionary[String, int] = {},
+	upgrades: Dictionary[String, int] = {}
+) -> FinalStats:
+	return CharacterStats.compute_final_stats(
+		grid,
+		upgrades,
+		_content,
+		qualities,
+		null,
+		null,
+		{},
+		{},
+		0,
+		null,
+		SaveFixture.gear_store({"claws-1": SaveFixture.rolled_piece(&"attack_damage", 1, 0.0)})
+	)
 
 
 func _staff(item_id: String) -> GridItemEntry:
@@ -58,7 +79,7 @@ func test_equipment_adds_to_the_damage_of_the_staff() -> void:
 	var attack := _attack([_staff("warlock_staff"), claws])
 
 	assert_almost_eq(attack.base, 1.02, CLOSE_ENOUGH)
-	assert_almost_eq(attack.total, 1.17, CLOSE_ENOUGH)
+	assert_almost_eq(attack.total, 1.20, CLOSE_ENOUGH)
 
 
 func test_quality_and_upgrades_of_the_staff_do_not_change_its_damage() -> void:
@@ -96,16 +117,14 @@ func test_a_staff_without_damage_is_rejected() -> void:
 
 
 func test_in_the_dungeon_the_damage_of_the_staff_counts_fully() -> void:
-	# Gewichtet wird nur, was Ausrüstung darauf legt: 1,02 + 0,15 × Gewicht.
+	# Gewichtet wird nur, was Ausrüstung darauf legt: 1,02 + 0,18 × Gewicht.
 	var claws := GridItemEntry.create("claws-1", "warlock_claws", 3, 0, 0)
-	var final_stats := CharacterStats.compute_final_stats(
-		[_staff("warlock_staff"), claws], {}, _content
-	)
+	var final_stats := _final_stats([_staff("warlock_staff"), claws])
 	var weight := _content.dungeon.stat_weights.get_weight(Stats.StatKey.ATTACK_DAMAGE)
 
 	var dungeon_stats := DungeonStatCalc.compute_dungeon_stats(final_stats, _content)
 
-	assert_almost_eq(dungeon_stats.attack_damage.total, 1.02 + 0.15 * weight, CLOSE_ENOUGH)
+	assert_almost_eq(dungeon_stats.attack_damage.total, 1.02 + 0.18 * weight, CLOSE_ENOUGH)
 	assert_almost_eq(dungeon_stats.attack_damage.base, 1.02, CLOSE_ENOUGH)
 
 

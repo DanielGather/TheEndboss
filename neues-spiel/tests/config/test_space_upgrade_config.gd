@@ -26,7 +26,7 @@ func test_bad_values_are_named() -> void:
 	config.bag_prices = [0] as Array[int]
 	config.bag_rows_per_level = 0
 	config.storage_sizes = [Vector2i(15, 20), Vector2i(13, 16)] as Array[Vector2i]
-	config.bag_price_factors = {"iron_hat": 0.0}
+	config.bag_price_factors = {"gear_head": 0.0}
 
 	var problems := " ".join(config.validate())
 
@@ -36,7 +36,7 @@ func test_bad_values_are_named() -> void:
 		"bag_rows_per_level",
 		"storage_sizes[1]",
 		"storage_sizes braucht",
-		"iron_hat",
+		"gear_head",
 	]
 	for expected in expected_parts:
 		assert_string_contains(problems, expected)

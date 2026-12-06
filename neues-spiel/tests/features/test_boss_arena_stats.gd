@@ -10,10 +10,11 @@ extends ArenaCombatTestCase
 # test_boss_arena_stats_life.gd; das Tempo: test_boss_arena_movement.gd.
 #
 # Erwartet wird von Hand gerechnet: Basis-Charakterwerte aus `character_config.tres` (Schaden 1,
-# Krit-Chance 5 %, Krit-Schaden 2, Abklingzeit-Verringerung 0), Kupferbeinschienen +0,1 Schaden
-# (`copper_legs.tres`), Warlock-Ring +5 % Krit-Chance, +5 % Lebensraub und +5 % Verringerung
-# (`warlock_ring.tres`), Basis-Abklingzeit des Feuerballs 0,5 s. Der erste Schuss fällt im ersten
-# Frame; danach tickt jeder Frame 16 ms. Seed 14: erster Wurf 0,9965.
+# Krit-Chance 5 %, Krit-Schaden 2, Abklingzeit-Verringerung 0). Die Stücke tragen je einen
+# gewürfelten Grundwert (`single_value`, Wurf 0, `gear_affix_config.tres`): Beinschienen
+# Angriffsschaden T2 = 0,10 * 1,5 = +0,15; Warlock-Ring Krit-Chance T3 = 0,032 * 1,5 = +4,8 % oder
+# Abklingzeitverringerung T2 = 0,04 * 1,5 = +6 %. Basis-Abklingzeit des Feuerballs 0,5 s. Der erste
+# Schuss fällt im ersten Frame; danach tickt jeder Frame 16 ms. Seed 14: erster Wurf 0,9965.
 
 const AIM_LEFT: Vector2 = Vector2(100.0, 902.0)
 
@@ -48,17 +49,17 @@ func test_the_damage_of_a_shot_is_the_attack_damage_stat() -> void:
 
 
 func test_equipment_that_adds_attack_damage_makes_the_shot_stronger() -> void:
-	# Ohne Ausrüstung 1, mit den Kupferbeinschienen (+0,1) 1,1.
+	# Ohne Ausrüstung 1, mit den Beinschienen (+0,15 Angriffsschaden) 1,15.
 	var bare_arena := build_arena()
 	_fire_once(bare_arena)
 	assert_eq(last_launch_damage(bare_arena).damage, 1.0)
 	Input.action_release(&"fire")
 
-	start_game_with_active_item("copper_legs")
+	start_game_with_active_item("gear_legs", single_value(&"attack_damage", 2))
 	var equipped_arena := build_arena()
 	_fire_once(equipped_arena)
 
-	assert_almost_eq(last_launch_damage(equipped_arena).damage, 1.1, 0.0001)
+	assert_almost_eq(last_launch_damage(equipped_arena).damage, 1.15, 0.0001)
 
 
 # crit_chance und crit_damage
@@ -109,19 +110,20 @@ func test_the_crit_damage_stat_is_the_factor_of_a_crit() -> void:
 
 func test_equipment_that_adds_crit_chance_turns_a_borderline_roll_into_a_crit() -> void:
 	# Seed 39: erster Wurf 0,0909. Mit der Basis-Krit-Chance von 5 % ist das kein Krit, mit dem
-	# Warlock-Ring (+5 % = 10 %) schon.
+	# Warlock-Ring (+4,8 % = 9,8 %) schon.
 	var bare_arena := build_arena()
 	weapon_of(bare_arena).rng = seeded(39)
 	_fire_once(bare_arena)
 	assert_false(last_launch_damage(bare_arena).is_crit, "5 %: 0,0909 reicht nicht")
 	Input.action_release(&"fire")
 
-	start_game_with_active_item("warlock_ring")
+	start_game_with_active_item("warlock_ring", single_value(&"crit_chance", 3))
 	var ring_arena := build_arena()
 	weapon_of(ring_arena).rng = seeded(39)
 	_fire_once(ring_arena)
 
-	assert_true(last_launch_damage(ring_arena).is_crit, "10 %: 0,0909 ist ein Krit")
+	assert_almost_eq(GameState.get_final_stats().crit_chance.total, 0.098, 0.0001)
+	assert_true(last_launch_damage(ring_arena).is_crit, "9,8 %: 0,0909 ist ein Krit")
 
 
 # cooldown_reduction
@@ -143,8 +145,9 @@ func test_without_a_cooldown_reduction_the_second_shot_falls_in_frame_33() -> vo
 
 
 func test_equipment_that_adds_cooldown_reduction_shortens_the_cooldown() -> void:
-	# Warlock-Ring: +5 %: 475 ms, 30 Ticks zu 16 ms sind 480 ms: Der zweite Schuss fällt im 31. Frame.
-	start_game_with_active_item("warlock_ring")
+	# Warlock-Ring: +6 %: 470 ms. 29 Ticks zu 16 ms sind 464 ms (zu früh), 30 Ticks 480 ms: Der
+	# zweite Schuss fällt im 31. Frame.
+	start_game_with_active_item("warlock_ring", single_value(&"cooldown_reduction", 2))
 	var arena := build_arena()
 
 	assert_eq(_frames_until_the_second_shot(arena), 31)
@@ -163,12 +166,7 @@ func test_the_cooldown_is_shown_shortened_by_the_reduction() -> void:
 
 
 func test_equipping_while_the_arena_is_open_changes_the_next_shot() -> void:
-	var base := new_character_with_inventory({})
-	var legs := GridItemEntry.create("legs-1", "copper_legs", 6, 0, 0)
-	var storage: Array[GridItemEntry] = []
-	storage.append_array(base.storage_grid)
-	storage.append(legs)
-	start_game_with(base.with_storage_grid(storage))
+	start_game_with_stored_item("legs-1", "gear_legs", single_value(&"attack_damage", 2))
 	var arena := build_arena()
 	_fire_once(arena)
 	assert_eq(last_launch_damage(arena).damage, 1.0, "noch im Lager: kein Bonus")
@@ -181,19 +179,19 @@ func test_equipping_while_the_arena_is_open_changes_the_next_shot() -> void:
 	assert_true(GameState.move_grid_item(equip).is_ok)
 	_fire_once(arena)
 
-	assert_almost_eq(last_launch_damage(arena).damage, 1.1, 0.0001)
+	assert_almost_eq(last_launch_damage(arena).damage, 1.15, 0.0001)
 
 
 func test_taking_the_equipment_off_while_the_arena_is_open_lowers_the_next_shot() -> void:
-	start_game_with_active_item("copper_legs")
+	start_game_with_active_item("gear_legs", single_value(&"attack_damage", 2))
 	var arena := build_arena()
 	_fire_once(arena)
-	assert_almost_eq(last_launch_damage(arena).damage, 1.1, 0.0001)
+	assert_almost_eq(last_launch_damage(arena).damage, 1.15, 0.0001)
 	Input.action_release(&"fire")
 	run_frames(arena, 40, AIM_LEFT)
 
 	var unequip := GridMove.create(
-		"test-copper_legs", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
+		"test-gear_legs", GridLayouts.GridName.STORAGE, GridPlacement.create(8, 8, 0)
 	)
 	assert_true(GameState.move_grid_item(unequip).is_ok)
 	_fire_once(arena)

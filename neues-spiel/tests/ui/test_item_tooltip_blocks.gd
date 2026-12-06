@@ -8,7 +8,8 @@ extends GutTest
 # Ein umbrechender Infokasten bleibt so hoch wie sein Text (Fehler 01.12.: Godot legte ihn in ein
 # Popup, bevor die Zeilen ihre Breite hatten, und das Popup wurde bildschirmhoch).
 #
-# Erwartete Werte: iron_hat ist Ausrüstung mit +5 Leben; bag_ore ist eine Tasche ohne Werte.
+# Erwartete Werte: gear_head ist Ausrüstung, das Stück der Tests würfelt +9 Leben
+# (`SaveFixture.hat_values`); bag_ore ist eine Tasche ohne Werte.
 
 const ItemTooltipScene = preload("res://src/ui/item_tooltip.tscn")
 const CONFIG_PATH: String = "res://src/config/inventory_grid_ui_config.tres"
@@ -34,15 +35,16 @@ func _show(
 ) -> void:
 	var item := _game_content.get_item(item_id)
 	item.description = description
-	tooltip.show_item(
-		item,
-		CharacterStats.compute_item_stats(item_id, 0, _game_content),
-		0,
-		lines,
-		null,
-		true,
-		[],
-		footer
+	tooltip.show_item(item, _item_stats(item_id), 0, lines, null, true, [], footer)
+
+
+## Die Werte dieses Items; Ausrüstung trägt die Würfe von `SaveFixture.hat_values`.
+func _item_stats(item_id: String) -> StatBlock:
+	var item_affixes: ItemAffixes = null
+	if _game_content.get_item(item_id) is GridEquipmentItemDef:
+		item_affixes = SaveFixture.hat_values()
+	return CharacterStats.compute_item_stats(
+		item_id, 0, _game_content, null, 1.0, null, item_affixes
 	)
 
 
@@ -50,7 +52,7 @@ func test_a_full_tooltip_has_all_blocks_in_a_fixed_order() -> void:
 	var tooltip := _tooltip()
 	tooltip.set_sale_line("Verkaufswert: 6 Gold", GOLD)
 
-	_show(tooltip, "iron_hat", ["Sockel: ◇ frei"], ["Doppelklick öffnet"], "Ein stabiler Hut.")
+	_show(tooltip, "gear_head", ["Sockel: ◇ frei"], ["Doppelklick öffnet"], "Ein stabiler Hut.")
 
 	assert_eq(
 		tooltip.get_visible_blocks(),
@@ -62,7 +64,7 @@ func test_a_full_tooltip_has_all_blocks_in_a_fixed_order() -> void:
 func test_empty_blocks_and_their_lines_disappear() -> void:
 	var tooltip := _tooltip()
 
-	_show(tooltip, "iron_hat")
+	_show(tooltip, "gear_head")
 
 	assert_eq(tooltip.get_visible_blocks(), ["head", "stats"] as Array[String])
 	assert_eq(tooltip.get_separator_count(), 1)
@@ -72,7 +74,7 @@ func test_property_lines_and_footer_lines_go_to_their_own_blocks() -> void:
 	var tooltip := _tooltip()
 	tooltip.set_sale_line("Verkaufswert: 6 Gold", GOLD)
 
-	_show(tooltip, "iron_hat", ["Sockel: ◇ frei"], ["Doppelklick öffnet"])
+	_show(tooltip, "gear_head", ["Sockel: ◇ frei"], ["Doppelklick öffnet"])
 
 	assert_eq(tooltip.get_property_texts(), ["Sockel: ◇ frei"] as Array[String])
 	assert_eq(
@@ -89,7 +91,7 @@ func test_the_sale_line_is_gold() -> void:
 	var tooltip := _tooltip()
 	tooltip.set_sale_line("Verkaufswert: 6 Gold", GOLD)
 
-	_show(tooltip, "iron_hat")
+	_show(tooltip, "gear_head")
 
 	assert_eq(tooltip.get_sale_label().get_theme_color(&"font_color"), GOLD)
 
@@ -106,7 +108,7 @@ func test_a_bag_does_not_say_it_has_no_values() -> void:
 func test_gear_without_values_still_says_so() -> void:
 	var tooltip := _tooltip()
 
-	tooltip.show_item(_game_content.get_item("iron_hat"), StatBlock.new(), 0)
+	tooltip.show_item(_game_content.get_item("gear_head"), StatBlock.new(), 0)
 
 	assert_true((tooltip.get_node("%NoStatsLabel") as Control).visible)
 
@@ -130,16 +132,10 @@ func test_a_long_line_wraps_at_the_maximum_width() -> void:
 func test_the_alt_hint_stays_the_last_line_of_the_footer() -> void:
 	var tooltip := _tooltip()
 	tooltip.set_sale_line("Verkaufswert: 6 Gold", GOLD)
-	var item := _game_content.get_item("iron_hat")
+	var item := _game_content.get_item("gear_head")
 
 	tooltip.show_item(
-		item,
-		CharacterStats.compute_item_stats("iron_hat", 0, _game_content),
-		0,
-		["Sockel: Glutsplitter"],
-		null,
-		false,
-		["Wurf 70 %"]
+		item, _item_stats("gear_head"), 0, ["Sockel: Glutsplitter"], null, false, ["Wurf 70 %"]
 	)
 
 	assert_eq(tooltip.get_footer_texts()[-1], "Alt halten: mehr Infos")

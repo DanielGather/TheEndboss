@@ -12,12 +12,12 @@ extends Resource
 
 @export_group("Kunstwerk-Ringe")
 ## Das Item, das die Knöpfe "Kunstwerk-Ring mit Effekt X" als Kunstwerk ins Lager legen.
-@export var artwork_ring_item_id: String = "copper_ring"
+@export var artwork_ring_item_id: String = "gear_ring"
 
 @export_group("Kunstwerk-Rüstung")
 ## Das Item aus der Schmiede, das die Knöpfe "Kunstwerk-Rüstung mit Effekt X" als Kunstwerk ins
-## Lager legen (PRD Schmiede-Kunstwerke). Beispiel: "copper_gloves".
-@export var artwork_armor_item_id: String = "copper_gloves"
+## Lager legen (PRD Schmiede-Kunstwerke). Beispiel: "gear_hands".
+@export var artwork_armor_item_id: String = "gear_hands"
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.

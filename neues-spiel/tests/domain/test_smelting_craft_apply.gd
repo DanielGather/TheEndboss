@@ -101,7 +101,7 @@ func test_it_takes_input_and_output_of_every_unlocked_real_recipe_from_the_confi
 
 func test_it_leaves_account_stats_and_unrelated_items_untouched() -> void:
 	var stats := AccountStats.create(3, 480.0, 17, 0, 0, 0)
-	var storage_entries: Array[GridItemEntry] = [GridFixture.entry("keep-1", "iron_hat", 0, 0)]
+	var storage_entries: Array[GridItemEntry] = [GridFixture.entry("keep-1", "gear_head", 0, 0)]
 	var state := CraftingState.create(
 		SaveFixture.holdings_with(
 			{"raw_ore_copper": 10}, _game_content, ItemHoldings.create([], storage_entries)
@@ -115,7 +115,7 @@ func test_it_leaves_account_stats_and_unrelated_items_untouched() -> void:
 	assert_eq(crafted.account_stats.total_damage_dealt, 480.0)
 	assert_eq(crafted.account_stats.dungeon_kill_count, 17)
 	assert_eq(crafted.holdings.storage_grid[0].instance_id, "keep-1")
-	assert_eq(crafted.holdings.count_of("iron_hat"), 1)
+	assert_eq(crafted.holdings.count_of("gear_head"), 1)
 
 
 func test_it_does_not_mutate_the_state_it_was_given() -> void:

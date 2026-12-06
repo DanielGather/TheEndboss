@@ -10353,3 +10353,38 @@ entfällt.
 `SoundEvent.Id.CRAFT_LEVEL_UP`, drei tote `SMITHING_*`-Fehlercodes.
 
 **Nicht geprüft:** das Aussehen der Stationsfenster ohne Level-Zeile (nur Struktur-Tests, kein Bild).
+
+
+### Inhalts-Tausch: Boss-Sets gewürfelt, alte Teile weg, Referenzfiguren neu (zweite Hälfte der PRD-Etappe 7, 07.12.2026)
+
+**Fertig:**
+- **Boss-Angebot gewürfelt:** `BossLootOffer.roll(…, content, boss_tier)` würfelt je angebotenem Stück sofort
+  ein `GearDrop` aus der `gear_source` des Bosses (Fenster nach Boss-Stufe), die Qualität ist mindestens die
+  der Boss-Stufe. Die Karte zeigt die gewürfelten Charakterwerte mal Qualität;
+  `GameState.claim_boss_loot(…, gear_drop)` legt genau dieses Stück ab (Werte an `boss-loot-<n>`). Das
+  Angebot gehört weiter dem Lauf, nicht dem Spielstand: Wer das Spiel vor der Wahl schließt, bekommt wie
+  bisher nichts (kein Neuwurf möglich).
+- **Die 18 Boss-Teile ohne feste Werte**, die 13 Kupfer- und Eisenteile gelöscht (Items, Gold-Werte,
+  Upgrade-Einträge, Icons; sieben Bilder heißen jetzt wie die neutralen Teile, die sie schon nutzten).
+- **Referenzfiguren:** `ReferenceGearDef` ohne `upgrade_level`, mit `base_affix_id`, `base_tier`,
+  `affix_ids`, `affix_tiers`, `roll_t`. Kupfer-Figuren tragen fünf neutrale Teile (Grundwert T4, Affixe T5,
+  Wurf 0,85), Warlock T3/T4 (0,7), Deathknight T2 (0,8), Endgear T1 (0,7), je Item-Art ein fester Satz
+  Charakterwert-Affixe. Stärke vorher → nachher: Normales Gear 186 → 186, Viel gegrindet 229 → 227,
+  Mittleres Gear 467 → 466, Deathknight-Gear 678 → 681, Endgear 1378 → 1416. Anteile der Budget-Figur:
+  Ausrüstung 50,9 %, Passivbaum 11,9 %, Talente 16,9 %, Stab und Runen 13,2 %. Die vier Grenzen sind
+  unverändert (Regel 13).
+- **Dev und Tests:** `GearOrigin` findet die Quelle eines Teils; `add_debug_equipment_to_storage` gibt
+  Rüstung und Schmuck mit gewürfelten Werten. `SaveFixture.rolled_piece`, `with_gear_piece` u. a. für Tests
+  mit festen Werten. Die Boss-Seite „Beute“ nennt je Teil Grundwerte, Affixe und Tier-Fenster je Boss-Stufe.
+
+**Bewusst anders:** Die Figuren sind mehr Leben, weniger Schaden als vorher (Endgear DPS 71,8 → 66,0, EHP
+555 → 638), weil die Pools weniger Krit und Angriffsschaden je Stück hergeben als die alten festen Werte
+samt Verbessern. Grob gesetzt, wie von Daniel gewünscht. Der bekannte rote Test erwartet jetzt 1535 statt
+1490 (er rechnet die stärkste Stab-Wahl nach; weiter rot wie seit dem 30.11.).
+
+**Umsetzung:** Figuren, Boss-Angebot und Messung von mir; Löschen der 13 Teile, Dev-Werkzeug, Fixtures und
+die Test-Umstellung (ID-Zuordnung per Skript, dann Verzeichnis für Verzeichnis) durch einen Helfer-Agenten.
+
+**Offen / gesehen:** `boss_loot_card.gd` zeigt ohne `game_content` leere Werte; `recipe_info.gd`,
+`JewelcraftingRecipeDetail._show_stats` und `crafting_info_builder.gd` lesen noch `item.stats`; die
+Upgrade-Tests hängen bis zum Abbau des Verbesserns an Warlock-Teilen.

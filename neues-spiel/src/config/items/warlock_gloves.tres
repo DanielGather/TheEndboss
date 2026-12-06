@@ -10,10 +10,6 @@ rows = PackedStringArray("XX", "XX")
 
 [sub_resource type="Resource" id="Resource_llahm"]
 script = ExtResource("3_1vymp")
-max_hp = 8.0
-hp_regen = 0.05
-move_speed = 30.0
-crit_damage = 0.05
 
 [resource]
 script = ExtResource("1_2gtg5")

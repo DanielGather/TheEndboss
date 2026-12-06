@@ -16,19 +16,19 @@ func _sockets(item_id: String, tier: ItemQuality.Tier = ItemQuality.Tier.NORMAL)
 
 
 func test_sockets_follow_kind_and_quality() -> void:
-	assert_eq(_sockets("copper_ring"), 1, "Schmuck Normal")
-	assert_eq(_sockets("copper_ring", ItemQuality.Tier.GOOD), 1)
-	assert_eq(_sockets("copper_ring", ItemQuality.Tier.FINE), 1)
-	assert_eq(_sockets("copper_ring", ItemQuality.Tier.MASTERWORK), 2)
-	assert_eq(_sockets("copper_ring", ItemQuality.Tier.ARTWORK), 2)
-	assert_eq(_sockets("iron_hat"), 1, "ohne Qualität")
+	assert_eq(_sockets("gear_ring"), 1, "Schmuck Normal")
+	assert_eq(_sockets("gear_ring", ItemQuality.Tier.GOOD), 1)
+	assert_eq(_sockets("gear_ring", ItemQuality.Tier.FINE), 1)
+	assert_eq(_sockets("gear_ring", ItemQuality.Tier.MASTERWORK), 2)
+	assert_eq(_sockets("gear_ring", ItemQuality.Tier.ARTWORK), 2)
+	assert_eq(_sockets("gear_head"), 1, "ohne Qualität")
 	assert_eq(_sockets("copper_angle_frame"), 0, "Rahmen")
 	assert_eq(_sockets("ingot_copper"), 0, "Material")
 	assert_eq(_sockets("glutsplitter"), 0, "Relikt")
 
 
 func test_a_fixed_number_on_the_item_wins() -> void:
-	var hat := _content.get_item("iron_hat").duplicate() as GridEquipmentItemDef
+	var hat := _content.get_item("gear_head").duplicate() as GridEquipmentItemDef
 	hat.socket_override = 3
 
 	assert_eq(SocketRules.count_for(hat, ItemQuality.Tier.NORMAL, _content.socket_config), 3)

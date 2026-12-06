@@ -6,15 +6,38 @@ extends GutTest
 # Detail eines Schmuckstücks zeigt seine Werte statt der
 # Formvorschau und der Rahmen-Boni. Die Rezepte baut der Test selbst; die echten Rezepte prüfen
 # test_jewelry_recipes.gd und test_jewelcrafting_panel.gd.
+# Seit dem Item-Umbau hat echter Schmuck (gear_ring "Ring", gear_neck "Amulett", warlock_ring
+# "Warlock-Ring") keine festen Werte mehr und kein Rezept. Für die Werte im Detail baut der Test
+# deshalb ein eigenes Schmuckstück mit festen Werten (`TEST_JEWEL`: +1,5 % Krit-Chance, +10 %
+# Krit-Schaden) in eine Kopie des Inhalts.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const DetailScene = preload("res://src/features/jewelcrafting/jewelcrafting_recipe_detail.tscn")
+const TEST_JEWEL: String = "test_signet"
 
 var _content: GameContent
 
 
 func before_all() -> void:
-	_content = load(GAME_CONTENT_PATH) as GameContent
+	_content = (load(GAME_CONTENT_PATH) as GameContent).duplicate() as GameContent
+	var items: Array[ItemDef] = []
+	items.append_array(_content.items)
+	items.append(_build_test_jewel())
+	_content.items = items
+
+
+func _build_test_jewel() -> GridEquipmentItemDef:
+	var jewel := GridEquipmentItemDef.new()
+	jewel.id = TEST_JEWEL
+	jewel.display_name = "Test-Siegelring"
+	jewel.icon_ref = "equip-gear_ring"
+	jewel.equipment_slot = GridEquipmentItemDef.EquipmentSlot.RING
+	jewel.shape = ItemShape.from_rows(PackedStringArray(["X"]))
+	var fixed_values: Dictionary[Stats.StatKey, float] = {
+		Stats.StatKey.CRIT_CHANCE: 0.015, Stats.StatKey.CRIT_DAMAGE: 0.1
+	}
+	jewel.stats = StatBlock.with_values(fixed_values)
+	return jewel
 
 
 func _recipe(output_item_id: String, recipe_id: String = "") -> JewelcraftingRecipeDef:
@@ -42,13 +65,13 @@ func _node(detail: JewelcraftingRecipeDetail, node_name: String) -> Control:
 
 func test_jewelry_is_listed_before_the_frames_sorted_by_name() -> void:
 	# Schmuck hat keinen Rahmen und damit keine Reihenfolge im Katalog: Er steht nach Namen
-	# (Kupfer-Siegelring, Kupferkette, Kupferring), dann die Rahmen Groß vor Klein.
+	# (Amulett, Ring, Warlock-Ring), dann die Rahmen Groß vor Klein.
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_signet_ring"),
+		_recipe("warlock_ring"),
 		_recipe("copper_wedge_frame"),
-		_recipe("copper_necklace"),
+		_recipe("gear_ring"),
 		_recipe("copper_setting_frame"),
-		_recipe("copper_ring"),
+		_recipe("gear_neck"),
 	]
 
 	var sorted_recipes := JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
@@ -60,9 +83,9 @@ func test_jewelry_is_listed_before_the_frames_sorted_by_name() -> void:
 		sorted_ids,
 		(
 			[
-				"copper_signet_ring",
-				"copper_necklace",
-				"copper_ring",
+				"gear_neck",
+				"gear_ring",
+				"warlock_ring",
 				"copper_wedge_frame",
 				"copper_setting_frame",
 			]
@@ -104,18 +127,18 @@ func test_frames_of_one_group_are_sorted_by_sort_order() -> void:
 
 func test_two_frames_with_the_same_level_and_order_are_sorted_by_name() -> void:
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_ring"),
-		_recipe("copper_necklace"),
+		_recipe("gear_ring"),
+		_recipe("gear_neck"),
 	]
 
 	var sorted_recipes := JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
 
-	assert_eq(sorted_recipes[0].output_item_id, "copper_necklace", "Kupferkette vor Kupferring")
+	assert_eq(sorted_recipes[0].output_item_id, "gear_neck", "Amulett vor Ring")
 
 
 func test_the_sorting_does_not_change_the_given_list() -> void:
 	var recipes: Array[JewelcraftingRecipeDef] = [
-		_recipe("copper_wedge_frame"), _recipe("copper_ring")
+		_recipe("copper_wedge_frame"), _recipe("gear_ring")
 	]
 
 	JewelcraftingPanel.sort_recipes_by_catalog(recipes, _content)
@@ -129,7 +152,7 @@ func test_the_sorting_does_not_change_the_given_list() -> void:
 func test_the_detail_of_jewelry_shows_its_stats_and_hides_the_frame_parts() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_signet_ring"))
+	_show(detail, _recipe(TEST_JEWEL))
 
 	assert_true(_node(detail, "StatsHeading").visible)
 	assert_true(_node(detail, "StatList").visible)
@@ -153,11 +176,21 @@ func test_the_detail_of_jewelry_shows_its_stats_and_hides_the_frame_parts() -> v
 func test_the_stats_of_jewelry_are_the_values_of_the_item() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_ring"))
+	_show(detail, _recipe(TEST_JEWEL))
 
 	var first_line := _node(detail, "StatList").get_child(0) as Label
-	assert_string_contains(first_line.text, "1,5")
-	assert_string_contains(first_line.text, "Krit")
+	var second_line := _node(detail, "StatList").get_child(1) as Label
+	assert_eq(first_line.text, "+1,5 % Kritische Trefferchance")
+	assert_eq(second_line.text, "+10 % Kritischer Schaden")
+
+
+func test_real_jewelry_has_no_fixed_stats_to_show() -> void:
+	# Echter Schmuck würfelt seine Werte je Stück; die Item-Definition trägt keine.
+	var detail := _detail()
+
+	_show(detail, _recipe("gear_ring"))
+
+	assert_eq(_node(detail, "StatList").get_child_count(), 0)
 
 
 func test_the_detail_of_a_frame_shows_the_frame_parts_and_no_stats() -> void:
@@ -174,7 +207,7 @@ func test_the_detail_of_a_frame_shows_the_frame_parts_and_no_stats() -> void:
 func test_switching_from_jewelry_back_to_a_frame_restores_the_frame_parts() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_ring"))
+	_show(detail, _recipe("gear_ring"))
 	_show(detail, _recipe("copper_setting_frame"))
 
 	assert_true(_node(detail, "Preview").visible)
@@ -184,7 +217,7 @@ func test_switching_from_jewelry_back_to_a_frame_restores_the_frame_parts() -> v
 func test_the_detail_of_jewelry_shows_material_and_button_like_a_frame_but_no_reward() -> void:
 	var detail := _detail()
 
-	_show(detail, _recipe("copper_necklace"))
+	_show(detail, _recipe("gear_neck"))
 
 	assert_null(detail.get_node_or_null("%RewardLabel"))
 	assert_true((_node(detail, "CraftButton") as Button).visible)

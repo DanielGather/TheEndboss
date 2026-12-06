@@ -22,8 +22,8 @@ func _save() -> SaveData:
 		SaveData.create_new(_content), {"ingot_copper": 50}, _content
 	)
 	var storage := base.holdings.storage_grid.duplicate()
-	storage.append(SaveFixture.entry(RING, "copper_ring", 11, 11))
-	storage.append(SaveFixture.entry(HAT, "iron_hat", 0, 9))
+	storage.append(SaveFixture.entry(RING, "gear_ring", 11, 11))
+	storage.append(SaveFixture.entry(HAT, "gear_head", 0, 9))
 	storage.append(SaveFixture.entry("relic-0", "glutsplitter", 11, 0))
 	storage.append(SaveFixture.entry("relic-1", "seherauge", 10, 0))
 	storage.append(SaveFixture.entry("relic-2", "glutsplitter", 11, 1))

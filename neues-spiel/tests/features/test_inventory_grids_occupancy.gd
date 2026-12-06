@@ -12,8 +12,8 @@ func _start_with_standard_save() -> void:
 	var base := new_character_with_inventory({"ingot_copper": 9})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(SHOULDERS, "iron_shoulders", 6, 0, 0))
-	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
+	storage.append(GridItemEntry.create(SHOULDERS, "gear_shoulders", 6, 0, 0))
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
 	start_game_with(base.with_active_grid(active).with_storage_grid(storage))
 
 
@@ -22,7 +22,7 @@ func _build_grids() -> InventoryGrids:
 
 
 # Belegt-Anzeige und Öffnen-Art (PRD Inventar 3.1 und 3.4). Erwartete Werte von Hand: aktives Raster
-# 8 x 6 = 48 Felder, davon der Kupferhut 4; Lager 12 x 12 = 144 Felder, davon Starter-Hut 4,
+# 8 x 6 = 48 Felder, davon der Helm 4; Lager 12 x 12 = 144 Felder, davon Starter-Hut 4,
 # Handschuhe 4, Stiefel (L-Form) 3, Schultern 3 und der Stapel Kupferbarren 1 = 15.
 
 
@@ -91,7 +91,7 @@ func test_the_active_line_names_the_framed_cells() -> void:
 	var base := new_character_with_inventory({})
 	var active: Array[GridItemEntry] = [
 		GridItemEntry.create("frame-1", "copper_wedge_frame", 0, 0, 0),
-		GridItemEntry.create(HAT, "iron_hat", 1, 1, 0),
+		GridItemEntry.create(HAT, "gear_head", 1, 1, 0),
 	]
 	start_game_with(base.with_active_grid(active))
 

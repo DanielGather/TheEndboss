@@ -8,6 +8,8 @@ extends GutTest
 const GameStateScript = preload("res://src/autoloads/game_state.gd")
 const SaveServiceScript = preload("res://src/autoloads/save_service.gd")
 const HAT: String = "hat-1"
+## Ein Set-Teil (Warlock-Helm): Nur Boss-Beute hat noch Upgrade-Schritte.
+const SET_HELM: String = "helm-1"
 
 var game_content: GameContent
 var repository: FakeSaveRepository
@@ -41,20 +43,52 @@ func character_with_inventory(materials: Dictionary[String, int]) -> SaveData:
 	return SaveFixture.with_materials(SaveData.create_new(game_content), materials, game_content)
 
 
-## Ein Charakter mit einem Kupferhut im Lager (Instanz "hat-1" bei Spalte 6, Zeile 0, hinter den
-## Starter-Items) und diesem Inventar.
+## Ein Charakter mit einem Helm im Lager (Instanz "hat-1", gear_head, bei Spalte 6, Zeile 0, hinter
+## den Starter-Items) und diesem Inventar. Der Helm würfelt 9 Leben und 0,04 Lebensregeneration
+## (`SaveFixture.hat_values`).
 func character_with_hat_in_the_storage(inventory: Dictionary[String, int] = {}) -> SaveData:
+	return _with_piece_in_the_storage(HAT, "gear_head", inventory)
+
+
+## Ein Charakter mit demselben Helm im aktiven Raster (Spalte 0, Zeile 0) und diesem Inventar.
+func character_with_hat_in_the_active_grid(inventory: Dictionary[String, int] = {}) -> SaveData:
+	return _with_piece_in_the_active_grid(HAT, "gear_head", inventory)
+
+
+## Wie `character_with_hat_in_the_storage`, aber mit einem Warlock-Helm (Instanz "helm-1", dieselben
+## gewürfelten Werte): Er hat drei Upgrade-Schritte mit je +5 % zu 2, 4 und 6 Eisenbarren.
+func character_with_set_helm_in_the_storage(inventory: Dictionary[String, int] = {}) -> SaveData:
+	return _with_piece_in_the_storage(SET_HELM, "warlock_helm", inventory)
+
+
+## Wie `character_with_hat_in_the_active_grid`, aber mit dem Warlock-Helm "helm-1".
+func character_with_set_helm_in_the_active_grid(
+	inventory: Dictionary[String, int] = {}
+) -> SaveData:
+	return _with_piece_in_the_active_grid(SET_HELM, "warlock_helm", inventory)
+
+
+func _with_piece_in_the_storage(
+	instance_id: String, item_id: String, inventory: Dictionary[String, int]
+) -> SaveData:
 	var base := character_with_inventory(inventory)
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
-	storage.append(GridItemEntry.create(HAT, "iron_hat", 6, 0, 0))
-	return base.with_storage_grid(storage)
+	storage.append(GridItemEntry.create(instance_id, item_id, 6, 0, 0))
+	return SaveFixture.with_affixes(
+		base.with_storage_grid(storage), instance_id, SaveFixture.hat_values()
+	)
 
 
-## Ein Charakter mit einem Kupferhut im aktiven Raster (Spalte 0, Zeile 0) und diesem Inventar.
-func character_with_hat_in_the_active_grid(inventory: Dictionary[String, int] = {}) -> SaveData:
-	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "iron_hat", 0, 0, 0)]
-	return character_with_inventory(inventory).with_active_grid(active)
+func _with_piece_in_the_active_grid(
+	instance_id: String, item_id: String, inventory: Dictionary[String, int]
+) -> SaveData:
+	var active: Array[GridItemEntry] = [GridItemEntry.create(instance_id, item_id, 0, 0, 0)]
+	return SaveFixture.with_affixes(
+		character_with_inventory(inventory).with_active_grid(active),
+		instance_id,
+		SaveFixture.hat_values()
+	)
 
 
 ## Der Zustand wurde gespeichert, genau einmal, und der gespeicherte Stand ist der des Spiels.
