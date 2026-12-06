@@ -10060,3 +10060,61 @@ PRD 4.9). Die Migrationskette v1 → v34 wird samt ihren Tests entfernt (Etappe 
 
 **Prüfpunkte im Spiel:** keine (nichts Sichtbares). Wer mag: Lager öffnen und über ein Ausrüstungsteil, einen
 Stab, ein Relikt, eine Tasche und einen Erzstapel fahren; die Infokästen sehen aus wie vorher.
+
+### Etappe 2: Config – Affixe, Pools, Tier-Fenster, Fundchancen, acht neutrale Teile (06.12.2026)
+
+**Fertig:**
+- **Affixe** (`src/config/gear/`): abstrakte Basis `GearAffixDef` (`id`, Name, Beschreibung mit `{w}`,
+  `tier_min_values`/`tier_max_values` mit Index 0 = T1, `step`, `get_tier_range(1..6)`) und je Träger eine
+  Klasse: `StatGearAffixDef` (Charakterwert, Einheit des Werts: Anteile als Dezimalzahl),
+  `TagDamageGearAffixDef` (Tags, Prozent), `TargetDamageGearAffixDef` (normal, Elite, Boss; Prozent),
+  `SpeedGearAffixDef` (Geschosstempo, Auren-Takt; Prozent, höchstens 100), `CountGearAffixDef` (Durchschlag,
+  Kettensprung, Geschoss; ohne Tiers). Jede prüft sich selbst.
+- **Pools:** `GearAffixPoolEntry` (Affix, Gewicht), `GearAffixPoolDef` je Item-Art (Grundwerte, Affixe),
+  `GearAffixConfig` (`gear_affix_config.tres`: 22 Affixe mit Tiers, 3 Stückzahl-Affixe, 8 Pools,
+  `base_value_factor` 1,5, `better_tier_weight_factor` 0,5 für 4 : 2 : 1). `find_viability_problems` prüft, ob
+  neben jedem Grundwert zwei Affixe bleiben.
+- **Quellen:** `GearTierWindowDef`, `GearCountAffixGate`, `GearSourceDef` (Fenster je Stufe, bester und
+  schlechtester Tier folgen aus den Fenstern), `GearPieceWeight`, `GearStaffDropDef`, `GearDropConfig`
+  (`crypt_gear.tres`, `graveyard_gear.tres` an `DungeonLootConfig.gear`); für Bosse `BossLootTable.gear_source`
+  (`warlock_gear_source.tres`, `deathknight_gear_source.tres`). Werte wie PRD 4.5, 4.6 und 4.8.
+- **Fund:** `QualityTierDef.find_chance` (Gut 25 %, Erlesen 10 %, Meisterwerk 4 %, Kunstwerk 1 %, Normal der Rest)
+  mit `QualityConfig.get_find_chance`; `SocketConfig.find_socket_chances` (50 / 40 / 10 %).
+- **Prüfung im Ganzen:** `GearContentCheck` (aus `GameContent.validate()`): Teile sind Rüstung oder Schmuck,
+  Stäbe sind Stäbe, Stückzahl-Affixe einer Quelle sind solche, je Quelle und Item-Art bleiben zwei Affixe.
+  `GameContent.gear_affixes` darf fehlen (kleiner Test-Inhalt).
+- **Acht neutrale Teile** `gear_head`, `gear_chest`, `gear_shoulders`, `gear_legs`, `gear_hands`, `gear_feet`,
+  `gear_neck`, `gear_ring`: Form vom Vorbild (PRD 4.2), leere Werte, Verkaufswert 20, Upgrade-Eintrag ohne
+  Schritte, Icon mit dem Bild des Vorbilds. Die Brust hat ein eigenes Bild (`gear_chest.png`, Katalog-Eintrag
+  CUIRASS mit Eisen-Palette, in einen Temp-Ordner gebacken und nur diese Datei übernommen; die übrigen Bilder
+  kamen dabei bitgleich heraus).
+- Tests: `tests/config/gear/` (67 Tests: Klassen mit gebauten Instanzen, echte Werte von Hand aus dem PRD,
+  Krypta nie über T4 und Friedhof nie unter T4 auf den Stufen 1 bis 100). Acht vorhandene Tests zählen die
+  Ausrüstung durch und kennen jetzt die neuen Teile (`test_game_content`, `_upgrade_references`,
+  `test_item_art`, `test_item_defs`, `test_item_upgrade_config`).
+
+**Bewusst anders als im PRD:**
+- **Namen:** `AffixDef` gibt es schon (Elite-Affixe der Gegner, `DungeonContent.affixes`). Die neuen Klassen
+  heißen `GearAffix…` und liegen in `src/config/gear/`.
+- **Kein `GearFindConfig`:** Die Fund-Chancen stehen an den vorhandenen Configs für Qualität und Sockel.
+- **Bereiche als zwei Listen** je Affix statt sechs Sub-Resources (wie `damage_cost_percent_by_level` der Runen);
+  gelesen wird nur über `get_tier_range` mit dem Tier 1 bis 6.
+- **Nichts doppelt:** Die Herkunft eines Stücks ist später die ID des Dungeons oder Bosses, ihr bester Tier
+  folgt aus den Fenstern; beides steht nicht eigens in der Config.
+- **Noch nicht da:** Faktoren für die Stärke-Messung (Balancing zurückgestellt), die zwei sicheren Start-Teile
+  (gehören zur Beute, Etappe 4), das Leuchten je Qualität (Etappe 10).
+- **Startwerte von mir:** Winkel des zusätzlichen Geschosses 15°, Rundung je Affix (ganze Zahlen bei Leben,
+  Barriere, Tempo; 0,001 bei Anteilen; 0,1 bei Prozent-Affixen), Namen und Texte der Affixe.
+- **Gewöhnliche Dungeon-Ausrüstung ist nie „verborgen“** (`FoundItems.get_hidden_items`, über
+  `GearDropConfig.get_item_ids`): Sonst gälten die neuen Teile als „nie gefunden“, und weil sie schlicht
+  „Ring“ oder „Helm“ heißen, schwärzte die Maske diese Wörter in jedem Text, auch in „Warlock-Ring“ und
+  „Ringen“. Das zeigten zwei vorhandene Tests (`test_rune_info_block_a`, `test_boss_detail_window_tabs`).
+  Boss-Beute bleibt verborgen, bis sie gefunden ist. Damit sind auch die Stäbe abgedeckt, wenn in Etappe 5 ihre
+  Rezepte entfallen.
+- **Ein Commit für Config und Inhalt:** Klassen, `.tres`, Teile und Tests hängen aneinander (die Beute nennt
+  die Teile, der Inhalt prüft beides); einzeln wäre kein Stand grün.
+
+**Offene Fragen:** keine neuen.
+
+**Prüfpunkte im Spiel:** keine. Die acht Teile fallen noch nirgends (Etappe 4) und haben noch keine Werte
+(Etappe 7); im Debug-Build lassen sie sich noch nicht geben.

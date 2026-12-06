@@ -1158,3 +1158,11 @@ Branch `feat/elemente-zustaende`.
   `GridItemView` (Werte, Qualität, Zeilen des Infokastens, Sockel, Marken) und gibt Werte und Verbessern-Stufe
   zurück; `ItemGridBoard` von 1000 auf 716 Zeilen. Kein anderes Verhalten, nichts Sichtbares. Siehe NOTES
   „Item-Umbau Teil 1, Etappe 1“ — *neu*
+- [x] **Etappe 2: Config – Affixe, Pools, Tier-Fenster, Fundchancen, acht neutrale Teile** — `GearAffixDef` mit
+  fünf Unterklassen (Charakterwert, Schaden je Tag, Schaden je Zielart, Tempo, Stückzahl) und sechs Bereichen je
+  Tier, `GearAffixPoolDef` je Item-Art, `GearAffixConfig` (25 Affixe, 8 Pools); `GearSourceDef` (Tier-Fenster je
+  Stufe, Stückzahl-Affixe) an `GearDropConfig` (Krypta, Friedhof: Teile, Fundchancen, Stäbe) und an der
+  `BossLootTable` (Warlock, Deathknight); Fund-Chancen an `QualityTierDef.find_chance` und
+  `SocketConfig.find_socket_chances`; `GearContentCheck`; acht Teile `gear_*` mit übernommener Form, die Brust
+  mit neu gebackenem Bild. Noch ohne Wirkung im Spiel, nichts Sichtbares. Siehe NOTES „Item-Umbau Teil 1,
+  Etappe 2“ — *neu*
