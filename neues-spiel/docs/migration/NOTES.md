@@ -9618,3 +9618,66 @@ und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
 - Bei UI 130 % ist die Tabelle breiter als das Fenster: waagerechter Scrollbalken unten (Screenshot), Überschrift
   scrollt mit.
 - Esc im Pausenmenü schließt nur das Fenster, nicht auch das Menü (`UiModal` verbraucht das Ereignis).
+
+### Damage-Meter Etappe 7: DPS-Verlauf (06.12.2026)
+
+**Fertig:**
+- Reiter „Verlauf“ im Auswertungsfenster, direkt nach „Schaden“ (`DamageReportWindow.Tab.CHART`):
+  `DamageReportChartPage` mit Erklärung, Diagramm (`DamageChart`, wächst mit dem Fenster, mindestens
+  `chart_height_px`) und darunter je Quelle mit Schaden ein Schalter (`CheckBox`) mit Linienprobe
+  (`DamageChartSwatch`: Farbe und Strichart), die stärkste zuerst. Ohne Schaden steht ein Hinweis statt des
+  Diagramms. Jede neue Auswertung beginnt wieder mit den stärksten Linien.
+- `DamageChartModel` (RefCounted, ohne Fenster testbar): je Quelle mit Schaden eine Linie; von selbst an sind
+  die `chart_max_lines` (5) stärksten nach effektivem Schaden, Gleichstand nach ID. Farbe aus
+  `DamageMeterColors`, Strichart nach Rang aus `chart_line_dash_px`. Punkte: DPS je Zeitfenster der
+  `DamageMeterTimeline` (Mitte des Fensters), dazu Anfang (0) und Ende (Laufzeit), damit jede Linie über die
+  ganze Zeit-Achse reicht. Kartenwahlen werden Marken in der Farbe ihrer Seltenheit. `time_to_x`,
+  `x_to_time`, `value_to_y`, `get_time_ticks` (m:ss), `get_value_ticks` (kompakt), `get_hover_text`.
+- `DamageChartPath`: Strichart mit durchlaufender Phase über alle Knicke (sonst sähe eine Linie aus 5-px-Stücken
+  durchgezogen aus), Namen am Linienende auseinandergeschoben (`spread_labels`), runde Obergrenze
+  (`nice_ceiling`: 1, 2, 4, 6, 8, 10 je Zehnerpotenz, durch vier Marken teilbar), Zeitschritt
+  (`pick_time_step`).
+- `DamageChart` (`_draw`): Werte-Achse links mit Hilfslinien, Zeit unten, Marken der Kartenwahlen
+  (senkrecht, Punkt oben), Linien (die stärkste zuletzt, also oben), rechts am Linienende ein Farbstrich und der
+  Name in Schriftfarbe. Achsen, Hilfslinien und Marken als Haarlinie (immer 1 Bildschirmpixel; bei UI 80 % fielen
+  1-px-Linien sonst stellenweise weg, Screenshot). Der Zeiger zieht eine senkrechte Linie; der Tooltip
+  (`_get_tooltip`) nennt Zeitpunkt, Karten in `chart_marker_hover_px` Nähe und den DPS jeder sichtbaren Linie
+  im Fenster unter dem Zeiger, der höchste zuerst.
+- Config: Gruppe „Verlauf“ in `DamageReportUiConfig` (Texte, Hover-Vorlagen mit Platzhalterprüfung, Höhe,
+  Ränder, Lücke der Striche `chart_line_gap_px`, Schritte der Zeit-Achse, Farben von Achse, Hilfslinien und
+  Zeigerlinie, Deckkraft der Marken, Größe der Linienprobe); `validate()` prüft sie.
+- Tests: `test_damage_chart_path.gd` (6), `test_damage_chart_model.gd` (11: Top-N und Zuschalten, Gleichstand,
+  Farbe und Strichart, DPS je Fenster mit angefangenem letztem Fenster, kurzes letztes Fenster, Zeit→x und
+  DPS→y, Achsen-Marken, versteckte Linien heben die Achse nicht, Marken der Kartenwahl, Hover-Text, leerer
+  Lauf), `test_damage_report_chart.gd` (6: Reiter, Schalter, Klick schaltet, leerer Lauf, Tooltip unter dem
+  Zeiger, neue Auswertung setzt zurück); `test_damage_report_window.gd` angepasst (vier Reiter).
+- Screenshots: `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_100.png` (UI 100 %, 1920 x 1080, Zeigerlinie bei 42 %),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_130.png` (UI 130 %), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_720_long.png` (1280 x 720, 40-Minuten-Lauf,
+  240 zusammengelegte Fenster zu je 10 s). Hilfsszene wie Etappe 6 (`SHOT_TAB=1`, `SHOT_RUN_MS`, `SHOT_HOVER`).
+
+**Bewusst anders als im PRD:**
+- „Weitere per Klick in der Tabelle zuschaltbar“: Die Schalter stehen unter dem Diagramm im selben Reiter (Legende
+  mit Linienprobe), nicht in der Tabelle des Reiters „Schaden“. Dort klappt ein Klick schon die Teile auf, und das
+  Diagramm wäre beim Klicken nicht zu sehen.
+
+**Von Claude Code entschieden:**
+- „Die stärksten“ = der meiste effektive Schaden im Lauf (nicht DPS seit Erhalt): Eine spät gewählte Karte mit
+  hoher DPS, aber kurzer Linie, verdrängt keine Linie, die den ganzen Lauf trägt.
+- Strichart nach Rang (die stärkste durchgezogen), nicht nach Sichtbarkeit: Eine Linie behält ihr Aussehen, wenn
+  man andere zu- oder wegschaltet.
+- Das angefangene letzte Fenster rechnet nur mit seiner vergangenen Zeit; ist es kürzer als ein halbes Fenster,
+  zählt es mit dem davor zusammen (sonst knickte jede Linie am Ende ein, bzw. spränge ein einzelner Treffer in
+  der letzten Sekunde weit nach oben).
+- Die y-Achse richtet sich nur nach den sichtbaren Linien; ohne sichtbare Linie bleibt sie bei 1.
+- Namen am Linienende in Schriftfarbe mit Farbstrich davor (Regel 14: Text in der Akzentfarbe nur mit
+  4,5 : 1, die dunklen Rottöne erreichen das nicht).
+- Hover als Tooltip (`_get_tooltip`), nicht als eigener Kasten im Diagramm: gleiche Optik wie alle Tooltips.
+- Die Liste der runden Obergrenzen (1, 2, 4, 6, 8, 10) steht als Konstante in `DamageChartPath`: reine
+  Achsen-Mathematik, kein Spielwert.
+
+**Prüfpunkte im Spiel (ab Etappe 8):**
+- Mit Feuer-Zaubern haben fast alle Linien Orangetöne (Akzentfarben der Fertigkeits-Runen); unterscheidbar
+  sind sie vor allem an der Strichart und am Namen am Ende. Reicht das, oder sollen die Linien im Diagramm eigene
+  Farben bekommen?
+- Hover: Tooltip mit Zeitpunkt, Karte und Werten; Zeigerlinie folgt der Maus.
+- Wie unruhig die Linien bei 5-s-Fenstern im echten Lauf sind (die Screenshots nutzen zufällige Treffer).

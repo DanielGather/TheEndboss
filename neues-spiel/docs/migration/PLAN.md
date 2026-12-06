@@ -1135,3 +1135,8 @@ Branch `feat/elemente-zustaende`.
   Sortieren per Klick mit Pfeil, Teile aufklappbar, Stufe und Wandlung der Karten-Fähigkeiten), „Karten“ (Zeit,
   Seltenheit als Plakette, Stufe) und „Heilung“ (Summe, HPS, Anteil, Absorb); Texte in `DamageReportUiConfig`.
   Noch kein Knopf im Ergebnisbildschirm (Etappe 8). Siehe NOTES „Damage-Meter Etappe 6“ — *neu*
+- [x] **Etappe 7: DPS-Verlauf** — Reiter „Verlauf“ (`DamageReportChartPage`): `DamageChart` mit `_draw()`
+  (x Laufzeit m:ss, y DPS je Zeitfenster kompakt, Hilfslinien, Marken der Kartenwahlen, Namen am Linienende,
+  Zeigerlinie und Tooltip mit Zeit, Karte und Werten), die `chart_max_lines` stärksten Linien an, weitere über
+  Schalter mit Linienprobe; Farbe und Strichart je Linie (`DamageChartModel`, `DamageChartPath`). Siehe NOTES
+  „Damage-Meter Etappe 7“ — *neu*
