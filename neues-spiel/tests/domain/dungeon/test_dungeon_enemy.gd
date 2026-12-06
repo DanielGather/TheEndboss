@@ -37,10 +37,10 @@ func test_a_new_enemy_has_its_id_position_and_full_life() -> void:
 func test_damage_lowers_the_life_and_at_zero_the_enemy_is_dying() -> void:
 	var enemy := _melee(Vector2.ZERO)
 
-	assert_true(enemy.take_damage(4.0))
+	assert_true(enemy.take_damage(4.0).landed)
 	assert_eq(enemy.hp, 6.0)
 	assert_false(enemy.is_dying())
-	assert_true(enemy.take_damage(6.0))
+	assert_true(enemy.take_damage(6.0).landed)
 	assert_true(enemy.is_dying(), "bei 0 Leben")
 
 
@@ -48,7 +48,7 @@ func test_a_dying_enemy_takes_no_more_damage() -> void:
 	var enemy := _melee(Vector2.ZERO)
 	enemy.take_damage(15.0)
 
-	assert_false(enemy.take_damage(3.0))
+	assert_false(enemy.take_damage(3.0).landed)
 	assert_eq(enemy.hp, -5.0)
 
 

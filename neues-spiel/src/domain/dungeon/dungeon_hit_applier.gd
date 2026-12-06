@@ -100,7 +100,7 @@ func apply(
 			amount *= element_factor
 			shock_factor = enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
 			amount *= shock_factor
-		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id):
+		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id).landed:
 			amount += _execute(hit, enemy)
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			if shock_factor > 1.0:

@@ -90,12 +90,13 @@ func get_targets() -> Array[TargetCandidate]:
 	return targets
 
 
-## Schaden am Gegner mit dieser Nummer aus der Fähigkeit `source_id` (leer = nicht zuordenbar).
-## `false`, wenn es ihn nicht gibt oder er schon stirbt.
-func apply_damage(enemy_id: int, amount: float, source_id: StringName = &"") -> bool:
+## Schaden am Gegner mit dieser Nummer aus der Fähigkeit `source_id` (leer = nicht zuordenbar):
+## was er angerichtet hat (`DamageTaken`); nicht angekommen, wenn es ihn nicht gibt oder er schon
+## stirbt.
+func apply_damage(enemy_id: int, amount: float, source_id: StringName = &"") -> DamageTaken:
 	var enemy := get_enemy(enemy_id)
 	if enemy == null:
-		return false
+		return DamageTaken.missed()
 	return enemy.take_damage(amount, source_id)
 
 

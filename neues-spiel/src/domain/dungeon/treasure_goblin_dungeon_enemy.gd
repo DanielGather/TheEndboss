@@ -93,13 +93,13 @@ func take_spills() -> int:
 
 ## Wie beim Gegner, aber während des Entkommens nicht treffbar; ein Treffer, der ihn nicht tötet,
 ## zählt die überschrittenen Schwellen der Spritzer.
-func take_damage(amount: float, source_id: StringName = &"") -> bool:
+func take_damage(amount: float, source_id: StringName = &"") -> DamageTaken:
 	if not is_targetable():
-		return false
-	var is_hit := super(amount, source_id)
-	if is_hit and not is_dying():
+		return DamageTaken.missed()
+	var taken := super(amount, source_id)
+	if taken.landed and not is_dying():
 		_count_spills()
-	return is_hit
+	return taken
 
 
 func _count_spills() -> void:
