@@ -53,9 +53,11 @@ static func _sum_blocks(fixed: StatBlock, rolled: StatBlock) -> StatBlock:
 ## (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung), `extra_active_rows` die zusätzlichen
 ## Zeilen des aktiven Rasters (`ContainerGrowth`). Der Grundwert des Angriffsschadens kommt vom Stab
 ## im aktiven Raster (`StaffItemDef.attack_damage`); `staff` nennt ihn für eine Figur ohne
-## Raster-Eintrag (Referenzfigur). Ohne Stab gilt der Bezugswert der `CharacterConfig` (so rechnen
-## Spielerstärke und Dungeon-Gewichtung ihre Vergleichsfigur). `gear` sind die gewürfelten Werte der
-## gefundenen Stücke (`MetaProgressionState.gear`, PRD Item-Affixe 4.9); `null` = keine.
+## Raster-Eintrag (Referenzfigur), `staff_quality` dessen Qualität. Der Stabschaden zählt mal dem
+## Faktor seiner Qualität wie Ausrüstung (Daniel 07.12.); ein Stab im Raster nimmt die Qualität
+## seiner Instanz. Ohne Stab gilt der Bezugswert der `CharacterConfig` (so rechnen Spielerstärke
+## und Dungeon-Gewichtung ihre Vergleichsfigur). `gear` sind die gewürfelten Werte der gefundenen
+## Stücke (`MetaProgressionState.gear`, PRD Item-Affixe 4.9); `null` = keine.
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
 	game_content: GameContent,
@@ -65,7 +67,8 @@ static func compute_final_stats(
 	frame_types: Dictionary[String, String] = {},
 	extra_active_rows: int = 0,
 	staff: StaffItemDef = null,
-	gear: GearAffixStore = null
+	gear: GearAffixStore = null,
+	staff_quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
 ) -> FinalStats:
 	var frame_bonus := compute_frame_bonus(
 		active_grid, game_content, frame_types, extra_active_rows
@@ -84,9 +87,21 @@ static func compute_final_stats(
 		)
 
 	var base_stats := StatCalculator.create_base_stats(game_content.character_config)
-	var active_staff := staff if staff != null else _find_staff(active_grid, game_content)
+	var active_staff := staff
+	var active_staff_quality := staff_quality
+	if active_staff == null:
+		var staff_entry := _find_staff_entry(active_grid, game_content)
+		if staff_entry != null:
+			active_staff = game_content.get_item(staff_entry.item_id) as StaffItemDef
+			active_staff_quality = ItemQuality.get_tier(item_qualities, staff_entry.instance_id)
 	if active_staff != null:
-		base_stats.set_value(Stats.StatKey.ATTACK_DAMAGE, active_staff.attack_damage)
+		base_stats.set_value(
+			Stats.StatKey.ATTACK_DAMAGE,
+			(
+				active_staff.attack_damage
+				* game_content.quality_config.get_stat_factor(active_staff_quality)
+			)
+		)
 	return StatCalculator.compute_stats(
 		base_stats,
 		active_items,
@@ -98,14 +113,13 @@ static func compute_final_stats(
 	)
 
 
-## Der Stab in diesem Raster, oder null.
-static func _find_staff(
+## Der Eintrag des Stabs in diesem Raster, oder null.
+static func _find_staff_entry(
 	active_grid: Array[GridItemEntry], game_content: GameContent
-) -> StaffItemDef:
+) -> GridItemEntry:
 	for grid_entry in active_grid:
-		var staff := game_content.get_item(grid_entry.item_id) as StaffItemDef
-		if staff != null:
-			return staff
+		if game_content.get_item(grid_entry.item_id) is StaffItemDef:
+			return grid_entry
 	return null
 
 

@@ -31,6 +31,11 @@ extends Resource
 )
 ## Zeile mit dem Angriffsschaden eines Stabs (Tooltip, Beute-Seite, Regeln). Platzhalter: {damage}.
 @export var damage_format: String = "Angriffsschaden des Stabs: {damage}"
+## Wie `damage_format` für einen Stab ab Qualität Gut: der Schaden mit Qualität und ihr Aufschlag;
+## Platzhalter `{damage}` und `{quality}` (Prozent ohne Zeichen), z. B.
+## "Angriffsschaden des Stabs: 1,22 (+20 % Qualität)".
+@export
+var damage_quality_format: String = "Angriffsschaden des Stabs: {damage} (+{quality} % Qualität)"
 ## Zeile mit der Eigenschaft eines Stabs. Platzhalter: {name}, {description}.
 @export var trait_format: String = "{name}: {description}"
 
@@ -75,6 +80,11 @@ func validate() -> Array[String]:
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems("damage_format", damage_format, ["damage"])
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems(
+			"damage_quality_format", damage_quality_format, ["damage", "quality"]
+		)
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems("trait_format", trait_format, ["name", "description"])

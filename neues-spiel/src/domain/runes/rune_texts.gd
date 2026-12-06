@@ -327,7 +327,9 @@ static func build_staff_lines(
 		rune_set, corrupted_runes, catalog, staff_rune_rules
 	)
 	var lines: Array[String] = [
-		StaffTexts.describe_damage(staff, game_content.staff_config),
+		StaffTexts.describe_damage(
+			staff, game_content.staff_config, game_content.quality_config.get_stat_factor(quality)
+		),
 		StaffTexts.format_slots(slot_count, game_content.staff_config),
 	]
 	var skill := catalog.get_skill_rune(rune_set.skill_rune_id)

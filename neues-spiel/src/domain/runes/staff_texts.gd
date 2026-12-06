@@ -5,10 +5,24 @@ extends RefCounted
 ## `StaffConfig`. Reine Funktionen (Regel 5).
 
 
-## Die Zeile mit dem Angriffsschaden dieses Stabs (dem Grundwert des Charakters).
-static func describe_damage(staff: StaffItemDef, config: StaffConfig) -> String:
-	return config.damage_format.format(
-		{"damage": UpgradeStrengthTexts.format_number(staff.attack_damage)}
+## Die Zeile mit dem Angriffsschaden dieses Stabs (dem Grundwert des Charakters). Mit
+## `quality_factor` über 1 steht der Schaden, der wirkt, und der Aufschlag der Qualität
+## (`damage_quality_format`, Daniel 07.12.).
+static func describe_damage(
+	staff: StaffItemDef, config: StaffConfig, quality_factor: float = 1.0
+) -> String:
+	var damage := UpgradeStrengthTexts.format_number(staff.attack_damage * quality_factor)
+	if quality_factor <= 1.0:
+		return config.damage_format.format({"damage": damage})
+	return (
+		config
+		. damage_quality_format
+		. format(
+			{
+				"damage": damage,
+				"quality": UpgradeStrengthTexts.format_number((quality_factor - 1.0) * 100.0),
+			}
+		)
 	)
 
 

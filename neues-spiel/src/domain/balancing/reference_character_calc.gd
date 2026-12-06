@@ -48,7 +48,8 @@ static func compute_stats(
 		frame_types,
 		0,
 		content.get_item(figure.staff_item_id) as StaffItemDef if with_staff else null,
-		gear
+		gear,
+		figure.staff_quality as ItemQuality.Tier
 	)
 
 

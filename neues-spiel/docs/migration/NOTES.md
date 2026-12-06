@@ -10453,3 +10453,14 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   Teile, Stäbe, Tiers der gewählten Stufe (`BossLootInfoBuilder.describe_tiers`, dafür öffentlich),
   Stückzahl-Affixe ab ihrer Stufe und je Fenster eine Zeile, die gewählte mit `Tone.BETTER`. Texte in
   `DungeonInfoUiConfig` (Gruppe „Ausrüstung im Dungeon“).
+
+- **Stab mit Qualität (Daniel 07.12.):** Der Stabschaden zählt mal dem Qualitätsfaktor
+  (`CharacterStats.compute_final_stats`, neuer Parameter `staff_quality` für einen genannten Stab;
+  ein Stab im Raster nimmt die Qualität seiner Instanz). Vorher änderte die Qualität beim Stab nur die
+  Runenplätze (ab Meisterwerk +1), Gut und Erlesen brachten nichts. Der Infokasten zeigt den Schaden
+  mit Qualität und den Aufschlag (`StaffConfig.damage_quality_format`). Die Referenzfiguren tragen ihre
+  `staff_quality` mit und werden dadurch stärker; Daniel: „Das Balancing passen wir später an, wenn
+  alles steht.“ Die Budget-Grenzen bleiben unberührt (Regel 13).
+  Gemessen (check.ps1): Budget-Figur 1416 → 1466 (der stärkste Stab der Suche 1535 → 1609), höchster
+  Anteil von Stab und Runen 17,1 % → 18,4 % (Grenze 15 %); beide Tests waren schon vorher rot und
+  bleiben es bis zum Balancing.

@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Die Qualität eines Stabs erhöht jetzt auch seinen Angriffsschaden, wie bei Ausrüstung: Gut +5 %, Erlesen +10 %, Meisterwerk +20 %, Kunstwerk +30 %. Der Infokasten zeigt den Schaden mit Qualität und den Aufschlag, zum Beispiel „Angriffsschaden des Stabs: 1,22 (+20 % Qualität)“. Der zusätzliche Runenplatz ab Meisterwerk bleibt.
 - Neu: Im Dungeon-Fenster nennt der Reiter „Beute“ jetzt auch die Ausrüstung des Dungeons: Fundchancen je Gegner, was Truhen und der Schatz-Goblin geben, die möglichen Teile und Stäbe und in welchen Tiers die Würfe auf der gewählten Stufe liegen (Tier 1 ist der beste). Darunter stehen die Tiers aller Stufen, die gewählte ist hervorgehoben; im Friedhof zusätzlich, ab welcher Stufe „+1 Durchschlag“, „+1 Kettensprung“ und „+1 Geschoss“ fallen können.
 - Neu: Im Charakter-Fenster steht unter den Werten der Block „Weitere Boni“: alle Affixe deiner angelegten Ausrüstung, die nicht in die Charakterwerte gehen (etwa „+12 % Frostschaden“, „+1 Geschoss“, „+4 % Schaden gegen Elite und Bosse“), je Affix zusammengezählt und mit Qualität, so wie sie wirken. Ohne solche Affixe ist der Block nicht zu sehen.
 - Neu: Gefundene Ausrüstung und Stäbe leuchten am Boden in der Farbe ihrer Qualität (Gut grün, Erlesen blau, Meisterwerk violett, Kunstwerk gold), mit einem sanften Puls; normale Funde leuchten nicht. Mit „Animationen reduzieren“ bleibt der Schein ruhig.

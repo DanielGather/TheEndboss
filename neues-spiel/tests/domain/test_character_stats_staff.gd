@@ -2,9 +2,9 @@ extends GutTest
 
 # Neu (Wunsch von Daniel, 30.11.2026), ohne TS-Vorlage: Der Grundwert des Angriffsschadens kommt
 # vom Stab im aktiven Raster (`StaffItemDef.attack_damage`), nicht mehr fest aus der
-# `CharacterConfig`. Ausrüstung und Passivbaum schlagen darauf auf; die Qualität des Stabs
-# ändert ihn nicht. Ohne Stab gilt der Bezugswert 1 (so rechnen Spielerstärke und
-# Dungeon-Gewichtung ihre Vergleichsfigur).
+# `CharacterConfig`. Ausrüstung und Passivbaum schlagen darauf auf. Seit dem 07.12. (Daniel) zählt
+# die Qualität des Stabs wie bei Ausrüstung: Stabschaden mal Qualitätsfaktor (Kunstwerk 1,3). Ohne
+# Stab gilt der Bezugswert 1 (so rechnen Spielerstärke und Dungeon-Gewichtung ihre Vergleichsfigur).
 #
 # Erwartete Werte von Hand: Stab des Hexers 1,02; die Klauen "claws-1" würfeln den Grundwert
 # Angriffsschaden T1 mit Wurf 0: 0,12 * 1,5 = +0,18 (gear_affix_config.tres).
@@ -74,12 +74,14 @@ func test_equipment_adds_to_the_damage_of_the_staff() -> void:
 	assert_almost_eq(attack.total, 1.20, CLOSE_ENOUGH)
 
 
-func test_the_quality_of_the_staff_does_not_change_its_damage() -> void:
+## 1,02 × 1,3 (Kunstwerk) = 1,326.
+func test_the_quality_of_the_staff_raises_its_damage() -> void:
 	var attack := _attack(
 		[_staff("warlock_staff")], {"staff-1": ItemQuality.Tier.ARTWORK} as Dictionary[String, int]
 	)
 
-	assert_almost_eq(attack.total, 1.02, CLOSE_ENOUGH)
+	assert_almost_eq(attack.base, 1.326, CLOSE_ENOUGH)
+	assert_almost_eq(attack.total, 1.326, CLOSE_ENOUGH)
 
 
 func test_without_a_staff_the_reference_value_of_the_config_counts() -> void:
@@ -95,6 +97,17 @@ func test_a_named_staff_counts_without_a_grid_entry() -> void:
 	var stats := CharacterStats.compute_final_stats([], _content, {}, null, null, {}, 0, staff)
 
 	assert_almost_eq(stats.attack_damage.total, 1.5, CLOSE_ENOUGH)
+
+
+## Ein genannter Stab (Referenzfiguren) bringt seine Qualität mit: 1,5 × 1,2 (Meisterwerk) = 1,8.
+func test_a_named_staff_counts_with_its_quality() -> void:
+	var staff := _content.get_item("deathknight_staff") as StaffItemDef
+
+	var stats := CharacterStats.compute_final_stats(
+		[], _content, {}, null, null, {}, 0, staff, null, ItemQuality.Tier.MASTERWORK
+	)
+
+	assert_almost_eq(stats.attack_damage.total, 1.8, CLOSE_ENOUGH)
 
 
 func test_a_staff_without_damage_is_rejected() -> void:
@@ -130,6 +143,21 @@ func test_the_staff_tells_its_damage() -> void:
 		_content.runes.ui
 	)
 	assert_eq(lines[0], "Angriffsschaden des Stabs: 1,02")
+
+
+## Mit Qualität steht der Schaden, der wirkt, und der Aufschlag: 1,02 × 1,2 = 1,224 → 1,22.
+func test_the_staff_tells_its_damage_with_quality() -> void:
+	var staff := _content.get_item("warlock_staff") as StaffItemDef
+
+	var lines := RuneTexts.build_staff_lines(
+		staff,
+		ItemQuality.Tier.MASTERWORK,
+		StaffRuneSet.create(&"fireball", {}),
+		_content,
+		_content.runes.ui
+	)
+
+	assert_eq(lines[0], "Angriffsschaden des Stabs: 1,22 (+20 % Qualität)")
 
 
 func test_the_character_window_names_the_staff_as_the_source() -> void:
