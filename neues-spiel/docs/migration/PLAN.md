@@ -1147,3 +1147,14 @@ Branch `feat/elemente-zustaende`.
   „Schadensstatistik“ (`InfoSection.Category.DAMAGE_METER`, `DamageMeterInfoBuilder`, Texte in
   `DamageMeterInfoConfig` an der `DungeonInfoUiConfig`, vier Begriffe mit „i“), Kapitel in der Enzyklopädie, Taste T
   unter „Erste Schritte“; CHANGELOG. Siehe NOTES „Damage-Meter Etappe 8“ und „Damage-Meter: Abschluss“ — *neu*
+
+## Item-Umbau Teil 1: Ausrüstung als Dungeon-Beute mit Affixen und Tiers (PRD_Item_Affixe, ab 06.12.2026)
+
+- [x] **Etappe 0: Lesen und messen** — Vorher-Messung der Referenzfiguren, Kills, Elite und Truhen je Lauf,
+  Tag-Filter an den Sammelstellen der Effekte, Weg eines Einzelstücks durch die Beute, Spielstand-Version,
+  Stellen mit festen Item-Werten, Stations-Leveln, Verbessern und Veredeln, betroffene Tests, Bilder. Kein Code
+  geändert. Siehe NOTES „Item-Umbau Teil 1, Etappe 0“ — *neu*
+- [x] **Etappe 1: Vorarbeit – Anzeige eines Stücks aus dem Raster gelöst** — `GridItemLook` füllt die
+  `GridItemView` (Werte, Qualität, Zeilen des Infokastens, Sockel, Marken) und gibt Werte und Verbessern-Stufe
+  zurück; `ItemGridBoard` von 1000 auf 716 Zeilen. Kein anderes Verhalten, nichts Sichtbares. Siehe NOTES
+  „Item-Umbau Teil 1, Etappe 1“ — *neu*

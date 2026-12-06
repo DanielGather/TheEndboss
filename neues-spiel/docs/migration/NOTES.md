@@ -9827,3 +9827,236 @@ PRD_Damage_Meter Etappen 1–8 fertig (dazu Nachbesserung 2 zu 6/7), alles auf `
 **Gesamtergebnis:** Das Meter beobachtet nur – keine Spielmechanik geändert, Schaden, Kills und Beute laufen wie
 vorher (die Zählung sitzt hinter den bestehenden Trefferstellen). Offene Punkte für Daniel: Spieltest der Werte im
 echten Lauf (Mindestzeit, Glättung 20 s, Linienfarben), Lesbarkeit der Seite „Schadensstatistik“.
+
+
+## Item-Umbau Teil 1: Ausrüstung als Dungeon-Beute mit Affixen und Tiers (PRD_Item_Affixe, ab 06.12.2026)
+
+### Etappe 0: Lesen und messen (06.12.2026)
+
+**Stand:** nur gelesen und gemessen, kein Code geändert. Die drei PRDs (`PRD_Item_Affixe.md`,
+`PRD_Item_Umschmieden.md`, `PRD_Boss_Ressourcen_Unikate.md`) liegen als Entwurf Version 2.2 in `docs/`.
+
+**Vorher-Messung** (`measure_ladder.gd -- 100 0`), unverändert seit dem 04.12.:
+
+| Figur | Stärke | mit Talenten | DPS | EHP | Grundwerte | Ausrüstung | Passivbaum | Talente | Stab und Runen |
+|---|---|---|---|---|---|---|---|---|---|
+| Kein Gear | 100 | 100 | 2.10 | 100 | 100,0 % | 0,0 % | 0,0 % | 0,0 % | 0,0 % |
+| Normales Gear | 177 | 186 | 4.02 | 180 | 53,9 % | 26,5 % | 10,5 % | 3,6 % | 5,5 % |
+| Viel gegrindet | 218 | 229 | 6.12 | 180 | 43,7 % | 24,2 % | 21,6 % | 3,2 % | 7,3 % |
+| Mittleres Gear | 384 | 467 | 13.99 | 327 | 21,4 % | 46,4 % | 15,0 % | 9,9 % | 7,3 % |
+| Deathknight-Gear | 558 | 678 | 31.52 | 306 | 14,8 % | 51,9 % | 12,0 % | 8,7 % | 12,8 % |
+| Endgear | 850 | 1378 | 71.76 | 555 | 7,3 % | 50,5 % | 11,8 % | 17,1 % | 13,3 % |
+
+**Gegner, Elite und Truhen je Lauf** (Simulation, 5 Läufe je Zeile, Seeds ab 1; Truhen mit
+`ChestRoller` über 300 Runden; ein Lauf dauert 300 s). Daniels eigener Spielstand lag bei rund
+225 Kills je Minute, also eher über diesen Zahlen:
+
+| Dungeon | Stufe | Figur | Geschafft | Kills je Lauf | Elite je Lauf | Truhen je Lauf | Goblin je Lauf |
+|---|---|---|---|---|---|---|---|
+| Krypta | 1 | **Kein Gear** (10 Läufe) | 0 von 10 | 15 | 0,1 | 0,00 | (Tod nach 104 s) |
+| Krypta | 2 | **Kein Gear** (10 Läufe) | 0 von 10 | 1 | 0,0 | 0,00 | (Tod nach 98 s) |
+| Krypta | 1 | Normales Gear | 1 von 5 | 349 | 10,2 | 0,40 | 0,34 |
+| Krypta | 3 | Mittleres Gear | 4 von 5 | 738 | 37,0 | 1,41 | 0,34 |
+| Krypta | 6 | Deathknight-Gear | 0 von 5 | 465 | 25,8 | 1,00 | 0,34 |
+| Krypta | 10 | Endgear | 3 von 5 | 735 | 74,2 | 2,26 | 0,34 |
+| Friedhof | 1 | Mittleres Gear | 5 von 5 | 795 | 37,4 | 1,45 | 0,34 |
+| Friedhof | 3 | Deathknight-Gear | 4 von 5 | 762 | 36,8 | 1,42 | 0,34 |
+| Friedhof | 6 | Endgear | 5 von 5 | 862 | 58,2 | 2,00 | 0,34 |
+| Friedhof | 10 | Endgear | 5 von 5 | 921 | 98,6 | 2,63 | 0,34 |
+
+Folge für die Fundchancen (PRD 4.6): Mit den ersten Startwerten (normal 0,3 %, Elite 15 %, Truhe
+1/2/3, Goblin 2) wären es auf mittleren Stufen rund 10 Stücke je Lauf, auf Stufe 10 über 20. Neu
+gesetzt: **normal 0,02 %, Elite 1,5 %, Bronze-Truhe 35 % auf 1, Silber 1, Gold 2, Goblin 1.** Das
+ergibt rund 0,8 Stücke je Lauf auf Krypta 1 **mit Kupfer-Ausrüstung**, 1,9 auf Krypta 3 und
+Friedhof 1, 2,9 auf Krypta 10 und 3,6 auf Friedhof 10; normale Gegner tragen unter 10 % bei. Der
+Goblin ist mit seiner Chance je vollem Lauf gerechnet, seine eigene Truhe ist nicht mitgezählt.
+
+**Der Start ist das eigentliche Problem:** Eine neue Figur hat kein Stück
+(`starter_storage_item_ids` ist leer). Die Referenzfigur „Kein Gear“ stirbt in der Simulation auf
+Krypta 1 nach rund 100 s mit 15 Kills, ohne Elite und ohne Truhe, und schafft die Stufe in keinem
+von zehn Läufen. Mit Beute allein bekäme sie praktisch nie ein Stück, und „Eisen nach Krypta
+Stufe 1“ verlangt einen geschafften Lauf. Heute überbrückt das Herstellen aus Kupfer diese Lücke.
+Die Simulation spielt vorsichtiger als ein Mensch und hat weder Passivpunkte noch Talente; die Lücke
+bleibt trotzdem (offene Frage an Daniel: Start-Ausrüstung oder sichere erste Funde).
+
+Das Mess-Skript (`measure_gear_drops.gd`, nach dem Muster von `tools/measure_rune_supply.gd`) lag
+nur im Temp-Ordner der Sitzung und ist nicht im Repository.
+
+**Tag-Filter (wichtigster Befund):** `applies_to_tags` wird nur für Level-up-Karten
+(`ability_stats.gd:37`) und beim Vorfiltern der Baum- und Berufungs-Effekte
+(`filter_by_tags`, `:50`) aufgerufen. Alles, was in `get_boss_ability_effects()` steht, geht
+**ungeprüft** in `AbilityEffectTally.from_effects`, im Dungeon (`AbilityStats.compute` `:70-72`) und
+im Boss-Kampf (`BossFireballBoost.from_effects` `:77-83`). Ein Affix „Frostschaden“ dort würde auch
+einen Feuerball verstärken. Affix-Effekte müssen deshalb vor dem Anhängen mit
+`AbilityStats.filter_by_tags(effekte, tags)` gefiltert werden, mit denselben `tags` wie in
+`_get_start_ability_passive_effects` (`game_state.gd:2206-2208`, mit Element-Wechsel) und in
+`get_passive_effects_for` (`:1950`).
+
+**Effekte ohne eigenen Filter:** Die Basisklasse gibt immer `true` zurück
+(`ability_upgrade_effect.gd:55`), `get_needed_tags` dient nur der Anzeige. Zusätzliche Geschosse,
+Durchschlag, Kettensprünge und Geschosstempo werden von Zaubern ohne das Tag aber schlicht nicht
+gelesen (Pulsschlag feuert nicht doppelt, ein Kettensprung auf dem Feuerball tut nichts). Zwei
+Ausnahmen: Glutgeister mit der Erbe-Regel übernehmen Geschosse, Durchschlag und Tempo
+(`companion_shape.gd:46-57`), und die Frostlanze im Dungeon verwirft Durchschlag ohne ihr Talent
+(`frost_lance_start_spell.gd:73-75`). `AuraTickSpeedEffect` filtert selbst auf Aura, würde im
+ungefilterten Boss-Pfad aber die Abklingzeit jedes Start-Zaubers kürzen; auch er braucht den Filter.
+
+**Addieren:** Schadens-Boni landen in einer Summe (`add_damage_bonus`, `ability_effect_tally.gd:227`),
+nur Runen-Preise multiplizieren (`:189`). `TargetKindDamageRule` wird je Zielart summiert
+(`character_rules.gd:234-239`); weitere Regeln lassen sich in `GameState.get_character_rules()` vor
+`:1983` einfach anhängen. `AreaBonusEffect` und der Charakterwert Wirkungsbereich addieren
+(`ability_character_stats.gd:110`). Zur Laufzeit gebaute Effekte werden nie validiert; sie müssen
+ihre Grenzen selbst einhalten (`DamageBonusEffect` −90 bis 200, `AdditionalProjectilesEffect`
+braucht einen Winkel über 0, Prozent-Effekte 0 bis 100).
+
+**Spiegel:** `SimulatedFighter` braucht ein neues Feld für die Affix-Effekte (gefiltert in
+`get_boss_effects` und `get_passive_effects_for_tags`). Die Simulationen kennen **keine**
+`CharacterRules`; Regel-Affixe (Schaden je Zielart) kommen dort nicht an. `PlayerPower._measure`
+misst nur Schaden je Treffer, Abklingzeit und Geschosszahl (jedes Geschoss voll, ohne
+`damage_multiplier`) und immer für den Feuerball; Durchschlag, Fläche, Tempo, Ketten, Begleiter und
+Regeln zählen nicht. Krit, Tempo und Regeneration als Effekt wirken nur aus Karten (bestätigt).
+
+**Beute kann heute keine Einzelstücke tragen:** `RolledItemDrop` hat nur `item_id`, `quantity`,
+`is_rare`; der Lauf sammelt in `DungeonRun._loot[item_id] += quantity`, gleiche IDs verschmelzen
+(`loot_roller.gd:130`, `dungeon_run.gd:143`). `GameContent` verbietet Ausrüstung in Drops und
+Beute-Tabellen ausdrücklich (`game_content.gd:846-849`, `:867-870`). Relikte umgehen das: Im Feld
+sind sie nur eine ID in der Truhe, gewürfelt wird beim Buchen (`RelicGrant.split_off`). Weil der
+Fund in der Farbe seiner Qualität leuchten soll, muss Ausrüstung schon **beim Fallen** gewürfelt
+werden; Etappe 4 braucht dafür einen eigenen Drop-Typ mit Daten je Stück und eine eigene Liste im
+Lauf und im Lauf-Ergebnis. `DungeonLootConfig` hat keine Tabelle für normale Gegner; deren Drops
+stehen in den `EnemyDef`.
+
+**Volles Lager:** Relikte gehen nicht verloren, sie warten in `RelicHoldings.pending` (gespeichert)
+und erscheinen als Zeile im Inventar („… warten auf Platz im Lager“, `pending_relics_row.gd`).
+Material geht verloren („Lager voll – … verloren“). Für Ausrüstung wird das Relikt-Muster
+übernommen.
+
+**Leuchten im Feld:** Feld-Items haben heute kein Leuchten. Wiederverwendbar sind `GlowTexture.build`
+und die Truhen (`ChestsView`: additives Material, Puls, Lichtsäule; Felder in `ChestPickupConfig`).
+Die Farben stehen in `QualityTierDef.color`. Ausrüstungs-Bilder sind 88 px je Zelle; die Drop-Sprites
+sind auf 24-px-Icons abgestimmt und brauchen einen eigenen Maßstab. Die Lauf-Übersicht
+(`LootListView`) zeigt nur ID und Menge.
+
+**Boss-Beute:** `BossLootOffer` hält nur Item-IDs und **eine** Qualität für das ganze Angebot und
+wird nicht gespeichert (wer den Bildschirm verlässt, verliert die Auswahl). Gewürfelte Daten je
+angebotenem Stück gehören in `BossLootOffer`, übernommen in `GameState.claim_boss_loot`.
+
+**Instanz-IDs:** `crafted-N` (Zähler `equipment_crafted_count`, auch für Rahmen) und `boss-loot-N`.
+`boss_loot_claim.gd:13-14` hält fest: Kommt eine dritte Quelle für Ausrüstung dazu, wird auf einen
+gemeinsamen Zähler umgestellt (Beschluss 27). Die Dungeon-Beute ist diese dritte Quelle.
+
+**Spielstand:** Bestätigt. Ein Dokument der Version 34 passt nach dem Hochzählen auf 35 auf keinen
+Schritt von `SaveMigration.upgrade`, bleibt unverändert und scheitert in
+`SaveDictReader._check_schema_version` (`UNKNOWN_SAVE_SCHEMA_VERSION`) → `LOAD_FAILED` →
+`LoadFailureDialog` „Neu anfangen“ → Datei wird `savegame.corrupt-<Zeit>.json`. Kein Test verlangt
+einen Schritt je Version, aber ein Hochzählen ohne Schritt macht rund 20 Tests rot: die fest auf 34
+stehenden (`test_save_data.gd:20`, `test_save_rune_words.gd:17`) und alle, die nach der Migration
+`schema_version == SCHEMA_VERSION` erwarten (`test_save_migration`, `test_save_boss_tiers`,
+`test_save_economy`, `test_save_quality`, `test_save_meta_progression` und 13 weitere). Die Kette
+v1 → v34 kann danach keinen ladbaren Spielstand mehr erzeugen (offene Frage an Daniel: entfernen).
+
+**Feste Item-Werte** lesen: die Rechnung (`character_stats.gd:19-36`, `:96`,
+`stat_calculator.gd:30-49`, `:102-104`, nach Item-ID), der Tooltip (`item_grid_board.gd:400`), das
+Verbessern-Fenster, das Kunstwerk-Popup, Boss-Beute-Karte und Boss-„i“, die Rezeptkarten
+(`recipe_info.gd:57`, die beiden `*_recipe_detail.gd`), die Enzyklopädie
+(`crafting_info_builder.gd:149-160`), `forge_craft._stats_of` und die Balancing-Leiter
+(`reference_character_calc.gd:40`). Einschmelzen und Verkauf lesen das Rezept, nicht die Werte.
+
+**Stations-Level** (nicht das Charakter-Level) stecken in: `Skills`, `SkillSet`, `SkillProgress`,
+`SkillConfig`, `LevelCurve`, `XpApplication` und drei `.tres`; `required_level`/`xp_reward` in allen
+38 Rezepten; sieben Level-Sperren (auch `relic_imprint.gd:26-29`); EP aus Herstellen, Einschmelzen,
+Prägen und Runen-Verschmelzen; Qualitäts-Chancen und Meisterwerk-Garantie des Juweliers; Spielstand
+(`KEY_SKILLS`, `quality_pity`); `SkillLine`, `SkillBadge`, `TotalLevelLabel` (in `main.tscn`), Ton
+`CRAFT_LEVEL_UP`, Rezept-Sperren und EP-Texte in rund 25 UI-Dateien; Enzyklopädie
+(`crafting_info_builder.gd:175-188`). Die Fundstellen stehen im Anhang unten.
+
+**Verbessern und Veredeln:** je rund zehn eigene Dateien plus Stellen in `GameState`, `SaveData`,
+`MetaProgressionState`, Raster, Tooltip („+N“-Marke, „Veredelt“-Zeilen), Einschmelzen, Verkauf,
+Enzyklopädie; `balancing_ladder.tres` hat 28 Einträge `upgrade_level`. Die Sockelzahl berechnet
+`SocketRules.count_for` (drei Aufrufer) und `ItemSockets.of` (sechs).
+
+**Tests:** 181 Testdateien nennen eine der 13 Kupfer- und Eisen-IDs (198 mit den Rezept-IDs).
+Davon prüfen etwa 50 Werte, Rezepte oder Stufen dieser Teile und müssen neu geschrieben oder
+gelöscht werden; rund 122 nutzen eine ID nur als Beispiel (ID tauschen, die Form zählt in
+Raster-Tests); 9 sind gemeinsame Hilfen (`save_fixture.gd`, `content_fixture.gd`,
+`game_state_test_case.gd` und sechs weitere). Weitere 131 Dateien hängen ohne eigene ID an
+`SaveFixture.load_content()`. Rezepte: 16 entfallen (10 Rüstung, 3 Stäbe, 3 Schmuck), 22 bleiben
+(19 Rahmen, 3 Schmelzen).
+
+**Bilder:** Alle Item-Bilder werden aus Code gebacken (`tools/item_art/item_art_catalog.gd`,
+`tools/bake_item_icons.gd`), mit einer Farbpalette je Material; Kupfer und Eisen sind getrennte
+PNGs. Ein Bild füllt die Form des Teils, wer das Bild übernimmt, übernimmt die Form. Die fünf
+Eisen-Bilder (Helm 2×2, Schultern 3×1, Beine 2×3, Hände 2×2, Füße 2×2 ohne eine Ecke) passen als
+neutrale Teile, Kette (1×2) und Ring (1×1) sind kupferbraun. `warlock_chestplate` ist eine violette
+Robe und bleibt beim Warlock-Set; **die neutrale Brust braucht ein eigenes Bild** (im Katalog mit der
+Eisen-Palette backen, Form 2×3).
+
+**Anhang: Fundstellen für die Abbau-Etappen** (Pfade unter `src/`, Stand 06.12.2026)
+
+*Stations-Level und EP:*
+- Typen: `domain/skills.gd:7-11`, `skill_set.gd:20-79`, `skill_progress.gd:12-22`, `skill_config.gd:7-21`, `level_curve.gd`, `xp_application.gd` (beide nur von Skills genutzt), `config/skills/{smelting,smithing,jewelcrafting}.tres`.
+- `GameContent`: `game_content.gd:21-25`, `214-230` (`get_skill_config`, `get_level_curve`), `474-479`, `915-919`; `game_content.tres:174-176`.
+- Rezept-Felder: `recipe_def.gd:15-23`, `43-44`; `get_skill_type` in `smithing_recipe_def.gd:8`, `smelting_recipe_def.gd:11`, `jewelcrafting_recipe_def.gd:15`; alle 38 Rezept-`.tres`.
+- Level-Sperren: `eligibility.gd:7-8`, `24-26`; `smithing_craft.gd:30`; `forge_craft.gd:106`; `jewelcrafting_craft.gd:29-30`; `jeweler_craft.gd:54-55`; `smelting_craft.gd:34`; `smelter_craft.gd:96-105`; `relic_imprint.gd:26-29` (`relic_imprint_config.gd:9`).
+- EP-Vergabe: `smithing_craft.gd:60-83`, `104-112`; `jewelcrafting_craft.gd:66-91`, `107-114`; `smelting_craft.gd:73-91`; Einschmelzen `item_salvage.gd:27-29`, `134-146`, `salvage_yield.gd:11`, `28-31`, `salvage_config.tres:8`; Prägen `relic_imprint.gd:142-155`, `relic_imprint_config.gd:15`, `19`, `100`; Runen `rune_config.gd:27`, `rune_merge.gd:64`, `rune_merge_plan.gd:10`, `game_state.gd:887-902`.
+- Qualität nach Level und Garantie: `quality_roll.gd:17-20`, `54-61`, `64-81`, `87-90`, `105-107`, `113-114`; `quality_config.gd:12-25`, `90-98`, `145-151`, `339-347`; `quality_config.tres:51-54`; `quality_tier_def.gd:22-27`; `jewelcrafting_craft.gd:133-143`, `169-175`. Zustand der Garantie: `save_data.gd:126`, `162`, `198`, `455-467`, `658-659`; `save_dict_reader.gd:129`, `693-719`; `crafting_state.gd:23-24`, `47`; `game_state.gd:534`, `548-551`, `581-612`, `2518`, `2525-2532`.
+- Spielstand: `save_data.gd:109` (`KEY_SKILLS`), `131`, `171-189`, `210`, `281-291`, `527-530`, `552`; `save_dict_reader.gd:116`, `169-202`; `save_migration.gd:509-512`; `save_content_check.gd:9`, `210-216`.
+- Zähler und `crafted-N`: `account_stats.gd:14`, `51`, `83-85`; `account_summary.gd:11-13`, `37-38`; `save_data.gd:559`; `save_dict_reader.gd:38`, `210-227`; erzeugt in `smithing_craft.gd:14`, `41`, `100-101`, `jewelcrafting_craft.gd:93`, `193-194`, `forge_craft.gd:125-126`, `jeweler_craft.gd:73-74`; geprüft in `save_content_check.gd:17`, `328`; Anzeige `jewelcrafting_panel.gd:237-253`, `account_stats_panel.gd:77-80`, `profile_ui_config.gd:27`.
+- Ereignisse: `game_event.gd:10-53`; `game_state.gd:36` (`skill_changed`), `2707-2708`, `2744-2748`.
+- Oberfläche: `skill_line.gd:8-45` (in den drei `*_window_content.tscn`), `skill_badge.gd:16`, `total_level_label.gd:11-28` (`main.tscn:9`); Ton `crafting_sounds.gd:12`, `34` (`CRAFT_LEVEL_UP`), aufgerufen in `forge_window_content.gd:412-424`, `jeweler_window_content.gd:261-272`, `jewelcrafting_panel.gd:215-227`, `smelting_panel.gd:71-82`, `smithing_panel.gd:103-114`; Rezept-Sperren `recipe_choice.gd:46-55`, `recipe_list.gd:62`, `recipe_list_entry.gd:41`, `forge_window_content.gd:103`, `jeweler_window_content.gd:75`, `167`, `183-200`, `jewelcrafting_panel.gd:61-62`, `151`, `179-182`, `smithing_panel.gd:37`; EP-Texte `salvage_yield_text.gd:19-23`, `salvage_ui_config.gd:29-33`, `relic_imprint_panel.gd:412`, `rune_ui_config.gd:45`, `355`, `rune_info_builder.gd:65`, `rune_texts.gd:460`, die drei `*_recipe_detail.gd`; Qualitäts-Boxen `station_window_content.gd:121-133`, `164`, `quality_info_box.gd:51-53`, `140`, `quality_recipe_line.gd:13`, `24`; Enzyklopädie `crafting_info_builder.gd:49`, `82`, `97`, `131-139`, `175-188`, `210`, `encyclopedia_info_config.gd:101`, `109-111`; Fehlercodes `error_codes.gd:8`, `99`, `105`, `157`, `175`.
+
+*Verbessern:* eigene Dateien `item_upgrade.gd`, `item_upgrade_plan.gd`, `item_upgrade_state.gd`, `item_upgrade_config.gd` und `.tres`, `item_upgrade_def.gd`, `item_upgrade_step_def.gd`, `upgrade_ui_config.gd` und `.tres`, `upgrade_panel.gd` und `.tscn`. Sonst: `game_content.gd:60`, `290`, `624-668`, `942-949`; `character_stats.gd:31-33`, `71-76`; `game_state.gd:52`, `219`, `622-633`, `639-665`, `685-696`, `716-726`, `1372-1381`, `2553-2554`, `2711`, `2753-2754`, `2816-2820`; `save_data.gd:120`, `146`, `174`, `192`, `383-388`, `570`; `save_dict_reader.gd:26`, `119`; `save_content_check.gd:42`, `362-390`; `item_destruction.gd:19`, `68-72`; `item_sale.gd:67-77`; `item_salvage.gd:39-63`; `bulk_salvage_content.gd:29`, `44`, `61`, `80`; `inventory_grids.gd:49`, `115`; `item_grid_board.gd:88`, `390-402`, `450`; `grid_item_view.gd:107`, `182-189`, `569`, `666-667`; `item_tooltip.gd:24`, `73`, `87`, `114-115`; `crafting_info_builder.gd:18`, `222-245`; `encyclopedia_info_config.gd:58`, `121-140`; `reference_gear_def.gd:14`, `30-31`; `reference_character_calc.gd:20`, `27`; `balancing_ladder.tres` (28 Einträge).
+
+*Veredeln:* `item_refinement.gd`; `essence_def.gd:24-36`, `85-86`; `essence_config.gd:28`, `30`, `58-76`; `essence_config.tres:17-59`; `forge_craft.gd:165-172`, `179-215`; `forge_result.gd:15`, `27`, `36`; `game_state.gd:225`, `338`, `665`, `704`, `1350-1352`, `2574-2596`; `meta_progression_state.gd:43`, `71`, `84`, `141-143`, `197-220`, `237`; `meta_progression_reset.gd:41`; `save_data.gd:645`; `save_dict_reader.gd:63`, `377`, `421-433`; `save_migration.gd:129`, `302-305`; `character_stats.gd:62`, `85`, `116-120`; `stat_calculator.gd:35`, `43-48`, `109`; `active_item.gd:16-39`; `item_sale.gd:75`; `item_grid_board.gd:406`, `409`, `580-603`, `684`; `relic_imprint.gd:201`; `relic_socket_cleanup.gd:17`, `33`; `relic_imprint_panel.gd:585`; `essence_info_builder.gd:41-42`; `essence_effect_text.gd:12-28`.
+
+*Sockelzahl:* `socket_rules.gd:12-36`; `socket_config.gd:9`, `15`, `27-28`, `34-46`; `grid_equipment_item_def.gd:37`. Aufrufer von `count_for`: `item_sockets.gd:30`, `forge_craft.gd:197`, `recipe_choice.gd:68-75`. Aufrufer von `ItemSockets.of`: `game_state.gd:826-832`, `relic_imprint.gd:195`, `relic_socket_cleanup.gd:27`, `item_grid_board.gd:678`, `relic_imprint_panel.gd:579`, `tree_sockets.gd:62`.
+
+*Die 16 Rezepte, die entfallen:* `craft_iron_hat`, `craft_iron_shoulders`, `craft_copper_gloves`, `craft_copper_legs`, `craft_copper_boots`, `craft_iron_helmet`, `craft_iron_pauldrons`, `craft_iron_gloves`, `craft_iron_greaves`, `craft_iron_boots`, `craft_copper_staff`, `craft_iron_staff_resonance`, `craft_iron_staff_volley`, `craft_copper_ring`, `craft_copper_necklace`, `craft_copper_signet_ring`. Wer Rezepte aufzählt: `game_content.gd:33-37`, `157-175`, `317-330`, `876-920`; `item_salvage.gd:165-170` (auch für `item_sale_value.gd:12` und `game_content.gd:388`); `found_items.gd:108-110`; `game_state.gd:324-419`, `429-498`, `585`; die Fenster `forge_window_content.gd`, `jeweler_window_content.gd`, `jewelcrafting_panel.gd`, `smithing_panel.gd`.
+
+*Die 13 IDs außerhalb der Tests:* `item_art_icons.tres`, `tools/item_art/item_art_catalog.gd`, `item_upgrade_config.tres`, `game_content.tres:12-16`, `99-101`, `144-152`, `tools/screenshot.gd:240-255`, `balancing_ladder.tres:16-40`, `debug_item_giver_config.gd:15`, `20`.
+
+*Tests, die Werte, Rezepte oder Stufen der 13 Teile prüfen (rund 50, nach Signalen eingeteilt):* `config/`: `test_iron_gear`, `test_item_defs`, `test_item_upgrade_config`, `test_smithing_recipe_def`, `test_jewelry_items`, `test_jewelry_recipes`, `test_game_content`, `runes/test_staff_items`. `domain/`: `test_character_stats`, `_item`, `_jewelry`, `_quality`, `_frame`, `_frame_flag`, `_frame_flat`, `test_equipment_stats`, `test_smithing_craft`, `test_jewelcrafting_craft_jewelry`, `test_forge_craft`, `test_forge_essence`, `test_jeweler_craft`. `autoloads/`: `test_game_state_items`, `_iron_recipes`, `_crafting`, `_salvage`, `_quality`, `_events`. `features/`: `test_boss_arena_stats`, `_life`, `_life_signal`, `test_stat_list`, `test_smithing_panel`, `_crafting`, `test_smithing_recipe_detail`, `test_forge_window_layout`, `test_jewelcrafting_panel`, `test_jeweler_window_layout`, `test_jewelcrafting_debug_tools`, `test_debug_item_giver`, `test_artwork_crafted_popup`, `test_item_quality_display`, `test_grid_item_view_label`, `test_inventory_grids`, `test_upgrade_panel_quality`, `test_bulk_salvage_content`, `test_main_grids_with_real_file`. `ui/`: `test_item_tooltip`, `test_item_stat_list`, `test_quality_look`, `test_recipe_choice_sockets`.
+
+*Gemeinsame Test-Hilfen mit alten IDs:* `tests/domain/save_fixture.gd` (Zeilen 28-29, 153, 172, 209-221), `tests/config/content_fixture.gd` (33, 38, 64-67, 101-108), `tests/autoloads/game_state_test_case.gd` (50, 56), `features/item_grid_board_test_case`, `features/frame_board_test_case`, `features/bag_ui_test_case`, `features/upgrade_panel_test_case`, `domain/dungeon/dungeon_info_test_case`, `config/dungeon/dungeon_content_fixture`.
+
+**Bewusst anders als im PRD (Version 2.2), dort nachgezogen:** Fundchancen (4.6), Filterpflicht für
+Affix-Effekte (4.9), eigenes Bild für die Brust (4.2), Warteliste bei vollem Lager, gemeinsamer
+Zähler für Instanz-IDs.
+
+**Entschieden von Daniel nach dem Bericht (06.12.2026):** Die ersten Gegner einer neuen Figur
+geben sicher 2 einfache Items (PRD 4.6). Ein Affix verstärkt nur, was er nennt (Filterpflicht,
+PRD 4.9). Die Migrationskette v1 → v34 wird samt ihren Tests entfernt (Etappe 3).
+
+**Noch offen:** auf welchem Branch die Umsetzung läuft.
+
+**Prüfpunkte im Spiel:** keine.
+
+### Etappe 1: Vorarbeit – Anzeige eines Stücks aus dem Raster gelöst (06.12.2026)
+
+**Fertig:**
+- Neue Klasse `GridItemLook` (`src/features/inventory_grid/grid_item_look.gd`, 354 Zeilen, 3 öffentliche
+  Funktionen): `apply(view, grid_entry, item)` füllt eine `GridItemView` mit dem, was ein Item im Raster zeigt
+  (Werte, Qualität, Rahmen-Zeilen, „Veredelt“, Sockel, Stab-Runen, Verkaufswert, Relikt-Look, Zeilen der Runen,
+  Stapel, Taschen, Marken), und gibt `Shown` zurück (Werte und Verbessern-Stufe für `show_entry`).
+  `get_frame_type` ist statisch, weil auch die Umrandung im Raster den Typ braucht.
+- `ItemGridBoard` baut den Look je `refresh()` mit seinen Configs und den Rahmen des Rasters und ruft in
+  `_add_item_view` nur noch `apply`. Die Datei hat **716 statt 1000 Zeilen**; die Affix-Zeilen (Etappe 10)
+  bekommen ihren Platz in `GridItemLook`.
+- Verschoben, nicht umgeschrieben: 14 Hilfsfunktionen samt Kommentaren, Reihenfolge der Aufrufe unverändert.
+- Test `tests/features/test_grid_item_look.gd` (3 Tests: Werte, Verbessern-Stufe und Verkaufszeile eines
+  Ausrüstungsteils; keine Verkaufszeile ohne Config; Stapel-Zeile ohne Werte). Was das Raster damit anzeigt,
+  prüfen weiter die Tests des Rasters (`test_item_grid_board_*`, `test_gold_display`, `test_inventory_grids_*`).
+
+**Bewusst anders als im PRD:**
+- Das PRD spricht vom „Tooltip-Aufbau“. Herausgelöst ist der ganze Zweig „was zeigt dieses Item“, weil
+  Zeilen, Sockel-Punkte, Marken und Qualitäts-Look in denselben Funktionen entstehen und sich nicht sauber
+  trennen lassen.
+- Kein Bildvergleich des Tooltips: Die Anzeige läuft durch dieselben Aufrufe in derselben Reihenfolge, und die
+  vorhandenen Raster-Tests prüfen die Zeilen. Ein Bild hätte nichts Zusätzliches gezeigt.
+- Der Kommentar „Zeilen im Infokasten: …“ stand im Raster über der falschen Funktion (`_opens_window`); er
+  steht jetzt über `_build_container_lines`.
+
+**Offene Fragen:** keine.
+
+**Prüfpunkte im Spiel:** keine (nichts Sichtbares). Wer mag: Lager öffnen und über ein Ausrüstungsteil, einen
+Stab, ein Relikt, eine Tasche und einen Erzstapel fahren; die Infokästen sehen aus wie vorher.
