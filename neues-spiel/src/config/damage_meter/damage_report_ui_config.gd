@@ -197,6 +197,53 @@ var cards_hint_text: String = "Alle gewählten Karten mit Zeitpunkt, auch ohne e
 ## Breite der Zahlenspalten in Karten und Heilung (px, vor dem UI-Maßstab).
 @export var section_value_column_px: float = 140.0
 
+@export_group("Verlauf")
+## Beschriftung des Reiters mit dem DPS-Verlauf.
+@export var chart_tab_text: String = "Verlauf"
+## Erklärung über dem Diagramm.
+@export_multiline
+var chart_hint_text: String = "DPS über die Laufzeit. Weitere Linien schaltest du unten zu."
+## Hinweis, solange es keinen Schaden gibt.
+@export var chart_empty_text: String = "Noch kein Schaden in diesem Lauf."
+## Tooltip der Schalter unter dem Diagramm.
+@export var chart_switch_tooltip: String = "Linie ein- oder ausblenden."
+## Zeile einer Kartenwahl im Hover-Text; Platzhalter `{card}`, `{level}`.
+@export var chart_hover_card_format: String = "Karte: {card} (Stufe {level})"
+## Zeile einer Linie im Hover-Text; Platzhalter `{name}`, `{dps}`.
+@export var chart_hover_value_format: String = "{name}: {dps} DPS"
+## Höhe des Diagramms (px, vor dem UI-Maßstab).
+@export var chart_height_px: float = 440.0
+## Breite links für die Werte der y-Achse (px, vor dem UI-Maßstab).
+@export var chart_value_axis_px: float = 80.0
+## Breite rechts für die Namen am Linienende (px, vor dem UI-Maßstab).
+@export var chart_name_column_px: float = 190.0
+## Abstand zwischen Achse und Beschriftung (px).
+@export var chart_label_gap_px: float = 8.0
+## Länge des Farbstrichs vor dem Namen am Linienende (px).
+@export var chart_name_stub_px: float = 14.0
+## Lücke zwischen zwei Strichen einer gestrichelten Linie (px).
+@export var chart_line_gap_px: float = 6.0
+## So viele gleiche Schritte hat die y-Achse (0 bis Obergrenze).
+@export var chart_value_ticks: int = 4
+## Erlaubte Schritte der Zeit-Achse (Sekunden), der kleinste passende gilt.
+@export var chart_time_steps_s: PackedFloat32Array = PackedFloat32Array(
+	[5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0, 900.0, 1800.0, 3600.0]
+)
+## Höchstens so viele Marken auf der Zeit-Achse (0 eingeschlossen).
+@export var chart_max_time_ticks: int = 7
+## So nah (px) muss der Zeiger einer Kartenwahl sein, damit der Hover-Text sie nennt.
+@export var chart_marker_hover_px: float = 8.0
+## Farbe der Achsen.
+@export var chart_axis_color: Color = Color(1.0, 1.0, 1.0, 0.35)
+## Farbe der waagrechten Hilfslinien.
+@export var chart_grid_color: Color = Color(1.0, 1.0, 1.0, 0.07)
+## Farbe der senkrechten Linie unter dem Zeiger.
+@export var chart_hover_color: Color = Color(1.0, 1.0, 1.0, 0.45)
+## Deckkraft der Marken für Kartenwahlen (Farbe der Seltenheit).
+@export_range(0.0, 1.0) var chart_marker_alpha: float = 0.6
+## Größe der Linienprobe vor jedem Schalter (px, vor dem UI-Maßstab).
+@export var chart_swatch_size_px: Vector2 = Vector2(32.0, 16.0)
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -211,11 +258,29 @@ func validate() -> Array[String]:
 	if not ALL_COLUMNS.has(default_sort_column):
 		problems.append("default_sort_column ist keine Spalte (%s)." % default_sort_column)
 	for property_name: String in [
-		"part_indent_px", "marker_width_px", "section_value_column_px", "head_block_min_width_px"
+		"part_indent_px",
+		"marker_width_px",
+		"section_value_column_px",
+		"head_block_min_width_px",
+		"chart_height_px",
+		"chart_value_axis_px",
+		"chart_name_column_px",
+		"chart_line_gap_px",
+		"chart_marker_hover_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(property_name, float(get(property_name)))
 		)
+	if chart_value_ticks < 1:
+		problems.append("chart_value_ticks muss mindestens 1 sein (ist %d)." % chart_value_ticks)
+	if chart_max_time_ticks < 2:
+		problems.append(
+			"chart_max_time_ticks muss mindestens 2 sein (ist %d)." % chart_max_time_ticks
+		)
+	if chart_time_steps_s.is_empty():
+		problems.append("chart_time_steps_s braucht mindestens einen Schritt.")
+	for step in chart_time_steps_s:
+		problems.append_array(ConfigChecks.find_positive_problems("chart_time_steps_s", step))
 	if expanded_icon == null:
 		problems.append("expanded_icon fehlt.")
 	if collapsed_icon == null:
@@ -229,6 +294,8 @@ func _find_text_problems() -> Array[String]:
 	var templates: Dictionary[String, PackedStringArray] = {
 		"stage_format": PackedStringArray(["level"]),
 		"stage_transformation_format": PackedStringArray(["level", "transformation"]),
+		"chart_hover_card_format": PackedStringArray(["card", "level"]),
+		"chart_hover_value_format": PackedStringArray(["name", "dps"]),
 	}
 	for property_name: String in [
 		"title",
@@ -268,6 +335,10 @@ func _find_text_problems() -> Array[String]:
 		"absorb_tooltip",
 		"absorb_amount_text",
 		"absorb_empty_text",
+		"chart_tab_text",
+		"chart_hint_text",
+		"chart_empty_text",
+		"chart_switch_tooltip",
 	]:
 		templates[property_name] = PackedStringArray()
 	for property_name in templates:

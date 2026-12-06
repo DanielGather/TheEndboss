@@ -202,19 +202,19 @@ func test_a_run_without_damage_shows_the_hint_and_zeros() -> void:
 func test_the_tabs_switch_between_damage_cards_and_healing() -> void:
 	var window := open_window(_sample_tally())
 
-	assert_eq(window.get_tab_titles(), ["Schaden", "Karten", "Heilung"] as Array[String])
+	assert_eq(window.get_tab_titles(), ["Schaden", "Verlauf", "Karten", "Heilung"] as Array[String])
 	assert_eq(window.get_selected_tab(), 0)
 	assert_true(window.get_page(0).visible)
 	assert_false(window.get_page(1).visible)
 
-	window.select_tab(2)
+	window.select_tab(DamageReportWindow.Tab.HEAL)
 	assert_false(window.get_page(0).visible)
-	assert_true(window.get_page(2).visible)
+	assert_true(window.get_page(DamageReportWindow.Tab.HEAL).visible)
 
 
 func test_a_new_report_starts_on_the_first_tab_sorted_by_dps_and_closed() -> void:
 	var window := open_window(_sample_tally())
-	window.select_tab(1)
+	window.select_tab(DamageReportWindow.Tab.CARDS)
 	window.get_table().get_header_button(DamageReportUiConfig.COLUMN_NAME).pressed.emit()
 	line_of(window, DamageMeterSource.OWNER_FIREBALL).get_frame().pressed.emit()
 	window.close()

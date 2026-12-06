@@ -4,7 +4,8 @@ extends Control
 ## des Meters (Regel 14) in der Linie unter dem Kopf und im Strich unter dem Reiter. Oben
 ## Gesamtschaden, Gesamt-DPS, Laufzeit, Kills und Overkill (Erklärungen als Tooltip), darunter
 ## Reiter: „Schaden“ (`DamageReportTable`: je Quelle alle Spalten, sortierbar, aufklappbar),
-## „Karten“ und „Heilung“ (`DamageReportSections`). Esc, ✕, ein Klick daneben und „Schließen“
+## „Verlauf“ (`DamageReportChartPage`: DPS-Verlauf mit Schaltern je Linie), „Karten“ und „Heilung“
+## (`DamageReportSections`). Esc, ✕, ein Klick daneben und „Schließen“
 ## schließen es.
 ##
 ## Ein Baustein: Es entscheidet und zählt nichts, es zeigt das Zählwerk, das ihm `open_report` gibt,
@@ -17,7 +18,7 @@ extends Control
 signal closed
 
 ## Die Reiter in dieser Reihenfolge.
-enum Tab { DAMAGE, CARDS, HEAL }
+enum Tab { DAMAGE, CHART, CARDS, HEAL }
 
 ## Werte, Namen, Farben und Zahlenformate des Meters.
 @export var meter_config: DamageMeterConfig
@@ -36,10 +37,11 @@ var _absorb_grid: GridContainer = null
 @onready var _head: HBoxContainer = %Head
 @onready var _tabs: UiTabs = %Tabs
 @onready var _table: DamageReportTable = %Table
+@onready var _chart_page: DamageReportChartPage = %ChartBox
 @onready var _cards_box: VBoxContainer = %CardsBox
 @onready var _heal_box: VBoxContainer = %HealBox
 @onready var _close_button: Button = %CloseButton
-@onready var _pages: Array[Control] = [%DamagePage, %CardsPage, %HealPage]
+@onready var _pages: Array[Control] = [%DamagePage, %ChartPage, %CardsPage, %HealPage]
 
 
 func _ready() -> void:
@@ -48,11 +50,22 @@ func _ready() -> void:
 	_modal.set_accent(meter_config.accent_color)
 	_modal.closed.connect(closed.emit)
 	_tabs.set_marker_color(meter_config.accent_color)
-	_tabs.set_tabs([ui_config.damage_tab_text, ui_config.cards_tab_text, ui_config.heal_tab_text])
+	(
+		_tabs
+		. set_tabs(
+			[
+				ui_config.damage_tab_text,
+				ui_config.chart_tab_text,
+				ui_config.cards_tab_text,
+				ui_config.heal_tab_text,
+			]
+		)
+	)
 	_tabs.tab_selected.connect(_show_page.bind(true))
 	_close_button.text = ui_config.close_text
 	_close_button.pressed.connect(close)
 	_table.setup(meter_config, ui_config, GameState.game_content)
+	_chart_page.setup(meter_config, ui_config, GameState.game_content)
 	_build_head()
 
 
@@ -60,6 +73,7 @@ func _ready() -> void:
 func open_report(tally: DamageMeterTally, run_ms: float) -> void:
 	_show_head(tally, run_ms)
 	_table.show_tally(tally, run_ms)
+	_chart_page.show_tally(tally, run_ms)
 	var content := GameState.game_content
 	_cards_grid = DamageReportSections.fill_cards(
 		_cards_box, tally.get_card_picks(), ui_config, dungeon_ui, content.dungeon.upgrade_pool
@@ -126,6 +140,10 @@ func get_head_captions() -> Array[String]:
 
 func get_table() -> DamageReportTable:
 	return _table
+
+
+func get_chart_page() -> DamageReportChartPage:
+	return _chart_page
 
 
 ## Die gewählten Karten zeilenweise („0:30 | Feuerwelle | Normal | Stufe 1“), ohne Karten der
