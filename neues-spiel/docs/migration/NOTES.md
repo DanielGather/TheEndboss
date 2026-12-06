@@ -10234,3 +10234,22 @@ Ausrüstung).
 **Prüfpunkte im Spiel:** Neue Figur, Krypta Stufe 1: Die ersten zwei Gegner lassen Handschuhe und Brust fallen;
 einsammeln, Lauf beenden: Beide liegen im Lager. Infokasten: noch ohne Werte. Elite, Truhen und der Goblin
 lassen gelegentlich weitere Teile fallen.
+
+
+### Etappe 4b: Wartende Funde, Beuteliste, Dev-Knopf (06.12.2026)
+
+Seit Daniels „Baue alles durch, ich prüfe am Ende“ (06.12.) ohne Stopp je Etappe. **Neue Reihenfolge**
+(meine Entscheidung, Daniel hat sie mir überlassen): 4b → Rechnung liest gewürfelte Werte und gespeicherte
+Sockel → Effekt- und Regel-Affixe → Herstellen weg → Verbessern weg → Boss-Sets gewürfelt, alte Teile weg,
+Referenzfiguren neu → Stations-Level weg → Anzeige → Regeln-Fenster. Grundsatz je Commit: Ein Stück hat feste
+Werte oder gewürfelte, nie beides; deshalb würfelt das Boss-Angebot erst, wenn die festen Werte der Boss-Teile
+gehen, und Dev-Items und Fixtures mit alten Teilen bleiben bis dahin, wie sie sind.
+
+**Fertig:** `PendingGearRow` im Inventar („2 gefundene Ausrüstungsteile warten auf Platz im Lager“, Knopf
+„Ins Lager legen“, `GameState.place_pending_gear`), Texte in `GearAffixConfig`. `GearResultList` im
+Ergebnis-Bildschirm: je Stück eine Zeile in der Farbe der Qualität („Helm (Gut) · T6 / T5 / T4 · 1 Sockel“),
+Texte in `DungeonUiConfig`. Dev-Panel im Dungeon: „Ausrüstung geben“ lässt einen Fund dieses Dungeons und
+dieser Stufe neben die Figur fallen.
+
+**Verschoben:** gewürfeltes Boss-Angebot (zur Umstellung der Boss-Teile), Dev-Stück mit gewählten Affixen
+(Etappe 11).

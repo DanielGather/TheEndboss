@@ -1179,5 +1179,6 @@ Branch `feat/elemente-zustaende`.
   `GearGrant` legt ins Lager oder lässt warten (`GearAffixStore.pending`), Instanz-IDs `loot-<n>`.
   `SCHEMA_VERSION` 36 mit Stufe 35 → 36. Gefundene Stücke wirken noch nicht (Etappe 7). CHANGELOG. Siehe NOTES
   „Item-Umbau Teil 1, Etappe 4a“ — *neu*
-- [ ] **Etappe 4b: Boss-Angebot gewürfelt, Dev-Items und Fixtures, wartende Funde im Inventar, Ausrüstung in
-  der Beuteliste**
+- [x] **Etappe 4b: wartende Funde im Inventar, Ausrüstung in der Beuteliste, Dev-Knopf** — `PendingGearRow`,
+  `GearResultList`, „Ausrüstung geben“ im Dev-Panel. Boss-Angebot und Dev-Stück mit gewählten Affixen
+  verschoben. Siehe NOTES „Item-Umbau Teil 1, Etappe 4b“ (dort auch die neue Reihenfolge) — *neu*
