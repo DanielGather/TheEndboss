@@ -162,7 +162,12 @@ func lead(
 		hits.append_array(_attack(step, origin, in_range, enemies, hit_damage, stats, rng))
 		_shoot_from_brood(enemies, range_px, hit_damage, stats)
 	hits.append_array(_land_orbs(delta_ms, origin, in_range, enemies, stats, rng))
-	hits.append_array(_burn_out(step.burned_out, origin, in_range, enemies, hit_damage, stats, rng))
+	hits.append_array(
+		_claim_part(
+			_burn_out(step.burned_out, origin, in_range, enemies, hit_damage, stats, rng),
+			DamageMeterSource.PART_BURST
+		)
+	)
 	_remember_kinds(hits)
 	return _attribute(hits, stats)
 
@@ -275,14 +280,23 @@ func _attack(
 		_pack.shorten(spirit, talents.offering_cost_ms)
 		_note_collect(target.position, talents)
 		_escort(talents)
-		hits.append_array(_trail(origin, target, enemies, damage, talents))
+		hits.append_array(
+			_claim_part(
+				_trail(origin, target, enemies, damage, talents), DamageMeterSource.PART_TRAIL
+			)
+		)
 		if talents.form == EmberSpiritsTalents.Form.WISPS:
 			_orbs.launch(origin, target, damage, crit_chance, EmberSpiritOrbs.Kind.SPIRIT, 0.0)
 			continue
 		_strike_points.append(target.position)
 		_frame_kinds[target.id] = HitKind.STRIKE
 		hits.append_array(_strike_target(origin, target, enemies, damage, crit_chance, stats, rng))
-		hits.append_array(_inherited_hits(target, in_range, enemies, damage, stats, rng))
+		hits.append_array(
+			_claim_part(
+				_inherited_hits(target, in_range, enemies, damage, stats, rng),
+				DamageMeterSource.PART_INHERIT
+			)
+		)
 	return hits
 
 
@@ -375,12 +389,18 @@ func _land_orbs(
 	for impact in _orbs.advance(delta_ms, enemies, speed, talents.wisp_radius_px):
 		var target := impact.target
 		var hit := _roll_hit(target.id, impact.damage, impact.crit_chance, stats, rng)
+		hit.meter_source = DamageMeterSource.create(get_source_id(), DamageMeterSource.PART_ORB)
 		_guard(hit, target.position, origin, talents)
 		hits.append(hit)
 		_note_collect(target.position, talents)
 		if impact.kind == EmberSpiritOrbs.Kind.BROOD:
 			continue
-		hits.append_array(_inherited_hits(target, in_range, enemies, impact.damage, stats, rng))
+		hits.append_array(
+			_claim_part(
+				_inherited_hits(target, in_range, enemies, impact.damage, stats, rng),
+				DamageMeterSource.PART_INHERIT
+			)
+		)
 		if impact.kind != EmberSpiritOrbs.Kind.SPIRIT:
 			continue
 		_frame_kinds[target.id] = HitKind.ORB

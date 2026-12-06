@@ -39,7 +39,7 @@ func test_it_taunts_first_and_is_already_a_target() -> void:
 	assert_eq(goblin.phase, TreasureGoblinDungeonEnemy.Phase.TAUNT)
 	assert_eq(goblin.position, start, "steht")
 	assert_true(goblin.is_targetable())
-	assert_true(goblin.take_damage(1.0))
+	assert_true(goblin.take_damage(1.0).landed)
 
 
 func test_then_it_flees_away_from_the_player() -> void:
@@ -81,7 +81,7 @@ func test_after_15_seconds_it_escapes_and_then_leaves() -> void:
 	_run_ms(goblin, 15100.0)
 	assert_eq(goblin.phase, TreasureGoblinDungeonEnemy.Phase.ESCAPING)
 	assert_false(goblin.is_targetable())
-	assert_false(goblin.take_damage(50.0), "beim Entkommen nicht treffbar")
+	assert_false(goblin.take_damage(50.0).landed, "beim Entkommen nicht treffbar")
 	assert_false(goblin.has_left())
 
 	_run_ms(goblin, 1100.0)

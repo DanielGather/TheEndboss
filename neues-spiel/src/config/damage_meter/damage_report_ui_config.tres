@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DamageReportUiConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/damage_meter/damage_report_ui_config.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-down.svg" id="2_down"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-right.svg" id="3_right"]
+
+[resource]
+script = ExtResource("1_script")
+expanded_icon = ExtResource("2_down")
+collapsed_icon = ExtResource("3_right")

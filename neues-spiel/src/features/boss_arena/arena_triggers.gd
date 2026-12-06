@@ -150,6 +150,9 @@ func _on_hit(hit_position: Vector2, damage_roll: DamageRoll, target_id: int) -> 
 		reverb.damage_roll = DamageRoll.create(
 			damage_roll.damage * shape.reverb_percent / 100.0, false
 		)
+		reverb.damage_roll.meter_source = DamageMeterSource.part_of(
+			damage_roll.meter_source, DamageMeterSource.PART_REVERB
+		)
 		reverb.target_id = target_id
 		_reverbs.append(reverb)
 		if fx != null:
@@ -236,6 +239,9 @@ func _nova_at(center: Vector2, targets: Array[CombatTarget]) -> Array[PendingHit
 		var nova := PendingHit.new()
 		nova.position = target.hitbox.center
 		nova.damage_roll = DamageRoll.create(damage, false)
+		nova.damage_roll.meter_source = DamageMeterSource.create(
+			DamageMeterSource.OWNER_DEATH_SPARK, DamageMeterSource.PART_DIRECT
+		)
 		nova.target_id = target.target_id
 		hits.append(nova)
 	return hits
@@ -261,6 +267,9 @@ func _storm_bolt_at(
 	var bolt := PendingHit.new()
 	bolt.position = nearest.hitbox.center
 	bolt.damage_roll = DamageRoll.create(last_damage * words.storm_damage_percent / 100.0, false)
+	bolt.damage_roll.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_STORM_CELL, DamageMeterSource.PART_DIRECT
+	)
 	bolt.target_id = nearest.target_id
 	bolts.append(bolt)
 	return bolts

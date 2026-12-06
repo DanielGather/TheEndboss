@@ -95,6 +95,8 @@ static var selected_tier: int = 1
 @export var encounter_config: BossEncounterConfig
 ## Die Texte des Ergebnis-Bildschirms und der Beute-Auswahl.
 @export var encounter_ui_config: BossEncounterUiConfig
+## Zeitwerte, Namen und Farben des Damage-Meters (PRD Damage-Meter A8); leer: Es wird nicht gezählt.
+@export var damage_meter_config: DamageMeterConfig
 
 ## Ist das ein Debug-Build? Bestimmt, ob es das Übungsziel gibt. Ein Test setzt es vor dem
 ## Einhängen, um den Release-Build nachzustellen.
@@ -151,6 +153,8 @@ var _practice_readout: PracticeReadout = null
 var _announcement_serial: int = 0
 ## Brand, Schock und Frostleiste an den Zielen (entsteht in `_ready`).
 var _conditions: BossArenaConditions = null
+## Misst jeden Treffer am Ziel für das Damage-Meter des Kampfs (entsteht in `_ready`).
+var _damage_recorder: BossDamageRecorder = null
 
 @onready var _camera: DungeonCamera = %Camera
 @onready var _player: PlayerCharacter = %Player
@@ -164,6 +168,7 @@ var _conditions: BossArenaConditions = null
 @onready var _artwork_effect_bar: ArtworkEffectBar = %ArtworkEffectBar
 @onready var _pause_menu: PauseMenu = %PauseMenu
 @onready var _announcement: Label = %Announcement
+@onready var _damage_meter_panel: DamageMeterPanel = %DamageMeterPanel
 
 
 func _ready() -> void:
@@ -197,6 +202,11 @@ func _ready() -> void:
 		encounter_config.victory_result_delay_ms, _player.config.death_result_delay_ms
 	)
 	_encounter.start()
+	_encounter.damage_meter = DamageMeterTally.from_config(damage_meter_config)
+	_vitals.damage_meter = _encounter.damage_meter
+	_damage_meter_panel.bind(_encounter.damage_meter, _encounter.get_fight_time_ms)
+	_damage_recorder = BossDamageRecorder.create(_encounter, _boss, _practice_target)
+	_damage_recorder.warns_unattributed = is_debug_build
 	if boss_loot_rng == null:
 		boss_loot_rng = RandomNumberGenerator.new()
 		boss_loot_rng.randomize()
@@ -477,9 +487,14 @@ func _run_fight_frame(delta_ms: float, aim_point: Vector2) -> void:
 	_advance_boss(delta_ms)
 	var ground_ticks := _caster.advance(delta_ms, _space.get_play_rect(), _get_targets())
 	for tick in _conditions.advance(delta_ms, _get_targets(), ground_ticks):
-		var tick_roll := DamageRoll.create(tick.damage, false)
-		_deal_damage(tick.position, tick_roll, tick.lifesteal_coefficient, tick.target_id, true)
-	if Input.is_action_pressed(&"fire") and _is_fighting():
+		_deal_damage(
+			tick.position, tick.to_roll(), tick.lifesteal_coefficient, tick.target_id, true
+		)
+	# Ein Klick, der auf dem Damage-Meter beginnt, gehört dem Meter (Ziehen, Schließen).
+	var is_firing := (
+		Input.is_action_pressed(&"fire") and not _damage_meter_panel.is_holding_pointer()
+	)
+	if is_firing and _is_fighting():
 		_caster.try_cast_at(aim_point)
 	_update_player_health_bar()
 	_update_aim_cursor(aim_point)
@@ -684,10 +699,12 @@ func _on_effect_hit(
 
 ## Schaden am Ziel aus einem Treffer oder einem Brand-Takt (`is_tick`: kein Ton, kleine Brand-Zahl).
 ## Was beim Ziel ankommt (erschöpft mehr, im Strahlenkreuz weniger), zählt als Schaden, für den
-## Lebensraub und steht in der Zahl; der Boss wendet seinen Faktor beim Treffer selbst an.
+## Lebensraub und steht in der Zahl; der Boss wendet seinen Faktor beim Treffer selbst an. Das
+## Damage-Meter misst das Ziel davor und danach (`BossDamageRecorder`).
 func _deal_damage(
 	at: Vector2, roll: DamageRoll, lifesteal_factor: float, target_id: int, is_tick := false
 ) -> void:
+	var health_before := _damage_recorder.measure(target_id)
 	var taken_multiplier := _boss.get_damage_taken_multiplier(target_id) if _boss != null else 1.0
 	var dealt_roll := DamageRoll.create(roll.damage * taken_multiplier, roll.is_crit)
 	_damage_dealt += dealt_roll.damage
@@ -698,6 +715,7 @@ func _deal_damage(
 			AudioService.play(SoundEvent.Id.BOSS_HIT)
 	elif _practice_target != null:
 		_practice_target.take_hit(roll, is_tick)
+	_damage_recorder.record(target_id, health_before, roll, dealt_roll.damage, is_tick)
 	_conditions.show_number(
 		damage_number_scene, _damage_numbers, at, dealt_roll, target_id, is_tick
 	)
@@ -916,6 +934,7 @@ func _advance_artwork(delta_ms: float) -> void:
 	var targets := ArtworkActives.to_candidates(_get_targets())
 	for hit in _actives.advance(delta_ms, _player.position, targets, _caster.get_stats().damage):
 		var hit_roll := DamageRoll.create(hit.amount, false)
+		hit_roll.meter_source = hit.meter_source
 		var hit_position := _actives.get_target_position(hit.target_id)
 		_on_effect_hit(hit_position, hit_roll, hit.lifesteal_coefficient, int(hit.target_id), true)
 
@@ -929,7 +948,7 @@ func _revive_with_feather() -> void:
 	AudioService.play(SoundEvent.Id.PLAYER_REVIVED)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	_show_defense()
-	var explosion_roll := DamageRoll.create(revive.explosion_damage, false)
+	var explosion_roll := revive.create_roll()
 	var coefficient := revive.lifesteal_coefficient
 	for target in _get_targets():
 		if revive.reaches(_player.position, target.hitbox):

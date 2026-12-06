@@ -173,20 +173,25 @@ func is_dying() -> bool:
 	return hp <= 0.0
 
 
-## Schaden am Gegner aus der Fähigkeit `source_id` (leer = nicht zuordenbar). Gibt `false` zurück,
-## wenn er schon stirbt (dann zählt der Treffer nicht). Der Treffer, der ihn sterben lässt,
-## bestimmt die Quelle seines Kills (`killed_by_ability_id`).
-func take_damage(amount: float, source_id: StringName = &"") -> bool:
+## Schaden am Gegner aus der Fähigkeit `source_id` (leer = nicht zuordenbar). Stirbt er schon,
+## kommt der Treffer nicht an (`DamageTaken.missed`, er zählt nicht). Sonst schlucken die Schilde
+## seiner Affixe zuerst, der Rest zieht Leben ab; was über das Restleben geht, ist Overkill
+## (`DamageTaken`, für das Damage-Meter). Der Treffer, der ihn sterben lässt, bestimmt die Quelle
+## seines Kills (`killed_by_ability_id`).
+func take_damage(amount: float, source_id: StringName = &"") -> DamageTaken:
 	if is_dying():
-		return false
+		return DamageTaken.missed()
 	last_hit_damage = amount
 	var remaining := amount
 	for runtime in _affix_runtimes:
 		remaining = runtime.absorb_damage(remaining)
+	var hp_before := hp
 	hp -= remaining
 	if is_dying():
 		killed_by_ability_id = source_id
-	return true
+	return DamageTaken.create(
+		amount - remaining, minf(remaining, hp_before), remaining - hp_before, is_dying()
+	)
 
 
 ## Steht er beim Auseinanderschieben fest (der Magier während Vorwarnung und Strahl)?

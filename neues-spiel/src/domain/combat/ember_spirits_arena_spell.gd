@@ -113,7 +113,10 @@ func lead(
 		impacts.append(impact)
 		_strike_points.append(center)
 		impacts.append_array(
-			_inherited_impacts(index, targets, hit_damage * command_factor, boosted, rng)
+			SpellImpact.claim_meter_all(
+				_inherited_impacts(index, targets, hit_damage * command_factor, boosted, rng),
+				_meter_source(DamageMeterSource.PART_INHERIT)
+			)
 		)
 	# Seelenernte wie die Boss-Mechaniken: ein Stapel je Angriffstakt (der erste Stoß), nicht je Stoß.
 	_harvest(mini(1, step.striking.size()))
@@ -123,16 +126,24 @@ func lead(
 		)
 		for burst in shape.get_burnout_bursts():
 			impacts.append_array(
-				_burst(
-					burst_center,
-					targets,
-					hit_damage * burst.x,
-					burst.y * _boost.area_factor,
-					boosted,
-					rng
+				SpellImpact.claim_meter_all(
+					_burst(
+						burst_center,
+						targets,
+						hit_damage * burst.x,
+						burst.y * _boost.area_factor,
+						boosted,
+						rng
+					),
+					_meter_source(DamageMeterSource.PART_BURST)
 				)
 			)
-	return impacts
+	return SpellImpact.claim_meter_all(impacts, _meter_source(DamageMeterSource.PART_DIRECT))
+
+
+## Die Zeile der Glutgeister im Damage-Meter mit dem Teil `part_id` (Stoß, Erbe, Explosion).
+static func _meter_source(part_id: StringName) -> DamageMeterSource:
+	return DamageMeterSource.create(DamageMeterSource.OWNER_EMBER_SPIRITS, part_id)
 
 
 ## Wie viele Würfe (Angriffstakte) seit dem letzten Aufruf begonnen haben.

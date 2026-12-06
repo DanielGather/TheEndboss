@@ -37,6 +37,9 @@ func add(flight: FireballFlight, target_key: String, target_center: Vector2, dam
 	charge.position = flight.position
 	charge.remaining_ms = flight.rune_course.delayed_blast_ms
 	charge.damage_roll = DamageRoll.create(damage, flight.damage_roll.is_crit)
+	charge.damage_roll.meter_source = DamageMeterSource.part_of(
+		flight.damage_roll.meter_source, DamageMeterSource.PART_DELAYED_BLAST
+	)
 	charge.radius_px = flight.rune_course.delayed_blast_radius_px
 	charge.flight = flight
 	_charges.append(charge)

@@ -68,9 +68,11 @@ func sync(unlocked_ids: Array[DungeonAbility.Id]) -> void:
 		_firestorm = FirestormAbility.new()
 	if unlocked_ids.has(DungeonAbility.Id.EMBER_QUAKE) and _ember_quake == null:
 		_ember_quake = MeteorShowerAbility.new()
+		_ember_quake.meter_owner = DamageMeterSource.OWNER_EMBER_QUAKE
 	if unlocked_ids.has(DungeonAbility.Id.WORLD_BLAZE) and _world_blaze_storm == null:
 		_world_blaze_storm = FirestormAbility.new()
 		_world_blaze_meteors = MeteorShowerAbility.new()
+		_world_blaze_meteors.meter_owner = DamageMeterSource.OWNER_WORLD_BLAZE
 	if not unlocked_ids.has(DungeonAbility.Id.METEOR_SHOWER) and _meteor_shower != null:
 		_meteor_shower = null
 		_display.show_meteor_zones([] as Array[HazardZone])
@@ -123,22 +125,27 @@ func advance(
 	if _firewave != null:
 		var wave_hits := _advance_firewave(delta_ms, enemies, frame)
 		AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
+		_claim(wave_hits, DamageMeterSource.OWNER_FIREWAVE)
 		hits.append_array(_with_element(wave_hits, _abilities.firewave.traits))
 	player_damage_taken_factor = 1.0
 	if _flame_cloak != null:
 		var cloak_hits := _advance_flame_cloak(delta_ms, enemies, frame)
 		AbilityHit.tag_all(cloak_hits, _abilities.flame_cloak.traits.lifesteal_coefficient)
 		cloak_hits.append_array(_advance_cloak_transformations(delta_ms, enemies, frame))
+		_claim(cloak_hits, DamageMeterSource.OWNER_FLAME_CLOAK)
 		hits.append_array(_with_element(cloak_hits, _abilities.flame_cloak.traits))
 	_pending_deaths.clear()
 	_pending_melee_ids.clear()
 	if _meteor_shower != null:
 		var meteor_hits := _advance_meteor_shower(delta_ms, enemies, frame)
 		AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
+		_claim(meteor_hits, DamageMeterSource.OWNER_METEOR_SHOWER)
 		hits.append_array(_with_element(meteor_hits, _abilities.meteor_shower.traits))
 	if _firestorm != null:
 		var storm_stats := _compute_firestorm(frame)
-		var storm_hits := _advance_firestorm(_firestorm, storm_stats, delta_ms, enemies, frame)
+		var storm_hits := _advance_firestorm(
+			_firestorm, storm_stats, delta_ms, enemies, frame, DamageMeterSource.OWNER_FIRESTORM
+		)
 		hits.append_array(_with_element(storm_hits, _abilities.firestorm.traits))
 	if _world_blaze_storm != null:
 		var blaze_hits := _advance_world_blaze(delta_ms, enemies, frame)
@@ -147,6 +154,16 @@ func advance(
 		var quake_hits := _advance_ember_quake(delta_ms, enemies, frame)
 		hits.append_array(_with_element(quake_hits, _abilities.ember_quake.traits))
 	return hits
+
+
+## Gibt den Treffern ohne Meter-Quelle die Zeile `owner_id` mit dem Teil `part_id` (Damage-Meter)
+## und gibt sie zurück.
+static func _claim(
+	hits: Array[AbilityHit],
+	owner_id: StringName,
+	part_id: StringName = DamageMeterSource.PART_DIRECT
+) -> Array[AbilityHit]:
+	return AbilityHit.claim_meter_all(hits, DamageMeterSource.create(owner_id, part_id))
 
 
 ## Die Treffer mit dem Element der Fähigkeit (aus ihren Tags); die Wandlungen des Flammenmantels
@@ -249,7 +266,9 @@ func _advance_firewave(
 		)
 		for echo in _firewave.advance_echoes(delta_ms, enemies, echo_damage, frame.rng):
 			_display.show_firewave_pulse(echo)
-			hits.append_array(echo.hits)
+			hits.append_array(
+				_claim(echo.hits, DamageMeterSource.OWNER_FIREWAVE, DamageMeterSource.PART_ECHO)
+			)
 	return hits
 
 
@@ -329,13 +348,18 @@ func _advance_cloak_transformations(
 		)
 		if not centers.is_empty():
 			_display.show_cloak_explosions(centers, igniter.explosion_radius_px)
+			var explosion_hits := CorpseExplosions.hit_enemies(
+				centers,
+				enemies,
+				igniter.explosion_radius_px,
+				stats.damage_per_tick * igniter.explosion_damage_ratio,
+				igniter.lifesteal_coefficient
+			)
 			hits.append_array(
-				CorpseExplosions.hit_enemies(
-					centers,
-					enemies,
-					igniter.explosion_radius_px,
-					stats.damage_per_tick * igniter.explosion_damage_ratio,
-					igniter.lifesteal_coefficient
+				_claim(
+					explosion_hits,
+					DamageMeterSource.OWNER_FLAME_CLOAK,
+					DamageMeterSource.PART_CORPSE_EXPLOSION
 				)
 			)
 	if stats.ember_armor != null:
@@ -346,6 +370,9 @@ func _advance_cloak_transformations(
 				attacker_id, stats.damage_per_tick * armor.thorns_damage_ratio
 			)
 			thorn.lifesteal_coefficient = armor.thorns_lifesteal_coefficient
+			thorn.meter_source = DamageMeterSource.create(
+				DamageMeterSource.OWNER_FLAME_CLOAK, DamageMeterSource.PART_EMBER_ARMOR
+			)
 			hits.append(thorn)
 	return hits
 
@@ -363,13 +390,15 @@ func _show_heat(enemies: Array[TargetCandidate], heat_up: FlameCloakHeatUpEffect
 
 
 ## Der Feuersturm: Wirbel und Puls. Die Gegner im Wirbel sind anfälliger, die vom Puls getroffenen
-## werden beim Zurückziehen gesaugt (`pulls`).
+## werden beim Zurückziehen gesaugt (`pulls`). `meter_owner`: seine Zeile im Damage-Meter
+## (Feuersturm oder Weltenbrand).
 func _advance_firestorm(
 	storm: FirestormAbility,
 	stats: FirestormStats,
 	delta_ms: float,
 	enemies: Array[TargetCandidate],
-	frame: AbilityFrame
+	frame: AbilityFrame,
+	meter_owner: StringName
 ) -> Array[AbilityHit]:
 	var step := storm.advance(delta_ms, frame.player_position, stats, enemies, frame.rng)
 	_display.show_firestorm(
@@ -382,6 +411,8 @@ func _advance_firestorm(
 	var config := _abilities.firestorm
 	hits.append_array(AbilityHit.tag_all(step.tick_hits, config.traits.lifesteal_coefficient))
 	hits.append_array(AbilityHit.tag_all(step.pulse_hits, config.pulse_lifesteal_coefficient))
+	_claim(step.tick_hits, meter_owner, DamageMeterSource.PART_VORTEX)
+	_claim(step.pulse_hits, meter_owner, DamageMeterSource.PART_PULSE)
 	return hits
 
 
@@ -404,6 +435,7 @@ func _advance_ember_quake(
 	)
 	_display.show_meteor_zones(_ember_quake.get_zones(), stats.meteors.warning_alpha_scale)
 	var hits := AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient)
+	_claim(hits, DamageMeterSource.OWNER_EMBER_QUAKE, DamageMeterSource.PART_METEOR)
 	var ring_damage := SpellCombatStats.create(
 		stats.ring_damage, stats.meteors.crit_chance, stats.meteors.crit_damage, 0.0
 	)
@@ -415,7 +447,10 @@ func _advance_ember_quake(
 		var ring := AreaPulse.create(impact, stats.ring_radius_px, ring_hits)
 		ring.tint = config.accent_color
 		_display.show_firewave_pulse(ring)
-		hits.append_array(AbilityHit.tag_all(ring_hits, config.ring_lifesteal_coefficient))
+		AbilityHit.tag_all(ring_hits, config.ring_lifesteal_coefficient)
+		hits.append_array(
+			_claim(ring_hits, DamageMeterSource.OWNER_EMBER_QUAKE, DamageMeterSource.PART_RING)
+		)
 	return hits
 
 
@@ -465,7 +500,14 @@ func _advance_world_blaze(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
 	var storm_stats := _compute_firestorm(frame, DungeonAbility.Id.WORLD_BLAZE)
-	var hits := _advance_firestorm(_world_blaze_storm, storm_stats, delta_ms, enemies, frame)
+	var hits := _advance_firestorm(
+		_world_blaze_storm,
+		storm_stats,
+		delta_ms,
+		enemies,
+		frame,
+		DamageMeterSource.OWNER_WORLD_BLAZE
+	)
 	var meteors := _compute_world_blaze_meteors(frame)
 	var config := _abilities.world_blaze
 	meteors.spawn_ring_inner_px = storm_stats.radius_px * config.inner_radius_ratio
@@ -481,7 +523,10 @@ func _advance_world_blaze(
 		frame.world_origin
 	)
 	_display.show_meteor_zones(_world_blaze_meteors.get_zones(), 1.0, config.accent_color)
-	hits.append_array(AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient))
+	AbilityHit.tag_all(meteor_hits, config.traits.lifesteal_coefficient)
+	hits.append_array(
+		_claim(meteor_hits, DamageMeterSource.OWNER_WORLD_BLAZE, DamageMeterSource.PART_METEOR)
+	)
 	return hits
 
 

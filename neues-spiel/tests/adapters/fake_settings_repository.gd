@@ -25,6 +25,10 @@ var ui_settings: UiSettings = null
 var save_ui_outcome: Outcome = null
 ## Wie oft `save_ui_settings` aufgerufen wurde.
 var ui_save_count: int = 0
+## Was `load_damage_meter_settings` liefert (null = noch keine gespeichert).
+var damage_meter_settings: DamageMeterSettings = null
+## Was `save_damage_meter_settings` liefert. null = Erfolg.
+var save_damage_meter_outcome: Outcome = null
 
 
 func load_last_seen_version() -> String:
@@ -71,4 +75,15 @@ func save_ui_settings(settings: UiSettings) -> Outcome:
 	if save_ui_outcome != null:
 		return save_ui_outcome
 	ui_settings = settings
+	return Outcome.success()
+
+
+func load_damage_meter_settings(_config: DamageMeterConfig) -> DamageMeterSettings:
+	return damage_meter_settings
+
+
+func save_damage_meter_settings(settings: DamageMeterSettings) -> Outcome:
+	if save_damage_meter_outcome != null:
+		return save_damage_meter_outcome
+	damage_meter_settings = settings
 	return Outcome.success()

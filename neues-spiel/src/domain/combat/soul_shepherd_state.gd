@@ -296,6 +296,27 @@ func take_damage_on(target_id: int, amount: float, boss_target_id: int) -> void:
 	_bearers.damage_bearer(target_id, amount)
 
 
+## Das Leben eines Ziels aus `get_targets` (PRD Damage-Meter A2): der Boss, eine Seele, ein Anker,
+## der Käfig oder ein Schildträger; 0, wenn es das Ziel nicht (mehr) gibt.
+func get_target_life(target_id: int, boss_target_id: int) -> float:
+	if target_id == boss_target_id:
+		return _hp
+	for soul in _souls.get_souls():
+		if soul.id == target_id:
+			return soul.hp
+	if _harvest != null:
+		for anchor in _harvest.get_anchors():
+			if anchor.id == target_id and not anchor.is_destroyed:
+				return anchor.hp
+	var cage := _cage.get_cage()
+	if cage != null and cage.id == target_id:
+		return cage.hp
+	for bearer in _bearers.get_bearers():
+		if bearer.id == target_id:
+			return bearer.hp
+	return 0.0
+
+
 ## Heilt den Boss, höchstens bis zum vollen Leben. Ein besiegter Boss wird nicht geheilt.
 func _heal(amount: float) -> void:
 	if is_defeated():

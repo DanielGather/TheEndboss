@@ -23,7 +23,22 @@ func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[Abil
 	for target_id in Targeting.find_enemies_in_radius(center, enemies, explosion_radius_px):
 		hits.append(AbilityHit.create(target_id, explosion_damage))
 	AbilityHit.set_element_all(hits, Element.Kind.FIRE)
+	AbilityHit.claim_meter_all(
+		hits,
+		DamageMeterSource.create(
+			DamageMeterSource.OWNER_PHOENIX_FEATHER, DamageMeterSource.PART_DIRECT
+		)
+	)
 	return AbilityHit.tag_all(hits, lifesteal_coefficient)
+
+
+## Der Wurf der Explosion im Boss-Kampf: ohne Krit, in der Zeile der Phönixfeder (Damage-Meter).
+func create_roll() -> DamageRoll:
+	var roll := DamageRoll.create(explosion_damage, false)
+	roll.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_PHOENIX_FEATHER, DamageMeterSource.PART_DIRECT
+	)
+	return roll
 
 
 ## Trifft die Explosion ein Ziel mit diesem Kreis (Boss-Kampf)?

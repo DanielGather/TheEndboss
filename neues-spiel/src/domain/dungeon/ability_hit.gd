@@ -35,6 +35,9 @@ var lifesteal_coefficient: float = 1.0
 ## Die Fähigkeit, die den Treffer verursacht hat (PRD Feuerball-Talentbaum 4.1), z. B.
 ## `SOURCE_FIREBALL`. Leer = nicht zuordenbar; ein Kill daraus zählt für keinen Talentbaum.
 var source_ability_id: StringName = &""
+## Zeile und Teil im Damage-Meter (PRD Damage-Meter A1); nur Statistik, keine Spielmechanik liest
+## es. `null` = nicht zugeordnet, zählt als „Sonstiges“.
+var meter_source: DamageMeterSource = null
 ## Was der Treffer am Gegner hinterlässt (Versengen der Feuerball-Talente); `null` = nichts.
 var talents: FireballTalents = null
 ## Wohin und wie weit der Treffer den Gegner stößt (Rückstoß); null = gar nicht.
@@ -143,6 +146,17 @@ static func scale_lifesteal_all(hits: Array[AbilityHit], factor: float) -> Array
 static func attribute_all(hits: Array[AbilityHit], source_id: StringName) -> Array[AbilityHit]:
 	for hit in hits:
 		hit.source_ability_id = source_id
+	return hits
+
+
+## Gibt allen Treffern ohne Meter-Quelle die Quelle `source` (Damage-Meter) und gibt sie zurück;
+## Treffer, deren Entstehung schon einen Teil gesetzt hat (Splash, Splitter, …), behalten ihn.
+static func claim_meter_all(
+	hits: Array[AbilityHit], source: DamageMeterSource
+) -> Array[AbilityHit]:
+	for hit in hits:
+		if hit.meter_source == null:
+			hit.meter_source = source
 	return hits
 
 

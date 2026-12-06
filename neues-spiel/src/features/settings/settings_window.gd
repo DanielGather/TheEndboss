@@ -25,6 +25,10 @@ extends Control
 ## Schritte“, dort steht die Steuerung); der Abschnitt „Steuerung“ verweist dorthin, eine eigene
 ## Tastenbelegung gibt es nicht. „Standard“ fragt erst kurz nach (die Knopfzeile weicht der Frage,
 ## Fokus auf „Abbrechen“); Esc bricht die Frage ab, sonst schließt es das Fenster.
+##
+## PRD Damage-Meter A5: „Position zurücksetzen“ im Abschnitt „Darstellung“ setzt das Live-Meter an
+## seine Startlage (oben rechts, Sichtbarkeit bleibt) und speichert sofort; „Standard“ lässt das
+## Meter, wo es ist.
 
 ## Das Fenster wurde geschlossen (Knopf oder Esc).
 signal closed
@@ -33,6 +37,8 @@ signal encyclopedia_requested(page: InfoSection.Category, subject_id: String)
 
 ## Texte und Maße.
 @export var ui_config: SettingsUiConfig
+## Startlage des Damage-Meters und Text des Knopfs „Position zurücksetzen“.
+@export var damage_meter_config: DamageMeterConfig
 ## Zeigt den Enzyklopädie-Knopf. Aus im Pausenmenü der Läufe: Dort lässt sich die Enzyklopädie
 ## nicht öffnen, der Verweis im Abschnitt „Steuerung“ bleibt als Text.
 @export var shows_encyclopedia: bool = true
@@ -58,6 +64,7 @@ var _is_open: bool = false
 @onready var _display_rows: VBoxContainer = %DisplayRows
 @onready var _reduce_motion_check: CheckButton = %ReduceMotionCheck
 @onready var _reduce_flashing_check: CheckButton = %ReduceFlashingCheck
+@onready var _reset_meter_button: Button = %ResetMeterButton
 @onready var _controls_section_label: Label = %ControlsSectionLabel
 @onready var _controls_hint_label: Label = %ControlsHintLabel
 @onready var _error_label: Label = %ErrorLabel
@@ -89,6 +96,8 @@ func _ready() -> void:
 	_reduce_motion_check.toggled.connect(_on_reduce_motion_toggled)
 	_reduce_flashing_check.text = ui_config.reduce_flashing_label
 	_reduce_flashing_check.toggled.connect(_on_reduce_flashing_toggled)
+	_reset_meter_button.text = damage_meter_config.reset_position_text
+	_reset_meter_button.pressed.connect(_on_reset_meter_pressed)
 	_controls_section_label.text = ui_config.controls_section_title
 	_controls_hint_label.text = ui_config.controls_hint
 	_defaults_question_label.text = ui_config.defaults_question
@@ -360,6 +369,20 @@ func _on_reduce_flashing_toggled(is_reduced: bool) -> void:
 		InterfaceService.get_settings().with_reduce_flashing(is_reduced)
 	)
 	_save()
+
+
+## Das Damage-Meter an seine Startlage (Sichtbarkeit bleibt); gespeichert wird sofort.
+func _on_reset_meter_pressed() -> void:
+	var current := InterfaceService.get_damage_meter_settings(damage_meter_config)
+	var outcome := InterfaceService.apply_damage_meter_settings(
+		current.with_anchor(damage_meter_config.default_anchor)
+	)
+	_error_label.text = ui_config.save_failed_text
+	_error_label.visible = not outcome.is_ok
+	if not outcome.is_ok:
+		push_error(
+			"%s: Lage des Damage-Meters nicht gespeichert. %s" % [outcome.code, outcome.message]
+		)
 
 
 ## Nach dem Zuzoomen: verstecken, außer es wurde inzwischen wieder geöffnet.

@@ -80,6 +80,9 @@ enum Category {
 	## Runenwörter: Regeln, Entdecken mit der Runentafel, je Wort Runenfolge und Stufen, unbekannte als
 	## „???“ (PRD Zauber, Auslöser, Runenwörter 6 und 7, `RuneWordInfoBuilder`). Am Ende wie ELEMENTS.
 	RUNE_WORDS,
+	## Schadensstatistik: was das Damage-Meter zählt, DPS seit Erhalt, effektiver Schaden, Overkill,
+	## Begriffe mit „i“ (PRD Damage-Meter A9, `DamageMeterInfoBuilder`). Am Ende wie ELEMENTS.
+	DAMAGE_METER,
 }
 
 ## Die Überschrift.

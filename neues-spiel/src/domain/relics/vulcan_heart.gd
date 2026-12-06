@@ -102,6 +102,9 @@ func _hit_all(
 		if target.position.distance_to(center) <= _config.vulcan_radius_px + target.radius:
 			var hit := AbilityHit.create(target.id, fireball_damage * _config.vulcan_damage_factor)
 			hit.source_ability_id = SOURCE
+			hit.meter_source = DamageMeterSource.create(
+				DamageMeterSource.OWNER_VULCAN_HEART, DamageMeterSource.PART_DIRECT
+			)
 			hit.lifesteal_coefficient = 0.0
 			hit.element = Element.Kind.FIRE
 			hits.append(hit)

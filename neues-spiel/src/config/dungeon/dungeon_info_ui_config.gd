@@ -73,6 +73,7 @@ extends Resource
 	"Berufungen",
 	"Zweitzauber und Auslöser",
 	"Runenwörter",
+	"Schadensstatistik",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -97,6 +98,8 @@ extends Resource
 )
 ## Beschriftung des Hinweises am "i" (die Schrift hat keine Symbole).
 @export var term_marker_text: String = "i"
+## Die Texte der Seite „Schadensstatistik“ (PRD Damage-Meter A9); null = Seite ohne Abschnitte.
+@export var damage_meter_info: DamageMeterInfoConfig
 
 @export_group("Elites")
 ## Was einen Elite ausmacht.
@@ -795,4 +798,7 @@ func validate() -> Array[String]:
 			problems.append("category_labels darf keinen leeren Eintrag haben.")
 	if popup_screen_ratio < 0.3 or popup_screen_ratio > 1.0:
 		problems.append("popup_screen_ratio muss von 0,3 bis 1 sein (ist %s)." % popup_screen_ratio)
+	if damage_meter_info != null:
+		for problem in damage_meter_info.validate():
+			problems.append("damage_meter_info: %s" % problem)
 	return problems

@@ -105,13 +105,15 @@ func note_player_position(player_position: Vector2) -> void:
 
 ## Nach einem Treffer am Ziel mit dem Schaden `hit_damage` (vor Schock, Spröde und dem Faktor des
 ## Ziels), der die Zustände `elements` aufgelegt hat: Sturmfront schockt die Nachbarn, Donnerschlag
-## zählt den Treffer und merkt sich den fälligen Blitzschlag.
+## zählt den Treffer und merkt sich den fälligen Blitzschlag (im Damage-Meter ein Teil der Zeile von
+## `hit_meter_source`, der Quelle des Treffers).
 func on_hit(
 	target_id: int,
 	hit_damage: float,
 	elements: Array[Element.Kind],
 	status_power: float,
-	now_ms: float
+	now_ms: float,
+	hit_meter_source: DamageMeterSource = null
 ) -> void:
 	_last_hit_damage[target_id] = hit_damage
 	if elements.has(Element.Kind.LIGHTNING):
@@ -123,7 +125,12 @@ func on_hit(
 	_strike_centers.append(center)
 	for struck_id in _find_near(center, rule.radius_px, -1):
 		_conditions.apply(struck_id, Element.Kind.LIGHTNING, status_power, hit_damage, 0.0)
-		_add_tick(struck_id, hit_damage * rule.damage_percent / 100.0, 1.0)
+		_add_tick(
+			struck_id,
+			hit_damage * rule.damage_percent / 100.0,
+			1.0,
+			DamageMeterSource.part_of(hit_meter_source, DamageMeterSource.PART_THUNDER_STRIKE)
+		)
 
 
 ## Die Ziele dieses Bildes: Wer seit dem letzten brennend verschwunden ist (nicht der Boss),
@@ -187,13 +194,18 @@ func _explode(
 		return
 	var damage := dead.burn.get_remaining_damage()
 	var center := _hitboxes[dead_id].center
+	var fire_death := DamageMeterSource.create(
+		DamageMeterSource.OWNER_FIRE_DEATH, DamageMeterSource.PART_DIRECT
+	)
 	for target_id in now:
 		var hitbox := now[target_id]
 		if center.distance_to(hitbox.center) > rule.radius_px + hitbox.radius:
 			continue
 		_blast_lines.append(PackedVector2Array([center, hitbox.center]))
-		_conditions.apply(target_id, Element.Kind.FIRE, status_power, damage, 0.0)
-		_add_tick(target_id, damage, rule.lifesteal_coefficient)
+		_conditions.apply(
+			target_id, Element.Kind.FIRE, status_power, damage, 0.0, 1.0, 1.0, 0.0, fire_death
+		)
+		_add_tick(target_id, damage, rule.lifesteal_coefficient, fire_death)
 
 
 ## Sturmfront im Boss-Kampf: die nächsten Ziele um das geschockte (aus dem letzten Bild).
@@ -248,7 +260,10 @@ func _note_brittle() -> void:
 			_add_tick(
 				boss_id,
 				_last_hit_damage.get(boss_id, 0.0) * rain.boss_hit_percent / 100.0,
-				rain.lifesteal_coefficient
+				rain.lifesteal_coefficient,
+				DamageMeterSource.create(
+					DamageMeterSource.OWNER_SHATTER_RAIN, DamageMeterSource.PART_DIRECT
+				)
 			)
 
 
@@ -262,9 +277,12 @@ static func _count_conditions(target: BossConditions.TargetConditions) -> int:
 	return count
 
 
-func _add_tick(target_id: int, damage: float, lifesteal_coefficient: float) -> void:
+func _add_tick(
+	target_id: int, damage: float, lifesteal_coefficient: float, meter_source: DamageMeterSource
+) -> void:
 	var tick := BossConditions.BurnTick.new()
 	tick.target_id = target_id
 	tick.damage = damage * _conditions.get_hit_factor(target_id, false)
 	tick.lifesteal_coefficient = lifesteal_coefficient
+	tick.meter_source = meter_source
 	_ticks.append(tick)

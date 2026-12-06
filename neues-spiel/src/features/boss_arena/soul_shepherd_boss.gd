@@ -212,6 +212,13 @@ func take_damage_on(target_id: int, amount: float) -> void:
 	_state.take_damage_on(target_id, amount, BOSS_TARGET_ID)
 
 
+## Das Leben des Boss oder eines Nebenziels (Seele, Anker, Käfig, Schildträger).
+func _get_target_life(target_id: int) -> float:
+	if _state == null:
+		return 0.0
+	return _state.get_target_life(target_id, BOSS_TARGET_ID)
+
+
 ## Der Boss nimmt erschöpft mehr Schaden; seine Nebenziele immer den vollen.
 func get_damage_taken_multiplier(target_id: int) -> float:
 	if _state == null or target_id != BOSS_TARGET_ID:

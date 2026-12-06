@@ -130,14 +130,22 @@ func advance(
 		var orbit_ids := _orbit.advance(delta_ms, player_position, targets)
 		hits.append_array(
 			_build_hits(
-				orbit_ids, hit_damage, _orbit_def.damage_percent, _orbit_def.lifesteal_coefficient
+				orbit_ids,
+				hit_damage,
+				_orbit_def.damage_percent,
+				_orbit_def.lifesteal_coefficient,
+				DamageMeterSource.OWNER_EMBER_ORBIT
 			)
 		)
 	if _ring != null:
 		var ring_ids := _ring.advance(delta_ms, targets)
 		hits.append_array(
 			_build_hits(
-				ring_ids, hit_damage, _ring_def.damage_percent, _ring_def.lifesteal_coefficient
+				ring_ids,
+				hit_damage,
+				_ring_def.damage_percent,
+				_ring_def.lifesteal_coefficient,
+				DamageMeterSource.OWNER_RETALIATION_RING
 			)
 		)
 	hits.append_array(_advance_leap(delta_ms, targets, hit_damage))
@@ -149,7 +157,11 @@ func advance(
 		var nova_ids := _nova.advance(delta_ms, targets)
 		hits.append_array(
 			_build_hits(
-				nova_ids, hit_damage, _nova_def.damage_percent, _nova_def.lifesteal_coefficient
+				nova_ids,
+				hit_damage,
+				_nova_def.damage_percent,
+				_nova_def.lifesteal_coefficient,
+				DamageMeterSource.OWNER_FIRE_NOVA
 			)
 		)
 	if _vortex != null:
@@ -341,14 +353,18 @@ func _advance_phase(
 		_phase.take_explosion_hits(targets),
 		hit_damage,
 		_phase_def.explosion_damage_percent,
-		lifesteal
+		lifesteal,
+		DamageMeterSource.OWNER_PHASE_EMBER,
+		DamageMeterSource.PART_EXPLOSION
 	)
 	hits.append_array(
 		_build_hits(
 			_phase.advance(delta_ms, targets),
 			hit_damage,
 			_phase_def.trail_damage_percent,
-			lifesteal
+			lifesteal,
+			DamageMeterSource.OWNER_PHASE_EMBER,
+			DamageMeterSource.PART_TRAIL
 		)
 	)
 	_phase_view.advance(delta_ms)
@@ -409,7 +425,8 @@ func _advance_leap(
 		_leap.advance(delta_ms, targets),
 		hit_damage,
 		_leap_def.damage_percent,
-		_leap_def.lifesteal_coefficient
+		_leap_def.lifesteal_coefficient,
+		DamageMeterSource.OWNER_EMBER_LEAP
 	)
 
 
@@ -493,14 +510,23 @@ func _update_particles() -> void:
 				_leap_trails[trail_index].position = embers[trail_index]
 
 
+## Die Treffer eines Kunstwerks: Feuer, `damage_percent` von `hit_damage`, im Damage-Meter in der
+## Zeile `meter_owner` (jedes Kunstwerk eine eigene) mit dem Teil `meter_part`.
 func _build_hits(
-	target_ids: Array[String], hit_damage: float, damage_percent: float, lifesteal: float
+	target_ids: Array[String],
+	hit_damage: float,
+	damage_percent: float,
+	lifesteal: float,
+	meter_owner: StringName,
+	meter_part: StringName = DamageMeterSource.PART_DIRECT
 ) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
+	var source := DamageMeterSource.create(meter_owner, meter_part)
 	for target_id in target_ids:
 		var hit := AbilityHit.create(target_id, hit_damage * damage_percent / 100.0)
 		hit.lifesteal_coefficient = lifesteal
 		hit.element = Element.Kind.FIRE
+		hit.meter_source = source
 		hits.append(hit)
 	return hits
 

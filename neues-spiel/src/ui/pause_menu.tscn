@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://src/config/pause_menu_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
 [ext_resource type="PackedScene" path="res://src/features/settings/settings_window.tscn" id="4_settings"]
+[ext_resource type="Script" path="res://src/features/damage_meter/damage_report_button.gd" id="5_damage_button"]
+[ext_resource type="PackedScene" path="res://src/features/damage_meter/damage_report_window.tscn" id="6_damage_report"]
 
 [node name="PauseMenu" type="Control"]
 process_mode = 2
@@ -55,6 +57,14 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
+[node name="DamageReportButton" type="Button" parent="Center/Panel/Buttons" node_paths=PackedStringArray("report_window")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+script = ExtResource("5_damage_button")
+report_window = NodePath("../../../../DamageReportWindow")
+
 [node name="SettingsButton" type="Button" parent="Center/Panel/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -66,6 +76,11 @@ layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
 [node name="SettingsWindow" parent="." instance=ExtResource("4_settings")]
+unique_name_in_owner = true
+shows_encyclopedia = false
+layout_mode = 1
+
+[node name="DamageReportWindow" parent="." instance=ExtResource("6_damage_report")]
 unique_name_in_owner = true
 shows_encyclopedia = false
 layout_mode = 1

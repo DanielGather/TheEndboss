@@ -73,6 +73,8 @@ static var start_consumables: Dictionary[String, int] = {}
 @export var damage_number_scene: PackedScene
 ## Der Stil der Schadenszahlen (hier gelesen: wie weit über der Figur ihre Zahlen beginnen).
 @export var damage_number_config: DamageNumberConfig
+## Das Damage-Meter (Werte der Auswertung); leer = der Lauf zählt nicht.
+@export var damage_meter_config: DamageMeterConfig
 
 ## Ist das ein Debug-Build? Bestimmt Hitbox-Debug und Dev-Schalter. Ein Test setzt es vor dem
 ## Einhängen.
@@ -141,6 +143,7 @@ var _arena: DungeonArena = null
 @onready var _fireball: DungeonFireball = %Fireball
 @onready var _damage_numbers: Node2D = %DamageNumbers
 @onready var _hud: DungeonHud = %Hud
+@onready var _damage_meter_panel: DamageMeterPanel = %DamageMeterPanel
 @onready var _ability_list: AbilityListBar = %AbilityList
 @onready var _upgrade_bar: UpgradeBar = %UpgradeBar
 @onready var _dev_panel: DevUpgradePanel = %DevPanel
@@ -167,6 +170,7 @@ func _ready() -> void:
 	_horde = EnemyHorde.new()
 	_numbers = DungeonDamageNumbers.create(_damage_numbers, damage_number_scene)
 	_hit_applier = DungeonHitApplier.create(_horde, _numbers, _lifesteal_budget, _content)
+	_hit_applier.warns_unattributed = is_debug_build
 	_behaviors = UpgradeBehaviors.create(%Sparks as SparkView, %Phoenix as PhoenixView)
 	var ability_views := UnlockedAbilityViews.create(
 		%Firewave as FirewaveView,
@@ -308,6 +312,11 @@ func run_frame(raw_delta_s: float) -> void:
 func start_run() -> void:
 	if not _run.start():
 		return
+	_run.damage_meter = DamageMeterTally.from_config(damage_meter_config)
+	_vitals.damage_meter = _run.damage_meter
+	_damage_meter_panel.bind(
+		_run.damage_meter, func() -> float: return _run.get_elapsed_seconds() * 1000.0
+	)
 	_hud.visible = true
 	_hud.show_tier(_dungeon.display_name, _tier)
 	_hud.show_hp(_vitals.hp, _vitals.max_hp)
@@ -356,6 +365,7 @@ func _apply_chosen_option(chosen_option: AbilityUpgradeOption) -> void:
 		_numbers.show_number(_player_number_position(), instant.healed, DamageNumberKind.Kind.HEAL)
 	_refresh_stats()
 	_unlocked.sync(_run_bonuses.unlocked_abilities)
+	DungeonMeterCards.record_choice(_run, chosen_option, stack, _unlocked)
 	_refresh_ability_list()
 
 

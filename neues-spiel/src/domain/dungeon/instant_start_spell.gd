@@ -81,4 +81,11 @@ func _attribute(hits: Array[AbilityHit], stats: EffectiveAbilityStats) -> Array[
 		hit.element = stats.element
 		hit.status_power_bonus = stats.status_power_bonus
 		hit.corruption = stats.corruption_shape
+	_claim_part(hits, DamageMeterSource.PART_DIRECT)
 	return AbilityHit.attribute_all(hits, get_source_id())
+
+
+## Gibt den Treffern ohne Meter-Quelle die Zeile dieses Zaubers mit dem Teil `part_id`
+## (Damage-Meter) und gibt sie zurück.
+func _claim_part(hits: Array[AbilityHit], part_id: StringName) -> Array[AbilityHit]:
+	return AbilityHit.claim_meter_all(hits, DamageMeterSource.create(get_source_id(), part_id))

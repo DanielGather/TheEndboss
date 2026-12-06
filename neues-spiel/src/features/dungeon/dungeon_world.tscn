@@ -33,6 +33,8 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ability_bar_config.tres" id="41_blink_bar_config"]
 [ext_resource type="Script" path="res://src/features/dungeon/loot/dungeon_magnets.gd" id="42_magnets"]
 [ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="damage_meter_config"]
+[ext_resource type="PackedScene" path="res://src/features/damage_meter/damage_meter_panel.tscn" id="damage_meter_panel"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -40,6 +42,7 @@ script = ExtResource("1_script")
 player_combat_config = ExtResource("2_combat")
 damage_number_scene = ExtResource("3_number")
 damage_number_config = ExtResource("4_number_config")
+damage_meter_config = ExtResource("damage_meter_config")
 ambience_scene = 3
 
 [node name="LetterboxLayer" type="CanvasLayer" parent="."]
@@ -143,6 +146,10 @@ layer = 1
 texture_filter = 2
 unique_name_in_owner = true
 
+[node name="DamageMeterPanel" parent="HudLayer" instance=ExtResource("damage_meter_panel")]
+texture_filter = 2
+unique_name_in_owner = true
+
 [node name="ScreenLayer" type="CanvasLayer" parent="."]
 layer = 2
 
@@ -150,9 +157,10 @@ layer = 2
 texture_filter = 2
 unique_name_in_owner = true
 
-[node name="ResultScreen" parent="ScreenLayer" instance=ExtResource("19_result")]
+[node name="ResultScreen" parent="ScreenLayer" instance=ExtResource("19_result") node_paths=PackedStringArray("damage_meter")]
 texture_filter = 2
 unique_name_in_owner = true
+damage_meter = NodePath("../../HudLayer/DamageMeterPanel")
 
 [node name="EndlessOffer" parent="ScreenLayer" instance=ExtResource("21_endless")]
 texture_filter = 2
@@ -165,9 +173,10 @@ unique_name_in_owner = true
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
 
-[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("17_pause")]
+[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("17_pause") node_paths=PackedStringArray("damage_meter")]
 texture_filter = 2
 unique_name_in_owner = true
+damage_meter = NodePath("../../HudLayer/DamageMeterPanel")
 
 [node name="InfoPopup" parent="PauseLayer" instance=ExtResource("35_info_popup")]
 texture_filter = 2

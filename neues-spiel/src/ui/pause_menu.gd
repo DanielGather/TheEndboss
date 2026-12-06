@@ -9,6 +9,9 @@ extends Control
 ## selbst aus: Es meldet den Wunsch, der Lauf pausiert, setzt fort oder gibt auf (Call down, signal
 ## up). Was "Aufgeben" bedeutet (Niederlage im Boss-Kampf, Ende mit Buchung im Dungeon), entscheidet
 ## der Lauf.
+##
+## „Schaden anzeigen“ (PRD Damage-Meter A7) öffnet die Auswertung des laufenden Kampfes; Esc
+## schließt dann nur sie. Den Knopf zur Enzyklopädie hat sie hier nicht (er verließe den Lauf).
 
 ## Der Spieler will weiterspielen (Knopf oder Esc).
 signal resume_requested
@@ -19,6 +22,9 @@ signal rules_requested
 
 ## Überschrift und Knöpfe.
 @export var ui_config: PauseMenuUiConfig
+## Das Live-Meter des Laufs (setzt die Szene des Laufs); „Schaden anzeigen“ zeigt sein Zählwerk.
+## Ohne bleibt der Knopf versteckt.
+@export var damage_meter: DamageMeterPanel
 
 @onready var _dimmer: Control = %Dimmer
 @onready var _panel: TitledPanel = %Panel
@@ -27,6 +33,8 @@ signal rules_requested
 @onready var _rules_button: Button = %RulesButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _settings_window: SettingsWindow = %SettingsWindow
+@onready var _damage_button: DamageReportButton = %DamageReportButton
+@onready var _damage_report: DamageReportWindow = %DamageReportWindow
 
 
 func _ready() -> void:
@@ -51,9 +59,14 @@ func get_rules_button() -> Button:
 	return _rules_button
 
 
-## Esc setzt fort, solange das Menü offen ist.
+## Esc setzt fort, solange das Menü offen ist (und kein Fenster darüber).
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _settings_window.is_open() or not event.is_action_pressed(&"ui_cancel"):
+	if (
+		not visible
+		or _settings_window.is_open()
+		or _damage_report.is_open()
+		or not event.is_action_pressed(&"ui_cancel")
+	):
 		return
 	get_viewport().set_input_as_handled()
 	resume_requested.emit()
@@ -65,6 +78,7 @@ func open() -> void:
 	UiMotion.pop_in(_panel, _dimmer)
 	AudioService.play(SoundEvent.Id.UI_POP)
 	AudioService.set_paused_ducking(true)
+	_damage_button.show_for(damage_meter)
 	_resume_button.grab_focus()
 
 

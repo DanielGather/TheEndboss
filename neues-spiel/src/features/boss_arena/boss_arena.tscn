@@ -22,6 +22,8 @@
 [ext_resource type="Script" uid="uid://br13l1dkrxrsw" path="res://src/features/dungeon/dungeon_camera.gd" id="98_camera"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="97_info_popup"]
 [ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="damage_meter_config"]
+[ext_resource type="PackedScene" path="res://src/features/damage_meter/damage_meter_panel.tscn" id="damage_meter_panel"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -36,6 +38,7 @@ practice_readout_scene = ExtResource("8_readout")
 boss_scene = ExtResource("11_boss")
 encounter_config = ExtResource("13_encounter")
 encounter_ui_config = ExtResource("15_ui")
+damage_meter_config = ExtResource("damage_meter_config")
 
 [node name="LetterboxLayer" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
@@ -119,12 +122,17 @@ mouse_filter = 2
 theme_type_variation = &"BannerLabel"
 horizontal_alignment = 1
 
+[node name="DamageMeterPanel" parent="HudLayer" instance=ExtResource("damage_meter_panel")]
+texture_filter = 2
+unique_name_in_owner = true
+
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
 
-[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause")]
+[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause") node_paths=PackedStringArray("damage_meter")]
 texture_filter = 2
 unique_name_in_owner = true
+damage_meter = NodePath("../../HudLayer/DamageMeterPanel")
 
 [node name="InfoPopup" parent="PauseLayer" instance=ExtResource("97_info_popup")]
 texture_filter = 2
@@ -133,6 +141,7 @@ unique_name_in_owner = true
 [node name="ResultLayer" type="CanvasLayer" parent="."]
 layer = 2
 
-[node name="ResultScreen" parent="ResultLayer" instance=ExtResource("14_result")]
+[node name="ResultScreen" parent="ResultLayer" instance=ExtResource("14_result") node_paths=PackedStringArray("damage_meter")]
 texture_filter = 2
 unique_name_in_owner = true
+damage_meter = NodePath("../../HudLayer/DamageMeterPanel")

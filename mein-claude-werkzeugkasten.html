@@ -1,0 +1,218 @@
+<title>Mein Claude-Werkzeugkasten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: Mittelpunkt in der Mitte, vier Hauptäste links und rechts, Linien per SVG; auf dem Handy untereinander */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1b2230; --muted: #5d6676; --line: #c9cfda;
+  --k: #0f7c80; --k-soft: #e1f2f2;   /* Konnektoren */
+  --s: #a35a00; --s-soft: #fbeedd;   /* Skills */
+  --m: #6a4bc4; --m-soft: #eee9fb;   /* Erinnerungen */
+  --r: #b2344f; --r-soft: #fbe6ea;   /* Regeln */
+  --hub: #1b2230; --hub-fg: #ffffff;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151c; --surface: #1a1f29; --fg: #e6e9ef; --muted: #9aa3b2; --line: #39414f;
+  --k: #4cc3c7; --k-soft: #163236; --s: #f0a54a; --s-soft: #35281a;
+  --m: #a991f2; --m-soft: #2a2442; --r: #f07890; --r-soft: #3a1f27;
+  --hub: #e6e9ef; --hub-fg: #12151c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151c; --surface: #1a1f29; --fg: #e6e9ef; --muted: #9aa3b2; --line: #39414f;
+  --k: #4cc3c7; --k-soft: #163236; --s: #f0a54a; --s-soft: #35281a;
+  --m: #a991f2; --m-soft: #2a2442; --r: #f07890; --r-soft: #3a1f27;
+  --hub: #e6e9ef; --hub-fg: #12151c; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--text); line-height: 1.45; }
+.wrap { max-width: 1400px; margin: 0 auto; padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; margin-bottom: 24px; }
+h1 { font-family: var(--display); font-size: 1.9rem; margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
+.search { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.search label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.search input { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); width: 260px; max-width: 100%; }
+.search input:focus-visible { outline: 2px solid var(--k); outline-offset: 1px; }
+
+.map { position: relative; display: grid; gap: 28px 64px;
+  grid-template-columns: minmax(0,1fr) 200px minmax(0,1fr);
+  grid-template-areas: "k hub m" "s hub r"; align-items: start; }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#lines path { fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: .55; }
+
+.hub { grid-area: hub; align-self: center; position: relative; z-index: 1; background: var(--hub); color: var(--hub-fg);
+  border-radius: 999px; aspect-ratio: 1; max-width: 100%; display: grid; place-content: center; text-align: center; padding: 20px; }
+.hub strong { font-family: var(--display); font-size: 1.35rem; line-height: 1.15; }
+.hub span { font-size: .8rem; opacity: .75; margin-top: 6px; }
+
+.branch { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.b-k { grid-area: k; --c: var(--k); --cs: var(--k-soft); }
+.b-s { grid-area: s; --c: var(--s); --cs: var(--s-soft); }
+.b-m { grid-area: m; --c: var(--m); --cs: var(--m-soft); }
+.b-r { grid-area: r; --c: var(--r); --cs: var(--r-soft); }
+.head { align-self: flex-start; display: inline-flex; gap: 10px; align-items: baseline; background: var(--c); color: var(--bg);
+  font-family: var(--display); font-weight: 700; font-size: 1.15rem; padding: 8px 16px; border-radius: 10px; }
+.b-m .head, .b-r .head { align-self: flex-start; }
+.head .n { font-family: var(--text); font-size: .8rem; font-weight: 600; opacity: .85; font-variant-numeric: tabular-nums; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; border-left: 2px solid var(--c); padding-left: 14px; margin-left: 14px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.group h3 { margin: 0 0 8px; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--c); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.group h3 i { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+li { background: var(--cs); color: var(--fg); font-size: .82rem; padding: 3px 8px; border-radius: 6px; overflow-wrap: anywhere; }
+li small { color: var(--muted); font-size: .74rem; }
+.group.off li { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.note { font-size: .78rem; color: var(--muted); margin: 8px 0 0; }
+li.hit { outline: 2px solid var(--c); }
+.map.filtering li:not(.hit) { opacity: .25; }
+.map.filtering .group:not(:has(li.hit)) { opacity: .4; }
+
+@media (max-width: 1000px) {
+  .map { grid-template-columns: minmax(0,1fr); grid-template-areas: "hub" "k" "s" "m" "r"; }
+  .hub { aspect-ratio: auto; border-radius: 14px; justify-self: stretch; }
+  #lines { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { li, .group { transition: opacity .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mein Claude-Werkzeugkasten</h1>
+      <p>Konnektoren, Skills, Erinnerungen und feste Regeln, die Claude in deinen Sitzungen nutzt. Stand 29.11.2026.</p>
+    </div>
+    <div class="search">
+      <label for="q">Suchen</label>
+      <input id="q" type="search" placeholder="z. B. Gefahrstoff, Boss, Kalender" autocomplete="off">
+    </div>
+  </header>
+
+  <div class="map" id="map">
+    <svg id="lines" aria-hidden="true"></svg>
+
+    <div class="hub" id="hub"><strong>Daniels<br>Claude</strong><span>Desktop-App · Code</span></div>
+
+    <section class="branch b-k" data-branch="k">
+      <div class="head">Konnektoren <span class="n" data-count></span></div>
+      <div class="groups">
+        <div class="group"><h3>Mail &amp; Kalender <i></i></h3><ul>
+          <li>Gmail</li><li>Outlook <small>Microsoft 365</small></li><li>SharePoint</li><li>Google Kalender</li><li>Notion Kalender</li></ul></div>
+        <div class="group"><h3>Wissen &amp; Dokumente <i></i></h3><ul>
+          <li>Notion</li><li>Google Drive</li><li>Claude Docs</li><li>Wispr Flow <small>Meetings, Notizen</small></li></ul></div>
+        <div class="group"><h3>Web &amp; Recherche <i></i></h3><ul>
+          <li>Firecrawl <small>Suche, Scrape, Alexandria</small></li><li>Claude in Chrome</li><li>Eingebauter Browser</li></ul></div>
+        <div class="group"><h3>Bauen &amp; Kreativ <i></i></h3><ul>
+          <li>Lovable</li><li>Blender</li><li>Visualisierung</li></ul></div>
+        <div class="group"><h3>App &amp; System <i></i></h3><ul>
+          <li>Terminal</li><li>Geplante Aufgaben</li><li>MCP-Verzeichnis</li><li>Artifacts</li></ul></div>
+        <div class="group off"><h3>Nicht angemeldet <i></i></h3><ul>
+          <li>Slack</li><li>Asana</li><li>Atlassian</li><li>ClickUp</li><li>Linear</li><li>Monday</li><li>Notion <small>Plugin</small></li><li>Guru</li></ul>
+          <p class="note">Freischalten über /mcp.</p></div>
+      </div>
+    </section>
+
+    <section class="branch b-s" data-branch="s">
+      <div class="head">Skills <span class="n" data-count></span></div>
+      <div class="groups">
+        <div class="group"><h3>Betriebsanweisungen <i></i></h3><ul>
+          <li>ba-orchestrator</li><li>ba-recherche</li><li>ba-schreiben</li><li>ba-kontrollieren</li><li>ba-vorlage</li><li>gefahrstoff-ba-recherche</li><li>gefahrstoff-ba-schreiben</li></ul></div>
+        <div class="group"><h3>Arbeitsschutz-Dokumente <i></i></h3><ul>
+          <li>gefahrstoffkataster-recherche</li><li>gefahrstoffkataster-schreiben</li><li>gbu-baukasten-branche</li><li>gespraechsprotokoll-schreiben</li><li>asa-protokoll-fortschreiben</li><li>stellungnahme-schreiben</li><li>abo-preisrechner</li></ul></div>
+        <div class="group"><h3>Büro &amp; Ordnung <i></i></h3><ul>
+          <li>downloads-sortieren</li><li>kundenordner-sortieren</li><li>mail-kalender-triage</li><li>rechtschreibung</li><li>morning</li><li>productivity <small>start, update, Aufgaben, Gedächtnis</small></li><li>enterprise-search <small>5 Skills</small></li></ul></div>
+        <div class="group"><h3>Webseiten <i></i></h3><ul>
+          <li>lovable-webseite-bauen</li><li>lovable-prompt-generator</li><li>website-daten-extrahieren</li></ul></div>
+        <div class="group"><h3>Design &amp; Animation <i></i></h3><ul>
+          <li>ui-ux-pro-max</li><li>emil-design-eng</li><li>improve-animations</li><li>find-animation-opportunities</li><li>dataviz</li><li>remotion <small>13 Video-Skills</small></li></ul></div>
+        <div class="group"><h3>Dateiformate <i></i></h3><ul>
+          <li>docx</li><li>pdf</li><li>pptx</li><li>xlsx</li><li>academic-pptx</li><li>google-workspace</li><li>docs</li></ul></div>
+        <div class="group"><h3>Denken &amp; Lernen <i></i></h3><ul>
+          <li>karpathy-guidelines</li><li>grill-me</li><li>teach</li><li>deep-research</li><li>graphify</li><li>llm-wiki</li><li>caveman</li><li>prompt-guard</li></ul></div>
+        <div class="group"><h3>Skills &amp; Gedächtnis pflegen <i></i></h3><ul>
+          <li>skill-creator</li><li>benai-skill-creator-skill</li><li>consolidate-memory</li><li>import-memory</li><li>setup-claude</li></ul></div>
+      </div>
+    </section>
+
+    <section class="branch b-m" data-branch="m">
+      <div class="head">Erinnerungen <span class="n">43 Einträge</span></div>
+      <div class="groups">
+        <div class="group"><h3>TheEndboss <i>27</i></h3><ul>
+          <li>Nur Desktop <small>Steam/Windows</small></li><li>Fahrplan: 3 Dungeons, 3 Bosse</li><li>Boss 3 Seelenhirte</li><li>Boss 4 Archivar <small>Etappe 6 offen</small></li><li>Warlock-Umbau</li><li>Feuerball-Talentbaum</li><li>Passivbaum &amp; Charakter-Level</li><li>Inventar 2.0</li><li>Schmiede-Kunstwerke</li><li>Crafting-Qualität</li><li>Einschmelzen, Essenzen, Gold</li><li>Magnet, Beute, Sockel, Relikte</li><li>Rahmen-Umbau</li><li>Enzyklopädie</li><li>UI-Überarbeitung</li><li>Sound-System</li><li>Dungeon-Skalierung</li><li>Balancing-Leiter</li><li>Release über itch.io</li><li>Regel: CHANGELOG pflegen</li><li>Regel: alles im Regeln-Fenster erklären</li><li>Regel: Etappe, Tests, Stopp</li></ul></div>
+        <div class="group"><h3>AS-Tool <i>6</i></h3><ul>
+          <li>Hosting: Vercel Pro fra1</li><li>Gefährdungsbeurteilung <small>Schritt 1–2 fertig</small></li><li>Gefahrstoffverzeichnis</li><li>Software Factory erlaubt</li><li>Vitest: Laufwerk C: groß</li><li>Geplanter „Loop“</li></ul></div>
+        <div class="group"><h3>ZombieCoop <i>4</i></h3><ul>
+          <li>Gebäude genau beschreiben</li><li>Grafiken im Code zeichnen</li><li>Effekte mit Godot-Mitteln</li><li>PRD-11 Bossprüfungen fertig</li></ul></div>
+        <div class="group"><h3>TheIdle <i>3</i></h3><ul>
+          <li>Neuaufbau als TheEndboss</li><li>Schmiede ohne Produktionszeit</li><li>Supabase-Container neu starten</li></ul></div>
+        <div class="group"><h3>Allgemein <i>3</i></h3><ul>
+          <li>Firecrawl als Standard für Recherche</li><li>Firecrawl-Credits vorher nennen</li><li>Endboss-Gedächtnis liegt im Projekt</li></ul></div>
+      </div>
+    </section>
+
+    <section class="branch b-r" data-branch="r">
+      <div class="head">Regeln &amp; Plugins</div>
+      <div class="groups">
+        <div class="group"><h3>Globale Regeln <i></i></h3><ul>
+          <li>UI-Arbeit: zuerst ui-ux-pro-max</li><li>Erst denken, dann programmieren</li><li>Einfachheit zuerst</li><li>Chirurgische Änderungen</li><li>Zielorientiert mit Tests</li><li>/graphify nutzt den Skill</li></ul></div>
+        <div class="group"><h3>Plugins <i></i></h3><ul>
+          <li>andrej-karpathy-skills</li><li>productivity</li><li>enterprise-search</li><li>remotion</li><li>anthropic-skills</li><li>eigene Arbeitsschutz-Skills</li></ul></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Zähler je Gruppe und Ast
+  document.querySelectorAll('.group h3 i').forEach(function (i) {
+    if (!i.textContent) i.textContent = i.closest('.group').querySelectorAll('li').length;
+  });
+  document.querySelectorAll('[data-count]').forEach(function (n) {
+    n.textContent = n.closest('.branch').querySelectorAll('.group:not(.off) li').length + ' aktiv';
+  });
+
+  // Linien vom Mittelpunkt zu den Ästen
+  var map = document.getElementById('map'), svg = document.getElementById('lines'), hub = document.getElementById('hub');
+  var colors = { k: '--k', s: '--s', m: '--m', r: '--r' };
+  function draw() {
+    svg.innerHTML = '';
+    if (getComputedStyle(svg).display === 'none') return;
+    var mb = map.getBoundingClientRect(), hb = hub.getBoundingClientRect();
+    var hx = hb.left + hb.width / 2 - mb.left, hy = hb.top + hb.height / 2 - mb.top;
+    document.querySelectorAll('.branch').forEach(function (br) {
+      var head = br.querySelector('.head').getBoundingClientRect();
+      var left = head.left < hb.left;
+      var x = (left ? br.getBoundingClientRect().right : head.left) - mb.left;
+      var y = head.top + head.height / 2 - mb.top;
+      var sx = hx + (left ? -1 : 1) * hb.width / 2 * 0.9;
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      var mx = (sx + x) / 2;
+      p.setAttribute('d', 'M' + sx + ',' + hy + ' C' + mx + ',' + hy + ' ' + mx + ',' + y + ' ' + x + ',' + y);
+      p.setAttribute('stroke', 'var(' + colors[br.dataset.branch] + ')');
+      svg.appendChild(p);
+      if (left) { // Linie bis zum Ast-Kopf verlängern
+        var q = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        q.setAttribute('d', 'M' + x + ',' + y + ' L' + (head.right - mb.left) + ',' + y);
+        q.setAttribute('stroke', 'var(' + colors[br.dataset.branch] + ')');
+        svg.appendChild(q);
+      }
+    });
+  }
+  draw();
+  window.addEventListener('resize', draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+
+  // Suche
+  var q = document.getElementById('q');
+  q.addEventListener('input', function () {
+    var t = q.value.trim().toLowerCase();
+    map.classList.toggle('filtering', !!t);
+    document.querySelectorAll('li').forEach(function (li) {
+      li.classList.toggle('hit', !!t && li.textContent.toLowerCase().indexOf(t) !== -1);
+    });
+    draw();
+  });
+})();
+</script>

@@ -186,8 +186,16 @@ func channel(
 				enemy.id, tick_damage * talents.graze_damage_percent / 100.0
 			)
 			graze.is_minor_tick = true
+			graze.meter_source = DamageMeterSource.create(
+				get_source_id(), DamageMeterSource.PART_GRAZE
+			)
 			hits.append(graze)
-	hits.append_array(_burst_out(target, enemies, heated_tick, crit_chance, stats, rng))
+	hits.append_array(
+		_claim_part(
+			_burst_out(target, enemies, heated_tick, crit_chance, stats, rng),
+			DamageMeterSource.PART_OUTBURST
+		)
+	)
 	_attribute(hits, stats)
 	for index in colored.size():
 		colored[index].element = colors[index]
@@ -353,6 +361,9 @@ static func _roll_minor(
 ) -> AbilityHit:
 	var hit := _roll_hit(enemy.id, damage, crit_chance, stats, rng)
 	hit.is_minor_tick = true
+	hit.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_EMBER_BEAM, DamageMeterSource.PART_SIDE_BEAM
+	)
 	return hit
 
 

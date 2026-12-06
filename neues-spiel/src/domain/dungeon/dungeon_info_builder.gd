@@ -90,6 +90,8 @@ static func build(
 		data.add_section(element_section)
 	for vocation_section in VocationInfoBuilder.build(game_content):
 		data.add_section(vocation_section)
+	for meter_section in DamageMeterInfoBuilder.build(texts):
+		data.add_section(meter_section)
 	return data
 
 

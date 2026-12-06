@@ -27,6 +27,9 @@ static func chain(
 			continue
 		var jump := AbilityHit.create(next.id, hit.amount * damage_share, hit.is_crit)
 		jump.source_ability_id = hit.source_ability_id
+		jump.meter_source = DamageMeterSource.part_of(
+			hit.meter_source, DamageMeterSource.PART_CHAIN
+		)
 		jump.lifesteal_coefficient = hit.lifesteal_coefficient
 		jump.element = hit.element
 		jump.status_power_bonus = hit.status_power_bonus

@@ -9180,3 +9180,650 @@ Glyphenkreises kommt beim fünften Legen und war am unteren Rand abgeschnitten).
 - Glutgeister: Gewählt (Geisterorange) und wählbar (Nebelviolett) sind gleich hell (1,2 : 1), sie unterscheiden sich
   nur im Farbton. Ob gewählte Talente im Baum auch ohne den Farbton klar zu erkennen sind, bitte im Spiel ansehen
   (nicht geändert).
+
+## Damage-Meter (PRD_Damage_Meter, ab 06.12.2026)
+
+### Damage-Meter Etappe 1: Quellen-Katalog (06.12.2026)
+
+**Fertig:**
+- `DamageMeterSource` (`src/domain/combat/damage_meter_source.gd`): Zeile (`owner_id`) und Teil (`part_id`) eines
+  Treffers, alle IDs als Konstanten an einer Stelle (28 Zeilen, 39 Teile, `ALL_OWNERS`/`ALL_PARTS` für die Config),
+  `create`, `with_part` (Brand, Gnadenstoß, Widerhall eines Treffers) und `owner_of_ability` (Zeile einer
+  Dungeon-Fähigkeit aus ihrem `DungeonAbility.Id`).
+- Feld `meter_source` an `AbilityHit`, `DamageRoll` und `EnemyBurn`. `DamageRoll.with_damage` und `as_minor_tick`
+  kopieren es; `EnemyBurn.ignite` nimmt die Quelle des entzündenden Treffers als Teil „Brand“ (neuer, optionaler
+  Parameter `hit_meter_source`), folgt dabei genau `source_ability_id` (stärkerer Brand übernimmt, schwächerer frischt
+  nur auf, Scheiterhaufen behält die des ersten), `catch_from` übernimmt sie beim Lauffeuer.
+- Anhang A im PRD: Zeilen-Tabelle (A.1), jede Trefferstelle im Dungeon (A.2) und im Boss-Kampf (A.3) mit Datei:Zeile →
+  Zeile/Teil, dazu die Stellen, an denen Etappe 3/4 die Quelle weiterreichen muss (A.4: Stempel in
+  `dungeon_fireball_shots.gd`, `EnemyConditions.apply`, `BossConditions`/`BurnTick`, `ArenaRuleEffects`, alle
+  Stellen, die einen `DamageRoll` neu bauen).
+- Tests: `test_damage_meter_source.gd` (8), `test_damage_roll.gd` (3), 6 neue in `test_enemy_burn.gd`.
+
+**Bewusst anders als im PRD:**
+- Noch wird kein Treffer gestempelt: Etappe 1 legt nur Felder und Katalog an, alle Felder stehen auf `null`. Gestempelt
+  wird in Etappe 3 (Dungeon) und 4 (Boss) nach Anhang A.
+
+**Von Claude Code entschieden:**
+- `meter_source` ist standardmäßig `null` (= nicht zugeordnet, zählt als „Sonstiges“) statt einer Vorgabe-Quelle: kein
+  Objekt je Treffer, und die Debug-Warnung aus Etappe 3 erkennt fehlende Stempel daran.
+- `DamageMeterSource.create` gibt bei leerer ID `null` zurück statt `assert`: testbar, und das Spiel hält wegen einer
+  Statistik nie an.
+- Zeilen-IDs übernehmen vorhandene Werte aus dem Code (`vulcan_heart`, `ash_crown`, `death_spark`, `storm_cell`,
+  Start-Zauber wie `AbilityHit.SOURCE_*`, Teil `reverb` wie `AbilityHit.SOURCE_REVERB`) statt eines Präfixes
+  „relic_“; Kunstwerke und Regeln bekommen `artwork_` bzw. `rule_`, weil der Code dort keine Quelle kennt.
+- Kopien eines Zaubers (Mehrfachschuss, Zwillingsfeuer, Glutkern, Zwillingsdocht, Rückwärtsschuss, Spiegelbild,
+  Eisgeburt) zählen als der Zauber selbst (Teil „Direkttreffer“ usw.), keine eigene Zeile.
+- Feuertod und Scherbenregen (Regeln der Figur) sind eigene Zeilen; Donnerschlag, Widerhall, Aufprall, Elementgeprägt,
+  Gnadenstoß, Kugelblitz und Seelenkette sind Teile des auslösenden Treffers. Funkenseelen, Phönixasche und jedes
+  Kunstwerk sind eigene Zeilen.
+- Die Kette des Deathknights (unendlicher Schaden beim Blinzeln, `deathknight_boss.gd:169`) zählt nicht: kein Schaden
+  des Spielers. Die Boss-Prüfung „Summe = Bossleben“ in Etappe 4 muss sie ausnehmen.
+- `owner_of_ability` nimmt den Enum-Namen in Kleinbuchstaben, damit eine neue Karten-Fähigkeit ihre Zeile ohne
+  Nachtrag bekommt (Test: jede `DungeonAbility.Id` hat eine bekannte Zeile).
+
+**Prüfpunkte im Spiel:** keine – Etappe 1 bringt nichts Sichtbares und ändert keine Mechanik (`source_ability_id`
+unberührt).
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11911 Tests, 11905 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend.
+
+### Damage-Meter Etappe 2: Zählwerk und Config (06.12.2026)
+
+**Fertig:**
+- `DamageMeterTally` (`src/domain/combat/damage_meter_tally.gd`, Domain ohne Node und Uhr, `run_ms` als Parameter):
+  `record_hit` je Zeile und Teil (effektiver Schaden, Overkill, Treffer, Takte, Krits, höchster Treffer und Krit,
+  Kills), `activate`/`deactivate`/`get_active_ms` (aktive Zeit, E2), Anlaufzeit `dps_min_active_ms`,
+  `record_heal`, `record_absorb` (`ABSORB_BARRIER`), `record_card_pick`; Abfragen `get_rows` (sortiert nach DPS
+  seit Erhalt), `get_parts`, `get_timeline`, `get_heals`, `get_absorbs`, `get_card_picks`, `get_total_effective`,
+  `get_total_overkill`, `get_kill_count`, `get_total_dps`.
+- Ergebnis-Klassen statt Dictionaries (Regel 4): `DamageMeterRow` (Zeile oder Teil, mit `get_crit_rate`,
+  `get_average`, `is_part`), `DamageMeterAmount` (Heilung/Absorb je Quelle), `DamageMeterCardPick` (Karte, Stufe,
+  Seltenheit, Zeitpunkt; `is_fusion`/`is_transformation` aus der Seltenheit), `DamageMeterTimeline` (DPS-Verlauf in
+  Fenstern von `timeline_bucket_ms`; ab `timeline_max_buckets` werden je zwei zusammengelegt, so oft wie nötig).
+- `DamageMeterOrder.stabilize`: ruhige Reihenfolge für das Live-Meter (Hysterese, A5), als Domain-Helfer für Etappe 5.
+- `DamageMeterConfig` (`src/config/damage_meter/`, Skript + `.tres`) nach A8: Gruppen Meter, Auswertung, Quellen,
+  Texte; `accent_color` des Meters; Namen je Zeile und Teil, Farben der Zeilen ohne eigene Akzentfarbe, Namen der
+  Heil- und Absorb-Quellen; `validate()` mit `ConfigChecks` (Zahlen, Platzhalter, fehlende Namen und Farben).
+- Tests: `test_damage_meter_tally.gd` (10), `test_damage_meter_tally_dps.gd` (12), `test_damage_meter_timeline.gd`
+  (5), `test_damage_meter_order.gd` (4), `test_damage_meter_config.gd` (10, lädt alle `.tres` und ruft
+  `validate()`; jede Zeile und jeder Teil hat einen Namen).
+
+**Woher die Farbe einer Zeile kommt** (Regel 14, A5):
+- Start-Zauber (Feuerball, Kettenblitz, Pulsschlag, Frostlanze, Glutstrahl, Glutgeister, Runenmine):
+  `SkillRuneDef.accent_color` ihrer Fertigkeits-Rune (`rune_catalog.tres`).
+- Glutbeben, Weltenbrand: `accent_color` in `EmberQuakeConfig` bzw. `WorldBlazeConfig`.
+- Todesfunke: `SupportRuneDef.accent_color` (`rune_catalog.tres`); Gewitterzelle: `RuneWordDef.accent_color`.
+- Alle anderen (Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm, Funkenseelen, Phönixasche, beide Relikte, die
+  sechs Kunstwerke, Feuertod, Scherbenregen, Sonstiges): `DamageMeterConfig.owner_colors`. Die Liste der Zeilen mit
+  eigener Farbe steht als `DamageMeterConfig.OWNERS_WITH_OWN_ACCENT`; `validate()` meldet jede andere Zeile ohne
+  Eintrag. Das Auflösen der Farbe (Rune → Config) baut Etappe 5 mit dem Meter.
+
+**Bewusst anders als im PRD:**
+- Die Abfragen nehmen die Laufzeit: `get_rows(run_ms)`, `get_parts(owner_id, run_ms)`, `get_total_dps(run_ms)`.
+  Das Zählwerk hat keine Uhr (Regel 5), und die DPS einer noch aktiven Zeile hängt von „jetzt“ ab.
+- `record_card_pick(option, level, run_ms)` ohne eigenen Parameter `rarity`: die Seltenheit steht in der Option.
+  Verschmelzungen und Wandlungen laufen über denselben Aufruf und sind an der Seltenheit zu erkennen.
+- `record_absorb` kennt nur `ABSORB_BARRIER`: Barriere und Überfluss-Barriere sind in `PlayerVitals` dieselbe
+  Barriere und nicht unterscheidbar (A3 „falls unterscheidbar“).
+- Heilquellen: Alle Aufrufe von `PlayerVitals.heal` nutzen die fünf `SOURCE_*`; die Verderben-Belohnung des PRD heilt
+  als `blood_spring` (`CorruptionRewards.pay_out`), deshalb kein sechster Name.
+- Die Config steht nicht in `GameContent` (`game_content.gd` 986/1000 Zeilen, und wie die anderen Oberflächen-Configs
+  z. B. `damage_number_config` bekommen die Szenen sie per `@export`).
+- Die `.tres` enthält nur den Verweis aufs Skript; alle Werte sind die Vorgaben des Skripts (wie
+  `simulation_ui_config.tres`). Im Inspector stehen sie trotzdem einzeln zum Ändern.
+
+**Von Claude Code entschieden:**
+- Treffer ohne Quelle (`null`) zählen als Zeile „Sonstiges“, Teil „Direkttreffer“.
+- Ein Treffer ohne effektiven Schaden, ohne Overkill und ohne Kill zählt nicht (A2: Zug, Kälte ohne Schaden). Ein
+  Treffer nur mit Overkill zählt als Treffer.
+- Takte zählen nie als Krit; Krit-Quote = Krits ÷ Treffer (ohne Takte); Durchschnitt = Schaden ÷ (Treffer + Takte);
+  „höchster Treffer“ schließt Takte ein. In den DPS-Verlauf geht nur der effektive Schaden, kein Overkill.
+- Eine Zeile, die nie `activate` bekam (Relikte, Kunstwerke, Regeln, Sonstiges), gilt als ab Laufbeginn verfügbar.
+  Ein zweites `activate` einer laufenden Zeile ändert nichts; nach `deactivate` zählt ein neues `activate` die neue
+  Zeit dazu. Treffer nach `deactivate` (liegende Lava) zählen zum Schaden, die aktive Zeit bleibt stehen.
+- Die Anlaufzeit gilt auch für die DPS über den Lauf und die Gesamt-DPS (sonst wäre die erste Sekunde riesig). Ohne
+  Anlaufzeit und bei Laufzeit 0 ist die DPS 0.
+- Gleichstand bei der Sortierung: erst mehr Schaden, dann die ID (`sort_custom` ist nicht stabil).
+- `DamageMeterOrder` stellt die Zeilen in die letzte Reihenfolge und lässt eine Zeile nur aufsteigen, wenn ihre DPS
+  die der Zeile davor um mehr als die Hysterese übertrifft; neue Zeilen beginnen unten, verschwundene fallen weg.
+- Startwerte der Config (Vorschläge aus dem PRD): 500 ms, 10 s Anlaufzeit, 8 Zeilen, 10 % Hysterese, sichtbar oben
+  rechts, 5-s-Fenster, höchstens 240 Fenster (20 Minuten, dann 10-s-Fenster usw.), 5 Linien. Namen der Teile in der
+  Sprache der Regeln-Seite; Farben der Zeilen ohne eigene Akzentfarbe aus ihrem Bild (Feuer orange/rot, Funkenseelen
+  gelb, Phönix rosa, Aschekrone grau, Scherbenregen eisblau, Sonstiges grau).
+
+**Prüfpunkte im Spiel:** keine – Etappe 2 bringt nichts Sichtbares; das Zählwerk wird erst in Etappe 3 (Dungeon) und 4
+(Boss) gefüttert.
+
+Die Config kommt in zwei Commits: erst Skript, Zählwerk und Tests, dann die `.tres` (Regel 7). Im ersten Commit allein
+ist `test_damage_meter_config.gd` rot, weil er die echte `.tres` lädt.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11952 Tests, 11946 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend.
+
+### Damage-Meter Etappe 3: Dungeon – Zuordnung und Zählung (06.12.2026)
+
+**Fertig:**
+- `DamageTaken` (`src/domain/dungeon/damage_taken.gd`): `DungeonEnemy.take_damage`, der Schatz-Goblin und
+  `EnemyHorde.apply_damage` geben statt `bool` zurück, was der Treffer angerichtet hat (`landed`,
+  `shield_absorbed`, `life_lost` bis zum Restleben, `overkill`, `killed`, `get_effective()` = Leben + Schild).
+- Zuordnung nach Anhang A an jeder Trefferstelle im Dungeon (`meter_source`), Helfer:
+  `DamageMeterSource.part_of(trigger, part_id)` (ausgelöster Treffer = Zeile des Auslösers, null-sicher),
+  `AbilityHit.claim_meter_all(hits, source)` (setzt nur, wo noch keine Quelle steht), `EmberPuddleField.meter_source`
+  (Takte; Nachglut = Teil „afterglow“ derselben Zeile), `MeteorShowerAbility.meter_owner` (Glutbeben, Weltenbrand),
+  `ArtworkActives._build_hits` mit Zeile und Teil, `EnemyConditions.apply(..., hit_meter_source)` → Brand erbt die
+  Zeile des Entzünders, `EnemyHorde._create_burn_hit` gibt sie den Takten.
+- Zählung: `DungeonRun.damage_meter` (Feld, `null` = zählt nicht), `DungeonHitApplier._record` bucht jeden
+  angekommenen Treffer (`record_hit` mit `DamageTaken`), der Gnadenstoß als eigener Teil „execute“ mit dem Kill.
+  `PlayerVitals.damage_meter`: `heal` bucht die geheilte Lebensmenge je `SOURCE_*`, `_absorb` den Absorb der
+  Barriere. `DungeonMeterCards.record_choice(run, option, level, unlocked)` bucht jede Kartenwahl und gleicht die
+  aktive Zeit der Karten-Fähigkeiten ab. `DamageMeterTally.from_config(config)`.
+- Welt (+6 Zeilen, keine neue öffentliche Funktion): `@export var damage_meter_config`, Meter beim `start_run`
+  anlegen und an `PlayerVitals` hängen, `record_choice` nach `_unlocked.sync`, `warns_unattributed =
+  is_debug_build`. `dungeon_world.tscn` verweist auf `damage_meter_config.tres` (eigener Commit).
+- Tests: `test_damage_taken.gd` (5), `test_damage_meter_attribution.gd` (11: ausgelöste Treffer, Pfützen, jede
+  Karten-Fähigkeit in ihrer Zeile), `test_dungeon_damage_meter.gd` (7: Summe angerichtet = verlorenes Leben plus
+  Schild auch an einem geschützten Elite, nichts unter „Sonstiges“, Kills und `source_ability_id` unverändert, Brand
+  unter dem Entzünder, Gnadenstoß, Karten und Verschmelzung, ohne Meter), `test_player_vitals_damage_meter.gd` (3).
+
+**Bewusst anders als im PRD:**
+- Die Simulation (`DungeonRunSimulation`) zählt nicht: Sie nutzt dieselben Klassen, setzt aber kein Meter
+  (`run.damage_meter == null`), damit sie nicht langsamer wird.
+- Die Warnung für Treffer ohne Quelle ist `push_warning("DAMAGE_METER_UNATTRIBUTED: …")` im `DungeonHitApplier`,
+  eingeschaltet von der Welt nur im Debug-Build (`OS` bleibt aus der Domain), einmal je Fähigkeit, Element und Art.
+  Der Code steht nicht in `error_codes.gd`, weil er kein `Outcome` ist.
+
+**Von Claude Code entschieden:**
+- Takt = `AbilityHit.is_burn` (Brand, Pfützen, Boden, Lavafelder, Aschefelder); Takte sind nie Krit. „Kleine“ Treffer
+  mit `is_minor_tick` (Takte des Glutstrahls, Nebenstrahl, Streifglut, Dornenschlag) zählen als Treffer, damit ihre
+  Krits sichtbar bleiben.
+- Gnadenstoß: Der Treffer selbst zählt mit seinem Schaden ohne Kill, der Teil „execute“ derselben Zeile mit dem
+  genommenen Restleben, ohne Overkill und mit dem Kill.
+- Heilung: nur die Lebensmenge, die `heal` wirklich aufs Leben legt. Was mit Überfluss in die Barriere geht, ist
+  keine Heilung; es erscheint später als Absorb, wenn die Barriere Schaden schluckt. Schildfunke (`restore_barrier`)
+  ebenso. Absorb zählt jeden von der Barriere geschluckten Schaden, auch die verteilten Takte von Kaltes Blut.
+- Aktive Zeit: Start-Zauber und gebundener Zauber werden nie aktiviert (= ab Laufbeginn). Nach jeder Kartenwahl werden
+  alle freigeschalteten Karten-Fähigkeiten aktiviert und alle anderen deaktiviert (eine in eine Verschmelzung
+  aufgegangene endet dort). Startkarten des Laufs (`StartUpgrades`) stehen mit 0 ms in der Liste.
+- Gebundener Zauber (Boss-Stab im Dungeon): Er nutzt dieselben Zauber-Klassen und landet in der Zeile seines Zaubers
+  mit denselben Teilen; ist er derselbe Zauber wie der Start-Zauber, zählen beide in eine Zeile.
+- Laufzeit des Meters = `DungeonRun.get_elapsed_seconds()` (gedeckelte Deltas, nur solange der Lauf läuft; Pause und
+  Level-up halten sie an).
+- Treffer mit Schaden 0 (Sog, Lockrune, Kälte ohne Schaden, Zug des Aschenwirbels) bekommen keine Quelle.
+- Funkenmeer (Funken erlöschender Glutgeister) zählt zum Teil „burst“, die Folgetreffer von Zwielicht und Lichterbrut
+  zum Teil „orb“ (sie landen als Kugeln).
+
+**Prüfpunkte im Spiel:** nichts Sichtbares – das Meter zählt nur, angezeigt wird es erst in Etappe 5. Im Debug-Build
+darf in der Ausgabe des Editors während eines Laufs keine Warnung `DAMAGE_METER_UNATTRIBUTED` stehen (sonst fehlt
+einer Trefferstelle die Zeile).
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11978 Tests, 11972 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Die Warnung `DAMAGE_METER_UNATTRIBUTED` erscheint dabei nur in
+Welt-Tests, die selbst gebaute Treffer ohne Quelle anwenden (`AbilityHit.create` direkt, `burn.ignite` ohne
+Meter-Quelle); geprüft an allen Tests mit der Warnung. Weil sie je Welt nur einmal je Art warnt, kann sie in diesen
+Tests eine echte Lücke derselben Art verdecken. Zusätzlich durchgesehen: jede `AbilityHit.create`-Stelle in `src`
+setzt eine Quelle, läuft durch `claim_meter_all`/`_attribute`/`_claim` oder hat Schaden 0. Einen Test, der die
+Treffer jedes echten Start-Zaubers durch den `DungeonHitApplier` schickt, gibt es noch nicht.
+
+### Damage-Meter Etappe 4: Boss-Kampf – Zuordnung und Zählung (06.12.2026)
+
+**Fertig:**
+- Messen statt Rückgabewert: `TargetHealth` (`src/domain/combat/target_health.gd`) hält Leben, das bisher vom Schild
+  Geschluckte und die besiegten Ziele des Kampfs; `TargetHealth.damage_between(before, after, dealt)` macht daraus ein
+  `DamageTaken` (effektiv = verlorenes Leben + geschluckter Schild, Rest Overkill, Kill = mehr besiegte Ziele).
+  `BossCharacter.get_target_health(target_id)` mit den privaten Haken `_get_target_life` (Standard: Leben des Boss)
+  und `_get_shield_absorbed_total` (Standard: 0); überschrieben vom `DeathknightBoss` (Boss, Kettenglieder, Schild)
+  und vom `SoulShepherdBoss` (über `SoulShepherdState.get_target_life`: Boss, Seelen, Anker, Käfig, Schildträger).
+  `BossShield.get_absorbed_total()` zählt alles, was das Schild je geschluckt hat.
+- `BossDamageRecorder` (`src/features/boss_arena/boss_damage_recorder.gd`, RefCounted, kein Node): `measure(target_id)`
+  vor dem Treffer, `record(target_id, before, roll, dealt_damage, is_tick)` danach; am Übungsziel (E13) Leben und
+  Niederlagen des `PracticeTargetState`. Bucht in `BossEncounter.damage_meter` mit `get_fight_time_ms()` (reine
+  Kampfdauer). Debug-Build: `push_warning("DAMAGE_METER_UNATTRIBUTED: …")` einmal je Art.
+- Arena (+13 Zeilen, keine neue öffentliche Funktion, jetzt 972 Zeilen): `@export var damage_meter_config`, in `_ready`
+  Meter anlegen (`DamageMeterTally.from_config`), an `PlayerVitals.damage_meter` hängen (Heilung und Absorb wie im
+  Dungeon), Recorder anlegen; `_deal_damage` misst davor und bucht danach. Takte gehen als `BurnTick.to_roll()`, die
+  Kunstwerke reichen `hit.meter_source` weiter, die Phönixfeder baut `PhoenixFeatherRevive.create_roll()`.
+  `boss_arena.tscn` verweist auf `damage_meter_config.tres` (eigener Commit; die drei anderen Arenen erben es).
+- Zuordnung nach Anhang A.3: Feuerball/Frostlanze in `BossFireballVolley._launch_boosted` (auch Zwilling, Spiegelbild,
+  Fächer), Splash und Zeitzünder als Teile, Abpraller und `ArtworkOffense.force_crit` behalten die Quelle;
+  Kettenblitz, Pulsschlag, Runenmine (Einschläge `SpellImpact.claim_meter_all`, Boden über
+  `EmberPuddleField.meter_source`), Kugelblitz als Teil, Glutstrahl, Glutgeister (Stoß, Erbe, Explosion); Widerhall
+  und Zersplittern erben die Zeile ihres Treffers (`part_of`), Donnerschlag ebenso; Todesfunke, Gewitterzelle,
+  Feuertod (samt seinem Brand) und Scherbenregen eigene Zeilen. Brand: `BossConditions.apply(..., hit_meter_source)` →
+  `EnemyBurn.ignite` → `BurnTick.meter_source`; `BossArenaConditions.register_hit` reicht die Quelle an jeden Zustand
+  und an `ArenaRuleEffects.on_hit` weiter; `boost_hit` kopiert sie.
+- Tests: `test_target_health.gd` (9), `test_boss_meter_sources.gd` (7), `test_boss_shield.gd` (+1),
+  `test_boss_arena_damage_meter.gd` (12: Config in allen vier Arenen, Meter an den Vitals, echter Feuerball = verlorenes
+  Leben und nichts unter „Sonstiges“, Brand unter dem Feuerball, Übungsziel mit Kill und Overkill, Abwehr zählt nichts,
+  mehrere Ziele, Deathknight-Schild auch bei Rückkehr im selben Schlag, Kettenglied, Käfig, Schildträger;
+  `get_damage_dealt` jeweils unverändert).
+
+**Bewusst anders als im PRD:**
+- Keine Rückgabe aus `take_damage_on`: Die Bosse geben Schaden an viele Stellen weiter (Schild, Ketten, Seelen,
+  Anker, Käfig, Träger, Phasengrenzen). Statt jede Stelle umzubauen, misst der Recorder das Ziel davor und danach.
+  Das Schild wird über den Zähler `get_absorbed_total` gemessen, nicht über seinen Stand, weil es im selben Schlag
+  zerbrechen und voll wiederkommen kann.
+- Das Meter liegt an `BossEncounter` (Feld `damage_meter`), nicht an der Arena: `boss_arena.gd` hat schon 20
+  öffentliche Funktionen. Zugriff für Etappe 5–8: `arena.get_encounter().damage_meter` (oder
+  `arena.get_player_vitals().damage_meter`, dasselbe Objekt), Laufzeit `arena.get_encounter().get_fight_time_ms()`.
+- Die Boss-Simulation zählt nicht: Sie nutzt dieselben Zauber-Klassen (die Würfe tragen ihre Quelle), legt aber kein
+  Meter an.
+
+**Von Claude Code entschieden:**
+- Der Riss der schwächsten Kette beim Blinzeln in der Fessel (`DeathknightBoss._catch_blink`, unendlicher Schaden) zählt
+  nicht (wie in Etappe 1 entschieden): eine Boss-Mechanik, die nicht durch `_deal_damage` geht.
+- Kettenglied, Käfig, Anker sind kein Kill (der Kampf zählt sie nicht als besiegt); Schildträger, Opferseelen, Boss
+  und Übungsziel schon (`get_kill_count` bzw. `defeat_count`).
+- Ein Treffer an einem schon zerbrochenen Käfig, einem toten Ziel oder einem immunen Boss ändert nichts und zählt nicht.
+- Schaden, der an einer Phasen- oder Erntegrenze verpufft oder ohne Überlauf am brechenden Schild hängen bleibt, ist
+  Overkill. Overkill rechnet mit dem Schaden nach dem Faktor des Ziels (erschöpft mehr, im Strahlenkreuz weniger).
+- Takt im Meter sind nur Brand und Boden (Teile `burn`, `ground`), wie im Dungeon. Donnerschlag, Zersplittern,
+  Feuertod und Scherbenregen kommen zwar als Takte der Arena, zählen aber als Treffer. Takte sind nie Krit.
+- Der gebundene Zauber nutzt dieselben Klassen und landet in der Zeile seines Zaubers. Im Boss-Kampf gibt es keine
+  Kartenwahl: Alle Zeilen gelten ab Kampfbeginn als aktiv.
+- Würfe mit Schaden 0 werden nicht gebucht.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 12007 Tests, 12001 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`, gleiche Werte wie vorher: 1378 statt 1490, 0,171 > 0,15), 4 riskant/ausstehend. Die Warnung
+`DAMAGE_METER_UNATTRIBUTED` im Boss-Kampf erscheint nur in Arena-Tests, die selbst gebaute Würfe ohne Quelle
+(`DamageRoll.create` direkt über die Signale des Casters, `_on_effect_hit` oder `register_hit`) anwenden; einzeln
+nachgeprüft an `test_arena_rune_words.gd` (echte Würfe, keine Warnung). Weil sie je Arena nur einmal je Art warnt, kann
+sie dort eine echte Lücke derselben Art verdecken. Ende-zu-Ende geprüft sind der Feuerball (direkt und Brand); einen Test,
+der jeden echten Start-Zauber, die Runenwörter und die Kunstwerke durch die Arena schickt, gibt es noch nicht.
+
+**Prüfpunkte im Spiel:** nichts Sichtbares – das Meter zählt nur, angezeigt wird es erst in Etappe 5. Im Debug-Build
+darf in der Ausgabe des Editors während eines Boss-Kampfs (auch am Übungsziel) keine Warnung
+`DAMAGE_METER_UNATTRIBUTED` stehen.
+
+### Damage-Meter Etappe 5: Live-Meter (06.12.2026)
+
+**Fertig:**
+- `DamageMeterPanel` (`src/features/damage_meter/damage_meter_panel.tscn` + `.gd`, PanelContainer, Theme-Variante
+  `DamageMeterPanel`: dunkler, halbdurchsichtiger Grund mit Rand), auf dem `HudLayer` von `dungeon_world.tscn` und
+  `boss_arena.tscn` (die drei anderen Arenen erben es), `texture_filter = 2` wie jedes Kind einer CanvasLayer.
+  Kopfzeile: Titel, Gesamt-DPS, Schließen-Knopf (`focus_mode` NONE, Tooltip nennt die Taste); darunter eine 2-px-Linie
+  in der Akzentfarbe des Meters (Regel 14), Spaltenköpfe, je Quelle eine `DamageMeterRowView` (Name, DPS seit
+  Erhalt, Gesamt, Anteil; darunter `DamageMeterBar` mit Spur und Füllung), „+ N weitere Quelle(n)“ (Einzahl/Mehrzahl
+  über `CountText`), ohne Schaden `empty_text`.
+- Werte: Balken = DPS ÷ höchster DPS, Farbe über `DamageMeterColors.for_owner(owner_id, config, content)`
+  (Fertigkeits-Rune, Glutbeben/Weltenbrand, Todesfunke-Rune, Gewitterzelle-Wort, sonst `owner_colors`); Anteil =
+  Gesamt ÷ `get_total_effective()`. Reihenfolge über `DamageMeterOrder.stabilize` (Hysterese), dann höchstens
+  `max_rows`. Zahlen über `DamageMeterTexts` (bis 9.999 ganz mit Tausenderpunkt, darüber „12,3 Tsd.“, „1,2 Mio.“;
+  unter 100 mit einer Nachkommastelle). Erneuert alle `refresh_interval_ms` in `_process`; mit „Animationen
+  reduzieren“ springen die Balken (`UiMotion`).
+- Bedienung: Ziehen an der Kopfzeile (Lage = Anteil des freien Platzes 0–1, immer ganz im Bild; gespeichert beim
+  Loslassen), Rechtsklick auf die Kopfzeile öffnet ein `PopupMenu` („Position zurücksetzen“, „Ausblenden“), Action
+  `toggle_damage_meter` (T, `physical_keycode` 84) in `_unhandled_input`, Schließen-Knopf. Alles geht über
+  `InterfaceService.apply_damage_meter_settings`; das Meter folgt `damage_meter_settings_changed`, der
+  Fenstergröße (`size_changed`) und seiner eigenen Größe.
+- Einstellungen-Fenster: Knopf `%ResetMeterButton` „Position zurücksetzen“ im Abschnitt „Darstellung“ (Startlage,
+  Sichtbarkeit bleibt, Fehlertext bei Speicherfehler); `@export var damage_meter_config`.
+- Feuern im Boss-Kampf: `fire` wird dort abgefragt (`Input.is_action_pressed`), nicht als Ereignis; ein Klick auf
+  das Meter würde trotz `mouse_filter` STOP feuern. `DamageMeterPanel.is_holding_pointer()` ist wahr, solange ein
+  Linksklick, der auf dem Meter begann, gehalten wird, oder das Kontextmenü offen ist; die Arena fragt es in der
+  `fire`-Zeile ab (+6 Zeilen, keine neue öffentliche Funktion, jetzt 978 Zeilen). Im Dungeon gibt es kein `fire`
+  (Zauber lösen von selbst aus).
+- Anbindung: Dungeon in `start_run` (`bind(_run.damage_meter, Laufzeit aus get_elapsed_seconds)`, vorher versteckt),
+  Boss-Kampf in `_ready` (`bind(_encounter.damage_meter, _encounter.get_fight_time_ms)`).
+- Config (`damage_meter_config.gd`, `.tres` unverändert): neue Felder `screen_margin_px` (16), `top_reserved_px` (72),
+  `value_column_px` (96), `share_column_px` (60), `bar_track_color`, Texte `empty_text`, `column_*_text`,
+  `header_tooltip`, `hide_text`, `thousands_format`, `millions_format`; `validate()` prüft sie.
+- Einstellungen des Geräts (Commit d6bde8e0): `DamageMeterSettings` (sichtbar, Lage), Sektion `damage_meter` in der
+  Einstellungsdatei, `InterfaceService.get_damage_meter_settings(config)` / `apply_damage_meter_settings(settings)`.
+- Tests: `test_damage_meter_texts.gd` (7), `test_damage_meter_colors.gd` (6), `test_damage_meter_panel.gd` (10: leer,
+  Zeile mit allen Werten, Balken und Farbe, Hysterese, `max_rows` + „weitere“ in Einzahl und Mehrzahl, starke Zeile
+  nie versteckt, Takt, Animation/reduziert, Kopf), `test_damage_meter_panel_controls.gd` (14: ungebunden versteckt,
+  Startlage, gespeicherte Lage, kleineres Fenster, Ziehen samt Speichern beim Loslassen, Ziehen über den Rand,
+  verlorenes Loslassen beendet das Ziehen, Action,
+  Schließen, Kontextmenü, Klick hält den Zeiger, Klick daneben oder auf verstecktes Meter nicht, Änderung von
+  außen), `test_damage_meter_in_fights.gd` (4: Boss zeigt das Meter des Kampfs, Klick auf das Meter feuert nicht,
+  Klick daneben feuert, Dungeon erst nach dem Start), `test_settings_window_damage_meter.gd` (3),
+  `test_input_map.gd` (+1, Taste T). `test_boss_arena_ability_bar.gd` lässt den Schließen-Knopf des Meters als
+  einzigen weiteren Knopf der Arena zu. Gegenprobe: Ohne die Abfrage in der Arena wird der Test „Klick auf das Meter
+  feuert nicht“ rot.
+
+**Bewusst anders als im PRD:**
+- Breite 490 statt 300 px, Balken 6 px unter der Textzeile statt 14 px: Bei 300 px passten Name, DPS, Gesamt und Anteil
+  nicht nebeneinander, und lange Namen („Herz des Vulkans“) wurden abgeschnitten (Screenshot 1280 x 720).
+- Sichtbarkeit und Lage stehen in einer eigenen Sektion der Einstellungsdatei (`DamageMeterSettings`), nicht in
+  `UiSettings`: so ändert „Standard“ im Einstellungen-Fenster das Meter nicht, und eine alte Datei ohne Sektion gibt
+  den Standard.
+- Der Titel steht in normaler Schrift, die Akzentfarbe nur in der Linie unter der Kopfzeile (Regel 14: Text in der
+  Akzentfarbe nur mit 4,5 : 1; so gibt es keinen Grenzfall).
+
+**Von Claude Code entschieden:**
+- Startlage oben rechts, 16 px vom Rand und 72 px unter der Oberkante (virtuelle Pixel), damit die Leiste für Leben
+  und Erfahrung im Dungeon frei bleibt. Die Lage ist ein Anteil des freien Platzes, deshalb bleibt das Meter bei
+  kleinerem Fenster oder größerer UI an derselben Ecke und ganz im Bild.
+- T wirkt nur, solange das Meter gebunden ist (Dungeon-Lauf, Boss-Kampf); in der Pause läuft das Meter mit dem Baum
+  und steht (Zahlen frieren ein, T wirkt dort nicht). Es bleibt in der Pause sichtbar.
+- Das Kontextmenü zählt als „Zeiger gehalten“: Ein Klick, der das Menü schließt, feuert nicht.
+- Kein Tooltip am Namen: Bei 490 px passen alle heutigen Namen; zu lange enden mit „…“.
+- Spaltenköpfe (Quelle, DPS, Gesamt, Anteil) erscheinen nur, wenn es Zeilen gibt.
+- Kommt das Loslassen beim Ziehen nicht an (Pause mitten im Ziehen), endet das Ziehen bei der nächsten Bewegung ohne
+  gedrückte linke Taste und wird gespeichert.
+- Am Ende des Laufs bzw. Kampfs bleibt das Meter mit den Endwerten stehen (gebunden, T wirkt weiter); der
+  Ergebnis-Bildschirm liegt auf einer höheren Ebene darüber. Im Dungeon geht das HUD dann weg, das Meter nicht. Soll
+  es mit dem HUD verschwinden, reicht in `_finish` ein `bind(null, Callable())` (Etappe 6 bringt den Knopf im
+  Ergebnis-Bildschirm).
+- Das Kontextmenü öffnet sich an `get_global_transform_with_canvas()` des Zeigers, wie das Zusatz-Menü der Schmiede
+  (eingebettetes Popup). Im Screenshot-Werkzeug ist es nicht zu sehen (es rendert in einen eigenen SubViewport, das
+  Popup liegt im Hauptfenster); die Lage ist deshalb nur im Spiel prüfbar.
+
+**Offen / Risiken:**
+- Im Boss-Kampf ist der Mauszeiger des Systems versteckt (`CursorAdapter`), das Fadenkreuz liegt in der Welt unter
+  dem HUD: Über dem Meter sieht man den Zeiger nicht. Ziehen geht trotzdem; ob das stört, zeigt der Spieltest.
+- Im Debug-Build kann das Dev-Panel (H) oben rechts über dem Meter liegen.
+
+**Screenshots** (im Scratchpad der Sitzung, nicht im Repository):
+`C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/` – `meter_dungeon.png` (1920 x 1080, 10
+Quellen, Millionen), `meter_dungeon_720.png` (1280 x 720), `meter_dungeon_130.png` (UI 130 %), `meter_empty.png`,
+`meter_boss.png`, `meter_deathknight.png`, `meter_soul_shepherd.png`, `meter_archivist.png`. In allen vier Arenen
+und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 12069 Tests, 12063 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`, gleiche Werte wie vorher: 1378 statt 1490, 0,171 > 0,15), 4 riskant/ausstehend.
+
+**Prüfpunkte im Spiel:**
+- Dungeon und alle vier Bosse: Meter oben rechts, Zahlen erneuern sich ruhig, Reihenfolge springt nicht hin und her.
+- T blendet aus und ein, der Schließen-Knopf blendet aus; nach Neustart des Spiels bleibt der Zustand.
+- Kopfzeile ziehen, auch über den Rand hinaus (bleibt im Bild); Fenstergröße und UI-Größe ändern.
+- Rechtsklick auf die Kopfzeile: Menü erscheint am Zeiger (auch im Fenstermodus und bei UI 130 %), „Position
+  zurücksetzen“, „Ausblenden“; „Position zurücksetzen“ auch in den Einstellungen.
+- Ende eines Laufs und eines Boss-Kampfs: Stört das stehende Meter neben dem Ergebnis-Bildschirm?
+- Im Boss-Kampf auf das Meter klicken und ziehen: kein Feuerball. Ist der fehlende Mauszeiger über dem Meter störend?
+- Mit „Animationen reduzieren“ springen die Balken, ohne gleiten sie.
+
+**Nachbesserung 1 (06.12.2026): Namen im Meter ganz lesbar.**
+- Anlass: Im Meter standen Namen abgeschnitten („Flammenm…“, „Meteorsch…“, „Herz des V…“, „Scherbenre…“). Diese vier
+  stammen aus dem Screenshot `meter_dungeon.png` (03:28), der vor dem Commit mit 490 px entstand; mit dem
+  Stand von Etappe 5 (490 px) passten sie bei 100 % und 130 % knapp (Namensspalte 186 px, „Herz des Vulkans“ 175 px).
+  Die Luft reichte aber nicht: Bei UI-Größe 100 % auf 1280 x 720 rundet die Schrift jedes Zeichen auf ganze Pixel
+  und wird breiter, und „100 %“ (67 px) war breiter als die Spalte „Anteil“ (60 px) und drückte den Namen zusammen.
+- `panel_width_px` 490 → 520, `share_column_px` 60 → 68: Die Namensspalte ist mit den breitesten Zahlen (DPS
+  „99,9 Tsd.“, Gesamt „999 Mio.“, Anteil „100 %“) 208 px breit, jeder Name höchstens 175 px.
+- `DamageMeterRowView`: Ein Name, der trotzdem nicht passt (etwa nach einer Umbenennung in der Config), endet mit
+  „…“ und zeigt sich ganz als Tooltip; nur dann hat das Label einen Tooltip (`mouse_filter` PASS, Klicks gehen
+  weiter ans Meter).
+- Tests (`test_damage_meter_panel.gd` +2): Jeder Name aus `owner_names` passt mit 15 % Luft in die Namensspalte, auch
+  mit den breitesten Zahlen; nur ein abgeschnittener Name hat einen Tooltip.
+- Screenshots (Scratchpad): vorher `.../scratchpad/shot/measure_100.png` (Stand Etappe 5, 1920 x 1080),
+  `meter_before_720.png`; nachher `meter_after_100.png`, `meter_after_720.png` (1280 x 720), `meter_after_130.png`
+  (UI 130 %), alle unter `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/`.
+- Prüfpunkt im Spiel: Meter mit vielen Quellen bei UI-Größe 100 % und kleinem Fenster: alle Namen ganz lesbar.
+
+### Damage-Meter Etappe 6: Auswertungsfenster (06.12.2026)
+
+**Fertig:**
+- `DamageReportWindow` (`src/features/damage_meter/damage_report_window.tscn` + `.gd`): `top_level`, Maus durch,
+  `PROCESS_MODE_ALWAYS`, `texture_filter = 2`; ein `UiModal` (Titel „Schadensauswertung“, Linie unter dem Kopf und
+  Strich unter dem Reiter in der Akzentfarbe des Meters, Regel 14). Kopf: Gesamtschaden, Gesamt-DPS, Laufzeit, Kills,
+  Overkill (Erklärungen als Tooltip). Reiter „Schaden“, „Karten“, „Heilung“ (`UiTabs`), unten „Schließen“; Esc, ✕
+  und ein Klick daneben schließen es ebenfalls (`closed`). Jede Auswertung beginnt auf „Schaden“, nach DPS sortiert
+  und zugeklappt.
+- `DamageReportTable`: je Quelle 13 Spalten (Quelle, Schaden, Anteil, DPS, DPS Lauf, Aktiv, Treffer, Krit, Max.,
+  Max. Krit, Ø, Kills, Overkill), Zahlen rechtsbündig und kompakt (`DamageMeterTexts`), Erklärung jeder Spalte als
+  Tooltip der Überschrift. Die Überschriften sind Knöpfe: Klick sortiert, noch ein Klick dreht die Richtung, die
+  sortierte Spalte trägt „↓“/„↑“. Eine Quelle mit mehreren Teilen klappt per Klick auf (Pfeil vor dem Namen), die
+  Teile stehen eingerückt und gedämpft darunter, gleich sortiert. Vor dem Namen ein Marker in der Farbe der Quelle
+  (`DamageMeterColors`), darunter bei Karten-Fähigkeiten „Stufe N“ bzw. „Stufe N · Wandlung“
+  (`DamageMeterCardProgress`). Die Überschrift bleibt stehen, die Zeilen scrollen darunter; ist die Tabelle breiter
+  als das Fenster, scrollt die ganze Seite waagerecht.
+- `DamageReportSections`: „Karten“ als Tabelle (Zeit, Karte, Seltenheit als `RatingBadge` mit Farbe aus
+  `UpgradePoolConfig` und Wort aus `DungeonUiConfig`, Stufe); „Heilung“ je Quelle mit Summe, HPS und Anteil samt
+  Summenzeile, darunter „Absorb“ (Barriere). Ohne Einträge steht je ein Hinweis.
+- Domain: `DamageMeterCardPick` kennt jetzt `granted_owner_id` (Zeile der Fähigkeit, die die Karte gibt) und
+  `transforms_option_id`; `DamageMeterCardProgress.get_level/get_transformation`. `DamageMeterTexts.format_rate`
+  (unter 100 mit einer Nachkommastelle, darüber wie `format_amount`). `RatingBadge.get_dot_color()` für Tests.
+- Config: `DamageReportUiConfig` (`src/config/damage_meter/damage_report_ui_config.gd` + `.tres`): alle Texte,
+  Tooltips, Spalten (Überschrift, Erklärung, Breite), Standard-Sortierung, Einrückung, Symbole; `validate()`.
+- Tests: `test_damage_report_window.gd` (17: Kopf, alle Zellen einer Zeile, Standard DPS mit Pfeil, Sortieren und
+  Richtung, nach Name, Gleichstand stabil, Aufklappen mit Teilwerten, ohne Teile kein Knopf, Teile folgen ihrer Zeile,
+  Stufe und Wandlung, leerer Lauf, Reiter, Wiederöffnen setzt zurück, Schließen per Knopf und Esc, Prozessmodus,
+  Überschrift und Zellen bündig, Überschrift samt Pfeil und breiteste Zahl passen in jede Spalte),
+  `test_damage_report_sections.gd` (7), `test_damage_report_ui_config.gd` (6), `test_damage_meter_card_progress.gd`
+  (7), `test_damage_meter_texts.gd` (+1).
+- Screenshots: `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_100.png` (UI 100 %, 1920 x 1080, Feuerball aufgeklappt),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_130.png` (UI 130 %), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_720.png` (1280 x 720),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_cards.png` (Karten), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_heal.png` (Heilung, 1280 x 720).
+  Hilfsszene `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/report_shot.tscn` (Umgebung `SHOT_TAB`).
+
+**Bewusst anders als im PRD:**
+- Reiter statt einer langen Seite (Schaden, Karten, Heilung; Etappe 7 fügt „Verlauf“ hinzu): die Tabelle allein
+  füllt das Fenster.
+- `PROCESS_MODE_ALWAYS` statt `WHEN_PAUSED`: Der Ergebnisbildschirm (Etappe 8) öffnet das Fenster ohne Pause; im
+  pausierten Baum verhält es sich gleich.
+- Kurze Spaltenüberschriften „DPS Lauf“, „Max.“, „Max. Krit“, „Ø“; der volle Begriff steht im Tooltip. Mit den
+  langen Wörtern passte die Tabelle bei 100 % nicht ins Fenster.
+- „Gewählte Karten“: Verschmelzungen und Wandlungen erkennt man an ihrer Seltenheit („Verschmelzung“, „Wandlung“ in
+  ihrer Farbe), kein eigenes Kennzeichen.
+
+**Von Claude Code entschieden:**
+- Aufklappen nur bei mindestens zwei Teilen (ein einziger Teil wiederholt die Zeile).
+- „Treffer“ = Treffer + Takte; „Krit“ zählt nur über Treffer (Takte können nicht kritten), ohne Treffer „–“;
+  „Max. Krit“ ohne Krit „–“.
+- Gleichstand wird immer nach ID entschieden (`sort_custom` ist nicht stabil); sortieren nach Name beginnt
+  aufsteigend, jede andere Spalte absteigend.
+- Feste Spaltenbreiten (in der Config), damit Überschrift und Zellen auch mit Scrollbalken bündig bleiben; ein Test
+  prüft, dass jede Überschrift samt Pfeil und die breitesten Zahlen passen.
+- Die Summenzeile beim Absorb nur bei mehr als einer Quelle (heute gibt es nur die Barriere).
+- HPS und DPS unter 100 mit einer Nachkommastelle („3,4“), sonst wären kleine Quellen alle „0“ oder „1“.
+- Die Kennzahlen im Kopf haben eine Mindestbreite (`head_block_min_width_px` 170), damit sie nicht aneinanderstoßen.
+- Kills ohne Tooltip (selbsterklärend); Laufzeit „Kampfzeit ohne Pausen“.
+- Eigene Config `DamageReportUiConfig` statt weiterer Felder in `DamageMeterConfig` (die schon über 40 Felder hat).
+
+**Prüfpunkte im Spiel (ab Etappe 8, wenn es einen Knopf gibt):**
+- Lesbarkeit der gedämpften Teilzeilen und der Stufe unter dem Namen; Pfeil und Rahmen beim Überfahren einer Zeile.
+- Sortieren per Klick, Pfeil an der richtigen Spalte; Aufklappen per Klick.
+- Bei UI 130 % ist die Tabelle breiter als das Fenster: waagerechter Scrollbalken unten (Screenshot), Überschrift
+  scrollt mit.
+- Esc im Pausenmenü schließt nur das Fenster, nicht auch das Menü (`UiModal` verbraucht das Ereignis).
+
+### Damage-Meter Etappe 7: DPS-Verlauf (06.12.2026)
+
+**Fertig:**
+- Reiter „Verlauf“ im Auswertungsfenster, direkt nach „Schaden“ (`DamageReportWindow.Tab.CHART`):
+  `DamageReportChartPage` mit Erklärung, Diagramm (`DamageChart`, wächst mit dem Fenster, mindestens
+  `chart_height_px`) und darunter je Quelle mit Schaden ein Schalter (`CheckBox`) mit Linienprobe
+  (`DamageChartSwatch`: Farbe und Strichart), die stärkste zuerst. Ohne Schaden steht ein Hinweis statt des
+  Diagramms. Jede neue Auswertung beginnt wieder mit den stärksten Linien.
+- `DamageChartModel` (RefCounted, ohne Fenster testbar): je Quelle mit Schaden eine Linie; von selbst an sind
+  die `chart_max_lines` (5) stärksten nach effektivem Schaden, Gleichstand nach ID. Farbe aus
+  `DamageMeterColors`, Strichart nach Rang aus `chart_line_dash_px`. Punkte: DPS je Zeitfenster der
+  `DamageMeterTimeline` (Mitte des Fensters), dazu Anfang (0) und Ende (Laufzeit), damit jede Linie über die
+  ganze Zeit-Achse reicht. Kartenwahlen werden Marken in der Farbe ihrer Seltenheit. `time_to_x`,
+  `x_to_time`, `value_to_y`, `get_time_ticks` (m:ss), `get_value_ticks` (kompakt), `get_hover_text`.
+- `DamageChartPath`: Strichart mit durchlaufender Phase über alle Knicke (sonst sähe eine Linie aus 5-px-Stücken
+  durchgezogen aus), Namen am Linienende auseinandergeschoben (`spread_labels`), runde Obergrenze
+  (`nice_ceiling`: 1, 2, 4, 6, 8, 10 je Zehnerpotenz, durch vier Marken teilbar), Zeitschritt
+  (`pick_time_step`).
+- `DamageChart` (`_draw`): Werte-Achse links mit Hilfslinien, Zeit unten, Marken der Kartenwahlen
+  (senkrecht, Punkt oben), Linien (die stärkste zuletzt, also oben), rechts am Linienende ein Farbstrich und der
+  Name in Schriftfarbe. Achsen, Hilfslinien und Marken als Haarlinie (immer 1 Bildschirmpixel; bei UI 80 % fielen
+  1-px-Linien sonst stellenweise weg, Screenshot). Die Linien werden Stück für Stück gezeichnet
+  (`DamageChartPath.draw_segments`): `draw_polyline` mit Kantenglättung zerfiel an steilen Spitzen in Punkte
+  (Screenshot `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_solo.png` nur mit Feuerball, vorher gestrichelt aussehend). Die Obergrenze der
+  y-Achse rechnet das Modell nur beim Zu- und Wegschalten neu (vorher je Punkt: 11 Linien × 242 Punkte kosteten
+  rund 100 ms je Neuzeichnen, jetzt unter 1 ms). Der Zeiger zieht eine senkrechte Linie; der Tooltip
+  (`_get_tooltip`) nennt Zeitpunkt, Karten in `chart_marker_hover_px` Nähe und den DPS jeder sichtbaren Linie
+  im Fenster unter dem Zeiger, der höchste zuerst.
+- Config: Gruppe „Verlauf“ in `DamageReportUiConfig` (Texte, Hover-Vorlagen mit Platzhalterprüfung, Höhe,
+  Ränder, Lücke der Striche `chart_line_gap_px`, Schritte der Zeit-Achse, Farben von Achse, Hilfslinien und
+  Zeigerlinie, Deckkraft der Marken, Größe der Linienprobe, Länge der Zeitstriche, Punkt der Marken, Stärke des
+  Farbstrichs am Namen); `validate()` prüft sie.
+- Tests: `test_damage_chart_path.gd` (6), `test_damage_chart_model.gd` (11: Top-N und Zuschalten, Gleichstand,
+  Farbe und Strichart, DPS je Fenster mit angefangenem letztem Fenster, kurzes letztes Fenster, Zeit→x und
+  DPS→y, Achsen-Marken, versteckte Linien heben die Achse nicht, Marken der Kartenwahl, Hover-Text, leerer
+  Lauf), `test_damage_report_chart.gd` (6: Reiter, Schalter, Klick schaltet, leerer Lauf, Tooltip unter dem
+  Zeiger, neue Auswertung setzt zurück); `test_damage_report_window.gd` angepasst (vier Reiter).
+- Screenshots: `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_100.png` (UI 100 %, 1920 x 1080, Zeigerlinie bei 42 %),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_130.png` (UI 130 %), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_720_long.png` (1280 x 720, 40-Minuten-Lauf,
+  240 zusammengelegte Fenster zu je 10 s). Hilfsszene wie Etappe 6 (`SHOT_TAB=1`, `SHOT_RUN_MS`, `SHOT_HOVER`).
+
+**Bewusst anders als im PRD:**
+- „Weitere per Klick in der Tabelle zuschaltbar“: Die Schalter stehen unter dem Diagramm im selben Reiter (Legende
+  mit Linienprobe), nicht in der Tabelle des Reiters „Schaden“. Dort klappt ein Klick schon die Teile auf, und das
+  Diagramm wäre beim Klicken nicht zu sehen.
+
+**Von Claude Code entschieden:**
+- „Die stärksten“ = der meiste effektive Schaden im Lauf (nicht DPS seit Erhalt): Eine spät gewählte Karte mit
+  hoher DPS, aber kurzer Linie, verdrängt keine Linie, die den ganzen Lauf trägt.
+- Strichart nach Rang (die stärkste durchgezogen), nicht nach Sichtbarkeit: Eine Linie behält ihr Aussehen, wenn
+  man andere zu- oder wegschaltet.
+- Das angefangene letzte Fenster rechnet nur mit seiner vergangenen Zeit; ist es kürzer als ein halbes Fenster,
+  zählt es mit dem davor zusammen (sonst knickte jede Linie am Ende ein, bzw. spränge ein einzelner Treffer in
+  der letzten Sekunde weit nach oben).
+- Die y-Achse richtet sich nur nach den sichtbaren Linien; ohne sichtbare Linie bleibt sie bei 1.
+- Namen am Linienende in Schriftfarbe mit Farbstrich davor (Regel 14: Text in der Akzentfarbe nur mit
+  4,5 : 1, die dunklen Rottöne erreichen das nicht).
+- Hover als Tooltip (`_get_tooltip`), nicht als eigener Kasten im Diagramm: gleiche Optik wie alle Tooltips.
+- Die Liste der runden Obergrenzen (1, 2, 4, 6, 8, 10) steht als Konstante in `DamageChartPath`: reine
+  Achsen-Mathematik, kein Spielwert.
+
+**Prüfpunkte im Spiel (ab Etappe 8):**
+- Mit Feuer-Zaubern haben fast alle Linien Orangetöne (Akzentfarben der Fertigkeits-Runen); unterscheidbar
+  sind sie vor allem an der Strichart und am Namen am Ende. Reicht das, oder sollen die Linien im Diagramm eigene
+  Farben bekommen?
+- Hover: Tooltip mit Zeitpunkt, Karte und Werten; Zeigerlinie folgt der Maus.
+- Wie unruhig die Linien bei 5-s-Fenstern im echten Lauf sind (die Screenshots nutzen zufällige Treffer).
+
+### Damage-Meter Nachbesserung 2 zu Etappe 6/7: Fokus der Reiter, geglätteter Verlauf, eigene Linienfarben (06.12.2026)
+
+Vom Orchestrator auf den Screenshots `chart_100.png` und `report_cards.png` gesehen.
+
+**Fertig:**
+- Reiter: Der Fokus folgt dem gewählten Reiter (`DamageReportWindow._show_page` gibt seinem Knopf den Fokus, auch bei
+  `select_tab`). Vorher behielt „Schaden“ den grünen Fokusrahmen, während „Verlauf“ oder „Karten“ gewählt war, und es
+  sah aus wie zwei gewählte Reiter. Der Fokusrahmen bleibt (Tastaturbedienung), nur am richtigen Reiter.
+- DPS-Verlauf geglättet: `DamageMeterConfig.chart_smoothing_window_ms` (20 000 ms, 0 = aus). Jeder Punkt ist der
+  Schaden von der halben Glättung vor bis zur halben Glättung nach der Mitte seines Zeitfensters, geteilt durch diese
+  Zeit (anteilig je Fenster, am Rand des Laufs abgeschnitten). Schaden ÷ Zeit statt Mittel der Fenster-DPS, weil das
+  letzte Fenster kürzer oder länger ist; sind die Fenster nach dem Zusammenlegen breiter als die Glättung, gilt das
+  Fenster allein. Linie, y-Achse und Hover rechnen mit demselben geglätteten Wert; der Hover nennt ihn
+  („Mittel über 20 s“, `DamageReportUiConfig.chart_hover_smoothing_format`).
+- Eigene Linienfarben: `DamageMeterConfig.chart_line_colors` (8 Farben: Himmelblau, Orange, Grün, Rosa, Violett, Gelb,
+  Korallrot, Hellgrau) nach Rang, wie die Strichart; Linie, Probe vor dem Schalter und Farbstrich am Namen nutzen sie.
+  Die Tabelle im Reiter „Schaden“ behält den Marker in der Akzentfarbe der Quelle.
+- Tests: Fokus folgt dem Reiter (per `select_tab` und per Klick), Glättung verteilt eine Spitze auf die Nachbarn,
+  gleichmäßige DPS bleibt auch mit kurzem letztem Fenster gleich, y-Achse folgt dem geglätteten Höchstwert, Hover mit
+  Hinweis (ohne Glättung ohne), Palette nach Rang, Palette mit 8 unterscheidbaren Farben und mindestens 3 : 1 zum Grund
+  des Fensters (`ModalPanel`), `validate()` meldet leere Palette und negative Glättung. Die bisherigen Tests der
+  einzelnen Zeitfenster rechnen ungeglättet (Glättung 0 im Test).
+- Screenshots (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/n2_chart_20s.png` (Verlauf, 20 s),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/n2_chart_100.png` (10 s, Hover-Zeigerlinie), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/n2_cards.png`
+  (Reiter „Karten“ mit dem Fokusrahmen an „Karten“).
+
+**Von Claude Code entschieden:**
+- Glättung 20 s statt der vorgeschlagenen 10 s: Mit 10 s über 5-s-Fenster blieb der Verlauf im Screenshot (Beispiellauf
+  mit zufälligen Treffern) noch zackig; 20 s zeigt den Verlauf ruhig, Kartenwahlen bleiben als Knick erkennbar.
+- Eigene Palette im Diagramm statt der Akzentfarben: Fast alle Quellen sind Feuer-Zauber mit orangen Akzentfarben
+  (Regel 14 gilt für Kachel, Kopf und Marker); im Diagramm muss eine Linie aber neben vier anderen auf einen Blick zu
+  finden sein. Name am Linienende und in der Legende bleiben, Farbe ist nie die einzige Unterscheidung (Strichart).
+  Die Farbe hängt am Rang, nicht an der Quelle: Die stärkste Linie ist immer himmelblau und durchgezogen.
+- Fokus bleibt sichtbar (statt nur bei Tastaturbedienung): Godot unterscheidet beim Fokusrahmen nicht zwischen Maus und
+  Tastatur; ein Rahmen am gewählten Reiter liest sich nicht mehr als zweite Auswahl.
+
+**Prüfpunkte im Spiel:**
+- Verlauf in einem echten Lauf: ruhig genug, Spitzen (Feuersturm, Meteor) noch zu sehen? Sonst
+  `chart_smoothing_window_ms` in `damage_meter_config.tres` ändern (0 = jedes Fenster für sich).
+- Linienfarben unterscheidbar; der Hover nennt „Mittel über 20 s“.
+- Reiter mit der Maus wechseln: der grüne Rahmen sitzt immer am gewählten Reiter.
+
+### Damage-Meter Etappe 8: Knöpfe, Regeln-Fenster, Enzyklopädie, Abschluss (06.12.2026)
+
+**Fertig:**
+- `DamageReportButton` (`src/features/damage_meter/damage_report_button.gd`, `extends Button`): „Schaden anzeigen“
+  (E9, Text `DamageMeterConfig.open_report_text`) im Ergebnis-Bildschirm des Dungeons (Sieg, Tod, Aufgeben), im
+  Ergebnis-Bildschirm des Boss-Kampfs (Sieg, Niederlage, Aufgeben) und im Pausenmenü beider Kämpfe. Jeder dieser
+  Bildschirme hat eine eigene `DamageReportWindow` als Kind und ein `@export var damage_meter: DamageMeterPanel`, das
+  `dungeon_world.tscn` und `boss_arena.tscn` auf ihr Live-Meter setzen (alle Arenen erben die Szene). Der Knopf öffnet
+  `open_report(meter.get_tally(), meter.get_run_ms())` (neu: `DamageMeterPanel.get_run_ms()`); ohne Meter oder
+  Zählwerk bleibt er versteckt. Schließt sich die Auswertung, bekommt er den Fokus zurück. Keine neue Zeile in
+  `dungeon_world.gd`/`boss_arena.gd` (beide am Limit).
+- Esc: `UiModal` schluckt Esc der offenen Auswertung, der Ergebnis-Bildschirm bleibt; im Pausenmenü prüft
+  `_unhandled_input` zusätzlich `_damage_report.is_open()`, ein zweites Esc setzt fort.
+- „Nochmal“ beginnt ein neues Zählwerk: Die Hauptszene baut die Welt bzw. Arena neu (`_restart_fullscreen_scene`),
+  jede hat ihr `DamageMeterTally`; Test `test_a_new_run_starts_a_new_count`.
+- Knopf zur Enzyklopädie im Fuß des Auswertungsfensters (`EncyclopediaButton`, Seite `DAMAGE_METER`), schaltbar über
+  `DamageReportWindow.shows_encyclopedia`.
+- Regel 12: Seite „Schadensstatistik“ (`InfoSection.Category.DAMAGE_METER`, am Ende des Enums = 40, Beschriftung in
+  `category_labels`, in `RULES_CATEGORIES`). `DamageMeterInfoBuilder.build(texts)` (`src/domain/combat/`) baut die
+  Erklärung und die Begriffe DPS seit Erhalt, Effektiver Schaden, Overkill, Absorb mit „i“-Tooltip wie auf der Seite
+  „Begriffe“ (`term_line_format`, `term_tooltip_format`). Texte in der neuen `DamageMeterInfoConfig` (`.tres` mit
+  vier `StatTermDef`), erreichbar als `DungeonInfoUiConfig.damage_meter_info`; ihr `validate()` meldet leere Texte
+  und Begriffe ohne Erklärung, die `DungeonInfoUiConfig` gibt diese Probleme mit Präfix weiter.
+- Enzyklopädie: neues Kapitel „Schadensstatistik“ als letztes Kapitel nach „Begriffe“ (Akzent `ff7a59` wie das Meter)
+  mit der Seite; Taste T
+  („Damage-Meter ein- und ausblenden“) in `EncyclopediaInfoConfig.controls` unter „Erste Schritte“.
+- CHANGELOG 0.1.8: der Eintrag der Schadensanzeige um Auswertung und Seite ergänzt.
+- Tests: `test_dungeon_damage_report.gd` (Ergebnis-Bildschirm nach Aufgeben, Esc, Pausenmenü, zweites Esc, neues
+  Zählwerk), `test_boss_arena_damage_report.gd` (Niederlage, Sieg mit Enzyklopädie erst nach abgeholter Beute,
+  Pausenmenü; Aufgeben läuft über `forfeit()` → `show_defeat()` wie die Niederlage und ist nicht eigens getestet),
+  `test_pause_menu.gd` (ohne Meter kein Knopf), `test_damage_meter_info_builder.gd`, `test_damage_meter_info_config.gd`,
+  Seitenzahl in `test_dungeon_info_pages.gd`, Taste T in `test_encyclopedia_info_builder.gd`.
+- Screenshots (selbst angesehen), alle unter `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/`:
+  `e8_dungeon_result.png`, `e8_dungeon_pause.png`, `e8_boss_result.png`, `e8_boss_pause.png` (Knopf zwischen den
+  vorhandenen, gleiche Höhe, Rolle „Secondary“), `e8_dungeon_report_pause.png` (ohne Enzyklopädie-Knopf),
+  `e8_dungeon_report_result.png` (mit), `e8_report_pause_720.png` (1280 x 720: Fenster frei von der Blink-Leiste),
+  `e8_report_pause_full.png` und `e8_report_pause_full_720.png` (vier gewählte Fähigkeiten: Fähigkeiten-Leiste und
+  Upgrade-Leiste der Ebene 4 bleiben unter bzw. links neben dem Fenster), `e8_boss_victory.png` (Beutekarten und drei
+  Knöpfe in einer Reihe), `e8_rules.png` (Seite „Schadensstatistik“ im `DungeonInfoPanel` – das echte Regeln-Fenster
+  ist ein `PopupPanel` und erscheint im Screenshot-Werkzeug nicht; geprüft wurde es über die Leiste der Seiten,
+  „Schadensstatistik“ steht dort als letzte).
+
+**Bewusst anders als im PRD:**
+- Kein Knopf zur Enzyklopädie in der Auswertung des Pausenmenüs und, solange nach einem Boss-Sieg die Beute noch nicht
+  abgeholt ist, auch nicht im Ergebnis-Bildschirm: Die Hauptszene schließt für die Enzyklopädie den laufenden Kampf
+  (`main.gd` `_open_encyclopedia`), das bräche den Lauf ab bzw. verlöre die Auswahl. Im Pausenmenü des Dungeons steht die
+  Seite im Regeln-Fenster („Dungeon-Regeln“). Vorbild: `SettingsWindow.shows_encyclopedia`.
+- „Taste T“ steht wörtlich im Text der Config: Die Tastenbelegung ist nicht änderbar, die übrigen Regeltexte nennen
+  ihre Tasten ebenso („Blink (Leertaste)“).
+
+**Von Claude Code entschieden:**
+- Knopf zwischen „Wiederholen“/„Weiterspielen“-Reihe und „Zurück“ bzw. im Pausenmenü nach „Regeln“, Rolle
+  `SecondaryButton`: zusätzliche Information, nicht die Hauptaktion; der Fokus startet weiter auf „Wiederholen“ bzw.
+  „Weiterspielen“.
+- Eine Auswertung je Bildschirm (drei Instanzen) statt einer geteilten: Jede liegt auf der Ebene ihres Bildschirms
+  (Ergebnis 2, Pause 3), ohne Umhängen und ohne neue Zeilen in Welt und Arena.
+- Die Seitentexte hängen an der `DungeonInfoUiConfig`, weil der Builder nur den `GameContent` sieht und die
+  `DamageMeterConfig` dort nicht steht; die Seite selbst nennt keine Zahlen aus der Meter-Config (Mindestzeit ohne
+  Wert), damit kein zweiter Wert entsteht.
+- Kapitel „Schadensstatistik“ als eigenes, letztes Kapitel (Regel 12: neue Art von Inhalt, neue Seite); hinten, weil
+  es Wissen über das Spiel ist, nicht über Spielinhalte.
+- `DungeonInfoUiConfig.damage_meter_info` darf null sein (die Seite hat dann keine Abschnitte): Viele Testinhalte bauen
+  `DungeonInfoUiConfig.new()` und müssen gültig bleiben. Dass die echte `.tres` die Texte trägt, prüfen
+  `test_the_rules_texts_reach_the_meter_page` und die Seitentests des Builders.
+- Die Seite steht im Regeln-Fenster des Dungeons (auch in der Dungeon-Auswahl) und in der Enzyklopädie, nicht in den
+  „Boss-Regeln“: Die zeigen nur die Mechaniken des Bosses (`build_rules_info`, Daniels Wunsch vom Boss-Info-Umbau).
+  Im Boss-Kampf erreicht man sie über die Enzyklopädie nach dem Kampf.
+
+**Prüfpunkte im Spiel:**
+- Nach einem Dungeon-Lauf und nach einem Boss-Kampf „Schaden anzeigen“: Zahlen wie im Live-Meter, Esc zurück zum
+  Ergebnis, „Wiederholen“ zeigt danach ein leeres Meter.
+- Im Pausenmenü „Schaden anzeigen“, Esc schließt nur die Auswertung, ein zweites Esc spielt weiter.
+- Nach einem Boss-Sieg: „Mehr in der Enzyklopädie“ erst nach dem Abholen der Beute.
+- Seite „Schadensstatistik“ im Regeln-Fenster und in der Enzyklopädie lesen, „i“ an den vier Begriffen.
+
+### Damage-Meter: Abschluss (06.12.2026)
+
+PRD_Damage_Meter Etappen 1–8 fertig (dazu Nachbesserung 2 zu 6/7), alles auf `feat/damage-meter`, nicht gepusht.
+
+**Abnahme (PRD §9):**
+- [x] `tools/check.ps1` grün – bis auf die zwei bekannten roten Budget-Tests in `test_reference_builds.gd` (Stab,
+  seit dem Stab-Schaden-Umbau rot, nicht vom Meter).
+- [x] Drei Zeilen nach DPS sortiert, faire DPS der spät gewählten Feuerwelle: DPS seit Erhalt mit Mindestzeit
+  (`test_damage_meter_tally_dps.gd`: `test_a_card_taken_in_minute_eight_counts_its_dps_since_then`,
+  `test_a_freshly_taken_card_counts_at_least_the_warm_up_time`, `test_rows_are_sorted_by_dps_since_gain`); im echten
+  Lauf von Daniel zu prüfen.
+- [x] Verschieben, Ein- und Ausblenden, Position und Sichtbarkeit nach Neustart, Zurücksetzen in den Einstellungen
+  (Etappe 5: `DamageMeterSettings` in den Einstellungen des Geräts, `test_local_settings_damage_meter.gd`,
+  `test_interface_service_damage_meter.gd`, `test_damage_meter_panel_controls.gd`).
+- [x] „Schaden anzeigen“ am Laufende mit Tabelle, Unterzeilen, Karten, Heilung/Absorb und DPS-Verlauf, ebenso im
+  Pausenmenü und im Boss-Kampf (Etappen 6–8).
+- [x] Spielstand unverändert: keine neue `schema_version`, nichts im Spielstand; das Meter lebt nur im Lauf
+  (`DungeonRun.damage_meter`, `BossEncounter.damage_meter`), die Lage des Meters steht in den Einstellungen des Geräts.
+- [x] Abweichungen in NOTES (je Etappe „Bewusst anders“; TheIdle hat kein Damage-Meter).
+
+**Gesamtergebnis:** Das Meter beobachtet nur – keine Spielmechanik geändert, Schaden, Kills und Beute laufen wie
+vorher (die Zählung sitzt hinter den bestehenden Trefferstellen). Offene Punkte für Daniel: Spieltest der Werte im
+echten Lauf (Mindestzeit, Glättung 20 s, Linienfarben), Lesbarkeit der Seite „Schadensstatistik“.

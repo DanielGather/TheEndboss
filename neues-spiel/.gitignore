@@ -10,3 +10,6 @@ export_credentials.cfg
 
 # Soundeffekte-Rohdateien (Quelle für einzelne Sounds, nicht einchecken)
 /SoundEffekte/
+
+# graphify-Ausgabe (Zwischenstand und Cache, wird bei jedem Lauf neu erzeugt)
+/graphify-out/

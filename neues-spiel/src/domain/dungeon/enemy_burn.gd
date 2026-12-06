@@ -18,6 +18,9 @@ var lifesteal_coefficient: float = 0.0
 ## Die Fähigkeit, deren Treffer den geltenden Brand entzündet hat (ihr gehört ein Kill durch den
 ## Brand).
 var source_ability_id: StringName = &""
+## Zeile im Damage-Meter (PRD Damage-Meter A1): die des Treffers, der den geltenden Brand entzündet
+## hat, als Teil „Brand“; `null` = nicht zugeordnet. Folgt `source_ability_id`.
+var meter_source: DamageMeterSource = null
 ## Farbton des brennenden Gegners.
 var tint: Color = Color.WHITE
 ## Lauffeuer: auf so viele Nachbarn in diesem Umkreis springt er beim Tod des Gegners; 0 = gar
@@ -39,9 +42,14 @@ func is_burning() -> bool:
 
 
 ## Entzündet ihn mit dem Treffer `hit_damage` aus `source_id` (`status` sagt, wie lange und wie
-## stark). Ist der neue Brand schwächer, frischt er nur die Zeit auf und bringt sein Lauffeuer
-## mit.
-func ignite(status: StatusParams, hit_damage: float, source_id: StringName) -> void:
+## stark; `hit_meter_source`: die Quelle des Treffers im Damage-Meter, `null` = keine). Ist der
+## neue Brand schwächer, frischt er nur die Zeit auf und bringt sein Lauffeuer mit.
+func ignite(
+	status: StatusParams,
+	hit_damage: float,
+	source_id: StringName,
+	hit_meter_source: DamageMeterSource = null
+) -> void:
 	var tick_damage := hit_damage * status.damage_per_s_percent / 100.0 * status.tick_ms / 1000.0
 	var was_burning := is_burning()
 	if not was_burning:
@@ -63,6 +71,11 @@ func ignite(status: StatusParams, hit_damage: float, source_id: StringName) -> v
 	damage_per_tick = tick_damage
 	lifesteal_coefficient = status.lifesteal_coefficient
 	source_ability_id = source_id
+	meter_source = (
+		hit_meter_source.with_part(DamageMeterSource.PART_BURN)
+		if hit_meter_source != null
+		else null
+	)
 	tint = status.tint
 
 
@@ -88,6 +101,7 @@ func catch_from(
 	damage_per_tick = caught_damage
 	lifesteal_coefficient = other.lifesteal_coefficient
 	source_ability_id = other.source_ability_id
+	meter_source = other.meter_source
 	tint = other.tint
 
 

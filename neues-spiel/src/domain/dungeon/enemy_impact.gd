@@ -27,6 +27,9 @@ static func collide(
 		)
 		impact_hit.lifesteal_coefficient = hit.lifesteal_coefficient * effect.lifesteal_coefficient
 		impact_hit.source_ability_id = hit.source_ability_id
+		impact_hit.meter_source = DamageMeterSource.part_of(
+			hit.meter_source, DamageMeterSource.PART_IMPACT
+		)
 		impact_hits.append(impact_hit)
 	return impact_hits
 

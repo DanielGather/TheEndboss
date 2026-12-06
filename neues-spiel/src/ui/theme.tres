@@ -998,6 +998,22 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="sb_damage_meter"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.03137255, 0.05490196, 0.04705882, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14117648, 0.21960784, 0.18431373, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [resource]
 default_font = ExtResource("inv_font")
 default_font_size = 21
@@ -1067,6 +1083,8 @@ CheckButton/styles/hover = SubResource("sb_check")
 CheckButton/styles/hover_pressed = SubResource("sb_check")
 CheckButton/styles/normal = SubResource("sb_check")
 CheckButton/styles/pressed = SubResource("sb_check")
+DamageMeterPanel/base_type = &"PanelContainer"
+DamageMeterPanel/styles/panel = SubResource("sb_damage_meter")
 DangerButton/base_type = &"Button"
 DangerButton/colors/font_color = Color(0.9411765, 0.38039216, 0.42745098, 1)
 DangerButton/colors/font_disabled_color = Color(0.9411765, 0.38039216, 0.42745098, 0.5)

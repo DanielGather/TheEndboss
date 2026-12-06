@@ -1102,3 +1102,48 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 12: Runenmine Ränge 1 bis 8, drei Formen, Vertiefungen, Meisterkarten** — vorweg Vorbereitung (Tests „Zauber ohne Baum“ ohne Runenminen-Baum); Baum `rune_mine_mastery.tres` (Schwarzpulver, Stolperdraht; Hohlladung, Minenwurf, Lockrune; Nachbeben, Nachschub, Fesselrune; Springmine, Glyphenkreis, Zeitbombe; Doppelsprung, Runenzirkel, Pechfalle; Fernzünder, Minenläufer, Dichtes Feld; Meisterkarte; Letzte Reserve, Eingegraben) mit Glyphe in Bernsteinrot/Patina, `RuneMineTalents`, `RuneMineBlasts`, `RuneMineMarks`, Lockrune als Laufziel am Gegner, Meisterkarten Bombardement, Glyphenbann, Zweitzündung (Geltung 15). Siehe NOTES „Etappe 12: Runenmine“ — *neu*
 - [x] **Etappe 13a: Optik und Vorschau der Formen von Frostlanze und Glutstrahl** — Eiswand und Eisring (wachsen, schmelzen, zerspringen), Kältewelle von Frostkern und Frostkaskade, Kristalle der Frostsaat, Reifspur, Fächer-Bogen (`FrostLanceGroundView`, `frost_ice_wall.gdshader`); Prisma mit eigener Hitze und Kristall, Spektrum-Farben, Flammenkegel des Schweißbrenners, Leuchtfeuer von der Figur mit Leuchtspur (`EmberBeamPicture`, `EmberBeamFormFx`, `ember_beam_torch.gdshader`); Vorschau im Talente-Screen für beide Zauber (`TalentPreviewLance`, `TalentPreviewBeam`). Siehe NOTES „Etappe 13a“ — *neu*
 - [x] **Etappe 13b: Optik und Vorschau der Formen von Glutgeistern und Runenmine, Abschluss** — Koloss groß mit Stampfring, Geister des Geisterschwarms violett und kleiner, Glutkugeln der Irrlichter und Irrlichter der Lichterbrut sichtbar (`EmberSpiritsPicture`, `EmberSpiritsFormFx`); Sprungspur, verbundener Ring, Glyphenbann mit Sechsstern, Zündschnur der Zeitbombe, Pech, Lockwellen (`RuneMinePicture`, `RuneMineFormFx`); Vorschau im Talente-Screen (`TalentPreviewSpirits`, `TalentPreviewMine`, stiller Vorlauf); Namen gegen das Verdecken geprüft („Schwarm“, „Quell“), Glyphen-Farben geprüft, Bildzeit aller zwölf Formen (`form:`-Last im Benchmark, unter +10 %), Akzeptanzkriterien abgehakt. PRD fertig, wartet auf Daniels Blick. Siehe NOTES „Etappe 13b“ — *neu*
+
+## Damage-Meter (PRD_Damage_Meter, ab 06.12.2026)
+
+- [x] **Etappe 1: Quellen-Katalog** — `DamageMeterSource` (Zeilen und Teile als Konstanten an einer Stelle,
+  `create`, `with_part`, `owner_of_ability`), Feld `meter_source` an `AbilityHit`, `DamageRoll` (kopiert in
+  `with_damage`/`as_minor_tick`) und `EnemyBurn` (`ignite` als Teil „Brand“, `catch_from`), Anhang A im PRD mit
+  jeder Trefferstelle → Zeile/Teil. Nichts Sichtbares. Siehe NOTES „Damage-Meter Etappe 1“ — *neu*
+- [x] **Etappe 2: Zählwerk und Config** — `DamageMeterTally` (Treffer, Takte, Krits, Kills, Overkill je Zeile und
+  Teil; aktive Zeit, Anlaufzeit, DPS seit Erhalt; Heilung, Absorb, gewählte Karten), `DamageMeterRow`,
+  `DamageMeterAmount`, `DamageMeterCardPick`, `DamageMeterTimeline` (zusammenlegende Zeitfenster),
+  `DamageMeterOrder` (Hysterese), `DamageMeterConfig` + `.tres` mit Namen je Zeile und Teil und Farben der Zeilen ohne
+  eigene Akzentfarbe. Nichts Sichtbares. Siehe NOTES „Damage-Meter Etappe 2“ — *neu*
+- [x] **Etappe 3: Dungeon – Zuordnung und Zählung** — `DamageTaken` aus `take_damage`/`apply_damage`, `meter_source`
+  an jeder Trefferstelle nach Anhang A (`DamageMeterSource.part_of`, `AbilityHit.claim_meter_all`), Brand unter dem
+  Entzünder, Zählung im `DungeonHitApplier` (`DungeonRun.damage_meter`, Gnadenstoß als Teil), Heilung und Absorb in
+  `PlayerVitals`, Kartenwahl und aktive Zeit (`DungeonMeterCards`), Meter in der Welt. Nichts Sichtbares. Siehe NOTES
+  „Damage-Meter Etappe 3“ — *neu*
+- [x] **Etappe 4: Boss-Kampf – Zuordnung und Zählung** — `BossDamageRecorder` misst Leben und Schild des
+  getroffenen Ziels vor und nach jedem Treffer (`TargetHealth`, `BossCharacter.get_target_health`,
+  `BossShield.get_absorbed_total`), auch Kettenglied, Käfig, Schildträger und Übungsziel; `meter_source` an jeder
+  Trefferstelle nach Anhang A.3 (Brand unter dem Entzünder, Widerhall, Zersplittern, Donnerschlag als Teile);
+  Meter an `BossEncounter.damage_meter`, Heilung und Absorb über `PlayerVitals`. Nichts Sichtbares. Siehe NOTES
+  „Damage-Meter Etappe 4“ — *neu*
+- [x] **Etappe 5: Live-Meter** — `DamageMeterPanel` auf dem HUD von Dungeon und Boss-Kampf (Name, DPS, Gesamt,
+  Anteil, Balken in der Farbe der Quelle, Hysterese, `max_rows` + „weitere“, Hinweis ohne Schaden, Takt
+  `refresh_interval_ms`), Ziehen an der Kopfzeile, immer im Bild, Kontextmenü, Taste T (`toggle_damage_meter`),
+  Sichtbarkeit und Lage in den Einstellungen des Geräts (`DamageMeterSettings`), „Position zurücksetzen“ im
+  Einstellungen-Fenster, Klick auf das Meter feuert im Boss-Kampf nicht. Siehe NOTES „Damage-Meter Etappe 5“ — *neu*
+- [x] **Etappe 6: Auswertungsfenster** — `DamageReportWindow` (`open_report(tally, run_ms)`, `closed`): Kopf mit
+  Gesamtschaden, Gesamt-DPS, Laufzeit, Kills, Overkill; Reiter „Schaden“ (`DamageReportTable`: 13 Spalten,
+  Sortieren per Klick mit Pfeil, Teile aufklappbar, Stufe und Wandlung der Karten-Fähigkeiten), „Karten“ (Zeit,
+  Seltenheit als Plakette, Stufe) und „Heilung“ (Summe, HPS, Anteil, Absorb); Texte in `DamageReportUiConfig`.
+  Noch kein Knopf im Ergebnisbildschirm (Etappe 8). Siehe NOTES „Damage-Meter Etappe 6“ — *neu*
+- [x] **Etappe 7: DPS-Verlauf** — Reiter „Verlauf“ (`DamageReportChartPage`): `DamageChart` mit `_draw()`
+  (x Laufzeit m:ss, y DPS je Zeitfenster kompakt, Hilfslinien, Marken der Kartenwahlen, Namen am Linienende,
+  Zeigerlinie und Tooltip mit Zeit, Karte und Werten), die `chart_max_lines` stärksten Linien an, weitere über
+  Schalter mit Linienprobe; Farbe und Strichart je Linie (`DamageChartModel`, `DamageChartPath`). Siehe NOTES
+  „Damage-Meter Etappe 7“ — *neu*
+- [x] **Etappe 8: Knöpfe, Regeln-Fenster, Enzyklopädie, Abschluss** — `DamageReportButton` „Schaden anzeigen“ im
+  Ergebnis-Bildschirm von Dungeon und Boss-Kampf und im Pausenmenü (je eine `DamageReportWindow`, Zählwerk über
+  `damage_meter` am Bildschirm, `DamageMeterPanel.get_run_ms`; Esc schließt nur die Auswertung), Knopf zur
+  Enzyklopädie im Auswertungsfenster (`shows_encyclopedia`, aus im Pausenmenü und bei offener Boss-Beute); Seite
+  „Schadensstatistik“ (`InfoSection.Category.DAMAGE_METER`, `DamageMeterInfoBuilder`, Texte in
+  `DamageMeterInfoConfig` an der `DungeonInfoUiConfig`, vier Begriffe mit „i“), Kapitel in der Enzyklopädie, Taste T
+  unter „Erste Schritte“; CHANGELOG. Siehe NOTES „Damage-Meter Etappe 8“ und „Damage-Meter: Abschluss“ — *neu*

@@ -32,6 +32,11 @@ class GoldRoll:
 	var chance: float
 
 
+## Das Damage-Meter dieses Laufs (PRD Damage-Meter): setzt die Welt beim Start, der
+## `DungeonHitApplier` bucht hinein. `null` = es wird nicht gezählt (Simulation, Tests). Nur
+## Statistik, nicht gespeichert.
+var damage_meter: DamageMeterTally = null
+
 var _dungeon: DungeonDef
 var _death_delay_ms: float
 var _phase: Phase = Phase.READY

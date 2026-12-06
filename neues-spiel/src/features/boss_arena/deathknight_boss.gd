@@ -170,6 +170,25 @@ func _catch_blink() -> bool:
 	return true
 
 
+## Das Leben des Boss oder eines Kettenglieds (0, wenn es gerissen ist).
+func _get_target_life(target_id: int) -> float:
+	if _state == null:
+		return 0.0
+	if target_id == BOSS_TARGET_ID:
+		return _state.get_hp()
+	for chain in _state.get_death_grip().get_chains():
+		if chain.target_id == target_id:
+			return chain.hp
+	return 0.0
+
+
+## Das Schild hat nur der Boss selbst.
+func _get_shield_absorbed_total(target_id: int) -> float:
+	if _state == null or target_id != BOSS_TARGET_ID:
+		return 0.0
+	return _state.get_shield().get_absorbed_total()
+
+
 ## Die Fessel des Todesgriffs hält die Figur fest (`null`: frei, auch vor dem Kampf und nach dem
 ## Sieg).
 func get_player_constraint() -> PlayerConstraint:

@@ -249,6 +249,7 @@ func _report_hit(
 	var main_roll := flight.damage_roll
 	if first_target_factor != 1.0:
 		main_roll = DamageRoll.create(main_roll.damage * first_target_factor, main_roll.is_crit)
+		main_roll.meter_source = flight.damage_roll.meter_source
 	step.add_hit(flight.position, main_roll, struck.target_id)
 	_soul_harvest.add()
 	if flight.explosion_radius <= 0.0:
@@ -269,6 +270,9 @@ func _report_hit(
 			)
 		var blast := DamageRoll.create(explosion_damage * area_factor, false)
 		blast.chill_fill = flight.explosion_chill_fill
+		blast.meter_source = DamageMeterSource.part_of(
+			flight.damage_roll.meter_source, DamageMeterSource.PART_SPLASH
+		)
 		step.add_effect_hit(
 			flight.position, blast, flight.explosion_lifesteal_coefficient, target.target_id
 		)
@@ -340,11 +344,18 @@ func _release_due_twins(delta_ms: float) -> Array[FireballFlight]:
 
 
 ## Ein Feuerball mit eigenem Wurf und den Features der Schlüsselknoten (Tempo, Durchschlag,
-## Explosion); `stats` tragen den Schadensfaktor schon.
+## Explosion); `stats` tragen den Schadensfaktor schon. Im Damage-Meter gehört er der Zeile seines
+## Zaubers (Frostlanze oder Feuerball, auch als Kopie: Zwilling, Spiegelbild, Fächer).
 func _launch_boosted(
 	origin: Vector2, direction_rad: float, stats: SpellCombatStats, rng: RandomNumberGenerator
 ) -> FireballFlight:
 	var flight := _attack.launch(origin, direction_rad, stats, rng)
+	var owner_id := (
+		DamageMeterSource.OWNER_FROST_LANCE if boost.is_lance else DamageMeterSource.OWNER_FIREBALL
+	)
+	flight.damage_roll.meter_source = DamageMeterSource.create(
+		owner_id, DamageMeterSource.PART_DIRECT
+	)
 	boost.apply_to_flight(flight)
 	flight.specialization = specialization
 	return flight

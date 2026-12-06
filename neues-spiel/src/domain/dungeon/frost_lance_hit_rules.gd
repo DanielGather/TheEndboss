@@ -120,6 +120,9 @@ static func _steam(hit: AbilityHit, enemy: DungeonEnemy, mark: FrostLanceMark) -
 	steam.element = Element.Kind.FROST
 	steam.lifesteal_coefficient = burn.lifesteal_coefficient
 	steam.source_ability_id = AbilityHit.SOURCE_FROST_LANCE
+	steam.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_FROST_LANCE, DamageMeterSource.PART_STEAM
+	)
 	steam.lance = mark
 	return [steam] as Array[AbilityHit]
 
@@ -134,6 +137,9 @@ static func _shatter(
 	origin.shatter_share = 1.0
 	origin.shatter_radius_px = mark.shatter_radius_px
 	origin.source_ability_id = AbilityHit.SOURCE_FROST_LANCE
+	origin.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_FROST_LANCE, DamageMeterSource.PART_SHATTER
+	)
 	origin.element = Element.Kind.FROST
 	origin.lance = mark
 	return FrostShatter.shards_in_crowd(origin, enemy.position, horde.get_targets())

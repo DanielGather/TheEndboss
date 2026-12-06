@@ -85,11 +85,11 @@ func test_damage_reaches_the_enemy_with_that_id_once_it_is_dying_no_more() -> vo
 	var horde := EnemyHorde.new()
 	var enemy := horde.spawn(EnemyFixture.build_melee(), Vector2.ZERO, _rng)
 
-	assert_true(horde.apply_damage(enemy.id, 4.0))
+	assert_true(horde.apply_damage(enemy.id, 4.0).landed)
 	assert_eq(enemy.hp, 6.0)
-	assert_true(horde.apply_damage(enemy.id, 6.0))
-	assert_false(horde.apply_damage(enemy.id, 1.0), "stirbt schon")
-	assert_false(horde.apply_damage(999, 1.0), "unbekannt")
+	assert_true(horde.apply_damage(enemy.id, 6.0).landed)
+	assert_false(horde.apply_damage(enemy.id, 1.0).landed, "stirbt schon")
+	assert_false(horde.apply_damage(999, 1.0).landed, "unbekannt")
 
 
 func test_a_dying_enemy_is_removed_at_the_start_of_the_next_step_and_reported() -> void:

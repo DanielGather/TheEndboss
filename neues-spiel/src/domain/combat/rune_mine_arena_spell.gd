@@ -38,6 +38,9 @@ static func create(config: RuneMineConfig, boost: BossFireballBoost) -> RuneMine
 	var spell := RuneMineArenaSpell.new()
 	spell._config = config
 	spell._use_boost(boost)
+	spell._ground.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_RUNE_MINE, DamageMeterSource.PART_GROUND
+	)
 	return spell
 
 
@@ -148,6 +151,9 @@ func _explode_all(mines: Array[RuneMine], targets: Array[CombatTarget]) -> Array
 				DamageRoll.create(damage * factor, mine.damage_roll.is_crit)
 			)
 			impact.is_repeat = not impacts.is_empty()
+			impact.damage_roll.meter_source = DamageMeterSource.create(
+				DamageMeterSource.OWNER_RUNE_MINE, DamageMeterSource.PART_DIRECT
+			)
 			impacts.append(impact)
 		var is_caged := (
 			not reached.is_empty() and targets[reached[0]].kind == CombatTarget.Kind.CAGE

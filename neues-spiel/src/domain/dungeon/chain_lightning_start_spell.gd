@@ -125,6 +125,7 @@ func _react(
 			)
 		)
 	_queue_twitches(hits, reaction.stats, PackedFloat32Array())
+	_claim_part(hits, DamageMeterSource.PART_CHAIN_REACTION)
 	return _attribute(hits, reaction.stats)
 
 
@@ -221,13 +222,15 @@ func strike(
 		_last_path.append(link.position)
 	_queue_twitches(hits, stats, delays)
 	for strike_link in thunder:
-		extra_hits.append(
-			AbilityHit.create(
-				enemies[strike_link.target_index].id,
-				strike_link.damage_roll.damage,
-				strike_link.damage_roll.is_crit
-			)
+		var thunder_hit := AbilityHit.create(
+			enemies[strike_link.target_index].id,
+			strike_link.damage_roll.damage,
+			strike_link.damage_roll.is_crit
 		)
+		thunder_hit.meter_source = DamageMeterSource.create(
+			get_source_id(), DamageMeterSource.PART_THUNDER
+		)
+		extra_hits.append(thunder_hit)
 	_attribute(hits, stats)
 	_attribute(extra_hits, stats)
 	_spend_residual_charge(hits, extra_hits, stats)
@@ -430,6 +433,9 @@ func _queue_twitches(
 		twitch.is_minor_tick = true
 		twitch.element = stats.element
 		twitch.source_ability_id = get_source_id()
+		twitch.meter_source = DamageMeterSource.create(
+			get_source_id(), DamageMeterSource.PART_TWITCH
+		)
 		var delay := delays[index] if index < delays.size() else 0.0
 		_twitches.add(twitch, delay + talents.twitch_delay_ms)
 

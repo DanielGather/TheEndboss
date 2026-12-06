@@ -11,6 +11,10 @@ extends RefCounted
 ## unbegrenztes Anwachsen bei starker Abklingzeit-Verringerung); ein gestarteter Schwung fällt immer
 ## vollständig. Ist die Obergrenze erreicht, wartet der fällige Schwung. Zustand eines Laufs.
 
+## Die Zeile seiner Lavafelder im Damage-Meter (Teil „Glutkrater“): der Meteorschauer selbst oder
+## die Verschmelzung, deren Meteore er wirft (Glutbeben, Weltenbrand). Nur Statistik.
+var meter_owner: StringName = DamageMeterSource.OWNER_METEOR_SHOWER
+
 var _spawn_cooldown: AbilityCooldown = AbilityCooldown.new()
 var _zones: Array[HazardZone] = []
 var _next_zone_id: int = 1
@@ -38,6 +42,7 @@ func advance(
 		_spawn_volley(stats, config, player_position, world, enemies, rng)
 	_zones = HazardZone.tick_all(_zones, delta_ms)
 
+	_lava.meter_source = DamageMeterSource.create(meter_owner, DamageMeterSource.PART_CRATER)
 	var hits: Array[AbilityHit] = _lava.advance(delta_ms, enemies)
 	_last_impacts.clear()
 	for zone_index in _zones.size():

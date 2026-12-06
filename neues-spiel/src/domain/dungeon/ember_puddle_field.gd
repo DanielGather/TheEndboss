@@ -8,6 +8,11 @@ extends RefCounted
 ## sie brennt länger, es gilt der stärkere Takt. Zustand eines Laufs; die Ansicht liest
 ## `get_puddles`.
 
+## Wem die Takte im Damage-Meter gehören (Zeile und Teil, z. B. Feuerball „Feuerpfütze“, Pulsschlag
+## „Boden“); die Nachglut ist derselbe Zauber mit dem Teil „Nachglut“. Setzt der Besitzer; `null` =
+## nicht zugeordnet. Nur Statistik.
+var meter_source: DamageMeterSource = null
+
 var _puddles: Array[EmberPuddle] = []
 ## Nachglut: je Gegner, wie lange ihn keine Explosion mehr trifft (ms), und wo gerade welche waren.
 var _blast_waits_ms: Dictionary[String, float] = {}
@@ -157,6 +162,7 @@ func _explode(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[Abi
 		hit.is_burn = true
 		hit.element = Element.Kind.FIRE
 		hit.lifesteal_coefficient = puddle.afterglow.lifesteal_coefficient
+		hit.meter_source = DamageMeterSource.part_of(meter_source, DamageMeterSource.PART_AFTERGLOW)
 		hits.append(hit)
 	return hits
 
@@ -170,5 +176,6 @@ func _tick(puddle: EmberPuddle, targets: Array[TargetCandidate]) -> Array[Abilit
 		hit.is_burn = true
 		hit.element = puddle.element
 		hit.lifesteal_coefficient = puddle.lifesteal_coefficient
+		hit.meter_source = meter_source
 		hits.append(hit)
 	return hits

@@ -236,6 +236,9 @@ static func _roll_impact(
 	var roll := FireballDamage.roll_fireball_damage(
 		SpellCombatStats.create(damage, stats.crit_chance, stats.crit_damage, 0.0), rng
 	)
+	roll.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_EMBER_BEAM, DamageMeterSource.PART_DIRECT
+	)
 	if is_minor:
 		roll = roll.as_minor_tick()
 	return SpellImpact.create(target_index, at, roll, is_minor)

@@ -130,3 +130,66 @@ func test_the_talent_checks_itself_and_names_its_bonus() -> void:
 		effect.describe_strength(UpgradeStrengthTexts.new()),
 		"Brand der Feuerbälle +10 % des Treffers pro s"
 	)
+
+
+func _meter(owner_id: StringName) -> DamageMeterSource:
+	return DamageMeterSource.create(owner_id, DamageMeterSource.PART_DIRECT)
+
+
+func test_a_burn_counts_for_the_meter_as_the_burn_part_of_its_hit() -> void:
+	var burn := EnemyBurn.new()
+
+	burn.ignite(_status(), 100.0, &"fireball", _meter(DamageMeterSource.OWNER_FIREWAVE))
+
+	assert_eq(burn.meter_source.owner_id, DamageMeterSource.OWNER_FIREWAVE)
+	assert_eq(burn.meter_source.part_id, DamageMeterSource.PART_BURN)
+	assert_eq(burn.source_ability_id, &"fireball", "die Spielmechanik bleibt unberührt")
+
+
+func test_a_burn_without_meter_source_counts_as_none() -> void:
+	var burn := EnemyBurn.new()
+
+	burn.ignite(_status(), 100.0, &"fireball")
+
+	assert_null(burn.meter_source)
+
+
+func test_a_weaker_hit_keeps_the_meter_source_of_the_stronger_burn() -> void:
+	var burn := EnemyBurn.new()
+	burn.ignite(_status(), 100.0, &"fireball", _meter(DamageMeterSource.OWNER_FIREBALL))
+
+	burn.ignite(_status(5.0), 100.0, &"firewave", _meter(DamageMeterSource.OWNER_FIREWAVE))
+
+	assert_eq(burn.meter_source.owner_id, DamageMeterSource.OWNER_FIREBALL)
+
+
+func test_a_stronger_hit_takes_over_the_meter_source() -> void:
+	var burn := EnemyBurn.new()
+	burn.ignite(_status(5.0), 100.0, &"firewave", _meter(DamageMeterSource.OWNER_FIREWAVE))
+
+	burn.ignite(_status(), 100.0, &"fireball", _meter(DamageMeterSource.OWNER_FIREBALL))
+
+	assert_eq(burn.meter_source.owner_id, DamageMeterSource.OWNER_FIREBALL)
+
+
+func test_a_stacking_burn_keeps_the_meter_source_of_the_first() -> void:
+	var stacking := _status()
+	stacking.burn_stacks = true
+	var burn := EnemyBurn.new()
+	burn.ignite(stacking, 100.0, &"fireball", _meter(DamageMeterSource.OWNER_FIREBALL))
+
+	burn.ignite(stacking, 1000.0, &"firewave", _meter(DamageMeterSource.OWNER_FIREWAVE))
+
+	assert_eq(burn.meter_source.owner_id, DamageMeterSource.OWNER_FIREBALL)
+	assert_eq(burn.source_ability_id, &"fireball")
+
+
+func test_a_caught_burn_takes_the_meter_source_of_the_dead() -> void:
+	var dead := EnemyBurn.new()
+	dead.ignite(_status(15.0, 2), 100.0, &"fireball", _meter(DamageMeterSource.OWNER_METEOR_SHOWER))
+	var neighbour := EnemyBurn.new()
+
+	neighbour.catch_from(dead, 1.0)
+
+	assert_eq(neighbour.meter_source, dead.meter_source)
+	assert_eq(neighbour.meter_source.part_id, DamageMeterSource.PART_BURN)
