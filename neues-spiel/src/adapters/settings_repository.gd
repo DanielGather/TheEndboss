@@ -6,8 +6,9 @@ extends RefCounted
 ## Zurücksetzen des Fortschritts soll sie nicht berühren. Ein Test bekommt eine Fälschung dahinter
 ## oder schreibt in ein Temp-Verzeichnis.
 ##
-## Dazu kommen die Lautstärken (`AudioSettings`, PRD Sound-System 2.6) und die UI-Größe
-## (`UiSettings`, PRD UI-Überarbeitung 3): Auch sie gehören dem Gerät.
+## Dazu kommen die Lautstärken (`AudioSettings`, PRD Sound-System 2.6), die UI-Größe
+## (`UiSettings`, PRD UI-Überarbeitung 3) und Sichtbarkeit und Lage des Damage-Meters
+## (`DamageMeterSettings`, PRD Damage-Meter A5): Auch sie gehören dem Gerät.
 ##
 ## Alle Funktionen werfen nie: Ein Fehler beim Schreiben ist ein `Outcome.failure()`, ein Fehler
 ## beim Lesen heißt "keine Version".
@@ -41,3 +42,11 @@ extends RefCounted
 
 ## Merkt die UI-Größe. Fehlschlag: SETTINGS_WRITE_FAILED.
 @abstract func save_ui_settings(settings: UiSettings) -> Outcome
+
+## Sichtbarkeit und Lage des Damage-Meters. null = noch keine gespeichert (erster Start, alte Datei
+## ohne diese Werte): Dann gilt der Standard der `config`. Ein fehlender oder unlesbarer Wert wird
+## zum Standard der `config`, kein Absturz.
+@abstract func load_damage_meter_settings(config: DamageMeterConfig) -> DamageMeterSettings
+
+## Merkt Sichtbarkeit und Lage des Damage-Meters. Fehlschlag: SETTINGS_WRITE_FAILED.
+@abstract func save_damage_meter_settings(settings: DamageMeterSettings) -> Outcome

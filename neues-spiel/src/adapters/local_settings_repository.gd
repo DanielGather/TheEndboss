@@ -16,6 +16,8 @@ const _INVENTORY_SECTION: String = "inventory"
 const _WINDOW_OPEN_MODE_KEY: String = "window_open_mode"
 ## Die UI-Größe steht in der Sektion "interface" (Schlüssel wie `UiSettings.to_dict`).
 const _INTERFACE_SECTION: String = "interface"
+## Sichtbarkeit und Lage des Damage-Meters (Schlüssel wie `DamageMeterSettings.to_dict`).
+const _DAMAGE_METER_SECTION: String = "damage_meter"
 
 var _settings_path: String
 
@@ -92,6 +94,25 @@ func save_ui_settings(settings: UiSettings) -> Outcome:
 	var settings_to_store := settings.to_dict()
 	for key: String in settings_to_store:
 		config_file.set_value(_INTERFACE_SECTION, key, settings_to_store[key])
+	return _write(config_file)
+
+
+func load_damage_meter_settings(config: DamageMeterConfig) -> DamageMeterSettings:
+	var config_file := ConfigFile.new()
+	if config_file.load(_settings_path) != OK or not config_file.has_section(_DAMAGE_METER_SECTION):
+		return null
+	var stored_settings: Dictionary = {}
+	for key: String in config_file.get_section_keys(_DAMAGE_METER_SECTION):
+		stored_settings[key] = config_file.get_value(_DAMAGE_METER_SECTION, key)
+	return DamageMeterSettings.from_dict(stored_settings, config)
+
+
+func save_damage_meter_settings(settings: DamageMeterSettings) -> Outcome:
+	var config_file := ConfigFile.new()
+	config_file.load(_settings_path)
+	var settings_to_store := settings.to_dict()
+	for key: String in settings_to_store:
+		config_file.set_value(_DAMAGE_METER_SECTION, key, settings_to_store[key])
 	return _write(config_file)
 
 
