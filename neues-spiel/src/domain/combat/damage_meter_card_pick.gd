@@ -2,6 +2,8 @@ class_name DamageMeterCardPick
 extends RefCounted
 ## Eine gewählte Karte des Laufs für die Auswertung (PRD Damage-Meter E6, A6 „Gewählte Karten“):
 ## was, welche Stufe, wie selten und wann. Verschmelzung und Wandlung folgen aus der Seltenheit.
+## Dazu, welche Zeile des Meters die Karte freischaltet und welche Karte eine Wandlung umbaut: Daran
+## zeigt die Auswertung Stufe und Wandlung einer Karten-Fähigkeit (`DamageMeterCardProgress`).
 ## Nach `create` nie verändert.
 
 ## Die ID der Option (`AbilityUpgradeOption.id`).
@@ -14,6 +16,12 @@ var rarity: UpgradeRarity.Rarity
 var level: int
 ## Wann sie gewählt wurde (Laufzeit in ms).
 var run_ms: float
+## Die Zeile des Meters, die die Karte freischaltet (`DamageMeterSource.owner_of_ability`); leer,
+## wenn sie keine Fähigkeit freischaltet.
+var granted_owner_id: StringName = &""
+## Bei einer Wandlung: die ID der Option, die sie umbaut
+## (`AbilityUpgradeOption.transforms_option_id`); sonst leer.
+var transforms_option_id: String = ""
 
 
 static func create(
@@ -25,6 +33,12 @@ static func create(
 	pick.rarity = option.rarity
 	pick.level = picked_level
 	pick.run_ms = picked_at_ms
+	pick.transforms_option_id = option.transforms_option_id
+	if option.effect == null:
+		return pick
+	var granted := option.effect.get_granted_ability_id()
+	if granted != AbilityUpgradeEffect.NO_ABILITY:
+		pick.granted_owner_id = DamageMeterSource.owner_of_ability(granted as DungeonAbility.Id)
 	return pick
 
 

@@ -17,3 +17,8 @@ func show_rating(text: String, color: Color) -> void:
 
 func get_text() -> String:
 	return _label.text
+
+
+## Die Farbe des Punkts (die Farbe der Bewertung).
+func get_dot_color() -> Color:
+	return _dot.self_modulate

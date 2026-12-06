@@ -1,8 +1,9 @@
 class_name DamageMeterTexts
 extends RefCounted
 ## Zahlen und Texte des Damage-Meters (PRD Damage-Meter A5, A8): kompakte Schadenszahlen im
-## deutschen Format („9.876“, „12,3 Tsd.“, „1,2 Mio.“), Anteile in ganzen Prozent, „+ N weitere“
-## passend zur Zahl. Die Vorlagen stehen in der `DamageMeterConfig`.
+## deutschen Format („9.876“, „12,3 Tsd.“, „1,2 Mio.“), DPS und HPS der Auswertung unter 100 mit
+## einer Nachkommastelle („3,4“), Anteile in ganzen Prozent, „+ N weitere“ passend zur Zahl. Die
+## Vorlagen stehen in der `DamageMeterConfig`.
 
 const _THOUSAND: float = 1000.0
 const _MILLION: float = 1000000.0
@@ -22,6 +23,15 @@ static func format_amount(value: float, config: DamageMeterConfig) -> String:
 		return config.thousands_format.format({"number": _format_compact(thousands)})
 	var millions := _round_compact(value / _MILLION)
 	return config.millions_format.format({"number": _format_compact(millions)})
+
+
+## Eine Rate (DPS, HPS) für die Auswertung: unter 100 mit einer Nachkommastelle („3,4“, „12“),
+## sonst wie `format_amount`.
+static func format_rate(value: float, config: DamageMeterConfig) -> String:
+	var rounded := snappedf(value, 0.1)
+	if rounded >= _DECIMAL_BELOW:
+		return format_amount(value, config)
+	return _format_compact(rounded)
 
 
 ## Der Anteil `part` an `total` in ganzen Prozent; ohne Gesamtschaden 0 %.

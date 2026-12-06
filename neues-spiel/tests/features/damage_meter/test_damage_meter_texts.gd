@@ -51,3 +51,13 @@ func test_more_rows_match_the_count() -> void:
 
 func test_the_total_dps_uses_the_compact_number() -> void:
 	assert_eq(DamageMeterTexts.format_total_dps(12345.0, _config), "12,3 Tsd. DPS")
+
+
+func test_small_rates_keep_one_decimal() -> void:
+	# Auswertung (Etappe 6): DPS und HPS unter 100 mit einer Nachkommastelle, sonst wie Schaden.
+	assert_eq(DamageMeterTexts.format_rate(0.0, _config), "0")
+	assert_eq(DamageMeterTexts.format_rate(3.44, _config), "3,4")
+	assert_eq(DamageMeterTexts.format_rate(12.0, _config), "12")
+	assert_eq(DamageMeterTexts.format_rate(99.96, _config), "100")
+	assert_eq(DamageMeterTexts.format_rate(169.23, _config), "169")
+	assert_eq(DamageMeterTexts.format_rate(12345.0, _config), "12,3 Tsd.")
