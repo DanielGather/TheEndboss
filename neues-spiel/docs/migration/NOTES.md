@@ -9472,8 +9472,9 @@ darf in der Ausgabe des Editors während eines Boss-Kampfs (auch am Übungsziel)
   Einstellungsdatei, `InterfaceService.get_damage_meter_settings(config)` / `apply_damage_meter_settings(settings)`.
 - Tests: `test_damage_meter_texts.gd` (7), `test_damage_meter_colors.gd` (6), `test_damage_meter_panel.gd` (10: leer,
   Zeile mit allen Werten, Balken und Farbe, Hysterese, `max_rows` + „weitere“ in Einzahl und Mehrzahl, starke Zeile
-  nie versteckt, Takt, Animation/reduziert, Kopf), `test_damage_meter_panel_controls.gd` (13: ungebunden versteckt,
-  Startlage, gespeicherte Lage, kleineres Fenster, Ziehen samt Speichern beim Loslassen, Ziehen über den Rand, Action,
+  nie versteckt, Takt, Animation/reduziert, Kopf), `test_damage_meter_panel_controls.gd` (14: ungebunden versteckt,
+  Startlage, gespeicherte Lage, kleineres Fenster, Ziehen samt Speichern beim Loslassen, Ziehen über den Rand,
+  verlorenes Loslassen beendet das Ziehen, Action,
   Schließen, Kontextmenü, Klick hält den Zeiger, Klick daneben oder auf verstecktes Meter nicht, Änderung von
   außen), `test_damage_meter_in_fights.gd` (4: Boss zeigt das Meter des Kampfs, Klick auf das Meter feuert nicht,
   Klick daneben feuert, Dungeon erst nach dem Start), `test_settings_window_damage_meter.gd` (3),
@@ -9499,6 +9500,15 @@ darf in der Ausgabe des Editors während eines Boss-Kampfs (auch am Übungsziel)
 - Das Kontextmenü zählt als „Zeiger gehalten“: Ein Klick, der das Menü schließt, feuert nicht.
 - Kein Tooltip am Namen: Bei 490 px passen alle heutigen Namen; zu lange enden mit „…“.
 - Spaltenköpfe (Quelle, DPS, Gesamt, Anteil) erscheinen nur, wenn es Zeilen gibt.
+- Kommt das Loslassen beim Ziehen nicht an (Pause mitten im Ziehen), endet das Ziehen bei der nächsten Bewegung ohne
+  gedrückte linke Taste und wird gespeichert.
+- Am Ende des Laufs bzw. Kampfs bleibt das Meter mit den Endwerten stehen (gebunden, T wirkt weiter); der
+  Ergebnis-Bildschirm liegt auf einer höheren Ebene darüber. Im Dungeon geht das HUD dann weg, das Meter nicht. Soll
+  es mit dem HUD verschwinden, reicht in `_finish` ein `bind(null, Callable())` (Etappe 6 bringt den Knopf im
+  Ergebnis-Bildschirm).
+- Das Kontextmenü öffnet sich an `get_global_transform_with_canvas()` des Zeigers, wie das Zusatz-Menü der Schmiede
+  (eingebettetes Popup). Im Screenshot-Werkzeug ist es nicht zu sehen (es rendert in einen eigenen SubViewport, das
+  Popup liegt im Hauptfenster); die Lage ist deshalb nur im Spiel prüfbar.
 
 **Offen / Risiken:**
 - Im Boss-Kampf ist der Mauszeiger des Systems versteckt (`CursorAdapter`), das Fadenkreuz liegt in der Welt unter
@@ -9518,7 +9528,8 @@ und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
 - Dungeon und alle vier Bosse: Meter oben rechts, Zahlen erneuern sich ruhig, Reihenfolge springt nicht hin und her.
 - T blendet aus und ein, der Schließen-Knopf blendet aus; nach Neustart des Spiels bleibt der Zustand.
 - Kopfzeile ziehen, auch über den Rand hinaus (bleibt im Bild); Fenstergröße und UI-Größe ändern.
-- Rechtsklick auf die Kopfzeile: „Position zurücksetzen“, „Ausblenden“; „Position zurücksetzen“ auch in den
-  Einstellungen.
+- Rechtsklick auf die Kopfzeile: Menü erscheint am Zeiger (auch im Fenstermodus und bei UI 130 %), „Position
+  zurücksetzen“, „Ausblenden“; „Position zurücksetzen“ auch in den Einstellungen.
+- Ende eines Laufs und eines Boss-Kampfs: Stört das stehende Meter neben dem Ergebnis-Bildschirm?
 - Im Boss-Kampf auf das Meter klicken und ziehen: kein Feuerball. Ist der fehlende Mauszeiger über dem Meter störend?
 - Mit „Animationen reduzieren“ springen die Balken, ohne gleiten sie.
