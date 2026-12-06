@@ -9227,3 +9227,76 @@ unberührt).
 
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11911 Tests, 11905 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend.
+
+### Damage-Meter Etappe 2: Zählwerk und Config (06.12.2026)
+
+**Fertig:**
+- `DamageMeterTally` (`src/domain/combat/damage_meter_tally.gd`, Domain ohne Node und Uhr, `run_ms` als Parameter):
+  `record_hit` je Zeile und Teil (effektiver Schaden, Overkill, Treffer, Takte, Krits, höchster Treffer und Krit,
+  Kills), `activate`/`deactivate`/`get_active_ms` (aktive Zeit, E2), Anlaufzeit `dps_min_active_ms`,
+  `record_heal`, `record_absorb` (`ABSORB_BARRIER`), `record_card_pick`; Abfragen `get_rows` (sortiert nach DPS
+  seit Erhalt), `get_parts`, `get_timeline`, `get_heals`, `get_absorbs`, `get_card_picks`, `get_total_effective`,
+  `get_total_overkill`, `get_kill_count`, `get_total_dps`.
+- Ergebnis-Klassen statt Dictionaries (Regel 4): `DamageMeterRow` (Zeile oder Teil, mit `get_crit_rate`,
+  `get_average`, `is_part`), `DamageMeterAmount` (Heilung/Absorb je Quelle), `DamageMeterCardPick` (Karte, Stufe,
+  Seltenheit, Zeitpunkt; `is_fusion`/`is_transformation` aus der Seltenheit), `DamageMeterTimeline` (DPS-Verlauf in
+  Fenstern von `timeline_bucket_ms`; ab `timeline_max_buckets` werden je zwei zusammengelegt, so oft wie nötig).
+- `DamageMeterOrder.stabilize`: ruhige Reihenfolge für das Live-Meter (Hysterese, A5), als Domain-Helfer für Etappe 5.
+- `DamageMeterConfig` (`src/config/damage_meter/`, Skript + `.tres`) nach A8: Gruppen Meter, Auswertung, Quellen,
+  Texte; `accent_color` des Meters; Namen je Zeile und Teil, Farben der Zeilen ohne eigene Akzentfarbe, Namen der
+  Heil- und Absorb-Quellen; `validate()` mit `ConfigChecks` (Zahlen, Platzhalter, fehlende Namen und Farben).
+- Tests: `test_damage_meter_tally.gd` (10), `test_damage_meter_tally_dps.gd` (12), `test_damage_meter_timeline.gd`
+  (5), `test_damage_meter_order.gd` (4), `test_damage_meter_config.gd` (10, lädt alle `.tres` und ruft
+  `validate()`; jede Zeile und jeder Teil hat einen Namen).
+
+**Woher die Farbe einer Zeile kommt** (Regel 14, A5):
+- Start-Zauber (Feuerball, Kettenblitz, Pulsschlag, Frostlanze, Glutstrahl, Glutgeister, Runenmine):
+  `SkillRuneDef.accent_color` ihrer Fertigkeits-Rune (`rune_catalog.tres`).
+- Glutbeben, Weltenbrand: `accent_color` in `EmberQuakeConfig` bzw. `WorldBlazeConfig`.
+- Todesfunke: `SupportRuneDef.accent_color` (`rune_catalog.tres`); Gewitterzelle: `RuneWordDef.accent_color`.
+- Alle anderen (Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm, Funkenseelen, Phönixasche, beide Relikte, die
+  sechs Kunstwerke, Feuertod, Scherbenregen, Sonstiges): `DamageMeterConfig.owner_colors`. Die Liste der Zeilen mit
+  eigener Farbe steht als `DamageMeterConfig.OWNERS_WITH_OWN_ACCENT`; `validate()` meldet jede andere Zeile ohne
+  Eintrag. Das Auflösen der Farbe (Rune → Config) baut Etappe 5 mit dem Meter.
+
+**Bewusst anders als im PRD:**
+- Die Abfragen nehmen die Laufzeit: `get_rows(run_ms)`, `get_parts(owner_id, run_ms)`, `get_total_dps(run_ms)`.
+  Das Zählwerk hat keine Uhr (Regel 5), und die DPS einer noch aktiven Zeile hängt von „jetzt“ ab.
+- `record_card_pick(option, level, run_ms)` ohne eigenen Parameter `rarity`: die Seltenheit steht in der Option.
+  Verschmelzungen und Wandlungen laufen über denselben Aufruf und sind an der Seltenheit zu erkennen.
+- `record_absorb` kennt nur `ABSORB_BARRIER`: Barriere und Überfluss-Barriere sind in `PlayerVitals` dieselbe
+  Barriere und nicht unterscheidbar (A3 „falls unterscheidbar“).
+- Heilquellen: Alle Aufrufe von `PlayerVitals.heal` nutzen die fünf `SOURCE_*`; die Verderben-Belohnung des PRD heilt
+  als `blood_spring` (`CorruptionRewards.pay_out`), deshalb kein sechster Name.
+- Die Config steht nicht in `GameContent` (`game_content.gd` 986/1000 Zeilen, und wie die anderen Oberflächen-Configs
+  z. B. `damage_number_config` bekommen die Szenen sie per `@export`).
+- Die `.tres` enthält nur den Verweis aufs Skript; alle Werte sind die Vorgaben des Skripts (wie
+  `simulation_ui_config.tres`). Im Inspector stehen sie trotzdem einzeln zum Ändern.
+
+**Von Claude Code entschieden:**
+- Treffer ohne Quelle (`null`) zählen als Zeile „Sonstiges“, Teil „Direkttreffer“.
+- Ein Treffer ohne effektiven Schaden, ohne Overkill und ohne Kill zählt nicht (A2: Zug, Kälte ohne Schaden). Ein
+  Treffer nur mit Overkill zählt als Treffer.
+- Takte zählen nie als Krit; Krit-Quote = Krits ÷ Treffer (ohne Takte); Durchschnitt = Schaden ÷ (Treffer + Takte);
+  „höchster Treffer“ schließt Takte ein. In den DPS-Verlauf geht nur der effektive Schaden, kein Overkill.
+- Eine Zeile, die nie `activate` bekam (Relikte, Kunstwerke, Regeln, Sonstiges), gilt als ab Laufbeginn verfügbar.
+  Ein zweites `activate` einer laufenden Zeile ändert nichts; nach `deactivate` zählt ein neues `activate` die neue
+  Zeit dazu. Treffer nach `deactivate` (liegende Lava) zählen zum Schaden, die aktive Zeit bleibt stehen.
+- Die Anlaufzeit gilt auch für die DPS über den Lauf und die Gesamt-DPS (sonst wäre die erste Sekunde riesig). Ohne
+  Anlaufzeit und bei Laufzeit 0 ist die DPS 0.
+- Gleichstand bei der Sortierung: erst mehr Schaden, dann die ID (`sort_custom` ist nicht stabil).
+- `DamageMeterOrder` stellt die Zeilen in die letzte Reihenfolge und lässt eine Zeile nur aufsteigen, wenn ihre DPS
+  die der Zeile davor um mehr als die Hysterese übertrifft; neue Zeilen beginnen unten, verschwundene fallen weg.
+- Startwerte der Config (Vorschläge aus dem PRD): 500 ms, 10 s Anlaufzeit, 8 Zeilen, 10 % Hysterese, sichtbar oben
+  rechts, 5-s-Fenster, höchstens 240 Fenster (20 Minuten, dann 10-s-Fenster usw.), 5 Linien. Namen der Teile in der
+  Sprache der Regeln-Seite; Farben der Zeilen ohne eigene Akzentfarbe aus ihrem Bild (Feuer orange/rot, Funkenseelen
+  gelb, Phönix rosa, Aschekrone grau, Scherbenregen eisblau, Sonstiges grau).
+
+**Prüfpunkte im Spiel:** keine – Etappe 2 bringt nichts Sichtbares; das Zählwerk wird erst in Etappe 3 (Dungeon) und 4
+(Boss) gefüttert.
+
+Die Config kommt in zwei Commits: erst Skript, Zählwerk und Tests, dann die `.tres` (Regel 7). Im ersten Commit allein
+ist `test_damage_meter_config.gd` rot, weil er die echte `.tres` lädt.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11952 Tests, 11946 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend.

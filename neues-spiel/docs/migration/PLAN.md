@@ -1109,3 +1109,8 @@ Branch `feat/elemente-zustaende`.
   `create`, `with_part`, `owner_of_ability`), Feld `meter_source` an `AbilityHit`, `DamageRoll` (kopiert in
   `with_damage`/`as_minor_tick`) und `EnemyBurn` (`ignite` als Teil „Brand“, `catch_from`), Anhang A im PRD mit
   jeder Trefferstelle → Zeile/Teil. Nichts Sichtbares. Siehe NOTES „Damage-Meter Etappe 1“ — *neu*
+- [x] **Etappe 2: Zählwerk und Config** — `DamageMeterTally` (Treffer, Takte, Krits, Kills, Overkill je Zeile und
+  Teil; aktive Zeit, Anlaufzeit, DPS seit Erhalt; Heilung, Absorb, gewählte Karten), `DamageMeterRow`,
+  `DamageMeterAmount`, `DamageMeterCardPick`, `DamageMeterTimeline` (zusammenlegende Zeitfenster),
+  `DamageMeterOrder` (Hysterese), `DamageMeterConfig` + `.tres` mit Namen je Zeile und Teil und Farben der Zeilen ohne
+  eigene Akzentfarbe. Nichts Sichtbares. Siehe NOTES „Damage-Meter Etappe 2“ — *neu*
