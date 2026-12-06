@@ -9434,3 +9434,91 @@ der jeden echten Start-Zauber, die Runenwörter und die Kunstwerke durch die Are
 **Prüfpunkte im Spiel:** nichts Sichtbares – das Meter zählt nur, angezeigt wird es erst in Etappe 5. Im Debug-Build
 darf in der Ausgabe des Editors während eines Boss-Kampfs (auch am Übungsziel) keine Warnung
 `DAMAGE_METER_UNATTRIBUTED` stehen.
+
+### Damage-Meter Etappe 5: Live-Meter (06.12.2026)
+
+**Fertig:**
+- `DamageMeterPanel` (`src/features/damage_meter/damage_meter_panel.tscn` + `.gd`, PanelContainer, Theme-Variante
+  `DamageMeterPanel`: dunkler, halbdurchsichtiger Grund mit Rand), auf dem `HudLayer` von `dungeon_world.tscn` und
+  `boss_arena.tscn` (die drei anderen Arenen erben es), `texture_filter = 2` wie jedes Kind einer CanvasLayer.
+  Kopfzeile: Titel, Gesamt-DPS, Schließen-Knopf (`focus_mode` NONE, Tooltip nennt die Taste); darunter eine 2-px-Linie
+  in der Akzentfarbe des Meters (Regel 14), Spaltenköpfe, je Quelle eine `DamageMeterRowView` (Name, DPS seit
+  Erhalt, Gesamt, Anteil; darunter `DamageMeterBar` mit Spur und Füllung), „+ N weitere Quelle(n)“ (Einzahl/Mehrzahl
+  über `CountText`), ohne Schaden `empty_text`.
+- Werte: Balken = DPS ÷ höchster DPS, Farbe über `DamageMeterColors.for_owner(owner_id, config, content)`
+  (Fertigkeits-Rune, Glutbeben/Weltenbrand, Todesfunke-Rune, Gewitterzelle-Wort, sonst `owner_colors`); Anteil =
+  Gesamt ÷ `get_total_effective()`. Reihenfolge über `DamageMeterOrder.stabilize` (Hysterese), dann höchstens
+  `max_rows`. Zahlen über `DamageMeterTexts` (bis 9.999 ganz mit Tausenderpunkt, darüber „12,3 Tsd.“, „1,2 Mio.“;
+  unter 100 mit einer Nachkommastelle). Erneuert alle `refresh_interval_ms` in `_process`; mit „Animationen
+  reduzieren“ springen die Balken (`UiMotion`).
+- Bedienung: Ziehen an der Kopfzeile (Lage = Anteil des freien Platzes 0–1, immer ganz im Bild; gespeichert beim
+  Loslassen), Rechtsklick auf die Kopfzeile öffnet ein `PopupMenu` („Position zurücksetzen“, „Ausblenden“), Action
+  `toggle_damage_meter` (T, `physical_keycode` 84) in `_unhandled_input`, Schließen-Knopf. Alles geht über
+  `InterfaceService.apply_damage_meter_settings`; das Meter folgt `damage_meter_settings_changed`, der
+  Fenstergröße (`size_changed`) und seiner eigenen Größe.
+- Einstellungen-Fenster: Knopf `%ResetMeterButton` „Position zurücksetzen“ im Abschnitt „Darstellung“ (Startlage,
+  Sichtbarkeit bleibt, Fehlertext bei Speicherfehler); `@export var damage_meter_config`.
+- Feuern im Boss-Kampf: `fire` wird dort abgefragt (`Input.is_action_pressed`), nicht als Ereignis; ein Klick auf
+  das Meter würde trotz `mouse_filter` STOP feuern. `DamageMeterPanel.is_holding_pointer()` ist wahr, solange ein
+  Linksklick, der auf dem Meter begann, gehalten wird, oder das Kontextmenü offen ist; die Arena fragt es in der
+  `fire`-Zeile ab (+6 Zeilen, keine neue öffentliche Funktion, jetzt 978 Zeilen). Im Dungeon gibt es kein `fire`
+  (Zauber lösen von selbst aus).
+- Anbindung: Dungeon in `start_run` (`bind(_run.damage_meter, Laufzeit aus get_elapsed_seconds)`, vorher versteckt),
+  Boss-Kampf in `_ready` (`bind(_encounter.damage_meter, _encounter.get_fight_time_ms)`).
+- Config (`damage_meter_config.gd`, `.tres` unverändert): neue Felder `screen_margin_px` (16), `top_reserved_px` (72),
+  `value_column_px` (96), `share_column_px` (60), `bar_track_color`, Texte `empty_text`, `column_*_text`,
+  `header_tooltip`, `hide_text`, `thousands_format`, `millions_format`; `validate()` prüft sie.
+- Einstellungen des Geräts (Commit d6bde8e0): `DamageMeterSettings` (sichtbar, Lage), Sektion `damage_meter` in der
+  Einstellungsdatei, `InterfaceService.get_damage_meter_settings(config)` / `apply_damage_meter_settings(settings)`.
+- Tests: `test_damage_meter_texts.gd` (7), `test_damage_meter_colors.gd` (6), `test_damage_meter_panel.gd` (10: leer,
+  Zeile mit allen Werten, Balken und Farbe, Hysterese, `max_rows` + „weitere“ in Einzahl und Mehrzahl, starke Zeile
+  nie versteckt, Takt, Animation/reduziert, Kopf), `test_damage_meter_panel_controls.gd` (13: ungebunden versteckt,
+  Startlage, gespeicherte Lage, kleineres Fenster, Ziehen samt Speichern beim Loslassen, Ziehen über den Rand, Action,
+  Schließen, Kontextmenü, Klick hält den Zeiger, Klick daneben oder auf verstecktes Meter nicht, Änderung von
+  außen), `test_damage_meter_in_fights.gd` (4: Boss zeigt das Meter des Kampfs, Klick auf das Meter feuert nicht,
+  Klick daneben feuert, Dungeon erst nach dem Start), `test_settings_window_damage_meter.gd` (3),
+  `test_input_map.gd` (+1, Taste T). `test_boss_arena_ability_bar.gd` lässt den Schließen-Knopf des Meters als
+  einzigen weiteren Knopf der Arena zu. Gegenprobe: Ohne die Abfrage in der Arena wird der Test „Klick auf das Meter
+  feuert nicht“ rot.
+
+**Bewusst anders als im PRD:**
+- Breite 490 statt 300 px, Balken 6 px unter der Textzeile statt 14 px: Bei 300 px passten Name, DPS, Gesamt und Anteil
+  nicht nebeneinander, und lange Namen („Herz des Vulkans“) wurden abgeschnitten (Screenshot 1280 x 720).
+- Sichtbarkeit und Lage stehen in einer eigenen Sektion der Einstellungsdatei (`DamageMeterSettings`), nicht in
+  `UiSettings`: so ändert „Standard“ im Einstellungen-Fenster das Meter nicht, und eine alte Datei ohne Sektion gibt
+  den Standard.
+- Der Titel steht in normaler Schrift, die Akzentfarbe nur in der Linie unter der Kopfzeile (Regel 14: Text in der
+  Akzentfarbe nur mit 4,5 : 1; so gibt es keinen Grenzfall).
+
+**Von Claude Code entschieden:**
+- Startlage oben rechts, 16 px vom Rand und 72 px unter der Oberkante (virtuelle Pixel), damit die Leiste für Leben
+  und Erfahrung im Dungeon frei bleibt. Die Lage ist ein Anteil des freien Platzes, deshalb bleibt das Meter bei
+  kleinerem Fenster oder größerer UI an derselben Ecke und ganz im Bild.
+- T wirkt nur, solange das Meter gebunden ist (Dungeon-Lauf, Boss-Kampf); in der Pause läuft das Meter mit dem Baum
+  und steht (Zahlen frieren ein, T wirkt dort nicht). Es bleibt in der Pause sichtbar.
+- Das Kontextmenü zählt als „Zeiger gehalten“: Ein Klick, der das Menü schließt, feuert nicht.
+- Kein Tooltip am Namen: Bei 490 px passen alle heutigen Namen; zu lange enden mit „…“.
+- Spaltenköpfe (Quelle, DPS, Gesamt, Anteil) erscheinen nur, wenn es Zeilen gibt.
+
+**Offen / Risiken:**
+- Im Boss-Kampf ist der Mauszeiger des Systems versteckt (`CursorAdapter`), das Fadenkreuz liegt in der Welt unter
+  dem HUD: Über dem Meter sieht man den Zeiger nicht. Ziehen geht trotzdem; ob das stört, zeigt der Spieltest.
+- Im Debug-Build kann das Dev-Panel (H) oben rechts über dem Meter liegen.
+
+**Screenshots** (im Scratchpad der Sitzung, nicht im Repository):
+`C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/` – `meter_dungeon.png` (1920 x 1080, 10
+Quellen, Millionen), `meter_dungeon_720.png` (1280 x 720), `meter_dungeon_130.png` (UI 130 %), `meter_empty.png`,
+`meter_boss.png`, `meter_deathknight.png`, `meter_soul_shepherd.png`, `meter_archivist.png`. In allen vier Arenen
+und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 12069 Tests, 12063 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`, gleiche Werte wie vorher: 1378 statt 1490, 0,171 > 0,15), 4 riskant/ausstehend.
+
+**Prüfpunkte im Spiel:**
+- Dungeon und alle vier Bosse: Meter oben rechts, Zahlen erneuern sich ruhig, Reihenfolge springt nicht hin und her.
+- T blendet aus und ein, der Schließen-Knopf blendet aus; nach Neustart des Spiels bleibt der Zustand.
+- Kopfzeile ziehen, auch über den Rand hinaus (bleibt im Bild); Fenstergröße und UI-Größe ändern.
+- Rechtsklick auf die Kopfzeile: „Position zurücksetzen“, „Ausblenden“; „Position zurücksetzen“ auch in den
+  Einstellungen.
+- Im Boss-Kampf auf das Meter klicken und ziehen: kein Feuerball. Ist der fehlende Mauszeiger über dem Meter störend?
+- Mit „Animationen reduzieren“ springen die Balken, ohne gleiten sie.

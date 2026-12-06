@@ -1125,3 +1125,8 @@ Branch `feat/elemente-zustaende`.
   Trefferstelle nach Anhang A.3 (Brand unter dem Entzünder, Widerhall, Zersplittern, Donnerschlag als Teile);
   Meter an `BossEncounter.damage_meter`, Heilung und Absorb über `PlayerVitals`. Nichts Sichtbares. Siehe NOTES
   „Damage-Meter Etappe 4“ — *neu*
+- [x] **Etappe 5: Live-Meter** — `DamageMeterPanel` auf dem HUD von Dungeon und Boss-Kampf (Name, DPS, Gesamt,
+  Anteil, Balken in der Farbe der Quelle, Hysterese, `max_rows` + „weitere“, Hinweis ohne Schaden, Takt
+  `refresh_interval_ms`), Ziehen an der Kopfzeile, immer im Bild, Kontextmenü, Taste T (`toggle_damage_meter`),
+  Sichtbarkeit und Lage in den Einstellungen des Geräts (`DamageMeterSettings`), „Position zurücksetzen“ im
+  Einstellungen-Fenster, Klick auf das Meter feuert im Boss-Kampf nicht. Siehe NOTES „Damage-Meter Etappe 5“ — *neu*
