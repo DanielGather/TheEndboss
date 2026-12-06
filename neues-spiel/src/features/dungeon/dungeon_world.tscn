@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ability_bar_config.tres" id="41_blink_bar_config"]
 [ext_resource type="Script" path="res://src/features/dungeon/loot/dungeon_magnets.gd" id="42_magnets"]
 [ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="damage_meter_config"]
 
 [node name="DungeonWorld" type="Node2D"]
 texture_filter = 1
@@ -40,6 +41,7 @@ script = ExtResource("1_script")
 player_combat_config = ExtResource("2_combat")
 damage_number_scene = ExtResource("3_number")
 damage_number_config = ExtResource("4_number_config")
+damage_meter_config = ExtResource("damage_meter_config")
 ambience_scene = 3
 
 [node name="LetterboxLayer" type="CanvasLayer" parent="."]
