@@ -1182,3 +1182,6 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 4b: wartende Funde im Inventar, Ausrüstung in der Beuteliste, Dev-Knopf** — `PendingGearRow`,
   `GearResultList`, „Ausrüstung geben“ im Dev-Panel. Boss-Angebot und Dev-Stück mit gewählten Affixen
   verschoben. Siehe NOTES „Item-Umbau Teil 1, Etappe 4b“ (dort auch die neue Reihenfolge) — *neu*
+- [x] **Rechnung liest gewürfelte Werte und gespeicherte Sockel** (erste Hälfte der PRD-Etappe 7) —
+  `ActiveItem.rolled_stats`, `CharacterStats` mit `GearAffixStore`, `ItemSockets.of` mit gespeicherter Zahl.
+  Siehe NOTES „Rechnung liest die gewürfelten Werte“ — *neu*

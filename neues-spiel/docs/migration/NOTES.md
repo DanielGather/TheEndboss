@@ -10253,3 +10253,18 @@ dieser Stufe neben die Figur fallen.
 
 **Verschoben:** gewürfeltes Boss-Angebot (zur Umstellung der Boss-Teile), Dev-Stück mit gewählten Affixen
 (Etappe 11).
+
+
+### Rechnung liest die gewürfelten Werte (erste Hälfte der PRD-Etappe 7, 06.12.2026)
+
+**Fertig:** `ActiveItem.rolled_stats` trägt die gewürfelten Charakterwerte einer Instanz
+(`GearAffixValues.to_stat_block`); `StatCalculator` zählt sie wie die festen Werte der Definition, mal
+Qualität, Veredelung und Rahmen. `CharacterStats.compute_final_stats` bekommt den `GearAffixStore`,
+`compute_item_stats` die `ItemAffixes` des Stücks (der Infokasten zeigt damit, was zählt).
+`ItemSockets.of` nimmt bei einem gefundenen Stück die gespeicherte Sockelzahl (höchstens
+`SocketConfig.max_sockets`), sonst die alte Regel; alle fünf Aufrufer reichen den Store durch.
+
+**Bewusst anders:** Feste und gewürfelte Werte werden addiert statt ersetzt. Solange kein Stück beides hat
+(Grundsatz aus Etappe 4b), ist das dasselbe, und die 13 alten Teile rechnen bis zu ihrem Abbau unverändert.
+Die Referenzfiguren der Balancing-Leiter tragen noch die alten Teile. Die Tests entstanden vor dem Code,
+liefen aber erst danach (kein roter Lauf).
