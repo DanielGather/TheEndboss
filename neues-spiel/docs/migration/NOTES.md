@@ -9686,3 +9686,45 @@ und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
   Farben bekommen?
 - Hover: Tooltip mit Zeitpunkt, Karte und Werten; Zeigerlinie folgt der Maus.
 - Wie unruhig die Linien bei 5-s-Fenstern im echten Lauf sind (die Screenshots nutzen zufällige Treffer).
+
+### Damage-Meter Nachbesserung 2 zu Etappe 6/7: Fokus der Reiter, geglätteter Verlauf, eigene Linienfarben (06.12.2026)
+
+Vom Orchestrator auf den Screenshots `chart_100.png` und `report_cards.png` gesehen.
+
+**Fertig:**
+- Reiter: Der Fokus folgt dem gewählten Reiter (`DamageReportWindow._show_page` gibt seinem Knopf den Fokus, auch bei
+  `select_tab`). Vorher behielt „Schaden“ den grünen Fokusrahmen, während „Verlauf“ oder „Karten“ gewählt war, und es
+  sah aus wie zwei gewählte Reiter. Der Fokusrahmen bleibt (Tastaturbedienung), nur am richtigen Reiter.
+- DPS-Verlauf geglättet: `DamageMeterConfig.chart_smoothing_window_ms` (20 000 ms, 0 = aus). Jeder Punkt ist der
+  Schaden von der halben Glättung vor bis zur halben Glättung nach der Mitte seines Zeitfensters, geteilt durch diese
+  Zeit (anteilig je Fenster, am Rand des Laufs abgeschnitten). Schaden ÷ Zeit statt Mittel der Fenster-DPS, weil das
+  letzte Fenster kürzer oder länger ist; sind die Fenster nach dem Zusammenlegen breiter als die Glättung, gilt das
+  Fenster allein. Linie, y-Achse und Hover rechnen mit demselben geglätteten Wert; der Hover nennt ihn
+  („Mittel über 20 s“, `DamageReportUiConfig.chart_hover_smoothing_format`).
+- Eigene Linienfarben: `DamageMeterConfig.chart_line_colors` (8 Farben: Himmelblau, Orange, Grün, Rosa, Violett, Gelb,
+  Korallrot, Hellgrau) nach Rang, wie die Strichart; Linie, Probe vor dem Schalter und Farbstrich am Namen nutzen sie.
+  Die Tabelle im Reiter „Schaden“ behält den Marker in der Akzentfarbe der Quelle.
+- Tests: Fokus folgt dem Reiter (per `select_tab` und per Klick), Glättung verteilt eine Spitze auf die Nachbarn,
+  gleichmäßige DPS bleibt auch mit kurzem letztem Fenster gleich, y-Achse folgt dem geglätteten Höchstwert, Hover mit
+  Hinweis (ohne Glättung ohne), Palette nach Rang, Palette mit 8 unterscheidbaren Farben und mindestens 3 : 1 zum Grund
+  des Fensters (`ModalPanel`), `validate()` meldet leere Palette und negative Glättung. Die bisherigen Tests der
+  einzelnen Zeitfenster rechnen ungeglättet (Glättung 0 im Test).
+- Screenshots (selbst angesehen): `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/n2_chart_20s.png` (Verlauf, 20 s),
+  `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/n2_chart_100.png` (10 s, Hover-Zeigerlinie), `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/n2_cards.png`
+  (Reiter „Karten“ mit dem Fokusrahmen an „Karten“).
+
+**Von Claude Code entschieden:**
+- Glättung 20 s statt der vorgeschlagenen 10 s: Mit 10 s über 5-s-Fenster blieb der Verlauf im Screenshot (Beispiellauf
+  mit zufälligen Treffern) noch zackig; 20 s zeigt den Verlauf ruhig, Kartenwahlen bleiben als Knick erkennbar.
+- Eigene Palette im Diagramm statt der Akzentfarben: Fast alle Quellen sind Feuer-Zauber mit orangen Akzentfarben
+  (Regel 14 gilt für Kachel, Kopf und Marker); im Diagramm muss eine Linie aber neben vier anderen auf einen Blick zu
+  finden sein. Name am Linienende und in der Legende bleiben, Farbe ist nie die einzige Unterscheidung (Strichart).
+  Die Farbe hängt am Rang, nicht an der Quelle: Die stärkste Linie ist immer himmelblau und durchgezogen.
+- Fokus bleibt sichtbar (statt nur bei Tastaturbedienung): Godot unterscheidet beim Fokusrahmen nicht zwischen Maus und
+  Tastatur; ein Rahmen am gewählten Reiter liest sich nicht mehr als zweite Auswahl.
+
+**Prüfpunkte im Spiel:**
+- Verlauf in einem echten Lauf: ruhig genug, Spitzen (Feuersturm, Meteor) noch zu sehen? Sonst
+  `chart_smoothing_window_ms` in `damage_meter_config.tres` ändern (0 = jedes Fenster für sich).
+- Linienfarben unterscheidbar; der Hover nennt „Mittel über 20 s“.
+- Reiter mit der Maus wechseln: der grüne Rahmen sitzt immer am gewählten Reiter.

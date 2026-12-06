@@ -56,10 +56,12 @@ func test_stage_formats_need_their_placeholders() -> void:
 	var config := _config()
 	config.stage_format = "Stufe"
 	config.stage_transformation_format = "Stufe {level}"
+	config.chart_hover_smoothing_format = "Mittel"
 
 	var problems := _problems_of(config)
 	assert_string_contains(problems, "stage_format")
 	assert_string_contains(problems, "{transformation}")
+	assert_string_contains(problems, "chart_hover_smoothing_format")
 
 
 func test_texts_icons_and_widths_must_not_be_missing() -> void:

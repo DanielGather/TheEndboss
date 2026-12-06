@@ -87,9 +87,8 @@ func open_report(tally: DamageMeterTally, run_ms: float) -> void:
 	_absorb_grid = DamageReportSections.add_absorbs(
 		_heal_box, tally.get_absorbs(), meter_config, ui_config
 	)
-	select_tab(Tab.DAMAGE)
 	_modal.open()
-	_tabs.get_tab_buttons()[Tab.DAMAGE].grab_focus()
+	select_tab(Tab.DAMAGE)
 
 
 func close() -> void:
@@ -100,7 +99,8 @@ func is_open() -> bool:
 	return _modal.is_open()
 
 
-## Wählt diesen Reiter (`Tab`).
+## Wählt diesen Reiter (`Tab`); der Fokus geht mit (sonst trüge ein anderer Reiter den Fokusrahmen
+## und es sähe aus wie zwei gewählte).
 func select_tab(index: int) -> void:
 	_tabs.select(index)
 	_show_page(index, false)
@@ -233,10 +233,12 @@ func _show_head(tally: DamageMeterTally, run_ms: float) -> void:
 		_head_values[index].text = texts[index]
 
 
-## Zeigt nur den Inhalt dieses Reiters; `animated` blendet ihn weich ein.
+## Zeigt nur den Inhalt dieses Reiters und gibt seinem Knopf den Fokus; `animated` blendet ihn
+## weich ein.
 func _show_page(index: int, animated: bool) -> void:
 	for page_index in _pages.size():
 		_pages[page_index].visible = page_index == index
+	_tabs.get_tab_buttons()[index].grab_focus()
 	if animated:
 		_animate_page_in.call_deferred(_pages[index])
 

@@ -70,6 +70,24 @@ const OWNERS_WITH_OWN_ACCENT: Array[StringName] = [
 @export var chart_line_dash_px: PackedFloat32Array = PackedFloat32Array([0.0, 10.0, 4.0, 16.0, 7.0])
 ## Stärke der Linien im Diagramm (px).
 @export var chart_line_width_px: float = 2.0
+## Farbe je Linie im Diagramm nach Rang (die stärkste zuerst), unabhängig von der Akzentfarbe der
+## Quelle: Die Feuer-Quellen sind fast alle Orange und wären nur an der Strichart zu unterscheiden.
+## Jede Farbe hebt sich mit mindestens 3 : 1 vom Fenstergrund ab; mehr Linien beginnen wieder vorn.
+@export var chart_line_colors: PackedColorArray = PackedColorArray(
+	[
+		Color(0.3, 0.79, 0.94),
+		Color(1.0, 0.65, 0.26),
+		Color(0.48, 0.85, 0.47),
+		Color(0.96, 0.45, 0.66),
+		Color(0.72, 0.62, 1.0),
+		Color(1.0, 0.89, 0.4),
+		Color(0.97, 0.42, 0.37),
+		Color(0.88, 0.91, 0.94),
+	]
+)
+## Glättung des Verlaufs (ms): Jeder Punkt ist der Schaden von der halben Zeit davor bis zur halben
+## Zeit danach, geteilt durch diese Zeit (gleitender Mittelwert). 0 = jedes Zeitfenster für sich.
+@export var chart_smoothing_window_ms: float = 20000.0
 
 @export_group("Quellen")
 ## Name je Zeile (`DamageMeterSource.ALL_OWNERS`).
@@ -269,6 +287,13 @@ func validate() -> Array[String]:
 		problems.append_array(ConfigChecks.find_non_negative_problems("chart_line_dash_px", dash))
 	problems.append_array(
 		ConfigChecks.find_positive_problems("chart_line_width_px", chart_line_width_px)
+	)
+	if chart_line_colors.is_empty():
+		problems.append("chart_line_colors braucht mindestens eine Farbe.")
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems(
+			"chart_smoothing_window_ms", chart_smoothing_window_ms
+		)
 	)
 	problems.append_array(
 		_find_name_problems("owner_names", owner_names, DamageMeterSource.ALL_OWNERS)

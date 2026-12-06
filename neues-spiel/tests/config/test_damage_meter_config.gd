@@ -39,7 +39,37 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.timeline_bucket_ms, 5000.0)
 	assert_eq(config.timeline_max_buckets, 240)
 	assert_eq(config.chart_max_lines, 5)
+	assert_eq(config.chart_smoothing_window_ms, 20000.0, "Nachbesserung 2")
 	assert_eq(config.open_report_text, "Schaden anzeigen", "E9")
+
+
+func test_the_chart_palette_has_eight_distinct_colors_that_stand_out_on_the_window() -> void:
+	# Nachbesserung 2: Linien heben sich mit mindestens 3 : 1 (Grafik) vom Grund des Fensters ab
+	# (ModalPanel) und unterscheiden sich voneinander.
+	var config := _config()
+	var theme := load("res://src/ui/theme.tres") as Theme
+	var window_color := (theme.get_stylebox(&"panel", &"ModalPanel") as StyleBoxFlat).bg_color
+
+	assert_eq(config.chart_line_colors.size(), 8)
+	for index in config.chart_line_colors.size():
+		var color := config.chart_line_colors[index]
+		assert_gte(_contrast(color, window_color), 3.0, str(color))
+		for other_index in range(index + 1, config.chart_line_colors.size()):
+			var other := config.chart_line_colors[other_index]
+			assert_gt(
+				absf(color.h - other.h) + absf(color.v - other.v) + absf(color.s - other.s),
+				0.15,
+				"%s / %s" % [color, other]
+			)
+
+
+func _contrast(first: Color, second: Color) -> float:
+	var first_luminance := first.srgb_to_linear().get_luminance()
+	var second_luminance := second.srgb_to_linear().get_luminance()
+	return (
+		(maxf(first_luminance, second_luminance) + 0.05)
+		/ (minf(first_luminance, second_luminance) + 0.05)
+	)
 
 
 func test_every_owner_and_part_has_a_name() -> void:
@@ -100,6 +130,8 @@ func test_broken_numbers_are_reported() -> void:
 	config.default_anchor = Vector2(1.5, 0.0)
 	config.timeline_max_buckets = 1
 	config.chart_line_dash_px = PackedFloat32Array()
+	config.chart_line_colors = PackedColorArray()
+	config.chart_smoothing_window_ms = -1.0
 
 	var problems := _problems_of(config)
 
@@ -108,6 +140,8 @@ func test_broken_numbers_are_reported() -> void:
 	assert_string_contains(problems, "default_anchor.x")
 	assert_string_contains(problems, "timeline_max_buckets")
 	assert_string_contains(problems, "chart_line_dash_px")
+	assert_string_contains(problems, "chart_line_colors")
+	assert_string_contains(problems, "chart_smoothing_window_ms")
 
 
 func test_a_template_without_its_placeholder_is_reported() -> void:

@@ -3,8 +3,10 @@ extends RefCounted
 ## Die Daten des DPS-Verlaufs (PRD Damage-Meter A6): je Quelle mit Schaden eine Linie, x = Laufzeit,
 ## y = DPS je Zeitfenster aus `DamageMeterTally.get_timeline()`. Von selbst an sind die
 ## `chart_max_lines` stärksten Quellen (nach Schaden, bei Gleichstand nach ID), weitere lassen sich
-## zuschalten. Jede Linie hat die Farbe ihrer Quelle (`DamageMeterColors`) und die Strichart ihres
-## Rangs. Kartenwahlen sind Marken in der Farbe ihrer Seltenheit.
+## zuschalten. Jede Linie hat Farbe (`chart_line_colors`, eigene Palette statt der fast überall
+## orangen Akzentfarben) und Strichart ihres Rangs. Kartenwahlen sind Marken in der Farbe ihrer
+## Seltenheit. Die Werte sind über `chart_smoothing_window_ms` geglättet: Schaden im Bereich um die
+## Mitte jedes Fensters ÷ Zeit des Bereichs (anteilig je Fenster, am Rand des Laufs abgeschnitten).
 ##
 ## Ein angefangenes letztes Fenster rechnet nur mit seiner Zeit (sonst knickte jede Linie am Ende
 ## ein); ist es kürzer als ein halbes Fenster, zählt es mit dem davor zusammen (sonst spränge ein
@@ -22,7 +24,7 @@ class Line:
 	var dash_px: float
 	## Effektiver Schaden der Quelle im Lauf (bestimmt den Rang).
 	var total: float
-	## DPS je Zeitfenster (`DamageChartModel` kennt die Fenster).
+	## DPS je Zeitfenster, geglättet wie gezeichnet (`DamageChartModel` kennt die Fenster).
 	var window_dps: PackedFloat64Array = PackedFloat64Array()
 	## (Laufzeit in ms, DPS): Anfang, Mitte jedes Fensters, Laufzeit.
 	var points: PackedVector2Array = PackedVector2Array()
@@ -39,6 +41,8 @@ class Marker:
 
 ## Laufzeit, bis zu der das Diagramm reicht (ms).
 var run_ms: float = 0.0
+## Breite der Glättung (ms); 0 = jedes Fenster für sich.
+var smoothing_ms: float = 0.0
 ## Die Kartenwahlen in der Reihenfolge der Wahl.
 var markers: Array[Marker] = []
 var _lines: Array[Line] = []
@@ -55,6 +59,7 @@ static func create(
 ) -> DamageChartModel:
 	var model := DamageChartModel.new()
 	model.run_ms = maxf(at_run_ms, 0.0)
+	model.smoothing_ms = meter_config.chart_smoothing_window_ms
 	var timeline := tally.get_timeline()
 	var totals: Dictionary[StringName, float] = {}
 	for row in tally.get_rows(model.run_ms):
@@ -72,11 +77,12 @@ static func create(
 		window_starts.append(window.x)
 	model._window_starts = window_starts
 	var dashes := meter_config.chart_line_dash_px
+	var colors := meter_config.chart_line_colors
 	for rank in owner_ids.size():
 		var line := Line.new()
 		line.owner_id = owner_ids[rank]
 		line.name = meter_config.owner_names.get(line.owner_id, String(line.owner_id))
-		line.color = DamageMeterColors.for_owner(line.owner_id, meter_config, content)
+		line.color = colors[rank % colors.size()]
 		line.dash_px = dashes[rank % dashes.size()]
 		line.total = totals.get(line.owner_id, 0.0)
 		model._fill_points(line, timeline, windows)
@@ -180,6 +186,12 @@ func get_hover_text(
 	ui_config: DamageReportUiConfig
 ) -> String:
 	var texts := PackedStringArray([ElapsedTimeFormat.format_elapsed(time_ms / 1000.0)])
+	if smoothing_ms > 0.0:
+		texts.append(
+			ui_config.chart_hover_smoothing_format.format(
+				{"seconds": UpgradeStrengthTexts.format_number(smoothing_ms / 1000.0)}
+			)
+		)
 	for marker in markers:
 		if absf(marker.time_ms - time_ms) <= tolerance_ms:
 			texts.append(
@@ -232,25 +244,52 @@ static func _windows_of(timeline: DamageMeterTimeline, until_ms: float) -> Array
 	return windows
 
 
-## DPS je Fenster und die Punkte der Linie (Anfang, Mitte jedes Fensters, Laufzeit).
+## DPS je Fenster (geglättet) und die Punkte der Linie (Anfang, Mitte jedes Fensters, Laufzeit).
 func _fill_points(line: Line, timeline: DamageMeterTimeline, windows: Array[Vector2]) -> void:
 	var series := timeline.get_series(line.owner_id)
-	var window_dps := PackedFloat64Array()
-	var points := PackedVector2Array()
+	var amounts := PackedFloat64Array()
 	for index in windows.size():
 		var amount := 0.0
 		var first_bucket := floori(windows[index].x / timeline.bucket_ms)
 		var last_bucket := series.size() - 1 if index == windows.size() - 1 else first_bucket
 		for bucket in range(first_bucket, mini(last_bucket + 1, series.size())):
 			amount += series[bucket]
-		var seconds := windows[index].y / 1000.0
-		window_dps.append(amount / seconds if seconds > 0.0 else 0.0)
-		points.append(Vector2(windows[index].x + windows[index].y / 2.0, window_dps[index]))
+		amounts.append(amount)
+	var window_dps := PackedFloat64Array()
+	var points := PackedVector2Array()
+	for index in windows.size():
+		var center := windows[index].x + windows[index].y / 2.0
+		window_dps.append(_smoothed_dps(windows, amounts, index, center))
+		points.append(Vector2(center, window_dps[index]))
 	if not points.is_empty():
 		points.insert(0, Vector2(0.0, window_dps[0]))
 		points.append(Vector2(run_ms, window_dps[window_dps.size() - 1]))
 	line.window_dps = window_dps
 	line.points = points
+
+
+## DPS um die Mitte dieses Fensters: der Schaden aller Fenster im Bereich `smoothing_ms` um
+## `center` (anteilig, als wäre er im Fenster gleich verteilt) ÷ Zeit des Bereichs. Schaden ÷ Zeit
+## statt Mittel der Fenster-DPS, weil das letzte Fenster kürzer oder länger sein kann. Ohne Glättung
+## (oder breiter als der Bereich) nur das Fenster selbst.
+func _smoothed_dps(
+	windows: Array[Vector2], amounts: PackedFloat64Array, index: int, center: float
+) -> float:
+	var from_ms := center - smoothing_ms / 2.0
+	var to_ms := center + smoothing_ms / 2.0
+	if smoothing_ms <= windows[index].y:
+		from_ms = windows[index].x
+		to_ms = windows[index].x + windows[index].y
+	var amount := 0.0
+	var covered_ms := 0.0
+	for window_index in windows.size():
+		var window := windows[window_index]
+		var overlap := minf(to_ms, window.x + window.y) - maxf(from_ms, window.x)
+		if overlap <= 0.0 or window.y <= 0.0:
+			continue
+		amount += amounts[window_index] * overlap / window.y
+		covered_ms += overlap
+	return amount / (covered_ms / 1000.0) if covered_ms > 0.0 else 0.0
 
 
 func _update_y_max() -> void:

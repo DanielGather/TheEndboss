@@ -212,6 +212,21 @@ func test_the_tabs_switch_between_damage_cards_and_healing() -> void:
 	assert_true(window.get_page(DamageReportWindow.Tab.HEAL).visible)
 
 
+func test_the_focus_follows_the_selected_tab() -> void:
+	# Nachbesserung 2: Sonst trug „Schaden“ den Fokusrahmen weiter, während „Verlauf“ gewählt war,
+	# und es sah aus wie zwei gewählte Reiter.
+	var window := open_window(_sample_tally())
+	var buttons := (window.get_node("%Tabs") as UiTabs).get_tab_buttons()
+	assert_true(buttons[DamageReportWindow.Tab.DAMAGE].has_focus(), "beim Öffnen")
+
+	window.select_tab(DamageReportWindow.Tab.CHART)
+	assert_true(buttons[DamageReportWindow.Tab.CHART].has_focus())
+
+	buttons[DamageReportWindow.Tab.CARDS].pressed.emit()
+	assert_true(buttons[DamageReportWindow.Tab.CARDS].has_focus(), "per Klick")
+	assert_true(window.get_page(DamageReportWindow.Tab.CARDS).visible)
+
+
 func test_a_new_report_starts_on_the_first_tab_sorted_by_dps_and_closed() -> void:
 	var window := open_window(_sample_tally())
 	window.select_tab(DamageReportWindow.Tab.CARDS)

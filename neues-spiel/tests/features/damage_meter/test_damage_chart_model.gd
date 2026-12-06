@@ -4,7 +4,9 @@ extends DamageReportTestCase
 # die `chart_max_lines` stärksten Quellen (nach Schaden), weitere lassen sich zuschalten. Jede Linie
 # hat die Farbe ihrer Quelle und eine eigene Strichart. x = Laufzeit, y = DPS je Zeitfenster; ein
 # angefangenes letztes Fenster rechnet nur mit seiner Zeit. Kartenwahlen sind senkrechte Marken;
-# der Hover-Text nennt Zeitpunkt, Karte und Werte.
+# der Hover-Text nennt Zeitpunkt, Karte und Werte. Nachbesserung 2: Die Linien sind über
+# `chart_smoothing_window_ms` geglättet (Schaden ÷ Zeit im Bereich um jedes Fenster) und haben
+# Farben aus einer eigenen Palette nach Rang. Die Tests der einzelnen Fenster rechnen ungeglättet.
 
 const PLOT: Rect2 = Rect2(100.0, 50.0, 600.0, 300.0)
 
@@ -16,8 +18,17 @@ var ui_config: DamageReportUiConfig = preload(
 )
 
 
+## Das Modell ohne Glättung (jedes Fenster für sich).
 func _model(tally: DamageMeterTally, run_ms: float) -> DamageChartModel:
-	return DamageChartModel.create(tally, run_ms, meter_config, game_content)
+	return _smoothed_model(tally, run_ms, 0.0)
+
+
+func _smoothed_model(
+	tally: DamageMeterTally, run_ms: float, smoothing_ms: float
+) -> DamageChartModel:
+	var config := meter_config.duplicate() as DamageMeterConfig
+	config.chart_smoothing_window_ms = smoothing_ms
+	return DamageChartModel.create(tally, run_ms, config, game_content)
 
 
 func _hit_at(tally: DamageMeterTally, owner_id: StringName, amount: float, run_ms: float) -> void:
@@ -88,17 +99,19 @@ func test_equal_damage_is_ordered_by_id() -> void:
 	)
 
 
-func test_each_line_has_the_color_of_its_source_and_its_own_dash() -> void:
+func test_each_line_has_a_color_of_the_chart_palette_and_its_own_dash_by_rank() -> void:
+	# Nachbesserung 2: Die Akzentfarben der Feuer-Quellen sind fast alle Orange; das Diagramm nimmt
+	# seine eigene Palette nach Rang, die Tabelle behält die Akzentfarben.
 	var model := _model(_seven_sources(), 10000.0)
 	var lines := model.get_lines()
 	var dashes := meter_config.chart_line_dash_px
+	var colors := meter_config.chart_line_colors
 
 	for index in lines.size():
-		assert_eq(
-			lines[index].color,
-			DamageMeterColors.for_owner(lines[index].owner_id, meter_config, game_content)
-		)
+		assert_eq(lines[index].color, colors[index % colors.size()])
 		assert_eq(lines[index].dash_px, dashes[index % dashes.size()])
+	for index in range(1, lines.size()):
+		assert_ne(lines[index].color, lines[index - 1].color)
 	assert_eq(lines[0].name, "Feuerball")
 	for index in range(1, mini(lines.size(), dashes.size())):
 		assert_ne(lines[index].dash_px, lines[index - 1].dash_px)
@@ -234,3 +247,68 @@ func test_a_run_without_damage_has_no_data() -> void:
 	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 500.0, 0.0)
 	assert_false(_model(tally, 0.0).has_data())
 	assert_true(_model(tally, 1000.0).has_data())
+
+
+# --- Glättung (Nachbesserung 2) ---
+
+
+func _dps_of(line: DamageChartModel.Line) -> Array[float]:
+	var values: Array[float] = []
+	for point in line.points:
+		values.append(point.y)
+	return values
+
+
+func test_smoothing_spreads_a_spike_over_its_neighbours() -> void:
+	# Fenster 5 s, Glättung 10 s: je Fenster zählt der Schaden von 5 s davor bis 5 s danach (anteilig,
+	# am Rand des Laufs abgeschnitten). 1.000 Schaden nur im Fenster 5–10 s:
+	# 0–5 s: Bereich 0–7,5 s, darin 500 → 66,7; 5–10 s: 2,5–12,5 s, 1.000 → 100;
+	# 10–15 s: 7,5–17,5 s, 500 → 50; 15–20 s: 12,5–20 s, nichts → 0.
+	var tally := new_tally()
+	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 1000.0, 7000.0)
+
+	var line := _smoothed_model(tally, 20000.0, 10000.0).get_lines()[0]
+
+	var expected: Array[float] = [66.667, 66.667, 100.0, 50.0, 0.0, 0.0]
+	var values := _dps_of(line)
+	assert_eq(values.size(), expected.size())
+	for index in expected.size():
+		assert_almost_eq(values[index], expected[index], 0.01, str(index))
+	assert_almost_eq(line.window_dps[1], 100.0, 0.01, "Hover und Achse rechnen mit demselben Wert")
+
+
+func test_smoothing_keeps_an_even_dps_even_with_a_short_last_window() -> void:
+	# 100 DPS durchgehend, das letzte Fenster nur 3 s lang: geglättet überall 100.
+	var tally := new_tally()
+	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 500.0, 1000.0)
+	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 500.0, 6000.0)
+	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 300.0, 11000.0)
+
+	var line := _smoothed_model(tally, 13000.0, 10000.0).get_lines()[0]
+
+	for value in _dps_of(line):
+		assert_almost_eq(value, 100.0, 0.01)
+
+
+func test_smoothing_lowers_the_value_axis_to_the_smoothed_peak() -> void:
+	var tally := new_tally()
+	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 1000.0, 7000.0)
+
+	assert_eq(_model(tally, 20000.0).get_y_max(), 200.0, "ungeglättet 200 DPS")
+	assert_eq(_smoothed_model(tally, 20000.0, 10000.0).get_y_max(), 100.0)
+
+
+func test_the_hover_text_names_the_smoothing() -> void:
+	var tally := new_tally()
+	_hit_at(tally, DamageMeterSource.OWNER_FIREBALL, 1000.0, 7000.0)
+	var model := _smoothed_model(tally, 20000.0, 10000.0)
+
+	assert_eq(
+		model.get_hover_text(7500.0, 0.0, meter_config, ui_config),
+		"0:07\nMittel über 10 s\nFeuerball: 100 DPS"
+	)
+	assert_eq(
+		_model(tally, 20000.0).get_hover_text(7500.0, 0.0, meter_config, ui_config),
+		"0:07\nFeuerball: 200 DPS",
+		"ohne Glättung kein Hinweis"
+	)

@@ -72,11 +72,13 @@ func test_the_chart_answers_hover_with_the_values_under_the_pointer() -> void:
 	var plot := chart.get_plot_rect()
 	var model := window.get_chart_page().get_model()
 
-	# Im ersten Fenster (0–5 s): 7.000 Schaden in 5 s = 1.400 DPS.
+	# Im ersten Fenster (0–5 s) geglättet über 20 s: 7.000 Schaden in 0–10 s (am Rand des Laufs
+	# abgeschnitten) = 700 DPS.
 	var text := chart.get_tooltip(Vector2(model.time_to_x(2500.0, plot), plot.get_center().y))
 
 	assert_string_contains(text, "0:02")
-	assert_string_contains(text, "Feuerball: 1.400 DPS")
+	assert_string_contains(text, "Mittel über 20 s")
+	assert_string_contains(text, "Feuerball: 700 DPS")
 	assert_eq(chart.get_tooltip(Vector2(1.0, 1.0)), "")
 
 

@@ -211,6 +211,8 @@ var chart_hint_text: String = "DPS über die Laufzeit. Weitere Linien schaltest 
 @export var chart_hover_card_format: String = "Karte: {card} (Stufe {level})"
 ## Zeile einer Linie im Hover-Text; Platzhalter `{name}`, `{dps}`.
 @export var chart_hover_value_format: String = "{name}: {dps} DPS"
+## Hinweis im Hover-Text, dass die Werte geglättet sind (nur mit Glättung); Platzhalter `{seconds}`.
+@export var chart_hover_smoothing_format: String = "Mittel über {seconds} s"
 ## Höhe des Diagramms (px, vor dem UI-Maßstab).
 @export var chart_height_px: float = 440.0
 ## Breite links für die Werte der y-Achse (px, vor dem UI-Maßstab).
@@ -305,6 +307,7 @@ func _find_text_problems() -> Array[String]:
 		"stage_transformation_format": PackedStringArray(["level", "transformation"]),
 		"chart_hover_card_format": PackedStringArray(["card", "level"]),
 		"chart_hover_value_format": PackedStringArray(["name", "dps"]),
+		"chart_hover_smoothing_format": PackedStringArray(["seconds"]),
 	}
 	for property_name: String in [
 		"title",
