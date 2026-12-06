@@ -11,7 +11,7 @@ extends Resource
 @export var first_steps_lines: Array[String] = [
 	"1. Geh in den Dungeon. Dort sammelst du Erz und andere Beute.",
 	"2. Leg das Erz in den Schmelzofen (im Lager) und mach daraus Barren.",
-	"3. Stell in der Schmiede Rüstung und beim Juwelier Schmuck und Rahmen her.",
+	"3. Finde im Dungeon und bei Bossen Rüstung, Schmuck und Stäbe; beim Juwelier machst du Rahmen.",
 	"4. Zieh die Stücke ins aktive Raster: Nur was dort liegt, zählt für deine Werte.",
 	"5. Verteile Talente und Punkte im Passivbaum.",
 	"6. Fordere einen Boss heraus, sobald deine Stärke zur Zielstärke passt.",
@@ -90,7 +90,7 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ]
 ## Ablauf beim Juwelier.
 @export var jewelcrafting_lines: Array[String] = [
-	"Der Juwelier steht im Lager. Barren hinein, Rahmen und Schmuck heraus.",
+	"Der Juwelier steht im Lager. Barren hinein, Rahmen heraus.",
 	"Rahmen bekommen einen gewürfelten Typ (Seite Rahmen). Hier prägst du auch Relikte.",
 ]
 ## Überschrift der Rezepte.
@@ -113,8 +113,18 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 @export_group("Qualität")
 ## Überschrift der Qualitätsstufen.
 @export var quality_heading: String = "Qualitätsstufen"
-## Eine Stufe; Platzhalter `{quality}` und `{percent}`.
-@export var quality_format: String = "{quality}: alle Werte +{percent} %"
+## Die Regeln über den Stufen.
+@export var quality_lines: Array[String] = [
+	(
+		"Die Qualität würfelt der Fund: Ausrüstung, Schmuck und Stäbe fallen im Dungeon und bei"
+		+ " Bossen, je Stufe mit der Chance unten."
+	),
+	"Sie erhöht alle Werte des Stücks, beim Stab den Angriffsschaden. Rahmen haben keine Qualität.",
+]
+## Die Stufe Normal; Platzhalter `{quality}` und `{chance}` (Chance beim Fund in Prozent).
+@export var quality_normal_format: String = "{quality}: {chance} % beim Fund"
+## Eine Stufe über Normal; Platzhalter `{quality}`, `{chance}` und `{percent}` (Aufschlag).
+@export var quality_format: String = "{quality}: {chance} % beim Fund · alle Werte +{percent} %"
 
 @export_group("Inventar")
 ## Überschrift der Regeln.
@@ -184,6 +194,7 @@ func validate() -> Array[String]:
 		"smelting_lines",
 		"smithing_lines",
 		"jewelcrafting_lines",
+		"quality_lines",
 		"inventory_lines",
 		"tree_lines",
 	]:
@@ -212,7 +223,8 @@ func _find_template_problems() -> Array[String]:
 		"recipe_stats_format": PackedStringArray(["stats"]),
 		"input_format": PackedStringArray(["count", "name"]),
 		"chance_format": PackedStringArray(["quality", "percent"]),
-		"quality_format": PackedStringArray(["quality", "percent"]),
+		"quality_normal_format": PackedStringArray(["quality", "chance"]),
+		"quality_format": PackedStringArray(["quality", "chance", "percent"]),
 		"size_format": PackedStringArray(["width", "height"]),
 		"bag_format": PackedStringArray(["name", "size", "description"]),
 		"station_format": PackedStringArray(["name", "description"]),

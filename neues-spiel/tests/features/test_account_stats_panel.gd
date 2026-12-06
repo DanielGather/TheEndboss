@@ -109,7 +109,7 @@ func test_the_tiles_have_german_labels_in_order() -> void:
 			[
 				"Gesamtspielzeit",
 				"Schaden insgesamt",
-				"Ausrüstung hergestellt",
+				"Stücke hergestellt",
 				"Versuche",
 				"Siege",
 				"Kills",
@@ -244,7 +244,7 @@ func test_a_reset_shows_the_new_character() -> void:
 func test_opening_the_page_counts_the_tiles_up_from_zero() -> void:
 	# PRD UI-Überarbeitung 5.4: Kennzahl-Kacheln zählen beim Öffnen hoch.
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(false))
-	# Die Kachel „Ausrüstung hergestellt“ (2 Stück im Fixture-Stand) zählt als ganze Zahl hoch.
+	# Die Kachel „Stücke hergestellt“ (2 Stück im Fixture-Stand) zählt als ganze Zahl hoch.
 	start_game_with(SaveFixture.rich_save())
 	var panel := _build_panel()
 	var first_label := _tiles(panel)[2].get_node("%ValueLabel") as Label

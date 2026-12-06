@@ -21,12 +21,12 @@ const GROUP_TILE_COUNTS: Array[int] = [3, 2, 3, 3]
 ## Überschriften der Gruppen von links nach rechts (Anzahl wie `GROUP_TILE_COUNTS`).
 @export var group_headings: Array[String] = ["Allgemein", "Bosse", "Dungeon", "Schatz-Goblins"]
 ## Beschriftungen aller Kacheln, Gruppe für Gruppe von oben nach unten: Allgemein
-## (Spielzeit, Schaden, hergestellte Ausrüstung), Bosse (Versuche, Siege), Dungeon (Kills, beste
+## (Spielzeit, Schaden, hergestellte Stücke), Bosse (Versuche, Siege), Dungeon (Kills, beste
 ## Laufzeit, meiste Kills in einem Lauf), Schatz-Goblins (gesehen, erlegt, entkommen).
 @export var tile_labels: Array[String] = [
 	"Gesamtspielzeit",
 	"Schaden insgesamt",
-	"Ausrüstung hergestellt",
+	"Stücke hergestellt",
 	"Versuche",
 	"Siege",
 	"Kills",

@@ -38,7 +38,7 @@ func test_the_offers_stand_in_four_groups_with_headings() -> void:
 
 	assert_eq(
 		panel.get_group_titles(),
-		["TASCHEN", "FÜR DEN NÄCHSTEN LAUF", "SCHMIEDE", "FÄHIGKEITEN"] as Array[String]
+		["TASCHEN", "FÜR DEN NÄCHSTEN LAUF", "MATERIALIEN", "FÄHIGKEITEN"] as Array[String]
 	)
 	var sizes: Array[int] = []
 	for group_index in 4:

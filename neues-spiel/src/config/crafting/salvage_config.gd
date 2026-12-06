@@ -26,8 +26,8 @@ extends Resource
 @export var info_heading: String = "Einschmelzen"
 ## Die Regeln als Zeilen; Platzhalter `{ingots}` (Anteil in Prozent).
 @export var info_rules_lines: Array[String] = [
-	"Einschmelzen gibt {ingots} % der Barren des Rezepts zurück (gerundet).",
-	"Stücke ohne Rezept (Boss- und Dungeon-Beute) geben nur die Essenz.",
+	"Rahmen geben {ingots} % der Barren ihres Rezepts zurück (gerundet).",
+	"Ausrüstung, Schmuck und Stäbe haben kein Rezept (sie fallen) und geben nur die Essenz.",
 	"Geprägte Relikte gehen verloren.",
 	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
 	"Einzeln: Rechtsklick auf ein Stück, dann „Einschmelzen“ im Detail-Fenster.",

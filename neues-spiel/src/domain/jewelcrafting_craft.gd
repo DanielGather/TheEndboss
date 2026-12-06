@@ -1,6 +1,6 @@
 class_name JewelcraftingCraft
 extends RefCounted
-## Sofortiges Herstellen beim Juwelier (PRD Juwelier 8), nach dem Muster von `SmithingCraft`. Es
+## Sofortiges Herstellen beim Juwelier (PRD Juwelier 8), nach dem Muster von `SmeltingCraft`. Es
 ## gibt keine Produktionszeit. Zwei reine Schritte, kein I/O, keine Zeit:
 ##   1. `plan_jewelcrafting_craft`  - ENTSCHEIDUNG: darf dieses Rezept jetzt hergestellt werden?
 ##      (Rezept bekannt, freigeschaltet, Material, Platz im Lager)

@@ -158,9 +158,21 @@ static func _build_quality(
 	var category := InfoSection.Category.QUALITY
 	var config := content.quality_config
 	var tiers := InfoSection.create(texts.quality_heading, category)
-	for tier_def in config.tiers:
-		var bonus := {"quality": tier_def.display_name, "percent": _percent(tier_def.stat_bonus)}
-		tiers.add(InfoLine.create(texts.quality_format.format(bonus)).with_color(tier_def.color))
+	for rule_line in texts.quality_lines:
+		tiers.add(InfoLine.create(rule_line))
+	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
+		var tier_def := config.get_tier_def(tier)
+		if tier_def == null:
+			continue
+		var values := {
+			"quality": tier_def.display_name,
+			"chance": _percent(config.get_find_chance(tier)),
+			"percent": _percent(tier_def.stat_bonus),
+		}
+		var template := (
+			texts.quality_normal_format if tier == ItemQuality.Tier.NORMAL else texts.quality_format
+		)
+		tiers.add(InfoLine.create(template.format(values)).with_color(tier_def.color))
 	return [tiers]
 
 

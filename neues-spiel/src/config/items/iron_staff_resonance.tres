@@ -25,4 +25,4 @@ display_name = "Eisenstab der Resonanz"
 icon_ref = "equip-iron_staff_resonance"
 short_name = "Stab"
 color = Color(0.5, 0.53, 0.6, 1)
-description = "Ein Stab aus der Schmiede für extreme Formen."
+description = "Ein Eisenstab für extreme Formen."

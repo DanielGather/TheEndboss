@@ -10,4 +10,4 @@ icon_ref = "material-spirit-essence"
 stack_max = 10
 short_name = "Essenz"
 color = Color(0.2745098, 0.5686275, 0.7294118, 1)
-description = "Zusatz für die Schmiede (ein Stück je Schmieden). Die starke Wahl: Erlesen, Meisterwerk und Kunstwerk werden viel wahrscheinlicher, Normal wird selten."
+description = "Ein Material aus dem Dungeon und vom Seelenhirten. Früher ein Zusatz beim Schmieden, zurzeit ohne Verwendung."

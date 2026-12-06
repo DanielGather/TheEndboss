@@ -25,4 +25,4 @@ display_name = "Kupferstab des Lehrmeisters"
 icon_ref = "equip-copper_staff"
 short_name = "Stab"
 color = Color(0.54, 0.32, 0.19, 1)
-description = "Ein Stab aus der Schmiede für den frühen Einstieg."
+description = "Ein einfacher Stab für den frühen Einstieg."

@@ -273,10 +273,11 @@ static func add_item_to_grid(
 	return GridAddition.create(new_entries)
 
 
-## Wie `add_item_to_grid`, für Aufrufer mit einem eigenen Code für "kein Platz" (Schmieden:
-## SMITHING_STORAGE_FULL, Boss-Beute: BOSS_LOOT_NO_STORAGE_SPACE). GRID_NO_SPACE wird in diesen Code
-## übersetzt. GRID_UNKNOWN_ITEM kann nach `GameContent.validate()` nicht auftreten (jede Ausrüstung
-## hat eine gültige Form, Rezepte und Beute verweisen nur auf Ausrüstung): Es ist ein Daten- oder
+## Wie `add_item_to_grid`, für Aufrufer mit einem eigenen Code für "kein Platz" (Juwelier:
+## JEWELCRAFTING_STORAGE_FULL, Boss-Beute: BOSS_LOOT_NO_STORAGE_SPACE). GRID_NO_SPACE wird in
+## diesen Code übersetzt. GRID_UNKNOWN_ITEM kann nach `GameContent.validate()` nicht auftreten
+## (jede Ausrüstung hat eine gültige Form, Rezepte und Beute verweisen nur auf Ausrüstung): Es ist
+## ein Daten- oder
 ## Programmierfehler und wird deshalb mit Kontext geloggt und als Fehlschlag gemeldet, nicht
 ## verschluckt. Die Ausnahme von "die Domain loggt nicht" gilt nur für diesen Fall.
 static func add_item_with_full_failure(

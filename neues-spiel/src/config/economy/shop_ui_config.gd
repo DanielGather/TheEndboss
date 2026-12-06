@@ -14,7 +14,7 @@ extends Resource
 ## Akzentfarbe (Regel 14): Strich unter dem Reiter und Preise, mindestens 4,5 : 1 zum Hintergrund.
 @export var accent_color: Color = Color("f2b84b")
 ## Satz über den Waren (Reiter Kaufen).
-@export var buy_intro: String = "Kaufe Taschen, Lauf-Hilfen, Schmiede-Zusätze und Runen."
+@export var buy_intro: String = "Kaufe Taschen, Lauf-Hilfen, Materialien und Runen."
 ## Satz über dem Verkaufen (Reiter Verkaufen).
 @export var sell_intro: String = "Verkaufe viele Stücke auf einmal; die Vorschau zeigt den Erlös."
 
@@ -23,8 +23,8 @@ extends Resource
 @export var bags_heading: String = "Taschen"
 ## Überschrift der Verbrauchsgüter.
 @export var run_heading: String = "Für den nächsten Lauf"
-## Überschrift der Materialien (Zusätze für die Schmiede).
-@export var forge_heading: String = "Schmiede"
+## Überschrift der Materialien (früher Zusätze für die Schmiede).
+@export var forge_heading: String = "Materialien"
 ## Überschrift der Runen.
 @export var skills_heading: String = "Fähigkeiten"
 

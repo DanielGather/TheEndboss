@@ -33,8 +33,8 @@ extends Resource
 )
 ## Ohne Items mit Sockel, mit dem nächsten Schritt (PRD GUI-Untermenüs P13, G7).
 @export var no_items_text: String = (
-	"Keine Items mit Sockel. Kopf, Schultern, Halskette und Ring haben Sockel – stelle eines in"
-	+ " Schmiede oder Juwelier her."
+	"Keine Items mit Sockel. Kopf, Schultern, Halskette und Ring können Sockel haben – du findest"
+	+ " sie im Dungeon und bei Bossen."
 )
 ## Grund über dem gesperrten Knopf Prägen, solange kein Relikt gewählt ist.
 @export var choose_relic_text: String = "Wähle in der Mitte ein Relikt."

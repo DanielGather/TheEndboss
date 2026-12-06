@@ -40,8 +40,8 @@ extends Resource
 @export var info_effects_heading: String = "Kunstwerk-Effekte"
 ## Name eines Effekts mit seiner Chance bei einer Ziehung; Platzhalter `{name}` und `{chance}`.
 @export var info_effect_chance_format: String = "{name} ({chance})"
-## Überschrift der Effekte der Schmiede im Regeln-Fenster.
-@export var info_forge_effects_heading: String = "Kunstwerke der Schmiede"
+## Überschrift der Kunstwerk-Effekte im Regeln-Fenster.
+@export var info_forge_effects_heading: String = "Kunstwerk-Effekte"
 ## Hinweis unter der Liste der Effekte.
 @export var info_effects_hint: String = (
 	"Ein Kunstwerk bekommt einen zufälligen Effekt. Gleiche Effekte wirken nur einmal. "

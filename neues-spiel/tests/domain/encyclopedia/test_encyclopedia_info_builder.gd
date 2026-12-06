@@ -139,11 +139,19 @@ func test_the_smelter_explains_the_coal() -> void:
 	_assert_any_contains(InfoSection.Category.SMELTING, "1 Stück spart 3 Erz")
 
 
-func test_the_qualities_have_their_bonus_and_no_crafting_chances() -> void:
+func test_the_qualities_have_their_find_chance_and_bonus_and_no_crafting_chances() -> void:
+	# Etappe 11: Qualität würfelt der Fund (`quality_config.tres`: Meisterwerk 4 %, +20 %; Normal
+	# der Rest 60 %), nicht mehr das Herstellen.
 	var lines := _lines(InfoSection.Category.QUALITY)
 
-	assert_has(lines, "Meisterwerk: alle Werte +20 %")
-	assert_eq(lines.size(), ItemQuality.Tier.size(), "je Stufe eine Zeile, sonst nichts")
+	assert_has(lines, "Meisterwerk: 4 % beim Fund · alle Werte +20 %")
+	assert_has(lines, "Normal: 60 % beim Fund")
+	assert_eq(
+		lines.size(),
+		ItemQuality.Tier.size() + _texts.quality_lines.size(),
+		"die Regeln und je Stufe eine Zeile, sonst nichts"
+	)
+	_assert_any_contains(InfoSection.Category.QUALITY, "fallen im Dungeon und bei Bossen")
 	for line in lines:
 		assert_false(line.contains("Level"), line)
 		assert_false(line.contains("Spätestens"), line)

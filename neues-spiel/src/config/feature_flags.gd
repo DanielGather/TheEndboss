@@ -31,7 +31,7 @@ enum Feature {
 @export_group("Features")
 ## Schmelze: Rohstoffe zu Barren verarbeiten.
 @export var smelting: bool = true
-## Schmiede: aus Barren Ausrüstung herstellen.
+## Schmiede: Station im Lager, nimmt Barren auf (stellt seit dem Item-Umbau nichts her).
 @export var smithing: bool = true
 ## Juwelier: aus Barren Rahmen herstellen. Aus = auch der Rahmenbonus der Ausrüstung ist aus.
 @export var jewelcrafting: bool = true
