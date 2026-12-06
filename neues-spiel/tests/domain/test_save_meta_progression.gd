@@ -51,7 +51,7 @@ func test_the_block_holds_kills_nodes_and_loot_pity() -> void:
 			"vocation": VocationState.create_empty().to_dict(),
 			"passive_specializations": {},
 			"known_rune_words": [],
-			"gear": {},
+			"gear": GearAffixStore.create_empty().to_dict(),
 		}
 	)
 
@@ -89,7 +89,7 @@ func test_negative_kills_are_rejected() -> void:
 			"vocation": VocationState.create_empty().to_dict(),
 			"passive_specializations": {},
 			"known_rune_words": [],
-			"gear": {},
+			"gear": GearAffixStore.create_empty().to_dict(),
 		}
 	)
 
@@ -119,7 +119,7 @@ func test_a_passive_node_that_is_not_a_text_is_rejected() -> void:
 					"vocation": VocationState.create_empty().to_dict(),
 					"passive_specializations": {},
 					"known_rune_words": [],
-					"gear": {},
+					"gear": GearAffixStore.create_empty().to_dict(),
 				}
 			)
 		),

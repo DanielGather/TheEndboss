@@ -100,6 +100,35 @@ func test_the_store_survives_the_document_and_rejects_a_broken_piece() -> void:
 
 	assert_eq(read.pieces.size(), 1)
 	assert_eq(read.get_affixes("loot-1").origin_id, "crypt")
-	assert_null(GearAffixStore.from_dict({"loot-1": {"base": 1}}))
+	var broken := store.to_dict()
+	broken["pieces"]["loot-1"] = {"base": 1}
+	assert_null(GearAffixStore.from_dict(broken))
 	assert_null(GearAffixStore.from_dict([]))
-	assert_eq(GearAffixStore.from_dict({}).pieces.size(), 0)
+	assert_null(GearAffixStore.from_dict({}), "seit Version 36 mit vier festen Feldern")
+	assert_eq(GearAffixStore.from_dict(GearAffixStore.create_empty().to_dict()).pieces.size(), 0)
+
+
+func test_the_store_counts_its_finds_and_keeps_waiting_ones() -> void:
+	var store := GearAffixStore.create_empty()
+	var first_id := store.next_instance_id()
+	var with_one := store.with_new_piece(first_id, _piece())
+	var drop := GearDrop.create("gear_ring", ItemQuality.Tier.NORMAL, "", _piece())
+	var waiting: Array[GearDrop] = [drop]
+	var read := GearAffixStore.from_dict(
+		with_one.with_pending(waiting).with_starter_granted(2).to_dict()
+	)
+
+	assert_eq(first_id, "loot-0")
+	assert_eq(with_one.next_instance_id(), "loot-1", "jede Nummer nur einmal")
+	assert_eq(with_one.without_pieces([first_id] as Array[String]).next_instance_id(), "loot-1")
+	assert_eq(read.next_number, 1)
+	assert_eq(read.starter_granted, 2)
+	assert_eq(read.pending.size(), 1)
+	assert_eq(read.pending[0].item_id, "gear_ring")
+
+
+func test_the_store_rejects_counters_that_are_no_whole_numbers_from_zero() -> void:
+	for wrong: Variant in [-1, 1.5, "2", null]:
+		var document := GearAffixStore.create_empty().to_dict()
+		document["next_number"] = wrong
+		assert_null(GearAffixStore.from_dict(document), str(wrong))

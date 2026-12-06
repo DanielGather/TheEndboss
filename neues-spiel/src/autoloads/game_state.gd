@@ -2365,6 +2365,28 @@ func collect_dungeon_loot(loot: Dictionary[String, int]) -> Outcome:
 	return Outcome.success()
 
 
+## Legt die in einem Dungeon-Lauf eingesammelte Ausrüstung ins Lager, mit Qualität,
+## Kunstwerk-Effekt und gewürfelten Werten, und speichert (am Laufende; PRD Item-Affixe 4.6). Was
+## keinen Platz findet, wartet im Spielstand und wird beim nächsten Mal zuerst abgelegt; nichts geht
+## verloren. Ohne Funde und ohne Wartendes ändert sich nichts.
+func collect_dungeon_gear(gear: Array[GearDrop]) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	if gear.is_empty() and save_data.meta_progression.gear.pending.is_empty():
+		return Outcome.success()
+	_commit(GearGrant.grant(save_data, gear, game_content).save_data)
+	return Outcome.success()
+
+
+## Wie viele der sicheren Start-Teile die Figur noch bekommt (PRD Item-Affixe 4.6).
+func get_owed_starter_piece_count() -> int:
+	if not has_game() or game_content.gear_affixes == null:
+		return 0
+	var granted := save_data.meta_progression.gear.starter_granted
+	return maxi(game_content.gear_affixes.starter_pieces.size() - granted, 0)
+
+
 ## Speichert die Zähler des Pech-Ausgleichs nach einem Dungeon-Lauf (PRD_Beute_Fortschrittskette 5):
 ## nur die der Regeln mit `persistent` (`PityState.get_persistent_misses`).
 func record_loot_pity(pity_misses: Dictionary[String, int]) -> Outcome:

@@ -51,7 +51,7 @@ func test_the_gear_survives_saving_and_loading_through_json() -> void:
 
 func test_gear_that_does_not_have_the_expected_form_is_rejected() -> void:
 	var document := _save_with_gear().to_dict()
-	document["meta_progression"]["gear"]["crafted-0"]["base"] = {"affix": "life"}
+	document["meta_progression"]["gear"]["pieces"]["crafted-0"]["base"] = {"affix": "life"}
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_GEAR_AFFIXES, "gear")
 
@@ -74,7 +74,7 @@ func test_gear_of_something_that_is_no_armour_or_jewellery_is_rejected() -> void
 
 func test_an_affix_the_content_does_not_know_is_rejected() -> void:
 	var document := _save_with_gear().to_dict()
-	document["meta_progression"]["gear"]["crafted-0"]["affixes"][0]["affix"] = "ghost_damage"
+	document["meta_progression"]["gear"]["pieces"]["crafted-0"]["affixes"][0]["affix"] = "ghost_damage"
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_GEAR_AFFIXES, "ghost_damage")
 
@@ -91,7 +91,7 @@ func test_a_base_value_that_is_no_character_stat_is_rejected() -> void:
 
 func test_a_tier_that_does_not_fit_the_kind_of_affix_is_rejected() -> void:
 	var document := _save_with_gear().to_dict()
-	document["meta_progression"]["gear"]["crafted-0"]["affixes"][0]["tier"] = 0
+	document["meta_progression"]["gear"]["pieces"]["crafted-0"]["affixes"][0]["tier"] = 0
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INVALID_GEAR_AFFIXES, "frost_damage")
 

@@ -26,6 +26,11 @@ const AFFIXES_PER_PIECE: int = 2
 ## Je Item-Art ein Pool mit ihren Grundwerten und Affixen.
 @export var pools: Array[GearAffixPoolDef] = []
 
+@export_group("Start")
+## Die sicheren Start-Teile einer neuen Figur (PRD 4.6): Die ersten Gegner, die sie tötet, lassen
+## sie in dieser Reihenfolge fallen. Leer = keine.
+@export var starter_pieces: Array[GearStarterPieceDef] = []
+
 @export_group("Würfeln")
 ## Der Grundwert eines Stücks ist so viel mal größer als derselbe Wert als Affix. Beispiel: 1,5.
 @export var base_value_factor: float = 1.5
@@ -93,6 +98,13 @@ func validate() -> Array[String]:
 			problems.append('Die Affix-ID "%s" kommt mehrfach vor.' % affix.id)
 		seen_ids.append(affix.id)
 	problems.append_array(_find_pool_problems())
+	for starter_index in starter_pieces.size():
+		var starter := starter_pieces[starter_index]
+		if starter == null:
+			problems.append("starter_pieces[%d] fehlt." % starter_index)
+			continue
+		for problem in starter.validate():
+			problems.append("starter_pieces[%d]: %s" % [starter_index, problem])
 	problems.append_array(
 		ConfigChecks.find_positive_problems("base_value_factor", base_value_factor)
 	)

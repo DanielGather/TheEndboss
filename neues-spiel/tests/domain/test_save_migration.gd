@@ -2,8 +2,9 @@ extends SaveReaderTestCase
 
 # Neu, ohne TS-Vorlage (TheIdle hat keine Spielstand-Migrationen im Spiel): `SaveMigration` steht
 # vor dem `SaveDictReader`. Die Kette von Version 1 bis 34 ist seit dem 06.12.2026 entfernt (alle
-# Spielstände wurden zurückgesetzt): Ein Dokument bleibt, wie es ist, und nur die aktuelle Version
-# wird gelesen. Dazu Rundreisen des aktuellen Formats (Juwelier, Spiegelung).
+# Spielstände wurden zurückgesetzt): Ein Dokument vor Version 35 bleibt, wie es ist, und wird
+# abgelehnt. Ab 35 gibt es wieder Stufen (35 → 36: `gear` als Lager mit vier Feldern). Dazu
+# Rundreisen des aktuellen Formats (Juwelier, Spiegelung).
 
 
 func test_the_jewelcrafting_progress_survives_saving_and_loading() -> void:
@@ -53,9 +54,9 @@ func test_a_document_of_the_current_version_stays_as_it_is() -> void:
 
 
 func test_an_older_version_stays_unchanged_and_is_rejected() -> void:
-	# Seit dem 06.12.2026 gibt es keine Stufen mehr: Auch die Version direkt vor der aktuellen und
-	# die allererste werden nicht angehoben.
-	for old_version: int in [SaveData.SCHEMA_VERSION - 1, 1]:
+	# Vor Version 35 gibt es keine Stufen mehr: Auch die Version direkt davor und die allererste
+	# werden nicht angehoben.
+	for old_version: int in [SaveMigration.OLDEST_UPGRADABLE_VERSION - 1, 1]:
 		var old_document := SaveFixture.rich_document()
 		old_document["schema_version"] = old_version
 		var copy := old_document.duplicate(true)
@@ -69,6 +70,41 @@ func test_an_older_version_stays_unchanged_and_is_rejected() -> void:
 			ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION,
 			str(old_version)
 		)
+
+
+func test_version_35_moves_the_gear_into_a_store_with_four_fields() -> void:
+	var piece := {
+		"base": {"affix": "life", "tier": 6, "t": 0.5},
+		"affixes": [],
+		"sockets": 1,
+		"origin": "crypt",
+	}
+	var old_document := SaveFixture.rich_document()
+	old_document["schema_version"] = 35
+	old_document["meta_progression"]["gear"] = {"crafted-0": piece}
+	var copy := old_document.duplicate(true)
+
+	var upgraded := SaveMigration.upgrade(old_document)
+
+	assert_eq(old_document, copy, "das übergebene Dokument bleibt unverändert")
+	assert_eq(upgraded["schema_version"], 36)
+	assert_eq(
+		upgraded["meta_progression"]["gear"],
+		{"pieces": {"crafted-0": piece}, "pending": [], "next_number": 0, "starter_granted": 0}
+	)
+	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document)))
+	assert_not_null(loaded.meta_progression.gear.get_affixes("crafted-0"))
+
+
+func test_version_35_without_readable_gear_only_gets_the_new_version() -> void:
+	var old_document := SaveFixture.rich_document()
+	old_document["schema_version"] = 35
+	old_document["meta_progression"]["gear"] = []
+
+	var upgraded := SaveMigration.upgrade(old_document)
+
+	assert_eq(upgraded["schema_version"], 36)
+	assert_eq(upgraded["meta_progression"]["gear"], [])
 
 
 func test_an_unknown_version_stays_unchanged_and_is_rejected() -> void:

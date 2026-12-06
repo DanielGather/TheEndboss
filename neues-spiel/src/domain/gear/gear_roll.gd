@@ -7,7 +7,8 @@ extends RefCounted
 
 
 ## Ein Stück dieser Item-Art aus dieser Quelle auf dieser Stufe (Dungeon- oder Boss-Stufe). `null`
-## ohne Pool für die Item-Art (Stäbe, Rahmen).
+## ohne Pool für die Item-Art (Stäbe, Rahmen). Mit `forced_base_affix_id` steht der Grundwert fest
+## (Start-Teile), sonst wird er aus dem Pool gezogen.
 static func roll(
 	equipment_slot: GridEquipmentItemDef.EquipmentSlot,
 	source: GearSourceDef,
@@ -15,17 +16,20 @@ static func roll(
 	origin_id: String,
 	socket_count: int,
 	config: GearAffixConfig,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	forced_base_affix_id: StringName = &""
 ) -> ItemAffixes:
 	var pool := config.get_pool(equipment_slot)
 	if pool == null:
 		return null
 	var window := source.get_window(source_tier)
-	var base_entry := _draw(pool.base_values, rng)
-	var rolled_base := _roll_place(base_entry.affix_id, window, config, rng)
+	var base_affix_id := forced_base_affix_id
+	if base_affix_id == &"":
+		base_affix_id = _draw(pool.base_values, rng).affix_id
+	var rolled_base := _roll_place(base_affix_id, window, config, rng)
 	var candidates: Array[GearAffixPoolEntry] = []
 	for entry in pool.affixes:
-		if entry.affix_id == base_entry.affix_id:
+		if entry.affix_id == base_affix_id:
 			continue
 		var is_count := config.get_affix(entry.affix_id) is CountGearAffixDef
 		if is_count and not source.allows_count_affix(entry.affix_id, source_tier):

@@ -1,15 +1,53 @@
 class_name SaveMigration
 extends RefCounted
 ## Hebt ein älteres Spielstand-Dokument auf die aktuelle Schema-Version (`SaveData.SCHEMA_VERSION`),
-## bevor `SaveDictReader` es liest. Zurzeit gibt es keine Stufe: Die Kette von Version 1 bis 34
-## wurde am 06.12.2026 entfernt, weil alle Spielstände zurückgesetzt wurden (PRD Item-Affixe 6.4).
-## Ein Dokument einer anderen Version bleibt unverändert und wird vom Leser abgelehnt
-## (`SaveDictReader._check_schema_version`, UNKNOWN_SAVE_SCHEMA_VERSION).
+## bevor `SaveDictReader` es liest. Die Kette von Version 1 bis 34 wurde am 06.12.2026 entfernt,
+## weil alle Spielstände zurückgesetzt wurden (PRD Item-Affixe 6.4): Ein Dokument vor Version 35
+## bleibt unverändert und wird vom Leser abgelehnt (`SaveDictReader._check_schema_version`,
+## UNKNOWN_SAVE_SCHEMA_VERSION).
 ##
-## Künftige Stufen beginnen bei Version 35: Eine neue Version ist eine neue Stufe in `upgrade`, die
+## Seit Version 35 gibt es wieder Stufen: Eine neue Version ist eine neue Stufe in `upgrade`, die
 ## `n` auf `n + 1` hebt, an einer Kopie des Dokuments (das übergebene bleibt unverändert).
 
+## Die älteste Version, die sich noch anheben lässt.
+const OLDEST_UPGRADABLE_VERSION: int = 35
+## Version 36 (PRD Item-Affixe 4.6): `meta_progression.gear` ist nicht mehr nur die Liste der
+## Stücke, sondern hält sie unter `pieces`, dazu wartende Funde, den Zähler der Instanz-IDs und die
+## Zahl der gefundenen Start-Teile.
+const VERSION_GEAR_STORE: int = 36
 
-## Das Dokument auf der aktuellen Version; ohne Stufen dasselbe Dokument, unverändert.
+
+## Das Dokument auf der aktuellen Version; ohne passende Stufe dasselbe Dokument, unverändert.
 static func upgrade(raw_data: Dictionary) -> Dictionary:
-	return raw_data
+	var document := raw_data
+	if _read_version(document) == VERSION_GEAR_STORE - 1:
+		document = _wrap_gear_store(document)
+	return document
+
+
+static func _read_version(document: Dictionary) -> int:
+	var version: Variant = document.get(SaveData.KEY_SCHEMA_VERSION, -1)
+	if typeof(version) not in [TYPE_INT, TYPE_FLOAT] or float(version) != floorf(float(version)):
+		return -1
+	return int(version)
+
+
+## 35 → 36: Die Stücke ziehen unter `pieces`; nichts wartet, kein Fund hat eine Nummer, kein
+## Start-Teil ist gefunden. Ein Dokument ohne lesbares `gear` bekommt nur die neue Version, den
+## Rest meldet der Leser.
+static func _wrap_gear_store(raw_data: Dictionary) -> Dictionary:
+	var document := raw_data.duplicate(true)
+	document[SaveData.KEY_SCHEMA_VERSION] = VERSION_GEAR_STORE
+	var meta: Variant = document.get("meta_progression")
+	if (
+		typeof(meta) != TYPE_DICTIONARY
+		or typeof((meta as Dictionary).get("gear")) != TYPE_DICTIONARY
+	):
+		return document
+	(meta as Dictionary)["gear"] = {
+		"pieces": (meta as Dictionary)["gear"],
+		"pending": [],
+		"next_number": 0,
+		"starter_granted": 0,
+	}
+	return document

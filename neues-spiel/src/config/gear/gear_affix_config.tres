@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://src/config/gear/gear_affix_pool_def.gd" id="7_c5lxc"]
 [ext_resource type="Script" path="res://src/config/gear/gear_affix_pool_entry.gd" id="8_wer5b"]
 [ext_resource type="Script" path="res://src/config/gear/gear_affix_config.gd" id="9_ev3wj"]
+[ext_resource type="Script" path="res://src/config/gear/gear_starter_piece_def.gd" id="starter_def"]
 
 [sub_resource type="Resource" id="Resource_o0uuk"]
 script = ExtResource("2_2oeel")
@@ -583,7 +584,18 @@ equipment_slot = 9
 base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_nsgdw"), SubResource("Resource_g25vf")])
 affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_pt4dg"), SubResource("Resource_qk4iq"), SubResource("Resource_2as76"), SubResource("Resource_sirdm"), SubResource("Resource_a6nkl"), SubResource("Resource_cdw55"), SubResource("Resource_t82bo"), SubResource("Resource_wcvnf")])
 
+[sub_resource type="Resource" id="Starter_hands"]
+script = ExtResource("starter_def")
+item_id = "gear_hands"
+base_affix_id = &"attack_damage"
+
+[sub_resource type="Resource" id="Starter_chest"]
+script = ExtResource("starter_def")
+item_id = "gear_chest"
+base_affix_id = &"life"
+
 [resource]
 script = ExtResource("9_ev3wj")
 affixes = Array[ExtResource("1_fjc0y")]([SubResource("Resource_o0uuk"), SubResource("Resource_1vj3x"), SubResource("Resource_jpeii"), SubResource("Resource_1blho"), SubResource("Resource_l1sse"), SubResource("Resource_mjoic"), SubResource("Resource_0lvff"), SubResource("Resource_50myf"), SubResource("Resource_xwsi5"), SubResource("Resource_jlvbr"), SubResource("Resource_6ymqs"), SubResource("Resource_qnemj"), SubResource("Resource_uxkcs"), SubResource("Resource_ffjck"), SubResource("Resource_en0ah"), SubResource("Resource_f8gvn"), SubResource("Resource_rjkom"), SubResource("Resource_dp86v"), SubResource("Resource_nxo15"), SubResource("Resource_fa7l2"), SubResource("Resource_7abev"), SubResource("Resource_kqg4c"), SubResource("Resource_va8cv"), SubResource("Resource_dfxrp"), SubResource("Resource_oi431")])
 pools = Array[ExtResource("7_c5lxc")]([SubResource("Resource_kaqi0"), SubResource("Resource_82n4s"), SubResource("Resource_ki5ol"), SubResource("Resource_ey43c"), SubResource("Resource_77aio"), SubResource("Resource_1fyxt"), SubResource("Resource_07eli"), SubResource("Resource_dn0jj")])
+starter_pieces = Array[ExtResource("starter_def")]([SubResource("Starter_hands"), SubResource("Starter_chest")])

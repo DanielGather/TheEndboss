@@ -153,3 +153,30 @@ func test_a_source_without_affixes_in_the_content_is_reported() -> void:
 		_gear_problems(content),
 		'Dungeon "%s": gear: gear_affixes fehlt im GameContent.' % content.dungeon.dungeons[0].id
 	)
+
+
+func _starter(item_id: String, base_affix_id: StringName) -> GearStarterPieceDef:
+	var starter := GearStarterPieceDef.new()
+	starter.item_id = item_id
+	starter.base_affix_id = base_affix_id
+	return starter
+
+
+func test_a_starter_piece_must_be_gear_with_one_of_its_base_values() -> void:
+	var content := _content()
+	content.gear_affixes.starter_pieces = [
+		_starter("iron_hat", &"life"), _starter("raw_ore_copper", &"life"), null
+	]
+	content.gear_affixes.starter_pieces.append(_starter("iron_hat", &"barrier"))
+
+	var problems := _gear_problems(content)
+
+	assert_has(
+		problems, 'gear_affixes: Start-Teil "raw_ore_copper" ist weder Rüstung noch Schmuck.'
+	)
+	assert_has(
+		problems,
+		'gear_affixes: Start-Teil "iron_hat": "barrier" ist kein Grundwert seiner Item-Art.'
+	)
+	assert_has(problems, "gear_affixes: starter_pieces[2] fehlt.")
+	assert_eq(problems.size(), 3, str(problems))

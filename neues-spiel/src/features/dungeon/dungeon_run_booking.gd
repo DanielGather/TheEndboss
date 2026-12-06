@@ -30,6 +30,7 @@ static func book(
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
+	_log_failure(GameState.collect_dungeon_gear(result.gear), "Ausrüstung")
 	_log_failure(GameState.earn_gold(run_gold), "Gold aus Truhen und Gold-Kugeln")
 	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
 	_log_failure(GameState.record_dungeon_run(goblins), "Lauf und Schatz-Goblins")

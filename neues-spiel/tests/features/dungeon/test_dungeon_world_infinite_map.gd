@@ -155,6 +155,9 @@ func test_the_real_graveyard_runs_far_from_the_origin_until_its_timer_ends() -> 
 	for orb in loot.get_exp_orbs().get_orbs():
 		assert_true(near.has_point(orb.pickup.rest_position), "Orb %s" % orb.pickup.rest_position)
 	for drop in loot.get_item_drops().get_drops():
+		# Das Start-Teil des ersten Toten bleibt liegen, wo er starb (die Figur läuft weiter).
+		if drop.drop.gear != null and drop.drop.gear.is_starter:
+			continue
 		assert_true(near.has_point(drop.pickup.rest_position), str(drop.pickup.rest_position))
 	for chest in loot.get_chest_field().get_chests():
 		assert_true(near.has_point(chest.rest_position), "Truhe %s" % chest.rest_position)

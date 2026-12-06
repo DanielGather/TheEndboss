@@ -46,6 +46,8 @@ var _elapsed_ms: float = 0.0
 var _leveling: RunLeveling
 var _kills: int = 0
 var _kills_by_ability: Dictionary[StringName, int] = {}
+## Die eingesammelte Ausrüstung, jedes Stück für sich.
+var _gear: Array[GearDrop] = []
 var _damage_dealt: float = 0.0
 var _loot: Dictionary[String, int] = {}
 var _is_result_taken: bool = false
@@ -148,6 +150,16 @@ func get_loot() -> Dictionary[String, int]:
 	return _loot.duplicate()
 
 
+## Ein eingesammeltes Stück Ausrüstung (PRD Item-Affixe 4.6); jedes zählt für sich.
+func collect_gear(gear_drop: GearDrop) -> void:
+	_gear.append(gear_drop)
+
+
+## Die eingesammelte Ausrüstung (eine Kopie).
+func get_gear() -> Array[GearDrop]:
+	return _gear.duplicate()
+
+
 ## Prüft die Endbedingung (`checkEndCondition`): Ist sie erfüllt, ist der Lauf geschafft. Nur ein
 ## laufender Lauf kann so enden; gibt zurück, ob er jetzt geendet hat.
 func check_end(alive_enemy_count: int, boss_killed: bool = false) -> bool:
@@ -228,6 +240,7 @@ func build_result() -> DungeonRunResult:
 		get_kills_by_ability()
 	)
 	result.orb_gold = _orb_gold
+	result.gear = get_gear()
 	return result
 
 

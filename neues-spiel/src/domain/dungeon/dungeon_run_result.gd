@@ -16,6 +16,9 @@ var loot: Dictionary[String, int]
 var kills_by_ability: Dictionary[StringName, int]
 ## Gold aus eingesammelten Gold-Kugeln (Goldader); gebucht wie das Gold der Truhen.
 var orb_gold: int = 0
+## Die eingesammelte Ausrüstung (PRD Item-Affixe 4.6); gebucht am Ende des Laufs, auch nach dem
+## Tod.
+var gear: Array[GearDrop] = []
 
 
 static func create(

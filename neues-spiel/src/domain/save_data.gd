@@ -106,11 +106,16 @@ extends RefCounted
 ## Grundwert, seine Affixe mit Tier und Wurf, seine Sockel und seine Herkunft). Die erste Version
 ## nach dem Zurücksetzen; ein Dokument der Version 34 wird abgelehnt.
 ##
+## Version 36 (PRD Item-Affixe 4.6): `meta_progression.gear` hält die Stücke unter `pieces`, dazu
+## `pending` (Funde, die auf Platz im Lager warten), `next_number` (Zähler der Instanz-IDs
+## `loot-<n>`) und `starter_granted` (gefundene Start-Teile); ein Dokument der Version 35 wird
+## angehoben.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 35
+const SCHEMA_VERSION: int = 36
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"

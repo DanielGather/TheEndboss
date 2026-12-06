@@ -44,6 +44,9 @@ const GOLD_ORB_SEED_OFFSET: int = 9
 ## Versatz des Seeds für die Runentafeln der Gold-Truhen (eigener Zufall, damit sie die übrigen
 ## Würfe nicht verschiebt).
 const TABLET_SEED_OFFSET: int = 10
+## Versatz des Seeds für gefundene Ausrüstung (eigener Zufall, damit sie die übrigen Würfe nicht
+## verschiebt; PRD Item-Affixe 4.6).
+const GEAR_SEED_OFFSET: int = 11
 const PERCENT: float = 100.0
 
 ## Was Relikte an der Beute dieses Laufs ändern (PRD_Sockel_Praegen 8, PRD_Relikte_Katalog 5): der
@@ -89,6 +92,11 @@ var _gold_view: ExpOrbsView = null
 var _gold_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Items, die in diesem Lauf selten eingesammelt wurden (für die Beuteliste am Ende).
 var _rare_item_ids: Dictionary[String, bool] = {}
+## Die Ausrüstungs-Funde dieses Laufs (Start-Teile, Gegner, Truhen); vor `set_run` fällt nichts.
+var _gear: GearRunDrops = GearRunDrops.new()
+var _gear_seed: int = 0
+## Eigener Zufall für das Aufpoppen gefundener Ausrüstung im Feld.
+var _gear_field_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 ## Die Felder, Ansichten und eigenen Zufälle eines Laufs, gesät aus `run_seed`.
@@ -117,6 +125,8 @@ static func create(
 	loot._tablet_rng.seed = run_seed + TABLET_SEED_OFFSET
 	loot._wants_tablets = GameState.has_unknown_rune_words()
 	loot._black_ember_rng.seed = run_seed + BLACK_EMBER_SEED_OFFSET
+	loot._gear_seed = run_seed + GEAR_SEED_OFFSET
+	loot._gear_field_rng.seed = loot._gear_seed
 	loot._passive_pickup_bonus = GameState.get_passive_pickup_radius_percent() / PERCENT
 	chests_view.setup(content.chests.pickup, numbers)
 	loot._pity = PityState.create(content.pity_rules)
@@ -151,6 +161,9 @@ func set_run(
 	_tier = tier
 	_loot_multiplier = modifiers.get_loot_multiplier()
 	_drop_boost = DropChanceBoost.for_tier(dungeon, tier)
+	_gear = GearRunDrops.create(
+		dungeon, tier, _game_content, GameState.get_owed_starter_piece_count(), _gear_seed
+	)
 	_pity = PityState.create(_pity_rules, saved_pity_misses)
 
 
@@ -169,6 +182,11 @@ func drop_from(step: HordeStep, rng: RandomNumberGenerator) -> void:
 			_drop_boost
 		):
 			_drops.spawn(death.position, rolled_drop, _config.item_drop, rng)
+		var is_goblin := death.enemy_def is TreasureGoblinDef
+		for gear_drop in _gear.roll_for_death(death.is_elite, is_goblin):
+			var gear_item := RolledItemDrop.create_gear(gear_drop)
+			_drops.spawn(death.position, gear_item, _config.item_drop, _gear_field_rng)
+			_announce_rare_drop(gear_item, death.position)
 		if death.is_elite:
 			_drop_table(_get_elite_bonus_table(), death.position)
 			_drop_elite_chest(death.position)
@@ -240,9 +258,7 @@ func collect(
 	for collected_drop in _drops.advance(
 		delta_ms, player_position, _config.item_drop, 1.0 + relic_bonus
 	):
-		run.collect_loot(collected_drop.item_id, collected_drop.quantity)
-		if collected_drop.is_rare:
-			_rare_item_ids[collected_drop.item_id] = true
+		_collect_drop(collected_drop, run)
 	var chest_step := _chests.advance(
 		delta_ms, player_position, pickup_radius_factor, _chest_config.pickup
 	)
@@ -371,6 +387,8 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 	var tablet := _game_content.runes.words.tablet if _game_content.runes != null else null
 	if RuneTabletDrop.rolls_chest(tier, tablet, _wants_tablets, _tablet_rng):
 		contents.append(RolledItemDrop.create(tablet.item_id, 1, true))
+	for gear_drop in _gear.roll_for_chest(tier):
+		contents.append(RolledItemDrop.create_gear(gear_drop))
 	var gold_amount := ChestRoller.roll_gold(tier, _chest_config.gold, _chest_gold_rng)
 	var field_chest := _chests.spawn(
 		drop_position,
@@ -384,9 +402,7 @@ func _drop_chest(tier: ChestTier.Tier, drop_position: Vector2) -> void:
 ## Eine eingesammelte Truhe: ihr Inhalt zählt zur Beute des Laufs, ihr Bild fliegt zum Zähler.
 func _take_chest(field_chest: FieldChest, run: DungeonRun) -> void:
 	for content in field_chest.chest.contents:
-		run.collect_loot(content.item_id, content.quantity)
-		if content.is_rare:
-			_rare_item_ids[content.item_id] = true
+		_collect_drop(content, run)
 	_chest_log.collected.append(field_chest.chest)
 	_chests_view.show_collected(field_chest)
 
@@ -425,6 +441,17 @@ func _advance_gold_orbs(
 	if is_magnet_picked and _config.magnet.pulls_exp_orbs:
 		_gold_orbs.pull_all(_config.magnet.pull_speed_factor)
 	run.add_orb_gold(_gold_orbs.advance(delta_ms, player_position, _gold_orb_config, radius_factor))
+
+
+## Ein eingesammelter Drop zählt zur Beute des Laufs: Ausrüstung als eigenes Stück, alles andere
+## als Menge je Item.
+func _collect_drop(collected_drop: RolledItemDrop, run: DungeonRun) -> void:
+	if collected_drop.gear != null:
+		run.collect_gear(collected_drop.gear)
+		return
+	run.collect_loot(collected_drop.item_id, collected_drop.quantity)
+	if collected_drop.is_rare:
+		_rare_item_ids[collected_drop.item_id] = true
 
 
 func _has_chests() -> bool:

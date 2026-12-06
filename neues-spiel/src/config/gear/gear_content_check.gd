@@ -12,6 +12,7 @@ static func find_problems(content: GameContent) -> Array[String]:
 	if content.gear_affixes != null:
 		for problem in content.gear_affixes.validate():
 			problems.append("gear_affixes: %s" % problem)
+		_append(problems, "gear_affixes", _find_starter_problems(content))
 	if content.dungeon != null:
 		for dungeon_def in content.dungeon.dungeons:
 			if dungeon_def == null or dungeon_def.loot == null or dungeon_def.loot.gear == null:
@@ -66,6 +67,33 @@ static func _find_source_problems(
 			problems.append('"%s" ist kein Stückzahl-Affix.' % affix_id)
 	for slot in slots:
 		problems.append_array(affixes.find_viability_problems(slot, source.get_count_affix_ids()))
+	return problems
+
+
+## Jedes Start-Teil ist Rüstung oder Schmuck, und sein Grundwert steht bei den Grundwerten seiner
+## Item-Art.
+static func _find_starter_problems(content: GameContent) -> Array[String]:
+	var problems: Array[String] = []
+	for starter in content.gear_affixes.starter_pieces:
+		if starter == null:
+			continue
+		var equipment := content.get_item(starter.item_id) as GridEquipmentItemDef
+		var pool: GearAffixPoolDef = null
+		if equipment != null:
+			pool = content.gear_affixes.get_pool(equipment.equipment_slot)
+		if pool == null:
+			problems.append('Start-Teil "%s" ist weder Rüstung noch Schmuck.' % starter.item_id)
+			continue
+		var has_base := false
+		for entry in pool.base_values:
+			has_base = has_base or entry.affix_id == starter.base_affix_id
+		if not has_base:
+			problems.append(
+				(
+					'Start-Teil "%s": "%s" ist kein Grundwert seiner Item-Art.'
+					% [starter.item_id, starter.base_affix_id]
+				)
+			)
 	return problems
 
 

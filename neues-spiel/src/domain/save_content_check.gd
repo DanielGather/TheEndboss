@@ -75,6 +75,17 @@ static func _check_gear(save_data: SaveData, game_content: GameContent) -> Outco
 			return Outcome.failure(
 				ErrorCodes.SAVE_INVALID_GEAR_AFFIXES, 'gear: "%s": %s' % [instance_id, problem]
 			)
+	for waiting in gear.pending:
+		if waiting.affixes == null:
+			continue
+		var waiting_problem := GearAffixCheck.find_problem(
+			waiting.affixes, game_content.gear_affixes
+		)
+		if not waiting_problem.is_empty():
+			return Outcome.failure(
+				ErrorCodes.SAVE_INVALID_GEAR_AFFIXES,
+				'gear: wartendes "%s": %s' % [waiting.item_id, waiting_problem]
+			)
 	return Outcome.success()
 
 
@@ -353,6 +364,7 @@ static func _check_instance_ids(save_data: SaveData, _game_content: GameContent)
 		SmithingCraft.INSTANCE_ID_PREFIX: save_data.account_stats.equipment_crafted_count,
 		BossLootClaim.INSTANCE_ID_PREFIX: save_data.boss_loot_claim_count,
 		ItemHoldings.STACK_ID_PREFIX: save_data.holdings.next_stack_number,
+		GearAffixStore.INSTANCE_ID_PREFIX: save_data.meta_progression.gear.next_number,
 	}
 	for grid_entry in save_data.get_all_grid_entries():
 		for prefix in issued_count_by_prefix:

@@ -9,6 +9,9 @@ extends Resource
 @export_group("Bild")
 ## Vergrößerung des Item-Bildes; 1 = Originalgröße (24 x 24 px). Referenzwert (spriteScale): 1.5.
 @export var sprite_scale: float = 1.5
+## Ausrüstung im Feld (PRD Item-Affixe 4.6): Ihr Bild füllt ihre Form (88 px je Zelle) und wird so
+## verkleinert, dass seine längere Kante so viele Pixel misst. Beispiel: 44.
+@export var gear_sprite_size_px: float = 44.0
 
 @export_group("Aufnahme")
 ## Ab diesem Abstand zur Figur zieht das Item zu ihr, in Einheiten. Referenzwert
@@ -32,6 +35,9 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(ConfigChecks.find_positive_problems("sprite_scale", sprite_scale))
 	problems.append_array(ConfigChecks.find_positive_problems("pickup_radius_px", pickup_radius_px))
+	problems.append_array(
+		ConfigChecks.find_positive_problems("gear_sprite_size_px", gear_sprite_size_px)
+	)
 	problems.append_array(
 		ConfigChecks.find_positive_problems("fallback_radius_px", fallback_radius_px)
 	)

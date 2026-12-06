@@ -51,6 +51,9 @@ func _create_display(pickup_id: int, item_id: String) -> Node2D:
 		sprite.texture = texture
 		display = sprite
 		_base_scales[pickup_id] = config.sprite_scale
+		if game_content.get_item(item_id) is GridEquipmentItemDef:
+			var longer_edge := maxf(texture.get_width(), texture.get_height())
+			_base_scales[pickup_id] = config.gear_sprite_size_px / longer_edge
 	else:
 		var circle := LootFallbackCircle.new()
 		circle.setup(config.fallback_radius_px, config.fallback_color)

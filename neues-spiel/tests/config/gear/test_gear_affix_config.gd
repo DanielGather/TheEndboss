@@ -345,3 +345,21 @@ func test_only_the_count_affixes_are_rare() -> void:
 		for entry in pool.affixes:
 			var expected := 0.2 if COUNT_AFFIXES.has(entry.affix_id) else 1.0
 			assert_eq(entry.weight, expected, String(entry.affix_id))
+
+
+func test_a_starter_piece_needs_an_item_and_a_base_value() -> void:
+	var starter := GearStarterPieceDef.new()
+
+	assert_has(starter.validate(), "item_id darf nicht leer sein.")
+	assert_has(starter.validate(), "base_affix_id darf nicht leer sein.")
+
+
+func test_a_new_character_is_owed_gloves_with_damage_and_a_chest_with_life() -> void:
+	# Daniel am 06.12.2026: Die ersten Gegner garantieren zwei einfache Teile.
+	var starters := (load(CONFIG_PATH) as GearAffixConfig).starter_pieces
+
+	assert_eq(starters.size(), 2)
+	assert_eq(starters[0].item_id, "gear_hands")
+	assert_eq(starters[0].base_affix_id, &"attack_damage")
+	assert_eq(starters[1].item_id, "gear_chest")
+	assert_eq(starters[1].base_affix_id, &"life")
