@@ -1,9 +1,12 @@
 class_name DamageMeterOrder
 extends RefCounted
 ## Die ruhige Reihenfolge des Live-Meters (PRD Damage-Meter A5): Zeilen springen nicht bei jeder
-## Aktualisierung. Eine Zeile zieht an der vor ihr erst vorbei, wenn ihre DPS seit Erhalt die der
+## Aktualisierung. Eine Zeile zieht an einer vor ihr erst vorbei, wenn ihre DPS seit Erhalt die der
 ## anderen um mehr als `hysteresis_percent` übertrifft; sonst bleibt die bisherige Reihenfolge.
 ## Neue Zeilen kommen hinten dazu und steigen nach derselben Regel auf, verschwundene fallen weg.
+## Verglichen wird mit jeder Zeile davor, nicht nur mit dem Nachbarn: Keine Zeile steht unter einer,
+## die sie um mehr als die Hysterese übertrifft (sonst drifteten knapp beieinander liegende Zeilen
+## ab, und `max_rows` könnte eine starke Zeile verstecken).
 
 
 ## Die Zeilen `rows` (nach DPS sortiert, `DamageMeterTally.get_rows`) in einer Reihenfolge nahe
@@ -22,13 +25,10 @@ static func stabilize(
 			ordered.append(row)
 	var factor := 1.0 + maxf(hysteresis_percent, 0.0) / 100.0
 	for index in range(1, ordered.size()):
-		var position := index
-		while (
-			position > 0
-			and ordered[position].dps_since_gain > ordered[position - 1].dps_since_gain * factor
-		):
-			var ahead := ordered[position - 1]
-			ordered[position - 1] = ordered[position]
-			ordered[position] = ahead
-			position -= 1
+		var climber := ordered[index]
+		for target in index:
+			if climber.dps_since_gain > ordered[target].dps_since_gain * factor:
+				ordered.remove_at(index)
+				ordered.insert(target, climber)
+				break
 	return ordered
