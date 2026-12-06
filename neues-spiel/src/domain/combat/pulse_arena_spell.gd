@@ -37,6 +37,9 @@ static func create(config: PulseConfig, boost: BossFireballBoost) -> PulseArenaS
 	var spell := PulseArenaSpell.new()
 	spell._config = config
 	spell._use_boost(boost)
+	spell._ground.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_PULSE, DamageMeterSource.PART_GROUND
+	)
 	return spell
 
 
@@ -96,6 +99,10 @@ func strike(
 			)
 		)
 	_harvest(impacts.size())
+	SpellImpact.claim_meter_all(
+		impacts,
+		DamageMeterSource.create(DamageMeterSource.OWNER_PULSE, DamageMeterSource.PART_DIRECT)
+	)
 	var is_caged := targets[reached[0]].kind == CombatTarget.Kind.CAGE
 	if shape.ground != null and not is_caged:
 		_ground.spawn_sized(
@@ -118,7 +125,8 @@ func advance_ground(
 
 
 ## Die fälligen Takte eines liegenden Bodens `ground` an Zielen, die er treffen darf (kein Käfig,
-## keine Siegel und Kristalle); auch für die Explosionen der Runenmine.
+## keine Siegel und Kristalle); auch für die Explosionen der Runenmine. Die Takte tragen die
+## Meter-Quelle des Bodens (`EmberPuddleField.meter_source`).
 static func tick_ground(
 	ground: EmberPuddleField, delta_ms: float, targets: Array[CombatTarget]
 ) -> Array[BossConditions.BurnTick]:
@@ -136,6 +144,7 @@ static func tick_ground(
 		tick.target_id = targets[int(hit.target_id)].target_id
 		tick.damage = hit.amount
 		tick.lifesteal_coefficient = hit.lifesteal_coefficient
+		tick.meter_source = hit.meter_source
 		ticks.append(tick)
 	return ticks
 

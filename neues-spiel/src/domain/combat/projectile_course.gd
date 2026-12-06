@@ -142,9 +142,11 @@ static func bounce(flight: FireballFlight, area: Rect2) -> bool:
 		return false
 	flight.position = flight.position.clamp(area.position, area.end)
 	flight.bounces_remaining -= 1
+	var meter_source := flight.damage_roll.meter_source
 	flight.damage_roll = DamageRoll.create(
 		flight.damage_roll.damage * flight.bounce_damage_factor, flight.damage_roll.is_crit
 	)
+	flight.damage_roll.meter_source = meter_source
 	return true
 
 

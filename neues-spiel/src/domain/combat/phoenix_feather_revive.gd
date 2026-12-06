@@ -32,6 +32,15 @@ func create_hits(center: Vector2, enemies: Array[TargetCandidate]) -> Array[Abil
 	return AbilityHit.tag_all(hits, lifesteal_coefficient)
 
 
+## Der Wurf der Explosion im Boss-Kampf: ohne Krit, in der Zeile der Phönixfeder (Damage-Meter).
+func create_roll() -> DamageRoll:
+	var roll := DamageRoll.create(explosion_damage, false)
+	roll.meter_source = DamageMeterSource.create(
+		DamageMeterSource.OWNER_PHOENIX_FEATHER, DamageMeterSource.PART_DIRECT
+	)
+	return roll
+
+
 ## Trifft die Explosion ein Ziel mit diesem Kreis (Boss-Kampf)?
 func reaches(center: Vector2, target: CircleHitbox) -> bool:
 	return center.distance_to(target.center) <= explosion_radius_px + target.radius

@@ -20,6 +20,8 @@ var deflected_ids: Array[int] = []
 var damage_taken_multiplier: float = 1.0
 ## Das Delta des letzten Frames, das die Arena ihm gab (Zustände verlangsamen ihn nicht).
 var last_delta_ms: float = 0.0
+## Leben je Ziel für das Damage-Meter (ein Treffer senkt es; fehlt ein Ziel, hat es kein Leben).
+var life_by_target: Dictionary[int, float] = {}
 
 
 func advance(delta_ms: float, player: CircleHitbox, arena_size: Vector2) -> float:
@@ -38,6 +40,12 @@ func get_targets() -> Array[CombatTarget]:
 
 func take_damage_on(target_id: int, amount: float) -> void:
 	damage_by_target[target_id] = damage_by_target.get(target_id, 0.0) + amount
+	if life_by_target.has(target_id):
+		life_by_target[target_id] = maxf(0.0, life_by_target[target_id] - amount)
+
+
+func _get_target_life(target_id: int) -> float:
+	return life_by_target.get(target_id, 0.0)
 
 
 func get_damage_taken_multiplier(_target_id: int) -> float:

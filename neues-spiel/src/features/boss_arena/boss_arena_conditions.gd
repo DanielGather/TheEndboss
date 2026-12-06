@@ -215,7 +215,9 @@ func boost_hit(target_id: int, damage_roll: DamageRoll, is_artwork: bool = false
 		factor *= _get_corruption_factor(target_id)
 	if factor == 1.0:
 		return damage_roll
-	return DamageRoll.create(damage_roll.damage * factor, damage_roll.is_crit)
+	var boosted := DamageRoll.create(damage_roll.damage * factor, damage_roll.is_crit)
+	boosted.meter_source = damage_roll.meter_source
+	return boosted
 
 
 ## Nach dem Schaden: Der Treffer legt den Zustand seines Elements auf das Ziel (der Schaden des
@@ -228,11 +230,14 @@ func register_hit(
 ) -> void:
 	var max_hp := _get_max_hp(target_id)
 	var extra_power := _rule_effects.get_extra_status_power(target_id, roll.is_crit)
+	var source := roll.meter_source
 	if is_artwork:
 		var artwork_power := _status_power + extra_power
-		_conditions.apply(target_id, Element.Kind.FIRE, artwork_power, roll.damage, max_hp)
+		_conditions.apply(
+			target_id, Element.Kind.FIRE, artwork_power, roll.damage, max_hp, 1.0, 1.0, 0.0, source
+		)
 		var fire: Array[Element.Kind] = [Element.Kind.FIRE]
-		_rule_effects.on_hit(target_id, roll.damage, fire, artwork_power, _clock_ms)
+		_rule_effects.on_hit(target_id, roll.damage, fire, artwork_power, _clock_ms, source)
 		return
 	var power := _status_power + _fireball_status_bonus + extra_power
 	var duration := _corruption.condition_duration_factor
@@ -244,7 +249,8 @@ func register_hit(
 		max_hp,
 		duration,
 		_chill_factor,
-		roll.chill_fill
+		roll.chill_fill,
+		source
 	)
 	_last_hit_id = target_id
 	_last_hit_damage = roll.damage
@@ -254,9 +260,17 @@ func register_hit(
 	for element: Element.Kind in foreign:
 		elements.append(element)
 		_conditions.apply(
-			target_id, element, power, roll.damage * foreign[element], max_hp, duration
+			target_id,
+			element,
+			power,
+			roll.damage * foreign[element],
+			max_hp,
+			duration,
+			1.0,
+			0.0,
+			source
 		)
-	_rule_effects.on_hit(target_id, roll.damage, elements, power, _clock_ms)
+	_rule_effects.on_hit(target_id, roll.damage, elements, power, _clock_ms, source)
 	if (
 		roll.is_crit
 		and not roll.is_minor_tick
@@ -270,7 +284,7 @@ func register_hit(
 ## Ein direkter Treffer des Zaubers ist gemeldet (nach `register_hit` desselben Treffers): Trifft
 ## die Frostlanze ein Ziel, das davor spröde war, zerspringt Eis um es (Anteil des Schadens, den
 ## `register_hit` bekam). Effekt-Treffer (Explosion, Zwilling) melden sich nicht.
-func note_direct_hit(_at: Vector2, _roll: DamageRoll, target_id: int) -> void:
+func note_direct_hit(_at: Vector2, roll: DamageRoll, target_id: int) -> void:
 	if target_id != _last_hit_id:
 		return
 	_last_hit_id = NO_TARGET
@@ -279,6 +293,9 @@ func note_direct_hit(_at: Vector2, _roll: DamageRoll, target_id: int) -> void:
 	var shatter := BossConditions.BurnTick.new()
 	shatter.target_id = target_id
 	shatter.damage = _last_hit_damage * _shatter_share
+	shatter.meter_source = DamageMeterSource.part_of(
+		roll.meter_source, DamageMeterSource.PART_SHATTER
+	)
 	_pending_shatters.append(shatter)
 
 
@@ -398,7 +415,7 @@ func _take_shatter_ticks(
 		_show_shatter(shatter.target_id, targets)
 		ticks.append_array(
 			FrostShatter.ticks_in_arena(
-				shatter.target_id, shatter.damage, _shatter_radius_px, targets
+				shatter.target_id, shatter.damage, _shatter_radius_px, targets, shatter.meter_source
 			)
 		)
 	_pending_shatters = []

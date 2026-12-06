@@ -39,3 +39,15 @@ static func create(
 	impact.damage_roll = roll
 	impact.is_repeat = repeated
 	return impact
+
+
+## Gibt allen Einschlägen, deren Wurf noch keine Meter-Quelle hat, die Quelle `source`
+## (Damage-Meter) und gibt sie zurück; Einschläge mit eigenem Teil (Kugelblitz, Explosion, …)
+## behalten ihn.
+static func claim_meter_all(
+	impacts: Array[SpellImpact], source: DamageMeterSource
+) -> Array[SpellImpact]:
+	for impact in impacts:
+		if impact.damage_roll.meter_source == null:
+			impact.damage_roll.meter_source = source
+	return impacts

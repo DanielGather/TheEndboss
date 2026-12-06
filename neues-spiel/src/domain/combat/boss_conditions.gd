@@ -21,12 +21,22 @@ class TargetConditions:
 
 
 ## Ein fälliger Brand-Takt: an welchem Ziel, wie viel Schaden (mit dem Faktor von Spröde, ohne den
-## eigenen des Ziels), mit welchem Anteil des Lebensraubs und wo (setzt der Aufrufer).
+## eigenen des Ziels), mit welchem Anteil des Lebensraubs und wo (setzt der Aufrufer). Auch
+## Explosionen, Blitzschläge, Scherben und Boden kommen so zurück.
 class BurnTick:
 	var target_id: int
 	var damage: float
 	var lifesteal_coefficient: float
 	var position: Vector2 = Vector2.ZERO
+	## Zeile und Teil im Damage-Meter (PRD Damage-Meter A1): der Brand die Zeile seines Entzünders
+	## mit dem Teil „Brand“; `null` = nicht zugeordnet. Nur Statistik.
+	var meter_source: DamageMeterSource = null
+
+	## Der Takt als Wurf für die Arena: sein Schaden, nie kritisch, mit seiner Meter-Quelle.
+	func to_roll() -> DamageRoll:
+		var roll := DamageRoll.create(damage, false)
+		roll.meter_source = meter_source
+		return roll
 
 
 ## Ohne `config` (`null`) legt kein Treffer etwas auf.
@@ -44,8 +54,9 @@ func use_rules(rules: CharacterRules) -> void:
 ## Legt den Zustand des Elements auf das Ziel, aus dem Schaden des Treffers `hit_damage` und der
 ## Zustandsstärke `status_power` (0,5 = +50 %). `max_hp` ist das volle Leben des Ziels für die
 ## Frostleiste (0 = es hat keine). `duration_factor` verlängert den Zustand (Nachbrenner);
-## `chill_factor` vervielfacht die Füllung der Frostleiste (Frostlanze), `chill_flat` füllt sie
-## fest dazu (Runenwort Wintergrab).
+## `chill_factor` vervielfacht die Füllung der Frostleiste (Frostlanze), `chill_flat` füllt sie fest
+## dazu (Runenwort Wintergrab). `hit_meter_source`: die Quelle des Treffers im Damage-Meter; ein
+## Brand trägt sie als Teil „Brand“ (`null` = keine).
 func apply(
 	target_id: int,
 	element: Element.Kind,
@@ -54,7 +65,8 @@ func apply(
 	max_hp: float,
 	duration_factor: float = 1.0,
 	chill_factor: float = 1.0,
-	chill_flat: float = 0.0
+	chill_flat: float = 0.0,
+	hit_meter_source: DamageMeterSource = null
 ) -> void:
 	if _config == null or element == Element.Kind.NONE or hit_damage <= 0.0:
 		return
@@ -66,7 +78,7 @@ func apply(
 	var conditions := _get_or_add(target_id)
 	match element:
 		Element.Kind.FIRE:
-			conditions.burn.ignite(status, hit_damage, &"")
+			conditions.burn.ignite(status, hit_damage, &"", hit_meter_source)
 		Element.Kind.FROST:
 			conditions.frost.add(status, hit_damage, max_hp)
 		Element.Kind.LIGHTNING:
@@ -96,6 +108,7 @@ func advance(delta_ms: float) -> Array[BurnTick]:
 			tick.target_id = target_id
 			tick.damage = tick_damage * conditions.frost.get_damage_taken_factor()
 			tick.lifesteal_coefficient = conditions.burn.lifesteal_coefficient
+			tick.meter_source = conditions.burn.meter_source
 			ticks.append(tick)
 		conditions.shock.advance(delta_ms)
 		conditions.frost.advance(delta_ms)

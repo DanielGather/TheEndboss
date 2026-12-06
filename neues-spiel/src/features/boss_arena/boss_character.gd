@@ -90,6 +90,28 @@ func take_damage_on(_target_id: int, amount: float) -> void:
 	take_damage(amount)
 
 
+## Was das Ziel `target_id` gerade aushält (PRD Damage-Meter A2): sein Leben, was sein Schild bisher
+## geschluckt hat, und die besiegten Ziele des Kampfs (`get_kill_count`). Die Arena misst es vor und
+## nach jedem Treffer. Ein Boss mit Nebenzielen oder Schild überschreibt `_get_target_life` und
+## `_get_shield_absorbed_total`.
+func get_target_health(target_id: int) -> TargetHealth:
+	return TargetHealth.create(
+		_get_target_life(target_id), _get_shield_absorbed_total(target_id), get_kill_count()
+	)
+
+
+## Das Leben des Ziels; 0, wenn es das Ziel nicht (mehr) gibt. Standard: das Leben des Boss, denn
+## `take_damage_on` gibt jeden Treffer an `take_damage`.
+func _get_target_life(_target_id: int) -> float:
+	return get_hp_fraction() * get_max_hp()
+
+
+## Was das Schild des Ziels in diesem Kampf insgesamt geschluckt hat (zählt im Damage-Meter mit,
+## E12). Standard: kein Schild.
+func _get_shield_absorbed_total(_target_id: int) -> float:
+	return 0.0
+
+
 ## Schränkt die Bewegung der Spielfigur ein (Knochengefängnis). Standard: `null` = frei.
 func get_player_constraint() -> PlayerConstraint:
 	return null

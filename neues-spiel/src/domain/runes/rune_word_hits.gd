@@ -48,9 +48,11 @@ static func ball_lightning_in_arena(
 			var reach := words.ball_radius_px + target.hitbox.radius
 			if center.distance_to(target.hitbox.center) > reach:
 				continue
-			var blast := SpellImpact.create(
-				index, target.hitbox.center, DamageRoll.create(damage, false), true
+			var roll := DamageRoll.create(damage, false)
+			roll.meter_source = DamageMeterSource.create(
+				DamageMeterSource.OWNER_CHAIN_LIGHTNING, DamageMeterSource.PART_BALL_LIGHTNING
 			)
+			var blast := SpellImpact.create(index, target.hitbox.center, roll, true)
 			blast.blast_radius_px = words.ball_radius_px
 			blast.blast_center = center
 			blasts.append(blast)

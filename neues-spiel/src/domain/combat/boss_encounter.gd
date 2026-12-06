@@ -25,6 +25,11 @@ enum Ending { NONE, VICTORY, DEFEAT }
 
 ## Wurde in diesem Kampf gesprungen (Debug-Build)? Dann wird er nicht gebucht.
 var used_debug_jump: bool = false
+## Das Damage-Meter dieses Kampfs (PRD Damage-Meter A4, wie `DungeonRun.damage_meter`): Die Arena
+## legt es beim Start an, der `BossDamageRecorder` bucht hinein; seine Laufzeit ist die reine
+## Kampfdauer (`get_fight_time_ms`). `null` = es wird nicht gezählt. Nur Statistik, nie im
+## Spielstand.
+var damage_meter: DamageMeterTally = null
 
 var _phase: Phase = Phase.READY
 var _ending: Ending = Ending.NONE

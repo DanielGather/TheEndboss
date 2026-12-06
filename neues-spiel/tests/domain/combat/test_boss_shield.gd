@@ -127,3 +127,19 @@ func test_the_break_count_counts_each_destruction_once() -> void:
 	shield.absorb(10.0)
 
 	assert_eq(shield.get_break_count(), 1, "ein leeres Schild geht nicht noch einmal kaputt")
+
+
+# Damage-Meter (Etappe 4): was das Schild insgesamt geschluckt hat, auch über eine Erneuerung
+# hinweg.
+func test_the_absorbed_total_only_grows_and_survives_a_restore() -> void:
+	var config := _config()
+	config.regen_mode = BossShieldConfig.RegenMode.AT_HP_PERCENT
+	config.regen_hp_percent_thresholds = [75.0]
+	var shield := BossShield.create(config)
+
+	shield.absorb(80.0)
+	shield.on_life_changed(0.7)
+	shield.absorb(10.0)
+
+	assert_eq(shield.get_value(), 40.0, "voll wiedergekommen, dann 10 geschluckt")
+	assert_eq(shield.get_absorbed_total(), 60.0, "50 + 10")

@@ -35,9 +35,14 @@ static func shards_in_crowd(
 
 
 ## Die Scherben im Boss-Kampf um das Ziel `struck_id` als Takte mit `damage` (vor den Faktoren der
-## Ziele) und vollem Lebensraub-Anteil; leer, wenn es das Ziel nicht mehr gibt.
+## Ziele) und vollem Lebensraub-Anteil; leer, wenn es das Ziel nicht mehr gibt. `meter_source`: ihre
+## Zeile und ihr Teil im Damage-Meter (`null` = keine).
 static func ticks_in_arena(
-	struck_id: int, damage: float, radius_px: float, targets: Array[CombatTarget]
+	struck_id: int,
+	damage: float,
+	radius_px: float,
+	targets: Array[CombatTarget],
+	meter_source: DamageMeterSource = null
 ) -> Array[BossConditions.BurnTick]:
 	var ticks: Array[BossConditions.BurnTick] = []
 	var center := Vector2.INF
@@ -53,5 +58,6 @@ static func ticks_in_arena(
 		tick.target_id = target.target_id
 		tick.damage = damage
 		tick.lifesteal_coefficient = 1.0
+		tick.meter_source = meter_source
 		ticks.append(tick)
 	return ticks

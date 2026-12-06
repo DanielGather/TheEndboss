@@ -15,6 +15,8 @@ var _broken_ms: float = 0.0
 var _used_thresholds: Array[float] = []
 ## Wie oft das Schild in diesem Kampf zerstört wurde (auch wenn es im selben Schlag wiederkam).
 var _break_count: int = 0
+## Wie viel Schaden das Schild in diesem Kampf insgesamt geschluckt hat (Damage-Meter).
+var _absorbed_total: float = 0.0
 
 
 ## Ein Schild mit dem Anfangswert der Config.
@@ -53,6 +55,13 @@ func get_break_count() -> int:
 	return _break_count
 
 
+## Wie viel Schaden das Schild in diesem Kampf insgesamt geschluckt hat; wächst nur. Das
+## Damage-Meter zählt den Unterschied vor und nach einem Treffer als effektiv (E12), auch wenn das
+## Schild im selben Schlag wiederkam.
+func get_absorbed_total() -> float:
+	return _absorbed_total
+
+
 ## Hat der Boss ein Schild, das gerade zerstört ist (leer)?
 func is_broken() -> bool:
 	return _config.has_shield() and _value <= 0.0
@@ -70,6 +79,7 @@ func absorb(damage: float) -> float:
 
 	var absorbed_damage := minf(_value, damage)
 	_value -= absorbed_damage
+	_absorbed_total += absorbed_damage
 	if _value <= 0.0:
 		_broken_ms = 0.0
 		_break_count += 1

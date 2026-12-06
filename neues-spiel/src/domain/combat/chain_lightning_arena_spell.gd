@@ -53,7 +53,12 @@ func strike(
 	if links.is_empty():
 		links = _strike_line(origin, direction, targets, first_damage, boosted, rng)
 	_harvest(links.size())
-	return links
+	return SpellImpact.claim_meter_all(
+		links,
+		DamageMeterSource.create(
+			DamageMeterSource.OWNER_CHAIN_LIGHTNING, DamageMeterSource.PART_DIRECT
+		)
+	)
 
 
 ## Sitzt die Figur in einem Käfig, trifft der Blitz dessen Wand in Zielrichtung (ein Glied).
