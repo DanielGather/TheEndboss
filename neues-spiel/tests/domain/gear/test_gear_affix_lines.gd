@@ -161,6 +161,67 @@ func test_a_count_affix_ignores_quality() -> void:
 	assert_eq(lines[1].tier_text, "")
 
 
+## Rahmenbonus nur auf Leben (wie ein Rahmen vom Typ Leben, `FrameBonusResult.get_stat_bonus`).
+func _life_frame_bonus(bonus: float) -> StatBlock:
+	var frame_bonus := StatBlock.new()
+	frame_bonus.set_value(Stats.StatKey.MAX_HP, bonus)
+	return frame_bonus
+
+
+## Im Rahmen (Daniel 07.12.): Vorne steht der Wert, der wirkt, mit dem Rahmen (wie
+## `StatCalculator.scale_item_stats`), die Klammer nennt den Aufschlag des Rahmens. Leben T2 Wurf
+## 0,1 = 31; +25 % Rahmen: 31 × 1,25 = 38,75.
+func test_a_framed_stat_row_shows_the_value_with_the_frame_and_names_it() -> void:
+	var piece := _piece(
+		RolledAffix.create(&"barrier", 6, 0.0), [RolledAffix.create(&"life", 2, 0.1)]
+	)
+
+	var lines := GearAffixLines.build(piece, config, 1.0, _life_frame_bonus(0.25))
+
+	assert_eq(lines[1].text, "Leben +38,75")
+	assert_eq(lines[1].tier_text, "(T2, 30–39 · +25 % Rahmen)")
+	assert_almost_eq(lines[1].roll_value, 31.0, 0.001)
+	assert_almost_eq(lines[1].value, 38.75, 0.001)
+
+
+## Qualität und Rahmen zusammen: 31 × 1,2 × 1,15 = 42,78; beide Aufschläge in der Klammer.
+func test_quality_and_frame_are_both_named() -> void:
+	var piece := _piece(
+		RolledAffix.create(&"barrier", 6, 0.0), [RolledAffix.create(&"life", 2, 0.1)]
+	)
+
+	var lines := GearAffixLines.build(piece, config, 1.2, _life_frame_bonus(0.15))
+
+	assert_eq(lines[1].text, "Leben +42,78")
+	assert_eq(lines[1].tier_text, "(T2, 30–39 · +20 % Qualität · +15 % Rahmen)")
+	assert_almost_eq(lines[1].value, 42.78, 0.001)
+
+
+## Der Rahmen verstärkt nur Charakterwerte seines Typs: Ein Effekt-Affix und ein anderer Wert
+## (Barriere) bleiben ohne Rahmen. Frostschaden T5 Wurf 0,5 = 5,5 % × 1,2 = 6,6 %.
+func test_effect_rows_and_other_stats_get_no_frame() -> void:
+	var piece := _piece(
+		RolledAffix.create(&"barrier", 6, 0.0),
+		[RolledAffix.create(&"life", 2, 0.1), RolledAffix.create(&"frost_damage", 5, 0.5)]
+	)
+
+	var lines := GearAffixLines.build(piece, config, 1.2, _life_frame_bonus(0.15))
+
+	assert_false(lines[0].tier_text.contains("Rahmen"), lines[0].tier_text)
+	assert_almost_eq(lines[0].value, lines[0].roll_value * 1.2, 0.001)
+	assert_eq(lines[2].text, "+6,6 % Frostschaden")
+	assert_eq(lines[2].tier_text, "(T5, 4–7 · +20 % Qualität)")
+
+
+## Ein Rahmenbonus von 0 (oder keiner) nennt keinen Rahmen.
+func test_a_zero_frame_bonus_names_no_frame() -> void:
+	var piece := _piece(RolledAffix.create(&"life", 2, 0.1), [])
+
+	var lines := GearAffixLines.build(piece, config, 1.0, _life_frame_bonus(0.0))
+
+	assert_eq(lines[0].tier_text, "(T2, 45–59)")
+
+
 func test_every_roll_of_every_affix_lies_inside_its_shown_range() -> void:
 	for affix in config.affixes:
 		if not affix.has_tiers():

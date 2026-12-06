@@ -137,12 +137,15 @@ func refresh() -> void:
 		return
 	var item_affixes := _get_item_affixes(selected_entry)
 	if item_affixes != null and game_content.gear_affixes != null:
-		# Dieselben Zeilen wie im Infokasten: Wert mit Qualität, Tier und Bereich des Wurfs.
+		# Dieselben Zeilen wie im Infokasten: Wert mit Qualität und Rahmen, Tier und Bereich.
 		_stats_heading.visible = true
 		_stat_list.visible = false
 		_affix_block.show_lines(
 			GearAffixLines.build(
-				item_affixes, game_content.gear_affixes, _get_quality_factor(selected_entry)
+				item_affixes,
+				game_content.gear_affixes,
+				_get_quality_factor(selected_entry),
+				GameState.get_frame_bonus_of(selected_entry.instance_id)
 			)
 		)
 		return

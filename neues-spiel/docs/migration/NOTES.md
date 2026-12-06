@@ -10532,3 +10532,19 @@ Nur Anzeige, keine gerechnete Zahl ändert sich (Entscheidung Daniel 07.12.).
   Qualität des Stabs; bei einem Stab ab Gut weicht die Zeile von „Stab“ im Charakter-Fenster ab (der
   Rest landet in „davon Ausrüstung und Passivbaum“). Die Regel-Zeile in `RuneUiConfig.info_rules_lines`
   sagt noch „Qualität und Upgrades des Stabs ändern ihn nicht“, obwohl die Qualität seit 07.12. zählt.
+- **Rahmen im Endwert der Affix-Zeile.** `GearAffixLines.build/build_line` nehmen den Rahmenbonus der
+  Instanz (`FrameBonusResult.get_stat_bonus`, dieselbe `StatBlock` wie `CharacterStats` und
+  `StatCalculator.scale_item_stats`): Wert = Wurf × Qualität × (1 + Rahmenbonus des Werts). Nur
+  `StatGearAffixDef` (Charakterwerte); Effekt- und Stückzahl-Affixe bekommen in den Endwerten keinen
+  Rahmen und in der Zeile auch nicht. Der Bonus enthält wie in den Endwerten volle Fläche und volles
+  Raster. Text: neues Feld `GearAffixConfig.frame_format` („ · +{frame} % Rahmen“), eingesetzt über den
+  Platzhalter `{frame}` in `tier_format` und `quality_tier_format` (leer ohne Bonus; `validate()` verlangt
+  ihn in allen drei). Angebunden in `GridItemLook` (Infokasten, `frame_result` des Rasters, im Lager leer)
+  und `ItemDetailPanel` über die neue Lesefunktion `GameState.get_frame_bonus_of(instance_id)`. Die eigene
+  Zeile `FrameTooltipLines` bleibt („Kupferner Keilrahmen (Blutrausch): Lebensraub und Angriffsschaden
+  +15 %“) und widerspricht nicht. Der Satz im Regeln-Fenster (`GearInfoConfig.build_lines`) nennt den
+  Rahmen mit.
+- **Bemerkt:** `GearAffixDef.get_tier_range` gibt ein `Vector2` (einfache Genauigkeit). Beim Grundwert
+  rundet die Obergrenze deshalb teils auf: Angriffsschaden T1 als Grundwert zeigt „18–23“ statt
+  „18–22“ (0,15 wird 0,1500000060, × 1,5 knapp über 0,225). Wurf und Bereich passen trotzdem zusammen,
+  weil beide dieselbe Rechnung nehmen. Nicht geändert.

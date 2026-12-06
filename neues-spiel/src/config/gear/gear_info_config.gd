@@ -32,8 +32,9 @@ extends Resource
 		+ " ändert ihn nicht."
 	),
 	(
-		"Der Infokasten zeigt vorne den Wert, der wirkt (mit Qualität), in der Klammer das Tier, den"
-		+ " Bereich des Wurfs und ab Gut den Aufschlag der Qualität."
+		"Der Infokasten zeigt vorne den Wert, der wirkt (mit Qualität und Rahmen), in der Klammer das"
+		+ " Tier, den Bereich des Wurfs, ab Gut den Aufschlag der Qualität und im Rahmen dessen"
+		+ " Aufschlag."
 	),
 ]
 ## Zeile mit einem Beispiel aus dem Infokasten; Platzhalter `{line}` (Wert und Klammer).

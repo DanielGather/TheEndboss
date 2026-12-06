@@ -1,23 +1,30 @@
 class_name GearAffixLines
 extends RefCounted
 ## Die Zeilen eines gewürfelten Stücks für alle Anzeigen (PRD Item-Affixe 7), eine Quelle für
-## Infokasten und Detail-Fenster. Vorne steht der Wert, der wirkt (Wurf mal Qualität), dahinter
-## Tier, der Bereich des Wurfs und ab Gut der Aufschlag: „Leben +37,2 (T2, 30–39 · +20 %
-## Qualität)“ (Daniel 07.12.: der Endwert muss klar im Infokasten stehen). Beim Grundwert ist der
-## Bereich mal `base_value_factor`, damit Wurf und Bereich immer zusammenpassen. Der Rahmenbonus
-## steht weiter in seiner eigenen Zeile. Effekt-Affixe stehen als Satz („+6 % Frostschaden“),
-## Stückzahl-Affixe ohne Tier, Bereich und Qualität (wie im Kampf, `GearAffixEffects`). Texte und
-## Farben aus der `GearAffixConfig`. Rein (Regel 5).
+## Infokasten und Detail-Fenster. Vorne steht der Wert, der wirkt (Wurf mal Qualität mal Rahmen, wie
+## `StatCalculator.scale_item_stats`), dahinter Tier, der Bereich des Wurfs und die Aufschläge von
+## Qualität (ab Gut) und Rahmen: „Leben +42,78 (T2, 30–39 · +20 % Qualität · +15 % Rahmen)“ (Daniel
+## 07.12.: der Endwert muss klar im Infokasten stehen). Beim Grundwert ist der Bereich mal
+## `base_value_factor`, damit Wurf und Bereich immer zusammenpassen. Der Rahmen verstärkt nur
+## Charakterwerte; die Zeile zum Rahmen selbst bleibt. Effekt-Affixe stehen als Satz („+6 %
+## Frostschaden“), Stückzahl-Affixe ohne Tier, Bereich, Qualität und Rahmen (wie im Kampf,
+## `GearAffixEffects`). Texte und Farben aus der `GearAffixConfig`. Rein (Regel 5).
 
 
 ## Grundwert und Affixe des Stücks, der Grundwert zuerst. Unbekannte Affixe fehlen.
-## `quality_factor` ist der Faktor der Qualität des Stücks (`QualityConfig.get_stat_factor`).
+## `quality_factor` ist der Faktor der Qualität des Stücks (`QualityConfig.get_stat_factor`),
+## `frame_bonus` der Rahmenbonus der Instanz je Wert (`FrameBonusResult.get_stat_bonus`, `null` =
+## keiner).
 static func build(
-	item_affixes: ItemAffixes, config: GearAffixConfig, quality_factor: float = 1.0
+	item_affixes: ItemAffixes,
+	config: GearAffixConfig,
+	quality_factor: float = 1.0,
+	frame_bonus: StatBlock = null
 ) -> Array[GearAffixLine]:
 	var lines: Array[GearAffixLine] = []
 	for rolled in item_affixes.get_all():
-		var line := build_line(rolled, rolled == item_affixes.base_value, config, quality_factor)
+		var is_base_value := rolled == item_affixes.base_value
+		var line := build_line(rolled, is_base_value, config, quality_factor, frame_bonus)
 		if line != null:
 			lines.append(line)
 	return lines
@@ -25,7 +32,11 @@ static func build(
 
 ## Die Zeile eines Platzes; `null` für einen unbekannten Affix.
 static func build_line(
-	rolled: RolledAffix, is_base_value: bool, config: GearAffixConfig, quality_factor: float = 1.0
+	rolled: RolledAffix,
+	is_base_value: bool,
+	config: GearAffixConfig,
+	quality_factor: float = 1.0,
+	frame_bonus: StatBlock = null
 ) -> GearAffixLine:
 	var affix := config.get_affix(rolled.affix_id)
 	if affix == null:
@@ -42,7 +53,8 @@ static func build_line(
 	if not affix.has_tiers():
 		line.text = describe_value(affix, line.value, config)
 		return line
-	line.value = line.roll_value * quality_factor
+	var frame_part := _frame_bonus_of(affix, frame_bonus)
+	line.value = line.roll_value * quality_factor * (1.0 + frame_part)
 	line.text = describe_value(affix, line.value, config)
 	line.range_min = GearAffixValues.get_value(
 		RolledAffix.create(rolled.affix_id, rolled.tier, 0.0), is_base_value, config
@@ -61,6 +73,7 @@ static func build_line(
 				"min": format_range_number(affix, line.range_min),
 				"max": format_range_number(affix, line.range_max),
 				"quality": _format_number((quality_factor - 1.0) * 100.0),
+				"frame": _describe_frame(frame_part, config),
 			}
 		)
 	)
@@ -84,6 +97,22 @@ static func describe_value(affix: GearAffixDef, value: float, config: GearAffixC
 		)
 		return template.format({"w": str(roundi(value))})
 	return affix.description.format({"w": _format_number(value)})
+
+
+## Der Rahmenbonus auf den Wert dieses Affixes (0,15 = +15 %): nur Charakterwerte, wie in den
+## Endwerten.
+static func _frame_bonus_of(affix: GearAffixDef, frame_bonus: StatBlock) -> float:
+	var stat_affix := affix as StatGearAffixDef
+	if stat_affix == null or frame_bonus == null:
+		return 0.0
+	return frame_bonus.get_value(stat_affix.stat_key)
+
+
+## „ · +15 % Rahmen“ in der Klammer, leer ohne Rahmenbonus.
+static func _describe_frame(frame_part: float, config: GearAffixConfig) -> String:
+	if frame_part <= 0.0:
+		return ""
+	return config.frame_format.format({"frame": _format_number(frame_part * 100.0)})
 
 
 ## Eine Grenze des Bereichs in der Einheit, in der der Wert dasteht: Anteile als Prozentzahl

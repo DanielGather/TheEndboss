@@ -123,3 +123,38 @@ func test_the_rows_in_the_panel_show_the_value_with_quality() -> void:
 		return
 	# 0,024 x 1,5 = 3,6 %; mal 1,2 (Meisterwerk) = 4,32 % → 4,3 %.
 	assert_eq(lines[0], "Kritische Trefferchance +4,3 % (T4, 3,6–5,4 · +20 % Qualität)")
+
+
+## Wie im Infokasten (Daniel 07.12.): Im Rahmen rechnet die Zeile den Rahmen ein und nennt ihn.
+## Handschuhe (2x2) bei (1,1) ganz im Kupfernen Keilrahmen bei (0,0), Typ Blutrausch (+15 % auf
+## Lebensraub und Angriffsschaden, Fläche nicht voll). Grundwert Angriffsschaden T1 mit Wurf 0:
+## 0,12 x 1,5 = 0,18; Meisterwerk 0,18 x 1,2 x 1,15 = 0,2484 → 24,8 %; Bereich „18–23“ (siehe
+## test_item_frame_affix_rows.gd).
+func test_the_rows_in_the_panel_name_the_frame() -> void:
+	var base := new_character_with_inventory({})
+	var active: Array[GridItemEntry] = [
+		GridItemEntry.create("frame-1", "copper_wedge_frame", 0, 0, 0),
+		GridItemEntry.create("gloves-1", "gear_hands", 1, 1, 0),
+	]
+	var qualities: Dictionary[String, int] = {"gloves-1": TIER.MASTERWORK}
+	var frame_types: Dictionary[String, String] = {"frame-1": "blutrausch"}
+	start_game_with(
+		SaveFixture.with_affixes(
+			(
+				base
+				. with_active_grid(active)
+				. with_quality_data(qualities, {} as Dictionary[String, String])
+				. with_meta_progression(base.meta_progression.with_frame_types(frame_types))
+			),
+			"gloves-1",
+			SaveFixture.rolled_piece(&"attack_damage", 1, 0.0)
+		)
+	)
+	var panel := build_panel()
+
+	panel.show_selection("gloves-1")
+
+	assert_eq(
+		stat_lines(panel),
+		["Angriffsschaden +24,8 % (T1, 18–23 · +20 % Qualität · +15 % Rahmen)"] as Array[String]
+	)

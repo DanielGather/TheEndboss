@@ -51,13 +51,18 @@ var pending_one_format: String = "{count} gefundenes Ausrüstungsteil wartet auf
 ## Zeile eines Charakterwerts im Infokasten; Platzhalter `{name}` (Name des Werts) und `{value}`
 ## (Wert mit Vorzeichen und Einheit), z. B. "Leben +31". Effekt-Affixe nehmen ihre `description`.
 @export var stat_line_format: String = "{name} {value}"
-## Tier und Bereich hinter dem Wert; Platzhalter `{tier}`, `{min}` und `{max}`, z. B. "(T2, 30–39)".
-## Der Bereich ist der rohe Bereich des Tiers, beim Grundwert mal `base_value_factor`.
-@export var tier_format: String = "(T{tier}, {min}–{max})"
+## Tier und Bereich hinter dem Wert; Platzhalter `{tier}`, `{min}` und `{max}`, z. B. "(T2, 30–39)",
+## und `{frame}` (leer oder `frame_format`). Der Bereich ist der rohe Bereich des Tiers, beim
+## Grundwert mal `base_value_factor`.
+@export var tier_format: String = "(T{tier}, {min}–{max}{frame})"
 ## Wie `tier_format`, für ein Stück ab Qualität Gut: Der Wert vorne enthält dann die Qualität, die
 ## Klammer nennt den Aufschlag; Platzhalter dazu `{quality}` (Prozent ohne Zeichen), z. B.
-## "(T2, 30–39 · +20 % Qualität)" (Daniel 07.12.).
-@export var quality_tier_format: String = "(T{tier}, {min}–{max} · +{quality} % Qualität)"
+## "(T2, 30–39 · +20 % Qualität)" (Daniel 07.12.); dazu `{frame}` wie bei `tier_format`.
+@export var quality_tier_format: String = "(T{tier}, {min}–{max} · +{quality} % Qualität{frame})"
+## Der Rahmen in der Klammer, wenn ein Rahmen den Wert dieser Zeile verstärkt (der Wert vorne
+## enthält ihn dann, wie in den Endwerten); Platzhalter `{frame}` (Prozent ohne Zeichen), z. B.
+## " · +15 % Rahmen" (Daniel 07.12.). Ohne Rahmenbonus steht nichts.
+@export var frame_format: String = " · +{frame} % Rahmen"
 ## Farbe des Tier-Vermerks je Tier, Index 0 = T1 (bester) bis Index 5 = T6: eine Familie in Rosa,
 ## von kräftig (T1) bis gedämpft (T6). Rosa, weil Grau, Grün, Blau, Violett und Gold schon die
 ## Qualitäten tragen und Rot Gefahr heißt. Die Farbe ist nie der einzige Träger: „T2“ steht immer
@@ -181,12 +186,17 @@ func _find_display_problems() -> Array[String]:
 		ConfigChecks.find_template_problems("stat_line_format", stat_line_format, ["name", "value"])
 	)
 	problems.append_array(
-		ConfigChecks.find_template_problems("tier_format", tier_format, ["tier", "min", "max"])
+		ConfigChecks.find_template_problems(
+			"tier_format", tier_format, ["tier", "min", "max", "frame"]
+		)
 	)
 	problems.append_array(
 		ConfigChecks.find_template_problems(
-			"quality_tier_format", quality_tier_format, ["tier", "min", "max", "quality"]
+			"quality_tier_format", quality_tier_format, ["tier", "min", "max", "quality", "frame"]
 		)
+	)
+	problems.append_array(
+		ConfigChecks.find_template_problems("frame_format", frame_format, ["frame"])
 	)
 	if bonus_panel_title.strip_edges().is_empty():
 		problems.append("bonus_panel_title darf nicht leer sein.")

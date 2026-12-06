@@ -71,7 +71,8 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 			view.affix_lines = GearAffixLines.build(
 				item_affixes,
 				GameState.game_content.gear_affixes,
-				GameState.game_content.quality_config.get_stat_factor(quality_tier)
+				GameState.game_content.quality_config.get_stat_factor(quality_tier),
+				frame_result.get_stat_bonus(grid_entry.instance_id)
 			)
 		_set_frame_look(view, grid_entry, equipment)
 		_set_sockets(view, grid_entry, equipment, quality_tier)

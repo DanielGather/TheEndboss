@@ -219,6 +219,20 @@ func _compute_final_stats(passive_bonus: StatBlock, percent_bonus: StatBlock) ->
 	)
 
 
+## Der Rahmenbonus dieser Instanz je Wert (0,15 = +15 %), wie er in die Endwerte eingeht; `null`,
+## wenn sie keinen hat (auch im Lager oder ohne Spiel).
+func get_frame_bonus_of(instance_id: String) -> StatBlock:
+	if save_data == null:
+		return null
+	var frame_bonus := CharacterStats.compute_frame_bonus(
+		save_data.active_grid,
+		game_content,
+		save_data.meta_progression.frame_types,
+		save_data.holdings.growth.active_rows
+	)
+	return frame_bonus.get_stat_bonus(instance_id)
+
+
 ## Die Kunstwerk-Effekte, die im aktiven Raster gelten (PRD Crafting-Qualität 5.1). Dungeon und
 ## Boss-Arena holen das Set zu Laufbeginn; es ändert sich während eines Laufs nicht. Ein Kunstwerk
 ## im Lager zählt nicht.

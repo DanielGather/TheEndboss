@@ -140,7 +140,10 @@ func test_the_tooltip_of_an_artwork_shows_the_effect_name_and_explanation() -> v
 	assert_has(texts, "Qualität: Kunstwerk (+30 %)")
 
 
-func test_with_a_frame_the_row_stays_the_raw_roll() -> void:
+## Im Rahmen (Daniel 07.12.) rechnet die Zeile auch den Rahmen ein und nennt ihn: Die Fassung hat
+## ein Bonusfeld (Mitte), der Ring füllt es, die Fläche ist voll. Typ Präzision verstärkt die
+## Krit-Chance um +25 %, mit voller Fläche +10 % dazu = +35 %. 0,036 x 1,2 x 1,35 = 0,05832 → 5,8 %.
+func test_with_a_frame_the_row_shows_the_value_with_the_frame() -> void:
 	var base := new_character_with_inventory({})
 	var active: Array[GridItemEntry] = [
 		GridItemEntry.create("frame-1", "copper_setting_frame", 0, 0, 0),
@@ -162,9 +165,8 @@ func test_with_a_frame_the_row_stays_the_raw_roll() -> void:
 	)
 	var tooltip := _tooltip_of(view_of(build_board(GridLayouts.GridName.ACTIVE), RING))
 
-	# Die Zeile rechnet die Qualität ein, nicht den Rahmen; der Rahmen steht in seiner eigenen Zeile.
 	assert_eq(
 		tooltip.get_affix_block().get_row_texts()[0],
-		"Kritische Trefferchance +4,3 % (T4, 3,6–5,4 · +20 % Qualität)"
+		"Kritische Trefferchance +5,8 % (T4, 3,6–5,4 · +20 % Qualität · +35 % Rahmen)"
 	)
 	assert_has(_all_label_texts(tooltip), "Qualität: Meisterwerk (+20 %)")
