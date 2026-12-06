@@ -43,7 +43,7 @@ const OWNERS_WITH_OWN_ACCENT: Array[StringName] = [
 ## (1, 0) = oben rechts (E11).
 @export var default_anchor: Vector2 = Vector2(1.0, 0.0)
 ## Breite des Meters (px, vor dem UI-Maßstab).
-@export var panel_width_px: float = 490.0
+@export var panel_width_px: float = 520.0
 ## Höhe eines Balkens (px, vor dem UI-Maßstab).
 @export var bar_height_px: float = 6.0
 ## Abstand des Meters zum Bildrand (px, vor dem UI-Maßstab); es bleibt immer ganz im Bild.
@@ -54,7 +54,7 @@ const OWNERS_WITH_OWN_ACCENT: Array[StringName] = [
 ## Breite der Spalten „DPS“ und „Gesamt“ (px, vor dem UI-Maßstab), rechtsbündig.
 @export var value_column_px: float = 96.0
 ## Breite der Spalte „Anteil“ (px, vor dem UI-Maßstab), rechtsbündig.
-@export var share_column_px: float = 60.0
+@export var share_column_px: float = 68.0
 ## Farbe der Bahn hinter jedem Balken (der Balken selbst hat die Farbe seiner Zeile).
 @export var bar_track_color: Color = Color(1.0, 1.0, 1.0, 0.08)
 

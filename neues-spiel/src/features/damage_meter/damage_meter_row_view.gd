@@ -2,8 +2,9 @@ class_name DamageMeterRowView
 extends VBoxContainer
 ## Eine Zeile des Live-Meters (PRD Damage-Meter A5): Name, DPS seit Erhalt, Gesamtschaden und
 ## Anteil in einer Zeile, darunter der Balken in der Farbe der Quelle. Der Name steht immer als Text
-## da; die Farbe ist nie die einzige Unterscheidung. Gebaut im Code, weil das Meter so viele Zeilen
-## anlegt, wie `max_rows` erlaubt.
+## da; die Farbe ist nie die einzige Unterscheidung. Passt ein Name nicht in seine Spalte, endet er
+## mit „…“ und zeigt sich ganz als Tooltip. Gebaut im Code, weil das Meter so viele Zeilen anlegt,
+## wie `max_rows` erlaubt.
 
 var _name_label: Label = null
 var _dps_label: Label = null
@@ -23,6 +24,9 @@ static func create(config: DamageMeterConfig) -> DamageMeterRowView:
 	row._name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row._name_label.clip_text = true
 	row._name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# Für den Tooltip eines abgeschnittenen Namens; Klicks gehen weiter ans Meter.
+	row._name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	row._name_label.resized.connect(row._update_name_tooltip)
 	row._dps_label = _new_label(config.value_column_px)
 	row._total_label = _new_label(config.value_column_px)
 	row._share_label = _new_label(config.share_column_px)
@@ -50,6 +54,7 @@ func show_row(
 	_total_label.text = total_text
 	_share_label.text = share_text
 	_bar.show_fill(ratio, bar_color)
+	_update_name_tooltip()
 
 
 func get_source_name_text() -> String:
@@ -70,6 +75,23 @@ func get_share_text() -> String:
 
 func get_bar() -> DamageMeterBar:
 	return _bar
+
+
+func get_name_label() -> Label:
+	return _name_label
+
+
+## Wie breit dieser Name in der Schrift der Namensspalte ist (ungekürzt).
+func get_name_text_width(source_name: String) -> float:
+	var font := _name_label.get_theme_font(&"font")
+	var font_size := _name_label.get_theme_font_size(&"font_size")
+	return font.get_string_size(source_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## Nur ein abgeschnittener Name zeigt sich ganz als Tooltip.
+func _update_name_tooltip() -> void:
+	var is_cut := get_name_text_width(_name_label.text) > _name_label.size.x
+	_name_label.tooltip_text = _name_label.text if is_cut else ""
 
 
 ## Eine Zahl rechtsbündig in fester Spaltenbreite (0 = so breit wie der Text).

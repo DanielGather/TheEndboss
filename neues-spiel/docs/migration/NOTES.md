@@ -9533,3 +9533,21 @@ und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
 - Ende eines Laufs und eines Boss-Kampfs: Stört das stehende Meter neben dem Ergebnis-Bildschirm?
 - Im Boss-Kampf auf das Meter klicken und ziehen: kein Feuerball. Ist der fehlende Mauszeiger über dem Meter störend?
 - Mit „Animationen reduzieren“ springen die Balken, ohne gleiten sie.
+
+**Nachbesserung 1 (06.12.2026): Namen im Meter ganz lesbar.**
+- Anlass: Im Meter standen Namen abgeschnitten („Flammenm…“, „Meteorsch…“, „Herz des V…“, „Scherbenre…“). Diese vier
+  stammen aus dem Screenshot `meter_dungeon.png` (03:28), der vor dem Commit mit 490 px entstand; mit dem
+  Stand von Etappe 5 (490 px) passten sie bei 100 % und 130 % knapp (Namensspalte 186 px, „Herz des Vulkans“ 175 px).
+  Die Luft reichte aber nicht: Bei UI-Größe 100 % auf 1280 x 720 rundet die Schrift jedes Zeichen auf ganze Pixel
+  und wird breiter, und „100 %“ (67 px) war breiter als die Spalte „Anteil“ (60 px) und drückte den Namen zusammen.
+- `panel_width_px` 490 → 520, `share_column_px` 60 → 68: Die Namensspalte ist mit den breitesten Zahlen (DPS
+  „99,9 Tsd.“, Gesamt „999 Mio.“, Anteil „100 %“) 208 px breit, jeder Name höchstens 175 px.
+- `DamageMeterRowView`: Ein Name, der trotzdem nicht passt (etwa nach einer Umbenennung in der Config), endet mit
+  „…“ und zeigt sich ganz als Tooltip; nur dann hat das Label einen Tooltip (`mouse_filter` PASS, Klicks gehen
+  weiter ans Meter).
+- Tests (`test_damage_meter_panel.gd` +2): Jeder Name aus `owner_names` passt mit 15 % Luft in die Namensspalte, auch
+  mit den breitesten Zahlen; nur ein abgeschnittener Name hat einen Tooltip.
+- Screenshots (Scratchpad): vorher `.../scratchpad/shot/measure_100.png` (Stand Etappe 5, 1920 x 1080),
+  `meter_before_720.png`; nachher `meter_after_100.png`, `meter_after_720.png` (1280 x 720), `meter_after_130.png`
+  (UI 130 %), alle unter `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/`.
+- Prüfpunkt im Spiel: Meter mit vielen Quellen bei UI-Größe 100 % und kleinem Fenster: alle Namen ganz lesbar.

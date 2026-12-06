@@ -6,6 +6,10 @@ extends DamageMeterPanelTestCase
 # `max_rows` Zeilen, der Rest als „+ N weitere“. Ohne Schaden ein Hinweis. Es erneuert sich alle
 # `refresh_interval_ms`, nicht jedes Bild.
 
+## Luft eines Namens in seiner Spalte: Bei UI-Größe 100 % auf 1280 x 720 rundet die Schrift jedes
+## Zeichen auf ganze Pixel und wird bis zu rund 10 % breiter als gemessen.
+const NAME_ROOM_FACTOR: float = 1.15
+
 
 func test_without_damage_the_hint_shows_and_no_row() -> void:
 	var panel := build_bound_panel(new_tally())
@@ -150,6 +154,44 @@ func test_with_motion_the_bar_glides_and_reduced_motion_jumps() -> void:
 	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
 	panel.refresh()
 	assert_almost_eq(bar.get_fill().size.x, full_width / 2.0, 0.5, "springt")
+
+
+func test_every_source_name_fits_its_column_with_room_to_spare() -> void:
+	# Nachbesserung 1 zu Etappe 5: Namen wie „Herz des Vulkans“ standen abgeschnitten im Meter. Jeder
+	# Name passt mit Luft für die Schrift in kleiner UI-Größe (dort rundet die Schrift breiter), auch
+	# wenn alle Zahlen so breit wie möglich sind.
+	var tally := new_tally()
+	hit(tally, DamageMeterSource.OWNER_FIREBALL, 99900000.0)
+	var panel := build_bound_panel(tally)
+	await wait_for_layout()
+	var row_view := panel.get_visible_row_views()[0]
+	row_view.show_row("", "99,9 Tsd.", "999 Mio.", "100 %", 1.0, Color.WHITE)
+	await wait_for_layout()
+
+	for owner_id: StringName in panel.config.owner_names:
+		var source_name: String = panel.config.owner_names[owner_id]
+		assert_lt(
+			row_view.get_name_text_width(source_name) * NAME_ROOM_FACTOR,
+			row_view.get_name_label().size.x,
+			source_name
+		)
+
+
+func test_only_a_cut_name_shows_its_full_name_as_tooltip() -> void:
+	var tally := new_tally()
+	hit(tally, DamageMeterSource.OWNER_FIREBALL, 1000.0)
+	var panel := build_bound_panel(tally)
+	await wait_for_layout()
+	var row_view := panel.get_visible_row_views()[0]
+
+	assert_eq(row_view.get_name_label().tooltip_text, "", "Feuerball passt")
+
+	var long_name := "Ein sehr, sehr langer Name, der nie in die Spalte passt"
+	row_view.show_row(long_name, "1", "1", "1 %", 1.0, Color.WHITE)
+	assert_eq(row_view.get_name_label().tooltip_text, long_name)
+	assert_ne(
+		row_view.get_name_label().mouse_filter, Control.MOUSE_FILTER_IGNORE, "Tooltip braucht Maus"
+	)
 
 
 func test_the_header_shows_the_title_and_the_accent_line() -> void:
