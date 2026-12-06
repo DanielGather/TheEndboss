@@ -123,6 +123,15 @@ func test_escape_resumes_as_soon_as_the_settings_window_is_closed() -> void:
 	assert_signal_emitted(menu, "resume_requested")
 
 
+func test_without_a_meter_there_is_no_damage_button() -> void:
+	# PRD Damage-Meter A7 (Etappe 8): Den Knopf gibt es nur, wenn der Lauf ein Zählwerk hat.
+	var menu := _build_menu()
+
+	menu.open()
+
+	assert_false((menu.get_node("%DamageReportButton") as Button).visible)
+
+
 func test_the_menu_has_the_window_frame_and_zooms_in() -> void:
 	# PRD UI-Überarbeitung 5.7 (Etappe 11): Pausenmenü im Look von `UiModal`.
 	InterfaceService.setup(InterfaceService.interface_config)

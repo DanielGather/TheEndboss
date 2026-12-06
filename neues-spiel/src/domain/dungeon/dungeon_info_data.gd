@@ -37,6 +37,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.ELEMENTS,
 	# Verderbte Runen im Stab wirken in diesem Lauf (Zusatzboni, Stufen über 3, Gold-Kugeln).
 	InfoSection.Category.CORRUPTION,
+	# Das Damage-Meter zählt diesen Lauf (Taste T, „Schaden anzeigen“ im Pausenmenü).
+	InfoSection.Category.DAMAGE_METER,
 ]
 
 ## Der Titel ("Krypta · Stufe 3").

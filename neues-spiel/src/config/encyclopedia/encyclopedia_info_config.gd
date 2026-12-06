@@ -36,6 +36,7 @@ extends Resource
 	&"blink": "Blink",
 	&"fire": "Feuerball im Boss-Kampf",
 	&"run_stats": "Werte des Laufs",
+	&"toggle_damage_meter": "Damage-Meter ein- und ausblenden",
 	&"tooltip_details": "mehr Infos im Infokasten",
 	&"rotate_item": "Item beim Ziehen drehen",
 	&"mirror_item": "Item beim Ziehen spiegeln",

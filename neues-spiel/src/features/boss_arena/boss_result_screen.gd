@@ -16,6 +16,9 @@ extends Control
 ##
 ## Wiederholen und Zurück führt er nicht selbst aus, er meldet den Wunsch (Regel 10: Call down,
 ## signal up). Wer den Bildschirm verlässt, verliert eine noch nicht abgeholte Auswahl.
+##
+## „Schaden anzeigen“ (PRD Damage-Meter A7) öffnet die Auswertung des Kampfes; ihr Knopf zur
+## Enzyklopädie (verlässt die Arena) fehlt, solange eine Auswahl offen ist.
 
 ## Der Spieler will einen neuen Kampf.
 signal retry_requested
@@ -28,6 +31,9 @@ signal passive_tree_requested
 
 ## Überschriften, Texte und Knöpfe.
 @export var ui_config: BossEncounterUiConfig
+## Das Live-Meter des Kampfes (setzt die Arena in ihrer Szene); „Schaden anzeigen“ zeigt sein
+## Zählwerk. Ohne bleibt der Knopf versteckt.
+@export var damage_meter: DamageMeterPanel
 
 ## Gegen wen der Kampf lief (die Beute gehört ihm); leer nach einer Niederlage.
 var _boss_id: String = ""
@@ -47,6 +53,8 @@ var _unlock_hint: String = ""
 @onready var _level_up_row: LevelUpResultRow = %LevelUpRow
 @onready var _retry_button: Button = %RetryButton
 @onready var _back_button: Button = %BackButton
+@onready var _damage_button: DamageReportButton = %DamageReportButton
+@onready var _damage_report: DamageReportWindow = %DamageReportWindow
 
 
 func _ready() -> void:
@@ -135,11 +143,15 @@ func _get_boss_name(boss_id: String) -> String:
 
 
 func _show_screen() -> void:
+	_damage_button.show_for(damage_meter)
 	visible = true
 	_refresh_choice()
 
 
 func _refresh_choice() -> void:
+	_damage_report.shows_encyclopedia = (
+		_offer == null or _offer.get_phase() == BossLootOffer.Phase.CLAIMED
+	)
 	_loot_choice.visible = _offer != null
 	if _offer != null:
 		_loot_choice.show_offer(_offer, GameState.game_content)

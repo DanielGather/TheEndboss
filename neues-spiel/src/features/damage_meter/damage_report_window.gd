@@ -26,6 +26,10 @@ enum Tab { DAMAGE, CHART, CARDS, HEAL }
 @export var ui_config: DamageReportUiConfig
 ## Namen der Seltenheiten der Karten.
 @export var dungeon_ui: DungeonUiConfig
+## Zeigt den Knopf „Mehr in der Enzyklopädie“ (Seite „Schadensstatistik“). Aus, wo er den Lauf
+## verließe (Pausenmenü, Beute nach dem Boss-Sieg noch nicht abgeholt): Die Hauptszene schließt für
+## die Enzyklopädie die Arena bzw. den Dungeon.
+@export var shows_encyclopedia: bool = true
 
 var _head_values: Array[Label] = []
 var _head_captions: Array[Label] = []
@@ -41,6 +45,7 @@ var _absorb_grid: GridContainer = null
 @onready var _cards_box: VBoxContainer = %CardsBox
 @onready var _heal_box: VBoxContainer = %HealBox
 @onready var _close_button: Button = %CloseButton
+@onready var _encyclopedia_button: EncyclopediaButton = %EncyclopediaButton
 @onready var _pages: Array[Control] = [%DamagePage, %ChartPage, %CardsPage, %HealPage]
 
 
@@ -87,6 +92,7 @@ func open_report(tally: DamageMeterTally, run_ms: float) -> void:
 	_absorb_grid = DamageReportSections.add_absorbs(
 		_heal_box, tally.get_absorbs(), meter_config, ui_config
 	)
+	_encyclopedia_button.visible = shows_encyclopedia
 	_modal.open()
 	select_tab(Tab.DAMAGE)
 
@@ -181,6 +187,10 @@ func get_absorb_lines() -> Array[String]:
 
 func get_close_button() -> Button:
 	return _close_button
+
+
+func get_encyclopedia_button() -> EncyclopediaButton:
+	return _encyclopedia_button
 
 
 ## Fünf Kennzahlen im Kopf: Überschrift (mit Erklärung als Tooltip) über dem Wert.

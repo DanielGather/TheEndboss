@@ -15,7 +15,8 @@ extends Control
 ##
 ## Ein Baustein: Er zeigt das Ergebnis, das die Welt schon gebucht hat, und fasst den `GameState`
 ## nicht an (Namen und Symbole kommen aus dem `GameContent`, den die Welt mitgibt). Wiederholen und
-## Zurück meldet er als Wunsch (Regel 10).
+## Zurück meldet er als Wunsch (Regel 10). „Schaden anzeigen“ (PRD Damage-Meter A7) öffnet die
+## Auswertung des Laufs.
 
 ## Der Spieler will einen neuen Lauf.
 signal retry_requested
@@ -30,6 +31,9 @@ signal passive_tree_requested
 
 ## Überschriften, Zeilen und Knöpfe.
 @export var ui_config: DungeonUiConfig
+## Das Live-Meter des Laufs (setzt die Welt in ihrer Szene); „Schaden anzeigen“ zeigt sein Zählwerk.
+## Ohne bleibt der Knopf versteckt.
+@export var damage_meter: DamageMeterPanel
 
 var _shown_loot: Dictionary[String, int] = {}
 
@@ -53,6 +57,7 @@ var _shown_loot: Dictionary[String, int] = {}
 @onready var _loot_hint_label: Label = %LootHintLabel
 @onready var _retry_button: Button = %RetryButton
 @onready var _back_button: Button = %BackButton
+@onready var _damage_button: DamageReportButton = %DamageReportButton
 
 
 func _ready() -> void:
@@ -145,6 +150,7 @@ func show_result(result: DungeonRunResult, game_content: GameContent) -> void:
 	_orb_gold_label.visible = result.orb_gold > 0
 	_orb_gold_label.text = ui_config.result_orb_gold_format.format({"gold": str(result.orb_gold)})
 	_show_loot(result.loot, game_content)
+	_damage_button.show_for(damage_meter)
 	visible = true
 	_retry_button.grab_focus()
 

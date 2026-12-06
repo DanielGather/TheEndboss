@@ -62,6 +62,17 @@ func test_the_controls_name_their_keys() -> void:
 	assert_has(_lines(InfoSection.Category.FIRST_STEPS), "Leertaste: Blink")
 
 
+func test_the_damage_meter_key_stands_under_first_steps() -> void:
+	# PRD Damage-Meter A5/A9 (Etappe 8): Taste T blendet das Damage-Meter ein und aus.
+	var key_texts: Dictionary[StringName, String] = {&"toggle_damage_meter": "T"}
+	var lines: Array[String] = []
+	for section in EncyclopediaInfoBuilder.build(_content, _texts, key_texts):
+		for line in section.lines:
+			lines.append(line.text)
+
+	assert_has(lines, "T: Damage-Meter ein- und ausblenden")
+
+
 # PRD GUI-Untermenüs P16: Jede Taste ist eine Zeile mit Taste und Wirkung (Tabelle), auch Esc.
 
 

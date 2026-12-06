@@ -142,6 +142,11 @@ func get_tally() -> DamageMeterTally:
 	return _tally
 
 
+## Die Laufzeit (ms), bis zu der das Zählwerk zählt (0 ohne Zählwerk); die Auswertung rechnet damit.
+func get_run_ms() -> float:
+	return float(_run_time_ms.call()) if _tally != null else 0.0
+
+
 ## Die gezeigten Zeilen von oben nach unten.
 func get_visible_row_views() -> Array[DamageMeterRowView]:
 	var shown: Array[DamageMeterRowView] = []
