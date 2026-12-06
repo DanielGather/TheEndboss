@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BossLootTable" format=3]
 
+[ext_resource type="Resource" path="res://src/config/boss_loot/deathknight_gear_source.tres" id="gear_source"]
 [ext_resource type="Script" path="res://src/config/boss_loot_drop.gd" id="1_drop"]
 [ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="2_table"]
 
@@ -58,3 +59,4 @@ script = ExtResource("2_table")
 boss_id = "deathknight"
 offered_item_count = 2
 drops = Array[ExtResource("1_drop")]([SubResource("Resource_helm"), SubResource("Resource_harness"), SubResource("Resource_greaves"), SubResource("Resource_pauldrons"), SubResource("Resource_gauntlets"), SubResource("Resource_boots"), SubResource("Resource_amulet"), SubResource("Resource_signet"), SubResource("Resource_staff"), SubResource("Resource_rune_staff")])
+gear_source = ExtResource("gear_source")

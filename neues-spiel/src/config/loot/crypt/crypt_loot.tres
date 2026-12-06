@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="DungeonLootConfig" format=3 uid="uid://ctymqwcqr14kd"]
 
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_gear.tres" id="gear"]
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_elite_bonus.tres" id="1_542yd"]
 [ext_resource type="Script" path="res://src/config/loot/dungeon_loot_config.gd" id="2_0dv4y"]
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_treasure_goblin.tres" id="treasure_goblin_table"]
@@ -18,3 +19,4 @@ treasure_goblin_table = ExtResource("treasure_goblin_table")
 bronze_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_bronze"), ExtResource("consumables_bronze")])
 silver_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_silver"), ExtResource("consumables_silver")])
 gold_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_gold"), ExtResource("consumables_gold")])
+gear = ExtResource("gear")

@@ -136,8 +136,8 @@ func test_the_real_config_has_the_values_of_the_reference_project() -> void:
 		return
 
 	# Dazu die 19 Rahmen (Einträge ohne Schritte, "nicht verbesserbar"), die 3 Schmuckstücke und die
-	# 5 Eisenteile (deren Schritte prüft test_iron_gear.gd) und die 8 Stäbe (ohne Werte, also
-	# ohne Schritte).
+	# 5 Eisenteile (deren Schritte prüft test_iron_gear.gd), die 8 Stäbe (ohne Werte, also
+	# ohne Schritte) und die 8 neutralen Teile (ohne Schritte, PRD Item-Affixe 4.2).
 	assert_eq(
 		config.upgrades.size(),
 		(
@@ -147,6 +147,7 @@ func test_the_real_config_has_the_values_of_the_reference_project() -> void:
 			+ 19
 			+ 3
 			+ 5
+			+ 8
 			+ 8
 		)
 	)

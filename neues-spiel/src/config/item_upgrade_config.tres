@@ -1225,6 +1225,46 @@ script = ExtResource("2_ipdji")
 item_id = "soul_shepherd_staff"
 steps = Array[ExtResource("3_gqs4i")]([])
 
+[sub_resource type="Resource" id="Resource_gear_head"]
+script = ExtResource("2_ipdji")
+item_id = "gear_head"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_chest"]
+script = ExtResource("2_ipdji")
+item_id = "gear_chest"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_shoulders"]
+script = ExtResource("2_ipdji")
+item_id = "gear_shoulders"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_legs"]
+script = ExtResource("2_ipdji")
+item_id = "gear_legs"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_hands"]
+script = ExtResource("2_ipdji")
+item_id = "gear_hands"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_feet"]
+script = ExtResource("2_ipdji")
+item_id = "gear_feet"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_neck"]
+script = ExtResource("2_ipdji")
+item_id = "gear_neck"
+steps = Array[ExtResource("3_gqs4i")]([])
+
+[sub_resource type="Resource" id="Resource_gear_ring"]
+script = ExtResource("2_ipdji")
+item_id = "gear_ring"
+steps = Array[ExtResource("3_gqs4i")]([])
+
 [resource]
 script = ExtResource("1_1rica")
-upgrades = Array[ExtResource("2_ipdji")]([SubResource("Resource_7hj0f"), SubResource("Resource_whwvu"), SubResource("Resource_a4fmf"), SubResource("Resource_yysmp"), SubResource("Resource_7lbdv"), SubResource("Resource_wu00d"), SubResource("Resource_wu01d"), SubResource("Resource_wu02d"), SubResource("Resource_wu03d"), SubResource("Resource_wu04d"), SubResource("Resource_wu05d"), SubResource("Resource_wu06d"), SubResource("Resource_wu07d"), SubResource("Resource_wu08d"), SubResource("Resource_wu09d"), SubResource("Resource_wedge_d"), SubResource("Resource_cat00_d"), SubResource("Resource_cat01_d"), SubResource("Resource_cat02_d"), SubResource("Resource_cat03_d"), SubResource("Resource_cat04_d"), SubResource("Resource_cat05_d"), SubResource("Resource_cat06_d"), SubResource("Resource_cat07_d"), SubResource("Resource_cat08_d"), SubResource("Resource_cat09_d"), SubResource("Resource_cat10_d"), SubResource("Resource_cat11_d"), SubResource("Resource_cat12_d"), SubResource("Resource_cat13_d"), SubResource("Resource_cat14_d"), SubResource("Resource_cat15_d"), SubResource("Resource_cat16_d"), SubResource("Resource_cat17_d"), SubResource("Resource_copper_ring_d"), SubResource("Resource_copper_necklace_d"), SubResource("Resource_copper_signet_ring_d"), SubResource("Resource_dk_helm"), SubResource("Resource_dk_harness"), SubResource("Resource_dk_greaves"), SubResource("Resource_dk_pauldrons"), SubResource("Resource_dk_gauntlets"), SubResource("Resource_dk_boots"), SubResource("Resource_dk_amulet"), SubResource("Resource_dk_signet"), SubResource("iron_helmet_upgrade"), SubResource("iron_pauldrons_upgrade"), SubResource("iron_gloves_upgrade"), SubResource("iron_greaves_upgrade"), SubResource("iron_boots_upgrade"), SubResource("novice_staff_upgrade"), SubResource("copper_staff_upgrade"), SubResource("iron_staff_resonance_upgrade"), SubResource("iron_staff_volley_upgrade"), SubResource("warlock_staff_upgrade"), SubResource("deathknight_staff_upgrade"), SubResource("deathknight_rune_staff_upgrade"), SubResource("soul_shepherd_staff_upgrade")])
+upgrades = Array[ExtResource("2_ipdji")]([SubResource("Resource_7hj0f"), SubResource("Resource_whwvu"), SubResource("Resource_a4fmf"), SubResource("Resource_yysmp"), SubResource("Resource_7lbdv"), SubResource("Resource_wu00d"), SubResource("Resource_wu01d"), SubResource("Resource_wu02d"), SubResource("Resource_wu03d"), SubResource("Resource_wu04d"), SubResource("Resource_wu05d"), SubResource("Resource_wu06d"), SubResource("Resource_wu07d"), SubResource("Resource_wu08d"), SubResource("Resource_wu09d"), SubResource("Resource_wedge_d"), SubResource("Resource_cat00_d"), SubResource("Resource_cat01_d"), SubResource("Resource_cat02_d"), SubResource("Resource_cat03_d"), SubResource("Resource_cat04_d"), SubResource("Resource_cat05_d"), SubResource("Resource_cat06_d"), SubResource("Resource_cat07_d"), SubResource("Resource_cat08_d"), SubResource("Resource_cat09_d"), SubResource("Resource_cat10_d"), SubResource("Resource_cat11_d"), SubResource("Resource_cat12_d"), SubResource("Resource_cat13_d"), SubResource("Resource_cat14_d"), SubResource("Resource_cat15_d"), SubResource("Resource_cat16_d"), SubResource("Resource_cat17_d"), SubResource("Resource_copper_ring_d"), SubResource("Resource_copper_necklace_d"), SubResource("Resource_copper_signet_ring_d"), SubResource("Resource_dk_helm"), SubResource("Resource_dk_harness"), SubResource("Resource_dk_greaves"), SubResource("Resource_dk_pauldrons"), SubResource("Resource_dk_gauntlets"), SubResource("Resource_dk_boots"), SubResource("Resource_dk_amulet"), SubResource("Resource_dk_signet"), SubResource("iron_helmet_upgrade"), SubResource("iron_pauldrons_upgrade"), SubResource("iron_gloves_upgrade"), SubResource("iron_greaves_upgrade"), SubResource("iron_boots_upgrade"), SubResource("novice_staff_upgrade"), SubResource("copper_staff_upgrade"), SubResource("iron_staff_resonance_upgrade"), SubResource("iron_staff_volley_upgrade"), SubResource("warlock_staff_upgrade"), SubResource("deathknight_staff_upgrade"), SubResource("deathknight_rune_staff_upgrade"), SubResource("soul_shepherd_staff_upgrade"), SubResource("Resource_gear_head"), SubResource("Resource_gear_chest"), SubResource("Resource_gear_shoulders"), SubResource("Resource_gear_legs"), SubResource("Resource_gear_hands"), SubResource("Resource_gear_feet"), SubResource("Resource_gear_neck"), SubResource("Resource_gear_ring")])

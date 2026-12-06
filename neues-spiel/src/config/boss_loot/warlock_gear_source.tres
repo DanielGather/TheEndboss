@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="GearSourceDef" format=3 uid="uid://dsai6d2ygglw3"]
+
+[ext_resource type="Script" path="res://src/config/gear/gear_count_affix_gate.gd" id="1_lx0n5"]
+[ext_resource type="Script" path="res://src/config/gear/gear_source_def.gd" id="2_apeqq"]
+[ext_resource type="Script" path="res://src/config/gear/gear_tier_window_def.gd" id="3_crncu"]
+
+[sub_resource type="Resource" id="Resource_ea6y1"]
+script = ExtResource("1_lx0n5")
+affix_id = &"extra_pierce"
+
+[sub_resource type="Resource" id="Resource_lk2ik"]
+script = ExtResource("1_lx0n5")
+affix_id = &"extra_chain_jump"
+
+[sub_resource type="Resource" id="Resource_ehg0e"]
+script = ExtResource("3_crncu")
+best_tier = 4
+worst_tier = 5
+
+[sub_resource type="Resource" id="Resource_wvy5h"]
+script = ExtResource("3_crncu")
+from_tier = 3
+best_tier = 3
+worst_tier = 4
+
+[resource]
+script = ExtResource("2_apeqq")
+windows = Array[ExtResource("3_crncu")]([SubResource("Resource_ehg0e"), SubResource("Resource_wvy5h")])
+count_affix_gates = Array[ExtResource("1_lx0n5")]([SubResource("Resource_ea6y1"), SubResource("Resource_lk2ik")])

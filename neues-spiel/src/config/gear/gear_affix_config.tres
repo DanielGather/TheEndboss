@@ -1,0 +1,589 @@
+[gd_resource type="Resource" script_class="GearAffixConfig" format=3 uid="uid://cin2y7um66ddo"]
+
+[ext_resource type="Script" path="res://src/config/gear/gear_affix_def.gd" id="1_fjc0y"]
+[ext_resource type="Script" path="res://src/config/gear/stat_gear_affix_def.gd" id="2_2oeel"]
+[ext_resource type="Script" path="res://src/config/gear/tag_damage_gear_affix_def.gd" id="3_ylwlf"]
+[ext_resource type="Script" path="res://src/config/gear/target_damage_gear_affix_def.gd" id="4_jw4jk"]
+[ext_resource type="Script" path="res://src/config/gear/speed_gear_affix_def.gd" id="5_xoqvm"]
+[ext_resource type="Script" path="res://src/config/gear/count_gear_affix_def.gd" id="6_bbmxn"]
+[ext_resource type="Script" path="res://src/config/gear/gear_affix_pool_def.gd" id="7_c5lxc"]
+[ext_resource type="Script" path="res://src/config/gear/gear_affix_pool_entry.gd" id="8_wer5b"]
+[ext_resource type="Script" path="res://src/config/gear/gear_affix_config.gd" id="9_ev3wj"]
+
+[sub_resource type="Resource" id="Resource_o0uuk"]
+script = ExtResource("2_2oeel")
+id = &"life"
+display_name = "Leben"
+description = "+{w} Leben"
+tier_min_values = Array[float]([36.0, 30.0, 24.0, 18.0, 12.0, 6.0])
+tier_max_values = Array[float]([45.0, 39.0, 33.0, 27.0, 21.0, 15.0])
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_1vj3x"]
+script = ExtResource("2_2oeel")
+stat_key = 10
+id = &"barrier"
+display_name = "Barriere"
+description = "+{w} Barriere"
+tier_min_values = Array[float]([24.0, 20.0, 16.0, 12.0, 8.0, 4.0])
+tier_max_values = Array[float]([30.0, 26.0, 22.0, 18.0, 14.0, 10.0])
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_jpeii"]
+script = ExtResource("2_2oeel")
+stat_key = 1
+id = &"life_regen"
+display_name = "Lebensregeneration"
+description = "+{w} Lebensregeneration"
+tier_min_values = Array[float]([0.24000000000000002, 0.2, 0.16, 0.12000000000000001, 0.08, 0.04])
+tier_max_values = Array[float]([0.3, 0.26, 0.22, 0.18000000000000002, 0.14, 0.1])
+
+[sub_resource type="Resource" id="Resource_1blho"]
+script = ExtResource("2_2oeel")
+stat_key = 2
+id = &"attack_damage"
+display_name = "Angriffsschaden"
+description = "+{w} Angriffsschaden"
+tier_min_values = Array[float]([0.12000000000000001, 0.1, 0.08, 0.060000000000000005, 0.04, 0.02])
+tier_max_values = Array[float]([0.15, 0.13, 0.11, 0.09000000000000001, 0.07, 0.05])
+
+[sub_resource type="Resource" id="Resource_l1sse"]
+script = ExtResource("2_2oeel")
+stat_key = 3
+id = &"move_speed"
+display_name = "Bewegungstempo"
+description = "+{w} Bewegungstempo"
+tier_min_values = Array[float]([48.0, 40.0, 32.0, 24.0, 16.0, 8.0])
+tier_max_values = Array[float]([60.0, 52.0, 44.0, 36.0, 28.0, 20.0])
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_mjoic"]
+script = ExtResource("2_2oeel")
+stat_key = 4
+id = &"crit_chance"
+display_name = "Kritische Trefferchance"
+description = "+{w} Kritische Trefferchance"
+tier_min_values = Array[float]([0.048, 0.04, 0.032, 0.024, 0.016, 0.008])
+tier_max_values = Array[float]([0.060000000000000005, 0.052000000000000005, 0.044000000000000004, 0.036000000000000004, 0.028, 0.02])
+step = 0.001
+
+[sub_resource type="Resource" id="Resource_0lvff"]
+script = ExtResource("2_2oeel")
+stat_key = 5
+id = &"crit_damage"
+display_name = "Kritischer Schaden"
+description = "+{w} Kritischer Schaden"
+tier_min_values = Array[float]([0.18000000000000002, 0.15, 0.12000000000000001, 0.09000000000000001, 0.060000000000000005, 0.030000000000000002])
+tier_max_values = Array[float]([0.225, 0.195, 0.165, 0.135, 0.10500000000000001, 0.075])
+step = 0.001
+
+[sub_resource type="Resource" id="Resource_50myf"]
+script = ExtResource("2_2oeel")
+stat_key = 6
+id = &"lifesteal"
+display_name = "Lebensraub"
+description = "+{w} Lebensraub"
+tier_min_values = Array[float]([0.048, 0.04, 0.032, 0.024, 0.016, 0.008])
+tier_max_values = Array[float]([0.060000000000000005, 0.052000000000000005, 0.044000000000000004, 0.036000000000000004, 0.028, 0.02])
+step = 0.001
+
+[sub_resource type="Resource" id="Resource_xwsi5"]
+script = ExtResource("2_2oeel")
+stat_key = 7
+id = &"cooldown_reduction"
+display_name = "Abklingzeitverringerung"
+description = "+{w} Abklingzeitverringerung"
+tier_min_values = Array[float]([0.048, 0.04, 0.032, 0.024, 0.016, 0.008])
+tier_max_values = Array[float]([0.060000000000000005, 0.052000000000000005, 0.044000000000000004, 0.036000000000000004, 0.028, 0.02])
+step = 0.001
+
+[sub_resource type="Resource" id="Resource_jlvbr"]
+script = ExtResource("2_2oeel")
+stat_key = 8
+id = &"area_of_effect"
+display_name = "Wirkungsbereich"
+description = "+{w} Wirkungsbereich"
+tier_min_values = Array[float]([0.12000000000000001, 0.1, 0.08, 0.060000000000000005, 0.04, 0.02])
+tier_max_values = Array[float]([0.15, 0.13, 0.11, 0.09000000000000001, 0.07, 0.05])
+step = 0.001
+
+[sub_resource type="Resource" id="Resource_6ymqs"]
+script = ExtResource("2_2oeel")
+stat_key = 9
+id = &"status_power"
+display_name = "Zustandsstärke"
+description = "+{w} Zustandsstärke"
+tier_min_values = Array[float]([0.18000000000000002, 0.15, 0.12000000000000001, 0.09000000000000001, 0.060000000000000005, 0.030000000000000002])
+tier_max_values = Array[float]([0.225, 0.195, 0.165, 0.135, 0.10500000000000001, 0.075])
+step = 0.001
+
+[sub_resource type="Resource" id="Resource_qnemj"]
+script = ExtResource("3_ylwlf")
+affected_tags = 4
+id = &"fire_damage"
+display_name = "Feuerschaden"
+description = "+{w} % Feuerschaden"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_uxkcs"]
+script = ExtResource("3_ylwlf")
+affected_tags = 32
+id = &"frost_damage"
+display_name = "Frostschaden"
+description = "+{w} % Frostschaden"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_ffjck"]
+script = ExtResource("3_ylwlf")
+affected_tags = 64
+id = &"lightning_damage"
+display_name = "Blitzschaden"
+description = "+{w} % Blitzschaden"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_en0ah"]
+script = ExtResource("3_ylwlf")
+affected_tags = 1
+id = &"projectile_damage"
+display_name = "Schaden mit Geschossen"
+description = "+{w} % Schaden mit Geschossen"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_f8gvn"]
+script = ExtResource("3_ylwlf")
+affected_tags = 10
+id = &"area_damage"
+display_name = "Schaden mit Flächen und Auren"
+description = "+{w} % Schaden mit Flächen und Auren"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_rjkom"]
+script = ExtResource("3_ylwlf")
+affected_tags = 512
+id = &"companion_damage"
+display_name = "Schaden der Begleiter"
+description = "+{w} % Schaden der Begleiter"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_dp86v"]
+script = ExtResource("3_ylwlf")
+affected_tags = 1024
+id = &"trap_damage"
+display_name = "Schaden mit Fallen"
+description = "+{w} % Schaden mit Fallen"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_nxo15"]
+script = ExtResource("4_jw4jk")
+applies_to_elite = true
+applies_to_boss = true
+id = &"elite_boss_damage"
+display_name = "Schaden gegen Elite und Bosse"
+description = "+{w} % Schaden gegen Elite und Bosse"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_fa7l2"]
+script = ExtResource("4_jw4jk")
+applies_to_normal = true
+id = &"normal_damage"
+display_name = "Schaden gegen normale Gegner"
+description = "+{w} % Schaden gegen normale Gegner"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_7abev"]
+script = ExtResource("5_xoqvm")
+kind = 1
+id = &"aura_tick_speed"
+display_name = "Auren-Takt"
+description = "Auren ticken {w} % schneller"
+tier_min_values = Array[float]([12.0, 10.0, 8.0, 6.0, 4.0, 2.0])
+tier_max_values = Array[float]([15.0, 13.0, 11.0, 9.0, 7.0, 5.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_kqg4c"]
+script = ExtResource("5_xoqvm")
+id = &"projectile_speed"
+display_name = "Geschosstempo"
+description = "+{w} % Geschosstempo"
+tier_min_values = Array[float]([24.0, 20.0, 16.0, 12.0, 8.0, 4.0])
+tier_max_values = Array[float]([30.0, 26.0, 22.0, 18.0, 14.0, 10.0])
+step = 0.1
+
+[sub_resource type="Resource" id="Resource_va8cv"]
+script = ExtResource("6_bbmxn")
+id = &"extra_pierce"
+display_name = "Durchschlag"
+description = "+{w} Durchschlag"
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_dfxrp"]
+script = ExtResource("6_bbmxn")
+kind = 1
+id = &"extra_chain_jump"
+display_name = "Kettensprung"
+description = "+{w} Kettensprung"
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_oi431"]
+script = ExtResource("6_bbmxn")
+kind = 2
+extra_projectile_damage_percent = 50.0
+angle_offset_deg = 15.0
+id = &"extra_projectile"
+display_name = "Zusätzliches Geschoss"
+description = "+{w} Geschoss"
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_pq3do"]
+script = ExtResource("8_wer5b")
+affix_id = &"area_of_effect"
+
+[sub_resource type="Resource" id="Resource_pmobn"]
+script = ExtResource("8_wer5b")
+affix_id = &"status_power"
+
+[sub_resource type="Resource" id="Resource_8ekur"]
+script = ExtResource("8_wer5b")
+affix_id = &"fire_damage"
+
+[sub_resource type="Resource" id="Resource_4pgo4"]
+script = ExtResource("8_wer5b")
+affix_id = &"frost_damage"
+
+[sub_resource type="Resource" id="Resource_l2c0b"]
+script = ExtResource("8_wer5b")
+affix_id = &"lightning_damage"
+
+[sub_resource type="Resource" id="Resource_rtioi"]
+script = ExtResource("8_wer5b")
+affix_id = &"area_damage"
+
+[sub_resource type="Resource" id="Resource_8dan4"]
+script = ExtResource("8_wer5b")
+affix_id = &"cooldown_reduction"
+
+[sub_resource type="Resource" id="Resource_4wfsb"]
+script = ExtResource("8_wer5b")
+affix_id = &"life_regen"
+
+[sub_resource type="Resource" id="Resource_t7a52"]
+script = ExtResource("8_wer5b")
+affix_id = &"life"
+
+[sub_resource type="Resource" id="Resource_7h7y5"]
+script = ExtResource("8_wer5b")
+affix_id = &"barrier"
+
+[sub_resource type="Resource" id="Resource_kaqi0"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 1
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_t7a52"), SubResource("Resource_7h7y5")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_pq3do"), SubResource("Resource_pmobn"), SubResource("Resource_8ekur"), SubResource("Resource_4pgo4"), SubResource("Resource_l2c0b"), SubResource("Resource_rtioi"), SubResource("Resource_8dan4"), SubResource("Resource_4wfsb")])
+
+[sub_resource type="Resource" id="Resource_ga525"]
+script = ExtResource("8_wer5b")
+affix_id = &"life"
+
+[sub_resource type="Resource" id="Resource_l60r1"]
+script = ExtResource("8_wer5b")
+affix_id = &"barrier"
+
+[sub_resource type="Resource" id="Resource_1sedu"]
+script = ExtResource("8_wer5b")
+affix_id = &"life_regen"
+
+[sub_resource type="Resource" id="Resource_s26bo"]
+script = ExtResource("8_wer5b")
+affix_id = &"lifesteal"
+
+[sub_resource type="Resource" id="Resource_k4l7j"]
+script = ExtResource("8_wer5b")
+affix_id = &"attack_damage"
+
+[sub_resource type="Resource" id="Resource_0att1"]
+script = ExtResource("8_wer5b")
+affix_id = &"elite_boss_damage"
+
+[sub_resource type="Resource" id="Resource_krchr"]
+script = ExtResource("8_wer5b")
+affix_id = &"life"
+
+[sub_resource type="Resource" id="Resource_6ivyx"]
+script = ExtResource("8_wer5b")
+affix_id = &"barrier"
+
+[sub_resource type="Resource" id="Resource_72syu"]
+script = ExtResource("8_wer5b")
+affix_id = &"life_regen"
+
+[sub_resource type="Resource" id="Resource_82n4s"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 2
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_krchr"), SubResource("Resource_6ivyx"), SubResource("Resource_72syu")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_ga525"), SubResource("Resource_l60r1"), SubResource("Resource_1sedu"), SubResource("Resource_s26bo"), SubResource("Resource_k4l7j"), SubResource("Resource_0att1")])
+
+[sub_resource type="Resource" id="Resource_b3erk"]
+script = ExtResource("8_wer5b")
+affix_id = &"area_of_effect"
+
+[sub_resource type="Resource" id="Resource_0w4ay"]
+script = ExtResource("8_wer5b")
+affix_id = &"barrier"
+
+[sub_resource type="Resource" id="Resource_tarj2"]
+script = ExtResource("8_wer5b")
+affix_id = &"attack_damage"
+
+[sub_resource type="Resource" id="Resource_q51re"]
+script = ExtResource("8_wer5b")
+affix_id = &"companion_damage"
+
+[sub_resource type="Resource" id="Resource_kiwrk"]
+script = ExtResource("8_wer5b")
+affix_id = &"trap_damage"
+
+[sub_resource type="Resource" id="Resource_7ajrn"]
+script = ExtResource("8_wer5b")
+affix_id = &"aura_tick_speed"
+
+[sub_resource type="Resource" id="Resource_aealq"]
+script = ExtResource("8_wer5b")
+affix_id = &"life"
+
+[sub_resource type="Resource" id="Resource_qxh0v"]
+script = ExtResource("8_wer5b")
+affix_id = &"life_regen"
+
+[sub_resource type="Resource" id="Resource_ki5ol"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 5
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_aealq"), SubResource("Resource_qxh0v")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_b3erk"), SubResource("Resource_0w4ay"), SubResource("Resource_tarj2"), SubResource("Resource_q51re"), SubResource("Resource_kiwrk"), SubResource("Resource_7ajrn")])
+
+[sub_resource type="Resource" id="Resource_v0fah"]
+script = ExtResource("8_wer5b")
+affix_id = &"life_regen"
+
+[sub_resource type="Resource" id="Resource_hmtdd"]
+script = ExtResource("8_wer5b")
+affix_id = &"barrier"
+
+[sub_resource type="Resource" id="Resource_36qkc"]
+script = ExtResource("8_wer5b")
+affix_id = &"lifesteal"
+
+[sub_resource type="Resource" id="Resource_njsii"]
+script = ExtResource("8_wer5b")
+affix_id = &"cooldown_reduction"
+
+[sub_resource type="Resource" id="Resource_upwql"]
+script = ExtResource("8_wer5b")
+affix_id = &"normal_damage"
+
+[sub_resource type="Resource" id="Resource_3r0qs"]
+script = ExtResource("8_wer5b")
+affix_id = &"life"
+
+[sub_resource type="Resource" id="Resource_1hbr1"]
+script = ExtResource("8_wer5b")
+affix_id = &"move_speed"
+
+[sub_resource type="Resource" id="Resource_ey43c"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 3
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_3r0qs"), SubResource("Resource_1hbr1")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_v0fah"), SubResource("Resource_hmtdd"), SubResource("Resource_36qkc"), SubResource("Resource_njsii"), SubResource("Resource_upwql")])
+
+[sub_resource type="Resource" id="Resource_s7y1c"]
+script = ExtResource("8_wer5b")
+affix_id = &"projectile_damage"
+
+[sub_resource type="Resource" id="Resource_ny5cg"]
+script = ExtResource("8_wer5b")
+affix_id = &"projectile_speed"
+
+[sub_resource type="Resource" id="Resource_14eb1"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_damage"
+
+[sub_resource type="Resource" id="Resource_j36yx"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_chance"
+
+[sub_resource type="Resource" id="Resource_hu5q0"]
+script = ExtResource("8_wer5b")
+affix_id = &"extra_pierce"
+weight = 0.2
+
+[sub_resource type="Resource" id="Resource_i7m4n"]
+script = ExtResource("8_wer5b")
+affix_id = &"extra_chain_jump"
+weight = 0.2
+
+[sub_resource type="Resource" id="Resource_2vvh5"]
+script = ExtResource("8_wer5b")
+affix_id = &"extra_projectile"
+weight = 0.2
+
+[sub_resource type="Resource" id="Resource_28yp8"]
+script = ExtResource("8_wer5b")
+affix_id = &"attack_damage"
+
+[sub_resource type="Resource" id="Resource_htxrf"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_chance"
+
+[sub_resource type="Resource" id="Resource_77aio"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 6
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_28yp8"), SubResource("Resource_htxrf")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_s7y1c"), SubResource("Resource_ny5cg"), SubResource("Resource_14eb1"), SubResource("Resource_j36yx"), SubResource("Resource_hu5q0"), SubResource("Resource_i7m4n"), SubResource("Resource_2vvh5")])
+
+[sub_resource type="Resource" id="Resource_xp0ow"]
+script = ExtResource("8_wer5b")
+affix_id = &"cooldown_reduction"
+
+[sub_resource type="Resource" id="Resource_w75mi"]
+script = ExtResource("8_wer5b")
+affix_id = &"life_regen"
+
+[sub_resource type="Resource" id="Resource_wq7hc"]
+script = ExtResource("8_wer5b")
+affix_id = &"life"
+
+[sub_resource type="Resource" id="Resource_ymmsx"]
+script = ExtResource("8_wer5b")
+affix_id = &"barrier"
+
+[sub_resource type="Resource" id="Resource_qmmy1"]
+script = ExtResource("8_wer5b")
+affix_id = &"normal_damage"
+
+[sub_resource type="Resource" id="Resource_hpnp8"]
+script = ExtResource("8_wer5b")
+affix_id = &"move_speed"
+
+[sub_resource type="Resource" id="Resource_nxuxd"]
+script = ExtResource("8_wer5b")
+affix_id = &"cooldown_reduction"
+
+[sub_resource type="Resource" id="Resource_1fyxt"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 7
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_hpnp8"), SubResource("Resource_nxuxd")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_xp0ow"), SubResource("Resource_w75mi"), SubResource("Resource_wq7hc"), SubResource("Resource_ymmsx"), SubResource("Resource_qmmy1")])
+
+[sub_resource type="Resource" id="Resource_wglft"]
+script = ExtResource("8_wer5b")
+affix_id = &"fire_damage"
+
+[sub_resource type="Resource" id="Resource_3k7m8"]
+script = ExtResource("8_wer5b")
+affix_id = &"frost_damage"
+
+[sub_resource type="Resource" id="Resource_8jbfu"]
+script = ExtResource("8_wer5b")
+affix_id = &"lightning_damage"
+
+[sub_resource type="Resource" id="Resource_hvx6b"]
+script = ExtResource("8_wer5b")
+affix_id = &"status_power"
+
+[sub_resource type="Resource" id="Resource_2jsx7"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_damage"
+
+[sub_resource type="Resource" id="Resource_hxc32"]
+script = ExtResource("8_wer5b")
+affix_id = &"lifesteal"
+
+[sub_resource type="Resource" id="Resource_3a3mx"]
+script = ExtResource("8_wer5b")
+affix_id = &"companion_damage"
+
+[sub_resource type="Resource" id="Resource_fff3a"]
+script = ExtResource("8_wer5b")
+affix_id = &"elite_boss_damage"
+
+[sub_resource type="Resource" id="Resource_ccqw3"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_damage"
+
+[sub_resource type="Resource" id="Resource_p1lqy"]
+script = ExtResource("8_wer5b")
+affix_id = &"lifesteal"
+
+[sub_resource type="Resource" id="Resource_07eli"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 8
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_ccqw3"), SubResource("Resource_p1lqy")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_wglft"), SubResource("Resource_3k7m8"), SubResource("Resource_8jbfu"), SubResource("Resource_hvx6b"), SubResource("Resource_2jsx7"), SubResource("Resource_hxc32"), SubResource("Resource_3a3mx"), SubResource("Resource_fff3a")])
+
+[sub_resource type="Resource" id="Resource_pt4dg"]
+script = ExtResource("8_wer5b")
+affix_id = &"fire_damage"
+
+[sub_resource type="Resource" id="Resource_qk4iq"]
+script = ExtResource("8_wer5b")
+affix_id = &"frost_damage"
+
+[sub_resource type="Resource" id="Resource_2as76"]
+script = ExtResource("8_wer5b")
+affix_id = &"lightning_damage"
+
+[sub_resource type="Resource" id="Resource_sirdm"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_chance"
+
+[sub_resource type="Resource" id="Resource_a6nkl"]
+script = ExtResource("8_wer5b")
+affix_id = &"cooldown_reduction"
+
+[sub_resource type="Resource" id="Resource_cdw55"]
+script = ExtResource("8_wer5b")
+affix_id = &"area_of_effect"
+
+[sub_resource type="Resource" id="Resource_t82bo"]
+script = ExtResource("8_wer5b")
+affix_id = &"projectile_damage"
+
+[sub_resource type="Resource" id="Resource_wcvnf"]
+script = ExtResource("8_wer5b")
+affix_id = &"area_damage"
+
+[sub_resource type="Resource" id="Resource_nsgdw"]
+script = ExtResource("8_wer5b")
+affix_id = &"crit_chance"
+
+[sub_resource type="Resource" id="Resource_g25vf"]
+script = ExtResource("8_wer5b")
+affix_id = &"attack_damage"
+
+[sub_resource type="Resource" id="Resource_dn0jj"]
+script = ExtResource("7_c5lxc")
+equipment_slot = 9
+base_values = Array[ExtResource("8_wer5b")]([SubResource("Resource_nsgdw"), SubResource("Resource_g25vf")])
+affixes = Array[ExtResource("8_wer5b")]([SubResource("Resource_pt4dg"), SubResource("Resource_qk4iq"), SubResource("Resource_2as76"), SubResource("Resource_sirdm"), SubResource("Resource_a6nkl"), SubResource("Resource_cdw55"), SubResource("Resource_t82bo"), SubResource("Resource_wcvnf")])
+
+[resource]
+script = ExtResource("9_ev3wj")
+affixes = Array[ExtResource("1_fjc0y")]([SubResource("Resource_o0uuk"), SubResource("Resource_1vj3x"), SubResource("Resource_jpeii"), SubResource("Resource_1blho"), SubResource("Resource_l1sse"), SubResource("Resource_mjoic"), SubResource("Resource_0lvff"), SubResource("Resource_50myf"), SubResource("Resource_xwsi5"), SubResource("Resource_jlvbr"), SubResource("Resource_6ymqs"), SubResource("Resource_qnemj"), SubResource("Resource_uxkcs"), SubResource("Resource_ffjck"), SubResource("Resource_en0ah"), SubResource("Resource_f8gvn"), SubResource("Resource_rjkom"), SubResource("Resource_dp86v"), SubResource("Resource_nxo15"), SubResource("Resource_fa7l2"), SubResource("Resource_7abev"), SubResource("Resource_kqg4c"), SubResource("Resource_va8cv"), SubResource("Resource_dfxrp"), SubResource("Resource_oi431")])
+pools = Array[ExtResource("7_c5lxc")]([SubResource("Resource_kaqi0"), SubResource("Resource_82n4s"), SubResource("Resource_ki5ol"), SubResource("Resource_ey43c"), SubResource("Resource_77aio"), SubResource("Resource_1fyxt"), SubResource("Resource_07eli"), SubResource("Resource_dn0jj")])

@@ -26,6 +26,11 @@ extends Resource
 ## Inhalt einer Gold-Truhe.
 @export var gold_chest_tables: Array[LootTableDef] = []
 
+@export_group("Ausrüstung")
+## Die Ausrüstung, die in diesem Dungeon fällt (PRD Item-Affixe 4.5 und 4.6): Teile, Tier-Fenster
+## je Stufe, Fundchancen. `null` = hier fällt keine Ausrüstung.
+@export var gear: GearDropConfig
+
 
 ## Fallen in diesem Dungeon Truhen? Nur mit Inhalt für jede Stufe.
 func has_chests() -> bool:
@@ -78,4 +83,7 @@ func validate() -> Array[String]:
 				continue
 			for problem in tables[index].validate():
 				problems.append("%s[%d]: %s" % [group_name, index, problem])
+	if gear != null:
+		for problem in gear.validate():
+			problems.append("gear: " + problem)
 	return problems

@@ -112,6 +112,11 @@ static func get_hidden_items(
 	# Den Starter-Stab hat jeder von Anfang an.
 	if game_content.staff_config != null:
 		known.append(game_content.staff_config.starter_staff_item_id)
+	# Gewöhnliche Dungeon-Ausrüstung ist kein Geheimnis (PRD Item-Affixe 4.6).
+	if game_content.dungeon != null:
+		for dungeon_def in game_content.dungeon.dungeons:
+			if dungeon_def != null and dungeon_def.loot != null and dungeon_def.loot.gear != null:
+				known.append_array(dungeon_def.loot.gear.get_item_ids())
 	var hidden: Array[GridEquipmentItemDef] = []
 	for item in game_content.items:
 		if item is GridEquipmentItemDef and not known.has(item.id):

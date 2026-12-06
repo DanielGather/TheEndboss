@@ -28,6 +28,18 @@ func test_boss_gear_is_hidden_at_first_and_crafted_gear_is_not() -> void:
 		assert_false(hidden_ids.has(recipe.output_item_id), recipe.output_item_id)
 
 
+## Gewöhnliche Dungeon-Ausrüstung ist kein Geheimnis (PRD Item-Affixe 4.6). Ihre Namen sind kurz
+## ("Ring", "Helm"); als "nie gefunden" würden sie in jedem Text geschwärzt, auch in "Warlock-Ring".
+func test_gear_that_drops_in_a_dungeon_is_never_hidden() -> void:
+	var hidden_ids: Array[String] = []
+	for item in FoundItems.get_hidden_items(SaveData.create_new(_content), _content):
+		hidden_ids.append(item.id)
+
+	for item_id: String in ["gear_head", "gear_chest", "gear_ring", "gear_neck"]:
+		assert_does_not_have(hidden_ids, item_id)
+	assert_has(hidden_ids, "warlock_ring", "Boss-Beute bleibt verborgen")
+
+
 func test_an_item_in_the_storage_counts_as_found_and_stays_found() -> void:
 	var item := _find_loot_item()
 	var found := FoundItems.record(_with_item(item.id), _content)

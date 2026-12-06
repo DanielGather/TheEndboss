@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BossLootTable" format=3 uid="uid://ckpjnm8i8bpn5"]
 
+[ext_resource type="Resource" path="res://src/config/boss_loot/warlock_gear_source.tres" id="gear_source"]
 [ext_resource type="Script" path="res://src/config/boss_loot_drop.gd" id="1_76cij"]
 [ext_resource type="Script" path="res://src/config/boss_loot_table.gd" id="2_d25r3"]
 
@@ -63,3 +64,4 @@ script = ExtResource("2_d25r3")
 boss_id = "warlock"
 offered_item_count = 2
 drops = Array[ExtResource("1_76cij")]([SubResource("Resource_btc07"), SubResource("Resource_uucl3"), SubResource("Resource_txu7o"), SubResource("Resource_i3wic"), SubResource("Resource_5wlvh"), SubResource("Resource_veb5s"), SubResource("Resource_wveij"), SubResource("Resource_5xvjb"), SubResource("Resource_vcalq"), SubResource("Resource_v1rsn"), SubResource("Resource_staff")])
+gear_source = ExtResource("gear_source")

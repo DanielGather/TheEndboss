@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://df353kc5liek"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_p7qiy"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_oswtf"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_w52p1"]
+
+[sub_resource type="Resource" id="Resource_ql2bi"]
+script = ExtResource("2_oswtf")
+rows = PackedStringArray("X")
+
+[sub_resource type="Resource" id="Resource_hcmrg"]
+script = ExtResource("3_w52p1")
+
+[resource]
+script = ExtResource("1_p7qiy")
+equipment_slot = 9
+shape = SubResource("Resource_ql2bi")
+stats = SubResource("Resource_hcmrg")
+id = "gear_ring"
+display_name = "Ring"
+icon_ref = "equip-gear_ring"
+color = Color(0.54, 0.32, 0.19, 1)

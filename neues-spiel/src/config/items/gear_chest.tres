@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://bs8yvggcu0c7l"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_5pvgj"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_461s8"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_ftqt6"]
+
+[sub_resource type="Resource" id="Resource_topfe"]
+script = ExtResource("2_461s8")
+rows = PackedStringArray("XX", "XX", "XX")
+
+[sub_resource type="Resource" id="Resource_ds4b0"]
+script = ExtResource("3_ftqt6")
+
+[resource]
+script = ExtResource("1_5pvgj")
+equipment_slot = 2
+shape = SubResource("Resource_topfe")
+stats = SubResource("Resource_ds4b0")
+id = "gear_chest"
+display_name = "Brustpanzer"
+icon_ref = "equip-gear_chest"
+color = Color(0.5, 0.53, 0.6, 1)

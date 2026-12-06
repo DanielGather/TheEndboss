@@ -23,6 +23,11 @@ extends Resource
 ## Alle möglichen Beuteteile. Pro Item höchstens ein Eintrag.
 @export var drops: Array[BossLootDrop] = []
 
+@export_group("Tiers")
+## Mit welchen Tiers die Teile dieses Bosses je Boss-Stufe fallen und welche Stückzahl-Affixe sie
+## tragen können (PRD Item-Affixe 4.5). `null` = die Teile würfeln keine Affixe.
+@export var gear_source: GearSourceDef
+
 
 ## Ob dieses Item zur Beute des Bosses gehört, auch mit `drop_chance` 0 (ob es angeboten wurde,
 ## prüft niemand, siehe `BossLootClaim`).
@@ -62,6 +67,10 @@ func validate() -> Array[String]:
 		if seen_item_ids.has(drop.item_id):
 			problems.append('doppeltes Beuteteil "%s".' % drop.item_id)
 		seen_item_ids[drop.item_id] = true
+
+	if gear_source != null:
+		for source_problem in gear_source.validate():
+			problems.append("gear_source: %s" % source_problem)
 
 	var droppable_count := get_droppable_drops().size()
 	if offered_item_count >= 1 and droppable_count < offered_item_count:

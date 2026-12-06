@@ -101,6 +101,11 @@ extends Resource
 ## Alles des Dungeons: Config des Laufs, Fähigkeiten mit Optionen, Gegner und Dev-Schalter.
 @export var dungeon: DungeonContent
 
+@export_group("Ausrüstung")
+## Affixe der Ausrüstung und Pools je Item-Art (PRD Item-Affixe 4). `null` = Ausrüstung würfelt
+## keine Affixe (z. B. im kleinen Test-Inhalt).
+@export var gear_affixes: GearAffixConfig
+
 @export_group("Crafting-Qualität")
 ## Stufen, Chancen und Mitleids-Zähler der Crafting-Qualität.
 @export var quality_config: QualityConfig
@@ -455,6 +460,7 @@ func _validate_configs() -> Array[String]:
 			problems.append('loot_feedback: "%s" ist ein unbekanntes Item.' % iron_id)
 	problems.append_array(_validate_relics())
 	problems.append_array(RuneContentCheck.find_problems(self))
+	problems.append_array(GearContentCheck.find_problems(self))
 	if element_config != null:
 		_append_prefixed(problems, "element_config", element_config.validate())
 	if consumables == null:

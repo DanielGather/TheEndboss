@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3 uid="uid://cyac6yoecw41w"]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_ycr50"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_dyp1p"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_1gxdk"]
+
+[sub_resource type="Resource" id="Resource_fyq8c"]
+script = ExtResource("2_dyp1p")
+rows = PackedStringArray("XX", "XX")
+
+[sub_resource type="Resource" id="Resource_f85d0"]
+script = ExtResource("3_1gxdk")
+
+[resource]
+script = ExtResource("1_ycr50")
+equipment_slot = 6
+shape = SubResource("Resource_fyq8c")
+stats = SubResource("Resource_f85d0")
+id = "gear_hands"
+display_name = "Handschuhe"
+icon_ref = "equip-gear_hands"
+color = Color(0.5, 0.53, 0.6, 1)

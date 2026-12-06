@@ -17,6 +17,7 @@ color = Color(0.37254903, 0.827451, 0.37254903, 1)
 stat_bonus = 0.05
 chance_start = 0.25
 chance_max = 0.3
+find_chance = 0.25
 
 [sub_resource type="Resource" id="Resource_fine"]
 script = ExtResource("2_tier")
@@ -26,6 +27,7 @@ color = Color(0.30980393, 0.6392157, 1, 1)
 stat_bonus = 0.1
 chance_start = 0.1
 chance_max = 0.15
+find_chance = 0.1
 
 [sub_resource type="Resource" id="Resource_masterwork"]
 script = ExtResource("2_tier")
@@ -35,6 +37,7 @@ color = Color(0.60784316, 0.41960785, 1, 1)
 stat_bonus = 0.2
 chance_start = 0.03
 chance_max = 0.05
+find_chance = 0.04
 
 [sub_resource type="Resource" id="Resource_artwork"]
 script = ExtResource("2_tier")
@@ -44,6 +47,7 @@ color = Color(1, 0.7607843, 0.23921569, 1)
 stat_bonus = 0.3
 chance_start = 0.001
 chance_max = 0.001
+find_chance = 0.01
 
 [resource]
 script = ExtResource("1_config")

@@ -129,6 +129,19 @@ func get_tier_def(tier: ItemQuality.Tier) -> QualityTierDef:
 	return null
 
 
+## Die Chance, dass ein gefundenes Stück diese Stufe hat (PRD Item-Affixe 4.7). Normal ist der Rest
+## nach allen anderen Stufen.
+func get_find_chance(tier: ItemQuality.Tier) -> float:
+	if tier != ItemQuality.Tier.NORMAL:
+		var tier_def := get_tier_def(tier)
+		return 0.0 if tier_def == null else tier_def.find_chance
+	var rest := 1.0
+	for tier_def in tiers:
+		if tier_def != null:
+			rest -= tier_def.find_chance
+	return maxf(rest, 0.0)
+
+
 ## Der Faktor dieser Stufe auf alle Werte eines Items: 1 + `stat_bonus` (Meisterwerk: 1.2). Eine
 ## Stufe ohne Definition gibt keinen Bonus (1.0).
 func get_stat_factor(tier: ItemQuality.Tier) -> float:
@@ -317,15 +330,22 @@ func _find_tier_problems() -> Array[String]:
 	return problems
 
 
-## Die Summe der Chancen aller Stufen darf nie über 100 % liegen, weder am Start noch am Maximum.
+## Die Summe der Chancen aller Stufen darf nie über 100 % liegen, weder am Start noch am Maximum
+## noch beim Fund.
 func _find_chance_sum_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var start_sum := 0.0
 	var max_sum := 0.0
+	var find_sum := 0.0
 	for tier_def in tiers:
 		if tier_def != null:
 			start_sum += tier_def.chance_start
 			max_sum += tier_def.chance_max
+			find_sum += tier_def.find_chance
+	if find_sum > 1.0:
+		problems.append(
+			"Die Summe der Fund-Chancen darf 100 %% nicht übersteigen (ist %s)." % find_sum
+		)
 	if start_sum > 1.0 or max_sum > 1.0:
 		problems.append(
 			(

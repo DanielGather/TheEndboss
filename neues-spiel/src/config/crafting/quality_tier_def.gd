@@ -25,6 +25,9 @@ extends Resource
 ## Chance, wenn das Berufslevel `levels_to_max` Level über dem Rezept-Level liegt. Nie unter
 ## `chance_start`.
 @export var chance_max: float = 0.0
+## Chance, dass ein gefundenes Stück diese Stufe hat (PRD Item-Affixe 4.7). 0.04 = 4 %. Normal ist
+## auch hier der Rest.
+@export var find_chance: float = 0.0
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Dass jede Stufe nur einmal vorkommt und die
@@ -38,6 +41,7 @@ func validate() -> Array[String]:
 	problems.append_array(ConfigChecks.find_non_negative_problems("stat_bonus", stat_bonus))
 	problems.append_array(ConfigChecks.find_range_problems("chance_start", chance_start, 0.0, 1.0))
 	problems.append_array(ConfigChecks.find_range_problems("chance_max", chance_max, 0.0, 1.0))
+	problems.append_array(ConfigChecks.find_range_problems("find_chance", find_chance, 0.0, 1.0))
 	if chance_max < chance_start:
 		problems.append(
 			(
@@ -57,6 +61,8 @@ func _find_normal_tier_problems() -> Array[String]:
 		problems.append("chance_start muss bei Normal 0 sein, Normal ist der Rest.")
 	if chance_max != 0.0:
 		problems.append("chance_max muss bei Normal 0 sein, Normal ist der Rest.")
+	if find_chance != 0.0:
+		problems.append("find_chance muss bei Normal 0 sein, Normal ist der Rest.")
 	if stat_bonus != 0.0:
 		problems.append("stat_bonus muss bei Normal 0 sein.")
 	return problems

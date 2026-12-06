@@ -94,7 +94,8 @@ func test_all_item_files_are_valid() -> void:
 		assert_eq((item as ItemDef).validate(), [] as Array[String], item.resource_path)
 
 
-## Die Kupferkette ist laut PRD Juwelier v2 bewusst 1x2 (senkrecht) und deshalb ausgenommen.
+## Die Kupferkette ist laut PRD Juwelier v2 bewusst 1x2 (senkrecht) und deshalb ausgenommen, mit ihr
+## das neutrale Amulett, das ihre Form und ihr Bild übernimmt (PRD Item-Affixe 4.2).
 func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	var jewelry_slots := [
 		GridEquipmentItemDef.EquipmentSlot.NECK, GridEquipmentItemDef.EquipmentSlot.RING
@@ -103,18 +104,30 @@ func test_necklaces_and_rings_occupy_exactly_one_inventory_cell() -> void:
 	for equipment: GridEquipmentItemDef in _load_equipment_by_id().values():
 		if equipment.equipment_slot in jewelry_slots:
 			found_slots.append(equipment.equipment_slot)
-			if equipment.id != "copper_necklace":
+			if not equipment.id in ["copper_necklace", "gear_neck"]:
 				assert_eq(equipment.shape.rows, PackedStringArray(["X"]), equipment.id)
 
-	# Drei Halsketten (Warlock, Deathknight, Kupferkette) und vier Ringe (Warlock, Deathknight,
-	# Kupferring, Siegelring);
-	# sonst liefe die Schleife oben ins Leere.
+	# Vier Halsketten (Warlock, Deathknight, Kupferkette, Amulett) und fünf Ringe (Warlock,
+	# Deathknight, Kupferring, Siegelring, neutraler Ring); sonst liefe die Schleife oben ins Leere.
 	found_slots.sort()
 	var neck_slot := GridEquipmentItemDef.EquipmentSlot.NECK
 	var ring_slot := GridEquipmentItemDef.EquipmentSlot.RING
 	assert_eq(
 		found_slots,
-		[neck_slot, neck_slot, neck_slot, ring_slot, ring_slot, ring_slot, ring_slot] as Array[int]
+		(
+			[
+				neck_slot,
+				neck_slot,
+				neck_slot,
+				neck_slot,
+				ring_slot,
+				ring_slot,
+				ring_slot,
+				ring_slot,
+				ring_slot
+			]
+			as Array[int]
+		)
 	)
 
 
@@ -277,8 +290,8 @@ func test_equipment_has_the_stats_of_the_reference_project() -> void:
 	# Die zehn Warlock-Teile prüft test_boss_item_defs.gd, die acht Deathknight-Teile
 	# test_deathknight_item_defs.gd, die fünf Eisenteile test_iron_gear.gd.
 	var equipment_by_id := _load_equipment_by_id()
-	if equipment_by_id.size() != 50:
-		fail_test("Erwartet 50 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
+	if equipment_by_id.size() != 58:
+		fail_test("Erwartet 58 Ausrüstungs-Items, gefunden: %d" % equipment_by_id.size())
 		return
 
 	_assert_stats(

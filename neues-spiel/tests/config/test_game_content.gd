@@ -49,6 +49,14 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"deathknight_rune_staff",
 	"deathknight_signet",
 	"deathknight_staff",
+	"gear_chest",
+	"gear_feet",
+	"gear_hands",
+	"gear_head",
+	"gear_legs",
+	"gear_neck",
+	"gear_ring",
+	"gear_shoulders",
 	"iron_boots",
 	"iron_gloves",
 	"iron_greaves",
@@ -112,9 +120,10 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		82,
+		90,
 		(
-			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 19 Rahmen, 10 Warlock-Teile, "
+			"6 Ressourcen, 5 Kupferteile, 5 Eisenteile, 3 Schmuckstücke, 8 neutrale Teile "
+			+ "(PRD Item-Affixe 4.2), 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
 			+ "Materialien Glutkohle, Knochen, Geisteressenz, sechs Essenzen, Schwarzglut und "
 			+ "Runentafel"

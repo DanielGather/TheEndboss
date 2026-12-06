@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="GearDropConfig" format=3 uid="uid://ccdtdlgmiesyh"]
+
+[ext_resource type="Script" path="res://src/config/gear/gear_piece_weight.gd" id="1_trein"]
+[ext_resource type="Script" path="res://src/config/gear/gear_drop_config.gd" id="2_oki1x"]
+[ext_resource type="Script" path="res://src/config/gear/gear_count_affix_gate.gd" id="3_m13ec"]
+[ext_resource type="Script" path="res://src/config/gear/gear_source_def.gd" id="4_lmcvm"]
+[ext_resource type="Script" path="res://src/config/gear/gear_tier_window_def.gd" id="5_pe51l"]
+[ext_resource type="Script" path="res://src/config/gear/gear_staff_drop_def.gd" id="6_py5k7"]
+
+[sub_resource type="Resource" id="Resource_xcqlx"]
+script = ExtResource("1_trein")
+item_id = "gear_head"
+
+[sub_resource type="Resource" id="Resource_ullk3"]
+script = ExtResource("1_trein")
+item_id = "gear_chest"
+
+[sub_resource type="Resource" id="Resource_yqqqs"]
+script = ExtResource("1_trein")
+item_id = "gear_shoulders"
+
+[sub_resource type="Resource" id="Resource_oulyv"]
+script = ExtResource("1_trein")
+item_id = "gear_legs"
+
+[sub_resource type="Resource" id="Resource_32jly"]
+script = ExtResource("1_trein")
+item_id = "gear_hands"
+
+[sub_resource type="Resource" id="Resource_i5wmp"]
+script = ExtResource("1_trein")
+item_id = "gear_feet"
+
+[sub_resource type="Resource" id="Resource_ulor0"]
+script = ExtResource("1_trein")
+item_id = "gear_neck"
+
+[sub_resource type="Resource" id="Resource_1gyxf"]
+script = ExtResource("1_trein")
+item_id = "gear_ring"
+
+[sub_resource type="Resource" id="Resource_2h4uf"]
+script = ExtResource("5_pe51l")
+
+[sub_resource type="Resource" id="Resource_ha0jf"]
+script = ExtResource("5_pe51l")
+from_tier = 3
+best_tier = 5
+
+[sub_resource type="Resource" id="Resource_m8n0v"]
+script = ExtResource("5_pe51l")
+from_tier = 6
+best_tier = 4
+
+[sub_resource type="Resource" id="Resource_xt7p6"]
+script = ExtResource("5_pe51l")
+from_tier = 10
+best_tier = 4
+worst_tier = 5
+
+[sub_resource type="Resource" id="Resource_f1tag"]
+script = ExtResource("4_lmcvm")
+windows = Array[ExtResource("5_pe51l")]([SubResource("Resource_2h4uf"), SubResource("Resource_ha0jf"), SubResource("Resource_m8n0v"), SubResource("Resource_xt7p6")])
+
+[sub_resource type="Resource" id="Resource_qrppa"]
+script = ExtResource("6_py5k7")
+item_id = "copper_staff"
+
+[resource]
+script = ExtResource("2_oki1x")
+source = SubResource("Resource_f1tag")
+pieces = Array[ExtResource("1_trein")]([SubResource("Resource_xcqlx"), SubResource("Resource_ullk3"), SubResource("Resource_yqqqs"), SubResource("Resource_oulyv"), SubResource("Resource_32jly"), SubResource("Resource_i5wmp"), SubResource("Resource_ulor0"), SubResource("Resource_1gyxf")])
+normal_chance_percent = 0.02
+elite_chance_percent = 1.5
+bronze_chest_chance_percent = 35.0
+bronze_chest_count = 1
+silver_chest_count = 1
+gold_chest_count = 2
+goblin_count = 1
+staff_share_percent = 10.0
+staffs = Array[ExtResource("6_py5k7")]([SubResource("Resource_qrppa")])

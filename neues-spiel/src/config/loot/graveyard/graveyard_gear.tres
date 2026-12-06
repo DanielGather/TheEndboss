@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="GearDropConfig" format=3 uid="uid://dbwgfb71prd35"]
+
+[ext_resource type="Script" path="res://src/config/gear/gear_piece_weight.gd" id="1_014ra"]
+[ext_resource type="Script" path="res://src/config/gear/gear_drop_config.gd" id="2_wnfp4"]
+[ext_resource type="Script" path="res://src/config/gear/gear_count_affix_gate.gd" id="3_h0380"]
+[ext_resource type="Script" path="res://src/config/gear/gear_source_def.gd" id="4_w35ak"]
+[ext_resource type="Script" path="res://src/config/gear/gear_tier_window_def.gd" id="5_6yh2y"]
+[ext_resource type="Script" path="res://src/config/gear/gear_staff_drop_def.gd" id="6_qakxx"]
+
+[sub_resource type="Resource" id="Resource_6ecpa"]
+script = ExtResource("1_014ra")
+item_id = "gear_head"
+
+[sub_resource type="Resource" id="Resource_5l0fr"]
+script = ExtResource("1_014ra")
+item_id = "gear_chest"
+
+[sub_resource type="Resource" id="Resource_s7ac6"]
+script = ExtResource("1_014ra")
+item_id = "gear_shoulders"
+
+[sub_resource type="Resource" id="Resource_388ws"]
+script = ExtResource("1_014ra")
+item_id = "gear_legs"
+
+[sub_resource type="Resource" id="Resource_62hpd"]
+script = ExtResource("1_014ra")
+item_id = "gear_hands"
+
+[sub_resource type="Resource" id="Resource_6bx5s"]
+script = ExtResource("1_014ra")
+item_id = "gear_feet"
+
+[sub_resource type="Resource" id="Resource_m7dfp"]
+script = ExtResource("1_014ra")
+item_id = "gear_neck"
+
+[sub_resource type="Resource" id="Resource_tompg"]
+script = ExtResource("1_014ra")
+item_id = "gear_ring"
+
+[sub_resource type="Resource" id="Resource_fltqj"]
+script = ExtResource("3_h0380")
+affix_id = &"extra_pierce"
+
+[sub_resource type="Resource" id="Resource_2kupb"]
+script = ExtResource("3_h0380")
+affix_id = &"extra_chain_jump"
+
+[sub_resource type="Resource" id="Resource_hmdf7"]
+script = ExtResource("3_h0380")
+affix_id = &"extra_projectile"
+from_tier = 6
+
+[sub_resource type="Resource" id="Resource_33mlc"]
+script = ExtResource("5_6yh2y")
+best_tier = 4
+worst_tier = 4
+
+[sub_resource type="Resource" id="Resource_vxjk3"]
+script = ExtResource("5_6yh2y")
+from_tier = 3
+best_tier = 3
+worst_tier = 4
+
+[sub_resource type="Resource" id="Resource_amkaq"]
+script = ExtResource("5_6yh2y")
+from_tier = 6
+best_tier = 2
+worst_tier = 4
+
+[sub_resource type="Resource" id="Resource_4bu0m"]
+script = ExtResource("5_6yh2y")
+from_tier = 10
+best_tier = 1
+worst_tier = 3
+
+[sub_resource type="Resource" id="Resource_4io3b"]
+script = ExtResource("5_6yh2y")
+from_tier = 15
+best_tier = 1
+worst_tier = 2
+
+[sub_resource type="Resource" id="Resource_2tgnt"]
+script = ExtResource("4_w35ak")
+windows = Array[ExtResource("5_6yh2y")]([SubResource("Resource_33mlc"), SubResource("Resource_vxjk3"), SubResource("Resource_amkaq"), SubResource("Resource_4bu0m"), SubResource("Resource_4io3b")])
+count_affix_gates = Array[ExtResource("3_h0380")]([SubResource("Resource_fltqj"), SubResource("Resource_2kupb"), SubResource("Resource_hmdf7")])
+
+[sub_resource type="Resource" id="Resource_78jt1"]
+script = ExtResource("6_qakxx")
+item_id = "iron_staff_resonance"
+
+[sub_resource type="Resource" id="Resource_gkeya"]
+script = ExtResource("6_qakxx")
+item_id = "iron_staff_volley"
+from_tier = 5
+
+[resource]
+script = ExtResource("2_wnfp4")
+source = SubResource("Resource_2tgnt")
+pieces = Array[ExtResource("1_014ra")]([SubResource("Resource_6ecpa"), SubResource("Resource_5l0fr"), SubResource("Resource_s7ac6"), SubResource("Resource_388ws"), SubResource("Resource_62hpd"), SubResource("Resource_6bx5s"), SubResource("Resource_m7dfp"), SubResource("Resource_tompg")])
+normal_chance_percent = 0.02
+elite_chance_percent = 1.5
+bronze_chest_chance_percent = 35.0
+bronze_chest_count = 1
+silver_chest_count = 1
+gold_chest_count = 2
+goblin_count = 1
+staff_share_percent = 10.0
+staffs = Array[ExtResource("6_qakxx")]([SubResource("Resource_78jt1"), SubResource("Resource_gkeya")])

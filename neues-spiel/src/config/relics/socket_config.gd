@@ -13,6 +13,9 @@ extends Resource
 @export var sockets_frames: int = 0
 ## Höchstens so viele Sockel trägt ein Item mit Extra-Sockeln aus Essenzen (PRD Essenzen 2).
 @export var max_sockets: int = 4
+## Chance je Sockelzahl bei einem gefundenen Stück (PRD Item-Affixe 4.7), Index = Zahl der Sockel:
+## kein Sockel, einer, zwei. Zusammen 1. Gilt nur für Item-Arten mit Sockeln.
+@export var find_socket_chances: Array[float] = [0.5, 0.4, 0.1]
 ## Ausrüstungsarten, die überhaupt Sockel tragen (Daniel, 22.11.2026: Kopf, Schultern, Halskette und
 ## Ring, erst mal). Alle anderen haben keinen; ein `socket_override` am Item gewinnt trotzdem.
 @export var socket_slots: Array[GridEquipmentItemDef.EquipmentSlot] = [
@@ -46,4 +49,26 @@ func validate() -> Array[String]:
 	for count_name: String in ["sockets_without_quality", "sockets_frames", "max_sockets"]:
 		if int(get(count_name)) < 0:
 			problems.append("%s darf nicht negativ sein." % count_name)
+	problems.append_array(_find_find_chance_problems())
+	return problems
+
+
+func _find_find_chance_problems() -> Array[String]:
+	var problems: Array[String] = []
+	if find_socket_chances.is_empty() or find_socket_chances.size() - 1 > max_sockets:
+		problems.append(
+			(
+				"find_socket_chances braucht 1 bis %d Werte (hat %d)."
+				% [max_sockets + 1, find_socket_chances.size()]
+			)
+		)
+		return problems
+	var chance_sum := 0.0
+	for chance_index in find_socket_chances.size():
+		var chance := find_socket_chances[chance_index]
+		if not is_finite(chance) or chance < 0.0:
+			problems.append("find_socket_chances[%d] darf nicht negativ sein." % chance_index)
+		chance_sum += chance
+	if not is_equal_approx(chance_sum, 1.0):
+		problems.append("find_socket_chances muss zusammen 1 ergeben (ist %s)." % chance_sum)
 	return problems

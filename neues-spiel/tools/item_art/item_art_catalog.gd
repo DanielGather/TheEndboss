@@ -170,6 +170,9 @@ static func get_equipment_entries() -> Array[ItemArtEntry]:
 			ItemArtEntry.Motif.SIGNET_RING,
 			ItemArtEntry.Style.GRIM
 		),
+		_equipment(
+			"gear_chest", TALL_BLOCK, IRON, ItemArtEntry.Motif.CUIRASS, ItemArtEntry.Style.PLATED
+		),
 		_equipment("iron_boots", BOOT, IRON, ItemArtEntry.Motif.BOOTS, ItemArtEntry.Style.PLATED),
 		_equipment(
 			"iron_gloves", SQUARE, IRON, ItemArtEntry.Motif.GLOVES, ItemArtEntry.Style.PLATED
