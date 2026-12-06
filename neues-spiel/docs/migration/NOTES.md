@@ -10118,3 +10118,63 @@ Stab, ein Relikt, eine Tasche und einen Erzstapel fahren; die Infokästen sehen 
 
 **Prüfpunkte im Spiel:** keine. Die acht Teile fallen noch nirgends (Etappe 4) und haben noch keine Werte
 (Etappe 7); im Debug-Build lassen sie sich noch nicht geben.
+
+### Etappe 3: Würfeln, Werte, Spielstand (06.12.2026)
+
+**Fertig:**
+- **Was ein Stück trägt** (`src/domain/gear/`): `RolledAffix` (Affix, Tier 1 bis 6 oder `NO_TIER`, normierter
+  Wurf 0 bis 1) und `ItemAffixes` (Grundwert, Affixe als **Liste**, Sockelzahl, Herkunft `origin_id`), beide mit
+  `create`, `to_dict` und `from_dict`.
+- **Würfeln:** `GearRoll.roll(Item-Art, Quelle, Stufe, Herkunft, Sockel, Config, rng)`: Grundwert nach
+  Gewicht, zwei verschiedene Affixe ohne den Grundwert, Stückzahl-Affixe nur, wo die Quelle sie auf dieser Stufe
+  erlaubt; je Platz ein Tier aus dem Fenster (`roll_tier`, der schlechteste mit Gewicht 1, jeder bessere mal
+  `better_tier_weight_factor`) und ein Wurf. `roll_socket_count` nach `find_socket_chances`, 0 bei Item-Arten
+  ohne Sockel. Gleicher Seed, gleiches Stück.
+- **Werte:** `GearAffixValues.get_value` (Bereich des Tiers an der Stelle des Wurfs, als Grundwert mal 1,5,
+  gerundet auf den Schritt; Stückzahl-Affix = seine Zahl) und `to_stat_block` (nur Charakterwerte).
+- **Spielstand:** `GearAffixStore` (Instanz-ID → `ItemAffixes`) an `MetaProgressionState.gear`, im Dokument
+  `meta_progression.gear`. `SaveContentCheck._check_gear`: Die Instanz gibt es und sie ist Rüstung oder Schmuck
+  (`SAVE_GEAR_AFFIXES_UNKNOWN_INSTANCE`), jeder Affix ist bekannt, der Grundwert ein Charakterwert, der Tier
+  passt zur Art (`SAVE_INVALID_GEAR_AFFIXES`, über `GearAffixCheck`). `without_item_data_of` (vorher
+  `without_refinements_of`) vergisst Veredelung **und** gewürfelte Werte; die drei Stellen Zerstören,
+  Einschmelzen und Verkaufen rufen sie schon. Beide Resets leeren den Bestand.
+- **Version 35, Zurücksetzen:** `SaveData.SCHEMA_VERSION = 35`. Ein Dokument der Version 34 bleibt unverändert
+  und wird mit `UNKNOWN_SAVE_SCHEMA_VERSION` abgelehnt; der Dialog „Neu anfangen“ legt die alte Datei beiseite.
+- **Alte Migrationen entfernt** (eigener Commit `af33b17b`): die Stufen 1 bis 34 in `SaveMigration` (562 → 15
+  Zeilen, `upgrade` gibt das Dokument unverändert zurück), `SaveInventoryMigration`, die Marken für alte
+  Dokumente (`legacy_inventory`, `add_starter_stations`, drei Felder der `LoadedSave`),
+  `InventoryGrid.add_missing_starter_bags`, die Datei `savegame_v1.json` und 68 Tests, die alte Dokumente
+  hochzogen (davon eine Testdatei ganz). Getestet bleibt: Die aktuelle Version bleibt unverändert, eine ältere
+  (`SCHEMA_VERSION - 1`, 1) und eine neuere (99) werden abgelehnt.
+- Tests: `tests/domain/gear/` (23: Dokument hin und zurück, Ablehnungen, feste Seeds, nie ein doppelter Affix,
+  Tiers im Fenster, Verteilungen über 10 000 Würfe für 4 : 2 : 1, 2 : 1, Grundwerte, seltene Affixe und Sockel,
+  Werte von Hand aus dem PRD), `tests/domain/test_save_gear.gd` (13: durch JSON, sieben Ablehnungen, Verkauf,
+  Resets).
+
+**Bewusst anders als im PRD:**
+- **`GearAffixStore` als eigene Klasse** statt eines Wörterbuchs an der `MetaProgressionState`: Die Klasse hat
+  genau 20 öffentliche Methoden (die gdlint-Grenze). Für `with_gear` zog `refinements_to_dict` als private
+  Hilfe in die `SaveData` um; es verschwindet mit der Veredelung in Etappe 5.
+- **Affixe als Liste**, nicht als zwei Felder (Daniel, 06.12.: zwei offensive und zwei defensive Affixe
+  vielleicht in einem späteren Update; Verderben in Teil 2 gibt einen dritten).
+- **Kein Pool-Abgleich beim Laden:** Ob ein Affix im Pool der Item-Art steht, prüft der Spielstand nicht;
+  sonst machte jede spätere Änderung an einem Pool alte Stücke ungültig.
+- **Weiter gefasstes Entfernen:** Mit den Stufen gingen auch die Marken, über die alte Dokumente Starter-Taschen
+  und Stationen nachgereicht bekamen. Ein Dokument der aktuellen Version, das `legacy_inventory` oder
+  `add_starter_stations` trägt, ist jetzt ein unbekanntes Feld.
+- **Tests nach dem Code:** Die Tests für `GearRoll`, `GearAffixValues` und die Wert-Klassen entstanden direkt
+  nach den Klassen, nicht davor (der Lauf wartete auf das Ende der Migrations-Arbeit). Die Erwartungen sind von
+  Hand aus dem PRD gerechnet, nicht aus dem Code abgelesen.
+- **Noch nicht da:** Die Sockelzahl eines Stücks wird gespeichert, aber noch nicht gelesen (Etappe 7); nichts im
+  Spiel erzeugt schon ein gewürfeltes Stück (Etappe 4).
+
+**Für später notiert (nicht angefasst):** `grant_owed_skill_runes` und `grant_owed_rune_tablets` reichen beim
+Laden etwas an „alte Spielstände“ nach, laufen aber auch nach Kämpfen; der Kommentar in `boss_record.gd:17`
+nennt noch die Version 1; die Dateinamen `test_save_migration_bags.gd` und `_stations.gd` passen nicht mehr zum
+Inhalt.
+
+**Offene Fragen:** keine.
+
+**Prüfpunkte im Spiel:** Spiel starten: Es erscheint der Dialog, dass der Spielstand nicht geladen werden
+konnte, mit „Neu anfangen“. Danach beginnt eine neue Figur; im Ordner des Spielstands liegt die alte Datei als
+`savegame.corrupt-<Zeit>.json`. Lautstärke und Anzeige sind wie vorher.

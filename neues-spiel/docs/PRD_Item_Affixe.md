@@ -40,13 +40,14 @@
 | Start | Eine neue Figur bekommt **bei den ersten Gegnern sicher 2 einfache Items**. |
 | Affixe wirken nur passend | Ein Affix verstärkt **nur das, was er nennt** (Frostschaden nur Frost-Zauber, Schaden mit Geschossen nur Geschoss-Zauber). |
 | Alte Migrationen | Die Migrationskette v1 → v34 wird **entfernt**, samt ihren Tests. |
+| Zahl der Affixe | Es bleibt bei **einem Grundwert und zwei freien Affixen**. Zwei offensive und zwei defensive Affixe sind eine Idee für ein späteres Update; das Speicherformat hält die Affixe deshalb als Liste und nicht als zwei feste Felder. |
 
 **Von Claude vorgeschlagen (06.12.2026), Daniel prüft.** Jede Zeile ist ein Vorschlag, kein Beschluss.
 
 | # | Thema | Vorschlag | Warum |
 |---|---|---|---|
 | C1 | Träger eines Affixes | Ein Affix ist ein **Charakterwert**, wo es einen gibt. Schaden je Element, je Zauberart, je Zielart und Stückzahlen sind **Fähigkeiten-Effekte** oder **Regeln der Figur**. Kein neuer `StatKey`. | Regel 9: kein paralleler Wert. Die Träger gibt es schon. |
-| C2 | Zwei freie Affixe | Beide Affixe kommen frei aus dem Pool der Item-Art, nie zweimal derselbe und nie der Grundwert noch einmal. | Daniels Beispiel „Fläche und Geschoss“ wären zwei Angriffs-Affixe. |
+| C2 | Zwei freie Affixe | Beide Affixe kommen frei aus dem Pool der Item-Art, nie zweimal derselbe und nie der Grundwert noch einmal. | Daniels Beispiel „Fläche und Geschoss“ wären zwei Angriffs-Affixe. **Von Daniel bestätigt (06.12.2026).** |
 | C3 | Schablone der Tiers | Daniels Beispiel mal einer **Einheit je Affix** (4.4). | Ein Muster für alle Werte; leicht zu merken und zu ändern. |
 | C4 | Fenster je Stufe | Je Dungeon-Stufe sind höchstens drei Tiers möglich, das beste davon am seltensten (4.5). | „Je nach Stufe“ innerhalb der Grenzen von Daniel. |
 | C5 | Die acht Teile | Je Item-Art genau ein neutrales Teil für die Dungeons (4.2). Formen und Bilder werden von vorhandenen Teilen übernommen. Die 13 Kupfer- und Eisenteile entfallen. | Mit gewürfelten Werten unterscheiden sich zwei Teile derselben Art ohnehin nur noch im Bild. |

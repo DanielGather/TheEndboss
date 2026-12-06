@@ -1166,3 +1166,10 @@ Branch `feat/elemente-zustaende`.
   `SocketConfig.find_socket_chances`; `GearContentCheck`; acht Teile `gear_*` mit übernommener Form, die Brust
   mit neu gebackenem Bild. Noch ohne Wirkung im Spiel, nichts Sichtbares. Siehe NOTES „Item-Umbau Teil 1,
   Etappe 2“ — *neu*
+- [x] **Etappe 3: Würfeln, Werte, Spielstand** — `RolledAffix`, `ItemAffixes` (Grundwert, Affixe als Liste,
+  Sockel, Herkunft), `GearRoll` (Affixe nach Gewicht, Tier aus dem Fenster 4 : 2 : 1, Wurf, Sockelzahl),
+  `GearAffixValues` (Wert eines Platzes, Werteblock eines Stücks), `GearAffixStore` an
+  `MetaProgressionState.gear`, gelesen, geschrieben und geprüft (`GearAffixCheck`, zwei Fehlercodes); Verkaufen,
+  Einschmelzen, Zerstören und beide Resets vergessen ein Stück. `SCHEMA_VERSION` 35: Ältere Spielstände laden
+  nicht mehr; die Migrationskette v1 → v34 samt ihren Tests ist entfernt. CHANGELOG. Siehe NOTES „Item-Umbau
+  Teil 1, Etappe 3“ — *neu*
