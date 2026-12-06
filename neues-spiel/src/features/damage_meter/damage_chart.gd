@@ -71,7 +71,7 @@ func _draw() -> void:
 		var x := _model.time_to_x(marker.time_ms, plot)
 		var color := Color(marker.color, _ui_config.chart_marker_alpha)
 		draw_line(Vector2(x, plot.position.y), Vector2(x, plot.end.y), color, HAIRLINE)
-		draw_circle(Vector2(x, plot.position.y), 3.0, color)
+		draw_circle(Vector2(x, plot.position.y), _ui_config.chart_marker_dot_px, color)
 	var lines := _model.get_visible_lines()
 	for line_index in range(lines.size() - 1, -1, -1):
 		_draw_line(lines[line_index], plot)
@@ -115,7 +115,7 @@ func _draw_time_axis(plot: Rect2) -> void:
 		var x := _model.time_to_x(tick, plot)
 		draw_line(
 			Vector2(x, plot.end.y),
-			Vector2(x, plot.end.y + 4.0),
+			Vector2(x, plot.end.y + _ui_config.chart_tick_px),
 			_ui_config.chart_axis_color,
 			HAIRLINE
 		)
@@ -136,10 +136,10 @@ func _draw_line(line: DamageChartModel.Line, plot: Rect2) -> void:
 	var screen := PackedVector2Array()
 	for point in line.points:
 		screen.append(Vector2(_model.time_to_x(point.x, plot), _model.value_to_y(point.y, plot)))
-	for segment in DamageChartPath.dash_segments(
+	var segments := DamageChartPath.dash_segments(
 		screen, line.dash_px, _ui_config.chart_line_gap_px
-	):
-		draw_polyline(segment, line.color, _meter_config.chart_line_width_px, true)
+	)
+	DamageChartPath.draw_segments(self, segments, line.color, _meter_config.chart_line_width_px)
 
 
 ## Die Namen rechts neben dem Linienende, auseinandergeschoben, mit Farbstrich davor; der Name
@@ -157,7 +157,12 @@ func _draw_names(lines: Array[DamageChartModel.Line], plot: Rect2) -> void:
 	var stub_end := stub_start + _ui_config.chart_name_stub_px
 	for index in lines.size():
 		var y := spread[index]
-		draw_line(Vector2(stub_start, y), Vector2(stub_end, y), lines[index].color, 3.0)
+		draw_line(
+			Vector2(stub_start, y),
+			Vector2(stub_end, y),
+			lines[index].color,
+			_ui_config.chart_stub_width_px
+		)
 		var text_x := stub_end + _ui_config.chart_label_gap_px
 		draw_string(
 			font,

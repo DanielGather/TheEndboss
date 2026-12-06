@@ -9640,12 +9640,17 @@ und im Dungeon liegt oben rechts kein HUD-Element unter dem Meter.
 - `DamageChart` (`_draw`): Werte-Achse links mit Hilfslinien, Zeit unten, Marken der Kartenwahlen
   (senkrecht, Punkt oben), Linien (die stärkste zuletzt, also oben), rechts am Linienende ein Farbstrich und der
   Name in Schriftfarbe. Achsen, Hilfslinien und Marken als Haarlinie (immer 1 Bildschirmpixel; bei UI 80 % fielen
-  1-px-Linien sonst stellenweise weg, Screenshot). Der Zeiger zieht eine senkrechte Linie; der Tooltip
+  1-px-Linien sonst stellenweise weg, Screenshot). Die Linien werden Stück für Stück gezeichnet
+  (`DamageChartPath.draw_segments`): `draw_polyline` mit Kantenglättung zerfiel an steilen Spitzen in Punkte
+  (Screenshot `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/chart_solo.png` nur mit Feuerball, vorher gestrichelt aussehend). Die Obergrenze der
+  y-Achse rechnet das Modell nur beim Zu- und Wegschalten neu (vorher je Punkt: 11 Linien × 242 Punkte kosteten
+  rund 100 ms je Neuzeichnen, jetzt unter 1 ms). Der Zeiger zieht eine senkrechte Linie; der Tooltip
   (`_get_tooltip`) nennt Zeitpunkt, Karten in `chart_marker_hover_px` Nähe und den DPS jeder sichtbaren Linie
   im Fenster unter dem Zeiger, der höchste zuerst.
 - Config: Gruppe „Verlauf“ in `DamageReportUiConfig` (Texte, Hover-Vorlagen mit Platzhalterprüfung, Höhe,
   Ränder, Lücke der Striche `chart_line_gap_px`, Schritte der Zeit-Achse, Farben von Achse, Hilfslinien und
-  Zeigerlinie, Deckkraft der Marken, Größe der Linienprobe); `validate()` prüft sie.
+  Zeigerlinie, Deckkraft der Marken, Größe der Linienprobe, Länge der Zeitstriche, Punkt der Marken, Stärke des
+  Farbstrichs am Namen); `validate()` prüft sie.
 - Tests: `test_damage_chart_path.gd` (6), `test_damage_chart_model.gd` (11: Top-N und Zuschalten, Gleichstand,
   Farbe und Strichart, DPS je Fenster mit angefangenem letztem Fenster, kurzes letztes Fenster, Zeit→x und
   DPS→y, Achsen-Marken, versteckte Linien heben die Achse nicht, Marken der Kartenwahl, Hover-Text, leerer

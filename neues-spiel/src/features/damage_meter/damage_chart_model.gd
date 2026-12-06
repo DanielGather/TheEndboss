@@ -43,6 +43,9 @@ var run_ms: float = 0.0
 var markers: Array[Marker] = []
 var _lines: Array[Line] = []
 var _shown: Dictionary[StringName, bool] = {}
+## Obergrenze der Werte-Achse, neu gerechnet, sobald eine Linie zu- oder wegschaltet (sonst liefe
+## `value_to_y` je Punkt einmal über alle Linien).
+var _y_max: float = 1.0
 ## Beginn jedes Zeitfensters (ms), aufsteigend.
 var _window_starts: PackedFloat64Array = PackedFloat64Array()
 
@@ -79,6 +82,7 @@ static func create(
 		model._fill_points(line, timeline, windows)
 		model._lines.append(line)
 		model._shown[line.owner_id] = rank < meter_config.chart_max_lines
+	model._update_y_max()
 	for pick in tally.get_card_picks():
 		var marker := Marker.new()
 		marker.time_ms = pick.run_ms
@@ -115,18 +119,16 @@ func is_line_visible(owner_id: StringName) -> bool:
 
 
 func set_line_visible(owner_id: StringName, is_shown: bool) -> void:
-	if _shown.has(owner_id):
-		_shown[owner_id] = is_shown
+	if not _shown.has(owner_id):
+		return
+	_shown[owner_id] = is_shown
+	_update_y_max()
 
 
 ## Obergrenze der Werte-Achse: rund (`DamageChartPath.nice_ceiling`) über dem höchsten DPS der
 ## eingeschalteten Linien; ohne Linie 1.
 func get_y_max() -> float:
-	var highest := 0.0
-	for line in get_visible_lines():
-		for dps in line.window_dps:
-			highest = maxf(highest, dps)
-	return DamageChartPath.nice_ceiling(highest)
+	return _y_max
 
 
 func time_to_x(time_ms: float, plot: Rect2) -> float:
@@ -249,6 +251,14 @@ func _fill_points(line: Line, timeline: DamageMeterTimeline, windows: Array[Vect
 		points.append(Vector2(run_ms, window_dps[window_dps.size() - 1]))
 	line.window_dps = window_dps
 	line.points = points
+
+
+func _update_y_max() -> void:
+	var highest := 0.0
+	for line in get_visible_lines():
+		for dps in line.window_dps:
+			highest = maxf(highest, dps)
+	_y_max = DamageChartPath.nice_ceiling(highest)
 
 
 func _window_at(time_ms: float) -> int:

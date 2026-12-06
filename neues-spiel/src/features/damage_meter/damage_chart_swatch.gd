@@ -29,5 +29,5 @@ func get_dash_px() -> float:
 func _draw() -> void:
 	var y := size.y / 2.0
 	var points := PackedVector2Array([Vector2(0.0, y), Vector2(size.x, y)])
-	for segment in DamageChartPath.dash_segments(points, _dash_px, _gap_px):
-		draw_polyline(segment, _color, _width_px, true)
+	var segments := DamageChartPath.dash_segments(points, _dash_px, _gap_px)
+	DamageChartPath.draw_segments(self, segments, _color, _width_px)

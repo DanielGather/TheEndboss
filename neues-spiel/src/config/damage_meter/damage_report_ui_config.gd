@@ -219,6 +219,12 @@ var chart_hint_text: String = "DPS über die Laufzeit. Weitere Linien schaltest 
 @export var chart_name_column_px: float = 190.0
 ## Abstand zwischen Achse und Beschriftung (px).
 @export var chart_label_gap_px: float = 8.0
+## Länge der Striche an den Zeitmarken unter der Achse (px).
+@export var chart_tick_px: float = 4.0
+## Halbmesser des Punkts oben an jeder Marke einer Kartenwahl (px).
+@export var chart_marker_dot_px: float = 3.0
+## Stärke des Farbstrichs vor dem Namen am Linienende (px).
+@export var chart_stub_width_px: float = 3.0
 ## Länge des Farbstrichs vor dem Namen am Linienende (px).
 @export var chart_name_stub_px: float = 14.0
 ## Lücke zwischen zwei Strichen einer gestrichelten Linie (px).
@@ -267,6 +273,9 @@ func validate() -> Array[String]:
 		"chart_name_column_px",
 		"chart_line_gap_px",
 		"chart_marker_hover_px",
+		"chart_tick_px",
+		"chart_marker_dot_px",
+		"chart_stub_width_px",
 	]:
 		problems.append_array(
 			ConfigChecks.find_positive_problems(property_name, float(get(property_name)))

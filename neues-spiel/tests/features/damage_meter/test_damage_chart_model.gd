@@ -185,6 +185,10 @@ func test_hidden_lines_do_not_raise_the_value_axis() -> void:
 	for line in model.get_visible_lines():
 		model.set_line_visible(line.owner_id, false)
 	assert_eq(model.get_y_max(), 1.0)
+	# Wieder an: Die Obergrenze folgt (7.000 Schaden in 5 s = 1.400 DPS).
+	model.set_line_visible(DamageMeterSource.OWNER_FIREBALL, true)
+	assert_eq(model.get_y_max(), 2000.0)
+	assert_eq(model.value_to_y(1000.0, PLOT), 200.0)
 
 
 func test_card_picks_become_markers_with_their_rarity_color() -> void:

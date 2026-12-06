@@ -47,6 +47,17 @@ static func dash_segments(
 	return segments
 
 
+## Zeichnet Striche Stück für Stück auf `canvas`. `draw_polyline` mit Kantenglättung zerfällt an
+## spitzen Knicken in Punkte (steile Spitzen sahen gestrichelt aus, Screenshot); einzelne Stücke
+## bleiben ganz.
+static func draw_segments(
+	canvas: CanvasItem, segments: Array[PackedVector2Array], color: Color, width: float
+) -> void:
+	for segment in segments:
+		for index in range(1, segment.size()):
+			canvas.draw_line(segment[index - 1], segment[index], color, width, true)
+
+
 ## Schiebt die Höhen der Namen am Linienende auseinander, bis je zwei mindestens `min_gap` (px)
 ## auseinanderliegen, und hält sie zwischen `top` und `bottom`. Die Reihenfolge der Eingabe bleibt.
 static func spread_labels(
