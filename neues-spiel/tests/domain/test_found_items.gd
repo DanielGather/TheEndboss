@@ -67,17 +67,6 @@ func test_found_items_survive_saving_and_every_other_change() -> void:
 	)
 
 
-func test_a_version_24_document_has_found_nothing() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 24
-	document["meta_progression"].erase("found_items")
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document)
-
-	assert_eq(upgraded["meta_progression"]["found_items"], [])
-	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
-
-
 func test_both_resets_clear_the_finds() -> void:
 	var meta := MetaProgressionState.create(3).with_found_items(PackedStringArray(["ring"]))
 	var config := MetaProgressionResetConfig.new()

@@ -1,10 +1,10 @@
 extends SaveReaderTestCase
 
 # Neu (PRD Barriere/Schwarzglut/Verderben 6.6, Etappe 5): verderbte Runen im Spielstand (Schema 28):
-# `meta_progression.corrupted_runes` und `instance_id` in jedem Runenplatz. Ein Spielstand der
-# Version 27 lädt unverändert; die Prüfung gegen den Inhalt verlangt zu jedem Stück seine Daten, und
-# beim Laden räumt `StaffRuneCleanup` Stücke aus verschwundenen Stäben und Daten ohne Stück auf. Der
-# Lehrlingsstab hat 1 Platz für Unterstützungs-Runen.
+# `meta_progression.corrupted_runes` und `instance_id` in jedem Runenplatz. Die Prüfung gegen den
+# Inhalt verlangt zu jedem Stück seine Daten, und beim Laden räumt `StaffRuneCleanup` Stücke aus
+# verschwundenen Stäben und Daten ohne Stück auf. Der Lehrlingsstab hat 1 Platz für
+# Unterstützungs-Runen.
 
 const STAFF_ID: String = "test-staff"
 
@@ -56,27 +56,6 @@ func _with_piece_in_staff(
 			store.with_new_rune(rune_id, level, &"element_imprint", Element.Kind.FROST)
 		)
 	)
-
-
-func test_a_version_27_document_loads_unchanged() -> void:
-	var current := assert_loaded(read_document(_save_with_ordinary_rune().to_dict(), _content))
-	var old_document := current.to_dict()
-	old_document["schema_version"] = 27
-	old_document["meta_progression"].erase("corrupted_runes")
-	for support: Dictionary in old_document["meta_progression"]["staff_runes"][STAFF_ID]["supports"]:
-		support.erase("instance_id")
-
-	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
-	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document), _content))
-
-	assert_eq(upgraded["meta_progression"]["corrupted_runes"], {"runes": {}, "next_rune_number": 0})
-	assert_eq(
-		upgraded["meta_progression"]["staff_runes"][STAFF_ID]["supports"],
-		[{"slot": 0, "rune": "pierce", "level": 2, "instance_id": ""}]
-	)
-	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
-	assert_eq(loaded.to_dict(), current.to_dict(), "kein Wert ändert sich")
-	assert_eq(loaded.meta_progression.corrupted_runes.runes.size(), 0)
 
 
 func test_pieces_in_the_storage_and_in_a_staff_survive_the_json_round_trip() -> void:

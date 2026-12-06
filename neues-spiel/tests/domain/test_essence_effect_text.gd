@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Essenzen 2, 4): die Zeilen zur Wirkung einer Essenz über die Qualität
-# hinaus, aus essence_config.tres; und die Migration des alten Zusatzfachs der Schmiede.
+# hinaus, aus essence_config.tres.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -37,31 +37,3 @@ func test_the_glorious_essence_names_both_socket_chances() -> void:
 			as Array[String]
 		)
 	)
-
-
-func test_a_version_21_forge_compartment_goes_to_the_storage() -> void:
-	var document := SaveData.create_new(_content).to_dict()
-	document["schema_version"] = 21
-	(document["meta_progression"] as Dictionary).erase("item_refinements")
-	var forge_id := ""
-	for storage_entry: Dictionary in document["storage_grid"]:
-		if storage_entry["item_id"] == "station_forge":
-			forge_id = storage_entry["instance_id"]
-	document["bag_contents"][forge_id + "/additive"] = [
-		{
-			"instance_id": "old-bone",
-			"item_id": "bone_dust",
-			"column": 0,
-			"row": 0,
-			"rotation_quarter_turns": 0,
-			"mirrored": false,
-			"count": 3,
-		}
-	]
-
-	var loaded := SaveData.from_dict(SaveMigration.upgrade(document), _content)
-
-	assert_true(loaded.is_ok, loaded.message)
-	var holdings := (loaded as LoadedSave).save_data.holdings
-	assert_eq(holdings.find_container_id("old-bone"), ContainerIds.STORAGE)
-	assert_eq(holdings.count_of("bone_dust"), 3)

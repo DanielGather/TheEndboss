@@ -1,7 +1,7 @@
 extends SaveReaderTestCase
 
 # PRD_Sockel_Praegen 5 und 10: Sockel je Art und Qualität (nie gespeichert), die Relikte im
-# Spielstand (Schema 20: Migration, Speichern und Laden, jeder Ablehnungsfall) und beide Resets
+# Spielstand (Schema 20: Speichern und Laden, jeder Ablehnungsfall) und beide Resets
 # leeren sie mit dem Inventar.
 
 var _content: GameContent
@@ -76,20 +76,6 @@ func test_relics_survive_saving_and_loading_through_json() -> void:
 	assert_eq(relics.get_sockets("crafted-0")[0].relic_id, "magnetstein")
 	assert_eq(relics.get_used_sockets("crafted-0", _content.relics), 1)
 	assert_eq(relics.pending[0].relic_id, "seherauge")
-
-
-func test_a_version_19_document_starts_without_relics() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 19
-	(document["meta_progression"] as Dictionary).erase("relics")
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document.duplicate(true))
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(
-		loaded.meta_progression.relics.relic_rolls, {} as Dictionary[String, PackedFloat32Array]
-	)
-	assert_eq(SaveMigration.upgrade(upgraded.duplicate(true)), upgraded, "idempotent")
 
 
 func test_a_roll_outside_zero_to_one_is_a_relic_error() -> void:

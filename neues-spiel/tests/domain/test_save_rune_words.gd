@@ -1,33 +1,12 @@
 extends SaveReaderTestCase
 
 # Neu (PRD Zauber, Auslöser, Runenwörter 6.2, Etappe 14): Schema 34. Die bekannten Runenwörter
-# stehen in `meta_progression.known_rune_words`. Ein Spielstand der Version 33 lädt ohne bekannte
-# Wörter (ein Wort, das schon im Stab steht, entdeckt der `GameState` beim Laden). Beide Resets
-# leeren sie wie die Funde.
+# stehen in `meta_progression.known_rune_words`. Beide Resets leeren sie wie die Funde.
 
 
-func _version_33_document() -> Dictionary:
-	var document := SaveFixture.rich_document()
-	(document["meta_progression"] as Dictionary).erase("known_rune_words")
-	document["schema_version"] = 33
-	return document
-
-
-func test_the_schema_is_version_34() -> void:
-	assert_eq(SaveData.SCHEMA_VERSION, 34)
-	assert_eq(SaveFixture.rich_document()["schema_version"], 34)
-
-
-func test_a_version_33_document_starts_without_known_words() -> void:
-	var old_document := _version_33_document()
-
-	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
-	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document)))
-
-	assert_eq(upgraded["schema_version"], 34)
-	assert_eq(upgraded["meta_progression"]["known_rune_words"], [])
-	assert_eq(loaded.meta_progression.known_rune_word_ids, PackedStringArray())
-	assert_false(old_document["meta_progression"].has("known_rune_words"), "Original bleibt")
+func test_the_schema_has_the_known_words_since_version_34() -> void:
+	assert_gte(SaveData.SCHEMA_VERSION, 34)
+	assert_eq(SaveFixture.rich_document()["schema_version"], SaveData.SCHEMA_VERSION)
 
 
 func test_known_words_survive_the_file() -> void:

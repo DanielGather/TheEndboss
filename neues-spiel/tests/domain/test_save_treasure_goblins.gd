@@ -1,8 +1,8 @@
 extends SaveReaderTestCase
 
 # PRD_Beute_Fortschrittskette 7.5 und 14: Die Account-Stats zählen ab Schema 18 die gebuchten
-# Dungeon-Läufe und die Schatz-Goblins (erschienen, erlegt, entkommen). Die Migration 17 → 18 setzt
-# alles auf 0; ein negativer Zähler wird abgelehnt.
+# Dungeon-Läufe und die Schatz-Goblins (erschienen, erlegt, entkommen). Ein negativer Zähler wird
+# abgelehnt.
 
 
 func _stats_with_goblins() -> AccountStats:
@@ -49,26 +49,6 @@ func test_a_run_adds_one_run_and_its_goblins_and_keeps_the_rest() -> void:
 	assert_eq(after_fight.dungeon_run_count, 8, "ein Kampf ändert die Läufe nicht")
 	assert_eq(after_fight.treasure_goblins.seen, 4)
 	assert_eq(AccountStats.add_crafted_equipment(stats).treasure_goblins.killed, 2)
-
-
-func test_a_version_17_document_starts_at_zero() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 17
-	for key: String in [
-		"dungeon_run_count",
-		"treasure_goblins_seen",
-		"treasure_goblins_killed",
-		"treasure_goblins_escaped",
-	]:
-		(document["account_stats"] as Dictionary).erase(key)
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document)
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
-	assert_eq(upgraded["account_stats"]["treasure_goblins_seen"], 0)
-	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
-	assert_eq(loaded.account_stats.dungeon_run_count, 0)
 
 
 func test_a_negative_count_is_rejected() -> void:

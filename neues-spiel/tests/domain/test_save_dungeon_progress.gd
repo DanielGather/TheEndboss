@@ -1,8 +1,7 @@
 extends SaveReaderTestCase
 
 # Neu (PRD_Dungeon_Skalierung 13.1 und Akzeptanzkriterium 23): Der Fortschritt je Dungeon steht im
-# Spielstand (Schema 3): Schreiben, Lesen, Rundreise durch JSON, Prüfung der Werte und die Migration
-# älterer Dokumente (Version 2 und 1) ohne Fortschrittsdaten.
+# Spielstand (Schema 3): Schreiben, Lesen, Rundreise durch JSON und Prüfung der Werte.
 
 
 func _save_with_progress() -> SaveData:
@@ -67,18 +66,6 @@ func test_every_other_replacement_keeps_the_progress() -> void:
 	assert_eq(changed.dungeon_progress, save_data.dungeon_progress)
 
 
-func test_a_version_2_document_without_progress_loads_with_an_empty_progress() -> void:
-	var document := SaveFixture.rich_document()
-	document.erase("dungeon_progress")
-	document["schema_version"] = 2
-
-	var save_data := assert_loaded(read_document(document))
-
-	assert_true(save_data.dungeon_progress.is_empty())
-	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
-	assert_eq(save_data.holdings.count_of("raw_ore_copper"), 12)
-
-
 func test_a_document_without_the_progress_field_in_version_3_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
 	document.erase("dungeon_progress")
@@ -112,15 +99,3 @@ func test_a_broken_form_of_the_progress_is_rejected_as_structure() -> void:
 
 		assert_false(outcome.is_ok, "erwartet eine Ablehnung für %s" % [broken_progress])
 		assert_eq(outcome.code, ErrorCodes.SAVE_INVALID_STRUCTURE)
-
-
-func test_a_version_1_document_is_migrated_through_all_steps() -> void:
-	var text := FileAccess.get_file_as_string("res://tests/domain/fixtures/savegame_v1.json")
-	if text.is_empty():
-		pending("kein Version-1-Fixture")
-		return
-
-	var save_data := assert_loaded(read_document(JSON.parse_string(text)))
-
-	assert_true(save_data.dungeon_progress.is_empty())
-	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)

@@ -1,8 +1,7 @@
 extends SaveReaderTestCase
 
 # Neu, ohne Vorbild in TheIdle (PRD Gold 5, Etappe 2): Gold und Ausbauten stehen im Spielstand bei
-# der Meta-Progression (Schema 23). Ein Dokument der Version 22 beginnt ohne Gold; beide Resets
-# leeren sie mit dem Inventar.
+# der Meta-Progression (Schema 23). Beide Resets leeren sie mit dem Inventar.
 
 
 func _save_with_gold() -> SaveData:
@@ -21,30 +20,6 @@ func test_gold_and_upgrades_survive_saving_and_loading_through_json() -> void:
 	assert_eq(economy.gold_amount, 1234)
 	assert_eq(economy.bag_upgrades, {"starter-bag-0-bag_ore": 2} as Dictionary[String, int])
 	assert_eq(economy.storage_upgrade_level, 3)
-
-
-func test_a_version_22_document_starts_without_gold() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 22
-	(document["meta_progression"] as Dictionary).erase("economy")
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document.duplicate(true))
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(loaded.meta_progression.economy.gold_amount, 0)
-	assert_eq(loaded.meta_progression.economy.bag_upgrades.size(), 0)
-	assert_eq(loaded.meta_progression.economy.storage_upgrade_level, 0)
-	assert_eq(int(upgraded["schema_version"]), SaveData.SCHEMA_VERSION)
-	assert_eq(SaveMigration.upgrade(upgraded.duplicate(true)), upgraded, "idempotent")
-
-
-func test_the_migration_keeps_gold_that_is_already_there() -> void:
-	var document := _save_with_gold().to_dict()
-	document["schema_version"] = 22
-
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(loaded.meta_progression.economy.gold_amount, 1234)
 
 
 func test_broken_gold_is_rejected() -> void:

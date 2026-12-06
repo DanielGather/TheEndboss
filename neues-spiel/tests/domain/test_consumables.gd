@@ -2,8 +2,8 @@ extends SaveReaderTestCase
 
 # PRD_Verbrauchsgueter_Verbannen 4: Würfelmarke, Bannsiegel und Startfunke (Werte des PRD), der Bau
 # der `RunModifiers` aus den eingesetzten (höchstens `max_per_run`), der Bestand (höchstens
-# `max_stack`, der Rest verfällt; Verbrauch nie unter 0) und der Spielstand (Schema 19: Migration,
-# Speichern und Laden, unbekannte ID abgelehnt).
+# `max_stack`, der Rest verfällt; Verbrauch nie unter 0) und der Spielstand (Schema 19: Speichern
+# und Laden, unbekannte ID abgelehnt).
 
 const CATALOG_PATH: String = "res://src/config/consumables/consumable_catalog.tres"
 
@@ -100,18 +100,6 @@ func test_the_stock_splits_off_consumables_caps_and_never_goes_below_zero() -> v
 	assert_eq(booking.lost, {"bannsiegel": 1} as Dictionary[String, int])
 	var used: Dictionary[String, int] = {"bannsiegel": 120}
 	assert_eq(ConsumableStock.take(booking.stock, used), {} as Dictionary[String, int])
-
-
-func test_a_version_18_document_starts_without_consumables() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 18
-	(document["meta_progression"] as Dictionary).erase("consumables")
-	(document["meta_progression"] as Dictionary).erase("first_consumable_found")
-
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(loaded.meta_progression.consumables, {} as Dictionary[String, int])
-	assert_false(loaded.meta_progression.first_consumable_found)
 
 
 func test_the_stock_survives_saving_and_loading() -> void:

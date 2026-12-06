@@ -1,8 +1,8 @@
 extends SaveReaderTestCase
 
 # PRD_Beute_Fortschrittskette 5, 14 und 16: Die Zähler des Pech-Ausgleichs (Fehlversuche je
-# Schlüssel) stehen im Spielstand unter `meta_progression.loot_pity` (Schema 16). Die Migration
-# 15 → 16 legt sie leer an. Ob es die Schlüssel als Regel gibt, prüft der Spielstand nicht: Eine
+# Schlüssel) stehen im Spielstand unter `meta_progression.loot_pity` (Schema 16).
+# Ob es die Schlüssel als Regel gibt, prüft der Spielstand nicht: Eine
 # geänderte `pity_rules.tres` macht keinen Spielstand unlesbar (`PityState` lässt solche Zähler
 # fallen).
 
@@ -69,41 +69,6 @@ func test_the_state_keeps_a_copy_of_the_counters() -> void:
 	misses["chest_gold"] = 8
 
 	assert_eq(meta.loot_pity["chest_gold"], 7)
-
-
-func test_a_version_15_document_gets_empty_counters() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 15
-	document["meta_progression"] = {"total_kill_count": 70, "passive_nodes": ["way:start:glut:0"]}
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document)
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
-	assert_eq(
-		upgraded["meta_progression"],
-		{
-			"total_kill_count": 70,
-			# Schema 27 gibt die vergebenen Knoten frei (neuer Passivbaum).
-			"passive_nodes": [],
-			"loot_pity": {},
-			"first_iron_found": false,
-			"consumables": {},
-			"first_consumable_found": false,
-			"relics": RelicHoldings.create_empty().to_dict(),
-			"frame_types": {},
-			"item_refinements": {},
-			"economy": EconomyState.create_empty().to_dict(),
-			"found_items": [],
-			"staff_runes": {},
-			"corrupted_runes": CorruptedRunes.create_empty().to_dict(),
-			"vocation": VocationState.create_empty().to_dict(),
-			"passive_specializations": {},
-			"known_rune_words": [],
-		}
-	)
-	assert_eq(SaveMigration.upgrade(upgraded), upgraded, "idempotent")
-	assert_eq(loaded.meta_progression.loot_pity, {} as Dictionary[String, int])
 
 
 func test_a_key_without_a_rule_still_loads() -> void:

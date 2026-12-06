@@ -62,8 +62,11 @@ func test_a_document_without_a_schema_version_is_an_unknown_schema_version() -> 
 	)
 
 
-func test_a_schema_version_other_than_1_to_26_is_rejected() -> void:
-	for wrong_version: Variant in [0, 99, 100, "23", 1.5, null]:
+func test_a_schema_version_other_than_the_current_one_is_rejected() -> void:
+	# Seit dem 06.12.2026 hebt `SaveMigration` keine ältere Version mehr an.
+	for wrong_version: Variant in [
+		0, 1, SaveData.SCHEMA_VERSION - 1, SaveData.SCHEMA_VERSION + 1, 99, 100, "23", 1.5, null
+	]:
 		var document := SaveFixture.rich_document()
 		document["schema_version"] = wrong_version
 

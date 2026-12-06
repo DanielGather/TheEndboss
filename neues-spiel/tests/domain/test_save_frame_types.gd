@@ -1,9 +1,8 @@
 extends SaveReaderTestCase
 
 # Neu, ohne Vorbild in TheIdle (PRD_Rahmen_Umrandung 5, Etappe 1): Die gewürfelten Typen der Rahmen
-# stehen im Spielstand bei der Meta-Progression (Schema 21: Instanz-ID -> Typ-ID). Ein Dokument der
-# Version 20 beginnt ohne Typen (alte Rahmen bekommen ihren festen Typ erst beim Lesen,
-# `FrameTypeRoll.resolve`); beide Resets leeren sie mit dem Inventar.
+# stehen im Spielstand bei der Meta-Progression (Schema 21: Instanz-ID -> Typ-ID). Beide Resets
+# leeren sie mit dem Inventar.
 
 var _content: GameContent
 
@@ -26,19 +25,6 @@ func test_the_types_survive_saving_and_loading_through_json() -> void:
 	assert_eq(
 		loaded.meta_progression.frame_types, {"crafted-0": "krit"} as Dictionary[String, String]
 	)
-
-
-func test_a_version_20_document_starts_without_types() -> void:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 20
-	(document["meta_progression"] as Dictionary).erase("frame_types")
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document.duplicate(true))
-	var loaded := assert_loaded(read_document(document))
-
-	assert_eq(loaded.meta_progression.frame_types, {} as Dictionary[String, String])
-	assert_eq(int(upgraded["schema_version"]), SaveData.SCHEMA_VERSION)
-	assert_eq(SaveMigration.upgrade(upgraded.duplicate(true)), upgraded, "idempotent")
 
 
 func test_a_type_that_is_no_text_is_rejected() -> void:

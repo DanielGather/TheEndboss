@@ -1,8 +1,7 @@
 extends SaveReaderTestCase
 
 # Neu (PRD Berufungen und Passivbaum 5.4, Etappe 7): Schema 31. Die gewählten Meisterschaften stehen
-# unter `meta_progression.passive_specializations` (Thema -> Meisterschaft). Ein Spielstand der
-# Version 30 beginnt ohne Wahl; Baum, Berufung und Kills bleiben.
+# unter `meta_progression.passive_specializations` (Thema -> Meisterschaft).
 
 
 func _save_with_choices() -> SaveData:
@@ -31,33 +30,6 @@ func test_the_choices_go_through_saving_and_loading() -> void:
 		{"angriff": "wuchtwurf"} as Dictionary[String, String]
 	)
 	assert_eq(loaded.to_dict(), document)
-
-
-func test_a_version_30_document_loads_without_a_choice() -> void:
-	var old_document := SaveFixture.rich_document()
-	old_document["schema_version"] = 30
-	old_document["meta_progression"].erase("passive_specializations")
-
-	var upgraded: Dictionary = SaveMigration.upgrade(old_document)
-	var loaded := assert_loaded(read_document(SaveFixture.through_json(old_document)))
-
-	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
-	assert_eq(upgraded["meta_progression"]["passive_specializations"], {})
-	assert_true(loaded.meta_progression.passive_specializations.is_empty())
-	assert_eq(
-		loaded.meta_progression.vocation.vocation_id,
-		SaveFixture.rich_save().meta_progression.vocation.vocation_id,
-		"die Berufung bleibt (den Baum setzt seit Schema 32 die Stufe zum Gefolge zurück)"
-	)
-
-
-func test_the_upgrade_to_31_keeps_existing_choices() -> void:
-	var document := _save_with_choices().to_dict()
-	document["schema_version"] = 30
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document)
-
-	assert_eq(upgraded["meta_progression"]["passive_specializations"], {"angriff": "wuchtwurf"})
 
 
 func test_choices_of_the_wrong_form_are_rejected() -> void:

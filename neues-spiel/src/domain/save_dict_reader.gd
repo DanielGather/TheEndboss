@@ -9,7 +9,7 @@ extends RefCounted
 ##   - Wertebereiche: Level ab 1 und XP ab 0 (SAVE_INVALID_SKILL), Zähler ab 0
 ##     (SAVE_INVALID_ACCOUNT_STATS, SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT), Boss-Siege höchstens so
 ##     viele wie Versuche, eine Bestzeit nur mit Sieg und größer als 0 (SAVE_INVALID_BOSS_RECORDS).
-## Vorher hebt `SaveMigration` ein Dokument der Version 1 auf die aktuelle Version.
+## Vorher geht das Dokument durch `SaveMigration` (zurzeit ohne Stufen).
 ## Was Items, Skill-Obergrenzen, Upgrades und Instanz-IDs betrifft, prüft `SaveContentCheck`.
 ##
 ## Der Leser merkt sich den ersten Fehler in der Reihenfolge des Dokuments und liest danach mit
@@ -103,12 +103,6 @@ func _read_document(raw_data: Variant) -> Outcome:
 
 	var expected_keys: Array[String] = [SaveData.KEY_SCHEMA_VERSION]
 	expected_keys.append_array(_DOCUMENT_KEYS)
-	var is_migrated := document.has(SaveData.KEY_LEGACY_INVENTORY)
-	if is_migrated:
-		expected_keys.append(SaveData.KEY_LEGACY_INVENTORY)
-	var needs_stations := document.has(SaveData.KEY_ADD_STARTER_STATIONS)
-	if needs_stations:
-		expected_keys.append(SaveData.KEY_ADD_STARTER_STATIONS)
 	if not _has_exactly_keys(document, "Spielstand", expected_keys):
 		return _failure
 
@@ -132,18 +126,9 @@ func _read_document(raw_data: Variant) -> Outcome:
 			document[SaveData.KEY_META_PROGRESSION], SaveData.KEY_META_PROGRESSION
 		)
 	)
-	var legacy_inventory: Dictionary[String, int] = {}
-	if is_migrated:
-		legacy_inventory = _read_int_map(
-			document[SaveData.KEY_LEGACY_INVENTORY], SaveData.KEY_LEGACY_INVENTORY
-		)
 	if _failure != null:
 		return _failure
-	var loaded_save := LoadedSave.create(save_data)
-	loaded_save.is_migrated_from_inventory = is_migrated
-	loaded_save.legacy_inventory = legacy_inventory
-	loaded_save.needs_starter_stations = needs_stations
-	return loaded_save
+	return LoadedSave.create(save_data)
 
 
 ## Die Version steht im Dokument selbst und wird zuerst geprüft: Ein Dokument einer anderen Version

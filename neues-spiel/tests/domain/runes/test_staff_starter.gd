@@ -1,8 +1,7 @@
 extends SaveReaderTestCase
 
 # Neu (PRD Stäbe/Runen/Passivbaum 6, Etappe 2): Jeder Spielstand hat einen Stab mit eingesetzter
-# Fertigkeits-Rune (`StaffStarter`), ein neuer wie einer der Version 26; die Migration 26 → 27
-# leert dazu die vergebenen Knoten des Passivbaums (die Punkte bleiben, sie kommen aus den Kills).
+# Fertigkeits-Rune (`StaffStarter`).
 
 
 func _real_content() -> GameContent:
@@ -86,46 +85,3 @@ func test_the_starter_goes_to_the_storage_when_the_active_grid_is_full() -> void
 		),
 		&"fireball"
 	)
-
-
-func _version_26_document() -> Dictionary:
-	var document := SaveFixture.rich_document()
-	document["schema_version"] = 26
-	var meta: Dictionary = document["meta_progression"]
-	meta.erase("staff_runes")
-	meta["passive_nodes"] = ["way:start:glut:0", "way:start:glut:1"]
-	return document
-
-
-func test_a_version_26_document_loads_with_staff_rune_and_free_passive_points() -> void:
-	var content := _real_content()
-	var before := assert_loaded(read_document(SaveFixture.rich_document(), content))
-
-	var save_data := assert_loaded(read_document(_version_26_document(), content))
-
-	assert_eq(save_data.meta_progression.passive_node_ids, PackedStringArray())
-	assert_eq(
-		save_data.meta_progression.total_kill_count,
-		before.meta_progression.total_kill_count,
-		"die Kills und damit die Punkte bleiben"
-	)
-	var staffs := _staff_entries(save_data, content)
-	assert_eq(staffs.size(), 1)
-	assert_eq(staffs[0].item_id, "novice_staff")
-	assert_eq(save_data.holdings.find_container_id(staffs[0].instance_id), ContainerIds.ACTIVE)
-	assert_eq(
-		save_data.meta_progression.staff_runes.get_set(staffs[0].instance_id).skill_rune_id,
-		&"fireball"
-	)
-	assert_eq(save_data.to_dict()["schema_version"], SaveData.SCHEMA_VERSION)
-
-
-func test_a_migrated_document_keeps_everything_else() -> void:
-	var content := _real_content()
-	var before := assert_loaded(read_document(SaveFixture.rich_document(), content))
-
-	var save_data := assert_loaded(read_document(_version_26_document(), content))
-
-	assert_eq(save_data.get_all_grid_entries().size(), before.get_all_grid_entries().size())
-	assert_eq(save_data.item_upgrades, before.item_upgrades)
-	assert_eq(save_data.boss_records.keys(), before.boss_records.keys())

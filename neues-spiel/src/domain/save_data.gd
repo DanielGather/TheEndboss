@@ -98,6 +98,10 @@ extends RefCounted
 ## Version 34 (PRD Zauber, Auslöser, Runenwörter 6.2): `meta_progression.known_rune_words` (die
 ## bekannten Runenwörter); ein Dokument der Version 33 beginnt ohne bekanntes Wort.
 ##
+## Seit dem 06.12.2026 lässt sich kein Dokument vor Version 35 mehr laden: Alle Spielstände wurden
+## zurückgesetzt, die Kette der Stufen 1 bis 34 in `SaveMigration` ist entfernt (PRD Item-Affixe
+## 6.4). Was oben über das Anheben älterer Dokumente steht, ist nur noch Geschichte.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
@@ -109,11 +113,6 @@ const KEY_SCHEMA_VERSION: String = "schema_version"
 const KEY_SKILLS: String = "skills"
 const KEY_BAG_CONTENTS: String = "bag_contents"
 const KEY_NEXT_STACK_NUMBER: String = "next_stack_number"
-## Nur in einem Dokument, das gerade von Version 6 angehoben wurde (das alte Mengen-Inventar).
-const KEY_LEGACY_INVENTORY: String = "legacy_inventory"
-## Nur in einem Dokument, das gerade von Version 7, 8 oder 9 angehoben wurde: Es bekommt die
-## Stationen.
-const KEY_ADD_STARTER_STATIONS: String = "add_starter_stations"
 const KEY_ACTIVE_GRID: String = "active_grid"
 const KEY_STORAGE_GRID: String = "storage_grid"
 const KEY_ACCOUNT_STATS: String = "account_stats"
@@ -240,8 +239,7 @@ func restarted_keeping_records(game_content: GameContent) -> SaveData:
 
 
 ## Das Dokument (aus der Datei) als Spielstand: erst lesen und die Form prüfen
-## (`SaveDictReader`), dann gegen den Inhalt prüfen (`SaveContentCheck`), bei einem Dokument von
-## Version 6 das alte Mengen-Inventar in Taschen und Lager legen (`SaveInventoryMigration`), dann
+## (`SaveDictReader`), dann gegen den Inhalt prüfen (`SaveContentCheck`), dann
 ## die Raster reparieren (`InventoryGrid.repair_grid_layouts`, in der Referenz
 ## `withRepairedGrids`: Items,
 ## die nach einer Änderung der Item-Formen über den Rand ragen oder überlappen, rücken an die erste
@@ -253,25 +251,11 @@ static func from_dict(raw_data: Variant, game_content: GameContent) -> Outcome:
 	var read_outcome := SaveDictReader.read(raw_data)
 	if not read_outcome.is_ok:
 		return read_outcome
-	var read_save := read_outcome as LoadedSave
-	var read_save_data := read_save.save_data.with_growth(game_content)
+	var read_save_data := (read_outcome as LoadedSave).save_data.with_growth(game_content)
 
 	var content_outcome := SaveContentCheck.check(read_save_data, game_content)
 	if not content_outcome.is_ok:
 		return content_outcome
-	if read_save.is_migrated_from_inventory:
-		read_save_data = SaveInventoryMigration.place_legacy_inventory(
-			read_save_data, read_save.legacy_inventory, game_content
-		)
-	if read_save.needs_starter_stations:
-		var with_bags := InventoryGrid.add_missing_starter_bags(
-			read_save_data.storage_grid, game_content
-		)
-		read_save_data = read_save_data.with_holdings(
-			read_save_data.holdings.with_storage_grid(
-				InventoryGrid.add_starter_stations(with_bags, game_content)
-			)
-		)
 	read_save_data = StaffRuneCleanup.clean(
 		read_save_data._with_repaired_grids(game_content), game_content
 	)

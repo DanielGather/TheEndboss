@@ -1,8 +1,8 @@
 extends SaveReaderTestCase
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 6, Etappe 2): Qualität, Kunstwerk-Effekt und
-# Mitleids-Zähler im Spielstand. Schema-Version 6, Migration von Version 5 (alles Normal), das Lesen
-# der drei neuen Felder und das Zurückschreiben. Die Prüfung gegen den Inhalt steht in
+# Mitleids-Zähler im Spielstand. Schema-Version 6, das Lesen der drei neuen Felder und das
+# Zurückschreiben. Die Prüfung gegen den Inhalt steht in
 # test_save_quality_content.gd.
 
 const TIER := ItemQuality.Tier
@@ -18,15 +18,6 @@ func _quality_save() -> SaveData:
 	var effects: Dictionary[String, String] = {"debug-0": "twin_fire"}
 	var pity: Dictionary[Skills.SkillType, int] = {Skills.SkillType.JEWELCRAFTING: 7}
 	return base_save.with_storage_grid(storage).with_quality_data(qualities, effects, pity)
-
-
-func _version_5_document() -> Dictionary:
-	var document := SaveFixture.rich_document()
-	document.erase("item_qualities")
-	document.erase("item_artwork_effects")
-	document.erase("quality_pity")
-	document["schema_version"] = 5
-	return document
 
 
 func test_the_schema_version_is_at_least_6() -> void:
@@ -98,53 +89,6 @@ func test_removing_an_instance_without_quality_changes_nothing() -> void:
 	var same_content := original.without_quality_of("unbekannt")
 
 	assert_eq(same_content.to_dict(), original.to_dict())
-
-
-# Migration von Version 5
-
-
-func test_a_version_5_document_gets_empty_quality_fields() -> void:
-	var upgraded: Dictionary = SaveMigration.upgrade(_version_5_document())
-
-	assert_eq(upgraded["schema_version"], SaveData.SCHEMA_VERSION)
-	assert_eq(upgraded["item_qualities"], {})
-	assert_eq(upgraded["item_artwork_effects"], {})
-	assert_eq(upgraded["quality_pity"], {})
-
-
-func test_the_migration_to_version_6_is_idempotent() -> void:
-	var once: Dictionary = SaveMigration.upgrade(_version_5_document())
-
-	var twice: Dictionary = SaveMigration.upgrade(once)
-
-	assert_eq(twice, once)
-
-
-func test_the_migration_keeps_existing_quality_fields() -> void:
-	var document := _version_5_document()
-	document["item_qualities"] = {"crafted-1": 1}
-
-	var upgraded: Dictionary = SaveMigration.upgrade(document)
-
-	assert_eq(upgraded["item_qualities"], {"crafted-1": 1}, "nichts überschreiben")
-
-
-func test_a_version_5_save_loads_without_an_error_and_everything_is_normal() -> void:
-	var save_data := assert_loaded(read_document(SaveFixture.through_json(_version_5_document())))
-
-	assert_eq(save_data.item_qualities, {})
-	assert_eq(save_data.item_artwork_effects, {})
-	assert_eq(save_data.quality_pity, {})
-	assert_eq(save_data.skills.get_progress(Skills.SkillType.SMELTING).level, 3)
-	assert_eq(save_data.item_upgrades["crafted-0"], 2)
-
-
-func test_a_version_1_save_climbs_to_version_6() -> void:
-	var text := FileAccess.get_file_as_string("res://tests/domain/fixtures/savegame_v1.json")
-
-	var save_data := assert_loaded(read_document(JSON.parse_string(text)))
-
-	assert_eq(save_data.item_qualities, {})
 
 
 # Lesen der Felder

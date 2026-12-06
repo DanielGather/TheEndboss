@@ -50,30 +50,6 @@ func test_the_save_keeps_the_refinements() -> void:
 	assert_eq(meta.get_extra_sockets("other"), 0)
 
 
-func test_a_version_21_document_gets_no_refinements_and_the_essence_bag() -> void:
-	var document := SaveData.create_new(_content).to_dict()
-	document["schema_version"] = 21
-	(document["meta_progression"] as Dictionary).erase("item_refinements")
-	var storage: Array = document["storage_grid"]
-	for index in range(storage.size() - 1, -1, -1):
-		if (storage[index] as Dictionary)["item_id"] == "bag_essence":
-			storage.remove_at(index)
-
-	var loaded := SaveData.from_dict(SaveMigration.upgrade(document), _content)
-
-	assert_true(loaded.is_ok, loaded.message)
-	var save_data := (loaded as LoadedSave).save_data
-	assert_eq(save_data.meta_progression.item_refinements.size(), 0)
-	var essence_bags := save_data.storage_grid.filter(
-		func(entry: GridItemEntry) -> bool: return entry.item_id == "bag_essence"
-	)
-	assert_eq(essence_bags.size(), 1, "die Essenz-Tasche kommt dazu")
-	var ore_bags := save_data.storage_grid.filter(
-		func(entry: GridItemEntry) -> bool: return entry.item_id == "bag_ore"
-	)
-	assert_eq(ore_bags.size(), 1, "vorhandene Taschen kommen nicht doppelt")
-
-
 func test_a_refined_stat_counts_in_the_final_stats() -> void:
 	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-1", "iron_hat", 0, 0, 0)]
 	var item_hp := (_content.get_item("iron_hat") as GridEquipmentItemDef).stats.get_value(HP)
