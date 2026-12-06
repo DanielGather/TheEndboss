@@ -39,8 +39,16 @@ func test_empty_texts_and_terms_are_reported() -> void:
 	assert_string_contains(problems, "terms[0]")
 
 
-func test_a_missing_info_config_is_reported_by_the_rules_texts() -> void:
+func test_problems_of_the_info_config_are_reported_by_the_rules_texts() -> void:
 	var texts := RULES_TEXTS.duplicate() as DungeonInfoUiConfig
-	texts.damage_meter_info = null
+	texts.damage_meter_info = DamageMeterInfoConfig.new()
 
-	assert_string_contains(" ".join(texts.validate()), "damage_meter_info")
+	assert_string_contains(" ".join(texts.validate()), "damage_meter_info: terms")
+
+
+func test_without_info_config_the_rules_texts_stay_valid() -> void:
+	# Testinhalte bauen `DungeonInfoUiConfig.new()`; ohne Texte hat die Seite keine Abschnitte.
+	var texts := DungeonInfoUiConfig.new()
+
+	assert_eq(texts.validate(), [] as Array[String])
+	assert_eq(DamageMeterInfoBuilder.build(texts).size(), 0)
