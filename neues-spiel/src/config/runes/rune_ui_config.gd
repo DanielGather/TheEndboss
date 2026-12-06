@@ -307,7 +307,7 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 	),
 	(
 		"Dein Stab gibt den Grundwert deines Angriffsschadens. Ausrüstung und Passivbaum "
-		+ "schlagen darauf auf; Qualität und Upgrades des Stabs ändern ihn nicht."
+		+ "schlagen darauf auf. Die Qualität des Stabs hebt ihn (Meisterwerk +20 %)."
 	),
 	(
 		"Im aktiven Raster liegt immer nur ein Stab. Im Lager dürfen beliebig viele liegen, jeder "

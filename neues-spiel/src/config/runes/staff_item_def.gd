@@ -8,7 +8,7 @@ extends GridEquipmentItemDef
 
 @export_group("Schaden")
 ## Der Angriffsschaden des Stabs: der Grundwert, auf den Ausrüstung und Passivbaum aufschlagen
-## (größer als 0). Qualität, Upgrades und Rahmen ändern ihn nicht. Beispiel: 1.2.
+## (größer als 0). Die Qualität hebt ihn, Rahmen nicht. Beispiel: 1.2.
 @export var attack_damage: float = 1.0
 
 @export_group("Runenplätze")
