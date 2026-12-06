@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bnehrs4v8eu3" path="res://src/config/dungeon/loot_motion_config.gd" id="2_witxk"]
 [ext_resource type="Texture2D" uid="uid://da7vsq35rljic" path="res://assets/exp_orb/glowing-green-experience-orb-icon-8e5f.png" id="3_witxk"]
 [ext_resource type="Script" uid="uid://b76hn65rww2qd" path="res://src/config/dungeon/item_drop_loot_config.gd" id="4_avi2l"]
+[ext_resource type="Script" uid="uid://h8s0torxtrdr" path="res://src/config/dungeon/loot_glow_config.gd" id="4_glow"]
 [ext_resource type="Script" uid="uid://cxj42jg3f8m2v" path="res://src/config/dungeon/dungeon_config.gd" id="5_s6lt6"]
 [ext_resource type="Script" uid="uid://d3tmdnvjufqkt" path="res://src/config/dungeon/upgrade_limits.gd" id="9_limits"]
 [ext_resource type="Resource" uid="uid://bskynlaw36s8p" path="res://src/config/blink_config.tres" id="10_blink"]
@@ -21,9 +22,13 @@ motion = SubResource("Resource_avi2l")
 [sub_resource type="Resource" id="Resource_s6lt6"]
 script = ExtResource("2_witxk")
 
+[sub_resource type="Resource" id="Resource_glow"]
+script = ExtResource("4_glow")
+
 [sub_resource type="Resource" id="Resource_e36te"]
 script = ExtResource("4_avi2l")
 motion = SubResource("Resource_s6lt6")
+glow = SubResource("Resource_glow")
 
 [sub_resource type="Resource" id="Resource_magnet_motion"]
 script = ExtResource("2_witxk")

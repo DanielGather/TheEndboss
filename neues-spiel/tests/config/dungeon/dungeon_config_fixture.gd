@@ -45,6 +45,7 @@ static func build_config() -> DungeonConfig:
 	exp_orb.motion = LootMotionConfig.new()
 	var item_drop := ItemDropLootConfig.new()
 	item_drop.motion = LootMotionConfig.new()
+	item_drop.glow = LootGlowConfig.new()
 	var magnet := MagnetPickupConfig.new()
 	magnet.motion = LootMotionConfig.new()
 	magnet.texture = EnemySpriteFixture.build_sheet(1)

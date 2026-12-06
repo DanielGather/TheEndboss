@@ -19,6 +19,7 @@ func _build_orb() -> ExpOrbLootConfig:
 func _build_item_drop() -> ItemDropLootConfig:
 	var item_drop := ItemDropLootConfig.new()
 	item_drop.motion = LootMotionConfig.new()
+	item_drop.glow = LootGlowConfig.new()
 	return item_drop
 
 
@@ -114,3 +115,38 @@ func test_the_motion_numbers_are_checked() -> void:
 	shrink.shrink_fraction = 1.1
 	assert_string_contains(" ".join(shrink.validate()), "shrink_fraction")
 	assert_eq(LootMotionConfig.new().validate(), [] as Array[String])
+
+
+func test_an_item_drop_config_needs_its_glow() -> void:
+	var item_drop := _build_item_drop()
+	item_drop.glow = null
+
+	assert_has(item_drop.validate(), "glow fehlt.")
+
+
+## Etappe 10 (NOTES): Normal leuchtet nicht, ab Gut leuchtet jeder Fund.
+func test_the_glow_starts_above_normal() -> void:
+	var glow := (
+		(load("res://src/config/dungeon/dungeon_config.tres") as DungeonConfig).item_drop.glow
+	)
+
+	assert_eq(glow.validate(), [] as Array[String])
+	assert_false(glow.glows(ItemQuality.Tier.NORMAL))
+	for quality: ItemQuality.Tier in [
+		ItemQuality.Tier.GOOD,
+		ItemQuality.Tier.FINE,
+		ItemQuality.Tier.MASTERWORK,
+		ItemQuality.Tier.ARTWORK
+	]:
+		assert_true(glow.glows(quality))
+
+
+func test_glow_numbers_outside_their_range_are_rejected() -> void:
+	var glow := LootGlowConfig.new()
+	glow.radius_px = 0.0
+	glow.strength = 1.5
+	glow.pulse_amount = -0.1
+
+	var problems := glow.validate()
+
+	assert_eq(problems.size(), 3, str(problems))

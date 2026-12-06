@@ -29,6 +29,10 @@ extends Resource
 ## Pop-Sprung, Schweben, Magnet und Schrumpfen.
 @export var motion: LootMotionConfig
 
+@export_group("Leuchten")
+## Der Schein unter gefundener Ausrüstung in der Farbe ihrer Qualität (PRD Item-Affixe 4.7).
+@export var glow: LootGlowConfig
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
@@ -46,4 +50,9 @@ func validate() -> Array[String]:
 	else:
 		for motion_problem in motion.validate():
 			problems.append("motion: %s" % motion_problem)
+	if glow == null:
+		problems.append("glow fehlt.")
+	else:
+		for glow_problem in glow.validate():
+			problems.append("glow: %s" % glow_problem)
 	return problems

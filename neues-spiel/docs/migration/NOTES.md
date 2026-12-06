@@ -10435,3 +10435,8 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   heißt. `validate()` prüft 4,5 : 1 gegen den Hintergrund des Infokastens über Weiß gelegt; ein Test
   hält `tooltip_background_color` gleich dem `TooltipPanel` im Theme. „T2“ steht immer als Text da.
 - **Nicht in dieser Etappe:** Regeln-Fenster-Seite „Ausrüstung und Affixe“ und Begriffe (PRD-Etappe 11).
+- **Leuchten im Feld (Entscheidung):** Normal leuchtet nicht, ab Gut leuchtet jeder Fund
+  (`LootGlowConfig.min_quality`), damit Leuchten immer „besser als normal“ heißt. Ein weicher,
+  additiver Schein (`loot_glow.gdshader`) unter dem Bild in `QualityTierDef.color`, sanfter Puls,
+  ruhig mit „Animationen reduzieren“. Stäbe leuchten mit ihrer Qualität. Noch nicht umgesetzt aus PRD
+  4.7: Lichtsäule ab Erlesen und der Ton für Kunstwerke.
