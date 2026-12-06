@@ -20,23 +20,14 @@ func after_each() -> void:
 	super.after_each()
 
 
-## `first_item_id`: das Item von hat-1 (ein verbessertes Stück muss Boss-Beute sein, nur sie hat
-## Upgrade-Schritte).
-func _start(
-	item_upgrades: Dictionary[String, int] = {}, first_item_id: String = "gear_head"
-) -> void:
+func _start() -> void:
 	var storage: Array[GridItemEntry] = [
-		GridItemEntry.create("hat-1", first_item_id, 0, 0, 0),
+		GridItemEntry.create("hat-1", "gear_head", 0, 0, 0),
 		GridItemEntry.create("hat-2", "gear_head", 2, 0, 0),
 	]
 	var active: Array[GridItemEntry] = [GridItemEntry.create("hat-a", "gear_head", 0, 0, 0)]
 	start_game_with(
-		(
-			new_character_with_inventory({})
-			. with_storage_grid(storage)
-			. with_active_grid(active)
-			. with_item_upgrades(item_upgrades)
-		)
+		new_character_with_inventory({}).with_storage_grid(storage).with_active_grid(active)
 	)
 
 
@@ -76,17 +67,6 @@ func test_the_preview_counts_the_storage_and_sums_the_return() -> void:
 	assert_false(_button(content, "SalvageButton").disabled)
 
 
-func test_upgraded_items_only_count_with_the_checkbox() -> void:
-	_start({"hat-1": 1} as Dictionary[String, int], "warlock_helm")
-	var content := _build()
-	assert_eq(content.get_candidate_ids(), ["hat-2"] as Array[String])
-
-	(content.get_node("%IncludeUpgradedCheck") as CheckBox).button_pressed = true
-
-	assert_eq(content.get_candidate_ids(), ["hat-1", "hat-2"] as Array[String])
-	assert_string_contains(_text(content, "PreviewLabel"), "2 Stück aus")
-
-
 func test_salvaging_asks_first_and_then_takes_the_storage_items_only() -> void:
 	_start()
 	var content := _build()
@@ -114,9 +94,7 @@ func test_the_question_warns_of_masterworks_and_artworks() -> void:
 	_start()
 	var qualities: Dictionary[String, int] = {"hat-1": ItemQuality.Tier.MASTERWORK}
 	start_game_with(
-		GameState.save_data.with_quality_data(
-			qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
-		)
+		GameState.save_data.with_quality_data(qualities, {} as Dictionary[String, String])
 	)
 	var content := _build()
 	assert_eq(content.get_candidate_ids(), ["hat-2"] as Array[String])
@@ -138,9 +116,7 @@ func test_the_question_counts_several_masterworks_in_the_plural() -> void:
 		"hat-1": ItemQuality.Tier.MASTERWORK, "hat-2": ItemQuality.Tier.ARTWORK
 	}
 	start_game_with(
-		GameState.save_data.with_quality_data(
-			qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
-		)
+		GameState.save_data.with_quality_data(qualities, {} as Dictionary[String, String])
 	)
 	var content := _build()
 	var option := content.get_node("%TierOption") as OptionButton

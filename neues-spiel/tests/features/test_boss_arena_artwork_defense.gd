@@ -23,7 +23,7 @@ func _start_with_effects(effect_ids: Array[String]) -> void:
 	var save := SaveData.create_new(game_content)
 	save = save.with_active_grid(entries)
 	save = save.with_storage_grid([] as Array[GridItemEntry])
-	start_game_with(save.with_quality_data(qualities, assigned, save.quality_pity))
+	start_game_with(save.with_quality_data(qualities, assigned))
 
 
 func _deadly_hit(arena: BossArena) -> void:

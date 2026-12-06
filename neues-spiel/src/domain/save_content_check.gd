@@ -16,9 +16,6 @@ extends RefCounted
 ##   4. Instanz-IDs: `crafted-N` nur mit N < equipment_crafted_count, `boss-loot-N` nur mit
 ##      N < boss_loot_claim_count, `stack-N` nur mit N < next_stack_number
 ##      (SAVE_INSTANCE_ID_NOT_ISSUED), sonst kollidierte der nächste Fund
-##   5. Upgrades: Stufe ab 0 (SAVE_INVALID_ITEM_UPGRADES), nur für Instanzen in einem Raster
-##      (SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE), höchstens so viele Stufen wie Schritte in der
-##      `ItemUpgradeConfig` (SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH)
 ##   6. Qualität (PRD Crafting-Qualität 6): bekannte Stufe (SAVE_INVALID_ITEM_QUALITIES), nur für
 ##      Instanzen in einem Raster (SAVE_ITEM_QUALITY_UNKNOWN_INSTANCE), nur für Ausrüstung und nie
 ##      für Rahmen (SAVE_ITEM_QUALITY_NOT_ALLOWED). Boss-Beute darf eine haben: Höhere Boss-Stufen
@@ -37,7 +34,6 @@ static func check(save_data: SaveData, game_content: GameContent) -> Outcome:
 	var checks: Array[Callable] = [
 		_check_grid_items,
 		_check_instance_ids,
-		_check_item_upgrades,
 		_check_item_qualities,
 		_check_artwork_effects,
 		_check_consumables,
@@ -377,39 +373,6 @@ static func _is_issued_number(number_text: String, issued_count: int) -> bool:
 		return false
 	var number := number_text.to_int()
 	return str(number) == number_text and number >= 0 and number < issued_count
-
-
-static func _check_item_upgrades(save_data: SaveData, game_content: GameContent) -> Outcome:
-	var item_id_by_instance_id: Dictionary[String, String] = {}
-	for grid_entry in save_data.get_all_grid_entries():
-		item_id_by_instance_id[grid_entry.instance_id] = grid_entry.item_id
-
-	for instance_id in save_data.item_upgrades:
-		var level := save_data.item_upgrades[instance_id]
-		if level < 0:
-			return Outcome.failure(
-				ErrorCodes.SAVE_INVALID_ITEM_UPGRADES,
-				(
-					'item_upgrades: Stufe von "%s" muss eine ganze Zahl ab 0 sein (ist %d).'
-					% [instance_id, level]
-				)
-			)
-		if not item_id_by_instance_id.has(instance_id):
-			return Outcome.failure(
-				ErrorCodes.SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE,
-				'item_upgrades: unbekannte Instanz "%s".' % instance_id
-			)
-		var item_id := item_id_by_instance_id[instance_id]
-		var highest_level := game_content.item_upgrade_config.get_steps(item_id).size()
-		if level > highest_level:
-			return Outcome.failure(
-				ErrorCodes.SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH,
-				(
-					'item_upgrades: "%s" (%s) hat Stufe %d, die höchste ist %d.'
-					% [instance_id, item_id, level, highest_level]
-				)
-			)
-	return Outcome.success()
 
 
 static func _check_item_qualities(save_data: SaveData, game_content: GameContent) -> Outcome:

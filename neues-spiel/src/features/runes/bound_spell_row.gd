@@ -23,7 +23,7 @@ func _init() -> void:
 	_heading = Label.new()
 	_heading.theme_type_variation = &"DimLabel"
 	add_child(_heading)
-	# Bricht um wie die Plätze im Verbessern-Fenster, damit die Reihe es nicht breiter macht.
+	# Bricht um wie die Plätze im Detail-Fenster, damit die Reihe es nicht breiter macht.
 	var pair_row := HFlowContainer.new()
 	pair_row.theme_type_variation = &"TileFlow"
 	add_child(pair_row)

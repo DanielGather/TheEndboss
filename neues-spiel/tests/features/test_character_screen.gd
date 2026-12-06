@@ -4,20 +4,19 @@ extends UiStateTestCase
 # Charakter-Screen ist eine Spalte aus der Werteübersicht (`StatList`) und darunter den
 # Ausrüstungsrastern (`InventoryGrids`, seit Phase 6b). Laden und Ladefehler zeigt die
 # Werteübersicht selbst ("noch nicht geladen"), der Screen hat keinen eigenen Zustand. Die Werte
-# ändern sich sofort, wenn ein Item ins aktive Raster oder heraus verschoben oder verbessert wird
+# ändern sich sofort, wenn ein Item ins aktive Raster oder heraus verschoben wird
 # (Signal `stats_changed`, Regel 9): Die Tests legen ein Item mit `_drop_data` am Raster ab, wie
 # Godots Drag & Drop es beim Loslassen tut.
 #
 # Erwartete Werte (aus den Configs, von Hand): Basis Leben 100. Der Helm starter-0-gear_head
 # (Lager, Spalte 0, Zeile 0, 2 x 2 Zellen) trägt `SaveFixture.hat_values`: Grundwert Leben T6 mit
-# Wurf 0 = 6 * 1,5 = 9 Leben. Der Warlock-Helm helm-1 trägt dieselben Werte und hat (anders als die
-# neutralen Teile) Upgrade-Schritte: Stufe 1 = +5 % für 2 Eisenbarren (9,45 Leben). Aktives Raster
+# Wurf 0 = 6 * 1,5 = 9 Leben. Der Warlock-Helm helm-1 trägt dieselben Werte. Aktives Raster
 # 4 x 6, Lager 12 x 12.
 
 const CharacterScreenScene = preload("res://src/features/character/character_screen.tscn")
 const PASSIVE_TREE_SCENE_PATH = "res://src/features/passive_tree/passive_tree_screen.tscn"
 const STARTER_HAT: String = "starter-0-gear_head"
-## Ein Set-Teil (Warlock-Helm): Nur Boss-Beute hat noch Upgrade-Schritte.
+## Ein Set-Teil (Warlock-Helm).
 const SET_HELM: String = "helm-1"
 
 
@@ -181,28 +180,6 @@ func test_a_refused_drop_leaves_the_value_alone() -> void:
 	_active_board(screen)._drop_data(Vector2(2, 2) + Vector2(1, 1) * 44.0, gloves_data)
 
 	assert_eq(_max_hp_text(screen), "109")
-
-
-func test_upgrading_an_equipped_item_raises_the_value_at_once() -> void:
-	var screen := _build_screen()
-	start_game_with(
-		SaveFixture.with_gear_piece(
-			new_character_with_inventory({"ingot_iron": 5}),
-			SET_HELM,
-			"warlock_helm",
-			SaveFixture.hat_values(),
-			false,
-			game_content
-		)
-	)
-	_drop_into_the_active_grid(screen, SET_HELM, 0, 0, "warlock_helm")
-	assert_eq(_max_hp_text(screen), "109", "100 + 9 Leben des Warlock-Helms")
-
-	var outcome := GameState.upgrade_item(SET_HELM)
-
-	assert_true(outcome.is_ok, outcome.message)
-	# 100 + 9 * 1,05 Leben, angezeigt mit zwei Nachkommastellen.
-	assert_eq(_max_hp_text(screen), "109.45")
 
 
 func test_the_grid_panels_wrap_so_the_page_fits_a_narrow_screen() -> void:

@@ -19,7 +19,7 @@ func _start_with_forge_effect(effect_id: String) -> void:
 	var save := SaveData.create_new(game_content)
 	save = save.with_active_grid(entries)
 	save = save.with_storage_grid([] as Array[GridItemEntry])
-	start_game_with(save.with_quality_data(qualities, assigned, save.quality_pity))
+	start_game_with(save.with_quality_data(qualities, assigned))
 
 
 func test_blink_jumps_by_the_distance_in_the_held_direction() -> void:

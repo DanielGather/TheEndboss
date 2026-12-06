@@ -7,14 +7,14 @@ extends VBoxContainer
 ## Es liest den `GameState` und frischt bei jeder Änderung auf; die Regeln stehen in der Domain
 ## (`RuneSocketing`, `StaffLoadout`, `RuneTexts`).
 ##
-## Im Verbessern-Fenster zeigt es den gewählten Stab (`show_staff`), im Charakter-Screen folgt es
+## Im Detail-Fenster zeigt es den gewählten Stab (`show_staff`), im Charakter-Screen folgt es
 ## dem Stab im aktiven Raster (`follows_active_staff`). Oben steht eine Kopfzeile mit dem Namen des
 ## Stabs und rechts dem Enzyklopädie-Knopf (PRD GUI-Untermenüs P12, G11), auch ohne Stab.
 
 ## Folgt das Fenster dem Stab im aktiven Raster (Charakter-Screen)? Sonst zeigt es den Stab aus
 ## `show_staff`.
 @export var follows_active_staff: bool = false
-## Steckt das Fenster im Verbessern-Fenster? Dann stehen dort schon der Name des Stabs und ein
+## Steckt das Fenster im Detail-Fenster? Dann stehen dort schon der Name des Stabs und ein
 ## Knopf zur Enzyklopädie; die Seite der Runen öffnet weiter „Rune wählen“.
 @export var is_embedded: bool = false
 
@@ -323,7 +323,7 @@ func _find_bonus(socketed: SocketedRune) -> CorruptionBonusDef:
 	)
 
 
-## Im eigenen Fenster stehen alle Plätze in einer Reihe; im Verbessern-Fenster brechen sie um, damit
+## Im eigenen Fenster stehen alle Plätze in einer Reihe; im Detail-Fenster brechen sie um, damit
 ## ein Stab mit vielen Plätzen die Charakter-Seite nicht über den Rand schiebt (Fehler 03.12.).
 func _keep_slots_in_one_row() -> void:
 	var width := 0.0

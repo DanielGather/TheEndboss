@@ -14,14 +14,7 @@ extends GutTest
 
 func _save_with_bosses(records: Dictionary[String, BossRecord]) -> SaveData:
 	var rich := SaveFixture.rich_save()
-	return SaveData.create(
-		rich.skills,
-		rich.holdings,
-		rich.account_stats,
-		rich.item_upgrades,
-		records,
-		rich.boss_loot_claim_count
-	)
+	return SaveData.create(rich.holdings, rich.account_stats, records, rich.boss_loot_claim_count)
 
 
 func test_the_counters_come_from_the_account_stats() -> void:

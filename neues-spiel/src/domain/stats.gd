@@ -62,7 +62,7 @@ static func format_bonus(definition: StatDefinition, value: float) -> String:
 
 
 ## Nur der Wert eines Bonus ohne Namen („+5,25“, „+0,06/s“, „+5 %“), für Tabellen mit dem Namen in
-## eigener Spalte (Verbessern-Fenster, PRD GUI-Untermenüs P1).
+## eigener Spalte (Detail-Fenster, PRD GUI-Untermenüs P1).
 static func format_bonus_value(definition: StatDefinition, value: float) -> String:
 	var sign_prefix := "+" if value >= 0.0 else ""
 	if definition.format == StatFormat.PERCENT:

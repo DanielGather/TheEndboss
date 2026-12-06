@@ -22,8 +22,7 @@ func _label_view(item_id: String) -> GridItemView:
 		GridItemEntry.create("inst-1", item_id, 0, 0, 0),
 		GridLayouts.GridName.STORAGE,
 		game_content.get_item(item_id),
-		StatBlock.new(),
-		0
+		StatBlock.new()
 	)
 	return view
 
@@ -107,8 +106,7 @@ func test_an_item_with_a_picture_shows_it_instead_of_label_and_color() -> void:
 		GridItemEntry.create("stack-1", "raw_ore_copper", 0, 0, 0, false, 12),
 		GridLayouts.GridName.STORAGE,
 		game_content.get_item("raw_ore_copper"),
-		StatBlock.new(),
-		0
+		StatBlock.new()
 	)
 
 	assert_true((view.get_node("%Icon") as Control).visible)

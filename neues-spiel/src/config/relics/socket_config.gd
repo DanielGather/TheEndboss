@@ -11,7 +11,7 @@ extends Resource
 @export var sockets_without_quality: int = 1
 ## Sockel für Rahmen.
 @export var sockets_frames: int = 0
-## Höchstens so viele Sockel trägt ein Item mit Extra-Sockeln aus Essenzen (PRD Essenzen 2).
+## Höchstens so viele Sockel trägt ein Item (auch ein gefundenes mit gewürfelter Sockelzahl).
 @export var max_sockets: int = 4
 ## Chance je Sockelzahl bei einem gefundenen Stück (PRD Item-Affixe 4.7), Index = Zahl der Sockel:
 ## kein Sockel, einer, zwei. Zusammen 1. Gilt nur für Item-Arten mit Sockeln.

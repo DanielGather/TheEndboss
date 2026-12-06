@@ -6,8 +6,7 @@ extends Resource
 ## und der Spieler wählt eines davon (`BossLoot.roll_boss_loot_offer`, `BossLootClaim`).
 ##
 ## Ein neuer Boss = eine neue Tabelle (`src/config/boss_loot/<boss>_loot.tres`), eingetragen in
-## `GameContent.boss_loot_tables`, dazu seine Items in `src/config/items/` und je Item ein
-## Eintrag in der `ItemUpgradeConfig`.
+## `GameContent.boss_loot_tables`, dazu seine Items in `src/config/items/`.
 
 @export_group("Boss")
 ## Dieselbe ID, unter der der Kampf sein Ergebnis meldet (z. B. "warlock"). Pflicht, eindeutig über

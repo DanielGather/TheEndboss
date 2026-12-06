@@ -5,7 +5,7 @@ extends GutTest
 # `GRID_ROTATION_UI` (Taste R und `clickMaxMovementPx`; hier die Action `rotate_item`,
 # Beschlüsse 11 und 38),
 # `GRID_TILE_UI` (Zellfarben, Rahmen des aktiven Rasters, Abdunkelung beim Ziehen),
-# `GRID_UPGRADE_UI` (Farbe und Größe der Stufenmarke, die Texte stehen in `UpgradeUiConfig`),
+# `GRID_UPGRADE_UI` (Farbe und Größe der Stufenmarke, die Texte stehen in `ItemDetailUiConfig`),
 # `GRID_TOOLTIP_UI` (Breite, Farben, `noStatsText`; Abstand, Rand und `zIndex` setzt Godot) und
 # `GRID_PREVIEW_UI` (Vorschau gültig und ungültig). Hier die Config-Resource `InventoryGridUiConfig`
 # (Beschluss 40: Farben und Maße in einer Config, nicht im Code). Dazu kommen Werte, die die
@@ -104,24 +104,12 @@ func test_the_preview_colors_are_translucent_and_differ() -> void:
 	assert_gt(config.preview_invalid_color.r, config.preview_invalid_color.g, "ungültig ist rot")
 
 
-func test_the_real_config_has_the_upgrade_badge_of_the_reference_project() -> void:
-	# GRID_UPGRADE_UI: badgeColor #ffd54f, badgeFontSizePx 11. Die Größe ist bewusst anders: Die
-	# Referenz setzt 11 px bei einer Grundschrift von 16 px, das Theme hier hat 24 px (Faktor 1,5);
-	# 11 px waren bei 1280x720 nur noch ein Punkt (Beschluss 40, NOTES).
+func test_the_real_config_has_the_inset_of_the_corner_labels() -> void:
+	# Mengenzahl und Marke stehen 2 px von der Kante (früher der Abstand der Verbessern-Marke, die
+	# mit dem Verbessern entfallen ist).
 	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
 
-	assert_eq(config.upgrade_badge_color, Color("#ffd54f"))
-	assert_eq(config.upgrade_badge_font_size_px, 16)
-
-
-func test_the_real_config_has_the_badge_outline_and_inset_of_the_reference_project() -> void:
-	# index.css, .item-grid__upgrade-badge: right 2px, bottom 1px (hier ein Wert, 2 px),
-	# text-shadow: 0 0 2px #000 (ein schwarzer Umriss von 2 px).
-	var config := load(GRID_UI_CONFIG_PATH) as InventoryGridUiConfig
-
-	assert_eq(config.upgrade_badge_outline_color, Color.BLACK)
-	assert_eq(config.upgrade_badge_outline_px, 2)
-	assert_eq(config.upgrade_badge_inset_px, 2)
+	assert_eq(config.corner_label_inset_px, 2)
 
 
 func test_the_real_config_has_the_grid_frame_of_the_reference_project() -> void:

@@ -1,9 +1,8 @@
 class_name BulkSalvageContent
 extends VBoxContainer
 ## Der Inhalt des Fensters "Einschmelzen und Verkaufen" (PRD Einschmelzen 3.4, PRD Gold 4): bis zu
-## welcher Qualität, welche Arten (Ausrüstung, Schmuck, Rahmen),
-## ob verbesserte Stücke mitgehen, die Vorschau (Zahl der Stücke und Ertrag) und
-## "Einschmelzen" und "Verkaufen" mit Rückfrage. Der Shop zeigt ihn nur zum Verkaufen
+## welcher Qualität, welche Arten (Ausrüstung, Schmuck, Rahmen), die Vorschau (Zahl der Stücke und
+## Ertrag) und "Einschmelzen" und "Verkaufen" mit Rückfrage. Der Shop zeigt ihn nur zum Verkaufen
 ## (`shows_salvage` aus). Welche Stücke es sind, entscheidet `ItemSalvage.find_bulk_candidates` über
 ## `GameState`; das Fenster hält nur die Wahl der Oberfläche. Texte: `SalvageUiConfig`.
 
@@ -26,7 +25,6 @@ var _asks_for_sale: bool = false
 	ItemCategory.Kind.JEWEL: %JewelCheck as CheckBox,
 	ItemCategory.Kind.FRAME: %FrameCheck as CheckBox,
 }
-@onready var _include_upgraded_check: CheckBox = %IncludeUpgradedCheck
 @onready var _never_label: Label = %NeverLabel
 @onready var _preview_label: Label = %PreviewLabel
 @onready var _action_row: HBoxContainer = %ActionRow
@@ -41,7 +39,6 @@ var _asks_for_sale: bool = false
 
 func _ready() -> void:
 	_tier_label.text = ui_config.bulk_max_tier_label
-	_include_upgraded_check.text = ui_config.bulk_include_upgraded
 	_never_label.text = ui_config.bulk_never_note
 	_salvage_button.text = ui_config.bulk_salvage_button
 	_salvage_button.visible = shows_salvage
@@ -58,7 +55,6 @@ func _ready() -> void:
 		kind_check.text = grid_ui_config.get_kind_text(kind)
 		kind_check.button_pressed = ui_config.bulk_default_kinds.has(kind)
 		kind_check.toggled.connect(_on_choice_changed.unbind(1))
-	_include_upgraded_check.toggled.connect(_on_choice_changed.unbind(1))
 	_salvage_button.pressed.connect(_on_salvage_pressed)
 	_sell_button.pressed.connect(_on_sell_pressed)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
@@ -76,9 +72,7 @@ func get_candidate_ids() -> Array[String]:
 		if _kind_checks[kind].button_pressed:
 			kinds.append(kind)
 	return GameState.find_bulk_salvage_candidates(
-		_tier_option.get_selected_id() as ItemQuality.Tier,
-		_include_upgraded_check.button_pressed,
-		kinds
+		_tier_option.get_selected_id() as ItemQuality.Tier, kinds
 	)
 
 

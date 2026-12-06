@@ -17,7 +17,7 @@ func _init() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
 	var character := AbilityCharacterStats.from_final_stats(
-		CharacterStats.compute_final_stats([], {}, game_content), game_content.character_config
+		CharacterStats.compute_final_stats([], game_content), game_content.character_config
 	)
 	var stage_effects := _stage_effects(abilities)
 	var stats := FirestormStats.compute(
@@ -54,7 +54,7 @@ func _init() -> void:
 			UpgradeRoller.roll(state, abilities.upgrades, game_content.dungeon.upgrade_pool, rng)
 	)
 	var list_ui: AbilityListUiConfig = load("res://src/config/dungeon/ability_list_ui_config.tres")
-	var full := CharacterStats.compute_final_stats([], {}, game_content)
+	var full := CharacterStats.compute_final_stats([], game_content)
 	_report(
 		"DungeonInfoBuilder.build",
 		func() -> void:

@@ -14,10 +14,10 @@ func _bonus(stat: Stats.StatKey, value: float) -> StatBlock:
 
 
 func test_a_passive_bonus_adds_to_the_final_value_like_equipment() -> void:
-	var plain := CharacterStats.compute_final_stats([], {}, _content)
+	var plain := CharacterStats.compute_final_stats([], _content)
 
 	var boosted := CharacterStats.compute_final_stats(
-		[], {}, _content, {}, _bonus(Stats.StatKey.ATTACK_DAMAGE, 1.2)
+		[], _content, {}, _bonus(Stats.StatKey.ATTACK_DAMAGE, 1.2)
 	)
 
 	assert_almost_eq(boosted.attack_damage.total, plain.attack_damage.total + 1.2, 0.0001)
@@ -28,9 +28,9 @@ func test_a_passive_bonus_adds_to_the_final_value_like_equipment() -> void:
 
 func test_in_the_dungeon_the_bonus_counts_with_the_weight_of_equipment() -> void:
 	var weights := _content.dungeon.stat_weights
-	var plain := CharacterStats.compute_final_stats([], {}, _content)
+	var plain := CharacterStats.compute_final_stats([], _content)
 	var boosted := CharacterStats.compute_final_stats(
-		[], {}, _content, {}, _bonus(Stats.StatKey.MOVE_SPEED, 20.0)
+		[], _content, {}, _bonus(Stats.StatKey.MOVE_SPEED, 20.0)
 	)
 
 	var dungeon := DungeonStatCalc.compute_dungeon_stats(boosted, _content)

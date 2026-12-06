@@ -1,18 +1,18 @@
 class_name InventoryGrids
 extends VBoxContainer
-## Die beiden Raster, das Verbessern-Fenster und darunter Hinweis und Fehlermeldung
+## Die beiden Raster, das Detail-Fenster und darunter Hinweis und Fehlermeldung
 ## (InventoryGrids.tsx in TheIdle). Die Referenz fängt dort die Zeigerereignisse selbst ab; hier
-## übernehmen das Godots Drag & Drop (`ItemGridBoard`, `GridItemView`) und das Verbessern-Fenster
-## (`UpgradePanel`). Diese Komposition hält nur, was dazwischen liegt:
+## übernehmen das Godots Drag & Drop (`ItemGridBoard`, `GridItemView`) und das Detail-Fenster
+## (`ItemDetailPanel`). Diese Komposition hält nur, was dazwischen liegt:
 ## - Die Wahl per Rechtsklick (Beschluss 39) geht an beide Raster (Rahmen um das Item) und an das
-##   Verbessern-Fenster. Sie folgt dem Item beim Verschieben ins andere Raster und fällt weg, wenn
+##   Detail-Fenster. Sie folgt dem Item beim Verschieben ins andere Raster und fällt weg, wenn
 ##   das Item in keinem Raster mehr liegt.
 ## - Ein abgelehntes Verschieben erscheint als Meldung "Verschieben fehlgeschlagen: ..." (die
 ##   Meldung der Domain, `GRID_*`); das nächste Verschieben, das gelingt, nimmt sie weg.
 ## - Der Hinweis nennt die Taste zum Drehen aus der InputMap (Action `rotate_item`).
 ## Die Raster und das Fenster liegen in einer festen Zeile von links nach rechts: aktives Raster,
-## Lager, Verbessern-Fenster. Anders als die Referenz (`flex-wrap`) bricht sie nicht um. Sie ist
-## rund 1310 px breit (Zellen 44 px, aktives Raster 8 Spalten, Verbessern-Fenster 340 px) und
+## Lager, Detail-Fenster. Anders als die Referenz (`flex-wrap`) bricht sie nicht um. Sie ist
+## rund 1310 px breit (Zellen 44 px, aktives Raster 8 Spalten, Detail-Fenster 340 px) und
 ## passt neben die Seitenleiste, solange die Debug-Schublade der Hauptszene zu ist (F2). Titel und
 ## Texte stehen in der `InventoryGridUiConfig`.
 
@@ -46,7 +46,7 @@ var _selected_instance_id: String = ""
 @onready var _active_occupancy_label: Label = %ActiveOccupancyLabel
 @onready var _active_growth_label: Label = %ActiveGrowthLabel
 @onready var _storage_occupancy_label: Label = %StorageOccupancyLabel
-@onready var _upgrade_panel: UpgradePanel = %UpgradePanel
+@onready var _detail_panel: ItemDetailPanel = %ItemDetailPanel
 @onready var _window_manager: InventoryWindowManager = %WindowManager
 @onready var _open_mode_button: Button = %OpenModeButton
 @onready var _hint_label: Label = %HintLabel
@@ -111,12 +111,12 @@ func _update_storage_header() -> void:
 	)
 
 
-## Wählt das Item mit dieser Instanz-ID in beiden Rastern und im Verbessern-Fenster (leer = nichts).
+## Wählt das Item mit dieser Instanz-ID in beiden Rastern und im Detail-Fenster (leer = nichts).
 func _select(instance_id: String) -> void:
 	_selected_instance_id = instance_id
 	for board in _get_all_boards():
 		board.set_selected_instance_id(instance_id)
-	_upgrade_panel.show_selection(instance_id)
+	_detail_panel.show_selection(instance_id)
 
 
 ## Liegt die Instanz in irgendeinem Container (Raster oder Tasche)?

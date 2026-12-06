@@ -84,7 +84,7 @@ func test_an_invalid_weight_in_an_override_is_reported() -> void:
 func test_dungeon_stats_use_the_weights_of_the_dungeon_and_tier() -> void:
 	var game_content: GameContent = load("res://src/config/game_content.tres")
 	var dungeon := game_content.dungeon.get_first_dungeon().duplicate_deep()
-	var full_stats := CharacterStats.compute_final_stats([], {}, game_content)
+	var full_stats := CharacterStats.compute_final_stats([], game_content)
 	var global_stats := DungeonStatCalc.compute_dungeon_stats(full_stats, game_content)
 
 	var same_stats := DungeonStatCalc.compute_dungeon_stats(full_stats, game_content, dungeon, 1)

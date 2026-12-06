@@ -13,15 +13,14 @@ extends VBoxContainer
 ## Godot setzt den Baustein als Tooltip ein (`GridItemView._make_custom_tooltip`): Es legt ihn in
 ## ein Popup mit der Theme-Variante `TooltipPanel` (Rahmen und Hintergrund), bestimmt Größe und Ort
 ## und hält den Rand zum Fenster ein (`placeTooltip` der Referenz entfällt). Der Baustein kennt den
-## `GameState` nicht und rechnet nichts: Er bekommt das Item, seine Werte (schon mit dem
-## Upgrade- und Rahmenbonus, `CharacterStats.compute_item_stats`) und die Stufe.
+## `GameState` nicht und rechnet nichts: Er bekommt das Item und seine Werte (schon mit
+## Qualität und Rahmenbonus, `CharacterStats.compute_item_stats`).
 
-## Farbe der Stufenmarke, Größe des Symbols und der Text ohne Werte.
+## Größe des Symbols und der Text ohne Werte.
 @export var ui_config: InventoryGridUiConfig
 
 var _item: ItemDef = null
 var _item_stats: StatBlock = null
-var _upgrade_level: int = 0
 var _extra_lines: Array[String] = []
 var _quality_look: QualityLook = null
 var _extra_labels: Array[Label] = []
@@ -37,7 +36,6 @@ var _sale_label: Label = null
 
 @onready var _icon: ItemIcon = %Icon
 @onready var _name_label: Label = %NameLabel
-@onready var _upgrade_label: Label = %UpgradeLabel
 @onready var _category_label: Label = %CategoryLabel
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _stat_list: ItemStatList = %StatList
@@ -52,13 +50,11 @@ var _sale_label: Label = null
 
 func _ready() -> void:
 	_icon.set_icon_size(ui_config.tooltip_icon_size_px)
-	_upgrade_label.add_theme_color_override(&"font_color", ui_config.upgrade_badge_color)
 	_no_stats_label.text = ui_config.no_stats_text
 	_refresh()
 
 
-## Zeigt dieses Item mit diesen Werten (schon mit dem Upgrade-Bonus) auf dieser Stufe (0 = nie
-## verbessert, dann gibt es keine Stufenmarke). Darf vor dem Einhängen in den Baum aufgerufen
+## Zeigt dieses Item mit diesen Werten. Darf vor dem Einhängen in den Baum aufgerufen
 ## werden: `_make_custom_tooltip` füllt den Baustein, bevor Godot ihn einhängt.
 ## `extra_lines` sind weitere Zeilen unter den Werten (Rahmen: Boni und Füllstand, Item im Rahmen:
 ## der Rahmenbonus), siehe `FrameTooltipLines`. `quality_look` (null = Normal) setzt Name und Farbe
@@ -70,7 +66,6 @@ func _ready() -> void:
 func show_item(
 	item: ItemDef,
 	item_stats: StatBlock,
-	upgrade_level: int,
 	extra_lines: Array[String] = [],
 	quality_look: QualityLook = null,
 	show_details: bool = false,
@@ -84,7 +79,6 @@ func show_item(
 		_detail_lines.append_array(quality_look.detail_lines)
 	_show_details = show_details
 	_item_stats = item_stats
-	_upgrade_level = upgrade_level
 	_extra_lines = extra_lines
 	_quality_look = quality_look
 	if is_node_ready():
@@ -111,8 +105,6 @@ func _refresh() -> void:
 
 	_icon.show_item(_item)
 	_show_name()
-	_upgrade_label.visible = _upgrade_level > 0
-	_upgrade_label.text = "+%d" % _upgrade_level
 
 	var has_stats := ItemStatList.has_any_stat(_item_stats)
 	_stat_list.visible = has_stats

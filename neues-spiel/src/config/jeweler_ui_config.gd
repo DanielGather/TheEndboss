@@ -34,10 +34,6 @@ extends Resource
 @export_group("Kurzmeldungen")
 ## Nach dem Einfüllen; `%d` Barren.
 @export var filled_format: String = "%d Barren eingefüllt"
-## Nach dem Herstellen eines Stücks mit Qualität; `{item}` Name, `{quality}` Name der Stufe.
-@export var crafted_format: String = "{item} – {quality}!"
-## Nach dem Herstellen eines Stücks ohne Qualität; `{item}` Name des Stücks.
-@export var crafted_normal_format: String = "{item} hergestellt"
 ## Nach dem Herstellen eines Rahmens; `{item}` Name, `{type}` sein gewürfelter Typ
 ## (PRD_Rahmen_Umrandung 3.2).
 @export var crafted_frame_format: String = "{item} hergestellt – Typ: {type}"
@@ -59,8 +55,6 @@ func validate() -> Array[String]:
 		"pick_recipe_button_text": pick_recipe_button_text,
 		"stock_format": stock_format,
 		"filled_format": filled_format,
-		"crafted_format": crafted_format,
-		"crafted_normal_format": crafted_normal_format,
 		"crafted_frame_format": crafted_frame_format,
 		"emptied_format": emptied_format,
 		"output_full_text": output_full_text,
@@ -71,8 +65,6 @@ func validate() -> Array[String]:
 	var placeholders: Dictionary[String, Array] = {
 		"stock_format": ["{ingots}"],
 		"craft_format": ["{cost}"],
-		"crafted_format": ["{item}", "{quality}"],
-		"crafted_normal_format": ["{item}"],
 		"crafted_frame_format": ["{item}", "{type}"],
 		"frame_bonus_format": ["{single}", "{double}", "{complete}"],
 	}

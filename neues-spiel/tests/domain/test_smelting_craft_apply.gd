@@ -68,7 +68,6 @@ func test_it_fires_exactly_one_crafted_event_without_xp() -> void:
 
 	assert_eq(result.events.size(), 1)
 	assert_eq(result.events[0].kind, GameEvent.Kind.CRAFTED)
-	assert_eq(result.events[0].skill_type, Skills.SkillType.SMELTING)
 	assert_eq(result.events[0].message, "+1x ingot_copper")
 
 

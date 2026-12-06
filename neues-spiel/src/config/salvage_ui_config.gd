@@ -1,16 +1,14 @@
 class_name SalvageUiConfig
 extends Resource
 ## Die Texte des Einschmelzens (PRD Einschmelzen 3.4, 3.5): Knopf und Rückfrage im
-## Verbessern-Fenster. Was zurückkommt, rechnet `ItemSalvage` mit der `SalvageConfig`; hier steht
+## Detail-Fenster. Was zurückkommt, rechnet `ItemSalvage` mit der `SalvageConfig`; hier steht
 ## nur, wie es dasteht.
 
 @export_group("Einzeln")
-## Knopf im Verbessern-Fenster, vor "Zerstören".
+## Knopf im Detail-Fenster, vor "Zerstören".
 @export var salvage_button: String = "Einschmelzen"
 ## Erste Zeile der Rückfrage; Platzhalter `{name}` (Name des Items).
 @export var confirm_format: String = "{name} einschmelzen? Du bekommst:"
-## Hinweis der Rückfrage, wenn das Stück verbessert ist.
-@export var upgrade_not_refunded: String = "Upgrade-Stufen werden nicht erstattet."
 ## Hinweis der Rückfrage, wenn das Stück geprägte Relikte trägt; Platzhalter `{count}`.
 @export var relics_lost_format: String = "Trägt {count} Relikte, die verloren gehen."
 ## Derselbe Hinweis für genau ein Relikt; Platzhalter `{count}`.
@@ -41,8 +39,6 @@ extends Resource
 ## Vorgewählte Arten. Rahmen fehlen, damit sie nie aus Versehen dabei sind (Daniel, 24.11.2026).
 @export
 var bulk_default_kinds: Array[ItemCategory.Kind] = [ItemCategory.Kind.GEAR, ItemCategory.Kind.JEWEL]
-## Häkchen, das auch verbesserte Stücke mitnimmt.
-@export var bulk_include_upgraded: String = "Auch verbesserte Stücke"
 ## Hinweis, was nie dabei ist.
 @export var bulk_never_note: String = "Nie dabei: Stücke mit Relikt und das aktive Raster."
 ## Erste Zeile der Vorschau; Platzhalter `{count}` (Zahl der Stücke).
@@ -64,13 +60,11 @@ func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var plain_texts: Dictionary[String, String] = {
 		"salvage_button": salvage_button,
-		"upgrade_not_refunded": upgrade_not_refunded,
 		"confirm_button": confirm_button,
 		"cancel_button": cancel_button,
 		"bulk_open_button": bulk_open_button,
 		"bulk_window_title": bulk_window_title,
 		"bulk_max_tier_label": bulk_max_tier_label,
-		"bulk_include_upgraded": bulk_include_upgraded,
 		"bulk_never_note": bulk_never_note,
 		"bulk_nothing": bulk_nothing,
 		"bulk_salvage_button": bulk_salvage_button,

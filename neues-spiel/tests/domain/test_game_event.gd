@@ -6,26 +6,23 @@ extends GutTest
 # "level_up" und die XP im Text mit den Stations-Leveln (Daniel, 06.12.2026).
 
 
-func test_create_keeps_kind_skill_and_message() -> void:
-	var event := GameEvent.create(GameEvent.Kind.CRAFTED, Skills.SkillType.SMELTING, "Meldung")
+func test_create_keeps_kind_and_message() -> void:
+	var event := GameEvent.create(GameEvent.Kind.CRAFTED, "Meldung")
 
 	assert_eq(event.kind, GameEvent.Kind.CRAFTED)
-	assert_eq(event.skill_type, Skills.SkillType.SMELTING)
 	assert_eq(event.message, "Meldung")
 
 
 func test_a_crafted_event_names_the_item_and_the_quantity_but_no_xp() -> void:
-	var event := GameEvent.crafted(Skills.SkillType.JEWELCRAFTING, "copper_bar_frame", 1)
+	var event := GameEvent.crafted("copper_bar_frame", 1)
 
 	assert_eq(event.kind, GameEvent.Kind.CRAFTED)
-	assert_eq(event.skill_type, Skills.SkillType.JEWELCRAFTING)
 	assert_eq(event.message, "+1x copper_bar_frame")
 
 
 func test_a_crafted_event_shows_the_whole_output_quantity() -> void:
-	var event := GameEvent.crafted(Skills.SkillType.SMELTING, "ingot_copper", 3)
+	var event := GameEvent.crafted("ingot_copper", 3)
 
-	assert_eq(event.skill_type, Skills.SkillType.SMELTING)
 	assert_eq(event.message, "+3x ingot_copper")
 
 

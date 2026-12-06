@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (Regel 12, PRD Essenzen 7): die Seite „Essenzen“ im Regeln-Fenster aus der
-# echten Config: Regeln, eine Karte je Stufe, Begriffe mit Tooltip.
+# echten Config: Regeln und eine Karte je Stufe (wozu sie dient, wozu zwei werden).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -13,32 +13,35 @@ func _lines(section: InfoSection) -> Array[String]:
 	return texts
 
 
-func test_the_page_has_rules_six_tiers_and_terms() -> void:
+func test_the_page_has_rules_and_six_tiers() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
 
 	var sections := EssenceInfoBuilder.build(content)
 
-	assert_eq(sections.size(), 8, "Regeln, sechs Stufen, Begriffe")
+	assert_eq(sections.size(), 7, "Regeln und sechs Stufen")
 	for section in sections:
 		assert_eq(section.category, InfoSection.Category.ESSENCES)
 	assert_eq(sections[0].heading, "Essenzen")
-	assert_true(" ".join(_lines(sections[0])).contains("höchstens 4 Sockel"))
 	assert_eq(sections[1].heading, "Kleine Essenz")
-	assert_eq(_lines(sections[1]), ["Qualität: +5 % Erlesen", "Zwei werden zu: Mittlere Essenz"])
-	var glorious := _lines(sections[6])
+	assert_eq(
+		_lines(sections[1]),
+		["Zum Umschmieden von Ausrüstung (folgt).", "Zwei werden zu: Mittlere Essenz"]
+	)
 	assert_eq(sections[6].heading, "Glorreiche Essenz")
-	assert_has(glorious, "Qualität: +15 % Meisterwerk")
-	assert_has(glorious, "Qualität: +1 % Kunstwerk")
-	assert_has(glorious, "Extra-Sockel +2: Chance 25 %")
-	assert_false(" ".join(glorious).contains("Zwei werden zu"), "die höchste Stufe")
+	assert_eq(
+		_lines(sections[6]),
+		["Zum Umschmieden von Ausrüstung (folgt)."],
+		"die höchste Stufe wird zu nichts mehr und bleibt trotzdem nicht leer"
+	)
 
 
-func test_the_terms_have_tooltips() -> void:
-	var terms := EssenceInfoBuilder.build(load(GAME_CONTENT_PATH) as GameContent)[7]
+func test_nothing_on_the_page_speaks_of_the_removed_forge_effects() -> void:
+	var sections := EssenceInfoBuilder.build(load(GAME_CONTENT_PATH) as GameContent)
 
-	assert_eq(_lines(terms), ["Veredelt", "Extra-Sockel"])
-	for line in terms.lines:
-		assert_false(line.tooltip.is_empty(), line.text)
+	for section in sections:
+		for line in _lines(section):
+			for removed_word: String in ["Veredel", "Extra-Sockel", "Qualität: +", "Zusatzfeld"]:
+				assert_false(line.contains(removed_word), line)
 
 
 func test_without_essence_config_there_is_no_page() -> void:

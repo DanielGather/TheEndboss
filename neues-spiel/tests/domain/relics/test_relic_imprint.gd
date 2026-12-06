@@ -40,7 +40,7 @@ func _save() -> SaveData:
 	return (
 		base
 		. with_storage_grid(storage)
-		. with_quality_data(qualities, {} as Dictionary[String, String], base.quality_pity)
+		. with_quality_data(qualities, {} as Dictionary[String, String])
 		. with_meta_progression(base.meta_progression.with_relics(relics))
 	)
 
@@ -68,7 +68,6 @@ func test_a_small_relic_goes_into_a_free_socket_for_ingots_without_xp() -> void:
 	assert_null(after.holdings.find_entry("relic-0"), "das Relikt verschwindet aus dem Lager")
 	assert_false(after.meta_progression.relics.relic_rolls.has("relic-0"))
 	assert_eq(after.holdings.get_quantities()["ingot_copper"], 45)
-	assert_same(after.skills, before.skills, "Prägen gibt keine Juwelier-XP mehr")
 
 
 func test_a_large_relic_needs_two_free_sockets() -> void:

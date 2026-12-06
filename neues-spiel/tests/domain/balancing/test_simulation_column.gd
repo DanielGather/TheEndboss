@@ -36,7 +36,7 @@ func test_bosses_and_dungeons_have_their_own_number_of_runs() -> void:
 
 
 func test_a_run_goes_to_the_runner_of_its_column() -> void:
-	var fighter := SimulatedFighter.create(CharacterStats.compute_final_stats([], {}, _content))
+	var fighter := SimulatedFighter.create(CharacterStats.compute_final_stats([], _content))
 	var boss := SimulationColumn.create(SimulationColumn.Kind.BOSS, "deathknight", 1, "")
 	var dungeon := SimulationColumn.create(SimulationColumn.Kind.DUNGEON, "crypt", 1, "")
 

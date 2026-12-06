@@ -78,6 +78,6 @@ func test_a_restart_clears_the_mastery() -> void:
 func test_every_other_change_keeps_the_mastery() -> void:
 	var save_data := _save_with_mastery()
 
-	var changed := save_data.with_boss_loot_claim_count(7).with_skills(save_data.skills)
+	var changed := save_data.with_boss_loot_claim_count(7).with_holdings(save_data.holdings)
 
 	assert_same(changed.ability_mastery, save_data.ability_mastery)

@@ -44,12 +44,6 @@ func test_grid_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.GRID_ITEM_NOT_FOUND, "GRID_ITEM_NOT_FOUND")
 
 
-func test_smithing_codes_match_the_reference_project() -> void:
-	assert_eq(ErrorCodes.SMITHING_UNKNOWN_RECIPE, "SMITHING_UNKNOWN_RECIPE")
-	assert_eq(ErrorCodes.SMITHING_MISSING_MATERIALS, "SMITHING_MISSING_MATERIALS")
-	assert_eq(ErrorCodes.SMITHING_STORAGE_FULL, "SMITHING_STORAGE_FULL")
-
-
 func test_boss_loot_codes_match_the_reference_project() -> void:
 	assert_eq(ErrorCodes.BOSS_LOOT_UNKNOWN_BOSS, "BOSS_LOOT_UNKNOWN_BOSS")
 	assert_eq(ErrorCodes.BOSS_LOOT_ITEM_NOT_DROPPABLE, "BOSS_LOOT_ITEM_NOT_DROPPABLE")
@@ -79,7 +73,6 @@ func test_smelting_codes_are_new_and_few() -> void:
 func test_save_codes_for_the_structure_match_the_reference_or_are_new() -> void:
 	# Aus der Referenz (save-character, characterSave.ts), gleiche Bedeutung:
 	assert_eq(ErrorCodes.UNKNOWN_SAVE_SCHEMA_VERSION, "UNKNOWN_SAVE_SCHEMA_VERSION")
-	assert_eq(ErrorCodes.SAVE_INVALID_SKILL, "SAVE_INVALID_SKILL")
 	assert_eq(ErrorCodes.SAVE_INVALID_ACCOUNT_STATS, "SAVE_INVALID_ACCOUNT_STATS")
 	# Neu in 4b (die Referenz prüft die Form des Dokuments nicht, sie hat Typen):
 	assert_eq(ErrorCodes.SAVE_INVALID_STRUCTURE, "SAVE_INVALID_STRUCTURE")
@@ -88,11 +81,8 @@ func test_save_codes_for_the_structure_match_the_reference_or_are_new() -> void:
 
 
 func test_save_codes_for_the_content_match_the_reference_or_are_new() -> void:
-	# Aus der Referenz (save-character, findItemUpgradesPatchViolation), gleiche Bedeutung:
+	# Aus der Referenz (save-character), gleiche Bedeutung:
 	assert_eq(ErrorCodes.SAVE_UNKNOWN_ITEM, "SAVE_UNKNOWN_ITEM")
-	assert_eq(ErrorCodes.SAVE_INVALID_ITEM_UPGRADES, "SAVE_INVALID_ITEM_UPGRADES")
-	assert_eq(ErrorCodes.SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE, "SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE")
-	assert_eq(ErrorCodes.SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH, "SAVE_ITEM_UPGRADE_LEVEL_TOO_HIGH")
 	# Neu in 4b:
 	assert_eq(ErrorCodes.SAVE_CONTAINER_REJECTS_ITEM, "SAVE_CONTAINER_REJECTS_ITEM")
 	assert_eq(ErrorCodes.SAVE_INVALID_STACK_COUNT, "SAVE_INVALID_STACK_COUNT")
@@ -112,12 +102,16 @@ func test_game_state_code_replaces_the_no_character_codes_of_the_reference() -> 
 	assert_eq(ErrorCodes.GAME_STATE_NOT_LOADED, "GAME_STATE_NOT_LOADED")
 
 
-func test_item_upgrade_codes_match_the_reference_project() -> void:
-	assert_eq(ErrorCodes.ITEM_UPGRADE_UNKNOWN_INSTANCE, "ITEM_UPGRADE_UNKNOWN_INSTANCE")
-	assert_eq(ErrorCodes.ITEM_UPGRADE_NOT_UPGRADABLE, "ITEM_UPGRADE_NOT_UPGRADABLE")
-	assert_eq(ErrorCodes.ITEM_UPGRADE_MAX_LEVEL, "ITEM_UPGRADE_MAX_LEVEL")
-	assert_eq(ErrorCodes.ITEM_UPGRADE_MISSING_MATERIALS, "ITEM_UPGRADE_MISSING_MATERIALS")
-
-
 func test_the_destroy_code_is_its_name() -> void:
 	assert_eq(ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "ITEM_DESTROY_UNKNOWN_INSTANCE")
+
+
+func test_the_codes_of_the_removed_systems_are_gone() -> void:
+	# Verbessern, Schmieden von Ausrüstung, Stations-Level und Qualitäts-Mitleid (PRD Item-Affixe 5).
+	for constant_name: String in _all_codes():
+		for removed_prefix: String in ["SMITHING_", "ITEM_UPGRADE_", "SAVE_ITEM_UPGRADE"]:
+			assert_false(constant_name.begins_with(removed_prefix), constant_name)
+	for removed_code: String in [
+		"SAVE_INVALID_SKILL", "SAVE_INVALID_ITEM_UPGRADES", "SAVE_INVALID_QUALITY_PITY"
+	]:
+		assert_does_not_have(_all_codes(), removed_code)

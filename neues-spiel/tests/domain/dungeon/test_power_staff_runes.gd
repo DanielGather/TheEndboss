@@ -17,7 +17,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	_config = PowerConfig.new()
-	_base = CharacterStats.compute_final_stats([], {}, _content)
+	_base = CharacterStats.compute_final_stats([], _content)
 
 
 func _loadout(dps_factor: float, ehp_factor: float = 1.0) -> StaffLoadout:
@@ -106,7 +106,7 @@ func test_a_loadout_alone_gets_everything_above_the_base_values() -> void:
 
 
 func test_all_five_shares_add_up_to_one() -> void:
-	var gear := CharacterStats.compute_final_stats([], {}, _content)
+	var gear := CharacterStats.compute_final_stats([], _content)
 	gear.max_hp.total *= 2.0
 	var no_talents: Array[MasteryNodeDef] = []
 	var no_nodes: Array[PassiveNode] = []

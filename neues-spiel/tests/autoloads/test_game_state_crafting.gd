@@ -37,7 +37,6 @@ func test_smelting_announces_the_inventory_and_the_stacks_but_no_skill_and_not_t
 	game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	assert_signal_emit_count(game_state, "inventory_changed", 1)
-	assert_signal_not_emitted(game_state, "skill_changed")
 	assert_signal_emit_count(game_state, "grid_changed", 1)
 	assert_signal_not_emitted(game_state, "stats_changed")
 	assert_signal_not_emitted(game_state, "account_stats_changed")
@@ -100,4 +99,3 @@ func test_smelting_replaces_the_state_instead_of_changing_it() -> void:
 	assert_eq(
 		SaveFixture.material_quantities(state_before.holdings, game_content), {"raw_ore_copper": 10}
 	)
-	assert_eq(state_before.skills.smelting.xp, 0)

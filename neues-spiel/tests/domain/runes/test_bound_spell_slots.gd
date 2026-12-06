@@ -388,8 +388,6 @@ func test_a_trigger_rune_stack_may_be_thrown_away() -> void:
 		if entry.item_id == CRIT_TRIGGER:
 			stack_id = entry.instance_id
 
-	var outcome := ItemDestruction.plan_item_destruction(
-		ItemUpgradeState.create(holdings, {} as Dictionary[String, int]), stack_id, _content
-	)
+	var outcome := ItemDestruction.plan_item_destruction(holdings, stack_id, _content)
 
 	assert_true(outcome.is_ok, outcome.message)

@@ -3,7 +3,7 @@ extends ItemGridBoardTestCase
 # Zu test_item_grid_board.gd: die Wahl eines Items per Rechtsklick (Action `select_item`, Beschluss
 # 39). Das Raster merkt sich die gewählte Instanz (Zustand der Oberfläche, kein Spielzustand),
 # markiert nur dieses Item und behält die Wahl über ein `refresh()`; der Rechtsklick auf ein Item
-# wird als `item_selected` nach oben gemeldet, damit das Verbessern-Fenster es zeigt.
+# wird als `item_selected` nach oben gemeldet, damit das Detail-Fenster es zeigt.
 
 
 func test_the_chosen_item_has_the_selected_frame() -> void:

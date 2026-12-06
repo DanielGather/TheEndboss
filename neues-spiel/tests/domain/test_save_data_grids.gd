@@ -94,7 +94,6 @@ func test_a_boss_loot_id_the_counter_has_not_reached_is_rejected() -> void:
 	# boss_loot_claim_count ist 1: boss-loot-0 ist vergeben, der nächste Claim vergäbe boss-loot-1.
 	var document := SaveFixture.rich_document()
 	document["storage_grid"][2]["instance_id"] = "boss-loot-1"
-	document["item_upgrades"].erase("boss-loot-0")
 
 	assert_rejected(read_document(document), ErrorCodes.SAVE_INSTANCE_ID_NOT_ISSUED, "boss-loot-1")
 
@@ -102,7 +101,6 @@ func test_a_boss_loot_id_the_counter_has_not_reached_is_rejected() -> void:
 func test_a_boss_loot_id_below_a_raised_counter_is_accepted() -> void:
 	var document := SaveFixture.rich_document()
 	document["storage_grid"][2]["instance_id"] = "boss-loot-4"
-	document["item_upgrades"].erase("boss-loot-0")
 	document["boss_loot_claim_count"] = 5
 
 	assert_loaded(read_document(document))
@@ -153,18 +151,16 @@ func test_a_reserved_id_in_the_active_grid_is_checked_too() -> void:
 # Die erste Ablehnung in der Reihenfolge der Prüfungen
 
 
-func test_the_checks_run_in_the_order_containers_ids_upgrades() -> void:
-	# Ein Skill-Level prüft nur noch der `SaveDictReader` (ab 1); ein Höchstlevel gibt es nicht
-	# mehr, die Stationen haben kein Level (Daniel, 06.12.2026).
+func test_the_checks_run_in_the_order_containers_ids_qualities() -> void:
+	# Ein unbekanntes Item (Container) gewinnt vor einer Qualität ohne Instanz.
 	var document := SaveFixture.rich_document()
-	document["skills"]["smelting"]["level"] = 99
 	document["storage_grid"][0]["item_id"] = "does_not_exist"
-	document["item_upgrades"]["crafted-1000"] = 1
+	document["item_qualities"]["crafted-1000"] = 1
 	assert_rejected(read_document(document), ErrorCodes.SAVE_UNKNOWN_ITEM, "does_not_exist")
 
 	document["storage_grid"][0]["item_id"] = "gear_head"
 	assert_rejected(
-		read_document(document), ErrorCodes.SAVE_ITEM_UPGRADES_UNKNOWN_INSTANCE, "crafted-1000"
+		read_document(document), ErrorCodes.SAVE_ITEM_QUALITY_UNKNOWN_INSTANCE, "crafted-1000"
 	)
 
 
@@ -192,7 +188,6 @@ func test_an_item_that_overlaps_another_moves_to_the_first_free_spot_of_its_grid
 	document["active_grid"] = [
 		_grid_entry("starter-8-a", "gear_head", 0, 0), _grid_entry("starter-9-b", "gear_head", 0, 0)
 	]
-	document["item_upgrades"] = {}
 
 	var save_data := assert_loaded(read_document(document))
 
@@ -206,7 +201,6 @@ func test_an_item_that_sticks_out_of_its_grid_moves_to_the_first_free_spot() -> 
 	# gear_head ist 2 Spalten breit, das aktive Raster 8 Spalten: Spalte 7 reicht über den Rand.
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = [_grid_entry("starter-8-a", "gear_head", 7, 0)]
-	document["item_upgrades"] = {}
 
 	var save_data := assert_loaded(read_document(document))
 
@@ -230,7 +224,6 @@ func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() ->
 	document["active_grid"] = active_entries
 	document["storage_grid"] = []
 	document["bag_contents"] = {}
-	document["item_upgrades"] = {}
 
 	var save_data := assert_loaded(read_document(document))
 
@@ -238,7 +231,7 @@ func test_an_item_that_fits_nowhere_in_the_active_grid_moves_to_the_storage() ->
 	assert_eq(GridFixture.describe(save_data.storage_grid), ["starter-12-h:gear_head@0,0/0"])
 
 
-func test_repairing_loses_no_item_and_keeps_every_instance_id_and_upgrade() -> void:
+func test_repairing_loses_no_item_and_keeps_every_instance_id() -> void:
 	var document := SaveFixture.rich_document()
 	document["active_grid"] = [
 		_grid_entry("crafted-0", "warlock_helm", 0, 0),
@@ -246,7 +239,6 @@ func test_repairing_loses_no_item_and_keeps_every_instance_id_and_upgrade() -> v
 	]
 	document["storage_grid"] = []
 	document["bag_contents"] = {}
-	document["item_upgrades"] = {"crafted-0": 2, "crafted-1": 3}
 
 	var save_data := assert_loaded(read_document(document))
 
@@ -255,7 +247,6 @@ func test_repairing_loses_no_item_and_keeps_every_instance_id_and_upgrade() -> v
 		instance_ids.append(grid_entry.instance_id)
 	instance_ids.sort()
 	assert_eq(instance_ids, ["crafted-0", "crafted-1"] as Array[String])
-	assert_eq(save_data.item_upgrades, {"crafted-0": 2, "crafted-1": 3})
 
 
 func _grid_entry(instance_id: String, item_id: String, column: int, row: int) -> Dictionary:

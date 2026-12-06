@@ -64,7 +64,7 @@ func test_the_cells_turn_with_the_item() -> void:
 
 
 func test_the_view_keeps_the_ids_of_the_entry() -> void:
-	var view := build_view("gear_head", 0, 0, GridLayouts.GridName.ACTIVE)
+	var view := build_view("gear_head", 0, GridLayouts.GridName.ACTIVE)
 
 	assert_eq(view.instance_id, "inst-1")
 	assert_eq(view.grid_name, GridLayouts.GridName.ACTIVE)
@@ -124,26 +124,11 @@ func test_the_gap_is_on_outer_sides_and_inner_sides_overlap() -> void:
 	assert_eq(rect, Rect2(gap, gap, CELL - gap + overlap, CELL - gap + overlap))
 
 
-func test_an_item_without_upgrade_has_no_badge() -> void:
+func test_an_item_has_no_upgrade_badge_any_more() -> void:
+	# Das Verbessern ist entfallen (PRD Item-Affixe 5): keine "+N"-Marke.
 	var view := build_view("gear_head")
 
-	assert_false((view.get_node("%UpgradeBadge") as Label).visible)
-
-
-func test_an_upgraded_item_shows_its_level_as_a_badge() -> void:
-	var view := build_view("gear_head", 0, 2)
-
-	var badge := view.get_node("%UpgradeBadge") as Label
-	assert_true(badge.visible)
-	assert_eq(badge.text, "+2")
-
-
-func test_the_badge_has_the_color_and_size_of_the_config() -> void:
-	var view := build_view("gear_head", 0, 1)
-
-	var badge := view.get_node("%UpgradeBadge") as Label
-	assert_eq(badge.get_theme_color(&"font_color"), config.upgrade_badge_color)
-	assert_eq(badge.get_theme_font_size(&"font_size"), config.upgrade_badge_font_size_px)
+	assert_null(view.get_node_or_null("%UpgradeBadge"))
 
 
 func test_the_icon_has_the_cell_icon_size_of_the_config() -> void:
@@ -194,12 +179,3 @@ func test_the_icon_of_an_item_whose_top_row_starts_right_sits_in_that_cell() -> 
 
 	var icon := view.get_node("%Icon") as Control
 	assert_eq(icon.position + icon.size / 2.0, Vector2(CELL, CELL) / 2.0)
-
-
-func test_the_badge_sits_in_the_lower_right_corner_of_the_icon_cell() -> void:
-	# index.css: right 2px, bottom 1px (hier der Abstand `upgrade_badge_inset_px` für beide).
-	var view := build_view("gear_head", 0, 1)
-
-	var badge := view.get_node("%UpgradeBadge") as Control
-	var inset := float(config.upgrade_badge_inset_px)
-	assert_eq(badge.position + badge.size, Vector2(CELL - inset, CELL - inset))

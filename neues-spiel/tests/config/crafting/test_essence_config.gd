@@ -1,7 +1,9 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Essenzen 2, 3, Regel 8): `EssenceConfig` mit den sechs Stufen und die
-# Essenz-Tasche. Werte aus der Tabelle in PRD Essenzen 2 (Daniel, 22.11.2026).
+# Essenz-Tasche. Was eine Essenz beim Schmieden brachte (Qualität, Veredelung, Extra-Sockel), ist
+# mit dem Item-Umbau entfallen (PRD Item-Affixe 5): Eine Stufe hat nur noch ihre Item-ID und die
+# nächste Stufe.
 
 const CONFIG_DIRECTORY: String = "res://src/config/crafting"
 const CONFIG_PATH: String = "res://src/config/crafting/essence_config.tres"
@@ -58,73 +60,13 @@ func test_one_glorious_essence_is_worth_thirty_two_small_ones() -> void:
 	assert_eq(small_count, 32)
 
 
-func test_the_quality_bonuses_are_those_of_the_prd() -> void:
+func test_the_use_line_of_an_essence_has_its_text() -> void:
 	var config := load(CONFIG_PATH) as EssenceConfig
-	# [Erlesen, Meisterwerk, Kunstwerk] je Stufe; Gut bekommt nirgends einen Bonus.
-	var expected: Array[Array] = [
-		[0.05, 0.0, 0.0],
-		[0.10, 0.0, 0.0],
-		[0.0, 0.05, 0.0],
-		[0.0, 0.08, 0.0],
-		[0.0, 0.12, 0.0],
-		[0.0, 0.15, 0.01],
-	]
-	for tier_index in expected.size():
-		var essence := config.essences[tier_index]
-		assert_almost_eq(essence.good_bonus, 0.0, 0.0001, essence.item_id)
-		assert_almost_eq(
-			essence.fine_bonus, expected[tier_index][0] as float, 0.0001, essence.item_id
-		)
-		assert_almost_eq(
-			essence.masterwork_bonus, expected[tier_index][1] as float, 0.0001, essence.item_id
-		)
-		assert_almost_eq(
-			essence.artwork_bonus, expected[tier_index][2] as float, 0.0001, essence.item_id
-		)
 
-
-func test_the_refinement_is_that_of_the_prd() -> void:
-	var config := load(CONFIG_PATH) as EssenceConfig
-	# [Chance, Anzahl Werte, Bonus] je Stufe.
-	var expected: Array[Array] = [
-		[0.0, 0, 0.0],
-		[0.25, 1, 0.10],
-		[0.5, 1, 0.10],
-		[1.0, 2, 0.05],
-		[1.0, 2, 0.10],
-		[1.0, 3, 0.20],
-	]
-	for tier_index in expected.size():
-		var essence := config.essences[tier_index]
-		assert_almost_eq(
-			essence.refine_chance, expected[tier_index][0] as float, 0.0001, essence.item_id
-		)
-		assert_eq(essence.refine_stat_count, expected[tier_index][1] as int, essence.item_id)
-		assert_almost_eq(
-			essence.refine_bonus, expected[tier_index][2] as float, 0.0001, essence.item_id
-		)
-
-
-func test_the_extra_sockets_are_those_of_the_prd() -> void:
-	var config := load(CONFIG_PATH) as EssenceConfig
-	# [Chance auf +1, Chance auf +2] je Stufe; glorreich: 25 % auf +2, sonst +1.
-	var expected: Array[Array] = [
-		[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.15, 0.0], [0.30, 0.0], [0.75, 0.25]
-	]
-	for tier_index in expected.size():
-		var essence := config.essences[tier_index]
-		assert_almost_eq(
-			essence.extra_socket_one_chance,
-			expected[tier_index][0] as float,
-			0.0001,
-			essence.item_id
-		)
-		assert_almost_eq(
-			essence.extra_socket_two_chance,
-			expected[tier_index][1] as float,
-			0.0001,
-			essence.item_id
-		)
+	assert_eq(config.info_use_text, "Zum Umschmieden von Ausrüstung (folgt).")
+	var broken := _valid_config()
+	broken.info_use_text = " "
+	assert_string_contains(_problems(broken), "info_use_text")
 
 
 func test_get_essence_finds_a_tier_and_nothing_for_other_items() -> void:
@@ -132,28 +74,6 @@ func test_get_essence_finds_a_tier_and_nothing_for_other_items() -> void:
 
 	assert_eq(config.get_essence("essence_large").item_id, "essence_large")
 	assert_null(config.get_essence("bone_dust"))
-
-
-func test_quality_bonuses_above_one_are_refused() -> void:
-	var config := _valid_config()
-	config.essences[0].fine_bonus = 0.6
-	config.essences[0].masterwork_bonus = 0.6
-
-	assert_string_contains(_problems(config), "Qualitäts-Boni")
-
-
-func test_socket_chances_above_one_are_refused() -> void:
-	var config := _valid_config()
-	config.essences[5].extra_socket_one_chance = 0.9
-
-	assert_string_contains(_problems(config), "Extra-Sockel")
-
-
-func test_a_refinement_chance_without_stats_is_refused() -> void:
-	var config := _valid_config()
-	config.essences[1].refine_stat_count = 0
-
-	assert_string_contains(_problems(config), "refine_stat_count")
 
 
 func test_an_unknown_next_tier_is_refused() -> void:

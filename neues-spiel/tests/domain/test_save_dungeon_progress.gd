@@ -50,17 +50,13 @@ func test_replacing_the_progress_keeps_every_other_part_and_the_original() -> vo
 	assert_same(changed.holdings, original.holdings)
 	assert_eq(changed.boss_records, original.boss_records)
 	assert_eq(changed.boss_loot_claim_count, original.boss_loot_claim_count)
-	assert_eq(changed.item_upgrades, original.item_upgrades)
 
 
 func test_every_other_replacement_keeps_the_progress() -> void:
 	var save_data := _save_with_progress()
 
-	var changed := (
-		save_data
-		. with_boss_loot_claim_count(5)
-		. with_holdings(ItemHoldings.create_empty())
-		. with_item_upgrades({} as Dictionary[String, int])
+	var changed := save_data.with_boss_loot_claim_count(5).with_holdings(
+		ItemHoldings.create_empty()
 	)
 
 	assert_eq(changed.dungeon_progress, save_data.dungeon_progress)

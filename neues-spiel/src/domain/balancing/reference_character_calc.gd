@@ -41,13 +41,11 @@ static func compute_stats(
 		passive_percent = loadout.with_percent_stats(passive_percent)
 	return CharacterStats.compute_final_stats(
 		grid,
-		{},
 		content,
 		qualities,
 		passive_bonus,
 		passive_percent,
 		frame_types,
-		{},
 		0,
 		content.get_item(figure.staff_item_id) as StaffItemDef if with_staff else null,
 		gear
@@ -156,7 +154,7 @@ static func measure_with_nodes(
 static func compute_power(figure: ReferenceCharacterDef, content: GameContent) -> PlayerPowerResult:
 	return PlayerPower.compute(
 		compute_stats(figure, content),
-		CharacterStats.compute_final_stats([], {}, content),
+		CharacterStats.compute_final_stats([], content),
 		content.dungeon.abilities.fireball,
 		content.character_config,
 		content.dungeon.power,

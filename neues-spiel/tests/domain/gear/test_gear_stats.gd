@@ -35,7 +35,7 @@ func _grid() -> Array[GridItemEntry]:
 
 func _final(qualities: Dictionary[String, int], gear: GearAffixStore) -> FinalStats:
 	return CharacterStats.compute_final_stats(
-		_grid(), {}, content, qualities, null, null, {}, {}, 0, null, gear
+		_grid(), content, qualities, null, null, {}, 0, null, gear
 	)
 
 
@@ -65,9 +65,7 @@ func test_a_piece_without_rolled_values_gives_nothing() -> void:
 
 
 func test_the_values_shown_at_the_item_are_the_ones_that_count() -> void:
-	var shown := CharacterStats.compute_item_stats(
-		"gear_head", 0, content, null, 1.05, null, _piece()
-	)
+	var shown := CharacterStats.compute_item_stats("gear_head", content, null, 1.05, _piece())
 
 	assert_almost_eq(shown.get_value(Stats.StatKey.MAX_HP), 16.0 * 1.05, CLOSE_ENOUGH)
 	assert_almost_eq(shown.get_value(Stats.StatKey.BARRIER), 4.0 * 1.05, CLOSE_ENOUGH)
@@ -79,7 +77,7 @@ func test_a_rolled_piece_has_its_stored_number_of_sockets() -> void:
 
 	for stored: int in [0, 1, 2]:
 		var sockets := ItemSockets.of(
-			HELM, helm, ItemQuality.Tier.MASTERWORK, relics, content, 0, _store(stored)
+			HELM, helm, ItemQuality.Tier.MASTERWORK, relics, content, _store(stored)
 		)
 		assert_eq(sockets.count, stored, "gespeichert %d" % stored)
 
@@ -89,11 +87,9 @@ func test_the_stored_number_is_capped_and_other_items_keep_the_old_rule() -> voi
 	var relics := RelicHoldings.create_empty()
 	var by_rule := ItemSockets.of("other-1", helm, ItemQuality.Tier.NORMAL, relics, content).count
 
-	var capped := ItemSockets.of(
-		HELM, helm, ItemQuality.Tier.NORMAL, relics, content, 0, _store(99)
-	)
+	var capped := ItemSockets.of(HELM, helm, ItemQuality.Tier.NORMAL, relics, content, _store(99))
 	var other := ItemSockets.of(
-		"other-1", helm, ItemQuality.Tier.NORMAL, relics, content, 0, _store(2)
+		"other-1", helm, ItemQuality.Tier.NORMAL, relics, content, _store(2)
 	)
 
 	assert_eq(capped.count, content.socket_config.max_sockets)

@@ -40,7 +40,7 @@ func _gear() -> GearAffixStore:
 
 func _final_stats(active_grid: Array[GridItemEntry]) -> FinalStats:
 	return CharacterStats.compute_final_stats(
-		active_grid, {}, _game_content, {}, null, null, PRECISION, {}, 0, null, _gear()
+		active_grid, _game_content, {}, null, null, PRECISION, 0, null, _gear()
 	)
 
 

@@ -41,7 +41,7 @@ enum Category {
 	TRANSFORMATIONS,
 	## Einschmelzen von Ausrüstung: Ertrag und Essenz je Qualität (PRD Einschmelzen 5).
 	SALVAGE,
-	## Essenzen: Zusammenführen, Wirkung je Stufe in der Schmiede, Begriffe (PRD Essenzen 7).
+	## Essenzen: Zusammenführen und wozu sie dienen (PRD Essenzen 7).
 	ESSENCES,
 	## Rahmen: Umrandung, Fläche, Typen mit Chance und Wirkung (Daniel 23.11.2026).
 	FRAMES,
@@ -56,6 +56,7 @@ enum Category {
 	SMITHING,
 	JEWELCRAFTING,
 	QUALITY,
+	## Entfallen (Verbessern, PRD Item-Affixe 5), bleibt wegen der gespeicherten Nummern.
 	ITEM_UPGRADES,
 	INVENTORY,
 	PASSIVE_NODES,

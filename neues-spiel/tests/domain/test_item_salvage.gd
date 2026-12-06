@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.1/3.2): `ItemSalvage`. Inhalt aus der kleinen
-# `ContentFixture`: gear_head kostet 3 Kupferbarren, test_ring (Juwelier)
+# `ContentFixture` und zwei Rezepten des Tests: gear_head kostet 3 Kupferbarren, test_ring
 # 5 Kupferbarren, boss_hat hat kein Rezept. Die Zahlen der Config stehen hier im Test.
 # Erwartet bei 20 % Barren: gear_head -> 1 Barren (0,6); test_ring -> 1 Barren. Berufs-XP gibt es
 # nicht mehr (Daniel, 06.12.2026). Essenz je Stück: Normal und Gut klein, Erlesen mittel,
@@ -19,11 +19,12 @@ func _content() -> GameContent:
 	]:
 		content.items.append(ContentFixture.build_stackable(essence_id))
 	content.items.append_array([ring, ContentFixture.build_equipment("boss_hat")])
-	var ring_recipe := JewelcraftingRecipeDef.new()
-	ring_recipe.id = "craft_test_ring"
-	ring_recipe.output_item_id = "test_ring"
-	ring_recipe.inputs = [RecipeInput.create("ingot_copper", 5)]
-	content.jewelcrafting_recipes = [ring_recipe]
+	content.jewelcrafting_recipes = [
+		ContentFixture.build_jewelcrafting_recipe("craft_hat", "gear_head", "ingot_copper", 3),
+		ContentFixture.build_jewelcrafting_recipe(
+			"craft_test_ring", "test_ring", "ingot_copper", 5
+		),
+	]
 	var config := SalvageConfig.new()
 	config.ingot_refund_share = 0.2
 	config.essence_normal_item_id = "essence_small"

@@ -50,7 +50,7 @@ static func grant(start: SaveData, found: Array[GearDrop], content: GameContent)
 	result.save_data = (
 		start
 		. with_holdings(holdings)
-		. with_quality_data(qualities, effects, start.quality_pity)
+		. with_quality_data(qualities, effects)
 		. with_meta_progression(start.meta_progression.with_gear(gear))
 	)
 	return result

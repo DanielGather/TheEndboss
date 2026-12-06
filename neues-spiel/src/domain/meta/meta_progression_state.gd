@@ -10,14 +10,13 @@ extends RefCounted
 ## Bestand an Verbrauchsgütern und der Merker des ersten Fundes (PRD_Verbrauchsgueter_Verbannen 4.3,
 ## 9; `SaveData` ist an der gdlint-Grenze); beide Resets leeren den Bestand wie das Inventar
 ## (`MetaProgressionReset`). Seit Schema 20 die Relikte (`RelicHoldings`, PRD_Sockel_Praegen 10),
-## seit Schema 21 die gewürfelten Typen der Rahmen (PRD_Rahmen_Umrandung 5), seit Schema 22 die
-## Veredelung und Extra-Sockel je Stück (PRD Essenzen 5), seit Schema 23 Gold und Ausbauten
-## (`EconomyState`, PRD Gold 5), seit Schema 27 die Runen in den Stäben (`StaffRunes`), seit
-## Schema 28 die verderbten Runen (`CorruptedRunes`, PRD Barriere/Schwarzglut/Verderben 6.6), seit
-## Schema 29 die Berufung (`VocationState`, PRD Berufungen und Passivbaum 4.1), seit Schema 31 die
-## Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4), seit Schema 34 die bekannten
-## Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.2).
-## Nach `create` nie verändert; jede Änderung gibt ein neues Objekt zurück.
+## seit Schema 21 die gewürfelten Typen der Rahmen (PRD_Rahmen_Umrandung 5), seit Schema 23 Gold und
+## Ausbauten (`EconomyState`, PRD Gold 5), seit Schema 27 die Runen in den Stäben (`StaffRunes`),
+## seit Schema 28 die verderbten Runen (`CorruptedRunes`, PRD Barriere/Schwarzglut/Verderben 6.6),
+## seit Schema 29 die Berufung (`VocationState`, PRD Berufungen und Passivbaum 4.1), seit Schema 31
+## die Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4), seit Schema 34 die
+## bekannten Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.2). Nach `create` nie verändert; jede
+## Änderung gibt ein neues Objekt zurück.
 
 ## Gesamt-Kills (alle Fähigkeiten, Dungeon und Boss). Sinkt nie (außer bei einem Reset).
 var total_kill_count: int
@@ -39,8 +38,6 @@ var relics: RelicHoldings = RelicHoldings.create_empty()
 ## Der gewürfelte Typ je Rahmen (Instanz-ID -> `FrameTypeDef.id`). Ein Rahmen ohne Eintrag hat den
 ## festen Typ aus seiner Instanz-ID (`FrameTypeRoll.resolve`).
 var frame_types: Dictionary[String, String] = {}
-## Was Essenzen den Stücken gebracht haben (Instanz-ID -> `ItemRefinement`).
-var item_refinements: Dictionary[String, ItemRefinement] = {}
 ## Gold und was damit ausgebaut ist.
 var economy: EconomyState = EconomyState.create_empty()
 ## Die Item-IDs der Ausrüstung, die der Spieler je hatte (`FoundItems`, seit Schema 25).
@@ -71,7 +68,6 @@ static func create(
 	has_found_first_consumable: bool = false,
 	relic_holdings: RelicHoldings = null,
 	frame_type_ids: Dictionary[String, String] = {},
-	refinements: Dictionary[String, ItemRefinement] = {},
 	economy_state: EconomyState = null
 ) -> MetaProgressionState:
 	assert(kill_count >= 0, "Die Gesamt-Kills sind nie negativ: %d" % kill_count)
@@ -84,7 +80,6 @@ static func create(
 	state.first_consumable_found = has_found_first_consumable
 	state.relics = relic_holdings if relic_holdings != null else RelicHoldings.create_empty()
 	state.frame_types = frame_type_ids.duplicate()
-	state.item_refinements = refinements.duplicate()
 	state.economy = economy_state if economy_state != null else EconomyState.create_empty()
 	return state
 
@@ -137,13 +132,6 @@ func with_relics(relic_holdings: RelicHoldings) -> MetaProgressionState:
 func with_frame_types(frame_type_ids: Dictionary[String, String]) -> MetaProgressionState:
 	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
 	state.frame_types = frame_type_ids.duplicate()
-	return state
-
-
-## Dieser Stand mit dieser Veredelung je Stück.
-func with_item_refinements(refinements: Dictionary[String, ItemRefinement]) -> MetaProgressionState:
-	var state := _copy(total_kill_count, passive_node_ids, loot_pity, first_iron_found)
-	state.item_refinements = refinements.duplicate()
 	return state
 
 
@@ -203,28 +191,14 @@ func with_gear(gear_store: GearAffixStore) -> MetaProgressionState:
 	return state
 
 
-## Dieser Stand ohne das, was er je Stück weiß: Veredelung und gewürfelte Werte dieser Stücke
-## (verkauft, eingeschmolzen, zerstört).
+## Dieser Stand ohne das, was er je Stück weiß: die gewürfelten Werte dieser Stücke (verkauft,
+## eingeschmolzen, zerstört).
 func without_item_data_of(instance_ids: Array[String]) -> MetaProgressionState:
-	var refinements: Dictionary[String, ItemRefinement] = item_refinements.duplicate()
-	for instance_id in instance_ids:
-		refinements.erase(instance_id)
-	return with_item_refinements(refinements).with_gear(gear.without_pieces(instance_ids))
+	return with_gear(gear.without_pieces(instance_ids))
 
 
-## Die Veredelung dieses Stücks, oder null.
-func get_refinement(instance_id: String) -> ItemRefinement:
-	return item_refinements.get(instance_id, null)
-
-
-## Die Extra-Sockel dieses Stücks (0 ohne Veredelung).
-func get_extra_sockets(instance_id: String) -> int:
-	var refinement := get_refinement(instance_id)
-	return 0 if refinement == null else refinement.extra_sockets
-
-
-## Eine Kopie mit diesen Werten; Verbrauchsgüter, Relikte, Typen der Rahmen, Veredelung und
-## Gold bleiben.
+## Eine Kopie mit diesen Werten; Verbrauchsgüter, Relikte, Typen der Rahmen und Gold
+## bleiben.
 func _copy(
 	kill_count: int, node_ids: PackedStringArray, pity_misses: Dictionary[String, int], iron: bool
 ) -> MetaProgressionState:
@@ -237,7 +211,6 @@ func _copy(
 		first_consumable_found,
 		relics,
 		frame_types,
-		item_refinements,
 		economy
 	)
 	state.found_item_ids = found_item_ids.duplicate()

@@ -17,7 +17,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	_config = PowerConfig.new()
-	_reference = CharacterStats.compute_final_stats([], {}, _content)
+	_reference = CharacterStats.compute_final_stats([], _content)
 
 
 func _compute(
@@ -35,7 +35,7 @@ func _compute(
 
 ## Die Endwerte des Standard-Charakters, ein Wert geändert.
 func _with(stat_key: Stats.StatKey, new_total: float) -> FinalStats:
-	var changed := CharacterStats.compute_final_stats([], {}, _content)
+	var changed := CharacterStats.compute_final_stats([], _content)
 	changed.get_breakdown(stat_key).total = new_total
 	return changed
 
@@ -67,7 +67,7 @@ func test_dps_follows_damage_crit_projectiles_and_cooldown() -> void:
 
 
 func test_ehp_is_life_plus_regeneration_with_lifesteal() -> void:
-	var stats := CharacterStats.compute_final_stats([], {}, _content)
+	var stats := CharacterStats.compute_final_stats([], _content)
 	stats.max_hp.total = 200.0
 	stats.hp_regen.total = 2.0
 	stats.lifesteal.total = 0.1

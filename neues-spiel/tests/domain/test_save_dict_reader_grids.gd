@@ -1,25 +1,25 @@
 extends SaveReaderTestCase
 
 # Neu, ohne TS-Vorlage: Der Leser (`SaveDictReader`) prüft die Raster und die Mengen-Dictionaries
-# von Inventar und Upgrades. Ob die Items existieren, Ausrüstung sind und eine Form haben, prüft
-# `SaveContentCheck` (test_save_data_grids.gd); hier geht es nur um die Form des Dokuments.
+# (hier die Qualitäten je Instanz). Ob die Items existieren, Ausrüstung sind und eine Form haben,
+# prüft `SaveContentCheck` (test_save_data_grids.gd); hier geht es nur um die Form des Dokuments.
 # Ein Raster-Eintrag hat genau: instance_id, item_id, column, row, rotation_quarter_turns, mirrored,
 # count. Die Taschen-Inhalte (`bag_contents`) sind Listen solcher Einträge je Tasche.
 
 
-func test_item_upgrades_that_are_not_a_dictionary_are_rejected() -> void:
+func test_item_qualities_that_are_not_a_dictionary_are_rejected() -> void:
 	var document := SaveFixture.rich_document()
-	document["item_upgrades"] = "none"
+	document["item_qualities"] = "none"
 
-	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "item_upgrades")
+	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "item_qualities")
 
 
-func test_an_item_upgrade_level_that_is_not_a_whole_number_is_rejected() -> void:
+func test_an_item_quality_that_is_not_a_whole_number_is_rejected() -> void:
 	var document := SaveFixture.rich_document()
-	document["item_upgrades"]["crafted-0"] = 1.5
+	document["item_qualities"]["crafted-0"] = 1.5
 
 	assert_rejected(
-		read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "item_upgrades.crafted-0"
+		read_structure(document), ErrorCodes.SAVE_INVALID_STRUCTURE, "item_qualities.crafted-0"
 	)
 
 
@@ -114,7 +114,6 @@ func test_empty_grids_and_no_bag_contents_are_valid() -> void:
 	document["active_grid"] = []
 	document["storage_grid"] = []
 	document["bag_contents"] = {}
-	document["item_upgrades"] = {}
 	document["boss_records"] = {}
 
 	var save_data := assert_loaded(read_structure(document))

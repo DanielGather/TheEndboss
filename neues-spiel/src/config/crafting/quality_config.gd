@@ -1,23 +1,12 @@
 class_name QualityConfig
 extends Resource
-## Alle Werte der Crafting-Qualität (PRD Crafting-Qualität 3): die fünf Stufen mit ihren
-## Chancen, der Mitleids-Zähler und welche Berufe überhaupt Qualität haben.
-## Die Wurf-Logik kommt in einer späteren Etappe in die Domain und liest nur diese Config.
+## Alle Werte der Qualität (PRD Crafting-Qualität 3): die fünf Stufen mit Bonus und Fund-Chance
+## und die Texte ihrer Anzeige. Eine Qualität würfelt nur noch der Fund (`GearFind`, PRD
+## Item-Affixe 4.7); Herstell-Chancen und Mitleid sind entfallen.
 
 @export_group("Stufen")
 ## Genau eine Definition je Stufe von `ItemQuality.Tier`.
 @export var tiers: Array[QualityTierDef] = []
-
-@export_group("Mitleid")
-## Ob der Mitleids-Zähler für Meisterwerk gilt.
-@export var pity_enabled: bool = true
-## Nach so vielen Herstellungen ohne mindestens Meisterwerk ist die nächste mindestens
-## Meisterwerk. Kunstwerk hat keinen Mitleids-Zähler.
-@export var pity_threshold_masterwork: int = 30
-
-@export_group("Berufe")
-## Berufe, deren Ausrüstung (ohne Rahmen) eine Qualität bekommt. Die Schmiede später: ein Eintrag.
-@export var quality_enabled_skills: Array[Skills.SkillType] = []
 
 @export_group("Anzeige")
 ## Name eines Items mit Qualität im Raster-Infokasten. Platzhalter: {item} (Name des Items) und
@@ -34,46 +23,11 @@ extends Resource
 ## Deckkraft des inneren Glanzes eines Kunstwerks im Raster (0 bis 1).
 @export var artwork_glow_alpha: float = 0.35
 
-@export_group("Rezept-Kurzzeile")
-## Stufen, deren Chance in der Kurzzeile unter dem Herstellen-Knopf steht, in dieser Reihenfolge.
-@export var recipe_line_tiers: Array[ItemQuality.Tier] = [
-	ItemQuality.Tier.MASTERWORK, ItemQuality.Tier.ARTWORK
-]
-## Ein Eintrag der Kurzzeile. Platzhalter: {quality} (Name der Stufe) und {chance} (Chance in
-## Prozent mit Zeichen, zum Beispiel "4 %").
-@export var recipe_line_chance_format: String = "{quality} {chance}"
-## Der Mitleids-Teil der Kurzzeile (entfällt, wenn das Mitleid aus ist). Platzhalter: {quality}
-## (Name der Stufe, auf die das Mitleid zielt) und {count} (Herstellungen bis zur Garantie).
-@export var recipe_line_pity_format: String = "garantiert {quality} in {count}"
-## Trennzeichen zwischen den Teilen der Kurzzeile.
-@export var recipe_line_separator: String = " · "
-
-@export_group("Herstell-Moment")
-## Ab dieser Stufe blitzt das Symbol des Rezepts nach dem Herstellen in der Farbe der Stufe auf.
-## Ein Kunstwerk bekommt zusätzlich sein Pop-up.
-@export var craft_flash_min_tier: ItemQuality.Tier = ItemQuality.Tier.FINE
-## Wie lange der Blitz nachglüht, in Sekunden.
-@export var craft_flash_duration_s: float = 0.6
-## Wie hell der Blitz am Anfang ist: Faktor auf die Farbe der Stufe (1 = Farbe wie sie ist).
-@export var craft_flash_brightness: float = 1.8
-## Titel des Kunstwerk-Pop-ups. Platzhalter: {item} (Name des Items) und {quality} (Name der Stufe).
-@export var artwork_popup_title_format: String = "{item} – {quality}"
-## Beschriftung des Knopfs, der das Pop-up schließt.
-@export var artwork_popup_close_text: String = "Schließen"
-## Hinweis unter dem Knopf, wie sich das Pop-up schließen lässt.
-@export var artwork_popup_close_hint: String = "Klick oder Esc schließt das Fenster."
-## Kantenlänge des großen Symbols im Pop-up, in Pixeln.
-@export var artwork_popup_icon_size_px: int = 96
-## Randstärke des Pop-ups in der Farbe der Stufe, in Pixeln.
-@export var artwork_popup_border_width_px: int = 4
-## Größe des Glanzes um das Pop-up, in Pixeln (0 = kein Glanz).
-@export var artwork_popup_glow_size_px: int = 18
-
 @export_group("Infobox")
 ## Beschriftung des Knopfs, der die Infobox im Juwelier-Fenster öffnet.
 @export var info_button_text: String = "i"
 ## Titel der Infobox.
-@export var info_title: String = "Qualität beim Herstellen"
+@export var info_title: String = "Qualität"
 ## Wie viel vom Bildschirm das Infobox-Fenster füllt (0 bis 1, je Richtung).
 @export var info_popup_screen_ratio: float = 0.9
 ## Wie viele Spalten die Liste der Kunstwerk-Effekte im Fenster hat.
@@ -82,11 +36,6 @@ extends Resource
 @export var info_tiers_heading: String = "Qualitätsstufen"
 ## Bonus einer Stufe in der Tabelle. Platzhalter: {percent} (Bonus auf alle Werte in Prozent).
 @export var info_bonus_format: String = "+{percent} %"
-## Mitleids-Zeile (entfällt, wenn das Mitleid aus ist). Platzhalter: {quality} (Name der Stufe)
-## und {count} (Herstellungen bis zur Garantie).
-@export var info_pity_format: String = "Garantiert {quality} in {count} Herstellungen."
-## Dieselbe Zeile, wenn nur noch eine Herstellung fehlt; Platzhalter wie `info_pity_format`.
-@export var info_pity_one_format: String = "Garantiert {quality} in {count} Herstellung."
 ## Überschrift über der Liste der Kunstwerk-Effekte.
 @export var info_effects_heading: String = "Kunstwerk-Effekte"
 ## Name eines Effekts mit seiner Chance bei einer Ziehung; Platzhalter `{name}` und `{chance}`.
@@ -146,11 +95,6 @@ func get_stat_factor(tier: ItemQuality.Tier) -> float:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	problems.append_array(_find_tier_problems())
-	if pity_threshold_masterwork < 1:
-		problems.append(
-			"pity_threshold_masterwork muss mindestens 1 sein (ist %d)." % pity_threshold_masterwork
-		)
-	problems.append_array(_find_skill_problems())
 	problems.append_array(_find_display_problems())
 	return problems
 
@@ -176,26 +120,8 @@ func _find_display_problems() -> Array[String]:
 			"tooltip_effect_format", tooltip_effect_format, PackedStringArray(["effect"])
 		)
 	)
-	problems.append_array(
-		ConfigChecks.find_template_problems(
-			"recipe_line_chance_format",
-			recipe_line_chance_format,
-			PackedStringArray(["quality", "chance"])
-		)
-	)
-	problems.append_array(
-		ConfigChecks.find_template_problems(
-			"recipe_line_pity_format",
-			recipe_line_pity_format,
-			PackedStringArray(["quality", "count"])
-		)
-	)
 	problems.append_array(_find_info_problems())
-	problems.append_array(_find_craft_moment_problems())
 	problems.append_array(_find_bar_problems())
-	for line_tier in recipe_line_tiers:
-		if get_tier_def(line_tier) == null:
-			problems.append("recipe_line_tiers: Stufe %d ist nicht definiert." % line_tier)
 	if grid_border_width_px < 1:
 		problems.append(
 			"grid_border_width_px muss mindestens 1 sein (ist %d)." % grid_border_width_px
@@ -224,39 +150,6 @@ func _find_bar_problems() -> Array[String]:
 	return problems
 
 
-func _find_craft_moment_problems() -> Array[String]:
-	var problems: Array[String] = []
-	problems.append_array(
-		ConfigChecks.find_template_problems(
-			"artwork_popup_title_format",
-			artwork_popup_title_format,
-			PackedStringArray(["item", "quality"])
-		)
-	)
-	for text_name: String in ["artwork_popup_close_text", "artwork_popup_close_hint"]:
-		if str(get(text_name)).strip_edges().is_empty():
-			problems.append("%s darf nicht leer sein." % text_name)
-	if get_tier_def(craft_flash_min_tier) == null:
-		problems.append(
-			"craft_flash_min_tier: Stufe %d ist nicht definiert." % craft_flash_min_tier
-		)
-	if craft_flash_duration_s <= 0.0:
-		problems.append(
-			"craft_flash_duration_s muss größer als 0 sein (ist %s)." % craft_flash_duration_s
-		)
-	if craft_flash_brightness < 1.0:
-		problems.append(
-			"craft_flash_brightness muss mindestens 1 sein (ist %s)." % craft_flash_brightness
-		)
-	if artwork_popup_icon_size_px < 1:
-		problems.append("artwork_popup_icon_size_px muss mindestens 1 sein.")
-	if artwork_popup_border_width_px < 1:
-		problems.append("artwork_popup_border_width_px muss mindestens 1 sein.")
-	if artwork_popup_glow_size_px < 0:
-		problems.append("artwork_popup_glow_size_px darf nicht negativ sein.")
-	return problems
-
-
 func _find_info_problems() -> Array[String]:
 	var problems: Array[String] = []
 	var plain_texts: Dictionary[String, String] = {
@@ -274,8 +167,6 @@ func _find_info_problems() -> Array[String]:
 	var templates: Dictionary[String, Array] = {
 		"info_bonus_format": [info_bonus_format, ["percent"]],
 		"info_effect_chance_format": [info_effect_chance_format, ["name", "chance"]],
-		"info_pity_format": [info_pity_format, ["quality", "count"]],
-		"info_pity_one_format": [info_pity_one_format, ["quality", "count"]],
 	}
 	for template_name in templates:
 		var template_parts: Array = templates[template_name]
@@ -318,34 +209,15 @@ func _find_tier_problems() -> Array[String]:
 	return problems
 
 
-## Die Summe der Chancen aller Stufen darf nie über 100 % liegen, weder beim Herstellen noch beim
-## Fund.
+## Die Summe der Fund-Chancen aller Stufen darf nie über 100 % liegen.
 func _find_chance_sum_problems() -> Array[String]:
 	var problems: Array[String] = []
-	var craft_sum := 0.0
 	var find_sum := 0.0
 	for tier_def in tiers:
 		if tier_def != null:
-			craft_sum += tier_def.craft_chance
 			find_sum += tier_def.find_chance
 	if find_sum > 1.0:
 		problems.append(
 			"Die Summe der Fund-Chancen darf 100 %% nicht übersteigen (ist %s)." % find_sum
 		)
-	if craft_sum > 1.0:
-		problems.append(
-			"Die Summe der Herstell-Chancen darf 100 %% nicht übersteigen (ist %s)." % craft_sum
-		)
-	return problems
-
-
-func _find_skill_problems() -> Array[String]:
-	var problems: Array[String] = []
-	var seen_skills: Dictionary[Skills.SkillType, bool] = {}
-	for skill_type in quality_enabled_skills:
-		if seen_skills.has(skill_type):
-			problems.append(
-				"quality_enabled_skills: %s ist doppelt." % Skills.get_key_name(skill_type)
-			)
-		seen_skills[skill_type] = true
 	return problems

@@ -7,7 +7,8 @@ extends RefCounted
 ## UNKNOWN_SAVE_SCHEMA_VERSION).
 ##
 ## Seit Version 35 gibt es wieder Stufen: Eine neue Version ist eine neue Stufe in `upgrade`, die
-## `n` auf `n + 1` hebt, an einer Kopie des Dokuments (das übergebene bleibt unverändert).
+## `n` auf `n + 1` hebt, an einer Kopie des Dokuments (das übergebene bleibt unverändert). Die
+## Stufen laufen nacheinander: Version 35 geht über 36 auf 37.
 
 ## Die älteste Version, die sich noch anheben lässt.
 const OLDEST_UPGRADABLE_VERSION: int = 35
@@ -15,6 +16,13 @@ const OLDEST_UPGRADABLE_VERSION: int = 35
 ## Stücke, sondern hält sie unter `pieces`, dazu wartende Funde, den Zähler der Instanz-IDs und die
 ## Zahl der gefundenen Start-Teile.
 const VERSION_GEAR_STORE: int = 36
+## Version 37 (PRD Item-Affixe 5): Verbessern, Veredeln, die Level der Stationen und das
+## Qualitäts-Mitleid beim Herstellen sind entfallen; ihre Felder stehen nicht mehr im Dokument.
+const VERSION_WITHOUT_UPGRADES: int = 37
+## Die Felder, die Version 37 auf oberster Ebene nicht mehr kennt.
+const REMOVED_TOP_LEVEL_KEYS: Array[String] = ["skills", "item_upgrades", "quality_pity"]
+## Das Feld, das Version 37 in `meta_progression` nicht mehr kennt.
+const REMOVED_META_KEY: String = "item_refinements"
 
 
 ## Das Dokument auf der aktuellen Version; ohne passende Stufe dasselbe Dokument, unverändert.
@@ -22,6 +30,8 @@ static func upgrade(raw_data: Dictionary) -> Dictionary:
 	var document := raw_data
 	if _read_version(document) == VERSION_GEAR_STORE - 1:
 		document = _wrap_gear_store(document)
+	if _read_version(document) == VERSION_WITHOUT_UPGRADES - 1:
+		document = _drop_removed_systems(document)
 	return document
 
 
@@ -50,4 +60,17 @@ static func _wrap_gear_store(raw_data: Dictionary) -> Dictionary:
 		"next_number": 0,
 		"starter_granted": 0,
 	}
+	return document
+
+
+## 36 → 37: Die Felder der entfallenen Systeme verschwinden; ein Dokument, dem eines schon fehlt,
+## bekommt nur die neue Version.
+static func _drop_removed_systems(raw_data: Dictionary) -> Dictionary:
+	var document := raw_data.duplicate(true)
+	document[SaveData.KEY_SCHEMA_VERSION] = VERSION_WITHOUT_UPGRADES
+	for removed_key in REMOVED_TOP_LEVEL_KEYS:
+		document.erase(removed_key)
+	var meta: Variant = document.get("meta_progression")
+	if typeof(meta) == TYPE_DICTIONARY:
+		(meta as Dictionary).erase(REMOVED_META_KEY)
 	return document

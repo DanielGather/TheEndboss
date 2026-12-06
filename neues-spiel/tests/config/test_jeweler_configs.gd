@@ -62,12 +62,12 @@ func test_the_ui_config_needs_its_placeholders() -> void:
 	var config := JewelerUiConfig.new()
 	config.stock_format = "ohne Platzhalter"
 	config.filled_format = "ohne Menge"
-	config.crafted_format = ""
+	config.crafted_frame_format = ""
 	config.craft_format = "Herstellen"
 
 	var problems := " ".join(config.validate())
 
 	assert_string_contains(problems, "stock_format")
 	assert_string_contains(problems, "filled_format")
-	assert_string_contains(problems, "crafted_format")
+	assert_string_contains(problems, "crafted_frame_format")
 	assert_string_contains(problems, "craft_format braucht")

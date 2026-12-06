@@ -29,12 +29,9 @@ extends Node
 
 ## Der Ladezustand hat gewechselt (z. B. nach dem Laden oder nach "Neu anfangen").
 signal load_state_changed(new_state: LoadState)
-## Die Endwerte können sich geändert haben (aktives Raster oder Upgrade-Stufen). Die UI liest
+## Die Endwerte können sich geändert haben (aktives Raster, Passivbaum, Runen). Die UI liest
 ## `get_final_stats()` neu, statt Werte zu cachen (Regel 9).
 signal stats_changed
-## Level oder XP dieses Skills haben sich geändert. Seit dem Wegfall der Stations-Level (Daniel,
-## 06.12.2026) nur noch beim Laden gemeldet; verschwindet mit `SaveData.skills`.
-signal skill_changed(skill_type: Skills.SkillType)
 ## Die Menge eines Materials (Rohstoffe, Barren) hat sich geändert, in welchem Container auch
 ## immer sie liegt.
 signal inventory_changed
@@ -49,8 +46,6 @@ signal consumables_changed
 signal relics_changed
 ## Das Gold hat sich geändert (Verkauf, Kauf).
 signal gold_changed
-## Upgrade-Stufen haben sich geändert.
-signal item_upgrades_changed
 ## Die All-Time-Zähler haben sich geändert.
 signal account_stats_changed
 ## Die Versuche und Siege gegen Bosse haben sich geändert (der Profil-Bildschirm hört darauf).
@@ -94,8 +89,8 @@ var load_failure: Outcome = null
 var save_data: SaveData = null
 ## Die letzten Ereignisse, neueste zuerst, höchstens `MAX_KEPT_EVENTS`.
 var events: Array[GameEvent] = []
-## Der Zufallsgenerator für die Qualitätswürfe beim Herstellen (zufällig gesetzt; Tests setzen einen
-## festen Seed).
+## Der Zufallsgenerator des Herstellens (Typ eines Rahmens) und der Dev-Ausrüstung (zufällig
+## gesetzt; Tests setzen einen festen Seed).
 var quality_rng := RandomNumberGenerator.new()
 ## Zufall der Würfe gefundener Relikte (PRD_Sockel_Praegen 4.2); Tests setzen einen festen Seed.
 var relic_rng := RandomNumberGenerator.new()
@@ -106,10 +101,6 @@ var corruption_rng := RandomNumberGenerator.new()
 var tablet_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
-## Dev: die nächste Qualität erzwingen (siehe `debug_force_next_quality`).
-var _has_forced_quality: bool = false
-var _forced_tier: ItemQuality.Tier = ItemQuality.Tier.NORMAL
-var _forced_effect_id: String = ""
 ## Der Passivbaum als Graph, einmal aus dem Inhalt gebaut (`setup`).
 var _passive_tree: PassiveTree = null
 
@@ -194,13 +185,13 @@ func has_game() -> bool:
 	return load_state == LoadState.LOADED
 
 
-## Die Endwerte des Charakters (Regel 9): Ausrüstung im aktiven Raster mit ihren Upgrade-Stufen.
+## Die Endwerte des Charakters (Regel 9): die Ausrüstung im aktiven Raster.
 ## Jede Fähigkeit liest ihre Zahlen hier (Schaden aus `attack_damage`, Krit aus `crit_chance` und
 ## `crit_damage`, Heilung aus `lifesteal` und `hp_regen`, Tempo aus `move_speed`, Abklingzeit aus
 ## `cooldown_reduction`). Ohne Spiel sind es die Basiswerte.
 func get_final_stats() -> FinalStats:
 	if save_data == null:
-		return CharacterStats.compute_final_stats([], {}, game_content)
+		return CharacterStats.compute_final_stats([], game_content)
 	return _compute_final_stats(_compute_meta_bonus(), _compute_percent_bonus())
 
 
@@ -209,7 +200,7 @@ func get_final_stats() -> FinalStats:
 ## das Budget die Berufung einrechnet.
 func get_measured_final_stats() -> FinalStats:
 	if save_data == null:
-		return CharacterStats.compute_final_stats([], {}, game_content)
+		return CharacterStats.compute_final_stats([], game_content)
 	return _compute_final_stats(_compute_meta_bonus(false), _compute_percent_bonus(false))
 
 
@@ -217,13 +208,11 @@ func get_measured_final_stats() -> FinalStats:
 func _compute_final_stats(passive_bonus: StatBlock, percent_bonus: StatBlock) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		save_data.active_grid,
-		save_data.item_upgrades,
 		game_content,
 		save_data.item_qualities,
 		passive_bonus,
 		percent_bonus,
 		save_data.meta_progression.frame_types,
-		save_data.meta_progression.item_refinements,
 		save_data.holdings.growth.active_rows,
 		null,
 		save_data.meta_progression.gear
@@ -340,8 +329,8 @@ func fill_jeweler_with_ingots(station_id: String) -> Outcome:
 	return _commit_bulk_transfer(plan)
 
 
-## Stellt das Rezept in der Juwelier-Station her (Barren aus der Eingabe, das Stück in die Ausgabe,
-## Qualität bei Schmuck). Erfolg ist ein `JewelerResult`.
+## Stellt das Rezept in der Juwelier-Station her (Barren aus der Eingabe, das Stück in die
+## Ausgabe). Erfolg ist ein `JewelerResult`.
 func craft_in_jeweler(station_id: String, recipe_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -393,10 +382,9 @@ func craft_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 	var plan := JewelcraftingCraft.plan_jewelcrafting_craft(state, recipe_id, game_content)
 	if not plan.is_ok:
 		return plan
-	var forced_roll := _take_forced_roll(plan as JewelcraftingCraftPlan, state)
 	_commit_crafting(
 		JewelcraftingCraft.apply_jewelcrafting_craft(
-			state, plan as JewelcraftingCraftPlan, game_content, quality_rng, forced_roll
+			state, plan as JewelcraftingCraftPlan, game_content, quality_rng
 		)
 	)
 	return Outcome.success()
@@ -459,8 +447,7 @@ func add_debug_equipment_to_storage(
 		. with_holdings((addition as HoldingsAddition).holdings)
 		. with_quality_data(
 			_with_debug_quality(save_data.item_qualities, instance_id, quality),
-			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id),
-			save_data.quality_pity
+			_with_debug_effect(save_data.item_artwork_effects, instance_id, artwork_effect_id)
 		)
 	)
 	if not frame_type_id.is_empty():
@@ -491,130 +478,39 @@ func get_recipe_lock(recipe: RecipeDef) -> Outcome:
 	return Eligibility.get_recipe_lock(recipe, save_data.dungeon_progress, save_data.boss_records)
 
 
-## Der Mitleids-Zähler dieses Berufs: Herstellungen mit Qualitätswurf ohne mindestens Meisterwerk.
-func get_quality_pity(skill_type: Skills.SkillType) -> int:
-	if not has_game():
-		return 0
-	return save_data.quality_pity.get(skill_type, 0)
-
-
-## Dev: Ist eine Qualität für die nächste Herstellung von Schmuck vorgemerkt?
-func has_forced_quality() -> bool:
-	return _has_forced_quality
-
-
-## Dev (nur Debug-Werkzeuge): Die nächste Herstellung von Schmuck bekommt diese Qualität statt eines
-## Wurfs. Ein Rahmen verbraucht sie nicht. Ein Kunstwerk braucht einen Effekt des Pools
-## (SAVE_INVALID_ARTWORK_EFFECT sonst); der Mitleids-Zähler läuft wie bei einem Wurf weiter.
-func debug_force_next_quality(tier: ItemQuality.Tier, artwork_effect_id: String) -> Outcome:
-	var guard := _require_game()
-	if not guard.is_ok:
-		return guard
-	if tier == ItemQuality.Tier.ARTWORK:
-		if game_content.find_artwork_effect(artwork_effect_id) == null:
-			return Outcome.failure(
-				ErrorCodes.SAVE_INVALID_ARTWORK_EFFECT, "Unbekannter Effekt: %s" % artwork_effect_id
-			)
-	_has_forced_quality = true
-	_forced_tier = tier
-	_forced_effect_id = artwork_effect_id
-	return Outcome.success()
-
-
-## Dev: Würfelt count Mal die Qualität dieses Rezepts (mit dem Stand des Mitleids-Zählers, der
-## von Wurf zu Wurf weiterläuft) und zählt die Stufen. Verbraucht kein
-## Material, legt nichts ins Lager, speichert nicht und nimmt den Zufallsgenerator des Spiels nicht
-## in Anspruch. Ein Rezept ohne Qualitätswurf (Rahmen, unbekannt) gibt eine leere Zählung.
-func debug_roll_distribution(recipe_id: String, count: int) -> Dictionary[ItemQuality.Tier, int]:
-	var counts: Dictionary[ItemQuality.Tier, int] = {}
-	if not has_game():
-		return counts
-	var recipe := game_content.get_jewelcrafting_recipe(recipe_id)
-	if recipe == null or not QualityRoll.is_quality_recipe(recipe, game_content):
-		return counts
-
-	var test_rng := RandomNumberGenerator.new()
-	var pity_counter := get_quality_pity(Skills.SkillType.JEWELCRAFTING)
-	for roll_index in count:
-		var rolled := QualityRoll.roll(
-			game_content.quality_config, game_content.artwork_effect_pool, pity_counter, test_rng
-		)
-		pity_counter = rolled.new_pity_counter
-		counts[rolled.tier] = counts.get(rolled.tier, 0) + 1
-	return counts
-
-
-## Dev: Setzt den Mitleids-Zähler dieses Berufs auf 0.
-func debug_reset_quality_pity(skill_type: Skills.SkillType) -> Outcome:
-	var guard := _require_game()
-	if not guard.is_ok:
-		return guard
-	var pity_counters: Dictionary[Skills.SkillType, int] = save_data.quality_pity.duplicate()
-	pity_counters.erase(skill_type)
-	_commit(
-		save_data.with_quality_data(
-			save_data.item_qualities, save_data.item_artwork_effects, pity_counters
-		)
-	)
-	return Outcome.success()
-
-
-## Verbessert eine Item-Instanz im aktiven Raster oder Lager um eine Stufe.
-func upgrade_item(instance_id: String) -> Outcome:
-	var guard := _require_game()
-	if not guard.is_ok:
-		return guard
-
-	var state := _item_upgrade_state()
-	var plan := ItemUpgrade.plan_item_upgrade(state, instance_id, game_content.item_upgrade_config)
-	if not plan.is_ok:
-		return plan
-
-	var upgraded := ItemUpgrade.apply_item_upgrade(state, plan as ItemUpgradePlan, game_content)
-	_commit(save_data.with_holdings(upgraded.holdings).with_item_upgrades(upgraded.item_upgrades))
-	return Outcome.success()
-
-
-## Zerstört eine Item-Instanz im aktiven Raster oder Lager für immer (samt ihrer Upgrade-Stufe, ohne
-## Erstattung). Das Aufräumen des Spielers, `ItemDestruction` entscheidet.
+## Zerstört eine Item-Instanz im aktiven Raster oder Lager für immer (ohne Erstattung). Das
+## Aufräumen des Spielers, `ItemDestruction` entscheidet.
 func destroy_item(instance_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 
-	var state := _item_upgrade_state()
 	var plan := ItemDestruction.plan_item_destruction(
-		state, instance_id, game_content, save_data.meta_progression.staff_runes
+		save_data.holdings, instance_id, game_content, save_data.meta_progression.staff_runes
 	)
 	if not plan.is_ok:
 		return plan
 
-	var remaining := ItemDestruction.apply_item_destruction(state, instance_id)
+	var remaining := ItemDestruction.apply_item_destruction(save_data.holdings, instance_id)
 	var relics := save_data.meta_progression.relics
 	relics = relics.without_relic(instance_id).with_sockets(instance_id, [] as Array[MintedRelic])
 	_commit(
-		(
-			save_data
-			. with_holdings(remaining.holdings)
-			. with_item_upgrades(remaining.item_upgrades)
-			. without_quality_of(instance_id)
-			. with_meta_progression(
-				(
-					save_data
-					. meta_progression
-					. with_relics(relics)
-					. without_item_data_of([instance_id])
-					. with_economy(save_data.meta_progression.economy.without_bag(instance_id))
-					. with_corrupted_runes(get_corrupted_runes().without_rune(instance_id))
-				)
+		save_data.with_holdings(remaining).without_quality_of(instance_id).with_meta_progression(
+			(
+				save_data
+				. meta_progression
+				. with_relics(relics)
+				. without_item_data_of([instance_id])
+				. with_economy(save_data.meta_progression.economy.without_bag(instance_id))
+				. with_corrupted_runes(get_corrupted_runes().without_rune(instance_id))
 			)
 		)
 	)
 	return Outcome.success()
 
 
-## Schmilzt Ausrüstung ein (PRD Einschmelzen): Barren und Essenz kommen zurück,
-## Upgrade-Stufe, Qualität und geprägte Relikte der Stücke verschwinden. `ItemSalvage` entscheidet;
+## Schmilzt Ausrüstung ein (PRD Einschmelzen): Barren und Essenz kommen zurück, Qualität,
+## gewürfelte Werte und geprägte Relikte der Stücke verschwinden. `ItemSalvage` entscheidet;
 ## passt der Ertrag nicht in Taschen und Lager, ändert sich nichts. Erfolg: der `SalvagePlan`.
 func salvage_items(instance_ids: Array[String]) -> Outcome:
 	var plan := check_salvage(instance_ids)
@@ -623,22 +519,13 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 
 	var salvage_plan := plan as SalvagePlan
 	var salvaged := ItemSalvage.apply_salvage(_crafting_state(), salvage_plan)
-	var item_upgrades: Dictionary[String, int] = save_data.item_upgrades.duplicate()
 	var relics := save_data.meta_progression.relics
 	for instance_id in salvage_plan.instance_ids:
-		item_upgrades.erase(instance_id)
 		if not relics.get_sockets(instance_id).is_empty():
 			relics = relics.with_sockets(instance_id, [] as Array[MintedRelic])
 	var salvaged_state := salvaged.state
-	var updated_save_data := (
-		save_data
-		. with_holdings(salvaged_state.holdings)
-		. with_item_upgrades(item_upgrades)
-		. with_quality_data(
-			salvaged_state.item_qualities,
-			salvaged_state.item_artwork_effects,
-			salvaged_state.quality_pity
-		)
+	var updated_save_data := save_data.with_holdings(salvaged_state.holdings).with_quality_data(
+		salvaged_state.item_qualities, salvaged_state.item_artwork_effects
 	)
 	updated_save_data = updated_save_data.with_meta_progression(
 		save_data.meta_progression.with_relics(relics).without_item_data_of(
@@ -654,18 +541,12 @@ func salvage_items(instance_ids: Array[String]) -> Outcome:
 ## Die Stücke, die das Massen-Einschmelzen mit dieser Wahl nähme
 ## (`ItemSalvage.find_bulk_candidates`); ohne Spiel keine.
 func find_bulk_salvage_candidates(
-	max_tier: ItemQuality.Tier, include_upgraded: bool, kinds: Array[ItemCategory.Kind]
+	max_tier: ItemQuality.Tier, kinds: Array[ItemCategory.Kind]
 ) -> Array[String]:
 	if not has_game():
 		return [] as Array[String]
 	return ItemSalvage.find_bulk_candidates(
-		_crafting_state(),
-		save_data.item_upgrades,
-		save_data.meta_progression.relics,
-		max_tier,
-		include_upgraded,
-		kinds,
-		game_content
+		_crafting_state(), save_data.meta_progression.relics, max_tier, kinds, game_content
 	)
 
 
@@ -769,7 +650,6 @@ func get_active_relics() -> RelicEffectSet:
 			ItemQuality.get_tier(save_data.item_qualities, grid_entry.instance_id),
 			get_relics(),
 			game_content,
-			save_data.meta_progression.get_extra_sockets(grid_entry.instance_id),
 			save_data.meta_progression.gear
 		)
 		for index in sockets.minted.size():
@@ -1277,15 +1157,11 @@ func _commit_imprint(result: RelicImprintResult) -> Outcome:
 ## gespeichert.
 func _release_unfit_relics() -> void:
 	var relics := get_relics()
-	var extra_sockets: Dictionary[String, int] = {}
-	for instance_id in save_data.meta_progression.item_refinements:
-		extra_sockets[instance_id] = save_data.meta_progression.get_extra_sockets(instance_id)
 	var released := RelicSocketCleanup.release_unfit(
 		save_data.holdings,
 		save_data.item_qualities,
 		relics,
 		game_content,
-		extra_sockets,
 		save_data.meta_progression.gear
 	)
 	if released == relics:
@@ -1301,23 +1177,6 @@ func _commit_relic_grant(placement: RelicGrant) -> void:
 			save_data.meta_progression.with_relics(placement.relics)
 		)
 	)
-
-
-## Fragt, ob diese Item-Instanz jetzt verbessert werden dürfte: Erfolg, oder der Fehlschlag mit
-## Code und Meldung, die `upgrade_item` zurückgäbe (ITEM_UPGRADE_*). Ändert nichts, meldet kein
-## Signal und speichert nicht; das Verbessern-Fenster zeigt den Grund neben dem Knopf (in TheIdle
-## ruft `UpgradePanel.tsx` dafür `planItemUpgrade` selbst auf).
-func check_item_upgrade(instance_id: String) -> Outcome:
-	var guard := _require_game()
-	if not guard.is_ok:
-		return guard
-
-	var plan := ItemUpgrade.plan_item_upgrade(
-		_item_upgrade_state(), instance_id, game_content.item_upgrade_config
-	)
-	if not plan.is_ok:
-		return plan
-	return Outcome.success()
 
 
 ## Fragt, ob dieses Verschieben jetzt gültig wäre: Erfolg, oder der Fehlschlag mit Code und Meldung,
@@ -1506,7 +1365,7 @@ func claim_boss_loot(
 			save_data
 			. with_holdings(claimed.holdings)
 			. with_boss_loot_claim_count(claimed.boss_loot_claim_count)
-			. with_quality_data(qualities, effects, save_data.quality_pity)
+			. with_quality_data(qualities, effects)
 			. with_meta_progression(save_data.meta_progression.with_gear(gear))
 		)
 	)
@@ -1676,7 +1535,7 @@ func _measure_power(allocated_ids: PackedStringArray) -> PlayerPowerResult:
 	)
 	return PlayerPower.compute(
 		final_stats,
-		CharacterStats.compute_final_stats([], {}, game_content),
+		CharacterStats.compute_final_stats([], game_content),
 		game_content.dungeon.abilities.fireball,
 		game_content.character_config,
 		game_content.dungeon.power,
@@ -2517,22 +2376,9 @@ func _crafting_state() -> CraftingState:
 		save_data.account_stats,
 		save_data.item_qualities,
 		save_data.item_artwork_effects,
-		save_data.quality_pity,
 		save_data.meta_progression.frame_types,
 		save_data.dungeon_progress,
 		save_data.boss_records
-	)
-
-
-## Das vorgemerkte Ergebnis (Dev) für diese Herstellung, wenn das Rezept einen Wurf bekommt; es ist
-## danach verbraucht. Sonst null (dann würfelt `apply_jewelcrafting_craft`).
-func _take_forced_roll(plan: JewelcraftingCraftPlan, state: CraftingState) -> QualityRollResult:
-	if not _has_forced_quality or not QualityRoll.is_quality_recipe(plan.recipe, game_content):
-		return null
-	_has_forced_quality = false
-	var pity_counter: int = state.quality_pity.get(Skills.SkillType.JEWELCRAFTING, 0)
-	return QualityRoll.build_forced(
-		game_content.quality_config, _forced_tier, _forced_effect_id, pity_counter
 	)
 
 
@@ -2554,10 +2400,6 @@ func _with_debug_effect(
 	return effects
 
 
-func _item_upgrade_state() -> ItemUpgradeState:
-	return ItemUpgradeState.create(save_data.holdings, save_data.item_upgrades)
-
-
 ## Übernimmt den Besitz eines gültigen Plans (oder gibt den Fehlschlag zurück) und speichert.
 func _commit_transfer(plan: Outcome) -> Outcome:
 	if not plan.is_ok:
@@ -2574,29 +2416,17 @@ func _commit_bulk_transfer(plan: Outcome) -> Outcome:
 	return plan
 
 
-func _commit_crafting(
-	result: CraftResult, crafted_instance_id: String = "", refinement: ItemRefinement = null
-) -> void:
+func _commit_crafting(result: CraftResult) -> void:
 	var crafted := result.state
 	var updated_save_data := (
 		save_data
 		. with_holdings(crafted.holdings)
 		. with_account_stats(crafted.account_stats)
-		. with_quality_data(
-			crafted.item_qualities, crafted.item_artwork_effects, crafted.quality_pity
-		)
+		. with_quality_data(crafted.item_qualities, crafted.item_artwork_effects)
 	)
 	if crafted.frame_types != save_data.meta_progression.frame_types:
 		updated_save_data = updated_save_data.with_meta_progression(
 			updated_save_data.meta_progression.with_frame_types(crafted.frame_types)
-		)
-	if refinement != null:
-		var refinements: Dictionary[String, ItemRefinement] = (
-			updated_save_data.meta_progression.item_refinements.duplicate()
-		)
-		refinements[crafted_instance_id] = refinement
-		updated_save_data = updated_save_data.with_meta_progression(
-			updated_save_data.meta_progression.with_item_refinements(refinements)
 		)
 	_replace_save_data(updated_save_data)
 	_add_events(result.events)
@@ -2707,11 +2537,8 @@ func _adopt(adopted_save_data: SaveData) -> void:
 		events = []
 		events_cleared.emit()
 	_set_load_state(LoadState.LOADED)
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		skill_changed.emit(skill_type)
 	inventory_changed.emit()
 	grid_changed.emit()
-	item_upgrades_changed.emit()
 	account_stats_changed.emit()
 	boss_records_changed.emit()
 	dungeon_progress_changed.emit()
@@ -2731,7 +2558,7 @@ func _set_load_state(new_state: LoadState) -> void:
 
 
 ## Ersetzt den Stand und meldet, was sich geändert hat (Vergleich der Teile). Die Endwerte hängen
-## nur am aktiven Raster und an den Upgrade-Stufen.
+## am aktiven Raster, am Passivbaum und an den Runen im Stab.
 func _replace_save_data(updated_save_data: SaveData) -> void:
 	var previous := save_data
 	updated_save_data = updated_save_data.with_growth(game_content)
@@ -2744,17 +2571,10 @@ func _replace_save_data(updated_save_data: SaveData) -> void:
 		new_word_ids = discovery.new_word_ids
 	save_data = updated_save_data
 
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		var before := previous.skills.get_progress(skill_type)
-		var after := updated_save_data.skills.get_progress(skill_type)
-		if before.level != after.level or before.xp != after.xp:
-			skill_changed.emit(skill_type)
 	if previous.holdings != updated_save_data.holdings:
 		grid_changed.emit()
 		if previous.holdings.get_quantities() != updated_save_data.holdings.get_quantities():
 			inventory_changed.emit()
-	if previous.item_upgrades != updated_save_data.item_upgrades:
-		item_upgrades_changed.emit()
 	if previous.account_stats != updated_save_data.account_stats:
 		account_stats_changed.emit()
 	if previous.boss_records != updated_save_data.boss_records:
@@ -2794,9 +2614,8 @@ func _discover_rune_words(data: SaveData) -> RuneWordDiscovery:
 	)
 
 
-## Die Endwerte hängen nur am aktiven Raster und an den Upgrade-Stufen seiner Items: Ein anderes
-## aktives Raster oder eine andere Stufe eines Items darin ändert sie, eine Stufe eines Items im
-## Lager nicht.
+## Die Endwerte hängen am aktiven Raster (das Lager zählt nicht), an Passivbaum und Berufung und
+## an den Runen im Stab.
 func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> bool:
 	if previous.active_grid != current.active_grid:
 		return true
@@ -2815,15 +2634,6 @@ func _final_stats_may_have_changed(previous: SaveData, current: SaveData) -> boo
 	# Die Runen im Stab ändern, wie die Fertigkeit wirkt (PRD Stäbe/Runen/Passivbaum 5.6).
 	if previous.meta_progression.staff_runes != current.meta_progression.staff_runes:
 		return true
-	for grid_entry in current.active_grid:
-		var level_before := ItemUpgrade.get_item_upgrade_level(
-			previous.item_upgrades, grid_entry.instance_id
-		)
-		var level_after := ItemUpgrade.get_item_upgrade_level(
-			current.item_upgrades, grid_entry.instance_id
-		)
-		if level_before != level_after:
-			return true
 	return false
 
 

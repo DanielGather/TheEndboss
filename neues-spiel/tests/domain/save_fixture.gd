@@ -3,7 +3,6 @@ extends RefCounted
 ## Test-Hilfe für die Spielstand-Tests: der echte Inhalt und ein Spielstand, in dem jedes Feld einen
 ## Wert hat. Er ist gültig für den echten Inhalt (`game_content.tres`) und für die Prüfungen von
 ## `SaveData.from_dict`:
-##   - Skills: Schmelzen Level 3 mit 150 XP, Schmieden Level 2 mit 70 XP
 ##   - aktives Raster: crafted-0 (gear_head, 2 x 2) bei Spalte 0, Zeile 0
 ##   - Lager: starter-0-gear_head (2 x 2) bei 0,0; crafted-1 (gear_hands, 2 x 2) bei 2,0;
 ##     boss-loot-0 (warlock_ring, 1 Zelle) bei 4,0; die Tasche starter-bag-0-bag_ore (2 x 2) bei
@@ -12,7 +11,6 @@ extends RefCounted
 ##   - next_stack_number 2
 ##   - Account-Stats: 2 gefertigt, 480.5 Schaden, 17 Kills, beste Laufzeit 125000 ms, beste Kills
 ##     40, Spielzeit 3600000 ms
-##   - Upgrades: boss-loot-0 auf Stufe 1 (warlock_ring hat 3 Stufen)
 ##   - gewürfelte Werte (`meta_progression.gear`): keine; ein Test, der Werte braucht, gibt sie
 ##     einem Stück ausdrücklich (`rolled_piece`, `with_affixes`, `with_gear_piece`)
 ##   - Boss: warlock mit 5 Versuchen, 2 Siegen und Bestzeit 90000 ms (Unix 1, Version 0.1.0);
@@ -289,7 +287,6 @@ static func stack(
 
 
 static func rich_save() -> SaveData:
-	var skills := SkillSet.create(SkillProgress.create(3, 150), SkillProgress.create(2, 70))
 	var active_grid: Array[GridItemEntry] = [entry("crafted-0", "gear_head", 0, 0)]
 	var storage_grid: Array[GridItemEntry] = [
 		entry("starter-0-gear_head", "gear_head", 0, 0),
@@ -302,15 +299,12 @@ static func rich_save() -> SaveData:
 	var bag_contents: Dictionary[String, BagContents] = {
 		"starter-bag-0-bag_ore": BagContents.create("starter-bag-0-bag_ore", bag_entries)
 	}
-	var item_upgrades: Dictionary[String, int] = {"boss-loot-0": 1}
 	var boss_records: Dictionary[String, BossRecord] = {
 		"warlock": BossRecord.create(5, 2, 90000, 1, "0.1.0")
 	}
 	var save_data := SaveData.create(
-		skills,
 		ItemHoldings.create(active_grid, storage_grid, bag_contents, 2),
 		AccountStats.create(2, 480.5, 17, 125000, 40, 3600000),
-		item_upgrades,
 		boss_records,
 		1
 	)

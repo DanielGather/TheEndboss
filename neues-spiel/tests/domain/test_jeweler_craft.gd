@@ -3,8 +3,7 @@ extends GutTest
 # Neu (PRD Inventar 5.5): `JewelerCraft.craft`, das Herstellen in der Juwelier-Station. Erwartete
 # Werte von Hand aus den Rezepten (Fassung: 10 Kupferbarren; Riegel:
 # 20 Kupferbarren; beide frei, ohne XP). Seit dem Abbau des Schmucks (06.12.2026) stellt der
-# Juwelier
-# nur noch Rahmen her; ein Rahmen bekommt nie eine Qualität, auch keine erzwungene (`forced_roll`).
+# Juwelier nur noch Rahmen her; ein Rahmen bekommt nie eine Qualität.
 
 const SETTING_RECIPE := "craft_copper_setting_frame"
 const BAR_RECIPE := "craft_copper_bar_frame"
@@ -17,16 +16,9 @@ func before_all() -> void:
 	_content = JewelerFixture.content()
 
 
-func _craft(
-	state: CraftingState, recipe_id: String = SETTING_RECIPE, forced_roll: QualityRollResult = null
-) -> Outcome:
+func _craft(state: CraftingState, recipe_id: String = SETTING_RECIPE) -> Outcome:
 	return JewelerCraft.craft(
-		state,
-		JewelerFixture.STATION_ID,
-		recipe_id,
-		RandomNumberGenerator.new(),
-		_content,
-		forced_roll
+		state, JewelerFixture.STATION_ID, recipe_id, RandomNumberGenerator.new(), _content
 	)
 
 
@@ -80,12 +72,10 @@ func test_the_ingots_in_the_storage_do_not_count() -> void:
 
 
 func test_a_frame_never_gets_a_quality() -> void:
-	var roll := QualityRollResult.create(ItemQuality.Tier.MASTERWORK, "", 0)
+	var outcome := _craft(JewelerFixture.state([[INGOT, 20]]), BAR_RECIPE) as JewelerResult
 
-	var outcome := _craft(JewelerFixture.state([[INGOT, 20]]), BAR_RECIPE, roll) as JewelerResult
-
-	assert_eq(outcome.tier, ItemQuality.Tier.NORMAL)
 	assert_false(outcome.state.item_qualities.has(outcome.instance_id))
+	assert_false(outcome.state.item_artwork_effects.has(outcome.instance_id))
 
 
 # Fehler

@@ -23,7 +23,7 @@ extends GridItemViewTestCase
 
 
 func test_dragging_starts_with_the_data_of_the_item() -> void:
-	var view := build_view("gear_shoulders", 1, 0, GridLayouts.GridName.ACTIVE)
+	var view := build_view("gear_shoulders", 1, GridLayouts.GridName.ACTIVE)
 
 	var drag_data := view._get_drag_data(Vector2(10, 10)) as GridDragData
 
@@ -37,7 +37,7 @@ func test_dragging_starts_with_the_data_of_the_item() -> void:
 
 
 func test_dragging_remembers_the_storage_as_the_source() -> void:
-	var view := build_view("gear_head", 0, 0, GridLayouts.GridName.STORAGE)
+	var view := build_view("gear_head", 0, GridLayouts.GridName.STORAGE)
 
 	var drag_data := view._get_drag_data(Vector2(10, 10)) as GridDragData
 
@@ -187,10 +187,10 @@ func test_the_item_has_a_tooltip_text() -> void:
 	assert_eq(view.tooltip_text, "Helm")
 
 
-func test_the_custom_tooltip_shows_name_and_values_with_the_upgrade_bonus() -> void:
-	# Warlock-Helm mit `SaveFixture.hat_values` (9 Leben) auf Stufe 1 (+5 %): 9 * 1,05 = 9,45 Leben.
+func test_the_custom_tooltip_shows_name_and_values() -> void:
+	# Warlock-Helm mit `SaveFixture.hat_values`: Grundwert Leben T6, Wurf 0 = 6 * 1,5 = 9 Leben.
 	var view := build_view(
-		"warlock_helm", 0, 1, GridLayouts.GridName.STORAGE, SaveFixture.hat_values()
+		"warlock_helm", 0, GridLayouts.GridName.STORAGE, SaveFixture.hat_values()
 	)
 
 	var tooltip := view._make_custom_tooltip("Warlock-Helm") as ItemTooltip
@@ -198,21 +198,18 @@ func test_the_custom_tooltip_shows_name_and_values_with_the_upgrade_bonus() -> v
 
 	assert_not_null(tooltip, "ein ItemTooltip")
 	assert_eq((tooltip.get_node("%NameLabel") as Label).text, "Warlock-Helm")
-	assert_eq((tooltip.get_node("%UpgradeLabel") as Label).text, "+1")
+	assert_null(tooltip.get_node_or_null("%UpgradeLabel"), "keine Stufenmarke mehr")
 	var first_stat := tooltip.get_node("%StatList").get_child(0) as Label
-	assert_eq(first_stat.text, "+9,45 Leben")
+	assert_eq(first_stat.text, "+9 Leben")
 
 
-func test_the_custom_tooltip_of_an_item_without_upgrade_has_the_plain_values() -> void:
+func test_the_custom_tooltip_of_a_neutral_piece_has_its_rolled_values() -> void:
 	# Helm mit `SaveFixture.hat_values`: Grundwert Leben T6 mit Wurf 0 = 6 * 1,5 = 9 Leben.
-	var view := build_view(
-		"gear_head", 0, 0, GridLayouts.GridName.STORAGE, SaveFixture.hat_values()
-	)
+	var view := build_view("gear_head", 0, GridLayouts.GridName.STORAGE, SaveFixture.hat_values())
 
 	var tooltip := view._make_custom_tooltip("") as ItemTooltip
 	add_child_autofree(tooltip)
 
-	assert_false((tooltip.get_node("%UpgradeLabel") as Label).visible)
 	assert_eq((tooltip.get_node("%StatList").get_child(0) as Label).text, "+9 Leben")
 
 

@@ -15,9 +15,7 @@ func _base() -> SaveData:
 ## das Lager und die Taschen-Inhalte darin sind dieselben Listen.
 func _assert_everything_but(changed: SaveData, original: SaveData, excluded_part: String) -> void:
 	var parts: Array[String] = [
-		"skills",
 		"account_stats",
-		"item_upgrades",
 		"boss_records",
 	]
 	for part in parts:
@@ -30,17 +28,6 @@ func _assert_everything_but(changed: SaveData, original: SaveData, excluded_part
 		assert_same(changed.holdings.bag_contents, original.holdings.bag_contents, "bag_contents")
 	if excluded_part != "boss_loot_claim_count":
 		assert_eq(changed.boss_loot_claim_count, original.boss_loot_claim_count)
-
-
-func test_with_skills_replaces_only_the_skills() -> void:
-	var original := _base()
-	var new_skills := SkillSet.create_initial()
-
-	var changed := original.with_skills(new_skills)
-
-	assert_same(changed.skills, new_skills)
-	assert_ne(original.skills, new_skills)
-	_assert_everything_but(changed, original, "skills")
 
 
 func test_with_holdings_replaces_only_the_holdings() -> void:
@@ -87,17 +74,6 @@ func test_with_account_stats_replaces_only_the_account_stats() -> void:
 	_assert_everything_but(changed, original, "account_stats")
 
 
-func test_with_item_upgrades_replaces_only_the_upgrades() -> void:
-	var original := _base()
-	var new_upgrades: Dictionary[String, int] = {"boss-loot-0": 3}
-
-	var changed := original.with_item_upgrades(new_upgrades)
-
-	assert_same(changed.item_upgrades, new_upgrades)
-	assert_eq(original.item_upgrades["boss-loot-0"], 1)
-	_assert_everything_but(changed, original, "item_upgrades")
-
-
 func test_with_boss_records_replaces_only_the_boss_records() -> void:
 	var original := _base()
 	var new_records: Dictionary[String, BossRecord] = {
@@ -124,7 +100,6 @@ func test_with_boss_loot_claim_count_replaces_only_the_counter() -> void:
 func test_every_with_method_returns_a_new_object() -> void:
 	var original := _base()
 
-	assert_ne(original.with_skills(original.skills), original)
 	assert_ne(original.with_boss_loot_claim_count(1), original)
 
 
@@ -135,4 +110,3 @@ func test_with_methods_can_be_chained() -> void:
 
 	assert_eq(changed.boss_loot_claim_count, 7)
 	assert_eq(changed.holdings.get_quantities(), {})
-	assert_same(changed.skills, original.skills)

@@ -222,10 +222,10 @@ func test_the_life_price_adds_to_the_percent_values_of_the_passive_tree() -> voi
 func test_the_final_stats_carry_the_life_price() -> void:
 	# Grundwert 100 Leben, zwei wirkende Runen: 100 × (1 − 0,30) = 70.
 	var loadout := _loadout("deathknight_staff", [["pierce", 1], ["burst", 1]])
-	var base := CharacterStats.compute_final_stats([], {}, _content)
+	var base := CharacterStats.compute_final_stats([], _content)
 
 	var stats := CharacterStats.compute_final_stats(
-		[], {}, _content, {}, null, loadout.with_percent_stats(null)
+		[], _content, {}, null, loadout.with_percent_stats(null)
 	)
 
 	assert_almost_eq(stats.max_hp.total, base.max_hp.total * 0.7, 0.0001)

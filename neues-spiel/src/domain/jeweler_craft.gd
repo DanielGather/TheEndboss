@@ -7,9 +7,8 @@ extends RefCounted
 ##   2. `craft`             - ein Rezept herstellen: Barren aus der Eingabe, der Rahmen oder das
 ##                            Schmuckstück in die Ausgabe
 ##   3. `plan_empty_output` - das Fertige ins Lager räumen
-## Die Regeln des Juweliers (Freischaltung, Qualität, Meisterwerk-Garantie, Kunstwerk-Effekte)
-## bleiben die von `JewelcraftingCraft`; die Station ändert nur, woher das Material kommt und
-## wohin das Stück geht.
+## Die Regeln des Juweliers (Freischaltung, Typ des Rahmens) bleiben die von `JewelcraftingCraft`;
+## die Station ändert nur, woher das Material kommt und wohin das Stück geht.
 
 
 ## Legt alle Barren aus Lager und Taschen in die Eingabe. Fehlschlag: JEWELER_UNKNOWN_STATION,
@@ -30,7 +29,7 @@ static func plan_fill_ingots(
 
 
 ## Stellt das Rezept einmal her. Das Material kommt aus der Eingabe, das Stück bekommt die
-## Instanz-ID `crafted-<n>` und (Schmuck) eine gewürfelte Qualität und liegt in der Ausgabe. Erfolg
+## Instanz-ID `crafted-<n>` und liegt in der Ausgabe. Erfolg
 ## ist ein `JewelerResult`. Fehlschlag, in dieser Reihenfolge: JEWELER_UNKNOWN_STATION,
 ## JEWELCRAFTING_UNKNOWN_RECIPE, RECIPE_LOCKED, JEWELCRAFTING_MISSING_MATERIALS (zu
 ## wenig Barren in der Eingabe), JEWELER_OUTPUT_FULL (kein Platz in der Ausgabe; dann wird nichts
@@ -40,8 +39,7 @@ static func craft(
 	station_id: String,
 	recipe_id: String,
 	rng: RandomNumberGenerator,
-	game_content: GameContent,
-	forced_roll: QualityRollResult = null
+	game_content: GameContent
 ) -> Outcome:
 	var bays := _find_bays(state.holdings, station_id, game_content)
 	if bays == null:
@@ -85,7 +83,7 @@ static func craft(
 		. with_container_entries(bays.output_id, insertion.container.entries)
 	)
 	var crafted := JewelcraftingCraft.apply_jewelcrafting_craft(
-		state, JewelcraftingCraftPlan.create(recipe, holdings_after), game_content, rng, forced_roll
+		state, JewelcraftingCraftPlan.create(recipe, holdings_after), game_content, rng
 	)
 	return JewelerResult.create(crafted.state, crafted.events, instance_id)
 

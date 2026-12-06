@@ -103,17 +103,13 @@ func test_other_changes_keep_the_gear() -> void:
 	assert_not_null(state.with_consumables({}).gear.get_affixes("crafted-0"))
 
 
-func test_a_removed_piece_loses_its_gear_and_its_refinement() -> void:
-	var refinements: Dictionary[String, ItemRefinement] = {
-		"crafted-0": ItemRefinement.create({Stats.StatKey.MAX_HP: 0.1}, 1)
-	}
-	var state := _save_with_gear().meta_progression.with_item_refinements(refinements)
+func test_a_removed_piece_loses_its_gear() -> void:
+	var state := _save_with_gear().meta_progression
 	var removed: Array[String] = ["crafted-0"]
 
 	var after := state.without_item_data_of(removed)
 
 	assert_null(after.gear.get_affixes("crafted-0"))
-	assert_null(after.get_refinement("crafted-0"))
 	assert_not_null(state.gear.get_affixes("crafted-0"), "der alte Stand bleibt")
 
 

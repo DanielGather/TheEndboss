@@ -128,7 +128,7 @@ func test_the_config_checks_its_values() -> void:
 
 func test_the_assessment_of_the_real_game_rates_the_default_character_on_tier_one() -> void:
 	var content := SaveFixture.load_content()
-	var reference_stats := CharacterStats.compute_final_stats([], {}, content)
+	var reference_stats := CharacterStats.compute_final_stats([], content)
 
 	var assessment := TierAssessment.assess(
 		content.dungeon,

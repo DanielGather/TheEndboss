@@ -21,10 +21,10 @@ extends Control
 ##   Mausbewegung ruft Godot `_can_drop_data` nicht noch einmal.
 ##
 ## Das Raster ist ein Panel (PATTERNS 21): `refresh()` liest den `GameState` (einmal in `_ready()`
-## und bei `grid_changed`, `item_upgrades_changed`, `load_state_changed`) und baut die Items neu. Es
+## und bei `grid_changed`, `load_state_changed`) und baut die Items neu. Es
 ## hält keinen Spielzustand, nur den der Oberfläche (die per Rechtsklick gewählte Instanz).
 
-## Der Spieler hat ein Item dieses Rasters per Rechtsklick gewählt (fürs Verbessern).
+## Der Spieler hat ein Item dieses Rasters per Rechtsklick gewählt (fürs Detail-Fenster).
 signal item_selected(instance_id: String)
 ## Ein Ablegen wurde abgelehnt; `message` ist die Meldung der Domain (`GRID_*`).
 signal move_rejected(message: String)
@@ -85,7 +85,6 @@ func _ready() -> void:
 	_update_size()
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.grid_changed.connect(refresh)
-	GameState.item_upgrades_changed.connect(refresh)
 	GameState.relics_changed.connect(refresh)
 	refresh()
 
@@ -391,7 +390,7 @@ func _add_item_view(grid_entry: GridItemEntry, item: ItemDef) -> void:
 	view.container_id = get_container_id()
 	var shown := _look.apply(view, grid_entry, item)
 	_items.add_child(view)
-	view.show_entry(grid_entry, grid_name, item, shown.item_stats, shown.upgrade_level)
+	view.show_entry(grid_entry, grid_name, item, shown.item_stats)
 	view.position = (
 		_get_origin() + Vector2(grid_entry.get_position()) * float(ui_config.cell_size_px)
 	)
@@ -658,7 +657,7 @@ func _ask_the_engine_again() -> void:
 
 
 ## Rechtsklick: eine Tasche oder Station öffnet sich, Ausrüstung (und ein Relikt, zum Zerstören)
-## wird fürs Verbessern gewählt, alles andere (Material) tut nichts.
+## wird fürs Detail-Fenster gewählt, alles andere (Material) tut nichts.
 func _on_item_selected(instance_id: String) -> void:
 	if _is_container(instance_id):
 		bag_open_requested.emit(instance_id)

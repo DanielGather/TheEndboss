@@ -1,9 +1,8 @@
 extends UiStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 7.1, Etappe 5): Das "i" im Juwelier-Fenster hat keinen
-# Tooltip; ein Klick öffnet die Infobox als großes Fenster. Chancen gehören zu einem Rezept mit
-# Qualitätswurf; seit dem Abbau des Schmucks (06.12.2026) gibt es nur noch Rahmen, also stehen mit
-# und ohne Auswahl nur die Boni da. Mitleid: die 30. Herstellung ist mindestens ein Meisterwerk.
+# Tooltip; ein Klick öffnet die Infobox als großes Fenster. Herstell-Chancen und Mitleid gibt es
+# nicht mehr (PRD Item-Affixe 5): Mit und ohne Auswahl stehen nur die Boni der Stufen da.
 
 const JewelcraftingPanelScene = preload("res://src/features/jewelcrafting/jewelcrafting_panel.tscn")
 
@@ -63,20 +62,6 @@ func test_clicking_the_button_opens_a_large_window() -> void:
 	var popup := panel.get_info_popup()
 	assert_true(popup.visible)
 	assert_gte(GameState.game_content.quality_config.info_popup_screen_ratio, 0.8)
-
-
-func test_the_window_shows_the_pity_counter_of_the_skill() -> void:
-	var panel := _build_panel()
-	var pity: Dictionary[Skills.SkillType, int] = {Skills.SkillType.JEWELCRAFTING: 1}
-	start_game_with(
-		new_character_with_inventory({}).with_quality_data(
-			{} as Dictionary[String, int], {} as Dictionary[String, String], pity
-		)
-	)
-
-	var box := _popup_box(panel)
-
-	assert_has(box.get_hint_texts(), "Garantiert Meisterwerk in 29 Herstellungen.")
 
 
 func test_the_window_has_an_opaque_background() -> void:

@@ -2,14 +2,14 @@ class_name JewelerWindowContent
 extends StationWindowContent
 ## Der Inhalt des Fensters einer Juwelier-Station (PRD Inventar 5.5). Von oben nach unten: das
 ## gewählte Rezept mit der Form des Stücks (`RecipeInfo`; bei einem Rahmen mit seinen Boni), die
-## Kurzzeile mit den aktuellen Qualitäts-Chancen, die Fächer (Barren, Fertig) und die Knöpfe "Rezept
+## Fächer (Barren, Fertig) und die Knöpfe "Rezept
 ## wählen …", "Barren einfüllen", "Herstellen" und "Fertiges → Lager".
 ##
 ## "Rezept wählen …" öffnet die Rezeptübersicht (`RecipePicker`): ein großes Fenster mit einer Karte
-## je Rezept in den Gruppen Schmuck, Groß, Klein und Mehrfach; die Form zeigt, wie viele Felder ein
+## je Rezept in den Gruppen Groß, Klein und Mehrfach; die Form zeigt, wie viele Felder ein
 ## Stück belegt und wo ein Rahmen seine Bonusfelder hat. Das gewählte Rezept ist Zustand der
 ## Oberfläche. Die Knöpfe rufen die Aktionen des `GameState`; Fehler und Ergebnisse kommen als
-## Kurzmeldung, ein Kunstwerk öffnet zusätzlich sein Pop-up.
+## Kurzmeldung.
 ##
 ## PRD GUI-Untermenüs P6 (Stationsrahmen aus P4, wie die Schmiede in P5): oben rechts der
 ## Enzyklopädie-Knopf; beim Öffnen ist das erste herstellbare Rezept gewählt (sonst das erste
@@ -18,7 +18,6 @@ extends StationWindowContent
 ## Nebenaktionen, rechts die einzige Hauptaktion "Herstellen · N Barren"; gesperrt steht ihr Grund
 ## im Knopf, beim Leeren im Tooltip. Der Fokus liegt beim Öffnen auf dem sinnvollen nächsten Knopf.
 
-const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
 const ImprintPanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
 const CorruptionPanelScene = preload(
 	"res://src/features/rune_corruption/rune_corruption_panel.tscn"
@@ -35,7 +34,6 @@ const ModalScene = preload("res://src/ui/ui_modal.tscn")
 var _selected_recipe_id: String = ""
 ## Hat der Spieler das Rezept selbst gewählt? Bis dahin folgt die Vorwahl dem Inhalt des Juweliers.
 var _is_recipe_chosen: bool = false
-var _artwork_popup: ArtworkCraftedPopup = null
 var _imprint_modal: UiModal = null
 var _imprint_open_button: Button = null
 var _corruption_modal: UiModal = null
@@ -43,7 +41,6 @@ var _corruption_open_button: Button = null
 
 @onready var _summary: RecipeInfo = %Summary
 @onready var _info_label: Label = %InfoLabel
-@onready var _quality_label: Label = %QualityLabel
 @onready var _pick_button: Button = %PickRecipeButton
 @onready var _fill_button: Button = %FillButton
 @onready var _craft_button: Button = %CraftButton
@@ -59,9 +56,7 @@ func _ready() -> void:
 	_craft_button.pressed.connect(_on_craft_pressed)
 	_empty_button.pressed.connect(_on_empty_pressed)
 	# Beide links vor dem Abstand: Die Hauptaktion steht ganz rechts.
-	_add_quality_info_button(
-		_empty_button.get_parent(), Skills.SkillType.JEWELCRAFTING, _empty_button.get_index() + 1
-	)
+	_add_quality_info_button(_empty_button.get_parent(), _empty_button.get_index() + 1)
 	_add_imprint_button(_empty_button.get_parent(), _empty_button.get_index() + 2)
 	_add_corruption_button(_empty_button.get_parent(), _empty_button.get_index() + 3)
 	_connect_refresh()
@@ -69,7 +64,7 @@ func _ready() -> void:
 	_focus_next_step.call_deferred()
 
 
-## Die Rezepte der Übersicht in der Reihenfolge Schmuck, Groß, Klein, Mehrfach.
+## Die Rezepte der Übersicht in der Reihenfolge Groß, Klein, Mehrfach.
 func _build_choices() -> Array[RecipeChoice]:
 	var game_content := GameState.game_content
 	var choices: Array[RecipeChoice] = []
@@ -85,13 +80,8 @@ func _build_choices() -> Array[RecipeChoice]:
 func _build_choice(recipe: JewelcraftingRecipeDef) -> RecipeChoice:
 	var game_content := GameState.game_content
 	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
-	if output_item == null:
-		return null
-	var group_title := jewelcrafting_ui_config.jewelry_group_title
-	var detail_lines: Array[String] = []
-	if output_item.frame != null:
-		group_title = jewelcrafting_ui_config.get_group_title(output_item.frame.catalog_group)
-		detail_lines = _build_frame_lines(game_content.frame_types)
+	var group_title := jewelcrafting_ui_config.get_group_title(output_item.frame.catalog_group)
+	var detail_lines := _build_frame_lines(game_content.frame_types)
 	return RecipeChoice.from_recipe(
 		recipe,
 		group_title,
@@ -157,7 +147,6 @@ func _refresh() -> void:
 	_info_label.text = ui_config.stock_format.format({"ingots": ingot_count})
 	if ingot_count == 0:
 		_info_label.text = ui_config.empty_hint_text
-	_update_quality_line()
 	_update_craft_button()
 	_empty_button.disabled = holdings.get_container_entries(output_container_id).is_empty()
 	_empty_button.tooltip_text = ui_config.output_empty_text if _empty_button.disabled else ""
@@ -175,28 +164,9 @@ func _update_summary() -> void:
 	_summary.show_choice(choice)
 
 
-## Die Chancen auf Qualität beim gewählten Rezept; leer bei einem Rahmen (der hat keine).
-func _update_quality_line() -> void:
-	var game_content := GameState.game_content
-	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	var has_quality := recipe != null and QualityRoll.is_quality_recipe(recipe, game_content)
-	_quality_label.visible = has_quality
-	if has_quality:
-		_quality_label.text = QualityRecipeLine.build(
-			game_content.quality_config, GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
-		)
-
-
 ## Das "i" des Juweliers erklärt auch die Rahmen-Typen (Daniel 23.11.2026).
 func _get_quality_info_frame_types() -> FrameTypeConfig:
 	return GameState.game_content.frame_types
-
-
-## Die Box zeigt die Chancen des gewählten Rezepts, wenn es einen Qualitätswurf hat.
-func _has_quality_info_chances() -> bool:
-	var game_content := GameState.game_content
-	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	return recipe != null and QualityRoll.is_quality_recipe(recipe, game_content)
 
 
 ## Die Hauptaktion mit den Barren des Rezepts; gesperrt steht der Grund im Knopf.
@@ -262,48 +232,15 @@ func _on_craft_pressed() -> void:
 		_report_failure(outcome)
 		return
 	var jeweler_result := outcome as JewelerResult
-	var quality_config := GameState.game_content.quality_config
-	CraftingSounds.play_success(jeweler_result.tier, quality_config.craft_flash_min_tier)
+	CraftingSounds.play_success()
 	var recipe := GameState.game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	var output_item := (
-		GameState.game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
-	)
+	var output_item := GameState.game_content.get_item(recipe.output_item_id)
 	var frame_type := GameState.game_content.frame_types.get_type(jeweler_result.frame_type_id)
-	if frame_type != null:
-		toast_requested.emit(
-			ui_config.crafted_frame_format.format(
-				{"item": output_item.display_name, "type": frame_type.display_name}
-			)
-		)
-		return
-	if jeweler_result.tier == ItemQuality.Tier.NORMAL:
-		toast_requested.emit(
-			ui_config.crafted_normal_format.format({"item": output_item.display_name})
-		)
-		return
-	var tier_name := quality_config.get_tier_def(jeweler_result.tier).display_name
 	toast_requested.emit(
-		ui_config.crafted_format.format({"item": output_item.display_name, "quality": tier_name})
+		ui_config.crafted_frame_format.format(
+			{"item": output_item.display_name, "type": frame_type.display_name}
+		)
 	)
-	_show_artwork_popup(output_item, jeweler_result)
-
-
-## Ein Kunstwerk öffnet sein Pop-up (PRD Crafting-Qualität 7.3), wie im Juwelier-Fenster.
-func _show_artwork_popup(output_item: GridEquipmentItemDef, jeweler_result: JewelerResult) -> void:
-	var game_content := GameState.game_content
-	var quality_look := QualityLook.create(
-		output_item, jeweler_result.tier, jeweler_result.effect_id, game_content
-	)
-	if quality_look == null or not quality_look.is_artwork:
-		return
-	if _artwork_popup == null:
-		_artwork_popup = ArtworkPopupScene.instantiate() as ArtworkCraftedPopup
-		add_child(_artwork_popup)
-	var quality_config := game_content.quality_config
-	var item_stats := CharacterStats.compute_item_stats(
-		output_item.id, 0, game_content, null, quality_config.get_stat_factor(quality_look.tier)
-	)
-	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
 
 
 ## Der Knopf „Prägen…“ (PRD_Sockel_Praegen 6.1): öffnet das Fenster des Prägens. Er kommt an die

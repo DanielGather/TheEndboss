@@ -22,7 +22,7 @@ func before_all() -> void:
 	_dungeon.max_tier = 0
 	_ui = _content.balancing_ui
 	_dungeon_ui = load("res://src/config/dungeon/dungeon_ui_config.tres") as DungeonUiConfig
-	_reference = CharacterStats.compute_final_stats([], {}, _game_content)
+	_reference = CharacterStats.compute_final_stats([], _game_content)
 
 
 func _rows(from_tier: int, to_tier: int, minute: float = 0.0) -> Array[BalancingRow]:
@@ -162,7 +162,7 @@ func test_hits_to_kill_and_hits_to_death_are_hp_and_life_over_damage() -> void:
 
 
 func test_a_stronger_character_needs_fewer_hits_and_is_rated_higher() -> void:
-	var strong := CharacterStats.compute_final_stats([], {}, _game_content)
+	var strong := CharacterStats.compute_final_stats([], _game_content)
 	strong.attack_damage.total = _reference.attack_damage.total * 4.0
 	strong.max_hp.total = _reference.max_hp.total * 4.0
 	var weak_row := _rows(10, 10)[0]

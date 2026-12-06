@@ -9,8 +9,8 @@ const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
 func test_area_of_effect_and_status_power_do_not_change_the_power() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
-	var reference := CharacterStats.compute_final_stats([], {}, content)
-	var boosted := CharacterStats.compute_final_stats([], {}, content)
+	var reference := CharacterStats.compute_final_stats([], content)
+	var boosted := CharacterStats.compute_final_stats([], content)
 	boosted.area_of_effect = StatBreakdown.create(0.0, 1.0, 0.0, 1.0)
 	boosted.status_power = StatBreakdown.create(0.0, 2.0, 0.0, 2.0)
 	var fireball := content.dungeon.abilities.fireball
@@ -29,8 +29,8 @@ func test_area_of_effect_and_status_power_do_not_change_the_power() -> void:
 # Spielerstärke (Gewicht 0); auch das effektive Leben bleibt gleich.
 func test_the_barrier_does_not_change_the_power_or_the_effective_life() -> void:
 	var content := load(GAME_CONTENT_PATH) as GameContent
-	var reference := CharacterStats.compute_final_stats([], {}, content)
-	var shielded := CharacterStats.compute_final_stats([], {}, content)
+	var reference := CharacterStats.compute_final_stats([], content)
+	var shielded := CharacterStats.compute_final_stats([], content)
 	shielded.barrier = StatBreakdown.create(0.0, 500.0, 0.0, 500.0)
 	var fireball := content.dungeon.abilities.fireball
 

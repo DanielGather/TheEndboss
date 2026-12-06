@@ -1,7 +1,7 @@
 class_name EncyclopediaInfoConfig
 extends Resource
 ## Die Texte der Seiten, die es nur in der Enzyklopädie gibt (`EncyclopediaInfoBuilder`): Erste
-## Schritte, Charakterwerte, Handwerk, Verbessern, Inventar und die Knoten des Passivbaums. Alle
+## Schritte, Charakterwerte, Handwerk, Qualität, Inventar und die Knoten des Passivbaums. Alle
 ## Zahlen kommen aus den Configs des Spiels und werden in die Vorlagen eingesetzt.
 
 @export_group("Erste Schritte")
@@ -55,7 +55,7 @@ extends Resource
 ## Die Regeln zu den Werten.
 @export var stat_rules_lines: Array[String] = [
 	"Basiswert + Ausrüstung im aktiven Raster + Passivbaum; danach zählen Prozent-Boni.",
-	"Ein Stück zählt mit Qualität × Verbesserung × Veredelung × Rahmenbonus.",
+	"Ein Stück zählt mit Qualität × Rahmenbonus.",
 	"Im Dungeon wirken einzelne Werte schwächer (Kapitel Dungeons, Überblick).",
 ]
 ## Überschrift des Charakter-Levels.
@@ -110,31 +110,11 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ## Eine Chance; Platzhalter `{quality}` und `{percent}`.
 @export var chance_format: String = "{quality} {percent} %"
 
-@export_group("Qualität und Verbessern")
+@export_group("Qualität")
 ## Überschrift der Qualitätsstufen.
 @export var quality_heading: String = "Qualitätsstufen"
 ## Eine Stufe; Platzhalter `{quality}` und `{percent}`.
 @export var quality_format: String = "{quality}: alle Werte +{percent} %"
-## Überschrift der Chancen des Juweliers.
-@export var jewelry_chances_heading: String = "Chancen bei Schmuck"
-## Eine Chance des Juweliers; Platzhalter `{quality}` und `{percent}`.
-@export var jewelry_chance_format: String = "{quality}: {percent} %"
-## Garantie des Juweliers; Platzhalter `{quality}` und `{count}`.
-@export var pity_format: String = "Spätestens jedes {count}. Stück ist mindestens {quality}."
-## Steht statt des Namens eines noch nicht gefundenen Stücks.
-@export var undiscovered_text: String = "???"
-## Überschrift des Verbesserns.
-@export var upgrade_heading: String = "Verbessern"
-## Regeln des Verbesserns.
-@export var upgrade_lines: Array[String] = [
-	"Rechtsklick auf ein Stück öffnet „Verbessern“. Jede Stufe hebt alle seine Werte.",
-	"Die Stufen zählen zusammen: +5 %, dann +10 % ergibt +15 %.",
-	"Verbessern kostet Material und gelingt immer.",
-]
-## Ein Stück; Platzhalter `{name}` und `{steps}`.
-@export var upgrade_item_format: String = "{name}: {steps}"
-## Eine Stufe; Platzhalter `{percent}` und `{cost}`.
-@export var upgrade_step_format: String = "+{percent} % ({cost})"
 
 @export_group("Inventar")
 ## Überschrift der Regeln.
@@ -204,7 +184,6 @@ func validate() -> Array[String]:
 		"smelting_lines",
 		"smithing_lines",
 		"jewelcrafting_lines",
-		"upgrade_lines",
 		"inventory_lines",
 		"tree_lines",
 	]:
@@ -234,10 +213,6 @@ func _find_template_problems() -> Array[String]:
 		"input_format": PackedStringArray(["count", "name"]),
 		"chance_format": PackedStringArray(["quality", "percent"]),
 		"quality_format": PackedStringArray(["quality", "percent"]),
-		"jewelry_chance_format": PackedStringArray(["quality", "percent"]),
-		"pity_format": PackedStringArray(["quality", "count"]),
-		"upgrade_item_format": PackedStringArray(["name", "steps"]),
-		"upgrade_step_format": PackedStringArray(["percent", "cost"]),
 		"size_format": PackedStringArray(["width", "height"]),
 		"bag_format": PackedStringArray(["name", "size", "description"]),
 		"station_format": PackedStringArray(["name", "description"]),

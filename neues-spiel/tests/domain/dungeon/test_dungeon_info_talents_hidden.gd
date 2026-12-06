@@ -8,7 +8,7 @@ const HIDDEN: Array[StringName] = [&"chain_lightning"]
 
 
 func _build_hidden(hidden_ids: Array[StringName]) -> DungeonInfoData:
-	var full := CharacterStats.compute_final_stats([] as Array[GridItemEntry], {}, _game_content)
+	var full := CharacterStats.compute_final_stats([] as Array[GridItemEntry], _game_content)
 	var weighted := DungeonStatCalc.compute_dungeon_stats(full, _game_content)
 	return DungeonInfoBuilder.build(
 		_game_content, _dungeon, 12, full, weighted, _list_ui, PackedStringArray(), hidden_ids

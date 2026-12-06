@@ -23,7 +23,6 @@ func _document_with_pity(loot_pity: Variant) -> Dictionary:
 		"first_consumable_found": false,
 		"relics": RelicHoldings.create_empty().to_dict(),
 		"frame_types": {},
-		"item_refinements": {},
 		"economy": EconomyState.create_empty().to_dict(),
 		"found_items": [],
 		"staff_runes": {},

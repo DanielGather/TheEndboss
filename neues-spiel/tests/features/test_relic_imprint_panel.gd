@@ -7,7 +7,7 @@ extends UiStateTestCase
 # im Lager ("Helm", ebenfalls 1 Sockel).
 
 const PanelScene = preload("res://src/features/relic_imprint/relic_imprint_panel.tscn")
-const UpgradePanelScene = preload("res://src/features/inventory_grid/upgrade_panel.tscn")
+const DetailPanelScene = preload("res://src/features/inventory_grid/item_detail_panel.tscn")
 const HAT: String = "hat-1"
 
 
@@ -80,7 +80,7 @@ func test_clearing_asks_first() -> void:
 func test_destroying_an_item_warns_about_its_relics() -> void:
 	_start()
 	GameState.imprint_relic(HAT, "relic-0")
-	var upgrade_panel := add_child_autofree(UpgradePanelScene.instantiate()) as UpgradePanel
+	var upgrade_panel := add_child_autofree(DetailPanelScene.instantiate()) as ItemDetailPanel
 	upgrade_panel.show_selection(HAT)
 
 	(upgrade_panel.get_node("%DestroyButton") as Button).pressed.emit()
@@ -97,7 +97,7 @@ func test_destroying_an_item_warns_about_its_relics() -> void:
 func test_salvaging_an_item_warns_about_its_one_relic() -> void:
 	_start()
 	GameState.imprint_relic(HAT, "relic-0")
-	var upgrade_panel := add_child_autofree(UpgradePanelScene.instantiate()) as UpgradePanel
+	var upgrade_panel := add_child_autofree(DetailPanelScene.instantiate()) as ItemDetailPanel
 	upgrade_panel.show_selection(HAT)
 
 	(upgrade_panel.get_node("%SalvageButton") as Button).pressed.emit()

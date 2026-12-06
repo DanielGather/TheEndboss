@@ -53,10 +53,8 @@ func test_a_result_changes_no_other_part_of_the_save() -> void:
 	game_state.record_boss_result(WARLOCK, true, 60000, 1, "0.1.0")
 
 	var after := game_state.save_data
-	assert_same(after.skills, before.skills)
 	assert_same(after.holdings, before.holdings)
 	assert_same(after.account_stats, before.account_stats)
-	assert_same(after.item_upgrades, before.item_upgrades)
 	assert_eq(after.boss_loot_claim_count, before.boss_loot_claim_count)
 
 

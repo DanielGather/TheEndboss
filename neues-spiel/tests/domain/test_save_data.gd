@@ -16,23 +16,21 @@ func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 
 
-func test_the_schema_version_is_at_least_34() -> void:
-	assert_gte(SaveData.SCHEMA_VERSION, 34)
+func test_the_schema_version_is_37() -> void:
+	# Version 37: ohne `skills`, `item_upgrades`, `quality_pity` und
+	# `meta_progression.item_refinements` (PRD Item-Affixe 5).
+	assert_eq(SaveData.SCHEMA_VERSION, 37)
 
 
-func test_a_new_character_starts_with_level_1_skills_and_empty_counters() -> void:
+func test_a_new_character_starts_with_empty_counters() -> void:
 	var save_data := SaveData.create_new(_game_content)
 
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		assert_eq(save_data.skills.get_progress(skill_type).level, 1)
-		assert_eq(save_data.skills.get_progress(skill_type).xp, 0)
 	assert_eq(SaveFixture.material_quantities(save_data.holdings, _game_content), {})
 	assert_eq(save_data.holdings.next_stack_number, 0)
 	assert_eq(save_data.active_grid.size(), 0)
 	assert_eq(save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(save_data.account_stats.total_damage_dealt, 0.0)
 	assert_eq(save_data.account_stats.dungeon_kill_count, 0)
-	assert_eq(save_data.item_upgrades, {})
 	assert_eq(save_data.boss_records.size(), 0)
 	assert_eq(save_data.boss_loot_claim_count, 0)
 
@@ -69,20 +67,16 @@ func test_a_new_character_gets_the_starter_bags_behind_the_starter_items() -> vo
 
 
 func test_create_keeps_every_part_it_was_given() -> void:
-	var skills := SkillSet.create_initial()
 	var holdings := ItemHoldings.create_empty()
 	var stats := AccountStats.create_empty()
-	var upgrades: Dictionary[String, int] = {}
 	var records: Dictionary[String, BossRecord] = {}
 
-	var save_data := SaveData.create(skills, holdings, stats, upgrades, records, 4)
+	var save_data := SaveData.create(holdings, stats, records, 4)
 
-	assert_same(save_data.skills, skills)
 	assert_same(save_data.holdings, holdings)
 	assert_same(save_data.active_grid, holdings.active_grid)
 	assert_same(save_data.storage_grid, holdings.storage_grid)
 	assert_same(save_data.account_stats, stats)
-	assert_same(save_data.item_upgrades, upgrades)
 	assert_same(save_data.boss_records, records)
 	assert_eq(save_data.boss_loot_claim_count, 4)
 
@@ -104,29 +98,18 @@ func test_to_dict_has_exactly_the_fields_of_the_schema() -> void:
 			"dungeon_progress",
 			"item_artwork_effects",
 			"item_qualities",
-			"item_upgrades",
 			"meta_progression",
 			"next_stack_number",
-			"quality_pity",
 			"schema_version",
-			"skills",
 			"storage_grid"
 		]
 	)
 	assert_eq(document["schema_version"], SaveData.SCHEMA_VERSION)
 
 
-func test_to_dict_writes_skills_and_account_stats() -> void:
+func test_to_dict_writes_the_account_stats() -> void:
 	var document := SaveFixture.rich_save().to_dict()
 
-	assert_eq(
-		document["skills"],
-		{
-			"smelting": {"level": 3, "xp": 150},
-			"smithing": {"level": 2, "xp": 70},
-			"jewelcrafting": {"level": 1, "xp": 0}
-		}
-	)
 	assert_eq(
 		document["account_stats"],
 		{
@@ -144,11 +127,10 @@ func test_to_dict_writes_skills_and_account_stats() -> void:
 	)
 
 
-func test_to_dict_writes_upgrades_boss_records_the_claim_counter_and_the_stack_counter() -> void:
+func test_to_dict_writes_boss_records_the_claim_counter_and_the_stack_counter() -> void:
 	var document := SaveFixture.rich_save().to_dict()
 
 	assert_eq(document["next_stack_number"], 2)
-	assert_eq(document["item_upgrades"], {"boss-loot-0": 1})
 	assert_eq(
 		document["boss_records"],
 		{
@@ -228,8 +210,7 @@ func test_the_dictionary_is_a_copy_and_changing_it_does_not_change_the_save() ->
 	var document := save_data.to_dict()
 	document["bag_contents"].clear()
 	document["storage_grid"].clear()
-	document["skills"]["smelting"]["level"] = 99
+	document["account_stats"]["dungeon_kill_count"] = 99
 
 	assert_eq(save_data.holdings.count_of("raw_ore_copper"), 12)
 	assert_eq(save_data.storage_grid.size(), 5)
-	assert_eq(save_data.skills.smelting.level, 3)

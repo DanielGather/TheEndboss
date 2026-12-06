@@ -16,7 +16,7 @@ func before_all() -> void:
 	_tree = PassiveTree.build(_content.passive_tree)
 	_abilities = _content.dungeon.abilities
 	_character = AbilityCharacterStats.from_final_stats(
-		CharacterStats.compute_final_stats([], {}, _content), _content.character_config
+		CharacterStats.compute_final_stats([], _content), _content.character_config
 	)
 
 
@@ -162,7 +162,7 @@ func test_the_keystone_sniper_weakens_areas_and_strengthens_projectiles() -> voi
 func test_the_player_power_counts_only_what_fits_the_ability_of_the_staff() -> void:
 	# Die Stärke misst die Fertigkeit des Stabs (ein Geschoss): Ein Flächen-Knoten zählt dort nur
 	# mit seinem Schätzfaktor, nicht als Schaden des Geschosses.
-	var stats := CharacterStats.compute_final_stats([], {}, _content)
+	var stats := CharacterStats.compute_final_stats([], _content)
 	var area_node := _tree.find_node("flaechenglut:notable")
 	var projectile_node := _tree.find_node("geschosse:notable")
 

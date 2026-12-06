@@ -1,7 +1,7 @@
 class_name GridItemView
 extends Control
 ## Ein Item im Raster (`GridItem` in GridBoard.tsx in TheIdle): Es belegt seine Zellen (gedreht),
-## zeigt sein Symbol in der obersten linken Zelle und, ab Stufe 1, die Marke "+N". Es färbt sich
+## zeigt sein Symbol in der obersten linken Zelle. Es färbt sich
 ## beim Überfahren und, wenn es per Rechtsklick gewählt ist (alle Zellen des Items); beim Ziehen
 ## bleibt es blass an seinem Platz. Farben und Maße stehen in der `InventoryGridUiConfig`
 ## (Beschluss 40), nie hier.
@@ -16,7 +16,7 @@ extends Control
 ##   sie die Daten des Ziehens. Ein Klick ohne Ziehen dreht nichts (Beschluss 11). Ebenso spiegelt
 ##   `mirror_item`, wenn `is_mirror_allowed` gesetzt ist.
 ## - Action `select_item` (Beschluss 39): Der Rechtsklick meldet `selected`.
-## - `_make_custom_tooltip`: der Infokasten mit Name und Werten inklusive Upgrade-Bonus.
+## - `_make_custom_tooltip`: der Infokasten mit Name und Werten.
 ##
 ## Ein Rahmen liegt als Umrandung (`show_as_outline`, PRD_Rahmen_Umrandung 4, seit 23.11.2026 in
 ## jedem Raster): Er zeichnet dann nichts (Linie und Griff zeichnet die `FrameBonusLayer`), und nur
@@ -27,7 +27,7 @@ extends Control
 ## setzt seine Lage (`position`); er rechnet nichts, die Entscheidung über das Ablegen trifft die
 ## Domain (`plan_grid_move`).
 
-## Der Spieler hat dieses Item per Rechtsklick gewählt (fürs Verbessern).
+## Der Spieler hat dieses Item per Rechtsklick gewählt (fürs Detail-Fenster).
 signal selected(instance_id: String)
 ## Der Spieler hat dieses Item doppelt angeklickt (eine Tasche öffnet sich).
 signal activated(instance_id: String)
@@ -104,7 +104,6 @@ var stack_count: int = 1
 
 var _item: ItemDef = null
 var _item_stats: StatBlock = null
-var _upgrade_level: int = 0
 var _rotation_quarter_turns: int = 0
 var _is_mirrored: bool = false
 ## Die Zellen der gedrehten Form relativ zur oberen linken Ecke des Items.
@@ -136,7 +135,6 @@ var _outline_handle_rect: Rect2 = Rect2()
 var _outline_hit_cells: Array[Vector2i] = []
 
 @onready var _icon: ItemIcon = %Icon
-@onready var _badge: Label = %UpgradeBadge
 @onready var _name_label: Label = %NameLabel
 @onready var _count_label: Label = %CountLabel
 @onready var _marker_label: Label = %MarkerLabel
@@ -149,10 +147,6 @@ func _ready() -> void:
 	mouse_exited.connect(_on_mouse_exited)
 	# `_input` ist nur während des Ziehens an (die Drehung), die Datei-Funktion schaltet es ein.
 	set_process_input(false)
-	_badge.add_theme_font_size_override(&"font_size", ui_config.upgrade_badge_font_size_px)
-	_badge.add_theme_color_override(&"font_color", ui_config.upgrade_badge_color)
-	_badge.add_theme_color_override(&"font_outline_color", ui_config.upgrade_badge_outline_color)
-	_badge.add_theme_constant_override(&"outline_size", ui_config.upgrade_badge_outline_px)
 	for extra_label: Label in [_count_label, _marker_label]:
 		extra_label.add_theme_color_override(&"font_color", ui_config.label_color)
 		extra_label.add_theme_color_override(&"font_shadow_color", ui_config.label_shadow_color)
@@ -171,22 +165,17 @@ func _ready() -> void:
 	_layout()
 
 
-## Zeigt dieses Item: seine Zellen (gedreht, wie der Eintrag es sagt), die Größe, das Symbol und
-## die Marke. `item_stats` sind die Werte mit dem Upgrade-Bonus (für den Tooltip). Die Lage im
+## Zeigt dieses Item: seine Zellen (gedreht, wie der Eintrag es sagt), die Größe und das Symbol.
+## `item_stats` sind die Werte mit Qualität und Rahmenbonus (für den Tooltip). Die Lage im
 ## Raster (`position`) setzt der Aufrufer.
 func show_entry(
-	grid_entry: GridItemEntry,
-	from_grid: GridLayouts.GridName,
-	item: ItemDef,
-	item_stats: StatBlock,
-	upgrade_level: int
+	grid_entry: GridItemEntry, from_grid: GridLayouts.GridName, item: ItemDef, item_stats: StatBlock
 ) -> void:
 	instance_id = grid_entry.instance_id
 	grid_name = from_grid
 	stack_count = grid_entry.count
 	_item = item
 	_item_stats = item_stats
-	_upgrade_level = upgrade_level
 	_rotation_quarter_turns = grid_entry.rotation_quarter_turns
 	_is_mirrored = grid_entry.is_mirrored
 	_cells = ShapeUtil.transform_cells(
@@ -555,7 +544,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Der Infokasten: Name und Werte inklusive Upgrade-Bonus (`ItemTooltip`). Godot gibt ihn nach dem
+## Der Infokasten: Name und Werte (`ItemTooltip`). Godot gibt ihn nach dem
 ## Anzeigen frei, jeder Aufruf baut einen neuen.
 func _make_custom_tooltip(_for_text: String) -> Object:
 	var tooltip := tooltip_scene.instantiate() as ItemTooltip
@@ -566,7 +555,6 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	tooltip.show_item(
 		_item,
 		_item_stats,
-		_upgrade_level,
 		lines,
 		quality_look,
 		show_label,
@@ -663,11 +651,6 @@ func _layout() -> void:
 	_layout_corruption_mark()
 	_layout_name_label()
 
-	_badge.visible = _upgrade_level > 0
-	_badge.text = "+%d" % _upgrade_level
-	_badge.reset_size()
-	var badge_inset := Vector2(ui_config.upgrade_badge_inset_px, ui_config.upgrade_badge_inset_px)
-	_badge.position = icon_cell_origin + cell_extent - _badge.size - badge_inset
 	_hide_parts_for_outline()
 
 
@@ -695,7 +678,7 @@ func _layout_count_and_marker() -> void:
 	_marker_label.visible = not marker_text.is_empty()
 	_marker_label.text = marker_text
 	_marker_label.reset_size()
-	var inset_px := float(ui_config.upgrade_badge_inset_px)
+	var inset_px := float(ui_config.corner_label_inset_px)
 	var inset := Vector2(inset_px, inset_px)
 	var bounds := Vector2(GridGeometry.get_shape_bounds(_cells)) * float(ui_config.cell_size_px)
 	_count_label.position = bounds - _count_label.size - inset

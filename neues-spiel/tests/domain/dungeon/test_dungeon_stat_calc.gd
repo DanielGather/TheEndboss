@@ -15,7 +15,7 @@ var _weights: DungeonStatWeights
 
 func before_each() -> void:
 	_content = SaveFixture.load_content()
-	_base = CharacterStats.compute_final_stats([], {}, _content)
+	_base = CharacterStats.compute_final_stats([], _content)
 	var geared_item: Array[GridItemEntry] = [GridItemEntry.create("hat", "gear_head", 0, 0, 0)]
 	_geared = _with_hat(geared_item)
 	_weights = DungeonStatWeights.new()
@@ -25,12 +25,10 @@ func before_each() -> void:
 func _with_hat(grid: Array[GridItemEntry], percent: StatBlock = null) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		grid,
-		{},
 		_content,
 		{},
 		null,
 		percent,
-		{},
 		{},
 		0,
 		null,

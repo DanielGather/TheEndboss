@@ -12,7 +12,7 @@ func before_each() -> void:
 
 
 func test_every_boss_and_dungeon_can_be_simulated() -> void:
-	var fighter := SimulatedFighter.create(CharacterStats.compute_final_stats([], {}, _content))
+	var fighter := SimulatedFighter.create(CharacterStats.compute_final_stats([], _content))
 
 	for encounter in _content.boss_encounters:
 		var boss := BossSimulationRunner.create_boss(

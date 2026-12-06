@@ -18,8 +18,6 @@ var account_stats: AccountStats
 var item_qualities: Dictionary[String, int] = {}
 ## Kunstwerk-Effekt je Item-Instanz (wie SaveData.item_artwork_effects).
 var item_artwork_effects: Dictionary[String, String] = {}
-## Mitleids-Zähler je Beruf (wie SaveData.quality_pity).
-var quality_pity: Dictionary[Skills.SkillType, int] = {}
 ## Gewürfelter Typ je Rahmen (wie `MetaProgressionState.frame_types`).
 var frame_types: Dictionary[String, String] = {}
 ## Fortschritt je Dungeon (wie SaveData.dungeon_progress); nur gelesen, für die Freischaltung der
@@ -34,7 +32,6 @@ static func create(
 	stats: AccountStats,
 	qualities: Dictionary[String, int] = {},
 	artwork_effects: Dictionary[String, String] = {},
-	pity_counters: Dictionary[Skills.SkillType, int] = {},
 	frame_type_ids: Dictionary[String, String] = {},
 	progress_by_dungeon: Dictionary[String, DungeonProgressEntry] = {},
 	records_by_boss: Dictionary[String, BossRecord] = {}
@@ -46,7 +43,6 @@ static func create(
 	state.account_stats = stats
 	state.item_qualities = qualities
 	state.item_artwork_effects = artwork_effects
-	state.quality_pity = pity_counters
 	state.frame_types = frame_type_ids
 	state.dungeon_progress = progress_by_dungeon
 	state.boss_records = records_by_boss
@@ -60,7 +56,6 @@ func derive(
 	stats: AccountStats,
 	qualities: Dictionary[String, int],
 	artwork_effects: Dictionary[String, String],
-	pity_counters: Dictionary[Skills.SkillType, int],
 	frame_type_ids: Dictionary[String, String]
 ) -> CraftingState:
 	return CraftingState.create(
@@ -68,7 +63,6 @@ func derive(
 		stats,
 		qualities,
 		artwork_effects,
-		pity_counters,
 		frame_type_ids,
 		dungeon_progress,
 		boss_records

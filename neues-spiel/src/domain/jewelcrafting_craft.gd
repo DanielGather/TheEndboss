@@ -4,10 +4,10 @@ extends RefCounted
 ## gibt keine Produktionszeit. Zwei reine Schritte, kein I/O, keine Zeit:
 ##   1. `plan_jewelcrafting_craft`  - ENTSCHEIDUNG: darf dieses Rezept jetzt hergestellt werden?
 ##      (Rezept bekannt, freigeschaltet, Material, Platz im Lager)
-##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, Rahmen oder Schmuck ins Lager;
-##      bei Schmuck wird die Qualität gewürfelt (`QualityRoll`), bei einem Rahmen sein
-##      Typ (`FrameTypeRoll`, PRD_Rahmen_Umrandung 3.2); der Zufallsgenerator ist ein Parameter. Nur
-##      mit einem gültigen Plan aufrufbar.
+##   2. `apply_jewelcrafting_craft` - AKTION: Material abziehen, den Rahmen ins Lager; sein Typ
+##      wird gewürfelt (`FrameTypeRoll`, PRD_Rahmen_Umrandung 3.2); der Zufallsgenerator ist ein
+##      Parameter. Nur mit einem gültigen Plan aufrufbar. Eine Qualität würfelt kein Rezept mehr
+##      (PRD Item-Affixe 5).
 ## Zustand und Speichern gehören `GameState` (`craft_jewelcrafting_recipe`). Ein Rahmen zählt als
 ## gefertigte Ausrüstung.
 
@@ -58,76 +58,22 @@ static func apply_jewelcrafting_craft(
 	state: CraftingState,
 	plan: JewelcraftingCraftPlan,
 	game_content: GameContent,
-	rng: RandomNumberGenerator,
-	forced_roll: QualityRollResult = null
+	rng: RandomNumberGenerator
 ) -> CraftResult:
 	var recipe := plan.recipe
 
 	var events: Array[GameEvent] = [
-		GameEvent.crafted(
-			Skills.SkillType.JEWELCRAFTING, recipe.output_item_id, recipe.get_output_quantity()
-		)
+		GameEvent.crafted(recipe.output_item_id, recipe.get_output_quantity())
 	]
 	var instance_id := _next_crafted_instance_id(state)
-	var quality_roll := _roll_quality(state, recipe, game_content, rng, forced_roll)
 	var crafted_state := state.derive(
 		plan.holdings_after,
 		AccountStats.add_crafted_equipment(state.account_stats),
-		_with_rolled_quality(state.item_qualities, instance_id, quality_roll),
-		_with_rolled_effect(state.item_artwork_effects, instance_id, quality_roll),
-		_with_rolled_pity(state.quality_pity, quality_roll),
+		state.item_qualities,
+		state.item_artwork_effects,
 		_with_rolled_frame_type(state.frame_types, recipe, instance_id, game_content, rng)
 	)
 	return CraftResult.create(crafted_state, events)
-
-
-## Würfelt die Qualität, wenn das Rezept eine bekommt (Schmuck, kein Rahmen); sonst null. Ein
-## erzwungenes Ergebnis (Dev) ersetzt den Wurf.
-static func _roll_quality(
-	state: CraftingState,
-	recipe: JewelcraftingRecipeDef,
-	game_content: GameContent,
-	rng: RandomNumberGenerator,
-	forced_roll: QualityRollResult
-) -> QualityRollResult:
-	if not QualityRoll.is_quality_recipe(recipe, game_content):
-		return null
-	if forced_roll != null:
-		return forced_roll
-	var pity_counter: int = state.quality_pity.get(Skills.SkillType.JEWELCRAFTING, 0)
-	return QualityRoll.roll(
-		game_content.quality_config, game_content.artwork_effect_pool, pity_counter, rng
-	)
-
-
-## Normal wird nicht gespeichert (eine fehlende Instanz ist Normal).
-static func _with_rolled_quality(
-	item_qualities: Dictionary[String, int], instance_id: String, quality_roll: QualityRollResult
-) -> Dictionary[String, int]:
-	var qualities: Dictionary[String, int] = item_qualities.duplicate()
-	if quality_roll != null and quality_roll.tier != ItemQuality.Tier.NORMAL:
-		qualities[instance_id] = quality_roll.tier
-	return qualities
-
-
-static func _with_rolled_effect(
-	item_artwork_effects: Dictionary[String, String],
-	instance_id: String,
-	quality_roll: QualityRollResult
-) -> Dictionary[String, String]:
-	var effects: Dictionary[String, String] = item_artwork_effects.duplicate()
-	if quality_roll != null and not quality_roll.effect_id.is_empty():
-		effects[instance_id] = quality_roll.effect_id
-	return effects
-
-
-static func _with_rolled_pity(
-	quality_pity: Dictionary[Skills.SkillType, int], quality_roll: QualityRollResult
-) -> Dictionary[Skills.SkillType, int]:
-	var pity_counters: Dictionary[Skills.SkillType, int] = quality_pity.duplicate()
-	if quality_roll != null:
-		pity_counters[Skills.SkillType.JEWELCRAFTING] = quality_roll.new_pity_counter
-	return pity_counters
 
 
 ## Ein Rahmen bekommt seinen gewürfelten Typ; Schmuck nicht.

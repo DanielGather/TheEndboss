@@ -43,7 +43,7 @@ func test_loading_a_corrupt_file_does_not_overwrite_it() -> void:
 
 
 func test_valid_json_with_a_wrong_structure_gives_the_code_of_the_check() -> void:
-	write_text(save_path(), '{"schema_version": %d, "skills": 5}' % SaveData.SCHEMA_VERSION)
+	write_text(save_path(), '{"schema_version": %d, "account_stats": 5}' % SaveData.SCHEMA_VERSION)
 
 	var outcome := repository().load_game(game_content)
 

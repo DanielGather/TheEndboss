@@ -1,9 +1,9 @@
 class_name JewelcraftingRecipeDetail
 extends PanelContainer
-## Die rechte Spalte des Juwelier-Fensters (nach dem Muster von `SmithingRecipeDetail`): Kopf mit
-## Name und benötigtem Level, die Formvorschau des Rahmens (`FramePatternPreview`), seine Boni
-## (Platzierungs- und Vollständigkeitsbonus aus `FrameDef`), das Material mit vorhandener Menge, die
-## XP-Belohnung und der Knopf "Herstellen". Alle Texte stehen in der `JewelcraftingUiConfig`.
+## Die rechte Spalte des Juwelier-Fensters: Kopf mit Name und Sperrgrund, die Formvorschau des
+## Rahmens (`FramePatternPreview`), seine Boni (Platzierungs- und Vollständigkeitsbonus aus
+## `FrameDef`), das Material mit vorhandener Menge und der Knopf "Herstellen". Alle Texte stehen in
+## der `JewelcraftingUiConfig`.
 ##
 ## Ist das Rezept nicht herstellbar, ist der Knopf aus und darunter steht die Meldung der Domain
 ## (`RECIPE_LOCKED`, `JEWELCRAFTING_MISSING_MATERIALS`, `_STORAGE_FULL`). Der Baustein bekommt den
@@ -18,8 +18,6 @@ signal craft_requested(recipe_id: String)
 var _recipe_id: String = ""
 
 @onready var _header: RecipeDetailHeader = %Header
-@onready var _stats_heading: Label = %StatsHeading
-@onready var _stat_list: ItemStatList = %StatList
 @onready var _shape_heading: Label = %ShapeHeading
 @onready var _preview: FramePatternPreview = %Preview
 @onready var _legend_label: Label = %LegendLabel
@@ -31,7 +29,6 @@ var _recipe_id: String = ""
 @onready var _materials_heading: Label = %MaterialsHeading
 @onready var _materials: RecipeMaterials = %Materials
 @onready var _craft_button: Button = %CraftButton
-@onready var _quality_line_label: Label = %QualityLineLabel
 @onready var _blocked_label: Label = %BlockedLabel
 @onready var _feedback_label: Label = %FeedbackLabel
 
@@ -42,7 +39,6 @@ static func format_bonus(bonus: float) -> String:
 
 
 func _ready() -> void:
-	_stats_heading.text = ui_config.stats_heading.to_upper()
 	_shape_heading.text = ui_config.shape_heading.to_upper()
 	_legend_label.text = ui_config.shape_legend
 	_bonus_heading.text = ui_config.bonus_heading.to_upper()
@@ -72,7 +68,6 @@ func show_recipe(
 	)
 
 	_show_frame_parts(output_item, game_content.frame_types)
-	_show_stats(output_item)
 
 	_materials.show_materials(recipe.inputs, game_content, inventory)
 	_craft_button.disabled = not blocker.is_ok
@@ -80,29 +75,8 @@ func show_recipe(
 	_blocked_label.text = blocker.message
 
 
-## Die Kurzzeile mit den Chancen unter dem Knopf; leer = ausgeblendet (Rezept ohne Qualität).
-func show_quality_line(line_text: String) -> void:
-	_quality_line_label.text = line_text
-	_quality_line_label.visible = not line_text.is_empty()
-
-
-## Ein Rahmen zeigt Formvorschau und Boni, Schmuck (kein Rahmen) zeigt stattdessen seine Werte.
+## Formvorschau und Boni des Rahmens.
 func _show_frame_parts(output_item: GridEquipmentItemDef, type_config: FrameTypeConfig) -> void:
-	var is_frame := output_item.frame != null
-	for frame_only_node: CanvasItem in [
-		_shape_heading,
-		_preview,
-		_legend_label,
-		_bonus_heading,
-		_bonus_cells_label,
-		_placement_bonus_label,
-		_complete_bonus_label,
-		_active_only_label,
-	]:
-		frame_only_node.visible = is_frame
-	if not is_frame:
-		return
-
 	_preview.show_shape(output_item.shape)
 	_bonus_cells_label.text = ui_config.bonus_cells_format % _preview.get_bonus_cells().size()
 	_placement_bonus_label.text = (
@@ -112,14 +86,6 @@ func _show_frame_parts(output_item: GridEquipmentItemDef, type_config: FrameType
 	_complete_bonus_label.text = (
 		ui_config.complete_bonus_format % format_bonus(type_config.complete_bonus)
 	)
-
-
-func _show_stats(output_item: GridEquipmentItemDef) -> void:
-	var has_stats := output_item.frame == null
-	_stats_heading.visible = has_stats
-	_stat_list.visible = has_stats
-	if has_stats:
-		_stat_list.show_stats(output_item.stats)
 
 
 ## Zeigt eine Meldung unter dem Knopf: der Erfolg des letzten Herstellens oder der Grund, warum es
@@ -135,16 +101,6 @@ func show_feedback(
 	else:
 		_feedback_label.remove_theme_color_override(&"font_color")
 	_feedback_label.visible = true
-
-
-## Lässt das Symbol des Rezepts nach dem Herstellen aufblitzen (siehe `RecipeDetailHeader`).
-func play_craft_flash(flash_color: Color, brightness: float, duration_s: float) -> void:
-	_header.flash_icon(flash_color, brightness, duration_s)
-
-
-## Die Farbe des Symbols im Kopf (zum Prüfen; Weiß = kein Blitz).
-func get_icon_modulate() -> Color:
-	return _header.get_icon_modulate()
 
 
 func clear_feedback() -> void:

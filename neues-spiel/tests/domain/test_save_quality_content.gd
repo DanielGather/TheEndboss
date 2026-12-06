@@ -14,10 +14,7 @@ func _document() -> Dictionary:
 	storage.append(SaveFixture.entry("debug-1", "copper_setting_frame", 0, 3))
 	var qualities: Dictionary[String, int] = {"debug-0": TIER.ARTWORK}
 	var effects: Dictionary[String, String] = {"debug-0": "twin_fire"}
-	var pity: Dictionary[Skills.SkillType, int] = {}
-	return (
-		base_save.with_storage_grid(storage).with_quality_data(qualities, effects, pity).to_dict()
-	)
+	return base_save.with_storage_grid(storage).with_quality_data(qualities, effects).to_dict()
 
 
 func test_a_valid_artwork_ring_loads() -> void:

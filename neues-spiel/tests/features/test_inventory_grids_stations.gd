@@ -170,7 +170,6 @@ func test_the_smelt_all_button_makes_the_ingots_without_xp() -> void:
 	assert_eq(_manager(grids).get_toast().get_message(), "3 Barren geschmolzen")
 	var holdings := GameState.save_data.holdings
 	assert_eq(SmelterFixture.count_in(holdings, OUTPUT, "ingot_copper"), 3)
-	assert_eq(GameState.save_data.skills.smelting.xp, 0, "keine Schmelz-XP mehr")
 	assert_false(_button(content, "EmptyButton").disabled)
 
 
@@ -264,7 +263,7 @@ func test_a_right_click_on_every_kind_of_item_never_breaks_the_upgrade_panel() -
 	)
 	var grids := _build_grids()
 	var board := _storage_board(grids)
-	var upgrade_panel := grids.get_node("%UpgradePanel") as UpgradePanel
+	var upgrade_panel := grids.get_node("%ItemDetailPanel") as ItemDetailPanel
 
 	for storage_entry in GameState.save_data.storage_grid:
 		upgrade_panel.show_selection("")

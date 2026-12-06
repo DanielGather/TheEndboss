@@ -64,10 +64,6 @@ func test_all_smelting_recipe_files_are_valid() -> void:
 		)
 
 
-func test_a_smelting_recipe_belongs_to_the_smelting_skill() -> void:
-	assert_eq(_build_recipe().get_skill_type(), Skills.SkillType.SMELTING)
-
-
 func test_non_positive_output_quantity_is_rejected() -> void:
 	for invalid_quantity: int in [0, -1]:
 		var recipe := _build_recipe()
@@ -85,7 +81,7 @@ func test_a_recipe_that_outputs_equipment_is_rejected() -> void:
 	var problem := _build_recipe().describe_output_problem(equipment)
 
 	assert_string_contains(problem, "Ausrüstung")
-	assert_string_contains(problem, "Schmiede")
+	assert_string_contains(problem, "ergibt Material")
 
 
 # Zusätze

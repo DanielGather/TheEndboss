@@ -1,6 +1,6 @@
 extends GutTest
 
-# Neu, ohne TS-Vorlage (PRD Gold 3.2): `ItemSaleValue`. gear_head kostet in der `ContentFixture`
+# Neu, ohne TS-Vorlage (PRD Gold 3.2): `ItemSaleValue`. gear_head kostet hier (Rezept des Tests)
 # 3 Kupferbarren, bei 2 Gold je Barren also 6; boss_hat hat kein Rezept und einen eigenen Wert (40).
 # Faktoren 1 / 1,25 / 1,75 / 3 / 8, abgerundet: 6, 7 (7,5), 10 (10,5), 18, 48.
 
@@ -12,6 +12,9 @@ func _content() -> GameContent:
 	content.items.append_array(
 		[ContentFixture.build_equipment("boss_hat"), ContentFixture.build_equipment("junk")]
 	)
+	content.jewelcrafting_recipes = [
+		ContentFixture.build_jewelcrafting_recipe("craft_hat", "gear_head", "ingot_copper", 3)
+	]
 	var config := GoldConfig.new()
 	config.material_values = {"ingot_copper": 2}
 	config.loot_values = {"boss_hat": 40}

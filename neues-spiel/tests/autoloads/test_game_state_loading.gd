@@ -57,9 +57,7 @@ func test_loading_announces_everything_so_that_a_view_can_fill_itself() -> void:
 	assert_signal_emitted(game_state, "stats_changed")
 	assert_signal_emitted(game_state, "inventory_changed")
 	assert_signal_emitted(game_state, "grid_changed")
-	assert_signal_emitted(game_state, "item_upgrades_changed")
 	assert_signal_emitted(game_state, "account_stats_changed")
-	assert_signal_emit_count(game_state, "skill_changed", Skills.SkillType.size())
 
 
 func test_the_events_start_empty() -> void:
@@ -131,7 +129,6 @@ func test_every_action_is_refused_while_no_game_is_loaded() -> void:
 	var outcomes: Array[Outcome] = [
 		game_state.craft_smelting_recipe("smelt_ingot_copper"),
 		game_state.craft_jewelcrafting_recipe("craft_copper_setting_frame"),
-		game_state.upgrade_item("crafted-0"),
 		game_state.move_grid_item(move),
 		game_state.claim_boss_loot("warlock", "warlock_helm"),
 		game_state.record_combat_totals(CombatRunTotals.create(10.0, 1)),

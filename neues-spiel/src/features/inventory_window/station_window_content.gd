@@ -78,20 +78,17 @@ func _open_recipe_picker(
 
 ## Das "i" der Qualität (PRD Crafting-Qualität 7.1): beim Darüberfahren die Übersicht der
 ## Qualitätsstufen und Kunstwerk-Effekte (`QualityInfoBox`, kompakt ohne Effekt-Erklärungen), per
-## Klick als Fenster mit allen Erklärungen. `skill` ist der
-## Beruf der Station (Mitleids-Zähler). Die Unterklasse hängt es in ihre Knopfreihe, an
+## Klick als Fenster mit allen Erklärungen. Die Unterklasse hängt es in ihre Knopfreihe, an
 ## die Stelle `index` (-1 = ans Ende; der Stationsrahmen will die Hauptaktion ganz rechts).
-func _add_quality_info_button(
-	parent: Control, skill: Skills.SkillType, index: int = -1
-) -> InfoButton:
+func _add_quality_info_button(parent: Control, index: int = -1) -> InfoButton:
 	var quality_config := GameState.game_content.quality_config
 	var button := InfoButton.new()
 	button.name = "QualityInfoButton"
 	button.text = quality_config.info_button_text
 	button.tooltip_text = quality_config.info_title
 	button.custom_minimum_size = Vector2.ONE * QUALITY_INFO_BUTTON_MIN_SIZE_PX
-	button.tooltip_factory = _build_quality_info_box.bind(skill, true)
-	button.pressed.connect(_on_quality_info_pressed.bind(skill))
+	button.tooltip_factory = _build_quality_info_box.bind(true)
+	button.pressed.connect(_on_quality_info_pressed)
 	parent.add_child(button)
 	if index >= 0:
 		parent.move_child(button, index)
@@ -101,12 +98,6 @@ func _add_quality_info_button(
 ## Das Fenster der Qualitäts-Übersicht, oder null, solange es noch nie geöffnet wurde.
 func get_quality_info_popup() -> PopupPanel:
 	return _quality_info_popup
-
-
-## Soll die Box die Chancen zeigen (das gewählte Rezept hat einen Qualitätswurf)? Sonst nur die
-## Zuschläge. Die Unterklasse überschreibt es.
-func _has_quality_info_chances() -> bool:
-	return false
 
 
 ## Die Kunstwerk-Effekte dieser Station; Standard: die des Juweliers.
@@ -119,22 +110,18 @@ func _get_quality_info_frame_types() -> FrameTypeConfig:
 	return null
 
 
-func _build_quality_info_box(skill: Skills.SkillType, is_compact: bool = false) -> Control:
+func _build_quality_info_box(is_compact: bool = false) -> Control:
 	var box := QualityInfoBoxScene.instantiate() as QualityInfoBox
 	box.is_compact = is_compact
 	box.ready.connect(
 		box.show_info.bind(
-			GameState.game_content,
-			_has_quality_info_chances(),
-			GameState.get_quality_pity(skill),
-			_get_quality_info_effect_pool(),
-			_get_quality_info_frame_types()
+			GameState.game_content, _get_quality_info_effect_pool(), _get_quality_info_frame_types()
 		)
 	)
 	return box
 
 
-func _on_quality_info_pressed(skill: Skills.SkillType) -> void:
+func _on_quality_info_pressed() -> void:
 	if _quality_info_popup == null:
 		_quality_info_popup = PopupPanel.new()
 		# Deckender Hintergrund wie im Regeln-Fenster, sonst ist die Schrift schlecht lesbar.
@@ -145,7 +132,7 @@ func _on_quality_info_pressed(skill: Skills.SkillType) -> void:
 		old_scroll.queue_free()
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.add_child(_build_quality_info_box(skill))
+	scroll.add_child(_build_quality_info_box())
 	_quality_info_popup.add_child(scroll)
 	_quality_info_popup.popup_centered_ratio(
 		GameState.game_content.quality_config.info_popup_screen_ratio

@@ -145,7 +145,7 @@ func _on_input_changed(_new_value: Variant) -> void:
 func _refresh() -> void:
 	var dungeon := _content.get_dungeons_sorted()[_dungeon_select.selected]
 	var enemy_def := _content.enemies[_enemy_select.selected]
-	var reference_stats := CharacterStats.compute_final_stats([], {}, GameState.game_content)
+	var reference_stats := CharacterStats.compute_final_stats([], GameState.game_content)
 	_rows = BalancingPreview.build_rows(
 		_content,
 		dungeon,

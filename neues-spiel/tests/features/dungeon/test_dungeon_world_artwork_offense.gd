@@ -19,7 +19,7 @@ func _start_with_effect(effect_id: String) -> void:
 	save = save.with_storage_grid([] as Array[GridItemEntry])
 	var qualities: Dictionary[String, int] = {"crafted-0": ItemQuality.Tier.ARTWORK}
 	var assigned: Dictionary[String, String] = {"crafted-0": effect_id}
-	start_game_with(save.with_quality_data(qualities, assigned, save.quality_pity))
+	start_game_with(save.with_quality_data(qualities, assigned))
 
 
 func _hit_on(world: DungeonWorld, enemy_id: int, amount: float, is_crit: bool = false) -> void:

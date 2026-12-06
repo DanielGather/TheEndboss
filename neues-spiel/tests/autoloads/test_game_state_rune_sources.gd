@@ -6,7 +6,6 @@ extends GameStateTestCase
 
 func test_merging_runes_costs_the_ingot_and_saves() -> void:
 	start_with(character_with_inventory({"rune_burst_1": 3, "ingot_copper": 1}))
-	var skills_before := game_state.save_data.skills
 
 	var outcome := game_state.merge_runes("rune_burst_1")
 
@@ -14,7 +13,6 @@ func test_merging_runes_costs_the_ingot_and_saves() -> void:
 	assert_eq(game_state.save_data.holdings.count_of("rune_burst_2"), 1)
 	assert_eq(game_state.save_data.holdings.count_of("rune_burst_1"), 0)
 	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), 0)
-	assert_same(game_state.save_data.skills, skills_before, "keine Juwelier-EP mehr")
 	assert_saved_once()
 	assert_signal_emit_count(game_state, "inventory_changed", 1)
 

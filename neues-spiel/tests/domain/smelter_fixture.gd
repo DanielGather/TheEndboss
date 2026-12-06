@@ -42,7 +42,6 @@ static func state(
 		{},
 		{},
 		{},
-		{},
 		dungeon_progress
 	)
 

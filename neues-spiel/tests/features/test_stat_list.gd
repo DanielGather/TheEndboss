@@ -9,10 +9,9 @@ extends UiStateTestCase
 # Erwartete Zahlen von Hand aus den Configs gerechnet: Basis (character_config.tres) Leben 100,
 # Regeneration 0, Schaden 1, Tempo 400, Krit-Chance 0,05, Krit-Schaden 2, Lebensraub 0, Abklingzeit
 # 0. Der Warlock-Helm hat-1 im aktiven Raster trägt `SaveFixture.hat_values` (Grundwert Leben T6 mit
-# Wurf 0: 6 * 1,5 = 9 Leben; Lebensregeneration T6 mit Wurf 0: 0,04/s). Seine drei Upgrade-Schritte
-# geben je +5 %; Stufe 3 = 15 % mehr: +10,35 Leben (110,35) und +0,046 Regeneration (angezeigt
-# 0.05/s). Ein Stück ohne gewürfelte Werte gibt nichts. Nur das aktive Raster zählt, das Lager
-# nicht. Aufbau der Zeile: test_stat_row.gd.
+# Wurf 0: 6 * 1,5 = 9 Leben; Lebensregeneration T6 mit Wurf 0: 0,04/s). Ein Stück ohne gewürfelte
+# Werte gibt nichts. Nur das aktive Raster zählt, das Lager nicht. Aufbau der Zeile:
+# test_stat_row.gd.
 
 const StatListScene = preload("res://src/features/character/stat_list.tscn")
 const HAT: String = "hat-1"
@@ -46,13 +45,10 @@ func _value_texts(list: StatList) -> Array[String]:
 
 
 ## Ein neuer Charakter mit dem Warlock-Helm hat-1 (9 Leben, 0,04 Regeneration) im aktiven Raster.
-func _character_with_hat_in_the_active_grid(upgrade_level: int = 0) -> SaveData:
+func _character_with_hat_in_the_active_grid() -> SaveData:
 	var active_grid: Array[GridItemEntry] = [GridItemEntry.create(HAT, "warlock_helm", 0, 0, 0)]
-	var upgrades: Dictionary[String, int] = {}
-	if upgrade_level > 0:
-		upgrades[HAT] = upgrade_level
 	return SaveFixture.with_affixes(
-		new_character_with_inventory({}).with_active_grid(active_grid).with_item_upgrades(upgrades),
+		new_character_with_inventory({}).with_active_grid(active_grid),
 		HAT,
 		SaveFixture.hat_values()
 	)
@@ -171,17 +167,6 @@ func test_equipment_in_the_storage_does_not_count() -> void:
 	assert_eq(_row_text(list, 0, "ValueLabel"), "100")
 
 
-func test_the_upgrade_level_of_the_item_counts() -> void:
-	var list := _build_list()
-
-	# Stufe 3 = +15 %: 9 * 1,15 = 10,35 Leben und 0,04 * 1,15 = 0,046 Regeneration.
-	start_game_with(_character_with_hat_in_the_active_grid(3))
-
-	assert_eq(_row_text(list, 0, "ValueLabel"), "110.35")
-	assert_eq(_row_text(list, 0, "BonusLabel"), "+10.35")
-	assert_eq(_row_text(list, 1, "ValueLabel"), "0.05/s")
-
-
 func test_the_breakdown_of_a_row_shows_base_equipment_and_total() -> void:
 	var list := _build_list()
 	start_game_with(_character_with_hat_in_the_active_grid())
@@ -216,18 +201,16 @@ func test_every_row_matches_the_final_stats_of_the_game_state() -> void:
 
 func test_the_rows_agree_with_an_independent_calculation_of_the_stats() -> void:
 	# Der rechnet `compute_stats` mit denselben Eingaben selbst: Basis aus der Config, ein
-	# Warlock-Helm mit +15 % (Stufe 3 = 5 + 5 + 5) und seinen gewürfelten Werten von Hand (9 Leben,
-	# 0,04 Regeneration): 100 + 9 * 1,15 = 110,35 Leben, 0,04 * 1,15 = 0,046 Regeneration.
+	# Warlock-Helm mit seinen gewürfelten Werten von Hand (9 Leben, 0,04 Regeneration):
+	# 100 + 9 = 109 Leben, 0 + 0,04 = 0,04 Regeneration.
 	var list := _build_list()
-	start_game_with(_character_with_hat_in_the_active_grid(3))
+	start_game_with(_character_with_hat_in_the_active_grid())
 
 	var character_config := game_content.character_config
 	var rolled_values: Dictionary[Stats.StatKey, float] = {
 		Stats.StatKey.MAX_HP: 9.0, Stats.StatKey.HP_REGEN: 0.04
 	}
-	var helm := ActiveItem.create(
-		"warlock_helm", 15.0, null, 1.0, null, StatBlock.with_values(rolled_values)
-	)
+	var helm := ActiveItem.create("warlock_helm", null, 1.0, StatBlock.with_values(rolled_values))
 	var expected_stats := StatCalculator.compute_stats(
 		StatCalculator.create_base_stats(character_config),
 		[helm] as Array[ActiveItem],
@@ -235,10 +218,10 @@ func test_the_rows_agree_with_an_independent_calculation_of_the_stats() -> void:
 		character_config
 	)
 
-	assert_almost_eq(expected_stats.max_hp.total, 110.35, CLOSE_ENOUGH)
-	assert_almost_eq(expected_stats.hp_regen.total, 0.046, CLOSE_ENOUGH)
+	assert_almost_eq(expected_stats.max_hp.total, 109.0, CLOSE_ENOUGH)
+	assert_almost_eq(expected_stats.hp_regen.total, 0.04, CLOSE_ENOUGH)
 	assert_eq(
-		_row_text(list, 0, "ValueLabel"), Stats.format_stat_value(Stats.StatFormat.NUMBER, 110.35)
+		_row_text(list, 0, "ValueLabel"), Stats.format_stat_value(Stats.StatFormat.NUMBER, 109.0)
 	)
 	assert_eq(
 		_row_text(list, 1, "ValueLabel"),
@@ -261,21 +244,6 @@ func test_moving_equipment_into_the_active_grid_updates_the_rows() -> void:
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
 	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
-
-
-func test_an_upgrade_updates_the_rows() -> void:
-	var list := _build_list()
-	start_game_with(
-		SaveFixture.with_materials(
-			_character_with_hat_in_the_active_grid(), {"ingot_iron": 2}, GameState.game_content
-		)
-	)
-	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
-
-	var outcome := GameState.upgrade_item(HAT)
-
-	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
-	assert_eq(_row_text(list, 0, "ValueLabel"), "109.45", "Stufe 1 = +5 %: 9 * 1,05")
 
 
 func test_a_reset_shows_the_base_values_again() -> void:

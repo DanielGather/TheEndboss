@@ -55,11 +55,9 @@ func show_item(
 		_stat_list.show_stats(
 			CharacterStats.compute_item_stats(
 				item.id,
-				0,
 				game_content,
 				null,
 				game_content.quality_config.get_stat_factor(quality),
-				null,
 				item_affixes
 			)
 		)

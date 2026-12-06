@@ -1,7 +1,7 @@
 class_name GridItemLook
 extends RefCounted
 ## Was ein Item im Raster zeigt: Es füllt eine `GridItemView` mit Werten, Qualität, den Zeilen des
-## Infokastens, Sockeln und Marken und gibt Werte und Verbessern-Stufe für `show_entry` zurück.
+## Infokastens, Sockeln und Marken und gibt die Werte für `show_entry` zurück.
 ## Aus `ItemGridBoard` herausgelöst (PRD Item-Affixe, Etappe 1), damit das Raster unter der
 ## Zeilen-Grenze bleibt und die Anzeige eines Stücks einen eigenen Ort hat. Liest wie das Raster den
 ## `GameState`; hält keinen Spielzustand.
@@ -54,23 +54,17 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 	var shown := Shown.new()
 	var equipment := item as GridEquipmentItemDef
 	if equipment != null:
-		shown.upgrade_level = ItemUpgrade.get_item_upgrade_level(
-			GameState.save_data.item_upgrades, grid_entry.instance_id
-		)
 		var quality_tier := ItemQuality.get_tier(
 			GameState.save_data.item_qualities, grid_entry.instance_id
 		)
 		shown.item_stats = CharacterStats.compute_item_stats(
 			item.id,
-			shown.upgrade_level,
 			GameState.game_content,
 			frame_result.get_stat_bonus(grid_entry.instance_id),
 			GameState.game_content.quality_config.get_stat_factor(quality_tier),
-			_refine_bonus_of(grid_entry.instance_id),
 			GameState.save_data.meta_progression.gear.get_affixes(grid_entry.instance_id)
 		)
 		_set_frame_look(view, grid_entry, equipment)
-		view.extra_tooltip_lines.append_array(_build_refinement_lines(grid_entry.instance_id))
 		_set_sockets(view, grid_entry, equipment, quality_tier)
 		if equipment is StaffItemDef:
 			_set_staff_runes(view, grid_entry, equipment as StaffItemDef, quality_tier)
@@ -218,33 +212,6 @@ func _set_frame_look(
 	view.extra_tooltip_lines = lines
 
 
-func _refine_bonus_of(instance_id: String) -> StatBlock:
-	var refinement := GameState.save_data.meta_progression.get_refinement(instance_id)
-	return null if refinement == null else refinement.get_stat_bonus()
-
-
-## Die Zeilen "Veredelt: Leben +10 %" und "Extra-Sockel: +1" (PRD Essenzen 2).
-func _build_refinement_lines(instance_id: String) -> Array[String]:
-	var lines: Array[String] = []
-	var refinement := GameState.save_data.meta_progression.get_refinement(instance_id)
-	var config := GameState.game_content.essence_config
-	if refinement == null or config == null:
-		return lines
-	for stat_key in refinement.stat_bonuses:
-		lines.append(
-			(
-				config.tooltip_refined_format
-				% [
-					Stats.get_definition(stat_key).label,
-					roundi(refinement.stat_bonuses[stat_key] * 100.0)
-				]
-			)
-		)
-	if refinement.extra_sockets > 0:
-		lines.append(config.tooltip_extra_sockets_format % refinement.extra_sockets)
-	return lines
-
-
 ## Eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.4): ihr Zusatzbonus als Zeile in seiner
 ## Akzentfarbe, darunter wozu sie passt und ihre Wirkung.
 func _set_corrupted_rune(
@@ -322,7 +289,6 @@ func _set_sockets(
 		quality_tier,
 		GameState.get_relics(),
 		game_content,
-		GameState.save_data.meta_progression.get_extra_sockets(grid_entry.instance_id),
 		GameState.save_data.meta_progression.gear
 	)
 	view.socket_colors = SocketPips.build_colors(sockets, game_content)
@@ -344,5 +310,3 @@ class Shown:
 
 	## Die Werte des Stücks, wie der Infokasten sie zeigt (leer bei allem außer Ausrüstung).
 	var item_stats: StatBlock = StatBlock.new()
-	## Die Verbessern-Stufe des Stücks (0 bei allem außer Ausrüstung).
-	var upgrade_level: int = 0

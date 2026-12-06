@@ -60,13 +60,11 @@ static func plan_sale(
 	return SalePlan.create(unique_ids, gold_amount)
 
 
-## Führt einen gültigen Plan aus: Die Stücke verlassen den Besitz samt Upgrade-Stufe, Qualität und
-## Veredelung, das Gold wird gutgeschrieben.
+## Führt einen gültigen Plan aus: Die Stücke verlassen den Besitz samt Qualität und gewürfelten
+## Werten, das Gold wird gutgeschrieben.
 static func apply_sale(save_data: SaveData, plan: SalePlan) -> SaveData:
 	var sold_save := save_data
-	var item_upgrades: Dictionary[String, int] = save_data.item_upgrades.duplicate()
 	for instance_id in plan.instance_ids:
-		item_upgrades.erase(instance_id)
 		sold_save = (
 			sold_save
 			. with_holdings(sold_save.holdings.without_instance(instance_id))
@@ -74,6 +72,4 @@ static func apply_sale(save_data: SaveData, plan: SalePlan) -> SaveData:
 		)
 	var meta := save_data.meta_progression.without_item_data_of(plan.instance_ids)
 	var economy := meta.economy.with_gold(meta.economy.gold_amount + plan.gold_amount)
-	return sold_save.with_item_upgrades(item_upgrades).with_meta_progression(
-		meta.with_economy(economy)
-	)
+	return sold_save.with_meta_progression(meta.with_economy(economy))

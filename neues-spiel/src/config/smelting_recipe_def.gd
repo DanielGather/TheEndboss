@@ -8,19 +8,15 @@ extends RecipeDef
 @export var output_quantity: int = 1
 
 
-func get_skill_type() -> Skills.SkillType:
-	return Skills.SkillType.SMELTING
-
-
 func get_output_quantity() -> int:
 	return output_quantity
 
 
 func describe_output_problem(output_item: ItemDef) -> String:
-	# Ausrüstung lebt nur im Raster und kommt aus der Schmiede (SmithingRecipeDef).
+	# Ausrüstung lebt nur im Raster; ein Schmelz-Rezept ergibt eine Menge.
 	if output_item is GridEquipmentItemDef:
 		return (
-			'output_item_id "%s" ist Ausrüstung - Ausrüstung gehört in die Schmiede-Rezepte.'
+			'output_item_id "%s" ist Ausrüstung - ein Schmelz-Rezept ergibt Material.'
 			% output_item.id
 		)
 	return ""

@@ -15,6 +15,8 @@ enum Id {
 	UI_ITEM_DESTROYED,
 	# Herstellen
 	CRAFT_DONE,
+	## Unbenutzt, seit kein Rezept mehr eine Qualität würfelt (PRD Item-Affixe 5). Beide bleiben,
+	## damit die Nummern der folgenden Ereignisse in der `AudioConfig` gleich bleiben.
 	CRAFT_QUALITY_HIGH,
 	CRAFT_MASTERPIECE_ART,
 	## Unbenutzt, seit die Stationen kein Level mehr haben (06.12.2026). Bleibt, damit die Nummern

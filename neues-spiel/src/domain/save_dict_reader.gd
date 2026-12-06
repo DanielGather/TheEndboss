@@ -6,34 +6,30 @@ extends RefCounted
 ## brauchen:   - die Schema-Version (UNKNOWN_SAVE_SCHEMA_VERSION),
 ##   - die Form: jedes Feld ist da, kein unbekanntes Feld, richtiger Typ, ganze Zahlen
 ##     (SAVE_INVALID_STRUCTURE). Godots JSON kennt nur `float`; eine ganze Zahl wie 3.0 gilt als 3,
-##   - Wertebereiche: Level ab 1 und XP ab 0 (SAVE_INVALID_SKILL), Zähler ab 0
-##     (SAVE_INVALID_ACCOUNT_STATS, SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT), Boss-Siege höchstens so
-##     viele wie Versuche, eine Bestzeit nur mit Sieg und größer als 0 (SAVE_INVALID_BOSS_RECORDS).
-## Vorher geht das Dokument durch `SaveMigration` (zurzeit ohne Stufen).
-## Was Items, Skill-Obergrenzen, Upgrades und Instanz-IDs betrifft, prüft `SaveContentCheck`.
+##   - Wertebereiche: Zähler ab 0 (SAVE_INVALID_ACCOUNT_STATS,
+##     SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT), Boss-Siege höchstens so viele wie Versuche, eine
+##     Bestzeit nur mit Sieg und größer als 0 (SAVE_INVALID_BOSS_RECORDS).
+## Vorher geht das Dokument durch `SaveMigration`.
+## Was Items und Instanz-IDs betrifft, prüft `SaveContentCheck`.
 ##
 ## Der Leser merkt sich den ersten Fehler in der Reihenfolge des Dokuments und liest danach mit
 ## Ersatzwerten weiter, damit die `create`-Funktionen der Klassen nie einen ungültigen Wert
 ## bekommen; mit einem Fehler wird das Ergebnis verworfen.
 
 const _DOCUMENT_KEYS: Array[String] = [
-	SaveData.KEY_SKILLS,
 	SaveData.KEY_ACTIVE_GRID,
 	SaveData.KEY_STORAGE_GRID,
 	SaveData.KEY_BAG_CONTENTS,
 	SaveData.KEY_NEXT_STACK_NUMBER,
 	SaveData.KEY_ACCOUNT_STATS,
-	SaveData.KEY_ITEM_UPGRADES,
 	SaveData.KEY_BOSS_RECORDS,
 	SaveData.KEY_BOSS_LOOT_CLAIM_COUNT,
 	SaveData.KEY_DUNGEON_PROGRESS,
 	SaveData.KEY_ITEM_QUALITIES,
 	SaveData.KEY_ITEM_ARTWORK_EFFECTS,
-	SaveData.KEY_QUALITY_PITY,
 	SaveData.KEY_ABILITY_MASTERY,
 	SaveData.KEY_META_PROGRESSION,
 ]
-const _SKILL_KEYS: Array[String] = ["level", "xp"]
 const _ACCOUNT_STATS_KEYS: Array[String] = [
 	"equipment_crafted_count",
 	"total_damage_dealt",
@@ -60,7 +56,6 @@ const _META_PROGRESSION_KEYS: Array[String] = [
 	"first_consumable_found",
 	"relics",
 	"frame_types",
-	"item_refinements",
 	"economy",
 	"found_items",
 	"staff_runes",
@@ -108,10 +103,8 @@ func _read_document(raw_data: Variant) -> Outcome:
 		return _failure
 
 	var save_data := SaveData.create(
-		_read_skills(document[SaveData.KEY_SKILLS], SaveData.KEY_SKILLS),
 		_read_holdings(document),
 		_read_account_stats(document[SaveData.KEY_ACCOUNT_STATS], SaveData.KEY_ACCOUNT_STATS),
-		_read_int_map(document[SaveData.KEY_ITEM_UPGRADES], SaveData.KEY_ITEM_UPGRADES),
 		_read_boss_records(document[SaveData.KEY_BOSS_RECORDS], SaveData.KEY_BOSS_RECORDS),
 		_read_claim_count(document[SaveData.KEY_BOSS_LOOT_CLAIM_COUNT]),
 		_read_dungeon_progress(
@@ -121,7 +114,6 @@ func _read_document(raw_data: Variant) -> Outcome:
 		_read_string_map(
 			document[SaveData.KEY_ITEM_ARTWORK_EFFECTS], SaveData.KEY_ITEM_ARTWORK_EFFECTS
 		),
-		_read_quality_pity(document[SaveData.KEY_QUALITY_PITY], SaveData.KEY_QUALITY_PITY),
 		_read_ability_mastery(document[SaveData.KEY_ABILITY_MASTERY], SaveData.KEY_ABILITY_MASTERY),
 		_read_meta_progression(
 			document[SaveData.KEY_META_PROGRESSION], SaveData.KEY_META_PROGRESSION
@@ -150,42 +142,6 @@ func _check_schema_version(document: Dictionary) -> Outcome:
 			)
 		)
 	return Outcome.success()
-
-
-func _read_skills(raw: Variant, label: String) -> SkillSet:
-	var skills := SkillSet.create_initial()
-	var document := _as_dictionary(raw, label)
-	var skill_keys: Array[String] = []
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		skill_keys.append(SaveData.get_skill_key(skill_type))
-	if not _has_exactly_keys(document, label, skill_keys):
-		return skills
-
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		var skill_key := SaveData.get_skill_key(skill_type)
-		var progress := _read_skill_progress(document[skill_key], "%s.%s" % [label, skill_key])
-		skills = skills.with_progress(skill_type, progress)
-	return skills
-
-
-func _read_skill_progress(raw: Variant, label: String) -> SkillProgress:
-	var document := _as_dictionary(raw, label)
-	if not _has_exactly_keys(document, label, _SKILL_KEYS):
-		return SkillProgress.create_initial()
-
-	var level := _read_int(document["level"], "%s.level" % label)
-	var xp := _read_int(document["xp"], "%s.xp" % label)
-	var is_valid := _require(
-		level >= 1 and xp >= 0,
-		ErrorCodes.SAVE_INVALID_SKILL,
-		(
-			"%s: Level muss mindestens 1 und XP dürfen nicht negativ sein (Level %d, XP %d)."
-			% [label, level, xp]
-		)
-	)
-	if not is_valid:
-		return SkillProgress.create_initial()
-	return SkillProgress.create(level, xp)
 
 
 func _read_account_stats(raw: Variant, label: String) -> AccountStats:
@@ -360,7 +316,6 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 		_read_bool(document["first_consumable_found"], "%s.first_consumable_found" % label),
 		_read_relics(document["relics"], "%s.relics" % label),
 		_read_string_map(document["frame_types"], "%s.frame_types" % label),
-		_read_item_refinements(document["item_refinements"], "%s.item_refinements" % label),
 		_read_economy(document["economy"], "%s.economy" % label)
 	)
 	var staff_runes := StaffRunes.from_dict(document["staff_runes"])
@@ -408,22 +363,6 @@ func _read_meta_progression(raw: Variant, label: String) -> MetaProgressionState
 			_read_passive_nodes(document["known_rune_words"], "%s.known_rune_words" % label)
 		)
 	)
-
-
-## Die Veredelung je Stück (SAVE_INVALID_META_PROGRESSION, wenn ein Eintrag nicht passt).
-func _read_item_refinements(raw: Variant, label: String) -> Dictionary[String, ItemRefinement]:
-	var refinements: Dictionary[String, ItemRefinement] = {}
-	var document := _as_dictionary(raw, label)
-	for instance_id: Variant in document:
-		var refinement := ItemRefinement.from_dict(document[instance_id])
-		if not _require(
-			typeof(instance_id) == TYPE_STRING and refinement != null,
-			ErrorCodes.SAVE_INVALID_META_PROGRESSION,
-			"%s.%s: Werte und Extra-Sockel ab 0 erwartet." % [label, instance_id]
-		):
-			continue
-		refinements[instance_id] = refinement
-	return refinements
 
 
 ## Gold und Ausbauten (SAVE_INVALID_META_PROGRESSION, wenn eine Zahl nicht passt).
@@ -654,7 +593,7 @@ func _read_grid_entry(raw: Variant, label: String) -> GridItemEntry:
 	)
 
 
-## Texte (Item-IDs) als Schlüssel mit ganzen Zahlen als Werten (Inventar, Upgrade-Stufen).
+## Texte (Item-IDs) als Schlüssel mit ganzen Zahlen als Werten (Qualitäten, Zähler).
 func _read_int_map(raw: Variant, label: String) -> Dictionary[String, int]:
 	var quantities: Dictionary[String, int] = {}
 	var document := _as_dictionary(raw, label)
@@ -680,37 +619,6 @@ func _read_string_map(raw: Variant, label: String) -> Dictionary[String, String]
 			continue
 		texts[text_key] = document[text_key]
 	return texts
-
-
-## Der Mitleids-Zähler je Beruf: bekannte Berufe, ganze Zahlen ab 0 (SAVE_INVALID_QUALITY_PITY).
-func _read_quality_pity(raw: Variant, label: String) -> Dictionary[Skills.SkillType, int]:
-	var pity_counters: Dictionary[Skills.SkillType, int] = {}
-	var document := _as_dictionary(raw, label)
-	for key: Variant in document:
-		var skill_type: Variant = _find_skill_type(key)
-		if skill_type == null:
-			_fail(
-				ErrorCodes.SAVE_INVALID_QUALITY_PITY,
-				"%s: unbekannter Beruf %s." % [label, str(key)]
-			)
-			continue
-		var counter := _read_int(document[key], "%s.%s" % [label, str(key)])
-		if not _require(
-			counter >= 0,
-			ErrorCodes.SAVE_INVALID_QUALITY_PITY,
-			"%s.%s: der Zähler darf nicht negativ sein (ist %d)." % [label, str(key), counter]
-		):
-			continue
-		pity_counters[skill_type as Skills.SkillType] = counter
-	return pity_counters
-
-
-## Der Beruf zu einem Schlüssel des Dokuments ("jewelcrafting"); null, wenn es ihn nicht gibt.
-func _find_skill_type(key: Variant) -> Variant:
-	for skill_type: Skills.SkillType in Skills.SkillType.values():
-		if typeof(key) == TYPE_STRING and SaveData.get_skill_key(skill_type) == key:
-			return skill_type
-	return null
 
 
 func _read_int(raw: Variant, label: String) -> int:

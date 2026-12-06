@@ -10388,3 +10388,28 @@ die Test-Umstellung (ID-Zuordnung per Skript, dann Verzeichnis für Verzeichnis)
 **Offen / gesehen:** `boss_loot_card.gd` zeigt ohne `game_content` leere Werte; `recipe_info.gd`,
 `JewelcraftingRecipeDetail._show_stats` und `crafting_info_builder.gd` lesen noch `item.stats`; die
 Upgrade-Tests hängen bis zum Abbau des Verbesserns an Warlock-Teilen.
+
+### Abbau 3: Verbessern, Veredeln, Qualitäts-Wurf, Stations-Skills, Spielstand v37 (PRD-Etappen 5/6, 07.12.2026)
+
+Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
+
+- **Verbessern** ist weg (`ItemUpgrade*`, `item_upgrade_config.tres`, `GameState.upgrade_item`, „+N“-Marke,
+  `include_upgraded` beim Massen-Einschmelzen, Enzyklopädie-Seite). Das Rechtsklick-Fenster heißt jetzt
+  `ItemDetailPanel` (`ItemDetailUiConfig`): Werte, Einschmelzen, Verkaufen, Zerstören; kein Hauptknopf mehr.
+  Sein „i“ führt zur Seite Qualität.
+- **Veredeln** ist weg (`ItemRefinement`, `item_refinements`, Extra-Sockel-Parameter, `EssenceEffectText`).
+  `EssenceDef` hat nur noch `item_id`/`next_item_id`; die Essenz-Seite sagt „Zum Umschmieden von Ausrüstung
+  (folgt).“
+- **Qualitäts-Wurf beim Herstellen** ist weg: `QualityRoll` behält nur `draw_effect` (für Funde),
+  `QualityTierDef.craft_chance`, Mitleid, Pop-up, Dev-Knöpfe entfallen. `QualityInfoBox` bleibt ohne
+  Chancen-Spalte.
+- **Stations-Skills** (`Skills`, `SkillSet`, `SkillProgress`, `SaveData.skills`, `skill_changed`) sind weg.
+- **Entscheidung:** `JewelcraftingRecipeDef` nimmt nur noch Rahmen an. Ein Schmuck-Rezept ergäbe ein Stück
+  ohne Affixe und Qualität, also ein Stück, das es nach dem Umbau nicht geben darf (Invariante „gewürfelt
+  oder fest, nie beides“ – fest gibt es nicht mehr).
+- **Spielstand:** `SCHEMA_VERSION` 37; Stufe 36 → 37 löscht `skills`, `item_upgrades`, `quality_pity` und
+  `meta_progression.item_refinements`. Ein v37-Dokument, das eines dieser Felder noch trägt, wird abgelehnt
+  (SAVE_INVALID_STRUCTURE). Stufen laufen nacheinander (35 → 36 → 37).
+- Bewusst behalten: `InfoSection.Category.ITEM_UPGRADES` (Position in `category_labels`), `Category.SMITHING`,
+  `FeatureFlags.Feature.SMITHING`, drei jetzt stumme `SoundEvent`-IDs (Nummern stehen in `AudioConfig`).
+- Balancing unberührt: Mess-Tabelle der Referenzfiguren byte-gleich, rot nur die zwei bekannten Stab-Tests.

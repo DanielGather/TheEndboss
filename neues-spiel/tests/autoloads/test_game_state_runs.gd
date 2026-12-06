@@ -136,7 +136,6 @@ func test_resetting_announces_everything_clears_the_events_and_saves() -> void:
 	assert_signal_emitted(game_state, "stats_changed")
 	assert_signal_emitted(game_state, "grid_changed")
 	assert_signal_emitted(game_state, "inventory_changed")
-	assert_signal_emitted(game_state, "item_upgrades_changed")
 	assert_signal_emitted(game_state, "account_stats_changed")
 	assert_saved_once()
 

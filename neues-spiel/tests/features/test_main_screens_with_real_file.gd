@@ -48,7 +48,6 @@ func test_a_crafted_piece_is_still_there_after_a_restart() -> void:
 	start_game()
 	assert_has(_storage_instance_ids(), "crafted-0")
 	assert_eq(GameState.save_data.holdings.count_of("ingot_copper"), 0, "10 - 10 Barren")
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0, "keine Juwelier-XP mehr")
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 1)
 
 
@@ -113,7 +112,6 @@ func test_resetting_the_progress_survives_a_restart_without_a_backup_file() -> v
 	assert_eq(
 		SaveFixture.material_quantities(GameState.save_data.holdings, GameState.game_content), {}
 	)
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0)
 	assert_eq(GameState.save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(GameState.save_data.storage_grid.size(), 3, "die drei Starter-Items")
 	assert_null(second_main.get_node_or_null("%TotalLevelLabel"))

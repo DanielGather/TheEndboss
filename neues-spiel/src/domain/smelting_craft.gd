@@ -69,16 +69,13 @@ static func plan_smelting_craft(
 static func apply_smelting_craft(state: CraftingState, plan: SmeltingCraftPlan) -> CraftResult:
 	var recipe := plan.recipe
 	var events: Array[GameEvent] = [
-		GameEvent.crafted(
-			Skills.SkillType.SMELTING, recipe.output_item_id, recipe.get_output_quantity()
-		)
+		GameEvent.crafted(recipe.output_item_id, recipe.get_output_quantity())
 	]
 	var crafted_state := state.derive(
 		plan.holdings_after,
 		state.account_stats,
 		state.item_qualities,
 		state.item_artwork_effects,
-		state.quality_pity,
 		state.frame_types
 	)
 	return CraftResult.create(crafted_state, events)

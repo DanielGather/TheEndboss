@@ -2,7 +2,7 @@ class_name JewelcraftingPanel
 extends VBoxContainer
 ## Das Juwelier-Fenster (nach dem Muster von `SmithingPanel`): links die Liste
 ## der herstellbaren Rahmen, rechts (nach dem Anklicken) das Detail mit
-## Formvorschau und Boni (Rahmen) oder Werten (Schmuck), Material und dem Knopf "Herstellen". Das
+## Formvorschau und Boni, Material und dem Knopf "Herstellen". Das
 ## Herstellen ist sofort; das Ergebnis landet im Lager.
 ##
 ## Das Panel liest nur den `GameState` und ruft dessen Aktion `craft_jewelcrafting_recipe` auf; den
@@ -12,29 +12,25 @@ extends VBoxContainer
 ## bleibt über ein `refresh()` erhalten. Alle Texte stehen in der `JewelcraftingUiConfig`.
 
 const InfoBoxScene = preload("res://src/ui/quality_info_box.tscn")
-const ArtworkPopupScene = preload("res://src/features/jewelcrafting/artwork_crafted_popup.tscn")
 
 ## Die Texte des Juweliers.
 @export var ui_config: JewelcraftingUiConfig
 
 var _selected_recipe_id: String = ""
-var _debug_tools: JewelcraftingDebugTools = null
 var _info_popup: PopupPanel = null
-var _artwork_popup: ArtworkCraftedPopup = null
 
 @onready var _titled_panel: TitledPanel = %TitledPanel
 @onready var _not_loaded_label: Label = %NotLoadedLabel
 @onready var _loaded_content: VBoxContainer = %LoadedContent
 @onready var _info_button: InfoButton = %InfoButton
 @onready var _recipe_layout: RecipeLayout = %RecipeLayout
-@onready var _list_column: VBoxContainer = %ListColumn
 @onready var _list_scroll: ScrollContainer = %ListScroll
 @onready var _recipe_list: RecipeList = %RecipeList
 @onready var _detail: JewelcraftingRecipeDetail = %Detail
 
 
-## Die Rezepte in der Reihenfolge des Fensters: zuerst die Gruppe Schmuck, dann die Rahmen nach
-## Gruppe (Groß, Klein, Mehrfach). In jeder Gruppe nach
+## Die Rezepte in der Reihenfolge des Fensters: die Rahmen nach Gruppe (Groß, Klein, Mehrfach). In
+## jeder Gruppe nach
 ## `sort_order` des Rahmens, dann nach Name des Ergebnisses. Die übergebene Liste bleibt gleich.
 static func sort_recipes_by_catalog(
 	recipes: Array[JewelcraftingRecipeDef], game_content: GameContent
@@ -53,21 +49,16 @@ static func _is_listed_before(
 ) -> bool:
 	var first_frame := _get_frame(first, game_content)
 	var second_frame := _get_frame(second, game_content)
-	if (first_frame == null) != (second_frame == null):
-		return first_frame == null
-	if first_frame != null and first_frame.catalog_group != second_frame.catalog_group:
+	if first_frame.catalog_group != second_frame.catalog_group:
 		return first_frame.catalog_group < second_frame.catalog_group
-	if first_frame != null and first_frame.sort_order != second_frame.sort_order:
+	if first_frame.sort_order != second_frame.sort_order:
 		return first_frame.sort_order < second_frame.sort_order
 	return _get_name(first, game_content) < _get_name(second, game_content)
 
 
-## Der Rahmen des Ergebnisses; null bei Schmuck (und bei einem unbekannten Item).
+## Der Rahmen des Ergebnisses (jedes Juwelier-Rezept ergibt einen, `GameContent.validate`).
 static func _get_frame(recipe: RecipeDef, game_content: GameContent) -> FrameDef:
-	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
-	if output_item == null:
-		return null
-	return output_item.frame
+	return (game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef).frame
 
 
 static func _get_name(recipe: RecipeDef, game_content: GameContent) -> String:
@@ -86,9 +77,6 @@ func _ready() -> void:
 	_recipe_list.recipe_selected.connect(_on_recipe_selected)
 	_detail.craft_requested.connect(_on_craft_requested)
 	_setup_info_button()
-	if JewelcraftingDebugTools.is_available():
-		_debug_tools = JewelcraftingDebugTools.new()
-		_list_column.add_child(_debug_tools)
 	GameState.load_state_changed.connect(_on_load_state_changed)
 	GameState.inventory_changed.connect(refresh)
 	GameState.dungeon_progress_changed.connect(refresh)
@@ -123,8 +111,6 @@ func refresh() -> void:
 	)
 
 	var selected_recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	if _debug_tools != null:
-		_debug_tools.show_recipe(_selected_recipe_id)
 	_recipe_layout.show_detail(selected_recipe != null)
 	if selected_recipe != null:
 		_detail.show_recipe(
@@ -134,26 +120,11 @@ func refresh() -> void:
 			owned_quantities.get(selected_recipe.output_item_id, 0),
 			GameState.check_jewelcrafting_recipe(selected_recipe.id)
 		)
-		_detail.show_quality_line(_build_quality_line(selected_recipe))
 
 
-## Die Kurzzeile mit den Qualitäts-Chancen; leer bei einem Rezept ohne Qualitätswurf (Rahmen).
-func _build_quality_line(recipe: JewelcraftingRecipeDef) -> String:
-	var game_content := GameState.game_content
-	if not QualityRoll.is_quality_recipe(recipe, game_content):
-		return ""
-	return QualityRecipeLine.build(
-		game_content.quality_config, GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
-	)
-
-
-## Die Überschrift der Gruppe des Rezepts: Schmuck, wenn das Ergebnis kein Rahmen ist, sonst die
-## Katalog-Gruppe des Rahmens.
+## Die Überschrift der Gruppe des Rezepts: die Katalog-Gruppe seines Rahmens.
 func _get_group_title(recipe: RecipeDef, game_content: GameContent) -> String:
-	var frame := _get_frame(recipe, game_content)
-	if frame == null:
-		return ui_config.jewelry_group_title
-	return ui_config.get_group_title(frame.catalog_group)
+	return ui_config.get_group_title(_get_frame(recipe, game_content).catalog_group)
 
 
 ## Das "i": Text aus der Config, per Klick ein großes Fenster.
@@ -163,15 +134,10 @@ func _setup_info_button() -> void:
 	_info_button.pressed.connect(_on_info_pressed)
 
 
-## Eine frische Infobox für das gewählte Rezept. Ist keins gewählt oder hat das Rezept keinen
-## Qualitätswurf (Rahmen), zeigt sie nur die Boni ohne Chancen.
+## Eine frische Infobox: die Qualitätsstufen mit Bonus und die Kunstwerk-Effekte.
 func _build_info_box() -> Control:
-	var game_content := GameState.game_content
-	var recipe := game_content.get_jewelcrafting_recipe(_selected_recipe_id)
-	var has_chances := recipe != null and QualityRoll.is_quality_recipe(recipe, game_content)
 	var box := InfoBoxScene.instantiate() as QualityInfoBox
-	var pity_counter := GameState.get_quality_pity(Skills.SkillType.JEWELCRAFTING)
-	box.ready.connect(box.show_info.bind(game_content, has_chances, pity_counter))
+	box.ready.connect(box.show_info.bind(GameState.game_content))
 	return box
 
 
@@ -210,86 +176,9 @@ func _on_craft_requested(recipe_id: String) -> void:
 		return
 
 	var recipe := GameState.game_content.get_jewelcrafting_recipe(recipe_id)
-	CraftingSounds.play_success(
-		_read_crafted_tier(), GameState.game_content.quality_config.craft_flash_min_tier
-	)
-	_show_crafted_message(recipe)
-
-
-## Die Qualitätsstufe des Stücks, das gerade hergestellt wurde.
-func _read_crafted_tier() -> ItemQuality.Tier:
-	var crafted_instance_id := (
-		"%s%d"
-		% [
-			JewelcraftingCraft.INSTANCE_ID_PREFIX,
-			GameState.save_data.account_stats.equipment_crafted_count - 1
-		]
-	)
-	return ItemQuality.get_tier(GameState.save_data.item_qualities, crafted_instance_id)
-
-
-## Die Meldung nach dem Herstellen. Hat das neue Stück eine Qualität, steht sie im Namen und die
-## Meldung hat die Farbe der Stufe; bei einem Kunstwerk folgt der Effekt.
-func _show_crafted_message(recipe: JewelcraftingRecipeDef) -> void:
-	var game_content := GameState.game_content
-	var output_item := game_content.get_item(recipe.output_item_id) as GridEquipmentItemDef
-	var crafted_instance_id := (
-		"%s%d"
-		% [
-			JewelcraftingCraft.INSTANCE_ID_PREFIX,
-			GameState.save_data.account_stats.equipment_crafted_count - 1
-		]
-	)
-	var quality_look := QualityLook.create(
-		output_item,
-		ItemQuality.get_tier(GameState.save_data.item_qualities, crafted_instance_id),
-		GameState.save_data.item_artwork_effects.get(crafted_instance_id, ""),
-		game_content
-	)
-	if quality_look == null:
-		_detail.show_feedback(ui_config.crafted_format % output_item.display_name, false)
-		return
-
-	_play_craft_moment(output_item, quality_look)
-
-	var message := ui_config.crafted_format % quality_look.name_text
-	var effect := game_content.artwork_effect_pool.get_effect(
-		GameState.save_data.item_artwork_effects.get(crafted_instance_id, "")
-	)
-	if effect != null:
-		message += " " + ui_config.crafted_effect_format % effect.display_name
-	_detail.show_feedback(message, false, quality_look.color)
-
-
-## Der Herstell-Moment (PRD Crafting-Qualität 7.3): ab `craft_flash_min_tier` blitzt das Symbol in
-## der Farbe der Stufe, ein Kunstwerk öffnet zusätzlich sein Pop-up.
-func _play_craft_moment(output_item: GridEquipmentItemDef, quality_look: QualityLook) -> void:
-	var quality_config := GameState.game_content.quality_config
-	if quality_look.tier >= quality_config.craft_flash_min_tier:
-		_detail.play_craft_flash(
-			quality_look.color,
-			quality_config.craft_flash_brightness,
-			quality_config.craft_flash_duration_s
-		)
-	if not quality_look.is_artwork:
-		return
-
-	if _artwork_popup == null:
-		_artwork_popup = ArtworkPopupScene.instantiate() as ArtworkCraftedPopup
-		add_child(_artwork_popup)
-	var item_stats := CharacterStats.compute_item_stats(
-		output_item.id,
-		0,
-		GameState.game_content,
-		null,
-		quality_config.get_stat_factor(quality_look.tier)
-	)
-	_artwork_popup.show_artwork(output_item, item_stats, quality_look, quality_config)
-
-
-## Das Pop-up des Kunstwerks (zum Prüfen), oder `null`, solange noch keins hergestellt wurde.
-func get_artwork_popup() -> ArtworkCraftedPopup:
-	return _artwork_popup
+	CraftingSounds.play_success()
+	var output_item := GameState.game_content.get_item(recipe.output_item_id)
+	_detail.show_feedback(ui_config.crafted_format % output_item.display_name, false)
 
 
 func _on_load_state_changed(_new_state: int) -> void:

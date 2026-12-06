@@ -11,10 +11,8 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 	"res://src/features/boss_arena/boss_result_screen.tscn": ["RetryButton"],
 	"res://src/features/boss_arena/boss_loot_card.tscn": ["ChooseButton"],
 	"res://src/features/talents/talents_screen.tscn": ["ConfirmButton"],
-	"res://src/features/jewelcrafting/artwork_crafted_popup.tscn": ["CloseButton"],
 	"res://src/features/jewelcrafting/jewelcrafting_recipe_detail.tscn": ["CraftButton"],
 	"res://src/features/smelting/smelting_recipe_detail.tscn": ["CraftButton"],
-	"res://src/features/inventory_grid/upgrade_panel.tscn": ["UpgradeButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn": ["SmeltAllButton"],
 	"res://src/features/inventory_window/jeweler_window_content.tscn": ["CraftButton"],
 	"res://src/features/inventory_window/bag_window_content.tscn":
@@ -28,7 +26,7 @@ const PRIMARY_ACTIONS: Dictionary[String, Array] = {
 }
 
 const DANGER_ACTIONS: Dictionary[String, Array] = {
-	"res://src/features/inventory_grid/upgrade_panel.tscn":
+	"res://src/features/inventory_grid/item_detail_panel.tscn":
 	["DestroyButton", "ConfirmDestroyButton"],
 	"res://src/features/profile/reset_progress_button.tscn": ["ResetButton", "ConfirmButton"],
 	# PRD GUI-Untermenüs P13: Überprägen und Leeren zerstören ein Relikt.
@@ -38,7 +36,7 @@ const DANGER_ACTIONS: Dictionary[String, Array] = {
 ## Knöpfe, die ruhig bleiben sollen, obwohl sie früher grün waren.
 const CALM_BUTTONS: Dictionary[String, Array] = {
 	"res://src/features/dungeon/panel/dungeon_detail_window.tscn": ["RulesButton"],
-	"res://src/features/inventory_grid/upgrade_panel.tscn": ["CancelDestroyButton"],
+	"res://src/features/inventory_grid/item_detail_panel.tscn": ["CancelDestroyButton"],
 	"res://src/features/inventory_window/smelter_window_content.tscn":
 	["FillButton", "EmptyButton", "SmeltOneButton"],
 	"res://src/features/inventory_window/forge_window_content.tscn": ["FillButton", "EmptyButton"],

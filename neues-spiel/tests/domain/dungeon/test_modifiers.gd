@@ -97,7 +97,7 @@ func test_the_director_buys_more_with_the_swarm_modifier() -> void:
 
 func test_fragile_lowers_the_player_max_hp_in_a_copy_only() -> void:
 	var game_content := SaveFixture.load_content()
-	var stats := CharacterStats.compute_final_stats([], {}, game_content)
+	var stats := CharacterStats.compute_final_stats([], game_content)
 	var base_hp := stats.max_hp.total
 	var other := stats.attack_damage.total
 
@@ -105,7 +105,7 @@ func test_fragile_lowers_the_player_max_hp_in_a_copy_only() -> void:
 
 	assert_almost_eq(stats.max_hp.total, base_hp * 0.8, TOLERANCE)
 	assert_eq(stats.attack_damage.total, other, "andere Werte bleiben")
-	var fresh := CharacterStats.compute_final_stats([], {}, game_content)
+	var fresh := CharacterStats.compute_final_stats([], game_content)
 	assert_eq(fresh.max_hp.total, base_hp, "ein neu berechneter Satz ist unberührt")
 
 

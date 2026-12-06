@@ -2,7 +2,7 @@ class_name MetaProgressionReset
 extends RefCounted
 ## Was die Reset-Knöpfe im Profil mit Charakter-Level und Passivbaum machen (früher die
 ## Meilensteine): Die Config entscheidet, ob sie bleiben oder leer werden. Der Bestand an
-## Verbrauchsgütern, die Relikte, die Typen der Rahmen, die Veredelung, Gold und Ausbauten gehen
+## Verbrauchsgütern, die Relikte, die Typen der Rahmen, Gold und Ausbauten gehen
 ## immer mit dem Inventar (PRD_Verbrauchsgueter_Verbannen 4.3, PRD_Sockel_Praegen 10,
 ## PRD_Rahmen_Umrandung 5, PRD Essenzen 5, PRD Gold 3.1),
 ## ebenso die Runen in den Stäben, die verderbten Runen und was je gefunden wurde (Enzyklopädie,
@@ -38,7 +38,6 @@ static func _without_inventory_data(kept: MetaProgressionState) -> MetaProgressi
 		. with_consumables({})
 		. with_relics(RelicHoldings.create_empty())
 		. with_frame_types({})
-		. with_item_refinements({})
 		. with_economy(EconomyState.create_empty())
 		. with_staff_runes(StaffRunes.create_empty())
 		. with_corrupted_runes(CorruptedRunes.create_empty())

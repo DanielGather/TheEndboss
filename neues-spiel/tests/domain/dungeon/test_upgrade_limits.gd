@@ -94,7 +94,7 @@ func test_additional_projectiles_are_no_longer_capped() -> void:
 func test_the_limits_reach_the_stats_of_every_ability() -> void:
 	var content := SaveFixture.load_content()
 	var stats := AbilityCharacterStats.from_final_stats(
-		CharacterStats.compute_final_stats([], {}, content), content.character_config
+		CharacterStats.compute_final_stats([], content), content.character_config
 	)
 	var effects := _effects(_cooldown_effect(50.0), 6)
 	var abilities := content.dungeon.abilities

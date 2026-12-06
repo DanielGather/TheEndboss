@@ -207,7 +207,7 @@ func _prepare_save_file(state_name: String) -> bool:
 	return true
 
 
-## Ein Spielstand, in dem sich alles zeigt: Erze und Barren im Inventar, Schmelz-Level 2.
+## Ein Spielstand, in dem sich alles zeigt: Erze und Barren im Inventar.
 func _build_rich_save(game_content: GameContent) -> SaveData:
 	var inventory: Dictionary[String, int] = {
 		"raw_ore_copper": 34,
@@ -217,10 +217,7 @@ func _build_rich_save(game_content: GameContent) -> SaveData:
 		"raw_ore_mithril": 1,
 		"ingot_mithril": 12,
 	}
-	var skills := SkillSet.create(SkillProgress.create(2, 120), SkillProgress.create(1, 0))
-	return _with_materials(SaveData.create_new(game_content), inventory, game_content).with_skills(
-		skills
-	)
+	return _with_materials(SaveData.create_new(game_content), inventory, game_content)
 
 
 ## Der Spielstand mit diesen Materialien als Stapel (erst in passende Taschen, dann im Lager).
@@ -273,9 +270,7 @@ func _build_items_save(game_content: GameContent) -> SaveData:
 		. create_new(game_content)
 		. with_active_grid(active_grid)
 		. with_storage_grid(storage_grid)
-		. with_quality_data(
-			qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
-		)
+		. with_quality_data(qualities, {} as Dictionary[String, String])
 	)
 	return _with_materials(base_save, materials, game_content)
 

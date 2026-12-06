@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Die Werteübersicht (StatList.tsx in TheIdle): eine Zeile (`StatRow`) je Charakterwert in der
 ## Reihenfolge der Charakterwerte. Basiswert, Ausrüstungsbonus und Endwert kommen ausschließlich aus
 ## `GameState.get_final_stats()` (Regel 9: kein paralleler Wert, nichts wird gecacht); das Panel
-## frischt bei `stats_changed` auf (aktives Raster oder Upgrade-Stufe geändert) und beim Laden.
+## frischt bei `stats_changed` auf (aktives Raster, Passivbaum oder Runen geändert) und beim Laden.
 ## Vor dem Laden steht ein Hinweis da (Beschluss 35).
 
 const StatRowScene = preload("res://src/features/character/stat_row.tscn")

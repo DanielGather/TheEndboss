@@ -14,7 +14,7 @@ func _build(effect_id: String = "") -> BossArena:
 		save = save.with_storage_grid([] as Array[GridItemEntry])
 		var qualities: Dictionary[String, int] = {"ring": ItemQuality.Tier.ARTWORK}
 		var effects: Dictionary[String, String] = {"ring": effect_id}
-		save = save.with_quality_data(qualities, effects, save.quality_pity)
+		save = save.with_quality_data(qualities, effects)
 	start_game_with(save)
 	var fake := FakeSpaceBoss.new()
 	var scene := PackedScene.new()

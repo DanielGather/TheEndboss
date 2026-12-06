@@ -25,13 +25,11 @@ func _final_stats(type_id: String) -> FinalStats:
 	var types: Dictionary[String, String] = {"frame-1": type_id}
 	return CharacterStats.compute_final_stats(
 		grid,
-		{},
 		_game_content,
 		{},
 		null,
 		null,
 		types,
-		{},
 		0,
 		null,
 		SaveFixture.gear_store({"hat-1": SaveFixture.hat_values()})

@@ -100,7 +100,6 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.character_config)
 	assert_not_null(content.game_config)
 	assert_not_null(content.inventory_grid_config)
-	assert_not_null(content.item_upgrade_config)
 	assert_not_null(content.feature_flags)
 	assert_not_null(content.dungeon)
 	assert_eq(
@@ -115,7 +114,6 @@ func test_the_real_content_bundles_all_configs() -> void:
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
-	assert_eq(content.smithing_recipes.size(), 0, "Ausrüstung fällt im Dungeon (Item-Umbau)")
 
 
 func test_every_item_and_recipe_file_is_part_of_the_real_content() -> void:
@@ -139,11 +137,11 @@ func test_every_item_and_recipe_file_is_part_of_the_real_content() -> void:
 	for loaded_recipe in ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SmeltingRecipeDef):
 		assert_has(smelting_ids, (loaded_recipe as RecipeDef).id, loaded_recipe.resource_path)
 
-	var smithing_ids: Array[String] = []
-	for smithing_recipe in content.smithing_recipes:
-		smithing_ids.append(smithing_recipe.id)
-	for loaded_recipe in ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SmithingRecipeDef):
-		assert_has(smithing_ids, (loaded_recipe as RecipeDef).id, loaded_recipe.resource_path)
+	var jewelcrafting_ids: Array[String] = []
+	for jewelcrafting_recipe in content.jewelcrafting_recipes:
+		jewelcrafting_ids.append(jewelcrafting_recipe.id)
+	for loaded_recipe in ResourceScan.load_all_of_class(CONFIG_DIRECTORY, JewelcraftingRecipeDef):
+		assert_has(jewelcrafting_ids, (loaded_recipe as RecipeDef).id, loaded_recipe.resource_path)
 
 	var boss_ids: Array[String] = []
 	for loot_table in content.boss_loot_tables:
@@ -163,8 +161,7 @@ func test_items_and_recipes_are_found_by_id_and_unknown_ids_give_null() -> void:
 	assert_null(content.get_item("does_not_exist"))
 	assert_same(content.get_smelting_recipe("smelt_ingot_copper"), content.smelting_recipes[0])
 	assert_null(content.get_smelting_recipe("craft_iron_hat"))
-	assert_same(content.get_smithing_recipe("craft_iron_hat"), content.smithing_recipes[0])
-	assert_null(content.get_smithing_recipe("smelt_ingot_copper"))
+	assert_null(content.get_jewelcrafting_recipe("smelt_ingot_copper"))
 
 
 func test_the_equipment_stats_are_listed_by_item_id_without_resources() -> void:
@@ -222,12 +219,11 @@ func test_missing_configs_are_reported() -> void:
 	content.character_config = null
 	content.game_config = null
 	content.inventory_grid_config = null
-	content.item_upgrade_config = null
 	content.feature_flags = null
 
 	var problems := content.validate()
 
-	assert_eq(problems.size(), 5, "Probleme: %s" % [problems])
+	assert_eq(problems.size(), 4, "Probleme: %s" % [problems])
 
 
 func test_missing_or_broken_talent_trees_are_reported() -> void:

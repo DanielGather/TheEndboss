@@ -1,12 +1,11 @@
 class_name QualityInfoBox
 extends PanelContainer
 ## Die Infobox im Juwelier-Fenster (PRD Crafting-Qualität 7.1): die Qualitätsstufen mit Bonus und
-## den Chancen (bei einem Rezept mit Qualitätswurf), der Mitleids-Stand und alle
-## Kunstwerk-Effekte mit
-## den echten Zahlen aus ihren Configs. Eine Szene für Tooltip und angepinntes Fenster. Alle Texte
-## stehen in der `QualityConfig`, die Effekt-Erklärungen in den Effekt-Configs. Beim Juwelier
-## stehen darunter die Rahmen-Typen mit Chance und Wirkung (Daniel 23.11.2026, Texte in der
-## `FrameTypeConfig`, `FrameTypeTexts`).
+## alle Kunstwerk-Effekte mit den echten Zahlen aus ihren Configs. Eine Szene für Tooltip und
+## angepinntes Fenster. Alle Texte stehen in der `QualityConfig`, die Effekt-Erklärungen in den
+## Effekt-Configs. Beim Juwelier stehen darunter die Rahmen-Typen mit Chance und Wirkung (Daniel
+## 23.11.2026, Texte in der `FrameTypeConfig`, `FrameTypeTexts`). Herstell-Chancen und Mitleid gibt
+## es nicht mehr (PRD Item-Affixe 5).
 
 ## Im Tooltip: die Effekte nur mit Name und Chance, keine Rahmen-Typen, dazu ein Hinweis aufs
 ## Fenster (sonst würde der Tooltip höher als der Bildschirm). Vor `show_info` setzen.
@@ -19,7 +18,6 @@ var _frame_type_entries: Array[Array] = []
 @onready var _title_label: Label = %TitleLabel
 @onready var _tiers_heading: Label = %TiersHeading
 @onready var _tier_grid: GridContainer = %TierGrid
-@onready var _pity_label: Label = %PityLabel
 @onready var _effects_heading: Label = %EffectsHeading
 @onready var _effect_list: GridContainer = %EffectList
 @onready var _effects_hint_label: Label = %EffectsHintLabel
@@ -28,14 +26,10 @@ var _frame_type_entries: Array[Array] = []
 @onready var _frames_hint_label: Label = %FramesHintLabel
 
 
-## Zeigt die Box für diesen Spielstand: ob die Tabelle die Chancen zeigt (`has_chances`: das
-## gewählte Rezept hat einen Qualitätswurf; sonst nur die Boni) und der Mitleids-Zähler des
-## Berufs. `effect_pool` sind die Kunstwerk-Effekte der Station (leer = die des Juweliers).
+## Zeigt die Box. `effect_pool` sind die Kunstwerk-Effekte der Station (leer = die des Juweliers).
 ## `frame_types` zeigt darunter die Rahmen-Typen (null = keine).
 func show_info(
 	game_content: GameContent,
-	has_chances: bool,
-	pity_counter: int,
 	effect_pool: ArtworkEffectPool = null,
 	frame_types: FrameTypeConfig = null
 ) -> void:
@@ -44,21 +38,7 @@ func show_info(
 	_title_label.text = config.info_title
 	_tiers_heading.text = config.info_tiers_heading.to_upper()
 	_effects_heading.text = config.info_effects_heading.to_upper()
-	_show_tiers(config, has_chances)
-	_pity_label.visible = config.pity_enabled
-	var crafts_until_pity := QualityRoll.get_crafts_until_pity(config, pity_counter)
-	var pity_format := CountText.pick(
-		crafts_until_pity, config.info_pity_one_format, config.info_pity_format
-	)
-	_pity_label.text = (
-		pity_format
-		. format(
-			{
-				"quality": config.get_tier_def(ItemQuality.Tier.MASTERWORK).display_name,
-				"count": str(crafts_until_pity),
-			}
-		)
-	)
+	_show_tiers(config)
 	_effects_hint_label.text = config.info_effects_hint
 	if is_compact:
 		_effects_hint_label.text += " " + config.info_tooltip_hint
@@ -66,18 +46,14 @@ func show_info(
 	_show_frame_types(frame_types, config)
 
 
-## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name, Bonus und (mit `has_chances`) Chance.
+## Die Zeilen der Tabelle von Normal bis Kunstwerk: Name und Bonus.
 func get_tier_rows() -> Array[Array]:
 	return _tier_rows
 
 
-## Die Hinweise von oben nach unten, nur die sichtbaren: Mitleid, Effekt-Hinweis.
+## Der Hinweis unter den Effekten.
 func get_hint_texts() -> Array[String]:
-	var hints: Array[String] = []
-	if _pity_label.visible:
-		hints.append(_pity_label.text)
-	hints.append(_effects_hint_label.text)
-	return hints
+	return [_effects_hint_label.text]
 
 
 ## Die Effekte in der Reihenfolge des Pools: Name und Erklärung.
@@ -126,17 +102,9 @@ func _show_frame_types(frame_types: FrameTypeConfig, config: QualityConfig) -> v
 		_frame_type_list.add_child(type_cell)
 
 
-func _show_tiers(config: QualityConfig, has_recipe: bool) -> void:
+func _show_tiers(config: QualityConfig) -> void:
 	_clear_children(_tier_grid)
 	_tier_rows.clear()
-	_tier_grid.columns = 3 if has_recipe else 2
-	var chances: Dictionary[ItemQuality.Tier, float] = {}
-	if has_recipe:
-		chances = QualityRoll.get_chances(config)
-	var remaining_chance := 1.0
-	for chance: float in chances.values():
-		remaining_chance -= chance
-	chances[ItemQuality.Tier.NORMAL] = remaining_chance
 
 	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
 		var tier_def := config.get_tier_def(tier)
@@ -144,8 +112,6 @@ func _show_tiers(config: QualityConfig, has_recipe: bool) -> void:
 		var row: Array = [
 			tier_def.display_name, config.info_bonus_format.format({"percent": bonus_percent})
 		]
-		if has_recipe:
-			row.append(QualityRecipeLine.format_chance(chances[tier]))
 		_tier_rows.append(row)
 		for cell_index in row.size():
 			var cell_label := Label.new()
@@ -166,7 +132,7 @@ func _show_effects(pool: ArtworkEffectPool, config: QualityConfig) -> void:
 			. format(
 				{
 					"name": effect.display_name,
-					"chance": QualityRecipeLine.format_chance(pool.get_chance(effect.id)),
+					"chance": _format_chance(pool.get_chance(effect.id)),
 				}
 			)
 		)
@@ -189,3 +155,8 @@ func _clear_children(container: Node) -> void:
 	for old_child in container.get_children():
 		container.remove_child(old_child)
 		old_child.queue_free()
+
+
+## Eine Chance (0.04) als Prozentzahl im deutschen Format: "4 %", "0,1 %".
+static func _format_chance(chance: float) -> String:
+	return "%s %%" % UpgradeStrengthTexts.format_number(chance * 100.0)

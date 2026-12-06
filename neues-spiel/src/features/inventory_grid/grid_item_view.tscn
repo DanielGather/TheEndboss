@@ -43,9 +43,3 @@ visible = false
 layout_mode = 0
 theme_type_variation = &"InventoryItemLabel"
 mouse_filter = 2
-
-[node name="UpgradeBadge" type="Label" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-mouse_filter = 2

@@ -1,9 +1,9 @@
 extends GameStateTestCase
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 4, Etappe 2): `GameState.salvage_items` schmilzt Ausrüstung
-# ein, räumt Upgrade-Stufe, Qualität und geprägte Relikte der Stücke mit auf und speichert einmal.
-# Erwartet aus der echten Config: Der Kupferhut (gear_head) hat seit dem Item-Umbau kein Rezept
-# mehr und gibt nur eine kleine Essenz (Normal und Gut). Der Rahmen „Riegel“
+# ein, räumt Qualität, gewürfelte Werte und geprägte Relikte der Stücke mit auf und speichert
+# einmal. Erwartet aus der echten Config: Der Kupferhut (gear_head) hat seit dem Item-Umbau kein
+# Rezept mehr und gibt nur eine kleine Essenz (Normal und Gut). Der Rahmen „Riegel“
 # (craft_copper_bar_frame: 20 Kupferbarren) gibt bei 20 % dazu 4 Kupferbarren. Berufs-XP gibt es
 # nicht mehr (Daniel, 06.12.2026).
 
@@ -33,11 +33,8 @@ func test_salvaging_the_hat_gives_only_the_essence_and_saves() -> void:
 	assert_false(game_state.save_data.holdings.has_instance(HAT))
 	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), copper_before)
 	assert_eq(game_state.save_data.holdings.count_of("essence_small"), 1)
-	assert_eq(game_state.save_data.skills.smithing.xp, 0)
-	assert_eq(game_state.save_data.skills.jewelcrafting.xp, 0)
 	assert_saved_once()
 	assert_signal_emitted(game_state, "inventory_changed")
-	assert_signal_not_emitted(game_state, "skill_changed")
 
 
 func test_salvaging_a_frame_gives_ingots_and_essence_but_no_xp_and_saves() -> void:
@@ -54,20 +51,16 @@ func test_salvaging_a_frame_gives_ingots_and_essence_but_no_xp_and_saves() -> vo
 	assert_false(game_state.save_data.holdings.has_instance(FRAME))
 	assert_eq(game_state.save_data.holdings.count_of("ingot_copper"), copper_before + 4)
 	assert_eq(game_state.save_data.holdings.count_of("essence_small"), 1)
-	assert_eq(game_state.save_data.skills.jewelcrafting.xp, 0)
-	assert_eq(game_state.save_data.skills.smithing.xp, 0)
 	assert_saved_once()
 	assert_signal_emitted(game_state, "inventory_changed")
-	assert_signal_not_emitted(game_state, "skill_changed")
 
 
-func test_salvaging_forgets_upgrade_quality_and_minted_relics() -> void:
-	var upgrades: Dictionary[String, int] = {HAT: 2}
+func test_salvaging_forgets_quality_and_minted_relics() -> void:
 	var qualities: Dictionary[String, int] = {HAT: ItemQuality.Tier.GOOD}
 	start_with(
 		_with_relic_on_the_hat(
-			character_with_hat_in_the_storage().with_item_upgrades(upgrades).with_quality_data(
-				qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
+			character_with_hat_in_the_storage().with_quality_data(
+				qualities, {} as Dictionary[String, String]
 			)
 		)
 	)
@@ -75,7 +68,6 @@ func test_salvaging_forgets_upgrade_quality_and_minted_relics() -> void:
 	var outcome := game_state.salvage_items(_ids([HAT]))
 
 	assert_true(outcome.is_ok, outcome.message)
-	assert_false(game_state.save_data.item_upgrades.has(HAT))
 	assert_false(game_state.save_data.item_qualities.has(HAT))
 	assert_eq(game_state.get_relics().get_sockets(HAT).size(), 0)
 	assert_signal_emitted(game_state, "relics_changed")

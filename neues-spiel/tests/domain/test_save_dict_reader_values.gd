@@ -2,37 +2,9 @@ extends SaveReaderTestCase
 
 # Neu, ohne TS-Vorlage: Der Leser (`SaveDictReader`) prüft die Zähler und die Wertebereiche, die
 # ohne Inhalt prüfbar sind. Die Codes stammen, wo die Bedeutung gleich ist, aus der Referenz
-# (`save-character`): SAVE_INVALID_SKILL (ungültiges Level/XP), SAVE_INVALID_ACCOUNT_STATS (Zähler
-# nicht negativ). `SAVE_INVALID_BOSS_RECORDS` und `SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT` sind neu
-# (die Felder gibt es dort nicht). Ein Wert, der keine Zahl ist, bleibt ein Strukturfehler
-# (SAVE_INVALID_STRUCTURE).
-
-# skills
-
-
-func test_a_skill_level_below_1_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["skills"]["smelting"]["level"] = 0
-
-	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
-
-
-func test_negative_skill_xp_is_rejected() -> void:
-	var document := SaveFixture.rich_document()
-	document["skills"]["smithing"]["xp"] = -1
-
-	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_SKILL, "skills.smithing")
-
-
-func test_level_1_with_0_xp_is_valid() -> void:
-	var document := SaveFixture.rich_document()
-	document["skills"]["smelting"] = {"level": 1, "xp": 0}
-
-	var save_data := assert_loaded(read_structure(document))
-
-	assert_eq(save_data.skills.smelting.level, 1)
-	assert_eq(save_data.skills.smelting.xp, 0)
-
+# (`save-character`): SAVE_INVALID_ACCOUNT_STATS (Zähler nicht negativ). `SAVE_INVALID_BOSS_RECORDS`
+# und `SAVE_INVALID_BOSS_LOOT_CLAIM_COUNT` sind neu (die Felder gibt es dort nicht). Ein Wert, der
+# keine Zahl ist, bleibt ein Strukturfehler (SAVE_INVALID_STRUCTURE).
 
 # account_stats
 
@@ -192,7 +164,9 @@ func test_a_negative_boss_loot_claim_count_is_rejected() -> void:
 
 func test_the_first_problem_in_the_order_of_the_document_is_reported() -> void:
 	var document := SaveFixture.rich_document()
-	document["skills"]["smelting"]["level"] = 0
+	document["account_stats"]["dungeon_kill_count"] = -1
 	document["boss_loot_claim_count"] = -1
 
-	assert_rejected(read_structure(document), ErrorCodes.SAVE_INVALID_SKILL, "skills.smelting")
+	assert_rejected(
+		read_structure(document), ErrorCodes.SAVE_INVALID_ACCOUNT_STATS, "dungeon_kill_count"
+	)

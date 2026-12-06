@@ -74,10 +74,9 @@ func test_every_piece_has_a_picture_and_the_chest_has_its_own() -> void:
 	)
 
 
-func test_every_piece_can_be_sold_and_cannot_be_upgraded() -> void:
+func test_every_piece_can_be_sold() -> void:
 	for item_id: String in PIECES:
 		assert_eq(content.gold_config.loot_values.get(item_id, 0), 20, item_id)
-		assert_eq(content.item_upgrade_config.get_steps(item_id).size(), 0, item_id)
 
 
 func test_the_whole_content_is_valid_with_the_new_pieces_and_affixes() -> void:

@@ -6,11 +6,8 @@ extends GutTest
 # - items.config.test.ts: "rejects a duplicate id"
 # - recipes.config.test.ts: "rejects a duplicate id", "rejects a dangling output_item_id",
 #   "rejects a recipe that outputs equipment", "rejects a dangling input item_id"
-# - smithingRecipes.config.test.ts: "rejects a duplicate id", "rejects an output that is not an
-#   equipment item", "rejects a dangling output_item_id", "rejects a required_level outside the
-#   smithing level range" (entfällt mit den Stations-Leveln am 06.12.2026; an seiner Stelle steht
-#   die Freischaltung des Rezepts), "rejects a dangling input item_id"
-# Der Test zur Freischaltung eines Schmelz-Rezepts hat keine TS-Vorlage.
+# - smithingRecipes.config.test.ts entfällt: Schmiede-Rezepte gibt es seit dem Item-Umbau nicht
+#   mehr (PRD Item-Affixe 5). Die Tests zur Freischaltung und zum Juwelier haben keine TS-Vorlage.
 # - inventoryGrid.test.ts: validateInventoryGridConfig (5 Tests). "rejects an equipment item that
 #   lost its shape" meldet hier das Pflichtfeld `shape` (Regel 4); die Form selbst prüft
 #   `GridEquipmentItemDef.validate()`, die Starter-Items und das Passen ins leere Raster
@@ -88,36 +85,16 @@ func test_a_smelting_recipe_whose_requirement_names_an_unknown_dungeon_is_reject
 	assert_string_contains(problems[0], "no_such_dungeon")
 
 
-# smithingRecipes.config.test.ts
+# Zusätze zur Freischaltung und zum Juwelier (ohne TS-Vorlage; die Schmiede-Rezepte der Referenz
+# gibt es seit dem Item-Umbau nicht mehr)
 
 
-func test_a_duplicate_smithing_recipe_id_is_rejected() -> void:
-	var content := ContentFixture.build_content()
-	content.smithing_recipes.append(content.smithing_recipes[0])
-
-	_assert_single_problem(content.validate(), "doppelte Schmiede-Rezept-ID")
-
-
-func test_a_smithing_output_that_is_not_an_equipment_item_is_rejected() -> void:
-	var content := ContentFixture.build_content()
-	content.smithing_recipes[0].output_item_id = "ingot_copper"
-
-	_assert_single_problem(content.validate(), "kein Ausrüstungs-Item")
-
-
-func test_a_smithing_recipe_with_an_unknown_output_item_is_rejected() -> void:
-	var content := ContentFixture.build_content()
-	content.smithing_recipes[0].output_item_id = "does_not_exist"
-
-	_assert_single_problem(content.validate(), "output_item_id")
-
-
-func test_a_smithing_recipe_whose_requirement_has_no_text_is_rejected() -> void:
+func test_a_recipe_whose_requirement_has_no_text_is_rejected() -> void:
 	var content := ContentFixture.build_content()
 	var requirement := DungeonUnlockRequirement.new()
 	requirement.kind = DungeonUnlockRequirement.Kind.BOSS_DEFEATED
 	requirement.boss_id = "no_such_boss"
-	content.smithing_recipes[0].unlock_requirement = requirement
+	content.smelting_recipes[0].unlock_requirement = requirement
 
 	var problems := content.validate()
 
@@ -126,14 +103,19 @@ func test_a_smithing_recipe_whose_requirement_has_no_text_is_rejected() -> void:
 	assert_string_contains(problems[1], 'Boss "no_such_boss" ist unbekannt')
 
 
-func test_a_smithing_recipe_with_an_unknown_input_item_is_rejected() -> void:
+func test_a_jewelcrafting_output_that_is_not_a_frame_is_rejected() -> void:
+	# Der Juwelier stellt nur noch Rahmen her; gear_head ist Ausrüstung ohne `frame`.
 	var content := ContentFixture.build_content()
-	content.smithing_recipes[0].inputs = [RecipeInput.create("does_not_exist", 1)]
+	var recipe := JewelcraftingRecipeDef.new()
+	recipe.id = "craft_hat"
+	recipe.output_item_id = "gear_head"
+	recipe.inputs = [RecipeInput.create("ingot_copper", 3)]
+	content.jewelcrafting_recipes = [recipe]
 
 	var problems := content.validate()
 
-	_assert_single_problem(problems, "inputs[0]")
-	assert_string_contains(problems[0], "does_not_exist")
+	_assert_single_problem(problems, "kein Rahmen")
+	assert_string_contains(problems[0], "craft_hat")
 
 
 # inventoryGrid.test.ts: validateInventoryGridConfig

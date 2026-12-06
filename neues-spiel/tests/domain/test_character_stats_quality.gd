@@ -1,11 +1,11 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität 4, Etappe 4): Die Qualität ist ein eigener Faktor je
-# Instanz: Basiswert x Qualität x (1 + Upgrade-%) x Rahmenfaktor. Erwartet aus Config und PRD (von
+# Instanz: Basiswert x Qualität x Rahmenfaktor. Erwartet aus Config und PRD (von
 # Hand): Der Warlock-Ring "ring-1" würfelt den Grundwert Krit-Chance T5 mit Wurf 0: 0,016 x 1,5 =
 # 0,024 (gear_affix_config.tres); der Ring "ring-2" den Grundwert Angriffsschaden T6 (0,02 x 1,5 =
 # 0,03) und den Affix Krit-Chance T5 (0,016). Qualität Gut +5 %, Erlesen +10 %, Meisterwerk +20 %,
-# Kunstwerk +30 %; Upgrade-Stufe 1 des Warlock-Rings +5 %; Fassung vom Typ Präzision (Krit-Chance)
+# Kunstwerk +30 %; Fassung vom Typ Präzision (Krit-Chance)
 # mit belegtem Bonusfeld +35 % (25 % Typ, 10 % volle Fläche, PRD_Rahmen_Umrandung). Meisterwerk im
 # vollen Rahmen = 2,4 % x 1,2 x 1,35 = 3,888 %.
 
@@ -35,25 +35,21 @@ func _gear() -> GearAffixStore:
 
 
 func _final_stats(
-	active_grid: Array[GridItemEntry],
-	qualities: Dictionary[String, int] = {},
-	upgrades: Dictionary[String, int] = {}
+	active_grid: Array[GridItemEntry], qualities: Dictionary[String, int] = {}
 ) -> FinalStats:
 	return CharacterStats.compute_final_stats(
-		active_grid, upgrades, _game_content, qualities, null, null, PRECISION, {}, 0, null, _gear()
+		active_grid, _game_content, qualities, null, null, PRECISION, 0, null, _gear()
 	)
 
 
 func _base_crit_chance() -> float:
-	return CharacterStats.compute_final_stats([], {}, _game_content).crit_chance.total
+	return CharacterStats.compute_final_stats([], _game_content).crit_chance.total
 
 
 func _crit_chance_with(
-	active_grid: Array[GridItemEntry],
-	qualities: Dictionary[String, int],
-	upgrades: Dictionary[String, int] = {}
+	active_grid: Array[GridItemEntry], qualities: Dictionary[String, int]
 ) -> float:
-	return _final_stats(active_grid, qualities, upgrades).crit_chance.total
+	return _final_stats(active_grid, qualities).crit_chance.total
 
 
 func _ring_in_the_grid() -> Array[GridItemEntry]:
@@ -118,15 +114,6 @@ func test_a_masterwork_ring_in_a_full_frame_gives_3_888_percent() -> void:
 	assert_almost_eq(crit_chance, _base_crit_chance() + 0.03888, CLOSE_ENOUGH)
 
 
-func test_quality_upgrade_and_frame_are_multiplied() -> void:
-	var crit_chance := _crit_chance_with(
-		_ring_in_a_setting_frame(), {"ring-1": TIER.MASTERWORK}, {"ring-1": 1}
-	)
-
-	# 0,024 x 1,2 (Meisterwerk) x 1,05 (Upgrade-Stufe 1) x 1,35 (voller Rahmen) = 0,040824.
-	assert_almost_eq(crit_chance, _base_crit_chance() + 0.040824, CLOSE_ENOUGH)
-
-
 func test_the_frame_part_of_the_breakdown_includes_the_quality() -> void:
 	var final_stats := _final_stats(_ring_in_a_setting_frame(), {"ring-1": TIER.MASTERWORK})
 
@@ -138,20 +125,21 @@ func test_the_frame_part_of_the_breakdown_includes_the_quality() -> void:
 func test_the_tooltip_values_equal_the_contribution_to_the_final_stats() -> void:
 	var frame_bonus := StatBlock.with_values({Stats.StatKey.CRIT_CHANCE: 0.35})
 	var tooltip_stats := CharacterStats.compute_item_stats(
-		"warlock_ring", 1, _game_content, frame_bonus, 1.2, null, _ring_values()
+		"warlock_ring", _game_content, frame_bonus, 1.2, _ring_values()
 	)
 
 	var final_contribution := (
-		_crit_chance_with(_ring_in_a_setting_frame(), {"ring-1": TIER.MASTERWORK}, {"ring-1": 1})
+		_crit_chance_with(_ring_in_a_setting_frame(), {"ring-1": TIER.MASTERWORK})
 		- _base_crit_chance()
 	)
-	assert_almost_eq(tooltip_stats.crit_chance, 0.040824, CLOSE_ENOUGH)
+	# 0,024 x 1,2 (Meisterwerk) x 1,35 (voller Rahmen) = 0,03888.
+	assert_almost_eq(tooltip_stats.crit_chance, 0.03888, CLOSE_ENOUGH)
 	assert_almost_eq(tooltip_stats.crit_chance, final_contribution, CLOSE_ENOUGH)
 
 
 func test_the_item_values_default_to_the_normal_quality() -> void:
 	var tooltip_stats := CharacterStats.compute_item_stats(
-		"warlock_ring", 0, _game_content, null, 1.0, null, _ring_values()
+		"warlock_ring", _game_content, null, 1.0, _ring_values()
 	)
 
 	assert_almost_eq(tooltip_stats.crit_chance, 0.024, CLOSE_ENOUGH)
@@ -189,7 +177,7 @@ func test_the_final_stats_of_the_game_state_include_the_quality() -> void:
 		_ring_values()
 	)
 	repository.load_outcome = LoadedSave.create(
-		save_data.with_quality_data(qualities, {} as Dictionary[String, String], {})
+		save_data.with_quality_data(qualities, {} as Dictionary[String, String])
 	)
 	game_state.load_game()
 

@@ -8,8 +8,6 @@ extends HBoxContainer
 ## Größe des Symbols (die Detail-Größe der Config).
 @export var ui_config: RecipeUiConfig
 
-var _flash_tween: Tween = null
-
 @onready var _recipe_icon: RecipeIcon = %RecipeIcon
 @onready var _name_label: Label = %NameLabel
 @onready var _extra_info_label: Label = %ExtraInfoLabel
@@ -34,20 +32,3 @@ func show_header(
 	_lock_label.visible = is_locked
 	_lock_label.text = lock_text
 	_owned_label.text = "Im Besitz: %d" % owned_quantity
-
-
-## Lässt das Symbol in dieser Farbe aufblitzen und über `duration_s` Sekunden zur normalen Farbe
-## zurückkehren. `brightness` hellt die Farbe am Anfang auf (1 = Farbe wie sie ist).
-func flash_icon(flash_color: Color, brightness: float, duration_s: float) -> void:
-	if _flash_tween != null:
-		_flash_tween.kill()
-	_recipe_icon.modulate = Color(
-		flash_color.r * brightness, flash_color.g * brightness, flash_color.b * brightness, 1.0
-	)
-	_flash_tween = create_tween()
-	_flash_tween.tween_property(_recipe_icon, "modulate", Color.WHITE, duration_s)
-
-
-## Die Farbe, die das Symbol gerade hat (zum Prüfen; Weiß = kein Blitz).
-func get_icon_modulate() -> Color:
-	return _recipe_icon.modulate

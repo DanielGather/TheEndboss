@@ -28,9 +28,9 @@ extends Resource
 @export var info_rules_lines: Array[String] = [
 	"Einschmelzen gibt {ingots} % der Barren des Rezepts zurück (gerundet).",
 	"Stücke ohne Rezept (Boss- und Dungeon-Beute) geben nur die Essenz.",
-	"Upgrade-Stufen werden nicht erstattet, geprägte Relikte gehen verloren.",
+	"Geprägte Relikte gehen verloren.",
 	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
-	"Einzeln: Rechtsklick auf ein Stück, dann „Einschmelzen“ im Verbessern-Fenster.",
+	"Einzeln: Rechtsklick auf ein Stück, dann „Einschmelzen“ im Detail-Fenster.",
 	(
 		"Viele auf einmal: „Einschmelzen / Verkaufen…“ unter dem Lager, bis zur gewählten"
 		+ " Qualität und nur die gewählten Arten (Ausrüstung, Schmuck, Rahmen). Nie"

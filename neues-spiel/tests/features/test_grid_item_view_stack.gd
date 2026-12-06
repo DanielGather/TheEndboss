@@ -10,7 +10,7 @@ func _build_stack(count: int) -> GridItemView:
 	var view := add_child_autofree(ViewScene.instantiate()) as GridItemView
 	var item := game_content.get_item("raw_ore_copper")
 	var grid_entry := GridItemEntry.create("stack-1", item.id, 3, 2, 0, false, count)
-	view.show_entry(grid_entry, GridLayouts.GridName.STORAGE, item, StatBlock.new(), 0)
+	view.show_entry(grid_entry, GridLayouts.GridName.STORAGE, item, StatBlock.new())
 	return view
 
 
@@ -24,8 +24,7 @@ func _build_bag() -> GridItemView:
 		GridItemEntry.create("bag-1", item.id, 0, 0, 0),
 		GridLayouts.GridName.STORAGE,
 		item,
-		StatBlock.new(),
-		0
+		StatBlock.new()
 	)
 	return view
 
@@ -79,7 +78,7 @@ func test_an_open_bag_can_be_marked_and_unmarked() -> void:
 
 
 func test_the_view_names_the_container_it_lies_in() -> void:
-	var view := build_view("gear_head", 0, 0, GridLayouts.GridName.ACTIVE)
+	var view := build_view("gear_head", 0, GridLayouts.GridName.ACTIVE)
 	assert_eq(view.get_container_id(), ContainerIds.ACTIVE)
 
 	var stack_view := _build_stack(5)

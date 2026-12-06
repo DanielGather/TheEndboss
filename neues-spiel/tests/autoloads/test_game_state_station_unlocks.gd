@@ -3,7 +3,8 @@ extends GameStateTestCase
 # Neu (Daniel, 06.12.2026: „Stations-Level entfallen“): Über den `GameState` ist Eisen schmelzen
 # gesperrt, bis Krypta Stufe 1 geschafft ist (gebucht über `record_dungeon_result`, wie nach einem
 # Lauf), und nichts gibt mehr Berufs-XP: Rahmen herstellen, schmelzen, einschmelzen, ein Relikt
-# prägen und Runen verschmelzen lassen `save_data.skills` unverändert und melden kein Level-up.
+# prägen und Runen verschmelzen melden nur `CRAFTED`, nie XP oder ein Level-up. Die Berufe selbst
+# (`save_data.skills`) gibt es seit Schema 37 nicht mehr.
 
 const IRON_ORE := "raw_ore_iron"
 const FRAME: String = "frame-1"
@@ -16,22 +17,7 @@ func _clear_crypt(tier: int = 1) -> void:
 	assert_true(outcome.is_ok, outcome.message)
 
 
-## Ein Stand mit krummen Werten in jedem Beruf: Eine Aktion, die XP gutschreibt, fiele auf.
-func _with_skills(save_data: SaveData) -> SaveData:
-	return save_data.with_skills(
-		SkillSet.create(
-			SkillProgress.create(3, 150), SkillProgress.create(2, 70), SkillProgress.create(4, 333)
-		)
-	)
-
-
-func _skills_document() -> Dictionary:
-	return game_state.save_data.to_dict()["skills"]
-
-
-func _assert_no_station_xp(skills_before: Dictionary) -> void:
-	assert_eq(_skills_document(), skills_before, "kein Beruf bekommt XP")
-	assert_signal_not_emitted(game_state, "skill_changed")
+func _assert_no_station_xp() -> void:
 	for game_event in game_state.events:
 		assert_eq(game_event.kind, GameEvent.Kind.CRAFTED, game_event.message)
 		assert_false(game_event.message.contains("XP"), game_event.message)
@@ -119,64 +105,59 @@ func test_every_frame_can_be_crafted_on_a_new_character_with_the_ingots() -> voi
 
 
 func test_crafting_a_frame_grants_no_station_xp() -> void:
-	start_with(_with_skills(character_with_inventory({"ingot_copper": 20})))
-	var skills_before := _skills_document()
+	start_with(character_with_inventory({"ingot_copper": 20}))
 
 	var outcome := game_state.craft_jewelcrafting_recipe("craft_copper_wedge_frame")
 
 	assert_true(outcome.is_ok, outcome.message)
-	_assert_no_station_xp(skills_before)
+	_assert_no_station_xp()
 
 
 func test_smelting_grants_no_station_xp() -> void:
-	start_with(_with_skills(character_with_inventory({"raw_ore_copper": 10})))
-	var skills_before := _skills_document()
+	start_with(character_with_inventory({"raw_ore_copper": 10}))
 
 	var outcome := game_state.craft_smelting_recipe("smelt_ingot_copper")
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_eq(game_state.events.size(), 1)
 	assert_eq(game_state.events[0].message, "+1x ingot_copper")
-	_assert_no_station_xp(skills_before)
+	_assert_no_station_xp()
 
 
 func test_smelting_in_the_furnace_grants_no_station_xp() -> void:
-	var base := _with_skills(SaveData.create_new(game_content))
+	var base := SaveData.create_new(game_content)
 	start_with(base.with_holdings(SmelterFixture.holdings([["raw_ore_copper", 50]])))
-	var skills_before := _skills_document()
 
 	var outcome := game_state.smelt_in_smelter(SmelterFixture.STATION_ID, 5)
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_eq((outcome as SmeltResult).ingots_made, 5)
-	_assert_no_station_xp(skills_before)
+	_assert_no_station_xp()
 
 
 func test_salvaging_a_frame_grants_no_station_xp() -> void:
-	var base := _with_skills(character_with_inventory({}))
+	var base := character_with_inventory({})
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
 	storage.append(GridItemEntry.create(FRAME, "copper_bar_frame", 6, 0, 0))
 	start_with(base.with_storage_grid(storage))
-	var skills_before := _skills_document()
 
 	var outcome := game_state.salvage_items(_ids([FRAME]))
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_false(game_state.save_data.holdings.has_instance(FRAME))
-	_assert_no_station_xp(skills_before)
+	_assert_no_station_xp()
 
 
 func test_imprinting_a_relic_grants_no_station_xp() -> void:
-	start_with(_with_skills(character_with_hat_in_the_storage({"ingot_copper": 40})))
+	start_with(character_with_hat_in_the_storage({"ingot_copper": 40}))
 	assert_true(game_state.add_debug_relic("glutsplitter", 0.7).is_ok)
-	var skills_before := _skills_document()
 
 	var outcome := game_state.imprint_relic(HAT, "relic-0")
 
 	assert_true(outcome.is_ok, "%s: %s" % [outcome.code, outcome.message])
 	assert_eq(game_state.get_relics().get_sockets(HAT)[0].relic_id, "glutsplitter")
-	_assert_no_station_xp(skills_before)
+	_assert_no_station_xp()
 
 
 func test_imprinting_needs_no_jeweler_level() -> void:
@@ -187,11 +168,10 @@ func test_imprinting_needs_no_jeweler_level() -> void:
 
 
 func test_merging_runes_grants_no_station_xp() -> void:
-	start_with(_with_skills(character_with_inventory({"rune_burst_1": 3, "ingot_copper": 1})))
-	var skills_before := _skills_document()
+	start_with(character_with_inventory({"rune_burst_1": 3, "ingot_copper": 1}))
 
 	var outcome := game_state.merge_runes("rune_burst_1")
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_eq(game_state.save_data.holdings.count_of("rune_burst_2"), 1)
-	_assert_no_station_xp(skills_before)
+	_assert_no_station_xp()

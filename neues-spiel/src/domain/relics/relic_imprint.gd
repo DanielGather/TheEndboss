@@ -177,6 +177,5 @@ static func _sockets_of(
 		ItemQuality.get_tier(save_data.item_qualities, instance_id),
 		save_data.meta_progression.relics,
 		game_content,
-		save_data.meta_progression.get_extra_sockets(instance_id),
 		save_data.meta_progression.gear
 	)

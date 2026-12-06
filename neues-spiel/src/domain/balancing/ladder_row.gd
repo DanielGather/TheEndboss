@@ -32,7 +32,7 @@ static func _build_row(figure: ReferenceCharacterDef, content: GameContent) -> L
 	row.figure = figure
 	row.breakdown = ReferenceCharacterCalc.compute_breakdown(figure, content)
 	var stats := ReferenceCharacterCalc.compute_stats(figure, content)
-	var reference_stats := CharacterStats.compute_final_stats([], {}, content)
+	var reference_stats := CharacterStats.compute_final_stats([], content)
 	var passive_nodes := ReferenceCharacterCalc.get_passive_nodes(figure, content)
 	var loadout := ReferenceCharacterCalc.get_staff_loadout(figure, content)
 	row.power = (

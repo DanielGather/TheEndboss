@@ -5,18 +5,14 @@ extends RefCounted
 ## `EncyclopediaInfoConfig`, Zahlen aus den Configs des Spiels. Reine Funktion (Regel 5).
 
 
-## `key_texts`: Aktion der Tastenbelegung -> Name der Taste. `hidden_item_ids`: noch nicht gefundene
-## Ausrüstung, ihr Name bleibt verdeckt.
+## `key_texts`: Aktion der Tastenbelegung -> Name der Taste.
 static func build(
-	content: GameContent,
-	texts: EncyclopediaInfoConfig,
-	key_texts: Dictionary[StringName, String],
-	hidden_item_ids: PackedStringArray = PackedStringArray()
+	content: GameContent, texts: EncyclopediaInfoConfig, key_texts: Dictionary[StringName, String]
 ) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	sections.append_array(_build_first_steps(texts, key_texts))
 	sections.append_array(_build_stats(content, texts))
-	sections.append_array(CraftingInfoBuilder.build(content, texts, hidden_item_ids))
+	sections.append_array(CraftingInfoBuilder.build(content, texts))
 	sections.append_array(_build_inventory(content, texts))
 	sections.append_array(_build_passive_nodes(content.passive_tree, texts))
 	return sections

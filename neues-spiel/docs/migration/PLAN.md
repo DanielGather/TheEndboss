@@ -1193,13 +1193,20 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 5 (Schicht 1a): Herstellen von Ausrüstung, Schmuck und Stäben entfernt** — 16 Rezepte,
   `SmithingCraft`, Schmieden in der Station, Zusätze, Schmiede-Modul; Schmiede-Fenster nur mit Fächern;
   Verkaufswerte; verborgen ist nur Boss-Beute. Siehe NOTES „Abbau 1“ — *neu*
-- [ ] **Geschuldet aus Abbau 1:** Qualitäts-Wurf des Juweliers samt Garantie und Dev-Knöpfen,
+- [x] **Geschuldet aus Abbau 1 (erledigt in Schicht 4, siehe unten):** Qualitäts-Wurf des Juweliers samt Garantie und Dev-Knöpfen,
   `ItemRefinement`/`item_refinements`, `smithing_recipes`/`SmithingRecipeDef`, Essenz-Texte zur Schmiede,
   `Skills.SMITHING`
 - [x] **Etappe 9 (Schicht 2): Level der drei Stationen entfernt** — Rezepte mit `unlock_requirement` und
   `is_locked` statt Level, Eisen schmelzen nach Krypta Stufe 1, keine Berufs-XP, Level-Anzeigen weg. Siehe
   NOTES „Abbau 2“ — *neu*
-- [ ] **Geschuldet aus Abbau 2:** `SaveData.skills`, `SkillSet`, `SkillProgress`, `skill_changed`
+- [x] **Geschuldet aus Abbau 2 (erledigt in Schicht 4):** `SaveData.skills`, `SkillSet`, `SkillProgress`, `skill_changed`
 - [x] **Etappe 7, zweite Hälfte (Schicht 3a): Boss-Sets gewürfelt, 13 alte Teile gelöscht, Referenzfiguren
   mit gewürfelten Werten** — Budget-Grenzen unverändert, rot nur die zwei bekannten Stab-Tests. Siehe NOTES
   „Inhalts-Tausch“ — *neu*
+- [x] **Schicht 4: Verbessern, Veredeln, Qualitäts-Wurf beim Herstellen, Stations-Skills und Spielstand-Felder
+  entfernt** — `UpgradePanel` → `ItemDetailPanel`, Juwelier stellt nur Rahmen her, `SCHEMA_VERSION` 37 mit
+  Stufe 36 → 37. Siehe NOTES „Abbau 3“ — *neu*
+- [ ] **Geschuldet aus Abbau 3:** `EncyclopediaInfoConfig.first_steps_lines` (Punkt 3 nennt noch Herstellen),
+  veraltete Kommentare (`FeatureFlags.smithing`, `SMITHING_STORAGE_FULL`, „nach dem Muster von SmithingCraft“),
+  ungenutzte `SoundEvent`-IDs `CRAFT_LEVEL_UP`/`CRAFT_QUALITY_HIGH`/`CRAFT_MASTERPIECE_ART`,
+  `InfoSection.Category.ITEM_UPGRADES` ohne Seite

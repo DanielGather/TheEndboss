@@ -119,7 +119,7 @@ func test_the_page_is_in_the_rules_window_and_in_the_runes_chapter() -> void:
 
 
 func test_the_dungeon_info_passes_the_known_words_on() -> void:
-	var full := CharacterStats.compute_final_stats([] as Array[GridItemEntry], {}, _game_content)
+	var full := CharacterStats.compute_final_stats([] as Array[GridItemEntry], _game_content)
 	var weighted := DungeonStatCalc.compute_dungeon_stats(full, _game_content)
 	var data := DungeonInfoBuilder.build(
 		_game_content, _dungeon, 1, full, weighted, _list_ui, PackedStringArray(["hunter"])

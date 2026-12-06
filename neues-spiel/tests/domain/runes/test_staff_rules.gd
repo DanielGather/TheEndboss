@@ -129,11 +129,8 @@ func test_a_quick_move_does_not_bring_a_second_staff_into_the_active_grid() -> v
 
 
 func test_the_last_staff_cannot_be_destroyed() -> void:
-	var no_upgrades: Dictionary[String, int] = {}
-	var one_staff := ItemUpgradeState.create(_holdings(["novice_staff"], []), no_upgrades)
-	var two_staffs := ItemUpgradeState.create(
-		_holdings(["novice_staff"], ["copper_staff"]), no_upgrades
-	)
+	var one_staff := _holdings(["novice_staff"], [])
+	var two_staffs := _holdings(["novice_staff"], ["copper_staff"])
 
 	var refused := ItemDestruction.plan_item_destruction(one_staff, "active-0", _content)
 
@@ -173,16 +170,9 @@ func test_the_last_staff_cannot_be_salvaged() -> void:
 func test_bulk_salvage_never_offers_a_staff() -> void:
 	var state := _crafting_state(_holdings([], ["copper_staff", "novice_staff", "gear_head"]))
 	var kinds: Array[ItemCategory.Kind] = [ItemCategory.Kind.GEAR, ItemCategory.Kind.JEWEL]
-	var no_upgrades: Dictionary[String, int] = {}
 
 	var candidates := ItemSalvage.find_bulk_candidates(
-		state,
-		no_upgrades,
-		RelicHoldings.create_empty(),
-		ItemQuality.Tier.ARTWORK,
-		true,
-		kinds,
-		_content
+		state, RelicHoldings.create_empty(), ItemQuality.Tier.ARTWORK, kinds, _content
 	)
 
 	assert_eq(candidates, ["stored-2"] as Array[String])
@@ -195,6 +185,5 @@ func _crafting_state(holdings: ItemHoldings) -> CraftingState:
 		save_data.account_stats,
 		save_data.item_qualities,
 		save_data.item_artwork_effects,
-		save_data.quality_pity,
 		save_data.meta_progression.frame_types
 	)

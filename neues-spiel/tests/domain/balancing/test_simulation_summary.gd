@@ -72,7 +72,7 @@ func test_no_results_give_an_empty_summary() -> void:
 
 func test_run_many_simulates_with_consecutive_seeds() -> void:
 	var content := SaveFixture.load_content()
-	var stats := CharacterStats.compute_final_stats([], {}, content)
+	var stats := CharacterStats.compute_final_stats([], content)
 	var fighter := SimulatedFighter.create(stats)
 
 	var summary := BossSimulationRunner.run_many("warlock", 1, fighter, content, 3, 10)

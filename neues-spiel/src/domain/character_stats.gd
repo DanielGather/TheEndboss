@@ -1,28 +1,23 @@
 class_name CharacterStats
 extends RefCounted
-## Die Endwerte eines Charakters aus seinem Spielstand (Regel 9): Ausrüstung im AKTIVEN Raster und
-## ihre Upgrade-Stufen. In TheIdle liest `characterStore.ts` (React-Selector) beides aus dem Store
-## und ruft `computeStats`; hier ist das eine reine Funktion, die `GameState.get_final_stats()` mit
-## seinem Spielstand aufruft. Jede Fähigkeit liest ihre Zahlen aus diesen Endwerten (Schaden,
+## Die Endwerte eines Charakters aus seinem Spielstand (Regel 9): die Ausrüstung im AKTIVEN Raster.
+## In TheIdle liest `characterStore.ts` (React-Selector) sie aus dem Store und ruft
+## `computeStats`; hier ist das eine reine Funktion, die `GameState.get_final_stats()` mit seinem
+## Spielstand aufruft. Jede Fähigkeit liest ihre Zahlen aus diesen Endwerten (Schaden,
 ## Krit, Heilung, Tempo, Abklingzeit), nie aus einer eigenen Config-Zahl.
 
 
-## Die Werte eines Items auf dieser Upgrade-Stufe, für Tooltip und Verbessern-Fenster (in TheIdle
-## rechnen `ItemTooltip.tsx`, `InventoryGrids.tsx` und `UpgradePanel.tsx` das je selbst aus). Es
-## sind dieselben zwei Schritte wie in `compute_final_stats`:
-## `ItemUpgrade.get_upgrade_bonus_percent` summiert die Schritte der `ItemUpgradeConfig`,
-## `StatCalculator.scale_item_stats` wendet sie auf alle Werte an. So nennt die Anzeige am Item
-## genau den Beitrag, den das Item zu den Endwerten leistet. Eine ID ohne Ausrüstung (unbekannt oder
+## Die Werte eines Items für Tooltip und Detail-Fenster: dieselbe Rechnung wie in
+## `compute_final_stats` (`StatCalculator.scale_item_stats`). So nennt die Anzeige am Item genau
+## den Beitrag, den das Item zu den Endwerten leistet. Eine ID ohne Ausrüstung (unbekannt oder
 ## Rohstoff) hat keine Werte.
 ## `frame_bonus`: Bonus der Rahmen je Wert (`FrameBonusResult.get_stat_bonus`); `null` = keiner.
 ## `quality_factor`: Faktor der Qualität (`QualityConfig.get_stat_factor`); 1.0 = Normal.
 static func compute_item_stats(
 	item_id: String,
-	upgrade_level: int,
 	game_content: GameContent,
 	frame_bonus: StatBlock = null,
 	quality_factor: float = 1.0,
-	refine_bonus: StatBlock = null,
 	item_affixes: ItemAffixes = null
 ) -> StatBlock:
 	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
@@ -36,12 +31,7 @@ static func compute_item_stats(
 	if own_stats == null:
 		return StatBlock.new()
 
-	var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
-		item_id, upgrade_level, game_content.item_upgrade_config
-	)
-	return StatCalculator.scale_item_stats(
-		own_stats, upgrade_bonus_percent, frame_bonus, quality_factor, refine_bonus
-	)
+	return StatCalculator.scale_item_stats(own_stats, frame_bonus, quality_factor)
 
 
 ## Beide Blöcke zusammen; `fixed` darf fehlen.
@@ -54,31 +44,25 @@ static func _sum_blocks(fixed: StatBlock, rolled: StatBlock) -> StatBlock:
 	return StatBlock.with_values(values)
 
 
-## Die Endwerte aus dem aktiven Raster. Nur Items im aktiven Raster zählen, das Lager nicht (es
-## wird gar nicht übergeben). Jede Instanz zählt einzeln mit ihrer Upgrade-Stufe aus
-## `item_upgrades` (Instanz-ID -> Stufe, fehlend = 0): `ItemUpgrade.get_upgrade_bonus_percent`
-## summiert die Schritte der `ItemUpgradeConfig`, `StatCalculator.scale_item_stats` wendet sie auf
-## alle Werte an. `item_qualities` (Instanz-ID -> Stufe, fehlend = Normal) ist der dritte Faktor je
-## Instanz (PRD Crafting-Qualität 4). `passive_bonus` sind die flachen Boni der
-## vergebenen Knoten des Passivbaums (`PassiveAllocation.compute_bonus`); sie zählen wie
+## Die Endwerte aus dem aktiven Raster. Nur Items im aktiven Raster zählen, das Lager nicht (es wird
+## gar nicht übergeben). Jede Instanz zählt einzeln. `item_qualities` (Instanz-ID -> Stufe, fehlend
+## = Normal) ist der Faktor je Instanz (PRD Crafting-Qualität 4). `passive_bonus` sind die flachen
+## Boni der vergebenen Knoten des Passivbaums (`PassiveAllocation.compute_bonus`); sie zählen wie
 ## Ausrüstung, `null` = keine. `passive_percent` sind seine Prozent-Boni
-## (`PassiveAllocation.compute_percent_bonus`). `frame_types` sind die gewürfelten Typen der
-## Rahmen (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung), `item_refinements` die
-## Veredelung durch Essenzen je Instanz (PRD Essenzen 5), `extra_active_rows` die zusätzlichen
-## Zeilen des aktiven Rasters (`ContainerGrowth`). Der Grundwert des Angriffsschadens kommt vom
-## Stab im aktiven Raster (`StaffItemDef.attack_damage`); `staff` nennt ihn für eine Figur ohne
+## (`PassiveAllocation.compute_percent_bonus`). `frame_types` sind die gewürfelten Typen der Rahmen
+## (`MetaProgressionState.frame_types`, PRD_Rahmen_Umrandung), `extra_active_rows` die zusätzlichen
+## Zeilen des aktiven Rasters (`ContainerGrowth`). Der Grundwert des Angriffsschadens kommt vom Stab
+## im aktiven Raster (`StaffItemDef.attack_damage`); `staff` nennt ihn für eine Figur ohne
 ## Raster-Eintrag (Referenzfigur). Ohne Stab gilt der Bezugswert der `CharacterConfig` (so rechnen
 ## Spielerstärke und Dungeon-Gewichtung ihre Vergleichsfigur). `gear` sind die gewürfelten Werte der
 ## gefundenen Stücke (`MetaProgressionState.gear`, PRD Item-Affixe 4.9); `null` = keine.
 static func compute_final_stats(
 	active_grid: Array[GridItemEntry],
-	item_upgrades: Dictionary[String, int],
 	game_content: GameContent,
 	item_qualities: Dictionary[String, int] = {},
 	passive_bonus: StatBlock = null,
 	passive_percent: StatBlock = null,
 	frame_types: Dictionary[String, String] = {},
-	item_refinements: Dictionary[String, ItemRefinement] = {},
 	extra_active_rows: int = 0,
 	staff: StaffItemDef = null,
 	gear: GearAffixStore = null
@@ -88,21 +72,13 @@ static func compute_final_stats(
 	)
 	var active_items: Array[ActiveItem] = []
 	for grid_entry in active_grid:
-		var upgrade_level := ItemUpgrade.get_item_upgrade_level(
-			item_upgrades, grid_entry.instance_id
-		)
-		var upgrade_bonus_percent := ItemUpgrade.get_upgrade_bonus_percent(
-			grid_entry.item_id, upgrade_level, game_content.item_upgrade_config
-		)
 		active_items.append(
 			ActiveItem.create(
 				grid_entry.item_id,
-				upgrade_bonus_percent,
 				frame_bonus.get_stat_bonus(grid_entry.instance_id),
 				game_content.quality_config.get_stat_factor(
 					ItemQuality.get_tier(item_qualities, grid_entry.instance_id)
 				),
-				_refine_bonus_of(item_refinements, grid_entry.instance_id),
 				_rolled_stats_of(gear, grid_entry.instance_id, game_content)
 			)
 		)
@@ -143,14 +119,6 @@ static func _rolled_stats_of(
 	if item_affixes == null:
 		return null
 	return GearAffixValues.to_stat_block(item_affixes, game_content.gear_affixes)
-
-
-## Die Veredelung dieser Instanz als Werteblock, oder null.
-static func _refine_bonus_of(
-	item_refinements: Dictionary[String, ItemRefinement], instance_id: String
-) -> StatBlock:
-	var refinement: ItemRefinement = item_refinements.get(instance_id, null)
-	return null if refinement == null else refinement.get_stat_bonus()
 
 
 ## Die Rahmenboni des aktiven Rasters mit den Typen der Rahmen (fehlend: der feste aus der

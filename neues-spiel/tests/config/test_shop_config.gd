@@ -88,12 +88,7 @@ func test_no_recipe_of_bought_materials_sells_for_its_cost() -> void:
 	for offer in _content.shop_config.offers:
 		if not offer.is_consumable():
 			price_by_item[offer.item_id] = float(offer.price) / offer.quantity
-	var recipes: Array[SmithingRecipeDef] = []
-	recipes.append_array(_content.smithing_recipes)
 	for recipe in _content.jewelcrafting_recipes:
-		recipes.append(recipe)
-
-	for recipe in recipes:
 		var cost := 0.0
 		for recipe_input in recipe.inputs:
 			cost += recipe_input.quantity * price_by_item.get(recipe_input.item_id, INF)

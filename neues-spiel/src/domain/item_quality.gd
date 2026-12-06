@@ -1,7 +1,7 @@
 class_name ItemQuality
 extends RefCounted
-## Die Qualitätsstufen eines hergestellten Items (PRD Crafting-Qualität 3). Die Stufe gehört zur
-## Instanz, nicht zum Item-Typ (wie die Upgrade-Stufe). Werte, Farben und Chancen je Stufe stehen
+## Die Qualitätsstufen eines Items (PRD Crafting-Qualität 3). Die Stufe gehört zur Instanz, nicht
+## zum Item-Typ. Werte, Farben und Chancen je Stufe stehen
 ## in der `QualityConfig`.
 
 ## Die Reihenfolge ist die der Stufen von schwach nach stark; sie wird gespeichert (Instanz-ID ->

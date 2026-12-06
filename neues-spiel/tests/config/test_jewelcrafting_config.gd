@@ -75,7 +75,6 @@ func test_the_wedge_frame_recipe_costs_20_ingots_and_has_no_requirement() -> voi
 	assert_eq(recipe.inputs.size(), 1)
 	assert_eq(recipe.inputs[0].item_id, "ingot_copper")
 	assert_eq(recipe.inputs[0].quantity, 20)
-	assert_eq(recipe.get_skill_type(), Skills.SkillType.JEWELCRAFTING)
 	assert_eq(recipe.get_output_quantity(), 1)
 
 
@@ -97,7 +96,7 @@ func test_a_recipe_for_a_normal_equipment_item_is_rejected_by_the_game_content()
 	var problems := " ".join(content.validate())
 
 	assert_string_contains(problems, "Juwelier-Rezept")
-	assert_string_contains(problems, "weder Rahmen noch Schmuck")
+	assert_string_contains(problems, "kein Rahmen")
 
 
 func test_the_jewelcrafting_ui_config_rejects_templates_without_their_placeholders() -> void:

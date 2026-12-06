@@ -271,8 +271,7 @@ func test_a_staff_with_runes_cannot_be_destroyed_sold_or_salvaged() -> void:
 		)
 	)
 	var plan := _inserted(holdings, StaffRunes.create_empty(), "rune_pierce_1", 0)
-	var no_upgrades: Dictionary[String, int] = {}
-	var state := ItemUpgradeState.create(plan.holdings, no_upgrades)
+	var state := plan.holdings
 	var save_data := SaveData.create_new(_content).with_holdings(plan.holdings)
 	save_data = save_data.with_meta_progression(
 		save_data.meta_progression.with_staff_runes(plan.staff_runes)
@@ -296,8 +295,7 @@ func test_a_staff_with_runes_cannot_be_destroyed_sold_or_salvaged() -> void:
 
 func test_a_rune_stack_can_be_destroyed_but_not_the_last_skill_rune() -> void:
 	var holdings := _holdings({"rune_pierce_1": 2, "skill_rune_fireball": 1})
-	var no_upgrades: Dictionary[String, int] = {}
-	var state := ItemUpgradeState.create(holdings, no_upgrades)
+	var state := holdings
 	var empty := StaffRunes.create_empty()
 	var pierce_stack := ""
 	var skill_stack := ""
@@ -323,12 +321,7 @@ func test_a_rune_stack_can_be_destroyed_but_not_the_last_skill_rune() -> void:
 	assert_true(
 		(
 			ItemDestruction
-			. plan_item_destruction(
-				ItemUpgradeState.create(with_spare, no_upgrades),
-				spare_stack,
-				_content,
-				socketed.staff_runes
-			)
+			. plan_item_destruction(with_spare, spare_stack, _content, socketed.staff_runes)
 			. is_ok
 		),
 		"eine Fertigkeits-Rune steckt noch im Stab"

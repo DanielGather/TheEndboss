@@ -222,7 +222,6 @@ func test_pressing_make_crafts_the_frame_into_the_storage_without_xp() -> void:
 	for grid_entry in GameState.save_data.storage_grid:
 		found_frame = found_frame or grid_entry.item_id == "copper_wedge_frame"
 	assert_true(found_frame, "der Rahmen liegt im Lager")
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0)
 	assert_eq(repository.saved_documents.size(), 1)
 
 
@@ -235,22 +234,6 @@ func test_after_making_the_panel_shows_the_numbers_and_confirms() -> void:
 
 	assert_eq(_label(panel, "FeedbackLabel").text, "Kupferner Keilrahmen hergestellt.")
 	assert_true(_craft_button(panel).disabled, "die Barren sind aufgebraucht")
-
-
-# Das Detail hat einen Bereich für die Werte eines Stücks, das kein Rahmen ist (PRD Juwelier v2,
-# Abschnitt 6); bei einem Rahmen bleibt er weg.
-
-
-func test_the_detail_has_a_hidden_stats_area_for_jewelry() -> void:
-	var panel := _build_panel()
-
-	var stats_heading := _detail(panel).get_node("%StatsHeading") as Label
-	var stat_list := _detail(panel).get_node("%StatList") as ItemStatList
-
-	assert_not_null(stats_heading)
-	assert_not_null(stat_list)
-	assert_false(stats_heading.visible, "ohne Schmuck gewählt bleibt der Bereich weg")
-	assert_false(stat_list.visible)
 
 
 func test_the_double_setting_can_be_made_by_a_new_character() -> void:

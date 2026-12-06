@@ -134,17 +134,12 @@ func test_confirming_resets_to_a_new_character() -> void:
 	_press(button, "ConfirmButton")
 
 	var save_data := GameState.save_data
-	assert_eq(save_data.skills.smelting.level, 1)
-	assert_eq(save_data.skills.smelting.xp, 0)
-	assert_eq(save_data.skills.smithing.level, 1)
-	assert_eq(save_data.skills.smithing.xp, 0)
 	assert_eq(SaveFixture.material_quantities(save_data.holdings, GameState.game_content), {})
 	assert_eq(save_data.active_grid.size(), 0)
 	assert_eq(save_data.storage_grid.size(), 3, "die drei Starter-Items")
 	assert_eq(save_data.account_stats.equipment_crafted_count, 0)
 	assert_eq(save_data.account_stats.total_damage_dealt, 0.0)
 	assert_eq(save_data.account_stats.dungeon_kill_count, 0)
-	assert_eq(save_data.item_upgrades, {})
 	assert_eq(save_data.boss_records.size(), 0)
 
 
@@ -189,7 +184,6 @@ func test_the_reset_is_announced_to_the_interface() -> void:
 
 	_press(button, "ConfirmButton")
 
-	assert_signal_emitted(GameState, "skill_changed")
 	assert_signal_emitted(GameState, "account_stats_changed")
 	assert_signal_emitted(GameState, "stats_changed")
 
@@ -210,7 +204,6 @@ func test_the_restart_variant_keeps_account_stats_and_boss_records() -> void:
 	assert_same(save_data.account_stats, stats_before)
 	assert_eq(save_data.boss_records.size(), records_before)
 	assert_eq(SaveFixture.material_quantities(save_data.holdings, GameState.game_content), {})
-	assert_eq(save_data.skills.smelting.level, 1)
 	assert_eq(save_data.storage_grid.size(), 3, "die drei Starter-Items")
 	assert_eq(repository.saved_documents.size(), 1)
 

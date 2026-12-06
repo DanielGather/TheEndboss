@@ -26,7 +26,6 @@ func after_each() -> void:
 func build_view(
 	item_id: String,
 	rotation: int = 0,
-	upgrade_level: int = 0,
 	from_grid: GridLayouts.GridName = GridLayouts.GridName.STORAGE,
 	item_affixes: ItemAffixes = null
 ) -> GridItemView:
@@ -35,9 +34,9 @@ func build_view(
 	var grid_entry := GridItemEntry.create("inst-1", item_id, 3, 2, rotation)
 	# Rüstung und Schmuck haben nur gewürfelte Werte (`item_affixes`); ohne sie ist der Block leer.
 	var item_stats := CharacterStats.compute_item_stats(
-		item_id, upgrade_level, game_content, null, 1.0, null, item_affixes
+		item_id, game_content, null, 1.0, item_affixes
 	)
-	view.show_entry(grid_entry, from_grid, item, item_stats, upgrade_level)
+	view.show_entry(grid_entry, from_grid, item, item_stats)
 	return view
 
 

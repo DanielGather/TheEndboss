@@ -24,12 +24,9 @@ static func of(
 	quality: ItemQuality.Tier,
 	relics: RelicHoldings,
 	game_content: GameContent,
-	extra_sockets: int = 0,
 	gear: GearAffixStore = null
 ) -> ItemSockets:
-	var socket_count := SocketRules.count_for(
-		item, quality, game_content.socket_config, extra_sockets
-	)
+	var socket_count := SocketRules.count_for(item, quality, game_content.socket_config)
 	# Ein gefundenes Stück hat seine Sockelzahl beim Fund gewürfelt (PRD Item-Affixe 4.7).
 	var item_affixes := gear.get_affixes(instance_id) if gear != null else null
 	if item_affixes != null:

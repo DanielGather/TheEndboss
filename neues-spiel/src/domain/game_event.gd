@@ -11,25 +11,18 @@ enum Kind {
 
 ## Was passiert ist.
 var kind: Kind
-## Der Skill, zu dem das Ereignis gehört.
-var skill_type: Skills.SkillType
 ## Text für die UI. Nie leer.
 var message: String
 
 
-static func create(
-	event_kind: Kind, event_skill_type: Skills.SkillType, event_message: String
-) -> GameEvent:
+static func create(event_kind: Kind, event_message: String) -> GameEvent:
 	assert(not event_message.is_empty(), "Ein Ereignis braucht eine Meldung.")
 	var event := GameEvent.new()
 	event.kind = event_kind
-	event.skill_type = event_skill_type
 	event.message = event_message
 	return event
 
 
 ## Ein Stück oder eine Menge wurde hergestellt: "+1x ingot_copper".
-static func crafted(
-	crafting_skill: Skills.SkillType, output_item_id: String, output_quantity: int
-) -> GameEvent:
-	return create(Kind.CRAFTED, crafting_skill, "+%dx %s" % [output_quantity, output_item_id])
+static func crafted(output_item_id: String, output_quantity: int) -> GameEvent:
+	return create(Kind.CRAFTED, "+%dx %s" % [output_quantity, output_item_id])

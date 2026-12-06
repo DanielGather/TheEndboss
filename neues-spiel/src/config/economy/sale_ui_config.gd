@@ -1,7 +1,7 @@
 class_name SaleUiConfig
 extends Resource
 ## Die Texte von Gold und Verkaufen (PRD Gold 4): Goldstand, Verkaufen im Massen-Fenster und im
-## Verbessern-Fenster, Zeile im Infokasten. Was ein Stück wert ist, steht in der `GoldConfig`.
+## Detail-Fenster, Zeile im Infokasten. Was ein Stück wert ist, steht in der `GoldConfig`.
 
 @export_group("Gold")
 ## Ein Goldbetrag; Platzhalter `{gold}`.
@@ -16,7 +16,7 @@ extends Resource
 @export var tooltip_format: String = "Verkaufswert: {gold}"
 
 @export_group("Einzeln")
-## Knopf im Verbessern-Fenster; Platzhalter `{gold}`.
+## Knopf im Detail-Fenster; Platzhalter `{gold}`.
 @export var sell_button_format: String = "Verkaufen ({gold})"
 ## Erste Zeile der Rückfrage; Platzhalter `{name}` und `{gold}`.
 @export var confirm_format: String = "{name} für {gold} verkaufen? Das ist endgültig."

@@ -73,9 +73,7 @@ func _on_craft_requested(recipe_id: String) -> void:
 		_detail.show_feedback(outcome.message, true)
 		return
 
-	CraftingSounds.play_success(
-		ItemQuality.Tier.NORMAL, GameState.game_content.quality_config.craft_flash_min_tier
-	)
+	CraftingSounds.play_success()
 	var recipe := GameState.game_content.get_smelting_recipe(recipe_id)
 	var output_item := GameState.game_content.get_item(recipe.output_item_id)
 	_detail.show_feedback(

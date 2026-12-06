@@ -1,0 +1,196 @@
+[gd_scene format=3 uid="uid://blpbv8mlmk40d"]
+
+[ext_resource type="Script" path="res://src/features/inventory_grid/item_detail_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/item_detail_ui_config.tres" id="2_config"]
+[ext_resource type="PackedScene" path="res://src/ui/titled_panel.tscn" id="3_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
+[ext_resource type="PackedScene" path="res://src/ui/item_stat_list.tscn" id="5_stats"]
+[ext_resource type="Resource" path="res://src/config/salvage_ui_config.tres" id="7_salvage"]
+[ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="8_sale"]
+[ext_resource type="Resource" path="res://src/config/inventory_grid_ui_config.tres" id="9_grid"]
+[ext_resource type="PackedScene" path="res://src/features/runes/rune_panel.tscn" id="90_runes"]
+[ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="91_enc"]
+
+[node name="ItemDetailPanel" type="VBoxContainer"]
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+salvage_ui_config = ExtResource("7_salvage")
+sale_ui_config = ExtResource("8_sale")
+grid_ui_config = ExtResource("9_grid")
+
+[node name="TitledPanel" parent="." instance=ExtResource("3_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NoSelectionLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="Content" type="VBoxContainer" parent="TitledPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Icon" parent="TitledPanel/Content/Header" instance=ExtResource("4_icon")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="HeaderText" type="VBoxContainer" parent="TitledPanel/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TightVBox"
+
+[node name="NameLabel" type="Label" parent="TitledPanel/Content/Header/HeaderText"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="SubLabel" type="Label" parent="TitledPanel/Content/Header/HeaderText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+
+[node name="StatsHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+autowrap_mode = 3
+
+[node name="StatList" parent="TitledPanel/Content" instance=ExtResource("5_stats")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RuneHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="RunePanel" parent="TitledPanel/Content" instance=ExtResource("90_runes")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+is_embedded = true
+
+[node name="FeedbackLabel" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="MoreHeading" type="Label" parent="TitledPanel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="Actions" type="VBoxContainer" parent="TitledPanel/Content"]
+layout_mode = 2
+
+[node name="SecondaryActions" type="HFlowContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SalvageButton" type="Button" parent="TitledPanel/Content/Actions/SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="SellButton" type="Button" parent="TitledPanel/Content/Actions/SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="ConfirmSalvage" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmSalvageLabel" type="Label" parent="TitledPanel/Content/Actions/ConfirmSalvage"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ConfirmSalvageButtons" type="HBoxContainer" parent="TitledPanel/Content/Actions/ConfirmSalvage"]
+layout_mode = 2
+
+[node name="ConfirmSalvageButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSalvage/ConfirmSalvageButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="CancelSalvageButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSalvage/ConfirmSalvageButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ConfirmSale" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmSaleLabel" type="Label" parent="TitledPanel/Content/Actions/ConfirmSale"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ConfirmSaleButtons" type="HBoxContainer" parent="TitledPanel/Content/Actions/ConfirmSale"]
+layout_mode = 2
+
+[node name="ConfirmSaleButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSale/ConfirmSaleButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="CancelSaleButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmSale/ConfirmSaleButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DestroyButton" type="Button" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"DangerButton"
+
+[node name="ConfirmDestroy" type="VBoxContainer" parent="TitledPanel/Content/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmDestroyLabel" type="Label" parent="TitledPanel/Content/Actions/ConfirmDestroy"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="ConfirmDestroyButtons" type="HBoxContainer" parent="TitledPanel/Content/Actions/ConfirmDestroy"]
+layout_mode = 2
+
+[node name="ConfirmDestroyButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmDestroy/ConfirmDestroyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="CancelDestroyButton" type="Button" parent="TitledPanel/Content/Actions/ConfirmDestroy/ConfirmDestroyButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SalvageDoneLabel" type="Label" parent="TitledPanel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
+
+[node name="EncyclopediaButton" parent="TitledPanel" instance=ExtResource("91_enc")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+page = 30

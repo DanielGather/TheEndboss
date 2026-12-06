@@ -44,7 +44,7 @@ func test_a_strong_figure_survives_the_short_crypt_reproducibly() -> void:
 func test_without_dodging_a_fragile_figure_dies_before_the_end() -> void:
 	for kind: CombatMechanic.Kind in CombatMechanic.Kind.values():
 		_content.simulation.set(CombatMechanic.Kind.keys()[kind].to_lower() + "_dodge_chance", 0.0)
-	var stats := CharacterStats.compute_final_stats([], {}, _content)
+	var stats := CharacterStats.compute_final_stats([], _content)
 	stats.max_hp.base = 1.0
 	stats.max_hp.total = 1.0
 

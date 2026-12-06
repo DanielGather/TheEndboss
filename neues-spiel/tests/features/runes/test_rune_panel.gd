@@ -83,7 +83,7 @@ func test_a_click_on_a_slot_opens_the_picker_for_that_slot() -> void:
 
 
 func test_inside_the_upgrade_panel_name_and_encyclopedia_are_left_to_it() -> void:
-	# Im Verbessern-Fenster stehen Name und Enzyklopädie schon (PRD GUI-Untermenüs P1).
+	# Im Detail-Fenster stehen Name und Enzyklopädie schon (PRD GUI-Untermenüs P1).
 	start_game_with(_character({}))
 	var panel := PanelScene.instantiate() as RunePanel
 	panel.is_embedded = true

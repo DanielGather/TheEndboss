@@ -110,7 +110,6 @@ func test_every_stat_has_its_start_and_cap() -> void:
 func test_every_recipe_stands_on_the_page_of_its_craft() -> void:
 	var recipes_by_category: Dictionary[InfoSection.Category, Array] = {
 		InfoSection.Category.SMELTING: _content.smelting_recipes,
-		InfoSection.Category.SMITHING: _content.smithing_recipes,
 		InfoSection.Category.JEWELCRAFTING: _content.jewelcrafting_recipes,
 	}
 	for category in recipes_by_category:
@@ -140,22 +139,22 @@ func test_the_smelter_explains_the_coal() -> void:
 	_assert_any_contains(InfoSection.Category.SMELTING, "1 Stück spart 3 Erz")
 
 
-func test_the_qualities_have_bonus_chance_and_pity() -> void:
+func test_the_qualities_have_their_bonus_and_no_crafting_chances() -> void:
 	var lines := _lines(InfoSection.Category.QUALITY)
 
 	assert_has(lines, "Meisterwerk: alle Werte +20 %")
-	assert_has(lines, "Meisterwerk: 3 %")
+	assert_eq(lines.size(), ItemQuality.Tier.size(), "je Stufe eine Zeile, sonst nichts")
 	for line in lines:
 		assert_false(line.contains("Level"), line)
-	assert_has(lines, "Spätestens jedes 30. Stück ist mindestens Meisterwerk.")
+		assert_false(line.contains("Spätestens"), line)
 
 
-func test_every_upgradable_item_names_its_steps() -> void:
-	for upgrade in _content.item_upgrade_config.upgrades:
-		if not upgrade.steps.is_empty():
-			_assert_any_contains(
-				InfoSection.Category.ITEM_UPGRADES, _content.get_display_name(upgrade.item_id)
-			)
+func test_the_page_of_the_removed_upgrades_is_empty() -> void:
+	assert_eq(_lines(InfoSection.Category.ITEM_UPGRADES), [] as Array[String])
+
+
+func test_the_forge_keeps_its_short_page() -> void:
+	_assert_any_contains(InfoSection.Category.SMITHING, "Die Schmiede steht im Lager.")
 
 
 func test_every_bag_and_station_is_explained() -> void:

@@ -25,12 +25,10 @@ func _build(tier: int = 12, geared: bool = true) -> DungeonInfoData:
 	# Der Helm würfelt 9 Leben und 0,04 Lebensregeneration (`SaveFixture.hat_values`).
 	var full := CharacterStats.compute_final_stats(
 		items,
-		{},
 		_game_content,
 		{},
 		null,
 		null,
-		{},
 		{},
 		0,
 		null,

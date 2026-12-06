@@ -262,12 +262,6 @@ func test_boss_gear_is_a_secret_until_it_is_found() -> void:
 			assert_false(heading.contains(item.display_name), heading)
 	assert_has(screen.get_info_panel().get_section_headings(), "???")
 
-	screen.open_page(InfoSection.Category.ITEM_UPGRADES)
-	var text := " ".join(screen.get_info_panel().get_line_texts(screen.config.info.upgrade_heading))
-	assert_string_contains(text, "???")
-	for item in hidden:
-		assert_false(text.contains(item.display_name), item.display_name)
-
 
 # Neu (PRD Berufungen und Passivbaum 6, Etappe 9): Das Kapitel „Berufungen“ zeigt die Regeln immer,
 # die drei Berufungen erst nach dem ersten Sieg über den Deathknight (vorher „???“). Danach bleibt

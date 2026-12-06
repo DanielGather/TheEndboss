@@ -2,8 +2,8 @@ extends GutTest
 
 # Neu (Wunsch von Daniel, 30.11.2026), ohne TS-Vorlage: Der Grundwert des Angriffsschadens kommt
 # vom Stab im aktiven Raster (`StaffItemDef.attack_damage`), nicht mehr fest aus der
-# `CharacterConfig`. Ausrüstung und Passivbaum schlagen darauf auf; Qualität und Upgrades des Stabs
-# ändern ihn nicht. Ohne Stab gilt der Bezugswert 1 (so rechnen Spielerstärke und
+# `CharacterConfig`. Ausrüstung und Passivbaum schlagen darauf auf; die Qualität des Stabs
+# ändert ihn nicht. Ohne Stab gilt der Bezugswert 1 (so rechnen Spielerstärke und
 # Dungeon-Gewichtung ihre Vergleichsfigur).
 #
 # Erwartete Werte von Hand: Stab des Hexers 1,02; die Klauen "claws-1" würfeln den Grundwert
@@ -18,27 +18,19 @@ func before_all() -> void:
 	_content = SaveFixture.load_content()
 
 
-func _attack(
-	grid: Array[GridItemEntry],
-	qualities: Dictionary[String, int] = {},
-	upgrades: Dictionary[String, int] = {}
-) -> StatBreakdown:
-	return _final_stats(grid, qualities, upgrades).attack_damage
+func _attack(grid: Array[GridItemEntry], qualities: Dictionary[String, int] = {}) -> StatBreakdown:
+	return _final_stats(grid, qualities).attack_damage
 
 
 func _final_stats(
-	grid: Array[GridItemEntry],
-	qualities: Dictionary[String, int] = {},
-	upgrades: Dictionary[String, int] = {}
+	grid: Array[GridItemEntry], qualities: Dictionary[String, int] = {}
 ) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		grid,
-		upgrades,
 		_content,
 		qualities,
 		null,
 		null,
-		{},
 		{},
 		0,
 		null,
@@ -82,11 +74,9 @@ func test_equipment_adds_to_the_damage_of_the_staff() -> void:
 	assert_almost_eq(attack.total, 1.20, CLOSE_ENOUGH)
 
 
-func test_quality_and_upgrades_of_the_staff_do_not_change_its_damage() -> void:
+func test_the_quality_of_the_staff_does_not_change_its_damage() -> void:
 	var attack := _attack(
-		[_staff("warlock_staff")],
-		{"staff-1": ItemQuality.Tier.ARTWORK} as Dictionary[String, int],
-		{"staff-1": 3} as Dictionary[String, int]
+		[_staff("warlock_staff")], {"staff-1": ItemQuality.Tier.ARTWORK} as Dictionary[String, int]
 	)
 
 	assert_almost_eq(attack.total, 1.02, CLOSE_ENOUGH)
@@ -102,9 +92,7 @@ func test_without_a_staff_the_reference_value_of_the_config_counts() -> void:
 func test_a_named_staff_counts_without_a_grid_entry() -> void:
 	var staff := _content.get_item("deathknight_staff") as StaffItemDef
 
-	var stats := CharacterStats.compute_final_stats(
-		[], {}, _content, {}, null, null, {}, {}, 0, staff
-	)
+	var stats := CharacterStats.compute_final_stats([], _content, {}, null, null, {}, 0, staff)
 
 	assert_almost_eq(stats.attack_damage.total, 1.5, CLOSE_ENOUGH)
 

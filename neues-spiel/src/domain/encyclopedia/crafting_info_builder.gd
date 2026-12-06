@@ -1,21 +1,16 @@
 class_name CraftingInfoBuilder
 extends RefCounted
-## Die Handwerks-Seiten der Enzyklopädie: Schmelzen, Schmieden und Juwelier (Ablauf, Rezepte),
-## Qualität und Verbessern. Texte aus der `EncyclopediaInfoConfig`, Zahlen aus den
+## Die Handwerks-Seiten der Enzyklopädie: Schmelzen, Schmiede und Juwelier (Ablauf, Rezepte) und
+## Qualität. Texte aus der `EncyclopediaInfoConfig`, Zahlen aus den
 ## Configs des Spiels. Reine Funktion (Regel 5).
 
 
-static func build(
-	content: GameContent,
-	texts: EncyclopediaInfoConfig,
-	hidden_item_ids: PackedStringArray = PackedStringArray()
-) -> Array[InfoSection]:
+static func build(content: GameContent, texts: EncyclopediaInfoConfig) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	sections.append_array(_build_smelting(content, texts))
 	sections.append_array(_build_smithing(content, texts))
 	sections.append_array(_build_jewelcrafting(content, texts))
 	sections.append_array(_build_quality(content, texts))
-	sections.append_array(_build_upgrades(content, texts, hidden_item_ids))
 	return sections
 
 
@@ -163,54 +158,10 @@ static func _build_quality(
 	var category := InfoSection.Category.QUALITY
 	var config := content.quality_config
 	var tiers := InfoSection.create(texts.quality_heading, category)
-	var chances := InfoSection.create(texts.jewelry_chances_heading, category)
 	for tier_def in config.tiers:
 		var bonus := {"quality": tier_def.display_name, "percent": _percent(tier_def.stat_bonus)}
 		tiers.add(InfoLine.create(texts.quality_format.format(bonus)).with_color(tier_def.color))
-		if tier_def.craft_chance <= 0.0:
-			continue
-		var chance := {"quality": tier_def.display_name, "percent": _percent(tier_def.craft_chance)}
-		chances.add(InfoLine.create(texts.jewelry_chance_format.format(chance)))
-	if config.pity_enabled:
-		var pity := {
-			"quality": config.get_tier_def(ItemQuality.Tier.MASTERWORK).display_name,
-			"count": str(config.pity_threshold_masterwork),
-		}
-		chances.add(InfoLine.create(texts.pity_format.format(pity)))
-	return [tiers, chances]
-
-
-## Die Regeln und je Stück seine Stufen; Stücke mit denselben Stufen stehen in einer Zeile.
-static func _build_upgrades(
-	content: GameContent, texts: EncyclopediaInfoConfig, hidden_item_ids: PackedStringArray
-) -> Array[InfoSection]:
-	var category := InfoSection.Category.ITEM_UPGRADES
-	var section := InfoSection.create(texts.upgrade_heading, category)
-	for line in texts.upgrade_lines:
-		section.add(InfoLine.create(line))
-	var names_by_steps: Dictionary[String, PackedStringArray] = {}
-	for upgrade in content.item_upgrade_config.upgrades:
-		if upgrade.steps.is_empty():
-			continue
-		var parts := PackedStringArray()
-		for step in upgrade.steps:
-			var values := {
-				"percent": UpgradeStrengthTexts.format_number(step.bonus_percent),
-				"cost": _describe_cost(step.cost, content, texts),
-			}
-			parts.append(texts.upgrade_step_format.format(values))
-		var steps_text := texts.separator.join(parts)
-		var names: PackedStringArray = names_by_steps.get(steps_text, PackedStringArray())
-		var item_name := content.get_display_name(upgrade.item_id)
-		if hidden_item_ids.has(upgrade.item_id):
-			item_name = texts.undiscovered_text
-		if not names.has(item_name):
-			names.append(item_name)
-		names_by_steps[steps_text] = names
-	for steps_text in names_by_steps:
-		var entry := {"name": texts.separator.join(names_by_steps[steps_text]), "steps": steps_text}
-		section.add(InfoLine.create(texts.upgrade_item_format.format(entry)))
-	return [section]
+	return [tiers]
 
 
 static func _percent(fraction: float) -> String:

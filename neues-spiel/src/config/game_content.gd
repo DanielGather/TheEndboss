@@ -23,8 +23,6 @@ extends Resource
 @export_group("Rezepte")
 ## Alle Schmelz-Rezepte.
 @export var smelting_recipes: Array[SmeltingRecipeDef] = []
-## Alle Schmiede-Rezepte.
-@export var smithing_recipes: Array[SmithingRecipeDef] = []
 ## Alle Juwelier-Rezepte (Rahmen und Schmuck).
 @export var jewelcrafting_recipes: Array[JewelcraftingRecipeDef] = []
 
@@ -44,10 +42,6 @@ extends Resource
 @export var gold_config: GoldConfig
 ## Das Angebot des Shops (PRD Gold 3.3). `null` = kein Shop (z. B. im kleinen Test-Inhalt).
 @export var shop_config: ShopConfig
-
-@export_group("Upgrades")
-## Stufen, Kosten und Stärke der Item-Upgrades (ein Eintrag je Ausrüstung).
-@export var item_upgrade_config: ItemUpgradeConfig
 
 @export_group("Bosse")
 ## Alle Bosse mit ID und Name, in der Reihenfolge der Boss-Auswahl. Ein Boss, der hier fehlt, ist
@@ -97,7 +91,7 @@ extends Resource
 @export var gear_affixes: GearAffixConfig
 
 @export_group("Crafting-Qualität")
-## Stufen, Chancen und Mitleids-Zähler der Crafting-Qualität.
+## Stufen, Boni und Fund-Chancen der Qualität.
 @export var quality_config: QualityConfig
 ## Der Pool, aus dem ein Kunstwerk seinen Effekt zieht (jeder Effekt mit Gewicht und Werten).
 @export var artwork_effect_pool: ArtworkEffectPool
@@ -151,13 +145,6 @@ func get_item(item_id: String) -> ItemDef:
 
 func get_smelting_recipe(recipe_id: String) -> SmeltingRecipeDef:
 	for recipe in smelting_recipes:
-		if recipe != null and recipe.id == recipe_id:
-			return recipe
-	return null
-
-
-func get_smithing_recipe(recipe_id: String) -> SmithingRecipeDef:
-	for recipe in smithing_recipes:
 		if recipe != null and recipe.id == recipe_id:
 			return recipe
 	return null
@@ -263,7 +250,6 @@ func validate() -> Array[String]:
 	problems.append_array(_validate_salvage())
 	problems.append_array(_validate_essences())
 	problems.append_array(_validate_gold())
-	problems.append_array(_validate_item_upgrades())
 	problems.append_array(_validate_boss_encounters())
 	problems.append_array(_validate_boss_loot())
 	problems.append_array(_validate_dungeon())
@@ -293,10 +279,6 @@ func validate() -> Array[String]:
 	var smelting_recipe_list: Array[RecipeDef] = []
 	smelting_recipe_list.assign(smelting_recipes)
 	problems.append_array(_validate_recipes(smelting_recipe_list, "Schmelz-Rezept"))
-
-	var smithing_recipe_list: Array[RecipeDef] = []
-	smithing_recipe_list.assign(smithing_recipes)
-	problems.append_array(_validate_recipes(smithing_recipe_list, "Schmiede-Rezept"))
 
 	var jewelcrafting_recipe_list: Array[RecipeDef] = []
 	jewelcrafting_recipe_list.assign(jewelcrafting_recipes)
@@ -556,57 +538,6 @@ func _find_shape_fit_problems() -> Array[String]:
 					(
 						'Item "%s": passt nicht in das leere %s (%d x %d).'
 						% [item_id, grid_label, grid_size.x, grid_size.y]
-					)
-				)
-	return problems
-
-
-## Die Upgrade-Config gegen die Item-Liste (validateItemUpgradesConfig in TheIdle): jeder Eintrag
-## gehört zu einer Ausrüstung, jede Zutat zu einem bekannten Item, und jede Ausrüstung hat einen
-## Eintrag (`steps` leer heißt "nicht verbesserbar"), damit kein Item ungewollt ohne Balancing
-## bleibt. Doppelte Einträge meldet schon `ItemUpgradeConfig.validate()`.
-func _validate_item_upgrades() -> Array[String]:
-	var problems: Array[String] = []
-	if item_upgrade_config == null:
-		problems.append("item_upgrade_config fehlt.")
-		return problems
-
-	_append_prefixed(problems, "item_upgrade_config", item_upgrade_config.validate())
-	for upgrade_def in item_upgrade_config.upgrades:
-		if upgrade_def != null:
-			problems.append_array(_find_upgrade_reference_problems(upgrade_def))
-	for item in items:
-		if item is GridEquipmentItemDef and item_upgrade_config.get_upgrade_def(item.id) == null:
-			problems.append(
-				(
-					'Item "%s": hat keinen Upgrade-Eintrag (steps leer heißt "nicht verbesserbar").'
-					% item.id
-				)
-			)
-	return problems
-
-
-func _find_upgrade_reference_problems(upgrade_def: ItemUpgradeDef) -> Array[String]:
-	var problems: Array[String] = []
-	var prefix := 'Upgrade "%s"' % upgrade_def.item_id
-	if (
-		not upgrade_def.item_id.is_empty()
-		and not get_item(upgrade_def.item_id) is GridEquipmentItemDef
-	):
-		problems.append("%s: kein Ausrüstungs-Item." % prefix)
-
-	for step_index in upgrade_def.steps.size():
-		var step := upgrade_def.steps[step_index]
-		if step == null:
-			continue
-		for cost_entry in step.cost:
-			if cost_entry == null or cost_entry.item_id.is_empty():
-				continue
-			if get_item(cost_entry.item_id) == null:
-				problems.append(
-					(
-						'%s, Schritt %d: Kosten-Item "%s" ist unbekannt.'
-						% [prefix, step_index + 1, cost_entry.item_id]
 					)
 				)
 	return problems

@@ -85,24 +85,15 @@ func test_an_item_remembers_its_grid() -> void:
 	)
 
 
-func test_an_item_shows_its_upgrade_level() -> void:
-	start_with_set_helm(2)
-	var board := build_board(GridLayouts.GridName.ACTIVE)
-
-	var badge := view_of(board, SET_HELM).get_node("%UpgradeBadge") as Label
-	assert_true(badge.visible)
-	assert_eq(badge.text, "+2")
-
-
-func test_the_tooltip_of_an_item_has_the_values_with_the_bonus_of_its_level() -> void:
-	# Warlock-Helm (9 Leben) auf Stufe 1 (+5 %): 9 * 1,05 = 9,45 Leben.
-	start_with_set_helm(1)
+func test_the_tooltip_of_an_item_has_its_rolled_values() -> void:
+	# Warlock-Helm: Grundwert Leben T6, Wurf 0 = 6 * 1,5 = 9 Leben; normale Qualität, kein Rahmen.
+	start_with_set_helm()
 	var board := build_board(GridLayouts.GridName.ACTIVE)
 
 	var tooltip := view_of(board, SET_HELM)._make_custom_tooltip("") as ItemTooltip
 	add_child_autofree(tooltip)
 
-	assert_eq((tooltip.get_node("%StatList").get_child(0) as Label).text, "+9,45 Leben")
+	assert_eq((tooltip.get_node("%StatList").get_child(0) as Label).text, "+9 Leben")
 
 
 func test_before_the_game_is_loaded_the_grid_is_empty_and_does_not_fail() -> void:
@@ -144,18 +135,6 @@ func test_the_grid_follows_grid_changed() -> void:
 	GameState.grid_changed.emit()
 
 	assert_eq(instance_ids_of(board), ["other-1"] as Array[String])
-
-
-func test_the_grid_follows_item_upgrades_changed() -> void:
-	start_with_set_helm()
-	var board := build_board(GridLayouts.GridName.ACTIVE)
-	var upgrades: Dictionary[String, int] = {SET_HELM: 3}
-	GameState.save_data = GameState.save_data.with_item_upgrades(upgrades)
-
-	GameState.item_upgrades_changed.emit()
-
-	var badge := view_of(board, SET_HELM).get_node("%UpgradeBadge") as Label
-	assert_eq(badge.text, "+3")
 
 
 func test_the_grid_follows_the_load_state() -> void:

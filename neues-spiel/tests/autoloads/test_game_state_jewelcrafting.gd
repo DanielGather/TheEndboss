@@ -37,7 +37,6 @@ func test_crafting_announces_inventory_and_grid_but_no_skill_and_saves_once() ->
 
 	game_state.craft_jewelcrafting_recipe(RECIPE_ID)
 
-	assert_signal_not_emitted(game_state, "skill_changed")
 	assert_eq(game_state.events.size(), 1)
 	assert_eq(game_state.events[0].message, "+1x copper_wedge_frame")
 	assert_signal_emit_count(game_state, "inventory_changed", 1)

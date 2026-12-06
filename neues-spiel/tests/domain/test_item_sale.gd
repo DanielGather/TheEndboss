@@ -27,7 +27,7 @@ func _save(qualities: Dictionary[String, int] = {}) -> SaveData:
 		. with_bag_entries("bag", in_bag)
 	)
 	return SaveData.create_new(_content).with_holdings(holdings).with_quality_data(
-		qualities, {} as Dictionary[String, String], {} as Dictionary[Skills.SkillType, int]
+		qualities, {} as Dictionary[String, String]
 	)
 
 
@@ -74,14 +74,13 @@ func test_selling_takes_the_piece_with_all_its_data_and_gives_gold() -> void:
 	var qualities: Dictionary[String, int] = {
 		"hat-1": ItemQuality.Tier.GOOD, "hat-2": ItemQuality.Tier.GOOD
 	}
-	var upgrades: Dictionary[String, int] = {"hat-1": 2}
-	var refinements: Dictionary[String, ItemRefinement] = {
-		"hat-1": ItemRefinement.create({} as Dictionary[Stats.StatKey, float], 1)
-	}
-	var save_data := _save(qualities).with_item_upgrades(upgrades)
+	var save_data := _save(qualities)
 	save_data = save_data.with_meta_progression(
-		save_data.meta_progression.with_item_refinements(refinements).with_economy(
-			EconomyState.create(100)
+		(
+			save_data
+			. meta_progression
+			. with_gear(SaveFixture.gear_store({"hat-1": SaveFixture.hat_values()}))
+			. with_economy(EconomyState.create(100))
 		)
 	)
 	var plan := _plan(save_data, ["hat-1"]) as SalePlan
@@ -92,7 +91,6 @@ func test_selling_takes_the_piece_with_all_its_data_and_gives_gold() -> void:
 	assert_eq(sold.meta_progression.economy.gold_amount, 125)
 	assert_false(sold.holdings.has_instance("hat-1"))
 	assert_true(sold.holdings.has_instance("hat-2"))
-	assert_false(sold.item_upgrades.has("hat-1"))
 	assert_eq(sold.item_qualities.keys(), ["hat-2"])
-	assert_null(sold.meta_progression.get_refinement("hat-1"))
+	assert_null(sold.meta_progression.gear.get_affixes("hat-1"), "samt gewürfelten Werten")
 	assert_true(save_data.holdings.has_instance("hat-1"), "der alte Stand bleibt")

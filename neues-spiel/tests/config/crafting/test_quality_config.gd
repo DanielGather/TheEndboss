@@ -1,22 +1,21 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Crafting-Qualität, Abschnitt 3, Etappe 1): `QualityConfig` und
-# `QualityTierDef`. Erwartet aus der Tabelle des PRDs, nicht aus dem Code: GOOD +5 % (25 %),
-# FINE +10 % (10 %), MASTERWORK +20 % (3 %), ARTWORK +30 % (0,1 %; seit dem Wegfall der
-# Stations-Level am 06.12.2026 fest die Startwerte des PRDs), dazu Mitleid an bei 30
-# Herstellungen, Qualität nur beim Juwelier.
+# `QualityTierDef`. Erwartet aus der Tabelle des PRDs, nicht aus dem Code: GOOD +5 %, FINE +10 %,
+# MASTERWORK +20 %, ARTWORK +30 %. Herstell-Chancen und Mitleid sind mit dem Item-Umbau entfallen
+# (PRD Item-Affixe 5); die Fund-Chancen prüft test_gear_find_chances.gd.
 
 const CONFIG_DIRECTORY: String = "res://src/config/crafting"
 const QUALITY_CONFIG_PATH: String = "res://src/config/crafting/quality_config.tres"
 const TIER := ItemQuality.Tier
 
-# Zeile: Stufe, Anzeige, Farbe, Bonus, Chance beim Herstellen.
+# Zeile: Stufe, Anzeige, Farbe, Bonus.
 const EXPECTED_TIERS: Array[Array] = [
-	[TIER.NORMAL, "Normal", "c8c8c8", 0.0, 0.0],
-	[TIER.GOOD, "Gut", "5fd35f", 0.05, 0.25],
-	[TIER.FINE, "Erlesen", "4fa3ff", 0.10, 0.10],
-	[TIER.MASTERWORK, "Meisterwerk", "9b6bff", 0.20, 0.03],
-	[TIER.ARTWORK, "Kunstwerk", "ffc23d", 0.30, 0.001],
+	[TIER.NORMAL, "Normal", "c8c8c8", 0.0],
+	[TIER.GOOD, "Gut", "5fd35f", 0.05],
+	[TIER.FINE, "Erlesen", "4fa3ff", 0.10],
+	[TIER.MASTERWORK, "Meisterwerk", "9b6bff", 0.20],
+	[TIER.ARTWORK, "Kunstwerk", "ffc23d", 0.30],
 ]
 
 
@@ -44,16 +43,6 @@ func test_the_tiers_have_the_values_of_the_prd() -> void:
 		assert_eq(tier_def.display_name, expected[1])
 		assert_eq(tier_def.color, Color(expected[2]))
 		assert_eq(tier_def.stat_bonus, expected[3])
-		assert_eq(tier_def.craft_chance, expected[4])
-
-
-func test_the_general_values_have_the_values_of_the_prd() -> void:
-	var config := load(QUALITY_CONFIG_PATH) as QualityConfig
-	var expected_skills: Array[Skills.SkillType] = [Skills.SkillType.JEWELCRAFTING]
-
-	assert_true(config.pity_enabled)
-	assert_eq(config.pity_threshold_masterwork, 30)
-	assert_eq(config.quality_enabled_skills, expected_skills)
 
 
 func test_the_enum_has_the_five_tiers_in_order() -> void:
@@ -80,29 +69,21 @@ func test_a_double_tier_is_rejected() -> void:
 	assert_string_contains(" ".join(config.validate()), "doppelt")
 
 
-func test_chances_above_100_percent_are_rejected() -> void:
-	var config := _valid_config()
-	config.get_tier_def(TIER.GOOD).craft_chance = 0.9
-	config.get_tier_def(TIER.FINE).craft_chance = 0.2
-
-	assert_string_contains(" ".join(config.validate()), "Summe der Herstell-Chancen")
-
-
 func test_a_chance_outside_zero_to_one_is_rejected() -> void:
 	var config := _valid_config()
-	config.get_tier_def(TIER.GOOD).craft_chance = -0.1
+	config.get_tier_def(TIER.GOOD).find_chance = -0.1
 
-	assert_string_contains(" ".join(config.validate()), "craft_chance")
+	assert_string_contains(" ".join(config.validate()), "find_chance")
 
 
 func test_normal_has_no_chance_and_no_bonus() -> void:
 	var config := _valid_config()
-	config.get_tier_def(TIER.NORMAL).craft_chance = 0.1
+	config.get_tier_def(TIER.NORMAL).find_chance = 0.1
 	config.get_tier_def(TIER.NORMAL).stat_bonus = 0.1
 
 	var problems := " ".join(config.validate())
 
-	assert_string_contains(problems, "craft_chance")
+	assert_string_contains(problems, "find_chance")
 	assert_string_contains(problems, "stat_bonus")
 
 
@@ -118,20 +99,6 @@ func test_a_negative_bonus_and_an_invisible_color_are_rejected() -> void:
 	assert_string_contains(problems, "display_name")
 	assert_string_contains(problems, "stat_bonus")
 	assert_string_contains(problems, "color")
-
-
-func test_the_pity_threshold_must_be_positive() -> void:
-	var config := _valid_config()
-	config.pity_threshold_masterwork = 0
-
-	assert_string_contains(" ".join(config.validate()), "pity_threshold_masterwork")
-
-
-func test_a_double_skill_in_the_quality_list_is_rejected() -> void:
-	var config := _valid_config()
-	config.quality_enabled_skills = [Skills.SkillType.JEWELCRAFTING, Skills.SkillType.JEWELCRAFTING]
-
-	assert_string_contains(" ".join(config.validate()), "quality_enabled_skills")
 
 
 func test_the_boss_bar_texts_need_their_placeholders() -> void:

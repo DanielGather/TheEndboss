@@ -29,8 +29,7 @@ func test_a_negative_frame_width_is_rejected() -> void:
 		"grid_border_width_px",
 		"grid_line_width_px",
 		"tile_border_width_px",
-		"upgrade_badge_outline_px",
-		"upgrade_badge_inset_px"
+		"corner_label_inset_px"
 	]:
 		var config := _valid_config()
 		config.set(property_name, -1)
@@ -60,13 +59,6 @@ func test_an_opacity_of_one_is_accepted() -> void:
 	config.dragged_opacity = 1.0
 
 	assert_eq(config.validate(), [] as Array[String])
-
-
-func test_a_badge_font_size_of_zero_is_rejected() -> void:
-	var config := _valid_config()
-	config.upgrade_badge_font_size_px = 0
-
-	assert_string_contains(_problems_text(config), "upgrade_badge_font_size_px")
 
 
 func test_an_empty_text_is_rejected() -> void:

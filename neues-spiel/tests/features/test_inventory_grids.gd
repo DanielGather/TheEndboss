@@ -1,18 +1,17 @@
 extends UiStateTestCase
 
 # Portiert aus InventoryGrids.tsx (TheIdle), ohne TS-Test (die Referenz hat keinen dafür): die
-# beiden Raster (aktiv und Lager), daneben das Verbessern-Fenster, darunter Hinweis und
+# beiden Raster (aktiv und Lager), daneben das Detail-Fenster, darunter Hinweis und
 # Fehlermeldung. Die Referenz fängt dort selbst die Zeigerereignisse ab; hier machen das Godots Drag
-# & Drop (`ItemGridBoard`, `GridItemView`) und das Verbessern-Fenster (`UpgradePanel`), und diese
+# & Drop (`ItemGridBoard`, `GridItemView`) und das Detail-Fenster (`ItemDetailPanel`), und diese
 # Komposition hält nur, was dazwischen liegt: die Wahl per Rechtsklick (Beschluss 39) geht an beide
-# Raster und das Verbessern-Fenster, ein abgelehntes Verschieben erscheint als Meldung ("Verschieben
+# Raster und das Detail-Fenster, ein abgelehntes Verschieben erscheint als Meldung ("Verschieben
 # fehlgeschlagen: ..."), die das nächste gültige Verschieben wegnimmt. Der Hinweis nennt die Taste
 # zum Drehen aus der InputMap. Titel und Texte kommen aus der `InventoryGridUiConfig`.
 #
 # Erwartete Werte (aus der Config, von Hand): Standard-Spielstand wie in `ItemGridBoardTestCase`
 # (hat-1 im aktiven Raster, Starter-Items und shoulders-1 im Lager), gear_head 2 x 2. Dazu der
-# Warlock-Helm helm-1 im Lager (9 Leben, Stufe 1 für 2 Eisenbarren): Nur Boss-Beute hat noch
-# Upgrade-Schritte.
+# Warlock-Helm helm-1 im Lager (9 Leben).
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
 const HAT: String = "hat-1"
@@ -62,8 +61,8 @@ func _select_with_a_right_click(grids: InventoryGrids, instance_id: String) -> v
 	_view_of(grids, instance_id)._gui_input(_right_click())
 
 
-func _upgrade_panel_name(grids: InventoryGrids) -> String:
-	return (grids.get_node("%UpgradePanel").get_node("%NameLabel") as Label).text
+func _detail_panel_name(grids: InventoryGrids) -> String:
+	return (grids.get_node("%ItemDetailPanel").get_node("%NameLabel") as Label).text
 
 
 func _error_label(grids: InventoryGrids) -> Label:
@@ -114,12 +113,12 @@ func test_there_is_no_error_message_at_first() -> void:
 	assert_false(_error_label(grids).visible)
 
 
-func test_the_upgrade_panel_is_next_to_the_grids_and_asks_for_a_choice() -> void:
+func test_the_detail_panel_is_next_to_the_grids_and_asks_for_a_choice() -> void:
 	_start_with_standard_save()
 	var grids := _build_grids()
 
-	var upgrade_panel := grids.get_node("%UpgradePanel") as UpgradePanel
-	assert_true((upgrade_panel.get_node("%NoSelectionLabel") as Control).visible)
+	var detail_panel := grids.get_node("%ItemDetailPanel") as ItemDetailPanel
+	assert_true((detail_panel.get_node("%NoSelectionLabel") as Control).visible)
 
 
 func test_before_the_game_is_loaded_the_grids_do_not_fail() -> void:
@@ -137,7 +136,7 @@ func test_a_right_click_on_an_item_shows_it_in_the_upgrade_panel() -> void:
 
 	_select_with_a_right_click(grids, HAT)
 
-	assert_eq(_upgrade_panel_name(grids), "Helm")
+	assert_eq(_detail_panel_name(grids), "Helm")
 
 
 func test_a_right_click_marks_the_item_in_its_grid() -> void:
@@ -160,7 +159,7 @@ func test_a_second_right_click_moves_the_choice() -> void:
 
 	assert_false(_view_of(grids, HAT).is_selected())
 	assert_true(_view_of(grids, SHOULDERS).is_selected())
-	assert_eq(_upgrade_panel_name(grids), "Schulterplatten")
+	assert_eq(_detail_panel_name(grids), "Schulterplatten")
 
 
 func test_the_choice_follows_the_item_into_the_other_grid() -> void:
@@ -173,20 +172,7 @@ func test_the_choice_follows_the_item_into_the_other_grid() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_true(_view_of(grids, HAT).is_selected(), "es bleibt gewählt")
-	assert_eq(_upgrade_panel_name(grids), "Helm")
-
-
-func test_upgrading_keeps_the_choice() -> void:
-	_start_with_standard_save()
-	var grids := _build_grids()
-	_select_with_a_right_click(grids, SET_HELM)
-
-	var outcome := GameState.upgrade_item(SET_HELM)
-
-	assert_true(outcome.is_ok, outcome.message)
-	assert_eq(GameState.save_data.item_upgrades, {SET_HELM: 1} as Dictionary[String, int])
-	assert_true(_view_of(grids, SET_HELM).is_selected())
-	assert_eq(_upgrade_panel_name(grids), "Warlock-Helm")
+	assert_eq(_detail_panel_name(grids), "Helm")
 
 
 # Meldung bei einem abgelehnten Verschieben
@@ -262,7 +248,9 @@ func test_a_choice_that_left_both_grids_is_dropped() -> void:
 
 	GameState.grid_changed.emit()
 
-	assert_true((grids.get_node("%UpgradePanel").get_node("%NoSelectionLabel") as Control).visible)
+	assert_true(
+		(grids.get_node("%ItemDetailPanel").get_node("%NoSelectionLabel") as Control).visible
+	)
 
 
 func test_a_dropped_choice_does_not_come_back_with_the_item() -> void:
@@ -278,7 +266,9 @@ func test_a_dropped_choice_does_not_come_back_with_the_item() -> void:
 	GameState.grid_changed.emit()
 
 	assert_false(_view_of(grids, HAT).is_selected(), "die Wahl ist weg, nicht nur versteckt")
-	assert_true((grids.get_node("%UpgradePanel").get_node("%NoSelectionLabel") as Control).visible)
+	assert_true(
+		(grids.get_node("%ItemDetailPanel").get_node("%NoSelectionLabel") as Control).visible
+	)
 
 
 func test_the_hint_follows_a_changed_key_binding() -> void:

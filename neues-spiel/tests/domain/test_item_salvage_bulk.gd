@@ -40,13 +40,9 @@ func _ids(raw_ids: Array) -> Array[String]:
 func _bulk(
 	state: CraftingState,
 	max_tier: ItemQuality.Tier = TIER.GOOD,
-	include_upgraded: bool = false,
-	item_upgrades: Dictionary[String, int] = {},
 	relics: RelicHoldings = RelicHoldings.create_empty()
 ) -> Array[String]:
-	return ItemSalvage.find_bulk_candidates(
-		state, item_upgrades, relics, max_tier, include_upgraded, ALL_KINDS, _content()
-	)
+	return ItemSalvage.find_bulk_candidates(state, relics, max_tier, ALL_KINDS, _content())
 
 
 func test_bulk_takes_the_storage_up_to_good_and_never_the_active_grid() -> void:
@@ -70,19 +66,11 @@ func test_bulk_takes_masterworks_and_artworks_only_up_to_the_chosen_tier() -> vo
 	assert_eq(_bulk(state, TIER.ARTWORK), _ids(["hat-1", "hat-2", "boss-1", "ring-1"]))
 
 
-func test_upgraded_items_only_with_the_checkbox() -> void:
-	var state := _state()
-	var upgrades: Dictionary[String, int] = {"hat-1": 1}
-
-	assert_eq(_bulk(state, TIER.GOOD, false, upgrades), _ids(["hat-2", "boss-1", "ring-1"]))
-	assert_eq(_bulk(state, TIER.GOOD, true, upgrades), _ids(["hat-1", "hat-2", "boss-1", "ring-1"]))
-
-
 func test_items_with_a_minted_relic_are_never_taken() -> void:
 	var minted: Array[MintedRelic] = [MintedRelic.create("glutsplitter", PackedFloat32Array([0.4]))]
 	var relics := RelicHoldings.create_empty().with_sockets("hat-2", minted)
 
-	assert_eq(_bulk(_state(), TIER.GOOD, true, {}, relics), _ids(["hat-1", "boss-1", "ring-1"]))
+	assert_eq(_bulk(_state(), TIER.GOOD, relics), _ids(["hat-1", "boss-1", "ring-1"]))
 
 
 func test_bags_count_but_station_compartments_do_not() -> void:

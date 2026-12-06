@@ -20,13 +20,11 @@ func _active_grid() -> Array[GridItemEntry]:
 func _final_stats(content: GameContent) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		_active_grid(),
-		{},
 		content,
 		{},
 		null,
 		null,
 		LIFE_TYPE,
-		{},
 		0,
 		null,
 		SaveFixture.gear_store({"hat-1": SaveFixture.hat_values()})

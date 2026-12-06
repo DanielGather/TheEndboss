@@ -1,8 +1,8 @@
 @abstract class_name RecipeDef
 extends Resource
-## Basis aller Rezepte. Schmelzen und Schmieden haben je eine eigene Klasse (Regel 4):
-## `SmeltingRecipeDef` (Menge Rohstoff -> Menge Barren) und `SmithingRecipeDef` (Barren -> genau
-## ein Ausrüstungsstück). Welcher Skill ein Rezept herstellt, ergibt sich aus der Klasse.
+## Basis aller Rezepte. Schmelzen und Juwelier haben je eine eigene Klasse (Regel 4):
+## `SmeltingRecipeDef` (Menge Rohstoff -> Menge Barren) und `JewelcraftingRecipeDef` (Barren ->
+## genau ein Rahmen).
 ##
 ## Beide stellen sofort her, es gibt keine Produktionszeit (Umplanung "kein Idle-Spiel"). Wie
 ## viele Stat-Boni das Ergebnis hat, steht am Ausrüstungs-Item selbst, nicht im Rezept.
@@ -23,9 +23,6 @@ extends Resource
 ## true = das Rezept ist noch gar nicht verfügbar, egal was geschafft ist (z. B. Mithril, bis sein
 ## Dungeon da ist). Es bleibt sichtbar, lässt sich aber nicht herstellen.
 @export var is_locked: bool = false
-
-## Der Skill, in dem dieses Rezept hergestellt wird.
-@abstract func get_skill_type() -> Skills.SkillType
 
 ## Wie viele Stück ein Herstellen ergibt.
 @abstract func get_output_quantity() -> int

@@ -1,13 +1,12 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Juwelier 6.1 Punkt 7 und 8, seit PRD_Rahmen_Umrandung 3.3 mit Typen):
-# Der Rahmenbonus wirkt je Wert und wird mit dem Upgrade-Bonus multipliziert:
-# wert x (1 + upgrade) x (1 + Rahmenbonus dieses Werts).
+# Der Rahmenbonus wirkt je Wert: wert x Qualität x (1 + Rahmenbonus dieses Werts).
 #
 # Erwartete Werte (aus der Config, von Hand): Der Warlock-Helm (2x2) der Tests würfelt +9 Leben und
 # +0,04 Regeneration (`SaveFixture.hat_values`). Der Keilrahmen hat bei Spalte 1, Zeile 1 ein
 # 2x2-Bonusfeld; mit dem Typ Leben (ein Wert, +25 %) bekommt der Helm dort 11,25 Leben, die
-# Regeneration bleibt. Upgrade-Stufe 1 (+5 %): 9 x 1,05 x 1,25 = 11,8125.
+# Regeneration bleibt.
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 const CLOSE_ENOUGH: float = 0.0001
@@ -27,18 +26,14 @@ func _wedge_with_hat(hat_column: int, hat_row: int) -> Array[GridItemEntry]:
 	]
 
 
-func _final_stats(
-	active_grid: Array[GridItemEntry], item_upgrades: Dictionary[String, int] = {}
-) -> FinalStats:
+func _final_stats(active_grid: Array[GridItemEntry]) -> FinalStats:
 	return CharacterStats.compute_final_stats(
 		active_grid,
-		item_upgrades,
 		_game_content,
 		{},
 		null,
 		null,
 		LIFE_TYPE,
-		{},
 		0,
 		null,
 		SaveFixture.gear_store({"hat-1": SaveFixture.hat_values()})
@@ -70,12 +65,6 @@ func test_the_frame_part_is_listed_separately_in_the_breakdown() -> void:
 	assert_almost_eq(breakdown.frame_bonus, 2.25, CLOSE_ENOUGH, "davon der Rahmen")
 
 
-func test_the_frame_bonus_is_multiplied_with_the_upgrade_bonus() -> void:
-	var final_stats := _final_stats(_wedge_with_hat(1, 1), {"hat-1": 1})
-
-	assert_almost_eq(final_stats.max_hp.flat_bonus, 11.8125, CLOSE_ENOUGH)
-
-
 func test_the_frame_itself_gives_no_values() -> void:
 	var final_stats := _final_stats([GridFixture.entry("frame-1", "copper_wedge_frame", 0, 0)])
 
@@ -86,7 +75,7 @@ func test_the_item_tooltip_values_include_the_frame_bonus_per_value() -> void:
 	var bonus := StatBlock.with_values({Stats.StatKey.MAX_HP: 0.10})
 
 	var stats := CharacterStats.compute_item_stats(
-		"warlock_helm", 0, _game_content, bonus, 1.0, null, SaveFixture.hat_values()
+		"warlock_helm", _game_content, bonus, 1.0, SaveFixture.hat_values()
 	)
 
 	assert_almost_eq(stats.max_hp, 9.9, CLOSE_ENOUGH)
@@ -95,7 +84,7 @@ func test_the_item_tooltip_values_include_the_frame_bonus_per_value() -> void:
 
 func test_the_item_tooltip_values_without_a_frame_are_unchanged() -> void:
 	var stats := CharacterStats.compute_item_stats(
-		"warlock_helm", 0, _game_content, null, 1.0, null, SaveFixture.hat_values()
+		"warlock_helm", _game_content, null, 1.0, SaveFixture.hat_values()
 	)
 
 	assert_almost_eq(stats.max_hp, 9.0, CLOSE_ENOUGH)

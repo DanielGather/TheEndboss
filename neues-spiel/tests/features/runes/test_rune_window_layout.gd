@@ -93,7 +93,7 @@ func test_without_a_staff_the_encyclopedia_button_stays_reachable() -> void:
 
 
 func test_inside_the_upgrade_panel_there_is_no_head_row() -> void:
-	# Name und Enzyklopädie stehen dort schon im Kopf des Verbessern-Fensters.
+	# Name und Enzyklopädie stehen dort schon im Kopf des Detail-Fensters.
 	start_game_with(_character({}))
 
 	var panel := _build_panel(true)
@@ -183,7 +183,7 @@ func test_the_picker_with_the_longest_rows_fits_the_narrowest_window() -> void:
 	assert_lte(body.get_combined_minimum_size().x, _narrowest_body_width(picker.get_node("%Modal")))
 
 
-# Im Verbessern-Fenster (Fehler 03.12.: der breiteste Stab schob die Charakter-Seite über den Rand)
+# Im Detail-Fenster (Fehler 03.12.: der breiteste Stab schob die Charakter-Seite über den Rand)
 
 
 func test_embedded_slots_wrap_so_the_widest_staff_does_not_widen_the_upgrade_panel() -> void:

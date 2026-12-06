@@ -14,8 +14,7 @@ extends UiStateTestCase
 ## (9 Leben, 0,04 Lebensregeneration, 1 Sockel), shoulders-1 `shoulder_values` (18 Leben, 0,08
 ## Lebensregeneration); die Starter-Items tragen keine (ein Test, der sie braucht, ruft
 ## `give_starter_hat_values`: 27 Leben). `start_with_set_helm` legt dazu den Warlock-Helm helm-1
-## (2 x 2, `SaveFixture.hat_values`) bei Spalte 2, Zeile 0 ins aktive Raster: Nur Boss-Beute hat
-## noch Upgrade-Schritte (je +5 %).
+## (2 x 2, `SaveFixture.hat_values`) bei Spalte 2, Zeile 0 ins aktive Raster.
 ## Die Zeiger- und Zellmaße stehen in der echten Config (Zelle 44 px, Rahmen 2 px).
 
 const BoardScene = preload("res://src/features/inventory_grid/item_grid_board.tscn")
@@ -43,20 +42,15 @@ func after_each() -> void:
 	super.after_each()
 
 
-## Lädt den Standard-Spielstand (siehe oben) mit diesen Upgrade-Stufen und diesem Inventar.
-func start_with_standard_save(
-	item_upgrades: Dictionary[String, int] = {}, inventory: Dictionary[String, int] = {}
-) -> void:
-	start_game_with(standard_save(item_upgrades, inventory))
+## Lädt den Standard-Spielstand (siehe oben) mit diesem Inventar.
+func start_with_standard_save(inventory: Dictionary[String, int] = {}) -> void:
+	start_game_with(standard_save(inventory))
 
 
 ## Der Standard-Spielstand und dazu der Warlock-Helm helm-1 (9 Leben, 0,04 Lebensregeneration) im
-## aktiven Raster bei Spalte 2, Zeile 0, auf dieser Upgrade-Stufe.
-func start_with_set_helm(upgrade_level: int = 0) -> void:
-	var item_upgrades: Dictionary[String, int] = {}
-	if upgrade_level > 0:
-		item_upgrades[SET_HELM] = upgrade_level
-	var save_data := standard_save(item_upgrades)
+## aktiven Raster bei Spalte 2, Zeile 0.
+func start_with_set_helm() -> void:
+	var save_data := standard_save()
 	var active: Array[GridItemEntry] = []
 	active.append_array(save_data.active_grid)
 	active.append(GridItemEntry.create(SET_HELM, "warlock_helm", 2, 0, 0))
@@ -75,17 +69,13 @@ func give_starter_hat_values() -> void:
 	)
 
 
-func standard_save(
-	item_upgrades: Dictionary[String, int] = {}, inventory: Dictionary[String, int] = {}
-) -> SaveData:
+func standard_save(inventory: Dictionary[String, int] = {}) -> SaveData:
 	var base := new_character_with_inventory(inventory)
 	var storage: Array[GridItemEntry] = []
 	storage.append_array(base.storage_grid)
 	storage.append(GridItemEntry.create(SHOULDERS, "gear_shoulders", 6, 0, 0))
 	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
-	var save_data := base.with_active_grid(active).with_storage_grid(storage).with_item_upgrades(
-		item_upgrades
-	)
+	var save_data := base.with_active_grid(active).with_storage_grid(storage)
 	save_data = SaveFixture.with_affixes(save_data, HAT, SaveFixture.hat_values())
 	return SaveFixture.with_affixes(save_data, SHOULDERS, shoulder_values())
 

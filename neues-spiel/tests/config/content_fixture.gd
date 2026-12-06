@@ -12,9 +12,9 @@ const META_PROGRESSION_PATH: String = "res://src/config/meta/meta_progression_co
 const PASSIVE_TREE_PATH: String = "res://src/config/meta/passive_tree.tres"
 
 
-## 2 Rohstoffe, 1 Ausrüstung (gear_head, ein Starter-Item, zwei Upgrade-Schritte), je 1 Schmelz- und
-## Schmiede-Rezept, Raster in Referenzgröße (4 x 6 und 12 x 12), dazu ein
-## kleiner Dungeon (`DungeonContentFixture`: ein Nahkämpfer mit einem Kupfererz-Drop).
+## 2 Rohstoffe, 1 Ausrüstung (gear_head, ein Starter-Item), 1 Schmelz-Rezept, Raster in
+## Referenzgröße (4 x 6 und 12 x 12), dazu ein kleiner Dungeon (`DungeonContentFixture`: ein
+## Nahkämpfer mit einem Kupfererz-Drop).
 static func build_content() -> GameContent:
 	var content := GameContent.new()
 	content.character_config = load(CHARACTER_CONFIG_PATH) as CharacterConfig
@@ -32,11 +32,7 @@ static func build_content() -> GameContent:
 	content.smelting_recipes = [
 		build_smelting_recipe("smelt_ingot_copper", "ingot_copper", "raw_ore_copper")
 	]
-	content.smithing_recipes = [
-		build_smithing_recipe("craft_iron_hat", "gear_head", "ingot_copper")
-	]
 	content.inventory_grid_config = build_inventory_grid_config(["gear_head"])
-	content.item_upgrade_config = build_item_upgrade_config()
 	content.feature_flags = FeatureFlags.new()
 	content.loot_feedback = LootFeedbackConfig.new()
 	content.consumables = (
@@ -58,28 +54,6 @@ static func build_inventory_grid_config(starter_item_ids: Array[String]) -> Inve
 	var grid_config := InventoryGridConfig.new()
 	grid_config.starter_storage_item_ids = starter_item_ids
 	return grid_config
-
-
-## Ein Eintrag für gear_head: Schritt 1 = +5 % für 2 Kupferbarren, Schritt 2 = +10 % für 4.
-static func build_item_upgrade_config() -> ItemUpgradeConfig:
-	var upgrade_def := ItemUpgradeDef.new()
-	upgrade_def.item_id = "gear_head"
-	upgrade_def.steps = (
-		[build_upgrade_step(5.0, "ingot_copper", 2), build_upgrade_step(10.0, "ingot_copper", 4)]
-		as Array[ItemUpgradeStepDef]
-	)
-	var upgrade_config := ItemUpgradeConfig.new()
-	upgrade_config.upgrades = [upgrade_def] as Array[ItemUpgradeDef]
-	return upgrade_config
-
-
-static func build_upgrade_step(
-	bonus_percent: float, cost_item_id: String, cost_quantity: int
-) -> ItemUpgradeStepDef:
-	var step := ItemUpgradeStepDef.new()
-	step.bonus_percent = bonus_percent
-	step.cost = [RecipeInput.create(cost_item_id, cost_quantity)] as Array[RecipeInput]
-	return step
 
 
 static func build_stackable(item_id: String) -> StackableItemDef:
@@ -111,11 +85,14 @@ static func build_smelting_recipe(
 	return recipe
 
 
-static func build_smithing_recipe(
-	recipe_id: String, output_item_id: String, input_item_id: String
-) -> SmithingRecipeDef:
-	var recipe := SmithingRecipeDef.new()
+## Ein Juwelier-Rezept: `input_quantity` Stück `input_item_id` werden zu `output_item_id`. Die
+## Domain-Tests von Einschmelzen und Verkaufswert brauchen ein Stück mit Rezept; ob das Ergebnis ein
+## Rahmen ist, prüft erst `GameContent.validate()`.
+static func build_jewelcrafting_recipe(
+	recipe_id: String, output_item_id: String, input_item_id: String, input_quantity: int
+) -> JewelcraftingRecipeDef:
+	var recipe := JewelcraftingRecipeDef.new()
 	recipe.id = recipe_id
 	recipe.output_item_id = output_item_id
-	recipe.inputs = [RecipeInput.create(input_item_id, 3)]
+	recipe.inputs = [RecipeInput.create(input_item_id, input_quantity)]
 	return recipe

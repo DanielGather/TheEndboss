@@ -8,7 +8,7 @@ extends GutTest
 const GameStateScript = preload("res://src/autoloads/game_state.gd")
 const SaveServiceScript = preload("res://src/autoloads/save_service.gd")
 const HAT: String = "hat-1"
-## Ein Set-Teil (Warlock-Helm): Nur Boss-Beute hat noch Upgrade-Schritte.
+## Ein Set-Teil (Warlock-Helm).
 const SET_HELM: String = "helm-1"
 
 var game_content: GameContent
@@ -56,7 +56,7 @@ func character_with_hat_in_the_active_grid(inventory: Dictionary[String, int] = 
 
 
 ## Wie `character_with_hat_in_the_storage`, aber mit einem Warlock-Helm (Instanz "helm-1", dieselben
-## gewürfelten Werte): Er hat drei Upgrade-Schritte mit je +5 % zu 2, 4 und 6 Eisenbarren.
+## gewürfelten Werte).
 func character_with_set_helm_in_the_storage(inventory: Dictionary[String, int] = {}) -> SaveData:
 	return _with_piece_in_the_storage(SET_HELM, "warlock_helm", inventory)
 
@@ -112,10 +112,8 @@ func assert_rejected_without_effect(
 	assert_not_saved()
 	for signal_name: String in [
 		"stats_changed",
-		"skill_changed",
 		"inventory_changed",
 		"grid_changed",
-		"item_upgrades_changed",
 		"account_stats_changed",
 		"boss_records_changed",
 		"events_added"

@@ -72,11 +72,8 @@ static func _build_dungeon(
 	var key_texts: Dictionary[StringName, String] = {}
 	for action in texts.controls:
 		key_texts[action] = InputActionText.get_key_text(action)
-	var hidden_item_ids := PackedStringArray()
-	for item in FoundItems.get_hidden_items(GameState.save_data, GameState.game_content):
-		hidden_item_ids.append(item.id)
 	info.sections.append_array(
-		EncyclopediaInfoBuilder.build(GameState.game_content, texts, key_texts, hidden_item_ids)
+		EncyclopediaInfoBuilder.build(GameState.game_content, texts, key_texts)
 	)
 	return info
 

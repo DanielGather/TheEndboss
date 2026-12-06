@@ -1,7 +1,7 @@
 class_name QualityTierDef
 extends Resource
 ## Eine Qualitätsstufe (PRD Crafting-Qualität 3): Anzeige, Farbe, Bonus auf alle Werte und die
-## Chance, sie beim Herstellen oder beim Fund zu bekommen.
+## Chance, sie beim Fund zu bekommen.
 
 @export_group("Stufe")
 ## Welche Stufe diese Definition beschreibt. Jede Stufe kommt in der `QualityConfig` einmal vor.
@@ -18,11 +18,8 @@ extends Resource
 @export var stat_bonus: float = 0.0
 
 @export_group("Chance")
-## Chance, dass ein hergestelltes Stück diese Stufe hat. 0.03 = 3 %. Normal hat keine Chance, es
-## ist der Rest.
-@export var craft_chance: float = 0.0
-## Chance, dass ein gefundenes Stück diese Stufe hat (PRD Item-Affixe 4.7). 0.04 = 4 %. Normal ist
-## auch hier der Rest.
+## Chance, dass ein gefundenes Stück diese Stufe hat (PRD Item-Affixe 4.7). 0.04 = 4 %. Normal hat
+## keine Chance, es ist der Rest.
 @export var find_chance: float = 0.0
 
 
@@ -35,7 +32,6 @@ func validate() -> Array[String]:
 	if color.a <= 0.0:
 		problems.append("color darf nicht durchsichtig sein.")
 	problems.append_array(ConfigChecks.find_non_negative_problems("stat_bonus", stat_bonus))
-	problems.append_array(ConfigChecks.find_range_problems("craft_chance", craft_chance, 0.0, 1.0))
 	problems.append_array(ConfigChecks.find_range_problems("find_chance", find_chance, 0.0, 1.0))
 	if tier == ItemQuality.Tier.NORMAL:
 		problems.append_array(_find_normal_tier_problems())
@@ -45,8 +41,6 @@ func validate() -> Array[String]:
 ## Normal ist der Rest nach allen Würfen und gibt keinen Bonus.
 func _find_normal_tier_problems() -> Array[String]:
 	var problems: Array[String] = []
-	if craft_chance != 0.0:
-		problems.append("craft_chance muss bei Normal 0 sein, Normal ist der Rest.")
 	if find_chance != 0.0:
 		problems.append("find_chance muss bei Normal 0 sein, Normal ist der Rest.")
 	if stat_bonus != 0.0:

@@ -21,7 +21,6 @@ func _state(materials: Dictionary[String, int]) -> CraftingState:
 		AccountStats.create_empty(),
 		{},
 		{},
-		{},
 		types
 	)
 

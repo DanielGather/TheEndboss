@@ -59,7 +59,7 @@ static func compute_dungeon_stats(
 	if dungeon != null:
 		weights = game_content.dungeon.create_resolver().resolve(dungeon, null, tier).stat_weights
 	return apply_weights(
-		CharacterStats.compute_final_stats([], {}, game_content),
+		CharacterStats.compute_final_stats([], game_content),
 		final_stats,
 		weights,
 		game_content.character_config

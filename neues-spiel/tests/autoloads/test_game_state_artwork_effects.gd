@@ -16,7 +16,7 @@ func _save_with(grid_name: String) -> SaveData:
 		save = save.with_storage_grid(entries)
 	var qualities: Dictionary[String, int] = {"crafted-0": ItemQuality.Tier.ARTWORK}
 	var effects: Dictionary[String, String] = {"crafted-0": "spark_shield"}
-	return save.with_quality_data(qualities, effects, save.quality_pity)
+	return save.with_quality_data(qualities, effects)
 
 
 func test_an_artwork_in_the_active_grid_gives_its_effect() -> void:

@@ -23,12 +23,6 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"InventoryTitleLabel"
 
-[node name="UpgradeLabel" type="Label" parent="Header"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"InventoryTextLabel"
-
 [node name="CategoryLabel" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false

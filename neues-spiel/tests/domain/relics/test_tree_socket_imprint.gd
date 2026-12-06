@@ -38,7 +38,7 @@ func _save(allocated: PackedStringArray = PackedStringArray([SOCKET_NODE])) -> S
 	return (
 		base
 		. with_storage_grid(storage)
-		. with_quality_data(qualities, {} as Dictionary[String, String], base.quality_pity)
+		. with_quality_data(qualities, {} as Dictionary[String, String])
 		. with_meta_progression(
 			base.meta_progression.with_relics(relics).with_passive_nodes(allocated)
 		)

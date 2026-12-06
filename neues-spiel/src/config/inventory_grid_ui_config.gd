@@ -6,8 +6,8 @@ extends Resource
 ## Maße stehen hier, nie im Code (Beschluss 40, Regel 8).
 ##
 ## Rastergrößen stehen NICHT hier, sondern in der `InventoryGridConfig`, die Formen am Item
-## (`GridEquipmentItemDef.shape`), Kosten und Prozente der Upgrades in der `ItemUpgradeConfig`, die
-## Texte des Verbessern-Fensters in der `UpgradeUiConfig`. Das Drehen ist die Action `rotate_item`,
+## (`GridEquipmentItemDef.shape`), die
+## Texte des Detail-Fensters in der `ItemDetailUiConfig`. Das Drehen ist die Action `rotate_item`,
 ## das Wählen die Action `select_item` (Beschlüsse 38 und 39), nicht hier. Den Rahmen des Tooltips
 ## bestimmt das Theme (`TooltipPanel`); Größe, Position, Abstand zum Zeiger und Rand zum Fenster
 ## setzt Godot selbst (`maxWidthPx`, `offsetPx`, `screenMarginPx` und `zIndex` entfallen).
@@ -93,18 +93,9 @@ extends Resource
 ## Breite dieses inneren Randes in Pixeln.
 @export var open_bag_border_width_px: int = 2
 
-@export_group("Verbessern-Marke")
-## Farbe der "+2"-Marke am Item, sobald es verbessert wurde (`badgeColor`).
-@export var upgrade_badge_color: Color = Color("#ffd54f")
-## Schriftgröße dieser Marke in Pixeln der Basisauflösung (`badgeFontSizePx`, dort 11 px bei
-## einer Grundschrift von 16 px; hier 16 px bei der Grundschrift 24 px des Themes).
-@export var upgrade_badge_font_size_px: int = 16
-## Farbe des Umrisses um die Marke, damit sie auf jeder Zellfarbe lesbar bleibt (`text-shadow`).
-@export var upgrade_badge_outline_color: Color = Color.BLACK
-## Dicke dieses Umrisses in Pixeln. 0 = kein Umriss.
-@export var upgrade_badge_outline_px: int = 2
-## Abstand der Marke zur rechten und zur unteren Kante der Zelle in Pixeln.
-@export var upgrade_badge_inset_px: int = 2
+@export_group("Marken am Item")
+## Abstand der Mengenzahl (unten rechts) und der Marke (oben links) zur Kante des Items in Pixeln.
+@export var corner_label_inset_px: int = 2
 
 @export_group("Sockel")
 ## Radius eines Sockel-Punkts unten links am Item (PRD_Sockel_Praegen 5.3).
@@ -285,7 +276,6 @@ func validate() -> Array[String]:
 		"cell_size_px": cell_size_px,
 		"drag_icon_size_px": drag_icon_size_px,
 		"cell_icon_size_px": cell_icon_size_px,
-		"upgrade_badge_font_size_px": upgrade_badge_font_size_px,
 		"tooltip_icon_size_px": tooltip_icon_size_px,
 		"tooltip_max_width_px": tooltip_max_width_px,
 		"label_font_size_px": label_font_size_px,
@@ -302,8 +292,7 @@ func validate() -> Array[String]:
 		"grid_border_width_px": grid_border_width_px,
 		"grid_line_width_px": grid_line_width_px,
 		"tile_border_width_px": tile_border_width_px,
-		"upgrade_badge_outline_px": upgrade_badge_outline_px,
-		"upgrade_badge_inset_px": upgrade_badge_inset_px,
+		"corner_label_inset_px": corner_label_inset_px,
 		"label_shadow_offset_px": label_shadow_offset_px,
 		"window_margin_px": window_margin_px,
 		"toast_bottom_margin_px": toast_bottom_margin_px,

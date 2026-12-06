@@ -19,11 +19,11 @@ func _base_stats_with_max_hp(max_hp: float) -> StatBlock:
 	return base_stats
 
 
-## Unverbesserte Instanzen der Items (für Tests ohne Upgrades).
+## Instanzen der Items ohne Qualität und Rahmen.
 func _plain(item_ids: Array[String]) -> Array[ActiveItem]:
 	var active_items: Array[ActiveItem] = []
 	for item_id in item_ids:
-		active_items.append(ActiveItem.create(item_id, 0.0))
+		active_items.append(ActiveItem.create(item_id))
 	return active_items
 
 
@@ -132,39 +132,41 @@ func test_clamps_the_result_to_the_stat_definitions_floor() -> void:
 	assert_eq(result.attack_damage.total, _character_config.attack_damage.min_value)
 
 
-# --- computeStats with upgraded items -------------------------------------------------------
+# --- computeStats with a quality factor per item (früher: upgraded items) --------------------
 
 
-func _upgraded_helmet_stats() -> Dictionary[String, StatBlock]:
+func _helmet_stats() -> Dictionary[String, StatBlock]:
 	return {
 		"copper_helmet":
 		StatBlock.with_values({Stats.StatKey.MAX_HP: 20.0, Stats.StatKey.ATTACK_DAMAGE: 10.0})
 	}
 
 
-func test_scales_every_stat_of_an_upgraded_item_by_its_upgrade_bonus() -> void:
-	var active_items: Array[ActiveItem] = [ActiveItem.create("copper_helmet", 15.0)]
+func test_scales_every_stat_of_an_item_by_its_quality_factor() -> void:
+	# Faktor 1,15: 20 * 1,15 = 23 Leben, 10 * 1,15 = 11,5 Angriffsschaden.
+	var active_items: Array[ActiveItem] = [ActiveItem.create("copper_helmet", null, 1.15)]
 
-	var result := _compute(_base_stats_with_max_hp(100.0), active_items, _upgraded_helmet_stats())
+	var result := _compute(_base_stats_with_max_hp(100.0), active_items, _helmet_stats())
 
 	assert_almost_eq(result.max_hp.flat_bonus, 23.0, CLOSE_ENOUGH)
 	assert_almost_eq(result.attack_damage.flat_bonus, 11.5, CLOSE_ENOUGH)
 
 
-func test_upgrades_each_instance_on_its_own_an_unupgraded_copy_keeps_its_base_values() -> void:
+func test_scales_each_instance_on_its_own_a_plain_copy_keeps_its_base_values() -> void:
+	# Faktor 1,5 und 1,0: 20 * 1,5 + 20 = 50 Leben.
 	var active_items: Array[ActiveItem] = [
-		ActiveItem.create("copper_helmet", 50.0), ActiveItem.create("copper_helmet", 0.0)
+		ActiveItem.create("copper_helmet", null, 1.5), ActiveItem.create("copper_helmet")
 	]
 
-	var result := _compute(_base_stats_with_max_hp(100.0), active_items, _upgraded_helmet_stats())
+	var result := _compute(_base_stats_with_max_hp(100.0), active_items, _helmet_stats())
 
 	assert_almost_eq(result.max_hp.flat_bonus, 30.0 + 20.0, CLOSE_ENOUGH)
 
 
 func test_does_not_change_stats_a_plain_item_has_at_0() -> void:
-	var active_items: Array[ActiveItem] = [ActiveItem.create("copper_helmet", 30.0)]
+	var active_items: Array[ActiveItem] = [ActiveItem.create("copper_helmet", null, 1.3)]
 
-	var result := _compute(_base_stats_with_max_hp(100.0), active_items, _upgraded_helmet_stats())
+	var result := _compute(_base_stats_with_max_hp(100.0), active_items, _helmet_stats())
 
 	assert_eq(result.crit_chance.flat_bonus, 0.0)
 
@@ -238,10 +240,10 @@ func test_leaves_the_base_stats_unchanged() -> void:
 # --- scaleItemStats -------------------------------------------------------------------------
 
 
-func test_scale_returns_the_same_values_for_a_0_percent_bonus() -> void:
+func test_scale_returns_the_same_values_without_quality_and_frame() -> void:
 	var stats := StatBlock.with_values({Stats.StatKey.MAX_HP: 10.0})
 
-	var scaled := StatCalculator.scale_item_stats(stats, 0.0)
+	var scaled := StatCalculator.scale_item_stats(stats)
 
 	for stat_key: Stats.StatKey in Stats.StatKey.values():
 		assert_eq(
@@ -249,10 +251,11 @@ func test_scale_returns_the_same_values_for_a_0_percent_bonus() -> void:
 		)
 
 
-func test_scale_grows_every_stat_by_the_percentage_and_keeps_0_values_at_0() -> void:
+func test_scale_grows_every_stat_by_the_quality_factor_and_keeps_0_values_at_0() -> void:
+	# Faktor 1,2: 10 * 1,2 = 12 Leben, 50 * 1,2 = 60 Tempo.
 	var stats := StatBlock.with_values({Stats.StatKey.MAX_HP: 10.0, Stats.StatKey.MOVE_SPEED: 50.0})
 
-	var scaled := StatCalculator.scale_item_stats(stats, 20.0)
+	var scaled := StatCalculator.scale_item_stats(stats, null, 1.2)
 
 	assert_almost_eq(scaled.max_hp, 12.0, CLOSE_ENOUGH)
 	assert_almost_eq(scaled.move_speed, 60.0, CLOSE_ENOUGH)
@@ -262,7 +265,7 @@ func test_scale_grows_every_stat_by_the_percentage_and_keeps_0_values_at_0() -> 
 func test_scale_returns_a_new_block_and_leaves_the_original_untouched() -> void:
 	var stats := StatBlock.with_values({Stats.StatKey.MAX_HP: 10.0})
 
-	var scaled := StatCalculator.scale_item_stats(stats, 50.0)
+	var scaled := StatCalculator.scale_item_stats(stats, null, 1.5)
 
 	assert_ne(scaled, stats)
 	assert_eq(stats.max_hp, 10.0)

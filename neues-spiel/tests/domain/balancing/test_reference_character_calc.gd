@@ -35,7 +35,7 @@ func _figure(
 
 
 func _base_stats() -> FinalStats:
-	return CharacterStats.compute_final_stats([], {}, _content)
+	return CharacterStats.compute_final_stats([], _content)
 
 
 func test_a_figure_without_anything_has_the_base_values_and_the_normalized_power() -> void:

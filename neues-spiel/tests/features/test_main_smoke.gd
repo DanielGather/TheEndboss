@@ -57,7 +57,5 @@ func test_smelting_ore_gives_an_ingot_and_xp_and_saves() -> void:
 	var holdings := GameState.save_data.holdings
 	assert_eq(holdings.count_of("raw_ore_copper"), 0, "10 Kupfererz verbraucht")
 	assert_eq(holdings.count_of("ingot_copper"), 1, "1 Kupferbarren")
-	var progress := GameState.save_data.skills.get_progress(Skills.SkillType.SMELTING)
-	assert_eq(progress.xp, 0, "keine Schmelz-XP mehr")
 	assert_eq(repository.saved_documents.size(), 1, "genau einmal gespeichert")
 	assert_eq(repository.saved_documents[0], GameState.save_data.to_dict())

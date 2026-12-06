@@ -22,7 +22,7 @@ func _start_with_ring(tier: ItemQuality.Tier, effect_id: String = "") -> void:
 		effects[RING] = effect_id
 	start_game_with(
 		SaveFixture.with_affixes(
-			base.with_active_grid(active).with_quality_data(qualities, effects, {}),
+			base.with_active_grid(active).with_quality_data(qualities, effects),
 			RING,
 			_ring_values()
 		)
@@ -90,7 +90,7 @@ func test_the_quality_ring_in_the_storage_has_its_border_too() -> void:
 	var qualities: Dictionary[String, int] = {RING: TIER.FINE}
 	start_game_with(
 		base.with_storage_grid(storage).with_quality_data(
-			qualities, {} as Dictionary[String, String], {}
+			qualities, {} as Dictionary[String, String]
 		)
 	)
 
@@ -152,7 +152,7 @@ func test_the_values_with_a_frame_use_quality_times_frame() -> void:
 			(
 				base
 				. with_active_grid(active)
-				. with_quality_data(qualities, {} as Dictionary[String, String], {})
+				. with_quality_data(qualities, {} as Dictionary[String, String])
 				. with_meta_progression(base.meta_progression.with_frame_types(precision))
 			),
 			RING,

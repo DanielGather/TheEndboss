@@ -6,7 +6,7 @@ extends RefCounted
 ##   1. `plan_salvage`  - ENTSCHEIDUNG: Sind es Ausrüstungsstücke im Besitz, und passt alles, was
 ##      zurückkommt, in Taschen und Lager?
 ##   2. `apply_salvage` - AKTION: Besitz übernehmen, Qualität und Effekt vergessen.
-## Upgrade-Stufen und Relikte der Stücke räumt `GameState` auf (wie beim Zerstören).
+## Relikte und gewürfelte Werte der Stücke räumt `GameState` auf (wie beim Zerstören).
 
 
 ## Was ein Stück dieser Art und Stufe zurückgibt. Die Barren kommen aus dem Rezept, das das Stück
@@ -28,15 +28,13 @@ static func get_yield(
 
 
 ## Die Stücke für das Massen-Einschmelzen (PRD Einschmelzen 3.4), in der Reihenfolge Lager, dann
-## Taschen: Ausrüstung bis zur Stufe `max_tier` (Kunstwerk = alle), ohne geprägtes Relikt, ohne
-## Upgrade-Stufe (außer `include_upgraded`). Nie dabei: das aktive Raster und die Fächer der
+## Taschen: Ausrüstung bis zur Stufe `max_tier` (Kunstwerk = alle), ohne geprägtes Relikt. Nie
+## dabei: das aktive Raster und die Fächer der
 ## Stationen. `kinds` sind die gewünschten Arten (Ausrüstung, Schmuck, Rahmen).
 static func find_bulk_candidates(
 	state: CraftingState,
-	item_upgrades: Dictionary[String, int],
 	relics: RelicHoldings,
 	max_tier: ItemQuality.Tier,
-	include_upgraded: bool,
 	kinds: Array[ItemCategory.Kind],
 	game_content: GameContent
 ) -> Array[String]:
@@ -56,8 +54,6 @@ static func find_bulk_candidates(
 		if item is StaffItemDef:
 			continue
 		if ItemQuality.get_tier(state.item_qualities, instance_id) > max_tier:
-			continue
-		if not include_upgraded and item_upgrades.get(instance_id, 0) > 0:
 			continue
 		if not relics.get_sockets(instance_id).is_empty():
 			continue
@@ -131,21 +127,13 @@ static func apply_salvage(state: CraftingState, plan: SalvagePlan) -> CraftResul
 		qualities.erase(instance_id)
 		effects.erase(instance_id)
 	var salvaged_state := state.derive(
-		plan.holdings_after,
-		state.account_stats,
-		qualities,
-		effects,
-		state.quality_pity,
-		state.frame_types
+		plan.holdings_after, state.account_stats, qualities, effects, state.frame_types
 	)
 	return CraftResult.create(salvaged_state, [] as Array[GameEvent])
 
 
-## Das Schmiede- oder Juwelier-Rezept, das dieses Item herstellt, oder null.
-static func find_recipe(item_id: String, game_content: GameContent) -> SmithingRecipeDef:
-	for recipe in game_content.smithing_recipes:
-		if recipe.output_item_id == item_id:
-			return recipe
+## Das Juwelier-Rezept, das dieses Item herstellt, oder null.
+static func find_recipe(item_id: String, game_content: GameContent) -> JewelcraftingRecipeDef:
 	for recipe in game_content.jewelcrafting_recipes:
 		if recipe.output_item_id == item_id:
 			return recipe

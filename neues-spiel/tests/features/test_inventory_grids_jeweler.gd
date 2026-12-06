@@ -140,7 +140,7 @@ func test_choosing_a_frame_shows_it_and_no_chances() -> void:
 	assert_false(_picker(content).visible)
 	assert_eq(_recipe_summary(content).get_title_text(), "Riegel")
 	assert_eq(_label_text(content, "InfoLabel"), "Beim Juwelier: 20 Barren")
-	assert_false((content.get_node("%QualityLabel") as Control).visible)
+	assert_null(content.get_node_or_null("%QualityLabel"), "keine Qualitäts-Chancen mehr")
 	assert_false(_button(content, "CraftButton").disabled)
 
 
@@ -166,7 +166,6 @@ func test_crafting_makes_the_piece_the_xp_and_the_toast() -> void:
 	var holdings := GameState.save_data.holdings
 	assert_eq(SmelterFixture.count_in(holdings, INPUT, "ingot_copper"), 0)
 	assert_eq(holdings.get_container_entries(OUTPUT).size(), 1)
-	assert_eq(GameState.save_data.skills.jewelcrafting.xp, 0, "keine Juwelier-XP mehr")
 	assert_string_contains(_manager(grids).get_toast().get_message(), "Fassung")
 	assert_false(_button(content, "EmptyButton").disabled)
 

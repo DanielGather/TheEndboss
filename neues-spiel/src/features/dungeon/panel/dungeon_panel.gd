@@ -194,7 +194,7 @@ func _assess(dungeon: DungeonDef, tier: int) -> TierAssessment:
 		DungeonStatCalc.compute_dungeon_stats(
 			GameState.get_measured_final_stats(), game_content, dungeon, tier
 		),
-		CharacterStats.compute_final_stats([], {}, game_content),
+		CharacterStats.compute_final_stats([], game_content),
 		game_content.character_config,
 		GameState.get_mastery_nodes(AbilityHit.SOURCE_FIREBALL),
 		GameState.get_allocated_passive_node_list(),

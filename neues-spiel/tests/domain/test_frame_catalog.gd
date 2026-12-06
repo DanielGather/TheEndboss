@@ -135,13 +135,6 @@ func test_the_content_with_all_frames_is_valid() -> void:
 	assert_eq(_content.validate(), [] as Array[String])
 
 
-func test_every_frame_has_an_upgrade_entry_without_steps() -> void:
-	for frame_row: Array in FrameCatalogFixture.catalog():
-		var upgrade_def := _content.item_upgrade_config.get_upgrade_def(frame_row[0])
-		assert_not_null(upgrade_def, frame_row[0])
-		assert_true(upgrade_def.steps.is_empty(), frame_row[0])
-
-
 func test_every_example_filling_fills_its_frame_completely() -> void:
 	for frame_row: Array in FrameCatalogFixture.catalog():
 		var frame_id: String = frame_row[0]

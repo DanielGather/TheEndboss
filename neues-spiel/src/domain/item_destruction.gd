@@ -2,11 +2,11 @@ class_name ItemDestruction
 extends RefCounted
 ## Regeln fürs Zerstören von Ausrüstung im Inventar (neu, nicht in TheIdle): Der Spieler räumt auf
 ## und wirft eine Ausrüstung aus einem Container (aktives Raster, Lager, Tasche) weg. Zwei reine
-## Schritte wie beim Verbessern (`ItemUpgrade`):
+## Schritte (Regel 5):
 ##   1. `plan_item_destruction`  - ENTSCHEIDUNG: liegt die Instanz in einem Container, und ist es
 ##      Ausrüstung (Material, Taschen und Stationen lassen sich nicht wegwerfen)?
-##   2. `apply_item_destruction` - AKTION: Instanz und ihre Upgrade-Stufe entfernen.
-## Es gibt nichts zurück (kein Material, keine Erstattung für Upgrades). Zustand und Speichern
+##   2. `apply_item_destruction` - AKTION: Instanz entfernen.
+## Es gibt nichts zurück (kein Material). Zustand und Speichern
 ## gehören `GameState`.
 
 
@@ -16,12 +16,12 @@ extends RefCounted
 ## oder RUNE_LAST_SKILL. Eine verderbte Rune darf immer weg (ihre Daten räumt `GameState` mit
 ## auf). `staff_runes` sind die Runen in den Stäben (`null` = keine).
 static func plan_item_destruction(
-	state: ItemUpgradeState,
+	holdings: ItemHoldings,
 	instance_id: String,
 	game_content: GameContent,
 	staff_runes: StaffRunes = null
 ) -> Outcome:
-	var grid_entry := state.holdings.find_entry(instance_id)
+	var grid_entry := holdings.find_entry(instance_id)
 	if grid_entry == null:
 		return Outcome.failure(
 			ErrorCodes.ITEM_DESTROY_UNKNOWN_INSTANCE, "Dieses Item liegt in keinem Inventar."
@@ -30,16 +30,14 @@ static func plan_item_destruction(
 	if item is CorruptedRuneItemDef or item is TriggerRuneItemDef:
 		return Outcome.success()
 	if item is RuneItemDef:
-		return _check_rune_destruction(
-			state.holdings, item as RuneItemDef, staff_runes, game_content
-		)
+		return _check_rune_destruction(holdings, item as RuneItemDef, staff_runes, game_content)
 	if not (item is GridEquipmentItemDef or item is RelicItemDef):
 		return Outcome.failure(
 			ErrorCodes.ITEM_DESTROY_NOT_EQUIPMENT,
 			"Nur Ausrüstung, Relikte und Runen lassen sich zerstören."
 		)
 	return StaffRules.check_may_leave(
-		state.holdings, [instance_id] as Array[String], game_content, staff_runes
+		holdings, [instance_id] as Array[String], game_content, staff_runes
 	)
 
 
@@ -62,11 +60,7 @@ static func _check_rune_destruction(
 	)
 
 
-## Führt die Zerstörung aus: nimmt die Instanz aus ihrem Container und streicht ihre Upgrade-Stufe.
-## Gibt den neuen Zustand zurück; der übergebene bleibt unverändert.
-static func apply_item_destruction(
-	state: ItemUpgradeState, instance_id: String
-) -> ItemUpgradeState:
-	var item_upgrades: Dictionary[String, int] = state.item_upgrades.duplicate()
-	item_upgrades.erase(instance_id)
-	return ItemUpgradeState.create(state.holdings.without_instance(instance_id), item_upgrades)
+## Führt die Zerstörung aus: nimmt die Instanz aus ihrem Container. Gibt den neuen Besitz zurück;
+## der übergebene bleibt unverändert.
+static func apply_item_destruction(holdings: ItemHoldings, instance_id: String) -> ItemHoldings:
+	return holdings.without_instance(instance_id)

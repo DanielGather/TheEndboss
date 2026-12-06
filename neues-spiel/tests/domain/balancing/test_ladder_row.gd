@@ -36,7 +36,7 @@ func test_a_boss_cell_compares_the_full_power_with_the_target_of_the_tier() -> v
 func test_a_dungeon_cell_is_the_assessment_of_the_tier_selection() -> void:
 	var fresh := LadderRow.build_all(_content)[0]
 	var crypt := _content.dungeon.get_first_dungeon()
-	var reference := CharacterStats.compute_final_stats([], {}, _content)
+	var reference := CharacterStats.compute_final_stats([], _content)
 	var assessment := TierAssessment.assess(
 		_content.dungeon, crypt, 2, reference, reference, _content.character_config
 	)
@@ -69,7 +69,7 @@ func test_the_boss_power_leaves_out_the_talents_that_do_not_work_there_yet() -> 
 	var figure := endgame.figure
 	var without_talents := PlayerPower.compute(
 		ReferenceCharacterCalc.compute_stats(figure, _content),
-		CharacterStats.compute_final_stats([], {}, _content),
+		CharacterStats.compute_final_stats([], _content),
 		_content.dungeon.abilities.fireball,
 		_content.character_config,
 		_content.dungeon.power,

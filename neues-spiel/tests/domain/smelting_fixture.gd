@@ -31,7 +31,6 @@ static func state_in(
 		{},
 		{},
 		{},
-		{},
 		dungeon_progress,
 		boss_records
 	)

@@ -29,7 +29,7 @@ func _start_with_artwork_in(grid_name: String) -> void:
 		save = save.with_storage_grid(entries)
 	var qualities: Dictionary[String, int] = {"crafted-0": ItemQuality.Tier.ARTWORK}
 	var effects: Dictionary[String, String] = {"crafted-0": "twin_fire"}
-	start_game_with(save.with_quality_data(qualities, effects, save.quality_pity))
+	start_game_with(save.with_quality_data(qualities, effects))
 
 
 func test_an_artwork_in_the_active_grid_shows_its_effect_in_the_window() -> void:

@@ -15,12 +15,12 @@ func before_all() -> void:
 
 func before_each() -> void:
 	_config = PowerConfig.new()
-	_base = CharacterStats.compute_final_stats([], {}, _content)
+	_base = CharacterStats.compute_final_stats([], _content)
 
 
 ## Die Grundwerte mit diesem Leben.
 func _with_hp(max_hp: float) -> FinalStats:
-	var changed := CharacterStats.compute_final_stats([], {}, _content)
+	var changed := CharacterStats.compute_final_stats([], _content)
 	changed.max_hp.total = max_hp
 	return changed
 

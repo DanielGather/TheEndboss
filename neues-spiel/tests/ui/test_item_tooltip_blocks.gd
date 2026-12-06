@@ -35,7 +35,7 @@ func _show(
 ) -> void:
 	var item := _game_content.get_item(item_id)
 	item.description = description
-	tooltip.show_item(item, _item_stats(item_id), 0, lines, null, true, [], footer)
+	tooltip.show_item(item, _item_stats(item_id), lines, null, true, [], footer)
 
 
 ## Die Werte dieses Items; Ausrüstung trägt die Würfe von `SaveFixture.hat_values`.
@@ -43,9 +43,7 @@ func _item_stats(item_id: String) -> StatBlock:
 	var item_affixes: ItemAffixes = null
 	if _game_content.get_item(item_id) is GridEquipmentItemDef:
 		item_affixes = SaveFixture.hat_values()
-	return CharacterStats.compute_item_stats(
-		item_id, 0, _game_content, null, 1.0, null, item_affixes
-	)
+	return CharacterStats.compute_item_stats(item_id, _game_content, null, 1.0, item_affixes)
 
 
 func test_a_full_tooltip_has_all_blocks_in_a_fixed_order() -> void:
@@ -108,7 +106,7 @@ func test_a_bag_does_not_say_it_has_no_values() -> void:
 func test_gear_without_values_still_says_so() -> void:
 	var tooltip := _tooltip()
 
-	tooltip.show_item(_game_content.get_item("gear_head"), StatBlock.new(), 0)
+	tooltip.show_item(_game_content.get_item("gear_head"), StatBlock.new())
 
 	assert_true((tooltip.get_node("%NoStatsLabel") as Control).visible)
 
@@ -135,7 +133,7 @@ func test_the_alt_hint_stays_the_last_line_of_the_footer() -> void:
 	var item := _game_content.get_item("gear_head")
 
 	tooltip.show_item(
-		item, _item_stats("gear_head"), 0, ["Sockel: Glutsplitter"], null, false, ["Wurf 70 %"]
+		item, _item_stats("gear_head"), ["Sockel: Glutsplitter"], null, false, ["Wurf 70 %"]
 	)
 
 	assert_eq(tooltip.get_footer_texts()[-1], "Alt halten: mehr Infos")

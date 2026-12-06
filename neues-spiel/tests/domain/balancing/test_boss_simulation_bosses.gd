@@ -13,7 +13,7 @@ func before_each() -> void:
 
 
 func _fighter(attack_damage: float = 1.0) -> SimulatedFighter:
-	var stats := CharacterStats.compute_final_stats([], {}, _content)
+	var stats := CharacterStats.compute_final_stats([], _content)
 	stats.attack_damage.total = attack_damage
 	return SimulatedFighter.create(stats)
 

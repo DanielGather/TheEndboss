@@ -61,7 +61,7 @@ static func build(
 	)
 	var player := PlayerPower.compute(
 		final_stats,
-		CharacterStats.compute_final_stats([], {}, content),
+		CharacterStats.compute_final_stats([], content),
 		content.dungeon.abilities.fireball,
 		content.character_config,
 		content.dungeon.power,

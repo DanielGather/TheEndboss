@@ -24,15 +24,11 @@ extends Resource
 @export var merge_flash_color: Color = Color(1.6, 1.5, 1.1, 1.0)
 ## Wie lange das Aufleuchten abklingt, in Sekunden.
 @export_range(0.05, 3.0, 0.05) var merge_flash_s: float = 0.6
-## Zeile im Infokasten eines veredelten Stücks; `%s` Name des Werts, `%d` Prozent.
-@export var tooltip_refined_format: String = "Veredelt: %s +%d %%"
-## Zeile im Infokasten bei Extra-Sockeln; `%d` ihre Zahl.
-@export var tooltip_extra_sockets_format: String = "Extra-Sockel: +%d"
 
 @export_group("Regeln-Fenster")
 ## Überschrift der Regeln auf der Seite "Essenzen" (Regel 12).
 @export var info_heading: String = "Essenzen"
-## Die Regeln als Zeilen; Platzhalter `{max_sockets}` (höchstens so viele Sockel je Stück).
+## Die Regeln als Zeilen.
 @export var info_rules_lines: Array[String] = [
 	"Einschmelzen gibt Essenzen: je besser die Qualität des Stücks, desto größer die Essenz.",
 	(
@@ -40,42 +36,11 @@ extends Resource
 		+ " ein ungerader Rest bleibt liegen. „Alles zusammenführen“ macht das für die ganze Tasche."
 	),
 	"Eine glorreiche Essenz entspricht 32 kleinen und lässt sich nicht weiter zusammenführen.",
-	(
-		"In der Schmiede wählt das „+“ im Zusatzfeld eine Essenz (eine je Schmieden); sie wird"
-		+ " beim Schmieden aus Taschen und Lager verbraucht."
-	),
-	(
-		"Extra-Sockel gibt es nur an Stücken mit Sockeln (Kopf, Schultern, Halskette, Ring),"
-		+ " höchstens {max_sockets} Sockel je Stück."
-	),
 ]
-## Zeile mit dem Qualitäts-Bonus einer Stufe; `{quality}` Name der Stufe, `{percent}` Bonus.
-@export var info_quality_format: String = "Qualität: +{percent} {quality}"
+## Wozu eine Essenz dient: die erste Zeile jeder Stufe.
+@export var info_use_text: String = "Zum Umschmieden von Ausrüstung (folgt)."
 ## Zeile, wozu zwei dieser Essenzen werden; `{next}` Name der nächsten Stufe.
 @export var info_next_format: String = "Zwei werden zu: {next}"
-## Überschrift der Begriffe auf der Seite.
-@export var info_terms_heading: String = "Begriffe"
-## Begriff "Veredelt" und seine Erklärung (Tooltip).
-@export var term_refined_text: String = "Veredelt"
-## Erklärung zu "Veredelt".
-@export var term_refined_tooltip: String = "Ein Wert ist durch eine Essenz verstärkt."
-## Begriff "Extra-Sockel".
-@export var term_extra_sockets_text: String = "Extra-Sockel"
-## Erklärung zu "Extra-Sockel".
-@export var term_extra_sockets_tooltip: String = "Sockel aus einer Essenz, zu den übrigen dazu."
-
-@export_group("Wirkung (Texte)")
-## Wirkung einer Veredelung mit Chance; `{count}` Werte, `{percent}` Bonus in %, `{chance}` Chance.
-@export var effect_refine_format: String = "Veredelung: {count} Werte +{percent} %, Chance {chance}"
-## Dieselbe Wirkung für genau einen Wert; Platzhalter wie `effect_refine_format`.
-@export
-var effect_refine_one_format: String = "Veredelung: {count} Wert +{percent} %, Chance {chance}"
-## Wirkung einer sicheren Veredelung (Chance 100 %); `{count}` Werte, `{percent}` Bonus in %.
-@export var effect_refine_sure_format: String = "Veredelung: {count} Werte +{percent} %"
-## Dieselbe sichere Veredelung für genau einen Wert; Platzhalter wie `effect_refine_sure_format`.
-@export var effect_refine_sure_one_format: String = "Veredelung: {count} Wert +{percent} %"
-## Wirkung der Extra-Sockel; `{count}` Sockel (+1 oder +2), `{chance}` Chance.
-@export var effect_socket_format: String = "Extra-Sockel +{count}: Chance {chance}"
 
 
 ## Die Stufe dieser Essenz, oder null, wenn das Item keine Essenz ist.
@@ -98,15 +63,8 @@ func validate() -> Array[String]:
 		problems.append("merge_all_button_text darf nicht leer sein.")
 	if not toast_merged_format.contains("%d") or not toast_merged_format.contains("%s"):
 		problems.append("toast_merged_format braucht %d und %s.")
-	if not tooltip_refined_format.contains("%s") or not tooltip_refined_format.contains("%d"):
-		problems.append("tooltip_refined_format braucht %s und %d.")
-	if not tooltip_extra_sockets_format.contains("%d"):
-		problems.append("tooltip_extra_sockets_format braucht %d.")
-	for format_name: String in [
-		"effect_refine_format", "effect_refine_one_format", "effect_socket_format"
-	]:
-		if not String(get(format_name)).contains("{chance}"):
-			problems.append("%s braucht {chance}." % format_name)
+	if info_use_text.strip_edges().is_empty():
+		problems.append("info_use_text darf nicht leer sein.")
 	if info_heading.strip_edges().is_empty() or info_rules_lines.is_empty():
 		problems.append("info_heading und info_rules_lines dürfen nicht leer sein.")
 	if merge_flash_s <= 0.0:
