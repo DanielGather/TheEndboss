@@ -15,6 +15,9 @@ var is_minor_tick: bool = false
 ## Runenwort Wintergrab: so viel füllt der Treffer die Frostleiste zusätzlich zu seinem Schaden
 ## (Punkte bis 100; 0 = nichts).
 var chill_fill: float = 0.0
+## Zeile und Teil im Damage-Meter (PRD Damage-Meter A1); nur Statistik, keine Spielmechanik liest
+## es. `null` = nicht zugeordnet, zählt als „Sonstiges“.
+var meter_source: DamageMeterSource = null
 
 
 static func create(hit_damage: float, was_crit: bool) -> DamageRoll:
@@ -29,12 +32,15 @@ func as_minor_tick() -> DamageRoll:
 	var minor := DamageRoll.create(damage, is_crit)
 	minor.is_minor_tick = true
 	minor.chill_fill = chill_fill
+	minor.meter_source = meter_source
 	return minor
 
 
-## Derselbe Wurf mit anderem Schaden; Krit, `is_minor_tick` und `chill_fill` bleiben.
+## Derselbe Wurf mit anderem Schaden; Krit, `is_minor_tick`, `chill_fill` und `meter_source`
+## bleiben.
 func with_damage(new_damage: float) -> DamageRoll:
 	var changed := DamageRoll.create(new_damage, is_crit)
 	changed.is_minor_tick = is_minor_tick
 	changed.chill_fill = chill_fill
+	changed.meter_source = meter_source
 	return changed

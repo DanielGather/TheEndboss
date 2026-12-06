@@ -35,6 +35,9 @@ var lifesteal_coefficient: float = 1.0
 ## Die Fähigkeit, die den Treffer verursacht hat (PRD Feuerball-Talentbaum 4.1), z. B.
 ## `SOURCE_FIREBALL`. Leer = nicht zuordenbar; ein Kill daraus zählt für keinen Talentbaum.
 var source_ability_id: StringName = &""
+## Zeile und Teil im Damage-Meter (PRD Damage-Meter A1); nur Statistik, keine Spielmechanik liest
+## es. `null` = nicht zugeordnet, zählt als „Sonstiges“.
+var meter_source: DamageMeterSource = null
 ## Was der Treffer am Gegner hinterlässt (Versengen der Feuerball-Talente); `null` = nichts.
 var talents: FireballTalents = null
 ## Wohin und wie weit der Treffer den Gegner stößt (Rückstoß); null = gar nicht.

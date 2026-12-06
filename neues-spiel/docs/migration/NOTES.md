@@ -9180,3 +9180,50 @@ Glyphenkreises kommt beim fünften Legen und war am unteren Rand abgeschnitten).
 - Glutgeister: Gewählt (Geisterorange) und wählbar (Nebelviolett) sind gleich hell (1,2 : 1), sie unterscheiden sich
   nur im Farbton. Ob gewählte Talente im Baum auch ohne den Farbton klar zu erkennen sind, bitte im Spiel ansehen
   (nicht geändert).
+
+## Damage-Meter (PRD_Damage_Meter, ab 06.12.2026)
+
+### Damage-Meter Etappe 1: Quellen-Katalog (06.12.2026)
+
+**Fertig:**
+- `DamageMeterSource` (`src/domain/combat/damage_meter_source.gd`): Zeile (`owner_id`) und Teil (`part_id`) eines
+  Treffers, alle IDs als Konstanten an einer Stelle (28 Zeilen, 39 Teile, `ALL_OWNERS`/`ALL_PARTS` für die Config),
+  `create`, `with_part` (Brand, Gnadenstoß, Widerhall eines Treffers) und `owner_of_ability` (Zeile einer
+  Dungeon-Fähigkeit aus ihrem `DungeonAbility.Id`).
+- Feld `meter_source` an `AbilityHit`, `DamageRoll` und `EnemyBurn`. `DamageRoll.with_damage` und `as_minor_tick`
+  kopieren es; `EnemyBurn.ignite` nimmt die Quelle des entzündenden Treffers als Teil „Brand“ (neuer, optionaler
+  Parameter `hit_meter_source`), folgt dabei genau `source_ability_id` (stärkerer Brand übernimmt, schwächerer frischt
+  nur auf, Scheiterhaufen behält die des ersten), `catch_from` übernimmt sie beim Lauffeuer.
+- Anhang A im PRD: Zeilen-Tabelle (A.1), jede Trefferstelle im Dungeon (A.2) und im Boss-Kampf (A.3) mit Datei:Zeile →
+  Zeile/Teil, dazu die Stellen, an denen Etappe 3/4 die Quelle weiterreichen muss (A.4: Stempel in
+  `dungeon_fireball_shots.gd`, `EnemyConditions.apply`, `BossConditions`/`BurnTick`, `ArenaRuleEffects`, alle
+  Stellen, die einen `DamageRoll` neu bauen).
+- Tests: `test_damage_meter_source.gd` (8), `test_damage_roll.gd` (3), 6 neue in `test_enemy_burn.gd`.
+
+**Bewusst anders als im PRD:**
+- Noch wird kein Treffer gestempelt: Etappe 1 legt nur Felder und Katalog an, alle Felder stehen auf `null`. Gestempelt
+  wird in Etappe 3 (Dungeon) und 4 (Boss) nach Anhang A.
+
+**Von Claude Code entschieden:**
+- `meter_source` ist standardmäßig `null` (= nicht zugeordnet, zählt als „Sonstiges“) statt einer Vorgabe-Quelle: kein
+  Objekt je Treffer, und die Debug-Warnung aus Etappe 3 erkennt fehlende Stempel daran.
+- `DamageMeterSource.create` gibt bei leerer ID `null` zurück statt `assert`: testbar, und das Spiel hält wegen einer
+  Statistik nie an.
+- Zeilen-IDs übernehmen vorhandene Werte aus dem Code (`vulcan_heart`, `ash_crown`, `death_spark`, `storm_cell`,
+  Start-Zauber wie `AbilityHit.SOURCE_*`, Teil `reverb` wie `AbilityHit.SOURCE_REVERB`) statt eines Präfixes
+  „relic_“; Kunstwerke und Regeln bekommen `artwork_` bzw. `rule_`, weil der Code dort keine Quelle kennt.
+- Kopien eines Zaubers (Mehrfachschuss, Zwillingsfeuer, Glutkern, Zwillingsdocht, Rückwärtsschuss, Spiegelbild,
+  Eisgeburt) zählen als der Zauber selbst (Teil „Direkttreffer“ usw.), keine eigene Zeile.
+- Feuertod und Scherbenregen (Regeln der Figur) sind eigene Zeilen; Donnerschlag, Widerhall, Aufprall, Elementgeprägt,
+  Gnadenstoß, Kugelblitz und Seelenkette sind Teile des auslösenden Treffers. Funkenseelen, Phönixasche und jedes
+  Kunstwerk sind eigene Zeilen.
+- Die Kette des Deathknights (unendlicher Schaden beim Blinzeln, `deathknight_boss.gd:169`) zählt nicht: kein Schaden
+  des Spielers. Die Boss-Prüfung „Summe = Bossleben“ in Etappe 4 muss sie ausnehmen.
+- `owner_of_ability` nimmt den Enum-Namen in Kleinbuchstaben, damit eine neue Karten-Fähigkeit ihre Zeile ohne
+  Nachtrag bekommt (Test: jede `DungeonAbility.Id` hat eine bekannte Zeile).
+
+**Prüfpunkte im Spiel:** keine – Etappe 1 bringt nichts Sichtbares und ändert keine Mechanik (`source_ability_id`
+unberührt).
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11911 Tests, 11905 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend.

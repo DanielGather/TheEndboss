@@ -195,4 +195,147 @@ Keine. F1–F5 sind am 06.12.2026 entschieden (E9–E13).
 
 ## Anhang A – Trefferstellen → Zeile/Teil
 
-*Wird in Etappe 1 aus dem Code erstellt.*
+Erstellt in Etappe 1 (06.12.2026) aus dem Code, Stand Commit nach `08b01402`. Die IDs stehen als
+Konstanten in `DamageMeterSource` (`src/domain/combat/damage_meter_source.gd`, `OWNER_*`,
+`PART_*`, Listen `ALL_OWNERS`/`ALL_PARTS`); die Namen dazu in der `DamageMeterConfig` (Etappe 2).
+Zeilennummern sind die vor Etappe 3; maßgeblich ist die genannte Funktion. „Auslöser“ heißt: Zeile
+des Treffers, der diesen Treffer ausgelöst hat (Regel 1), mit dem genannten Teil. Treffer mit
+Schaden 0 (Zug, Kälte ohne Schaden, Festhalten, Lockrune) zählen nach A2 nicht und stehen nur der
+Vollständigkeit halber hier.
+
+### A.1 Zeilen (owner_id)
+
+| owner_id | Zeile im Meter | Art |
+|---|---|---|
+| `fireball`, `chain_lightning`, `pulse`, `frost_lance`, `ember_beam`, `ember_spirits`, `rune_mine` | Start-Zauber (auch als gebundener Zauber eines Boss-Stabs: Zeile seines Zaubers) | gleich `AbilityHit.SOURCE_*` |
+| `firewave`, `flame_cloak`, `meteor_shower`, `firestorm`, `ember_quake`, `world_blaze` | Karten-Fähigkeiten | `DamageMeterSource.owner_of_ability(DungeonAbility.Id)` |
+| `spark_souls` | Funkenseelen (Karte mit eigenem Verhalten) | eigenständig (Regel 2: Orb eingesammelt) |
+| `phoenix_ash` | Phönixasche (Karte) | eigenständig (Tod der Figur) |
+| `vulcan_heart` | Herz des Vulkans (Relikt) | eigenständig, gleich `VulcanHeart.SOURCE` |
+| `ash_crown` | Aschekrone (Relikt, Aschefelder) | eigenständig, gleich `AshFields.SOURCE` |
+| `artwork_ember_orbit`, `artwork_retaliation_ring`, `artwork_ember_leap`, `artwork_phase_ember`, `artwork_fire_nova`, `artwork_phoenix_feather` | Kunstwerke Glutorbit, Rachefeuer, Glutsprung, Phasenglut, Feuernova, Phönixfeder | eigenständig |
+| `death_spark` | Todesfunke (Unterstützungs-Rune) | eigenständig, gleich `AbilityHit.SOURCE_DEATH_SPARK` |
+| `storm_cell` | Gewitterzelle (Runenwort) | eigenständig, gleich `AbilityHit.SOURCE_STORM_CELL` |
+| `rule_fire_death` | Feuertod (Regel der Figur) | eigenständig (Kill eines brennenden Gegners) |
+| `rule_shatter_rain` | Scherbenregen (Frostweber) | eigenständig (Tod oder Auftauen eines Eingefrorenen) |
+| `other` | Sonstiges | Rest und jeder Treffer mit `meter_source == null` |
+
+**Kopien des Zaubers sind der Zauber selbst** (Teil wie das Hauptgeschoss, `direct`/`splash`):
+Mehrfachschuss, Zwillingsfeuer und Glutkern (Kunstwerke), Zwillingsdocht und Rückwärtsschuss
+(Relikte), Spiegelbild (Kunstwerk), Eisgeburt der Frostlanze. Sie fliegen als Geschosse des
+Start-Zaubers (`DungeonFireballShots`, `BossFireballVolley`) und tragen heute dessen
+`source_ability_id`; eine eigene Zeile hieße, jedem Geschoss eine zweite Quelle mitzugeben.
+
+### A.2 Dungeon (Senke: `DungeonWorld._apply_hits` → `DungeonHitApplier.apply`; dieselben Klassen in `DungeonRunSimulation._apply_hits`)
+
+| Datei:Zeile (Funktion) | was | Zeile | Teil |
+|---|---|---|---|
+| `combat/fireball_flight.gd:356` (`strike_crowd`) | Direkttreffer eines Geschosses (Feuerball, Frostlanze, Splitter) | Start-Zauber der Geschosse (`DungeonFireballShots.source_id`) | `direct`; Splitter (`flight.is_shard()`, Splitterglut/Suchsplitter, `fireball_shatter.gd:27`): `shard` |
+| `combat/fireball_flight.gd:369` (`strike_crowd`) | Explosion um den Einschlag | wie oben | `splash` (Splitter: `shard`) |
+| `dungeon/dungeon_fireball_shots.gd:417` (`_explode_charges`) | Zeitzünder (Rune) | wie oben | `delayed_blast` |
+| `dungeon/dungeon_fireball_shots.gd:441` (`_take_pulls`) | Sog, Schaden 0 | – | zählt nicht |
+| `dungeon/ember_puddle_field.gd:169` (`_tick`) über `DungeonFireballShots._puddles` | Feuerpfützen (Glutsamen, Korona) | Start-Zauber der Geschosse | `puddle` |
+| `dungeon/ember_puddle_field.gd:154` (`_explode`) | Nachglut einer erloschenen Pfütze | Start-Zauber der Geschosse | `afterglow` |
+| `dungeon/frost_lance_ground.gd:257` (`_hold_and_tick`) | Takte der Eiswand | `frost_lance` | `ice_wall` |
+| `dungeon/frost_lance_ground.gd:274` (`_melt`) und `:280` | Bruchkante (Zersplittern beim Schmelzen) | `frost_lance` | `shatter` |
+| `dungeon/frost_lance_ground.gd:89/249/297` | Kälte ohne Schaden, Festhalten, Kristall | – | zählt nicht |
+| `combat/frost_shatter.gd:21` (`shards_in_crowd`) über `DungeonHitApplier._shatter` | Scherben des Zersplitterns | Auslöser | `shatter` |
+| `dungeon/frost_lance_hit_rules.gd:133` (`_shatter`) | Splitterkette, Glas, Kernsplitter | `frost_lance` | `shatter` |
+| `dungeon/frost_lance_hit_rules.gd:114` (`_steam`) | Dampfstoß | `frost_lance` | `steam` |
+| `dungeon/chain_lightning_start_spell.gd:215` (`strike`) | Glieder der Kette (auch Rückschlag, Wanderfunke) | `chain_lightning` | `direct` |
+| `dungeon/chain_lightning_start_spell.gd:225` (`strike`) | Weltendonner (`ChainLightningForms.world_thunder_strikes`) | `chain_lightning` | `thunder` |
+| `runes/rune_word_hits.gd:24` (`ball_lightning_in_crowd`) | Kugelblitz (Runenwort) am Ende der Kette | `chain_lightning` (Auslöser) | `ball_lightning` |
+| `dungeon/chain_lightning_start_spell.gd:123` (`_react`) | Kettenreaktion | `chain_lightning` | `chain_reaction` |
+| `dungeon/chain_lightning_start_spell.gd:428` (`_queue_twitches`) | Nachzucken | `chain_lightning` | `twitch` |
+| `dungeon/pulse_start_spell.gd:403` (`_pulse`) | Puls (auch Zwillingspuls, Feuerwalze) | `pulse` | `direct`; aus `strike_thorns` (Dornenschlag): `thorn_pulse` |
+| `dungeon/pulse_start_spell.gd:371` (`_strike_center`) | Mittelschlag der Implosion | `pulse` | `implosion` |
+| `dungeon/rune_mine_blasts.gd:76` (`hits_in`) | Explosion einer Mine (auch Kette, Nachbeben, Glyphenkreis) | `rune_mine` | `direct` |
+| `dungeon/rune_mine_marks.gd:65` (`_mark_for`) | Lockrune, Pechfalle, Fesselrune, Schaden 0 | – | zählt nicht |
+| `dungeon/ember_puddle_field.gd:169` über `advance_ground` von Pulsschlag und Runenmine | Boden der Rune Verweilen | `pulse` bzw. `rune_mine` | `ground` |
+| `dungeon/ember_beam_start_spell.gd:614` (`_roll_hit`), Aufrufer Zeile 334 (Hauptziel) und 296 (Leuchtfeuer) | Takte am Ziel | `ember_beam` | `direct` |
+| `dungeon/ember_beam_start_spell.gd:347` (`_roll_minor`), Aufrufer Zeile 175/183 | Nebenstrahlen (Prisma, Streulicht) und Kegel (Schweißbrenner) | `ember_beam` | `side_beam` |
+| `dungeon/ember_beam_start_spell.gd:185` (`channel`) | Streifglut | `ember_beam` | `graze` |
+| `dungeon/ember_beam_start_spell.gd:552` (`_burst_out`) | Glutausbruch | `ember_beam` | `outburst` |
+| `dungeon/ember_spirits_start_spell.gd:663` (`_roll_hit`), Aufrufer `_strike_target` (308) und Weiterjagen in `_follow_kills` (428) | Stoß der Geister (auch Koloss, Stampfen) | `ember_spirits` | `direct` |
+| ebenda, Aufrufer `_land_orbs` (377), `_shoot_from_brood` (393), Zwielicht in `_follow_kills` | Kugeln (Irrlichter, Lichterbrut, Zwielicht) | `ember_spirits` | `orb` |
+| ebenda, Aufrufer `_inherited_hits` (612) | Erbe (Durchbohren, Glutbersten) | `ember_spirits` | `inherit` |
+| ebenda, Aufrufer `_burn_out` (478) und `_burst` (634) | Explosionen erlöschender Geister (Opferglut, Wiederkehr, Funkenmeer) | `ember_spirits` | `burst` |
+| `dungeon/ember_spirits_start_spell.gd:354` (`_trail`) | Glutfährte | `ember_spirits` | `trail` |
+| `features/dungeon/dungeon_bound_caster.gd` (`advance`, `_strike`, `_launch_shot`, …) | Treffer des gebundenen Zaubers | Zeile seines Zaubers | wie bei seinem Zauber |
+| `runes/support_trigger_hits.gd:12` (`reverb_of`) über `DungeonTriggers.on_main_hits` | Widerhall | Auslöser | `reverb` |
+| `runes/support_trigger_hits.gd:33` (`nova_at`) | Nova des Todesfunkens | `death_spark` | `direct` |
+| `runes/rune_word_hits.gd:87` (`storm_bolt_in_crowd`) | Blitz der Gewitterzelle | `storm_cell` | `direct` |
+| `dungeon/enemy_impact.gd:25` (`collide`) | Aufprall (Feuerball-Talent, Brandung des Pulsschlags) | Auslöser | `impact` |
+| `dungeon/dungeon_hit_applier.gd:295` (`_apply_corruption`) | Elementgeprägt mit fremdem Element | Auslöser | `imprint` |
+| `dungeon/dungeon_hit_applier.gd:258` (`_execute`, kein `AbilityHit`) | Gnadenstoß: genommenes Restleben | Auslöser | `execute` |
+| `dungeon/dungeon_rule_effects.gd:183` (`_strike`) | Donnerschlag (jeder n-te Treffer) | Auslöser | `thunder_strike` |
+| `dungeon/dungeon_rule_effects.gd:163` (`_explode`) | Feuertod | `rule_fire_death` | `direct` |
+| `dungeon/shatter_rain.gd:21` (`hits_around`) über `DungeonRuleEffects.on_landed` und `EnemyHorde.update` (Auftauen) | Scherbenregen | `rule_shatter_rain` | `direct` |
+| `dungeon/enemy_horde.gd:232` (`_create_burn_hit`) | Brand-Takt | `EnemyBurn.meter_source` (Zeile des Entzünders) | `burn` |
+| `dungeon/area_pulse_ability.gd:109` (`_create_pulse`) über `UnlockedAbilities._advance_firewave` | Welle und zweite Welle | `firewave` | `direct`; Nachhall (`advance_echoes`): `echo` |
+| ebenda über `UnlockedAbilities._advance_flame_cloak` | Takt der Aura | `flame_cloak` | `direct` |
+| `dungeon/corpse_explosions.gd:42` (`hit_enemies`) | Leichenzünder (Wandlung) | `flame_cloak` | `corpse_explosion` |
+| `dungeon/unlocked_abilities.gd:345` (`_advance_cloak_transformations`) | Glutpanzer, Rückschaden (Wandlung) | `flame_cloak` | `ember_armor` |
+| `dungeon/meteor_shower_ability.gd:64` (`advance`) | Meteor | `meteor_shower`; im Glutbeben `ember_quake`, im Weltenbrand `world_blaze` | `direct`; in Glutbeben und Weltenbrand `meteor` |
+| `dungeon/ember_puddle_field.gd:169` über `MeteorShowerAbility._lava` | Glutkrater (Wandlung, Lava) | Zeile der Meteor-Instanz | `crater` |
+| `dungeon/firestorm_ability.gd:72` (`_advance_ticks`) | Wirbel | `firestorm` bzw. `world_blaze` | `vortex` |
+| `dungeon/firestorm_ability.gd:114` (`_strike_at_peak`) | Puls am Höhepunkt | `firestorm` bzw. `world_blaze` | `pulse` |
+| `dungeon/unlocked_abilities.gd:414` (`_advance_ember_quake`) | Feuerring des Einschlags | `ember_quake` | `ring` |
+| `dungeon/spark_field.gd:84` (`_hit_enemies`) | Funken der Funkenseelen | `spark_souls` | `direct` |
+| `relics/spark_chain.gd:28` (`chain`) | Seelenkette (Relikt, Sprung eines Funkens) | Auslöser (`spark_souls`) | `chain` |
+| `dungeon/phoenix_revive.gd:60` (`create_hits`) | Explosion der Phönixasche | `phoenix_ash` | `direct` |
+| `combat/phoenix_feather_revive.gd:24` (`create_hits`) | Explosion der Phönixfeder | `artwork_phoenix_feather` | `direct` |
+| `relics/vulcan_heart.gd:103` (`_hit_all`) | Explosion des Herz des Vulkans | `vulcan_heart` | `direct` |
+| `relics/ash_fields.gd:69` (`_hit_all`) | Aschefeld nach jeder Feuerwelle | `ash_crown` | `direct` |
+| `features/artwork/artwork_actives.gd:501` (`_build_hits`), Aufrufer 132 / 139 / 151 / 408 | Glutorbit / Rachefeuer / Feuernova / Glutsprung | `artwork_ember_orbit` / `artwork_retaliation_ring` / `artwork_fire_nova` / `artwork_ember_leap` | `direct` |
+| ebenda, Aufrufer 340 / 347 (`_advance_phase`) | Phasenglut: Explosion / Spur | `artwork_phase_ember` | `explosion` / `trail` |
+| `features/artwork/artwork_actives.gd:159` (`advance`) | Zug des Aschenwirbels, Schaden 0 | – | zählt nicht |
+
+### A.3 Boss-Kampf (Senke: `BossArena._deal_damage`, erreicht über `_on_fireball_hit`, `_on_effect_hit` und die Takte in `_run_fight_frame`)
+
+| Datei:Zeile (Funktion) | was | Zeile | Teil |
+|---|---|---|---|
+| `combat/boss_fireball_volley.gd:252` (`_report_hit`) → `fireball_weapon.gd:213` | Direkttreffer eines Geschosses | Start-Zauber | `direct` |
+| `combat/boss_fireball_volley.gd:244` (`_report_hit`, `flight.is_twin`) | zweiter Feuerball des Zwillingsfeuers | Start-Zauber | `direct` |
+| `combat/boss_fireball_volley.gd:272` (`_report_hit`) | Explosion (Glutkern, Schlüsselknoten) | Start-Zauber | `splash` |
+| `combat/boss_fireball_volley.gd:297/305` (`_explode_charges`) | Zeitzünder | Start-Zauber | `delayed_blast` |
+| `player_spellcaster.gd:161` → `fireball_weapon.launch_echo` | Spiegelbild (Kunstwerk) | Start-Zauber | wie Geschosse |
+| `player_spellcaster.gd:544` (`_release_strikes`) mit `chain_lightning_arena_spell.gd`, `chain_lightning_forms.gd:145` | Kettenblitz, Weltendonner | `chain_lightning` | `direct` / `thunder` |
+| `runes/rune_word_hits.gd:47` (`ball_lightning_in_arena`) | Kugelblitz | `chain_lightning` | `ball_lightning` |
+| `player_spellcaster.gd:544` mit `pulse_arena_spell.gd:95` | Puls | `pulse` | `direct` |
+| `player_spellcaster.gd:521` (`_emit_impacts`) mit `rune_mine_arena_spell.gd:148` | Minen | `rune_mine` | `direct` |
+| `player_spellcaster.gd:460/462` (`_channel_beam`) mit `ember_beam_arena_spell.gd` | Glutstrahl (erste und weitere Takte, `is_repeat`) | `ember_beam` | `direct` |
+| `player_spellcaster.gd:490/492` (`_lead_spirits`) mit `ember_spirits_arena_spell.gd` | Stöße; Explosionen der Opferglut (`is_repeat`) | `ember_spirits` | `direct` / `burst` |
+| `arena_bound_caster.gd:286/288/294/302` | gebundener Zauber | Zeile seines Zaubers | wie bei seinem Zauber |
+| `arena_triggers.gd:150` (`_on_hit`) → `:211` (`_report`) | Widerhall | Auslöser | `reverb` |
+| `arena_triggers.gd:238` (`_nova_at`) | Nova des Todesfunkens | `death_spark` | `direct` |
+| `arena_triggers.gd:263` (`_storm_bolt_at`) | Gewitterzelle | `storm_cell` | `direct` |
+| `boss_arena.gd:917` (`_advance_artwork`) mit `artwork_actives.gd` | Kunstwerke wie im Dungeon | wie A.2 | wie A.2 |
+| `boss_arena.gd:932` (`_revive_with_feather`) | Phönixfeder | `artwork_phoenix_feather` | `direct` |
+| `boss_arena.gd:479` ← `boss_conditions.gd:95` (`advance`) | Brand-Takt am Ziel | Zeile des Entzünders | `burn` |
+| `boss_arena.gd:479` ← `arena_rule_effects.gd:126` (`on_hit`) | Donnerschlag | Auslöser | `thunder_strike` |
+| `boss_arena.gd:479` ← `arena_rule_effects.gd:196` (`_explode`) | Feuertod | `rule_fire_death` | `direct` |
+| `boss_arena.gd:479` ← `arena_rule_effects.gd:248` (`_note_brittle`) | Scherbenregen | `rule_shatter_rain` | `direct` |
+| `boss_arena.gd:479` ← `boss_arena_conditions.gd:279` (`note_direct_hit`) → `FrostShatter.ticks_in_arena` | Eis zerspringt um ein sprödes Ziel | `frost_lance` | `shatter` |
+| `boss_arena.gd:478` ← `player_spellcaster.gd:316` (`instant.advance_ground`) | Boden der Rune Verweilen | `pulse` bzw. `rune_mine` | `ground` |
+| `deathknight_boss.gd:169` (`_catch_blink`) | Blink zerreißt die schwächste Kette (`INF`, an `_deal_damage` vorbei) | – | **zählt nicht** (Mechanik des Bosses, kein Zauberschaden; Entscheidung Etappe 1) |
+
+Mechaniken der Bosse (Archivar-Siegel, Käfig-Abbau ohne Treffer usw.) sind kein Spielerschaden. Am
+Übungsziel (E13) laufen dieselben Wege, nur `_practice_target.take_hit` statt des Bosses.
+
+### A.4 Stellen, an denen die Quelle weitergereicht werden muss (für Etappe 3 und 4)
+
+Hier geht die Quelle heute verloren oder wird überschrieben. Die Spielmechanik darf sich dabei nicht
+ändern: An Stellen, die einen Wurf neu bauen und `is_minor_tick`/`chill_fill` absichtlich nicht
+mitnehmen, wird **nur** `meter_source` übernommen, nicht `with_damage` eingesetzt.
+
+| Stelle | Problem | Weiterreichen |
+|---|---|---|
+| `dungeon_fireball_shots.gd:273` (`advance`, `AbilityHit.attribute_all`) | stempelt Geschosse, Pfützen, Ladungen, Eiswand und Splitter gleich | Teil dort setzen, wo der Treffer entsteht; die Zeile mit `source_id` nur, wo `meter_source` noch `null` ist |
+| `dungeon_hit_applier.gd:190/233` → `EnemyConditions.apply` | gibt nur `source_ability_id` an den Brand | neuer optionaler Parameter bis `EnemyBurn.ignite(…, hit_meter_source)` (Etappe 1 fertig) |
+| `enemy_horde.gd:310` (`_spread_burns` → `catch_from`) | Lauffeuer | übernimmt `meter_source` (Etappe 1 fertig) |
+| `boss_conditions.gd:69` (`apply` → `ignite(…, &"")`) und `BossConditions.BurnTick` | Boss-Brand kennt keine Quelle, der Takt hat kein Feld dafür | `apply` bekommt die Quelle, `BurnTick` ein Feld `meter_source` |
+| `arena_rule_effects.gd:109` (`on_hit`), `:265` (`_add_tick`) | Donnerschlag/Feuertod/Scherbenregen-Takte ohne Quelle | Quelle des Treffers an `on_hit`, Takte tragen sie |
+| `DamageRoll.create` statt Abwandlung: `boss_arena.gd:480/692/918/932`, `boss_arena_conditions.gd:218` (`boost_hit`), `artwork_offense.gd:68` (`force_crit`), `boss_fireball_volley.gd:251/270`, `projectile_course.gd:145`, `delayed_blast_charges.gd:39`, `chain_lightning_path.gd:224`, `chain_lightning_forms.gd:145`, `pulse_arena_spell.gd:95`, `rune_mine_arena_spell.gd:148`, `rune_mine_start_spell.gd:289/458`, `rune_word_hits.gd:47`, `arena_triggers.gd:150/238/263`, `fireball_shatter.gd:27` | neuer Wurf ohne `meter_source` | `meter_source` des Ausgangswurfs übernehmen bzw. die Quelle des Effekts setzen |
+| `upgrade_behaviors.gd:155` (`apply_offense`) | ändert den Treffer an Ort und Stelle | nichts zu tun (Quelle bleibt) |
+| `dungeon_rule_effects.gd:165` (Feuertod übernimmt `burn.source_ability_id`) | Kill zählt für den Talentbaum des Brandes (Mechanik) | bleibt; `meter_source` = `rule_fire_death` |
