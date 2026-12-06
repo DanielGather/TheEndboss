@@ -10,10 +10,12 @@ extends Resource
 @export var min_quality: ItemQuality.Tier = ItemQuality.Tier.GOOD
 
 @export_group("Form")
-## Radius des Scheins in Einheiten, bei normaler Größe des Fundes. Beispiel: 34.
-@export var radius_px: float = 34.0
-## Deckkraft in der Mitte (0 bis 1); der Schein wird additiv gemischt. Beispiel: 0,55.
-@export var strength: float = 0.55
+## Radius des Scheins in Einheiten, bei normaler Größe des Fundes; deutlich größer als die halbe
+## Kante eines Ausrüstungsbilds (`gear_sprite_size_px` / 2), sonst verdeckt das Bild den Schein.
+## Beispiel: 50.
+@export var radius_px: float = 50.0
+## Deckkraft in der Mitte (0 bis 1); der Schein wird additiv gemischt. Beispiel: 0,75.
+@export var strength: float = 0.75
 ## Wie steil der Schein zum Rand hin ausläuft (1 = gleichmäßig, größer = weicher Kern). Beispiel: 2.
 @export var falloff_power: float = 2.0
 

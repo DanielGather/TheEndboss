@@ -10440,6 +10440,8 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   additiver Schein (`loot_glow.gdshader`) unter dem Bild in `QualityTierDef.color`, sanfter Puls,
   ruhig mit „Animationen reduzieren“. Stäbe leuchten mit ihrer Qualität. Noch nicht umgesetzt aus PRD
   4.7: Lichtsäule ab Erlesen und der Ton für Kunstwerke.
+  Nach der Bild-Prüfung Radius 50 statt 34 und Deckkraft 0,75 statt 0,55: Bei 34 verdeckte das
+  44 px große Ausrüstungsbild den Schein fast ganz, Gut und Normal waren kaum zu unterscheiden.
 - **„Weitere Boni“ (Charakter-Fenster):** `GearBonusPanel` zeigt `GameState.get_gear_bonus_lines()`, die
   Summen aus `GearAffixEffects.totals` – dieselbe Rechnung wie im Kampf, also **mal Qualität**, anders
   als die rohen Zeilen im Infokasten. Die Obergrenze 100 % der Effekte steht nicht in der Zeile (nur
