@@ -131,6 +131,31 @@ func test_the_rows_in_the_panel_show_the_value_with_quality() -> void:
 ## 0,12 x 1,5 = 0,18; Meisterwerk 0,18 x 1,2 x 1,15 = 0,2484 → 24,8 %; Bereich „18–23“ (siehe
 ## test_item_frame_affix_rows.gd).
 func test_the_rows_in_the_panel_name_the_frame() -> void:
+	var panel := _select_gloves_in_the_frame()
+
+	assert_eq(
+		stat_lines(panel),
+		["Angriffsschaden +24,8 % (T1, 18–23 · +20 % Qualität · +15 % Rahmen)"] as Array[String]
+	)
+
+
+## Zieht man die gewählten Handschuhe aus dem Rahmen, liest das Fenster neu (`grid_changed`): kein
+## Rahmen mehr in der Zeile, 0,18 x 1,2 = 0,216 → 21,6 %.
+func test_the_rows_drop_the_frame_when_the_piece_leaves_it() -> void:
+	var panel := _select_gloves_in_the_frame()
+
+	var outcome := GameState.move_grid_item(
+		GridMove.create("gloves-1", GridLayouts.GridName.ACTIVE, GridPlacement.create(5, 3, 0))
+	)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_eq(
+		stat_lines(panel), ["Angriffsschaden +21,6 % (T1, 18–23 · +20 % Qualität)"] as Array[String]
+	)
+
+
+## Meisterwerk-Handschuhe im Keilrahmen (Typ Blutrausch), im Detail-Fenster gewählt.
+func _select_gloves_in_the_frame() -> ItemDetailPanel:
 	var base := new_character_with_inventory({})
 	var active: Array[GridItemEntry] = [
 		GridItemEntry.create("frame-1", "copper_wedge_frame", 0, 0, 0),
@@ -151,10 +176,5 @@ func test_the_rows_in_the_panel_name_the_frame() -> void:
 		)
 	)
 	var panel := build_panel()
-
 	panel.show_selection("gloves-1")
-
-	assert_eq(
-		stat_lines(panel),
-		["Angriffsschaden +24,8 % (T1, 18–23 · +20 % Qualität · +15 % Rahmen)"] as Array[String]
-	)
+	return panel
