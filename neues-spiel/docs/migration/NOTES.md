@@ -9300,3 +9300,64 @@ ist `test_damage_meter_config.gd` rot, weil er die echte `.tres` lädt.
 
 **Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11952 Tests, 11946 grün, 2 rot (die bekannten in
 `test_reference_builds.gd`), 4 riskant/ausstehend.
+
+### Damage-Meter Etappe 3: Dungeon – Zuordnung und Zählung (06.12.2026)
+
+**Fertig:**
+- `DamageTaken` (`src/domain/dungeon/damage_taken.gd`): `DungeonEnemy.take_damage`, der Schatz-Goblin und
+  `EnemyHorde.apply_damage` geben statt `bool` zurück, was der Treffer angerichtet hat (`landed`,
+  `shield_absorbed`, `life_lost` bis zum Restleben, `overkill`, `killed`, `get_effective()` = Leben + Schild).
+- Zuordnung nach Anhang A an jeder Trefferstelle im Dungeon (`meter_source`), Helfer:
+  `DamageMeterSource.part_of(trigger, part_id)` (ausgelöster Treffer = Zeile des Auslösers, null-sicher),
+  `AbilityHit.claim_meter_all(hits, source)` (setzt nur, wo noch keine Quelle steht), `EmberPuddleField.meter_source`
+  (Takte; Nachglut = Teil „afterglow“ derselben Zeile), `MeteorShowerAbility.meter_owner` (Glutbeben, Weltenbrand),
+  `ArtworkActives._build_hits` mit Zeile und Teil, `EnemyConditions.apply(..., hit_meter_source)` → Brand erbt die
+  Zeile des Entzünders, `EnemyHorde._create_burn_hit` gibt sie den Takten.
+- Zählung: `DungeonRun.damage_meter` (Feld, `null` = zählt nicht), `DungeonHitApplier._record` bucht jeden
+  angekommenen Treffer (`record_hit` mit `DamageTaken`), der Gnadenstoß als eigener Teil „execute“ mit dem Kill.
+  `PlayerVitals.damage_meter`: `heal` bucht die geheilte Lebensmenge je `SOURCE_*`, `_absorb` den Absorb der
+  Barriere. `DungeonMeterCards.record_choice(run, option, level, unlocked)` bucht jede Kartenwahl und gleicht die
+  aktive Zeit der Karten-Fähigkeiten ab. `DamageMeterTally.from_config(config)`.
+- Welt (+6 Zeilen, keine neue öffentliche Funktion): `@export var damage_meter_config`, Meter beim `start_run`
+  anlegen und an `PlayerVitals` hängen, `record_choice` nach `_unlocked.sync`, `warns_unattributed =
+  is_debug_build`. `dungeon_world.tscn` verweist auf `damage_meter_config.tres` (eigener Commit).
+- Tests: `test_damage_taken.gd` (5), `test_damage_meter_attribution.gd` (10: ausgelöste Treffer, Pfützen, jede
+  Karten-Fähigkeit in ihrer Zeile), `test_dungeon_damage_meter.gd` (7: Summe angerichtet = verlorenes Leben plus
+  Schild auch an einem geschützten Elite, nichts unter „Sonstiges“, Kills und `source_ability_id` unverändert, Brand
+  unter dem Entzünder, Gnadenstoß, Karten und Verschmelzung, ohne Meter), `test_player_vitals_damage_meter.gd` (3).
+
+**Bewusst anders als im PRD:**
+- Die Simulation (`DungeonRunSimulation`) zählt nicht: Sie nutzt dieselben Klassen, setzt aber kein Meter
+  (`run.damage_meter == null`), damit sie nicht langsamer wird.
+- Die Warnung für Treffer ohne Quelle ist `push_warning("DAMAGE_METER_UNATTRIBUTED: …")` im `DungeonHitApplier`,
+  eingeschaltet von der Welt nur im Debug-Build (`OS` bleibt aus der Domain), einmal je Fähigkeit, Element und Art.
+  Der Code steht nicht in `error_codes.gd`, weil er kein `Outcome` ist.
+
+**Von Claude Code entschieden:**
+- Takt = `AbilityHit.is_burn` (Brand, Pfützen, Boden, Lavafelder, Aschefelder); Takte sind nie Krit. „Kleine“ Treffer
+  mit `is_minor_tick` (Takte des Glutstrahls, Nebenstrahl, Streifglut, Dornenschlag) zählen als Treffer, damit ihre
+  Krits sichtbar bleiben.
+- Gnadenstoß: Der Treffer selbst zählt mit seinem Schaden ohne Kill, der Teil „execute“ derselben Zeile mit dem
+  genommenen Restleben, ohne Overkill und mit dem Kill.
+- Heilung: nur die Lebensmenge, die `heal` wirklich aufs Leben legt. Was mit Überfluss in die Barriere geht, ist
+  keine Heilung; es erscheint später als Absorb, wenn die Barriere Schaden schluckt. Schildfunke (`restore_barrier`)
+  ebenso. Absorb zählt jeden von der Barriere geschluckten Schaden, auch die verteilten Takte von Kaltes Blut.
+- Aktive Zeit: Start-Zauber und gebundener Zauber werden nie aktiviert (= ab Laufbeginn). Nach jeder Kartenwahl werden
+  alle freigeschalteten Karten-Fähigkeiten aktiviert und alle anderen deaktiviert (eine in eine Verschmelzung
+  aufgegangene endet dort). Startkarten des Laufs (`StartUpgrades`) stehen mit 0 ms in der Liste.
+- Gebundener Zauber (Boss-Stab im Dungeon): Er nutzt dieselben Zauber-Klassen und landet in der Zeile seines Zaubers
+  mit denselben Teilen; ist er derselbe Zauber wie der Start-Zauber, zählen beide in eine Zeile.
+- Laufzeit des Meters = `DungeonRun.get_elapsed_seconds()` (gedeckelte Deltas, nur solange der Lauf läuft; Pause und
+  Level-up halten sie an).
+- Treffer mit Schaden 0 (Sog, Lockrune, Kälte ohne Schaden, Zug des Aschenwirbels) bekommen keine Quelle.
+- Funkenmeer (Funken erlöschender Glutgeister) zählt zum Teil „burst“, die Folgetreffer von Zwielicht und Lichterbrut
+  zum Teil „orb“ (sie landen als Kugeln).
+
+**Prüfpunkte im Spiel:** nichts Sichtbares – das Meter zählt nur, angezeigt wird es erst in Etappe 5. Im Debug-Build
+darf in der Ausgabe des Editors während eines Laufs keine Warnung `DAMAGE_METER_UNATTRIBUTED` stehen (sonst fehlt
+einer Trefferstelle die Zeile).
+
+**Gesamtlauf:** `tools/check.ps1` (gdformat, gdlint sauber): 11978 Tests, 11972 grün, 2 rot (die bekannten in
+`test_reference_builds.gd`), 4 riskant/ausstehend. Die Warnung `DAMAGE_METER_UNATTRIBUTED` erscheint dabei nur in
+Welt-Tests, die selbst gebaute Treffer ohne Quelle anwenden (`AbilityHit.create` direkt, `burn.ignite` ohne
+Meter-Quelle); die Welt-Tests mit echten Zaubern (auch gebundener Pulsschlag, Dornenschlag) lösen sie nicht aus.

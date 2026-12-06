@@ -1114,3 +1114,8 @@ Branch `feat/elemente-zustaende`.
   `DamageMeterAmount`, `DamageMeterCardPick`, `DamageMeterTimeline` (zusammenlegende Zeitfenster),
   `DamageMeterOrder` (Hysterese), `DamageMeterConfig` + `.tres` mit Namen je Zeile und Teil und Farben der Zeilen ohne
   eigene Akzentfarbe. Nichts Sichtbares. Siehe NOTES „Damage-Meter Etappe 2“ — *neu*
+- [x] **Etappe 3: Dungeon – Zuordnung und Zählung** — `DamageTaken` aus `take_damage`/`apply_damage`, `meter_source`
+  an jeder Trefferstelle nach Anhang A (`DamageMeterSource.part_of`, `AbilityHit.claim_meter_all`), Brand unter dem
+  Entzünder, Zählung im `DungeonHitApplier` (`DungeonRun.damage_meter`, Gnadenstoß als Teil), Heilung und Absorb in
+  `PlayerVitals`, Kartenwahl und aktive Zeit (`DungeonMeterCards`), Meter in der Welt. Nichts Sichtbares. Siehe NOTES
+  „Damage-Meter Etappe 3“ — *neu*
