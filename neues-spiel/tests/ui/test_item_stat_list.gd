@@ -96,9 +96,18 @@ func test_a_percent_stat_is_a_whole_number_with_a_percent_sign() -> void:
 func test_a_stat_without_a_unit_has_a_german_decimal_comma() -> void:
 	var list := _build_list()
 
-	list.show_stats(_stats({Stats.StatKey.ATTACK_DAMAGE: 1.5}))
+	list.show_stats(_stats({Stats.StatKey.MOVE_SPEED: 1.5}))
 
-	assert_eq(_shown_texts(list), ["+1,5 Angriffsschaden"] as Array[String])
+	assert_eq(_shown_texts(list), ["+1,5 Bewegungstempo"] as Array[String])
+
+
+## Angriffsschaden in Prozent des Grundschadens (Daniel 07.12.): +0,08 → „+8 %“.
+func test_attack_damage_is_shown_in_percent() -> void:
+	var list := _build_list()
+
+	list.show_stats(_stats({Stats.StatKey.ATTACK_DAMAGE: 0.08}))
+
+	assert_eq(_shown_texts(list), ["+8 % Angriffsschaden"] as Array[String])
 
 
 func test_a_negative_stat_has_a_minus_and_no_plus() -> void:

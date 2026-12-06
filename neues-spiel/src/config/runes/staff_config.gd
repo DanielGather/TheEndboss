@@ -29,11 +29,12 @@ extends Resource
 @export var slots_range_format: String = (
 	"Runenplätze: 1 Fertigkeits-Rune, {min} bis {max} Unterstützungs-Runen " + "(je Stab gewürfelt)"
 )
-## Zeile mit dem Angriffsschaden eines Stabs (Tooltip, Beute-Seite, Regeln). Platzhalter: {damage}.
+## Zeile mit dem Angriffsschaden eines Stabs (Tooltip, Beute-Seite, Regeln). Platzhalter: {damage}
+## (in Prozent des Grundschadens mit Zeichen, z. B. "102 %").
 @export var damage_format: String = "Angriffsschaden des Stabs: {damage}"
 ## Wie `damage_format` für einen Stab ab Qualität Gut: der Schaden mit Qualität und ihr Aufschlag;
 ## Platzhalter `{damage}` und `{quality}` (Prozent ohne Zeichen), z. B.
-## "Angriffsschaden des Stabs: 1,22 (+20 % Qualität)".
+## "Angriffsschaden des Stabs: 122,4 % (+20 % Qualität)".
 @export
 var damage_quality_format: String = "Angriffsschaden des Stabs: {damage} (+{quality} % Qualität)"
 ## Zeile mit der Eigenschaft eines Stabs. Platzhalter: {name}, {description}.

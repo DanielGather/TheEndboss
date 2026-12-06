@@ -10498,3 +10498,37 @@ Letzte Schicht des Abbaus: ein Spielstand-Aufräumen statt vieler kleiner.
   Sockelregeln. Knochen und Geisteressenz fallen und werden verkauft, haben aber keine Verwendung.
   Kommentare mit `SmithingCraft` bleiben in `outcome.gd`, `craft_result.gd`, `crafting_state.gd`,
   `smelting_craft.gd`, `smelting_craft_plan.gd`.
+
+## Angriffsschaden in Prozent, Rahmen im Endwert (07.12.)
+
+Nur Anzeige, keine gerechnete Zahl ändert sich (Entscheidung Daniel 07.12.).
+
+- **Angriffsschaden in Prozent (bewusst anders als die Referenz).** `Stats` führt `ATTACK_DAMAGE` jetzt
+  mit `StatFormat.PERCENT` statt `NUMBER`. Der Wert bleibt ein Faktor auf den Grundschaden der
+  Fähigkeiten (Bezugswert `CharacterConfig.attack_damage.default_value` = 1), angezeigt als Prozent
+  davon mit derselben Genauigkeit wie alle Prozentwerte (`Stats._format_percent`, eine Nachkommastelle:
+  1,112 → „111,2 %“). Damit wechseln von selbst: Charakter-Fenster (Wert, Etikett, Aufschlüsselung
+  „Stab 102 % · Ausrüstung +9,2 %“), Infokasten und Detail-Fenster (`GearAffixLines`, Bereich „12–15“),
+  Seite „Ausrüstung und Affixe“ (Name mit „(%)“), Passivbaum (`PassiveBonusText`), Enzyklopädie,
+  Dungeon-Gewichtung im Regeln-Fenster, `ItemStatList`. Von Hand umgestellt, weil sie den Wert selbst
+  formatieren: `StaffTexts.describe_damage` („Angriffsschaden des Stabs: 102 %“; mit Qualität
+  1,02 × 1,2 = „122,4 % (+20 % Qualität)“, also mit Nachkommastelle wie die Zeile „Stab“ im
+  Charakter-Fenster), `SkillDamageUiConfig` (Angriffsschaden, „davon Stab“, „davon Ausrüstung und
+  Passivbaum“) und `RunStatsUiConfig.attack_damage_format` (Platzhalter jetzt `{percent}`, mit Zeichen).
+  `FrameTypeDef.is_flat_number` hängt am Format, betrifft aber nur Typen mit festem Bonus je Feld (keiner
+  davon verstärkt Angriffsschaden).
+- **Entscheidung: Die Treffer bleiben Zahlen.** „Dungeon 1,03 · Boss 1,03“ im Kasten „Fertigkeit“ und die
+  Zeilen „Treffer im Dungeon/Boss-Kampf“ sind Schaden pro Treffer (dieselbe Zahl wie die Schadenszahlen
+  im Kampf), kein Angriffsschaden; sie bleiben deshalb Zahlen.
+- **Mehrdeutig, bewusst hingenommen:** Ein flacher Bonus des Passivbaums auf Angriffsschaden (+0,01 →
+  „+1 %“) und ein Prozent-Bonus eines Schlüsselknotens („-15 % Angriffsschaden“, mal dem Endwert) sehen
+  jetzt gleich aus, wie schon bei Krit-Chance und den anderen Prozentwerten.
+- **Komma überall.** `Stats._format_rounded_to_two_decimals` schreibt das Komma jetzt selbst („12,5“,
+  „0,05/s“); vorher standen im Charakter-Fenster, in der Übungsanzeige des Boss-Kampfs, in der
+  Dungeon-Gewichtung und in Passivbaum-Infokästen Punkte. Die `.replace(".", ",")` in `Stats` entfallen;
+  die übrigen in `GearAffixLines`, `UpgradeStrengthTexts`, `EncyclopediaInfoBuilder` und
+  `PassiveTreeInfoBuilder` sind jetzt wirkungslos und bleiben (nicht Teil dieser Änderung).
+- **Bemerkt, nicht geändert:** „davon Stab“ in „Schaden pro Treffer“ nimmt `staff.attack_damage` ohne die
+  Qualität des Stabs; bei einem Stab ab Gut weicht die Zeile von „Stab“ im Charakter-Fenster ab (der
+  Rest landet in „davon Ausrüstung und Passivbaum“). Die Regel-Zeile in `RuneUiConfig.info_rules_lines`
+  sagt noch „Qualität und Upgrades des Stabs ändern ihn nicht“, obwohl die Qualität seit 07.12. zählt.

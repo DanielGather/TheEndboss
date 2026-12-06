@@ -19,7 +19,9 @@ enum StatKey {
 	BARRIER,
 }
 
-## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %).
+## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %). Der Angriffsschaden ist ein Faktor auf
+## den Grundschaden der Fähigkeiten (1,112) und steht deshalb in Prozent davon da („111,2 %“,
+## Daniel 07.12.; in der Referenz eine Zahl).
 enum StatFormat {
 	NUMBER,
 	PER_SECOND,
@@ -56,7 +58,7 @@ static func format_bonus(definition: StatDefinition, value: float) -> String:
 			"%s%s %s"
 			% [sign_prefix, format_stat_value(StatFormat.PERCENT, value), definition.label]
 		)
-	var number_text := format_stat_value(StatFormat.NUMBER, value).replace(".", ",")
+	var number_text := format_stat_value(StatFormat.NUMBER, value)
 	var unit_suffix := "/s" if definition.format == StatFormat.PER_SECOND else ""
 	return "%s%s %s%s" % [sign_prefix, number_text, definition.label, unit_suffix]
 
@@ -67,7 +69,7 @@ static func format_bonus_value(definition: StatDefinition, value: float) -> Stri
 	var sign_prefix := "+" if value >= 0.0 else ""
 	if definition.format == StatFormat.PERCENT:
 		return sign_prefix + format_stat_value(StatFormat.PERCENT, value)
-	var number_text := format_stat_value(StatFormat.NUMBER, value).replace(".", ",")
+	var number_text := format_stat_value(StatFormat.NUMBER, value)
 	var unit_suffix := "/s" if definition.format == StatFormat.PER_SECOND else ""
 	return sign_prefix + number_text + unit_suffix
 
@@ -101,7 +103,7 @@ static func _build_definitions() -> Array[StatDefinition]:
 			"Angriffsschaden",
 			"Grundschaden pro Angriff.",
 			"⚔",
-			StatFormat.NUMBER
+			StatFormat.PERCENT
 		),
 		StatDefinition.create(
 			StatKey.MOVE_SPEED,
@@ -191,6 +193,7 @@ static func _format_percent(value: float) -> String:
 ## werden (z. B. 0,25) - bei nur 1 Nachkommastelle würde 0,25 sichtbar auf 0,3 hochgerundet.
 ## +FLOAT_EPSILON kompensiert Fließkomma-Rundungsfehler wie bei 1,005. Gebaut aus Ganzzahlen,
 ## weil str(110.0) in Godot "110.0" ergibt (JavaScript: "110") und Nullen am Ende stehen bleiben.
+## Mit deutschem Komma („12,5“, Daniel 07.12.; die Referenz schreibt einen Punkt).
 static func _format_rounded_to_two_decimals(value: float) -> String:
 	var rounded_hundredths := _round_half_up((value + FLOAT_EPSILON) * 100.0)
 	var sign_prefix := "-" if rounded_hundredths < 0 else ""
@@ -201,5 +204,5 @@ static func _format_rounded_to_two_decimals(value: float) -> String:
 	if hundredths_part == 0:
 		return "%s%d" % [sign_prefix, whole_part]
 	if hundredths_part % 10 == 0:
-		return "%s%d.%d" % [sign_prefix, whole_part, floori(hundredths_part / 10.0)]
-	return "%s%d.%02d" % [sign_prefix, whole_part, hundredths_part]
+		return "%s%d,%d" % [sign_prefix, whole_part, floori(hundredths_part / 10.0)]
+	return "%s%d,%02d" % [sign_prefix, whole_part, hundredths_part]

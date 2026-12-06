@@ -55,7 +55,7 @@ func test_definitions_match_the_reference_project() -> void:
 		"Angriffsschaden",
 		"Grundschaden pro Angriff.",
 		"⚔",
-		Stats.StatFormat.NUMBER
+		Stats.StatFormat.PERCENT
 	)
 	_assert_definition(
 		Stats.StatKey.MOVE_SPEED,
@@ -128,6 +128,16 @@ func test_barrier_is_appended_as_a_number() -> void:
 	)
 
 
+# Bewusst anders als die Referenz (Daniel 07.12.): Der Angriffsschaden ist ein Faktor auf den
+# Grundschaden der Fähigkeiten (1,112) und steht in Prozent davon da („111,2 %“).
+func test_attack_damage_is_shown_in_percent_of_the_base_damage() -> void:
+	var definition := Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE)
+
+	assert_eq(Stats.format_stat_value(definition.format, 1.112), "111,2 %")
+	assert_eq(Stats.format_bonus(definition, 0.08), "+8 % Angriffsschaden")
+	assert_eq(Stats.format_bonus_value(definition, 0.092), "+9,2 %")
+
+
 func test_percent_format_shows_whole_percent_without_decimals() -> void:
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 0.05), "5 %")
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.PERCENT, 2.0), "200 %")
@@ -152,28 +162,28 @@ func test_percent_format_rounds_the_second_decimal_half_up_like_math_round() -> 
 
 func test_number_format_drops_trailing_zeros() -> void:
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 110.0), "110")
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 12.5), "12.5")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 12.5), "12,5")
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.0), "0")
 
 
 func test_number_format_keeps_two_decimals_for_item_bonuses_like_regen() -> void:
 	# Mit nur einer Nachkommastelle würde 0,25 sichtbar zu 0,3 (siehe Kommentar in stats.ts).
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.25), "0.25")
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.05), "0.05")
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.254), "0.25")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.25), "0,25")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.05), "0,05")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 0.254), "0,25")
 
 
 func test_number_format_compensates_floating_point_error_like_1_005() -> void:
 	# 1.005 * 100 ergibt 100.49999999999999 und würde ohne +EPSILON auf 1 abrunden.
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 1.005), "1.01")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, 1.005), "1,01")
 
 
 func test_number_format_handles_negative_values() -> void:
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, -1.25), "-1.25")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, -1.25), "-1,25")
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.NUMBER, -0.001), "0")
 
 
 func test_per_second_format_appends_the_unit() -> void:
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 1.25), "1.25/s")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 1.25), "1,25/s")
 	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 0.0), "0/s")
-	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 1.005), "1.01/s")
+	assert_eq(Stats.format_stat_value(Stats.StatFormat.PER_SECOND, 1.005), "1,01/s")

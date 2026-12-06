@@ -44,7 +44,7 @@ func test_it_shows_seven_lines_from_the_first_frame_on() -> void:
 	assert_eq(lines[1], "Treffer: 0 (Krit: 0), verfehlt: 0")
 	assert_eq(lines[2], "Letzter Schaden: –")
 	assert_eq(lines[3], "Gesamtschaden: 0")
-	assert_eq(lines[4], "Feuerball: bereit (Abklingzeit 0.5 s)")
+	assert_eq(lines[4], "Feuerball: bereit (Abklingzeit 0,5 s)")
 	assert_eq(lines[5], "Blink: bereit (Abklingzeit 5 s)")
 	assert_eq(lines[6], "Spieler: Leben 100 / 100")
 
@@ -98,7 +98,7 @@ func test_the_fireball_cooldown_shows_the_remaining_time_after_a_shot() -> void:
 
 	arena.run_frame_with_aim(FRAME_S, Vector2(100.0, 902.0))
 
-	assert_eq(_lines_of(arena)[4], "Feuerball: 0.5 s (Abklingzeit 0.5 s)")
+	assert_eq(_lines_of(arena)[4], "Feuerball: 0,5 s (Abklingzeit 0,5 s)")
 
 
 func test_the_blink_cooldown_shows_the_remaining_time_after_a_blink() -> void:
@@ -117,7 +117,7 @@ func test_the_cooldowns_show_the_reduction_of_the_final_stats() -> void:
 
 	var lines := _lines_of(arena)
 
-	assert_eq(lines[4], "Feuerball: bereit (Abklingzeit 0.3 s)")
+	assert_eq(lines[4], "Feuerball: bereit (Abklingzeit 0,3 s)")
 	assert_eq(lines[5], "Blink: bereit (Abklingzeit 3 s)")
 
 
@@ -126,7 +126,7 @@ func test_equipment_that_adds_cooldown_reduction_shows_in_the_blink_line() -> vo
 	start_game_with_active_item("warlock_boots", single_value(&"cooldown_reduction", 2))
 	var arena := build_arena()
 
-	assert_eq(_lines_of(arena)[5], "Blink: bereit (Abklingzeit 4.7 s)")
+	assert_eq(_lines_of(arena)[5], "Blink: bereit (Abklingzeit 4,7 s)")
 
 
 func test_the_damage_line_follows_the_attack_damage_of_the_equipment() -> void:
@@ -140,7 +140,7 @@ func test_the_damage_line_follows_the_attack_damage_of_the_equipment() -> void:
 	run_until_resolved(arena, TARGET_POINT)
 	arena.run_frame_with_aim(FRAME_S, TARGET_POINT)
 
-	assert_eq(_lines_of(arena)[2], "Letzter Schaden: 1.15")
+	assert_eq(_lines_of(arena)[2], "Letzter Schaden: 1,15")
 
 
 func test_the_player_line_follows_the_life_of_the_figure() -> void:

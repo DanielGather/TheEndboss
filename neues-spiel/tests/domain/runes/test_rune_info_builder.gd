@@ -72,7 +72,7 @@ func test_every_staff_has_a_section_with_slots_and_trait() -> void:
 		(
 			[
 				"Runenplätze: 1 Fertigkeits-Rune, 1 Unterstützungs-Rune",
-				"Angriffsschaden des Stabs: 1",
+				"Angriffsschaden des Stabs: 100 %",
 				"Keine Eigenschaft.",
 			]
 			as Array[String]
@@ -80,7 +80,7 @@ func test_every_staff_has_a_section_with_slots_and_trait() -> void:
 	)
 	var bone_scepter := _find(sections, "Knochenzepter")
 	assert_eq(bone_scepter.lines[0].text, "Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen")
-	assert_eq(bone_scepter.lines[1].text, "Angriffsschaden des Stabs: 1,5")
+	assert_eq(bone_scepter.lines[1].text, "Angriffsschaden des Stabs: 150 %")
 	assert_string_starts_with(bone_scepter.lines[2].text, "Blutpakt: ")
 	for staff_name: String in [
 		"Kupferstab des Lehrmeisters",

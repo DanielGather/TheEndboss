@@ -62,7 +62,7 @@ func test_it_shows_the_total_formatted_like_the_stat() -> void:
 	var row := _build_row()
 
 	row.show_stat(Stats.get_definition(Stats.StatKey.HP_REGEN), _breakdown(0.0, 0.05, 0.0, 0.05))
-	assert_eq(_text(row, "ValueLabel"), "0.05/s")
+	assert_eq(_text(row, "ValueLabel"), "0,05/s")
 
 	row.show_stat(Stats.get_definition(Stats.StatKey.CRIT_CHANCE), _breakdown(0.05, 0.05, 0.0, 0.1))
 	assert_eq(_text(row, "ValueLabel"), "10 %")
@@ -172,7 +172,7 @@ func test_the_breakdown_names_base_equipment_and_total_of_a_per_second_stat() ->
 
 	var breakdown_text := StatRow.format_breakdown(definition, _breakdown(0.0, 0.05, 0.0, 0.05))
 
-	assert_eq(breakdown_text, "Basis 0/s · Ausrüstung +0.05/s · Gesamt 0.05/s")
+	assert_eq(breakdown_text, "Basis 0/s · Ausrüstung +0,05/s · Gesamt 0,05/s")
 
 
 func test_the_breakdown_of_a_percent_stat_uses_percent() -> void:
@@ -197,8 +197,8 @@ func test_a_percent_bonus_is_named_in_brackets() -> void:
 	var positive := StatRow.format_breakdown(definition, _breakdown(100.0, 5.0, 0.1, 115.5))
 	var negative := StatRow.format_breakdown(definition, _breakdown(100.0, 5.0, -0.25, 78.75))
 
-	assert_eq(positive, "Basis 100 · Ausrüstung +5 (+10 %) · Gesamt 115.5")
-	assert_eq(negative, "Basis 100 · Ausrüstung +5 (-25 %) · Gesamt 78.75")
+	assert_eq(positive, "Basis 100 · Ausrüstung +5 (+10 %) · Gesamt 115,5")
+	assert_eq(negative, "Basis 100 · Ausrüstung +5 (-25 %) · Gesamt 78,75")
 
 
 func test_a_zero_equipment_bonus_still_shows_a_plus() -> void:
@@ -217,7 +217,7 @@ func test_the_breakdown_lists_the_frame_part_separately() -> void:
 
 	var breakdown_text := StatRow.format_breakdown(definition, breakdown)
 
-	assert_eq(breakdown_text, "Basis 100 · Ausrüstung +5 · Rahmen +0.5 · Gesamt 105.5")
+	assert_eq(breakdown_text, "Basis 100 · Ausrüstung +5 · Rahmen +0,5 · Gesamt 105,5")
 
 
 func test_without_a_frame_the_breakdown_has_no_frame_part() -> void:

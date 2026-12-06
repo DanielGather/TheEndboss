@@ -234,7 +234,7 @@ func test_the_staff_lines_name_slots_and_socketed_runes() -> void:
 		lines,
 		(
 			[
-				"Angriffsschaden des Stabs: 1",
+				"Angriffsschaden des Stabs: 100 %",
 				"Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen",
 				"Fertigkeit: Feuerball",
 				"Unterstützung: ◇ frei · ◆ Durchbohren (Stufe 2)",

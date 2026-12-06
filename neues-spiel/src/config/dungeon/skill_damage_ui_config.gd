@@ -7,7 +7,8 @@ extends Resource
 @export_group("Zeilen")
 ## Überschrift; Platzhalter `{skill}` (Name der Fertigkeit).
 @export var heading_format: String = "{skill}: Schaden pro Treffer"
-## Der Angriffsschaden des Charakters, die Grundlage des Treffers.
+## Der Angriffsschaden des Charakters, die Grundlage des Treffers. Er steht wie im Charakter-Fenster
+## in Prozent des Grundschadens da („111,2 %“), die Treffer als Schaden.
 @export var attack_damage_label: String = "Angriffsschaden"
 ## Der Teil des Angriffsschadens, der vom Stab kommt (sein Grundwert); Platzhalter `{name}`.
 @export var staff_damage_format: String = "davon Stab: {name}"
@@ -105,18 +106,20 @@ func describe_summary(breakdown: SkillDamageBreakdown) -> String:
 func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunStatLine]:
 	var lines: Array[RunStatLine] = [
 		RunStatLine.heading(heading_format.format({"skill": breakdown.skill_name})),
-		RunStatLine.value(attack_damage_label, _number(breakdown.attack_damage)),
+		RunStatLine.value(attack_damage_label, _attack_damage(breakdown.attack_damage)),
 	]
 	if breakdown.staff != null:
 		var staff_damage := breakdown.staff.attack_damage
 		lines.append(
 			RunStatLine.value(
 				staff_damage_format.format({"name": breakdown.staff.display_name}),
-				_number(staff_damage)
+				_attack_damage(staff_damage)
 			)
 		)
 		lines.append(
-			RunStatLine.value(gear_damage_label, _signed(breakdown.attack_damage - staff_damage))
+			RunStatLine.value(
+				gear_damage_label, _signed_attack_damage(breakdown.attack_damage - staff_damage)
+			)
 		)
 	var price_lines: Array[RunStatLine] = []
 	for source in breakdown.sources:
@@ -195,8 +198,13 @@ func _percent(percent: float) -> String:
 	return bonus_format.format({"percent": _number(percent)})
 
 
-static func _signed(amount: float) -> String:
-	return ("−" if amount < 0.0 else "+") + _number(absf(amount))
+## Ein Angriffsschaden in Prozent des Grundschadens, wie im Charakter-Fenster („102 %“).
+static func _attack_damage(amount: float) -> String:
+	return Stats.format_stat_value(Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE).format, amount)
+
+
+static func _signed_attack_damage(amount: float) -> String:
+	return ("−" if amount < 0.0 else "+") + _attack_damage(absf(amount))
 
 
 static func _number(amount: float) -> String:

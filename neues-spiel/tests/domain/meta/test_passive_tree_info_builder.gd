@@ -44,7 +44,7 @@ func test_the_sectors_name_the_bonus_of_their_way_nodes() -> void:
 		(
 			[
 				"Zwischen den Clustern liegen Wegknoten. Jeder gibt den Leitwert seines Sektors.",
-				"Zerstörung: Wegknoten geben +0,01 Angriffsschaden",
+				"Zerstörung: Wegknoten geben +1 % Angriffsschaden",
 				"Gewandtheit: Wegknoten geben +0,33 Bewegungstempo",
 				"Beständigkeit: Wegknoten geben +0,25 Leben",
 			]

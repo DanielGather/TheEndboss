@@ -140,7 +140,10 @@ func test_a_new_character_shows_the_base_values() -> void:
 
 	assert_eq(
 		_value_texts(list),
-		["100", "0/s", "1", "400", "5 %", "200 %", "0 %", "0 %", "0 %", "0 %", "0"] as Array[String]
+		(
+			["100", "0/s", "100 %", "400", "5 %", "200 %", "0 %", "0 %", "0 %", "0 %", "0"]
+			as Array[String]
+		)
 	)
 	for row in _rows(list):
 		assert_false((row.get_node("%BonusLabel") as Label).visible)
@@ -153,8 +156,8 @@ func test_equipment_in_the_active_grid_adds_its_bonus_to_the_values() -> void:
 
 	assert_eq(_row_text(list, 0, "ValueLabel"), "109")
 	assert_eq(_row_text(list, 0, "BonusLabel"), "+9")
-	assert_eq(_row_text(list, 1, "ValueLabel"), "0.04/s")
-	assert_eq(_row_text(list, 1, "BonusLabel"), "+0.04/s")
+	assert_eq(_row_text(list, 1, "ValueLabel"), "0,04/s")
+	assert_eq(_row_text(list, 1, "BonusLabel"), "+0,04/s")
 	assert_false((_rows(list)[2].get_node("%BonusLabel") as Label).visible, "Schaden: kein Bonus")
 
 

@@ -132,8 +132,9 @@ func test_in_the_dungeon_the_damage_of_the_staff_counts_fully() -> void:
 func test_the_staff_tells_its_damage() -> void:
 	var staff := _content.get_item("warlock_staff") as StaffItemDef
 
+	# Angriffsschaden in Prozent des Grundschadens (Daniel 07.12.): 1,02 → 102 %.
 	assert_eq(
-		StaffTexts.describe_damage(staff, _content.staff_config), "Angriffsschaden des Stabs: 1,02"
+		StaffTexts.describe_damage(staff, _content.staff_config), "Angriffsschaden des Stabs: 102 %"
 	)
 	var lines := RuneTexts.build_staff_lines(
 		staff,
@@ -142,10 +143,10 @@ func test_the_staff_tells_its_damage() -> void:
 		_content,
 		_content.runes.ui
 	)
-	assert_eq(lines[0], "Angriffsschaden des Stabs: 1,02")
+	assert_eq(lines[0], "Angriffsschaden des Stabs: 102 %")
 
 
-## Mit Qualität steht der Schaden, der wirkt, und der Aufschlag: 1,02 × 1,2 = 1,224 → 1,22.
+## Mit Qualität steht der Schaden, der wirkt, und der Aufschlag: 1,02 × 1,2 = 1,224 → 122,4 %.
 func test_the_staff_tells_its_damage_with_quality() -> void:
 	var staff := _content.get_item("warlock_staff") as StaffItemDef
 
@@ -157,7 +158,7 @@ func test_the_staff_tells_its_damage_with_quality() -> void:
 		_content.runes.ui
 	)
 
-	assert_eq(lines[0], "Angriffsschaden des Stabs: 1,22 (+20 % Qualität)")
+	assert_eq(lines[0], "Angriffsschaden des Stabs: 122,4 % (+20 % Qualität)")
 
 
 func test_the_character_window_names_the_staff_as_the_source() -> void:
@@ -165,4 +166,14 @@ func test_the_character_window_names_the_staff_as_the_source() -> void:
 
 	var text := StatRow.format_breakdown(definition, StatBreakdown.create(1.2, 0.15, 0.0, 1.35))
 
-	assert_string_starts_with(text, "Stab 1.2 · Ausrüstung +0.15")
+	# In Prozent des Grundschadens (Daniel 07.12.): 1,2 → 120 %, +0,15 → +15 %, 1,35 → 135 %.
+	assert_eq(text, "Stab 120 % · Ausrüstung +15 % · Gesamt 135 %")
+
+
+## Daniels Beispiel (07.12.): Stab 1,02, Ausrüstung +0,092, zusammen 1,112.
+func test_the_character_window_shows_attack_damage_in_percent_with_one_decimal() -> void:
+	var definition := Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE)
+
+	var text := StatRow.format_breakdown(definition, StatBreakdown.create(1.02, 0.092, 0.0, 1.112))
+
+	assert_eq(text, "Stab 102 % · Ausrüstung +9,2 % · Gesamt 111,2 %")

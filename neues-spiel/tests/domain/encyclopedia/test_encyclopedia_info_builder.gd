@@ -196,7 +196,7 @@ func test_the_level_rule_names_its_points_in_the_right_number() -> void:
 func test_the_small_nodes_of_a_cluster_list_every_variant() -> void:
 	# Neu (PRD Stäbe/Runen/Passivbaum 7.4): Kleine Knoten wechseln sich ab und geben auch Effekte.
 	_assert_any_contains(
-		InfoSection.Category.PASSIVE_NODES, "6 kleine Knoten: je +0,02 Angriffsschaden"
+		InfoSection.Category.PASSIVE_NODES, "6 kleine Knoten: je +2 % Angriffsschaden"
 	)
 	_assert_any_contains(
 		InfoSection.Category.PASSIVE_NODES,

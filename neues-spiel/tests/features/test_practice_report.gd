@@ -23,7 +23,7 @@ func test_the_target_line_shows_life_and_defeats() -> void:
 	var target := _target(100.0)
 	target.take_hit(_hit(12.5))
 
-	assert_eq(PracticeReport.format_target(target), "Übungsziel: Leben 87.5 / 100, besiegt 0x")
+	assert_eq(PracticeReport.format_target(target), "Übungsziel: Leben 87,5 / 100, besiegt 0x")
 
 
 func test_the_target_line_counts_defeats() -> void:
@@ -56,10 +56,10 @@ func test_the_last_damage_line_shows_the_amount_and_marks_a_crit() -> void:
 	var target := _target()
 
 	target.take_hit(_hit(1.1, false))
-	assert_eq(PracticeReport.format_last_hit(target), "Letzter Schaden: 1.1")
+	assert_eq(PracticeReport.format_last_hit(target), "Letzter Schaden: 1,1")
 
 	target.take_hit(_hit(2.2, true))
-	assert_eq(PracticeReport.format_last_hit(target), "Letzter Schaden: 2.2 (Krit)")
+	assert_eq(PracticeReport.format_last_hit(target), "Letzter Schaden: 2,2 (Krit)")
 
 
 func test_the_total_line_shows_the_damage_dealt_before_the_overflow() -> void:
@@ -67,7 +67,7 @@ func test_the_total_line_shows_the_damage_dealt_before_the_overflow() -> void:
 	target.take_hit(_hit(25.0))
 	target.take_hit(_hit(0.5))
 
-	assert_eq(PracticeReport.format_total_damage(target), "Gesamtschaden: 25.5")
+	assert_eq(PracticeReport.format_total_damage(target), "Gesamtschaden: 25,5")
 
 
 # Die Abklingzeiten
@@ -78,7 +78,7 @@ func test_a_ready_ability_shows_its_cooldown_duration() -> void:
 
 	var line := PracticeReport.format_cooldown("Feuerball", cooldown, FULL_COOLDOWN_MS)
 
-	assert_eq(line, "Feuerball: bereit (Abklingzeit 0.45 s)")
+	assert_eq(line, "Feuerball: bereit (Abklingzeit 0,45 s)")
 
 
 func test_a_running_cooldown_shows_the_remaining_time() -> void:
@@ -88,7 +88,7 @@ func test_a_running_cooldown_shows_the_remaining_time() -> void:
 
 	var line := PracticeReport.format_cooldown("Feuerball", cooldown, FULL_COOLDOWN_MS)
 
-	assert_eq(line, "Feuerball: 0.35 s (Abklingzeit 0.45 s)")
+	assert_eq(line, "Feuerball: 0,35 s (Abklingzeit 0,45 s)")
 
 
 func test_a_long_cooldown_shows_whole_and_half_seconds() -> void:
@@ -98,7 +98,7 @@ func test_a_long_cooldown_shows_whole_and_half_seconds() -> void:
 
 	var line := PracticeReport.format_cooldown("Blink", cooldown, 3000.0)
 
-	assert_eq(line, "Blink: 2.5 s (Abklingzeit 3 s)")
+	assert_eq(line, "Blink: 2,5 s (Abklingzeit 3 s)")
 
 
 # Die Spielfigur
@@ -108,7 +108,7 @@ func test_the_player_line_shows_life_and_maximum() -> void:
 	var vitals := PlayerVitals.create(150.0)
 	vitals.take_damage(30.5)
 
-	assert_eq(PracticeReport.format_player(vitals), "Spieler: Leben 119.5 / 150")
+	assert_eq(PracticeReport.format_player(vitals), "Spieler: Leben 119,5 / 150")
 
 
 # Alle Zeilen zusammen
@@ -127,6 +127,6 @@ func test_the_report_has_all_lines_in_a_fixed_order() -> void:
 	assert_eq(lines[1], "Treffer: 0 (Krit: 0), verfehlt: 0")
 	assert_eq(lines[2], "Letzter Schaden: –")
 	assert_eq(lines[3], "Gesamtschaden: 0")
-	assert_eq(lines[4], "Feuerball: bereit (Abklingzeit 0.5 s)")
+	assert_eq(lines[4], "Feuerball: bereit (Abklingzeit 0,5 s)")
 	assert_eq(lines[5], "Blink: bereit (Abklingzeit 5 s)")
 	assert_eq(lines[6], "Spieler: Leben 100 / 100")
