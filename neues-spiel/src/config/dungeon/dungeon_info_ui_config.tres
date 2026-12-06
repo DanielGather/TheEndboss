@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="DungeonInfoUiConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/dungeon/dungeon_info_ui_config.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_info_config.tres" id="2_damage_meter_info"]
 
 [resource]
 script = ExtResource("1_script")
+damage_meter_info = ExtResource("2_damage_meter_info")

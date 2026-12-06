@@ -73,8 +73,14 @@ title = "Begriffe"
 accent_color = Color(0.7, 0.75, 0.85, 1)
 categories = Array[int]([3])
 
+[sub_resource type="Resource" id="damage_meter"]
+script = ExtResource("2_chapter")
+title = "Schadensstatistik"
+accent_color = Color(1, 0.478, 0.349, 1)
+categories = Array[int]([40])
+
 [resource]
 script = ExtResource("1_config")
-chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("vocations"), SubResource("runes"), SubResource("crafting"), SubResource("shop"), SubResource("terms")])
+chapters = Array[ExtResource("2_chapter")]([SubResource("first_steps"), SubResource("dungeons"), SubResource("bosses"), SubResource("character"), SubResource("abilities"), SubResource("talents"), SubResource("vocations"), SubResource("runes"), SubResource("crafting"), SubResource("shop"), SubResource("terms"), SubResource("damage_meter")])
 info = ExtResource("3_info")
 search_icon = ExtResource("4_search")

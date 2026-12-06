@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DamageMeterInfoConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/damage_meter/damage_meter_info_config.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://chiy060bruvt0" path="res://src/config/dungeon/stat_term_def.gd" id="2_term"]
+
+[sub_resource type="Resource" id="term_dps"]
+script = ExtResource("2_term")
+term = "DPS seit Erhalt"
+explanation = "Schaden je Sekunde, seit die Quelle da ist (bei Karten ab ihrer Wahl); in den ersten Sekunden mit einer Mindestzeit."
+affected_abilities = "Jede Zeile im Damage-Meter und in der Auswertung"
+boosted_by = "Mehr Schaden der Quelle: Angriffsschaden, Krit, Karten, Talente, Stab und Runen"
+color = Color(1, 0.478, 0.349, 1)
+
+[sub_resource type="Resource" id="term_effective"]
+script = ExtResource("2_term")
+term = "Effektiver Schaden"
+explanation = "Was wirklich Leben abzieht, dazu was Schilde von Elite-Gegnern und Bossen schlucken; ohne Overkill."
+affected_abilities = "Alle Quellen im Damage-Meter"
+boosted_by = "Mehr Schaden auf Gegner mit viel Leben; Überschuss auf fast tote Gegner zählt nicht"
+color = Color(0.3, 0.79, 0.94, 1)
+
+[sub_resource type="Resource" id="term_overkill"]
+script = ExtResource("2_term")
+term = "Overkill"
+explanation = "Schaden über das Restleben des Ziels hinaus. Zählt nicht als effektiver Schaden und steht getrennt in der Auswertung."
+affected_abilities = "Alle Quellen im Damage-Meter"
+boosted_by = "Große Einzeltreffer und Krits auf fast tote Gegner"
+color = Color(0.72, 0.62, 1, 1)
+
+[sub_resource type="Resource" id="term_absorb"]
+script = ExtResource("2_term")
+term = "Absorb"
+explanation = "Schaden, den deine eigene Barriere geschluckt hat (Reiter „Heilung“ der Auswertung)."
+affected_abilities = "Deine Barriere"
+boosted_by = "Alles, was dir Barriere gibt"
+color = Color(0.48, 0.85, 0.47, 1)
+
+[resource]
+script = ExtResource("1_script")
+terms = Array[ExtResource("2_term")]([SubResource("term_dps"), SubResource("term_effective"), SubResource("term_overkill"), SubResource("term_absorb")])

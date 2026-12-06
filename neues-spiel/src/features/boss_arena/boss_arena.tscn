@@ -129,9 +129,10 @@ unique_name_in_owner = true
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
 
-[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause")]
+[node name="PauseMenu" parent="PauseLayer" instance=ExtResource("16_pause") node_paths=PackedStringArray("damage_meter")]
 texture_filter = 2
 unique_name_in_owner = true
+damage_meter = NodePath("../../HudLayer/DamageMeterPanel")
 
 [node name="InfoPopup" parent="PauseLayer" instance=ExtResource("97_info_popup")]
 texture_filter = 2
@@ -140,6 +141,7 @@ unique_name_in_owner = true
 [node name="ResultLayer" type="CanvasLayer" parent="."]
 layer = 2
 
-[node name="ResultScreen" parent="ResultLayer" instance=ExtResource("14_result")]
+[node name="ResultScreen" parent="ResultLayer" instance=ExtResource("14_result") node_paths=PackedStringArray("damage_meter")]
 texture_filter = 2
 unique_name_in_owner = true
+damage_meter = NodePath("../../HudLayer/DamageMeterPanel")
