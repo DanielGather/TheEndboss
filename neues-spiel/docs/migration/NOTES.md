@@ -10326,3 +10326,30 @@ kein Rezept mehr); `ItemRefinement` und `item_refinements` (Veredeln hat keinen 
 liest es noch); `GameContent.smithing_recipes` (leer) und `SmithingRecipeDef` als Basisklasse; die Texte der
 Essenzen über ihre Wirkung in der Schmiede; `Skills.SMITHING` ohne EP-Quelle; `RecipeChoice`-Sockelzeile;
 `jewelry_group_title`; Knochenstaub im Laden (Teil 2).
+
+
+### Abbau 2: Level der drei Stationen (PRD-Etappe 9, 06./07.12.2026)
+
+Von einem Helfer-Agenten nach fester Vorgabe umgesetzt, von mir gegengelesen und mit `check.ps1` geprüft
+(11 998 Tests, rot nur die zwei bekannten Stab-Tests).
+
+**Fertig:** `RecipeDef` ohne `required_level` und `xp_reward`, dafür `unlock_requirement`
+(`DungeonUnlockRequirement`) und `is_locked`. Eisen schmelzen: Krypta Stufe 1 geschafft; Mithril gesperrt;
+alle 19 Rahmen frei. Entscheidung an einer Stelle: `Eligibility.get_recipe_lock` (`RECIPE_LOCKED`) über
+`DungeonProgress.is_requirement_met`; `CraftingState` trägt Dungeon-Fortschritt und Boss-Rekorde.
+Herstellen, Schmelzen, Einschmelzen, Prägen und Runen-Verschmelzen geben keine Berufs-XP mehr.
+`SkillConfig`, die drei `skills/*.tres`, `LevelCurve`, `SkillLine`, `SkillBadge`, `TotalLevelLabel` und die
+Gesamtlevel-Kachel im Profil sind gelöscht; Rezeptliste, Rezeptkopf und Karten zeigen den Sperrtext statt
+eines Levels.
+
+**Entscheidungen des Helfers, übernommen:** Die Level-Sperre des Prägens (`min_level`,
+`RELIC_IMPRINT_LOCKED`) entfällt mit. Die Qualitäts-Chancen beim Herstellen stehen fest auf den alten
+Startwerten (`craft_chance`; kein Rezept würfelt mehr). Die Juwelier-Liste ordnet nach Gruppe,
+`sort_order`, Name. Der Hinweis beim ersten Eisenerz nennt kein Level mehr. `GameEvent.Kind.LEVEL_UP`
+entfällt.
+
+**Geschuldet (Schicht 4):** `SaveData.skills`, `SkillSet`, `SkillProgress`, `SAVE_INVALID_SKILL`,
+`GameState.skill_changed`, `Skills.SkillType` (noch für Rezepte, Ereignisse und `quality_pity`),
+`SoundEvent.Id.CRAFT_LEVEL_UP`, drei tote `SMITHING_*`-Fehlercodes.
+
+**Nicht geprüft:** das Aussehen der Stationsfenster ohne Level-Zeile (nur Struktur-Tests, kein Bild).

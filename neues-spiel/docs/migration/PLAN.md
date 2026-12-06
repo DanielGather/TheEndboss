@@ -1196,3 +1196,7 @@ Branch `feat/elemente-zustaende`.
 - [ ] **Geschuldet aus Abbau 1:** Qualitäts-Wurf des Juweliers samt Garantie und Dev-Knöpfen,
   `ItemRefinement`/`item_refinements`, `smithing_recipes`/`SmithingRecipeDef`, Essenz-Texte zur Schmiede,
   `Skills.SMITHING`
+- [x] **Etappe 9 (Schicht 2): Level der drei Stationen entfernt** — Rezepte mit `unlock_requirement` und
+  `is_locked` statt Level, Eisen schmelzen nach Krypta Stufe 1, keine Berufs-XP, Level-Anzeigen weg. Siehe
+  NOTES „Abbau 2“ — *neu*
+- [ ] **Geschuldet aus Abbau 2:** `SaveData.skills`, `SkillSet`, `SkillProgress`, `skill_changed`
