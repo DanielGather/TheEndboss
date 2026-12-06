@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="97_info_popup"]
 [ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
 [ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="damage_meter_config"]
+[ext_resource type="PackedScene" path="res://src/features/damage_meter/damage_meter_panel.tscn" id="damage_meter_panel"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -120,6 +121,10 @@ size_flags_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"BannerLabel"
 horizontal_alignment = 1
+
+[node name="DamageMeterPanel" parent="HudLayer" instance=ExtResource("damage_meter_panel")]
+texture_filter = 2
+unique_name_in_owner = true
 
 [node name="PauseLayer" type="CanvasLayer" parent="."]
 layer = 3
