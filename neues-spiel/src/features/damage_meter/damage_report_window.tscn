@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="5_meter"]
 [ext_resource type="Resource" path="res://src/config/damage_meter/damage_report_ui_config.tres" id="6_ui"]
 [ext_resource type="Resource" path="res://src/config/dungeon/dungeon_ui_config.tres" id="7_dungeon_ui"]
+[ext_resource type="Script" path="res://src/features/damage_meter/damage_report_chart_page.gd" id="8_chart"]
 
 [node name="DamageReportWindow" type="Control"]
 process_mode = 3
@@ -54,6 +55,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("4_table")
+
+[node name="ChartPage" type="ScrollContainer" parent="Modal/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ChartBox" type="VBoxContainer" parent="Modal/Pages/ChartPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("8_chart")
 
 [node name="CardsPage" type="ScrollContainer" parent="Modal/Pages"]
 unique_name_in_owner = true
