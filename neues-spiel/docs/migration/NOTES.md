@@ -9750,19 +9750,26 @@ Vom Orchestrator auf den Screenshots `chart_100.png` und `report_cards.png` gese
   `category_labels`, in `RULES_CATEGORIES`). `DamageMeterInfoBuilder.build(texts)` (`src/domain/combat/`) baut die
   Erklärung und die Begriffe DPS seit Erhalt, Effektiver Schaden, Overkill, Absorb mit „i“-Tooltip wie auf der Seite
   „Begriffe“ (`term_line_format`, `term_tooltip_format`). Texte in der neuen `DamageMeterInfoConfig` (`.tres` mit
-  vier `StatTermDef`), erreichbar als `DungeonInfoUiConfig.damage_meter_info`; `validate()` meldet fehlende Texte.
-- Enzyklopädie: neues Kapitel „Schadensstatistik“ (Akzent `ff7a59` wie das Meter) mit der Seite; Taste T
+  vier `StatTermDef`), erreichbar als `DungeonInfoUiConfig.damage_meter_info`; ihr `validate()` meldet leere Texte
+  und Begriffe ohne Erklärung, die `DungeonInfoUiConfig` gibt diese Probleme mit Präfix weiter.
+- Enzyklopädie: neues Kapitel „Schadensstatistik“ als letztes Kapitel nach „Begriffe“ (Akzent `ff7a59` wie das Meter)
+  mit der Seite; Taste T
   („Damage-Meter ein- und ausblenden“) in `EncyclopediaInfoConfig.controls` unter „Erste Schritte“.
 - CHANGELOG 0.1.8: der Eintrag der Schadensanzeige um Auswertung und Seite ergänzt.
-- Tests: `test_dungeon_damage_report.gd` (Ergebnis-Bildschirm, Esc, Pausenmenü, zweites Esc, neues Zählwerk),
-  `test_boss_arena_damage_report.gd` (Niederlage, Enzyklopädie erst nach abgeholter Beute, Pausenmenü),
+- Tests: `test_dungeon_damage_report.gd` (Ergebnis-Bildschirm nach Aufgeben, Esc, Pausenmenü, zweites Esc, neues
+  Zählwerk), `test_boss_arena_damage_report.gd` (Niederlage, Sieg mit Enzyklopädie erst nach abgeholter Beute,
+  Pausenmenü; Aufgeben läuft über `forfeit()` → `show_defeat()` wie die Niederlage und ist nicht eigens getestet),
   `test_pause_menu.gd` (ohne Meter kein Knopf), `test_damage_meter_info_builder.gd`, `test_damage_meter_info_config.gd`,
   Seitenzahl in `test_dungeon_info_pages.gd`, Taste T in `test_encyclopedia_info_builder.gd`.
 - Screenshots (selbst angesehen), alle unter `C:/Users/gathe/AppData/Local/Temp/claude/s/173391461089/scratchpad/shot/`:
   `e8_dungeon_result.png`, `e8_dungeon_pause.png`, `e8_boss_result.png`, `e8_boss_pause.png` (Knopf zwischen den
   vorhandenen, gleiche Höhe, Rolle „Secondary“), `e8_dungeon_report_pause.png` (ohne Enzyklopädie-Knopf),
   `e8_dungeon_report_result.png` (mit), `e8_report_pause_720.png` (1280 x 720: Fenster frei von der Blink-Leiste),
-  `e8_rules.png` (Seite „Schadensstatistik“).
+  `e8_report_pause_full.png` und `e8_report_pause_full_720.png` (vier gewählte Fähigkeiten: Fähigkeiten-Leiste und
+  Upgrade-Leiste der Ebene 4 bleiben unter bzw. links neben dem Fenster), `e8_boss_victory.png` (Beutekarten und drei
+  Knöpfe in einer Reihe), `e8_rules.png` (Seite „Schadensstatistik“ im `DungeonInfoPanel` – das echte Regeln-Fenster
+  ist ein `PopupPanel` und erscheint im Screenshot-Werkzeug nicht; geprüft wurde es über die Leiste der Seiten,
+  „Schadensstatistik“ steht dort als letzte).
 
 **Bewusst anders als im PRD:**
 - Kein Knopf zur Enzyklopädie in der Auswertung des Pausenmenüs und, solange nach einem Boss-Sieg die Beute noch nicht
@@ -9781,7 +9788,11 @@ Vom Orchestrator auf den Screenshots `chart_100.png` und `report_cards.png` gese
 - Die Seitentexte hängen an der `DungeonInfoUiConfig`, weil der Builder nur den `GameContent` sieht und die
   `DamageMeterConfig` dort nicht steht; die Seite selbst nennt keine Zahlen aus der Meter-Config (Mindestzeit ohne
   Wert), damit kein zweiter Wert entsteht.
-- Kapitel „Schadensstatistik“ nach „Fähigkeiten“ als eigenes Kapitel (Regel 12: neue Art von Inhalt, neue Seite).
+- Kapitel „Schadensstatistik“ als eigenes, letztes Kapitel (Regel 12: neue Art von Inhalt, neue Seite); hinten, weil
+  es Wissen über das Spiel ist, nicht über Spielinhalte.
+- `DungeonInfoUiConfig.damage_meter_info` darf null sein (die Seite hat dann keine Abschnitte): Viele Testinhalte bauen
+  `DungeonInfoUiConfig.new()` und müssen gültig bleiben. Dass die echte `.tres` die Texte trägt, prüfen
+  `test_the_rules_texts_reach_the_meter_page` und die Seitentests des Builders.
 - Die Seite steht im Regeln-Fenster des Dungeons (auch in der Dungeon-Auswahl) und in der Enzyklopädie, nicht in den
   „Boss-Regeln“: Die zeigen nur die Mechaniken des Bosses (`build_rules_info`, Daniels Wunsch vom Boss-Info-Umbau).
   Im Boss-Kampf erreicht man sie über die Enzyklopädie nach dem Kampf.
