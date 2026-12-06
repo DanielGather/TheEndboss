@@ -1190,3 +1190,9 @@ Branch `feat/elemente-zustaende`.
   „Effekt- und Regel-Affixe wirken“ — *neu*
 - [ ] **Offen: Effekt- und Regel-Affixe in der gemessenen Stärke** (`PlayerPower`, Simulation; Faktoren je
   Affix)
+- [x] **Etappe 5 (Schicht 1a): Herstellen von Ausrüstung, Schmuck und Stäben entfernt** — 16 Rezepte,
+  `SmithingCraft`, Schmieden in der Station, Zusätze, Schmiede-Modul; Schmiede-Fenster nur mit Fächern;
+  Verkaufswerte; verborgen ist nur Boss-Beute. Siehe NOTES „Abbau 1“ — *neu*
+- [ ] **Geschuldet aus Abbau 1:** Qualitäts-Wurf des Juweliers samt Garantie und Dev-Knöpfen,
+  `ItemRefinement`/`item_refinements`, `smithing_recipes`/`SmithingRecipeDef`, Essenz-Texte zur Schmiede,
+  `Skills.SMITHING`

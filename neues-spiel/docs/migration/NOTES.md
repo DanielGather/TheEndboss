@@ -10292,3 +10292,37 @@ Baum-Effekte daneben).
   sie fehlen noch und gehören zum zurückgestellten Balancing.
 - Offen aus dem PRD: Die Frostlanze verwirft im Dungeon Durchschlag ohne ihr Talent; „+1 Durchschlag“ tut
   dort nichts.
+
+
+### Abbau 1: Herstellen von Ausrüstung, Schmuck und Stäben (PRD-Etappe 5, 06.12.2026)
+
+Der Abbau läuft in Schichten (statt je Feature), weil Herstellen, Verbessern und die alten Teile dieselben
+Signaturen und dieselben Referenzfiguren anfassen: **(1) Zugänge weg** (dieser Eintrag und das Verbessern),
+**(2) Stations-Level**, **(3) Inhalts-Tausch** (Boss-Sets gewürfelt, 13 alte Teile weg, Referenzfiguren neu,
+Rechen-Reste von Verbessern und Veredeln weg; die einzige Schicht, die Budget-Zahlen bewegt), **(4) ein
+Aufräumen des Spielstands** (tote Felder in einem Versions-Schritt).
+
+**Entfernt:** die 13 Schmiede-Rezepte (10 Rüstungen, 3 Stäbe) und die 3 Schmuck-Rezepte des Juweliers;
+`SmithingCraft`, `SmithingCraftPlan`, `ForgeResult`, `ForgeConfig` samt `.tres`, `ForgeAdditiveDef`,
+`ForgeAdditiveText`, `SmithingUiConfig`, das Modul `src/features/smithing` und sein Eintrag im
+Feature-Register; `GameState.craft_smithing_recipe`, `check_smithing_recipe`, `forge_in_forge`, `check_forge`;
+die Zusatz-Zeilen im Infokasten und die Chancen je Zusatz in der Enzyklopädie. 25 Testdateien gelöscht, rund
+45 angepasst (drei Helfer-Agenten, nur unter `tests/`).
+
+**Geblieben:** `ForgeCraft` nur noch mit `plan_fill_ingots` und `plan_empty_output`; das Schmiede-Fenster
+zeigt Infozeile, die zwei Fächer, „Barren einfüllen“ und „Fertiges → Lager“ (die Werkbank kommt mit Teil 2).
+Das Präfix `crafted-` liegt jetzt an `JewelcraftingCraft`. Die Schmiede-Station bleibt im Lager.
+
+**Folgen:** Einschmelzen eines Stücks ohne Rezept gibt nur die Essenz (keine Barren, keine EP). Verkauf nach
+`GoldConfig.loot_values`: die drei Stäbe dauerhaft (Kupferstab 20, Eisenstäbe 60), die 13 alten Teile
+vorläufig (10 bzw. 40) bis zu ihrem Abbau. `FoundItems.get_hidden_items`: verborgen ist nur noch Boss-Beute,
+die der Spieler nie hatte (vorher: alles ohne Rezept; die alten Teile wären sonst plötzlich „???“ geworden).
+`FeatureRegistry.validate` verlangt für `Feature.SMITHING` keinen Eintrag mehr; der Enum-Wert bleibt, damit
+die gespeicherten Nummern der anderen Features gleich bleiben.
+
+**Geschuldet (toter Code, kommt in Schicht 3/4 oder Teil 2):** der Qualitäts-Wurf beim Juwelier samt
+Garantie, erzwungener Qualität, Kunstwerk-Pop-up und Dev-Knöpfen (`QualityRoll.is_quality_recipe` trifft
+kein Rezept mehr); `ItemRefinement` und `item_refinements` (Veredeln hat keinen Zugang mehr, die Rechnung
+liest es noch); `GameContent.smithing_recipes` (leer) und `SmithingRecipeDef` als Basisklasse; die Texte der
+Essenzen über ihre Wirkung in der Schmiede; `Skills.SMITHING` ohne EP-Quelle; `RecipeChoice`-Sockelzeile;
+`jewelry_group_title`; Knochenstaub im Laden (Teil 2).
