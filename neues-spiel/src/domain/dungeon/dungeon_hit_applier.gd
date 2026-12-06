@@ -8,6 +8,10 @@ extends RefCounted
 ## Lebensraubs liest es bei jedem Treffer aus den Inhalten; die Heilung führt `heal_by_lifesteal`
 ## aus (`PlayerVitals.heal`). Zustand eines Laufs.
 
+## Warnt (nur im Debug-Build, die Welt setzt es) vor Treffern mit Schaden ohne Zeile im
+## Damage-Meter, einmal je Fähigkeit, Element und Art (Takt oder Treffer).
+var warns_unattributed: bool = false
+
 var _horde: EnemyHorde
 var _numbers: HitNumberDisplay
 var _lifesteal_budget: LifestealBudget
@@ -16,6 +20,7 @@ var _content: DungeonContent
 var _rewards: CorruptionRewards = CorruptionRewards.new()
 ## Die Regeln der Figur (Berufung, Schlüsselknoten); leer, bis `attach_player` sie bringt.
 var _rule_effects: DungeonRuleEffects = null
+var _warned_unattributed: Dictionary[String, bool] = {}
 
 
 static func create(
@@ -100,8 +105,15 @@ func apply(
 			amount *= element_factor
 			shock_factor = enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
 			amount *= shock_factor
-		if enemy != null and _horde.apply_damage(enemy.id, amount, hit.source_ability_id).landed:
-			amount += _execute(hit, enemy)
+		var taken := (
+			_horde.apply_damage(enemy.id, amount, hit.source_ability_id)
+			if enemy != null
+			else DamageTaken.missed()
+		)
+		if taken.landed:
+			var executed := _execute(hit, enemy)
+			_record(hit, taken, executed, run)
+			amount += executed
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			if shock_factor > 1.0:
 				enemy.conditions.shock.crits_taken += 1
@@ -261,6 +273,45 @@ func _get_bonus_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
 		* shape.get_target_factor(enemy.elite != null)
 		* shape.get_own_imprint_factor(hit.element)
 	)
+
+
+## Bucht einen angekommenen Treffer ins Damage-Meter des Laufs (ohne Meter nichts): angerichtet ist
+## das abgezogene Leben plus der vom Affix-Schild geschluckte Teil, der Rest ist Overkill. Brand
+## zählt als Takt (nie als Krit), alle anderen Treffer als Treffer. Ein Gnadenstoß (`executed`:
+## das genommene Restleben) ist ein eigener Teil derselben Zeile und trägt den Kill.
+func _record(hit: AbilityHit, taken: DamageTaken, executed: float, run: DungeonRun) -> void:
+	var meter := run.damage_meter
+	if meter == null:
+		return
+	var run_ms := run.get_elapsed_seconds() * 1000.0
+	var is_crit := hit.is_crit and not hit.is_burn
+	meter.record_hit(
+		hit.meter_source,
+		taken.get_effective(),
+		taken.overkill,
+		is_crit,
+		hit.is_burn,
+		taken.killed,
+		run_ms
+	)
+	if executed > 0.0:
+		var execute_source := DamageMeterSource.part_of(
+			hit.meter_source, DamageMeterSource.PART_EXECUTE
+		)
+		meter.record_hit(execute_source, executed, 0.0, false, false, true, run_ms)
+	if warns_unattributed and hit.meter_source == null and taken.get_effective() > 0.0:
+		_warn_unattributed(hit)
+
+
+## Einmal je Fähigkeit, Element und Art: Dieser Treffer landet im Damage-Meter unter „Sonstiges“.
+func _warn_unattributed(hit: AbilityHit) -> void:
+	var kind := (
+		"%s/%d/%s" % [hit.source_ability_id, hit.element, "Takt" if hit.is_burn else "Treffer"]
+	)
+	if _warned_unattributed.has(kind):
+		return
+	_warned_unattributed[kind] = true
+	push_warning("DAMAGE_METER_UNATTRIBUTED: Treffer ohne Zeile im Damage-Meter (%s)" % kind)
 
 
 ## Gnadenstoß: Steht der Gegner nach dem Treffer unter der Schwelle, stirbt er; gibt das dabei

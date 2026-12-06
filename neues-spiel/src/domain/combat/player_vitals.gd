@@ -67,6 +67,9 @@ var damage_taken_factor: float = 1.0
 ## Wie oft die Figur Schaden genommen hat (jeder Treffer, auch einer, den die Barriere schluckt):
 ## Der Schmerz-Auslöser zählt daran mit (PRD Zauber, Auslöser, Runenwörter 5.3).
 var damage_taken_count: int = 0
+## Das Damage-Meter des Laufs (PRD Damage-Meter): bekommt die tatsächlich geheilte Lebensmenge je
+## Quelle und was die Barriere geschluckt hat. `null` = es wird nicht gezählt. Nur Statistik.
+var damage_meter: DamageMeterTally = null
 
 var _invulnerability_remaining_ms: float = 0.0
 ## Wie sich die Barriere auflädt; `null` = gar nicht.
@@ -210,6 +213,8 @@ func heal(amount: float, source: StringName) -> float:
 			reduced_amount *= intake.get_healing_factor()
 	var healed := clampf(reduced_amount, 0.0, maxf(0.0, _get_life_cap() - hp))
 	hp += healed
+	if damage_meter != null:
+		damage_meter.record_heal(source, healed)
 	if not _can_overheal():
 		return healed
 	var overflow := minf(reduced_amount - healed, maxf(0.0, max_barrier - barrier))
@@ -324,6 +329,8 @@ func _can_overheal() -> bool:
 func _absorb(damage: float) -> void:
 	var absorbed := minf(barrier, damage)
 	barrier -= absorbed
+	if damage_meter != null:
+		damage_meter.record_absorb(DamageMeterTally.ABSORB_BARRIER, absorbed)
 	hp = maxf(0.0, hp - (damage - absorbed))
 
 

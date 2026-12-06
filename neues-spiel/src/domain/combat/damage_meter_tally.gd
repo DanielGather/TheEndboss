@@ -54,6 +54,13 @@ static func create(
 	return tally
 
 
+## Mit den Werten aus `config` (`null` ohne Config: dann zählt nichts, z. B. in der Simulation).
+static func from_config(config: DamageMeterConfig) -> DamageMeterTally:
+	if config == null:
+		return null
+	return create(config.dps_min_active_ms, config.timeline_bucket_ms, config.timeline_max_buckets)
+
+
 ## Ein Treffer oder Takt (`is_tick`) der Quelle `source` (`null` = „Sonstiges“) zur Laufzeit
 ## `run_ms`: `effective` ist das abgezogene Leben plus der geschluckte Gegner-Schild, `overkill`
 ## der Rest. Ein Treffer ohne beides und ohne Kill zählt nicht (A2: Zug, Kälte ohne Schaden).
