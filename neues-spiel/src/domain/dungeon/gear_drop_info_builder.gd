@@ -33,7 +33,7 @@ static func build(
 		var is_current := gear.source.get_window(tier) == window
 		section.add(
 			InfoLine.create(
-				_describe_window(gear.source, window_index, texts),
+				describe_window(gear.source, window_index, texts),
 				InfoLine.Tone.BETTER if is_current else InfoLine.Tone.NORMAL
 			)
 		)
@@ -120,8 +120,9 @@ static func _describe_count_affixes(
 	)
 
 
-## „Stufe 3–5: T6 bis T5“, beim letzten Fenster „ab Stufe 10: …“.
-static func _describe_window(
+## „Stufe 3–5: T6 bis T5“, beim letzten Fenster „ab Stufe 10: …“ (auch für die Seite „Ausrüstung
+## und Affixe“, `GearInfoBuilder`).
+static func describe_window(
 	source: GearSourceDef, window_index: int, texts: DungeonInfoUiConfig
 ) -> String:
 	var window := source.windows[window_index]

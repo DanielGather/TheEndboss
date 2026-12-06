@@ -32,6 +32,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.ELITES,
 	InfoSection.Category.AFFIXES,
 	InfoSection.Category.DROPS,
+	# Was die gefundene Ausrüstung trägt: Grundwert, Affixe, Tiers, Qualität, Sockel.
+	InfoSection.Category.ITEM_AFFIXES,
 	InfoSection.Category.LADDER,
 	# Elemente und Zustände bestimmen, wie die Treffer dieses Laufs wirken.
 	InfoSection.Category.ELEMENTS,

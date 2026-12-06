@@ -106,8 +106,10 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	# und Zustände die Seite „Elemente und Zustände“, seit dem PRD Barriere/Schwarzglut/Verderben die
 	# Seite „Schwarzglut und Verderben“, seit dem PRD Berufungen die Seite „Berufungen“, seit dem PRD
 	# Zauber/Auslöser/Runenwörter (Etappe 12) die Seite „Zweitzauber und Auslöser“, seit Etappe 15
-	# die Seite „Runenwörter“, seit dem PRD Damage-Meter (Etappe 8) die Seite „Schadensstatistik“.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 17)
+	# die Seite „Runenwörter“, seit dem PRD Damage-Meter (Etappe 8) die Seite „Schadensstatistik“,
+	# seit dem PRD Item-Affixe (Etappe 11) die Seite „Ausrüstung und Affixe“.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 18)
+	assert_has(data.get_categories(), InfoSection.Category.ITEM_AFFIXES)
 	assert_has(data.get_categories(), InfoSection.Category.DAMAGE_METER)
 	assert_has(data.get_categories(), InfoSection.Category.RUNE_WORDS)
 	assert_has(data.get_categories(), InfoSection.Category.TRIGGERS)

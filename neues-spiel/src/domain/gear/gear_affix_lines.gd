@@ -58,8 +58,8 @@ static func build_line(
 		. format(
 			{
 				"tier": str(rolled.tier),
-				"min": _format_range_number(affix, line.range_min),
-				"max": _format_range_number(affix, line.range_max),
+				"min": format_range_number(affix, line.range_min),
+				"max": format_range_number(affix, line.range_max),
 				"quality": _format_number((quality_factor - 1.0) * 100.0),
 			}
 		)
@@ -88,7 +88,7 @@ static func describe_value(affix: GearAffixDef, value: float, config: GearAffixC
 
 ## Eine Grenze des Bereichs in der Einheit, in der der Wert dasteht: Anteile als Prozentzahl
 ## (0,024 → "2,4"), alles andere als Zahl, ohne Einheit.
-static func _format_range_number(affix: GearAffixDef, number: float) -> String:
+static func format_range_number(affix: GearAffixDef, number: float) -> String:
 	var stat_affix := affix as StatGearAffixDef
 	if (
 		stat_affix != null

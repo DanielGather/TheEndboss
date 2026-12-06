@@ -84,6 +84,10 @@ enum Category {
 	## Schadensstatistik: was das Damage-Meter zählt, DPS seit Erhalt, effektiver Schaden, Overkill,
 	## Begriffe mit „i“ (PRD Damage-Meter A9, `DamageMeterInfoBuilder`). Am Ende wie ELEMENTS.
 	DAMAGE_METER,
+	## Ausrüstung und Affixe: Aufbau eines Stücks, Tiers mit Bereichen je Affix, Pools je Item-Art,
+	## Tier-Fenster je Quelle, Qualität und Sockel beim Fund, Begriffe mit „i“ (PRD Item-Affixe 8,
+	## `GearInfoBuilder`). Am Ende wie ELEMENTS.
+	ITEM_AFFIXES,
 }
 
 ## Die Überschrift.

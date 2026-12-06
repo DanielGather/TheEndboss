@@ -74,6 +74,7 @@ extends Resource
 	"Zweitzauber und Auslöser",
 	"Runenwörter",
 	"Schadensstatistik",
+	"Ausrüstung und Affixe",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -100,6 +101,8 @@ extends Resource
 @export var term_marker_text: String = "i"
 ## Die Texte der Seite „Schadensstatistik“ (PRD Damage-Meter A9); null = Seite ohne Abschnitte.
 @export var damage_meter_info: DamageMeterInfoConfig
+## Die Texte der Seite „Ausrüstung und Affixe“ (PRD Item-Affixe 8); null = Seite ohne Abschnitte.
+@export var gear_info: GearInfoConfig
 
 @export_group("Elites")
 ## Was einen Elite ausmacht.
@@ -871,4 +874,7 @@ func validate() -> Array[String]:
 	if damage_meter_info != null:
 		for problem in damage_meter_info.validate():
 			problems.append("damage_meter_info: %s" % problem)
+	if gear_info != null:
+		for problem in gear_info.validate():
+			problems.append("gear_info: %s" % problem)
 	return problems

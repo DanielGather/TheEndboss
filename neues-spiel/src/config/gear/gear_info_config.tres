@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="GearInfoConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/gear/gear_info_config.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://chiy060bruvt0" path="res://src/config/dungeon/stat_term_def.gd" id="2_term"]
+
+[sub_resource type="Resource" id="term_base_value"]
+script = ExtResource("2_term")
+term = "Grundwert"
+explanation = "Der erste Platz eines Stücks: immer ein Charakterwert und größer als derselbe Wert als Affix. Er steht im Infokasten oben."
+affected_abilities = "Jedes Stück Rüstung und Schmuck"
+boosted_by = "Tier und Wurf des Platzes, Qualität des Stücks, Rahmen-Bonus"
+color = Color(1, 0.42, 0.78, 1)
+
+[sub_resource type="Resource" id="term_affix"]
+script = ExtResource("2_term")
+term = "Affix"
+explanation = "Einer der Plätze unter dem Grundwert: ein Charakterwert, mehr Schaden für bestimmte Zauber oder eine Stückzahl wie „+1 Geschoss“."
+affected_abilities = "Jedes Stück Rüstung und Schmuck"
+boosted_by = "Tier und Wurf des Platzes, Qualität des Stücks (nicht bei Stückzahl-Affixen)"
+color = Color(0.89, 0.56, 0.78, 1)
+
+[sub_resource type="Resource" id="term_tier"]
+script = ExtResource("2_term")
+term = "Tier"
+explanation = "Die Güte eines Platzes von T1 (bestes) bis T6 (schlechtestes). Jedes Tier hat einen eigenen Bereich; benachbarte Bereiche überschneiden sich."
+affected_abilities = "Grundwert und Affixe mit Bereich"
+boosted_by = "Höhere Dungeon-Stufen, der Friedhof und Bosse geben bessere Tiers"
+color = Color(0.82, 0.6, 0.75, 1)
+
+[sub_resource type="Resource" id="term_roll"]
+script = ExtResource("2_term")
+term = "Wurf"
+explanation = "Wo der Wert eines Platzes im Bereich seines Tiers liegt. Der Infokasten nennt den Bereich in der Klammer hinter dem Wert."
+affected_abilities = "Grundwert und Affixe mit Tier"
+boosted_by = "Glück beim Fund (das Umschmieden folgt)"
+color = Color(0.76, 0.62, 0.72, 1)
+
+[sub_resource type="Resource" id="term_quality"]
+script = ExtResource("2_term")
+term = "Qualität"
+explanation = "Normal, Gut, Erlesen, Meisterwerk oder Kunstwerk, beim Fund gewürfelt. Sie erhöht alle Werte des Stücks um ihren Aufschlag, beim Stab den Angriffsschaden."
+affected_abilities = "Rüstung, Schmuck und Stäbe"
+boosted_by = "Glück beim Fund; Boss-Beute hat mindestens die Qualität ihrer Boss-Stufe"
+color = Color(0.98, 0.8, 0.35, 1)
+
+[resource]
+script = ExtResource("1_script")
+terms = Array[ExtResource("2_term")]([SubResource("term_base_value"), SubResource("term_affix"), SubResource("term_tier"), SubResource("term_roll"), SubResource("term_quality")])

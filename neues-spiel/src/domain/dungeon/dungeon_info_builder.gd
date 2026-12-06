@@ -48,6 +48,8 @@ static func build(
 	data.add_section(_build_drops(game_content, enemies, dungeon, tier, texts))
 	for gear_section in GearDropInfoBuilder.build(game_content, dungeon, tier, texts):
 		data.add_section(gear_section)
+	for item_affix_section in GearInfoBuilder.build(game_content):
+		data.add_section(item_affix_section)
 	for goblin_section in TreasureGoblinInfoBuilder.build(game_content, dungeon, texts):
 		data.add_section(goblin_section)
 	for chest_section in ChestInfoBuilder.build(game_content, dungeon, tier, texts):
