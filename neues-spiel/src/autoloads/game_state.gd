@@ -413,12 +413,14 @@ func check_jewelcrafting_recipe(recipe_id: String) -> Outcome:
 ## (SAVE_INVALID_ARTWORK_EFFECT). Ein Rahmen bekommt mit `frame_type_id` diesen Typ statt des festen
 ## Wurfs (z. B. „Schutz“ für die Barriere, PRD Barriere/Schwarzglut/Verderben 7). Rüstung und
 ## Schmuck kommen mit gewürfelten Werten aus ihrer Herkunft (`GearOrigin`: der Boss oder der erste
-## Dungeon, der das Teil gibt, Stufe 1), gewürfelt mit `quality_rng`.
+## Dungeon, der das Teil gibt, Stufe 1), gewürfelt mit `quality_rng`; mit `fixed_affixes`
+## stattdessen genau diese Werte (`add_debug_gear_piece`).
 func add_debug_equipment_to_storage(
 	item_id: String,
 	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
 	artwork_effect_id: String = "",
-	frame_type_id: String = ""
+	frame_type_id: String = "",
+	fixed_affixes: ItemAffixes = null
 ) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
@@ -457,7 +459,9 @@ func add_debug_equipment_to_storage(
 			updated.meta_progression.with_frame_types(frame_types)
 		)
 	# Rüstung und Schmuck gibt es nie ohne gewürfelte Werte (PRD Item-Affixe 4.1).
-	var rolled := GearOrigin.roll_affixes(item_id, game_content, quality_rng)
+	var rolled := fixed_affixes
+	if rolled == null:
+		rolled = GearOrigin.roll_affixes(item_id, game_content, quality_rng)
 	if rolled != null:
 		updated = updated.with_meta_progression(
 			updated.meta_progression.with_gear(
@@ -466,6 +470,28 @@ func add_debug_equipment_to_storage(
 		)
 	_commit(updated)
 	return Outcome.success()
+
+
+## Dev (Item-Umbau Teil 1, Etappe 11): legt ein Rüstungs- oder Schmuckstück mit genau diesen Werten
+## und dieser Qualität ins Lager (ohne Kunstwerk-Effekt; ein Kunstwerk ohne Effekt ist gültig). Was
+## nicht zum Pool der Item-Art passt, ändert nichts (`DebugGearPiece.plan`,
+## GEAR_DEBUG_INVALID_PIECE); ein volles Lager ebenso (GRID_NO_SPACE).
+func add_debug_gear_piece(
+	item_id: String,
+	quality: ItemQuality.Tier,
+	base: RolledAffix,
+	affixes: Array[RolledAffix],
+	socket_count: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var plan := DebugGearPiece.plan(item_id, base, affixes, socket_count, game_content)
+	if not plan.is_ok:
+		return plan
+	return add_debug_equipment_to_storage(
+		item_id, quality, "", "", (plan as DebugGearPiece).item_affixes
+	)
 
 
 ## Ob dieses Rezept freigeschaltet ist (Erfolg), sonst `RECIPE_LOCKED` mit dem Text für den Spieler

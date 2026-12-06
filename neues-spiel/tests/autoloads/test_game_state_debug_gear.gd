@@ -106,3 +106,74 @@ func test_the_save_with_a_debug_piece_passes_the_load_check() -> void:
 	)
 
 	assert_true(reloaded.is_ok, "%s: %s" % [reloaded.code, reloaded.message])
+
+
+# Etappe 11: `add_debug_gear_piece` legt ein Stück mit genau den gewählten Werten ins Lager
+# (`DebugGearPiece.plan`), mit Qualität; ein Kunstwerk ohne Effekt ist gültig.
+
+
+func _chosen_affixes() -> Array[RolledAffix]:
+	return [RolledAffix.create(&"fire_damage", 1, 1.0), RolledAffix.create(&"life_regen", 6, 0.0)]
+
+
+func test_a_chosen_piece_lands_in_storage_with_its_values_and_quality() -> void:
+	start_with(character_with_inventory({}))
+
+	var outcome := game_state.add_debug_gear_piece(
+		"gear_head",
+		ItemQuality.Tier.MASTERWORK,
+		RolledAffix.create(&"life", 2, 0.7),
+		_chosen_affixes(),
+		3
+	)
+
+	assert_true(outcome.is_ok, outcome.message)
+	var item_affixes := _gear().get_affixes("debug-0")
+	assert_not_null(item_affixes)
+	if item_affixes == null:
+		return
+	assert_eq(item_affixes.base_value.to_dict(), {"affix": "life", "tier": 2, "t": 0.7})
+	assert_eq(item_affixes.affixes.size(), 2)
+	assert_eq(item_affixes.socket_count, 3)
+	assert_eq(game_state.save_data.item_qualities, {"debug-0": ItemQuality.Tier.MASTERWORK})
+	assert_saved_once()
+
+
+func test_an_invalid_chosen_piece_changes_nothing() -> void:
+	start_with(character_with_inventory({}))
+	var state_before := game_state.save_data
+
+	var outcome := game_state.add_debug_gear_piece(
+		"gear_head",
+		ItemQuality.Tier.NORMAL,
+		RolledAffix.create(&"crit_chance", 2, 0.5),
+		_chosen_affixes(),
+		0
+	)
+
+	assert_rejected_without_effect(outcome, ErrorCodes.GEAR_DEBUG_INVALID_PIECE, state_before)
+
+
+func test_an_artwork_without_effect_passes_the_load_check() -> void:
+	start_with(character_with_inventory({}))
+	game_state.add_debug_gear_piece(
+		"gear_head",
+		ItemQuality.Tier.ARTWORK,
+		RolledAffix.create(&"barrier", 1, 0.5),
+		_chosen_affixes(),
+		4
+	)
+
+	var reloaded := SaveData.from_dict(
+		SaveFixture.through_json(game_state.save_data.to_dict()), game_content
+	)
+
+	assert_true(reloaded.is_ok, "%s: %s" % [reloaded.code, reloaded.message])
+	if not reloaded.is_ok:
+		return
+	var reloaded_save := (reloaded as LoadedSave).save_data
+	assert_eq(
+		reloaded_save.meta_progression.gear.get_affixes("debug-0").to_dict(),
+		_gear().get_affixes("debug-0").to_dict()
+	)
+	assert_eq(reloaded_save.item_qualities, {"debug-0": ItemQuality.Tier.ARTWORK})

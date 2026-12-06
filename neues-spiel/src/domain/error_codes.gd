@@ -292,6 +292,9 @@ const VOCATION_CHANGE_NO_CURRENCY: String = "VOCATION_CHANGE_NO_CURRENCY"
 ## Dev-Werkzeug: Alle vergebbaren Berufungspunkte sind schon verdient (oder alle Boss-Stufen
 ## geschafft).
 const VOCATION_DEBUG_NO_POINT_LEFT: String = "VOCATION_DEBUG_NO_POINT_LEFT"
+## Dev-Werkzeug „Stück mit Werten“ (Item-Umbau Teil 1, Etappe 11): Item, Grundwert, Affixe, Tiers
+## oder Sockel passen nicht zum Pool der Item-Art.
+const GEAR_DEBUG_INVALID_PIECE: String = "GEAR_DEBUG_INVALID_PIECE"
 
 # Meisterschaften des Passivbaums (PRD Berufungen und Passivbaum 5.4): unbekanntes Thema, unbekannte
 # Meisterschaft im Thema, kein großer Knoten des Themas vergeben, genau diese schon gewählt.
