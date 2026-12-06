@@ -22,6 +22,7 @@
 [ext_resource type="Script" uid="uid://br13l1dkrxrsw" path="res://src/features/dungeon/dungeon_camera.gd" id="98_camera"]
 [ext_resource type="PackedScene" path="res://src/features/dungeon/info/dungeon_info_popup.tscn" id="97_info_popup"]
 [ext_resource type="Script" path="res://src/ui/world_text_oversampling.gd" id="world_text_oversampling"]
+[ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_config.tres" id="damage_meter_config"]
 
 [node name="BossArena" type="Node2D"]
 texture_filter = 1
@@ -36,6 +37,7 @@ practice_readout_scene = ExtResource("8_readout")
 boss_scene = ExtResource("11_boss")
 encounter_config = ExtResource("13_encounter")
 encounter_ui_config = ExtResource("15_ui")
+damage_meter_config = ExtResource("damage_meter_config")
 
 [node name="LetterboxLayer" type="CanvasLayer" parent="."]
 unique_name_in_owner = true
