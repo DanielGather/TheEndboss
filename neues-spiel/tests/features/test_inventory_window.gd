@@ -112,3 +112,23 @@ func test_a_floating_window_shrinks_when_its_content_gets_smaller() -> void:
 	await wait_process_frames(2)
 
 	assert_almost_eq(window.size.y, tall_height - 300.0, 1.0)
+
+
+# Schmiede-Fenster überarbeitet (08.12.): Wächst der Inhalt eines schwebenden Fensters, das weit
+# unten steht, rückt es nach oben, statt über den Bildrand zu ragen.
+func test_a_floating_window_that_grows_stays_inside_its_parent() -> void:
+	var window := _build_window()
+	var filler := Control.new()
+	filler.custom_minimum_size = Vector2(300, 100)
+	window.get_content().add_child(filler)
+	window.reset_size()
+	window.position = Vector2(400, 420)
+	window.keep_inside(Rect2(0, 0, 800, 600))
+
+	filler.custom_minimum_size = Vector2(300, 400)
+	await wait_process_frames(2)
+
+	var margin := float(_config.window_margin_px)
+	assert_true(window.size.y > 400.0)
+	assert_almost_eq(window.get_rect().end.y, 600.0 - margin, 1.0)
+	assert_true(window.position.y >= margin)

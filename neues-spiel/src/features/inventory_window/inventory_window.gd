@@ -55,7 +55,8 @@ func _ready() -> void:
 	_close_button.pressed.connect(func() -> void: close_requested.emit(self))
 	_header.gui_input.connect(_on_header_gui_input)
 	# Schwebend wächst ein Fenster mit seinem Inhalt von selbst, schrumpft aber nicht (die Werkbank
-	# wechselt zwischen hohen und kurzen Schritten): Es passt sich dann der Mindestgröße an.
+	# wechselt zwischen hohen und kurzen Schritten): Es passt sich dann der Mindestgröße an und
+	# bleibt im Bildbereich.
 	minimum_size_changed.connect(_shrink_to_content)
 
 
@@ -123,7 +124,16 @@ func keep_inside(bounds: Rect2) -> void:
 
 func _shrink_to_content() -> void:
 	if is_draggable and get_parent() is not Container:
-		reset_size.call_deferred()
+		_fit_to_content.call_deferred()
+
+
+## Passt die Größe dem Inhalt an und rückt das Fenster wieder ganz in den Bildbereich: Wächst es
+## weit unten (z. B. ein höherer Schritt der Werkbank), ragte es sonst über den Rand.
+func _fit_to_content() -> void:
+	reset_size()
+	var parent_control := get_parent_control()
+	if parent_control != null and get_parent() is not Container:
+		keep_inside(Rect2(Vector2.ZERO, parent_control.size))
 
 
 func _gui_input(event: InputEvent) -> void:
