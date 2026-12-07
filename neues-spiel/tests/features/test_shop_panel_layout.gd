@@ -107,6 +107,15 @@ func test_a_rune_shows_no_text_but_explains_every_level_in_its_tooltip() -> void
 		)
 
 
+func test_the_tooltip_shows_over_the_whole_rune_tile() -> void:
+	# Godot sucht den Infokasten vom Element unter der Maus aufwärts und hört an einem auf, das die
+	# Maus festhält (STOP). Kein Teil der Kachel darf das, sonst gäbe es über Knopf oder Symbol keinen
+	# Infokasten; der Knopf lässt die Maus durch und nimmt Klicks trotzdem an.
+	var rune_card := _build(0).get_cards()[6]
+	for part: Control in rune_card.find_children("*", "Control", true, false):
+		assert_ne(part.mouse_filter, Control.MOUSE_FILTER_STOP, str(rune_card.get_path_to(part)))
+
+
 func _all_label_texts(root: Node) -> String:
 	var texts: PackedStringArray = []
 	for label: Label in root.find_children("*", "Label", true, false):
