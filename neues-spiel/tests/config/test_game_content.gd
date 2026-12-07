@@ -55,6 +55,8 @@ const ALL_EQUIPMENT_IDS: Array[String] = [
 	"iron_staff_volley",
 	"novice_staff",
 	"soul_shepherd_staff",
+	"unique_ember_bearer",
+	"unique_splinter_gloves",
 	"warlock_boots",
 	"warlock_chestplate",
 	"warlock_claws",
@@ -104,13 +106,13 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		81,
+		83,
 		(
 			"6 Ressourcen, 8 neutrale Teile "
 			+ "(PRD Item-Affixe 4.2), 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
 			+ "Materialien Glutkohle, Knochenstaub, Geisteressenz, sechs Essenzen, Schwarzglut, "
-			+ "Runentafel und die vier Boss-Ressourcen"
+			+ "Runentafel, die vier Boss-Ressourcen und zwei Unikate"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)

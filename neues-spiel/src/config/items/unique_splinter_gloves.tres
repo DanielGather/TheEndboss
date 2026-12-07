@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="GridEquipmentItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/grid_equipment_item_def.gd" id="1_item"]
+[ext_resource type="Script" path="res://src/domain/item_shape.gd" id="2_shape"]
+[ext_resource type="Script" path="res://src/domain/stat_block.gd" id="3_stats"]
+[ext_resource type="Script" path="res://src/config/gear/unique_item_def.gd" id="4_unique"]
+[ext_resource type="Script" path="res://src/config/dungeon/additional_projectiles_effect.gd" id="5_projectiles"]
+[ext_resource type="Script" path="res://src/config/dungeon/tagged_no_crit_effect.gd" id="6_no_crit"]
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("2_shape")
+rows = PackedStringArray("XX", "XX")
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("3_stats")
+
+[sub_resource type="Resource" id="Resource_projectiles"]
+script = ExtResource("5_projectiles")
+count = 2
+angle_offset_deg = 10.0
+damage_multiplier = 1.0
+keeps_own_damage = true
+
+[sub_resource type="Resource" id="Resource_no_crit"]
+script = ExtResource("6_no_crit")
+affected_tags = 1
+strength_text = "Zauber mit Geschossen treffen nie kritisch"
+
+[sub_resource type="Resource" id="Resource_unique"]
+script = ExtResource("4_unique")
+boss_id = "deathknight"
+source_tier = 4
+effects = Array[Resource]([SubResource("Resource_no_crit"), SubResource("Resource_projectiles")])
+description = "+2 Geschosse mit vollem Schaden für jeden Zauber mit Geschossen."
+drawback_text = "Zauber mit Geschossen treffen nie kritisch; „Alles auf Krit“ wirkt bei ihnen nicht."
+run_warning_text = "Zauber mit Geschossen treffen nie kritisch"
+accent_color = Color(0.56, 0.9, 1, 1)
+
+[resource]
+script = ExtResource("1_item")
+equipment_slot = 6
+shape = SubResource("Resource_shape")
+stats = SubResource("Resource_stats")
+unique = SubResource("Resource_unique")
+id = "unique_splinter_gloves"
+display_name = "Splitterhandschuhe"
+icon_ref = "equip-unique_splinter_gloves"
+color = Color(0.2, 0.3, 0.38, 1)
+description = "Handschuhe aus gesplittertem Eis des Todesritters. Jedes Geschoss zerbricht beim Abschuss in drei."

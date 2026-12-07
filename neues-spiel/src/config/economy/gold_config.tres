@@ -33,6 +33,8 @@ loot_values = Dictionary[String, int]({
 "gear_shoulders": 20,
 "novice_staff": 5,
 "soul_shepherd_staff": 360,
+"unique_ember_bearer": 120,
+"unique_splinter_gloves": 360,
 "warlock_boots": 40,
 "warlock_chestplate": 40,
 "warlock_claws": 40,

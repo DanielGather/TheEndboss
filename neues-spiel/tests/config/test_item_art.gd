@@ -47,7 +47,7 @@ func test_the_icon_config_is_valid_with_the_art() -> void:
 	assert_not_null(_icons.equipment_art)
 
 
-func test_there_are_26_pieces_of_equipment_and_8_staffs() -> void:
+func test_there_are_28_pieces_of_equipment_and_8_staffs() -> void:
 	var staffs := 0
 	for item in _equipment():
 		if item is StaffItemDef:
@@ -55,7 +55,9 @@ func test_there_are_26_pieces_of_equipment_and_8_staffs() -> void:
 
 	assert_eq(staffs, 8)
 	assert_eq(
-		_equipment().size() - staffs, 26, "10 Warlock-, 8 Deathknight- und die 8 neutralen Teile"
+		_equipment().size() - staffs,
+		28,
+		"10 Warlock-, 8 Deathknight-, die 8 neutralen Teile und zwei Unikate"
 	)
 
 
