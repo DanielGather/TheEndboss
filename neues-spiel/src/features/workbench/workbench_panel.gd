@@ -1,5 +1,5 @@
 class_name WorkbenchPanel
-extends HBoxContainer
+extends BoxContainer
 ## Die Werkbank im Schmiede-Fenster (PRD Item-Umschmieden 7, Etappe 4). Links das Stück: Symbol,
 ## Name mit Qualität, Sockel, Herkunfts-Grenze, Grundwert und Affixe mit Tier und Bereich
 ## (`GearAffixBlock`), nach einem Wurf darunter blass die alten Affixe. Rechts die Schritte der
