@@ -31,11 +31,11 @@ func test_numbers_keep_their_format_and_zero_values_are_left_out() -> void:
 	assert_eq(lines, ["+0,1 Bewegungstempo"] as Array[String])
 
 
-## Angriffsschaden als Zahl wie der Wert des Stabs (Daniel 07.12.): flach +0,01.
-func test_flat_attack_damage_is_shown_as_a_number() -> void:
+## Angriffsschaden in Prozent des Grundschadens (Daniel 07.12.): flach +0,01 → „+1 %“.
+func test_flat_attack_damage_is_shown_in_percent() -> void:
 	var flat := StatBlock.new()
 	flat.set_value(Stats.StatKey.ATTACK_DAMAGE, 0.01)
 
 	var lines := PassiveBonusText.build_lines(flat, StatBlock.new(), "{value} {stat}")
 
-	assert_eq(lines, ["+0,01 Angriffsschaden"] as Array[String])
+	assert_eq(lines, ["+1 % Angriffsschaden"] as Array[String])

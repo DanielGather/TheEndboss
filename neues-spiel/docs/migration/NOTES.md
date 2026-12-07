@@ -11026,13 +11026,3 @@ Daniel: Teile des Schmiede-Fensters ragten über den Bildschirm. Gemessen (logis
 - Nebenbei behoben: Übertragen hatte über dem Platz der Quelle die Überschrift „Affix der Quelle“ doppelt statt „Quelle (zerfällt)“.
 
 Danach: höchstens rund 1020 px hoch (Rückfrage von Übertragen), kein Zustand ragt über den Rand, Kosten und Knopf sind in allen Schritten ohne Rollen zu sehen; bei 130 % rollt nur die Wahl. In der Seitenleiste ist das Fenster 825 statt 1028 px breit, verdeckt das Lager aber weiter zu rund 70 %; bei UI-Größe 130 % in der Seitenleiste ragt in drei Ergebnis-Zuständen die Leiste mit den Fächern bis 47 px unter den Rand (die Seitenleiste rollt, Knopf und Kosten bleiben sichtbar): Schmaler als Liste plus Schritt geht ohne Verlust an Übersicht nicht.
-
-## Angriffsschaden wieder als Zahl (07.12., abends)
-
-Daniel 07.12.: „% deines Angriffsschadens“ war nicht nachvollziehbar, weil der Angriffsschaden selbst in
-Prozent stand („60 % von 150 %“). `Stats` führt `ATTACK_DAMAGE` wieder als `NUMBER` (wie die Referenz);
-das Komma bleibt. Von Hand zurück: `StaffTexts.describe_damage` („Angriffsschaden des Stabs: 1,5“, mit
-Qualität „1,22 (+20 % Qualität)“), `SkillDamageUiConfig._attack_damage` und
-`RunStatsUiConfig.attack_damage_format` (Platzhalter wieder `{amount}`). Neu: `SkillDamageUiConfig.hint_text`
-sagt, dass jedes „% deines Angriffsschadens“ mit dem Angriffsschaden (Stab plus Ausrüstung und
-Passivbaum) rechnet. Der Abschnitt „Angriffsschaden in Prozent“ oben ist damit überholt.
