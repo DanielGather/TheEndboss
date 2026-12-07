@@ -47,6 +47,12 @@ func set_bar_material(bar_material: Material) -> void:
 	_bar.material = bar_material
 
 
+## Der Balken selbst (ohne Beschriftung), z. B. als Halter für eine Überlagerung
+## (`SelfBurnBarOverlay`).
+func get_bar_control() -> Control:
+	return _bar
+
+
 func clear_border() -> void:
 	_bar.remove_theme_stylebox_override(&"background")
 

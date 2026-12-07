@@ -5,18 +5,29 @@ extends EntityHealthBar
 ## Hülle um die Figur (`BarrierShell` der `PlayerCharacter`) bekommt dieselbe Lesart
 ## (`BarrierDisplay`). Ändert sich die gezeigte Barriere, meldet sie es (`barrier_changed`, das HUD
 ## des Dungeons hört zu). Ohne Barriere bleibt alles davon unsichtbar. Mit Am Abgrund zeigt sie die
-## Grenze des Lebens als Marke (PRD Berufungen und Passivbaum F4).
+## Grenze des Lebens als Marke (PRD Berufungen und Passivbaum F4). Brennt die Figur (Selbstbrand des
+## Glutträgers, PRD Boss-Ressourcen und Unikate 5.4), brennt die Kante der Leiste (`SelfBurnEdge`)
+## und die Figur trägt Glut (`SelfBurnEmbers`); beginnt oder endet der Brand, meldet sie es
+## (`self_burn_changed`, die Lebensleiste im HUD des Dungeons hört zu).
 
 ## Die gezeigte Barriere (aufgerundet) oder ihr Maximum (gerundet) hat sich geändert.
 signal barrier_changed(barrier: float, max_barrier: float)
+## Die Figur beginnt zu brennen oder hört auf (Selbstbrand).
+signal self_burn_changed(is_burning: bool)
 
 ## Farbe und Aussehen der Barriere (dieselbe .tres wie `PlayerCombatConfig.barrier`).
 @export var barrier_config: BarrierConfig
 
 var _display: BarrierDisplay = BarrierDisplay.new()
 var _reported: Vector2 = Vector2(-1.0, -1.0)
+## Für welches Leben `_has_self_burn` gilt (die Regeln stehen für einen Lauf fest).
+var _burn_source: PlayerVitals = null
+var _has_self_burn: bool = false
+var _reported_burn: bool = false
 
 @onready var _strip: BarrierStrip = %BarrierStrip
+@onready var _burn_edge: SelfBurnEdge = %SelfBurnEdge
+@onready var _burn_embers: SelfBurnEmbers = %SelfBurnEmbers
 
 
 ## Ein Bild: Lage auf der Körpermitte der Figur, Leben, Barriere-Balken und Hülle.
@@ -33,10 +44,32 @@ func follow(player: PlayerCharacter, vitals: PlayerVitals) -> void:
 		_strip.show_barrier(vitals.barrier, _display.get_fraction())
 	player.get_barrier_shell().show_display(_display, cue, barrier_config)
 	_report(vitals)
+	_show_self_burn(vitals)
 
 
 func get_barrier_strip() -> BarrierStrip:
 	return _strip
+
+
+func get_self_burn_edge() -> SelfBurnEdge:
+	return _burn_edge
+
+
+func get_self_burn_embers() -> SelfBurnEmbers:
+	return _burn_embers
+
+
+## Kante und Glut, solange die lebende Figur eine Selbstbrand-Regel hat.
+func _show_self_burn(vitals: PlayerVitals) -> void:
+	if vitals != _burn_source:
+		_burn_source = vitals
+		_has_self_burn = SelfBurnRule.total_share(vitals.get_rules().get_rules()) > 0.0
+	var is_burning := _has_self_burn and vitals.is_alive()
+	_burn_edge.show_burn(is_burning, get_bar_rect(), get_fraction())
+	_burn_embers.show_burn(is_burning)
+	if is_burning != _reported_burn:
+		_reported_burn = is_burning
+		self_burn_changed.emit(is_burning)
 
 
 func _report(vitals: PlayerVitals) -> void:

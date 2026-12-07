@@ -13,9 +13,15 @@ extends Control
 @export var ui_config: DungeonUiConfig
 ## Farbe und Aussehen der Barriere (Balken über dem Leben, PRD Barriere 4.3).
 @export var barrier_config: BarrierConfig
+## Aussehen des Selbstbrands (brennende Kante der Lebensleiste, PRD Boss-Ressourcen und Unikate
+## 5.4); ohne gibt es keine Kante.
+@export var self_burn_look: SelfBurnLook
 
 var _banner_serial: int = 0
 var _barrier_shimmer: ShaderMaterial = null
+var _burn_overlay: SelfBurnBarOverlay = null
+var _is_burning: bool = false
+var _hp_fraction: float = 1.0
 
 @onready var _hp_bar: LabeledProgressBar = %HpBar
 @onready var _barrier_bar: LabeledProgressBar = %BarrierBar
@@ -35,6 +41,9 @@ func _ready() -> void:
 	_barrier_bar.set_bar_material(_barrier_shimmer)
 	_barrier_bar.resized.connect(_fit_barrier_shimmer)
 	_fit_barrier_shimmer()
+	if self_burn_look != null:
+		_burn_overlay = SelfBurnBarOverlay.new()
+		_burn_overlay.attach(_hp_bar.get_bar_control(), self_burn_look)
 
 
 ## Das Licht läuft über die ganze Breite des Balkens (erst nach dem Layout bekannt).
@@ -49,6 +58,21 @@ func show_hp(hp: float, max_hp: float) -> void:
 	_hp_bar.show_progress(
 		fraction, ui_config.hp_format.format({"hp": str(ceili(hp)), "max_hp": str(roundi(max_hp))})
 	)
+	_hp_fraction = fraction
+	if _burn_overlay != null and _is_burning:
+		_burn_overlay.show_burn(true, fraction)
+
+
+## Die Figur brennt (Selbstbrand) oder nicht mehr: Die Kante der Lebensleiste brennt mit.
+func show_self_burn(is_burning: bool) -> void:
+	_is_burning = is_burning
+	if _burn_overlay != null:
+		_burn_overlay.show_burn(is_burning, _hp_fraction)
+
+
+## Brennt die Kante der Lebensleiste gerade?
+func is_self_burn_shown() -> bool:
+	return _burn_overlay != null and _burn_overlay.visible
 
 
 ## Die Barriere als eigener Balken über dem Leben: Symbol, Zahl (aufgerundet wie das Leben), Füllung
