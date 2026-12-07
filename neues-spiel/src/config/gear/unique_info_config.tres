@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UniqueInfoConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/gear/unique_info_config.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://chiy060bruvt0" path="res://src/config/dungeon/stat_term_def.gd" id="2_term"]
+
+[sub_resource type="Resource" id="term_unique"]
+script = ExtResource("2_term")
+term = "Unikat"
+explanation = "Ein Stück Rüstung oder Schmuck mit eigenem Namen, das nur ein Boss auf seiner höchsten Stufe selten fallen lässt. Statt zwei Affixen trägt es einen festen Effekt und einen festen Preis; gewürfelt werden nur Grundwert, Qualität und Sockel."
+affected_abilities = "Die Zauber und Werte, die sein Effekt nennt, solange es im aktiven Raster liegt"
+boosted_by = "Qualität (nur der Grundwert); Effekt und Preis bleiben immer gleich"
+color = Color(1, 0.53, 0.2, 1)
+
+[sub_resource type="Resource" id="term_self_burn"]
+script = ExtResource("2_term")
+term = "Selbstbrand"
+explanation = "Du verlierst jede Sekunde einen Anteil deines maximalen Lebens. Das ist kein Treffer: Die Barriere fängt ihn nicht ab, und er tötet nie, bei 1 Leben hört er auf."
+affected_abilities = "Dein Leben im Dungeon und im Boss-Kampf (mit Geisterhaut deine Barriere)"
+boosted_by = "Nichts; Lebensregeneration und Lebensraub gleichen ihn aus"
+color = Color(1, 0.27, 0.05, 1)
+
+[resource]
+script = ExtResource("1_script")
+terms = Array[ExtResource("2_term")]([SubResource("term_unique"), SubResource("term_self_burn")])

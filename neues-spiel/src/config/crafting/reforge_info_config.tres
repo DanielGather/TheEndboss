@@ -35,6 +35,38 @@ affected_abilities = "Verderbte Rüstung und Schmuck"
 boosted_by = "Nichts; das Verderben lässt sich nicht rückgängig machen"
 color = Color(1, 0.47, 0.52, 1)
 
+[sub_resource type="Resource" id="term_afterglow"]
+script = ExtResource("2_term")
+term = "Nachglühen"
+explanation = "Schritt der Werkbank für 1 Höllenfunken: Die Werte aller Plätze samt Grundwert werden in ihrem Tier neu gewürfelt. Affixe und Tiers bleiben; der neue Wert kann auch schlechter sein."
+affected_abilities = "Rüstung und Schmuck mit Affixen, nicht verderbte Stücke, Unikate, Stäbe und Rahmen"
+boosted_by = "Höllenfunken vom Warlock"
+color = Color(0.655, 0.545, 0.98, 1)
+
+[sub_resource type="Resource" id="term_hold"]
+script = ExtResource("2_term")
+term = "Festhalten"
+explanation = "Schritt der Werkbank für 1 Frostsiegel zusätzlich zu Essenz und Barren: Würfelt wie „Neu würfeln“, aber ein Affix deiner Wahl bleibt samt Tier und Wert."
+affected_abilities = "Rüstung und Schmuck mit Affixen, nicht verderbte Stücke, Unikate, Stäbe und Rahmen"
+boosted_by = "Frostsiegel vom Deathknight"
+color = Color(0.49, 0.827, 0.988, 1)
+
+[sub_resource type="Resource" id="term_transfer"]
+script = ExtResource("2_term")
+term = "Übertragen"
+explanation = "Schritt der Werkbank für 1 Gebundene Seele: Ein Affix eines zweiten Stücks derselben Item-Art wandert mit Tier und Wert an einen Platz deiner Wahl. Die Herkunfts-Grenze des Ziels deckelt das Tier, die Quelle zerfällt ohne Rückgabe."
+affected_abilities = "Rüstung und Schmuck mit Affixen, nicht verderbte Stücke, Unikate, Stäbe und Rahmen"
+boosted_by = "Gebundene Seelen vom Seelenhirten"
+color = Color(0.525, 0.937, 0.675, 1)
+
+[sub_resource type="Resource" id="term_choose"]
+script = ExtResource("2_term")
+term = "Auswählen"
+explanation = "Schritt der Werkbank für 1 Verbotene Seite: Für einen Platz erscheinen drei andere Affixe im Tier des alten; du übernimmst einen oder behältst den alten. Die Seite ist verbraucht, sobald die drei dastehen."
+affected_abilities = "Rüstung und Schmuck mit Affixen, nicht verderbte Stücke, Unikate, Stäbe und Rahmen"
+boosted_by = "Verbotene Seiten vom Archivar"
+color = Color(0.91, 0.69, 0.29, 1)
+
 [resource]
 script = ExtResource("1_script")
-terms = Array[ExtResource("2_term")]([SubResource("term_reforge"), SubResource("term_origin_cap"), SubResource("term_overload"), SubResource("term_decay")])
+terms = Array[ExtResource("2_term")]([SubResource("term_reforge"), SubResource("term_origin_cap"), SubResource("term_overload"), SubResource("term_decay"), SubResource("term_afterglow"), SubResource("term_hold"), SubResource("term_transfer"), SubResource("term_choose")])
