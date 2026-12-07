@@ -18,7 +18,8 @@ extends Control
 
 ## Das Schauspiel ist zu Ende (auch übersprungen); das Ergebnis steht da.
 signal finished
-## Die alten Zeilen sind aufgelöst, die neuen beginnen zu erscheinen.
+## Die alten Zeilen sind aufgelöst, die neuen beginnen zu erscheinen (beim Verderben: der Ausgang
+## zeigt sich).
 signal reveal_started
 
 ## Abschnitte des Schauspiels.
@@ -380,6 +381,7 @@ func _apply_corruption() -> void:
 func _begin_corruption_finale() -> void:
 	_phase = Phase.CORRUPT_FINALE
 	_sound_outcome()
+	reveal_started.emit()
 	if _corruption_result != ItemCorruption.Result.DECAY:
 		_block.show_lines(_new_lines)
 	var row := _changed_row()

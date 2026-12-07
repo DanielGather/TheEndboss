@@ -151,3 +151,27 @@ func _visible_mark(panel: WorkbenchPanel) -> CorruptedRuneMark:
 		if mark.is_visible_in_tree():
 			return mark
 	return null
+
+
+func test_the_result_waits_for_the_outcome_of_the_show() -> void:
+	start_workbench({"black_ember": 1})
+	var panel := panel_with_hat(&"corrupt")
+	panel.get_action_button().pressed.emit()
+	(_node(panel, "ConfirmButton") as Button).pressed.emit()
+	var show := panel.get_show()
+	show.set_process(false)
+
+	assert_eq(panel.get_result_text(), "", "der Ausgang steht noch nicht da")
+	show.advance(panel.ui_config.corruption_inflow_s + 0.01)
+	assert_string_contains(panel.get_result_text(), ": ")
+
+
+func test_with_reduced_motion_the_result_stands_at_once() -> void:
+	start_workbench({"black_ember": 1})
+	InterfaceService.apply_settings(InterfaceService.get_settings().with_reduce_motion(true))
+	var panel := panel_with_hat(&"corrupt")
+	panel.get_action_button().pressed.emit()
+
+	(_node(panel, "ConfirmButton") as Button).pressed.emit()
+
+	assert_string_contains(panel.get_result_text(), ": ")

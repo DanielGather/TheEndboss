@@ -24,6 +24,8 @@ var _selected_index: int = 0
 var _rows_group: ButtonGroup = ButtonGroup.new()
 ## Der letzte Schritt an diesem Stück (für „Vorher“), oder null.
 var _last_plan: ReforgePlan = null
+## Das Ergebnis eines Verderbens, bis das Schauspiel den Ausgang zeigt ("" = keins wartet).
+var _pending_result_text: String = ""
 ## Die Marke eines verderbten Stücks über dem Bild (Etappe 6).
 var _piece_mark: CorruptedRuneMark = CorruptedRuneMark.new()
 
@@ -69,6 +71,8 @@ func _ready() -> void:
 	_action_button.pressed.connect(_on_action_pressed)
 	_show.reveal_started.connect(_update_before)
 	_show.finished.connect(_update_before)
+	_show.reveal_started.connect(_show_pending_result)
+	_show.finished.connect(_show_pending_result)
 	_cancel_button.pressed.connect(_on_cancel_pressed)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
 	_confirm.visible = false
@@ -375,6 +379,10 @@ func _run(step: WorkbenchStep) -> void:
 	_show.clear_marks()
 	_result_label.text = step.describe_result(plan)
 	_result_label.visible = true
+	if plan is ItemCorruptionPlan:
+		# Der Ausgang steht erst da, wenn ihn das Schauspiel zeigt.
+		_pending_result_text = _result_label.text
+		_result_label.text = ""
 	_play_show(step, plan, old_lines)
 	_refresh()
 	if had_focus and not _action_button.disabled:
@@ -466,9 +474,17 @@ func _lines_of(piece: ItemAffixes) -> Array[GearAffixLine]:
 
 func _forget_last_step() -> void:
 	_last_plan = null
+	_pending_result_text = ""
 	_result_label.text = ""
 	_result_label.visible = false
 	_show.clear_marks()
+
+
+func _show_pending_result() -> void:
+	if _pending_result_text.is_empty():
+		return
+	_result_label.text = _pending_result_text
+	_pending_result_text = ""
 
 
 ## Fragt nach, bevor der Schritt geschieht; der Fokus liegt auf „Abbrechen“.
