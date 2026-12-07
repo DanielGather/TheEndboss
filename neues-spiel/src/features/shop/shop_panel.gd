@@ -8,6 +8,9 @@ extends VBoxContainer
 ## PRD GUI-Untermenüs P2: Die Waren stehen in Gruppen mit Überschrift (`Group`, aus der Art der
 ## Ware) nebeneinander im Fluss, jeder Reiter hat seinen Einleitungssatz, Goldstand und
 ## Enzyklopädie-Knopf stehen in der Kopfzeile, und Karten in einer Zeile sind gleich hoch.
+##
+## Shop-Umbau (07.12.): Über den Waren steht eine Kategorie-Leiste (`CategoryTabs`, ein Reiter je
+## Gruppe mit Waren); sichtbar ist nur die gewählte Gruppe.
 
 ## Die Gruppen des Reiters Kaufen, in dieser Reihenfolge.
 enum Group { BAGS, RUN, FORGE, SKILLS }
@@ -27,7 +30,8 @@ const SpaceCardScene = preload("res://src/features/shop/space_card.tscn")
 @onready var _space_page: VBoxContainer = %SpacePage
 @onready var _spaces: HFlowContainer = %Spaces
 @onready var _intro_label: Label = %IntroLabel
-@onready var _groups: HFlowContainer = %Groups
+@onready var _groups: Control = %Groups
+@onready var _category_tabs: UiTabs = %CategoryTabs
 @onready var _message_label: Label = %MessageLabel
 
 
@@ -38,6 +42,8 @@ func _ready() -> void:
 	_tabs.set_tabs([ui_config.buy_tab, ui_config.sell_tab, ui_config.space_tab] as Array[String])
 	_tabs.set_marker_color(ui_config.accent_color)
 	_tabs.tab_selected.connect(_show_page)
+	_category_tabs.set_marker_color(ui_config.accent_color)
+	_category_tabs.tab_selected.connect(_show_category)
 	_build_cards()
 	_refresh_spaces()
 	_show_page(_tabs.get_selected())
@@ -53,7 +59,7 @@ func refresh() -> void:
 	_refresh_spaces()
 
 
-## Alle Karten des Reiters Kaufen, Gruppe für Gruppe.
+## Alle Karten des Reiters Kaufen, Gruppe für Gruppe (auch die der verdeckten Kategorien).
 func get_cards() -> Array[ShopOfferCard]:
 	var cards: Array[ShopOfferCard] = []
 	for group_index in _groups.get_child_count():
@@ -61,19 +67,19 @@ func get_cards() -> Array[ShopOfferCard]:
 	return cards
 
 
-## Die Karten einer sichtbaren Gruppe (Index von oben).
+## Die Karten einer Gruppe (Index in der Kategorie-Leiste).
 func get_group_cards(group_index: int) -> Array[ShopOfferCard]:
 	var cards: Array[ShopOfferCard] = []
-	for card in _groups.get_child(group_index).get_child(1).get_children():
+	for card in _groups.get_child(group_index).get_children():
 		cards.append(card as ShopOfferCard)
 	return cards
 
 
-## Die Überschriften der Gruppen von oben nach unten.
+## Die Namen der Kategorien in der Leiste, von links nach rechts.
 func get_group_titles() -> Array[String]:
 	var titles: Array[String] = []
-	for group_box in _groups.get_children():
-		titles.append((group_box.get_child(0) as Label).text)
+	for button in _category_tabs.get_tab_buttons():
+		titles.append(button.text)
 	return titles
 
 
@@ -130,6 +136,7 @@ func _build_cards() -> void:
 		Group.FORGE: ui_config.forge_heading,
 		Group.SKILLS: ui_config.skills_heading,
 	}
+	var titles: Array[String] = []
 	for group: Group in Group.values():
 		var offers := GameState.game_content.shop_config.offers.filter(
 			func(offer: ShopOfferDef) -> bool:
@@ -137,32 +144,35 @@ func _build_cards() -> void:
 		)
 		if offers.is_empty():
 			continue
-		var cards := _add_group(headings[group], offers.size())
+		titles.append(headings[group])
+		var cards := _add_group(offers.size())
 		for offer: ShopOfferDef in offers:
 			var card := CardScene.instantiate() as ShopOfferCard
 			cards.add_child(card)
 			card.show_offer(offer)
 			card.buy_requested.connect(_on_buy_requested)
+	_category_tabs.set_tabs(titles)
+	_show_category(_category_tabs.get_selected())
 
 
-## Eine Gruppe: Überschrift und darunter die Karten nebeneinander; sie füllen die Höhe der Zeile.
-## Mehr als `ShopUiConfig.max_cards_per_row` Karten brechen in die nächste Zeile um.
-func _add_group(heading: String, card_count: int) -> HFlowContainer:
-	var group_box := VBoxContainer.new()
-	_groups.add_child(group_box)
-	var heading_label := Label.new()
-	heading_label.theme_type_variation = &"SectionHeadingLabel"
-	heading_label.text = heading.to_upper()
-	group_box.add_child(heading_label)
+## Die Karten einer Gruppe nebeneinander; mehr als `ShopUiConfig.max_cards_per_row` Karten brechen
+## in die nächste Zeile um.
+func _add_group(card_count: int) -> HFlowContainer:
 	var cards := HFlowContainer.new()
-	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	group_box.add_child(cards)
+	cards.theme_type_variation = &"TileFlow"
+	_groups.add_child(cards)
 	var columns := mini(card_count, ui_config.max_cards_per_row)
 	cards.custom_minimum_size.x = (
 		columns * ui_config.card_width_px
 		+ (columns - 1) * cards.get_theme_constant(&"h_separation")
 	)
 	return cards
+
+
+## Zeigt nur die Gruppe dieser Kategorie.
+func _show_category(category_index: int) -> void:
+	for group: Control in _groups.get_children():
+		group.visible = group.get_index() == category_index
 
 
 func _show_page(tab_index: int) -> void:

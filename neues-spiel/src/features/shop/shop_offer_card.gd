@@ -5,6 +5,9 @@ extends PanelContainer
 ## Grund darin ("Es fehlen 120 Gold"; PRD GUI-Untermenüs P2). Eine Unterstützungs-Rune heißt nach
 ## ihrer Wirkung, die Stufe steht als Plakette daneben. Die Kachel liest den `GameState`; den Kauf
 ## führt die Seite aus (`buy_requested`).
+##
+## Shop-Umbau (07.12.): Die Kachel einer Unterstützungs- oder Auslöser-Rune zeigt keinen Text; was
+## sie auf jeder Stufe tut, steht im Infokasten (`ItemTooltip`) beim Darüberfahren.
 
 ## Der Spieler will diese Ware kaufen.
 signal buy_requested(offer: ShopOfferDef)
@@ -13,8 +16,13 @@ signal buy_requested(offer: ShopOfferDef)
 @export var ui_config: ShopUiConfig
 ## Format eines Goldbetrags.
 @export var sale_ui_config: SaleUiConfig
+## Der Infokasten einer Rune (`ItemTooltip`).
+@export var tooltip_scene: PackedScene
 
 var _offer: ShopOfferDef = null
+var _item: ItemDef = null
+## Die Zeilen des Infokastens einer Rune; leer = kein Infokasten.
+var _tooltip_lines: Array[String] = []
 
 @onready var _item_icon: ItemIcon = %ItemIcon
 @onready var _consumable_icon: ConsumableIcon = %ConsumableIcon
@@ -37,6 +45,8 @@ func show_offer(offer: ShopOfferDef) -> void:
 	var game_content := GameState.game_content
 	_name_label.text = get_offer_name(offer, ui_config)
 	_level_badge.visible = false
+	_item = null
+	_tooltip_lines = []
 	_item_icon.visible = not offer.is_consumable()
 	_consumable_icon.visible = offer.is_consumable()
 	if offer.is_consumable():
@@ -44,11 +54,34 @@ func show_offer(offer: ShopOfferDef) -> void:
 		_consumable_icon.setup(consumable, ui_config.icon_size_px)
 		_description_label.text = consumable.describe()
 	else:
-		var item := game_content.get_item(offer.item_id)
-		_item_icon.show_item(item, true)
-		_description_label.text = _describe_item(item)
-		_show_rune_level(item)
+		_item = game_content.get_item(offer.item_id)
+		_item_icon.show_item(_item, true)
+		_description_label.text = _describe_item(_item)
+		_show_rune_level(_item)
+		_tooltip_lines = build_rune_lines(_item, game_content)
+	_description_label.visible = _tooltip_lines.is_empty()
+	tooltip_text = "" if _tooltip_lines.is_empty() else _name_label.text
 	refresh()
+
+
+## Die Zeilen im Infokasten einer Rune: ihre Art, jede Stufe mit Wirkung und der Hinweis zum
+## Verschmelzen (wie im Lager). Leer für alles, was keine Unterstützungs- oder Auslöser-Rune ist.
+static func build_rune_lines(item: ItemDef, game_content: GameContent) -> Array[String]:
+	var ui := game_content.runes.ui
+	if item is TriggerRuneItemDef:
+		return RuneTexts.build_trigger_item_lines(item as TriggerRuneItemDef, game_content, ui)
+	var rune := item as RuneItemDef
+	if rune == null or rune.is_skill_rune():
+		return []
+	return RuneTexts.build_item_lines(rune, game_content, ui)
+
+
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if _tooltip_lines.is_empty():
+		return null
+	var tooltip := tooltip_scene.instantiate() as ItemTooltip
+	tooltip.show_item(_item, StatBlock.new(), _tooltip_lines)
+	return tooltip
 
 
 ## Besitz, Knopf und Grund neu lesen.
