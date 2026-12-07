@@ -114,7 +114,6 @@ func test_the_ember_bearer_has_source_base_effect_price_chance_and_guarantee() -
 			as Array[String]
 		)
 	)
-	assert_eq(section.lines[0].icon_ref, "equip-unique_ember_bearer")
 
 
 func test_the_price_is_red_like_the_danger_label() -> void:

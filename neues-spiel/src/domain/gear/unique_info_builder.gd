@@ -45,7 +45,7 @@ static func list_uniques(content: GameContent) -> Array[GridEquipmentItemDef]:
 
 
 ## Ein Unikat: Name als Überschrift in seiner Akzentfarbe, Item-Art und Quelle, Grundwert mit
-## Tier-Fenster, Mindest-Qualität, Sockel, Effekt (mit Symbol), Preis (rot), Chance und Garantie.
+## Tier-Fenster, Mindest-Qualität, Sockel, Effekt, Preis (rot), Chance und Garantie.
 static func _build_piece(
 	equipment: GridEquipmentItemDef, content: GameContent, texts: UniqueInfoConfig
 ) -> InfoSection:
@@ -60,11 +60,8 @@ static func _build_piece(
 		"boss": boss_names.get(unique.boss_id, unique.boss_id),
 		"tier": tier_text,
 	}
-	section.add(
-		InfoLine.create(texts.piece_source_format.format(source_values)).with_icon(
-			equipment.icon_ref
-		)
-	)
+	# Ohne Symbol: Das breite Bild des Glutträgers (3 × 1) wäre in Zeilenhöhe nur ein Strich.
+	section.add(InfoLine.create(texts.piece_source_format.format(source_values)))
 	var base_line := _describe_base(equipment, content, texts)
 	if not base_line.is_empty():
 		section.add(InfoLine.create(base_line))
