@@ -60,6 +60,16 @@ func _ready() -> void:
 	_add_corrupted_rune_row()
 	_add_gear_form()
 	_add_workbench_row()
+	_add_unique_pity_row()
+
+
+## Die Zeile „Pech-Ausgleich der Unikate“ (Item-Umbau Teil 3, Etappe 7).
+func _add_unique_pity_row() -> void:
+	if GameState.game_content.dungeon == null or GameState.game_content.dungeon.pity_rules == null:
+		return
+	var pity_row := DebugUniquePityRow.new()
+	add_child(pity_row)
+	move_child(pity_row, _button_grid.get_index())
 
 
 ## Das Formular „Stück mit Werten“ (Item-Umbau Teil 1, Etappe 11): ein Rüstungs- oder Schmuckstück

@@ -2758,6 +2758,23 @@ func record_loot_pity(pity_misses: Dictionary[String, int]) -> Outcome:
 	return Outcome.success()
 
 
+## Dev (PRD Boss-Ressourcen und Unikate 7): setzt den Zähler des Pech-Ausgleichs `rule_key` auf
+## `misses` Fehlversuche (mindestens 0) und speichert; die übrigen Zähler bleiben. Ein Schlüssel ohne
+## Regel: LOOT_UNKNOWN_PITY_KEY.
+func debug_set_loot_pity(rule_key: String, misses: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var rules := game_content.dungeon.pity_rules if game_content.dungeon != null else null
+	if rules == null or rules.find_rule(rule_key) == null:
+		return Outcome.failure(
+			ErrorCodes.LOOT_UNKNOWN_PITY_KEY, "Pech-Ausgleich %s gibt es nicht." % rule_key
+		)
+	var pity_misses := save_data.meta_progression.loot_pity.duplicate()
+	pity_misses[rule_key] = maxi(misses, 0)
+	return record_loot_pity(pity_misses)
+
+
 ## Zählt einen gebuchten Dungeon-Lauf und seine Schatz-Goblins in die Account-Stats und speichert
 ## (PRD_Beute_Fortschrittskette 7.5; die Zahl der Läufe braucht „der erste Goblin im n-ten Lauf“).
 func record_dungeon_run(run_goblins: TreasureGoblinStats) -> Outcome:
