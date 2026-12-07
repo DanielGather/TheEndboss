@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ReforgeInfoConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/reforge_info_config.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://chiy060bruvt0" path="res://src/config/dungeon/stat_term_def.gd" id="2_term"]
+
+[sub_resource type="Resource" id="term_reforge"]
+script = ExtResource("2_term")
+term = "Umschmieden"
+explanation = "Ein Stück Rüstung oder Schmuck in der Werkbank der Schmiede verändern: Affixe neu würfeln, einen Sockel hinzufügen, die Qualität neu würfeln oder es verderben."
+affected_abilities = "Rüstung und Schmuck mit Affixen, nicht Stäbe und Rahmen"
+boosted_by = "Essenzen und Barren, Geisteressenz, Knochenstaub, Schwarzglut"
+color = Color(1, 0.6, 0.3, 1)
+
+[sub_resource type="Resource" id="term_origin_cap"]
+script = ExtResource("2_term")
+term = "Herkunfts-Grenze"
+explanation = "Das beste Tier, das die Herkunft eines Stücks geben kann. Beim Neu würfeln wird kein Affix besser, auch nicht mit einer besseren Essenz."
+affected_abilities = "Neu würfeln in der Schmiede"
+boosted_by = "Stücke aus besseren Quellen (Friedhof, stärkere Bosse) haben eine höhere Grenze; nur „Überladen“ beim Verderben kommt darüber"
+color = Color(0.95, 0.75, 0.45, 1)
+
+[sub_resource type="Resource" id="term_overload"]
+script = ExtResource("2_term")
+term = "Überladen (Ausrüstung)"
+explanation = "Ausgang beim Verderben eines Stücks: Jeder Platz steigt um ein Tier, auch über die Herkunfts-Grenze. Ein Platz auf T1 bekommt den besten Wurf seines Bereichs."
+affected_abilities = "Grundwert und Affixe mit Tier"
+boosted_by = "Glück beim Verderben"
+color = Color(1, 0.88, 0.8, 1)
+
+[sub_resource type="Resource" id="term_decay"]
+script = ExtResource("2_term")
+term = "Zerfall"
+explanation = "Schlechtester Ausgang beim Verderben eines Stücks: Einer der Affixe verschwindet, das Stück hat danach einen Affix weniger. Das Stück selbst bleibt."
+affected_abilities = "Verderbte Rüstung und Schmuck"
+boosted_by = "Nichts; das Verderben lässt sich nicht rückgängig machen"
+color = Color(1, 0.47, 0.52, 1)
+
+[resource]
+script = ExtResource("1_script")
+terms = Array[ExtResource("2_term")]([SubResource("term_reforge"), SubResource("term_origin_cap"), SubResource("term_overload"), SubResource("term_decay")])

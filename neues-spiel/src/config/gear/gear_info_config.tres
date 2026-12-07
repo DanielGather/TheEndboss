@@ -32,7 +32,7 @@ script = ExtResource("2_term")
 term = "Wurf"
 explanation = "Wo der Wert eines Platzes im Bereich seines Tiers liegt. Der Infokasten nennt den Bereich in der Klammer hinter dem Wert."
 affected_abilities = "Grundwert und Affixe mit Tier"
-boosted_by = "Glück beim Fund (das Umschmieden folgt)"
+boosted_by = "Glück beim Fund; Neu würfeln in der Werkbank der Schmiede"
 color = Color(0.76, 0.62, 0.72, 1)
 
 [sub_resource type="Resource" id="term_quality"]
@@ -40,7 +40,7 @@ script = ExtResource("2_term")
 term = "Qualität"
 explanation = "Normal, Gut, Erlesen, Meisterwerk oder Kunstwerk, beim Fund gewürfelt. Sie erhöht alle Werte des Stücks um ihren Aufschlag, beim Stab den Angriffsschaden."
 affected_abilities = "Rüstung, Schmuck und Stäbe"
-boosted_by = "Glück beim Fund; Boss-Beute hat mindestens die Qualität ihrer Boss-Stufe"
+boosted_by = "Glück beim Fund; Boss-Beute hat mindestens die Qualität ihrer Boss-Stufe; Knochenstaub würfelt sie in der Schmiede neu"
 color = Color(0.98, 0.8, 0.35, 1)
 
 [resource]

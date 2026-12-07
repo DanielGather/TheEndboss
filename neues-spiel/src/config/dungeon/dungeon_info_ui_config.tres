@@ -3,8 +3,10 @@
 [ext_resource type="Script" path="res://src/config/dungeon/dungeon_info_ui_config.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/damage_meter/damage_meter_info_config.tres" id="2_damage_meter_info"]
 [ext_resource type="Resource" path="res://src/config/gear/gear_info_config.tres" id="3_gear_info"]
+[ext_resource type="Resource" path="res://src/config/crafting/reforge_info_config.tres" id="4_reforge_info"]
 
 [resource]
 script = ExtResource("1_script")
 damage_meter_info = ExtResource("2_damage_meter_info")
 gear_info = ExtResource("3_gear_info")
+reforge_info = ExtResource("4_reforge_info")
