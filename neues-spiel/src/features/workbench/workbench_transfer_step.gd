@@ -14,12 +14,13 @@ var _target_index: int = 0
 var _slot: WorkbenchPieceSlot = null
 var _source_icon: ItemIcon = null
 var _source_label: Label = null
+var _source_affix_heading: Label = null
 var _source_list: VBoxContainer = null
 var _target_list: VBoxContainer = null
 
 
 func build_options(box: Container) -> void:
-	WorkbenchStepWidgets.add_heading(box, ui_config.transfer_source_heading)
+	WorkbenchStepWidgets.add_heading(box, ui_config.transfer_source_affix_heading)
 	_slot = WorkbenchPieceSlot.new()
 	_slot.theme_type_variation = &"RecipeIconFrame"
 	_slot.custom_minimum_size = Vector2(0.0, 56.0)
@@ -42,6 +43,7 @@ func build_options(box: Container) -> void:
 	row.add_child(_source_label)
 	box.add_child(_slot)
 	WorkbenchStepWidgets.add_heading(box, ui_config.transfer_source_affix_heading)
+	_source_affix_heading = box.get_child(box.get_child_count() - 1) as Label
 	_source_list = VBoxContainer.new()
 	box.add_child(_source_list)
 	WorkbenchStepWidgets.add_heading(box, ui_config.transfer_target_heading)
@@ -69,6 +71,7 @@ func refresh_options(piece_id: String) -> void:
 	WorkbenchStepWidgets.fill_choice_buttons(
 		_target_list, target_texts, _target_index, select_target_index
 	)
+	_source_affix_heading.visible = not source_texts.is_empty()
 	_fill_slot()
 
 
