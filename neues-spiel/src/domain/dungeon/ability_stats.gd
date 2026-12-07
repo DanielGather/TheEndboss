@@ -154,7 +154,9 @@ static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityPr
 	for fan in tally.extra_projectile_fans:
 		for angle_deg in _distribute_additional_projectile_angles(fan.count, fan.angle_deg):
 			plans.append(
-				AbilityProjectilePlan.create(angle_deg, tally.extra_projectile_damage_multiplier)
+				AbilityProjectilePlan.create(
+					angle_deg, fan.get_damage_multiplier(tally.extra_projectile_damage_multiplier)
+				)
 			)
 	for tier_index in mini(tally.ring_tier_count, tally.ring_tier_angles_deg.size()):
 		for angle_deg in tally.ring_tier_angles_deg[tier_index]:

@@ -278,8 +278,15 @@ func add_flat_damage_bonus(amount: float) -> void:
 	flat_damage_bonus += amount
 
 
-func add_additional_projectiles(count: int, angle_offset_deg: float, multiplier: float) -> void:
+## `keeps_own_damage`: Der Fächer behält `multiplier` und gibt den gemeinsamen Faktor nicht vor
+## (Splitterhandschuhe, PRD Boss-Ressourcen und Unikate 5.2).
+func add_additional_projectiles(
+	count: int, angle_offset_deg: float, multiplier: float, keeps_own_damage: bool = false
+) -> void:
 	extra_projectile_count += count
+	if keeps_own_damage:
+		extra_projectile_fans.append(ProjectileFan.create(count, angle_offset_deg, multiplier))
+		return
 	extra_projectile_fans.append(ProjectileFan.create(count, angle_offset_deg))
 	if _has_additional_projectiles:
 		return

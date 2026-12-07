@@ -14,10 +14,14 @@ extends AbilityUpgradeEffect
 ## Schaden eines zusätzlichen Projektils relativ zum Standard-Schuss; 1 = gleicher Schaden.
 ## Referenzwert (damageMultiplier): 1.
 @export var damage_multiplier: float = 1.0
+## Behalten die Projektile dieses Stapels ihren eigenen `damage_multiplier`, auch wenn ein anderer
+## Stapel den gemeinsamen Faktor vorgibt? Sie geben ihn dann auch nicht vor (Splitterhandschuhe:
+## volle Geschosse neben Runen mit halben, PRD Boss-Ressourcen und Unikate 5.2). Aus = wie bisher.
+@export var keeps_own_damage: bool = false
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
-	tally.add_additional_projectiles(count, angle_offset_deg, damage_multiplier)
+	tally.add_additional_projectiles(count, angle_offset_deg, damage_multiplier, keeps_own_damage)
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
