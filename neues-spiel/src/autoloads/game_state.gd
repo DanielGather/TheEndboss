@@ -2759,8 +2759,8 @@ func record_loot_pity(pity_misses: Dictionary[String, int]) -> Outcome:
 
 
 ## Dev (PRD Boss-Ressourcen und Unikate 7): setzt den Zähler des Pech-Ausgleichs `rule_key` auf
-## `misses` Fehlversuche (mindestens 0) und speichert; die übrigen Zähler bleiben. Ein Schlüssel ohne
-## Regel: LOOT_UNKNOWN_PITY_KEY.
+## `misses` Fehlversuche (mindestens 0) und speichert; die übrigen Zähler bleiben. Ein Schlüssel
+## ohne Regel: LOOT_UNKNOWN_PITY_KEY.
 func debug_set_loot_pity(rule_key: String, misses: int) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
