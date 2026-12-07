@@ -8,20 +8,23 @@ extends ScrollContainer
 ## Das Fenster ist der oberste Vorfahr, der noch in einem Container hängt: der Knoten unter einem
 ## Nicht-Container (das schwebende Fenster) oder unter einer anderen Rollfläche (die Liste der
 ## Seitenleiste). Seine übrigen Teile behalten ihre Höhe; die Rollfläche bekommt, was bis zur
-## Bildschirmhöhe übrig bleibt, aber nie weniger als `min_height_px`. Rollen geht nur senkrecht.
+## Bildschirmhöhe übrig bleibt, aber nie weniger als `min_height_px` (ein kürzerer Inhalt bleibt so
+## kurz, wie er ist). Sie folgt dem Fenster und ihrem Inhalt; neben einer höheren Spalte ändert sich
+## die Höhe des Fensters nicht, wenn der Inhalt wächst. Rollen geht nur senkrecht.
 
 ## Abstand des Fensters zum Bildrand, oben und unten zusammen, in Pixeln.
 var screen_margin_px: float = 0.0:
 	set(new_value):
 		screen_margin_px = new_value
 		_queue_fit()
-## So niedrig wird die Fläche höchstens, auch wenn das Fenster dann nicht ganz passt, in Pixeln.
+## Weiter rollt die Fläche nicht zusammen, auch wenn das Fenster dann nicht ganz passt, in Pixeln.
 var min_height_px: float = 0.0:
 	set(new_value):
 		min_height_px = new_value
 		_queue_fit()
 
 var _window: Control = null
+var _content: Control = null
 var _is_fit_queued: bool = false
 
 
@@ -36,6 +39,8 @@ func _notification(what: int) -> void:
 			_watch_window()
 			if not get_viewport().size_changed.is_connected(_queue_fit):
 				get_viewport().size_changed.connect(_queue_fit)
+		NOTIFICATION_CHILD_ORDER_CHANGED:
+			_watch_content()
 		NOTIFICATION_EXIT_TREE:
 			_unwatch_window()
 			if get_viewport().size_changed.is_connected(_queue_fit):
@@ -47,6 +52,18 @@ func _watch_window() -> void:
 	_window = _find_window()
 	if _window != null:
 		_window.minimum_size_changed.connect(_queue_fit)
+	_queue_fit()
+
+
+func _watch_content() -> void:
+	var content := get_child(0) as Control if get_child_count() > 0 else null
+	if content == _content:
+		return
+	if _content != null and _content.minimum_size_changed.is_connected(_queue_fit):
+		_content.minimum_size_changed.disconnect(_queue_fit)
+	_content = content
+	if _content != null:
+		_content.minimum_size_changed.connect(_queue_fit)
 	_queue_fit()
 
 
@@ -78,10 +95,11 @@ func _fit() -> void:
 	var content := get_child(0) as Control
 	if content == null:
 		return
-	var wanted := content.get_combined_minimum_size().y
+	var content_height := content.get_combined_minimum_size().y
+	var limit := INF
 	if _window != null:
 		var others := _window.get_combined_minimum_size().y - get_combined_minimum_size().y
-		wanted = minf(wanted, get_viewport_rect().size.y - screen_margin_px - others)
-	var height := maxf(min_height_px, wanted)
+		limit = get_viewport_rect().size.y - screen_margin_px - others
+	var height := minf(content_height, maxf(min_height_px, limit))
 	if not is_equal_approx(height, custom_minimum_size.y):
 		custom_minimum_size.y = height

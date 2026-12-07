@@ -77,3 +77,29 @@ func test_it_grows_back_when_the_content_gets_shorter() -> void:
 	await wait_process_frames(2)
 
 	assert_almost_eq(_scroll.get_combined_minimum_size().y, 120.0, 0.5)
+
+
+func test_a_content_below_the_minimum_keeps_its_own_height() -> void:
+	_content.custom_minimum_size.y = 20.0
+	await wait_process_frames(2)
+
+	assert_almost_eq(_scroll.get_combined_minimum_size().y, 20.0, 0.5)
+
+
+## Neben einer höheren Spalte ändert sich die Höhe des Fensters nicht, wenn der Inhalt wächst; die
+## Fläche folgt trotzdem.
+func test_it_follows_its_content_next_to_a_taller_column() -> void:
+	_window.remove_child(_scroll)
+	var row := HBoxContainer.new()
+	_window.add_child(row)
+	var tall := Control.new()
+	tall.custom_minimum_size = Vector2(50, 400)
+	row.add_child(tall)
+	row.add_child(_scroll)
+	_content.custom_minimum_size.y = 100.0
+	await wait_process_frames(2)
+
+	_content.custom_minimum_size.y = 250.0
+	await wait_process_frames(2)
+
+	assert_almost_eq(_scroll.get_combined_minimum_size().y, 250.0, 0.5)

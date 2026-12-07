@@ -31,3 +31,22 @@ func test_the_essences_stand_in_the_columns_of_the_config() -> void:
 
 func _node(panel: WorkbenchPanel, unique_name: String) -> Control:
 	return panel.get_node("%" + unique_name) as Control
+
+
+func test_the_choice_area_is_as_high_as_the_choice_after_a_step_switch() -> void:
+	start_workbench()
+	var panel := panel_with_hat(&"add_socket")
+	await wait_process_frames(4)
+	var scroll := _node(panel, "DetailScroll") as ScrollContainer
+	var box := scroll.get_child(0) as Control
+
+	panel.select_action(&"corrupt")
+	await wait_process_frames(4)
+
+	assert_almost_eq(scroll.custom_minimum_size.y, box.get_combined_minimum_size().y, 0.5)
+	assert_false(scroll.get_v_scroll_bar().visible)
+
+	panel.select_action(&"add_socket")
+	await wait_process_frames(4)
+
+	assert_almost_eq(scroll.custom_minimum_size.y, box.get_combined_minimum_size().y, 0.5)
