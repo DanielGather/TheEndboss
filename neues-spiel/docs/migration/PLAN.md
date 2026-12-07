@@ -1248,8 +1248,12 @@ Branch `feat/elemente-zustaende`.
   `AffixChoiceOffer`, `GameState.transfer_affix`/`reveal_affix_choice`/`pick_affix_choice`,
   `WorkbenchTransferStep`, `WorkbenchChoiceStep`, `WorkbenchShowStyle`, Abschnitt auf der Seite
   „Schmiede“. **Daniels Blick** steht aus — *neu*
-- [ ] Etappe 4: Grundlage Unikat (Haken in `BossReforge.check_affix_step`)
-- [ ] Etappe 5: Splitterhandschuhe
+- [x] **Etappe 4: Grundlage Unikat** — `UniqueItemDef`, `UniqueConfig`, `UniqueRoll`, Wirkung über
+  `GearAffixEffects`, Sperren (`ItemReforge.check_not_unique`), Warnungen beim Verkaufen/Einschmelzen und
+  vor dem Lauf, Glanz und Farbe im Raster, Debug-Geber. CHANGELOG. Siehe NOTES „Item-Umbau Teil 3,
+  Etappen 4–5“ — *neu*
+- [x] **Etappe 5: Splitterhandschuhe** — `TaggedNoCritEffect`, `AdditionalProjectilesEffect.keeps_own_damage`,
+  Krit-Regel vor „Alles auf Krit“, Hinweis im Runen-Tooltip; Glutträger als Inhalt ohne Selbstbrand — *neu*
 - [ ] Etappe 6: Selbstbrand und Glutträger
 - [ ] Etappe 7: Fund
 - [ ] Etappe 8: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge

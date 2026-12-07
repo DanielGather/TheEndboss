@@ -10799,3 +10799,60 @@ nach der Spalte „Was gilt, bis du antwortest“ (F6: Mengen wie beschrieben, F
   und die Ressourcen im Enzyklopädie-Kapitel der Bosse bleiben für Etappe 8.
 - **Bilder:** im Scratchpad `t3_ressourcen\` (1920×1080 und 1280×720); bei 1280×720 passt Übertragen
   knapp, das Ergebnis steht unten im Fenster.
+
+## Item-Umbau Teil 3, Etappen 4–5 (Unikate, Splitterhandschuhe, 07.12.)
+
+Umgesetzt ohne Rückfragen; F5 und F8 nach der Spalte „Was gilt, bis du antwortest“.
+
+- **Daten:** `UniqueItemDef` (`src/config/gear/`, Resource) hängt als `unique` an einem
+  `GridEquipmentItemDef` (`is_unique()`): `boss_id`, `source_tier` (4), `effects`
+  (`AbilityUpgradeEffect`), `rules` (`PassiveRuleDef`, für Selbstbrand), `description`,
+  `drawback_text`, `run_warning_text`, `accent_color`, `power_damage_factor` (wegen F5 ungelesen).
+  Gemeinsame Texte und Farben in `UniqueConfig` (Sub-Resource `unique` in `gear_affix_config.tres`).
+  Ein neues Unikat = eine `.tres` in `src/config/items/` + Eintrag in `game_content.tres`,
+  `item_art_icons.tres` und `gold_config.tres`. Kein Unikat steht in einer Beute-Tabelle
+  (`GearContentCheck` prüft das); der Fund kommt in Etappe 7.
+- **Würfeln:** `UniqueRoll.roll_piece`: Grundwert im Tier-Fenster seines Bosses auf Stufe 4
+  (`GearRoll.roll_base_only`), Qualität wie Boss-Beute, Sockel wie jedes Stück, keine Affixe, nie ein
+  Kunstwerk-Effekt. `GearOrigin.roll_affixes` reicht Unikate an `UniqueRoll` weiter.
+- **Wirkung:** `GearAffixEffects` sammelt `unique_effects` und `unique_items` (je Def einmal) und hängt
+  `rules` an die Charakter-Regeln. `get_effects_for` liefert erst die Unikat-, dann die Affix-Wirkungen,
+  `GameState.get_boss_ability_effects` stellt die Unikat-Wirkungen vor die Runen (gefiltert nach den
+  Tags der Start-Fähigkeit). Die Wirkungen werden nicht mit der Qualität skaliert.
+- **F5:** Simulationen und `PlayerPower` lesen `GearAffixEffects` nicht; die Unikat-Wirkung zählt damit
+  nicht zur gemessenen Stärke, keine Referenzfigur trägt eins. Der Grundwert zählt wie bei jedem Stück.
+- **F8 / Krit:** `TaggedNoCritEffect` beansprucht über `AbilityEffectTally.claim_crit_rule` NO_CRIT für
+  seine Tags, ohne Schadens-Aufschlag. Der erste Anspruch gewinnt; weil die Unikate vor den Runen stehen,
+  schlägt „nie Krit“ „Alles auf Krit“ (`CritOnlyEffect` wirkt nur, wenn sein Anspruch durchgeht).
+  `AdditionalProjectilesEffect.keeps_own_damage` gibt dem Fächer einen eigenen Faktor
+  (`ProjectileFan.SHARED_DAMAGE = -1` = alter geteilter Schaden), so tragen die 2 Zusatz-Geschosse
+  vollen Schaden. Der Runen-Tooltip hängt `UniqueTexts.describe_rune_crit_block` an.
+- **Sperren:** `ItemReforge.check_not_unique` (REFORGE_ITEM_UNIQUE) in Neu würfeln, Verderben und
+  `BossReforge.check_affix_step`; Sockel und Qualitäts-Wurf bleiben offen. Der Übertragen-Schritt der
+  Werkbank nennt die Sperre zuerst, noch bevor eine Quelle fehlt.
+- **Verlust:** Verkaufen und Einschmelzen hängen im Detail-Fenster eine eigene Warnung an die
+  Rückfrage; „Alles einschmelzen“ überspringt Unikate; Einschmelzen gibt
+  `salvage_config.unique_essence_item_id` (Glorreiche Essenz). Verkaufswerte (Entscheidung):
+  Splitterhandschuhe 360, Glutträger 120 Gold.
+- **Anzeige:** Farbe der Seltenheit Orange (1, 0,53, 0,2), unterscheidet sich von den Qualitätsfarben
+  und vom Tier-Pink. `QualityLook.create_unique`, Akzentzeile in `GridItemLook`, `UniqueShine`
+  (Shader mit Randschein und wanderndem Band, deckt das umschließende Rechteck ab, weil beide Unikate
+  rechteckig sind; mit „Animationen reduzieren“ still). Preis-Zeilen rot (`DangerLabel`).
+  `UniqueRunWarning` steht im Dungeon- und im Boss-Fenster vor dem Start-Hinweis
+  („Unikat: <run_warning_text>“ je getragenem Unikat).
+- **Glutträger:** +40 % Radius und +25 % Schaden für Flächen und Auren (Tags AREA | AURA), `rules` leer. Der Preis-Text und die
+  Warnung „Du brennst“ stehen schon, die Regel `SelfBurnRule` kommt in Etappe 6: als `PassiveRuleDef` in
+  `unique_ember_bearer.tres` → `unique.rules` eintragen; `GearAffixEffects` reicht sie an
+  `get_character_rules` weiter, ohne weiteren Code.
+- **Fund-Schlüssel:** `FoundItems` führt Unikate als `unique_<id>`; `found_item_ids` ist eine reine
+  Stringliste, deshalb kein neues Spielstand-Schema.
+- **Debug:** `GameState.add_debug_unique(item_id)` würfelt ein Unikat ins Lager
+  (GEAR_DEBUG_INVALID_PIECE für anderes); Knöpfe „[Unikat] <Name> ins Lager“ im `DebugItemGiver`.
+- **Symbole:** `tools/material_art/unique_icons.py` (PIL, 4-fach überabgetastet), 176×176 und 264×88.
+- **Nicht angefasst:** `UpgradeStrengthTexts` (995 Zeilen).
+- **Leistung (viele Geschosse):** `benchmark_condition_render.tscn -- 150 600 shader N fire hl - none
+  1920x1080 hits` (150 Gegner mit Zuständen, Treffer gegen die Horde, 1920×1080, ohne VSync). 20 Geschosse:
+  11,07 ms je Bild (Geschosse 1,24 ms, Zeichnen CPU 2,96/GPU 1,50 ms); 60 Geschosse (dreifacher Fächer
+  wie mit den Splitterhandschuhen): 15,36 ms (Geschosse 2,75 ms, CPU 3,11/GPU 1,50 ms). Die Mehrkosten
+  liegen fast ganz in Flug und Treffern (+1,5 ms), das Zeichnen bleibt; über 60 Bilder/s. Achtung: Das
+  Argument `Fenster` (9.) muss eine Größe sein; mit `-` bricht `_ready` ab und das Programm endet nie.
