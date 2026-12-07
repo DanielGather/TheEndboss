@@ -241,8 +241,8 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 )
 ## Ab welcher Stufe der Bonus gilt; Platzhalter `{tier}`.
 @export var elite_bonus_tier_format: String = " ab Stufe {tier}"
-## Statt `elite_bonus_tier_format`, wenn der Eintrag nur bis zu einer Stufe gilt; Platzhalter `{min}`
-## und `{max}` (z. B. die Essenzen der Truhen).
+## Statt `elite_bonus_tier_format`, wenn der Eintrag nur bis zu einer Stufe gilt; Platzhalter
+## `{min}` und `{max}` (z. B. die Essenzen der Truhen).
 @export var loot_tier_band_format: String = " auf Stufe {min}–{max}"
 ## Der Pech-Ausgleich; Platzhalter `{count}` (so viele Elites ohne Treffer, dann sicher).
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"

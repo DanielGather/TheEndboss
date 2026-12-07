@@ -14,8 +14,9 @@ extends RefCounted
 ##
 ## **Würfe:** ein garantierter Eintrag einen (Menge), ein unabhängiger immer zwei (Chance, Menge),
 ## auch wenn er nicht fällt oder der Pech-Ausgleich ihn erzwingt, jeder Zug aus der Auswahl zwei
-## (Zug, Menge), davor ein Wurf für `weighted_chance_percent`, wenn sie unter 100 liegt; bei einem `loot_multiplier` mit Rest einen mehr je Treffer
-## (`EnemyDrops.roll_fraction`). Ein Eintrag außerhalb seiner Stufen würfelt nicht.
+## (Zug, Menge), davor ein Wurf für `weighted_chance_percent`, wenn sie unter 100 liegt; bei einem
+## `loot_multiplier` mit Rest einen mehr je Treffer (`EnemyDrops.roll_fraction`). Ein Eintrag
+## außerhalb seiner Stufen würfelt nicht.
 ##
 ## **Pech-Ausgleich:** Ein unabhängiger Eintrag mit `pity_key` zählt jeden Versuch in `pity`; ist
 ## die Garantie fällig (`PityState.is_due`), fällt er sicher.
@@ -92,8 +93,8 @@ static func _roll_independent(
 
 
 ## `pick_count` Züge ohne Zurücklegen aus den Einträgen, die auf der Stufe gelten und ein Gewicht
-## haben; sind keine mehr übrig, endet die Auswahl. Unter 100 % `weighted_chance_percent` entscheidet
-## vorher ein Wurf, ob überhaupt gezogen wird.
+## haben; sind keine mehr übrig, endet die Auswahl. Unter 100 % `weighted_chance_percent`
+## entscheidet vorher ein Wurf, ob überhaupt gezogen wird.
 static func _roll_weighted(
 	quantities: Dictionary[String, int],
 	table: LootTableDef,

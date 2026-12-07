@@ -41,8 +41,10 @@ extends Resource
 	"Eine glorreiche Essenz entspricht 32 kleinen und lässt sich nicht weiter zusammenführen.",
 ]
 ## Wozu eine Essenz dient: die erste Zeile jeder Stufe.
-@export
-var info_use_text: String = "Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der neuen Affixe."
+@export var info_use_text: String = (
+	"Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der "
+	+ "neuen Affixe."
+)
 ## Zeile, wozu zwei dieser Essenzen werden; `{next}` Name der nächsten Stufe.
 @export var info_next_format: String = "Zwei werden zu: {next}"
 
