@@ -19,6 +19,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+autowrap_mode = 3
 
 [node name="EncyclopediaButton" parent="HeadRow" instance=ExtResource("6_enc")]
 unique_name_in_owner = true
