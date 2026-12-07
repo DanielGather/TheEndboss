@@ -28,7 +28,7 @@ func test_the_crypt_elites_drop_iron_ore_as_a_teaser() -> void:
 	var table := crypt.loot.elite_bonus_table
 
 	assert_eq(table.guaranteed.size(), 0)
-	assert_eq(table.weighted.size(), 0)
+	assert_eq(table.weighted.size(), 3, "die Essenzen (Item-Umbau Teil 2, test_essence_loot.gd)")
 	assert_eq(table.independent.size(), 1)
 	var iron := table.independent[0]
 	assert_eq(iron.item_id, "raw_ore_iron")

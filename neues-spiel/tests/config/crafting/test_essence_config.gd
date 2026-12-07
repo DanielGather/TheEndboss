@@ -63,7 +63,8 @@ func test_one_glorious_essence_is_worth_thirty_two_small_ones() -> void:
 func test_the_use_line_of_an_essence_has_its_text() -> void:
 	var config := load(CONFIG_PATH) as EssenceConfig
 
-	assert_eq(config.info_use_text, "Zum Umschmieden von Ausrüstung (folgt).")
+	assert_false(config.info_use_text.contains("(folgt)"), config.info_use_text)
+	assert_string_contains(config.info_use_text, "Umschmieden")
 	var broken := _valid_config()
 	broken.info_use_text = " "
 	assert_string_contains(_problems(broken), "info_use_text")
@@ -119,6 +120,47 @@ func test_the_content_refuses_an_essence_that_is_no_material() -> void:
 	content.essence_config.essences[0].next_item_id = "essence_medium"
 
 	assert_string_contains(" ".join(content.validate()), "gear_head")
+
+
+# Item-Umbau Teil 2, Etappe 1 (PRD Item-Umschmieden 4.2): Jede Essenz hat ein Tier-Fenster, in dem
+# beim Neu würfeln jeder Affix sein Tier zieht.
+
+
+func test_each_essence_has_the_tier_window_of_the_prd() -> void:
+	var config := load(CONFIG_PATH) as EssenceConfig
+	# Klein T6, Mittel T6–T5, Groß T5–T4, Prächtig T4–T3, Überragend T3–T2, Glorreich T2–T1.
+	var expected: Array[Vector2i] = [
+		Vector2i(6, 6),
+		Vector2i(5, 6),
+		Vector2i(4, 5),
+		Vector2i(3, 4),
+		Vector2i(2, 3),
+		Vector2i(1, 2)
+	]
+
+	for tier_index in ESSENCE_IDS.size():
+		var window := config.get_essence(ESSENCE_IDS[tier_index]).get_tier_window()
+		assert_eq(
+			Vector2i(window.best_tier, window.worst_tier),
+			expected[tier_index],
+			ESSENCE_IDS[tier_index]
+		)
+
+
+func test_a_tier_window_whose_best_tier_is_worse_than_its_worst_is_refused() -> void:
+	var config := _valid_config()
+	config.essences[1].reforge_best_tier = 6
+	config.essences[1].reforge_worst_tier = 5
+
+	assert_string_contains(_problems(config), "essence_medium")
+	assert_string_contains(_problems(config), "best_tier")
+
+
+func test_a_tier_outside_1_to_6_is_refused() -> void:
+	var config := _valid_config()
+	config.essences[0].reforge_worst_tier = 7
+
+	assert_string_contains(_problems(config), "worst_tier")
 
 
 # Die Essenz-Tasche (PRD Essenzen 3): nimmt nur Essenzen, liegt von Anfang an im Lager.

@@ -37,7 +37,30 @@ drop_chance_percent = 50.0
 quantity_min = 20
 quantity_max = 40
 
+[sub_resource type="Resource" id="Resource_essence_essence_small"]
+script = ExtResource("1_jhrbu")
+max_tier = 5
+item_id = "essence_small"
+quantity_min = 2
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_medium"]
+script = ExtResource("1_jhrbu")
+min_tier = 3
+item_id = "essence_medium"
+quantity_min = 2
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_large"]
+script = ExtResource("1_jhrbu")
+min_tier = 6
+item_id = "essence_large"
+quantity_min = 2
+quantity_max = 2
+
 [resource]
 script = ExtResource("2_iuwvp")
 guaranteed = Array[ExtResource("1_jhrbu")]([SubResource("Resource_amheq")])
 independent = Array[ExtResource("1_jhrbu")]([SubResource("Resource_3o6ke"), SubResource("Resource_hsfn1"), SubResource("Resource_a4n6f"), SubResource("Resource_niibu")])
+weighted = Array[ExtResource("1_jhrbu")]([SubResource("Resource_essence_essence_small"), SubResource("Resource_essence_essence_medium"), SubResource("Resource_essence_essence_large")])
+pick_count = 1

@@ -30,7 +30,10 @@ extends Resource
 @export var info_heading: String = "Essenzen"
 ## Die Regeln als Zeilen.
 @export var info_rules_lines: Array[String] = [
-	"Einschmelzen gibt Essenzen: je besser die Qualität des Stücks, desto größer die Essenz.",
+	(
+		"Essenzen fallen im Dungeon: bei Elite-Gegnern, in Truhen und beim Schatz-Goblin. Je höher"
+		+ " die Stufe, desto größer die Essenz. Auch Einschmelzen gibt eine."
+	),
 	(
 		"In der Essenz-Tasche eine Essenz auf eine gleiche ziehen: Je zwei werden zu einer größeren,"
 		+ " ein ungerader Rest bleibt liegen. „Alles zusammenführen“ macht das für die ganze Tasche."
@@ -38,7 +41,8 @@ extends Resource
 	"Eine glorreiche Essenz entspricht 32 kleinen und lässt sich nicht weiter zusammenführen.",
 ]
 ## Wozu eine Essenz dient: die erste Zeile jeder Stufe.
-@export var info_use_text: String = "Zum Umschmieden von Ausrüstung (folgt)."
+@export
+var info_use_text: String = "Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der neuen Affixe."
 ## Zeile, wozu zwei dieser Essenzen werden; `{next}` Name der nächsten Stufe.
 @export var info_next_format: String = "Zwei werden zu: {next}"
 

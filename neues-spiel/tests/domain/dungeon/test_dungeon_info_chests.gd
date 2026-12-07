@@ -51,6 +51,10 @@ func test_the_bronze_chest_contents() -> void:
 				"Würfelmarke – 1 Stück",
 				"Bannsiegel – 1 Stück",
 				"Startfunke – 1 Stück",
+				"Dazu 1 aus:",
+				"Kleine Essenz – 1 Stück auf Stufe 1–5",
+				"Mittlere Essenz – 1 Stück ab Stufe 3",
+				"Große Essenz – 1 Stück ab Stufe 6",
 				"Mit 5 % liegen 100 Gold dabei.",
 			]
 			as Array[String]
@@ -72,6 +76,10 @@ func test_the_gold_chest_contents() -> void:
 				"Würfelmarke – 1 Stück",
 				"Bannsiegel – 1 Stück",
 				"Startfunke – 1 Stück",
+				"Dazu 1 aus:",
+				"Kleine Essenz – 2 Stück auf Stufe 1–5",
+				"Mittlere Essenz – 2 Stück ab Stufe 3",
+				"Große Essenz – 2 Stück ab Stufe 6",
 				"Dazu mit 100 % ein Relikt: 70 % Selten, 30 % Legendär oder Verflucht",
 				"Mit 20 % liegen 100 Gold dabei.",
 				# PRD Zauber, Auslöser, Runenwörter 6.2, Etappe 15.

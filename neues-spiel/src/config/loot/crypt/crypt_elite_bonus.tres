@@ -12,6 +12,30 @@ drop_chance_percent = 3.0
 quantity_min = 10
 quantity_max = 10
 
+[sub_resource type="Resource" id="Resource_essence_essence_small"]
+script = ExtResource("1_byq2d")
+max_tier = 5
+item_id = "essence_small"
+quantity_min = 1
+quantity_max = 1
+
+[sub_resource type="Resource" id="Resource_essence_essence_medium"]
+script = ExtResource("1_byq2d")
+min_tier = 3
+item_id = "essence_medium"
+quantity_min = 1
+quantity_max = 1
+
+[sub_resource type="Resource" id="Resource_essence_essence_large"]
+script = ExtResource("1_byq2d")
+min_tier = 6
+item_id = "essence_large"
+quantity_min = 1
+quantity_max = 1
+
 [resource]
 script = ExtResource("2_ogw4h")
 independent = Array[ExtResource("1_byq2d")]([SubResource("Resource_gfyca")])
+weighted = Array[ExtResource("1_byq2d")]([SubResource("Resource_essence_essence_small"), SubResource("Resource_essence_essence_medium"), SubResource("Resource_essence_essence_large")])
+pick_count = 1
+weighted_chance_percent = 10.0

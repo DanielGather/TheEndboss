@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LootTableDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/loot/loot_entry_def.gd" id="1_entry"]
+[ext_resource type="Script" path="res://src/config/loot/loot_table_def.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Resource_essence_essence_small"]
+script = ExtResource("1_entry")
+max_tier = 5
+item_id = "essence_small"
+quantity_min = 1
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_medium"]
+script = ExtResource("1_entry")
+min_tier = 3
+item_id = "essence_medium"
+quantity_min = 1
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_large"]
+script = ExtResource("1_entry")
+min_tier = 6
+item_id = "essence_large"
+quantity_min = 1
+quantity_max = 2
+
+[resource]
+script = ExtResource("2_table")
+weighted = Array[ExtResource("1_entry")]([SubResource("Resource_essence_essence_small"), SubResource("Resource_essence_essence_medium"), SubResource("Resource_essence_essence_large")])
+pick_count = 1

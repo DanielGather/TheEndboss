@@ -25,12 +25,23 @@ func test_the_page_has_rules_and_six_tiers() -> void:
 	assert_eq(sections[1].heading, "Kleine Essenz")
 	assert_eq(
 		_lines(sections[1]),
-		["Zum Umschmieden von Ausrüstung (folgt).", "Zwei werden zu: Mittlere Essenz"]
+		[
+			(
+				"Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der"
+				+ " neuen Affixe."
+			),
+			"Zwei werden zu: Mittlere Essenz",
+		]
 	)
 	assert_eq(sections[6].heading, "Glorreiche Essenz")
 	assert_eq(
 		_lines(sections[6]),
-		["Zum Umschmieden von Ausrüstung (folgt)."],
+		[
+			(
+				"Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der"
+				+ " neuen Affixe."
+			)
+		],
 		"die höchste Stufe wird zu nichts mehr und bleibt trotzdem nicht leer"
 	)
 

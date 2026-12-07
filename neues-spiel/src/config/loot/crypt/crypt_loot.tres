@@ -11,12 +11,15 @@
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_bronze_consumables.tres" id="consumables_bronze"]
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_silver_consumables.tres" id="consumables_silver"]
 [ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_gold_consumables.tres" id="consumables_gold"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_bronze_essences.tres" id="essences_bronze"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_silver_essences.tres" id="essences_silver"]
+[ext_resource type="Resource" path="res://src/config/loot/crypt/crypt_chest_gold_essences.tres" id="essences_gold"]
 
 [resource]
 script = ExtResource("2_0dv4y")
 elite_bonus_table = ExtResource("1_542yd")
 treasure_goblin_table = ExtResource("treasure_goblin_table")
-bronze_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_bronze"), ExtResource("consumables_bronze")])
-silver_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_silver"), ExtResource("consumables_silver")])
-gold_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_gold"), ExtResource("consumables_gold")])
+bronze_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_bronze"), ExtResource("consumables_bronze"), ExtResource("essences_bronze")])
+silver_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_silver"), ExtResource("consumables_silver"), ExtResource("essences_silver")])
+gold_chest_tables = Array[ExtResource("table_script")]([ExtResource("chest_gold"), ExtResource("consumables_gold"), ExtResource("essences_gold")])
 gear = ExtResource("gear")

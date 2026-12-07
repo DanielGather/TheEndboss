@@ -10,4 +10,4 @@ icon_ref = "material-essence-glorious"
 stack_max = 50
 short_name = "Glorreich"
 color = Color(0.9490196, 0.8117647, 0.2901961, 1)
-description = "Entsteht beim Einschmelzen von Ausrüstung. Je besser die Qualität des Stücks, desto größer die Essenz."
+description = "Fällt im Dungeon bei Elite-Gegnern, in Truhen und beim Schatz-Goblin und entsteht beim Einschmelzen von Ausrüstung. Bestimmt beim Umschmieden in der Schmiede das Tier der neuen Affixe."

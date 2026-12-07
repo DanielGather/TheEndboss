@@ -6,31 +6,43 @@
 [sub_resource type="Resource" id="Resource_small"]
 script = ExtResource("2_essence")
 item_id = "essence_small"
+reforge_best_tier = 6
+reforge_worst_tier = 6
 next_item_id = "essence_medium"
 
 [sub_resource type="Resource" id="Resource_medium"]
 script = ExtResource("2_essence")
 item_id = "essence_medium"
+reforge_best_tier = 5
+reforge_worst_tier = 6
 next_item_id = "essence_large"
 
 [sub_resource type="Resource" id="Resource_large"]
 script = ExtResource("2_essence")
 item_id = "essence_large"
+reforge_best_tier = 4
+reforge_worst_tier = 5
 next_item_id = "essence_splendid"
 
 [sub_resource type="Resource" id="Resource_splendid"]
 script = ExtResource("2_essence")
 item_id = "essence_splendid"
+reforge_best_tier = 3
+reforge_worst_tier = 4
 next_item_id = "essence_superior"
 
 [sub_resource type="Resource" id="Resource_superior"]
 script = ExtResource("2_essence")
 item_id = "essence_superior"
+reforge_best_tier = 2
+reforge_worst_tier = 3
 next_item_id = "essence_glorious"
 
 [sub_resource type="Resource" id="Resource_glorious"]
 script = ExtResource("2_essence")
 item_id = "essence_glorious"
+reforge_best_tier = 1
+reforge_worst_tier = 2
 
 [resource]
 script = ExtResource("1_config")

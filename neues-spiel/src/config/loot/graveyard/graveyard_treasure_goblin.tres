@@ -30,7 +30,38 @@ drop_chance_percent = 5.0
 quantity_min = 1
 quantity_max = 1
 
+[sub_resource type="Resource" id="Resource_essence_essence_large"]
+script = ExtResource("1_entry")
+max_tier = 5
+item_id = "essence_large"
+quantity_min = 2
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_splendid"]
+script = ExtResource("1_entry")
+min_tier = 3
+max_tier = 9
+item_id = "essence_splendid"
+quantity_min = 2
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_superior"]
+script = ExtResource("1_entry")
+min_tier = 6
+item_id = "essence_superior"
+quantity_min = 2
+quantity_max = 2
+
+[sub_resource type="Resource" id="Resource_essence_essence_glorious"]
+script = ExtResource("1_entry")
+min_tier = 10
+item_id = "essence_glorious"
+quantity_min = 2
+quantity_max = 2
+
 [resource]
 script = ExtResource("2_table")
 guaranteed = Array[ExtResource("1_entry")]([SubResource("entry_0_raw_ore_iron")])
 independent = Array[ExtResource("1_entry")]([SubResource("entry_1_glow_coal"), SubResource("entry_2_spirit_essence"), SubResource("entry_3_ingot_iron")])
+weighted = Array[ExtResource("1_entry")]([SubResource("Resource_essence_essence_large"), SubResource("Resource_essence_essence_splendid"), SubResource("Resource_essence_essence_superior"), SubResource("Resource_essence_essence_glorious")])
+pick_count = 1
