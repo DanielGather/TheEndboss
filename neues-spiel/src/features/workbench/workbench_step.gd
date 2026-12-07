@@ -30,6 +30,14 @@ static func create(action_def: ReforgeActionDef, config: WorkbenchUiConfig) -> W
 			step = WorkbenchQualityStep.new()
 		&"corrupt":
 			step = WorkbenchCorruptStep.new()
+		&"afterglow":
+			step = WorkbenchAfterglowStep.new()
+		&"hold":
+			step = WorkbenchHoldStep.new()
+		&"transfer":
+			step = WorkbenchTransferStep.new()
+		&"choose":
+			step = WorkbenchChoiceStep.new()
 	if step != null:
 		step.action = action_def
 		step.ui_config = config
@@ -61,9 +69,26 @@ func check(_piece_id: String) -> Outcome:
 	return Outcome.success()
 
 
-## Führt den Schritt aus: Erfolg ist ein `ReforgePlan`, sonst der Grund.
+## Führt den Schritt aus: Erfolg ist ein `ReforgePlan` (oder bei Auswählen zuerst die gezeigte
+## Auswahl, die das Stück noch nicht ändert), sonst der Grund.
 func run(_piece_id: String) -> Outcome:
 	return Outcome.success()
+
+
+## Der Text der Hauptaktion.
+func get_action_text(_piece_id: String) -> String:
+	return action.display_name
+
+
+## Nimmt dieses Stück als zweites an (Übertragen: die Quelle), statt es zum Stück der Werkbank zu
+## machen; `piece_id` ist das Stück der Werkbank. Nein bei allen anderen Schritten.
+func take_piece(_piece_id: String, _instance_id: String) -> bool:
+	return false
+
+
+## Wie das Schauspiel nach diesem Plan aussieht; `null` (die gezeigte Auswahl) = das Aufleuchten.
+func get_show_style(_plan: ReforgePlan) -> WorkbenchShowStyle:
+	return WorkbenchShowStyle.new()
 
 
 ## Soll die Werkbank vorher nachfragen?

@@ -140,6 +140,21 @@ extends Resource
 ## Eine Qualität mit ihrer Chance; Platzhalter `{quality}` und `{chance}` (Prozent).
 @export var quality_chance_format: String = "{quality}: {chance} %"
 
+@export_group("Boss-Ressourcen")
+## Überschrift des Abschnitts über die Schritte mit Boss-Ressource (Item-Umbau Teil 3).
+@export var boss_steps_heading: String = "Schritte mit Boss-Ressourcen"
+## Was für alle diese Schritte gilt.
+@export var boss_steps_lines: Array[String] = [
+	(
+		"Vier Schritte brauchen eine Ressource, die nur ein Boss fallen lässt: Höllenfunke"
+		+ " (Warlock), Frostsiegel (Deathknight), Gebundene Seele (Seelenhirte) und Verbotene Seite"
+		+ " (Archivar). Jeder verbraucht 1 Stück."
+	),
+	"Verderbte Stücke, Stäbe und Rahmen lassen sich damit nicht verändern.",
+]
+## Ein Schritt; Platzhalter `{step}` (Name), `{item}` (Ressource) und `{description}`.
+@export var boss_step_format: String = "{step} ({item}): {description}"
+
 @export_group("Verderben")
 ## Überschrift des Abschnitts; nicht nur „Verderben“, weil die Seite der Runen so einen
 ## Abschnitt hat.
@@ -205,6 +220,8 @@ func validate() -> Array[String]:
 		"outcome_format": PackedStringArray(["name", "percent", "description"]),
 		"third_affix_windows_format": PackedStringArray(["windows"]),
 		"third_affix_part_format": PackedStringArray(["origin", "tiers"]),
+		"boss_steps_heading": PackedStringArray(),
+		"boss_step_format": PackedStringArray(["step", "item", "description"]),
 		"corruption_heading": PackedStringArray(),
 		"corruption_more_text": PackedStringArray(),
 		"terms_heading": PackedStringArray(),
@@ -222,6 +239,7 @@ func validate() -> Array[String]:
 		"cap_lines",
 		"socket_lines",
 		"quality_lines",
+		"boss_steps_lines",
 		"corruption_lines",
 	]:
 		var lines: Array[String] = get(lines_name)

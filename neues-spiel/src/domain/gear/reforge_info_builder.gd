@@ -2,7 +2,8 @@ class_name ReforgeInfoBuilder
 extends RefCounted
 ## Die Seite „Schmiede“ in der Enzyklopädie (PRD Item-Umschmieden 8, Regel 12): die Werkbank, Neu
 ## würfeln mit Kosten und Gewichten, die sechs Essenzen mit Tier-Fenster und Fundort, die
-## Herkunfts-Grenze je Herkunft, Sockel hinzufügen, Qualität neu würfeln, Verderben mit seinen
+## Herkunfts-Grenze je Herkunft, Sockel hinzufügen, Qualität neu würfeln, die vier Schritte mit
+## Boss-Ressource (Item-Umbau Teil 3), Verderben mit seinen
 ## Ausgängen und Chancen und die Begriffe mit „i“. Texte aus der `ReforgeInfoConfig` an der
 ## `DungeonInfoUiConfig`, Zahlen aus `ReforgeConfig`, `ItemCorruptionConfig`, `EssenceConfig`, den
 ## `GearSourceDef` der Herkünfte und den Elite-Tabellen der Dungeons. Reine Funktion (Regel 5).
@@ -28,6 +29,7 @@ static func build(content: GameContent) -> Array[InfoSection]:
 	sections.append(_build_cap(content, texts))
 	sections.append(_build_sockets(content, texts))
 	sections.append(_build_quality(content, texts))
+	sections.append(_build_boss_steps(content, texts))
 	if reforge.corruption != null:
 		sections.append(_build_corruption(content, texts))
 	sections.append(_build_terms(info_ui, texts))
@@ -284,6 +286,34 @@ static func _build_terms(info_ui: DungeonInfoUiConfig, texts: ReforgeInfoConfig)
 
 ## Ein Abschnitt für einen Schritt der Werkbank: sein Name als Überschrift in seiner Akzentfarbe,
 ## darunter diese Zeilen.
+## Die Schritte mit Boss-Ressource: was für alle gilt, dann je Schritt Name, Ressource (mit
+## Symbol) und Beschreibung aus der `ReforgeActionDef`, in der Farbe des Schritts.
+static func _build_boss_steps(content: GameContent, texts: ReforgeInfoConfig) -> InfoSection:
+	var reforge := content.reforge_config
+	var section := _create_list(texts.boss_steps_heading, texts.boss_steps_lines, {})
+	var resource_of: Dictionary[StringName, String] = {
+		&"afterglow": reforge.afterglow_item_id,
+		&"hold": reforge.hold_item_id,
+		&"transfer": reforge.transfer_item_id,
+		&"choose": reforge.choice_item_id,
+	}
+	for action_id in resource_of:
+		var action := reforge.get_action(action_id)
+		if action == null:
+			continue
+		var values := {
+			"step": action.display_name,
+			"item": content.get_display_name(resource_of[action_id]),
+			"description": action.description,
+		}
+		var line := InfoLine.create(texts.boss_step_format.format(values))
+		var item := content.get_item(resource_of[action_id])
+		if item != null:
+			line.with_icon(item.icon_ref)
+		section.add(line)
+	return section
+
+
 static func _create_step(
 	action_id: StringName, lines: Array[String], values: Dictionary, content: GameContent
 ) -> InfoSection:

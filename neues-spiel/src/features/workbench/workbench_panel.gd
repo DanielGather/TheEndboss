@@ -87,6 +87,7 @@ func _ready() -> void:
 		GameState.inventory_changed,
 		GameState.grid_changed,
 		GameState.meta_progression_changed,
+		GameState.affix_choice_changed,
 	]:
 		game_signal.connect(_refresh)
 	GameState.load_state_changed.connect(_refresh.unbind(1))
@@ -101,8 +102,11 @@ func can_take_piece(instance_id: String) -> bool:
 
 
 ## Legt dieses Stück in die Werkbank (wie Hineinziehen); eins, das nicht passt, bleibt draußen.
+## Beim Übertragen wird es die Quelle, sobald schon ein Stück in der Werkbank liegt.
 func select_piece(instance_id: String) -> void:
 	if not can_take_piece(instance_id) or instance_id == _piece_id:
+		return
+	if not _steps.is_empty() and _steps[_selected_index].take_piece(_piece_id, instance_id):
 		return
 	_show.skip()
 	_piece_id = instance_id
@@ -350,6 +354,7 @@ func _update_action_button(step: WorkbenchStep) -> void:
 		var check := step.check(_piece_id)
 		reason = "" if check.is_ok else check.message
 	_action_button.disabled = not reason.is_empty() or _confirm.visible
+	_action_button.text = step.get_action_text(_piece_id)
 	_reason_label.text = reason
 	_reason_label.visible = not reason.is_empty()
 
@@ -374,6 +379,13 @@ func _run(step: WorkbenchStep) -> void:
 		_reason_label.text = outcome.message
 		_reason_label.visible = true
 		return
+	if not outcome is ReforgePlan:
+		# Auswählen: Die Optionen stehen da, das Stück ist noch unverändert.
+		_refresh()
+		var reveal := step.get_show_style(null)
+		_show.play_pulse(_options_box, reveal.ember, true, reveal.sound)
+		_focus_action_if(had_focus)
+		return
 	var plan := outcome as ReforgePlan
 	_last_plan = plan
 	_show.clear_marks()
@@ -385,6 +397,10 @@ func _run(step: WorkbenchStep) -> void:
 		_result_label.text = ""
 	_play_show(step, plan, old_lines)
 	_refresh()
+	_focus_action_if(had_focus)
+
+
+func _focus_action_if(had_focus: bool) -> void:
 	if had_focus and not _action_button.disabled:
 		_action_button.grab_focus()
 
@@ -422,7 +438,21 @@ func _play_show(step: WorkbenchStep, plan: ReforgePlan, old_lines: Array[GearAff
 		)
 		return
 	var new_lines := _lines_of(plan.affixes_after)
-	_show.play_reroll(_affix_block, old_lines, new_lines, _find_highlights(step, new_lines))
+	var style := step.get_show_style(plan)
+	var highlights := _find_highlights(step, new_lines)
+	for row_index in highlights.size():
+		var is_animated := style.animated_rows.is_empty() or style.animated_rows.has(row_index)
+		highlights[row_index] = highlights[row_index] and style.marks_high_tiers and is_animated
+	_show.play_reroll(
+		_affix_block,
+		old_lines,
+		new_lines,
+		highlights,
+		style.animated_rows,
+		style.steady_rows,
+		style.ember,
+		style.sound
+	)
 
 
 ## Welche neuen Zeilen ein hohes Tier tragen: höchstens `high_tier_max` oder das beste Tier eines

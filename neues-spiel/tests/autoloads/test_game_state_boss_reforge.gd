@@ -170,9 +170,7 @@ func test_a_changed_piece_lets_the_choice_expire() -> void:
 func test_a_second_page_waits_until_the_shown_choice_is_decided() -> void:
 	_start({"forbidden_page": 2})
 	game_state.reveal_affix_choice(HAT, 0)
-	var expected := (
-		"Wähle zuerst eine der gezeigten Optionen oder behalte den alten Affix."
-	)
+	var expected := "Wähle zuerst eine der gezeigten Optionen oder behalte den alten Affix."
 
 	var check := game_state.check_affix_choice(HAT, 1)
 	var second := game_state.reveal_affix_choice(HAT, 1)

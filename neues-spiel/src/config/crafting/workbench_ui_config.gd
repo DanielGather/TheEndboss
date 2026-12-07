@@ -18,6 +18,22 @@ const _TEXTS: Array[String] = [
 	"cancel_text",
 	"result_reroll_text",
 	"corrupt_confirm_text",
+	"afterglow_keeps_text",
+	"result_afterglow_text",
+	"hold_heading",
+	"transfer_source_heading",
+	"transfer_empty_source_text",
+	"transfer_source_affix_heading",
+	"transfer_target_heading",
+	"transfer_no_source_reason",
+	"transfer_crumble_text",
+	"choice_place_heading",
+	"choice_options_heading",
+	"choice_page_text",
+	"choice_pending_text",
+	"choice_pick_button_text",
+	"choice_keep_text",
+	"choice_no_pick_reason",
 ]
 
 ## Vorlagen und ihre Platzhalter.
@@ -43,6 +59,14 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 	"corrupt_chance_line_format": ["outcome", "percent", "description"],
 	"corrupt_window_format": ["window"],
 	"result_corruption_format": ["outcome", "description"],
+	"hold_line_format": ["affix"],
+	"result_hold_format": ["affix"],
+	"transfer_preview_format": ["affix"],
+	"transfer_capped_format": ["from", "to"],
+	"transfer_confirm_format": ["source"],
+	"result_transfer_format": ["affix"],
+	"choice_window_format": ["window"],
+	"result_choice_format": ["affix"],
 }
 
 @export_group("Stück")
@@ -118,6 +142,75 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 	"Das lässt sich nicht rückgängig machen. Danach stehen Affixe und Qualität des Stücks fest. "
 	+ "Trotzdem verderben?"
 )
+
+@export_group("Nachglühen")
+## Was beim Nachglühen bleibt (vor dem Wurf).
+@export var afterglow_keeps_text: String = (
+	"Affixe, Tiers, Qualität und Sockel bleiben; nur die Werte werden in ihrem Bereich neu "
+	+ "gewürfelt und können auch schlechter werden. Stückzahl-Affixe ändern sich nicht."
+)
+## Nach dem Nachglühen.
+@export var result_afterglow_text: String = (
+	"Neue Werte in denselben Tiers. " + "Die alten stehen blass darunter."
+)
+
+@export_group("Festhalten")
+## Überschrift über der Wahl des Affixes, der bleibt.
+@export var hold_heading: String = "Festhalten"
+## Der Affix, der bleibt (vor dem Wurf); `{affix}` seine Zeile.
+@export var hold_line_format: String = "Bleibt: {affix}"
+## Nach dem Festhalten; `{affix}` die Zeile, die geblieben ist.
+@export var result_hold_format: String = "{affix} ist geblieben, der Rest ist neu."
+
+@export_group("Übertragen")
+## Überschrift über dem Platz der Quelle.
+@export var transfer_source_heading: String = "Quelle (zerfällt)"
+## Steht im leeren Platz der Quelle.
+@export var transfer_empty_source_text: String = (
+	"Ziehe das Stück hierher, das seinen Affix abgibt, " + "oder wähle es mit Rechtsklick."
+)
+## Überschrift über den Affixen der Quelle.
+@export var transfer_source_affix_heading: String = "Affix der Quelle"
+## Überschrift über den Plätzen des Ziels.
+@export var transfer_target_heading: String = "Ersetzt am Ziel"
+## Grund am gesperrten Knopf, solange keine Quelle liegt.
+@export var transfer_no_source_reason: String = "Lege zuerst eine Quelle dazu."
+## Der Affix, wie er am Ziel sitzen wird; `{affix}` seine Zeile.
+@export var transfer_preview_format: String = "Ergebnis: {affix}"
+## Zusatz, wenn die Herkunfts-Grenze des Ziels den Affix deckelt; `{from}` und `{to}` die Tiers.
+@export
+var transfer_capped_format: String = "Die Herkunfts-Grenze des Ziels deckelt T{from} auf T{to}."
+## Hinweis vor dem Übertragen.
+@export var transfer_crumble_text: String = "Die Quelle zerfällt und gibt nichts zurück."
+## Frage vor jedem Übertragen; `{source}` der Name der Quelle.
+@export var transfer_confirm_format: String = (
+	"{source} zerfällt dabei und gibt nichts zurück, auch kein Material. " + "Trotzdem übertragen?"
+)
+## Nach dem Übertragen; `{affix}` die neue Zeile.
+@export
+var result_transfer_format: String = "{affix} sitzt jetzt am Stück. Die Quelle ist zerfallen."
+
+@export_group("Auswählen")
+## Überschrift über der Wahl des Platzes.
+@export var choice_place_heading: String = "Platz"
+## Überschrift über den Optionen.
+@export var choice_options_heading: String = "Optionen"
+## Das Tier der Optionen; `{window}` wie `tier_range_format`.
+@export var choice_window_format: String = "Tier der Optionen: {window}"
+## Hinweis vor dem Aufschlagen.
+@export var choice_page_text: String = (
+	"Die Seite ist verbraucht, sobald die Optionen da sind. " + "Ohne Wahl bleibt der alte Affix."
+)
+## Steht da, solange die Optionen auf eine Wahl warten.
+@export var choice_pending_text: String = "Wähle eine Option oder behalte den alten Affix."
+## Die Hauptaktion, solange die Optionen warten.
+@export var choice_pick_button_text: String = "Option übernehmen"
+## Knopf, der die Optionen verwirft und den alten Affix behält.
+@export var choice_keep_text: String = "Alten Affix behalten"
+## Grund am gesperrten Knopf, solange keine Option gewählt ist.
+@export var choice_no_pick_reason: String = "Wähle zuerst eine der Optionen."
+## Nach der Wahl; `{affix}` die neue Zeile.
+@export var result_choice_format: String = "{affix} ersetzt den alten Affix."
 
 @export_group("Ergebnis")
 ## Nach dem Neu würfeln.

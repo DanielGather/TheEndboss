@@ -138,6 +138,13 @@ enum Id {
 	ITEM_CORRUPTION_UPHEAVAL,
 	ITEM_CORRUPTION_NOTHING,
 	ITEM_CORRUPTION_DECAY,
+	# Werkbank mit Boss-Ressourcen (Item-Umbau Teil 3): Nachglühen, Festhalten, Übertragen, die
+	# Optionen von Auswählen erscheinen, eine Option wird übernommen
+	REFORGE_AFTERGLOW,
+	REFORGE_HOLD,
+	REFORGE_TRANSFER,
+	REFORGE_CHOICE_REVEAL,
+	REFORGE_CHOICE_PICK,
 }
 
 

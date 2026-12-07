@@ -10,6 +10,9 @@ extends Control
 ##   Runen), dann zeigt sich der Ausgang: Der dritte Affix setzt sich in Karmesin zusammen,
 ##   Überladen lässt alle Zeilen weiß aufglühen, Umbruch formt eine Zeile neu, bei Nichts erlöschen
 ##   die Risse in Asche, bei Zerfall zerfällt die Zeile zu Asche. Jeder Ausgang hat seinen Ton.
+## - Schritte mit Boss-Ressource (Item-Umbau Teil 3): wie Neu würfeln, aber in der Akzentfarbe des
+##   Schritts, mit eigenem Ton und nur für die Zeilen, die sich ändern (`play_reroll` mit
+##   `animated_rows`); eine Zeile, die bleibt (Festhalten), glüht dabei ruhig in der Farbe.
 ## Danach bleiben die geänderten Zeilen mit einem leisen Licht markiert, bis `clear_marks` kommt.
 ##
 ## Mit „Animationen reduzieren“ steht sofort das Ergebnis da (ohne Funken), mit „Blitzen
@@ -63,6 +66,12 @@ var _corruption_result: ItemCorruption.Result = ItemCorruption.Result.NOTHING
 ## Der betroffene Platz (`ItemCorruptionPlan.changed_index`); seine Zeile ist eins weiter.
 var _changed_index: int = -1
 var _has_sounded_outcome: bool = false
+## Die Zeilen, die sich beim Wurf auflösen und neu erscheinen, in dieser Reihenfolge.
+var _animated: Array[int] = []
+## Die Zeilen, die beim Wurf stehen bleiben und ruhig glühen.
+var _steady: Array[int] = []
+## Die Farbe der Glut beim Wurf (sonst `ui_config.ember_color`).
+var _ember: Color = Color.WHITE
 ## Die Risse über den Werten, solange das Verderben läuft (sonst null).
 var _cracks: ColorRect = null
 ## Die markierten Zeilen nach dem Ende: Control → Farbe des Lichts.
@@ -80,22 +89,34 @@ func _ready() -> void:
 
 ## Spielt das Neu würfeln: `old_lines` lösen sich auf, `new_lines` erscheinen in `block`.
 ## `highlights[i]` sagt, ob die neue Zeile i ein hohes Tier ist (0 = Grundwert, nie).
+## `animated_rows`: welche Zeilen sich auflösen und neu erscheinen (leer = alle Affixe, ohne den
+## Grundwert); `steady_rows` bleiben stehen und glühen dabei ruhig in `ember` (Festhalten).
+## `ember` ist die Farbe der Glut (durchsichtig = `ui_config.ember_color`), `sound` der Ton.
 func play_reroll(
 	block: GearAffixBlock,
 	old_lines: Array[GearAffixLine],
 	new_lines: Array[GearAffixLine],
-	highlights: Array[bool]
+	highlights: Array[bool],
+	animated_rows: Array[int] = [],
+	steady_rows: Array[int] = [],
+	ember: Color = Color.TRANSPARENT,
+	sound: SoundEvent.Id = SoundEvent.Id.REFORGE_REROLL
 ) -> void:
 	_finish_silently()
 	_block = block
 	_pulse_target = null
 	_new_lines = new_lines
 	_highlights = highlights
+	_ember = ember if ember.a > 0.0 else ui_config.ember_color
+	_animated = animated_rows.duplicate()
+	_steady = steady_rows.duplicate()
+	if _animated.is_empty():
+		_animated.assign(range(1, maxi(new_lines.size(), old_lines.size())))
 	_glow_colors.clear()
 	for line in new_lines:
-		_glow_colors.append(line.tier_color if line.tier_color.a > 0.0 else ui_config.ember_color)
+		_glow_colors.append(line.tier_color if line.tier_color.a > 0.0 else _ember)
 	_start(Phase.DISSOLVE)
-	AudioService.play(SoundEvent.Id.REFORGE_REROLL)
+	AudioService.play(sound)
 	block.show_lines(old_lines)
 	if InterfaceService.is_motion_reduced():
 		skip()
@@ -140,6 +161,8 @@ func play_corruption(
 	_glow_colors.clear()
 	_corruption_result = result
 	_changed_index = changed_index
+	_animated.clear()
+	_steady.clear()
 	_start(Phase.CORRUPT_INFLOW)
 	AudioService.play(SoundEvent.Id.ITEM_CORRUPTION_START)
 	block.show_lines(old_lines)
@@ -216,9 +239,11 @@ func get_duration_s() -> float:
 		return ui_config.corruption_inflow_s + ui_config.corruption_finale_s
 	if _phase == Phase.PULSE or (_phase == Phase.DONE and _pulse_target != null):
 		return ui_config.pulse_s
-	var affix_rows := maxi(_new_lines.size() - 1, 1)
+	var animated_rows := maxi(_animated.size(), 1)
 	return (
-		ui_config.dissolve_s + ui_config.row_stagger_s * (affix_rows - 1) + ui_config.row_appear_s
+		ui_config.dissolve_s
+		+ ui_config.row_stagger_s * (animated_rows - 1)
+		+ ui_config.row_appear_s
 	)
 
 
@@ -278,7 +303,7 @@ func _apply() -> void:
 		_set_dissolve(_elapsed_s / ui_config.dissolve_s)
 	elif _phase == Phase.REVEAL:
 		var rows := _block.get_rows()
-		for row_index in range(1, rows.size()):
+		for row_index in _animated_rows(rows.size()):
 			var appear := _row_appear(row_index)
 			_dissolve_of(rows[row_index]).set_shader_parameter(&"progress", 1.0 - appear)
 			if appear >= 0.5 and not _sounded_rows.has(row_index):
@@ -287,10 +312,22 @@ func _apply() -> void:
 	queue_redraw()
 
 
-## Wie weit die Zeile `row_index` erschienen ist (0 bis 1).
+## Wie weit die Zeile `row_index` erschienen ist (0 bis 1); eine, die bleibt, ist ganz da.
 func _row_appear(row_index: int) -> float:
-	var start := ui_config.dissolve_s + ui_config.row_stagger_s * (row_index - 1)
+	var order := _animated.find(row_index)
+	if order < 0:
+		return 1.0
+	var start := ui_config.dissolve_s + ui_config.row_stagger_s * order
 	return clampf((_elapsed_s - start) / ui_config.row_appear_s, 0.0, 1.0)
+
+
+## Die Zeilen, die sich auflösen und neu erscheinen, soweit es sie gibt.
+func _animated_rows(row_count: int) -> Array[int]:
+	var rows: Array[int] = []
+	for row_index in _animated:
+		if row_index < row_count:
+			rows.append(row_index)
+	return rows
 
 
 func _on_row_peak(row_index: int, row: Control) -> void:
@@ -311,21 +348,24 @@ func _sound_high_tier() -> void:
 
 func _mark_new_rows() -> void:
 	var rows := _block.get_rows()
-	for row_index in range(1, rows.size()):
-		var color := ui_config.ember_color
+	for row_index in _animated_rows(rows.size()):
+		var color := _ember
 		if row_index < _highlights.size() and _highlights[row_index]:
 			color = _glow_colors[row_index]
 		_marks[rows[row_index]] = color
+	for row_index in _steady:
+		if row_index < rows.size():
+			_marks[rows[row_index]] = _ember
 	set_process(true)
 
 
 func _set_row_materials(start_progress: float) -> void:
 	var rows := _block.get_rows()
-	for row_index in range(1, rows.size()):
+	for row_index in _animated_rows(rows.size()):
 		var dissolve := ShaderMaterial.new()
 		dissolve.shader = DissolveShader
 		dissolve.set_shader_parameter(&"progress", start_progress)
-		dissolve.set_shader_parameter(&"edge_color", ui_config.ember_color)
+		dissolve.set_shader_parameter(&"edge_color", _ember)
 		dissolve.set_shader_parameter(&"glow", get_light_strength())
 		rows[row_index].material = dissolve
 		for part in rows[row_index].get_children():
@@ -334,7 +374,7 @@ func _set_row_materials(start_progress: float) -> void:
 
 func _set_dissolve(progress: float) -> void:
 	var rows := _block.get_rows()
-	for row_index in range(1, rows.size()):
+	for row_index in _animated_rows(rows.size()):
 		_dissolve_of(rows[row_index]).set_shader_parameter(&"progress", progress)
 
 
@@ -500,13 +540,9 @@ func _spawn_dissolve_sparks() -> void:
 	if _block == null or _phase != Phase.DISSOLVE:
 		return
 	var rows := _block.get_rows()
-	for row_index in range(1, rows.size()):
+	for row_index in _animated_rows(rows.size()):
 		_spawn_sparks(
-			_local_rect(rows[row_index]),
-			ui_config.ember_color,
-			ui_config.dissolve_spark_count,
-			50.0,
-			false
+			_local_rect(rows[row_index]), _ember, ui_config.dissolve_spark_count, 50.0, false
 		)
 
 
@@ -571,14 +607,8 @@ func _draw() -> void:
 	for marked in _marks:
 		if is_instance_valid(marked) and marked.is_visible_in_tree():
 			_draw_glow(_local_rect(marked), _marks[marked], ui_config.new_row_glow_alpha * strength)
-	if _phase == Phase.REVEAL:
-		var rows := _block.get_rows()
-		for row_index in range(1, mini(rows.size(), _glow_colors.size())):
-			var appear := _row_appear(row_index)
-			var is_high := row_index < _highlights.size() and _highlights[row_index]
-			var peak := (0.9 if is_high else 0.5) * sin(PI * appear)
-			var color := _glow_colors[row_index] if is_high else ui_config.ember_color
-			_draw_glow(_local_rect(rows[row_index]), color, peak * strength)
+	if _phase == Phase.DISSOLVE or _phase == Phase.REVEAL:
+		_draw_reroll_glow(strength)
 	elif _phase == Phase.CORRUPT_INFLOW or _phase == Phase.CORRUPT_FINALE:
 		_draw_corruption(strength)
 	elif _phase == Phase.PULSE and _pulse_target != null:
@@ -620,3 +650,20 @@ func _draw_corruption(strength: float) -> void:
 			if row != null:
 				_draw_glow(_local_rect(row), ui_config.ash_color, 0.6 * peak * strength)
 	_draw_glow(block_rect, ui_config.corruption_color, 0.35 * (1.0 - share) * strength)
+
+
+## Licht beim Wurf: Jede neue Zeile leuchtet beim Erscheinen auf (ein hohes Tier heller, in seiner
+## Farbe); eine Zeile, die stehen bleibt (`_steady`), glüht ruhig in der Glut-Farbe.
+func _draw_reroll_glow(strength: float) -> void:
+	var rows := _block.get_rows()
+	for row_index in _steady:
+		if row_index < rows.size():
+			_draw_glow(_local_rect(rows[row_index]), _ember, 0.45 * strength)
+	if _phase == Phase.DISSOLVE:
+		return
+	for row_index in _animated_rows(mini(rows.size(), _glow_colors.size())):
+		var appear := _row_appear(row_index)
+		var is_high := row_index < _highlights.size() and _highlights[row_index]
+		var peak := (0.9 if is_high else 0.5) * sin(PI * appear)
+		var color := _glow_colors[row_index] if is_high else _ember
+		_draw_glow(_local_rect(rows[row_index]), color, peak * strength)

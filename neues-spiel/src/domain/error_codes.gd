@@ -259,6 +259,9 @@ const REFORGE_CHOICE_NO_OPTIONS: String = "REFORGE_CHOICE_NO_OPTIONS"
 const REFORGE_CHOICE_EXPIRED: String = "REFORGE_CHOICE_EXPIRED"
 ## Auswählen: Eine gezeigte Auswahl wartet noch auf die Wahl; erst danach eine neue Seite.
 const REFORGE_CHOICE_PENDING: String = "REFORGE_CHOICE_PENDING"
+## Werkbank: Im Schritt fehlt noch eine Wahl (die Quelle beim Übertragen, die Option beim
+## Auswählen).
+const WORKBENCH_SELECTION_MISSING: String = "WORKBENCH_SELECTION_MISSING"
 
 # Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
 # trägt ein geprägtes Relikt.
