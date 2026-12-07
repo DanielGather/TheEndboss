@@ -1234,5 +1234,5 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 5: Verderben** (Erweiterung `ItemAffixes`, `ItemCorruption`, REFORGE_ITEM_CORRUPTED,
   Spielstand 38)
 - [x] **Etappe 6: Verderben im Fenster** (`WorkbenchCorruptStep`, Schauspiel je Ausgang, Marke im Raster)
-- [ ] **Etappe 7: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge** (u. a. Essenzen in den Info-Seiten von Elite
-  und Schatz-Goblin)
+- [x] **Etappe 7: Seite „Schmiede“, Dev-Werkzeuge** (`ReforgeInfoBuilder`, `ReforgeInfoConfig`, `DebugWorkbenchRow`,
+  Essenzen in den Info-Seiten von Elite und Schatz-Goblin). Teil 2 fertig. Siehe NOTES „Etappe 7“

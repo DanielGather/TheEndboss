@@ -10695,3 +10695,46 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
 - **Offen**: Regeln-Fenster, Enzyklopädie und Dev-Werkzeug „Ausgang erzwingen“ (Etappe 7; `plan_forced`
   gibt es schon); eigene Sounds; Daniels Blick auf das Schauspiel. Geisteressenz fällt weiter aus den
   Truhen der Krypta.
+
+## Item-Umbau Teil 2, Etappe 7 (Seite „Schmiede“, Dev-Werkzeuge, Reste, 07.12.)
+
+Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
+
+- **Seite**: Keine neue `InfoSection.Category`, sondern die vorhandene `SMITHING` („Schmiede“, Wert 28), auf
+  die der `EncyclopediaButton` des Schmiede-Fensters schon zeigt. Sie steht jetzt auch im Regeln-Fenster
+  (`RULES_CATEGORIES`, nach „Ausrüstung und Affixe“): Der Auftrag nennt beide Orte, und die Seiten
+  „Ausrüstung und Affixe“ und „Schwarzglut und Verderben“ im Regeln-Fenster verweisen auf sie. Daniels
+  Wunsch vom 24.11. (Handwerk nur in der Enzyklopädie) galt der alten Herstell-Schmiede; die anderen
+  Handwerks-Seiten bleiben nur in der Enzyklopädie. Gebaut wird sie von `ReforgeInfoBuilder` (Texte in `ReforgeInfoConfig`, hängt an
+  `DungeonInfoUiConfig.reforge_info`), aufgerufen vom `DungeonInfoBuilder` nach dem `GearInfoBuilder`. Die
+  alte Kurzseite (`EncyclopediaInfoBuilder._build_smithing`, `smithing_lines`) entfällt; ihr Inhalt steht
+  in der Einleitung „Werkbank“.
+- **Inhalt** (alle Zahlen aus `ReforgeConfig`, `ItemCorruptionConfig`, `EssenceDef`, `GearSourceDef` und den
+  Elite-Tabellen): Schritte, Kosten je Wurf mit Barren je Herkunft, Gewichte (67 % : 33 %), je Essenz das
+  Fenster und die Fundorte aus `elite_bonus_table` (mit Symbol), Stückzahl-Affixe mit eingeschränkten
+  Essenzen, Herkunfts-Grenze je Herkunft mit Beispiel, Sockel-Teile und Kosten je Sockel, Qualitäts-Wurf
+  mit den Fund-Chancen in der Farbe der Stufe, Verderben mit allen Ausgängen (Gewicht > 0, Zerfall als
+  Verschlechterung) und dem Fenster des dritten Affixes, Sperren danach, Verweis auf die Seite der
+  Schwarzglut. Dieser Abschnitt heißt „Ausrüstung verderben“ (`corruption_heading`), nicht wie der Schritt,
+  weil die Runen-Seite schon einen Abschnitt „Verderben“ hat und `find_section` sonst den falschen fände.
+- **Begriffe**: Umschmieden, Herkunfts-Grenze, „Überladen (Ausrüstung)“ (der Runen-Begriff „Überladen“
+  gibt es schon, gleicher Name hätte zwei Tooltips mit verschiedenem Inhalt), Zerfall.
+- **Querverweise**: Seite „Essenzen“ nennt je Essenz das Tier-Fenster (`EssenceConfig.info_window_format`),
+  die Schwarzglut-Seite nennt Ausrüstung als zweites Ziel, Fund-Zeile und Begriffe „Wurf“/„Qualität“ der
+  Seite „Ausrüstung und Affixe“ verweisen auf die Schmiede.
+- **Beute-Seite**: Elite-Bonus und Schatz-Goblin nennen die Essenz-Auswahl (`LootInfoLines.add_weighted`,
+  auch von den Truhen genutzt) ohne Anteile je Stufe, wie bei den Truhen; die Stufen stehen auf der Seite
+  „Schmiede“ und bei den Truhen.
+- **Dev-Werkzeuge** (Debug-Item-Geber, Zeile „Werkbank“, `DebugWorkbenchRow`): „Werkbank kostenlos“
+  (`GameState.debug_free_reforge`) prüft und plant alle vier Schritte mit einem aufgefüllten Besitz
+  (`DebugReforge.with_free_resources`) und setzt danach den echten Besitz zurück; was dabei nirgends
+  hineinpasst, wird nicht gebraucht. „Verderben:“ erzwingt einen Ausgang
+  (`GameState.debug_forced_item_corruption`, `ItemCorruption.plan_forced`); ohne „kostenlos“ kostet er
+  weiter Schwarzglut. Ressourcen geben gab es schon (ein Knopf je Material); ein Test sichert, dass alle
+  Werkbank-Materialien dabei sind.
+- **Reste behoben**: Detail-Fenster (Rechtsklick) zeigt „Verderbt“ (`CorruptedLabel` unter Name und Art, wie im
+  Infokasten oben); Zerfall-Text sagt
+  „einen Affix weniger“ statt „der Platz bleibt leer“; Knochenstaub im Laden war schon entfernt (Etappe 3).
+  Die Suche nach veralteten Texten („folgt“, „später“, „kommt noch“, Knochenstaub) in Configs und `.tres`
+  fand nur passende Texte; geändert wurden die Verweise auf die Schmiede (Qualität, Fund, Wurf,
+  Schwarzglut) und die alte Kurzseite der Schmiede.
