@@ -11010,3 +11010,7 @@ Fenster ab Stufe 1, höhere Stufen machen bessere Tiers wahrscheinlicher.
   Stücks. Mit drei Plätzen gibt ein Krypta-Stück von Stufe 1 jetzt zu etwa 37 % eine Große Essenz (T4,
   vorher erst ab Stufe 6 möglich), ein Friedhof-Stück von Stufe 1 zu etwa 19 % eine Glorreiche (T1, vorher
   erst ab Stufe 10). Nicht angepasst; Daniel entscheidet, ob das so bleibt.
+
+## Einschmelzen nach Durchschnitts-Tier (Daniel 08.12.)
+
+Nach den breiten Tier-Fenstern hätte das beste Tier eines Stücks schon in der Krypta Stufe 1 oft eine Große Essenz gegeben. Daniel: nach dem Durchschnitts-Tier. `ItemAffixes.get_average_tier` (ersetzt `get_best_tier`) mittelt alle Plätze mit Tier (Stückzahl-Affixe zählen nicht) und rundet mit `roundi`; ein halbes Tier zählt damit zum schlechteren (T6 + T5 → T6). `SalvageConfig.essence_by_best_tier` heißt jetzt `essence_by_tier` (keine .tres setzte es). Texte, Tests und CHANGELOG angepasst.

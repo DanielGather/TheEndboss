@@ -134,19 +134,37 @@ func test_the_store_rejects_counters_that_are_no_whole_numbers_from_zero() -> vo
 		assert_null(GearAffixStore.from_dict(document), str(wrong))
 
 
-# Item-Umbau Teil 2 (Einschmelzen nach dem besten Tier, PRD Item-Affixe 4.10).
+# Einschmelzen nach dem Durchschnitts-Tier (Daniel 08.12.: statt nach dem besten Tier).
 
 
-func test_the_best_tier_is_the_smallest_number_and_count_affixes_do_not_count() -> void:
+func test_the_average_tier_rounds_and_count_affixes_do_not_count() -> void:
+	# (5 + 3) / 2 = 4; das Stückzahl-Affix ohne Tier zählt nicht.
 	var piece := SaveFixture.rolled_piece(
 		&"life",
 		5,
 		0.0,
 		[SaveFixture.rolled(&"crit_chance", 3, 0.0), SaveFixture.rolled(&"extra_pierce", 0, 0.0)]
 	)
+	# (6 + 6 + 4) / 3 = 5,33 → T5.
+	var mixed := SaveFixture.rolled_piece(
+		&"life",
+		6,
+		0.0,
+		[SaveFixture.rolled(&"crit_chance", 6, 0.0), SaveFixture.rolled(&"life_regen", 4, 0.0)]
+	)
 
-	assert_eq(piece.get_best_tier(), 3)
-	assert_eq(SaveFixture.rolled_piece(&"life", 6, 0.0).get_best_tier(), 6)
+	assert_eq(piece.get_average_tier(), 4)
+	assert_eq(mixed.get_average_tier(), 5)
+	assert_eq(SaveFixture.rolled_piece(&"life", 6, 0.0).get_average_tier(), 6)
+
+
+func test_a_half_rounds_towards_the_worse_tier() -> void:
+	# (6 + 5) / 2 = 5,5 → T6.
+	var piece := SaveFixture.rolled_piece(
+		&"life", 6, 0.0, [SaveFixture.rolled(&"crit_chance", 5, 0.0)]
+	)
+
+	assert_eq(piece.get_average_tier(), 6)
 
 
 # Item-Umbau Teil 2, Etappe 5 (PRD Item-Umschmieden 6.3): null bis drei Affixe und `is_corrupted`.

@@ -4,9 +4,9 @@ extends GutTest
 # `ContentFixture` und zwei Rezepten des Tests: gear_head kostet 3 Kupferbarren, test_ring
 # 5 Kupferbarren, boss_hat hat kein Rezept. Die Zahlen der Config stehen hier im Test.
 # Erwartet bei 20 % Barren: gear_head -> 1 Barren (0,6); test_ring -> 1 Barren. Berufs-XP gibt es
-# nicht mehr (Daniel, 06.12.2026). Essenz je Stück nach dem besten Tier seiner Werte (PRD
-# Item-Affixe 4.10, Item-Umbau Teil 2): T6 klein, T5 mittel, T4 groß, T3 prächtig, T2 überragend,
-# T1 glorreich; ohne Werte (Stab, Rahmen) klein.
+# nicht mehr (Daniel, 06.12.2026). Essenz je Stück nach dem Durchschnitts-Tier seiner Werte
+# (Daniel 08.12., gerundet, ein halbes Tier zählt zum schlechteren): T6 klein, T5 mittel, T4 groß,
+# T3 prächtig, T2 überragend, T1 glorreich; ohne Werte (Stab, Rahmen) klein.
 
 const TIER := ItemQuality.Tier
 
@@ -55,14 +55,14 @@ func _state(qualities: Dictionary[String, int] = {}) -> CraftingState:
 	)
 
 
-## Werte eines Stücks mit diesem besten Tier: Grundwert in diesem Tier, ein Affix in T6 und ein
-## Stückzahl-Affix ohne Tier (zählt nicht).
-func _piece(best_tier: int) -> ItemAffixes:
+## Werte eines Stücks mit diesem Durchschnitts-Tier: Grundwert und ein Affix in diesem Tier und
+## ein Stückzahl-Affix ohne Tier (zählt nicht).
+func _piece(tier: int) -> ItemAffixes:
 	return SaveFixture.rolled_piece(
 		&"life",
-		best_tier,
+		tier,
 		0.0,
-		[SaveFixture.rolled(&"life_regen", 6, 0.0), SaveFixture.rolled(&"extra_pierce", 0, 0.0)]
+		[SaveFixture.rolled(&"life_regen", tier, 0.0), SaveFixture.rolled(&"extra_pierce", 0, 0.0)]
 	)
 
 
@@ -86,7 +86,7 @@ func test_the_jeweler_recipe_gives_its_ingots_back_too() -> void:
 	assert_eq(salvage_yield.essences, {"essence_small": 1} as Dictionary[String, int])
 
 
-func test_the_size_of_the_essence_follows_the_best_tier_of_the_piece() -> void:
+func test_the_size_of_the_essence_follows_the_average_tier_of_the_piece() -> void:
 	var content := _content()
 	var expected: Dictionary[int, String] = {
 		6: "essence_small",
@@ -97,15 +97,15 @@ func test_the_size_of_the_essence_follows_the_best_tier_of_the_piece() -> void:
 		1: "essence_glorious",
 	}
 
-	for best_tier in expected:
+	for tier in expected:
 		assert_eq(
-			ItemSalvage.get_yield("gear_head", _piece(best_tier), content).essences,
-			{expected[best_tier]: 1} as Dictionary[String, int],
-			"T%d" % best_tier
+			ItemSalvage.get_yield("gear_head", _piece(tier), content).essences,
+			{expected[tier]: 1} as Dictionary[String, int],
+			"T%d" % tier
 		)
 
 
-func test_the_best_tier_may_sit_on_an_affix_and_the_quality_does_not_count() -> void:
+func test_one_good_affix_does_not_decide_alone_and_the_quality_does_not_count() -> void:
 	var piece := SaveFixture.rolled_piece(
 		&"life", 6, 0.0, [SaveFixture.rolled(&"crit_chance", 2, 0.5)]
 	)
@@ -117,8 +117,8 @@ func test_the_best_tier_may_sit_on_an_affix_and_the_quality_does_not_count() -> 
 
 	assert_eq(
 		(plan as SalvagePlan).total_yield.essences,
-		{"essence_superior": 1} as Dictionary[String, int],
-		"T2 auf dem Affix, Kunstwerk zählt nicht"
+		{"essence_large": 1} as Dictionary[String, int],
+		"(6 + 2) / 2 = T4, Kunstwerk zählt nicht"
 	)
 
 

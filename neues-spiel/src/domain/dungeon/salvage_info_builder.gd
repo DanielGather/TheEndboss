@@ -1,8 +1,8 @@
 class_name SalvageInfoBuilder
 extends RefCounted
 ## Die Seite „Einschmelzen“ im Regeln-Fenster (Regel 12, PRD Einschmelzen 5): die Regeln mit den
-## Anteilen aus der `SalvageConfig` und welche Essenz ein Stück nach dem besten Tier seiner Werte
-## bringt. Texte aus der `SalvageConfig`.
+## Anteilen aus der `SalvageConfig` und welche Essenz ein Stück nach dem Durchschnitts-Tier seiner
+## Werte bringt. Texte aus der `SalvageConfig`.
 
 
 static func build(game_content: GameContent) -> Array[InfoSection]:
@@ -18,8 +18,8 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 	sections.append(rules)
 
 	var essences := InfoSection.create(config.info_essence_heading, InfoSection.Category.SALVAGE)
-	for tier_index in config.essence_by_best_tier.size():
-		var essence_name := game_content.get_display_name(config.essence_by_best_tier[tier_index])
+	for tier_index in config.essence_by_tier.size():
+		var essence_name := game_content.get_display_name(config.essence_by_tier[tier_index])
 		essences.add(
 			InfoLine.create(
 				config.info_essence_format.format(

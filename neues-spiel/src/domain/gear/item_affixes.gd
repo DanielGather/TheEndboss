@@ -65,14 +65,18 @@ func get_all() -> Array[RolledAffix]:
 	return all
 
 
-## Das beste Tier aller Plätze (die kleinste Zahl, T1 ist der beste); Stückzahl-Affixe zählen
-## nicht. 0, wenn kein Platz einen Tier hat.
-func get_best_tier() -> int:
-	var best := 0
+## Das Durchschnitts-Tier aller Plätze, gerundet; ein halbes Tier zählt zum schlechteren (T6 und
+## T5 → T6). Stückzahl-Affixe zählen nicht. 0, wenn kein Platz einen Tier hat.
+func get_average_tier() -> int:
+	var tier_sum := 0
+	var tier_count := 0
 	for rolled in get_all():
-		if rolled.tier != RolledAffix.NO_TIER and (best == 0 or rolled.tier < best):
-			best = rolled.tier
-	return best
+		if rolled.tier != RolledAffix.NO_TIER:
+			tier_sum += rolled.tier
+			tier_count += 1
+	if tier_count == 0:
+		return 0
+	return roundi(float(tier_sum) / tier_count)
 
 
 func to_dict() -> Dictionary:

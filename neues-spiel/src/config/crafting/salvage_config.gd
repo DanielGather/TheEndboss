@@ -2,18 +2,19 @@ class_name SalvageConfig
 extends Resource
 ## Die Regeln des Einschmelzens (PRD Einschmelzen 3.1): Wie viel von den Barren eines
 ## hergestellten Stücks zurückkommt und welche Essenz ein Stück bringt (eine je Stück): nach dem
-## besten Tier seiner Affixe (PRD Item-Affixe 4.10, PRD Item-Umschmieden 4.4). Welche Barren ein
-## Stück gekostet hat, steht im Rezept, das es herstellt.
+## Durchschnitts-Tier seiner Werte (Daniel 08.12.; vorher bestes Tier, PRD Item-Affixe 4.10).
+## Welche Barren ein Stück gekostet hat, steht im Rezept, das es herstellt.
 
 @export_group("Rückgabe")
 ## Anteil der Barren aus dem Rezept des Stücks, je Zutat gerundet (0,2 = 20 %: 3 Barren → 1). Unter
 ## 1, sonst wäre Herstellen gratis. Ein Stück ohne Rezept (Beute) gibt keine Barren.
 @export_range(0.0, 1.0, 0.01) var ingot_refund_share: float = 0.2
 
-@export_group("Essenz je bestem Tier")
-## Item-ID der Essenz je bestem Tier des Stücks (Grundwert oder Affix), Index 0 = T1 bis 5 = T6:
+@export_group("Essenz je Durchschnitts-Tier")
+## Item-ID der Essenz je Durchschnitts-Tier des Stücks (`ItemAffixes.get_average_tier`), Index
+## 0 = T1 bis 5 = T6:
 ## T1 Glorreiche, T2 Überragende, T3 Prächtige, T4 Große, T5 Mittlere, T6 Kleine Essenz.
-@export var essence_by_best_tier: Array[String] = [
+@export var essence_by_tier: Array[String] = [
 	"essence_glorious",
 	"essence_superior",
 	"essence_splendid",
@@ -35,7 +36,8 @@ extends Resource
 	"Rahmen geben {ingots} % der Barren ihres Rezepts zurück (gerundet).",
 	(
 		"Ausrüstung, Schmuck und Stäbe haben kein Rezept (sie fallen) und geben nur die Essenz:"
-		+ " je besser das beste Tier des Stücks, desto größer die Essenz."
+		+ " je besser die Tiers des Stücks im Durchschnitt, desto größer die Essenz (ein halbes"
+		+ " Tier zählt zum schlechteren)."
 	),
 	"Geprägte Relikte gehen verloren.",
 	"Passt der Ertrag nicht in Taschen und Lager, wird nichts eingeschmolzen.",
@@ -47,20 +49,20 @@ extends Resource
 	),
 ]
 ## Überschrift der Liste, welche Essenz ein Stück bringt.
-@export var info_essence_heading: String = "Essenz je bestem Tier des Stücks (eine je Stück)"
+@export var info_essence_heading: String = "Essenz je Durchschnitts-Tier des Stücks (eine je Stück)"
 ## Eine Zeile der Liste; Platzhalter `{tier}` (Zahl) und `{essence}`.
 @export var info_essence_format: String = "T{tier}: {essence}"
 ## Die letzte Zeile der Liste, für Stücke ohne Affixe; Platzhalter `{essence}`.
 @export var info_essence_without_affixes_format: String = "Stäbe und Rahmen: {essence}"
 
 
-## Die Item-ID der Essenz, die ein Stück bringt: nach dem besten Tier seiner Werte
-## (`ItemAffixes.get_best_tier`), ohne Werte die für Stäbe und Rahmen.
+## Die Item-ID der Essenz, die ein Stück bringt: nach dem Durchschnitts-Tier seiner Werte
+## (`ItemAffixes.get_average_tier`), ohne Werte die für Stäbe und Rahmen.
 func get_essence_item_id(item_affixes: ItemAffixes) -> String:
-	var best_tier := item_affixes.get_best_tier() if item_affixes != null else 0
-	if best_tier < 1 or best_tier > essence_by_best_tier.size():
+	var tier := item_affixes.get_average_tier() if item_affixes != null else 0
+	if tier < 1 or tier > essence_by_tier.size():
 		return essence_without_affixes_item_id
-	return essence_by_best_tier[best_tier - 1]
+	return essence_by_tier[tier - 1]
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig. Ob die Essenzen Materialien sind, prüft
@@ -80,16 +82,16 @@ func validate() -> Array[String]:
 		problems.append("info_essence_format braucht {tier} und {essence}.")
 	if not info_essence_without_affixes_format.contains("{essence}"):
 		problems.append("info_essence_without_affixes_format braucht {essence}.")
-	if essence_by_best_tier.size() != GearAffixDef.TIER_COUNT:
+	if essence_by_tier.size() != GearAffixDef.TIER_COUNT:
 		problems.append(
 			(
-				"essence_by_best_tier braucht %d Einträge (hat %d)."
-				% [GearAffixDef.TIER_COUNT, essence_by_best_tier.size()]
+				"essence_by_tier braucht %d Einträge (hat %d)."
+				% [GearAffixDef.TIER_COUNT, essence_by_tier.size()]
 			)
 		)
-	for tier_index in essence_by_best_tier.size():
-		if essence_by_best_tier[tier_index].strip_edges().is_empty():
-			problems.append("Die Essenz für T%d fehlt (essence_by_best_tier)." % (tier_index + 1))
+	for tier_index in essence_by_tier.size():
+		if essence_by_tier[tier_index].strip_edges().is_empty():
+			problems.append("Die Essenz für T%d fehlt (essence_by_tier)." % (tier_index + 1))
 	if essence_without_affixes_item_id.strip_edges().is_empty():
 		problems.append("essence_without_affixes_item_id darf nicht leer sein.")
 	if unique_essence_item_id.strip_edges().is_empty():
@@ -99,7 +101,7 @@ func validate() -> Array[String]:
 
 ## Alle Essenzen, die das Einschmelzen geben kann (für die Prüfung des Inhalts).
 func get_all_essence_item_ids() -> Array[String]:
-	var essence_ids: Array[String] = essence_by_best_tier.duplicate()
+	var essence_ids: Array[String] = essence_by_tier.duplicate()
 	essence_ids.append(essence_without_affixes_item_id)
 	essence_ids.append(unique_essence_item_id)
 	return essence_ids

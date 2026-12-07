@@ -24,13 +24,13 @@ Hand wieder auf „schwebend“ gesetzt. Falls er anders war, bitte in den Einst
 - **Neu (08.12.), breite Tier-Fenster:** Schon in der Krypta Stufe 1 fallen Stücke mit gemischten Tiers
   (T6 57 %, T5 29 %, T4 14 % je Wert, ein Stück kann z. B. T6, T5 und T4 zugleich tragen), im Friedhof
   Stufe 1 T4 bis T1. Die Seite „Beute“ (i der Dungeon-Auswahl) und „Ausrüstung und Affixe“ nennen die
-  Chancen je Stufe. Achtung: Einschmelzen gibt dadurch früher größere Essenzen (Krypta Stufe 1 zu etwa
-  37 % eine Große).
+  Chancen je Stufe.
 
 ## 2. Teil 2: Schmiede als Werkbank
 
 5. **Essenzen fallen im Dungeon** (Elite mit 10 %, Truhen 1–2, Schatz-Goblin 2), je nach Stufe bessere.
-   Einschmelzen gibt die Essenz nach dem **besten Tier** des Stücks (nicht mehr nach Qualität).
+   Einschmelzen gibt die Essenz nach dem **Durchschnitts-Tier** des Stücks (gerundet, ein halbes Tier
+   zählt zum schlechteren; Daniel 08.12.), nicht mehr nach Qualität: T6/T6/T4 → T5 → Mittlere Essenz.
 6. Schmiede öffnen: links das Stück (hineinziehen oder Rechtsklick im Raster), rechts die Schritte.
    - **Neu würfeln:** Essenz wählen, Tier-Fenster und Chancen je Affix stehen da, Kosten mit Barren
      (Kupfer für Krypta/Warlock, Eisen für Friedhof/Deathknight). Herkunfts-Grenze: Krypta T4, Warlock T3,

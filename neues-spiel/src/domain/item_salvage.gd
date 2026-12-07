@@ -1,8 +1,8 @@
 class_name ItemSalvage
 extends RefCounted
 ## Einschmelzen von Ausrüstung (PRD Einschmelzen, neu, nicht in TheIdle): Ein überflüssiges Stück
-## gibt einen Teil seiner Barren zurück und dazu eine Essenz nach dem besten Tier seiner Werte
-## (PRD Item-Affixe 4.10).
+## gibt einen Teil seiner Barren zurück und dazu eine Essenz nach dem Durchschnitts-Tier seiner
+## Werte (Daniel 08.12.).
 ## Zwei reine Schritte (Regel 5), kein I/O:
 ##   1. `plan_salvage`  - ENTSCHEIDUNG: Sind es Ausrüstungsstücke im Besitz, und passt alles, was
 ##      zurückkommt, in Taschen und Lager?
