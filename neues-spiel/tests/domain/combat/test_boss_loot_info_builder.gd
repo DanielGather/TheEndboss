@@ -211,9 +211,9 @@ func test_every_boss_names_the_rune_he_may_give() -> void:
 	# (07.12.) 39 %.
 	assert_eq(
 		_texts_of(_build("warlock", 1), "Rune"),
-		["39 % auf eine Unterstützungs-Rune der Stufe 1"] as Array[String]
+		["39 % auf eine Unterstützungs- oder Auslöser-Rune der Stufe 1"] as Array[String]
 	)
 	assert_eq(
 		_texts_of(_build("archivist", 3), "Rune"),
-		["39 % auf eine Unterstützungs-Rune der Stufe 2"] as Array[String]
+		["39 % auf eine Unterstützungs- oder Auslöser-Rune der Stufe 2"] as Array[String]
 	)

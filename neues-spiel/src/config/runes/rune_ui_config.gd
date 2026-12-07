@@ -345,9 +345,12 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 ## Verschmelzen, {merge_cost} = Kosten.
 @export var info_sources_lines: Array[String] = [
 	"Jeder Spielstand beginnt mit dem Lehrlingsstab und der Fertigkeits-Rune Feuerball.",
-	"Silber-Truhe: {silver} % auf eine Unterstützungs-Rune der Stufe 1. Gold-Truhe: {gold} %.",
 	(
-		"Boss-Sieg: {boss} % auf eine Unterstützungs-Rune zusätzlich zur Beute, "
+		"Silber-Truhe: {silver} % auf eine Unterstützungs- oder Auslöser-Rune der Stufe 1. "
+		+ "Gold-Truhe: {gold} %."
+	),
+	(
+		"Boss-Sieg: {boss} % auf eine Unterstützungs- oder Auslöser-Rune zusätzlich zur Beute, "
 		+ "ab Boss-Stufe {boss_tier} auf Stufe {boss_level}."
 	),
 	(
@@ -374,7 +377,9 @@ var skill_rune_shop_only_format: String = "{name}: von Anfang an beim Händler f
 ## Überschrift der Rune in der Beute eines Bosses („i“ der Boss-Auswahl).
 @export var boss_rune_heading: String = "Rune"
 ## Die Zeile dazu. Platzhalter: {percent} = Chance, {level} = Stufe der Rune auf dieser Boss-Stufe.
-@export var boss_rune_format: String = "{percent} % auf eine Unterstützungs-Rune der Stufe {level}"
+@export var boss_rune_format: String = (
+	"{percent} % auf eine Unterstützungs- oder " + "Auslöser-Rune der Stufe {level}"
+)
 ## Zeile eines Stabs ohne Eigenschaft.
 @export var info_no_trait_text: String = "Keine Eigenschaft."
 ## Erste Zeile im Abschnitt einer Fertigkeits-Rune (jede hat einen eigenen Abschnitt unter ihrem
