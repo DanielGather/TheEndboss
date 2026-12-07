@@ -46,12 +46,15 @@ static func format_breakdown(definition: StatDefinition, breakdown: StatBreakdow
 	if breakdown.passive_bonus != 0.0:
 		frame_text += " · Passivbaum %s" % _format_signed(definition, breakdown.passive_bonus)
 	# Der Grundwert des Angriffsschadens kommt vom Stab im aktiven Raster.
-	var base_label := "Stab" if definition.key == Stats.StatKey.ATTACK_DAMAGE else "Basis"
+	# Der Stab steht als Zahl da, die Prozente rechnen von ihm (PRD Schadensrechnung wie in PoE).
+	var is_attack := definition.key == Stats.StatKey.ATTACK_DAMAGE
+	var base_label := "Stab" if is_attack else "Basis"
+	var base_format := Stats.StatFormat.NUMBER if is_attack else definition.format
 	return (
 		"%s %s · Ausrüstung %s%s · Gesamt %s"
 		% [
 			base_label,
-			Stats.format_stat_value(definition.format, breakdown.base),
+			Stats.format_stat_value(base_format, breakdown.base),
 			equipment_text,
 			frame_text,
 			Stats.format_stat_value(definition.format, breakdown.total)

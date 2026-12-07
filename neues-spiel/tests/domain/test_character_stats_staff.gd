@@ -191,8 +191,8 @@ func test_the_character_window_names_the_staff_as_the_source() -> void:
 
 	var text := StatRow.format_breakdown(definition, StatBreakdown.create(1.2, 0.15, 0.0, 1.35))
 
-	# In Prozent des Grundschadens (Daniel 07.12.): 1,2 → 120 %, +0,15 → +15 %, 1,35 → 135 %.
-	assert_eq(text, "Stab 120 % · Ausrüstung +15 % · Gesamt 135 %")
+	# Der Stab als Zahl, die Prozente in Prozent (Daniel 07.12.): 1,2; +0,15 → +15 %; 1,35 → 135 %.
+	assert_eq(text, "Stab 1,2 · Ausrüstung +15 % · Gesamt 135 %")
 
 
 ## Daniels Beispiel (07.12.): Stab 1,02, Ausrüstung +0,092, zusammen 1,112.
@@ -201,4 +201,4 @@ func test_the_character_window_shows_attack_damage_in_percent_with_one_decimal()
 
 	var text := StatRow.format_breakdown(definition, StatBreakdown.create(1.02, 0.092, 0.0, 1.112))
 
-	assert_eq(text, "Stab 102 % · Ausrüstung +9,2 % · Gesamt 111,2 %")
+	assert_eq(text, "Stab 1,02 · Ausrüstung +9,2 % · Gesamt 111,2 %")

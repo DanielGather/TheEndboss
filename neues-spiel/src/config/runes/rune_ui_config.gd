@@ -307,8 +307,10 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 		+ "mehr."
 	),
 	(
-		"Dein Stab gibt den Grundwert deines Angriffsschadens. Ausrüstung und Passivbaum "
-		+ "schlagen darauf auf. Die Qualität des Stabs hebt ihn (Meisterwerk +20 %)."
+		"Dein Stab gibt den Grundwert deines Angriffsschadens, die Qualität hebt ihn "
+		+ "(Meisterwerk +20 %). Alle Prozente auf Schaden, von Ausrüstung, Passivbaum, Runen, "
+		+ "Talenten und Karten, zählen zusammen und rechnen von diesem Grundwert: Ein stärkerer "
+		+ "Stab hebt also alles, was Prozente gibt."
 	),
 	(
 		"Im aktiven Raster liegt immer nur ein Stab. Im Lager dürfen beliebig viele liegen, jeder "
@@ -469,9 +471,10 @@ var skill_rune_shop_only_format: String = "{name}: von Anfang an beim Händler f
 	),
 	"Schaden pro Treffer":
 	(
-		"Dein Angriffsschaden mal alle Zuschläge aus Runen, Stabeigenschaft, Passivbaum, Talenten"
-		+ " und Relikten. Die Zuschläge addieren sich, Preise multiplizieren sich. Woher er kommt,"
-		+ " steht im Charakter-Screen und im Charakterfenster des Laufs (Tab)."
+		"Der Grundwert deines Stabs mal alle Zuschläge aus Ausrüstung, Runen, Stabeigenschaft,"
+		+ " Passivbaum, Talenten, Karten und Relikten. Die Zuschläge addieren sich, Preise"
+		+ " multiplizieren sich. Woher er kommt, steht im Charakter-Screen und im"
+		+ " Charakterfenster des Laufs (Tab)."
 	),
 	"Preis":
 	(

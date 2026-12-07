@@ -7,13 +7,14 @@ extends Resource
 @export_group("Zeilen")
 ## Überschrift; Platzhalter `{skill}` (Name der Fertigkeit).
 @export var heading_format: String = "{skill}: Schaden pro Treffer"
-## Der Angriffsschaden des Charakters, die Grundlage des Treffers. Er steht wie im Charakter-Fenster
-## in Prozent des Grundschadens da („111,2 %“), die Treffer als Schaden.
+## Der Grundwert des Treffers ohne Stab (als Zahl, „1“); mit Stab steht `staff_damage_format`.
 @export var attack_damage_label: String = "Angriffsschaden"
-## Der Teil des Angriffsschadens, der vom Stab kommt (sein Grundwert); Platzhalter `{name}`.
-@export var staff_damage_format: String = "davon Stab: {name}"
-## Der Rest des Angriffsschadens: Ausrüstung und Passivbaum.
-@export var gear_damage_label: String = "davon Ausrüstung und Passivbaum"
+## Der Grundwert vom Stab als Zahl (mit Qualität, PRD Schadensrechnung wie in PoE); Platzhalter
+## `{name}`.
+@export var staff_damage_format: String = "Stab: {name}"
+## Die Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum: ein Zuschlag in der
+## Summe wie die Runen (PRD Schadensrechnung wie in PoE).
+@export var gear_damage_label: String = "Ausrüstung und Passivbaum"
 ## Wert eines Zuschlags; Platzhalter `{percent}`.
 @export var bonus_format: String = "+{percent} %"
 ## Wert eines Abzugs; Platzhalter `{percent}`.
@@ -35,10 +36,11 @@ extends Resource
 ## Hinweis unter den Zeilen: was nicht eingerechnet ist.
 @export var hint_text: String = (
 	"Ohne kritische Treffer und ohne Wirkungen, die erst im Kampf entstehen"
-	+ " (z. B. Versengen oder Ruhige Hand). Der Schaden deines Stabs ist der Grundwert;"
-	+ " Ausrüstung und Passivbaum zählen ihre Prozente dazu, 100 % sind 1 Schaden"
-	+ " (Stab 1 und +12 % ergeben 112 %, also 1,12). Jedes „% deines Angriffsschadens“"
-	+ " rechnet mit dieser Summe."
+	+ " (z. B. Versengen oder Ruhige Hand). Der Stab gibt den Grundwert, alle Prozente"
+	+ " (Ausrüstung, Passivbaum, Runen, Talente, Karten) zählen zusammen und rechnen davon:"
+	+ " Stab 1,5 mit +12 % und +45 % trifft mit 1,5 × 1,57 = 2,36. Flacher Grundschaden kommt"
+	+ " vorher dazu und nimmt alle Prozente mit. Auch „% deines Angriffsschadens“ in Runen"
+	+ " rechnet von diesem Treffer."
 )
 
 @export_group("Quellen")
@@ -102,27 +104,21 @@ func describe_summary(breakdown: SkillDamageBreakdown) -> String:
 	)
 
 
-## Alle Zeilen der Aufschlüsselung in der Reihenfolge der Anzeige: Überschrift, Angriffsschaden
-## (mit dem Anteil des Stabs und dem von Ausrüstung und Passivbaum),
-## je Quelle ihr Zuschlag, die Summe, die Preise, dann der Treffer. `with_boss` (Charakter-Screen)
-## markiert, was nur im Dungeon wirkt, und nennt auch den Treffer im Boss-Kampf.
+## Alle Zeilen der Aufschlüsselung in der Reihenfolge der Anzeige: Überschrift, der Grundwert (Stab,
+## als Zahl), die Prozente von Ausrüstung und Passivbaum, je Quelle ihr Zuschlag, die Summe, die
+## Preise, dann der Treffer. `with_boss` (Charakter-Screen) markiert, was nur im Dungeon wirkt, und
+## nennt auch den Treffer im Boss-Kampf.
 func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunStatLine]:
+	var base_label := attack_damage_label
+	if breakdown.staff != null:
+		base_label = staff_damage_format.format({"name": breakdown.staff.display_name})
 	var lines: Array[RunStatLine] = [
 		RunStatLine.heading(heading_format.format({"skill": breakdown.skill_name})),
-		RunStatLine.value(attack_damage_label, _attack_damage(breakdown.attack_damage)),
+		RunStatLine.value(base_label, _number(breakdown.attack_damage)),
 	]
-	if breakdown.staff != null:
-		var staff_damage := breakdown.staff.attack_damage
+	if breakdown.attack_increased_percent != 0.0:
 		lines.append(
-			RunStatLine.value(
-				staff_damage_format.format({"name": breakdown.staff.display_name}),
-				_number(staff_damage)
-			)
-		)
-		lines.append(
-			RunStatLine.value(
-				gear_damage_label, _signed_attack_damage(breakdown.attack_damage - staff_damage)
-			)
+			RunStatLine.value(gear_damage_label, _percent(breakdown.attack_increased_percent))
 		)
 	var price_lines: Array[RunStatLine] = []
 	for source in breakdown.sources:
@@ -144,7 +140,7 @@ func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunS
 					price_value_format.format({"factor": _number(source.price_factor)})
 				)
 			)
-	if not breakdown.sources.is_empty():
+	if not breakdown.sources.is_empty() or breakdown.attack_increased_percent != 0.0:
 		lines.append(RunStatLine.value(sum_label, _percent(breakdown.get_damage_percent(true))))
 	lines.append_array(price_lines)
 	lines.append(RunStatLine.value(dungeon_hit_label, _number(breakdown.get_dungeon_hit())))
@@ -199,15 +195,6 @@ func _percent(percent: float) -> String:
 	if percent < 0.0:
 		return penalty_format.format({"percent": _number(-percent)})
 	return bonus_format.format({"percent": _number(percent)})
-
-
-## Ein Angriffsschaden in Prozent wie im Charakter-Fenster („117 %“); nur der Stab steht als Zahl.
-static func _attack_damage(amount: float) -> String:
-	return Stats.format_stat_value(Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE).format, amount)
-
-
-static func _signed_attack_damage(amount: float) -> String:
-	return ("−" if amount < 0.0 else "+") + _attack_damage(absf(amount))
 
 
 static func _number(amount: float) -> String:

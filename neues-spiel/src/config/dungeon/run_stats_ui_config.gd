@@ -92,7 +92,8 @@ func build_lines(
 	lines.append(_line(lifesteal_format, {"percent": _number(character.lifesteal * 100.0)}))
 	lines.append(RunStatLine.heading(offense_heading))
 	var attack_damage := Stats.format_stat_value(
-		Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE).format, character.attack_damage
+		Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE).format,
+		character.get_total_attack_damage()
 	)
 	lines.append(_line(attack_damage_format, {"percent": attack_damage}))
 	lines.append(_line(damage_bonus_format, {"percent": _number(bonuses.damage_bonus_percent)}))
