@@ -9,9 +9,9 @@ extends UiStateTestCase
 # Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, 8 Runen der
 # Stufe 1 (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit PRD Kettenblitz/
 # Pulsschlag 6 mit Verzweigung, Ausdehnung und Blutmagie) und die Fertigkeits-Runen Kettenblitz und
-# Pulsschlag; der Lederrucksack kostet. Knochenstaub (die Gruppe Materialien) gibt es seit Item-Umbau
-# Teil 2, Etappe 3 nicht mehr; leere Gruppen zeigt der Laden nicht.
-# 1.500 Gold. Mehr als `max_cards_per_row` Karten einer Gruppe brechen um.
+# Pulsschlag; der Lederrucksack kostet 1.500 Gold. Mehr als `max_cards_per_row` Karten einer Gruppe
+# brechen um. Knochenstaub (die Gruppe Materialien) gibt es seit Item-Umbau Teil 2, Etappe 3 nicht
+# mehr; leere Gruppen zeigt der Laden nicht.
 
 const PanelScene = preload("res://src/features/shop/shop_panel.tscn")
 
