@@ -27,6 +27,7 @@ layout_mode = 2
 [node name="ConsumableIcon" type="Control" parent="Body/Head"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 script = ExtResource("5_consumable")
 
 [node name="Names" type="VBoxContainer" parent="Body/Head"]
@@ -64,5 +65,6 @@ autowrap_mode = 3
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"PrimaryButton"
 autowrap_mode = 3
