@@ -10856,3 +10856,62 @@ Umgesetzt ohne Rückfragen; F5 und F8 nach der Spalte „Was gilt, bis du antwor
   wie mit den Splitterhandschuhen): 15,36 ms (Geschosse 2,75 ms, CPU 3,11/GPU 1,50 ms). Die Mehrkosten
   liegen fast ganz in Flug und Treffern (+1,5 ms), das Zeichnen bleibt; über 60 Bilder/s. Achtung: Das
   Argument `Fenster` (9.) muss eine Größe sein; mit `-` bricht `_ready` ab und das Programm endet nie.
+
+
+## Item-Umbau Teil 3, Etappen 6–7 (Selbstbrand, Fund der Unikate, 07.12.)
+
+Umgesetzt ohne Rückfragen; F4 und F5 nach der Spalte „Was gilt, bis du antwortest“.
+
+- **Selbstbrand (5.4):** `SelfBurnRule` (`src/config/meta/rules/`, `PassiveRuleDef`,
+  `life_share_per_s` 0,015) steht in `unique_ember_bearer.tres` → `unique.rules` und kommt über
+  `GearAffixEffects` zu `get_character_rules`. `PlayerVitals.tick` brennt vor dem Aufladen der
+  Barriere (`_burn_self`): Verlust = `unconverted_max_hp × Anteil × Zeit`. Kein Treffer: geht an der
+  Barriere vorbei, setzt ihr Aufladen nicht zurück, zählt nicht im Schadensmesser, tötet nie (hört bei
+  1 Leben auf). `PlayerVitals` steht bei 20 öffentlichen Funktionen, deshalb liest es den Anteil über
+  die statische `SelfBurnRule.total_share(rules)` statt über eine neue Methode der Regeln.
+- **F4 (Geisterhaut):** Mit `LifeToBarrierRule` zahlt die Barriere, gerechnet mit dem Leben ohne
+  Geisterhaut; bei leerer Barriere hört der Brand auf. Die brennende Kante sitzt dann trotzdem an der
+  Lebensleiste (sie zeigt „du brennst“, nicht, was gerade sinkt).
+- **Optik:** `SelfBurnLook` (`src/config/combat/self_burn_look.tres`). `SelfBurnEdge` (Shader
+  `self_burn_edge.gdshader`: glühendes Band hinter der Kante, flackernde Kante, Flammen darüber, Halo;
+  dazu Funken) liegt über der Lebensleiste, auch über der Zahl; `SelfBurnEmbers` (Glutflecken auf den
+  Schultern, Funken, `PointLight2D`) hängt mit `show_behind_parent` in der `PlayerHealthBar`, im Dungeon
+  also mit deren z 3100. Beides schaltet `PlayerHealthBar.follow` je Bild; das Signal
+  `self_burn_changed` lässt die Leiste im Dungeon-HUD mitbrennen (`SelfBurnBarOverlay`, Verbindung in
+  `dungeon_world.tscn`). `dungeon_world.gd` und `boss_arena.gd` sind nicht gewachsen.
+  „Animationen reduzieren“: alles still, keine Funken; „Blitzen verringern“: Flackern und Licht ×0,35.
+- **Akzentfarbe Glutträger:** Glutrot (1, 0,27, 0,05). Kontrast zum Infokasten ≥ 4,5 : 1, deutlich
+  weg vom Orange der Seltenheit, vom Rot der Preis-Zeile und von allen Qualitätsfarben (Test).
+- **Fund (5.5):** `UniqueFind` (`src/domain/gear/`): je Unikat des Bosses ab `source_tier` ein Wurf
+  `rng.randf() < drop_chance` (neu: `UniqueItemDef.drop_chance`, 0,02) oder fälliger Pech-Ausgleich;
+  der Fund wird mit `UniqueRoll.roll_piece` gewürfelt. Unter Stufe 4 kein Wurf und kein Zählen, der
+  Zufall bleibt unberührt. Der Schlüssel des Pech-Ausgleichs ist die Item-ID (kein eigenes Feld);
+  `pity_rules.tres` hat `unique_ember_bearer` und `unique_splinter_gloves`, persistent.
+- **Entscheidung „nach 40 Siegen“:** `guarantee_after = 39`, also ist der **40.** Sieg ohne Fund sicher
+  (wie im Auftrag). Bei den anderen Regeln heißt `guarantee_after = 60` „der 61. ist sicher“; wenn
+  Daniel „nach 40 Siegen“ als „der 41.“ meint, nur die beiden Werte in `pity_rules.tres` auf 40 setzen.
+- **Buchung:** `BossRunBooking.book_victory_loot` würfelt das Unikat zuletzt (nach Auswahl, Material,
+  Rune, Schwarzglut, also bleiben diese gleich), baut den `PityState` aus dem ganzen gespeicherten
+  `loot_pity` (die Zähler des Dungeons bleiben) und speichert ihn mit `record_loot_pity`. Ein Fund geht
+  über `collect_dungeon_gear`: bei vollem Lager wartet er in `gear.pending`. `FoundItems.record` zählt
+  wartende Unikate mit, und `GameState._replace_save_data` ruft es jetzt auch, wenn sich nur `gear`
+  ändert. `BossVictoryLoot.unique_drops` trägt die Funde zum Bildschirm.
+- **Fund-Moment:** `UniqueFindMoment` (VBox im Ergebnis-Bildschirm über der Auswahl): Überschrift in
+  der Farbe der Seltenheit, Symbol vor `unique_find_glow.gdshader` (Kern, drehende Strahlen,
+  Aufleuchten über einen Tween), Funken (`CPUParticles2D`), Name mit Qualität in der Akzentfarbe,
+  Zeilen aus `QualityLook.create_unique` (Preis als `DangerLabel`), bei wartendem Stück ein Hinweis,
+  Ton `LEGENDARY_CARD`. Werte und Texte in `UniqueConfig` (Gruppen „Fund nach dem Sieg“ und „Beute-Seite
+  des Bosses“), weil `dungeon_info_ui_config.gd` fast voll ist. `BossResultScreen.show_victory_loot`
+  ersetzt in `boss_arena.gd` die zwei Aufrufe (eine Zeile weniger). Der Ergebnis-Bildschirm läuft nicht
+  pausiert, der Tween läuft also.
+- **Beute-Seite:** `BossLootInfoBuilder.add_sections` hat den optionalen Parameter `loot_pity`
+  (über `BossTierInfoBuilder.build` aus Boss-Auswahl und Enzyklopädie); je Unikat ein Abschnitt
+  „Unikat: <Name>“ (Überschrift in der Farbe der Seltenheit) mit Wirkung, Preis, Chance, „Spätestens der
+  40. Sieg ohne Fund bringt es sicher.“ und dem Zähler (Einzahl bei 1). **Entscheidung:** Das Unikat
+  steht offen da, auch wenn der Spieler es noch nie hatte (die Seite soll sagen, wofür sich Stufe 4
+  lohnt); verdeckt wird es erst in der Enzyklopädie (Etappe 8, `get_hidden_unique_names`).
+- **GearContentCheck:** Ein Unikat braucht zusätzlich eine Regel des Pech-Ausgleichs mit seiner
+  Item-ID, die `persistent` ist; `UniqueItemDef.validate` prüft `0 < drop_chance ≤ 1`.
+- **Dev:** `GameState.debug_set_loot_pity(rule_key, misses)` (LOOT_UNKNOWN_PITY_KEY für einen Schlüssel
+  ohne Regel); Zeile `DebugUniquePityRow` im Debug-Item-Geber, je Unikat Feld und „Setzen“.
+- **F5:** Unikate zählen weiter nicht zur gemessenen Stärke; die Fund-Chance ändert keine Referenzfigur.

@@ -1254,6 +1254,11 @@ Branch `feat/elemente-zustaende`.
   Etappen 4–5“ — *neu*
 - [x] **Etappe 5: Splitterhandschuhe** — `TaggedNoCritEffect`, `AdditionalProjectilesEffect.keeps_own_damage`,
   Krit-Regel vor „Alles auf Krit“, Hinweis im Runen-Tooltip; Glutträger als Inhalt ohne Selbstbrand — *neu*
-- [ ] Etappe 6: Selbstbrand und Glutträger
-- [ ] Etappe 7: Fund
+- [x] **Etappe 6: Selbstbrand und Glutträger** — `SelfBurnRule` (1,5 % je Sekunde, kein Treffer, nie
+  tödlich, mit Geisterhaut zahlt die Barriere), Optik `SelfBurnEdge`/`SelfBurnEmbers`/
+  `SelfBurnBarOverlay` (Shader, Funken, Licht), Akzentfarbe Glutrot. Siehe NOTES „Item-Umbau Teil 3,
+  Etappen 6–7“ — *neu*
+- [x] **Etappe 7: Fund** — `UniqueFind` (2 % je Sieg auf Stufe 4, Pech-Ausgleich je Unikat, der 40.
+  Sieg sicher), Buchung in `BossRunBooking.book_victory_loot`, Fund-Moment `UniqueFindMoment`,
+  Abschnitt auf der Beute-Seite, Dev-Zeile `DebugUniquePityRow`. CHANGELOG — *neu*
 - [ ] Etappe 8: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge
