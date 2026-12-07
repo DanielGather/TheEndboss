@@ -158,3 +158,43 @@ func test_pick_weighted_index_maps_the_roll_to_the_weight_ranges() -> void:
 	assert_eq(LootRoller.pick_weighted_index(weights, 0.25), 1)
 	assert_eq(LootRoller.pick_weighted_index(weights, 0.99), 1)
 	assert_eq(LootRoller.pick_weighted_index(weights, 1.0), 1)
+
+
+# Item-Umbau Teil 2, Etappe 1: `weighted_chance_percent` (Elite-Essenz: 10 %, dann eine von zwei).
+
+
+func _weighted_table(chance_percent: float) -> LootTableDef:
+	var loot_table := LootFixture.table(
+		[], [], [LootFixture.weighted_entry("a", 1.0), LootFixture.weighted_entry("b", 1.0)], 1
+	)
+	loot_table.weighted_chance_percent = chance_percent
+	return loot_table
+
+
+func test_a_weighted_chance_of_100_uses_no_extra_roll() -> void:
+	var rng := LootFixture.seeded(41)
+	var twin := LootFixture.seeded(41)
+
+	_roll(_weighted_table(100.0), rng)
+	twin.randf()
+	twin.randf()
+
+	assert_eq(rng.randf(), twin.randf(), "Zug und Menge, kein Wurf für die Chance")
+
+
+func test_a_weighted_chance_of_0_never_draws_and_uses_one_roll() -> void:
+	var rng := LootFixture.seeded(42)
+	var twin := LootFixture.seeded(42)
+
+	assert_eq(_roll(_weighted_table(0.0), rng).size(), 0)
+	twin.randf()
+	assert_eq(rng.randf(), twin.randf(), "genau ein Wurf für die Chance")
+
+
+func test_a_weighted_chance_of_10_draws_about_every_tenth_time() -> void:
+	var loot_table := _weighted_table(10.0)
+	var rng := LootFixture.seeded(43)
+	var hits := 0
+	for attempt in ROLLS:
+		hits += _roll(loot_table, rng).size()
+	assert_between(float(hits) / ROLLS, 0.085, 0.115)

@@ -50,3 +50,19 @@ func test_a_pity_key_works_only_for_independent_entries() -> void:
 			as Array[String]
 		)
 	)
+
+
+# Item-Umbau Teil 2, Etappe 1: Die Auswahl zieht nur mit `weighted_chance_percent` (Elite-Essenz
+# 10 %); 100 heißt wie bisher immer.
+
+
+func test_the_weighted_group_draws_always_by_default() -> void:
+	assert_eq(LootTableDef.new().weighted_chance_percent, 100.0)
+
+
+func test_a_weighted_chance_outside_0_to_100_is_a_problem() -> void:
+	for chance: float in [-1.0, 100.5]:
+		var loot_table := LootFixture.table([], [], [LootFixture.weighted_entry("bone", 1.0)], 1)
+		loot_table.weighted_chance_percent = chance
+
+		assert_string_contains(" ".join(loot_table.validate()), "weighted_chance_percent")

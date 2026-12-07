@@ -241,6 +241,9 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 )
 ## Ab welcher Stufe der Bonus gilt; Platzhalter `{tier}`.
 @export var elite_bonus_tier_format: String = " ab Stufe {tier}"
+## Statt `elite_bonus_tier_format`, wenn der Eintrag nur bis zu einer Stufe gilt; Platzhalter `{min}`
+## und `{max}` (z. B. die Essenzen der Truhen).
+@export var loot_tier_band_format: String = " auf Stufe {min}–{max}"
 ## Der Pech-Ausgleich; Platzhalter `{count}` (so viele Elites ohne Treffer, dann sicher).
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
 ## Derselbe Pech-Ausgleich nach genau einem Elite; Platzhalter `{count}`.
@@ -328,8 +331,9 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var chest_gold_heading: String = "Gold-Truhe"
 ## Zeile vor einer Auswahl; Platzhalter `{count}` (so viele werden gezogen).
 @export var chest_pick_format: String = "Dazu {count} aus:"
-## Ein Eintrag der Auswahl; Platzhalter `{item}` und `{quantity}`.
-@export var chest_choice_format: String = "{item} – {quantity}"
+## Ein Eintrag der Auswahl; Platzhalter `{item}`, `{quantity}` und `{tier}` (leer,
+## `elite_bonus_tier_format` oder `loot_tier_band_format`).
+@export var chest_choice_format: String = "{item} – {quantity}{tier}"
 ## Ein Eintrag mit Chance; Platzhalter `{item}`, `{quantity}`, `{percent}` und `{tier}` (leer oder
 ## `elite_bonus_tier_format`).
 @export var chest_chance_format: String = "{item} – {quantity}, mit {percent} % Chance{tier}"
@@ -696,6 +700,7 @@ func validate() -> Array[String]:
 		"magnet_format": PackedStringArray(["interval"]),
 		"elite_bonus_format": PackedStringArray(["item", "percent", "quantity", "tier", "pity"]),
 		"elite_bonus_tier_format": PackedStringArray(["tier"]),
+		"loot_tier_band_format": PackedStringArray(["min", "max"]),
 		"elite_bonus_pity_format": PackedStringArray(["count"]),
 		"elite_bonus_pity_one_format": PackedStringArray(["count"]),
 		"goblin_chance_format": PackedStringArray(["percent", "tier", "pity"]),

@@ -13,6 +13,9 @@ extends Resource
 @export var weighted: Array[LootEntryDef] = []
 ## So viele Züge aus `weighted` (0 = keiner). Mehr Züge als Einträge = jeder Eintrag einmal.
 @export var pick_count: int = 0
+## Chance in Prozent, dass die Auswahl überhaupt zieht (ein Wurf, dann alle `pick_count` Züge oder
+## keiner). 100 = immer, ohne eigenen Wurf. Beispiel: Elite-Essenz 10 % (PRD Item-Umschmieden 4.4).
+@export_range(0.0, 100.0, 0.1) var weighted_chance_percent: float = 100.0
 
 
 ## Alle Einträge aller Gruppen ohne Lücken (für die Verweisprüfung im `GameContent`).
@@ -33,6 +36,11 @@ func validate() -> Array[String]:
 	_append_entry_problems(problems, "weighted", weighted, false)
 	if pick_count < 0:
 		problems.append("pick_count muss mindestens 0 sein (ist %d)." % pick_count)
+	problems.append_array(
+		ConfigChecks.find_range_problems(
+			"weighted_chance_percent", weighted_chance_percent, 0.0, 100.0
+		)
+	)
 	return problems
 
 
