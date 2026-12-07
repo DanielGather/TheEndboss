@@ -53,6 +53,7 @@ func _ready() -> void:
 	_add_artwork_ring_buttons()
 	_add_artwork_armor_buttons()
 	_add_bag_buttons()
+	_add_unique_buttons()
 	_add_relic_buttons()
 	_add_staff_and_rune_buttons()
 	_add_rune_word_buttons()
@@ -299,6 +300,27 @@ func _add_bag_buttons() -> void:
 		bag_button.theme_type_variation = &"SecondaryButton"
 		bag_button.pressed.connect(_on_give_bag_pressed.bind(item))
 		_add_to_grid(bag_button)
+
+
+## Je Unikat ein Knopf: ein gewürfeltes Stück ins Lager (PRD Boss-Ressourcen und Unikate 7).
+func _add_unique_buttons() -> void:
+	for item in GameState.game_content.items:
+		var equipment := item as GridEquipmentItemDef
+		if equipment == null or not equipment.is_unique():
+			continue
+		var unique_button := Button.new()
+		unique_button.text = "[Unikat] %s ins Lager" % item.display_name
+		unique_button.theme_type_variation = &"SecondaryButton"
+		unique_button.pressed.connect(_on_give_unique_pressed.bind(item))
+		_add_to_grid(unique_button)
+
+
+func _on_give_unique_pressed(unique_item: ItemDef) -> void:
+	var outcome := GameState.add_debug_unique(unique_item.id)
+	_message_label.text = (
+		"%s ins Lager gelegt." % unique_item.display_name if outcome.is_ok else outcome.message
+	)
+	_message_label.visible = true
 
 
 func _on_give_bag_pressed(bag_item: ItemDef) -> void:

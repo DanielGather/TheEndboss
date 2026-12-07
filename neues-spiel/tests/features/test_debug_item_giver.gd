@@ -105,6 +105,8 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"[Tasche] Lederrucksack ins Lager",
 				"[Tasche] Schmuckschatulle ins Lager",
 				"[Tasche] Essenz-Tasche ins Lager",
+				"[Unikat] Splitterhandschuhe ins Lager",
+				"[Unikat] Glutträger ins Lager",
 			]
 			as Array[String]
 		)
@@ -351,6 +353,27 @@ func test_the_bag_button_puts_an_empty_essence_bag_into_the_storage() -> void:
 	assert_not_null(bag, "die Tasche liegt im Lager")
 	assert_eq(_message_text(giver), "Essenz-Tasche ins Lager gelegt.")
 	assert_eq(repository.saved_documents.size(), 1, "gespeichert")
+
+
+func test_each_unique_button_puts_a_rolled_unique_into_the_storage() -> void:
+	# Item-Umbau Teil 3, Etappe 4: gewürfelt wie der Fund (nur Grundwert, Herkunft = Boss).
+	var giver := _build_giver()
+	start_game_with(new_character_with_inventory({}))
+
+	for button in _buttons(giver):
+		if button.text.begins_with("[Unikat]"):
+			button.pressed.emit()
+
+	for item_id: String in ["unique_splinter_gloves", "unique_ember_bearer"]:
+		var unique_entry := _find_entry(item_id)
+		assert_not_null(unique_entry, item_id)
+		if unique_entry == null:
+			continue
+		var values := GameState.save_data.meta_progression.gear.get_affixes(
+			unique_entry.instance_id
+		)
+		assert_eq(values.affixes.size(), 0, item_id)
+	assert_eq(_message_text(giver), "Glutträger ins Lager gelegt.")
 
 
 func test_the_ring_item_of_the_artwork_buttons_comes_from_the_config() -> void:

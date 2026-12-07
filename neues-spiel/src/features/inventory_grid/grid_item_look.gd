@@ -89,6 +89,8 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 			GameState.save_data.item_artwork_effects.get(grid_entry.instance_id, ""),
 			GameState.game_content
 		)
+		if equipment.is_unique() and GameState.game_content.gear_affixes.unique != null:
+			_set_unique(view, equipment, quality_tier)
 	elif item is RelicItemDef:
 		var relic := (item as RelicItemDef).relic
 		var rolls_t: PackedFloat32Array = GameState.get_relics().relic_rolls.get(
@@ -110,6 +112,7 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 			GameState.game_content.runes.ui,
 			loadout.skill_rune if loadout != null else null
 		)
+		_append_rune_crit_block(view, (item as RuneItemDef).support_rune)
 	else:
 		view.extra_tooltip_lines = _build_container_lines(grid_entry, item)
 		if _opens_window(item):
@@ -232,6 +235,33 @@ func _set_corrupted_gear(view: GridItemView) -> void:
 	view.is_corrupted_gear = true
 	view.accent_tooltip_line = corruption.corrupted_note
 	view.accent_tooltip_color = corruption.corrupted_text_color
+
+
+## Trägt der Spieler ein Unikat, dessen Krit-Regel diese Rune aussticht, sagt es eine Zeile (PRD
+## Boss-Ressourcen und Unikate 5.2).
+func _append_rune_crit_block(view: GridItemView, rune: SupportRuneDef) -> void:
+	var game_content := GameState.game_content
+	if game_content.gear_affixes == null:
+		return
+	var block_line := UniqueTexts.describe_rune_crit_block(
+		rune,
+		GameState.get_active_unique_items(),
+		game_content.gear_affixes.unique,
+		game_content.runes.ui
+	)
+	if not block_line.is_empty():
+		view.extra_tooltip_lines.append(block_line)
+
+
+## Ein Unikat (PRD Boss-Ressourcen und Unikate 5.1): sein eigener Look mit Effekt und rotem Preis,
+## oben die Seltenheit in ihrer Farbe.
+func _set_unique(
+	view: GridItemView, equipment: GridEquipmentItemDef, quality_tier: ItemQuality.Tier
+) -> void:
+	var unique_config := GameState.game_content.gear_affixes.unique
+	view.quality_look = QualityLook.create_unique(equipment, quality_tier, GameState.game_content)
+	view.accent_tooltip_line = unique_config.rarity_name
+	view.accent_tooltip_color = unique_config.rarity_color
 
 
 func _set_corrupted_rune(

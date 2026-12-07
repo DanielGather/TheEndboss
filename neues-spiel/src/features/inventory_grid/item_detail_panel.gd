@@ -296,6 +296,7 @@ func _on_salvage_button_pressed() -> void:
 			salvage_ui_config.relics_lost_format
 		)
 		question_lines.append(lost_format.format({"count": relic_count}))
+	_append_unique_warning(question_lines, item)
 	_confirm_salvage_label.text = "\n".join(question_lines)
 	_hide_destroy_confirmation()
 	_hide_sale_confirmation()
@@ -378,6 +379,7 @@ func _on_sell_button_pressed() -> void:
 			(salvage as SalvagePlan).total_yield, GameState.game_content, salvage_ui_config
 		)
 		question_lines.append(sale_ui_config.compare_format.format({"yield": yield_text}))
+	_append_unique_warning(question_lines, item)
 	_confirm_sale_label.text = "\n".join(question_lines)
 	_hide_destroy_confirmation()
 	_hide_salvage_confirmation()
@@ -403,6 +405,23 @@ func _on_confirm_sale_pressed() -> void:
 	_salvage_done_label.visible = true
 
 
+## Ein Unikat geht beim Verkaufen und Einschmelzen verloren: eine eigene Warnung in der Rückfrage
+## (PRD Boss-Ressourcen und Unikate 5.1).
+func _append_unique_warning(question_lines: Array[String], item: ItemDef) -> void:
+	var equipment := item as GridEquipmentItemDef
+	var unique_config := _get_unique_config()
+	if equipment == null or not equipment.is_unique() or unique_config == null:
+		return
+	question_lines.append(
+		unique_config.loss_warning_format.format({"rarity": unique_config.rarity_name})
+	)
+
+
+func _get_unique_config() -> UniqueConfig:
+	var gear_affixes := GameState.game_content.gear_affixes
+	return gear_affixes.unique if gear_affixes != null else null
+
+
 func _hide_sale_confirmation() -> void:
 	_confirm_sale.visible = false
 	_sell_button.visible = true
@@ -425,12 +444,17 @@ func _get_quality_factor(selected_entry: GridItemEntry) -> float:
 ## (Stufe mit Bonus, bei einem Kunstwerk Effekt und Erklärung), damit man sie auch nach dem
 ## Rechtsklick sieht und nicht nur im Infokasten.
 func _show_name_and_quality(selected_entry: GridItemEntry, item: GridEquipmentItemDef) -> void:
+	var quality_tier := ItemQuality.get_tier(
+		GameState.save_data.item_qualities, selected_entry.instance_id
+	)
 	var quality_look := QualityLook.create(
 		item,
-		ItemQuality.get_tier(GameState.save_data.item_qualities, selected_entry.instance_id),
+		quality_tier,
 		GameState.save_data.item_artwork_effects.get(selected_entry.instance_id, ""),
 		GameState.game_content
 	)
+	if item.is_unique() and _get_unique_config() != null:
+		quality_look = QualityLook.create_unique(item, quality_tier, GameState.game_content)
 	_show_look(item.display_name, quality_look)
 
 
@@ -455,6 +479,9 @@ func _show_look(display_name: String, quality_look: QualityLook) -> void:
 		quality_label.text = quality_look.lines[line_index]
 		quality_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		quality_label.theme_type_variation = &"DimLabel" if line_index > 0 else &"AccentLabel"
+		# Der Preis eines Unikats und der Nachteil eines verfluchten Relikts stehen rot.
+		if quality_look.danger_lines.has(quality_look.lines[line_index]):
+			quality_label.theme_type_variation = &"DangerLabel"
 		_content.add_child(quality_label)
 		_content.move_child(quality_label, insert_index + line_index)
 		_quality_labels.append(quality_label)

@@ -134,6 +134,8 @@ var _drag_data: GridDragData = null
 var _gem: RelicGemIcon = null
 ## Der Rahmen einer verderbten Rune (sonst null).
 var _corruption_mark: CorruptedRuneMark = null
+## Der Schein eines Unikats über dem Bild; `null`, bis eines gezeigt wird.
+var _unique_shine: UniqueShine = null
 ## Der Griff eines Rahmens als Umrandung (lokal); ohne Fläche = kein Rahmen als Umrandung.
 var _outline_handle_rect: Rect2 = Rect2()
 ## Zellen (lokal), die ein Rahmen als Umrandung außer dem Griff belegt und mit denen er die Maus
@@ -628,6 +630,21 @@ func _layout_corruption_mark() -> void:
 	_corruption_mark.show_bonus(corrupted_bonus)
 
 
+## Ein Unikat trägt seinen Schein über dem Bild (PRD Boss-Ressourcen und Unikate 5.1).
+func _layout_unique_shine() -> void:
+	if quality_look == null or not quality_look.is_unique:
+		if _unique_shine != null:
+			_unique_shine.visible = false
+		return
+	if _unique_shine == null:
+		_unique_shine = UniqueShine.new()
+		add_child(_unique_shine)
+	_unique_shine.visible = true
+	_unique_shine.position = Vector2.ZERO
+	_unique_shine.size = size
+	_unique_shine.setup(GameState.game_content.gear_affixes.unique, quality_look.accent_color)
+
+
 ## Der Rahmen der verderbten Rune, oder `null`, wenn das Item keiner ist.
 func get_corruption_mark() -> CorruptedRuneMark:
 	return _corruption_mark if _corruption_mark != null and _corruption_mark.visible else null
@@ -656,6 +673,7 @@ func _layout() -> void:
 	_icon.visible = (not _uses_label() and not _item is RelicItemDef and not shows_shape_image())
 	_layout_gem()
 	_layout_corruption_mark()
+	_layout_unique_shine()
 	_layout_name_label()
 
 	_hide_parts_for_outline()

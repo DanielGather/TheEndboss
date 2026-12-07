@@ -23,6 +23,10 @@ var is_artwork: bool
 var danger_lines: Array[String] = []
 ## Zeilen, die nur bei gehaltener Alt-Taste erscheinen (Bereich und Wurf eines Relikts).
 var detail_lines: Array[String] = []
+## Ist das Item ein Unikat (Farbe der Seltenheit, Schein im Raster)?
+var is_unique: bool = false
+## Akzentfarbe des Unikats (sein Glanz im Raster); sonst ungenutzt.
+var accent_color: Color = Color.WHITE
 
 
 ## Der Look dieser Instanz, oder null: Ein Normal-Item und ein Rahmen sehen aus wie immer.
@@ -50,6 +54,41 @@ static func create(
 	look.glow_alpha = quality_config.artwork_glow_alpha
 	look.is_artwork = tier == ItemQuality.Tier.ARTWORK
 	look._append_effect_lines(effect_id, game_content)
+	return look
+
+
+## Der Look eines Unikats (PRD Boss-Ressourcen und Unikate 5.1), unabhängig von der Qualität: Rand
+## und Name in der Farbe der Seltenheit, die Zeile der Qualität (außer Normal), der Effekt und rot
+## sein Preis.
+static func create_unique(
+	item: GridEquipmentItemDef, tier: ItemQuality.Tier, game_content: GameContent
+) -> QualityLook:
+	var unique_config := game_content.gear_affixes.unique
+	var quality_config := game_content.quality_config
+	var tier_def := quality_config.get_tier_def(tier)
+	var look := QualityLook.new()
+	look.tier = tier
+	look.is_unique = true
+	look.color = unique_config.rarity_color
+	look.accent_color = item.unique.accent_color
+	look.name_text = item.display_name
+	look.border_width_px = quality_config.grid_border_width_px
+	if tier != ItemQuality.Tier.NORMAL:
+		look.name_text = unique_config.name_with_quality_format.format(
+			{"item": item.display_name, "quality": tier_def.display_name}
+		)
+		var bonus_percent := UpgradeStrengthTexts.format_number(tier_def.stat_bonus * 100.0)
+		look.lines.append(
+			quality_config.tooltip_quality_format.format(
+				{"quality": tier_def.display_name, "percent": bonus_percent}
+			)
+		)
+	look.lines.append(unique_config.effect_line_format.format({"effect": item.unique.description}))
+	var drawback := unique_config.drawback_line_format.format(
+		{"drawback": item.unique.drawback_text}
+	)
+	look.lines.append(drawback)
+	look.danger_lines.append(drawback)
 	return look
 
 

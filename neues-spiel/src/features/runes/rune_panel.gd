@@ -397,6 +397,15 @@ func _build_slot_tooltip(
 		if not derivation_text.is_empty():
 			lines.append(derivation_text)
 		lines.append(RuneTexts.describe_level(rune, effective, ui, bonus))
+		var gear_affixes := game_content.gear_affixes
+		var block_line := UniqueTexts.describe_rune_crit_block(
+			rune,
+			GameState.get_active_unique_items(),
+			gear_affixes.unique if gear_affixes != null else null,
+			ui
+		)
+		if not block_line.is_empty():
+			lines.append(block_line)
 	# Der Bonus einer verderbten Rune steht immer da, auch als Leitrune, überdeckt oder unpassend.
 	lines.append_array(RuneTexts.build_corrupted_detail_lines(rune, effective, bonus, game_content))
 	lines.append(ui.remove_hint)

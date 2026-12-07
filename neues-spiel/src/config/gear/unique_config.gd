@@ -41,7 +41,7 @@ extends Resource
 ## Zusatz im Infokasten einer Rune, deren Krit-Regel ein getragenes Unikat aussticht (PRD 5.2);
 ## Platzhalter `{tags}` (z. B. „Projektil“) und `{name}`.
 @export var rune_crit_blocked_format: String = (
-	"Wirkt nicht bei Zaubern mit {tags}, " + "solange du {name} trägst."
+	"Wirkt nicht bei Zaubern mit dem Tag „{tags}“, " + "solange du {name} trägst."
 )
 
 

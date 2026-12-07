@@ -143,6 +143,12 @@ func get_cost(_piece_id: String) -> Dictionary[String, int]:
 
 
 func check(piece_id: String) -> Outcome:
+	# Ein Unikat als Ziel nennt seine Sperre gleich, nicht erst nach der Wahl einer Quelle.
+	var unique := ItemReforge.check_not_unique(
+		GameState.save_data.holdings, piece_id, GameState.game_content
+	)
+	if not unique.is_ok:
+		return unique
 	if _source_id.is_empty():
 		return Outcome.failure(
 			ErrorCodes.WORKBENCH_SELECTION_MISSING, ui_config.transfer_no_source_reason
