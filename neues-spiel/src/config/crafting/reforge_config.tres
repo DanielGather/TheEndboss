@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/config/crafting/reforge_config.gd" id="1_config"]
 [ext_resource type="Script" path="res://src/config/crafting/reforge_origin_ingot_def.gd" id="2_ingot"]
 [ext_resource type="Script" path="res://src/config/crafting/reforge_action_def.gd" id="3_action"]
+[ext_resource type="Script" path="res://src/config/crafting/item_corruption_config.gd" id="4_corruption"]
 
 [sub_resource type="Resource" id="Resource_crypt"]
 script = ExtResource("2_ingot")
@@ -45,7 +46,11 @@ display_name = "Qualität neu würfeln"
 description = "Würfelt die Qualität mit den Chancen des Funds neu, für 3 Knochenstaub. Sie kann auch schlechter werden; ein Kunstwerk-Effekt kommt und geht mit der Stufe."
 accent_color = Color(0.85, 0.8, 0.65, 1)
 
+[sub_resource type="Resource" id="Resource_corruption"]
+script = ExtResource("4_corruption")
+
 [resource]
 script = ExtResource("1_config")
 origin_ingots = Array[ExtResource("2_ingot")]([SubResource("Resource_crypt"), SubResource("Resource_warlock"), SubResource("Resource_graveyard"), SubResource("Resource_deathknight")])
+corruption = SubResource("Resource_corruption")
 actions = Array[ExtResource("3_action")]([SubResource("Resource_reroll"), SubResource("Resource_add_socket"), SubResource("Resource_reroll_quality")])
