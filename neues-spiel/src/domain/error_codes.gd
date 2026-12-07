@@ -79,8 +79,8 @@ const RUNE_CORRUPT_NO_SPACE: String = "RUNE_CORRUPT_NO_SPACE"
 const RUNE_DISMANTLE_NOT_POSSIBLE: String = "RUNE_DISMANTLE_NOT_POSSIBLE"
 const RUNE_DISMANTLE_LEVEL_TOO_LOW: String = "RUNE_DISMANTLE_LEVEL_TOO_LOW"
 const RUNE_DISMANTLE_NO_SPACE: String = "RUNE_DISMANTLE_NO_SPACE"
-## Die letzte Fertigkeits-Rune im Besitz soll zerstört werden.
-const RUNE_LAST_SKILL: String = "RUNE_LAST_SKILL"
+## Eine Fertigkeits-Rune soll zerstört werden (seit dem Shop-Umbau nie erlaubt).
+const RUNE_SKILL_KEPT: String = "RUNE_SKILL_KEPT"
 ## Die Runen der Stäbe im Spielstand haben nicht die erwartete Form.
 const SAVE_INVALID_STAFF_RUNES: String = "SAVE_INVALID_STAFF_RUNES"
 ## Die gewürfelten Werte der Ausrüstung im Spielstand haben nicht die erwartete Form oder passen

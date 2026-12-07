@@ -293,7 +293,9 @@ func test_a_staff_with_runes_cannot_be_destroyed_sold_or_salvaged() -> void:
 	)
 
 
-func test_a_rune_stack_can_be_destroyed_but_not_the_last_skill_rune() -> void:
+# Seit dem Shop-Umbau (07.12.) lässt sich keine Fertigkeits-Rune mehr zerstören, auch keine zweite:
+# Der Händler verkauft keine mehr, eine zerstörte wäre für immer weg.
+func test_a_rune_stack_can_be_destroyed_but_never_a_skill_rune() -> void:
 	var holdings := _holdings({"rune_pierce_1": 2, "skill_rune_fireball": 1})
 	var state := holdings
 	var empty := StaffRunes.create_empty()
@@ -308,7 +310,7 @@ func test_a_rune_stack_can_be_destroyed_but_not_the_last_skill_rune() -> void:
 	assert_true(ItemDestruction.plan_item_destruction(state, pierce_stack, _content, empty).is_ok)
 	assert_eq(
 		ItemDestruction.plan_item_destruction(state, skill_stack, _content, empty).code,
-		ErrorCodes.RUNE_LAST_SKILL
+		ErrorCodes.RUNE_SKILL_KEPT
 	)
 	var socketed := _inserted(holdings, empty, "skill_rune_fireball", RuneSocketing.SKILL_SLOT)
 	var with_spare := SaveFixture.holdings_with(
@@ -318,13 +320,14 @@ func test_a_rune_stack_can_be_destroyed_but_not_the_last_skill_rune() -> void:
 	for grid_entry in with_spare.get_all_entries():
 		if grid_entry.item_id == "skill_rune_fireball":
 			spare_stack = grid_entry.instance_id
-	assert_true(
+	assert_eq(
 		(
 			ItemDestruction
 			. plan_item_destruction(with_spare, spare_stack, _content, socketed.staff_runes)
-			. is_ok
+			. code
 		),
-		"eine Fertigkeits-Rune steckt noch im Stab"
+		ErrorCodes.RUNE_SKILL_KEPT,
+		"auch wenn eine Fertigkeits-Rune noch im Stab steckt"
 	)
 
 

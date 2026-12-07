@@ -13,7 +13,7 @@ extends RefCounted
 ## Entscheidet, ob die Instanz zerstört werden darf. Fehlschlag: ITEM_DESTROY_UNKNOWN_INSTANCE (sie
 ## liegt in keinem Container) oder ITEM_DESTROY_NOT_EQUIPMENT (weder Ausrüstung noch ein
 ## ungeprägtes Relikt und keine Rune), STAFF_HAS_RUNES, STAFF_LAST_ONE (der letzte Stab im Besitz)
-## oder RUNE_LAST_SKILL. Eine verderbte Rune darf immer weg (ihre Daten räumt `GameState` mit
+## oder RUNE_SKILL_KEPT. Eine verderbte Rune darf immer weg (ihre Daten räumt `GameState` mit
 ## auf). `staff_runes` sind die Runen in den Stäben (`null` = keine).
 static func plan_item_destruction(
 	holdings: ItemHoldings,
@@ -30,7 +30,7 @@ static func plan_item_destruction(
 	if item is CorruptedRuneItemDef or item is TriggerRuneItemDef:
 		return Outcome.success()
 	if item is RuneItemDef:
-		return _check_rune_destruction(holdings, item as RuneItemDef, staff_runes, game_content)
+		return _check_rune_destruction(item as RuneItemDef)
 	if not (item is GridEquipmentItemDef or item is RelicItemDef):
 		return Outcome.failure(
 			ErrorCodes.ITEM_DESTROY_NOT_EQUIPMENT,
@@ -41,22 +41,13 @@ static func plan_item_destruction(
 	)
 
 
-## Ein Stapel Runen darf weg, nur nicht die letzte Fertigkeits-Rune im Besitz (RUNE_LAST_SKILL):
-## Ohne sie startet kein Kampf.
-static func _check_rune_destruction(
-	holdings: ItemHoldings,
-	rune_item: RuneItemDef,
-	staff_runes: StaffRunes,
-	game_content: GameContent
-) -> Outcome:
+## Ein Stapel Runen darf weg, nur nie eine Fertigkeits-Rune (RUNE_SKILL_KEPT): Der Händler verkauft
+## keine, eine zerstörte wäre für immer weg (Shop-Umbau 07.12.).
+static func _check_rune_destruction(rune_item: RuneItemDef) -> Outcome:
 	if not rune_item.is_skill_rune():
 		return Outcome.success()
-	var socketed := staff_runes if staff_runes != null else StaffRunes.create_empty()
-	var owned := RuneSocketing.count_owned_skill_runes(holdings, socketed, game_content)
-	if owned > holdings.count_of(rune_item.id):
-		return Outcome.success()
 	return Outcome.failure(
-		ErrorCodes.RUNE_LAST_SKILL, "Deine letzte Fertigkeits-Rune lässt sich nicht zerstören."
+		ErrorCodes.RUNE_SKILL_KEPT, "Fertigkeits-Runen lassen sich nicht zerstören."
 	)
 
 
