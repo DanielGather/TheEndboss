@@ -68,6 +68,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"InventoryDimLabel"
 
+[node name="CorruptedLabel" type="Label" parent="PieceColumn/PieceBox/PieceSlot/SlotRow/PieceInfo"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"InventoryTextLabel"
+
 [node name="EmptyLabel" type="Label" parent="PieceColumn/PieceBox/PieceSlot/SlotRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
