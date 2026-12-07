@@ -231,7 +231,7 @@ func test_without_texts_there_is_no_page() -> void:
 	assert_eq(ReforgeInfoBuilder.build(changed).size(), 0)
 
 
-func test_the_forge_page_stands_in_the_dungeon_info_and_the_encyclopedia_chapter() -> void:
+func test_the_forge_page_stands_in_the_rules_window_and_the_encyclopedia_chapter() -> void:
 	var encyclopedia := load("res://src/config/encyclopedia/encyclopedia_config.tres")
 	var chapter_pages: Array[int] = []
 	for chapter: EncyclopediaChapterDef in encyclopedia.chapters:
@@ -239,7 +239,7 @@ func test_the_forge_page_stands_in_the_dungeon_info_and_the_encyclopedia_chapter
 
 	assert_has(chapter_pages, InfoSection.Category.SMITHING)
 	assert_eq(DungeonInfoUiConfig.new().category_labels[InfoSection.Category.SMITHING], "Schmiede")
-	assert_does_not_have(DungeonInfoData.RULES_CATEGORIES, InfoSection.Category.SMITHING)
+	assert_has(DungeonInfoData.RULES_CATEGORIES, InfoSection.Category.SMITHING)
 
 
 func _starts_any(texts: Array[String], prefix: String) -> bool:
