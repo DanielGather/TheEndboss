@@ -19,9 +19,9 @@ enum StatKey {
 	BARRIER,
 }
 
-## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %). Der Angriffsschaden ist ein Faktor auf
-## den Grundschaden der Fähigkeiten (1,112) und steht deshalb in Prozent davon da („111,2 %“,
-## Daniel 07.12.; in der Referenz eine Zahl).
+## `PERCENT` erwartet den Wert als Dezimalzahl (0.05 = 5 %). Der Angriffsschaden steht als Zahl da
+## wie der Wert des Stabs („1,11“), denn „% deines Angriffsschadens“ rechnet mit ihm
+## (Daniel 07.12.).
 enum StatFormat {
 	NUMBER,
 	PER_SECOND,
@@ -103,7 +103,7 @@ static func _build_definitions() -> Array[StatDefinition]:
 			"Angriffsschaden",
 			"Grundschaden pro Angriff.",
 			"⚔",
-			StatFormat.PERCENT
+			StatFormat.NUMBER
 		),
 		StatDefinition.create(
 			StatKey.MOVE_SPEED,

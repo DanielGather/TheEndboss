@@ -55,7 +55,7 @@ func test_definitions_match_the_reference_project() -> void:
 		"Angriffsschaden",
 		"Grundschaden pro Angriff.",
 		"⚔",
-		Stats.StatFormat.PERCENT
+		Stats.StatFormat.NUMBER
 	)
 	_assert_definition(
 		Stats.StatKey.MOVE_SPEED,
@@ -128,14 +128,14 @@ func test_barrier_is_appended_as_a_number() -> void:
 	)
 
 
-# Bewusst anders als die Referenz (Daniel 07.12.): Der Angriffsschaden ist ein Faktor auf den
-# Grundschaden der Fähigkeiten (1,112) und steht in Prozent davon da („111,2 %“).
-func test_attack_damage_is_shown_in_percent_of_the_base_damage() -> void:
+# Daniel 07.12.: Der Angriffsschaden steht als Zahl wie der Wert des Stabs („1,11“), denn
+# „% deines Angriffsschadens“ rechnet mit ihm.
+func test_attack_damage_is_shown_as_a_number_like_the_staff() -> void:
 	var definition := Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE)
 
-	assert_eq(Stats.format_stat_value(definition.format, 1.112), "111,2 %")
-	assert_eq(Stats.format_bonus(definition, 0.08), "+8 % Angriffsschaden")
-	assert_eq(Stats.format_bonus_value(definition, 0.092), "+9,2 %")
+	assert_eq(Stats.format_stat_value(definition.format, 1.112), "1,11")
+	assert_eq(Stats.format_bonus(definition, 0.08), "+0,08 Angriffsschaden")
+	assert_eq(Stats.format_bonus_value(definition, 0.092), "+0,09")
 
 
 func test_percent_format_shows_whole_percent_without_decimals() -> void:

@@ -52,7 +52,7 @@ func test_the_main_values_are_always_listed_with_german_numbers() -> void:
 		"Leben: 80 / 120",
 		"Lebensregeneration: 1,2 / s",
 		"Lebensraub: 3 %",
-		"Angriffsschaden: 1250 %",
+		"Angriffsschaden: 12,5",
 		"Krit-Chance: 18 %",
 		"Krit-Schaden: 215 %",
 		"Bewegungsgeschwindigkeit: 340",

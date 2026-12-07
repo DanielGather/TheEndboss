@@ -135,7 +135,7 @@ func test_the_rows_in_the_panel_name_the_frame() -> void:
 
 	assert_eq(
 		stat_lines(panel),
-		["Angriffsschaden +24,8 % (T1, 18–23 · +20 % Qualität · +15 % Rahmen)"] as Array[String]
+		["Angriffsschaden +0,25 (T1, 0,18–0,23 · +20 % Qualität · +15 % Rahmen)"] as Array[String]
 	)
 
 
@@ -150,7 +150,8 @@ func test_the_rows_drop_the_frame_when_the_piece_leaves_it() -> void:
 
 	assert_true(outcome.is_ok, outcome.message)
 	assert_eq(
-		stat_lines(panel), ["Angriffsschaden +21,6 % (T1, 18–23 · +20 % Qualität)"] as Array[String]
+		stat_lines(panel),
+		["Angriffsschaden +0,22 (T1, 0,18–0,23 · +20 % Qualität)"] as Array[String]
 	)
 
 

@@ -59,16 +59,15 @@ func test_a_percent_stat_shows_percent_and_its_range_in_percent() -> void:
 	assert_eq(lines[1].tier_text, "(T4, 2,4–3,6)")
 
 
-## Angriffsschaden in Prozent des Grundschadens (Daniel 07.12.): T1 = 0,12–0,15 → „12–15“, Wurf
-## 0 = 0,12 → „+12 %“.
-func test_attack_damage_shows_percent_and_its_range_in_percent() -> void:
+## Angriffsschaden als Zahl wie der Wert des Stabs (Daniel 07.12.): T1 = 0,12–0,15, Wurf 0 = 0,12.
+func test_attack_damage_shows_a_number_and_its_range() -> void:
 	var lines := GearAffixLines.build(
 		_piece(RolledAffix.create(&"life", 6, 0.0), [RolledAffix.create(&"attack_damage", 1, 0.0)]),
 		config
 	)
 
-	assert_eq(lines[1].text, "Angriffsschaden +12 %")
-	assert_eq(lines[1].tier_text, "(T1, 12–15)")
+	assert_eq(lines[1].text, "Angriffsschaden +0,12")
+	assert_eq(lines[1].tier_text, "(T1, 0,12–0,15)")
 
 
 func test_an_effect_affix_is_a_sentence() -> void:

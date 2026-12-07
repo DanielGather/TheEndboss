@@ -49,7 +49,7 @@ func test_the_row_of_framed_gloves_shows_the_value_with_the_frame() -> void:
 
 	var rows := _rows_of(view_of(build_board(GridLayouts.GridName.ACTIVE), GLOVES))
 
-	assert_eq(rows[0], "Angriffsschaden +20,7 % (T1, 18–23 · +15 % Rahmen)")
+	assert_eq(rows[0], "Angriffsschaden +0,21 (T1, 0,18–0,23 · +15 % Rahmen)")
 
 
 func test_the_row_names_quality_and_frame() -> void:
@@ -57,7 +57,7 @@ func test_the_row_names_quality_and_frame() -> void:
 
 	var rows := _rows_of(view_of(build_board(GridLayouts.GridName.ACTIVE), GLOVES))
 
-	assert_eq(rows[0], "Angriffsschaden +24,8 % (T1, 18–23 · +20 % Qualität · +15 % Rahmen)")
+	assert_eq(rows[0], "Angriffsschaden +0,25 (T1, 0,18–0,23 · +20 % Qualität · +15 % Rahmen)")
 
 
 ## Die Zeile nennt genau den Beitrag, den das Stück zu den Endwerten leistet.
