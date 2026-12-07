@@ -71,9 +71,9 @@ func test_every_place_rolls_its_tier_inside_the_window_of_the_source() -> void:
 		for place in _roll(SLOT.CHEST, "crypt", 6, rng_seed).get_all():
 			assert_between(place.tier, 4, 6, "Krypta Stufe 6: T6–T4")
 		for place in _roll(SLOT.CHEST, "graveyard", 10, rng_seed).get_all():
-			assert_between(place.tier, 1, 3, "Friedhof Stufe 10: T3–T1")
+			assert_between(place.tier, 1, 4, "Friedhof Stufe 10: T4–T1")
 		for place in _roll(SLOT.CHEST, "crypt", 1, rng_seed).get_all():
-			assert_eq(place.tier, 6, "Krypta Stufe 1: nur T6")
+			assert_between(place.tier, 4, 6, "Krypta Stufe 1: T6–T4")
 
 
 func test_three_tiers_fall_four_to_two_to_one_and_two_tiers_two_to_one() -> void:
@@ -96,6 +96,29 @@ func test_three_tiers_fall_four_to_two_to_one_and_two_tiers_two_to_one() -> void
 	assert_almost_eq(counts_three[4] / float(ROLLS), 1.0 / 7.0, TOLERANCE, "T4: 14 %")
 	assert_almost_eq(counts_two[2] / float(ROLLS), 2.0 / 3.0, TOLERANCE, "T2: 67 %")
 	assert_almost_eq(counts_two[1] / float(ROLLS), 1.0 / 3.0, TOLERANCE, "T1: 33 %")
+
+
+## Breite Fenster ab Stufe 1 (Daniel 08.12.): Schon in der Krypta Stufe 1 fallen T6, T5 und T4
+## (4 : 2 : 1), und die Plätze eines Stücks würfeln ihr Tier jeder für sich.
+func test_crypt_stage_one_mixes_t6_to_t4_also_on_one_piece() -> void:
+	var counts: Dictionary[int, int] = {4: 0, 5: 0, 6: 0}
+	var mixed_pieces := 0
+	for rng_seed in ROLLS / 10:
+		var tiers: Array[int] = []
+		for place in _roll(SLOT.CHEST, "crypt", 1, rng_seed).get_all():
+			if place.tier == RolledAffix.NO_TIER:
+				continue
+			counts[place.tier] += 1
+			if not tiers.has(place.tier):
+				tiers.append(place.tier)
+		if tiers.size() > 1:
+			mixed_pieces += 1
+	var total := float(counts[4] + counts[5] + counts[6])
+
+	assert_almost_eq(counts[6] / total, 4.0 / 7.0, TOLERANCE * 2.0, "T6: 57 %")
+	assert_almost_eq(counts[5] / total, 2.0 / 7.0, TOLERANCE * 2.0, "T5: 29 %")
+	assert_almost_eq(counts[4] / total, 1.0 / 7.0, TOLERANCE * 2.0, "T4: 14 %")
+	assert_gt(mixed_pieces, ROLLS / 20, "mehr als die Hälfte der Stücke mit verschiedenen Tiers")
 
 
 func test_a_window_with_own_weights_rolls_by_them_instead_of_the_factor() -> void:

@@ -2,9 +2,9 @@ extends DungeonInfoTestCase
 ## Die Seite „Ausrüstung und Affixe“ im Regeln-Fenster und in der Enzyklopädie (PRD Item-Affixe 8,
 ## Etappe 11; Regel 12). Erwartete Werte aus den Configs nachgerechnet: `gear_affix_config.tres`
 ## (Leben T6 6–15 … T1 36–45, Krit-Chance 0,8–2 % … 4,8–6 %, `base_value_factor` 1,5,
-## Fenster-Gewicht 0,5), `crypt_gear.tres` (1–2 T6, 3–5 T6–T5, 6–9 T6–T4, ab 10 T5–T4),
-## `quality_config.tres` (Gut 25 % und +5 %, Normal der Rest 60 %), `socket_config.tres` (50/40/10 %
-## auf Kopf, Schultern, Hals, Ring).
+## Fenster-Gewicht 0,5), `crypt_gear.tres` (immer T6–T4: 4 : 2 : 1, 3 : 2 : 1, 1 : 1 : 1,
+## 1 : 2 : 2), `quality_config.tres` (Gut 25 % und +5 %, Normal der Rest 60 %),
+## `socket_config.tres` (50/40/10 % auf Kopf, Schultern, Hals, Ring).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -133,14 +133,14 @@ func test_the_tier_windows_of_dungeons_and_bosses_reuse_the_dungeon_wording() ->
 	assert_eq(
 		_lines_of("Krypta: Tiers je Stufe"),
 		[
-			"Stufe 1–2: T6",
-			"Stufe 3–5: T6 67 % · T5 33 %",
-			"Stufe 6–9: T6 57 % · T5 29 % · T4 14 %",
-			"ab Stufe 10: T5 67 % · T4 33 %",
+			"Stufe 1–2: T6 57 % · T5 29 % · T4 14 %",
+			"Stufe 3–5: T6 50 % · T5 33 % · T4 17 %",
+			"Stufe 6–9: T6 33 % · T5 33 % · T4 33 %",
+			"ab Stufe 10: T6 20 % · T5 40 % · T4 40 %",
 		]
 	)
 	var graveyard := _lines_of("Friedhof: Tiers je Stufe")
-	assert_eq(graveyard[0], "Stufe 1–2: T4")
+	assert_eq(graveyard[0], "Stufe 1–2: T4 53 % · T3 27 % · T2 13 % · T1 7 %")
 	assert_eq(
 		graveyard[graveyard.size() - 1],
 		(

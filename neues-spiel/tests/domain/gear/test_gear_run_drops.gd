@@ -92,7 +92,7 @@ func test_a_find_carries_the_dungeon_as_its_origin_and_tiers_of_its_window() -> 
 			assert_eq(drop.affixes.origin_id, "graveyard")
 			for place in drop.affixes.get_all():
 				if place.tier != RolledAffix.NO_TIER:
-					assert_between(place.tier, 1, 3, "Friedhof Stufe 10: T3–T1")
+					assert_between(place.tier, 1, 4, "Friedhof Stufe 10: T4–T1")
 
 
 func test_the_first_two_deaths_of_a_new_character_give_the_starter_pieces() -> void:

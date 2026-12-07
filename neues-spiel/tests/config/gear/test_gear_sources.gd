@@ -157,27 +157,34 @@ func test_both_dungeons_and_both_bosses_with_item_loot_have_a_source() -> void:
 	assert_not_null(_boss_source("deathknight"), "Deathknight")
 
 
-func test_the_crypt_gives_t6_to_t4_by_tier() -> void:
+## Breite Fenster ab Stufe 1 (Daniel 08.12.): höhere Stufen machen bessere Tiers wahrscheinlicher.
+## Gewichte vom schlechtesten zum besten Tier.
+func _weights(source: GearSourceDef, tier: int) -> Array[float]:
+	return source.get_window(tier).get_tier_weights(0.5)
+
+
+func test_the_crypt_gives_t6_to_t4_from_stage_one_and_better_ones_later() -> void:
 	var source := _dungeon_gear("crypt").source
 
-	assert_eq(_window_text(source, 1), "T6–T6")
-	assert_eq(_window_text(source, 2), "T6–T6")
-	assert_eq(_window_text(source, 3), "T6–T5")
-	assert_eq(_window_text(source, 5), "T6–T5")
-	assert_eq(_window_text(source, 6), "T6–T4")
-	assert_eq(_window_text(source, 9), "T6–T4")
-	assert_eq(_window_text(source, 10), "T5–T4")
+	for tier: int in [1, 2, 3, 5, 6, 9, 10, 50]:
+		assert_eq(_window_text(source, tier), "T6–T4", "Krypta Stufe %d" % tier)
+	assert_eq(_weights(source, 1), [4.0, 2.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 2), [4.0, 2.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 3), [3.0, 2.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 6), [1.0, 1.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 10), [1.0, 2.0, 2.0] as Array[float])
 
 
-func test_the_graveyard_gives_t4_to_t1_by_tier() -> void:
+func test_the_graveyard_gives_t4_to_t1_from_stage_one_and_better_ones_later() -> void:
 	var source := _dungeon_gear("graveyard").source
 
-	assert_eq(_window_text(source, 1), "T4–T4")
-	assert_eq(_window_text(source, 3), "T4–T3")
-	assert_eq(_window_text(source, 6), "T4–T2")
-	assert_eq(_window_text(source, 10), "T3–T1")
-	assert_eq(_window_text(source, 14), "T3–T1")
-	assert_eq(_window_text(source, 15), "T2–T1")
+	for tier: int in [1, 3, 6, 10, 14, 15, 50]:
+		assert_eq(_window_text(source, tier), "T4–T1", "Friedhof Stufe %d" % tier)
+	assert_eq(_weights(source, 1), [8.0, 4.0, 2.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 3), [4.0, 3.0, 2.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 6), [2.0, 2.0, 2.0, 1.0] as Array[float])
+	assert_eq(_weights(source, 10), [1.0, 2.0, 2.0, 2.0] as Array[float])
+	assert_eq(_weights(source, 15), [1.0, 1.0, 2.0, 2.0] as Array[float])
 
 
 func test_the_crypt_never_beats_t4_and_the_graveyard_never_falls_below_it() -> void:

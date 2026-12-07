@@ -55,7 +55,7 @@ func test_the_character_screen_shows_the_equipped_piece_after_a_restart() -> voi
 	var first_main := start_game()
 	var given := GameState.add_debug_equipment_to_storage("gear_head")
 	assert_true(given.is_ok, "%s: %s" % [given.code, given.message])
-	# Der Geber würfelt die Werte wie ein Fund der Krypta auf Stufe 1 (nur T6). Damit die Zahlen
+	# Der Geber würfelt die Werte wie ein Fund der Krypta auf Stufe 1 (T6 bis T4). Damit die Zahlen
 	# feststehen, bekommt der Helm danach `SaveFixture.hat_values` (Grundwert Leben T6 mit Wurf 0:
 	# 6 * 1,5 = 9 Leben); das Verschieben speichert sie.
 	var rolled := GameState.save_data.meta_progression.gear.get_affixes("debug-0")
@@ -64,7 +64,7 @@ func test_the_character_screen_shows_the_equipped_piece_after_a_restart() -> voi
 		return
 	assert_eq(rolled.origin_id, "crypt")
 	for rolled_affix in rolled.get_all():
-		assert_eq(rolled_affix.tier, 6, str(rolled_affix.affix_id))
+		assert_between(rolled_affix.tier, 4, 6, str(rolled_affix.affix_id))
 	GameState.save_data = SaveFixture.with_affixes(
 		GameState.save_data, "debug-0", SaveFixture.hat_values()
 	)

@@ -41,22 +41,26 @@ item_id = "gear_ring"
 
 [sub_resource type="Resource" id="Resource_2h4uf"]
 script = ExtResource("5_pe51l")
+best_tier = 4
+tier_weights = Array[float]([4.0, 2.0, 1.0])
 
 [sub_resource type="Resource" id="Resource_ha0jf"]
 script = ExtResource("5_pe51l")
 from_tier = 3
-best_tier = 5
+best_tier = 4
+tier_weights = Array[float]([3.0, 2.0, 1.0])
 
 [sub_resource type="Resource" id="Resource_m8n0v"]
 script = ExtResource("5_pe51l")
 from_tier = 6
 best_tier = 4
+tier_weights = Array[float]([1.0, 1.0, 1.0])
 
 [sub_resource type="Resource" id="Resource_xt7p6"]
 script = ExtResource("5_pe51l")
 from_tier = 10
 best_tier = 4
-worst_tier = 5
+tier_weights = Array[float]([1.0, 2.0, 2.0])
 
 [sub_resource type="Resource" id="Resource_f1tag"]
 script = ExtResource("4_lmcvm")

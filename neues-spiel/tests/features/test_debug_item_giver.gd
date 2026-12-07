@@ -290,8 +290,8 @@ func test_an_artwork_button_puts_a_ring_with_that_effect_into_the_storage() -> v
 
 func test_the_artwork_ring_comes_with_rolled_values_of_the_first_dungeon() -> void:
 	# Rüstung und Schmuck gibt es nie ohne gewürfelte Werte (PRD Item-Affixe 4.1): Der Ring würfelt
-	# wie ein Fund der Krypta auf Stufe 1, deren Tier-Fenster nur T6 enthält, mit einem Grundwert
-	# und zwei Affixen.
+	# wie ein Fund der Krypta auf Stufe 1, deren Tier-Fenster T6 bis T4 enthält, mit einem
+	# Grundwert und zwei Affixen.
 	var giver := _build_giver()
 	start_game_with(new_character_with_inventory({}))
 
@@ -308,7 +308,7 @@ func test_the_artwork_ring_comes_with_rolled_values_of_the_first_dungeon() -> vo
 	assert_eq(rolled.origin_id, "crypt")
 	assert_eq(rolled.affixes.size(), 2)
 	for rolled_affix in rolled.get_all():
-		assert_eq(rolled_affix.tier, 6, str(rolled_affix.affix_id))
+		assert_between(rolled_affix.tier, 4, 6, str(rolled_affix.affix_id))
 		assert_between(rolled_affix.roll_t, 0.0, 1.0)
 
 

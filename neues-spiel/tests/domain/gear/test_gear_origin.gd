@@ -3,7 +3,7 @@ extends GutTest
 ## Stufe 1 würfelt (für die Entwickler-Werkzeuge: kein Stück ohne gewürfelte Werte). Mit dem echten
 ## Inhalt. Aus den Configs: Die Set-Teile stehen in der Beute-Tabelle ihres Bosses (Warlock Stufe 1
 ## = T5 bis T4, Deathknight Stufe 1 = T3 bis T2); die acht neutralen Teile fallen zuerst in der
-## Krypta (Stufe 1 = nur T6, crypt_gear.tres) und auch auf dem Friedhof.
+## Krypta (Stufe 1 = T6 bis T4, crypt_gear.tres) und auch auf dem Friedhof.
 
 const CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -78,7 +78,7 @@ func test_the_values_come_from_the_window_of_tier_one_and_carry_the_origin() -> 
 		var deathknight := GearOrigin.roll_affixes("deathknight_helm", content, _rng(rng_seed))
 
 		assert_eq(neutral.origin_id, "crypt")
-		_assert_tiers_within(neutral, 6, 6)
+		_assert_tiers_within(neutral, 4, 6)
 		assert_eq(warlock.origin_id, "warlock")
 		_assert_tiers_within(warlock, 4, 5)
 		assert_eq(deathknight.origin_id, "deathknight")

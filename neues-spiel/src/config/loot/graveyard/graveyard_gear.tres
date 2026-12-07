@@ -54,32 +54,37 @@ from_tier = 6
 
 [sub_resource type="Resource" id="Resource_33mlc"]
 script = ExtResource("5_6yh2y")
-best_tier = 4
+best_tier = 1
 worst_tier = 4
+tier_weights = Array[float]([8.0, 4.0, 2.0, 1.0])
 
 [sub_resource type="Resource" id="Resource_vxjk3"]
 script = ExtResource("5_6yh2y")
 from_tier = 3
-best_tier = 3
+best_tier = 1
 worst_tier = 4
+tier_weights = Array[float]([4.0, 3.0, 2.0, 1.0])
 
 [sub_resource type="Resource" id="Resource_amkaq"]
 script = ExtResource("5_6yh2y")
 from_tier = 6
-best_tier = 2
+best_tier = 1
 worst_tier = 4
+tier_weights = Array[float]([2.0, 2.0, 2.0, 1.0])
 
 [sub_resource type="Resource" id="Resource_4bu0m"]
 script = ExtResource("5_6yh2y")
 from_tier = 10
 best_tier = 1
-worst_tier = 3
+worst_tier = 4
+tier_weights = Array[float]([1.0, 2.0, 2.0, 2.0])
 
 [sub_resource type="Resource" id="Resource_4io3b"]
 script = ExtResource("5_6yh2y")
 from_tier = 15
 best_tier = 1
-worst_tier = 2
+worst_tier = 4
+tier_weights = Array[float]([1.0, 1.0, 2.0, 2.0])
 
 [sub_resource type="Resource" id="Resource_2tgnt"]
 script = ExtResource("4_w35ak")
