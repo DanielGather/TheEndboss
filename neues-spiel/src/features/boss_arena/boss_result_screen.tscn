@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="8_icon"]
 [ext_resource type="Script" path="res://src/features/damage_meter/damage_report_button.gd" id="9_damage_button"]
 [ext_resource type="PackedScene" path="res://src/features/damage_meter/damage_report_window.tscn" id="10_damage_report"]
+[ext_resource type="Script" path="res://src/features/boss_arena/unique_find_moment.gd" id="11_unique_find"]
 
 [node name="BossResultScreen" type="Control"]
 visible = false
@@ -56,6 +57,13 @@ layout_mode = 2
 [node name="LevelUpRow" parent="Center/Panel" instance=ExtResource("6_level_up")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="UniqueFind" type="VBoxContainer" parent="Center/Panel"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("11_unique_find")
+item_icon_scene = ExtResource("8_icon")
 
 [node name="LootChoice" parent="Center/Panel" instance=ExtResource("4_choice")]
 unique_name_in_owner = true
