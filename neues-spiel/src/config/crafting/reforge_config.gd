@@ -30,6 +30,10 @@ extends Resource
 ## (PRD 5.2: ab Meisterwerk).
 @export var quality_confirm_from: ItemQuality.Tier = ItemQuality.Tier.MASTERWORK
 
+@export_group("Verderben")
+## Verderben eines Stücks mit Schwarzglut (PRD 6): Kosten, die fünf Ausgänge, ihre Texte. Pflicht.
+@export var corruption: ItemCorruptionConfig
+
 @export_group("Werkbank")
 ## Die Schritte der Werkbank in der Reihenfolge, in der die Schmiede sie zeigt.
 @export var actions: Array[ReforgeActionDef] = []
@@ -78,6 +82,11 @@ func validate() -> Array[String]:
 		problems.append("quality_item_id darf nicht leer sein.")
 	if quality_cost < 1:
 		problems.append("quality_cost muss mindestens 1 sein (ist %d)." % quality_cost)
+	if corruption == null:
+		problems.append("corruption fehlt.")
+	else:
+		for problem in corruption.validate():
+			problems.append("corruption: %s" % problem)
 	var seen_origins: Array[String] = []
 	for ingot_index in origin_ingots.size():
 		var origin_ingot := origin_ingots[ingot_index]

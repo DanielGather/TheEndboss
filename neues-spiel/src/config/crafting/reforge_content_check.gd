@@ -20,7 +20,10 @@ static func find_problems(content: GameContent) -> Array[String]:
 			problems.append(
 				'reforge_config: Barren "%s" ist kein Material.' % origin_ingot.ingot_item_id
 			)
-	for material_id: String in [config.socket_item_id, config.quality_item_id]:
+	var material_ids: Array[String] = [config.socket_item_id, config.quality_item_id]
+	if config.corruption != null:
+		material_ids.append(config.corruption.currency_item_id)
+	for material_id in material_ids:
 		if not content.get_item(material_id) is StackableItemDef:
 			problems.append('reforge_config: "%s" ist kein Material.' % material_id)
 	if (

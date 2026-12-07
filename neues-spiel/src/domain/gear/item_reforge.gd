@@ -46,7 +46,7 @@ static func list_essence_options(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Array[ReforgeEssenceOption]:
 	var options: Array[ReforgeEssenceOption] = []
-	if not _check_piece(holdings, gear, instance_id, content).is_ok:
+	if not check_piece(holdings, gear, instance_id, content).is_ok:
 		return options
 	var cap := get_origin_cap(gear.get_affixes(instance_id), content)
 	for essence in content.essence_config.essences:
@@ -63,7 +63,7 @@ static func list_essence_options(
 
 ## Ob sich dieses Stück mit dieser Essenz neu würfeln lässt, ohne zu würfeln. Fehlschlag, in dieser
 ## Reihenfolge: REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen –
-## oder eine Herkunft ohne Quelle oder Barren), REFORGE_NO_ESSENCE (keine Essenz oder keine im
+## oder eine Herkunft ohne Quelle oder Barren), REFORGE_ITEM_CORRUPTED, REFORGE_NO_ESSENCE (keine Essenz oder keine im
 ## Besitz), REFORGE_NO_MATERIAL (zu wenig Barren).
 static func check_reroll(
 	holdings: ItemHoldings,
@@ -72,9 +72,12 @@ static func check_reroll(
 	essence_item_id: String,
 	content: GameContent
 ) -> Outcome:
-	var piece_check := _check_piece(holdings, gear, instance_id, content)
+	var piece_check := check_piece(holdings, gear, instance_id, content)
 	if not piece_check.is_ok:
 		return piece_check
+	var corrupted := _check_not_corrupted(gear, instance_id)
+	if not corrupted.is_ok:
+		return corrupted
 	var essence := content.essence_config.get_essence(essence_item_id)
 	if essence == null or holdings.count_of(essence_item_id) < 1:
 		return Outcome.failure(
@@ -185,13 +188,17 @@ static func get_quality_cost(content: GameContent) -> Dictionary[String, int]:
 
 
 ## Ob sich die Qualität dieses Stücks neu würfeln lässt. Fehlschlag: REFORGE_NOT_REFORGEABLE (keine
-## gewürfelten Werte oder nicht im Besitz) oder REFORGE_NO_MATERIAL (zu wenig Knochenstaub).
+## gewürfelten Werte oder nicht im Besitz), REFORGE_ITEM_CORRUPTED oder REFORGE_NO_MATERIAL (zu
+## wenig Knochenstaub).
 static func check_reroll_quality(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Outcome:
 	var owned := _check_owned(holdings, gear, instance_id, content)
 	if not owned.is_ok:
 		return owned
+	var corrupted := _check_not_corrupted(gear, instance_id)
+	if not corrupted.is_ok:
+		return corrupted
 	return _check_cost(holdings, get_quality_cost(content), content)
 
 
@@ -278,8 +285,10 @@ static func _check_owned(
 	return Outcome.success()
 
 
-## Wie `_check_owned`, dazu muss die Herkunft eine Quelle und Barren haben (Neu würfeln).
-static func _check_piece(
+## Erfolg, wenn das Stück im Besitz ist, gewürfelte Werte trägt (Rüstung, Schmuck) und seine
+## Herkunft eine Quelle und Barren hat (Neu würfeln, Verderben); sonst REFORGE_NOT_REFORGEABLE. Ob es
+## verderbt ist, prüft jeder Schritt selbst.
+static func check_piece(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Outcome:
 	var owned := _check_owned(holdings, gear, instance_id, content)
@@ -294,6 +303,17 @@ static func _check_piece(
 				'Die Herkunft "%s" ist unbekannt; das Stück lässt sich nicht umschmieden.'
 				% piece.origin_id
 			)
+		)
+	return Outcome.success()
+
+
+## Erfolg, wenn das Stück nicht verderbt ist, sonst REFORGE_ITEM_CORRUPTED (PRD 6.1: Sockel gehen
+## weiter, Neu würfeln und Qualität nicht).
+static func _check_not_corrupted(gear: GearAffixStore, instance_id: String) -> Outcome:
+	if gear.get_affixes(instance_id).is_corrupted:
+		return Outcome.failure(
+			ErrorCodes.REFORGE_ITEM_CORRUPTED,
+			"Das Stück ist verderbt und lässt sich nicht mehr umschmieden."
 		)
 	return Outcome.success()
 

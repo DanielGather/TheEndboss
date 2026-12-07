@@ -12,10 +12,12 @@ func before_each() -> void:
 
 
 ## Der Helm aus der Krypta im aktiven Raster und diese Materialien.
-func _start_with_crypt_hat(inventory: Dictionary[String, int]) -> void:
+func _start_with_crypt_hat(inventory: Dictionary[String, int], corrupted: bool = false) -> void:
 	var save := character_with_hat_in_the_active_grid(inventory)
 	var hat := save.meta_progression.gear.get_affixes(HAT)
-	var crypt_hat := ItemAffixes.create(hat.base_value, hat.affixes, hat.socket_count, "crypt")
+	var crypt_hat := ItemAffixes.create(
+		hat.base_value, hat.affixes, hat.socket_count, "crypt", corrupted
+	)
 	start_with(SaveFixture.with_affixes(save, HAT, crypt_hat))
 
 
@@ -132,3 +134,46 @@ func test_a_masterwork_asks_before_its_quality_is_rerolled() -> void:
 	start_with(game_state.save_data.with_quality_data(qualities, {} as Dictionary[String, String]))
 
 	assert_true(game_state.needs_quality_reroll_confirmation(HAT))
+
+
+# Item-Umbau Teil 2, Etappe 5 (PRD Item-Umschmieden 6): Verderben über den `GameState`.
+
+
+func test_corruption_pays_one_black_ember_saves_and_reports_new_stats() -> void:
+	_start_with_crypt_hat({"black_ember": 2})
+	game_state.corruption_rng.seed = 5
+
+	assert_eq(game_state.get_item_corruption_cost(), {"black_ember": 1} as Dictionary[String, int])
+	assert_true(game_state.check_item_corruption(HAT).is_ok)
+	var outcome := game_state.corrupt_item(HAT)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_true(outcome is ItemCorruptionPlan)
+	var after := game_state.save_data.meta_progression.gear.get_affixes(HAT)
+	assert_true(after.is_corrupted)
+	assert_eq(after.to_dict(), (outcome as ItemCorruptionPlan).affixes_after.to_dict())
+	assert_true(game_state.save_data.holdings.has_instance(HAT), "das Stück bleibt")
+	assert_eq(game_state.save_data.holdings.count_of("black_ember"), 1)
+	assert_saved_once()
+	assert_signal_emitted(game_state, "stats_changed")
+	_assert_reloads_unchanged()
+
+
+func test_a_corrupted_piece_is_refused_a_second_time_and_for_the_reroll() -> void:
+	_start_with_crypt_hat({"black_ember": 2, "essence_small": 1, "ingot_copper": 2}, true)
+	var state_before := game_state.save_data
+
+	assert_eq(game_state.check_item_corruption(HAT).code, ErrorCodes.ITEM_ALREADY_CORRUPTED)
+	assert_eq(game_state.check_reroll(HAT, "essence_small").code, ErrorCodes.REFORGE_ITEM_CORRUPTED)
+	assert_rejected_without_effect(
+		game_state.corrupt_item(HAT), ErrorCodes.ITEM_ALREADY_CORRUPTED, state_before
+	)
+
+
+func test_corruption_without_black_ember_changes_nothing() -> void:
+	_start_with_crypt_hat({})
+	var state_before := game_state.save_data
+
+	assert_rejected_without_effect(
+		game_state.corrupt_item(HAT), ErrorCodes.ITEM_CORRUPT_NO_CURRENCY, state_before
+	)

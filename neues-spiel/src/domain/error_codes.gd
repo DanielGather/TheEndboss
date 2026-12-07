@@ -234,6 +234,12 @@ const REFORGE_NO_MATERIAL: String = "REFORGE_NO_MATERIAL"
 const REFORGE_NO_SOCKETS_ON_TYPE: String = "REFORGE_NO_SOCKETS_ON_TYPE"
 ## Das Stück hat schon so viele Sockel, wie erlaubt sind.
 const REFORGE_MAX_SOCKETS: String = "REFORGE_MAX_SOCKETS"
+## Das Stück ist verderbt: kein Neuwürfeln, kein Qualitäts-Wurf mehr (PRD Item-Umschmieden 6.1).
+const REFORGE_ITEM_CORRUPTED: String = "REFORGE_ITEM_CORRUPTED"
+## Zu wenig Schwarzglut zum Verderben eines Stücks.
+const ITEM_CORRUPT_NO_CURRENCY: String = "ITEM_CORRUPT_NO_CURRENCY"
+## Das Stück ist schon verderbt; ein zweites Verderben gibt es nicht.
+const ITEM_ALREADY_CORRUPTED: String = "ITEM_ALREADY_CORRUPTED"
 
 # Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
 # trägt ein geprägtes Relikt.

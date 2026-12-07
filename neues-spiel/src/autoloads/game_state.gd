@@ -742,6 +742,44 @@ func reroll_quality(instance_id: String) -> Outcome:
 	)
 
 
+## Was ein Verderben kostet (Item-ID → Menge, PRD Item-Umschmieden 6.1: 1 Schwarzglut); leer ohne
+## Spiel.
+func get_item_corruption_cost() -> Dictionary[String, int]:
+	if not has_game():
+		return {} as Dictionary[String, int]
+	return ItemCorruption.get_cost(game_content)
+
+
+## Ob sich dieses Stück verderben lässt, ohne zu würfeln (`ItemCorruption.check_corrupt`:
+## REFORGE_NOT_REFORGEABLE, ITEM_ALREADY_CORRUPTED, ITEM_CORRUPT_NO_CURRENCY).
+func check_item_corruption(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ItemCorruption.check_corrupt(
+		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+	)
+
+
+## Verdirbt ein Rüstungs- oder Schmuckstück mit Schwarzglut (PRD Item-Umschmieden 6): genau einer
+## von fünf Ausgängen, nicht rückgängig zu machen, das Stück bleibt. Würfelt mit `corruption_rng`
+## wie das Verderben der Runen. Erfolg: der `ItemCorruptionPlan`; sonst wie
+## `check_item_corruption`, und nichts ändert sich.
+func corrupt_item(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		ItemCorruption.plan_corrupt(
+			save_data.holdings,
+			save_data.meta_progression.gear,
+			instance_id,
+			game_content,
+			corruption_rng
+		)
+	)
+
+
 ## Das Gold des Spielers; ohne Spiel 0.
 func get_gold_amount() -> int:
 	return save_data.meta_progression.economy.gold_amount if has_game() else 0
