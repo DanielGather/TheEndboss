@@ -4,7 +4,7 @@ extends GameStateTestCase
 # Rüstung und Schmuck nie ohne gewürfelte Werte aus. Die Werte kommen aus der Herkunft des Teils
 # (`GearOrigin`: der Boss oder der erste Dungeon, der es gibt, Stufe 1), gewürfelt mit
 # `quality_rng`; Qualität und Effekt bleiben die des Aufrufs. Stäbe, Rahmen und Taschen würfeln
-# nichts. Fenster aus den Configs: Krypta Stufe 1 = T6, Warlock Stufe 1 = T5 bis T4.
+# nichts. Fenster aus den Configs: Krypta Stufe 1 = T6 bis T4, Warlock Stufe 1 = T5 bis T4.
 
 
 func _gear() -> GearAffixStore:
@@ -25,7 +25,7 @@ func test_a_neutral_piece_comes_with_rolled_values_of_the_crypt() -> void:
 	assert_eq(item_affixes.origin_id, "crypt")
 	assert_eq(item_affixes.affixes.size(), GearAffixConfig.AFFIXES_PER_PIECE)
 	for rolled in item_affixes.get_all():
-		assert_eq(rolled.tier, 6, String(rolled.affix_id))
+		assert_between(rolled.tier, 4, 6, String(rolled.affix_id))
 	assert_saved_once()
 
 
