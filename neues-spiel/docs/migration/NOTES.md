@@ -10974,3 +10974,39 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
   Regeln-Fenster 1920×1080 und 1280×720); die Seite passt bei 1280×720 ohne Scrollen ins Regeln-Fenster.
 - **Offen:** Daniels Blick auf die Seite; ob „???“ statt des ganzen Abschnitts reicht (ein geschlossener
   Abschnitt wie bei Boss-Teilen wäre eine Zeile in `_build_masked_info`).
+
+## Breite Tier-Fenster (Daniel 08.12.)
+
+Spieltest: „Gefühlt droppt nur T6.“ Jeder Platz würfelte sein Tier schon für sich (`GearRoll._roll_place`),
+aber die Fenster waren schmal (Krypta Stufe 1–2 nur T6, Friedhof Stufe 1–2 nur T4). Entscheidung: breite
+Fenster ab Stufe 1, höhere Stufen machen bessere Tiers wahrscheinlicher.
+
+- **`GearTierWindowDef.tier_weights`:** Gewichte vom schlechtesten zum besten Tier des Fensters, leer =
+  geometrisch mit `GearAffixConfig.better_tier_weight_factor` (wie bisher). `validate()`: leer oder genau
+  so viele Einträge wie Tiers, jeder über 0. `MAX_WIDTH` 3 → 4 (auch die Grenze von
+  `ItemCorruptionConfig.third_affix_window_width`, dessen Kommentar sagt jetzt „1 bis 4“).
+- **Eine Quelle der Chancen:** `GearTierWindowDef.get_tier_weights(default_factor)`. Sie nutzen
+  `GearRoll.roll_tier` (weiter genau ein `randf` je Wurf und dieselbe Rechnung, geseedete Boss-Tests bleiben
+  gleich), `ReforgeEssenceOption.get_tier_chances` (Essenzen ohne eigene Gewichte, Verhalten unverändert)
+  und `GearDropInfoBuilder.describe_chances` („T6 57 % · T5 29 % · T4 14 %“, ein Tier allein nur „T6“).
+  Fenster der Essenzen, des Verderbens und der Werkbank bleiben beim Faktor der `ReforgeConfig`.
+- **Inhalt:** Krypta immer T6–T4: ab 1 [4, 2, 1], ab 3 [3, 2, 1], ab 6 [1, 1, 1], ab 10 [1, 2, 2]; die
+  Herkunfts-Grenze bleibt T4. Friedhof immer T4–T1: ab 1 [8, 4, 2, 1], ab 3 [4, 3, 2, 1], ab 6
+  [2, 2, 2, 1], ab 10 [1, 2, 2, 2], ab 15 [1, 1, 2, 2]. Stückzahl-Affixe und die Fenster der Bosse
+  unverändert.
+- **Texte:** Jede Fenster-Zeile (Seite „Ausrüstung und Affixe“, „Tiers je Stufe“ auf der Seite „Beute“)
+  nennt die Chance je Tier, auch bei den Bossen (dort geometrisch, z. B. „T5 67 % · T4 33 %“). Der
+  allgemeine Satz „Im Fenster fällt das schlechteste Tier am häufigsten …“ (`GearInfoConfig.weights_format`,
+  `weight_percent_format`) ist entfallen; dafür sagt `sources_lines`, dass jeder Wert sein Tier für sich
+  würfelt. `DungeonInfoUiConfig.boss_loot_tiers_format` hat statt `{worst}`/`{best}` den Platzhalter
+  `{chances}` („… jeden Wert mit eigenem Tier; auf dieser Stufe T6 57 % · T5 29 % · T4 14 % …“), neu sind
+  `gear_drop_window_tier_chance_format` und `gear_drop_window_chance_separator`. Gerundet wird je Tier
+  (`roundi`), eine Zeile kann deshalb 99 oder 101 % ergeben (z. B. Friedhof 6–9: 29/29/29/14).
+- **Tests:** Fenster-Tests in eigener Datei `tests/config/gear/test_gear_tier_window_def.gd`
+  (`test_gear_sources.gd` stand sonst über 20 öffentlichen Funktionen); geseedeter Test, dass in der
+  Krypta Stufe 1 T6, T5 und T4 im Verhältnis 4 : 2 : 1 fallen und die Plätze eines Stücks verschiedene
+  Tiers haben.
+- **Folge fürs Einschmelzen (zur Prüfung):** `SalvageConfig` gibt die Essenz nach dem besten Tier des
+  Stücks. Mit drei Plätzen gibt ein Krypta-Stück von Stufe 1 jetzt zu etwa 37 % eine Große Essenz (T4,
+  vorher erst ab Stufe 6 möglich), ein Friedhof-Stück von Stufe 1 zu etwa 19 % eine Glorreiche (T1, vorher
+  erst ab Stufe 10). Nicht angepasst; Daniel entscheidet, ob das so bleibt.

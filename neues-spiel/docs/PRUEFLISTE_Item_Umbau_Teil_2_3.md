@@ -21,6 +21,11 @@ Hand wieder auf „schwebend“ gesetzt. Falls er anders war, bitte in den Einst
    18–23 · +5 % Qualität · +15 % Rahmen)“. Stück aus dem Rahmen → Aufschlag verschwindet.
 3. Werteübersicht schreibt jetzt Komma („0,05/s“).
 4. Die Schadens-Zeile der Fertigkeit („Dungeon 1,22 · Boss 1,22“) bleibt eine Zahl (Schaden je Treffer).
+- **Neu (08.12.), breite Tier-Fenster:** Schon in der Krypta Stufe 1 fallen Stücke mit gemischten Tiers
+  (T6 57 %, T5 29 %, T4 14 % je Wert, ein Stück kann z. B. T6, T5 und T4 zugleich tragen), im Friedhof
+  Stufe 1 T4 bis T1. Die Seite „Beute“ (i der Dungeon-Auswahl) und „Ausrüstung und Affixe“ nennen die
+  Chancen je Stufe. Achtung: Einschmelzen gibt dadurch früher größere Essenzen (Krypta Stufe 1 zu etwa
+  37 % eine Große).
 
 ## 2. Teil 2: Schmiede als Werkbank
 
