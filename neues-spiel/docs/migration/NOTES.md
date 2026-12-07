@@ -10640,9 +10640,58 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
 - **Texte**: Hinweis im Schmiede-Fenster, Beschreibung der Schmiede und die Zeile in der Enzyklopädie nennen
   die Werkbank. Keine eigene Regeln-Seite (Auftrag).
 - **Offen**: Spieltest von Schauspiel, Tönen und Lesbarkeit; Pool-Chancen der Affix-Arten; eigene Sounds.
-  Die Meldung von `check_add_socket` nennt bei fehlender Geisteressenz die ganze nötige Menge („Es fehlt:
-  4 × Geisteressenz“ bei 1 im Besitz), nicht die Differenz (Etappe 3, nicht geändert).
+  Die Meldung von `check_add_socket` nannte bei fehlender Geisteressenz die ganze nötige Menge statt der
+  Differenz; seit Etappe 5 behoben (siehe unten).
 - **Offen, Seitenleiste**: Das Schmiede-Fenster ist mit der Werkbank breiter (etwa 930 statt rund 750
   Bildpunkte bei 1920 × 1080, geschätzt). In der Öffnen-Art „Seitenleiste“ deckt es damit das Lager fast ganz
   zu; Stücke im aktiven Raster bleiben erreichbar, aus dem Lager nur nach Umschalten auf schwebend. Möglich
   wäre, die beiden Spalten in der Seitenleiste untereinander zu stellen (die Seitenleiste scrollt).
+
+## Item-Umbau Teil 2, Etappen 5–6 (Verderben von Ausrüstung, 07.12.)
+
+Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
+
+- **Spielstand 38 mit Migration** statt „ohne Migration“ (PRD 6.3): `ItemAffixes.to_dict` hat jetzt den
+  Schlüssel `corrupted`, und `from_dict` prüft die Schlüssel streng wie überall. Die Stufe 37 → 38
+  (`SaveMigration._mark_gear_uncorrupted`) ergänzt `corrupted: false` an allen Stücken in `gear.pieces` und an
+  wartenden Funden; ein Spielstand aus Teil 1 lädt ohne Verlust. `ItemAffixes.MAX_AFFIXES` = 3.
+- **Domain** (`ItemCorruption`, `ItemCorruptionPlan` als `ReforgePlan`): `ItemReforge.apply` übernimmt den
+  Plan wie jeden Werkbank-Schritt. Reihenfolge des Zufalls: erst der Ausgang, dann seine Einzelheiten.
+  `GameState.corrupt_item` würfelt mit `corruption_rng` (derselbe wie beim Verderben der Runen).
+- **Sperre**: `REFORGE_ITEM_CORRUPTED` bei Neu würfeln und Qualitäts-Wurf; Sockel hinzufügen bleibt erlaubt
+  (PRD 6.1). Zweites Verderben: `ITEM_ALREADY_CORRUPTED`; zu wenig Schwarzglut: `ITEM_CORRUPT_NO_CURRENCY`.
+- **Dritter Affix**: Fenster vom besten Tier der Herkunft abwärts, `third_affix_window_width` = 2 Tiers
+  (Krypta T5–T4, Warlock T4–T3, Friedhof und Deathknight T2–T1), Gewichte 2 : 1 wie beim Neu würfeln
+  (`better_tier_weight_factor`). Kein Affix, den das Stück schon trägt (auch nicht der Grundwert);
+  Stückzahl-Affixe (+1 Geschoss …) nur, wenn die Herkunft sie fallen lässt. Gibt es keinen Kandidaten oder
+  trägt das Stück schon drei Affixe, wird daraus „Nichts“.
+- **Überladen** hebt jeden Platz um ein Tier, auch den Grundwert, und auch über die Herkunfts-Grenze; der
+  Wurf bleibt, ein Platz auf T1 bekommt den besten Wurf (t = 1). Stückzahl-Affixe ohne Tier bleiben.
+- **Umbruch**: ein zufälliger Affix-Platz wird neu gewürfelt, auf seinem bisherigen Tier; derselbe Affix darf
+  wiederkommen. Ein Stückzahl-Affix bekommt bei einem Affix mit Tiers ein Tier aus dem Fenster des dritten
+  Affixes. Ohne Affixe → „Nichts“.
+- **Zerfall** entfernt einen zufälligen Affix; das Stück hat danach einen Affix weniger (kein gespeicherter
+  „leerer Platz“). Ohne Affixe → „Nichts“. Die Regel „zerbricht nie“ des Runenmeisters gilt nur für Runen.
+- **A6 abweichend**: Verderbte Ausrüstung zählt mit ihren echten Werten zur gemessenen Spielerstärke, weil
+  es gewöhnliche Werte sind; die Referenzfiguren bleiben unverändert (kein dritter Affix).
+- **Werkbank** (Etappe 6): vierter Schritt „Verderben“ (`WorkbenchCorruptStep`, Akzent Karmesin
+  0,86/0,16/0,30). Vorher die fünf Ausgänge mit Chance und Wirkung und das Fenster des dritten Affixes; fragt
+  immer nach, der Bestätigungs-Knopf heißt wie der Schritt (`WorkbenchStep.get_confirm_button_text`).
+  Danach steht am Stück „Verderbt – Affixe und Qualität stehen fest“ (helles Karmesin, etwa 7 : 1 Kontrast)
+  und die Marke der verderbten Runen liegt über dem Bild.
+- **Schauspiel** (`WorkbenchShow.play_corruption`): Einfluss 0,8 s – Risse aus `corrupted_cracks.gdshader`
+  laufen von der Mitte über die Werte, karmesinroter Schein, Funken. Ausgang 0,75 s mit eigenem Ton
+  (`ITEM_CORRUPTION_*`, sechs neue `SoundEvent`s 100–105, vorerst vorhandene Dateien mit eigener Tonhöhe):
+  Dritter Affix setzt sich in Karmesin zusammen (Shader der Werkbank, Funken), Überladen glüht weiß über
+  allen Zeilen (doppelte Funken), Umbruch formt die Zeile neu, Nichts lässt die Risse in Asche erlöschen,
+  Zerfall lässt die Zeile zu Asche zerfallen (erst am Ende verschwindet sie). „Vorher“ erscheint erst nach
+  dem Schauspiel. „Animationen reduzieren“: sofort das Ergebnis; „Blitzen verringern“ dämpft Licht und Risse.
+- **Raster**: Verderbte Ausrüstung trägt die `CorruptedRuneMark` ohne Zeichen und im Infokasten die Zeile
+  oben in der Akzentzeile (`accent_tooltip_line`, frei bei Ausrüstung). Das Detail-Fenster (Rechtsklick)
+  zeigt die Zeile noch nicht (offen).
+- **Kleine Korrekturen**: Alle „fehlt“-Meldungen (Umschmieden, Sockel, Qualität, Runen verderben, Runen
+  verschmelzen) nennen die Differenz zum Vorrat. Knochenstaub fällt nur noch beim Deathknight; die
+  Silbertruhe der Krypta gibt dadurch immer Glutkohle und Geisteressenz (2 aus 2).
+- **Offen**: Regeln-Fenster, Enzyklopädie und Dev-Werkzeug „Ausgang erzwingen“ (Etappe 7; `plan_forced`
+  gibt es schon); eigene Sounds; Daniels Blick auf das Schauspiel. Geisteressenz fällt weiter aus den
+  Truhen der Krypta.

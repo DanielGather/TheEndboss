@@ -1231,7 +1231,8 @@ Branch `feat/elemente-zustaende`.
   `ItemReforge.plan_add_socket`/`plan_reroll_quality`, `GearFind.roll_artwork_effect`,
   `GameState.add_socket`/`reroll_quality`/`needs_quality_reroll_confirmation`. CHANGELOG — *neu*
 - [x] **Etappe 4: Werkbank im Schmiede-Fenster** (drei Schritte, Schauspiel, Töne)
-- [ ] **Etappe 5: Verderben** (Erweiterung `ItemAffixes`, `ItemCorruption`, REFORGE_ITEM_CORRUPTED)
-- [ ] **Etappe 6: Verderben im Fenster**
+- [x] **Etappe 5: Verderben** (Erweiterung `ItemAffixes`, `ItemCorruption`, REFORGE_ITEM_CORRUPTED,
+  Spielstand 38)
+- [x] **Etappe 6: Verderben im Fenster** (`WorkbenchCorruptStep`, Schauspiel je Ausgang, Marke im Raster)
 - [ ] **Etappe 7: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge** (u. a. Essenzen in den Info-Seiten von Elite
   und Schatz-Goblin)
