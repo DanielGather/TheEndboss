@@ -1,8 +1,10 @@
 extends BagUiTestCase
 
 # Die Schmiede als Item im Lager (PRD Inventar 5.3). Seit dem Item-Umbau (PRD Item-Affixe 5,
-# 06.12.2026) stellt sie nichts mehr her: Doppelklick öffnet ihr Fenster mit den zwei Fächern, einer
-# Infozeile und den Knöpfen zum Einfüllen und Leeren. Spielstand: die Schmiede "forge-1" im Lager
+# 06.12.2026) stellt sie nichts mehr her: Doppelklick öffnet ihr Fenster mit der Werkbank (PRD
+# Item-Umschmieden 7, Etappe 4), den zwei Fächern, einer Infozeile und den Knöpfen zum Einfüllen
+# und Leeren. Ein Stück kommt per Rechtsklick oder Hineinziehen in die Werkbank und bleibt dabei
+# liegen, wo es ist (PRD A2). Spielstand: die Schmiede "forge-1" im Lager
 # bei 6,2 (3 x 3), dazu `start_with_forge`.
 
 const GridsScene = preload("res://src/features/inventory_grid/inventory_grids.tscn")
@@ -75,14 +77,14 @@ func test_the_forge_shows_the_marker_and_opens_a_window_with_two_compartments() 
 	assert_eq(container_ids, [INPUT, OUTPUT] as Array[String])
 
 
-func test_an_empty_forge_says_that_gear_drops_in_the_dungeon_now() -> void:
+func test_an_empty_forge_points_to_the_workbench() -> void:
 	start_with_forge()
 
 	var content := _open_forge(_build_grids())
 
 	assert_eq(
 		(content.get_node("%InfoLabel") as Label).text,
-		"Ausrüstung fällt jetzt im Dungeon. Die Werkbank folgt."
+		"Ausrüstung fällt im Dungeon. In der Werkbank schmiedest du sie um."
 	)
 	assert_null(content.get_node_or_null("%ForgeButton"), "nichts wird mehr geschmiedet")
 	assert_null(content.get_node_or_null("%PickRecipeButton"))
@@ -128,3 +130,45 @@ func test_a_disabled_empty_button_names_its_reason() -> void:
 
 	assert_true(_button(content, "EmptyButton").disabled)
 	assert_eq(_button(content, "EmptyButton").tooltip_text, "Das Fertig-Fach ist leer")
+
+
+func _start_with_forge_and_crypt_hat() -> void:
+	start_with_forge()
+	var active: Array[GridItemEntry] = [GridItemEntry.create(HAT, "gear_head", 0, 0, 0)]
+	var save := GameState.save_data.with_active_grid(active)
+	start_game_with(SaveFixture.with_affixes(save, HAT, WorkbenchTestCase.crypt_hat()))
+
+
+func _workbench(content: ForgeWindowContent) -> WorkbenchPanel:
+	return content.get_node("%Workbench") as WorkbenchPanel
+
+
+func test_a_right_click_puts_the_piece_into_the_workbench() -> void:
+	_start_with_forge_and_crypt_hat()
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+
+	(grids.get_node("%ActiveBoard") as ItemGridBoard).item_selected.emit(HAT)
+
+	assert_eq(_workbench(content).get_piece_id(), HAT)
+
+
+func test_a_piece_dropped_on_the_workbench_is_chosen_and_stays_where_it_is() -> void:
+	_start_with_forge_and_crypt_hat()
+	var content := _open_forge(_build_grids())
+	var slot := _workbench(content).get_piece_slot()
+
+	assert_true(slot._can_drop_data(Vector2.ZERO, drag_data_of(HAT)))
+	slot._drop_data(Vector2.ZERO, drag_data_of(HAT))
+
+	assert_eq(_workbench(content).get_piece_id(), HAT)
+	assert_eq(GameState.save_data.holdings.find_container_id(HAT), ContainerIds.ACTIVE)
+
+
+func test_the_workbench_does_not_take_a_station() -> void:
+	_start_with_forge_and_crypt_hat()
+	var content := _open_forge(_build_grids())
+
+	var slot := _workbench(content).get_piece_slot()
+
+	assert_false(slot._can_drop_data(Vector2.ZERO, drag_data_of(STATION)))

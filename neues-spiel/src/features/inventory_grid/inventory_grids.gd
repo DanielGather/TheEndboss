@@ -277,8 +277,13 @@ func _on_dungeon_loot_lost(lost_quantities: Dictionary[String, int]) -> void:
 	_window_manager.show_toast(" · ".join(messages))
 
 
+## Rechtsklick auf ein Stück: Detail-Fenster, und eine offene Schmiede legt es in ihre Werkbank.
 func _on_item_selected(instance_id: String) -> void:
 	_select(instance_id)
+	for window in _window_manager.get_open_windows():
+		for content_child in window.get_content().get_children():
+			if content_child is StationWindowContent:
+				(content_child as StationWindowContent).take_selected_piece(instance_id)
 
 
 func _on_move_rejected(message: String) -> void:

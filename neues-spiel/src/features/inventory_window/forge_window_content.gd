@@ -1,10 +1,11 @@
 class_name ForgeWindowContent
 extends StationWindowContent
 ## Der Inhalt des Fensters einer Schmiede (PRD Inventar 5.3). Seit dem Item-Umbau (PRD Item-Affixe
-## 5, 06.12.2026) wird hier nichts mehr hergestellt: Ausrüstung fällt im Dungeon. Bis die Werkbank
-## zum Umschmieden kommt (Teil 2), zeigt das Fenster nur die Fächer (Barren, Fertig), eine
-## Infozeile und die Knöpfe "Barren einfüllen" und "Fertiges → Lager". Die Knöpfe rufen die
-## Aktionen des `GameState`; Fehler und Ergebnisse kommen als Kurzmeldung.
+## 5, 06.12.2026) wird hier nichts mehr hergestellt: Ausrüstung fällt im Dungeon. Oben steht die
+## Werkbank zum Umschmieden (`WorkbenchPanel`, PRD Item-Umschmieden 7); ein Stück, das im Raster
+## per Rechtsklick gewählt wird, kommt hinein. Darunter die Fächer (Barren, Fertig), eine Infozeile
+## und die Knöpfe "Barren einfüllen" und "Fertiges → Lager". Die Knöpfe rufen die Aktionen des
+## `GameState`; Fehler und Ergebnisse kommen als Kurzmeldung.
 
 ## Texte der Knöpfe, Zeilen und Meldungen.
 @export var ui_config: ForgeUiConfig
@@ -12,6 +13,7 @@ extends StationWindowContent
 @onready var _info_label: Label = %InfoLabel
 @onready var _fill_button: Button = %FillButton
 @onready var _empty_button: Button = %EmptyButton
+@onready var _workbench: WorkbenchPanel = %Workbench
 
 
 func _ready() -> void:
@@ -21,6 +23,11 @@ func _ready() -> void:
 	_empty_button.pressed.connect(_on_empty_pressed)
 	_connect_refresh()
 	_refresh()
+
+
+## Legt das Stück in die Werkbank, wenn es dort hineinpasst.
+func take_selected_piece(instance_id: String) -> void:
+	_workbench.select_piece(instance_id)
 
 
 func _refresh() -> void:

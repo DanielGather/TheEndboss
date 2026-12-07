@@ -43,6 +43,15 @@ func get_row_texts() -> Array[String]:
 	return texts
 
 
+## Die Zeilen von oben nach unten, die erste ist der Grundwert (für das Schauspiel der Werkbank).
+func get_rows() -> Array[HBoxContainer]:
+	var rows: Array[HBoxContainer] = []
+	for child in get_children():
+		if child is HBoxContainer and not child.is_queued_for_deletion():
+			rows.append(child as HBoxContainer)
+	return rows
+
+
 ## Die Tier-Vermerke von oben nach unten (für Tests der Farbe).
 func get_tier_labels() -> Array[Label]:
 	return _tier_labels

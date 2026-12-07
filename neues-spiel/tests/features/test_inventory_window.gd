@@ -98,3 +98,17 @@ func test_flash_starts_green() -> void:
 	window.flash()
 
 	assert_eq(window.self_modulate, _config.window_flash_color)
+
+
+func test_a_floating_window_shrinks_when_its_content_gets_smaller() -> void:
+	var window := _build_window()
+	var filler := Control.new()
+	filler.custom_minimum_size = Vector2(300, 400)
+	window.get_content().add_child(filler)
+	window.reset_size()
+	var tall_height := window.size.y
+
+	filler.custom_minimum_size = Vector2(300, 100)
+	await wait_process_frames(2)
+
+	assert_almost_eq(window.size.y, tall_height - 300.0, 1.0)

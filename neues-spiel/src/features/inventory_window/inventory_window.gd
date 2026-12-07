@@ -54,6 +54,9 @@ func _ready() -> void:
 	_close_button.visible = is_closable
 	_close_button.pressed.connect(func() -> void: close_requested.emit(self))
 	_header.gui_input.connect(_on_header_gui_input)
+	# Schwebend wächst ein Fenster mit seinem Inhalt von selbst, schrumpft aber nicht (die Werkbank
+	# wechselt zwischen hohen und kurzen Schritten): Es passt sich dann der Mindestgröße an.
+	minimum_size_changed.connect(_shrink_to_content)
 
 
 ## Setzt Titel und Ort ("Lager"; leer = kein Ort).
@@ -116,6 +119,11 @@ func keep_inside(bounds: Rect2) -> void:
 		maxf(min_position.x, minf(position.x, max_position.x)),
 		maxf(min_position.y, minf(position.y, max_position.y))
 	)
+
+
+func _shrink_to_content() -> void:
+	if is_draggable and get_parent() is not Container:
+		reset_size.call_deferred()
 
 
 func _gui_input(event: InputEvent) -> void:

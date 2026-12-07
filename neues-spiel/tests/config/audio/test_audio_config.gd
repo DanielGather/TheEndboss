@@ -105,6 +105,12 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.RUNE_MINE_BLAST,
 				# PRD Zauber, Auslöser, Runenwörter 6.4, Etappe 15 (vorhandene Datei rune_lit.wav).
 				SoundEvent.Id.RUNE_WORD_DISCOVERED,
+				# Werkbank (PRD Item-Umschmieden 7, Etappe 4), vorhandene Dateien.
+				SoundEvent.Id.REFORGE_REROLL,
+				SoundEvent.Id.REFORGE_HIGH_TIER,
+				SoundEvent.Id.REFORGE_SOCKET_ADDED,
+				SoundEvent.Id.REFORGE_QUALITY_UP,
+				SoundEvent.Id.REFORGE_QUALITY_DOWN,
 			]
 			as Array[SoundEvent.Id]
 		)

@@ -1,0 +1,178 @@
+class_name WorkbenchUiConfig
+extends Resource
+## Die Werkbank im Schmiede-Fenster (PRD Item-Umschmieden 7, Etappe 4): Texte, Zeiten, Farben und
+## Partikel. Welche Schritte es gibt, mit Namen, Beschreibung und Akzentfarbe, steht in der
+## `ReforgeConfig` (`actions`); hier nur, wie die Werkbank sie zeigt.
+
+## Texte, die gesetzt sein müssen.
+const _TEXTS: Array[String] = [
+	"piece_heading",
+	"empty_slot_text",
+	"no_piece_reason",
+	"before_heading",
+	"actions_heading",
+	"cost_heading",
+	"essence_heading",
+	"chance_separator",
+	"confirm_button_text",
+	"cancel_text",
+	"result_reroll_text",
+]
+
+## Vorlagen und ihre Platzhalter.
+const _PLACEHOLDERS: Dictionary[String, Array] = {
+	"sockets_format": ["count", "max"],
+	"origin_cap_format": ["tier"],
+	"cost_line_format": ["name", "need", "owned"],
+	"essence_option_format": ["name", "window", "owned"],
+	"tier_range_format": ["best", "worst"],
+	"single_tier_format": ["tier"],
+	"window_format": ["window"],
+	"capped_format": ["essence"],
+	"tier_chances_format": ["chances"],
+	"tier_chance_part_format": ["tier", "percent"],
+	"quality_current_format": ["quality"],
+	"quality_chances_format": ["chances"],
+	"quality_chance_part_format": ["quality", "percent"],
+	"quality_confirm_format": ["quality"],
+	"result_socket_format": ["before", "after"],
+	"result_quality_format": ["before", "after"],
+	"result_effect_gained_format": ["effect"],
+	"result_effect_lost_format": ["effect"],
+}
+
+@export_group("Stück")
+## Überschrift über dem Stück.
+@export var piece_heading: String = "Stück"
+## Steht im leeren Platz: wie ein Stück hineinkommt.
+@export var empty_slot_text: String = (
+	"Ziehe ein Rüstungs- oder Schmuckstück hierher " + "oder wähle es mit Rechtsklick."
+)
+## Grund am gesperrten Knopf, solange kein Stück gewählt ist.
+@export var no_piece_reason: String = "Lege zuerst ein Stück in die Werkbank."
+## Die Sockel des Stücks; `{count}` jetzt, `{max}` höchstens.
+@export var sockets_format: String = "Sockel: {count} von {max}"
+## Die Herkunfts-Grenze des Stücks; `{tier}` das beste Tier, das seine Herkunft gibt.
+@export var origin_cap_format: String = "Herkunfts-Grenze: höchstens T{tier}"
+## Überschrift über den alten Werten nach einem Wurf.
+@export var before_heading: String = "Vorher"
+
+@export_group("Schritte")
+## Überschrift über der Liste der Schritte.
+@export var actions_heading: String = "Schritte"
+## Eine Zeile der Kosten; `{name}` Material, `{need}` nötig, `{owned}` im Besitz.
+@export var cost_line_format: String = "{name}: {need} nötig, {owned} vorhanden"
+## Überschrift über den Kosten.
+@export var cost_heading: String = "Kosten"
+
+@export_group("Neu würfeln")
+## Überschrift über der Wahl der Essenz.
+@export var essence_heading: String = "Essenz"
+## Ein Knopf der Essenz-Wahl; `{name}` Kurzname, `{window}` wirksames Fenster, `{owned}` Vorrat.
+@export var essence_option_format: String = "{name} · {window}\n{owned} vorhanden"
+## Ein Fenster aus mehreren Tiers wie im PRD, das schlechtere zuerst; `{worst}` und `{best}` die
+## Zahlen.
+@export var tier_range_format: String = "T{worst}–T{best}"
+## Ein Fenster aus einem Tier.
+@export var single_tier_format: String = "T{tier}"
+## Das Fenster der gewählten Essenz; `{window}` wie oben.
+@export var window_format: String = "Tier-Fenster: {window}"
+## Zusatz, wenn die Herkunfts-Grenze das Fenster schneidet; `{essence}` das Fenster der Essenz.
+@export var capped_format: String = "Die Herkunft deckelt das Fenster der Essenz ({essence})."
+## Chancen je Affix; `{chances}` die Teile.
+@export var tier_chances_format: String = "Je Affix: {chances}"
+## Ein Teil der Chancen; `{tier}` das Tier, `{percent}` die Chance in Prozent.
+@export var tier_chance_part_format: String = "T{tier} {percent} %"
+## Trennt die Teile der Chancen.
+@export var chance_separator: String = " · "
+
+@export_group("Qualität neu würfeln")
+## Die Qualität des Stücks jetzt; `{quality}` die Stufe.
+@export var quality_current_format: String = "Jetzt: {quality}"
+## Die Chancen des Wurfs; `{chances}` die Teile.
+@export var quality_chances_format: String = "Chancen: {chances}"
+## Ein Teil der Qualitäts-Chancen; `{quality}` die Stufe, `{percent}` die Chance in Prozent.
+@export var quality_chance_part_format: String = "{quality} {percent} %"
+## Frage vor dem Wurf ab `ReforgeConfig.quality_confirm_from`; `{quality}` die Stufe.
+@export var quality_confirm_format: String = (
+	"Das Stück ist ein {quality}. Die neue Qualität kann schlechter sein. "
+	+ "Trotzdem neu würfeln?"
+)
+## Knopf, der den Wurf nach der Frage auslöst.
+@export var confirm_button_text: String = "Neu würfeln"
+## Knopf, der die Frage schließt (hat den Fokus).
+@export var cancel_text: String = "Abbrechen"
+
+@export_group("Ergebnis")
+## Nach dem Neu würfeln.
+@export var result_reroll_text: String = "Neue Affixe. Die alten stehen blass darunter."
+## Nach einem Sockel; `{before}` und `{after}` die Zahl der Sockel.
+@export var result_socket_format: String = "Sockel: {before} → {after}"
+## Nach dem Qualitäts-Wurf; `{before}` und `{after}` die Stufen.
+@export var result_quality_format: String = "Qualität: {before} → {after}"
+## Zusatz, wenn ein Kunstwerk-Effekt dazukommt; `{effect}` sein Name.
+@export var result_effect_gained_format: String = "Neuer Kunstwerk-Effekt: {effect}"
+## Zusatz, wenn ein Kunstwerk-Effekt verloren geht; `{effect}` sein Name.
+@export var result_effect_lost_format: String = "Kunstwerk-Effekt verloren: {effect}"
+
+@export_group("Schauspiel")
+## So lange lösen sich die alten Zeilen auf (Sekunden).
+@export var dissolve_s: float = 0.35
+## So lange braucht eine neue Zeile, bis sie ganz da ist (Sekunden).
+@export var row_appear_s: float = 0.3
+## Abstand, mit dem die neuen Zeilen nacheinander erscheinen (Sekunden).
+@export var row_stagger_s: float = 0.2
+## So lange glüht ein neuer Sockel oder eine neue Qualität auf (Sekunden).
+@export var pulse_s: float = 0.6
+## Ein Tier gilt als hoch und bekommt eigenen Glanz, Funken und Ton, wenn er höchstens so groß ist
+## (1 bis 6) oder das beste Tier des wirksamen Fensters trifft, wenn das Fenster mehrere Tiers hat.
+@export var high_tier_max: int = 2
+## Farbe der Glut, mit der sich alte Zeilen auflösen.
+@export var ember_color: Color = Color(1.0, 0.55, 0.2, 1.0)
+## Farbe der Asche, wenn eine Qualität schlechter wird.
+@export var ash_color: Color = Color(0.55, 0.55, 0.6, 1.0)
+## Deckkraft des Lichts hinter neuen Zeilen, solange sie markiert sind (0 bis 1).
+@export var new_row_glow_alpha: float = 0.22
+## Stärke von Licht und Glanz mit „Blitzen verringern“ (Faktor 0 bis 1).
+@export var reduced_flash_factor: float = 0.35
+## Deckkraft der alten Werte unter „Vorher“ (0 bis 1).
+@export var before_alpha: float = 0.55
+
+@export_group("Partikel")
+## Funken, die beim Auflösen aus den alten Zeilen steigen.
+@export var dissolve_spark_count: int = 18
+## Funken beim Erscheinen eines hohen Tiers, eines Sockels oder einer besseren Qualität.
+@export var burst_spark_count: int = 36
+## Lebensdauer eines Funkens (Sekunden).
+@export var spark_lifetime_s: float = 0.8
+## Anfangsgeschwindigkeit eines Funkens (Pixel je Sekunde).
+@export var spark_speed_px: float = 140.0
+## Schwerkraft auf die Funken (Pixel je Sekunde²; positiv fällt nach unten).
+@export var spark_gravity_px: float = 160.0
+
+
+## Prüft sich selbst (Regel 8). Leere Liste = gültig.
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	for text_name in _TEXTS:
+		if String(get(text_name)).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % text_name)
+	for format_name: String in _PLACEHOLDERS:
+		for placeholder: String in _PLACEHOLDERS[format_name]:
+			if not String(get(format_name)).contains("{%s}" % placeholder):
+				problems.append("%s braucht den Platzhalter {%s}." % [format_name, placeholder])
+	for time_name: String in ["dissolve_s", "row_appear_s", "row_stagger_s", "pulse_s"]:
+		if float(get(time_name)) <= 0.0:
+			problems.append("%s muss über 0 liegen." % time_name)
+	if high_tier_max < 1 or high_tier_max > GearAffixDef.TIER_COUNT:
+		problems.append("high_tier_max muss zwischen 1 und %d liegen." % GearAffixDef.TIER_COUNT)
+	for share_name: String in ["new_row_glow_alpha", "reduced_flash_factor", "before_alpha"]:
+		var share := float(get(share_name))
+		if share < 0.0 or share > 1.0:
+			problems.append("%s muss zwischen 0 und 1 liegen (ist %s)." % [share_name, share])
+	for count_name: String in ["dissolve_spark_count", "burst_spark_count"]:
+		if int(get(count_name)) < 1:
+			problems.append("%s muss mindestens 1 sein." % count_name)
+	if spark_lifetime_s <= 0.0 or spark_speed_px <= 0.0:
+		problems.append("spark_lifetime_s und spark_speed_px müssen über 0 liegen.")
+	return problems

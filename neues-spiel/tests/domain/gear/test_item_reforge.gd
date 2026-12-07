@@ -186,6 +186,26 @@ func test_the_options_show_the_window_after_the_origin_cap() -> void:
 	assert_eq(capped, [false, false, false, true, true, true] as Array[bool])
 
 
+func test_the_tier_chances_of_an_option_follow_the_weights_and_the_cap() -> void:
+	# Etappe 4: Die Werkbank zeigt die Chancen je Tier vor dem Wurf. Mittel T6–T5 im Verhältnis
+	# 2 : 1; Prächtig T4–T3 auf einem Krypta-Stück landet ganz auf T4 (Grenze), Groß T5–T4 bleibt.
+	var options := ItemReforge.list_essence_options(
+		_save("crypt").holdings, _save("crypt").meta_progression.gear, PIECE, content
+	)
+	var factor := content.reforge_config.better_tier_weight_factor
+
+	var medium := options[1].get_tier_chances(factor)
+	var large := options[2].get_tier_chances(factor)
+	var splendid := options[3].get_tier_chances(factor)
+
+	assert_eq(medium.keys(), [6, 5])
+	assert_almost_eq(medium[6], 2.0 / 3.0, 0.0001)
+	assert_almost_eq(medium[5], 1.0 / 3.0, 0.0001)
+	assert_eq(large.keys(), [5, 4])
+	assert_eq(splendid.keys(), [4])
+	assert_almost_eq(splendid[4], 1.0, 0.0001)
+
+
 func test_the_origin_cap_comes_from_the_source_of_the_origin() -> void:
 	var caps := {"crypt": 4, "warlock": 3, "graveyard": 1, "deathknight": 1}
 	for origin_id: String in caps:

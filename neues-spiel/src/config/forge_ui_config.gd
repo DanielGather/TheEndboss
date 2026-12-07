@@ -2,7 +2,7 @@ class_name ForgeUiConfig
 extends Resource
 ## Die Texte des Schmiede-Fensters (PRD Inventar 5.3): Knöpfe, Infozeile und Kurzmeldungen. Seit
 ## dem Item-Umbau (PRD Item-Affixe 5, 06.12.2026) ohne Rezepte, Zusätze und Chancen; die Texte der
-## Werkbank kommen mit Teil 2.
+## Werkbank stehen in der `WorkbenchUiConfig`.
 
 @export_group("Knöpfe")
 ## Holt alle Barren aus Lager und Taschen in die Eingabe.
@@ -16,7 +16,8 @@ extends Resource
 ## Infozeile über den Fächern; `{ingots}` Barren in der Schmiede.
 @export var stock_format: String = "In der Schmiede: {ingots} Barren"
 ## Infozeile, wenn keine Barren in der Schmiede liegen.
-@export var empty_hint_text: String = "Ausrüstung fällt jetzt im Dungeon. Die Werkbank folgt."
+@export
+var empty_hint_text: String = "Ausrüstung fällt im Dungeon. In der Werkbank schmiedest du sie um."
 
 @export_group("Kurzmeldungen")
 ## Nach dem Einfüllen; `%d` Barren.

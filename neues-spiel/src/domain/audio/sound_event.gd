@@ -123,6 +123,13 @@ enum Id {
 	RUNE_MINE_BLAST,
 	# Runenwörter (PRD Zauber, Auslöser, Runenwörter 6.4, Etappe 15): ein Wort wird entdeckt
 	RUNE_WORD_DISCOVERED,
+	# Werkbank der Schmiede (PRD Item-Umschmieden 7, Etappe 4): Affixe neu gewürfelt, ein hohes
+	# Tier erscheint, ein Sockel kommt dazu, die Qualität steigt oder fällt
+	REFORGE_REROLL,
+	REFORGE_HIGH_TIER,
+	REFORGE_SOCKET_ADDED,
+	REFORGE_QUALITY_UP,
+	REFORGE_QUALITY_DOWN,
 }
 
 

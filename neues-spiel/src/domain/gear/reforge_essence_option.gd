@@ -30,3 +30,20 @@ static func create(
 ## Schneidet die Herkunfts-Grenze das Fenster der Essenz?
 func is_capped() -> bool:
 	return effective_window.best_tier != essence_window.best_tier
+
+
+## Die Chance je Tier, mit der ein Affix landet (Tier → Anteil 0 bis 1, vom schlechtesten zum
+## besten): gewürfelt im Fenster der Essenz wie `GearRoll.roll_tier` (der schlechteste hat das
+## Gewicht 1, jeder bessere das des nächstschlechteren mal `better_tier_weight_factor`), danach auf
+## die Herkunfts-Grenze gesetzt. Für die Anzeige der Werkbank vor dem Wurf.
+func get_tier_chances(better_tier_weight_factor: float) -> Dictionary[int, float]:
+	var weights: Dictionary[int, float] = {}
+	var total := 0.0
+	for tier in range(essence_window.worst_tier, essence_window.best_tier - 1, -1):
+		var weight := pow(better_tier_weight_factor, essence_window.worst_tier - tier)
+		var landed_tier := maxi(tier, effective_window.best_tier)
+		weights[landed_tier] = weights.get(landed_tier, 0.0) + weight
+		total += weight
+	for tier in weights:
+		weights[tier] /= total
+	return weights

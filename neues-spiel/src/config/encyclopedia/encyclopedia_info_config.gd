@@ -86,7 +86,7 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 ## Ablauf in der Schmiede.
 @export var smithing_lines: Array[String] = [
 	"Die Schmiede steht im Lager. Sie stellt keine Ausrüstung mehr her: Die fällt im Dungeon.",
-	"Ihre Fächer nehmen Barren auf. Die Werkbank zum Umschmieden folgt.",
+	"In ihrer Werkbank schmiedest du Ausrüstung um: Stück hineinziehen oder Rechtsklick.",
 ]
 ## Ablauf beim Juwelier.
 @export var jewelcrafting_lines: Array[String] = [

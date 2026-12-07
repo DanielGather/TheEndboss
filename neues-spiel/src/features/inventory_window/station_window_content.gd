@@ -139,6 +139,12 @@ func _on_quality_info_pressed() -> void:
 	)
 
 
+## Ein Stück wurde im Raster per Rechtsklick gewählt. Standard: nichts; die Schmiede legt es in
+## ihre Werkbank.
+func take_selected_piece(_instance_id: String) -> void:
+	pass
+
+
 ## Liest den Stand neu und zeigt ihn. Die Unterklasse überschreibt es.
 func _refresh() -> void:
 	pass
