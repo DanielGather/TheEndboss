@@ -53,6 +53,34 @@ display_name = "Verderben"
 description = "Verdirbt das Stück für 1 Schwarzglut, mit einem von fünf Ausgängen. Danach stehen Affixe und Qualität fest; Sockel, Prägen und Einschmelzen gehen weiter. Das Stück geht nie verloren."
 accent_color = Color(0.86, 0.16, 0.3, 1)
 
+[sub_resource type="Resource" id="Resource_afterglow"]
+script = ExtResource("3_action")
+id = &"afterglow"
+display_name = "Nachglühen"
+description = "Würfelt für 1 Höllenfunken die Werte aller Plätze neu, auch den Grundwert. Affixe und Tiers bleiben; die neuen Werte können auch schlechter sein. Der Höllenfunke fällt beim Warlock."
+accent_color = Color(0.655, 0.545, 0.98, 1)
+
+[sub_resource type="Resource" id="Resource_hold"]
+script = ExtResource("3_action")
+id = &"hold"
+display_name = "Festhalten"
+description = "Würfelt wie „Neu würfeln“, aber ein Affix deiner Wahl bleibt samt Tier und Wert. Kostet dazu 1 Frostsiegel; es fällt beim Deathknight."
+accent_color = Color(0.49, 0.827, 0.988, 1)
+
+[sub_resource type="Resource" id="Resource_transfer"]
+script = ExtResource("3_action")
+id = &"transfer"
+display_name = "Übertragen"
+description = "Setzt für 1 Gebundene Seele einen Affix eines anderen Stücks für denselben Platz an dieses Stück. Die Quelle zerfällt ohne Rückgabe, die Herkunfts-Grenze dieses Stücks deckelt das Tier. Die Gebundene Seele fällt beim Seelenhirten."
+accent_color = Color(0.525, 0.937, 0.675, 1)
+
+[sub_resource type="Resource" id="Resource_choose"]
+script = ExtResource("3_action")
+id = &"choose"
+display_name = "Auswählen"
+description = "Schlägt für 1 Verbotene Seite drei andere Affixe im Tier eines Platzes auf; du übernimmst einen oder behältst den alten. Die Seite ist verbraucht, sobald die Optionen dastehen. Sie fällt beim Archivar."
+accent_color = Color(0.91, 0.69, 0.29, 1)
+
 [sub_resource type="Resource" id="Resource_corruption"]
 script = ExtResource("4_corruption")
 
@@ -60,4 +88,4 @@ script = ExtResource("4_corruption")
 script = ExtResource("1_config")
 origin_ingots = Array[ExtResource("2_ingot")]([SubResource("Resource_crypt"), SubResource("Resource_warlock"), SubResource("Resource_graveyard"), SubResource("Resource_deathknight")])
 corruption = SubResource("Resource_corruption")
-actions = Array[ExtResource("3_action")]([SubResource("Resource_reroll"), SubResource("Resource_add_socket"), SubResource("Resource_reroll_quality"), SubResource("Resource_corrupt")])
+actions = Array[ExtResource("3_action")]([SubResource("Resource_reroll"), SubResource("Resource_add_socket"), SubResource("Resource_reroll_quality"), SubResource("Resource_afterglow"), SubResource("Resource_hold"), SubResource("Resource_transfer"), SubResource("Resource_choose"), SubResource("Resource_corrupt")])

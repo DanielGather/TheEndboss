@@ -48,7 +48,7 @@ func _find_line(text: String) -> InfoLine:
 func test_every_section_is_on_the_page_of_the_forge() -> void:
 	var sections := ReforgeInfoBuilder.build(content)
 
-	assert_eq(sections.size(), 8)
+	assert_eq(sections.size(), 9)
 	for section in sections:
 		assert_eq(section.category, InfoSection.Category.SMITHING, section.heading)
 		assert_false(section.lines.is_empty(), section.heading)
@@ -60,11 +60,35 @@ func test_the_workbench_names_its_steps_in_their_order() -> void:
 	assert_has(
 		_texts(),
 		(
-			"Die Schritte: Neu würfeln, Sockel hinzufügen, Qualität neu würfeln, Verderben. Keiner"
-			+ " lässt sich rückgängig machen."
+			"Die Schritte: Neu würfeln, Sockel hinzufügen, Qualität neu würfeln, Nachglühen,"
+			+ " Festhalten, Übertragen, Auswählen, Verderben. Keiner lässt sich rückgängig machen."
 		)
 	)
 	assert_has(_texts(), "Stäbe und Rahmen lassen sich nicht umschmieden.")
+
+
+func test_the_boss_steps_name_their_resource_and_what_they_do() -> void:
+	var line := _find_line(
+		(
+			"Nachglühen (Höllenfunke): Würfelt für 1 Höllenfunken die Werte aller Plätze neu, auch den"
+			+ " Grundwert. Affixe und Tiers bleiben; die neuen Werte können auch schlechter sein. Der"
+			+ " Höllenfunke fällt beim Warlock."
+		)
+	)
+
+	assert_not_null(line)
+	if line != null:
+		assert_eq(line.icon_ref, "material-hell-spark")
+	assert_has(_texts(), "Verderbte Stücke, Stäbe und Rahmen lassen sich damit nicht verändern.")
+	for start: String in [
+		"Festhalten (Frostsiegel): ",
+		"Übertragen (Gebundene Seele): ",
+		"Auswählen (Verbotene Seite): "
+	]:
+		var found := false
+		for text in _texts():
+			found = found or text.begins_with(start)
+		assert_true(found, start)
 
 
 func test_the_reroll_names_its_cost_per_origin_and_the_weights() -> void:

@@ -118,6 +118,12 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.ITEM_CORRUPTION_UPHEAVAL,
 				SoundEvent.Id.ITEM_CORRUPTION_NOTHING,
 				SoundEvent.Id.ITEM_CORRUPTION_DECAY,
+				# Boss-Ressourcen in der Werkbank (Item-Umbau Teil 3), vorhandene Dateien.
+				SoundEvent.Id.REFORGE_AFTERGLOW,
+				SoundEvent.Id.REFORGE_HOLD,
+				SoundEvent.Id.REFORGE_TRANSFER,
+				SoundEvent.Id.REFORGE_CHOICE_REVEAL,
+				SoundEvent.Id.REFORGE_CHOICE_PICK,
 			]
 			as Array[SoundEvent.Id]
 		)
