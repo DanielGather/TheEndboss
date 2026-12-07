@@ -11,6 +11,10 @@ extends Resource
 @export var empty_button_text: String = "Fertiges → Lager"
 ## Tooltip des gesperrten Knopfs zum Leeren.
 @export var output_empty_text: String = "Das Fertig-Fach ist leer"
+## Klappt die Fächer (Barren, Fertig) unter der Werkbank auf; sie sind anfangs zu.
+@export var compartments_show_text: String = "Fächer zeigen"
+## Klappt die Fächer wieder zu.
+@export var compartments_hide_text: String = "Fächer ausblenden"
 
 @export_group("Zeilen")
 ## Infozeile über den Fächern; `{ingots}` Barren in der Schmiede.
@@ -33,6 +37,8 @@ func validate() -> Array[String]:
 		"fill_button_text",
 		"empty_button_text",
 		"output_empty_text",
+		"compartments_show_text",
+		"compartments_hide_text",
 		"stock_format",
 		"empty_hint_text",
 		"filled_format",

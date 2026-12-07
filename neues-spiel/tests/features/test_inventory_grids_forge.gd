@@ -172,3 +172,55 @@ func test_the_workbench_does_not_take_a_station() -> void:
 	var slot := _workbench(content).get_piece_slot()
 
 	assert_false(slot._can_drop_data(Vector2.ZERO, drag_data_of(STATION)))
+
+
+# Schmiede-Fenster überarbeitet (08.12.): Die Fächer sind anfangs zu und klappen per Knopf auf.
+func test_the_compartments_start_closed_and_open_with_their_button() -> void:
+	start_with_forge()
+	var content := _open_forge(_build_grids())
+	var toggle := _button(content, "CompartmentsToggle")
+	var row := content.get_node("%CompartmentsRow") as Control
+
+	assert_false(row.visible)
+	assert_eq(toggle.text, "Fächer zeigen")
+
+	toggle.toggled.emit(true)
+
+	assert_true(row.visible)
+	assert_eq(toggle.text, "Fächer ausblenden")
+
+
+func test_in_the_sidebar_the_workbench_stacks_its_columns() -> void:
+	start_with_forge()
+	var repository_before := InventoryWindowManager.settings_repository
+	InventoryWindowManager.settings_repository = null
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+	assert_false(_workbench(content).is_stacked)
+
+	_manager(grids).set_mode(WindowOpenMode.Mode.SIDEBAR)
+	await wait_process_frames(2)
+	var is_stacked_in_sidebar := _workbench(content).is_stacked
+	_manager(grids).set_mode(WindowOpenMode.Mode.FLOATING)
+	await wait_process_frames(2)
+	InventoryWindowManager.settings_repository = repository_before
+
+	assert_true(is_stacked_in_sidebar)
+	assert_false(_workbench(content).is_stacked)
+
+
+func test_a_tall_step_keeps_the_window_and_its_button_on_the_screen() -> void:
+	_start_with_forge_and_crypt_hat()
+	var grids := _build_grids()
+	var content := _open_forge(grids)
+	_workbench(content).select_piece(HAT)
+	var screen := _manager(grids).get_global_rect()
+	var filler := Control.new()
+	filler.custom_minimum_size = Vector2(100, screen.size.y * 2.0)
+	_workbench(content).get_node("%OptionsBox").add_child(filler)
+	await wait_process_frames(10)
+
+	var window := _manager(grids).get_open_window(StringName(STATION))
+	assert_true(screen.encloses(window.get_global_rect()), "das Fenster bleibt im Bild")
+	var button_rect := _workbench(content).get_action_button().get_global_rect()
+	assert_true(screen.encloses(button_rect), "der Knopf bleibt im Bild")

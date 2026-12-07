@@ -94,6 +94,9 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 @export var cost_heading: String = "Kosten"
 
 @export_group("Neu würfeln")
+## Spalten der Essenz-Knöpfe. Zwei halten die Spalte des Schritts schmal (Seitenleiste) und stellen
+## die Essenzen paarweise nach Stufe.
+@export var essence_columns: int = 2
 ## Überschrift über der Wahl der Essenz.
 @export var essence_heading: String = "Essenz"
 ## Ein Knopf der Essenz-Wahl; `{name}` Kurzname, `{window}` wirksames Fenster, `{owned}` Vorrat.
@@ -259,6 +262,14 @@ var result_transfer_format: String = "{affix} sitzt jetzt am Stück. Die Quelle 
 ## Weißglut beim Ausgang „Überladen“ (mit „Blitzen verringern“ gedämpft).
 @export var overload_color: Color = Color(1.0, 0.94, 0.84, 1.0)
 
+@export_group("Aufteilung")
+## Abstand des Schmiede-Fensters zum Bildrand, oben und unten zusammen (Pixel). Wird das Fenster
+## höher als der Bildschirm, rollt die Wahl im gewählten Schritt (Plätze, Optionen, Chancen);
+## Kosten und Knopf bleiben stehen.
+@export var detail_screen_margin_px: float = 16.0
+## So niedrig wird die rollende Wahl höchstens, auch wenn das Fenster dann nicht ganz passt (Pixel).
+@export var detail_min_height_px: float = 160.0
+
 @export_group("Partikel")
 ## Funken, die beim Auflösen aus den alten Zeilen steigen.
 @export var dissolve_spark_count: int = 18
@@ -301,6 +312,12 @@ func validate() -> Array[String]:
 	for count_name: String in ["dissolve_spark_count", "burst_spark_count"]:
 		if int(get(count_name)) < 1:
 			problems.append("%s muss mindestens 1 sein." % count_name)
+	if essence_columns < 1:
+		problems.append("essence_columns muss mindestens 1 sein.")
+	if detail_screen_margin_px < 0.0 or detail_min_height_px <= 0.0:
+		problems.append(
+			"detail_screen_margin_px darf nicht negativ, detail_min_height_px muss über 0 sein."
+		)
 	if spark_lifetime_s <= 0.0 or spark_speed_px <= 0.0:
 		problems.append("spark_lifetime_s und spark_speed_px müssen über 0 liegen.")
 	return problems

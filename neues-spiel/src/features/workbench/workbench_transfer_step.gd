@@ -20,7 +20,7 @@ var _target_list: VBoxContainer = null
 
 
 func build_options(box: Container) -> void:
-	WorkbenchStepWidgets.add_heading(box, ui_config.transfer_source_affix_heading)
+	WorkbenchStepWidgets.add_heading(box, ui_config.transfer_source_heading)
 	_slot = WorkbenchPieceSlot.new()
 	_slot.theme_type_variation = &"RecipeIconFrame"
 	_slot.custom_minimum_size = Vector2(0.0, 56.0)

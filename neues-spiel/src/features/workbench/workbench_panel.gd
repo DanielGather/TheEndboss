@@ -2,11 +2,14 @@ class_name WorkbenchPanel
 extends BoxContainer
 ## Die Werkbank im Schmiede-Fenster (PRD Item-Umschmieden 7, Etappe 4). Links das Stück: Symbol,
 ## Name mit Qualität, Sockel, Herkunfts-Grenze, Grundwert und Affixe mit Tier und Bereich
-## (`GearAffixBlock`), nach einem Wurf darunter blass die alten Affixe. Rechts die Schritte der
-## `ReforgeConfig` als Liste (Akzentfarbe je Schritt), darunter der gewählte: Beschreibung, seine
-## Wahl (z. B. die Essenz mit Fenster und Chancen), Kosten mit Vorrat, der Grund, wenn er nicht
-## geht, und die eine Hauptaktion. Ein Stück kommt per Hineinziehen (`WorkbenchPieceSlot`) oder
-## Rechtsklick im Raster (`select_piece`) und bleibt dabei liegen, wo es ist.
+## (`GearAffixBlock`), nach einem Wurf darunter blass die alten Affixe. Daneben die Schritte der
+## `ReforgeConfig` als schmale Liste (Akzentfarbe je Schritt), rechts der gewählte: Beschreibung,
+## seine Wahl (z. B. die Essenz mit Fenster und Chancen) und darunter fest Kosten mit Vorrat, der
+## Grund, wenn er nicht geht, und die eine Hauptaktion. Wird das Fenster höher als der Bildschirm,
+## rollt nur die Wahl (`FitScrollContainer`, Schmiede-Fenster 08.12.2026); Kosten und Knopf bleiben
+## sichtbar. Schmal (`is_stacked`, Seitenleiste) steht das Stück über Liste und Schritt. Ein Stück
+## kommt per Hineinziehen (`WorkbenchPieceSlot`) oder Rechtsklick im Raster (`select_piece`) und
+## bleibt dabei liegen, wo es ist.
 ##
 ## Sie entscheidet nichts: Jeder Schritt (`WorkbenchStep`) fragt den `GameState`. Nach einem
 ## Schritt spielt das `WorkbenchShow` das Schauspiel; ein erneuter Druck auf den Knopf beendet es
@@ -15,6 +18,13 @@ extends BoxContainer
 
 ## Texte, Zeiten und Farben.
 @export var ui_config: WorkbenchUiConfig
+
+## Untereinander statt nebeneinander: das Stück oben, darunter Liste und gewählter Schritt. Für
+## die schmale Seitenleiste, damit das Fenster nicht das Lager verdeckt.
+var is_stacked: bool = false:
+	set(new_value):
+		is_stacked = new_value
+		vertical = new_value
 
 var _piece_id: String = ""
 var _steps: Array[WorkbenchStep] = []
@@ -46,6 +56,7 @@ var _piece_mark: CorruptedRuneMark = CorruptedRuneMark.new()
 @onready var _action_list: VBoxContainer = %ActionList
 @onready var _description_label: Label = %DescriptionLabel
 @onready var _options_box: VBoxContainer = %OptionsBox
+@onready var _detail_scroll: FitScrollContainer = %DetailScroll
 @onready var _info_box: VBoxContainer = %InfoBox
 @onready var _cost_heading: Label = %CostHeading
 @onready var _cost_box: VBoxContainer = %CostBox
@@ -65,6 +76,8 @@ func _ready() -> void:
 	_before_heading.text = ui_config.before_heading
 	_empty_label.text = ui_config.empty_slot_text
 	_before_block.modulate.a = ui_config.before_alpha
+	_detail_scroll.screen_margin_px = ui_config.detail_screen_margin_px
+	_detail_scroll.min_height_px = ui_config.detail_min_height_px
 	_cancel_button.text = ui_config.cancel_text
 	_piece_slot.accepts = can_take_piece
 	_piece_slot.piece_dropped.connect(select_piece)

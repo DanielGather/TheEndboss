@@ -18,7 +18,7 @@ func build_options(box: Container) -> void:
 	heading.theme_type_variation = &"SectionHeadingLabel"
 	box.add_child(heading)
 	_grid = GridContainer.new()
-	_grid.columns = 3
+	_grid.columns = ui_config.essence_columns
 	box.add_child(_grid)
 	_buttons.clear()
 	for essence in GameState.game_content.essence_config.essences:
