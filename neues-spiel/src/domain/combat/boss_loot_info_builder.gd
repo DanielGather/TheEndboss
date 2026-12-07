@@ -6,24 +6,79 @@ extends RefCounted
 ## Qualität, mit welchen Tiers sie würfeln), je Teil ein Abschnitt mit dem, was es würfeln kann
 ## (Grundwerte und Affixe seiner Item-Art, PRD Item-Affixe 4.2 bis 4.5), und das Material
 ## (`material_loot`: was immer kommt, was mit welcher Chance). Ein Boss ohne Items (Seelenhirte)
-## zeigt nur das Material. Die Texte stehen in der `DungeonInfoUiConfig`.
+## zeigt nur das Material. Die Texte stehen in der `DungeonInfoUiConfig`. Dazu das Unikat des
+## Bosses (PRD Boss-Ressourcen und Unikate 5.5) mit Chance, Pech-Ausgleich und Zähler; seine Texte
+## stehen in der `UniqueConfig`.
 
 
-## Hängt die Beute dieses Bosses auf dieser Stufe an `info` an (Seite `BOSS_LOOT`).
+## Hängt die Beute dieses Bosses auf dieser Stufe an `info` an (Seite `BOSS_LOOT`). `loot_pity`:
+## die Zähler des Pech-Ausgleichs aus dem Spielstand (für die Unikate; leer = 0).
 static func add_sections(
-	info: DungeonInfoData, encounter: BossEncounterConfig, tier: int, content: GameContent
+	info: DungeonInfoData,
+	encounter: BossEncounterConfig,
+	tier: int,
+	content: GameContent,
+	loot_pity: Dictionary[String, int] = {}
 ) -> void:
 	var texts := content.dungeon.info_ui
 	var loot_table := content.get_boss_loot_table(encounter.boss_id)
 	if loot_table != null and not _get_droppable_items(loot_table, content).is_empty():
 		for section in _build_items(loot_table, encounter, tier, content, texts):
 			info.add_section(section)
+	for equipment in UniqueFind.list_for_boss(encounter.boss_id, content):
+		info.add_section(_build_unique(equipment, tier, content, loot_pity))
 	if encounter.material_loot != null:
 		info.add_section(_build_material(encounter.material_loot, tier, content, texts))
 	if content.runes != null and content.runes.drops != null and content.runes.ui != null:
 		info.add_section(_build_rune(content.runes, tier))
 	if content.runes != null and content.runes.words != null:
 		info.add_section(_build_tablet(content.runes.words.tablet, encounter.boss_id, content))
+
+
+## Ein Unikat des Bosses: Effekt (mit Symbol), Preis, Chance und Stufe, der Pech-Ausgleich und
+## der Zähler (Einzahl bei genau einem Sieg).
+static func _build_unique(
+	equipment: GridEquipmentItemDef,
+	tier: int,
+	content: GameContent,
+	loot_pity: Dictionary[String, int]
+) -> InfoSection:
+	var config := content.gear_affixes.unique
+	var unique := equipment.unique
+	var section := InfoSection.create(
+		config.info_heading_format.format({"name": equipment.display_name}),
+		InfoSection.Category.BOSS_LOOT
+	)
+	section.with_heading_color(config.rarity_color)
+	section.add(
+		InfoLine.create(config.effect_line_format.format({"effect": unique.description})).with_icon(
+			equipment.icon_ref
+		)
+	)
+	section.add(
+		InfoLine.create(
+			config.drawback_line_format.format({"drawback": unique.drawback_text}),
+			InfoLine.Tone.WORSE
+		)
+	)
+	if tier < unique.source_tier:
+		section.add(InfoLine.create(config.info_other_tier_text))
+	var tier_text := str(unique.source_tier)
+	var percent := UpgradeStrengthTexts.format_number(unique.drop_chance * 100.0)
+	section.add(
+		InfoLine.create(config.info_chance_format.format({"tier": tier_text, "percent": percent}))
+	)
+	var pity_rule := content.dungeon.pity_rules.find_rule(equipment.id)
+	if pity_rule == null:
+		return section
+	var guaranteed := str(pity_rule.guarantee_after + 1)
+	section.add(InfoLine.create(config.info_guarantee_format.format({"count": guaranteed})))
+	var misses: int = loot_pity.get(equipment.id, 0)
+	var counter_format := (
+		config.info_counter_one_format if misses == 1 else config.info_counter_format
+	)
+	section.add(InfoLine.create(counter_format.format({"count": str(misses), "tier": tier_text})))
+	return section
 
 
 ## Die Rune, die jeder Boss mit etwas Glück zusätzlich gibt (PRD Stäbe/Runen/Passivbaum 5.8).

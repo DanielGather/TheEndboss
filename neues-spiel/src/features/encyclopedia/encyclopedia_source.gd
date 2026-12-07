@@ -96,7 +96,12 @@ static func _build_boss(
 			GameState.get_final_stats(), content.character_config, fireball_config.base_cooldown_s
 		)
 		var tier_info := BossTierInfoBuilder.build(
-			encounter, tier, content, content.dungeon.info_ui, profile
+			encounter,
+			tier,
+			content,
+			content.dungeon.info_ui,
+			profile,
+			GameState.get_meta_progression().loot_pity
 		)
 		info.sections.append_array(tier_info.sections)
 	var highest_tiers: Dictionary[String, int] = {}

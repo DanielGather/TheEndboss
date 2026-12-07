@@ -2,8 +2,9 @@ class_name UniqueConfig
 extends Resource
 ## Wie Unikate aussehen und was sie sagen (PRD Boss-Ressourcen und Unikate 5.1): die Farbe der
 ## Seltenheit, der Schein im Raster, die Zeilen im Infokasten, die Warnung vor einem Lauf und die
-## Rückfragen beim Verkaufen und Einschmelzen. Was ein einzelnes Unikat tut, steht in seiner
-## `UniqueItemDef`. Hängt an der `GearAffixConfig`.
+## Rückfragen beim Verkaufen und Einschmelzen, der Moment des Fundes nach einem Boss-Sieg und die
+## Zeilen auf der Beute-Seite im „i“ der Boss-Auswahl (PRD 5.5). Was ein einzelnes Unikat tut, steht
+## in seiner `UniqueItemDef`. Hängt an der `GearAffixConfig`.
 
 @export_group("Seltenheit")
 ## Name der Seltenheit, oben im Infokasten und in den Rückfragen.
@@ -44,13 +45,72 @@ extends Resource
 	"Wirkt nicht bei Zaubern mit dem Tag „{tags}“, " + "solange du {name} trägst."
 )
 
+@export_group("Fund nach dem Sieg")
+## Überschrift des Fund-Moments im Ergebnis-Bildschirm (in der Farbe der Seltenheit).
+@export var find_title: String = "Unikat gefunden!"
+## Zusatz, wenn das Lager voll war: Das Stück wartet (`gear.pending`) und kommt beim nächsten Mal
+## zuerst ins Lager.
+@export var find_waiting_text: String = (
+	"Dein Lager ist voll: Das Stück wartet und kommt ins Lager, " + "sobald dort Platz ist."
+)
+## Größe des Symbols im Fund-Moment, in Pixeln.
+@export var find_icon_size_px: int = 72
+## So viel größer als das Symbol ist der Lichtschein dahinter (Faktor über 1).
+@export var find_glow_scale: float = 3.2
+## Deckkraft des Lichtscheins in der Mitte (0 bis 1).
+@export_range(0.0, 1.0, 0.01) var find_glow_alpha: float = 0.8
+## Deckkraft der Strahlen um das Symbol (0 bis 1).
+@export_range(0.0, 1.0, 0.01) var find_ray_alpha: float = 0.45
+## So viele Strahlen hat der Lichtschein.
+@export var find_ray_count: int = 10
+## So schnell drehen sich die Strahlen (Umdrehungen je Minute; 0 = still).
+@export var find_ray_turns_per_min: float = 4.0
+## So lange klingt das Aufleuchten beim Erscheinen ab, in Sekunden (über 0).
+@export var find_flash_s: float = 0.7
+## So viele Funken steigen gleichzeitig um das Symbol auf.
+@export var find_spark_count: int = 26
+## So lange lebt ein Funke, in Sekunden (über 0).
+@export var find_spark_lifetime_s: float = 1.6
+## Mit „Blitzen verringern“: Schein und Strahlen mit diesem Faktor, kein Aufleuchten (0 bis 1).
+@export_range(0.0, 1.0, 0.01) var find_reduced_flash_factor: float = 0.45
+
+@export_group("Beute-Seite des Bosses")
+## Überschrift des Abschnitts zum Unikat; Platzhalter `{name}`.
+@export var info_heading_format: String = "Unikat: {name}"
+## Chance und Stufe; Platzhalter `{tier}` und `{percent}`.
+@export var info_chance_format: String = (
+	"Fällt nur auf Stufe {tier}: {percent} % je Sieg, " + "zusätzlich zur Auswahl."
+)
+## Hinweis auf einer niedrigeren Stufe als der des Unikats.
+@export var info_other_tier_text: String = "Auf dieser Stufe fällt es nicht."
+## Der Pech-Ausgleich; Platzhalter `{count}` (der garantierte Sieg, z. B. 40).
+@export
+var info_guarantee_format: String = "Spätestens der {count}. Sieg ohne Fund bringt es sicher."
+## Der Zähler bei genau einem Sieg ohne Fund; Platzhalter `{count}` und `{tier}`.
+@export var info_counter_one_format: String = "Bisher {count} Sieg auf Stufe {tier} ohne Fund."
+## Der Zähler bei 0 oder mehr als einem Sieg ohne Fund; Platzhalter `{count}` und `{tier}`.
+@export var info_counter_format: String = "Bisher {count} Siege auf Stufe {tier} ohne Fund."
+
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	if rarity_name.strip_edges().is_empty():
 		problems.append("rarity_name fehlt.")
-	problems.append_array(ConfigChecks.find_positive_problems("shine_period_s", shine_period_s))
+	for field: String in [
+		"shine_period_s", "find_glow_scale", "find_flash_s", "find_spark_lifetime_s"
+	]:
+		problems.append_array(ConfigChecks.find_positive_problems(field, get(field) as float))
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("find_ray_turns_per_min", find_ray_turns_per_min)
+	)
+	if find_icon_size_px <= 0:
+		problems.append("find_icon_size_px muss größer als 0 sein (ist %d)." % find_icon_size_px)
+	for field: String in ["find_ray_count", "find_spark_count"]:
+		if (get(field) as int) < 0:
+			problems.append("%s darf nicht negativ sein (ist %d)." % [field, get(field) as int])
+	if find_title.strip_edges().is_empty():
+		problems.append("find_title fehlt.")
 	var placeholders: Dictionary[String, Array] = {
 		"name_with_quality_format": ["{item}", "{quality}"],
 		"effect_line_format": ["{effect}"],
@@ -58,6 +118,11 @@ func validate() -> Array[String]:
 		"run_warning_format": ["{warning}"],
 		"loss_warning_format": ["{rarity}"],
 		"rune_crit_blocked_format": ["{tags}", "{name}"],
+		"info_heading_format": ["{name}"],
+		"info_chance_format": ["{tier}", "{percent}"],
+		"info_guarantee_format": ["{count}"],
+		"info_counter_one_format": ["{count}", "{tier}"],
+		"info_counter_format": ["{count}", "{tier}"],
 	}
 	for field_name in placeholders:
 		for placeholder: String in placeholders[field_name]:

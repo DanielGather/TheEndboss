@@ -10,13 +10,15 @@ extends RefCounted
 
 
 ## Der Inhalt für diese Stufe dieses Bosses (der Boss braucht Stufen). `profile` ist die Figur mit
-## ihrer aktuellen Ausrüstung (für die Seite „Ausrüstung“ des Seelenhirten).
+## ihrer aktuellen Ausrüstung (für die Seite „Ausrüstung“ des Seelenhirten), `loot_pity` die Zähler
+## des Pech-Ausgleichs (für die Unikate auf der Seite „Beute“).
 static func build(
 	encounter: BossEncounterConfig,
 	tier: int,
 	content: GameContent,
 	texts: DungeonInfoUiConfig,
-	profile: PlayerCombatProfile
+	profile: PlayerCombatProfile,
+	loot_pity: Dictionary[String, int] = {}
 ) -> DungeonInfoData:
 	var category := InfoSection.Category.LADDER
 	var tiers := encounter.tiers
@@ -65,7 +67,7 @@ static func build(
 	rules.add(InfoLine.create(texts.ladder_boss_text))
 	rules.add(InfoLine.create(texts.boss_tier_curve_text))
 	data.add_section(rules)
-	BossLootInfoBuilder.add_sections(data, encounter, tier, content)
+	BossLootInfoBuilder.add_sections(data, encounter, tier, content, loot_pity)
 	if encounter.soul_shepherd_gameplay != null:
 		SoulShepherdInfoBuilder.add_equipment(
 			data, encounter.soul_shepherd_gameplay.scaling, profile, encounter.soul_shepherd_texts
