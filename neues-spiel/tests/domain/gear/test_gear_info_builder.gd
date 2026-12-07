@@ -132,7 +132,12 @@ func _lines_of(heading: String) -> Array[String]:
 func test_the_tier_windows_of_dungeons_and_bosses_reuse_the_dungeon_wording() -> void:
 	assert_eq(
 		_lines_of("Krypta: Tiers je Stufe"),
-		["Stufe 1–2: T6", "Stufe 3–5: T6 bis T5", "Stufe 6–9: T6 bis T4", "ab Stufe 10: T5 bis T4"]
+		[
+			"Stufe 1–2: T6",
+			"Stufe 3–5: T6 67 % · T5 33 %",
+			"Stufe 6–9: T6 57 % · T5 29 % · T4 14 %",
+			"ab Stufe 10: T5 67 % · T4 33 %",
+		]
 	)
 	var graveyard := _lines_of("Friedhof: Tiers je Stufe")
 	assert_eq(graveyard[0], "Stufe 1–2: T4")
@@ -147,13 +152,17 @@ func test_the_tier_windows_of_dungeons_and_bosses_reuse_the_dungeon_wording() ->
 	assert_false(_lines_of("Deathknight: Tiers je Stufe").is_empty())
 
 
-func test_the_weights_inside_a_window_come_from_the_config() -> void:
-	# Gewicht 0,5: drei Tiers 4 : 2 : 1 = 57 / 29 / 14 %, zwei Tiers 2 : 1 = 67 / 33 %.
+func test_the_sources_explain_that_every_value_rolls_its_own_tier() -> void:
+	var texts := _texts()
+
 	assert_has(
-		_texts(),
+		texts, "Jede Stufe eines Dungeons und eines Bosses hat ein Fenster aus ein bis vier Tiers."
+	)
+	assert_has(
+		texts,
 		(
-			"Im Fenster fällt das schlechteste Tier am häufigsten: bei drei Tiers 57 % · 29 % · 14 %,"
-			+ " bei zwei 67 % · 33 % (vom schlechtesten zum besten)."
+			"Jeder Wert eines Stücks würfelt sein Tier darin für sich, mit den Chancen der Zeile;"
+			+ " höhere Stufen machen bessere Tiers wahrscheinlicher."
 		)
 	)
 

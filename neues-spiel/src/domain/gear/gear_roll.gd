@@ -67,7 +67,7 @@ static func roll_base_only(
 
 ## Die zwei Affixe neben diesem Grundwert (PRD Item-Affixe 4.1): verschieden, keiner gleich dem
 ## Grundwert, Stückzahl-Affixe nur aus `allowed_count_affix_ids`. Jeder Platz würfelt sein Tier im
-## Fenster (bessere Tiers mal `better_tier_weight_factor` seltener); ein Tier, das besser wäre als
+## Fenster für sich (`roll_tier`); ein Tier, das besser wäre als
 ## `best_allowed_tier`, wird auf ihn gesetzt (1 = keine Grenze). Fund und Neu würfeln (PRD
 ## Item-Umschmieden 4.2) nutzen dasselbe.
 static func roll_affixes(
@@ -127,16 +127,15 @@ static func roll_affix_places(
 	return rolled_affixes
 
 
-## Ein Tier aus dem Fenster: Der schlechteste hat das Gewicht 1, jeder bessere das des
-## nächstschlechteren mal `better_tier_weight_factor` (mit 0,5 also 4 : 2 : 1).
+## Ein Tier aus dem Fenster nach `GearTierWindowDef.get_tier_weights`: die eigenen Gewichte des
+## Fensters, sonst hat der schlechteste das Gewicht 1 und jeder bessere das des nächstschlechteren
+## mal `better_tier_weight_factor` (mit 0,5 also 4 : 2 : 1). Ein Zufallswert je Wurf.
 static func roll_tier(
 	window: GearTierWindowDef, better_tier_weight_factor: float, rng: RandomNumberGenerator
 ) -> int:
-	var weights: Array[float] = []
+	var weights := window.get_tier_weights(better_tier_weight_factor)
 	var total := 0.0
-	for tier in range(window.worst_tier, window.best_tier - 1, -1):
-		var weight := pow(better_tier_weight_factor, window.worst_tier - tier)
-		weights.append(weight)
+	for weight in weights:
 		total += weight
 	var pick := rng.randf() * total
 	for weight_index in weights.size():

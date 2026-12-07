@@ -149,21 +149,10 @@ static func _build_pools(content: GameContent, texts: GearInfoConfig) -> InfoSec
 	return section
 
 
-## Die Gewichte im Fenster, dann je Dungeon und je Boss ein Abschnitt mit seinen Fenstern (eine
-## Zeile je Fenster, damit nichts mitten in „Stufe 6–9“ umbricht) und seinen Stückzahl-Affixen.
+## Je Dungeon und je Boss ein Abschnitt mit seinen Fenstern und deren Chancen (eine Zeile je
+## Fenster, damit nichts mitten in „Stufe 6–9“ umbricht) und seinen Stückzahl-Affixen.
 static func _build_sources(content: GameContent, texts: GearInfoConfig) -> Array[InfoSection]:
 	var intro := _create_list(texts.sources_heading, texts.sources_lines, {})
-	var factor := content.gear_affixes.better_tier_weight_factor
-	intro.add(
-		InfoLine.create(
-			texts.weights_format.format(
-				{
-					"three": _describe_weights(3, factor, texts),
-					"two": _describe_weights(2, factor, texts)
-				}
-			)
-		)
-	)
 	var sections: Array[InfoSection] = [intro]
 	for dungeon in content.dungeon.get_dungeons_sorted():
 		if dungeon.loot != null and dungeon.loot.gear != null and dungeon.loot.gear.source != null:
@@ -177,21 +166,6 @@ static func _build_sources(content: GameContent, texts: GearInfoConfig) -> Array
 	return sections
 
 
-## Die Anteile eines Fensters mit `width` Tiers vom schlechtesten zum besten („57 % · 29 % · 14 %“).
-static func _describe_weights(width: int, factor: float, texts: GearInfoConfig) -> String:
-	var weights: Array[float] = []
-	var total := 0.0
-	for step in width:
-		weights.append(pow(factor, step))
-		total += weights[step]
-	var parts := PackedStringArray()
-	for weight in weights:
-		parts.append(
-			texts.weight_percent_format.format({"percent": str(roundi(weight / total * 100.0))})
-		)
-	return texts.range_separator.join(parts)
-
-
 ## Die Fenster einer Quelle, je eine Zeile, darunter ihre Stückzahl-Affixe (wenn sie welche gibt).
 static func _build_source(
 	source_name: String, source: GearSourceDef, content: GameContent, texts: GearInfoConfig
@@ -203,7 +177,12 @@ static func _build_source(
 	for window_index in source.windows.size():
 		section.add(
 			InfoLine.create(
-				GearDropInfoBuilder.describe_window(source, window_index, content.dungeon.info_ui)
+				GearDropInfoBuilder.describe_window(
+					source,
+					window_index,
+					content.gear_affixes.better_tier_weight_factor,
+					content.dungeon.info_ui
+				)
 			)
 		)
 	if source.count_affix_gates.is_empty():

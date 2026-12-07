@@ -29,7 +29,7 @@ extends Resource
 
 @export_group("Dritter Affix")
 ## So viele Tiers breit ist das Fenster des dritten Affixes, vom besten Tier der Herkunft abwärts
-## (1 bis 3). Mit 2: Krypta T5–T4, Warlock T4–T3, Friedhof und Deathknight T2–T1 (PRD 6.2). Das
+## (1 bis 4). Mit 2: Krypta T5–T4, Warlock T4–T3, Friedhof und Deathknight T2–T1 (PRD 6.2). Das
 ## bessere Tier fällt mit `ReforgeConfig.better_tier_weight_factor` seltener.
 @export var third_affix_window_width: int = 2
 

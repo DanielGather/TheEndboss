@@ -79,8 +79,8 @@ func test_all_weights_zero_is_refused() -> void:
 	assert_string_contains(_problems(config), "Gewicht über 0")
 
 
-func test_a_window_width_outside_one_to_three_is_refused() -> void:
-	for width: int in [0, 4]:
+func test_a_window_width_outside_one_to_four_is_refused() -> void:
+	for width: int in [0, 5]:
 		var config := _valid_config()
 		config.third_affix_window_width = width
 

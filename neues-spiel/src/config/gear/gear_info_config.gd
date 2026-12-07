@@ -95,16 +95,12 @@ extends Resource
 @export var sources_heading: String = "Welche Tiers wo fallen"
 ## Zeilen vor den Fenstern.
 @export var sources_lines: Array[String] = [
-	"Jede Stufe eines Dungeons und eines Bosses hat ein Fenster aus ein bis drei Tiers.",
+	"Jede Stufe eines Dungeons und eines Bosses hat ein Fenster aus ein bis vier Tiers.",
+	(
+		"Jeder Wert eines Stücks würfelt sein Tier darin für sich, mit den Chancen der Zeile;"
+		+ " höhere Stufen machen bessere Tiers wahrscheinlicher."
+	),
 ]
-## Die Gewichte im Fenster; Platzhalter `{three}` und `{two}` (Anteile vom schlechtesten zum
-## besten).
-@export var weights_format: String = (
-	"Im Fenster fällt das schlechteste Tier am häufigsten: bei drei Tiers {three}, bei zwei {two}"
-	+ " (vom schlechtesten zum besten)."
-)
-## Ein Anteil in den Gewichten; Platzhalter `{percent}`.
-@export var weight_percent_format: String = "{percent} %"
 ## Überschrift der Fenster einer Quelle (eine Zeile je Fenster); Platzhalter `{source}` (Dungeon
 ## oder Boss).
 @export var source_heading_format: String = "{source}: Tiers je Stufe"
@@ -172,8 +168,6 @@ func validate() -> Array[String]:
 		"name_separator": PackedStringArray(),
 		"rare_format": PackedStringArray(["name"]),
 		"sources_heading": PackedStringArray(),
-		"weights_format": PackedStringArray(["three", "two"]),
-		"weight_percent_format": PackedStringArray(["percent"]),
 		"source_heading_format": PackedStringArray(["source"]),
 		"source_count_format": PackedStringArray(["names"]),
 		"count_gate_format": PackedStringArray(["name", "from"]),

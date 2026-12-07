@@ -98,6 +98,36 @@ func test_three_tiers_fall_four_to_two_to_one_and_two_tiers_two_to_one() -> void
 	assert_almost_eq(counts_two[1] / float(ROLLS), 1.0 / 3.0, TOLERANCE, "T1: 33 %")
 
 
+func test_a_window_with_own_weights_rolls_by_them_instead_of_the_factor() -> void:
+	var window := GearTierWindowDef.new()
+	window.best_tier = 1
+	window.worst_tier = 4
+	window.tier_weights = [1.0, 2.0, 2.0, 2.0]
+	var counts: Dictionary[int, int] = {1: 0, 2: 0, 3: 0, 4: 0}
+	var rng := _rng(11)
+
+	for roll_index in ROLLS:
+		counts[GearRoll.roll_tier(window, 0.5, rng)] += 1
+
+	assert_almost_eq(counts[4] / float(ROLLS), 1.0 / 7.0, TOLERANCE, "T4: 14 %")
+	assert_almost_eq(counts[3] / float(ROLLS), 2.0 / 7.0, TOLERANCE, "T3: 29 %")
+	assert_almost_eq(counts[2] / float(ROLLS), 2.0 / 7.0, TOLERANCE, "T2: 29 %")
+	assert_almost_eq(counts[1] / float(ROLLS), 2.0 / 7.0, TOLERANCE, "T1: 29 %")
+
+
+func test_a_roll_takes_one_random_value_with_or_without_own_weights() -> void:
+	var window := GearTierWindowDef.new()
+	window.best_tier = 4
+	window.worst_tier = 6
+	var geometric_rng := _rng(5)
+	var weighted_rng := _rng(5)
+	GearRoll.roll_tier(window, 0.5, geometric_rng)
+	window.tier_weights = [1.0, 1.0, 1.0]
+	GearRoll.roll_tier(window, 0.5, weighted_rng)
+
+	assert_eq(geometric_rng.randf(), weighted_rng.randf(), "derselbe Stand danach")
+
+
 func test_count_affixes_never_fall_in_the_crypt_and_rarely_in_the_graveyard() -> void:
 	var count_ids: Array[StringName] = [&"extra_pierce", &"extra_chain_jump", &"extra_projectile"]
 	var graveyard_low := 0

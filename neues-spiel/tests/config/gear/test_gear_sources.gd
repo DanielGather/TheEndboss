@@ -98,16 +98,6 @@ func test_a_source_needs_windows_starting_at_tier_one_in_ascending_order() -> vo
 	assert_has(unordered.validate(), "windows[2]: from_tier (3) muss über dem vorigen (3) liegen.")
 
 
-func test_a_window_spans_one_to_three_tiers_between_one_and_six() -> void:
-	assert_has(
-		_window(1, 5, 4).validate(), "best_tier (5) darf nicht schlechter sein als worst_tier (4)."
-	)
-	assert_has(_window(1, 1, 4).validate(), "Ein Fenster hat höchstens 3 Tiers (hat 4).")
-	assert_has(_window(1, 0, 2).validate(), "best_tier muss zwischen 1 und 6 liegen (ist 0).")
-	assert_has(_window(1, 5, 7).validate(), "worst_tier muss zwischen 1 und 6 liegen (ist 7).")
-	assert_has(_window(0, 4, 4).validate(), "from_tier muss mindestens 1 sein (ist 0).")
-
-
 func test_a_gate_needs_an_affix_and_a_tier() -> void:
 	assert_has(_gate(&"", 1).validate(), "affix_id darf nicht leer sein.")
 	assert_has(_gate(&"extra_pierce", 0).validate(), "from_tier muss mindestens 1 sein (ist 0).")

@@ -17,8 +17,11 @@ static func build(
 	var section := InfoSection.create(texts.gear_drop_heading, InfoSection.Category.DROPS)
 	section.add(InfoLine.create(_describe_chances(gear, texts)))
 	section.add(InfoLine.create(_describe_chests(gear, texts)))
+	var factor := game_content.gear_affixes.better_tier_weight_factor
 	section.add(
-		InfoLine.create(BossLootInfoBuilder.describe_tiers(gear.source.get_window(tier), texts))
+		InfoLine.create(
+			BossLootInfoBuilder.describe_tiers(gear.source.get_window(tier), factor, texts)
+		)
 	)
 	section.add(InfoLine.create(_describe_pieces(gear, game_content, texts)))
 	var staffs := _describe_staffs(gear, tier, game_content, texts)
@@ -33,7 +36,7 @@ static func build(
 		var is_current := gear.source.get_window(tier) == window
 		section.add(
 			InfoLine.create(
-				describe_window(gear.source, window_index, texts),
+				describe_window(gear.source, window_index, factor, texts),
 				InfoLine.Tone.BETTER if is_current else InfoLine.Tone.NORMAL
 			)
 		)
@@ -120,13 +123,14 @@ static func _describe_count_affixes(
 	)
 
 
-## „Stufe 3–5: T6 bis T5“, beim letzten Fenster „ab Stufe 10: …“ (auch für die Seite „Ausrüstung
-## und Affixe“, `GearInfoBuilder`).
+## „Stufe 3–5: T6 50 % · T5 33 % · T4 17 %“, beim letzten Fenster „ab Stufe 10: …“ (auch für die
+## Seite „Ausrüstung und Affixe“, `GearInfoBuilder`). `default_factor` gilt für Fenster ohne eigene
+## Gewichte (`GearAffixConfig.better_tier_weight_factor`).
 static func describe_window(
-	source: GearSourceDef, window_index: int, texts: DungeonInfoUiConfig
+	source: GearSourceDef, window_index: int, default_factor: float, texts: DungeonInfoUiConfig
 ) -> String:
 	var window := source.windows[window_index]
-	var tiers := describe_tiers(window.worst_tier, window.best_tier, texts)
+	var tiers := describe_chances(window, default_factor, texts)
 	if window_index == source.windows.size() - 1:
 		return texts.gear_drop_window_open_format.format(
 			{"from": str(window.from_tier), "tiers": tiers}
@@ -139,6 +143,27 @@ static func describe_window(
 	return texts.gear_drop_window_format.format(
 		{"from": str(window.from_tier), "to": str(last_tier), "tiers": tiers}
 	)
+
+
+## Die Chance je Tier eines Fensters vom schlechtesten zum besten („T6 57 % · T5 29 % · T4 14 %“)
+## nach `GearTierWindowDef.get_tier_weights`, bei einem einzigen Tier nur „T6“.
+static func describe_chances(
+	window: GearTierWindowDef, default_factor: float, texts: DungeonInfoUiConfig
+) -> String:
+	if window.worst_tier == window.best_tier:
+		return texts.gear_drop_window_single_tier_format.format({"tier": str(window.best_tier)})
+	var weights := window.get_tier_weights(default_factor)
+	var total := 0.0
+	for weight in weights:
+		total += weight
+	var parts := PackedStringArray()
+	for weight_index in weights.size():
+		var values := {
+			"tier": str(window.worst_tier - weight_index),
+			"percent": str(roundi(weights[weight_index] / total * 100.0)),
+		}
+		parts.append(texts.gear_drop_window_tier_chance_format.format(values))
+	return texts.gear_drop_window_chance_separator.join(parts)
 
 
 ## „T6 bis T5“ oder bei einem einzigen Tier „T6“ (auch für die Fenster der Essenzen auf der Seite

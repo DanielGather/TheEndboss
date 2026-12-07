@@ -5,7 +5,7 @@ extends Resource
 ## der beste Tier, T6 der schlechteste; `best_tier` ist deshalb die kleinere Zahl.
 
 ## So viele Tiers umfasst ein Fenster höchstens.
-const MAX_WIDTH: int = 3
+const MAX_WIDTH: int = 4
 
 @export_group("Ab Stufe")
 ## Ab dieser Dungeon- oder Boss-Stufe gilt das Fenster, bis das nächste beginnt (mindestens 1).
@@ -16,6 +16,22 @@ const MAX_WIDTH: int = 3
 @export var best_tier: int = GearAffixDef.TIER_COUNT
 ## Der schlechteste Tier des Fensters (1 bis 6, die größere Zahl).
 @export var worst_tier: int = GearAffixDef.TIER_COUNT
+## Die Gewichte der Tiers vom schlechtesten zum besten des Fensters, je Tier eins (über 0), z. B.
+## [4, 2, 1] für T6–T4 = 57 / 29 / 14 %. Leer = geometrisch: der schlechteste hat das Gewicht 1,
+## jeder bessere das des nächstschlechteren mal `GearAffixConfig.better_tier_weight_factor`.
+@export var tier_weights: Array[float] = []
+
+
+## Die Gewichte vom schlechtesten zum besten Tier (nicht normiert): `tier_weights` oder, wenn leer,
+## geometrisch mit `default_factor`. Für den Wurf (`GearRoll.roll_tier`) und jede Anzeige der
+## Chancen.
+func get_tier_weights(default_factor: float) -> Array[float]:
+	if not tier_weights.is_empty():
+		return tier_weights.duplicate()
+	var weights: Array[float] = []
+	for tier in range(worst_tier, best_tier - 1, -1):
+		weights.append(pow(default_factor, worst_tier - tier))
+	return weights
 
 
 func validate() -> Array[String]:
@@ -33,6 +49,7 @@ func validate() -> Array[String]:
 			)
 	if not problems.is_empty():
 		return problems
+	var width := worst_tier - best_tier + 1
 	if best_tier > worst_tier:
 		problems.append(
 			(
@@ -40,8 +57,21 @@ func validate() -> Array[String]:
 				% [best_tier, worst_tier]
 			)
 		)
-	elif worst_tier - best_tier + 1 > MAX_WIDTH:
+	elif width > MAX_WIDTH:
+		problems.append("Ein Fenster hat höchstens %d Tiers (hat %d)." % [MAX_WIDTH, width])
+	elif not tier_weights.is_empty() and tier_weights.size() != width:
 		problems.append(
-			"Ein Fenster hat höchstens %d Tiers (hat %d)." % [MAX_WIDTH, worst_tier - best_tier + 1]
+			(
+				"tier_weights braucht %d Einträge, je Tier des Fensters einen (hat %d)."
+				% [width, tier_weights.size()]
+			)
 		)
+	for weight_index in tier_weights.size():
+		if tier_weights[weight_index] <= 0.0:
+			problems.append(
+				(
+					"tier_weights[%d] muss über 0 liegen (ist %s)."
+					% [weight_index, tier_weights[weight_index]]
+				)
+			)
 	return problems

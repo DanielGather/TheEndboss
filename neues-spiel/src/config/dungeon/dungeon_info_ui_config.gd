@@ -359,10 +359,10 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 ## Die Qualität der Teile auf dieser Stufe (nur, wenn besser als normal); Platzhalter `{quality}`.
 @export var boss_loot_quality_format: String = "Auf dieser Stufe in der Qualität „{quality}“."
 ## Mit welchen Tiers die Teile auf dieser Stufe würfeln (PRD Item-Affixe 4.5); Platzhalter `{count}`
-## (Affixe je Teil), `{worst}` und `{best}` (Tier 1 ist der beste).
+## (Affixe je Teil) und `{chances}` (Chance je Tier, `gear_drop_window_tier_chance_format`).
 @export var boss_loot_tiers_format: String = (
-	"Jedes Teil würfelt einen Grundwert und {count} Affixe, auf dieser Stufe in Tier {worst} bis"
-	+ " {best} (Tier 1 ist der beste)."
+	"Jedes Teil würfelt einen Grundwert und {count} Affixe, jeden Wert mit eigenem Tier; auf dieser"
+	+ " Stufe {chances} (Tier 1 ist der beste)."
 )
 ## Dieselbe Zeile, wenn auf dieser Stufe nur ein Tier fällt; Platzhalter `{count}` und `{tier}`.
 @export var boss_loot_single_tier_format: String = (
@@ -410,6 +410,10 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var gear_drop_window_tiers_format: String = "T{worst} bis T{best}"
 ## Ein Fenster mit einem Tier; Platzhalter `{tier}`.
 @export var gear_drop_window_single_tier_format: String = "T{tier}"
+## Ein Tier eines Fensters mit seiner Chance; Platzhalter `{tier}` und `{percent}`.
+@export var gear_drop_window_tier_chance_format: String = "T{tier} {percent} %"
+## Trennt die Tiers mit ihren Chancen.
+@export var gear_drop_window_chance_separator: String = " · "
 ## Überschrift des Materials nach dem Sieg.
 @export var boss_material_heading: String = "Material nach dem Sieg"
 ## Material, das immer kommt; Platzhalter `{item}` und `{quantity}`.
@@ -734,7 +738,7 @@ func validate() -> Array[String]:
 		"chest_chance_format": PackedStringArray(["item", "quantity", "percent", "tier"]),
 		"boss_loot_offer_format": PackedStringArray(["count"]),
 		"boss_loot_quality_format": PackedStringArray(["quality"]),
-		"boss_loot_tiers_format": PackedStringArray(["count", "worst", "best"]),
+		"boss_loot_tiers_format": PackedStringArray(["count", "chances"]),
 		"boss_loot_single_tier_format": PackedStringArray(["count", "tier"]),
 		"boss_loot_base_values_format": PackedStringArray(["names"]),
 		"boss_loot_affixes_format": PackedStringArray(["count", "names"]),
@@ -750,6 +754,7 @@ func validate() -> Array[String]:
 		"gear_drop_window_open_format": PackedStringArray(["from", "tiers"]),
 		"gear_drop_window_tiers_format": PackedStringArray(["worst", "best"]),
 		"gear_drop_window_single_tier_format": PackedStringArray(["tier"]),
+		"gear_drop_window_tier_chance_format": PackedStringArray(["tier", "percent"]),
 		"boss_material_guaranteed_format": PackedStringArray(["item", "quantity"]),
 		"boss_material_chance_format": PackedStringArray(["item", "quantity", "percent"]),
 		"quantity_single_format": PackedStringArray(["count"]),

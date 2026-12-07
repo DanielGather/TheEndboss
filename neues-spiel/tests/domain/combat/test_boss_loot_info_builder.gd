@@ -49,8 +49,8 @@ func test_the_offer_says_how_many_items_are_offered() -> void:
 			[
 				"Nach dem Sieg wählst du eins von 2 Teilen aus:",
 				(
-					"Jedes Teil würfelt einen Grundwert und 2 Affixe, auf dieser Stufe in Tier 5 bis 4"
-					+ " (Tier 1 ist der beste)."
+					"Jedes Teil würfelt einen Grundwert und 2 Affixe, jeden Wert mit eigenem Tier; auf"
+					+ " dieser Stufe T5 67 % · T4 33 % (Tier 1 ist der beste)."
 				),
 			]
 			as Array[String]
@@ -143,8 +143,8 @@ func test_a_higher_tier_offers_more_items_in_a_better_quality_and_better_tiers()
 				"Nach dem Sieg wählst du eins von 3 Teilen aus:",
 				"Auf dieser Stufe in der Qualität „Gut“.",
 				(
-					"Jedes Teil würfelt einen Grundwert und 2 Affixe, auf dieser Stufe in Tier 4 bis 3"
-					+ " (Tier 1 ist der beste)."
+					"Jedes Teil würfelt einen Grundwert und 2 Affixe, jeden Wert mit eigenem Tier; auf"
+					+ " dieser Stufe T4 67 % · T3 33 % (Tier 1 ist der beste)."
 				),
 			]
 			as Array[String]

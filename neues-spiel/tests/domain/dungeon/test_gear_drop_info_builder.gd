@@ -60,7 +60,8 @@ func test_the_tiers_of_the_chosen_stage() -> void:
 	assert_has(
 		_texts("crypt", 7),
 		(
-			"Jedes Teil würfelt einen Grundwert und 2 Affixe, auf dieser Stufe in Tier 6 bis 4 "
+			"Jedes Teil würfelt einen Grundwert und 2 Affixe, jeden Wert mit eigenem Tier; auf"
+			+ " dieser Stufe T6 57 % · T5 29 % · T4 14 % "
 			+ BEST_IS_ONE
 		)
 	)
@@ -70,19 +71,22 @@ func test_all_windows_of_the_crypt_with_the_chosen_one_marked() -> void:
 	var texts := _texts("crypt", 4)
 
 	for window_text: String in [
-		"Stufe 1–2: T6", "Stufe 3–5: T6 bis T5", "Stufe 6–9: T6 bis T4", "ab Stufe 10: T5 bis T4"
+		"Stufe 1–2: T6",
+		"Stufe 3–5: T6 67 % · T5 33 %",
+		"Stufe 6–9: T6 57 % · T5 29 % · T4 14 %",
+		"ab Stufe 10: T5 67 % · T4 33 %",
 	]:
 		assert_has(texts, window_text)
-	assert_eq(_tone_of("crypt", 4, "Stufe 3–5: T6 bis T5"), InfoLine.Tone.BETTER)
+	assert_eq(_tone_of("crypt", 4, "Stufe 3–5: T6 67 % · T5 33 %"), InfoLine.Tone.BETTER)
 	assert_eq(_tone_of("crypt", 4, "Stufe 1–2: T6"), InfoLine.Tone.NORMAL)
 
 
 func test_the_graveyard_never_goes_below_tier_four() -> void:
 	var texts := _texts("graveyard", 15)
 
-	assert_has(texts, "Stufe 10–14: T3 bis T1")
-	assert_has(texts, "ab Stufe 15: T2 bis T1")
-	assert_eq(_tone_of("graveyard", 15, "ab Stufe 15: T2 bis T1"), InfoLine.Tone.BETTER)
+	assert_has(texts, "Stufe 10–14: T3 57 % · T2 29 % · T1 14 %")
+	assert_has(texts, "ab Stufe 15: T2 67 % · T1 33 %")
+	assert_eq(_tone_of("graveyard", 15, "ab Stufe 15: T2 67 % · T1 33 %"), InfoLine.Tone.BETTER)
 
 
 func test_count_affixes_appear_from_their_stage_on() -> void:

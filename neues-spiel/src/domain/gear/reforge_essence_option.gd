@@ -39,8 +39,10 @@ func is_capped() -> bool:
 func get_tier_chances(better_tier_weight_factor: float) -> Dictionary[int, float]:
 	var weights: Dictionary[int, float] = {}
 	var total := 0.0
-	for tier in range(essence_window.worst_tier, essence_window.best_tier - 1, -1):
-		var weight := pow(better_tier_weight_factor, essence_window.worst_tier - tier)
+	var window_weights := essence_window.get_tier_weights(better_tier_weight_factor)
+	for weight_index in window_weights.size():
+		var weight := window_weights[weight_index]
+		var tier := essence_window.worst_tier - weight_index
 		var landed_tier := maxi(tier, effective_window.best_tier)
 		weights[landed_tier] = weights.get(landed_tier, 0.0) + weight
 		total += weight
