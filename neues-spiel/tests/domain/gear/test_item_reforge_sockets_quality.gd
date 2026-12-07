@@ -132,7 +132,14 @@ func test_too_little_spirit_essence_is_refused() -> void:
 	var outcome := _plan_socket(save)
 
 	assert_eq(outcome.code, ErrorCodes.REFORGE_NO_MATERIAL)
-	assert_string_contains(outcome.message, "4 × Geisteressenz")
+	assert_eq(outcome.message, "Es fehlt: 1 × Geisteressenz.", "4 nötig, 3 im Besitz")
+
+
+func test_the_message_names_what_is_missing_not_the_whole_cost() -> void:
+	# Der dritte Sockel kostet 4 Geisteressenzen; mit einer im Besitz fehlen 3.
+	var save := _save(2, {"spirit_essence": 1})
+
+	assert_eq(_plan_socket(save).message, "Es fehlt: 3 × Geisteressenz.")
 
 
 func test_a_piece_without_affixes_gets_no_socket() -> void:

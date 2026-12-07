@@ -302,15 +302,17 @@ static func _check_piece(
 	return Outcome.success()
 
 
-## Erfolg, wenn alles aus `cost` im Besitz ist, sonst REFORGE_NO_MATERIAL mit dem, was fehlt.
+## Erfolg, wenn alles aus `cost` im Besitz ist, sonst REFORGE_NO_MATERIAL mit dem, was fehlt (die
+## Differenz zum Vorrat, nicht die ganzen Kosten).
 static func _check_cost(
 	holdings: ItemHoldings, cost: Dictionary[String, int], content: GameContent
 ) -> Outcome:
 	for item_id in cost:
-		if holdings.count_of(item_id) < cost[item_id]:
+		var missing := cost[item_id] - holdings.count_of(item_id)
+		if missing > 0:
 			return Outcome.failure(
 				ErrorCodes.REFORGE_NO_MATERIAL,
-				"Es fehlt: %d × %s." % [cost[item_id], content.get_display_name(item_id)]
+				"Es fehlt: %d × %s." % [missing, content.get_display_name(item_id)]
 			)
 	return Outcome.success()
 

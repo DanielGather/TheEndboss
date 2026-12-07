@@ -46,7 +46,7 @@ static func plan_merge(
 			(
 				"Zum Verschmelzen fehlt: %d × %s."
 				% [
-					config.merge_cost_quantity,
+					cost_quantity - holdings.count_of(config.merge_cost_item_id),
 					game_content.get_display_name(config.merge_cost_item_id)
 				]
 			)

@@ -34,7 +34,10 @@ static func check_corrupt(
 	if holdings.count_of(ember_id) < cost:
 		return Outcome.failure(
 			ErrorCodes.RUNE_CORRUPT_NO_CURRENCY,
-			"Zum Verderben fehlt: %d × %s." % [cost, game_content.get_display_name(ember_id)]
+			(
+				"Zum Verderben fehlt: %d × %s."
+				% [cost - holdings.count_of(ember_id), game_content.get_display_name(ember_id)]
+			)
 		)
 	var piece_id := CorruptedRuneItemDef.item_id_for(item.get_rune_id(), item.level)
 	return _store_piece(
