@@ -63,8 +63,8 @@ static func list_essence_options(
 
 ## Ob sich dieses Stück mit dieser Essenz neu würfeln lässt, ohne zu würfeln. Fehlschlag, in dieser
 ## Reihenfolge: REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen –
-## oder eine Herkunft ohne Quelle oder Barren), REFORGE_ITEM_CORRUPTED, REFORGE_NO_ESSENCE (keine Essenz oder keine im
-## Besitz), REFORGE_NO_MATERIAL (zu wenig Barren).
+## oder eine Herkunft ohne Quelle oder Barren), REFORGE_ITEM_CORRUPTED, REFORGE_NO_ESSENCE (keine
+## Essenz oder keine im Besitz), REFORGE_NO_MATERIAL (zu wenig Barren).
 static func check_reroll(
 	holdings: ItemHoldings,
 	gear: GearAffixStore,
@@ -286,8 +286,8 @@ static func _check_owned(
 
 
 ## Erfolg, wenn das Stück im Besitz ist, gewürfelte Werte trägt (Rüstung, Schmuck) und seine
-## Herkunft eine Quelle und Barren hat (Neu würfeln, Verderben); sonst REFORGE_NOT_REFORGEABLE. Ob es
-## verderbt ist, prüft jeder Schritt selbst.
+## Herkunft eine Quelle und Barren hat (Neu würfeln, Verderben); sonst REFORGE_NOT_REFORGEABLE. Ob
+## es verderbt ist, prüft jeder Schritt selbst.
 static func check_piece(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Outcome:

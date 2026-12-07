@@ -34,8 +34,8 @@ static func get_third_affix_window(piece: ItemAffixes, content: GameContent) -> 
 
 
 ## Ob sich dieses Stück verderben lässt, ohne zu würfeln. Fehlschlag, in dieser Reihenfolge:
-## REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen – oder unbekannte
-## Herkunft), ITEM_ALREADY_CORRUPTED, ITEM_CORRUPT_NO_CURRENCY (zu wenig Schwarzglut).
+## REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen – oder
+## unbekannte Herkunft), ITEM_ALREADY_CORRUPTED, ITEM_CORRUPT_NO_CURRENCY (zu wenig Schwarzglut).
 static func check_corrupt(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Outcome:
