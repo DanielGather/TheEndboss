@@ -35,6 +35,7 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.get_ingot_item_id("deathknight"), "ingot_iron")
 	assert_eq(config.get_ingot_item_id("archivist"), "", "ohne Eintrag")
 	assert_not_null(config.get_action(&"reroll"))
+	assert_eq(config.get_action(&"corrupt").display_name, "Verderben", "Etappe 6")
 
 
 func test_a_negative_ingot_count_is_refused() -> void:

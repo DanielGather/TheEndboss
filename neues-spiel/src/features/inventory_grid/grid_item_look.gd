@@ -67,6 +67,8 @@ func apply(view: GridItemView, grid_entry: GridItemEntry, item: ItemDef) -> Show
 			GameState.game_content.quality_config.get_stat_factor(quality_tier),
 			item_affixes
 		)
+		if item_affixes != null and item_affixes.is_corrupted:
+			_set_corrupted_gear(view)
 		if item_affixes != null and GameState.game_content.gear_affixes != null:
 			view.affix_lines = GearAffixLines.build(
 				item_affixes,
@@ -224,6 +226,14 @@ func _set_frame_look(
 
 ## Eine verderbte Rune (PRD Barriere/Schwarzglut/Verderben 6.4): ihr Zusatzbonus als Zeile in seiner
 ## Akzentfarbe, darunter wozu sie passt und ihre Wirkung.
+## Verderbte Ausrüstung: der Rahmen der verderbten Runen und eine Zeile im Infokasten.
+func _set_corrupted_gear(view: GridItemView) -> void:
+	var corruption := GameState.game_content.reforge_config.corruption
+	view.is_corrupted_gear = true
+	view.accent_tooltip_line = corruption.corrupted_note
+	view.accent_tooltip_color = corruption.corrupted_text_color
+
+
 func _set_corrupted_rune(
 	view: GridItemView, grid_entry: GridItemEntry, item: CorruptedRuneItemDef
 ) -> void:

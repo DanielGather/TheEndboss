@@ -24,6 +24,8 @@ var _selected_index: int = 0
 var _rows_group: ButtonGroup = ButtonGroup.new()
 ## Der letzte Schritt an diesem Stück (für „Vorher“), oder null.
 var _last_plan: ReforgePlan = null
+## Die Marke eines verderbten Stücks über dem Bild (Etappe 6).
+var _piece_mark: CorruptedRuneMark = CorruptedRuneMark.new()
 
 @onready var _piece_heading: Label = %PieceHeading
 @onready var _piece_slot: WorkbenchPieceSlot = %PieceSlot
@@ -32,6 +34,7 @@ var _last_plan: ReforgePlan = null
 @onready var _piece_name: Label = %PieceName
 @onready var _socket_label: Label = %SocketLabel
 @onready var _origin_label: Label = %OriginLabel
+@onready var _corrupted_label: Label = %CorruptedLabel
 @onready var _empty_label: Label = %EmptyLabel
 @onready var _affix_block: GearAffixBlock = %AffixBlock
 @onready var _before_heading: Label = %BeforeHeading
@@ -61,7 +64,6 @@ func _ready() -> void:
 	_empty_label.text = ui_config.empty_slot_text
 	_before_block.modulate.a = ui_config.before_alpha
 	_cancel_button.text = ui_config.cancel_text
-	_confirm_button.text = ui_config.confirm_button_text
 	_piece_slot.accepts = can_take_piece
 	_piece_slot.piece_dropped.connect(select_piece)
 	_action_button.pressed.connect(_on_action_pressed)
@@ -70,6 +72,12 @@ func _ready() -> void:
 	_cancel_button.pressed.connect(_on_cancel_pressed)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
 	_confirm.visible = false
+	_piece_mark.visible = false
+	_piece_icon.add_child(_piece_mark)
+	_piece_mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var corruption := GameState.game_content.reforge_config.corruption
+	_corrupted_label.text = corruption.corrupted_note
+	_corrupted_label.add_theme_color_override(&"font_color", corruption.corrupted_text_color)
 	_build_steps()
 	for game_signal: Signal in [
 		GameState.inventory_changed,
@@ -251,7 +259,12 @@ func _refresh() -> void:
 ## doppelt da).
 func _update_before() -> void:
 	var shows_before := false
-	if _last_plan != null and _show.get_phase() != WorkbenchShow.Phase.DISSOLVE:
+	var hides_before: Array[WorkbenchShow.Phase] = [
+		WorkbenchShow.Phase.DISSOLVE,
+		WorkbenchShow.Phase.CORRUPT_INFLOW,
+		WorkbenchShow.Phase.CORRUPT_FINALE,
+	]
+	if _last_plan != null and not hides_before.has(_show.get_phase()):
 		var before_rolls: Array = _last_plan.affixes_before.to_dict()["affixes"]
 		shows_before = before_rolls != _last_plan.affixes_after.to_dict()["affixes"]
 	_before_heading.visible = shows_before
@@ -265,6 +278,7 @@ func _fill_piece() -> void:
 	_empty_label.visible = not has_piece
 	_piece_icon.visible = has_piece
 	_piece_info.visible = has_piece
+	_piece_mark.visible = false
 	if not _show.is_running():
 		var lines: Array[GearAffixLine] = []
 		if has_piece:
@@ -296,6 +310,8 @@ func _fill_piece() -> void:
 	var cap := ItemReforge.get_origin_cap(piece, game_content)
 	_origin_label.visible = cap > 0
 	_origin_label.text = ui_config.origin_cap_format.format({"tier": str(cap)})
+	_corrupted_label.visible = piece.is_corrupted
+	_piece_mark.visible = piece.is_corrupted
 
 
 func _fill_costs(step: WorkbenchStep) -> void:
@@ -365,8 +381,18 @@ func _run(step: WorkbenchStep) -> void:
 		_action_button.grab_focus()
 
 
-## Das Schauspiel nach dem, was sich geändert hat: Qualität, Sockel oder Affixe.
+## Das Schauspiel nach dem, was sich geändert hat: Verderben, Qualität, Sockel oder Affixe.
 func _play_show(step: WorkbenchStep, plan: ReforgePlan, old_lines: Array[GearAffixLine]) -> void:
+	if plan is ItemCorruptionPlan:
+		var corruption_plan := plan as ItemCorruptionPlan
+		_show.play_corruption(
+			_affix_block,
+			old_lines,
+			_lines_of(plan.affixes_after),
+			corruption_plan.result,
+			corruption_plan.changed_index
+		)
+		return
 	if plan.changes_quality:
 		var quality_config := GameState.game_content.quality_config
 		var is_better := plan.quality_after > plan.quality_before
@@ -448,6 +474,7 @@ func _forget_last_step() -> void:
 ## Fragt nach, bevor der Schritt geschieht; der Fokus liegt auf „Abbrechen“.
 func _ask(step: WorkbenchStep) -> void:
 	_confirm_label.text = step.get_confirmation_text(_piece_id)
+	_confirm_button.text = step.get_confirm_button_text()
 	_confirm.visible = true
 	_action_button.disabled = true
 	_cancel_button.grab_focus()

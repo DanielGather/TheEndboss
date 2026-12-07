@@ -5,7 +5,7 @@ extends RefCounted
 ## kennt nur diese Schnittstelle; jede `ReforgeActionDef` der `ReforgeConfig` bekommt über `create`
 ## ihren Schritt.
 ##
-## Ein neuer Schritt (z. B. „Verderben“, Etappe 6, oder die vier aus Teil 3): ein Eintrag in
+## Ein neuer Schritt (z. B. die vier aus Teil 3): ein Eintrag in
 ## `reforge_config.tres` (`actions`), eine Unterklasse dieser Klasse und eine Zeile in `create`.
 ## Prüfen und Ausführen macht der `GameState`; der Schritt rechnet nichts selbst.
 
@@ -28,6 +28,8 @@ static func create(action_def: ReforgeActionDef, config: WorkbenchUiConfig) -> W
 			step = WorkbenchSocketStep.new()
 		&"reroll_quality":
 			step = WorkbenchQualityStep.new()
+		&"corrupt":
+			step = WorkbenchCorruptStep.new()
 	if step != null:
 		step.action = action_def
 		step.ui_config = config
@@ -72,6 +74,11 @@ func needs_confirmation(_piece_id: String) -> bool:
 ## Die Frage vor dem Schritt (nur mit `needs_confirmation`).
 func get_confirmation_text(_piece_id: String) -> String:
 	return ""
+
+
+## Der Knopf, der den Schritt nach der Frage auslöst.
+func get_confirm_button_text() -> String:
+	return ui_config.confirm_button_text
 
 
 ## Das Ergebnis als Text unter dem Knopf.

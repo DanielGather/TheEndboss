@@ -23,3 +23,19 @@ func test_a_missing_placeholder_and_a_bad_time_are_reported() -> void:
 	assert_true(problems.has("cost_line_format braucht den Platzhalter {owned}."), str(problems))
 	assert_true(problems.has("dissolve_s muss über 0 liegen."), str(problems))
 	assert_eq(problems.size(), 3, str(problems))
+
+
+func test_the_corruption_texts_and_times_are_checked() -> void:
+	# Item-Umbau Teil 2, Etappe 6: das Verderben in der Werkbank.
+	var config := WorkbenchUiConfig.new()
+	config.corrupt_chance_line_format = "{outcome} {percent} %"
+	config.corruption_finale_s = 0.0
+
+	var problems := config.validate()
+
+	assert_true(
+		problems.has("corrupt_chance_line_format braucht den Platzhalter {description}."),
+		str(problems)
+	)
+	assert_true(problems.has("corruption_finale_s muss über 0 liegen."), str(problems))
+	assert_eq(problems.size(), 2, str(problems))

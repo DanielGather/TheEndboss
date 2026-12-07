@@ -130,6 +130,14 @@ enum Id {
 	REFORGE_SOCKET_ADDED,
 	REFORGE_QUALITY_UP,
 	REFORGE_QUALITY_DOWN,
+	# Verderben von Ausrüstung (PRD Item-Umschmieden 6, Etappe 6): die Risse laufen ein, dann der
+	# Ton des Ausgangs (Dritter Affix, Überladen, Umbruch, Nichts, Zerfall)
+	ITEM_CORRUPTION_START,
+	ITEM_CORRUPTION_THIRD_AFFIX,
+	ITEM_CORRUPTION_OVERLOAD,
+	ITEM_CORRUPTION_UPHEAVAL,
+	ITEM_CORRUPTION_NOTHING,
+	ITEM_CORRUPTION_DECAY,
 }
 
 

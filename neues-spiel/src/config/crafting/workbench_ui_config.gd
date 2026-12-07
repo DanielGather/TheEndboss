@@ -17,6 +17,7 @@ const _TEXTS: Array[String] = [
 	"confirm_button_text",
 	"cancel_text",
 	"result_reroll_text",
+	"corrupt_confirm_text",
 ]
 
 ## Vorlagen und ihre Platzhalter.
@@ -39,6 +40,9 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 	"result_quality_format": ["before", "after"],
 	"result_effect_gained_format": ["effect"],
 	"result_effect_lost_format": ["effect"],
+	"corrupt_chance_line_format": ["outcome", "percent", "description"],
+	"corrupt_window_format": ["window"],
+	"result_corruption_format": ["outcome", "description"],
 }
 
 @export_group("Stück")
@@ -103,6 +107,18 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 ## Knopf, der die Frage schließt (hat den Fokus).
 @export var cancel_text: String = "Abbrechen"
 
+@export_group("Verderben")
+## Ein Ausgang vor dem Verderben; `{outcome}` Name, `{percent}` Chance in Prozent, `{description}`
+## was er tut.
+@export var corrupt_chance_line_format: String = "{outcome} {percent} %: {description}"
+## Das Fenster des dritten Affixes; `{window}` wie `tier_range_format`.
+@export var corrupt_window_format: String = "Fenster des dritten Affixes: {window}"
+## Frage vor jedem Verderben (PRD 6.1).
+@export var corrupt_confirm_text: String = (
+	"Das lässt sich nicht rückgängig machen. Danach stehen Affixe und Qualität des Stücks fest. "
+	+ "Trotzdem verderben?"
+)
+
 @export_group("Ergebnis")
 ## Nach dem Neu würfeln.
 @export var result_reroll_text: String = "Neue Affixe. Die alten stehen blass darunter."
@@ -114,6 +130,8 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 @export var result_effect_gained_format: String = "Neuer Kunstwerk-Effekt: {effect}"
 ## Zusatz, wenn ein Kunstwerk-Effekt verloren geht; `{effect}` sein Name.
 @export var result_effect_lost_format: String = "Kunstwerk-Effekt verloren: {effect}"
+## Nach dem Verderben; `{outcome}` der Ausgang, `{description}` was er tut.
+@export var result_corruption_format: String = "{outcome}: {description}"
 
 @export_group("Schauspiel")
 ## So lange lösen sich die alten Zeilen auf (Sekunden).
@@ -138,6 +156,16 @@ const _PLACEHOLDERS: Dictionary[String, Array] = {
 ## Deckkraft der alten Werte unter „Vorher“ (0 bis 1).
 @export var before_alpha: float = 0.55
 
+@export_group("Schauspiel des Verderbens")
+## So lange laufen die Risse über die Werte, bevor sich der Ausgang zeigt (Sekunden).
+@export var corruption_inflow_s: float = 0.8
+## So lange zeigt sich der Ausgang (Sekunden).
+@export var corruption_finale_s: float = 0.75
+## Karmesin der Risse, des Lichts und der Funken beim Verderben.
+@export var corruption_color: Color = Color(0.9, 0.14, 0.26, 1.0)
+## Weißglut beim Ausgang „Überladen“ (mit „Blitzen verringern“ gedämpft).
+@export var overload_color: Color = Color(1.0, 0.94, 0.84, 1.0)
+
 @export_group("Partikel")
 ## Funken, die beim Auflösen aus den alten Zeilen steigen.
 @export var dissolve_spark_count: int = 18
@@ -161,7 +189,14 @@ func validate() -> Array[String]:
 		for placeholder: String in _PLACEHOLDERS[format_name]:
 			if not String(get(format_name)).contains("{%s}" % placeholder):
 				problems.append("%s braucht den Platzhalter {%s}." % [format_name, placeholder])
-	for time_name: String in ["dissolve_s", "row_appear_s", "row_stagger_s", "pulse_s"]:
+	for time_name: String in [
+		"dissolve_s",
+		"row_appear_s",
+		"row_stagger_s",
+		"pulse_s",
+		"corruption_inflow_s",
+		"corruption_finale_s",
+	]:
 		if float(get(time_name)) <= 0.0:
 			problems.append("%s muss über 0 liegen." % time_name)
 	if high_tier_max < 1 or high_tier_max > GearAffixDef.TIER_COUNT:

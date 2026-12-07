@@ -32,10 +32,14 @@ static func crypt_hat() -> ItemAffixes:
 	)
 
 
+## `corrupted`: Der Helm ist schon verderbt (Etappe 6).
 func start_workbench(
-	materials: Dictionary[String, int] = {}, quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL
+	materials: Dictionary[String, int] = {},
+	quality: ItemQuality.Tier = ItemQuality.Tier.NORMAL,
+	corrupted: bool = false
 ) -> void:
-	var save := SaveFixture.with_affixes(standard_save(), HAT, crypt_hat())
+	var hat := crypt_hat().with_corruption() if corrupted else crypt_hat()
+	var save := SaveFixture.with_affixes(standard_save(), HAT, hat)
 	var gloves := SaveFixture.rolled_piece(
 		&"attack_damage", 6, 0.0, [SaveFixture.rolled(&"life", 6, 0.0)], 0, "crypt"
 	)

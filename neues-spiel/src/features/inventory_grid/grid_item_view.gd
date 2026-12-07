@@ -94,6 +94,9 @@ var value_text: String = ""
 ## Der Zusatzbonus einer verderbten Rune (Zeichen im Rahmen, Etappe 9); `null` = keiner. Das Raster
 ## setzt es vor `show_entry`; den Rahmen bekommt jede verderbte Rune, auch ohne Bonus.
 var corrupted_bonus: CorruptionBonusDef = null
+## Ist das Stück verderbte Ausrüstung (Item-Umbau Teil 2, Etappe 6)? Dann trägt es denselben Rahmen
+## wie eine verderbte Rune, ohne Zeichen. Das Raster setzt es vor `show_entry`.
+var is_corrupted_gear: bool = false
 
 ## Instanz-ID des Items im Raster (siehe `GridItemEntry.instance_id`).
 var instance_id: String = ""
@@ -612,7 +615,7 @@ func _layout_gem() -> void:
 ## Eine verderbte Rune trägt ihren Rahmen mit glimmenden Rissen und dem Zeichen ihres Bonus über
 ## dem Bild (PRD Barriere/Schwarzglut/Verderben 6.7).
 func _layout_corruption_mark() -> void:
-	if not _item is CorruptedRuneItemDef:
+	if not (_item is CorruptedRuneItemDef or is_corrupted_gear):
 		if _corruption_mark != null:
 			_corruption_mark.visible = false
 		return

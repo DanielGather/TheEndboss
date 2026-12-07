@@ -103,3 +103,11 @@ func test_the_currency_must_be_a_material_of_the_content() -> void:
 	assert_string_contains(
 		" ".join(ReforgeContentCheck.find_problems(content)), '"gear_ring" ist kein Material'
 	)
+
+
+func test_the_note_of_a_corrupted_piece_needs_a_text() -> void:
+	# Etappe 6: die Zeile im Infokasten und in der Werkbank.
+	var config := _valid_config()
+	config.corrupted_note = " "
+
+	assert_string_contains(_problems(config), "corrupted_note")

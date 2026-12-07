@@ -111,6 +111,13 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.REFORGE_SOCKET_ADDED,
 				SoundEvent.Id.REFORGE_QUALITY_UP,
 				SoundEvent.Id.REFORGE_QUALITY_DOWN,
+				# Verderben von Ausrüstung (PRD Item-Umschmieden 6, Etappe 6), vorhandene Dateien.
+				SoundEvent.Id.ITEM_CORRUPTION_START,
+				SoundEvent.Id.ITEM_CORRUPTION_THIRD_AFFIX,
+				SoundEvent.Id.ITEM_CORRUPTION_OVERLOAD,
+				SoundEvent.Id.ITEM_CORRUPTION_UPHEAVAL,
+				SoundEvent.Id.ITEM_CORRUPTION_NOTHING,
+				SoundEvent.Id.ITEM_CORRUPTION_DECAY,
 			]
 			as Array[SoundEvent.Id]
 		)

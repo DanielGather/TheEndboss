@@ -13,10 +13,10 @@ func test_the_steps_come_from_the_config_in_its_order_and_each_has_a_handler() -
 
 	var panel := build_panel()
 
-	assert_eq(panel.get_action_ids(), [&"reroll", &"add_socket", &"reroll_quality"])
+	assert_eq(panel.get_action_ids(), [&"reroll", &"add_socket", &"reroll_quality", &"corrupt"])
 	assert_eq(
 		panel.get_action_names(),
-		["Neu würfeln", "Sockel hinzufügen", "Qualität neu würfeln"] as Array[String]
+		["Neu würfeln", "Sockel hinzufügen", "Qualität neu würfeln", "Verderben"] as Array[String]
 	)
 	for action in game_content.reforge_config.actions:
 		assert_not_null(WorkbenchStep.create(action, panel.ui_config), String(action.id))

@@ -37,13 +37,16 @@ extends Resource
 ## Name des Ausgangs „Dritter Affix“ (Werkbank, Regeln-Fenster).
 @export var third_affix_name: String = "Dritter Affix"
 ## Was „Dritter Affix“ tut, ein Satz.
-@export
-var third_affix_description: String = "Ein weiterer Affix aus dem Pool kommt dazu, aus dem besten Fenster der Herkunft."
+@export var third_affix_description: String = (
+	"Ein weiterer Affix aus dem Pool kommt dazu, " + "aus dem besten Fenster der Herkunft."
+)
 ## Name des Ausgangs „Überladen“.
 @export var overload_name: String = "Überladen"
 ## Was „Überladen“ tut, ein Satz.
-@export
-var overload_description: String = "Jeder Platz steigt um ein Tier, auch über die Herkunfts-Grenze; T1 bekommt den besten Wurf."
+@export var overload_description: String = (
+	"Jeder Platz steigt um ein Tier, auch über die Herkunfts-Grenze; "
+	+ "T1 bekommt den besten Wurf."
+)
 ## Name des Ausgangs „Umbruch“.
 @export var upheaval_name: String = "Umbruch"
 ## Was „Umbruch“ tut, ein Satz.
@@ -56,6 +59,13 @@ var overload_description: String = "Jeder Platz steigt um ein Tier, auch über d
 @export var decay_name: String = "Zerfall"
 ## Was „Zerfall“ tut, ein Satz.
 @export var decay_description: String = "Einer der Affixe verschwindet; der Platz bleibt leer."
+
+@export_group("Anzeige")
+## Zeile eines verderbten Stücks im Infokasten und in der Werkbank (Etappe 6).
+@export var corrupted_note: String = "Verderbt – Affixe und Qualität stehen fest"
+## Textfarbe dieser Zeile: ein helles Karmesin, mindestens 4,5 : 1 zum dunklen Hintergrund
+## (Regel 14). Die Marke im Raster nimmt die Farben der verderbten Runen.
+@export var corrupted_text_color: Color = Color(1.0, 0.47, 0.52)
 
 
 ## Das Gewicht dieses Ausgangs.
@@ -98,6 +108,8 @@ func validate() -> Array[String]:
 		for text_field: String in ["_name", "_description"]:
 			if String(get(_field_prefix(result) + text_field)).strip_edges().is_empty():
 				problems.append("%s%s darf nicht leer sein." % [_field_prefix(result), text_field])
+	if corrupted_note.strip_edges().is_empty():
+		problems.append("corrupted_note darf nicht leer sein.")
 	if weight_sum <= 0:
 		problems.append("Mindestens ein Ausgang braucht ein Gewicht über 0.")
 	if third_affix_window_width < 1 or third_affix_window_width > GearTierWindowDef.MAX_WIDTH:
