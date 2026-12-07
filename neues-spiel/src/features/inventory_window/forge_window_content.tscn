@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://src/config/forge_ui_config.tres" id="2_config"]
 [ext_resource type="PackedScene" path="res://src/features/inventory_window/bag_window_content.tscn" id="3_compartment"]
 [ext_resource type="PackedScene" path="res://src/ui/encyclopedia_button.tscn" id="6_enc"]
+[ext_resource type="PackedScene" path="res://src/features/workbench/workbench_panel.tscn" id="7_workbench"]
 
 [node name="ForgeWindowContent" type="VBoxContainer"]
 theme_override_constants/separation = 6
@@ -23,6 +24,10 @@ size_flags_horizontal = 3
 unique_name_in_owner = true
 layout_mode = 2
 page = 28
+
+[node name="Workbench" parent="." instance=ExtResource("7_workbench")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="CompartmentsRow" type="HBoxContainer" parent="."]
 unique_name_in_owner = true

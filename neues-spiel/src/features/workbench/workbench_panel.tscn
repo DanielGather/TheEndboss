@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/workbench/workbench_panel.gd" id="1_script"]
+[ext_resource type="Resource" path="res://src/config/crafting/workbench_ui_config.tres" id="2_config"]
+[ext_resource type="Script" path="res://src/features/workbench/workbench_piece_slot.gd" id="3_slot"]
+[ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
+[ext_resource type="Script" path="res://src/ui/gear_affix_block.gd" id="5_block"]
+[ext_resource type="Script" path="res://src/features/workbench/workbench_show.gd" id="6_show"]
+
+[node name="WorkbenchPanel" type="HBoxContainer"]
+theme_override_constants/separation = 12
+script = ExtResource("1_script")
+ui_config = ExtResource("2_config")
+
+[node name="PieceColumn" type="PanelContainer" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(440, 0)
+theme_type_variation = &"InventoryCard"
+
+[node name="PieceBox" type="VBoxContainer" parent="PieceColumn"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PieceHeading" type="Label" parent="PieceColumn/PieceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="PieceSlot" type="PanelContainer" parent="PieceColumn/PieceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 72)
+theme_type_variation = &"RecipeIconFrame"
+script = ExtResource("3_slot")
+
+[node name="SlotRow" type="HBoxContainer" parent="PieceColumn/PieceBox/PieceSlot"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PieceIcon" parent="PieceColumn/PieceBox/PieceSlot/SlotRow" instance=ExtResource("4_icon")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+icon_size_px = 56
+
+[node name="PieceInfo" type="VBoxContainer" parent="PieceColumn/PieceBox/PieceSlot/SlotRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="PieceName" type="Label" parent="PieceColumn/PieceBox/PieceSlot/SlotRow/PieceInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryTitleLabel"
+
+[node name="SocketLabel" type="Label" parent="PieceColumn/PieceBox/PieceSlot/SlotRow/PieceInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="OriginLabel" type="Label" parent="PieceColumn/PieceBox/PieceSlot/SlotRow/PieceInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="EmptyLabel" type="Label" parent="PieceColumn/PieceBox/PieceSlot/SlotRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"InventoryDimLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AffixBlock" type="VBoxContainer" parent="PieceColumn/PieceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_block")
+
+[node name="BeforeHeading" type="Label" parent="PieceColumn/PieceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+
+[node name="BeforeBlock" type="VBoxContainer" parent="PieceColumn/PieceBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("5_block")
+
+[node name="Show" type="Control" parent="PieceColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_show")
+ui_config = ExtResource("2_config")
+
+[node name="ActionColumn" type="VBoxContainer" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(420, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ActionsHeading" type="Label" parent="ActionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="ActionList" type="VBoxContainer" parent="ActionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="DescriptionLabel" type="Label" parent="ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"InventoryDimLabel"
+autowrap_mode = 3
+
+[node name="OptionsBox" type="VBoxContainer" parent="ActionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="InfoBox" type="VBoxContainer" parent="ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="CostHeading" type="Label" parent="ActionColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SectionHeadingLabel"
+
+[node name="CostBox" type="VBoxContainer" parent="ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ReasonLabel" type="Label" parent="ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"DangerLabel"
+autowrap_mode = 3
+
+[node name="Confirm" type="VBoxContainer" parent="ActionColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ConfirmLabel" type="Label" parent="ActionColumn/Confirm"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"InventoryTextLabel"
+autowrap_mode = 3
+
+[node name="ConfirmRow" type="HBoxContainer" parent="ActionColumn/Confirm"]
+layout_mode = 2
+alignment = 2
+
+[node name="CancelButton" type="Button" parent="ActionColumn/Confirm/ConfirmRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+
+[node name="ConfirmButton" type="Button" parent="ActionColumn/Confirm/ConfirmRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+
+[node name="ActionButton" type="Button" parent="ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="ResultLabel" type="Label" parent="ActionColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"AccentLabel"
+autowrap_mode = 3
