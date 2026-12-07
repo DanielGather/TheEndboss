@@ -65,13 +65,37 @@ func test_the_staff_in_the_active_grid_gives_the_base_attack_damage() -> void:
 	assert_almost_eq(attack.total, 1.02, CLOSE_ENOUGH)
 
 
-func test_equipment_adds_to_the_damage_of_the_staff() -> void:
+## PRD Schadensrechnung wie in PoE (Daniel 07.12.): Die Prozente der Ausrüstung rechnen vom Stab,
+## 1,02 × (1 + 0,18) = 1,2036; Grundwert und Prozente stehen getrennt bereit.
+func test_equipment_raises_the_damage_of_the_staff_in_percent() -> void:
 	var claws := GridItemEntry.create("claws-1", "warlock_claws", 3, 0, 0)
 
-	var attack := _attack([_staff("warlock_staff"), claws])
+	var final_stats := _final_stats([_staff("warlock_staff"), claws])
+	var attack := final_stats.attack_damage
 
 	assert_almost_eq(attack.base, 1.02, CLOSE_ENOUGH)
-	assert_almost_eq(attack.total, 1.20, CLOSE_ENOUGH)
+	assert_almost_eq(attack.flat_bonus, 0.18, CLOSE_ENOUGH)
+	assert_almost_eq(attack.total, 1.02 * 1.18, CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.get_attack_base(), 1.02, CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.get_attack_increased(), 0.18, CLOSE_ENOUGH)
+
+
+## Ein höherer Stab hebt die Prozente mit: 1,5 × 1,18 = 1,77 (vorher 1,5 + 0,18 = 1,68).
+func test_a_stronger_staff_raises_what_the_percents_give() -> void:
+	var claws := GridItemEntry.create("claws-1", "warlock_claws", 3, 0, 0)
+
+	var attack := _attack([_staff("deathknight_staff"), claws])
+
+	assert_almost_eq(attack.total, 1.5 * 1.18, CLOSE_ENOUGH)
+
+
+## Wer nur den Endwert kennt (Simulation, Testfiguren), hat ihn ganz als Grundwert, ohne Prozente.
+func test_a_bare_total_counts_as_the_base_without_percents() -> void:
+	var final_stats := FinalStats.new()
+	final_stats.attack_damage.total = 2.5
+
+	assert_almost_eq(final_stats.get_attack_base(), 2.5, CLOSE_ENOUGH)
+	assert_almost_eq(final_stats.get_attack_increased(), 0.0, CLOSE_ENOUGH)
 
 
 ## 1,02 × 1,3 (Kunstwerk) = 1,326.
@@ -118,14 +142,15 @@ func test_a_staff_without_damage_is_rejected() -> void:
 
 
 func test_in_the_dungeon_the_damage_of_the_staff_counts_fully() -> void:
-	# Gewichtet wird nur, was Ausrüstung darauf legt: 1,02 + 0,18 × Gewicht.
+	# Gewichtet werden nur die Prozente der Ausrüstung: 1,02 × (1 + 0,18 × Gewicht).
 	var claws := GridItemEntry.create("claws-1", "warlock_claws", 3, 0, 0)
 	var final_stats := _final_stats([_staff("warlock_staff"), claws])
 	var weight := _content.dungeon.stat_weights.get_weight(Stats.StatKey.ATTACK_DAMAGE)
 
 	var dungeon_stats := DungeonStatCalc.compute_dungeon_stats(final_stats, _content)
 
-	assert_almost_eq(dungeon_stats.attack_damage.total, 1.02 + 0.18 * weight, CLOSE_ENOUGH)
+	assert_almost_eq(dungeon_stats.attack_damage.total, 1.02 * (1.0 + 0.18 * weight), CLOSE_ENOUGH)
+	assert_almost_eq(dungeon_stats.get_attack_increased(), 0.18 * weight, CLOSE_ENOUGH)
 	assert_almost_eq(dungeon_stats.attack_damage.base, 1.02, CLOSE_ENOUGH)
 
 

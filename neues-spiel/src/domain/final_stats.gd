@@ -17,6 +17,20 @@ var status_power: StatBreakdown = StatBreakdown.new()
 var barrier: StatBreakdown = StatBreakdown.new()
 
 
+## Der Grundwert des Angriffsschadens, mit dem ein Treffer rechnet, bevor der Prozent-Topf wirkt
+## (PRD Schadensrechnung wie in PoE, Daniel 07.12.): der Stab mal Qualität und mal den
+## Prozent-Knoten des Passivbaums, also `total` ohne die Prozente von Ausrüstung und Passivbaum.
+## Wer nur `total` setzt (Simulation, Testfiguren), hat ihn ganz als Grundwert.
+func get_attack_base() -> float:
+	return attack_damage.total / (1.0 + get_attack_increased())
+
+
+## Die Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum als Anteil
+## (0,12 = +12 %). Sie kommen in denselben Topf wie die Zuschläge von Runen, Karten und Talenten.
+func get_attack_increased() -> float:
+	return attack_damage.flat_bonus
+
+
 func get_breakdown(stat_key: Stats.StatKey) -> StatBreakdown:
 	var breakdown: StatBreakdown = null
 	match stat_key:

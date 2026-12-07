@@ -99,10 +99,23 @@ static func _compute_breakdown(
 		flat_bonus += quality_value * frame_factor
 		frame_bonus += quality_value * (frame_factor - 1.0)
 
-	var total := _clamp_to_range((base_value + flat_bonus) * (1.0 + percent_bonus), stat_range)
+	var total := _clamp_to_range(
+		combine(stat_key, base_value, flat_bonus, percent_bonus), stat_range
+	)
 	return StatBreakdown.create(
 		base_value, flat_bonus, percent_bonus, total, frame_bonus, passive_value
 	)
+
+
+## Der Endwert vor den Grenzen: Grundwert plus flache Boni, mal den Prozent-Boni. Beim
+## Angriffsschaden sind die Boni von Ausrüstung, Rahmen und Passivbaum Prozente auf den Grundwert
+## des Stabs (PRD Schadensrechnung wie in PoE, Daniel 07.12.): Stab × (1 + Boni) × (1 + Prozent).
+static func combine(
+	stat_key: Stats.StatKey, base_value: float, flat_bonus: float, percent_bonus: float
+) -> float:
+	if stat_key == Stats.StatKey.ATTACK_DAMAGE:
+		return base_value * (1.0 + flat_bonus) * (1.0 + percent_bonus)
+	return (base_value + flat_bonus) * (1.0 + percent_bonus)
 
 
 ## Erst die Untergrenze, dann die Obergrenze (wie in TheIdle). max_value = INF ist "kein Cap".

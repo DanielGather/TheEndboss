@@ -33,6 +33,11 @@ static func apply_weights(
 		var weighted_total := (
 			(base_total + (flat_total - base_total) * weight) * (1.0 + full.percent_bonus)
 		)
+		if definition.key == Stats.StatKey.ATTACK_DAMAGE:
+			# Prozente auf den Stab (PRD Schadensrechnung wie in PoE): gewichtet die Prozente.
+			weighted_total = StatCalculator.combine(
+				definition.key, base_total, full.flat_bonus * weight, full.percent_bonus
+			)
 		var clamped_total := clampf(weighted_total, stat_range.min_value, stat_range.max_value)
 		dungeon_stats.set_breakdown(
 			definition.key,
