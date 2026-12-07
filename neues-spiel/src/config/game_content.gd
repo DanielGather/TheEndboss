@@ -308,8 +308,7 @@ func _validate_salvage() -> Array[String]:
 	if salvage_config == null:
 		return problems
 	_append_prefixed(problems, "salvage_config", salvage_config.validate())
-	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
-		var essence_id := salvage_config.get_essence_item_id(tier)
+	for essence_id in salvage_config.get_all_essence_item_ids():
 		if not get_item(essence_id) is StackableItemDef:
 			problems.append('salvage_config: Essenz "%s" ist kein Material.' % essence_id)
 	return problems

@@ -1,7 +1,8 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (PRD Einschmelzen 3.1, Regel 8): `SalvageConfig` und die sechs Essenzen.
-# Werte von Daniel (22.11.2026): 20 % Barren, Essenz je Qualität.
+# Werte von Daniel (22.11.2026): 20 % Barren. Essenz nach dem besten Tier des Stücks (PRD
+# Item-Affixe 4.10, Item-Umbau Teil 2): T1 glorreich bis T6 klein, ohne Werte klein.
 
 const CONFIG_DIRECTORY: String = "res://src/config/crafting"
 const CONFIG_PATH: String = "res://src/config/crafting/salvage_config.tres"
@@ -34,10 +35,17 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_almost_eq(config.ingot_refund_share, 0.2, 0.0001)
 	assert_false("xp_refund_share" in config, "Einschmelzen gibt keine Berufs-XP mehr")
 	var expected: Array[String] = [
-		"essence_small", "essence_small", "essence_medium", "essence_large", "essence_splendid"
+		"essence_glorious",
+		"essence_superior",
+		"essence_splendid",
+		"essence_large",
+		"essence_medium",
+		"essence_small",
 	]
-	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
-		assert_eq(config.get_essence_item_id(tier), expected[tier], ItemQuality.get_key_name(tier))
+	for best_tier in range(1, 7):
+		var piece := SaveFixture.rolled_piece(&"life", best_tier, 0.0)
+		assert_eq(config.get_essence_item_id(piece), expected[best_tier - 1], "T%d" % best_tier)
+	assert_eq(config.get_essence_item_id(null), "essence_small", "Stab, Rahmen")
 
 
 func test_a_full_ingot_refund_is_refused() -> void:
@@ -56,9 +64,16 @@ func test_a_share_outside_zero_to_one_is_refused() -> void:
 
 func test_a_missing_essence_is_refused() -> void:
 	var config := _valid_config()
-	config.essence_fine_item_id = ""
+	config.essence_by_best_tier[2] = ""
 
-	assert_string_contains(" ".join(config.validate()), "FINE")
+	assert_string_contains(" ".join(config.validate()), "T3")
+
+
+func test_six_essences_are_needed_one_per_tier() -> void:
+	var config := _valid_config()
+	config.essence_by_best_tier.pop_back()
+
+	assert_string_contains(" ".join(config.validate()), "essence_by_best_tier")
 
 
 func test_the_real_content_knows_the_config_and_all_six_essences() -> void:
@@ -73,6 +88,6 @@ func test_the_real_content_knows_the_config_and_all_six_essences() -> void:
 func test_the_content_refuses_an_essence_that_is_no_material() -> void:
 	var content := ContentFixture.build_content()
 	content.salvage_config = _valid_config()
-	content.salvage_config.essence_normal_item_id = "gear_head"
+	content.salvage_config.essence_by_best_tier[5] = "gear_head"
 
 	assert_string_contains(" ".join(content.validate()), "gear_head")

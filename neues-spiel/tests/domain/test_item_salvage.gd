@@ -4,8 +4,9 @@ extends GutTest
 # `ContentFixture` und zwei Rezepten des Tests: gear_head kostet 3 Kupferbarren, test_ring
 # 5 Kupferbarren, boss_hat hat kein Rezept. Die Zahlen der Config stehen hier im Test.
 # Erwartet bei 20 % Barren: gear_head -> 1 Barren (0,6); test_ring -> 1 Barren. Berufs-XP gibt es
-# nicht mehr (Daniel, 06.12.2026). Essenz je Stück: Normal und Gut klein, Erlesen mittel,
-# Meisterwerk groß, Kunstwerk prächtig.
+# nicht mehr (Daniel, 06.12.2026). Essenz je Stück nach dem besten Tier seiner Werte (PRD
+# Item-Affixe 4.10, Item-Umbau Teil 2): T6 klein, T5 mittel, T4 groß, T3 prächtig, T2 überragend,
+# T1 glorreich; ohne Werte (Stab, Rahmen) klein.
 
 const TIER := ItemQuality.Tier
 
@@ -15,7 +16,12 @@ func _content() -> GameContent:
 	var ring := ContentFixture.build_equipment("test_ring")
 	ring.equipment_slot = GridEquipmentItemDef.EquipmentSlot.RING
 	for essence_id: String in [
-		"essence_small", "essence_medium", "essence_large", "essence_splendid"
+		"essence_small",
+		"essence_medium",
+		"essence_large",
+		"essence_splendid",
+		"essence_superior",
+		"essence_glorious",
 	]:
 		content.items.append(ContentFixture.build_stackable(essence_id))
 	content.items.append_array([ring, ContentFixture.build_equipment("boss_hat")])
@@ -27,11 +33,6 @@ func _content() -> GameContent:
 	]
 	var config := SalvageConfig.new()
 	config.ingot_refund_share = 0.2
-	config.essence_normal_item_id = "essence_small"
-	config.essence_good_item_id = "essence_small"
-	config.essence_fine_item_id = "essence_medium"
-	config.essence_masterwork_item_id = "essence_large"
-	config.essence_artwork_item_id = "essence_splendid"
 	content.salvage_config = config
 	return content
 
@@ -54,6 +55,17 @@ func _state(qualities: Dictionary[String, int] = {}) -> CraftingState:
 	)
 
 
+## Werte eines Stücks mit diesem besten Tier: Grundwert in diesem Tier, ein Affix in T6 und ein
+## Stückzahl-Affix ohne Tier (zählt nicht).
+func _piece(best_tier: int) -> ItemAffixes:
+	return SaveFixture.rolled_piece(
+		&"life",
+		best_tier,
+		0.0,
+		[SaveFixture.rolled(&"life_regen", 6, 0.0), SaveFixture.rolled(&"extra_pierce", 0, 0.0)]
+	)
+
+
 func _ids(raw_ids: Array) -> Array[String]:
 	var typed_ids: Array[String] = []
 	typed_ids.assign(raw_ids)
@@ -61,39 +73,64 @@ func _ids(raw_ids: Array) -> Array[String]:
 
 
 func test_the_yield_of_a_crafted_item_rounds_the_ingots() -> void:
-	var salvage_yield := ItemSalvage.get_yield("gear_head", TIER.NORMAL, _content())
+	var salvage_yield := ItemSalvage.get_yield("gear_head", null, _content())
 
 	assert_eq(salvage_yield.ingots, {"ingot_copper": 1} as Dictionary[String, int])
 	assert_eq(salvage_yield.essences, {"essence_small": 1} as Dictionary[String, int])
 
 
 func test_the_jeweler_recipe_gives_its_ingots_back_too() -> void:
-	var salvage_yield := ItemSalvage.get_yield("test_ring", TIER.NORMAL, _content())
+	var salvage_yield := ItemSalvage.get_yield("test_ring", null, _content())
 
 	assert_eq(salvage_yield.ingots, {"ingot_copper": 1} as Dictionary[String, int])
 	assert_eq(salvage_yield.essences, {"essence_small": 1} as Dictionary[String, int])
 
 
-func test_the_size_of_the_essence_grows_with_the_quality() -> void:
+func test_the_size_of_the_essence_follows_the_best_tier_of_the_piece() -> void:
 	var content := _content()
-	var expected: Dictionary[ItemQuality.Tier, String] = {
-		TIER.NORMAL: "essence_small",
-		TIER.GOOD: "essence_small",
-		TIER.FINE: "essence_medium",
-		TIER.MASTERWORK: "essence_large",
-		TIER.ARTWORK: "essence_splendid",
+	var expected: Dictionary[int, String] = {
+		6: "essence_small",
+		5: "essence_medium",
+		4: "essence_large",
+		3: "essence_splendid",
+		2: "essence_superior",
+		1: "essence_glorious",
 	}
 
-	for tier: ItemQuality.Tier in expected:
+	for best_tier in expected:
 		assert_eq(
-			ItemSalvage.get_yield("gear_head", tier, content).essences,
-			{expected[tier]: 1} as Dictionary[String, int],
-			str(tier)
+			ItemSalvage.get_yield("gear_head", _piece(best_tier), content).essences,
+			{expected[best_tier]: 1} as Dictionary[String, int],
+			"T%d" % best_tier
 		)
 
 
+func test_the_best_tier_may_sit_on_an_affix_and_the_quality_does_not_count() -> void:
+	var piece := SaveFixture.rolled_piece(
+		&"life", 6, 0.0, [SaveFixture.rolled(&"crit_chance", 2, 0.5)]
+	)
+	var state := _state({"hat-1": TIER.ARTWORK})
+
+	var plan := ItemSalvage.plan_salvage(
+		state, _ids(["hat-1"]), _content(), null, SaveFixture.gear_store({"hat-1": piece})
+	)
+
+	assert_eq(
+		(plan as SalvagePlan).total_yield.essences,
+		{"essence_superior": 1} as Dictionary[String, int],
+		"T2 auf dem Affix, Kunstwerk zählt nicht"
+	)
+
+
+func test_a_piece_without_rolled_values_gives_a_small_essence() -> void:
+	assert_eq(
+		ItemSalvage.get_yield("boss_hat", null, _content()).essences,
+		{"essence_small": 1} as Dictionary[String, int]
+	)
+
+
 func test_an_item_without_recipe_gives_only_the_essence() -> void:
-	var salvage_yield := ItemSalvage.get_yield("boss_hat", TIER.FINE, _content())
+	var salvage_yield := ItemSalvage.get_yield("boss_hat", _piece(5), _content())
 
 	assert_true(salvage_yield.ingots.is_empty())
 	assert_eq(salvage_yield.essences, {"essence_medium": 1} as Dictionary[String, int])
@@ -104,7 +141,7 @@ func test_a_half_ingot_is_rounded_up() -> void:
 	content.salvage_config.ingot_refund_share = 0.5
 
 	assert_eq(
-		ItemSalvage.get_yield("gear_head", TIER.NORMAL, content).ingots,
+		ItemSalvage.get_yield("gear_head", null, content).ingots,
 		{"ingot_copper": 2} as Dictionary[String, int],
 		"3 x 0,5 = 1,5 wird 2"
 	)
@@ -114,13 +151,16 @@ func test_less_than_half_an_ingot_gives_none() -> void:
 	var content := _content()
 	content.salvage_config.ingot_refund_share = 0.1
 
-	assert_true(ItemSalvage.get_yield("gear_head", TIER.NORMAL, content).ingots.is_empty())
+	assert_true(ItemSalvage.get_yield("gear_head", null, content).ingots.is_empty())
 
 
 func test_the_plan_sums_up_all_items_and_puts_the_materials_into_the_storage() -> void:
 	var state := _state({"hat-2": TIER.MASTERWORK})
+	var gear := SaveFixture.gear_store({"hat-1": _piece(6), "hat-2": _piece(4)})
 
-	var plan := ItemSalvage.plan_salvage(state, _ids(["hat-1", "hat-2", "boss-1"]), _content())
+	var plan := ItemSalvage.plan_salvage(
+		state, _ids(["hat-1", "hat-2", "boss-1"]), _content(), null, gear
+	)
 
 	assert_true(plan.is_ok, plan.message)
 	var salvage_plan := plan as SalvagePlan

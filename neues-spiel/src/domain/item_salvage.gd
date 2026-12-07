@@ -1,7 +1,8 @@
 class_name ItemSalvage
 extends RefCounted
 ## Einschmelzen von Ausrüstung (PRD Einschmelzen, neu, nicht in TheIdle): Ein überflüssiges Stück
-## gibt einen Teil seiner Barren zurück und dazu eine Essenz nach seiner Qualität.
+## gibt einen Teil seiner Barren zurück und dazu eine Essenz nach dem besten Tier seiner Werte
+## (PRD Item-Affixe 4.10).
 ## Zwei reine Schritte (Regel 5), kein I/O:
 ##   1. `plan_salvage`  - ENTSCHEIDUNG: Sind es Ausrüstungsstücke im Besitz, und passt alles, was
 ##      zurückkommt, in Taschen und Lager?
@@ -9,14 +10,15 @@ extends RefCounted
 ## Relikte und gewürfelte Werte der Stücke räumt `GameState` auf (wie beim Zerstören).
 
 
-## Was ein Stück dieser Art und Stufe zurückgibt. Die Barren kommen aus dem Rezept, das das Stück
-## herstellt (Juwelier); ohne Rezept gibt es nur die Essenz.
+## Was ein Stück dieser Art mit diesen Werten zurückgibt (`item_affixes` null: Stab, Rahmen). Die
+## Barren kommen aus dem Rezept, das das Stück herstellt (Juwelier); ohne Rezept gibt es nur die
+## Essenz.
 static func get_yield(
-	item_id: String, tier: ItemQuality.Tier, game_content: GameContent
+	item_id: String, item_affixes: ItemAffixes, game_content: GameContent
 ) -> SalvageYield:
 	var config := game_content.salvage_config
 	var salvage_yield := SalvageYield.create_empty()
-	salvage_yield.essences[config.get_essence_item_id(tier)] = 1
+	salvage_yield.essences[config.get_essence_item_id(item_affixes)] = 1
 	var recipe := find_recipe(item_id, game_content)
 	if recipe == null:
 		return salvage_yield
@@ -64,12 +66,14 @@ static func find_bulk_candidates(
 ## Entscheidet, ob diese Stücke eingeschmolzen werden dürfen. Erfolg ist ein `SalvagePlan`.
 ## Fehlschlag, in dieser Reihenfolge: SALVAGE_NOTHING_SELECTED, SALVAGE_UNKNOWN_INSTANCE,
 ## SALVAGE_NOT_EQUIPMENT (für das erste Stück, auf das es zutrifft) oder SALVAGE_NO_SPACE (Barren
-## oder Essenz passen nicht in Taschen und Lager; dann wird nichts eingeschmolzen).
+## oder Essenz passen nicht in Taschen und Lager; dann wird nichts eingeschmolzen). Die Essenz je
+## Stück kommt aus seinen Werten in `gear` (ohne Bestand oder Werte: die für Stäbe und Rahmen).
 static func plan_salvage(
 	state: CraftingState,
 	instance_ids: Array[String],
 	game_content: GameContent,
-	staff_runes: StaffRunes = null
+	staff_runes: StaffRunes = null,
+	gear: GearAffixStore = null
 ) -> Outcome:
 	var unique_ids: Array[String] = []
 	for instance_id in instance_ids:
@@ -100,8 +104,8 @@ static func plan_salvage(
 				ErrorCodes.SALVAGE_NOT_EQUIPMENT,
 				'Nur Ausrüstung lässt sich einschmelzen ("%s").' % instance_id
 			)
-		var tier := ItemQuality.get_tier(state.item_qualities, instance_id)
-		total_yield = total_yield.plus(get_yield(grid_entry.item_id, tier, game_content))
+		var item_affixes := gear.get_affixes(instance_id) if gear != null else null
+		total_yield = total_yield.plus(get_yield(grid_entry.item_id, item_affixes, game_content))
 		holdings = holdings.without_instance(instance_id)
 
 	var returned: Dictionary[String, int] = total_yield.ingots.duplicate()

@@ -597,7 +597,11 @@ func check_salvage(instance_ids: Array[String]) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	return ItemSalvage.plan_salvage(
-		_crafting_state(), instance_ids, game_content, save_data.meta_progression.staff_runes
+		_crafting_state(),
+		instance_ids,
+		game_content,
+		save_data.meta_progression.staff_runes,
+		save_data.meta_progression.gear
 	)
 
 

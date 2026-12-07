@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (Regel 12, PRD Einschmelzen 5): die Seite „Einschmelzen“ im Regeln-Fenster
-# aus der echten Config (20 % Barren, 20 % XP; Essenz je Qualität).
+# aus der echten Config (20 % Barren; Essenz je bestem Tier, Item-Umbau Teil 2).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -25,9 +25,23 @@ func test_the_page_explains_the_shares_and_the_essences() -> void:
 	# Etappe 11: Nur Rahmen haben noch ein Rezept; Ausrüstung, Schmuck und Stäbe fallen.
 	assert_string_contains(_lines(sections[0])[0], "Rahmen geben 20 % der Barren ihres Rezepts")
 	assert_string_contains(_lines(sections[0])[1], "Ausrüstung, Schmuck und Stäbe")
+	assert_string_contains(_lines(sections[0])[1], "beste Tier")
 	var essence_lines := _lines(sections[1])
-	assert_eq(essence_lines.size(), 5)
-	assert_has(essence_lines, "Kunstwerk: Prächtige Essenz")
+	assert_eq(
+		essence_lines,
+		(
+			[
+				"T1: Glorreiche Essenz",
+				"T2: Überragende Essenz",
+				"T3: Prächtige Essenz",
+				"T4: Große Essenz",
+				"T5: Mittlere Essenz",
+				"T6: Kleine Essenz",
+				"Stäbe und Rahmen: Kleine Essenz",
+			]
+			as Array[String]
+		)
+	)
 
 
 func test_without_salvage_config_there_is_no_page() -> void:

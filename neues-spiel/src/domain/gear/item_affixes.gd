@@ -37,6 +37,16 @@ func get_all() -> Array[RolledAffix]:
 	return all
 
 
+## Das beste Tier aller Plätze (die kleinste Zahl, T1 ist der beste); Stückzahl-Affixe zählen
+## nicht. 0, wenn kein Platz einen Tier hat.
+func get_best_tier() -> int:
+	var best := 0
+	for rolled in get_all():
+		if rolled.tier != RolledAffix.NO_TIER and (best == 0 or rolled.tier < best):
+			best = rolled.tier
+	return best
+
+
 func to_dict() -> Dictionary:
 	var written_affixes: Array = []
 	for rolled in affixes:

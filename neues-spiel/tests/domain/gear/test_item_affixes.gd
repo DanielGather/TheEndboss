@@ -132,3 +132,18 @@ func test_the_store_rejects_counters_that_are_no_whole_numbers_from_zero() -> vo
 		var document := GearAffixStore.create_empty().to_dict()
 		document["next_number"] = wrong
 		assert_null(GearAffixStore.from_dict(document), str(wrong))
+
+
+# Item-Umbau Teil 2 (Einschmelzen nach dem besten Tier, PRD Item-Affixe 4.10).
+
+
+func test_the_best_tier_is_the_smallest_number_and_count_affixes_do_not_count() -> void:
+	var piece := SaveFixture.rolled_piece(
+		&"life",
+		5,
+		0.0,
+		[SaveFixture.rolled(&"crit_chance", 3, 0.0), SaveFixture.rolled(&"extra_pierce", 0, 0.0)]
+	)
+
+	assert_eq(piece.get_best_tier(), 3)
+	assert_eq(SaveFixture.rolled_piece(&"life", 6, 0.0).get_best_tier(), 6)

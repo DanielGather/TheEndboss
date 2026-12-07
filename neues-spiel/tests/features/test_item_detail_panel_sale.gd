@@ -26,7 +26,7 @@ func test_the_button_names_the_gold_and_asks_first() -> void:
 	assert_true(is_shown(panel, "ConfirmSale"))
 	var question := label_text(panel, "ConfirmSaleLabel")
 	assert_string_contains(question, "für 40 Gold verkaufen? Das ist endgültig.")
-	assert_string_contains(question, "Einschmelzen brächte: 1× Kleine Essenz")
+	assert_string_contains(question, "Einschmelzen brächte: 1× Große Essenz", "T4-Ring")
 	assert_eq(GameState.get_gold_amount(), 0)
 
 

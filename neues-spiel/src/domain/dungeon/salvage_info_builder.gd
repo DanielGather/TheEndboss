@@ -1,8 +1,8 @@
 class_name SalvageInfoBuilder
 extends RefCounted
 ## Die Seite „Einschmelzen“ im Regeln-Fenster (Regel 12, PRD Einschmelzen 5): die Regeln mit den
-## Anteilen aus der `SalvageConfig` und welche Essenz jede Qualität bringt. Texte aus der
-## `SalvageConfig`, Namen der Qualitäten aus der `QualityConfig`.
+## Anteilen aus der `SalvageConfig` und welche Essenz ein Stück nach dem besten Tier seiner Werte
+## bringt. Texte aus der `SalvageConfig`.
 
 
 static func build(game_content: GameContent) -> Array[InfoSection]:
@@ -18,20 +18,20 @@ static func build(game_content: GameContent) -> Array[InfoSection]:
 	sections.append(rules)
 
 	var essences := InfoSection.create(config.info_essence_heading, InfoSection.Category.SALVAGE)
-	for tier: ItemQuality.Tier in ItemQuality.Tier.values():
-		var tier_def := game_content.quality_config.get_tier_def(tier)
-		var essence_id := config.get_essence_item_id(tier)
-		var essence_line := (
-			config
-			. info_essence_format
-			. format(
-				{
-					"quality":
-					ItemQuality.get_key_name(tier) if tier_def == null else tier_def.display_name,
-					"essence": game_content.get_display_name(essence_id),
-				}
+	for tier_index in config.essence_by_best_tier.size():
+		var essence_name := game_content.get_display_name(config.essence_by_best_tier[tier_index])
+		essences.add(
+			InfoLine.create(
+				config.info_essence_format.format(
+					{"tier": str(tier_index + 1), "essence": essence_name}
+				)
 			)
 		)
-		essences.add(InfoLine.create(essence_line))
+	var staff_essence := game_content.get_display_name(config.essence_without_affixes_item_id)
+	essences.add(
+		InfoLine.create(
+			config.info_essence_without_affixes_format.format({"essence": staff_essence})
+		)
+	)
 	sections.append(essences)
 	return sections
