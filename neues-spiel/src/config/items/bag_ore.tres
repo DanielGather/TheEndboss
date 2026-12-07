@@ -24,4 +24,4 @@ shape = SubResource("Resource_shape")
 container_def = SubResource("Resource_container")
 collects_material = true
 collect_button_text = "Alles einsammeln"
-collect_tooltip = "Holt alle Materialien aus Lager und anderen Taschen in diesen Erzbeutel: Erz, Barren, Glutkohle, Geisteressenz und Knochen. Essenzen, ein zweiter Erzbeutel und die Stationen bleiben unberührt."
+collect_tooltip = "Holt alle Materialien aus Lager und anderen Taschen in diesen Erzbeutel: Erz, Barren, Glutkohle, Geisteressenz und Knochenstaub. Essenzen, ein zweiter Erzbeutel und die Stationen bleiben unberührt."

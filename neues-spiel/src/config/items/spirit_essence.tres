@@ -10,4 +10,4 @@ icon_ref = "material-spirit-essence"
 stack_max = 10
 short_name = "Essenz"
 color = Color(0.2745098, 0.5686275, 0.7294118, 1)
-description = "Ein Material aus dem Dungeon und vom Seelenhirten. Früher ein Zusatz beim Schmieden, zurzeit ohne Verwendung."
+description = "Ein Material aus dem Dungeon und vom Seelenhirten. In der Schmiede gibt sie Kopf, Schultern, Amulett und Ring einen weiteren Sockel (1, 2, 4, dann 8 Geisteressenzen, höchstens 4 Sockel)."

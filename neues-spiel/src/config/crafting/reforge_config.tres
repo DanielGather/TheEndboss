@@ -31,7 +31,21 @@ display_name = "Neu würfeln"
 description = "Würfelt beide Affixe neu. Die Essenz bestimmt das Tier, die Herkunft des Stücks deckelt es. Grundwert, Qualität und Sockel bleiben."
 accent_color = Color(1, 0.6, 0.3, 1)
 
+[sub_resource type="Resource" id="Resource_add_socket"]
+script = ExtResource("3_action")
+id = &"add_socket"
+display_name = "Sockel hinzufügen"
+description = "Gibt Kopf, Schultern, Amulett oder Ring einen weiteren Sockel. Der erste kostet 1 Geisteressenz, jeder weitere doppelt so viel, höchstens 4 Sockel. Geprägte Relikte bleiben."
+accent_color = Color(0.4, 0.75, 0.95, 1)
+
+[sub_resource type="Resource" id="Resource_reroll_quality"]
+script = ExtResource("3_action")
+id = &"reroll_quality"
+display_name = "Qualität neu würfeln"
+description = "Würfelt die Qualität mit den Chancen des Funds neu, für 3 Knochenstaub. Sie kann auch schlechter werden; ein Kunstwerk-Effekt kommt und geht mit der Stufe."
+accent_color = Color(0.85, 0.8, 0.65, 1)
+
 [resource]
 script = ExtResource("1_config")
 origin_ingots = Array[ExtResource("2_ingot")]([SubResource("Resource_crypt"), SubResource("Resource_warlock"), SubResource("Resource_graveyard"), SubResource("Resource_deathknight")])
-actions = Array[ExtResource("3_action")]([SubResource("Resource_reroll")])
+actions = Array[ExtResource("3_action")]([SubResource("Resource_reroll"), SubResource("Resource_add_socket"), SubResource("Resource_reroll_quality")])

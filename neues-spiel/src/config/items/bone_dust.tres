@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_stack")
 id = "bone_dust"
-display_name = "Knochen"
+display_name = "Knochenstaub"
 icon_ref = "material-bone-dust"
 stack_max = 20
-short_name = "Knochen"
+short_name = "Knochenstaub"
 color = Color(0.7254902, 0.6862745, 0.6, 1)
-description = "Ein Material aus dem Dungeon und vom Deathknight. Früher ein Zusatz beim Schmieden, zurzeit ohne Verwendung."
+description = "Ein Material aus dem Dungeon und vom Deathknight. In der Schmiede würfeln 3 Knochenstaub die Qualität eines Rüstungs- oder Schmuckstücks neu."
