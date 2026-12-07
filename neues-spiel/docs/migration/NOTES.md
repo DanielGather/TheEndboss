@@ -10738,3 +10738,64 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
   Die Suche nach veralteten Texten („folgt“, „später“, „kommt noch“, Knochenstaub) in Configs und `.tres`
   fand nur passende Texte; geändert wurden die Verweise auf die Schmiede (Qualität, Fund, Wurf,
   Schwarzglut) und die alte Kurzseite der Schmiede.
+
+## Item-Umbau Teil 3, Etappen 1–3 (Boss-Ressourcen in der Werkbank, 07.12.)
+
+Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten). Offene Fragen F1–F8 des PRD
+nach der Spalte „Was gilt, bis du antwortest“ (F6: Mengen wie beschrieben, F7: Quelle zerfällt ganz).
+
+- **Ressourcen (Etappe 1):** `hell_spark`, `frost_seal`, `bound_soul`, `forbidden_page` als
+  `StackableItemDef` (Stapel 20, Kategorie Material, deshalb in der Erz-Tasche `bag_ore`). Item-Farbe ist
+  ein dunkler Ton des Boss-Akzents; die Symbole zeichnet `tools/material_art/boss_resource_icons.py`
+  (24×24, wie die übrigen Materialien). Die Mengen stehen in den Material-Tabellen der Bosse: Stufe 2/3/4
+  als `guaranteed` mit `min_tier = max_tier`, Stufe 1 als `independent` mit 50 % und `max_tier = 1`.
+  Die Einträge stehen jeweils am Ende ihrer Liste: Für denselben Seed verschiebt sich dadurch nur der
+  Wurf von Runentafel/Eisen danach, die Item-Auswahl nicht. Der Archivar hat jetzt eine Material-Tabelle
+  (`archivist_material_loot.tres`, immer 2 Seiten); er spielt mit Stufe 1. Anzeige nach dem Sieg und auf
+  der Seite „Beute“ im „i“ kamen ohne Code-Änderung (beide lesen die Tabelle).
+- **Domain (Etappen 2, 3):** `BossReforge` mit `check_*`/`plan_*` wie `ItemReforge`; alle vier Schritte
+  laufen durch `check_affix_step` (nicht im Besitz, keine Werte, verderbt). **Haken für Unikate
+  (Etappe 4):** dort die Sperre einbauen; `ItemReforge.check_reroll` und `ItemCorruption.check_corrupt`
+  brauchen sie ebenfalls. `ItemReforge._check_cost`, `_pay`, `_slot_of` sind dafür öffentlich geworden
+  (`check_cost`, `pay`, `get_slot`). `GearRoll.roll_affix_places` ist der gemeinsame Kern von
+  `roll_affixes` und Festhalten (RNG-Reihenfolge unverändert).
+- **Nachglühen:** würfelt `t` des Grundwerts und dann jedes Affixes in dieser Reihenfolge; Stückzahl-Affixe
+  (ohne Tier) bleiben. Kosten nur 1 Höllenfunke.
+- **Festhalten:** Kosten = Kosten von „Neu würfeln“ (Essenz, Barren der Herkunft) plus 1 Frostsiegel.
+  Der gehaltene Affix bleibt an seinem Index; die übrigen Plätze würfelt `roll_affix_places` mit Grundwert
+  und gehaltenem Affix als belegt. Ein Stück mit nur einem Affix bekommt so seinen zweiten.
+- **Übertragen:** Prüfreihenfolge: Ziel (`check_affix_step`), gleiches Stück, Quelle (Meldung mit
+  „Quelle: “ davor), gleiche Item-Art (`equipment_slot`), Quelle ohne geprägte Relikte, gültiger Platz,
+  Affix schon am Ziel (Grundwert oder anderer Platz; derselbe Affix am selben Platz darf ersetzt werden),
+  Stückzahl-Affix, den die Herkunft des Ziels nicht fallen lässt, dann Kosten. Das Tier wird auf die
+  Herkunfts-Grenze des Ziels gedeckelt, der Wurf bleibt. Die Quelle verlässt Besitz, Werte und Qualität
+  (`ReforgePlan.removed_instance_id`); auch mit „Werkbank kostenlos“.
+- **Auswählen:** Die Optionen schließen alle Affixe des Stücks aus (auch den alten). Tier = altes Tier;
+  ein Stückzahl-Platz (ohne Tier) nimmt das Fenster des dritten Affixes. Stückzahl-Affixe nur, wenn die
+  Herkunft sie fallen lässt. Ist der Pool klein, gibt es weniger als 3 Optionen (mindestens 1, sonst
+  REFORGE_CHOICE_NO_OPTIONS). Die Optionen liegen nur im Speicher (`GameState._pending_affix_choice`,
+  kein neues Spielstand-Schema): `reveal_affix_choice` bucht die Seite sofort und speichert,
+  `pick_affix_choice` ist ein zweiter, kostenloser Commit, `keep_old_affix` verwirft. Ändert sich das Stück
+  vorher, verfällt die Auswahl (REFORGE_CHOICE_EXPIRED). Solange eine Auswahl wartet, lässt sich keine
+  zweite Seite aufschlagen (REFORGE_CHOICE_PENDING), damit keine Auswahl verloren geht.
+- **Fehlercodes:** fehlende Ressource = REFORGE_NO_MATERIAL wie bei den übrigen Schritten; neu
+  REFORGE_INVALID_PLACE, REFORGE_TRANSFER_* (5), REFORGE_CHOICE_NO_OPTIONS/EXPIRED/PENDING und
+  WORKBENCH_SELECTION_MISSING (nur die Werkbank: Quelle oder Option fehlt).
+- **Werkbank:** vier `WorkbenchStep`s (`WorkbenchAfterglowStep`, `WorkbenchHoldStep` erbt von
+  `WorkbenchRerollStep`, `WorkbenchTransferStep`, `WorkbenchChoiceStep`), Bausteine in
+  `WorkbenchStepWidgets`. Neue Haken am `WorkbenchStep`: `get_action_text` (Auswählen: „Option
+  übernehmen“), `take_piece` (Übertragen: Rechtsklick legt die Quelle, sobald ein Stück in der Werkbank
+  liegt; das Ziel wechselt man durch Hineinziehen) und `get_show_style` (`WorkbenchShowStyle`). Die
+  Schritte stehen in `reforge_config.tres` zwischen „Qualität neu würfeln“ und „Verderben“, mit den
+  Boss-Akzenten aus `boss_roster.tres`.
+- **Schauspiel:** `WorkbenchShow.play_reroll` hat optional die Zeilen, die sich ändern, die Zeilen, die
+  stehen bleiben und ruhig glühen, die Glut-Farbe und den Ton. Nachglühen lässt alle Zeilen samt Grundwert
+  violett abbrennen (kein Hoch-Tier-Glanz, die Tiers bleiben), Festhalten hält die gewählte Zeile eisblau
+  glühend stehen, Übertragen und Auswählen erneuern nur die eine Zeile (grün bzw. gold), das Erscheinen der
+  Optionen ist ein goldenes Aufleuchten (`play_pulse`). Töne: fünf neue `SoundEvent`-IDs am Ende, mit
+  vorhandenen Dateien und eigener Tonhöhe (burn_spread, freeze, soul_arrived, mirror_up, seal_hit).
+- **Regeln-Fenster (Regel 12):** Seite „Schmiede“ hat den Abschnitt „Schritte mit Boss-Ressourcen“ (je
+  Schritt Ressource mit Symbol und Beschreibung aus der `ReforgeActionDef`). Begriffe als `StatTermDef`
+  und die Ressourcen im Enzyklopädie-Kapitel der Bosse bleiben für Etappe 8.
+- **Bilder:** im Scratchpad `t3_ressourcen\` (1920×1080 und 1280×720); bei 1280×720 passt Übertragen
+  knapp, das Ergebnis steht unten im Fenster.

@@ -1236,3 +1236,20 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 6: Verderben im Fenster** (`WorkbenchCorruptStep`, Schauspiel je Ausgang, Marke im Raster)
 - [x] **Etappe 7: Seite „Schmiede“, Dev-Werkzeuge** (`ReforgeInfoBuilder`, `ReforgeInfoConfig`, `DebugWorkbenchRow`,
   Essenzen in den Info-Seiten von Elite und Schatz-Goblin). Teil 2 fertig. Siehe NOTES „Etappe 7“
+
+## Item-Umbau Teil 3: Boss-Ressourcen und Unikate (PRD_Boss_Ressourcen_Unikate, ab 07.12.2026)
+
+- [x] **Etappe 1: Vier Ressourcen** — Höllenfunke, Frostsiegel, Gebundene Seele, Verbotene Seite
+  (Items, Symbole, Erz-Tasche), Mengen je Boss und Stufe in den Material-Tabellen, erste Tabelle des
+  Archivars. CHANGELOG. Siehe NOTES „Item-Umbau Teil 3, Etappen 1–3“ — *neu*
+- [x] **Etappe 2: Nachglühen und Festhalten** — `BossReforge`, `GearRoll.roll_affix_places`,
+  `GameState.afterglow`/`hold_and_reroll`, `WorkbenchAfterglowStep`, `WorkbenchHoldStep` — *neu*
+- [x] **Etappe 3: Übertragen und Auswählen** — `BossReforge.plan_transfer`/`plan_choice_*`,
+  `AffixChoiceOffer`, `GameState.transfer_affix`/`reveal_affix_choice`/`pick_affix_choice`,
+  `WorkbenchTransferStep`, `WorkbenchChoiceStep`, `WorkbenchShowStyle`, Abschnitt auf der Seite
+  „Schmiede“. **Daniels Blick** steht aus — *neu*
+- [ ] Etappe 4: Grundlage Unikat (Haken in `BossReforge.check_affix_step`)
+- [ ] Etappe 5: Splitterhandschuhe
+- [ ] Etappe 6: Selbstbrand und Glutträger
+- [ ] Etappe 7: Fund
+- [ ] Etappe 8: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge

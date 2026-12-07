@@ -52,8 +52,8 @@ static func check_afterglow(
 
 
 ## Nachglühen (PRD 4.1): Jeder Platz mit Tier (Grundwert und Affixe) bekommt einen neuen Wurf in
-## seinem Tier, in dieser Reihenfolge; Affixe und Tiers bleiben, Stückzahl-Affixe auch. Der neue Wurf
-## kann schlechter sein. Fehlschlag wie `check_afterglow`.
+## seinem Tier, in dieser Reihenfolge; Affixe und Tiers bleiben, Stückzahl-Affixe auch. Der neue
+## Wurf kann schlechter sein. Fehlschlag wie `check_afterglow`.
 static func plan_afterglow(
 	holdings: ItemHoldings,
 	gear: GearAffixStore,
