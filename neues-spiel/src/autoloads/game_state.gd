@@ -99,6 +99,9 @@ var relic_rng := RandomNumberGenerator.new()
 var corruption_rng := RandomNumberGenerator.new()
 ## Zufall der Runentafel, welches unbekannte Wort sie verrät; Tests setzen einen festen Seed.
 var tablet_rng := RandomNumberGenerator.new()
+## Zufall der Werkbank in der Schmiede (Neu würfeln, Qualität, PRD Item-Umschmieden); Tests setzen
+## einen festen Seed.
+var reforge_rng := RandomNumberGenerator.new()
 
 var _save_service: SaveServiceScript = null
 ## Der Passivbaum als Graph, einmal aus dem Inhalt gebaut (`setup`).
@@ -602,6 +605,61 @@ func check_salvage(instance_ids: Array[String]) -> Outcome:
 		game_content,
 		save_data.meta_progression.staff_runes,
 		save_data.meta_progression.gear
+	)
+
+
+## Die Essenzen fürs Neu würfeln dieses Stücks, von klein nach groß, je mit dem Fenster nach der
+## Herkunfts-Grenze und dem Vorrat (`ItemReforge.list_essence_options`). Leer ohne Spiel oder wenn
+## das Stück sich nicht umschmieden lässt.
+func get_reroll_options(instance_id: String) -> Array[ReforgeEssenceOption]:
+	if not has_game():
+		return [] as Array[ReforgeEssenceOption]
+	return ItemReforge.list_essence_options(
+		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+	)
+
+
+## Was ein Wurf mit dieser Essenz kostet (Item-ID → Menge: die Essenz und die Barren der Herkunft);
+## leer ohne Spiel oder wenn das Stück sich nicht umschmieden lässt.
+func get_reroll_cost(instance_id: String, essence_item_id: String) -> Dictionary[String, int]:
+	if not has_game():
+		return {} as Dictionary[String, int]
+	return ItemReforge.get_reroll_cost(
+		save_data.meta_progression.gear, instance_id, essence_item_id, game_content
+	)
+
+
+## Ob sich dieses Stück mit dieser Essenz neu würfeln lässt, ohne zu würfeln
+## (`ItemReforge.check_reroll`: REFORGE_NOT_REFORGEABLE, REFORGE_NO_ESSENCE, REFORGE_NO_MATERIAL).
+func check_reroll(instance_id: String, essence_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ItemReforge.check_reroll(
+		save_data.holdings,
+		save_data.meta_progression.gear,
+		instance_id,
+		essence_item_id,
+		game_content
+	)
+
+
+## Würfelt beide Affixe des Stücks mit dieser Essenz neu (PRD Item-Umschmieden 4), bucht Essenz und
+## Barren ab und speichert. Erfolg: der `ReforgePlan` (Affixe vorher und nachher); sonst wie
+## `check_reroll`, und nichts ändert sich.
+func reroll_affixes(instance_id: String, essence_item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		ItemReforge.plan_reroll(
+			save_data.holdings,
+			save_data.meta_progression.gear,
+			instance_id,
+			essence_item_id,
+			game_content,
+			reforge_rng
+		)
 	)
 
 
@@ -2458,6 +2516,17 @@ func _with_debug_effect(
 	if not effect_id.is_empty():
 		effects[instance_id] = effect_id
 	return effects
+
+
+## Übernimmt einen Schritt der Werkbank (oder gibt den Fehlschlag zurück) und speichert. Die
+## Endwerte melden sich immer neu: Das Stück kann im aktiven Raster liegen (PRD A2), und Affixe,
+## Qualität und Effekt vergleicht `_final_stats_may_have_changed` nicht.
+func _commit_reforge(plan: Outcome) -> Outcome:
+	if not plan.is_ok:
+		return plan
+	_commit(ItemReforge.apply(save_data, plan as ReforgePlan))
+	stats_changed.emit()
+	return plan
 
 
 ## Übernimmt den Besitz eines gültigen Plans (oder gibt den Fehlschlag zurück) und speichert.

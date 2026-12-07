@@ -222,6 +222,15 @@ const SALVAGE_UNKNOWN_INSTANCE: String = "SALVAGE_UNKNOWN_INSTANCE"
 const SALVAGE_NOT_EQUIPMENT: String = "SALVAGE_NOT_EQUIPMENT"
 const SALVAGE_NO_SPACE: String = "SALVAGE_NO_SPACE"
 
+# Umschmieden in der Schmiede (PRD Item-Umschmieden 7), neu, nicht in der Referenz.
+## Das Stück trägt keine gewürfelten Werte (Stab, Rahmen), liegt nicht im Besitz oder seine Herkunft
+## ist unbekannt.
+const REFORGE_NOT_REFORGEABLE: String = "REFORGE_NOT_REFORGEABLE"
+## Keine Essenz dieser Stufe im Besitz, oder das Item ist keine Essenz.
+const REFORGE_NO_ESSENCE: String = "REFORGE_NO_ESSENCE"
+## Zu wenig Barren, Geisteressenz oder Knochenstaub.
+const REFORGE_NO_MATERIAL: String = "REFORGE_NO_MATERIAL"
+
 # Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
 # trägt ein geprägtes Relikt.
 const SALE_NOTHING_SELECTED: String = "SALE_NOTHING_SELECTED"

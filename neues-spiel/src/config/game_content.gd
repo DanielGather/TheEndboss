@@ -42,6 +42,9 @@ extends Resource
 @export var gold_config: GoldConfig
 ## Das Angebot des Shops (PRD Gold 3.3). `null` = kein Shop (z. B. im kleinen Test-Inhalt).
 @export var shop_config: ShopConfig
+## Das Umschmieden in der Schmiede (PRD Item-Umschmieden): Barren je Herkunft, Gewichte, Schritte.
+## Optional (kleiner Test-Inhalt ohne).
+@export var reforge_config: ReforgeConfig
 
 @export_group("Bosse")
 ## Alle Bosse mit ID und Name, in der Reihenfolge der Boss-Auswahl. Ein Boss, der hier fehlt, ist
@@ -388,6 +391,7 @@ func _validate_configs() -> Array[String]:
 	problems.append_array(_validate_relics())
 	problems.append_array(RuneContentCheck.find_problems(self))
 	problems.append_array(GearContentCheck.find_problems(self))
+	problems.append_array(ReforgeContentCheck.find_problems(self))
 	if element_config != null:
 		_append_prefixed(problems, "element_config", element_config.validate())
 	if consumables == null:

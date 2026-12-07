@@ -1,8 +1,8 @@
 class_name EssenceDef
 extends Resource
 ## Eine Stufe der Essenzen (PRD Essenzen 2): wozu zwei von ihr zusammengeführt werden und in welchem
-## Tier-Fenster sie beim Umschmieden würfelt (PRD Item-Umschmieden 4.2). Was sie früher beim Schmieden
-## brachte (Qualität, Veredelung, Extra-Sockel), ist mit dem Item-Umbau entfallen.
+## Tier-Fenster sie beim Umschmieden würfelt (PRD Item-Umschmieden 4.2). Was sie früher beim
+## Schmieden brachte (Qualität, Veredelung, Extra-Sockel), ist mit dem Item-Umbau entfallen.
 
 @export_group("Essenz")
 ## Item-ID der Essenz, ein Material (z. B. "essence_small").
@@ -18,6 +18,9 @@ extends Resource
 ## Das schlechteste Tier, das ein Affix beim Neu würfeln mit dieser Essenz bekommen kann (1 bis 6,
 ## die größere Zahl).
 @export var reforge_worst_tier: int = GearAffixDef.TIER_COUNT
+## Welche Stückzahl-Affixe beim Neu würfeln mit dieser Essenz erscheinen können, wenn die Herkunft
+## des Stücks sie auch fallen lässt (PRD 4.2: +1 Geschoss nur mit Überragender und Glorreicher).
+@export var count_affix_ids: Array[StringName] = []
 
 
 ## Das Tier-Fenster des Neu würfelns (ohne Herkunfts-Grenze), als Fenster ab Stufe 1.

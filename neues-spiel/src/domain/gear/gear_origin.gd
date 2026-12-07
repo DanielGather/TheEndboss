@@ -35,6 +35,21 @@ static func find_for_item(item_id: String, content: GameContent) -> GearOrigin:
 	return null
 
 
+## Die Quelle der Herkunft mit dieser ID (`ItemAffixes.origin_id`: Boss oder Dungeon), oder `null`.
+## Ihr bestes Tier ist die Herkunfts-Grenze beim Umschmieden (PRD Item-Umschmieden 4.2).
+static func find_source(origin_id: String, content: GameContent) -> GearSourceDef:
+	for loot_table in content.boss_loot_tables:
+		if loot_table != null and loot_table.boss_id == origin_id:
+			return loot_table.gear_source
+	if content.dungeon == null:
+		return null
+	for dungeon_def in content.dungeon.dungeons:
+		if dungeon_def == null or dungeon_def.id != origin_id or dungeon_def.loot == null:
+			continue
+		return dungeon_def.loot.gear.source if dungeon_def.loot.gear != null else null
+	return null
+
+
 ## Würfelt die Werte eines Stücks dieses Items aus seiner Herkunft auf Stufe 1 (Grundwert, Affixe,
 ## Sockel). `null` für alles, was keine Werte würfelt: Stäbe, Rahmen, Taschen, unbekannte Items und
 ## Teile ohne Herkunft.
