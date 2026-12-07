@@ -257,6 +257,8 @@ const REFORGE_TRANSFER_COUNT_NOT_ALLOWED: String = "REFORGE_TRANSFER_COUNT_NOT_A
 const REFORGE_CHOICE_NO_OPTIONS: String = "REFORGE_CHOICE_NO_OPTIONS"
 ## Auswählen: Es liegt keine Auswahl bereit, oder das Stück hat sich seitdem geändert.
 const REFORGE_CHOICE_EXPIRED: String = "REFORGE_CHOICE_EXPIRED"
+## Auswählen: Eine gezeigte Auswahl wartet noch auf die Wahl; erst danach eine neue Seite.
+const REFORGE_CHOICE_PENDING: String = "REFORGE_CHOICE_PENDING"
 
 # Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
 # trägt ein geprägtes Relikt.

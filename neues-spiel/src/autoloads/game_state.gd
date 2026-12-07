@@ -935,7 +935,7 @@ func transfer_affix(
 
 ## Ob sich für diesen Affix-Platz die Auswahl zeigen lässt (`BossReforge.check_choice`).
 func check_affix_choice(instance_id: String, place_index: int) -> Outcome:
-	var guard := _require_game()
+	var guard := _check_no_pending_choice()
 	if not guard.is_ok:
 		return guard
 	return BossReforge.check_choice(
@@ -948,7 +948,7 @@ func check_affix_choice(instance_id: String, place_index: int) -> Outcome:
 ## (`get_pending_affix_choice`): Endet das Spiel vor der Wahl, bleibt der alte Affix und die Seite
 ## ist trotzdem verbraucht. Erfolg: die `AffixChoiceOffer`; sonst wie `check_affix_choice`.
 func reveal_affix_choice(instance_id: String, place_index: int) -> Outcome:
-	var guard := _require_game()
+	var guard := _check_no_pending_choice()
 	if not guard.is_ok:
 		return guard
 	var offer := BossReforge.plan_choice_offer(
@@ -996,6 +996,18 @@ func pick_affix_choice(option_index: int) -> Outcome:
 		_pending_affix_choice = null
 		affix_choice_changed.emit()
 	return _commit_reforge(plan)
+
+
+## Ein Spiel läuft und keine gezeigte Auswahl wartet (sonst ginge mit einer neuen Seite die alte
+## Auswahl verloren): REFORGE_CHOICE_PENDING.
+func _check_no_pending_choice() -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok or get_pending_affix_choice() == null:
+		return guard
+	return Outcome.failure(
+		ErrorCodes.REFORGE_CHOICE_PENDING,
+		"Wähle zuerst eine der gezeigten Optionen oder behalte den alten Affix."
+	)
 
 
 ## Auswählen: den alten Affix behalten. Die gezeigte Auswahl verfällt; die Seite bleibt verbraucht.

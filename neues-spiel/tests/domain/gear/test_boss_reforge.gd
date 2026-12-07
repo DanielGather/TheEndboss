@@ -4,8 +4,8 @@ extends GutTest
 # Festhalten (Frostsiegel). Echter Inhalt, feste Seeds. Erwartet von Hand aus dem PRD: Nachglühen
 # kostet 1 Höllenfunken und würfelt nur die Würfe aller Plätze neu, Affixe und Tiers bleiben;
 # Festhalten kostet 1 Frostsiegel, 1 Essenz und 2 Barren der Herkunft (Krypta Kupfer), der
-# festgehaltene Affix bleibt samt Tier und Wurf, der andere ist neu, im Fenster der Essenz, höchstens
-# so gut wie die Herkunfts-Grenze (Krypta T4).
+# festgehaltene Affix bleibt samt Tier und Wurf, der andere ist neu, im Fenster der Essenz,
+# höchstens so gut wie die Herkunfts-Grenze (Krypta T4).
 
 const PIECE: String = "piece-1"
 

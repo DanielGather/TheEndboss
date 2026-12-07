@@ -1,11 +1,12 @@
 extends GutTest
 
-# Item-Umbau Teil 3, Etappe 3 (PRD Boss-Ressourcen und Unikate 4.1): Übertragen (Gebundene Seele)
-# und Auswählen (Verbotene Seite). Echter Inhalt, feste Seeds. Erwartet von Hand aus dem PRD und der
-# Config: Herkunfts-Grenze Krypta T4, Warlock T3, Friedhof und Deathknight T1; der Pool des Helms hat
-# die Affixe Flächenwirkung, Zustandsstärke, Feuer-, Frost-, Blitz-, Flächenschaden, Abklingzeit und
-# Lebensregeneration; Stückzahl-Affixe gibt nur der Pool der Handschuhe, der Warlock lässt Durchschlag
-# und Kettensprung fallen, der Deathknight dazu +1 Geschoss, die Krypta keinen.
+# Item-Umbau Teil 3, Etappe 3 (PRD Boss-Ressourcen und Unikate 4.1): Übertragen (Gebundene
+# Seele) und Auswählen (Verbotene Seite). Echter Inhalt, feste Seeds. Erwartet von Hand aus dem
+# PRD und der Config: Herkunfts-Grenze Krypta T4, Warlock T3, Friedhof und Deathknight T1; der
+# Pool des Helms hat die Affixe Flächenwirkung, Zustandsstärke, Feuer-, Frost-, Blitz-,
+# Flächenschaden, Abklingzeit und Lebensregeneration; Stückzahl-Affixe gibt nur der Pool der
+# Handschuhe, der Warlock lässt Durchschlag und Kettensprung fallen, der Deathknight dazu +1
+# Geschoss, die Krypta keinen.
 
 const TARGET: String = "target-1"
 const SOURCE: String = "source-1"

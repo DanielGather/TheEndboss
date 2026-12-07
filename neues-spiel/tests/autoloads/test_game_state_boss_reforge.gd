@@ -16,6 +16,11 @@ func before_each() -> void:
 
 
 func _start(inventory: Dictionary[String, int]) -> void:
+	start_with(_save_with_both_helms(inventory))
+
+
+## Der Helm der Tests aus der Krypta im aktiven Raster, der Deathknight-Helm im Lager.
+func _save_with_both_helms(inventory: Dictionary[String, int]) -> SaveData:
 	var save := character_with_hat_in_the_active_grid(inventory)
 	var hat := save.meta_progression.gear.get_affixes(HAT)
 	save = SaveFixture.with_affixes(
@@ -24,8 +29,7 @@ func _start(inventory: Dictionary[String, int]) -> void:
 	var knight_helm := SaveFixture.rolled_piece(
 		&"barrier", 1, 0.5, [SaveFixture.rolled(&"frost_damage", 1, 0.7)], 0, "deathknight"
 	)
-	save = SaveFixture.with_gear_piece(save, SOURCE, "gear_head", knight_helm, false, game_content)
-	start_with(save)
+	return SaveFixture.with_gear_piece(save, SOURCE, "gear_head", knight_helm, false, game_content)
 
 
 func _hat() -> ItemAffixes:
@@ -161,3 +165,40 @@ func test_a_changed_piece_lets_the_choice_expire() -> void:
 
 	assert_null(game_state.get_pending_affix_choice())
 	assert_eq(game_state.pick_affix_choice(0).code, ErrorCodes.REFORGE_CHOICE_EXPIRED)
+
+
+func test_a_second_page_waits_until_the_shown_choice_is_decided() -> void:
+	_start({"forbidden_page": 2})
+	game_state.reveal_affix_choice(HAT, 0)
+	var expected := (
+		"Wähle zuerst eine der gezeigten Optionen oder behalte den alten Affix."
+	)
+
+	var check := game_state.check_affix_choice(HAT, 1)
+	var second := game_state.reveal_affix_choice(HAT, 1)
+
+	assert_eq(check.code, ErrorCodes.REFORGE_CHOICE_PENDING)
+	assert_eq(check.message, expected)
+	assert_eq(second.code, ErrorCodes.REFORGE_CHOICE_PENDING)
+	assert_eq(game_state.save_data.holdings.count_of("forbidden_page"), 1, "nur eine Seite weg")
+	game_state.keep_old_affix()
+	assert_true(game_state.check_affix_choice(HAT, 0).is_ok)
+
+
+func test_a_source_from_the_active_grid_leaves_the_grid_and_the_stats() -> void:
+	# Umgekehrt: Der Helm im Raster ist die Quelle, der Deathknight-Helm im Lager das Ziel.
+	_start({"bound_soul": 1})
+
+	var outcome := game_state.transfer_affix(SOURCE, HAT, 0, 0)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_false(game_state.save_data.holdings.has_instance(HAT))
+	for grid_entry in game_state.save_data.active_grid:
+		assert_ne(grid_entry.instance_id, HAT)
+	assert_signal_emitted(game_state, "grid_changed")
+	assert_signal_emitted(game_state, "stats_changed")
+	assert_eq(
+		game_state.save_data.meta_progression.gear.get_affixes(SOURCE).affixes[0].affix_id,
+		&"life_regen"
+	)
+	_assert_reloads_unchanged()
