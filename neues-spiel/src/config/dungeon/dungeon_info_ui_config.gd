@@ -75,6 +75,7 @@ extends Resource
 	"Runenwörter",
 	"Schadensstatistik",
 	"Ausrüstung und Affixe",
+	"Unikate",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -105,6 +106,8 @@ extends Resource
 @export var gear_info: GearInfoConfig
 ## Die Texte der Seite „Schmiede“ (PRD Item-Umschmieden 8); null = Seite ohne Abschnitte.
 @export var reforge_info: ReforgeInfoConfig
+## Die Texte der Seite „Unikate“ (PRD Boss-Ressourcen und Unikate 7); null = Seite ohne Abschnitte.
+@export var unique_info: UniqueInfoConfig
 
 @export_group("Elites")
 ## Was einen Elite ausmacht.
@@ -896,4 +899,7 @@ func validate() -> Array[String]:
 	if reforge_info != null:
 		for problem in reforge_info.validate():
 			problems.append("reforge_info: %s" % problem)
+	if unique_info != null:
+		for problem in unique_info.validate():
+			problems.append("unique_info: %s" % problem)
 	return problems

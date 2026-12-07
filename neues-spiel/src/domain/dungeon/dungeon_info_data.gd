@@ -34,6 +34,8 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.DROPS,
 	# Was die gefundene Ausrüstung trägt: Grundwert, Affixe, Tiers, Qualität, Sockel.
 	InfoSection.Category.ITEM_AFFIXES,
+	# Unikate: was ein getragenes Unikat in diesem Lauf tut und was es kostet (Selbstbrand).
+	InfoSection.Category.UNIQUES,
 	# Was die Werkbank der Schmiede mit gefundener Ausrüstung macht (Umschmieden, Verderben).
 	InfoSection.Category.SMITHING,
 	InfoSection.Category.LADDER,

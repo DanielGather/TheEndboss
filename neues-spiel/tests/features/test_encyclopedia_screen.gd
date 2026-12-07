@@ -296,3 +296,39 @@ func test_after_the_deathknight_the_vocations_stand_with_their_names() -> void:
 		assert_has(headings, vocation_name)
 	var chapter := screen.config.find_chapter(InfoSection.Category.VOCATIONS)
 	assert_eq(chapter.title, "Berufungen")
+
+
+# Item-Umbau Teil 3, Etappe 8 (PRD Boss-Ressourcen und Unikate 7): Auf der Seite „Unikate“ und auf
+# der Beute-Seite der Bosse steht ein nie gefundenes Unikat als „???“; Wirkung, Preis, Chance und
+# Garantie bleiben lesbar (die Seite soll sagen, wofür sich Stufe 4 lohnt). Ein gefundenes
+# (`unique_<item_id>` in `found_item_ids`) steht mit Namen da.
+func test_a_unique_is_a_secret_until_it_is_found() -> void:
+	start_game_with(SaveData.create_new(game_content))
+	var screen := _build_screen()
+
+	screen.open_page(InfoSection.Category.UNIQUES)
+	var headings := screen.get_info_panel().get_section_headings()
+	assert_has(headings, "Regeln für alle Unikate")
+	assert_has(headings, "???")
+	var page_text := " ".join(headings)
+	for heading in headings:
+		page_text += " ".join(screen.get_info_panel().get_line_texts(heading))
+	assert_false(page_text.contains("Glutträger"), "Name verdeckt")
+	assert_false(page_text.contains("Splitterhandschuhe"), "Name verdeckt")
+	assert_string_contains(page_text, "+40 % Radius")
+	screen.open_page(InfoSection.Category.BOSS_LOOT, EncyclopediaSource.BOSS_PREFIX + "warlock")
+	assert_has(screen.get_info_panel().get_section_headings(), "Unikat: ???")
+
+
+func test_a_found_unique_stands_with_its_name() -> void:
+	var save_data := SaveData.create_new(game_content)
+	var found := PackedStringArray([FoundItems.unique_key("unique_ember_bearer")])
+	save_data = save_data.with_meta_progression(save_data.meta_progression.with_found_items(found))
+	start_game_with(save_data)
+	var screen := _build_screen()
+
+	screen.open_page(InfoSection.Category.UNIQUES)
+	var headings := screen.get_info_panel().get_section_headings()
+	assert_has(headings, "Glutträger")
+	assert_does_not_have(headings, "Splitterhandschuhe")
+	assert_has(headings, "???")

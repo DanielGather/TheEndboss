@@ -31,6 +31,9 @@ extends Resource
 @export var effect_line_format: String = "Effekt: {effect}"
 ## Die Zeile des Preises (rot); Platzhalter `{drawback}`.
 @export var drawback_line_format: String = "Preis: {drawback}"
+## Farbe der Preis-Zeile auf den Info-Seiten (Beute-Seite des Bosses, Seite „Unikate“): dasselbe Rot
+## wie `DangerLabel` im Theme, das der Infokasten für den Preis nimmt (etwa 5 : 1 zum Hintergrund).
+@export var drawback_info_color: Color = Color(0.94, 0.38, 0.43)
 ## Die Warnung vor einem Lauf oder Boss-Kampf, solange das Unikat im aktiven Raster liegt;
 ## Platzhalter `{warning}` (`UniqueItemDef.run_warning_text`), z. B. „Unikat: Du brennst“.
 @export var run_warning_format: String = "Unikat: {warning}"
@@ -85,7 +88,7 @@ extends Resource
 @export var info_other_tier_text: String = "Auf dieser Stufe fällt es nicht."
 ## Der Pech-Ausgleich; Platzhalter `{count}` (der garantierte Sieg, z. B. 40).
 @export
-var info_guarantee_format: String = "Spätestens der {count}. Sieg ohne Fund bringt es sicher."
+var info_guarantee_format: String = "Spätestens beim {count}. Sieg ohne Fund fällt es sicher."
 ## Der Zähler bei genau einem Sieg ohne Fund; Platzhalter `{count}` und `{tier}`.
 @export var info_counter_one_format: String = "Bisher {count} Sieg auf Stufe {tier} ohne Fund."
 ## Der Zähler bei 0 oder mehr als einem Sieg ohne Fund; Platzhalter `{count}` und `{tier}`.

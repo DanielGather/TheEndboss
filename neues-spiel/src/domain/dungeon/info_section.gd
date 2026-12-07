@@ -88,6 +88,10 @@ enum Category {
 	## Tier-Fenster je Quelle, Qualität und Sockel beim Fund, Begriffe mit „i“ (PRD Item-Affixe 8,
 	## `GearInfoBuilder`). Am Ende wie ELEMENTS.
 	ITEM_AFFIXES,
+	## Unikate: Regeln für alle, Fund mit Pech-Ausgleich, je Unikat Quelle, Grundwert, Effekt, Preis,
+	## Chance und Garantie, Selbstbrand, Begriffe mit „i“ (PRD Boss-Ressourcen und Unikate 7,
+	## `UniqueInfoBuilder`). Am Ende wie ELEMENTS.
+	UNIQUES,
 }
 
 ## Die Überschrift.

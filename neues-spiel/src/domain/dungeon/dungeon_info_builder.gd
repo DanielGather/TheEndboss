@@ -52,6 +52,8 @@ static func build(
 		data.add_section(item_affix_section)
 	for reforge_section in ReforgeInfoBuilder.build(game_content):
 		data.add_section(reforge_section)
+	for unique_section in UniqueInfoBuilder.build(game_content):
+		data.add_section(unique_section)
 	for goblin_section in TreasureGoblinInfoBuilder.build(game_content, dungeon, texts):
 		data.add_section(goblin_section)
 	for chest_section in ChestInfoBuilder.build(game_content, dungeon, tier, texts):
