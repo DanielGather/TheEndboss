@@ -27,6 +27,12 @@ static func record(save_data: SaveData, game_content: GameContent) -> SaveData:
 		var equipment := rune_item as GridEquipmentItemDef
 		if equipment != null and equipment.is_unique() and not found.has(unique_key(entry.item_id)):
 			found.append(unique_key(entry.item_id))
+	# Ein gefundenes Unikat, das im vollen Lager noch wartet, ist auch gefunden (Etappe 7).
+	for waiting in save_data.meta_progression.gear.pending:
+		var waiting_item := game_content.get_item(waiting.item_id) as GridEquipmentItemDef
+		var waiting_key := unique_key(waiting.item_id)
+		if waiting_item != null and waiting_item.is_unique() and not found.has(waiting_key):
+			found.append(waiting_key)
 	# Zusatzboni verderbter Runen (PRD Barriere/Schwarzglut/Verderben 7): aus den Daten der Stücke,
 	# damit auch eines im Stab zählt.
 	var pieces := save_data.meta_progression.corrupted_runes.runes

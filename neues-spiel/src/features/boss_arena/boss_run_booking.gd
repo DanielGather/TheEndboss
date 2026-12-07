@@ -6,7 +6,7 @@ extends RefCounted
 ## des Kampfes; der Schaden zählt auch bei einer Niederlage. Ein Fehlschlag (unbekannter Boss, kein
 ## Spiel geladen) kann nur ein Fehler der Daten oder des Codes sein: Er wird mit Code geloggt, nie
 ## mit Spielstandinhalten. Nach einem Sieg zieht `book_victory_loot` die Item-Auswahl und bucht das
-## Material des Bosses samt Rune und Schwarzglut.
+## Material des Bosses samt Rune und Schwarzglut, dazu mit Glück ein Unikat.
 
 
 ## Bucht den Kampf. `defeated_targets`: die besiegten Ziele (der Boss, beim Seelenhirten auch
@@ -90,14 +90,39 @@ static func _describe_grown_grid(rows_before: int) -> String:
 
 ## Nach einem Sieg (PRD_Beute_Fortschrittskette 4.5): zieht die Item-Auswahl wie bisher, würfelt
 ## danach mit demselben Zufall das Material des Bosses (so bleibt die Auswahl, wie sie war), legt es
-## sofort in Taschen und Lager wie die Dungeon-Beute und merkt sich das erste Eisenerz.
+## sofort in Taschen und Lager wie die Dungeon-Beute und merkt sich das erste Eisenerz. Zuletzt,
+## zusätzlich zur Auswahl, der Fund eines Unikats (`_book_uniques`).
 static func book_victory_loot(
 	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
 ) -> BossVictoryLoot:
 	var offer := roll_loot_offer(encounter, tier, rng)
 	var material := _roll_material(encounter, tier, rng)
 	_log_failure(GameState.collect_dungeon_loot(material), "Material", encounter.boss_id)
-	return BossVictoryLoot.create(offer, material, GameState.note_first_iron(material))
+	var hint := GameState.note_first_iron(material)
+	var uniques := _book_uniques(encounter.boss_id, tier, rng)
+	return BossVictoryLoot.create(offer, material, hint, uniques)
+
+
+## Das Unikat des Bosses (PRD Boss-Ressourcen und Unikate 5.5, `UniqueFind`): würfelt nach Material,
+## Rune und Schwarzglut, speichert den Zähler des Pech-Ausgleichs und legt einen Fund ins Lager; bei
+## vollem Lager wartet er (`collect_dungeon_gear`) und gilt trotzdem als gefunden.
+static func _book_uniques(
+	boss_id: String, tier: int, rng: RandomNumberGenerator
+) -> Array[GearDrop]:
+	var content := GameState.game_content
+	var drops: Array[GearDrop] = []
+	if content.dungeon == null or content.dungeon.pity_rules == null:
+		return drops
+	var pity := PityState.create(
+		content.dungeon.pity_rules, GameState.get_meta_progression().loot_pity
+	)
+	drops = UniqueFind.roll(boss_id, tier, content, pity, rng)
+	_log_failure(
+		GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich", boss_id
+	)
+	if not drops.is_empty():
+		_log_failure(GameState.collect_dungeon_gear(drops), "Unikat", boss_id)
+	return drops
 
 
 ## Die Item-Auswahl nach dem Sieg (`rollBossLootOffer`); `null`, wenn der Boss keine Beute hat. Die

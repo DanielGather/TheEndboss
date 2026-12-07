@@ -14,6 +14,11 @@ extends Resource
 ## 4, Warlock T4–T3, Deathknight T2–T1).
 @export var source_tier: int = 4
 
+@export_group("Fund")
+## Chance je Sieg gegen seinen Boss auf `source_tier` oder höher (0 bis 1; PRD 5.5: 2 %). Dazu der
+## Pech-Ausgleich: eine Regel mit der Item-ID als Schlüssel in `pity_rules.tres` (persistent).
+@export_range(0.0, 1.0, 0.001) var drop_chance: float = 0.02
+
 @export_group("Wirkung")
 ## Die Fähigkeiten-Effekte, solange das Stück im aktiven Raster liegt. Jeder wirkt nur auf Zauber,
 ## zu deren Tags er passt (`applies_to_tags`, `get_needed_tags`). Sie stehen vor den Runen des
@@ -49,6 +54,8 @@ func validate() -> Array[String]:
 		problems.append("boss_id fehlt.")
 	if source_tier < 1:
 		problems.append("source_tier muss mindestens 1 sein (ist %d)." % source_tier)
+	if drop_chance <= 0.0 or drop_chance > 1.0:
+		problems.append("drop_chance muss über 0 und höchstens 1 sein (ist %s)." % drop_chance)
 	if effects.is_empty() and rules.is_empty():
 		problems.append("Ein Unikat braucht mindestens einen Effekt oder eine Regel.")
 	for effect_index in effects.size():

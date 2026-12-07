@@ -15,10 +15,15 @@ func test_every_pity_rules_file_is_valid() -> void:
 
 func test_the_start_values_of_the_prd() -> void:
 	# PRD 5, Tabelle "Startwerte": Eisenerz von Elites nach 60, Schatz-Goblin nach 6 Läufen, Gold-Truhe
-	# nach 25 Truhen; alle im Spielstand.
+	# nach 25 Truhen; alle im Spielstand. Dazu die Unikate (PRD Boss-Ressourcen und Unikate 5.5):
+	# nach 39 Siegen ohne Fund ist der 40. sicher.
 	var config := load(RULES_PATH) as PityRulesConfig
 	var expected: Dictionary[String, int] = {
-		"crypt_iron_elite": 60, "schatz_goblin_spawn": 6, "chest_gold": 25
+		"crypt_iron_elite": 60,
+		"schatz_goblin_spawn": 6,
+		"chest_gold": 25,
+		"unique_ember_bearer": 39,
+		"unique_splinter_gloves": 39,
 	}
 
 	assert_eq(config.rules.size(), expected.size())

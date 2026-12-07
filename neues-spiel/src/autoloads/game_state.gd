@@ -3112,7 +3112,9 @@ func _set_load_state(new_state: LoadState) -> void:
 func _replace_save_data(updated_save_data: SaveData) -> void:
 	var previous := save_data
 	updated_save_data = updated_save_data.with_growth(game_content)
-	if previous.holdings != updated_save_data.holdings:
+	# Auch ein Unikat, das im vollen Lager wartet, gilt als gefunden (`gear.pending`).
+	var gear_changed := previous.meta_progression.gear != updated_save_data.meta_progression.gear
+	if previous.holdings != updated_save_data.holdings or gear_changed:
 		updated_save_data = FoundItems.record(updated_save_data, game_content)
 	var new_word_ids: Array[StringName] = []
 	if _may_form_rune_words(previous, updated_save_data):

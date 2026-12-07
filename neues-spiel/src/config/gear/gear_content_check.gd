@@ -37,9 +37,10 @@ static func find_problems(content: GameContent) -> Array[String]:
 	return problems
 
 
-## Ein Unikat ist Rüstung oder Schmuck mit Pool, sein Boss hat eine Ausrüstungs-Quelle, und es
-## steht in keiner Beute-Tabelle (es fällt nur über seinen eigenen Fund, PRD Boss-Ressourcen und
-## Unikate 5.5).
+## Ein Unikat ist Rüstung oder Schmuck mit Pool, sein Boss hat eine Ausrüstungs-Quelle, es steht
+## in keiner Beute-Tabelle (es fällt nur über seinen eigenen Fund, `UniqueFind`, PRD Boss-Ressourcen
+## und Unikate 5.5), und es hat eine Regel des Pech-Ausgleichs mit seiner Item-ID, die über Läufe
+## bleibt.
 static func _find_unique_problems(
 	equipment: GridEquipmentItemDef, content: GameContent
 ) -> Array[String]:
@@ -55,6 +56,12 @@ static func _find_unique_problems(
 	for loot_table in content.boss_loot_tables:
 		if loot_table != null and loot_table.has_drop(equipment.id):
 			problems.append('Steht in der Beute von "%s".' % loot_table.boss_id)
+	var pity_rules := content.dungeon.pity_rules if content.dungeon != null else null
+	var pity_rule := pity_rules.find_rule(equipment.id) if pity_rules != null else null
+	if pity_rule == null:
+		problems.append("Ohne Regel des Pech-Ausgleichs.")
+	elif not pity_rule.persistent:
+		problems.append("Die Regel des Pech-Ausgleichs muss bleiben.")
 	return problems
 
 
