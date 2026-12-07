@@ -22,6 +22,9 @@ func test_the_needs_cover_the_most_expensive_step() -> void:
 	assert_eq(needs.get("spirit_essence", 0), 8)
 	assert_eq(needs.get("bone_dust", 0), 3)
 	assert_eq(needs.get("black_ember", 0), 1)
+	# Item-Umbau Teil 3, Etappe 2: je Schritt 1 Boss-Ressource.
+	for resource_id: String in ["hell_spark", "frost_seal", "bound_soul", "forbidden_page"]:
+		assert_eq(needs.get(resource_id, 0), 1, resource_id)
 
 
 func test_empty_holdings_are_filled_and_existing_stock_is_not_doubled() -> void:

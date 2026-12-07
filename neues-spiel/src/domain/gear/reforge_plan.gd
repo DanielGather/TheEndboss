@@ -13,6 +13,9 @@ var holdings_after: ItemHoldings
 var affixes_before: ItemAffixes
 ## Was das Stück danach trägt (beim Qualitäts-Wurf dasselbe wie vorher).
 var affixes_after: ItemAffixes
+## Das Stück, das bei diesem Schritt zerfällt (die Quelle beim Übertragen, PRD Boss-Ressourcen und
+## Unikate 4.1), oder "". `holdings_after` enthält es schon nicht mehr.
+var removed_instance_id: String = ""
 ## Ändert der Schritt die Qualität (nur der Qualitäts-Wurf)? Sonst gelten die vier Felder darunter
 ## nicht, und Qualität und Effekt des Stücks bleiben, wie sie sind.
 var changes_quality: bool = false

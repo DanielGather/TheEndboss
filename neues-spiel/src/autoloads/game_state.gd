@@ -63,6 +63,8 @@ signal rune_words_discovered(word_ids: Array[StringName])
 signal events_added(added_events: Array[GameEvent])
 ## `events` wurde geleert (Fortschritt zurückgesetzt).
 signal events_cleared
+## Die Auswahl von „Auswählen“ in der Werkbank wurde gezeigt, gewählt oder verworfen.
+signal affix_choice_changed
 
 enum LoadState {
 	NOT_LOADED,
@@ -113,6 +115,9 @@ var debug_forced_item_corruption: int = -1
 var _save_service: SaveServiceScript = null
 ## Der Passivbaum als Graph, einmal aus dem Inhalt gebaut (`setup`).
 var _passive_tree: PassiveTree = null
+## Die gezeigte Auswahl von „Auswählen“, die auf eine Wahl wartet (nur im Speicher, PRD
+## Boss-Ressourcen und Unikate 4.1: endet das Spiel, bleibt der alte Affix), oder null.
+var _pending_affix_choice: AffixChoiceOffer = null
 
 
 func _ready() -> void:
@@ -793,6 +798,212 @@ func corrupt_item(instance_id: String) -> Outcome:
 	return _commit_reforge(
 		ItemCorruption.plan_corrupt(holdings, gear, instance_id, game_content, corruption_rng)
 	)
+
+
+## Ob sich die Würfe dieses Stücks mit einem Höllenfunken neu würfeln lassen
+## (`BossReforge.check_afterglow`: REFORGE_NOT_REFORGEABLE, REFORGE_ITEM_CORRUPTED,
+## REFORGE_NO_MATERIAL).
+func check_afterglow(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return BossReforge.check_afterglow(
+		_reforge_holdings(), save_data.meta_progression.gear, instance_id, game_content
+	)
+
+
+## Nachglühen (PRD Boss-Ressourcen und Unikate 4.1): würfelt die Würfe aller Plätze in ihrem Tier
+## neu, bucht den Höllenfunken ab und speichert. Erfolg: der `ReforgePlan`; sonst wie
+## `check_afterglow`.
+func afterglow(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		BossReforge.plan_afterglow(
+			_reforge_holdings(),
+			save_data.meta_progression.gear,
+			instance_id,
+			game_content,
+			reforge_rng
+		)
+	)
+
+
+## Was Festhalten mit dieser Essenz kostet (Essenz, Barren der Herkunft, Frostsiegel); leer ohne
+## Spiel oder wenn das Stück sich nicht umschmieden lässt.
+func get_hold_cost(instance_id: String, essence_item_id: String) -> Dictionary[String, int]:
+	if not has_game():
+		return {} as Dictionary[String, int]
+	return BossReforge.get_hold_cost(
+		save_data.meta_progression.gear, instance_id, essence_item_id, game_content
+	)
+
+
+## Ob sich das Stück mit dieser Essenz neu würfeln lässt, während der Affix auf `held_index`
+## bleibt (`BossReforge.check_hold`).
+func check_hold(instance_id: String, essence_item_id: String, held_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return BossReforge.check_hold(
+		_reforge_holdings(),
+		save_data.meta_progression.gear,
+		instance_id,
+		essence_item_id,
+		held_index,
+		game_content
+	)
+
+
+## Festhalten (PRD Boss-Ressourcen und Unikate 4.1): würfelt neu, der Affix auf `held_index` bleibt;
+## bucht Frostsiegel, Essenz und Barren ab und speichert. Erfolg: der `ReforgePlan`; sonst wie
+## `check_hold`.
+func hold_and_reroll(instance_id: String, essence_item_id: String, held_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		BossReforge.plan_hold(
+			_reforge_holdings(),
+			save_data.meta_progression.gear,
+			instance_id,
+			essence_item_id,
+			held_index,
+			game_content,
+			reforge_rng
+		)
+	)
+
+
+## Ob der Affix auf `source_index` von `source_id` auf den Platz `target_index` von `target_id`
+## wandern darf (`BossReforge.check_transfer`).
+func check_transfer(
+	target_id: String, source_id: String, source_index: int, target_index: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return BossReforge.check_transfer(
+		_reforge_holdings(),
+		save_data.meta_progression.gear,
+		save_data.meta_progression.relics,
+		target_id,
+		source_id,
+		source_index,
+		target_index,
+		game_content
+	)
+
+
+## Der Affix, wie er nach dem Übertragen auf dem Ziel stünde (Herkunfts-Grenze des Ziels), oder
+## `null`, wenn es die Stücke oder den Platz nicht gibt.
+func get_transferred_affix(target_id: String, source_id: String, source_index: int) -> RolledAffix:
+	if not has_game():
+		return null
+	var gear := save_data.meta_progression.gear
+	var source := gear.get_affixes(source_id)
+	if source == null or gear.get_affixes(target_id) == null:
+		return null
+	if source_index < 0 or source_index >= source.affixes.size():
+		return null
+	return BossReforge.get_transferred_affix(gear, target_id, source_id, source_index, game_content)
+
+
+## Übertragen (PRD Boss-Ressourcen und Unikate 4.1): Der Affix wandert, die Quelle zerfällt, die
+## Gebundene Seele ist verbraucht; speichert. Erfolg: der `ReforgePlan` (mit
+## `removed_instance_id`); sonst wie `check_transfer`, und nichts ändert sich.
+func transfer_affix(
+	target_id: String, source_id: String, source_index: int, target_index: int
+) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		BossReforge.plan_transfer(
+			_reforge_holdings(),
+			save_data.meta_progression.gear,
+			save_data.meta_progression.relics,
+			target_id,
+			source_id,
+			source_index,
+			target_index,
+			game_content
+		)
+	)
+
+
+## Ob sich für diesen Affix-Platz die Auswahl zeigen lässt (`BossReforge.check_choice`).
+func check_affix_choice(instance_id: String, place_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return BossReforge.check_choice(
+		_reforge_holdings(), save_data.meta_progression.gear, instance_id, place_index, game_content
+	)
+
+
+## Auswählen, erster Teil (PRD Boss-Ressourcen und Unikate 4.1): würfelt die Optionen, bucht die
+## Verbotene Seite sofort ab und speichert. Die Optionen liegen nur im Speicher
+## (`get_pending_affix_choice`): Endet das Spiel vor der Wahl, bleibt der alte Affix und die Seite
+## ist trotzdem verbraucht. Erfolg: die `AffixChoiceOffer`; sonst wie `check_affix_choice`.
+func reveal_affix_choice(instance_id: String, place_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var offer := BossReforge.plan_choice_offer(
+		_reforge_holdings(),
+		save_data.meta_progression.gear,
+		instance_id,
+		place_index,
+		game_content,
+		reforge_rng
+	)
+	if not offer.is_ok:
+		return offer
+	if not debug_free_reforge:
+		_commit(save_data.with_holdings((offer as AffixChoiceOffer).holdings_after))
+	_pending_affix_choice = offer as AffixChoiceOffer
+	affix_choice_changed.emit()
+	return offer
+
+
+## Die gezeigte Auswahl, die noch auf eine Wahl wartet, oder `null`. Hat sich das Stück seitdem
+## geändert (oder ist es weg), verfällt sie: der alte Affix bleibt.
+func get_pending_affix_choice() -> AffixChoiceOffer:
+	if _pending_affix_choice == null or not has_game():
+		return null
+	var piece := save_data.meta_progression.gear.get_affixes(_pending_affix_choice.instance_id)
+	if piece == null or piece.to_dict() != _pending_affix_choice.piece_before.to_dict():
+		_pending_affix_choice = null
+	return _pending_affix_choice
+
+
+## Auswählen, zweiter Teil: Die Option `option_index` der gezeigten Auswahl ersetzt den alten Affix;
+## kostet nichts mehr, speichert. Erfolg: der `ReforgePlan`; Fehlschlag REFORGE_CHOICE_EXPIRED
+## (keine Auswahl, oder das Stück hat sich geändert) oder REFORGE_INVALID_PLACE.
+func pick_affix_choice(option_index: int) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var offer := get_pending_affix_choice()
+	if offer == null:
+		return Outcome.failure(ErrorCodes.REFORGE_CHOICE_EXPIRED, "Es liegt keine Auswahl bereit.")
+	var plan := BossReforge.plan_choice_pick(
+		save_data.holdings, save_data.meta_progression.gear, offer, option_index, game_content
+	)
+	if plan.is_ok:
+		_pending_affix_choice = null
+		affix_choice_changed.emit()
+	return _commit_reforge(plan)
+
+
+## Auswählen: den alten Affix behalten. Die gezeigte Auswahl verfällt; die Seite bleibt verbraucht.
+func keep_old_affix() -> void:
+	if _pending_affix_choice == null:
+		return
+	_pending_affix_choice = null
+	affix_choice_changed.emit()
 
 
 ## Das Gold des Spielers; ohne Spiel 0.
@@ -2666,8 +2877,13 @@ func _commit_reforge(plan: Outcome) -> Outcome:
 		return plan
 	var reforge_plan := plan as ReforgePlan
 	if debug_free_reforge:
-		# Dev-Werkzeug „Werkbank kostenlos“: Der Besitz bleibt, wie er war.
+		# Dev-Werkzeug „Werkbank kostenlos“: Der Besitz bleibt, wie er war; nur ein zerfallenes
+		# Stück (Übertragen) geht trotzdem, sonst bliebe es ohne seine Werte liegen.
 		reforge_plan.holdings_after = save_data.holdings
+		if not reforge_plan.removed_instance_id.is_empty():
+			reforge_plan.holdings_after = save_data.holdings.without_instance(
+				reforge_plan.removed_instance_id
+			)
 	_commit(ItemReforge.apply(save_data, reforge_plan))
 	stats_changed.emit()
 	return plan
@@ -2827,6 +3043,7 @@ func _set_load_state(new_state: LoadState) -> void:
 	if load_state == new_state:
 		return
 	load_state = new_state
+	_pending_affix_choice = null
 	load_state_changed.emit(new_state)
 
 

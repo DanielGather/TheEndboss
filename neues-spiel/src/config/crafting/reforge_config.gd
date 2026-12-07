@@ -34,6 +34,23 @@ extends Resource
 ## Verderben eines Stücks mit Schwarzglut (PRD 6): Kosten, die fünf Ausgänge, ihre Texte. Pflicht.
 @export var corruption: ItemCorruptionConfig
 
+@export_group("Boss-Ressourcen")
+## Item-ID der Ressource für „Nachglühen“ (PRD Boss-Ressourcen und Unikate 4: der Höllenfunke des
+## Warlocks). Muss ein Material sein (prüft `ReforgeContentCheck`).
+@export var afterglow_item_id: String = "hell_spark"
+## Item-ID der Ressource für „Festhalten“ (PRD 4: das Frostsiegel des Deathknights).
+@export var hold_item_id: String = "frost_seal"
+## Item-ID der Ressource für „Übertragen“ (PRD 4: die Gebundene Seele des Seelenhirten).
+@export var transfer_item_id: String = "bound_soul"
+## Item-ID der Ressource für „Auswählen“ (PRD 4: die Verbotene Seite des Archivars).
+@export var choice_item_id: String = "forbidden_page"
+## So viele ihrer Ressource kostet jeder der vier Schritte (PRD 4.1: 1). Festhalten kostet dazu die
+## normalen Kosten des Neu würfelns. Mindestens 1.
+@export var boss_resource_cost: int = 1
+## So viele verschiedene Affixe zeigt „Auswählen“ zur Wahl (PRD 4.1: 3). Hat der Pool weniger
+## passende, zeigt es so viele, wie es gibt. Mindestens 1.
+@export var choice_option_count: int = 3
+
 @export_group("Werkbank")
 ## Die Schritte der Werkbank in der Reihenfolge, in der die Schmiede sie zeigt.
 @export var actions: Array[ReforgeActionDef] = []
@@ -45,6 +62,11 @@ func get_ingot_item_id(origin_id: String) -> String:
 		if origin_ingot != null and origin_ingot.origin_id == origin_id:
 			return origin_ingot.ingot_item_id
 	return ""
+
+
+## Die Item-IDs der vier Boss-Ressourcen, in der Reihenfolge der Bosse.
+func get_boss_resource_ids() -> Array[String]:
+	return [afterglow_item_id, hold_item_id, transfer_item_id, choice_item_id] as Array[String]
 
 
 ## Der Schritt mit dieser ID, oder `null`.
@@ -82,6 +104,17 @@ func validate() -> Array[String]:
 		problems.append("quality_item_id darf nicht leer sein.")
 	if quality_cost < 1:
 		problems.append("quality_cost muss mindestens 1 sein (ist %d)." % quality_cost)
+	for field: String in [
+		"afterglow_item_id", "hold_item_id", "transfer_item_id", "choice_item_id"
+	]:
+		if (get(field) as String).strip_edges().is_empty():
+			problems.append("%s darf nicht leer sein." % field)
+	if boss_resource_cost < 1:
+		problems.append("boss_resource_cost muss mindestens 1 sein (ist %d)." % boss_resource_cost)
+	if choice_option_count < 1:
+		problems.append(
+			"choice_option_count muss mindestens 1 sein (ist %d)." % choice_option_count
+		)
 	if corruption == null:
 		problems.append("corruption fehlt.")
 	else:

@@ -36,6 +36,24 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.get_ingot_item_id("archivist"), "", "ohne Eintrag")
 	assert_not_null(config.get_action(&"reroll"))
 	assert_eq(config.get_action(&"corrupt").display_name, "Verderben", "Etappe 6")
+	# Item-Umbau Teil 3 (PRD Boss-Ressourcen und Unikate 4.1): je Schritt 1 Ressource, 3 zur Wahl.
+	assert_eq(
+		config.get_boss_resource_ids(),
+		["hell_spark", "frost_seal", "bound_soul", "forbidden_page"] as Array[String]
+	)
+	assert_eq(config.boss_resource_cost, 1)
+	assert_eq(config.choice_option_count, 3)
+
+
+func test_boss_resource_fields_are_checked() -> void:
+	var config := _valid_config()
+	config.hold_item_id = ""
+	config.boss_resource_cost = 0
+	config.choice_option_count = 0
+
+	assert_string_contains(_problems(config), "hold_item_id")
+	assert_string_contains(_problems(config), "boss_resource_cost")
+	assert_string_contains(_problems(config), "choice_option_count")
 
 
 func test_a_negative_ingot_count_is_refused() -> void:

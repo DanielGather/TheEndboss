@@ -240,6 +240,23 @@ const REFORGE_ITEM_CORRUPTED: String = "REFORGE_ITEM_CORRUPTED"
 const ITEM_CORRUPT_NO_CURRENCY: String = "ITEM_CORRUPT_NO_CURRENCY"
 ## Das Stück ist schon verderbt; ein zweites Verderben gibt es nicht.
 const ITEM_ALREADY_CORRUPTED: String = "ITEM_ALREADY_CORRUPTED"
+# Schritte mit Boss-Ressourcen (PRD Boss-Ressourcen und Unikate 4.1), neu, nicht in der Referenz.
+## Der gewählte Affix-Platz (oder die gewählte Option) gibt es an diesem Stück nicht.
+const REFORGE_INVALID_PLACE: String = "REFORGE_INVALID_PLACE"
+## Übertragen: Quelle und Ziel sind dasselbe Stück.
+const REFORGE_TRANSFER_SAME_PIECE: String = "REFORGE_TRANSFER_SAME_PIECE"
+## Übertragen: Quelle und Ziel sind nicht dieselbe Item-Art (Helm nur auf Helm).
+const REFORGE_TRANSFER_WRONG_TYPE: String = "REFORGE_TRANSFER_WRONG_TYPE"
+## Übertragen: In der Quelle steckt ein geprägtes Relikt; es muss vorher heraus.
+const REFORGE_TRANSFER_SOURCE_HAS_RELICS: String = "REFORGE_TRANSFER_SOURCE_HAS_RELICS"
+## Übertragen: Das Ziel trägt den Affix schon (als anderen Affix oder als Grundwert).
+const REFORGE_TRANSFER_AFFIX_TAKEN: String = "REFORGE_TRANSFER_AFFIX_TAKEN"
+## Übertragen: ein Stückzahl-Affix, den die Herkunft des Ziels nicht fallen lässt.
+const REFORGE_TRANSFER_COUNT_NOT_ALLOWED: String = "REFORGE_TRANSFER_COUNT_NOT_ALLOWED"
+## Auswählen: Der Pool hat für diesen Platz keinen anderen Affix.
+const REFORGE_CHOICE_NO_OPTIONS: String = "REFORGE_CHOICE_NO_OPTIONS"
+## Auswählen: Es liegt keine Auswahl bereit, oder das Stück hat sich seitdem geändert.
+const REFORGE_CHOICE_EXPIRED: String = "REFORGE_CHOICE_EXPIRED"
 
 # Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
 # trägt ein geprägtes Relikt.

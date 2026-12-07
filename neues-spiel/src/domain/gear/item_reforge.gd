@@ -84,7 +84,7 @@ static func check_reroll(
 			ErrorCodes.REFORGE_NO_ESSENCE, "Zum Neu würfeln fehlt eine Essenz dieser Stufe."
 		)
 	var cost := get_reroll_cost(gear, instance_id, essence_item_id, content)
-	return _check_cost(holdings, cost, content)
+	return check_cost(holdings, cost, content)
 
 
 ## Würfelt beide Affixe dieses Stücks neu (PRD 4.1, 4.2): jeder mit seinem Tier im Fenster der
@@ -111,7 +111,7 @@ static func plan_reroll(
 		if essence.count_affix_ids.has(affix_id):
 			allowed_count_ids.append(affix_id)
 	var new_affixes := GearRoll.roll_affixes(
-		content.gear_affixes.get_pool(_slot_of(holdings, instance_id, content)),
+		content.gear_affixes.get_pool(get_slot(holdings, instance_id, content)),
 		piece.base_value.affix_id,
 		allowed_count_ids,
 		essence.get_tier_window(),
@@ -122,7 +122,7 @@ static func plan_reroll(
 	)
 	var rerolled := piece.with_values(piece.base_value, new_affixes)
 	var cost := get_reroll_cost(gear, instance_id, essence_item_id, content)
-	return ReforgePlan.create(instance_id, _pay(holdings, cost, content), piece, rerolled)
+	return ReforgePlan.create(instance_id, pay(holdings, cost, content), piece, rerolled)
 
 
 ## Was der nächste Sockel dieses Stücks kostet (PRD 5.1: der erste 1, der zweite 2, der dritte 4,
@@ -151,7 +151,7 @@ static func check_add_socket(
 	var owned := _check_owned(holdings, gear, instance_id, content)
 	if not owned.is_ok:
 		return owned
-	var slot := _slot_of(holdings, instance_id, content)
+	var slot := get_slot(holdings, instance_id, content)
 	if not content.socket_config.socket_slots.has(slot):
 		return Outcome.failure(
 			ErrorCodes.REFORGE_NO_SOCKETS_ON_TYPE, "Diese Item-Art trägt keine Sockel."
@@ -162,7 +162,7 @@ static func check_add_socket(
 			ErrorCodes.REFORGE_MAX_SOCKETS,
 			"Das Stück hat schon %d Sockel, mehr geht nicht." % content.socket_config.max_sockets
 		)
-	return _check_cost(holdings, cost, content)
+	return check_cost(holdings, cost, content)
 
 
 ## Gibt dem Stück einen weiteren Sockel (PRD 5.1). Geprägte Relikte bleiben, wo sie sind (sie liegen
@@ -176,7 +176,7 @@ static func plan_add_socket(
 	var piece := gear.get_affixes(instance_id)
 	var socketed := piece.with_socket_count(piece.socket_count + 1)
 	var cost := get_socket_cost(gear, instance_id, content)
-	return ReforgePlan.create(instance_id, _pay(holdings, cost, content), piece, socketed)
+	return ReforgePlan.create(instance_id, pay(holdings, cost, content), piece, socketed)
 
 
 ## Was ein Qualitäts-Wurf kostet (PRD 5.2: 3 Knochenstaub). Leer ohne `ReforgeConfig`.
@@ -199,7 +199,7 @@ static func check_reroll_quality(
 	var corrupted := _check_not_corrupted(gear, instance_id)
 	if not corrupted.is_ok:
 		return corrupted
-	return _check_cost(holdings, get_quality_cost(content), content)
+	return check_cost(holdings, get_quality_cost(content), content)
 
 
 ## Würfelt die Qualität neu (PRD 5.2), mit den Chancen des Funds (`GearFind.roll_quality`); sie kann
@@ -231,7 +231,7 @@ static func plan_reroll_quality(
 			)
 	return ReforgePlan.create_quality(
 		instance_id,
-		_pay(holdings, get_quality_cost(content), content),
+		pay(holdings, get_quality_cost(content), content),
 		gear.get_affixes(instance_id),
 		old_quality,
 		new_quality,
@@ -248,12 +248,18 @@ static func needs_quality_confirmation(quality: ItemQuality.Tier, content: GameC
 
 
 ## Übernimmt einen Plan in den Spielstand: Besitz, die Werte des Stücks und, beim Qualitäts-Wurf,
-## Qualität und Kunstwerk-Effekt. Der übergebene Stand bleibt unverändert.
+## Qualität und Kunstwerk-Effekt. Ein zerfallenes Stück (Übertragen, `removed_instance_id`) verliert
+## Werte, Qualität und Effekt; aus dem Besitz nimmt es schon der Plan. Der übergebene Stand bleibt
+## unverändert.
 static func apply(save_data: SaveData, plan: ReforgePlan) -> SaveData:
 	var gear := save_data.meta_progression.gear.with_piece(plan.instance_id, plan.affixes_after)
-	var updated := save_data.with_holdings(plan.holdings_after).with_meta_progression(
-		save_data.meta_progression.with_gear(gear)
-	)
+	var meta := save_data.meta_progression.with_gear(gear)
+	var removed_id := plan.removed_instance_id
+	if not removed_id.is_empty():
+		meta = meta.without_item_data_of([removed_id] as Array[String])
+	var updated := save_data.with_holdings(plan.holdings_after).with_meta_progression(meta)
+	if not removed_id.is_empty():
+		updated = updated.without_quality_of(removed_id)
 	if not plan.changes_quality:
 		return updated
 	var qualities: Dictionary[String, int] = updated.item_qualities.duplicate()
@@ -278,7 +284,7 @@ static func _check_owned(
 			ErrorCodes.REFORGE_NOT_REFORGEABLE,
 			"Umschmieden lässt sich nur Rüstung und Schmuck mit Affixen."
 		)
-	if _slot_of(holdings, instance_id, content) == GridEquipmentItemDef.EquipmentSlot.UNSET:
+	if get_slot(holdings, instance_id, content) == GridEquipmentItemDef.EquipmentSlot.UNSET:
 		return Outcome.failure(
 			ErrorCodes.REFORGE_NOT_REFORGEABLE, 'Das Item "%s" ist keine Ausrüstung.' % instance_id
 		)
@@ -320,7 +326,7 @@ static func _check_not_corrupted(gear: GearAffixStore, instance_id: String) -> O
 
 ## Erfolg, wenn alles aus `cost` im Besitz ist, sonst REFORGE_NO_MATERIAL mit dem, was fehlt (die
 ## Differenz zum Vorrat, nicht die ganzen Kosten).
-static func _check_cost(
+static func check_cost(
 	holdings: ItemHoldings, cost: Dictionary[String, int], content: GameContent
 ) -> Outcome:
 	for item_id in cost:
@@ -333,7 +339,8 @@ static func _check_cost(
 	return Outcome.success()
 
 
-static func _pay(
+## Der Besitz, nachdem `cost` bezahlt ist (vorher mit `check_cost` prüfen).
+static func pay(
 	holdings: ItemHoldings, cost: Dictionary[String, int], content: GameContent
 ) -> ItemHoldings:
 	var paid := holdings
@@ -342,7 +349,8 @@ static func _pay(
 	return paid
 
 
-static func _slot_of(
+## Die Item-Art des Stücks mit dieser Instanz-ID, `UNSET`, wenn es keine Ausrüstung im Besitz ist.
+static func get_slot(
 	holdings: ItemHoldings, instance_id: String, content: GameContent
 ) -> GridEquipmentItemDef.EquipmentSlot:
 	var grid_entry := holdings.find_entry(instance_id)

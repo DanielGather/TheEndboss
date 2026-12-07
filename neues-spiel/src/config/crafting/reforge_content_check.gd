@@ -21,6 +21,7 @@ static func find_problems(content: GameContent) -> Array[String]:
 				'reforge_config: Barren "%s" ist kein Material.' % origin_ingot.ingot_item_id
 			)
 	var material_ids: Array[String] = [config.socket_item_id, config.quality_item_id]
+	material_ids.append_array(config.get_boss_resource_ids())
 	if config.corruption != null:
 		material_ids.append(config.corruption.currency_item_id)
 	for material_id in material_ids:

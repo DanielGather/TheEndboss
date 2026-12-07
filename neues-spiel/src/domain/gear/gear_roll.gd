@@ -53,16 +53,43 @@ static func roll_affixes(
 	config: GearAffixConfig,
 	rng: RandomNumberGenerator
 ) -> Array[RolledAffix]:
+	return roll_affix_places(
+		pool,
+		[base_affix_id] as Array[StringName],
+		allowed_count_affix_ids,
+		window,
+		better_tier_weight_factor,
+		best_allowed_tier,
+		GearAffixConfig.AFFIXES_PER_PIECE,
+		config,
+		rng
+	)
+
+
+## Wie `roll_affixes`, aber `count` Plätze und ohne jeden Affix aus `taken_affix_ids` (Festhalten
+## und Auswählen, PRD Boss-Ressourcen und Unikate 4.1). Gibt es weniger Kandidaten, werden es
+## weniger Plätze. Gleiche Reihenfolge des Zufalls wie `roll_affixes`.
+static func roll_affix_places(
+	pool: GearAffixPoolDef,
+	taken_affix_ids: Array[StringName],
+	allowed_count_affix_ids: Array[StringName],
+	window: GearTierWindowDef,
+	better_tier_weight_factor: float,
+	best_allowed_tier: int,
+	count: int,
+	config: GearAffixConfig,
+	rng: RandomNumberGenerator
+) -> Array[RolledAffix]:
 	var candidates: Array[GearAffixPoolEntry] = []
 	for entry in pool.affixes:
-		if entry.affix_id == base_affix_id:
+		if taken_affix_ids.has(entry.affix_id):
 			continue
 		var is_count := config.get_affix(entry.affix_id) is CountGearAffixDef
 		if is_count and not allowed_count_affix_ids.has(entry.affix_id):
 			continue
 		candidates.append(entry)
 	var rolled_affixes: Array[RolledAffix] = []
-	while rolled_affixes.size() < GearAffixConfig.AFFIXES_PER_PIECE and not candidates.is_empty():
+	while rolled_affixes.size() < count and not candidates.is_empty():
 		var entry := _draw(candidates, rng)
 		candidates.erase(entry)
 		rolled_affixes.append(

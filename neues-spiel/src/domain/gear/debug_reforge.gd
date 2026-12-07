@@ -3,9 +3,9 @@ extends RefCounted
 ## Dev-Werkzeug „Werkbank kostenlos“ (PRD Item-Umschmieden 8, Etappe 7): der Besitz, mit dem die
 ## Werkbank plant, wenn nichts abgebucht werden soll. Er enthält von allem, was ein Schritt kosten
 ## kann, mindestens so viel, wie der teuerste Schritt braucht: jede Essenz einmal, die Barren jeder
-## Herkunft, Geisteressenz für den teuersten Sockel, Knochenstaub und Schwarzglut. Der `GameState`
-## plant damit und behält danach seinen echten Besitz. Was nirgends hineinpasst, fehlt (dann meldet
-## der Schritt das wie sonst). Reine Funktion (Regel 5).
+## Herkunft, Geisteressenz für den teuersten Sockel, Knochenstaub, Schwarzglut und die vier
+## Boss-Ressourcen. Der `GameState` plant damit und behält danach seinen echten Besitz. Was nirgends
+## hineinpasst, fehlt (dann meldet der Schritt das wie sonst). Reine Funktion (Regel 5).
 
 
 ## Der Besitz mit den aufgefüllten Kosten.
@@ -37,4 +37,6 @@ static func list_needs(content: GameContent) -> Dictionary[String, int]:
 	needs[reforge.quality_item_id] = reforge.quality_cost
 	if reforge.corruption != null:
 		needs[reforge.corruption.currency_item_id] = reforge.corruption.currency_cost
+	for resource_id in reforge.get_boss_resource_ids():
+		needs[resource_id] = reforge.boss_resource_cost
 	return needs
