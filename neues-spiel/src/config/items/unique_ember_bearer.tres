@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/config/gear/unique_item_def.gd" id="4_unique"]
 [ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="5_area"]
 [ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="6_damage"]
+[ext_resource type="Script" path="res://src/config/meta/rules/self_burn_rule.gd" id="7_burn"]
 
 [sub_resource type="Resource" id="Resource_shape"]
 script = ExtResource("2_shape")
@@ -24,11 +25,16 @@ script = ExtResource("6_damage")
 percent = 25.0
 affected_tags = 10
 
+[sub_resource type="Resource" id="Resource_burn"]
+script = ExtResource("7_burn")
+life_share_per_s = 0.015
+
 [sub_resource type="Resource" id="Resource_unique"]
 script = ExtResource("4_unique")
 boss_id = "warlock"
 source_tier = 4
 effects = Array[Resource]([SubResource("Resource_area"), SubResource("Resource_damage")])
+rules = Array[Resource]([SubResource("Resource_burn")])
 description = "+40 % Radius und +25 % Schaden für Flächen und Auren."
 drawback_text = "Du brennst: Du verlierst jede Sekunde 1,5 % deines maximalen Lebens (nie tödlich)."
 run_warning_text = "Du brennst"
