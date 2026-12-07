@@ -117,9 +117,7 @@ static func plan_reroll(
 		content.gear_affixes,
 		rng
 	)
-	var rerolled := ItemAffixes.create(
-		piece.base_value, new_affixes, piece.socket_count, piece.origin_id
-	)
+	var rerolled := piece.with_values(piece.base_value, new_affixes)
 	var cost := get_reroll_cost(gear, instance_id, essence_item_id, content)
 	return ReforgePlan.create(instance_id, _pay(holdings, cost, content), piece, rerolled)
 
@@ -173,9 +171,7 @@ static func plan_add_socket(
 	if not check.is_ok:
 		return check
 	var piece := gear.get_affixes(instance_id)
-	var socketed := ItemAffixes.create(
-		piece.base_value, piece.affixes, piece.socket_count + 1, piece.origin_id
-	)
+	var socketed := piece.with_socket_count(piece.socket_count + 1)
 	var cost := get_socket_cost(gear, instance_id, content)
 	return ReforgePlan.create(instance_id, _pay(holdings, cost, content), piece, socketed)
 

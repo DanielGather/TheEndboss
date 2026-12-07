@@ -116,11 +116,15 @@ extends RefCounted
 ## `meta_progression.item_refinements` stehen nicht mehr im Dokument; ein Dokument der Version 36
 ## verliert sie beim Anheben (`SaveMigration`).
 ##
+## Version 38 (PRD Item-Umschmieden 6.3): Jedes Stück in `meta_progression.gear` (auch ein wartender
+## Fund) speichert `corrupted` und trägt null bis drei Affixe; ein Dokument der Version 37 bekommt
+## beim Anheben überall `corrupted: false`.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 37
+const SCHEMA_VERSION: int = 38
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"

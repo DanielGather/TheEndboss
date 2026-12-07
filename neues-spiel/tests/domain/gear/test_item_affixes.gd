@@ -147,3 +147,62 @@ func test_the_best_tier_is_the_smallest_number_and_count_affixes_do_not_count() 
 
 	assert_eq(piece.get_best_tier(), 3)
 	assert_eq(SaveFixture.rolled_piece(&"life", 6, 0.0).get_best_tier(), 6)
+
+
+# Item-Umbau Teil 2, Etappe 5 (PRD Item-Umschmieden 6.3): null bis drei Affixe und `is_corrupted`.
+
+
+func test_a_new_piece_is_not_corrupted_and_writes_it_into_the_document() -> void:
+	var document := _piece().to_dict()
+
+	assert_false(_piece().is_corrupted)
+	assert_eq(document["corrupted"], false)
+	assert_eq(document.size(), 5)
+
+
+func test_a_corrupted_piece_with_three_affixes_survives_the_document() -> void:
+	var affixes: Array[RolledAffix] = [
+		RolledAffix.create(&"frost_damage", 5, 0.25),
+		RolledAffix.create(&"extra_pierce", RolledAffix.NO_TIER, 0.0),
+		RolledAffix.create(&"crit_chance", 4, 0.5),
+	]
+	var piece := ItemAffixes.create(RolledAffix.create(&"life", 6, 0.5), affixes, 2, "crypt", true)
+
+	var read := ItemAffixes.from_dict(SaveFixture.through_json(piece.to_dict()))
+
+	assert_true(read.is_corrupted)
+	assert_eq(read.affixes.size(), 3)
+	assert_eq(read.affixes[2].affix_id, &"crit_chance")
+
+
+func test_a_piece_rejects_four_affixes_and_a_corrupted_flag_that_is_no_bool() -> void:
+	var document := _piece().to_dict()
+	var four := document.duplicate(true)
+	(four["affixes"] as Array).append({"affix": "crit_chance", "tier": 4, "t": 0.1})
+	(four["affixes"] as Array).append({"affix": "attack_speed", "tier": 4, "t": 0.1})
+	var wrong_flag := document.duplicate(true)
+	wrong_flag["corrupted"] = 1
+	var old_form := document.duplicate(true)
+	old_form.erase("corrupted")
+
+	assert_null(ItemAffixes.from_dict(four), "höchstens drei Affixe")
+	assert_null(ItemAffixes.from_dict(wrong_flag))
+	assert_null(ItemAffixes.from_dict(old_form), "die alte Form hebt SaveMigration an")
+
+
+func test_the_copies_keep_everything_they_do_not_change() -> void:
+	var corrupted := _piece().with_corruption()
+	var socketed := corrupted.with_socket_count(3)
+	var changed_affixes: Array[RolledAffix] = [RolledAffix.create(&"crit_chance", 1, 1.0)]
+	var revalued := socketed.with_values(RolledAffix.create(&"life", 5, 0.5), changed_affixes)
+
+	assert_false(_piece().is_corrupted, "das Original bleibt")
+	assert_true(corrupted.is_corrupted)
+	assert_eq(corrupted.to_dict()["affixes"], _piece().to_dict()["affixes"])
+	assert_true(socketed.is_corrupted, "ein Sockel nimmt die Verderbnis nicht weg")
+	assert_eq(socketed.socket_count, 3)
+	assert_true(revalued.is_corrupted)
+	assert_eq(revalued.socket_count, 3)
+	assert_eq(revalued.origin_id, "crypt")
+	assert_eq(revalued.base_value.tier, 5)
+	assert_eq(revalued.affixes.size(), 1)

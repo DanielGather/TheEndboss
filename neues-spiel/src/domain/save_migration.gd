@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Seit Version 35 gibt es wieder Stufen: Eine neue Version ist eine neue Stufe in `upgrade`, die
 ## `n` auf `n + 1` hebt, an einer Kopie des Dokuments (das übergebene bleibt unverändert). Die
-## Stufen laufen nacheinander: Version 35 geht über 36 auf 37.
+## Stufen laufen nacheinander: Version 35 geht über 36 und 37 auf 38.
 
 ## Die älteste Version, die sich noch anheben lässt.
 const OLDEST_UPGRADABLE_VERSION: int = 35
@@ -19,6 +19,10 @@ const VERSION_GEAR_STORE: int = 36
 ## Version 37 (PRD Item-Affixe 5): Verbessern, Veredeln, die Level der Stationen und das
 ## Qualitäts-Mitleid beim Herstellen sind entfallen; ihre Felder stehen nicht mehr im Dokument.
 const VERSION_WITHOUT_UPGRADES: int = 37
+## Version 38 (PRD Item-Umschmieden 6.3): Jedes Stück (`ItemAffixes`) speichert, ob es verderbt ist.
+const VERSION_CORRUPTED_GEAR: int = 38
+## Das Feld, das Version 38 an jedem Stück verlangt.
+const CORRUPTED_KEY: String = "corrupted"
 ## Die Felder, die Version 37 auf oberster Ebene nicht mehr kennt.
 const REMOVED_TOP_LEVEL_KEYS: Array[String] = ["skills", "item_upgrades", "quality_pity"]
 ## Das Feld, das Version 37 in `meta_progression` nicht mehr kennt.
@@ -32,6 +36,8 @@ static func upgrade(raw_data: Dictionary) -> Dictionary:
 		document = _wrap_gear_store(document)
 	if _read_version(document) == VERSION_WITHOUT_UPGRADES - 1:
 		document = _drop_removed_systems(document)
+	if _read_version(document) == VERSION_CORRUPTED_GEAR - 1:
+		document = _mark_gear_uncorrupted(document)
 	return document
 
 
@@ -74,3 +80,35 @@ static func _drop_removed_systems(raw_data: Dictionary) -> Dictionary:
 	if typeof(meta) == TYPE_DICTIONARY:
 		(meta as Dictionary).erase(REMOVED_META_KEY)
 	return document
+
+
+## 37 → 38: Jedes Stück im Lager der Ausrüstung und jeder wartende Fund mit Werten ist nicht
+## verderbt (Teil 1 kannte kein Verderben). Was sich nicht lesen lässt, bleibt, wie es ist; den Rest
+## meldet der Leser.
+static func _mark_gear_uncorrupted(raw_data: Dictionary) -> Dictionary:
+	var document := raw_data.duplicate(true)
+	document[SaveData.KEY_SCHEMA_VERSION] = VERSION_CORRUPTED_GEAR
+	var meta: Variant = document.get("meta_progression")
+	if typeof(meta) != TYPE_DICTIONARY:
+		return document
+	var gear: Variant = (meta as Dictionary).get("gear")
+	if typeof(gear) != TYPE_DICTIONARY:
+		return document
+	var pieces: Variant = (gear as Dictionary).get("pieces")
+	if typeof(pieces) == TYPE_DICTIONARY:
+		for piece: Variant in (pieces as Dictionary).values():
+			_mark_uncorrupted(piece)
+	var pending: Variant = (gear as Dictionary).get("pending")
+	if typeof(pending) == TYPE_ARRAY:
+		for waiting: Variant in pending as Array:
+			if typeof(waiting) == TYPE_DICTIONARY:
+				_mark_uncorrupted((waiting as Dictionary).get("affixes"))
+	return document
+
+
+## Setzt `corrupted` an einem Stück, das noch keins hat; ein leeres (Fund ohne Werte) bleibt leer.
+static func _mark_uncorrupted(piece: Variant) -> void:
+	if typeof(piece) != TYPE_DICTIONARY or (piece as Dictionary).is_empty():
+		return
+	if not (piece as Dictionary).has(CORRUPTED_KEY):
+		(piece as Dictionary)[CORRUPTED_KEY] = false

@@ -65,6 +65,7 @@ func test_the_chosen_values_land_in_storage() -> void:
 			],
 			"sockets": 2,
 			"origin": "crypt",
+			"corrupted": false,
 		}
 	)
 

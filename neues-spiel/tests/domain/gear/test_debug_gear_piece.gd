@@ -49,6 +49,7 @@ func test_a_valid_piece_carries_exactly_the_chosen_values() -> void:
 			],
 			"sockets": 2,
 			"origin": "crypt",
+			"corrupted": false,
 		}
 	)
 

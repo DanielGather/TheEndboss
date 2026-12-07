@@ -16,10 +16,10 @@ func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 
 
-func test_the_schema_version_is_37() -> void:
-	# Version 37: ohne `skills`, `item_upgrades`, `quality_pity` und
-	# `meta_progression.item_refinements` (PRD Item-Affixe 5).
-	assert_eq(SaveData.SCHEMA_VERSION, 37)
+func test_the_schema_version_is_38() -> void:
+	# Version 38: jedes Stück speichert `corrupted` (PRD Item-Umschmieden 6.3); seit 37 ohne
+	# `skills`, `item_upgrades`, `quality_pity` und `meta_progression.item_refinements`.
+	assert_eq(SaveData.SCHEMA_VERSION, 38)
 
 
 func test_a_new_character_starts_with_empty_counters() -> void:
