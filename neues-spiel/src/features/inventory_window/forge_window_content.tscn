@@ -29,17 +29,36 @@ page = 28
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="CompartmentsRow" type="HBoxContainer" parent="."]
+[node name="StationStrip" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"InventoryCard"
+
+[node name="StripBox" type="VBoxContainer" parent="StationStrip"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ButtonRow" type="HBoxContainer" parent="StationStrip/StripBox"]
+layout_mode = 2
+
+[node name="CompartmentsToggle" type="Button" parent="StationStrip/StripBox/ButtonRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SecondaryButton"
+toggle_mode = true
+
+[node name="Spacer" type="Control" parent="StationStrip/StripBox/ButtonRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="FillButton" type="Button" parent="StationStrip/StripBox/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ButtonRow" type="HBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="FillButton" type="Button" parent="ButtonRow"]
+[node name="EmptyButton" type="Button" parent="StationStrip/StripBox/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EmptyButton" type="Button" parent="ButtonRow"]
+[node name="CompartmentsRow" type="HBoxContainer" parent="StationStrip/StripBox"]
 unique_name_in_owner = true
 layout_mode = 2

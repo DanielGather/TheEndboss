@@ -6,8 +6,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
 [ext_resource type="Script" path="res://src/ui/gear_affix_block.gd" id="5_block"]
 [ext_resource type="Script" path="res://src/features/workbench/workbench_show.gd" id="6_show"]
+[ext_resource type="Script" path="res://src/ui/fit_scroll_container.gd" id="7_fit"]
 
-[node name="WorkbenchPanel" type="HBoxContainer"]
+[node name="WorkbenchPanel" type="BoxContainer"]
 theme_override_constants/separation = 12
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
@@ -106,95 +107,115 @@ mouse_filter = 2
 script = ExtResource("6_show")
 ui_config = ExtResource("2_config")
 
-[node name="ActionColumn" type="VBoxContainer" parent="."]
+[node name="StepArea" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(420, 0)
 size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="StepColumn" type="VBoxContainer" parent="StepArea"]
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ActionsHeading" type="Label" parent="ActionColumn"]
+[node name="ActionsHeading" type="Label" parent="StepArea/StepColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
 
-[node name="ActionList" type="VBoxContainer" parent="ActionColumn"]
+[node name="ActionList" type="VBoxContainer" parent="StepArea/StepColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="DescriptionLabel" type="Label" parent="ActionColumn"]
+[node name="DetailColumn" type="VBoxContainer" parent="StepArea"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DescriptionLabel" type="Label" parent="StepArea/DetailColumn"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"InventoryDimLabel"
 autowrap_mode = 3
 
-[node name="OptionsBox" type="VBoxContainer" parent="ActionColumn"]
+[node name="DetailScroll" type="ScrollContainer" parent="StepArea/DetailColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("7_fit")
+
+[node name="DetailBox" type="VBoxContainer" parent="StepArea/DetailColumn/DetailScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="OptionsBox" type="VBoxContainer" parent="StepArea/DetailColumn/DetailScroll/DetailBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="InfoBox" type="VBoxContainer" parent="ActionColumn"]
+[node name="InfoBox" type="VBoxContainer" parent="StepArea/DetailColumn/DetailScroll/DetailBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="CostHeading" type="Label" parent="ActionColumn"]
+[node name="Footer" type="VBoxContainer" parent="StepArea/DetailColumn"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CostHeading" type="Label" parent="StepArea/DetailColumn/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
 
-[node name="CostBox" type="VBoxContainer" parent="ActionColumn"]
+[node name="CostBox" type="VBoxContainer" parent="StepArea/DetailColumn/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="ReasonLabel" type="Label" parent="ActionColumn"]
+[node name="ReasonLabel" type="Label" parent="StepArea/DetailColumn/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_type_variation = &"DangerLabel"
 autowrap_mode = 3
 
-[node name="Confirm" type="VBoxContainer" parent="ActionColumn"]
+[node name="Confirm" type="VBoxContainer" parent="StepArea/DetailColumn/Footer"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ConfirmLabel" type="Label" parent="ActionColumn/Confirm"]
+[node name="ConfirmLabel" type="Label" parent="StepArea/DetailColumn/Footer/Confirm"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_type_variation = &"InventoryTextLabel"
 autowrap_mode = 3
 
-[node name="ConfirmRow" type="HBoxContainer" parent="ActionColumn/Confirm"]
+[node name="ConfirmRow" type="HBoxContainer" parent="StepArea/DetailColumn/Footer/Confirm"]
 layout_mode = 2
 alignment = 2
 
-[node name="CancelButton" type="Button" parent="ActionColumn/Confirm/ConfirmRow"]
+[node name="CancelButton" type="Button" parent="StepArea/DetailColumn/Footer/Confirm/ConfirmRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"SecondaryButton"
 
-[node name="ConfirmButton" type="Button" parent="ActionColumn/Confirm/ConfirmRow"]
+[node name="ConfirmButton" type="Button" parent="StepArea/DetailColumn/Footer/Confirm/ConfirmRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"DangerButton"
 
-[node name="ActionButton" type="Button" parent="ActionColumn"]
+[node name="ActionButton" type="Button" parent="StepArea/DetailColumn/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 
-[node name="ResultLabel" type="Label" parent="ActionColumn"]
+[node name="ResultLabel" type="Label" parent="StepArea/DetailColumn/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_type_variation = &"AccentLabel"
 autowrap_mode = 3
