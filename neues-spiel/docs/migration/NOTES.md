@@ -10591,7 +10591,8 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
   `_final_stats_may_have_changed` Affixe, Qualität und Effekt nicht vergleicht und das Stück im aktiven Raster
   liegen darf.
 - **Knochenstaub**: Anzeige- und Kurzname „Knochenstaub“ (ID `bone_dust` bleibt), aus dem Shop entfernt.
-  Er bleibt in den Dungeon- und Boss-Tabellen (nur das Shop-Angebot war entschieden). Der Shop-Kauf-Test
+  Er blieb zunächst in den Dungeon- und Boss-Tabellen; seit Etappe 5 (07.12.) fällt er nach PRD 5.2 nur
+  noch beim Deathknight (siehe „Etappen 5–6“). Der Shop-Kauf-Test
   für Material nutzt ein eigenes Angebot im Test. Das Shop-Intro nennt keine Materialien mehr.
 - **Kein neues Spielstand-Schema**: Sockelzahl liegt schon in `ItemAffixes`, Qualität und Effekt in
   `item_qualities`/`item_artwork_effects`.

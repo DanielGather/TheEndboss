@@ -82,7 +82,6 @@ func test_the_jackpot_of_the_crypt() -> void:
 	var expected := {
 		"glow_coal": [60.0, 3, 6],
 		"spirit_essence": [60.0, 2, 4],
-		"bone_dust": [60.0, 4, 8],
 		"raw_ore_iron": [50.0, 20, 40],
 	}
 	assert_eq(jackpot.independent.size(), expected.size())

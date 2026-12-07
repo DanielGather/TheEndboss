@@ -73,8 +73,12 @@ func test_the_crypt_bronze_chest() -> void:
 	var table := tables[0]
 	assert_eq(_quantities(table.guaranteed[0]), ["ingot_copper", 3, 6])
 	assert_eq(table.pick_count, 1)
+	var weighted_ids: Array[String] = []
 	for entry in table.weighted:
+		weighted_ids.append(entry.item_id)
 		assert_eq([entry.quantity_min, entry.quantity_max], [1, 3])
+	# Knochenstaub gibt es nur noch beim Deathknight (PRD Item-Umschmieden 5.2).
+	assert_eq(weighted_ids, ["glow_coal", "spirit_essence"] as Array[String])
 	var iron := table.independent[0]
 	assert_eq(_quantities(iron), ["raw_ore_iron", 10, 10])
 	assert_eq([iron.drop_chance_percent, iron.min_tier], [5.0, 3])
@@ -88,7 +92,7 @@ func test_the_crypt_silver_chest() -> void:
 	for entry in table.weighted:
 		weighted_ids.append(entry.item_id)
 		assert_eq([entry.quantity_min, entry.quantity_max], [2, 4])
-	assert_eq(weighted_ids, ["glow_coal", "spirit_essence", "bone_dust"] as Array[String])
+	assert_eq(weighted_ids, ["glow_coal", "spirit_essence"] as Array[String])
 	assert_eq(_quantities(table.independent[0]), ["raw_ore_iron", 10, 20])
 	assert_eq(table.independent[0].drop_chance_percent, 25.0)
 
@@ -104,7 +108,6 @@ func test_the_crypt_gold_chest() -> void:
 			["ingot_copper", 10, 16],
 			["glow_coal", 2, 5],
 			["spirit_essence", 2, 5],
-			["bone_dust", 2, 5],
 		]
 	)
 	assert_eq(table.pick_count, 0)
@@ -162,3 +165,19 @@ func test_a_missing_pity_rule_is_reported_by_the_content() -> void:
 	content.dungeon.chests.pity_key = "gibt_es_nicht"
 
 	assert_has(content.validate(), 'dungeon: chests: pity_key "gibt_es_nicht" hat keine Regel.')
+
+
+func test_no_dungeon_table_drops_bone_dust() -> void:
+	# PRD Item-Umschmieden 5.2: Knochenstaub gibt es nur noch beim Deathknight.
+	for path: String in [CRYPT_PATH, "res://src/config/dungeon/dungeons/graveyard.tres"]:
+		var loot := (load(path) as DungeonDef).loot
+		var tables: Array[LootTableDef] = [loot.treasure_goblin_table, loot.elite_bonus_table]
+		for tier: ChestTier.Tier in [
+			ChestTier.Tier.BRONZE, ChestTier.Tier.SILVER, ChestTier.Tier.GOLD
+		]:
+			tables.append_array(loot.get_chest_tables(tier))
+		for table in tables:
+			if table == null:
+				continue
+			for entry in table.guaranteed + table.independent + table.weighted:
+				assert_ne(entry.item_id, "bone_dust", "%s: %s" % [path, table.resource_path])

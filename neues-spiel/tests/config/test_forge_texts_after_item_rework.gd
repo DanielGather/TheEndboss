@@ -22,6 +22,13 @@ func test_the_old_forge_additives_no_longer_promise_better_quality() -> void:
 		assert_false(description.contains("wahrscheinlicher"), description)
 
 
+func test_bone_dust_names_only_the_deathknight_as_source() -> void:
+	# PRD Item-Umschmieden 5.2: Knochenstaub fällt nicht mehr im Dungeon.
+	var description := (load(GAME_CONTENT_PATH) as GameContent).get_item("bone_dust").description
+	assert_string_contains(description, "Deathknight")
+	assert_false(description.contains("Dungeon"), description)
+
+
 func test_the_relic_window_points_to_the_dungeon_for_socket_items() -> void:
 	var text := RelicImprintConfig.new().no_items_text
 	assert_false(text.contains("stelle eines"), text)

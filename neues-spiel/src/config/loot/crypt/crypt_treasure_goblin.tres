@@ -23,13 +23,6 @@ drop_chance_percent = 60.0
 quantity_min = 2
 quantity_max = 4
 
-[sub_resource type="Resource" id="Resource_a4n6f"]
-script = ExtResource("1_jhrbu")
-item_id = "bone_dust"
-drop_chance_percent = 60.0
-quantity_min = 4
-quantity_max = 8
-
 [sub_resource type="Resource" id="Resource_niibu"]
 script = ExtResource("1_jhrbu")
 item_id = "raw_ore_iron"
@@ -61,6 +54,6 @@ quantity_max = 2
 [resource]
 script = ExtResource("2_iuwvp")
 guaranteed = Array[ExtResource("1_jhrbu")]([SubResource("Resource_amheq")])
-independent = Array[ExtResource("1_jhrbu")]([SubResource("Resource_3o6ke"), SubResource("Resource_hsfn1"), SubResource("Resource_a4n6f"), SubResource("Resource_niibu")])
+independent = Array[ExtResource("1_jhrbu")]([SubResource("Resource_3o6ke"), SubResource("Resource_hsfn1"), SubResource("Resource_niibu")])
 weighted = Array[ExtResource("1_jhrbu")]([SubResource("Resource_essence_essence_small"), SubResource("Resource_essence_essence_medium"), SubResource("Resource_essence_essence_large")])
 pick_count = 1

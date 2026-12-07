@@ -27,14 +27,9 @@ script = ExtResource("1_glrxk")
 item_id = "spirit_essence"
 quantity_max = 3
 
-[sub_resource type="Resource" id="Resource_xbx3g"]
-script = ExtResource("1_glrxk")
-item_id = "bone_dust"
-quantity_max = 3
-
 [resource]
 script = ExtResource("2_8nyj0")
 guaranteed = Array[ExtResource("1_glrxk")]([SubResource("Resource_iuy4h")])
 independent = Array[ExtResource("1_glrxk")]([SubResource("Resource_421db")])
-weighted = Array[ExtResource("1_glrxk")]([SubResource("Resource_d8430"), SubResource("Resource_ppus7"), SubResource("Resource_xbx3g")])
+weighted = Array[ExtResource("1_glrxk")]([SubResource("Resource_d8430"), SubResource("Resource_ppus7")])
 pick_count = 1
