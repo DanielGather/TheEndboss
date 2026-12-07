@@ -10629,7 +10629,8 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
   bei schlechterer Qualität. Erneuter Klick oder Esc beendet das Schauspiel sofort (Endzustand). „Animationen
   reduzieren“: kein Schauspiel, keine Funken; „Blitzen verringern“: Licht × `reduced_flash_factor` (0,35).
 - **Vorher**: nur, wenn sich die gewürfelten Affixe geändert haben (Vergleich über `to_dict`), nicht nach
-  Sockel oder Qualität.
+  Sockel oder Qualität, und erst ab dem Erscheinen der neuen Zeilen (`WorkbenchShow.reveal_started`), damit
+  die alten Werte während des Auflösens nicht doppelt dastehen.
 - **Töne**: fünf neue `SoundEvent`s (95–99), vorerst auf vorhandene Dateien gelegt (Brand, seltener Fund,
   Siegel, Rune, Kälte) mit eigener Tonhöhe; eigene Sounds später nur in `audio_config.tres`.
 - **Fenster schrumpft**: Ein schwebendes `InventoryWindow` passt sich bei `minimum_size_changed` wieder der
@@ -10640,3 +10641,7 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
 - **Offen**: Spieltest von Schauspiel, Tönen und Lesbarkeit; Pool-Chancen der Affix-Arten; eigene Sounds.
   Die Meldung von `check_add_socket` nennt bei fehlender Geisteressenz die ganze nötige Menge („Es fehlt:
   4 × Geisteressenz“ bei 1 im Besitz), nicht die Differenz (Etappe 3, nicht geändert).
+- **Offen, Seitenleiste**: Das Schmiede-Fenster ist mit der Werkbank breiter (etwa 930 statt rund 750
+  Bildpunkte bei 1920 × 1080, geschätzt). In der Öffnen-Art „Seitenleiste“ deckt es damit das Lager fast ganz
+  zu; Stücke im aktiven Raster bleiben erreichbar, aus dem Lager nur nach Umschalten auf schwebend. Möglich
+  wäre, die beiden Spalten in der Seitenleiste untereinander zu stellen (die Seitenleiste scrollt).
