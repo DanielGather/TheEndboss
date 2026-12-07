@@ -10548,3 +10548,53 @@ Nur Anzeige, keine gerechnete Zahl ändert sich (Entscheidung Daniel 07.12.).
   rundet die Obergrenze deshalb teils auf: Angriffsschaden T1 als Grundwert zeigt „18–23“ statt
   „18–22“ (0,15 wird 0,1500000060, × 1,5 knapp über 0,225). Wurf und Bereich passen trotzdem zusammen,
   weil beide dieselbe Rechnung nehmen. Nicht geändert.
+
+## Item-Umbau Teil 2, Etappen 1–3 (Umschmieden ohne Fenster, 07.12.)
+
+Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
+
+- **Elite 10 %** über das neue Feld `LootTableDef.weighted_chance_percent`: ein Wurf vor der Auswahl, ob
+  überhaupt gezogen wird (nur unter 100 %, sonst kein zusätzlicher Wurf, alte Seeds bleiben gleich). Nicht
+  über zwei unabhängige 5-%-Einträge, weil dann beide fallen könnten.
+- **Stufenbänder der Essenzen** (PRD 4.4): „die beste erlaubte mit halber Chance, sonst die darunter“ als
+  gewichtete Auswahl aus zwei Einträgen mit `min_tier`/`max_tier`. Wo die PRD-Tabelle unter der besten „–“
+  zeigt (Krypta 1–2, Friedhof 1–2), fällt nur die beste. Truhen: Bronze 1, Silber 1–2, Gold 2; Goblin 2
+  Stück einer Sorte (eigene Tabelle `*_chest_*_essences.tres`). Das Regeln-Fenster nennt die Stufen der
+  Truhen-Essenzen über `loot_tier_band_format` („auf Stufe {min}–{max}“); Elite- und Goblin-Seiten zeigen
+  gewichtete Gruppen noch nicht (Etappe 7).
+- **Einschmelzen** (PRD 4.10): eine Essenz je Stück nach dem besten Tier (kleinste Zahl, Stückzahl-Affixe
+  ohne Tier zählen nicht): T1 Glorreich … T6 Klein. Stücke ohne gewürfelte Werte (Stäbe, Rahmen) geben eine
+  Kleine Essenz (`SalvageConfig.essence_without_affixes_item_id`); Rahmen gaben vorher eine nach Qualität.
+  Die Qualität zählt nicht mehr. `ItemSalvage.plan_salvage` bekommt den `GearAffixStore`.
+- **Herkunfts-Grenze** (PRD 4.2): Das Tier würfelt im Fenster der Essenz (2 : 1, `ReforgeConfig.
+  better_tier_weight_factor`) und wird danach auf das beste Tier der Quelle gesetzt, wenn es besser wäre
+  (Krypta T4, Warlock T3, Friedhof/Deathknight T1). Die Anzeige nutzt das wirksame Fenster
+  (`ReforgeEssenceOption.effective_window`, `is_capped()`). Dafür hat `GearRoll._roll_place` die Grenze und
+  den Faktor als Parameter; `GearRoll.roll` würfelt in derselben Reihenfolge wie vorher.
+- **Stückzahl-Affixe beim Neu würfeln**: nur, wenn die Herkunft sie überhaupt fallen lässt (auf irgendeiner
+  Stufe, nicht stufenabhängig) und die Essenz sie erlaubt (`EssenceDef.count_affix_ids`: Durchschlag und
+  Kettensprung bei allen, +1 Geschoss nur Überragend und Glorreich). Stückzahl-Affixe trägt nur der Pool der
+  Handschuhe; die Krypta lässt keine fallen.
+- **Kosten**: 1 Essenz + `reroll_ingot_count` (2) Barren der Herkunft (`ReforgeConfig.origin_ingots`:
+  Krypta/Warlock Kupfer, Friedhof/Deathknight Eisen). `ReforgeContentCheck` verlangt für jede Herkunft mit
+  Ausrüstung einen Eintrag. Ein Stück mit unbekannter Herkunft (z. B. „test“, Dev-Stück) oder ohne Barren ist
+  REFORGE_NOT_REFORGEABLE.
+- **Sockel und Qualität** nur auf Stücken mit `ItemAffixes` (Rüstung, Schmuck); Stäbe und Rahmen sind
+  REFORGE_NOT_REFORGEABLE. `socket_costs` muss genau `SocketConfig.max_sockets` Einträge haben. Die
+  Sockel-Arten kommen aus `SocketConfig.socket_slots` (Kopf, Schultern, Hals, Ring).
+- **Qualitäts-Wurf**: `GearFind.roll_quality` (Fund-Chancen 60/25/10/4/1 %). Kunstwerk → Kunstwerk behält
+  den Effekt; neu Kunstwerk zieht einen aus dem Pool seiner Art (`GearFind.roll_artwork_effect`, vorher
+  privat); fällt die Stufe, geht der Effekt. Normal wird nicht gespeichert (wie beim Fund).
+  `ReforgeConfig.quality_confirm_from` = Meisterwerk; die Werkbank fragt über
+  `GameState.needs_quality_reroll_confirmation` nach.
+- **Signale**: `_commit_reforge` meldet nach jedem Schritt `stats_changed` ausdrücklich, weil
+  `_final_stats_may_have_changed` Affixe, Qualität und Effekt nicht vergleicht und das Stück im aktiven Raster
+  liegen darf.
+- **Knochenstaub**: Anzeige- und Kurzname „Knochenstaub“ (ID `bone_dust` bleibt), aus dem Shop entfernt.
+  Er bleibt in den Dungeon- und Boss-Tabellen (nur das Shop-Angebot war entschieden). Der Shop-Kauf-Test
+  für Material nutzt ein eigenes Angebot im Test. Das Shop-Intro nennt keine Materialien mehr.
+- **Kein neues Spielstand-Schema**: Sockelzahl liegt schon in `ItemAffixes`, Qualität und Effekt in
+  `item_qualities`/`item_artwork_effects`.
+- **Offen**: REFORGE_ITEM_CORRUPTED kommt mit Etappe 5. Die Beschreibungen von Knochenstaub, Geisteressenz und
+  Essenzen nennen die Schmiede schon, die Werkbank (Etappe 4) fehlt aber noch. Gdlint-Zeilenlängen in
+  Etappe-1-Dateien nachträglich umbrochen (eigener Commit).

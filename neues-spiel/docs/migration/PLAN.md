@@ -1216,3 +1216,22 @@ Branch `feat/elemente-zustaende`.
   Kapitel Handwerk), Begriffe Grundwert, Affix, Tier, Wurf, Qualität; Seiten Qualität, Einschmelzen, Juwelier,
   Erste Schritte und Item-Texte ohne Herstellen; `DebugGearPiece` + `GameState.add_debug_gear_piece` +
   `DebugGearForm` (Stück mit gewählten Werten). CHANGELOG. Siehe NOTES „Etappe 11“ — *neu*
+
+## Item-Umbau Teil 2: Umschmieden (PRD_Item_Umschmieden, ab 07.12.2026)
+
+- [x] **Etappe 1: Essenzen neu** — `EssenceDef` mit Tier-Fenster (`reforge_best_tier`/`reforge_worst_tier`),
+  `LootTableDef.weighted_chance_percent` (Elite 10 %), Essenz-Einträge in Elite-, Truhen- und Goblin-Tabellen
+  von Krypta und Friedhof, Einschmelzen nach bestem Tier (`SalvageConfig.essence_by_best_tier`,
+  `ItemAffixes.get_best_tier`). CHANGELOG. Siehe NOTES „Item-Umbau Teil 2, Etappen 1–3“ — *neu*
+- [x] **Etappe 2: Neu würfeln** — `ReforgeConfig` (+ `ReforgeOriginIngotDef`, `ReforgeActionDef`,
+  `ReforgeContentCheck`), `ItemReforge.plan_reroll`/`apply`, `ReforgePlan`, `ReforgeEssenceOption`,
+  `GearRoll.roll_affixes`, `GearOrigin.find_source`, REFORGE_*-Codes, `GameState.reroll_affixes` u. a. —
+  *neu*
+- [x] **Etappe 3: Sockel hinzufügen, Qualität neu würfeln, Knochenstaub aus dem Laden** —
+  `ItemReforge.plan_add_socket`/`plan_reroll_quality`, `GearFind.roll_artwork_effect`,
+  `GameState.add_socket`/`reroll_quality`/`needs_quality_reroll_confirmation`. CHANGELOG — *neu*
+- [ ] **Etappe 4: Werkbank im Schmiede-Fenster** (drei Schritte, Schauspiel, Töne)
+- [ ] **Etappe 5: Verderben** (Erweiterung `ItemAffixes`, `ItemCorruption`, REFORGE_ITEM_CORRUPTED)
+- [ ] **Etappe 6: Verderben im Fenster**
+- [ ] **Etappe 7: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge** (u. a. Essenzen in den Info-Seiten von Elite
+  und Schatz-Goblin)
