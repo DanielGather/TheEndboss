@@ -129,7 +129,7 @@ func test_a_staff_shows_its_rune_slots_and_its_trait() -> void:
 
 	assert_eq(texts.size(), 3)
 	assert_eq(texts[0], "Runenplätze: 1 Fertigkeits-Rune, 2 Unterstützungs-Runen")
-	assert_eq(texts[1], "Angriffsschaden des Stabs: 102 %")
+	assert_eq(texts[1], "Angriffsschaden des Stabs: 1,02")
 	assert_string_starts_with(texts[2], "Brennglas: ")
 
 

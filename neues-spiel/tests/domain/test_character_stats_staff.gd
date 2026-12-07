@@ -132,9 +132,9 @@ func test_in_the_dungeon_the_damage_of_the_staff_counts_fully() -> void:
 func test_the_staff_tells_its_damage() -> void:
 	var staff := _content.get_item("warlock_staff") as StaffItemDef
 
-	# Angriffsschaden in Prozent des Grundschadens (Daniel 07.12.): 1,02 → 102 %.
+	# Angriffsschaden des Stabs als Zahl (Daniel 07.12.).
 	assert_eq(
-		StaffTexts.describe_damage(staff, _content.staff_config), "Angriffsschaden des Stabs: 102 %"
+		StaffTexts.describe_damage(staff, _content.staff_config), "Angriffsschaden des Stabs: 1,02"
 	)
 	var lines := RuneTexts.build_staff_lines(
 		staff,
@@ -143,10 +143,10 @@ func test_the_staff_tells_its_damage() -> void:
 		_content,
 		_content.runes.ui
 	)
-	assert_eq(lines[0], "Angriffsschaden des Stabs: 102 %")
+	assert_eq(lines[0], "Angriffsschaden des Stabs: 1,02")
 
 
-## Mit Qualität steht der Schaden, der wirkt, und der Aufschlag: 1,02 × 1,2 = 1,224 → 122,4 %.
+## Mit Qualität steht der Schaden, der wirkt, und der Aufschlag: 1,02 × 1,2 = 1,224 → 1,22.
 func test_the_staff_tells_its_damage_with_quality() -> void:
 	var staff := _content.get_item("warlock_staff") as StaffItemDef
 
@@ -158,7 +158,7 @@ func test_the_staff_tells_its_damage_with_quality() -> void:
 		_content.runes.ui
 	)
 
-	assert_eq(lines[0], "Angriffsschaden des Stabs: 122,4 % (+20 % Qualität)")
+	assert_eq(lines[0], "Angriffsschaden des Stabs: 1,22 (+20 % Qualität)")
 
 
 func test_the_character_window_names_the_staff_as_the_source() -> void:

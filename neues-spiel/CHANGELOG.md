@@ -1,6 +1,7 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Der Angriffsschaden eines Stabs steht jetzt als Zahl da (zum Beispiel „Angriffsschaden des Stabs: 1,5“ statt „150 %“), ebenso unter „Schaden pro Treffer“ der Angriffsschaden mit seinem Anteil vom Stab und von Ausrüstung und Passivbaum. Der Hinweis darunter sagt, dass jedes „% deines Angriffsschadens“ mit diesem Wert rechnet: 60 % bei einem Stab mit 1,5 sind 0,9 Schaden.
 - Geändert: Der Shop ist übersichtlicher. Unter „Kaufen“ wählst du oben die Kategorie (Taschen, Verbrauchsgüter, Runen) und siehst nur deren Waren. Runen-Kacheln zeigen nur Name, Stufe, Besitz und Preis; was eine Rune auf jeder Stufe tut, steht im Infokasten, wenn du mit der Maus darüberfährst.
 - Geändert: Der Händler verkauft nur noch drei Starter-Runen (Durchbohren, Schnelle Geschosse, Schwere Glut, je 120 Gold). Alle anderen Runen findest du im Dungeon und bei Bossen.
 - Geändert: Rudel, Opferglut, Kettenzündung und die fünf Auslöser-Runen gab es bisher nur beim Händler; jetzt fallen sie selten aus Silber- und Gold-Truhen und nach Boss-Siegen. Damit du deine übrigen Runen weiter so oft findest wie vorher, steigen die Chancen auf eine Rune: Silber-Truhe 23 % (vorher 21 %), Gold-Truhe 78 % (vorher 70 %), Boss-Sieg 39 % (vorher 35 %).

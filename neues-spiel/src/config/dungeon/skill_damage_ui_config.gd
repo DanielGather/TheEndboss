@@ -35,7 +35,8 @@ extends Resource
 ## Hinweis unter den Zeilen: was nicht eingerechnet ist.
 @export var hint_text: String = (
 	"Ohne kritische Treffer und ohne Wirkungen, die erst im Kampf entstehen"
-	+ " (z. B. Versengen oder Ruhige Hand)."
+	+ " (z. B. Versengen oder Ruhige Hand). Jedes „% deines Angriffsschadens“ rechnet mit"
+	+ " dem Angriffsschaden oben: dem Wert deines Stabs plus Ausrüstung und Passivbaum."
 )
 
 @export_group("Quellen")
@@ -198,9 +199,9 @@ func _percent(percent: float) -> String:
 	return bonus_format.format({"percent": _number(percent)})
 
 
-## Ein Angriffsschaden in Prozent des Grundschadens, wie im Charakter-Fenster („102 %“).
+## Ein Angriffsschaden als Zahl wie der Wert des Stabs („1,02“, Daniel 07.12.).
 static func _attack_damage(amount: float) -> String:
-	return Stats.format_stat_value(Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE).format, amount)
+	return _number(amount)
 
 
 static func _signed_attack_damage(amount: float) -> String:
