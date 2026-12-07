@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ReforgeConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/crafting/reforge_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/crafting/reforge_origin_ingot_def.gd" id="2_ingot"]
+[ext_resource type="Script" path="res://src/config/crafting/reforge_action_def.gd" id="3_action"]
+
+[sub_resource type="Resource" id="Resource_crypt"]
+script = ExtResource("2_ingot")
+origin_id = "crypt"
+ingot_item_id = "ingot_copper"
+
+[sub_resource type="Resource" id="Resource_warlock"]
+script = ExtResource("2_ingot")
+origin_id = "warlock"
+ingot_item_id = "ingot_copper"
+
+[sub_resource type="Resource" id="Resource_graveyard"]
+script = ExtResource("2_ingot")
+origin_id = "graveyard"
+ingot_item_id = "ingot_iron"
+
+[sub_resource type="Resource" id="Resource_deathknight"]
+script = ExtResource("2_ingot")
+origin_id = "deathknight"
+ingot_item_id = "ingot_iron"
+
+[sub_resource type="Resource" id="Resource_reroll"]
+script = ExtResource("3_action")
+id = &"reroll"
+display_name = "Neu würfeln"
+description = "Würfelt beide Affixe neu. Die Essenz bestimmt das Tier, die Herkunft des Stücks deckelt es. Grundwert, Qualität und Sockel bleiben."
+accent_color = Color(1, 0.6, 0.3, 1)
+
+[resource]
+script = ExtResource("1_config")
+origin_ingots = Array[ExtResource("2_ingot")]([SubResource("Resource_crypt"), SubResource("Resource_warlock"), SubResource("Resource_graveyard"), SubResource("Resource_deathknight")])
+actions = Array[ExtResource("3_action")]([SubResource("Resource_reroll")])

@@ -102,6 +102,7 @@
 [ext_resource type="Resource" path="res://src/config/crafting/salvage_config.tres" id="911_salvage"]
 [ext_resource type="Resource" path="res://src/config/economy/gold_config.tres" id="914_gold"]
 [ext_resource type="Resource" path="res://src/config/economy/shop_config.tres" id="915_shop"]
+[ext_resource type="Resource" path="res://src/config/crafting/reforge_config.tres" id="916_reforge"]
 [ext_resource type="Resource" path="res://src/config/crafting/essence_config.tres" id="912_essences"]
 [ext_resource type="Resource" path="res://src/config/items/bag_essence.tres" id="913_bag"]
 [ext_resource type="Resource" path="res://src/config/crafting/quality_config.tres" id="820_q"]
@@ -155,6 +156,7 @@ salvage_config = ExtResource("911_salvage")
 essence_config = ExtResource("912_essences")
 gold_config = ExtResource("914_gold")
 shop_config = ExtResource("915_shop")
+reforge_config = ExtResource("916_reforge")
 boss_encounters = Array[ExtResource("44_be001")]([ExtResource("45_be002"), ExtResource("46_be003"), ExtResource("47_be004"), ExtResource("archivist_encounter")])
 boss_loot_tables = Array[ExtResource("40_bl001")]([ExtResource("41_bl002"), ExtResource("960_dkloot")])
 quality_config = ExtResource("820_q")
