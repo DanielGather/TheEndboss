@@ -1261,4 +1261,9 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 7: Fund** — `UniqueFind` (2 % je Sieg auf Stufe 4, Pech-Ausgleich je Unikat, der 40.
   Sieg sicher), Buchung in `BossRunBooking.book_victory_loot`, Fund-Moment `UniqueFindMoment`,
   Abschnitt auf der Beute-Seite, Dev-Zeile `DebugUniquePityRow`. CHANGELOG — *neu*
-- [ ] Etappe 8: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge
+- [x] **Etappe 8: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge** — Seite „Unikate“
+  (`InfoSection.Category.UNIQUES`, `UniqueInfoBuilder`, `UniqueInfoConfig`) im Regeln-Fenster und im
+  Kapitel „Handwerk“, ungefundene Unikate in der Enzyklopädie als „???“, Quelle und Menge je
+  Boss-Ressource auf der Seite „Schmiede“, Begriffe Unikat, Selbstbrand, Nachglühen, Festhalten,
+  Übertragen, Auswählen, Preis rot auf der Beute-Seite. CHANGELOG. Siehe NOTES „Item-Umbau Teil 3,
+  Etappe 8“. **Damit ist Teil 3 fertig**; offen: Daniels Blick (Etappen 3 und 6) und Spieltest — *neu*

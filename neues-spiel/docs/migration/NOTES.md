@@ -10915,3 +10915,62 @@ Umgesetzt ohne Rückfragen; F4 und F5 nach der Spalte „Was gilt, bis du antwor
 - **Dev:** `GameState.debug_set_loot_pity(rule_key, misses)` (LOOT_UNKNOWN_PITY_KEY für einen Schlüssel
   ohne Regel); Zeile `DebugUniquePityRow` im Debug-Item-Geber, je Unikat Feld und „Setzen“.
 - **F5:** Unikate zählen weiter nicht zur gemessenen Stärke; die Fund-Chance ändert keine Referenzfigur.
+
+## Item-Umbau Teil 3, Etappe 8 (Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge, 07.12.)
+
+Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
+
+- **Seite „Unikate“:** neue `InfoSection.Category.UNIQUES` (am Ende des Enums, Wert 42, Beschriftung
+  am selben Index in `category_labels`), gebaut von `UniqueInfoBuilder` (`src/domain/gear/`), Texte in
+  `UniqueInfoConfig` (`src/config/gear/unique_info_config.tres`, an `DungeonInfoUiConfig.unique_info`;
+  `dungeon_info_ui_config.gd` hat damit 905 Zeilen). Abschnitte: Regeln für alle Unikate (Überschrift in
+  der Farbe der Seltenheit), Fund, je Unikat in der Reihenfolge der Bosse (Überschrift in seiner
+  Akzentfarbe), Selbstbrand (nur wenn ein Unikat eine `SelfBurnRule` trägt), Begriffe. Alle Zahlen aus
+  den Configs: Tier-Fenster aus der `GearSourceDef` des Bosses auf `source_tier`, Mindest-Qualität aus
+  `UniqueRoll.get_min_quality`, Sockel aus `SocketConfig` (beim Fund bis `find_socket_chances.size() - 1`
+  = 2, in der Schmiede bis `max_sockets` = 4; die erste Fassung sagte „bis 4“ beim Fund, falsch), Chance
+  aus `drop_chance`, Garantie `guarantee_after + 1` als „spätestens beim 40. Sieg“, Anteil des Brands aus
+  `SelfBurnRule.total_share`, Essenz beim Einschmelzen aus `SalvageConfig.unique_essence_item_id`.
+  Nur der Name „Geisterhaut“ steht als Text in der Config.
+- **Ort:** Regeln-Fenster (`RULES_CATEGORIES`, nach „Ausrüstung und Affixe“; ein getragenes Unikat
+  wirkt im Lauf) und Enzyklopädie-Kapitel **„Handwerk“** direkt nach „Ausrüstung und Affixe“. Nicht im
+  Kapitel „Bosse“: Dessen Seiten baut `EncyclopediaSource._build_boss` je Boss, die Seite gehört aber zu
+  keinem einzelnen Boss; die Beute-Seite jedes Bosses nennt sein Unikat ohnehin.
+- **Preis rot:** neues Feld `UniqueConfig.drawback_info_color` (Rot des `DangerLabel`, 0,94/0,38/0,43).
+  Die Preis-Zeile behält `Tone.WORSE` und bekommt die Farbe, auf der Seite „Unikate“ und jetzt auch auf
+  der Beute-Seite des Bosses (vorher gedämpftes Orange, passte nicht zum roten Preis im Infokasten).
+- **Kein Symbol am Unikat:** Das Bild des Glutträgers ist 3 × 1; in Zeilenhöhe wäre es ein Strich. Die
+  Beute-Seite des Bosses zeigt es weiter vor der Effekt-Zeile (nicht geändert).
+- **Verdecken (Entscheidung):** Die Enzyklopädie verdeckt nur den **Namen** eines nie gefundenen
+  Unikats (`FoundItems.get_hidden_unique_names` in `EncyclopediaScreen._build_masked_info`, nicht als
+  geschlossene Überschrift): Abschnitt „???“, Effekt, Preis, Chance und Garantie bleiben lesbar, auch
+  auf der Beute-Seite des Bosses in der Enzyklopädie („Unikat: ???“). Begründung wie in Etappe 7: Die
+  Seiten sollen sagen, wofür sich Stufe 4 lohnt. Das „i“ der Boss-Auswahl (PRD 5.5) und das
+  Regeln-Fenster verdecken das Unikat nicht. Der Name „Alles auf Krit“ im Preis der Splitterhandschuhe
+  steht als „???“, solange die Rune nicht gefunden ist (gewohntes Verdecken der Runen).
+- **Seite „Schmiede“, Schritte mit Boss-Ressourcen:** Die einleitende Zeile nennt keine Namen mehr fest
+  im Text (vorher „Höllenfunke (Warlock), …“ fest in der Config). Unter jedem Schritt steht eine Zeile
+  „Quelle: <Boss> – Stufe 1: mit 50 % 1 Stück · Stufe 2: 1 Stück · …“, beim Archivar (ohne Stufen)
+  „2 Stück je Sieg“, gebaut aus den `material_loot`-Tabellen über alle Stufen der `BossTierConfig`
+  (`ReforgeInfoBuilder._describe_boss_amounts`). „Stück“ ist Einzahl wie Mehrzahl. Die Boss-Namen kommen
+  aus `display_name` („Der Seelenhirte“, „Der Archivar“), deshalb „Quelle: …“ statt „vom …“. Die
+  Sperr-Zeile nennt jetzt auch Unikate. `ReforgeInfoBuilder.get_boss_resources` ist die eine Zuordnung
+  Schritt → Ressource (auch für die Beute-Seite und einen Test des Debug-Fensters).
+- **Ressourcen im Kapitel der Bosse:** Sie standen schon auf der Beute-Seite (Material-Tabelle, Etappe 1).
+  Neu hängt `BossLootInfoBuilder._add_resource_use` an ihre Zeile „· für „Nachglühen“ in der Schmiede“
+  (`ReforgeInfoConfig.boss_resource_use_format`), im „i“ der Boss-Auswahl und in der Enzyklopädie.
+- **Begriffe:** Unikat und Selbstbrand auf der Seite „Unikate“ (`UniqueInfoConfig.terms`), Nachglühen,
+  Festhalten, Übertragen und Auswählen auf der Seite „Schmiede“ (`ReforgeInfoConfig.terms`, jetzt 8).
+  Kein Name doppelt: Ein Test zählt `term = "…"` in allen `.tres` unter `src/config`, jeder der sechs
+  steht genau einmal.
+- **Garantie-Text vereinheitlicht:** `UniqueConfig.info_guarantee_format` heißt jetzt „Spätestens beim
+  {count}. Sieg ohne Fund fällt es sicher.“ (vorher „Spätestens der … bringt es sicher.“), passend zur
+  Seite „Unikate“; der CHANGELOG-Eintrag von Etappe 7 sagt es ebenso.
+- **Dev-Werkzeuge:** Nichts fehlte. Jede Boss-Ressource hat als `StackableItemDef` ihren „+10 …“-Knopf
+  (neuer Test `test_debug_item_giver_boss_resources.gd`, eigene Datei, weil `test_debug_item_giver.gd`
+  bei 20 öffentlichen Funktionen steht), jedes Unikat „[Unikat] … ins Lager“ (Etappe 4), der Zähler
+  `DebugUniquePityRow` (Etappe 7).
+- **Bilder:** im Scratchpad `unikate_regeln\` (Enzyklopädie unverdeckt/verdeckt 1920×1080 und 1280×720,
+  Regeln-Fenster 1920×1080 und 1280×720); die Seite passt bei 1280×720 ohne Scrollen ins Regeln-Fenster.
+- **Offen:** Daniels Blick auf die Seite; ob „???“ statt des ganzen Abschnitts reicht (ein geschlossener
+  Abschnitt wie bei Boss-Teilen wäre eine Zeile in `_build_masked_info`).
