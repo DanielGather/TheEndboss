@@ -75,10 +75,8 @@ const SPELL_RUNE_IDS: Array[StringName] = [
 ## Spielerstärke und fallen halb so oft wie die übrigen Runen der Zauber (Gewicht 0,3), damit ein
 ## Feuerball-Spieler weiter so oft eine passende Rune findet (`test_rune_drop`).
 const CHANNEL_RUNE_IDS: Array[StringName] = [&"focus_beam", &"split_beam"]
-## Die Begleiter-Runen (Etappe 3): Sie zählen nicht zur Spielerstärke und fallen nicht aus Truhen
-## (ein Gewicht, das sich lohnt, drückte `test_rune_drop` unter seine Grenze); es gibt sie beim
-## Händler.
-## Ebenso die Fallen-Rune Kettenzündung (Etappe 4).
+## Die Begleiter-Runen (Etappe 3) und die Fallen-Rune Kettenzündung (Etappe 4): Sie zählen nicht zur
+## Spielerstärke. Seit dem Shop-Umbau (07.12.) fallen sie selten (0,3) statt beim Händler.
 const COMPANION_RUNE_IDS: Array[StringName] = [&"pack", &"burnout", &"chain_fuse"]
 ## Die Wechsel-Runen (PRD Elemente und Zustände 7): Sie zählen nicht zur Spielerstärke.
 const CONVERSION_IDS: Array[StringName] = [&"frost_conversion", &"lightning_conversion"]
@@ -242,7 +240,11 @@ func test_the_conversion_runes_drop_as_often_as_the_others() -> void:
 		assert_eq(weights.get(rune_id, 0.0), weights[&"pierce"], rune_id)
 	# PRD Kettenblitz/Pulsschlag 6, Etappe 9: Alle 15 neuen Runen fallen, je mit Gewicht 0,6 (die
 	# älteren 1,0), damit ein Spieler mit dem Feuerball weiter seine Runen findet (NOTES).
-	assert_eq(weights.size(), SUPPORT_IDS.size() - COMPANION_RUNE_IDS.size())
+	# Seit dem Shop-Umbau (07.12.) fallen auch die Begleiter- und Fallen-Runen (0,3) und die
+	# Auslöser-Runen.
+	assert_eq(weights.size(), SUPPORT_IDS.size() + _catalog.trigger_runes.size())
+	for rune_id in COMPANION_RUNE_IDS:
+		assert_almost_eq(weights.get(rune_id, 0.0), 0.3, 0.0001, rune_id)
 	for rune_id in SPELL_RUNE_IDS:
 		assert_almost_eq(weights.get(rune_id, 0.0), 0.6, 0.0001, rune_id)
 

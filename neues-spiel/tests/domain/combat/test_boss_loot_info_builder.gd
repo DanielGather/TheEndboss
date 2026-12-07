@@ -207,12 +207,13 @@ func test_every_boss_has_a_loot_page_with_material() -> void:
 
 func test_every_boss_names_the_rune_he_may_give() -> void:
 	# Neu (PRD Stäbe/Runen/Passivbaum 5.8): 25 %, ab Boss-Stufe 3 auf Stufe 2; auch der Archivar,
-	# der kein Material hat. Seit PRD Kettenblitz/Pulsschlag 6 (Etappe 9) 35 %.
+	# der kein Material hat. Seit PRD Kettenblitz/Pulsschlag 6 (Etappe 9) 35 %, seit dem Shop-Umbau
+	# (07.12.) 39 %.
 	assert_eq(
 		_texts_of(_build("warlock", 1), "Rune"),
-		["35 % auf eine Unterstützungs-Rune der Stufe 1"] as Array[String]
+		["39 % auf eine Unterstützungs-Rune der Stufe 1"] as Array[String]
 	)
 	assert_eq(
 		_texts_of(_build("archivist", 3), "Rune"),
-		["35 % auf eine Unterstützungs-Rune der Stufe 2"] as Array[String]
+		["39 % auf eine Unterstützungs-Rune der Stufe 2"] as Array[String]
 	)

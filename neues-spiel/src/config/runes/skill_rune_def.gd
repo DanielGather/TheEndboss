@@ -46,8 +46,7 @@ extends Resource
 
 
 ## Hat die Rune eine Quelle (Boss-Sieg oder Dungeon-Abschluss)? Ohne Quelle ist sie nie gesperrt
-## und nie verdeckt: Der Feuerball liegt jedem Spielstand bei (`StaffConfig.starter_skill_rune_id`),
-## die Runenmine liegt von Anfang an beim Händler.
+## und nie verdeckt: Der Feuerball liegt jedem Spielstand bei (`StaffConfig.starter_skill_rune_id`).
 func has_source() -> bool:
 	return not first_victory_boss_id.is_empty() or not first_clear_dungeon_id.is_empty()
 

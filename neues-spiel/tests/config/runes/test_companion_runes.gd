@@ -39,8 +39,9 @@ func test_both_runes_fit_only_a_companion_and_count_nothing_for_the_power() -> v
 			assert_eq(rune.get_cooldown_cost_percent(level), 0.0)
 			assert_eq(rune.get_power_dps_factor(level), 1.0)
 			assert_eq(rune.get_effect(level).get_needed_tags(), AbilityTag.Tag.COMPANION)
-		assert_false(_catalog.drops.weights.has(rune_id), "nicht aus Truhen")
-		assert_has(shop_items, "rune_%s_1" % rune_id, "beim Händler")
+		# Seit dem Shop-Umbau (07.12.) aus Truhen, nicht mehr beim Händler.
+		assert_almost_eq(_catalog.drops.weights.get(rune_id, 0.0), 0.3, 0.0001, "aus Truhen")
+		assert_does_not_have(shop_items, "rune_%s_1" % rune_id, "nicht beim Händler")
 
 
 func test_pack_adds_spirits_for_a_damage_price() -> void:

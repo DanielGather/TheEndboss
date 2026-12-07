@@ -83,7 +83,7 @@ func test_every_spell_says_what_it_does_when_triggered() -> void:
 	assert_string_contains(joined, "höchstens 2")
 
 
-func test_every_trigger_rune_has_its_section_with_levels_and_price() -> void:
+func test_every_trigger_rune_has_its_section_with_levels() -> void:
 	var catalog := _content.runes
 	for rune in catalog.trigger_runes:
 		var section := _find(rune.display_name)
@@ -98,8 +98,9 @@ func test_every_trigger_rune_has_its_section_with_levels_and_price() -> void:
 				lines.has("Stufe %d: %s" % [level, rune.describe_level(level)]),
 				"%s Stufe %d: %s" % [rune.display_name, level, str(lines)]
 			)
-		assert_true(
-			lines.any(func(line: String) -> bool: return line.contains("250 Gold")),
+		# Seit dem Shop-Umbau (07.12.) fällt sie im Dungeon; einen Preis gibt es nicht mehr.
+		assert_false(
+			lines.any(func(line: String) -> bool: return line.contains("Händler")),
 			rune.display_name
 		)
 

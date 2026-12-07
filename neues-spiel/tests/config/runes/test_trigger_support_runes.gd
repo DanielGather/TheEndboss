@@ -73,13 +73,15 @@ func test_they_have_accent_colors_unlike_each_other() -> void:
 		colors.append(color)
 
 
-func test_the_merchant_sells_every_trigger_rune_on_level_one() -> void:
+func test_every_trigger_rune_drops_and_the_merchant_sells_none() -> void:
+	# Seit dem Shop-Umbau (07.12.) fallen Auslöser-Runen aus Truhen und von Bossen.
 	var shop := load(SHOP_PATH) as ShopConfig
 	var sold: Array[String] = []
 	for offer in shop.offers:
 		sold.append(offer.item_id)
 	for rune in _catalog.trigger_runes:
-		assert_true(sold.has(TriggerRuneItemDef.item_id_for(rune.id, 1)), String(rune.id))
+		assert_false(sold.has(TriggerRuneItemDef.item_id_for(rune.id, 1)), String(rune.id))
+		assert_almost_eq(_catalog.drops.weights.get(rune.id, 0.0), 0.3, 0.0001, String(rune.id))
 
 
 func test_the_blink_trigger_waits_between_its_casts() -> void:

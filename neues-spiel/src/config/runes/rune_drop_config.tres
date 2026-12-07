@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1_drops")
-silver_chance = 0.21
-gold_chance = 0.7
-boss_chance = 0.35
+silver_chance = 0.23
+gold_chance = 0.78
+boss_chance = 0.39
 weights = Dictionary[StringName, float]({
 &"multi_projectile": 1.0,
 &"pierce": 1.0,
@@ -38,5 +38,13 @@ weights = Dictionary[StringName, float]({
 &"delayed_blast": 0.6,
 &"reverb": 0.6,
 &"death_spark": 0.6,
-&"overcharge": 0.6
+&"overcharge": 0.6,
+&"pack": 0.3,
+&"burnout": 0.3,
+&"chain_fuse": 0.3,
+&"trigger_crit": 0.3,
+&"trigger_kill": 0.3,
+&"trigger_blink": 0.3,
+&"trigger_cadence": 0.3,
+&"trigger_pain": 0.3
 })

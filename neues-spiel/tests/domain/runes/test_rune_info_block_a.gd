@@ -35,13 +35,6 @@ func _text(heading: String) -> String:
 	return "\n".join(lines)
 
 
-func _offer_price(item_id: String) -> int:
-	for offer in _content.shop_config.offers:
-		if offer.item_id == item_id:
-			return offer.price
-	return -1
-
-
 func _skill_tags(display_name: String) -> int:
 	var tags_by_ability := _content.dungeon.abilities.get_ability_tags()
 	for skill_rune in _content.runes.skill_runes:
@@ -102,38 +95,29 @@ func test_the_new_spells_explain_dungeon_and_boss_fight_with_numbers_from_the_co
 		assert_false(_text(spell_name).contains("{"), "kein offener Platzhalter: " + spell_name)
 
 
-func test_the_sources_name_every_skill_rune_and_what_only_the_merchant_sells() -> void:
+func test_the_sources_name_every_skill_rune_and_the_starter_runes_of_the_merchant() -> void:
 	var sources := _text("Woher Runen kommen")
 
+	# Seit dem Shop-Umbau (07.12.): nur noch drei Starter-Runen; nichts gibt es nur beim Händler.
 	assert_string_contains(
 		sources,
 		(
 			"Der Händler verkauft diese Unterstützungs-Runen auf Stufe 1: Durchbohren, Schnelle "
-			+ "Geschosse, Schwere Glut, Frostwechsel, Blitzwechsel, Verzweigung, Ausdehnung, "
-			+ "Blutmagie, Rudel, Opferglut, Kettenzündung."
+			+ "Geschosse, Schwere Glut."
 		)
 	)
+	assert_false(sources.contains("Nur beim Händler"))
 	assert_string_contains(
-		sources,
-		"Nur beim Händler, nie aus Truhen oder von Bossen: Rudel, Opferglut, Kettenzündung."
+		sources, "Runenmine: sicher beim ersten Abschluss von Friedhof auf Stufe 8."
 	)
-	var mine_price := _offer_price("skill_rune_rune_mine")
-	assert_eq(mine_price, 600)
-	assert_string_contains(
-		sources, "Runenmine: von Anfang an beim Händler für %d Gold." % mine_price
-	)
-	var lance_price := _offer_price("skill_rune_frost_lance")
 	assert_string_contains(
 		sources,
 		(
-			(
-				"Frostlanze: sicher beim ersten Sieg im Boss-Kampf „Der Seelenhirte“. Wer ihn schon "
-				+ "besiegt hat, findet sie in einer Tasche oder im Lager. Danach liegt sie beim Händler "
-				+ "für %d Gold."
-			)
-			% lance_price
+			"Frostlanze: sicher beim ersten Sieg im Boss-Kampf „Der Seelenhirte“. Wer ihn schon "
+			+ "besiegt hat, findet sie in einer Tasche oder im Lager."
 		)
 	)
+	assert_false(sources.contains("Danach liegt sie beim Händler"))
 	assert_string_contains(
 		sources, "Glutstrahl: sicher beim ersten Sieg im Boss-Kampf „Der Archivar“."
 	)
@@ -235,4 +219,4 @@ func test_no_hidden_name_sits_inside_a_word_of_the_masked_pages() -> void:
 	for section in masked.sections:
 		headings.append(section.heading)
 	assert_false(headings.has("Glutstrahl"), "ungefunden: Abschnitt zu")
-	assert_true(headings.has("Runenmine"), "beim Händler offen, nie verdeckt")
+	assert_false(headings.has("Runenmine"), "seit dem Shop-Umbau aus dem Friedhof, verdeckt")

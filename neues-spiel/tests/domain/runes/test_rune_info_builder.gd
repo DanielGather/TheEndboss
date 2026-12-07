@@ -48,12 +48,13 @@ func test_the_sources_come_from_the_configs() -> void:
 	var sources := _find(RuneInfoBuilder.build(_content), "Woher Runen kommen")
 
 	var text := "\n".join(_texts(sources))
-	# Seit PRD Kettenblitz/Pulsschlag 6 (Etappe 9) 21 / 70 / 35 % statt 15 / 50 / 25 %.
-	assert_string_contains(text, "Silber-Truhe: 21 %")
-	assert_string_contains(text, "Gold-Truhe: 70 %")
-	assert_string_contains(text, "Boss-Sieg: 35 %")
+	# Seit PRD Kettenblitz/Pulsschlag 6 (Etappe 9) 21 / 70 / 35 % statt 15 / 50 / 25 %, seit dem
+	# Shop-Umbau (07.12.) 23 / 78 / 39 %.
+	assert_string_contains(text, "Silber-Truhe: 23 %")
+	assert_string_contains(text, "Gold-Truhe: 78 %")
+	assert_string_contains(text, "Boss-Sieg: 39 %")
 	# Seit PRD Zauber, Auslöser, Runenwörter Etappe 8 aus den Waren der ShopConfig gebaut.
-	assert_string_contains(text, "Verzweigung, Ausdehnung, Blutmagie")
+	assert_string_contains(text, "Durchbohren, Schnelle Geschosse, Schwere Glut.")
 	assert_string_contains(text, "ab Boss-Stufe 3 auf Stufe 2")
 	assert_string_contains(text, "3 gleiche Runen")
 	assert_string_contains(text, "Das kostet 1 × Kupferbarren.")
@@ -161,7 +162,8 @@ func test_runes_the_player_never_had_are_hidden() -> void:
 	# Seit Etappe 4 Kettenzündung, Sog und Zeitzünder (die Runenmine hat keine Quelle, sie liegt beim
 	# Händler offen).
 	# Seit Etappe 11 Widerhall, Todesfunke, Überladung und die fünf Auslöser-Runen.
-	assert_eq(hidden.size(), 44)
+	# Seit dem Shop-Umbau (07.12.) auch die Runenmine (aus dem Friedhof, Stufe 8).
+	assert_eq(hidden.size(), 45)
 	assert_true(hidden.has("Glutgeister"))
 	assert_true(hidden.has("Kettenblitz"))
 	assert_true(hidden.has("Frostlanze"))
@@ -192,7 +194,7 @@ func test_a_rune_in_the_storage_or_in_a_staff_counts_as_found_for_good() -> void
 	assert_false(hidden.has("Durchbohren"), "einmal im Lager gehabt")
 	assert_false(hidden.has("Glutbersten"), "steckt in einem Stab")
 	assert_true(hidden.has("Feuerring"))
-	assert_eq(hidden.size(), 42)
+	assert_eq(hidden.size(), 43)
 
 
 # PRD Kettenblitz/Pulsschlag 8, Etappe 10: Eine Fertigkeits-Rune zählt als gefunden, sobald sie

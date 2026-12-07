@@ -39,33 +39,8 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		["rune_pierce_1", 1, 120, 0],
 		["rune_swift_projectiles_1", 1, 120, 0],
 		["rune_heavy_ember_1", 1, 120, 0],
-		# Neu (PRD Elemente und Zustände 7): die zwei Wechsel-Runen der Stufe 1.
-		["rune_frost_conversion_1", 1, 120, 0],
-		["rune_lightning_conversion_1", 1, 120, 0],
-		# Neu (PRD Kettenblitz/Pulsschlag 6, Etappe 9): je eine Rune für Kette, Fläche und alle, dazu
-		# die Fertigkeits-Runen (höchstens eine im Besitz).
-		["rune_branching_1", 1, 120, 0],
-		["rune_expansion_1", 1, 120, 0],
-		["rune_blood_magic_1", 1, 120, 0],
-		# Neu (PRD Zauber, Auslöser, Runenwörter, Etappe 3): die Begleiter-Runen, die nicht aus
-		# Truhen fallen, und die Glutgeister (erst nach Stufe 5 im Friedhof).
-		["rune_pack_1", 1, 120, 0],
-		["rune_burnout_1", 1, 120, 0],
-		# Neu (Etappe 4): die Fallen-Rune, die nicht aus Truhen fällt, und die Runenmine (PRD 4.7:
-		# Händler, 600 Gold).
-		["rune_chain_fuse_1", 1, 120, 0],
-		# Neu (PRD Zauber, Auslöser, Runenwörter 5.3, Etappe 11): die fünf Auslöser-Runen, nur hier.
-		["rune_trigger_crit_1", 1, 250, 0],
-		["rune_trigger_kill_1", 1, 250, 0],
-		["rune_trigger_blink_1", 1, 250, 0],
-		["rune_trigger_cadence_1", 1, 250, 0],
-		["rune_trigger_pain_1", 1, 250, 0],
-		["skill_rune_chain_lightning", 1, 300, 1],
-		["skill_rune_pulse", 1, 300, 1],
-		["skill_rune_frost_lance", 1, 300, 1],
-		["skill_rune_ember_beam", 1, 300, 1],
-		["skill_rune_ember_spirits", 1, 300, 1],
-		["skill_rune_rune_mine", 1, 600, 1],
+		# Seit dem Shop-Umbau (07.12.) nur noch diese drei Starter-Runen; alle anderen Runen fallen
+		# im Dungeon, Fertigkeits-Runen kommen sicher von ihrem Boss oder Dungeon.
 	]
 
 	var shown: Array = []

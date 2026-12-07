@@ -1640,6 +1640,8 @@ accent_color = Color(0.85, 0.3, 0.15, 1)
 ability_id = 12
 dungeon_text = "Alle {cooldown} s legst du eine Mine an deine Position, solange Gegner da sind, höchstens {max_mines} zugleich (eine weitere lässt die älteste zünden). Nach {arm} s ist sie scharf und explodiert, sobald ein Gegner sie berührt: {damage_percent} % deines Angriffsschadens an jedem Gegner im Umkreis {mine_radius}, Krit beim Legen gewürfelt. Ein Wurf ist das Legen einer Mine, ein Treffer jeder Gegner in der Explosion. Flächen-Runen wirken auf die Explosion; Pulsieren verkürzt das Legen."
 boss_text = "Die Angriffstaste wirft eine Mine zum Mauszeiger, höchstens {throw_range} weit; sitzt du im Käfig, bleibt sie darin. Sie wird nach {arm} s scharf, explodiert bei Berührung durch Boss oder Diener und sonst von selbst nach {fuse} s. Boss-Mechaniken, die Treffer zählen (Spiegelschild), zählen je Augenblick nur die erste Explosion, auch wenn eine Kette mehrere zündet. Minen verlassen die Arena nie."
+first_clear_dungeon_id = "graveyard"
+first_clear_dungeon_tier = 8
 
 [sub_resource type="Resource" id="trigger_crit"]
 script = ExtResource("trigger")

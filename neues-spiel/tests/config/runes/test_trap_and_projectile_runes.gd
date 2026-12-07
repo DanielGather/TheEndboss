@@ -67,8 +67,9 @@ func test_none_of_them_counts_for_the_player_power_or_costs_damage_or_cooldown()
 		)
 
 
-func test_the_chain_fuse_comes_only_from_the_merchant_pull_and_delayed_blast_also_drop() -> void:
-	assert_false(_catalog.drops.weights.has(&"chain_fuse"))
+func test_the_chain_fuse_pull_and_delayed_blast_drop() -> void:
+	# Seit dem Shop-Umbau (07.12.) fällt die Kettenzündung selten (vorher nur beim Händler).
+	assert_almost_eq(_catalog.drops.weights[&"chain_fuse"], 0.3, 0.0001)
 	assert_almost_eq(_catalog.drops.weights[&"pull"], 0.6, 0.0001)
 	assert_almost_eq(_catalog.drops.weights[&"delayed_blast"], 0.6, 0.0001)
 
@@ -78,7 +79,9 @@ func test_the_rune_mine_rune_casts_the_rune_mine_and_fits_the_area_runes() -> vo
 	assert_not_null(skill_rune)
 	assert_eq(skill_rune.ability_id, DungeonAbility.Id.RUNE_MINE)
 	assert_eq(skill_rune.id, AbilityHit.SOURCE_RUNE_MINE)
-	assert_false(skill_rune.has_source(), "nur beim Händler")
+	# Seit dem Shop-Umbau (07.12.) sicher beim ersten Abschluss des Friedhofs auf Stufe 8.
+	assert_eq(skill_rune.first_clear_dungeon_id, "graveyard")
+	assert_eq(skill_rune.first_clear_dungeon_tier, 8)
 	var content := load(SaveFixture.GAME_CONTENT_PATH) as GameContent
 	var tags := content.dungeon.abilities.rune_mine.traits.tags
 	for fitting: StringName in [

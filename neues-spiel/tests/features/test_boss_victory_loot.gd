@@ -86,11 +86,14 @@ func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
 			if item_id == BLACK_EMBER:
 				continue
 			runes_found += 1
-			assert_eq((game_content.get_item(item_id) as RuneItemDef).level, 2, item_id)
+			# Seit dem Shop-Umbau (07.12.) auch Auslöser-Runen.
+			assert_eq(game_content.get_item(item_id).get(&"level"), 2, item_id)
 
 	assert_almost_eq(float(runes_found) / victories, game_content.runes.drops.boss_chance, 0.06)
 	var runes_owned := 0
-	for rune_item_id in game_content.runes.get_item_ids():
+	var rune_item_ids := game_content.runes.get_item_ids()
+	rune_item_ids.append_array(game_content.runes.get_trigger_item_ids())
+	for rune_item_id in rune_item_ids:
 		runes_owned += GameState.save_data.holdings.count_of(rune_item_id)
 	# Die Feuerball-Rune steckt im Stab, im Lager liegen nur die gefundenen.
 	assert_eq(runes_owned, runes_found)

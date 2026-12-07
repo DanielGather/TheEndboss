@@ -83,8 +83,9 @@ const TRIGGER_PLACEHOLDERS: Array[String] = ["merge_count", "max_level"]
 ## Stufe.
 @export var trigger_intro_lines: Array[String] = [
 	(
-		"Auslöser-Runen stecken nur im Auslöser-Platz eines Boss-Stabs. Es gibt sie beim Händler"
-		+ " auf Stufe 1; {merge_count} gleiche verschmelzen zur nächsten Stufe, bis Stufe"
+		"Auslöser-Runen stecken nur im Auslöser-Platz eines Boss-Stabs. Sie fallen wie"
+		+ " Unterstützungs-Runen aus Truhen und nach Boss-Siegen, aber seltener;"
+		+ " {merge_count} gleiche verschmelzen zur nächsten Stufe, bis Stufe"
 		+ " {max_level}. Verderben lassen sie sich nicht."
 	),
 ]

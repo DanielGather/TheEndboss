@@ -1,6 +1,7 @@
 class_name RuneDropConfig
 extends Resource
-## Woher Unterstützungs-Runen fallen (PRD Stäbe/Runen/Passivbaum 5.8, Muster `RelicDropConfig`):
+## Woher Unterstützungs- und Auslöser-Runen fallen (PRD Stäbe/Runen/Passivbaum 5.8, Muster
+## `RelicDropConfig`; Auslöser seit dem Shop-Umbau 07.12.):
 ## die Chance je Truhenstufe, die Chance beim Boss-Sieg und das Gewicht jeder Rune im Pool. Eine
 ## Instanz in `RuneCatalog.drops`.
 
@@ -25,7 +26,8 @@ extends Resource
 @export var boss_higher_level: int = 2
 
 @export_group("Pool")
-## Gewicht je Unterstützungs-Rune (Kennung -> Gewicht über 0). Gleiches Gewicht = gleich häufig.
+## Gewicht je Unterstützungs- oder Auslöser-Rune (Kennung -> Gewicht über 0). Gleiches Gewicht =
+## gleich häufig.
 @export var weights: Dictionary[StringName, float] = {}
 
 
@@ -61,8 +63,25 @@ func validate(catalog: RuneCatalog) -> Array[String]:
 	if weights.is_empty():
 		problems.append("weights ist leer.")
 	for rune_id in weights:
-		if catalog.get_support_rune(rune_id) == null:
-			problems.append('weights: "%s" ist keine Unterstützungs-Rune.' % rune_id)
+		var trigger_rune := catalog.get_trigger_rune(rune_id)
+		if trigger_rune != null:
+			problems.append_array(_find_trigger_level_problems(trigger_rune))
+		elif catalog.get_support_rune(rune_id) == null:
+			problems.append('weights: "%s" ist weder Unterstützungs- noch Auslöser-Rune.' % rune_id)
 		if weights[rune_id] <= 0.0:
 			problems.append('weights: "%s" braucht ein Gewicht über 0.' % rune_id)
+	return problems
+
+
+## Eine Auslöser-Rune hat weniger Stufen als eine Unterstützungs-Rune: Jede Stufe, auf der sie
+## fallen kann, muss es bei ihr geben.
+func _find_trigger_level_problems(trigger_rune: TriggerRuneDef) -> Array[String]:
+	var problems: Array[String] = []
+	var level_count := trigger_rune.lockout_ms_by_level.size()
+	for level_name: String in ["chest_level", "boss_level", "boss_higher_level"]:
+		var level: int = get(level_name)
+		if level > level_count:
+			problems.append(
+				'weights: "%s" hat keine Stufe %d (%s).' % [trigger_rune.id, level, level_name]
+			)
 	return problems
