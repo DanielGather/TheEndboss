@@ -6,10 +6,11 @@ extends UiStateTestCase
 # seinen Einleitungssatz, Goldstand und Enzyklopädie-Knopf stehen in der Kopfzeile, und Karten in
 # einer Zeile sind gleich hoch.
 #
-# Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, Knochenstaub, 8 Runen der
+# Erwartete Werte aus `shop_config.tres`: 3 Taschen, 3 Verbrauchsgüter, 8 Runen der
 # Stufe 1 (seit PRD Elemente und Zustände 7 mit den zwei Wechsel-Runen, seit PRD Kettenblitz/
 # Pulsschlag 6 mit Verzweigung, Ausdehnung und Blutmagie) und die Fertigkeits-Runen Kettenblitz und
-# Pulsschlag; der Lederrucksack kostet
+# Pulsschlag; der Lederrucksack kostet. Knochenstaub (die Gruppe Materialien) gibt es seit Item-Umbau
+# Teil 2, Etappe 3 nicht mehr; leere Gruppen zeigt der Laden nicht.
 # 1.500 Gold. Mehr als `max_cards_per_row` Karten einer Gruppe brechen um.
 
 const PanelScene = preload("res://src/features/shop/shop_panel.tscn")
@@ -33,20 +34,20 @@ func _ui() -> ShopUiConfig:
 	return load("res://src/config/economy/shop_ui_config.tres") as ShopUiConfig
 
 
-func test_the_offers_stand_in_four_groups_with_headings() -> void:
+func test_the_offers_stand_in_three_groups_with_headings() -> void:
 	var panel := _build(0)
 
 	assert_eq(
 		panel.get_group_titles(),
-		["TASCHEN", "FÜR DEN NÄCHSTEN LAUF", "MATERIALIEN", "FÄHIGKEITEN"] as Array[String]
+		["TASCHEN", "FÜR DEN NÄCHSTEN LAUF", "FÄHIGKEITEN"] as Array[String]
 	)
 	var sizes: Array[int] = []
-	for group_index in 4:
+	for group_index in 3:
 		sizes.append(panel.get_group_cards(group_index).size())
 	# Fähigkeiten: seit PRD Zauber, Auslöser, Runenwörter 4.1 mit der Fertigkeits-Rune Frostlanze.
 	# Seit Etappe 2 mit dem Glutstrahl, seit Etappe 3 mit den Glutgeistern, Rudel und Opferglut, seit
 	# Etappe 4 mit Runenmine und Kettenzündung, seit Etappe 11 mit den fünf Auslöser-Runen.
-	assert_eq(sizes, [3, 3, 1, 22] as Array[int])
+	assert_eq(sizes, [3, 3, 22] as Array[int])
 
 
 func test_no_group_is_wider_than_three_cards() -> void:
@@ -64,14 +65,14 @@ func test_no_group_is_wider_than_three_cards() -> void:
 func test_a_rune_has_a_one_line_name_and_a_level_badge() -> void:
 	var cards := _build(0).get_cards()
 
-	var rune_card := cards[7]
+	var rune_card := cards[6]
 	assert_eq(_text(rune_card, "NameLabel"), "Durchbohren")
 	assert_true((rune_card.get_node("%LevelBadge") as Control).visible)
 	assert_eq(_text(rune_card, "LevelBadge"), "Stufe 1")
 	assert_false((cards[0].get_node("%LevelBadge") as Control).visible, "eine Tasche hat keine")
 	# Seit Etappe 11 die Auslöser-Runen hinter der Kettenzündung, ebenso mit Plakette.
-	assert_eq(_text(cards[18], "NameLabel"), "Krit-Auslöser")
-	assert_eq(_text(cards[18], "LevelBadge"), "Stufe 1")
+	assert_eq(_text(cards[17], "NameLabel"), "Krit-Auslöser")
+	assert_eq(_text(cards[17], "LevelBadge"), "Stufe 1")
 
 
 func test_the_missing_gold_is_formatted_like_a_price() -> void:
