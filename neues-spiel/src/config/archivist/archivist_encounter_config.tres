@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="BossEncounterConfig" format=3]
 
 [ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="encounter"]
+[ext_resource type="Resource" path="res://src/config/boss_loot/archivist_material_loot.tres" id="material_loot"]
 
 [resource]
 script = ExtResource("encounter")
 boss_id = "archivist"
 display_name = "Der Archivar"
 victory_result_delay_ms = 1600
+material_loot = ExtResource("material_loot")

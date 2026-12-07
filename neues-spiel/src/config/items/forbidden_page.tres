@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "forbidden_page"
+display_name = "Verbotene Seite"
+icon_ref = "material-forbidden-page"
+stack_max = 20
+short_name = "Seite"
+color = Color(0.43137255, 0.3254902, 0.1254902, 1)
+description = "Fällt nur beim Archivar. In der Schmiede zeigt eine Verbotene Seite für einen Affix-Platz drei Affixe im Tier des alten; du nimmst einen oder behältst den alten (Auswählen)."

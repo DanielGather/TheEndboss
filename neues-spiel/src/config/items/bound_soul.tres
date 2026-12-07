@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "bound_soul"
+display_name = "Gebundene Seele"
+icon_ref = "material-bound-soul"
+stack_max = 20
+short_name = "Seele"
+color = Color(0.18039216, 0.41960785, 0.2901961, 1)
+description = "Fällt nur beim Seelenhirten. In der Schmiede trägt eine Gebundene Seele einen Affix mit Tier und Wurf von einem Stück auf ein anderes derselben Item-Art; das Quell-Stück zerfällt (Übertragen)."

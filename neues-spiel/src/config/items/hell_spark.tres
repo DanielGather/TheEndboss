@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "hell_spark"
+display_name = "Höllenfunke"
+icon_ref = "material-hell-spark"
+stack_max = 20
+short_name = "Funke"
+color = Color(0.29411766, 0.16470589, 0.47843137, 1)
+description = "Fällt nur beim Warlock. In der Schmiede würfelt ein Höllenfunke die Würfe aller Plätze eines Rüstungs- oder Schmuckstücks innerhalb ihres Tiers neu (Nachglühen)."

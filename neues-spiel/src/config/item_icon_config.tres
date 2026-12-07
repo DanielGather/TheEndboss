@@ -18,6 +18,10 @@
 [ext_resource type="Texture2D" uid="uid://cq2nbsm0qs7u8" path="res://assets/items/essence_glorious.png" id="25_ess_glorious"]
 [ext_resource type="Texture2D" uid="uid://ly3iem546781" path="res://assets/items/black_ember.png" id="26_black_ember"]
 [ext_resource type="Texture2D" uid="uid://h8r6nu56ljue" path="res://assets/items/rune_tablet.png" id="27_rune_tablet"]
+[ext_resource type="Texture2D" path="res://assets/items/hell_spark.png" id="tex_hell_spark"]
+[ext_resource type="Texture2D" path="res://assets/items/frost_seal.png" id="tex_frost_seal"]
+[ext_resource type="Texture2D" path="res://assets/items/bound_soul.png" id="tex_bound_soul"]
+[ext_resource type="Texture2D" path="res://assets/items/forbidden_page.png" id="tex_forbidden_page"]
 
 [sub_resource type="Resource" id="Resource_cssd5"]
 script = ExtResource("1_k3vpl")
@@ -204,7 +208,31 @@ icon_ref = "material-rune-tablet"
 placeholder_color = Color(0.41960785, 0.32941177, 0.18039216, 1)
 texture = ExtResource("27_rune_tablet")
 
+[sub_resource type="Resource" id="Resource_hell_spark"]
+script = ExtResource("1_k3vpl")
+icon_ref = "material-hell-spark"
+placeholder_color = Color(0.29411766, 0.16470589, 0.47843137, 1)
+texture = ExtResource("tex_hell_spark")
+
+[sub_resource type="Resource" id="Resource_frost_seal"]
+script = ExtResource("1_k3vpl")
+icon_ref = "material-frost-seal"
+placeholder_color = Color(0.16862746, 0.3529412, 0.45882353, 1)
+texture = ExtResource("tex_frost_seal")
+
+[sub_resource type="Resource" id="Resource_bound_soul"]
+script = ExtResource("1_k3vpl")
+icon_ref = "material-bound-soul"
+placeholder_color = Color(0.18039216, 0.41960785, 0.2901961, 1)
+texture = ExtResource("tex_bound_soul")
+
+[sub_resource type="Resource" id="Resource_forbidden_page"]
+script = ExtResource("1_k3vpl")
+icon_ref = "material-forbidden-page"
+placeholder_color = Color(0.43137255, 0.3254902, 0.1254902, 1)
+texture = ExtResource("tex_forbidden_page")
+
 [resource]
 script = ExtResource("6_74t57")
 equipment_art = ExtResource("equipment_art")
-icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0"), SubResource("Resource_frame1"), SubResource("Resource_bagore"), SubResource("Resource_bagpack"), SubResource("Resource_bagbox"), SubResource("Resource_bagessence"), SubResource("Resource_stsmelter"), SubResource("Resource_glowcoal"), SubResource("Resource_stforge"), SubResource("Resource_bonedust"), SubResource("Resource_spirit"), SubResource("Resource_essence_small"), SubResource("Resource_essence_medium"), SubResource("Resource_essence_large"), SubResource("Resource_essence_splendid"), SubResource("Resource_essence_superior"), SubResource("Resource_essence_glorious"), SubResource("Resource_stjeweler"), SubResource("Resource_black_ember"), SubResource("Resource_rune_tablet")])
+icons = Array[ExtResource("1_k3vpl")]([SubResource("Resource_cssd5"), SubResource("Resource_n2wiq"), SubResource("Resource_2b1pd"), SubResource("Resource_iavcs"), SubResource("Resource_wupgc"), SubResource("Resource_5lcev"), SubResource("Resource_ird22"), SubResource("Resource_48y4t"), SubResource("Resource_7q65e"), SubResource("Resource_g6m81"), SubResource("Resource_w27ak"), SubResource("Resource_0raa6"), SubResource("Resource_fb3m3"), SubResource("Resource_fvycg"), SubResource("Resource_xt1w0"), SubResource("Resource_frame1"), SubResource("Resource_bagore"), SubResource("Resource_bagpack"), SubResource("Resource_bagbox"), SubResource("Resource_bagessence"), SubResource("Resource_stsmelter"), SubResource("Resource_glowcoal"), SubResource("Resource_stforge"), SubResource("Resource_bonedust"), SubResource("Resource_spirit"), SubResource("Resource_essence_small"), SubResource("Resource_essence_medium"), SubResource("Resource_essence_large"), SubResource("Resource_essence_splendid"), SubResource("Resource_essence_superior"), SubResource("Resource_essence_glorious"), SubResource("Resource_stjeweler"), SubResource("Resource_black_ember"), SubResource("Resource_rune_tablet"), SubResource("Resource_hell_spark"), SubResource("Resource_frost_seal"), SubResource("Resource_bound_soul"), SubResource("Resource_forbidden_page")])

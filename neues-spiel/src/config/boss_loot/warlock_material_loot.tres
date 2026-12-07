@@ -22,7 +22,37 @@ drop_chance_percent = 30.0
 quantity_min = 20
 quantity_max = 30
 
+[sub_resource type="Resource" id="Resource_res_t1"]
+script = ExtResource("1_ujt1i")
+item_id = "hell_spark"
+drop_chance_percent = 50.0
+max_tier = 1
+
+[sub_resource type="Resource" id="Resource_res_t2"]
+script = ExtResource("1_ujt1i")
+item_id = "hell_spark"
+quantity_min = 1
+quantity_max = 1
+min_tier = 2
+max_tier = 2
+
+[sub_resource type="Resource" id="Resource_res_t3"]
+script = ExtResource("1_ujt1i")
+item_id = "hell_spark"
+quantity_min = 2
+quantity_max = 2
+min_tier = 3
+max_tier = 3
+
+[sub_resource type="Resource" id="Resource_res_t4"]
+script = ExtResource("1_ujt1i")
+item_id = "hell_spark"
+quantity_min = 3
+quantity_max = 3
+min_tier = 4
+max_tier = 4
+
 [resource]
 script = ExtResource("2_jh53b")
-guaranteed = Array[ExtResource("1_ujt1i")]([SubResource("Resource_cytky"), SubResource("Resource_ovst3")])
-independent = Array[ExtResource("1_ujt1i")]([SubResource("Resource_26vvp")])
+guaranteed = Array[ExtResource("1_ujt1i")]([SubResource("Resource_cytky"), SubResource("Resource_ovst3"), SubResource("Resource_res_t2"), SubResource("Resource_res_t3"), SubResource("Resource_res_t4")])
+independent = Array[ExtResource("1_ujt1i")]([SubResource("Resource_26vvp"), SubResource("Resource_res_t1")])

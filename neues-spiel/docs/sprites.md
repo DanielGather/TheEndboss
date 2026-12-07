@@ -126,6 +126,17 @@ Selbst erzeugt mit `tools/material_art/rune_tablet_icon.py` (Formen in Python, k
 |---|---|---|---|
 | `items/rune_tablet.png` | 24×24 | 1 | `ItemIconConfig`, Eintrag `material-rune-tablet` (`texture`) |
 
+## Boss-Ressourcen (`assets/items/hell_spark.png`, `frost_seal.png`, `bound_soul.png`, `forbidden_page.png`, PRD Boss-Ressourcen und Unikate 4, Item-Umbau Teil 3, Etappe 1)
+
+Selbst erzeugt mit `tools/material_art/boss_resource_icons.py` (Formen in Python, keine fremde Vorlage), im Stil von `black_ember.png`, je in der Akzentfarbe des Bosses: Höllenfunke (violetter Stern-Funke mit weißem Kern), Frostsiegel (eisblaue Münze mit gezacktem Rand und Frostkristall), Gebundene Seele (grüne Seelenflamme mit Eisenkette), Verbotene Seite (vergilbte Seite mit Tintenzeilen und glühendem Goldsiegel). Neu erzeugen: `python tools/material_art/boss_resource_icons.py assets/items`.
+
+| Datei | Bild (px) | Bilder | Config |
+|---|---|---|---|
+| `items/hell_spark.png` | 24×24 | 1 | `ItemIconConfig`, Eintrag `material-hell-spark` (`texture`) |
+| `items/frost_seal.png` | 24×24 | 1 | `ItemIconConfig`, Eintrag `material-frost-seal` (`texture`) |
+| `items/bound_soul.png` | 24×24 | 1 | `ItemIconConfig`, Eintrag `material-bound-soul` (`texture`) |
+| `items/forbidden_page.png` | 24×24 | 1 | `ItemIconConfig`, Eintrag `material-forbidden-page` (`texture`) |
+
 ## Schatz-Goblin (`assets/enemies/loot_goblin/`, PRD_Beute_Fortschrittskette 12)
 
 Von Daniel abgelegt am 19.11.2026: aus dem Pack „Tiny RPG Character Asset Pack 01 v2.0 – Full 22 Characters“, Figur Orc, Hautfarbe per Paletten-Tausch von Grün auf Gold umgefärbt (sonst Pixel für Pixel unverändert). Form wie oben: eine Zeile, Bilder 100 × 100 px, die Figur schaut nach rechts. Ohne Hurt-Animation. Die Clips baut das Projekt aus den Sheets (`TreasureGoblinSpriteDef`); die `SpriteFrames` aus dem Drive werden nicht gebraucht. `scale` 3,45 (15 % größer als das Skelett), Hitbox wie beim Skelett (Radius 7).

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StackableItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/stackable_item_def.gd" id="1_stack"]
+
+[resource]
+script = ExtResource("1_stack")
+id = "frost_seal"
+display_name = "Frostsiegel"
+icon_ref = "material-frost-seal"
+stack_max = 20
+short_name = "Siegel"
+color = Color(0.16862746, 0.3529412, 0.45882353, 1)
+description = "Fällt nur beim Deathknight. In der Schmiede hält ein Frostsiegel beim Neu würfeln einen Affix samt Tier und Wurf fest; nur der andere wird neu gezogen (Festhalten)."

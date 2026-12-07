@@ -22,7 +22,37 @@ drop_chance_percent = 40.0
 quantity_min = 30
 quantity_max = 50
 
+[sub_resource type="Resource" id="Resource_res_t1"]
+script = ExtResource("1_swwst")
+item_id = "frost_seal"
+drop_chance_percent = 50.0
+max_tier = 1
+
+[sub_resource type="Resource" id="Resource_res_t2"]
+script = ExtResource("1_swwst")
+item_id = "frost_seal"
+quantity_min = 1
+quantity_max = 1
+min_tier = 2
+max_tier = 2
+
+[sub_resource type="Resource" id="Resource_res_t3"]
+script = ExtResource("1_swwst")
+item_id = "frost_seal"
+quantity_min = 2
+quantity_max = 2
+min_tier = 3
+max_tier = 3
+
+[sub_resource type="Resource" id="Resource_res_t4"]
+script = ExtResource("1_swwst")
+item_id = "frost_seal"
+quantity_min = 3
+quantity_max = 3
+min_tier = 4
+max_tier = 4
+
 [resource]
 script = ExtResource("2_ci3x4")
-guaranteed = Array[ExtResource("1_swwst")]([SubResource("Resource_175rg"), SubResource("Resource_r7ljd")])
-independent = Array[ExtResource("1_swwst")]([SubResource("Resource_iaasd")])
+guaranteed = Array[ExtResource("1_swwst")]([SubResource("Resource_175rg"), SubResource("Resource_r7ljd"), SubResource("Resource_res_t2"), SubResource("Resource_res_t3"), SubResource("Resource_res_t4")])
+independent = Array[ExtResource("1_swwst")]([SubResource("Resource_iaasd"), SubResource("Resource_res_t1")])
