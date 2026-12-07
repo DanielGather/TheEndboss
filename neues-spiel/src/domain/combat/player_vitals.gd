@@ -86,6 +86,9 @@ var _rules: CharacterRules = CharacterRules.create_empty()
 var _spread_damage: SpreadDamage = SpreadDamage.new()
 ## Millisekunden seit dem letzten erlittenen Schaden (Meisterschaft „Ruhige Heilung“).
 var _ms_since_damage: float = 0.0
+## Selbstbrand (Glutträger): Anteil von `unconverted_max_hp`, der je Sekunde verloren geht; 0 =
+## keiner.
+var _self_burn_share: float = 0.0
 
 
 ## Eine Figur mit vollem Leben, noch ohne Barriere (die gibt `set_maximums`), mit den Regeln
@@ -98,6 +101,7 @@ static func create(
 	vitals._barrier_config = barrier_config
 	if rules != null:
 		vitals._rules = rules
+	vitals._self_burn_share = SelfBurnRule.total_share(vitals._rules.get_rules())
 	vitals.unconverted_max_hp = full_hp
 	vitals.max_hp = vitals._get_life_of(full_hp)
 	vitals.hp = vitals._get_life_cap()
@@ -282,7 +286,8 @@ func get_invulnerability_remaining_ms() -> float:
 
 
 ## Lässt Zeit vergehen (das gedeckelte Delta des Frames in Millisekunden). Mit Kaltem Blut trifft
-## jetzt der fällige Teil des verteilten Schadens, auch tödlich.
+## jetzt der fällige Teil des verteilten Schadens, auch tödlich. Der Selbstbrand zieht seinen
+## Anteil ab (`_burn_self`).
 func tick(delta_ms: float) -> void:
 	_invulnerability_remaining_ms = maxf(0.0, _invulnerability_remaining_ms - delta_ms)
 	_ms_since_damage += delta_ms
@@ -290,6 +295,7 @@ func tick(delta_ms: float) -> void:
 	var due := _spread_damage.take_due(delta_ms)
 	if due > 0.0 and is_alive():
 		_absorb(due)
+	_burn_self(delta_ms)
 	_recharge_barrier(delta_ms)
 
 
@@ -318,6 +324,20 @@ func _recharge_barrier(delta_ms: float) -> void:
 		* _rules.get_barrier_recharge_factor()
 	)
 	barrier = minf(_own_barrier, barrier + per_ms * recharge_ms)
+
+
+## Selbstbrand (PRD Boss-Ressourcen und Unikate 5.4): `_self_burn_share` von `unconverted_max_hp`
+## je Sekunde. Kein Treffer: kein `_absorb` (also nicht im Damage-Meter), Wartezeit der Barriere,
+## Treffer-Zähler und „Ruhige Heilung“ bleiben, auch unverwundbar. Ohne Geisterhaut vom Leben, nie
+## unter 1; mit Geisterhaut von der Barriere, höchstens bis 0 (das Leben bleibt).
+func _burn_self(delta_ms: float) -> void:
+	if _self_burn_share <= 0.0 or not is_alive():
+		return
+	var loss := unconverted_max_hp * _self_burn_share * delta_ms / 1000.0
+	if _rules.get_life_to_barrier() == null:
+		hp -= clampf(loss, 0.0, maxf(0.0, hp - 1.0))
+		return
+	barrier = maxf(0.0, barrier - loss)
 
 
 ## Füllt Überheilung die Barriere (Überfluss)?

@@ -61,6 +61,9 @@ func validate() -> Array[String]:
 	for rule_index in rules.size():
 		if rules[rule_index] == null:
 			problems.append("rules[%d] fehlt." % rule_index)
+			continue
+		for problem in rules[rule_index].validate():
+			problems.append("rules[%d]: %s" % [rule_index, problem])
 	for field_name: String in ["description", "drawback_text", "run_warning_text"]:
 		if (get(field_name) as String).strip_edges().is_empty():
 			problems.append("%s fehlt." % field_name)
