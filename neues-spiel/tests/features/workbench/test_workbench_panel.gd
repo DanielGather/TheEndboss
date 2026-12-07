@@ -147,6 +147,17 @@ func test_a_reroll_pays_shows_the_old_rows_pale_and_keeps_the_focus() -> void:
 	assert_eq(panel.get_cost_texts()[0], "Mittlere Essenz: 1 nötig, 1 vorhanden")
 
 
+func test_the_old_rows_stand_under_before_only_once_they_have_dissolved() -> void:
+	start_workbench({"essence_medium": 2, "ingot_copper": 4})
+	var panel := panel_with_hat()
+
+	panel.get_action_button().pressed.emit()
+
+	assert_false(panel.get_before_block().visible, "die alten Zeilen lösen sich noch auf")
+	panel.get_show().advance(panel.ui_config.dissolve_s + 0.01)
+	assert_true(panel.get_before_block().visible)
+
+
 func test_pressing_again_during_the_show_ends_it_and_rolls_again() -> void:
 	start_workbench({"essence_medium": 2, "ingot_copper": 4})
 	var panel := panel_with_hat()

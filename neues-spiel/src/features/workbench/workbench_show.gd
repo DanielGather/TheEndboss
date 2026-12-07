@@ -14,6 +14,8 @@ extends Control
 
 ## Das Schauspiel ist zu Ende (auch übersprungen); das Ergebnis steht da.
 signal finished
+## Die alten Zeilen sind aufgelöst, die neuen beginnen zu erscheinen.
+signal reveal_started
 
 ## Abschnitte des Schauspiels.
 enum Phase { IDLE, DISSOLVE, REVEAL, PULSE, DONE }
@@ -109,6 +111,7 @@ func advance(seconds: float) -> void:
 		_phase = Phase.REVEAL
 		_block.show_lines(_new_lines)
 		_set_row_materials(1.0)
+		reveal_started.emit()
 	_apply()
 
 

@@ -65,6 +65,8 @@ func _ready() -> void:
 	_piece_slot.accepts = can_take_piece
 	_piece_slot.piece_dropped.connect(select_piece)
 	_action_button.pressed.connect(_on_action_pressed)
+	_show.reveal_started.connect(_update_before)
+	_show.finished.connect(_update_before)
 	_cancel_button.pressed.connect(_on_cancel_pressed)
 	_confirm_button.pressed.connect(_on_confirm_pressed)
 	_confirm.visible = false
@@ -244,6 +246,20 @@ func _refresh() -> void:
 	_update_action_button(step)
 
 
+## Die alten Affixe blass unter „Vorher“: nur, wenn sich die gewürfelten Affixe geändert haben
+## (nicht bei einem Sockel), und erst, wenn sich die alten Zeilen aufgelöst haben (sonst stünden sie
+## doppelt da).
+func _update_before() -> void:
+	var shows_before := false
+	if _last_plan != null and _show.get_phase() != WorkbenchShow.Phase.DISSOLVE:
+		var before_rolls: Array = _last_plan.affixes_before.to_dict()["affixes"]
+		shows_before = before_rolls != _last_plan.affixes_after.to_dict()["affixes"]
+	_before_heading.visible = shows_before
+	_before_block.visible = shows_before
+	if shows_before:
+		_before_block.show_lines(_lines_of(_last_plan.affixes_before))
+
+
 func _fill_piece() -> void:
 	var has_piece := not _piece_id.is_empty()
 	_empty_label.visible = not has_piece
@@ -254,15 +270,7 @@ func _fill_piece() -> void:
 		if has_piece:
 			lines = _current_lines()
 		_show_lines_if_changed(lines)
-	# Nur, wenn sich die gewürfelten Affixe geändert haben (nicht bei einem Sockel).
-	var shows_before := false
-	if _last_plan != null:
-		var before_rolls: Array = _last_plan.affixes_before.to_dict()["affixes"]
-		shows_before = before_rolls != _last_plan.affixes_after.to_dict()["affixes"]
-	_before_heading.visible = shows_before
-	_before_block.visible = shows_before
-	if shows_before:
-		_before_block.show_lines(_lines_of(_last_plan.affixes_before))
+	_update_before()
 	if not has_piece:
 		return
 	var game_content := GameState.game_content

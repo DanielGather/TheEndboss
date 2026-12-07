@@ -3,8 +3,9 @@ extends ItemGridBoardTestCase
 ## Gemeinsame Hilfen der Tests der Werkbank (PRD Item-Umschmieden 7, Etappe 4). Spielstand
 ## (`start_workbench`): der Standard-Spielstand, der Helm "hat-1" im aktiven Raster kommt aus der
 ## Krypta (Grundwert Leben T6, Lebensregeneration T6, ein Sockel; Herkunfts-Grenze T4,
-## 2 Kupferbarren je Wurf), dazu die Materialien im Lager. Die Handschuhe "gloves-1" im Lager kommen
-## auch aus der Krypta, haben aber keinen Sockel-Platz. "Animationen reduzieren" ist aus.
+## 2 Kupferbarren je Wurf), dazu die Materialien im Lager. Die Schulterplatten "shoulders-1" im
+## Lager haben die Herkunft "test" und lassen sich nicht umschmieden; die Handschuhe "gloves-1"
+## kommen aus der Krypta, haben aber keinen Sockel-Platz. "Animationen reduzieren" ist aus.
 
 const PanelScene = preload("res://src/features/workbench/workbench_panel.tscn")
 const GLOVES: String = "gloves-1"
