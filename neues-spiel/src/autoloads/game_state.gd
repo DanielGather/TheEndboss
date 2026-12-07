@@ -102,6 +102,13 @@ var tablet_rng := RandomNumberGenerator.new()
 ## Zufall der Werkbank in der Schmiede (Neu würfeln, Qualität, PRD Item-Umschmieden); Tests setzen
 ## einen festen Seed.
 var reforge_rng := RandomNumberGenerator.new()
+## Dev-Werkzeug „Werkbank kostenlos“ (PRD Item-Umschmieden 8): Die Schritte der Werkbank planen mit
+## aufgefülltem Besitz (`DebugReforge`) und buchen nichts ab. Nur der Debug-Item-Geber setzt das,
+## und den gibt es nur im Debug-Build; nicht gespeichert.
+var debug_free_reforge: bool = false
+## Dev-Werkzeug: Ausgang, den jedes Verderben von Ausrüstung nimmt (`ItemCorruption.Result`), oder
+## -1 für gewürfelt. Nur der Debug-Item-Geber setzt das; nicht gespeichert.
+var debug_forced_item_corruption: int = -1
 
 var _save_service: SaveServiceScript = null
 ## Der Passivbaum als Graph, einmal aus dem Inhalt gebaut (`setup`).
@@ -636,7 +643,7 @@ func check_reroll(instance_id: String, essence_item_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	return ItemReforge.check_reroll(
-		save_data.holdings,
+		_reforge_holdings(),
 		save_data.meta_progression.gear,
 		instance_id,
 		essence_item_id,
@@ -653,7 +660,7 @@ func reroll_affixes(instance_id: String, essence_item_id: String) -> Outcome:
 		return guard
 	return _commit_reforge(
 		ItemReforge.plan_reroll(
-			save_data.holdings,
+			_reforge_holdings(),
 			save_data.meta_progression.gear,
 			instance_id,
 			essence_item_id,
@@ -678,7 +685,7 @@ func check_add_socket(instance_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	return ItemReforge.check_add_socket(
-		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+		_reforge_holdings(), save_data.meta_progression.gear, instance_id, game_content
 	)
 
 
@@ -690,7 +697,7 @@ func add_socket(instance_id: String) -> Outcome:
 		return guard
 	return _commit_reforge(
 		ItemReforge.plan_add_socket(
-			save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+			_reforge_holdings(), save_data.meta_progression.gear, instance_id, game_content
 		)
 	)
 
@@ -709,7 +716,7 @@ func check_reroll_quality(instance_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	return ItemReforge.check_reroll_quality(
-		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+		_reforge_holdings(), save_data.meta_progression.gear, instance_id, game_content
 	)
 
 
@@ -731,7 +738,7 @@ func reroll_quality(instance_id: String) -> Outcome:
 		return guard
 	return _commit_reforge(
 		ItemReforge.plan_reroll_quality(
-			save_data.holdings,
+			_reforge_holdings(),
 			save_data.meta_progression.gear,
 			save_data.item_qualities,
 			save_data.item_artwork_effects,
@@ -757,26 +764,34 @@ func check_item_corruption(instance_id: String) -> Outcome:
 	if not guard.is_ok:
 		return guard
 	return ItemCorruption.check_corrupt(
-		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+		_reforge_holdings(), save_data.meta_progression.gear, instance_id, game_content
 	)
 
 
 ## Verdirbt ein Rüstungs- oder Schmuckstück mit Schwarzglut (PRD Item-Umschmieden 6): genau einer
 ## von fünf Ausgängen, nicht rückgängig zu machen, das Stück bleibt. Würfelt mit `corruption_rng`
 ## wie das Verderben der Runen. Erfolg: der `ItemCorruptionPlan`; sonst wie
-## `check_item_corruption`, und nichts ändert sich.
+## `check_item_corruption`, und nichts ändert sich. Mit dem Dev-Werkzeug
+## `debug_forced_item_corruption` nimmt es diesen Ausgang statt eines gewürfelten.
 func corrupt_item(instance_id: String) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
-	return _commit_reforge(
-		ItemCorruption.plan_corrupt(
-			save_data.holdings,
-			save_data.meta_progression.gear,
-			instance_id,
-			game_content,
-			corruption_rng
+	var holdings := _reforge_holdings()
+	var gear := save_data.meta_progression.gear
+	if debug_forced_item_corruption >= 0:
+		return _commit_reforge(
+			ItemCorruption.plan_forced(
+				holdings,
+				gear,
+				instance_id,
+				debug_forced_item_corruption as ItemCorruption.Result,
+				game_content,
+				corruption_rng
+			)
 		)
+	return _commit_reforge(
+		ItemCorruption.plan_corrupt(holdings, gear, instance_id, game_content, corruption_rng)
 	)
 
 
@@ -2635,13 +2650,25 @@ func _with_debug_effect(
 	return effects
 
 
+## Der Besitz, mit dem die Werkbank prüft und plant: der echte, mit dem Dev-Werkzeug „Werkbank
+## kostenlos“ aufgefüllt (`DebugReforge`).
+func _reforge_holdings() -> ItemHoldings:
+	if debug_free_reforge:
+		return DebugReforge.with_free_resources(save_data.holdings, game_content)
+	return save_data.holdings
+
+
 ## Übernimmt einen Schritt der Werkbank (oder gibt den Fehlschlag zurück) und speichert. Die
 ## Endwerte melden sich immer neu: Das Stück kann im aktiven Raster liegen (PRD A2), und Affixe,
 ## Qualität und Effekt vergleicht `_final_stats_may_have_changed` nicht.
 func _commit_reforge(plan: Outcome) -> Outcome:
 	if not plan.is_ok:
 		return plan
-	_commit(ItemReforge.apply(save_data, plan as ReforgePlan))
+	var reforge_plan := plan as ReforgePlan
+	if debug_free_reforge:
+		# Dev-Werkzeug „Werkbank kostenlos“: Der Besitz bleibt, wie er war.
+		reforge_plan.holdings_after = save_data.holdings
+	_commit(ItemReforge.apply(save_data, reforge_plan))
 	stats_changed.emit()
 	return plan
 

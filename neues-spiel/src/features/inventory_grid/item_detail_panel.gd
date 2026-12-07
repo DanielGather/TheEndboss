@@ -38,6 +38,7 @@ var _quality_labels: Array[Label] = []
 @onready var _header: HBoxContainer = %Header
 @onready var _name_label: Label = %NameLabel
 @onready var _sub_label: Label = %SubLabel
+@onready var _corrupted_label: Label = %CorruptedLabel
 @onready var _stats_heading: Label = %StatsHeading
 @onready var _stat_list: ItemStatList = %StatList
 @onready var _affix_block: GearAffixBlock = %AffixBlock
@@ -120,6 +121,7 @@ func refresh() -> void:
 	_rune_heading.visible = false
 	_rune_panel.visible = false
 	_affix_block.show_lines([] as Array[GearAffixLine])
+	_corrupted_label.visible = false
 	_show_sub_line(game_content.get_item(selected_entry.item_id))
 	var is_relic := game_content.get_item(selected_entry.item_id) is RelicItemDef
 	_salvage_button.visible = not is_relic and not _confirm_salvage.visible
@@ -140,6 +142,7 @@ func refresh() -> void:
 		# Dieselben Zeilen wie im Infokasten: Wert mit Qualität und Rahmen, Tier und Bereich.
 		_stats_heading.visible = true
 		_stat_list.visible = false
+		_show_corrupted_line(item_affixes)
 		_affix_block.show_lines(
 			GearAffixLines.build(
 				item_affixes,
@@ -167,6 +170,19 @@ func _show_staff(selected_entry: GridItemEntry) -> void:
 	_rune_heading.visible = true
 	_rune_panel.visible = true
 	_rune_panel.show_staff(selected_entry.instance_id)
+
+
+## Verderbte Ausrüstung (PRD Item-Umschmieden 6): dieselbe Zeile wie oben im Infokasten, in ihrer
+## Farbe aus der `ItemCorruptionConfig`.
+func _show_corrupted_line(item_affixes: ItemAffixes) -> void:
+	var reforge := GameState.game_content.reforge_config
+	if not item_affixes.is_corrupted or reforge == null or reforge.corruption == null:
+		return
+	_corrupted_label.text = reforge.corruption.corrupted_note
+	_corrupted_label.add_theme_color_override(
+		&"font_color", reforge.corruption.corrupted_text_color
+	)
+	_corrupted_label.visible = true
 
 
 ## Die gewürfelten Werte dieses Stücks (PRD Item-Affixe 4.1), oder `null` (Stab, Rahmen).

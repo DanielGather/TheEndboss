@@ -35,3 +35,24 @@ func test_a_dungeon_without_extra_loot_names_none() -> void:
 	_dungeon.loot = null
 
 	assert_false(_any_contains(_texts_of(_build(), "Beute"), "Elite-Bonus"))
+
+
+# Item-Umbau Teil 2, Etappe 7: Die Essenz des Elite-Bonus (Auswahl mit 10 % je Elite, PRD
+# Item-Umschmieden 4.4; `crypt_elite_bonus.tres`: Klein bis Stufe 5, Mittel ab 3, Groß ab 6) steht
+# mit ihren Stufen bei der Beute, auf jeder Stufe.
+func test_the_essence_choice_stands_with_its_chance_and_tiers() -> void:
+	for tier: int in [1, 6]:
+		var lines := _texts_of(_build(tier), "Beute")
+		var pick_index := lines.find("Elite-Bonus: mit 10 % je Elite 1 aus:")
+		assert_gt(pick_index, -1, "Stufe %d" % tier)
+		assert_eq(
+			lines.slice(pick_index + 1, pick_index + 4),
+			(
+				[
+					"Kleine Essenz – 1 Stück auf Stufe 1–5",
+					"Mittlere Essenz – 1 Stück ab Stufe 3",
+					"Große Essenz – 1 Stück ab Stufe 6",
+				]
+				as Array[String]
+			)
+		)

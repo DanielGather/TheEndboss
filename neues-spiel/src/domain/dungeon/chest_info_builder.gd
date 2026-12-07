@@ -125,14 +125,9 @@ static func _add_table(
 				entry, texts.boss_material_guaranteed_format, game_content, texts
 			)
 		)
-	if table.pick_count > 0 and not table.weighted.is_empty():
-		section.add(
-			InfoLine.create(texts.chest_pick_format.format({"count": str(table.pick_count)}))
-		)
-		for entry in table.weighted:
-			section.add(
-				LootInfoLines.create_line(entry, texts.chest_choice_format, game_content, texts)
-			)
+	LootInfoLines.add_weighted(
+		section, table, LootInfoLines.describe_pick(table, texts), game_content, texts
+	)
 	for entry in table.independent:
 		section.add(
 			LootInfoLines.create_line(entry, texts.chest_chance_format, game_content, texts)

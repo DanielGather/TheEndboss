@@ -134,7 +134,7 @@ static func _build_pools(content: GameContent, texts: GearInfoConfig) -> InfoSec
 					. pool_line_format
 					. format(
 						{
-							"slot": _slot_name(slot, content),
+							"slot": get_slot_name(slot, content),
 							"bases": _join_alternatives(base_names, texts),
 							"affixes": texts.name_separator.join(affix_names),
 						}
@@ -261,7 +261,7 @@ static func _build_find(content: GameContent, texts: GearInfoConfig) -> InfoSect
 		)
 	var slot_names := PackedStringArray()
 	for slot in sockets.socket_slots:
-		slot_names.append(_slot_name(slot, content))
+		slot_names.append(get_slot_name(slot, content))
 	(
 		section
 		. add(
@@ -324,7 +324,7 @@ static func _find_piece(
 
 
 ## Der Name der Item-Art: der Name ihres neutralen Teils („Helm“), sonst der Schlüssel der Art.
-static func _slot_name(slot: GridEquipmentItemDef.EquipmentSlot, content: GameContent) -> String:
+static func get_slot_name(slot: GridEquipmentItemDef.EquipmentSlot, content: GameContent) -> String:
 	var piece := _find_piece(slot, content)
 	if piece != null:
 		return piece.display_name

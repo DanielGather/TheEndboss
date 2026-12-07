@@ -1,14 +1,13 @@
 class_name CraftingInfoBuilder
 extends RefCounted
-## Die Handwerks-Seiten der Enzyklopädie: Schmelzen, Schmiede und Juwelier (Ablauf, Rezepte) und
-## Qualität. Texte aus der `EncyclopediaInfoConfig`, Zahlen aus den
-## Configs des Spiels. Reine Funktion (Regel 5).
+## Die Handwerks-Seiten der Enzyklopädie: Schmelzen und Juwelier (Ablauf, Rezepte) und Qualität.
+## Die Seite der Schmiede baut der `ReforgeInfoBuilder`. Texte aus der `EncyclopediaInfoConfig`,
+## Zahlen aus den Configs des Spiels. Reine Funktion (Regel 5).
 
 
 static func build(content: GameContent, texts: EncyclopediaInfoConfig) -> Array[InfoSection]:
 	var sections: Array[InfoSection] = []
 	sections.append_array(_build_smelting(content, texts))
-	sections.append_array(_build_smithing(content, texts))
 	sections.append_array(_build_jewelcrafting(content, texts))
 	sections.append_array(_build_quality(content, texts))
 	return sections
@@ -41,18 +40,6 @@ static func _build_smelting(
 	return [
 		_build_flow(StationItemDef.StationType.SMELTER, lines, category, content, texts),
 		_build_recipes(recipes, category, content, texts),
-	]
-
-
-static func _build_smithing(
-	content: GameContent, texts: EncyclopediaInfoConfig
-) -> Array[InfoSection]:
-	var category := InfoSection.Category.SMITHING
-	# Seit dem Item-Umbau (PRD Item-Affixe 5) stellt die Schmiede nichts her: keine Rezepte.
-	return [
-		_build_flow(
-			StationItemDef.StationType.FORGE, texts.smithing_lines, category, content, texts
-		),
 	]
 
 

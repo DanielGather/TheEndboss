@@ -32,7 +32,7 @@ func test_the_five_outcomes_and_the_window_stand_before_the_corruption() -> void
 				),
 				"Umbruch 15 %: Einer der Affixe wird neu gewürfelt, sein Tier bleibt.",
 				"Nichts 30 %: Das Stück ist nur verderbt.",
-				"Zerfall 10 %: Einer der Affixe verschwindet; der Platz bleibt leer.",
+				"Zerfall 10 %: Einer der Affixe verschwindet; das Stück hat danach einen Affix weniger.",
 				"Fenster des dritten Affixes: T5–T4",
 			]
 			as Array[String]
@@ -106,7 +106,8 @@ func test_the_result_names_the_outcome_and_what_it_did() -> void:
 	)
 
 	assert_eq(
-		step.describe_result(plan), "Zerfall: Einer der Affixe verschwindet; der Platz bleibt leer."
+		step.describe_result(plan),
+		"Zerfall: Einer der Affixe verschwindet; das Stück hat danach einen Affix weniger."
 	)
 
 

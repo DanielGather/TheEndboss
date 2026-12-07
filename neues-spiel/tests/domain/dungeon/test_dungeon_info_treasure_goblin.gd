@@ -34,3 +34,23 @@ func test_when_switched_off_there_is_no_section() -> void:
 	_game_content.dungeon.treasure_goblin = goblin
 
 	assert_null(_build(1).find_section("Schatz-Goblin"))
+
+
+# Item-Umbau Teil 2, Etappe 7: Der Jackpot nennt auch seine Auswahl, zwei Essenzen einer Sorte nach
+# Stufe (PRD Item-Umschmieden 4.4; `crypt_treasure_goblin.tres`).
+func test_the_jackpot_names_its_essence_choice() -> void:
+	var lines := _texts_of(_build(1), "Schatz-Goblin")
+	var pick_index := lines.find("Dazu 1 aus:")
+
+	assert_gt(pick_index, -1)
+	assert_eq(
+		lines.slice(pick_index + 1, pick_index + 4),
+		(
+			[
+				"Kleine Essenz – 2 Stück auf Stufe 1–5",
+				"Mittlere Essenz – 2 Stück ab Stufe 3",
+				"Große Essenz – 2 Stück ab Stufe 6",
+			]
+			as Array[String]
+		)
+	)

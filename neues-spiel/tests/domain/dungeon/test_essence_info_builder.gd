@@ -1,7 +1,9 @@
 extends GutTest
 
 # Neu, ohne TS-Vorlage (Regel 12, PRD Essenzen 7): die Seite „Essenzen“ im Regeln-Fenster aus der
-# echten Config: Regeln und eine Karte je Stufe (wozu sie dient, wozu zwei werden).
+# echten Config: Regeln und eine Karte je Stufe (wozu sie dient, ihr Tier-Fenster beim Neu würfeln
+# – Item-Umbau Teil 2, Etappe 7: Klein T6, Glorreich T2 bis T1 aus `essence_config.tres` –, wozu
+# zwei werden).
 
 const GAME_CONTENT_PATH: String = "res://src/config/game_content.tres"
 
@@ -30,6 +32,7 @@ func test_the_page_has_rules_and_six_tiers() -> void:
 				"Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der"
 				+ " neuen Affixe."
 			),
+			"Tier-Fenster beim Neu würfeln: T6",
 			"Zwei werden zu: Mittlere Essenz",
 		]
 	)
@@ -40,7 +43,8 @@ func test_the_page_has_rules_and_six_tiers() -> void:
 			(
 				"Zum Umschmieden von Ausrüstung in der Schmiede: Die Essenz bestimmt das Tier der"
 				+ " neuen Affixe."
-			)
+			),
+			"Tier-Fenster beim Neu würfeln: T2 bis T1",
 		],
 		"die höchste Stufe wird zu nichts mehr und bleibt trotzdem nicht leer"
 	)

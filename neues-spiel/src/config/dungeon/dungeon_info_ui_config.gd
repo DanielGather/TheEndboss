@@ -103,6 +103,8 @@ extends Resource
 @export var damage_meter_info: DamageMeterInfoConfig
 ## Die Texte der Seite „Ausrüstung und Affixe“ (PRD Item-Affixe 8); null = Seite ohne Abschnitte.
 @export var gear_info: GearInfoConfig
+## Die Texte der Seite „Schmiede“ (PRD Item-Umschmieden 8); null = Seite ohne Abschnitte.
+@export var reforge_info: ReforgeInfoConfig
 
 @export_group("Elites")
 ## Was einen Elite ausmacht.
@@ -248,6 +250,10 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var elite_bonus_pity_format: String = ", sicher nach {count} Elites ohne Fund"
 ## Derselbe Pech-Ausgleich nach genau einem Elite; Platzhalter `{count}`.
 @export var elite_bonus_pity_one_format: String = ", sicher nach {count} Elite ohne Fund"
+## Die Auswahl des Elite-Bonus (z. B. eine Essenz, PRD Item-Umschmieden 4.4), darunter je Eintrag
+## eine Zeile wie in den Truhen; Platzhalter `{percent}` (`weighted_chance_percent`) und `{count}`
+## (so viele werden gezogen).
+@export var elite_bonus_pick_format: String = "Elite-Bonus: mit {percent} % je Elite {count} aus:"
 
 @export_group("Schatz-Goblin")
 ## Überschrift des Abschnitts auf der Seite „Beute“ (`TreasureGoblinInfoBuilder`).
@@ -331,6 +337,9 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var chest_gold_heading: String = "Gold-Truhe"
 ## Zeile vor einer Auswahl; Platzhalter `{count}` (so viele werden gezogen).
 @export var chest_pick_format: String = "Dazu {count} aus:"
+## Statt `chest_pick_format`, wenn die Auswahl nur mit einer Chance zieht (unter 100 %); Platzhalter
+## `{percent}` und `{count}`.
+@export var loot_pick_chance_format: String = "Mit {percent} % dazu {count} aus:"
 ## Ein Eintrag der Auswahl; Platzhalter `{item}`, `{quantity}` und `{tier}` (leer,
 ## `elite_bonus_tier_format` oder `loot_tier_band_format`).
 @export var chest_choice_format: String = "{item} – {quantity}{tier}"
@@ -703,6 +712,8 @@ func validate() -> Array[String]:
 		"loot_tier_band_format": PackedStringArray(["min", "max"]),
 		"elite_bonus_pity_format": PackedStringArray(["count"]),
 		"elite_bonus_pity_one_format": PackedStringArray(["count"]),
+		"elite_bonus_pick_format": PackedStringArray(["percent", "count"]),
+		"loot_pick_chance_format": PackedStringArray(["percent", "count"]),
 		"goblin_chance_format": PackedStringArray(["percent", "tier", "pity"]),
 		"goblin_tier_format": PackedStringArray(["tier"]),
 		"goblin_behavior_format": PackedStringArray(["seconds"]),
@@ -882,4 +893,7 @@ func validate() -> Array[String]:
 	if gear_info != null:
 		for problem in gear_info.validate():
 			problems.append("gear_info: %s" % problem)
+	if reforge_info != null:
+		for problem in reforge_info.validate():
+			problems.append("reforge_info: %s" % problem)
 	return problems

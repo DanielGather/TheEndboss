@@ -15,8 +15,10 @@ extends Resource
 ## Überschrift des Abschnitts über die Schwarzglut.
 @export var black_ember_heading: String = "Schwarzglut"
 ## Wofür die Schwarzglut gut ist; Platzhalter `{description}` (Beschreibung des Items).
-@export_multiline
-var black_ember_intro_format: String = "{description} Sie bezahlt das Verderben beim Juwelier."
+@export_multiline var black_ember_intro_format: String = (
+	"{description} Sie bezahlt das Verderben von Runen beim Juwelier und von Ausrüstung in der"
+	+ " Schmiede (Seite Schmiede)."
+)
 ## Quelle Boss-Sieg; Platzhalter `{min_tier}`, `{quantity}`, `{higher_tier}`, `{higher_quantity}`,
 ## `{untiered}` (Boss ohne Stufen).
 @export_multiline var boss_source_format: String = (

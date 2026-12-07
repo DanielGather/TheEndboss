@@ -36,6 +36,10 @@ static func build(
 		section.add(
 			LootInfoLines.create_line(entry, texts.boss_material_chance_format, game_content, texts)
 		)
+	# Die Auswahl, z. B. zwei Essenzen einer Sorte nach Stufe (PRD Item-Umschmieden 4.4).
+	LootInfoLines.add_weighted(
+		section, jackpot, LootInfoLines.describe_pick(jackpot, texts), game_content, texts
+	)
 	var chests := game_content.dungeon.chests
 	if ChestInfoBuilder.has_chests(chests, dungeon):
 		var gold_percent := UpgradeStrengthTexts.format_number(chests.goblin_gold_chance * 100.0)

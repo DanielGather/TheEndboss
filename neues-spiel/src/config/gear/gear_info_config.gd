@@ -118,7 +118,10 @@ extends Resource
 @export var find_heading: String = "Qualität und Sockel beim Fund"
 ## Zeilen vor den Chancen.
 @export var find_lines: Array[String] = [
-	"Qualität und Sockel würfelt der Fund; danach ändern sie sich nicht.",
+	(
+		"Qualität und Sockel würfelt der Fund; in der Werkbank der Schmiede lassen sie sich noch"
+		+ " ändern (Seite Schmiede)."
+	),
 	(
 		"Die Qualität erhöht alle Werte des Stücks, auch die Effekt-Affixe, nicht aber"
 		+ " Stückzahl-Affixe. Beim Stab erhöht sie den Angriffsschaden."

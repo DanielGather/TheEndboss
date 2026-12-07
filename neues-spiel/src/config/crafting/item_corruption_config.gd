@@ -23,8 +23,8 @@ extends Resource
 @export var upheaval_weight: int = 15
 ## Gewicht „Nichts“: Das Stück ist nur verderbt (mindestens 0). Beispiel: 30.
 @export var nothing_weight: int = 30
-## Gewicht „Zerfall“: Einer der Affixe verschwindet, der Platz bleibt leer (mindestens 0).
-## Beispiel: 10.
+## Gewicht „Zerfall“: Einer der Affixe verschwindet, das Stück hat danach einen weniger
+## (mindestens 0). Beispiel: 10.
 @export var decay_weight: int = 10
 
 @export_group("Dritter Affix")
@@ -58,7 +58,9 @@ extends Resource
 ## Name des Ausgangs „Zerfall“.
 @export var decay_name: String = "Zerfall"
 ## Was „Zerfall“ tut, ein Satz.
-@export var decay_description: String = "Einer der Affixe verschwindet; der Platz bleibt leer."
+@export var decay_description: String = (
+	"Einer der Affixe verschwindet; das Stück hat danach" + " einen Affix weniger."
+)
 
 @export_group("Anzeige")
 ## Zeile eines verderbten Stücks im Infokasten und in der Werkbank (Etappe 6).

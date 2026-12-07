@@ -50,6 +50,8 @@ static func build(
 		data.add_section(gear_section)
 	for item_affix_section in GearInfoBuilder.build(game_content):
 		data.add_section(item_affix_section)
+	for reforge_section in ReforgeInfoBuilder.build(game_content):
+		data.add_section(reforge_section)
 	for goblin_section in TreasureGoblinInfoBuilder.build(game_content, dungeon, texts):
 		data.add_section(goblin_section)
 	for chest_section in ChestInfoBuilder.build(game_content, dungeon, tier, texts):
@@ -569,7 +571,8 @@ static func _build_drops(
 
 
 ## Je Eintrag des Elite-Bonus (`DungeonLootConfig.elite_bonus_table`, unabhängige Einträge) eine
-## Zeile mit Chance, Menge, Stufe und Pech-Ausgleich (`PityRulesConfig`).
+## Zeile mit Chance, Menge, Stufe und Pech-Ausgleich (`PityRulesConfig`), danach die Auswahl mit
+## ihrer Chance (`weighted_chance_percent`) und je Eintrag Menge und Stufen.
 static func _add_elite_bonus(
 	section: InfoSection, game_content: GameContent, dungeon: DungeonDef, texts: DungeonInfoUiConfig
 ) -> void:
@@ -616,6 +619,15 @@ static func _add_elite_bonus(
 		if item != null:
 			line.with_icon(item.icon_ref)
 		section.add(line)
+	# Die Auswahl des Bonus, z. B. eine Essenz nach Stufe (PRD Item-Umschmieden 4.4).
+	var table := dungeon.loot.elite_bonus_table
+	var pick_values := {
+		"percent": UpgradeStrengthTexts.format_number(table.weighted_chance_percent),
+		"count": str(table.pick_count),
+	}
+	LootInfoLines.add_weighted(
+		section, table, texts.elite_bonus_pick_format.format(pick_values), game_content, texts
+	)
 
 
 static func _collect_drops(

@@ -83,11 +83,6 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 	"Erz in die Eingabe, Barren aus der Ausgabe. Herstellen geht sofort.",
 	"{coal}: {coal_count} Stück spart {saving} Erz je Barren (mindestens 1 Erz bleibt).",
 ]
-## Ablauf in der Schmiede.
-@export var smithing_lines: Array[String] = [
-	"Die Schmiede steht im Lager. Sie stellt keine Ausrüstung mehr her: Die fällt im Dungeon.",
-	"In ihrer Werkbank schmiedest du Ausrüstung um: Stück hineinziehen oder Rechtsklick.",
-]
 ## Ablauf beim Juwelier.
 @export var jewelcrafting_lines: Array[String] = [
 	"Der Juwelier steht im Lager. Barren hinein, Rahmen heraus.",
@@ -121,6 +116,10 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 		+ " Boss-Stufe."
 	),
 	"Sie erhöht alle Werte des Stücks, beim Stab den Angriffsschaden. Rahmen haben keine Qualität.",
+	(
+		"In der Werkbank der Schmiede würfelt Knochenstaub die Qualität von Rüstung und Schmuck neu"
+		+ " (Seite Schmiede)."
+	),
 ]
 ## Die Stufe Normal; Platzhalter `{quality}` und `{chance}` (Chance beim Fund in Prozent).
 @export var quality_normal_format: String = "{quality}: {chance} % beim Fund"
@@ -193,7 +192,6 @@ func validate() -> Array[String]:
 		"controls_lines",
 		"stat_rules_lines",
 		"smelting_lines",
-		"smithing_lines",
 		"jewelcrafting_lines",
 		"quality_lines",
 		"inventory_lines",

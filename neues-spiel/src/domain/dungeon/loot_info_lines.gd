@@ -1,7 +1,8 @@
 class_name LootInfoLines
 extends RefCounted
-## Zeilen für Einträge einer Beute-Tabelle im Regeln-Fenster (Schatz-Goblin, Truhen): Item-Name mit
-## Symbol, Menge („3 Stück“, „3–6 Stück“) und Chance. Texte aus der `DungeonInfoUiConfig`.
+## Zeilen für Einträge einer Beute-Tabelle im Regeln-Fenster (Schatz-Goblin, Truhen, Elite-Bonus):
+## Item-Name mit Symbol, Menge („3 Stück“, „3–6 Stück“) und Chance. Texte aus der
+## `DungeonInfoUiConfig`.
 
 
 ## Die Menge eines Eintrags („10 Stück“ oder „10–20 Stück“).
@@ -37,3 +38,30 @@ static func create_line(
 	if item != null:
 		line.with_icon(item.icon_ref)
 	return line
+
+
+## Die Auswahl einer Tabelle (`weighted`): die Zeile `intro_text`, darunter je Eintrag eine Zeile
+## mit Menge und Stufen (`chest_choice_format`). Ohne Züge oder Einträge nichts.
+static func add_weighted(
+	section: InfoSection,
+	table: LootTableDef,
+	intro_text: String,
+	game_content: GameContent,
+	texts: DungeonInfoUiConfig
+) -> void:
+	if table.pick_count <= 0 or table.weighted.is_empty():
+		return
+	section.add(InfoLine.create(intro_text))
+	for entry in table.weighted:
+		section.add(create_line(entry, texts.chest_choice_format, game_content, texts))
+
+
+## „Dazu 1 aus:“; zieht die Auswahl nur mit einer Chance, „Mit 10 % dazu 1 aus:“.
+static func describe_pick(table: LootTableDef, texts: DungeonInfoUiConfig) -> String:
+	var values := {
+		"count": str(table.pick_count),
+		"percent": UpgradeStrengthTexts.format_number(table.weighted_chance_percent),
+	}
+	if table.weighted_chance_percent < 100.0:
+		return texts.loot_pick_chance_format.format(values)
+	return texts.chest_pick_format.format(values)

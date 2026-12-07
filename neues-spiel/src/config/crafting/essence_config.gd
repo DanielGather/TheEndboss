@@ -47,6 +47,9 @@ extends Resource
 )
 ## Zeile, wozu zwei dieser Essenzen werden; `{next}` Name der nächsten Stufe.
 @export var info_next_format: String = "Zwei werden zu: {next}"
+## Zeile mit dem Tier-Fenster beim Neu würfeln (PRD Item-Umschmieden 4.2); `{tiers}` wie auf der
+## Seite „Beute“ („T6 bis T5“).
+@export var info_window_format: String = "Tier-Fenster beim Neu würfeln: {tiers}"
 
 
 ## Die Stufe dieser Essenz, oder null, wenn das Item keine Essenz ist.
@@ -69,6 +72,8 @@ func validate() -> Array[String]:
 		problems.append("merge_all_button_text darf nicht leer sein.")
 	if not toast_merged_format.contains("%d") or not toast_merged_format.contains("%s"):
 		problems.append("toast_merged_format braucht %d und %s.")
+	if not info_window_format.contains("{tiers}"):
+		problems.append("info_window_format braucht {tiers}.")
 	if info_use_text.strip_edges().is_empty():
 		problems.append("info_use_text darf nicht leer sein.")
 	if info_heading.strip_edges().is_empty() or info_rules_lines.is_empty():

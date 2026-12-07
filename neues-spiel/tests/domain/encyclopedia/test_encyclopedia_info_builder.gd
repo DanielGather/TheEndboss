@@ -161,8 +161,15 @@ func test_the_page_of_the_removed_upgrades_is_empty() -> void:
 	assert_eq(_lines(InfoSection.Category.ITEM_UPGRADES), [] as Array[String])
 
 
-func test_the_forge_keeps_its_short_page() -> void:
-	_assert_any_contains(InfoSection.Category.SMITHING, "Die Schmiede steht im Lager.")
+# Item-Umbau Teil 2, Etappe 7: Die Seite der Schmiede baut der `ReforgeInfoBuilder` (mit der
+# Werkbank); die Handwerks-Seiten hier haben keine Abschnitte mehr auf ihr.
+func test_the_forge_page_comes_from_the_reforge_builder() -> void:
+	assert_eq(_lines(InfoSection.Category.SMITHING), [] as Array[String])
+	var first_lines: Array[String] = []
+	for section in ReforgeInfoBuilder.build(_content):
+		if not section.lines.is_empty():
+			first_lines.append(section.lines[0].text)
+	assert_true(first_lines[0].begins_with("Die Schmiede steht im Lager."))
 
 
 func test_every_bag_and_station_is_explained() -> void:

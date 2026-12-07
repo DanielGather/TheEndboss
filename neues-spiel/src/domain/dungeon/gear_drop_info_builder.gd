@@ -126,11 +126,7 @@ static func describe_window(
 	source: GearSourceDef, window_index: int, texts: DungeonInfoUiConfig
 ) -> String:
 	var window := source.windows[window_index]
-	var tiers := texts.gear_drop_window_tiers_format.format(
-		{"worst": str(window.worst_tier), "best": str(window.best_tier)}
-	)
-	if window.worst_tier == window.best_tier:
-		tiers = texts.gear_drop_window_single_tier_format.format({"tier": str(window.best_tier)})
+	var tiers := describe_tiers(window.worst_tier, window.best_tier, texts)
 	if window_index == source.windows.size() - 1:
 		return texts.gear_drop_window_open_format.format(
 			{"from": str(window.from_tier), "tiers": tiers}
@@ -142,6 +138,16 @@ static func describe_window(
 		)
 	return texts.gear_drop_window_format.format(
 		{"from": str(window.from_tier), "to": str(last_tier), "tiers": tiers}
+	)
+
+
+## „T6 bis T5“ oder bei einem einzigen Tier „T6“ (auch für die Fenster der Essenzen auf der Seite
+## „Schmiede“, `ReforgeInfoBuilder`).
+static func describe_tiers(worst_tier: int, best_tier: int, texts: DungeonInfoUiConfig) -> String:
+	if worst_tier == best_tier:
+		return texts.gear_drop_window_single_tier_format.format({"tier": str(best_tier)})
+	return texts.gear_drop_window_tiers_format.format(
+		{"worst": str(worst_tier), "best": str(best_tier)}
 	)
 
 
