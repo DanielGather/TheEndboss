@@ -210,3 +210,4 @@ config = ExtResource("41_blink_bar_config")
 [connection signal="run_started" from="." to="ScreenLayer/RunStatsWindow" method="enable"]
 [connection signal="run_finished" from="." to="ScreenLayer/RunStatsWindow" method="disable"]
 [connection signal="barrier_changed" from="World/PlayerHealthBar" to="HudLayer/Hud" method="show_barrier"]
+[connection signal="self_burn_changed" from="World/PlayerHealthBar" to="HudLayer/Hud" method="show_self_burn"]

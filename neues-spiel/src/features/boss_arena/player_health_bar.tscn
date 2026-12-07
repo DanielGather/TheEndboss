@@ -3,12 +3,28 @@
 [ext_resource type="Script" path="res://src/features/boss_arena/player_health_bar.gd" id="1_script"]
 [ext_resource type="Resource" path="res://src/config/combat/barrier_config.tres" id="2_barrier"]
 [ext_resource type="Script" path="res://src/features/boss_arena/barrier_strip.gd" id="3_strip"]
+[ext_resource type="Script" path="res://src/features/player/self_burn_embers.gd" id="4_embers"]
+[ext_resource type="Script" path="res://src/features/player/self_burn_edge.gd" id="5_edge"]
+[ext_resource type="Resource" path="res://src/config/combat/self_burn_look.tres" id="6_burn_look"]
 
 [node name="PlayerHealthBar" type="Node2D"]
 script = ExtResource("1_script")
 barrier_config = ExtResource("2_barrier")
 
+[node name="SelfBurnEmbers" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+show_behind_parent = true
+script = ExtResource("4_embers")
+look = ExtResource("6_burn_look")
+
 [node name="BarrierStrip" type="Node2D" parent="."]
 unique_name_in_owner = true
 visible = false
 script = ExtResource("3_strip")
+
+[node name="SelfBurnEdge" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("5_edge")
+look = ExtResource("6_burn_look")

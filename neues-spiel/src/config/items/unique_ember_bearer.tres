@@ -38,7 +38,7 @@ rules = Array[Resource]([SubResource("Resource_burn")])
 description = "+40 % Radius und +25 % Schaden für Flächen und Auren."
 drawback_text = "Du brennst: Du verlierst jede Sekunde 1,5 % deines maximalen Lebens (nie tödlich)."
 run_warning_text = "Du brennst"
-accent_color = Color(1, 0.36, 0.18, 1)
+accent_color = Color(1, 0.27, 0.05, 1)
 
 [resource]
 script = ExtResource("1_item")
