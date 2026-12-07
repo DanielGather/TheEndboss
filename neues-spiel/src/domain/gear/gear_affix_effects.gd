@@ -8,9 +8,14 @@ extends RefCounted
 ## zurück, die zu den Tags eines Zaubers passen (Daniel am 06.12.2026). Zur Laufzeit gebaut und nie
 ## validiert, deshalb hält jeder Wert hier seine Grenze selbst ein. Rein.
 
-## Alle Fähigkeiten-Effekte, ungefiltert.
+## Alle Fähigkeiten-Effekte der Affixe, ungefiltert.
 var effects: Array[AbilityUpgradeEffect] = []
-## Die Regeln der Figur (Schaden je Zielart).
+## Die Fähigkeiten-Effekte der Unikate im Raster, ungefiltert (PRD Boss-Ressourcen und Unikate
+## 5.1): je Unikat einmal, auch wenn es zweimal im Raster liegt; mit fester Stärke, ohne Qualität.
+var unique_effects: Array[AbilityUpgradeEffect] = []
+## Die Unikate im Raster, je eines einmal, in der Reihenfolge des Rasters.
+var unique_items: Array[GridEquipmentItemDef] = []
+## Die Regeln der Figur: Schaden je Zielart, dann die Regeln der Unikate (je Unikat einmal).
 var rules: Array[PassiveRuleDef] = []
 ## Je Effekt- und Regel-Affix die Summe über alle Stücke, mal Qualität, wie sie wirkt; in der
 ## Reihenfolge des ersten Vorkommens. Für die Anzeige „Weitere Boni“ im Charakter-Fenster.
@@ -50,15 +55,47 @@ static func collect(
 	for affix_id in totals:
 		collected._add(config.get_affix(affix_id), totals[affix_id])
 	collected.totals = totals
+	collected._add_uniques(active_grid, content)
 	return collected
 
 
-## Die Effekte, die einen Zauber mit diesen Tags verstärken: Der Effekt muss ihn zulassen
-## (`applies_to_tags`), und der Zauber muss tragen, was der Effekt braucht (`get_needed_tags`:
-## Geschoss-Eigenschaften brauchen Projektil, Sprünge Kette).
+## Die Effekte, die einen Zauber mit diesen Tags verstärken: erst die der Unikate, dann die der
+## Affixe. Der Effekt muss ihn zulassen (`applies_to_tags`), und der Zauber muss tragen, was der
+## Effekt braucht (`get_needed_tags`: Geschoss-Eigenschaften brauchen Projektil, Sprünge Kette).
 func get_effects_for(ability_tags: int) -> Array[AbilityUpgradeEffect]:
+	var fitting := get_unique_effects_for(ability_tags)
+	fitting.append_array(get_affix_effects_for(ability_tags))
+	return fitting
+
+
+## Nur die Effekte der Unikate für einen Zauber mit diesen Tags. Sie stehen vor den Runen des
+## Stabs, damit eine Krit-Regel eines Unikats jeder Rune vorgeht (PRD 5.2).
+func get_unique_effects_for(ability_tags: int) -> Array[AbilityUpgradeEffect]:
+	return _filter(unique_effects, ability_tags)
+
+
+## Nur die Effekte der Affixe für einen Zauber mit diesen Tags.
+func get_affix_effects_for(ability_tags: int) -> Array[AbilityUpgradeEffect]:
+	return _filter(effects, ability_tags)
+
+
+## Die Unikate im aktiven Raster: Effekte und Regeln je Unikat einmal (PRD 5.1: „Dasselbe Unikat
+## wirkt im aktiven Raster nur einmal. Zwei verschiedene Unikate wirken beide.“).
+func _add_uniques(active_grid: Array[GridItemEntry], content: GameContent) -> void:
+	for grid_entry in active_grid:
+		var equipment := content.get_item(grid_entry.item_id) as GridEquipmentItemDef
+		if equipment == null or not equipment.is_unique() or unique_items.has(equipment):
+			continue
+		unique_items.append(equipment)
+		unique_effects.append_array(equipment.unique.effects)
+		rules.append_array(equipment.unique.rules)
+
+
+static func _filter(
+	all_effects: Array[AbilityUpgradeEffect], ability_tags: int
+) -> Array[AbilityUpgradeEffect]:
 	var fitting: Array[AbilityUpgradeEffect] = []
-	for effect in effects:
+	for effect in all_effects:
 		var needed_tags := effect.get_needed_tags()
 		if needed_tags != 0 and not AbilityTag.matches_any(ability_tags, needed_tags):
 			continue

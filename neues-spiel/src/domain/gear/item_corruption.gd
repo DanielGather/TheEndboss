@@ -35,7 +35,8 @@ static func get_third_affix_window(piece: ItemAffixes, content: GameContent) -> 
 
 ## Ob sich dieses Stück verderben lässt, ohne zu würfeln. Fehlschlag, in dieser Reihenfolge:
 ## REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen – oder
-## unbekannte Herkunft), ITEM_ALREADY_CORRUPTED, ITEM_CORRUPT_NO_CURRENCY (zu wenig Schwarzglut).
+## unbekannte Herkunft), ITEM_ALREADY_CORRUPTED, REFORGE_ITEM_UNIQUE (ein Unikat),
+## ITEM_CORRUPT_NO_CURRENCY (zu wenig Schwarzglut).
 static func check_corrupt(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Outcome:
@@ -48,6 +49,9 @@ static func check_corrupt(
 		)
 	if gear.get_affixes(instance_id).is_corrupted:
 		return Outcome.failure(ErrorCodes.ITEM_ALREADY_CORRUPTED, "Das Stück ist schon verderbt.")
+	var unique := ItemReforge.check_not_unique(holdings, instance_id, content)
+	if not unique.is_ok:
+		return unique
 	var cost := get_cost(content)
 	for item_id in cost:
 		var missing := cost[item_id] - holdings.count_of(item_id)

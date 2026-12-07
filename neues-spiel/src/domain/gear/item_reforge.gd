@@ -63,7 +63,8 @@ static func list_essence_options(
 
 ## Ob sich dieses Stück mit dieser Essenz neu würfeln lässt, ohne zu würfeln. Fehlschlag, in dieser
 ## Reihenfolge: REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen –
-## oder eine Herkunft ohne Quelle oder Barren), REFORGE_ITEM_CORRUPTED, REFORGE_NO_ESSENCE (keine
+## oder eine Herkunft ohne Quelle oder Barren), REFORGE_ITEM_CORRUPTED, REFORGE_ITEM_UNIQUE (ein
+## Unikat), REFORGE_NO_ESSENCE (keine
 ## Essenz oder keine im Besitz), REFORGE_NO_MATERIAL (zu wenig Barren).
 static func check_reroll(
 	holdings: ItemHoldings,
@@ -78,6 +79,9 @@ static func check_reroll(
 	var corrupted := _check_not_corrupted(gear, instance_id)
 	if not corrupted.is_ok:
 		return corrupted
+	var unique := check_not_unique(holdings, instance_id, content)
+	if not unique.is_ok:
+		return unique
 	var essence := content.essence_config.get_essence(essence_item_id)
 	if essence == null or holdings.count_of(essence_item_id) < 1:
 		return Outcome.failure(
@@ -322,6 +326,24 @@ static func _check_not_corrupted(gear: GearAffixStore, instance_id: String) -> O
 			"Das Stück ist verderbt und lässt sich nicht mehr umschmieden."
 		)
 	return Outcome.success()
+
+
+## Erfolg, wenn das Stück kein Unikat ist, sonst REFORGE_ITEM_UNIQUE (PRD Boss-Ressourcen und
+## Unikate 5.1: kein Neu würfeln, kein Verderben, kein Schritt mit Boss-Ressourcen; Sockel und
+## Qualität gehen).
+static func check_not_unique(
+	holdings: ItemHoldings, instance_id: String, content: GameContent
+) -> Outcome:
+	var grid_entry := holdings.find_entry(instance_id)
+	var equipment := (
+		content.get_item(grid_entry.item_id) as GridEquipmentItemDef if grid_entry != null else null
+	)
+	if equipment == null or not equipment.is_unique():
+		return Outcome.success()
+	return Outcome.failure(
+		ErrorCodes.REFORGE_ITEM_UNIQUE,
+		"Ein Unikat hat einen festen Effekt; seine Werte lassen sich nicht umschmieden."
+	)
 
 
 ## Erfolg, wenn alles aus `cost` im Besitz ist, sonst REFORGE_NO_MATERIAL mit dem, was fehlt (die

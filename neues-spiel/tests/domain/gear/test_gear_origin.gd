@@ -56,6 +56,9 @@ func test_every_armour_and_jewellery_piece_of_the_content_rolls_values() -> void
 		var equipment := item as GridEquipmentItemDef
 		if equipment == null or not GearAffixConfig.GEAR_SLOTS.has(equipment.equipment_slot):
 			continue
+		# Unikate würfeln nur ihren Grundwert (test_unique_items).
+		if equipment.is_unique():
+			continue
 		var item_affixes := GearOrigin.roll_affixes(equipment.id, content, _rng(3))
 
 		assert_not_null(item_affixes, equipment.id)

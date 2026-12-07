@@ -23,6 +23,9 @@ extends Resource
 ]
 ## Item-ID der Essenz für ein Stück ohne gewürfelte Werte (Stäbe, Rahmen).
 @export var essence_without_affixes_item_id: String = "essence_small"
+## Item-ID der Essenz für ein Unikat, gleich welches Tier sein Grundwert hat (PRD Boss-Ressourcen
+## und Unikate 5.1: eine Glorreiche Essenz).
+@export var unique_essence_item_id: String = "essence_glorious"
 
 @export_group("Regeln-Fenster")
 ## Überschrift der Seite "Einschmelzen" im Regeln-Fenster (Regel 12).
@@ -89,6 +92,8 @@ func validate() -> Array[String]:
 			problems.append("Die Essenz für T%d fehlt (essence_by_best_tier)." % (tier_index + 1))
 	if essence_without_affixes_item_id.strip_edges().is_empty():
 		problems.append("essence_without_affixes_item_id darf nicht leer sein.")
+	if unique_essence_item_id.strip_edges().is_empty():
+		problems.append("unique_essence_item_id darf nicht leer sein.")
 	return problems
 
 
@@ -96,4 +101,5 @@ func validate() -> Array[String]:
 func get_all_essence_item_ids() -> Array[String]:
 	var essence_ids: Array[String] = essence_by_best_tier.duplicate()
 	essence_ids.append(essence_without_affixes_item_id)
+	essence_ids.append(unique_essence_item_id)
 	return essence_ids

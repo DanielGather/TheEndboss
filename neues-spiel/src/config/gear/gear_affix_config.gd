@@ -84,6 +84,11 @@ var pending_one_format: String = "{count} gefundenes Ausrüstungsteil wartet auf
 ## Rasters.
 @export var bonus_panel_title: String = "Weitere Boni"
 
+@export_group("Unikate")
+## Aussehen und Texte der Unikate (PRD Boss-Ressourcen und Unikate 5.1). Pflicht, sobald ein Item
+## ein Unikat ist.
+@export var unique: UniqueConfig
+
 
 ## Der Affix mit dieser ID, oder `null`.
 func get_affix(affix_id: StringName) -> GearAffixDef:
@@ -144,6 +149,9 @@ func find_viability_problems(
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if unique != null:
+		for problem in unique.validate():
+			problems.append("unique: %s" % problem)
 	var seen_ids: Array[StringName] = []
 	for affix_index in affixes.size():
 		var affix := affixes[affix_index]

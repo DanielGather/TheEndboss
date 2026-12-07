@@ -523,6 +523,21 @@ func add_debug_gear_piece(
 	)
 
 
+## Dev (PRD Boss-Ressourcen und Unikate 7): legt ein Unikat ins Lager, gewürfelt wie sein Fund
+## (`UniqueRoll`: Grundwert im Fenster seines Bosses, Sockel, Qualität wie Boss-Beute), mit
+## `quality_rng`. Kein Unikat: GEAR_DEBUG_INVALID_PIECE; volles Lager: GRID_NO_SPACE.
+func add_debug_unique(item_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	var drop := UniqueRoll.roll_piece(item_id, game_content, quality_rng)
+	if drop == null:
+		return Outcome.failure(
+			ErrorCodes.GEAR_DEBUG_INVALID_PIECE, '"%s" ist kein Unikat.' % item_id
+		)
+	return add_debug_equipment_to_storage(item_id, drop.quality, "", "", drop.affixes)
+
+
 ## Ob dieses Rezept freigeschaltet ist (Erfolg), sonst `RECIPE_LOCKED` mit dem Text für den Spieler
 ## (`Eligibility.get_recipe_lock`: die Voraussetzung des Rezepts gegen Dungeon-Fortschritt und
 ## Boss-Rekorde). Die Rezept-Fenster zeigen ihn am gesperrten Rezept.
@@ -2115,14 +2130,16 @@ func get_talent_effects(ability_id: StringName) -> Array[AbilityUpgradeEffect]:
 	return MasteryCalc.active_effects(get_mastery_progress(ability_id), tree)
 
 
-## Was im Boss-Kampf auf die Fertigkeit des Stabs wirkt: die Runen im Stab, dann die Features der
-## Schlüsselknoten. Talente gelten dort nicht.
+## Was im Boss-Kampf auf die Fertigkeit des Stabs wirkt: die Effekte der Unikate im aktiven Raster
+## (vor den Runen, damit ihre Krit-Regel jeder Rune vorgeht, PRD Boss-Ressourcen und Unikate 5.2),
+## die Runen im Stab, dann die Features der Schlüsselknoten. Talente gelten dort nicht.
 func get_boss_ability_effects() -> Array[AbilityUpgradeEffect]:
-	var effects: Array[AbilityUpgradeEffect] = []
 	var loadout := get_staff_loadout() as StaffLoadout
+	var gear := _collect_gear_affix_effects()
+	var effects := gear.get_unique_effects_for(_get_start_ability_tags(loadout))
 	if loadout != null:
 		effects.append_array(loadout.effects)
-	effects.append_array(_get_start_ability_passive_effects(loadout))
+	effects.append_array(_get_start_ability_passive_effects(loadout, gear))
 	return effects
 
 
@@ -2466,24 +2483,55 @@ func _commit_vocation_plan(plan: Outcome) -> Outcome:
 	return plan
 
 
-## Die Effekte des Passivbaums für die Fertigkeit des Stabs (nur was zu ihren Tags passt; eine
-## Wechsel-Rune im `loadout` tauscht ihr Element-Tag). Ohne Aufbau (`null`) die Start-Fähigkeit.
-func _get_start_ability_passive_effects(loadout: StaffLoadout) -> Array[AbilityUpgradeEffect]:
-	var tags := _get_ability_tags(DungeonAbility.BASE_ABILITY)
-	if loadout != null:
-		tags = loadout.get_skill_tags(_get_ability_tags(loadout.get_start_ability_id()))
+## Die Effekte des Passivbaums, der Berufung und der Affixe der Ausrüstung für die Fertigkeit des
+## Stabs (nur was zu ihren Tags passt). Die Unikate stehen schon vor den Runen
+## (`get_boss_ability_effects`).
+func _get_start_ability_passive_effects(
+	loadout: StaffLoadout, gear: GearAffixEffects
+) -> Array[AbilityUpgradeEffect]:
+	var tags := _get_start_ability_tags(loadout)
 	var effects := PassiveAllocation.active_effects_for_tags(
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)
 	effects.append_array(AbilityStats.filter_by_tags(_get_vocation_effects(), tags))
-	effects.append_array(_get_gear_effects_for(tags))
+	effects.append_array(gear.get_affix_effects_for(tags))
 	return effects
+
+
+## Die Tags der Fertigkeit des Stabs (eine Wechsel-Rune im `loadout` tauscht ihr Element-Tag); ohne
+## Aufbau (`null`) die der Start-Fähigkeit.
+func _get_start_ability_tags(loadout: StaffLoadout) -> int:
+	if loadout == null:
+		return _get_ability_tags(DungeonAbility.BASE_ABILITY)
+	return loadout.get_skill_tags(_get_ability_tags(loadout.get_start_ability_id()))
 
 
 ## Die Effekt-Affixe der Ausrüstung im aktiven Raster, die zu einem Zauber mit diesen Tags passen
 ## (PRD Item-Affixe 4.9: Ein Affix verstärkt nur, was er nennt).
 func _get_gear_effects_for(tags: int) -> Array[AbilityUpgradeEffect]:
 	return _collect_gear_affix_effects().get_effects_for(tags)
+
+
+## Die Unikate im aktiven Raster, je eines einmal (PRD Boss-Ressourcen und Unikate 5.1); leer ohne
+## Spiel.
+func get_active_unique_items() -> Array[GridEquipmentItemDef]:
+	return _collect_gear_affix_effects().unique_items
+
+
+## Die Warnungen vor einem Lauf oder Boss-Kampf, je Unikat im aktiven Raster eine („Unikat: Du
+## brennst“, PRD 5.1); leer ohne Spiel oder ohne Unikat.
+func get_unique_run_warnings() -> Array[String]:
+	var warnings: Array[String] = []
+	if (
+		not has_game()
+		or game_content.gear_affixes == null
+		or game_content.gear_affixes.unique == null
+	):
+		return warnings
+	var format := game_content.gear_affixes.unique.run_warning_format
+	for equipment in get_active_unique_items():
+		warnings.append(format.format({"warning": equipment.unique.run_warning_text}))
+	return warnings
 
 
 ## Die Effekt- und Regel-Affixe der Stücke im aktiven Raster als Zeilen, je Affix summiert und mal

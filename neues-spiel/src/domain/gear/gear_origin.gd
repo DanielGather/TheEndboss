@@ -51,8 +51,9 @@ static func find_source(origin_id: String, content: GameContent) -> GearSourceDe
 
 
 ## Würfelt die Werte eines Stücks dieses Items aus seiner Herkunft auf Stufe 1 (Grundwert, Affixe,
-## Sockel). `null` für alles, was keine Werte würfelt: Stäbe, Rahmen, Taschen, unbekannte Items und
-## Teile ohne Herkunft.
+## Sockel). Ein Unikat würfelt wie sein Fund (`UniqueRoll`: nur der Grundwert, auf seiner Stufe).
+## `null` für alles, was keine Werte würfelt: Stäbe, Rahmen, Taschen, unbekannte Items und Teile
+## ohne Herkunft.
 static func roll_affixes(
 	item_id: String, content: GameContent, rng: RandomNumberGenerator
 ) -> ItemAffixes:
@@ -61,6 +62,9 @@ static func roll_affixes(
 		return null
 	if content.gear_affixes == null:
 		return null
+	if equipment.is_unique():
+		var unique_drop := UniqueRoll.roll_piece(item_id, content, rng)
+		return unique_drop.affixes if unique_drop != null else null
 	var origin := find_for_item(item_id, content)
 	if origin == null:
 		return null

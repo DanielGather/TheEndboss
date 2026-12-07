@@ -35,6 +35,9 @@ enum EquipmentSlot {
 ## Feste Zahl der Sockel für Relikte (PRD_Sockel_Praegen 5.1); -1 = die Regel der
 ## `SocketConfig` (nach Art und Qualität).
 @export var socket_override: int = -1
+## Nur bei einem Unikat (PRD Boss-Ressourcen und Unikate 5.1): sein fester Effekt und Preis. Das
+## Stück würfelt dann nur den Grundwert, keine Affixe. Leer = gewöhnliche Ausrüstung.
+@export var unique: UniqueItemDef
 
 
 func get_shape() -> ItemShape:
@@ -59,7 +62,15 @@ func validate() -> Array[String]:
 	else:
 		for stats_problem in stats.validate():
 			problems.append("stats: %s" % stats_problem)
+	if unique != null:
+		for unique_problem in unique.validate():
+			problems.append("unique: %s" % unique_problem)
 	return problems
+
+
+## Ist das ein Unikat (PRD Boss-Ressourcen und Unikate 5.1)?
+func is_unique() -> bool:
+	return unique != null
 
 
 ## Rahmen und Form gehören zusammen: Ein Rahmen braucht Bonusfelder, eine normale Ausrüstung hat

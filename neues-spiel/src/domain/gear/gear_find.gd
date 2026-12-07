@@ -111,14 +111,15 @@ static func roll_starter_piece(
 
 ## Der Effekt eines Kunstwerks: Schmuck zieht aus dem Pool des Juweliers, alles andere aus dem der
 ## Schmiede (wie beim Herstellen bisher); ohne Pool keiner. Auch für den Qualitäts-Wurf der
-## Werkbank (PRD Item-Umschmieden 5.2).
+## Werkbank (PRD Item-Umschmieden 5.2). Ein Unikat bekommt nie einen: Seine Qualität wirkt nur auf
+## den Grundwert (PRD Boss-Ressourcen und Unikate 5.1).
 static func roll_artwork_effect(
 	equipment: GridEquipmentItemDef,
 	quality: ItemQuality.Tier,
 	content: GameContent,
 	rng: RandomNumberGenerator
 ) -> String:
-	if quality != ItemQuality.Tier.ARTWORK:
+	if quality != ItemQuality.Tier.ARTWORK or equipment.is_unique():
 		return ""
 	var is_jewellery := (
 		equipment.equipment_slot

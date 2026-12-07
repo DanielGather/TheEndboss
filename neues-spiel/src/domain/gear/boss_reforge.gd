@@ -20,11 +20,8 @@ static func get_resource_cost(
 
 ## Darf ein Schritt mit Boss-Ressource dieses Stück verändern? Fehlschlag, in dieser Reihenfolge:
 ## REFORGE_NOT_REFORGEABLE (nicht im Besitz, keine gewürfelten Werte – Stab, Rahmen – oder
-## unbekannte Herkunft), REFORGE_ITEM_CORRUPTED.
-##
-## Unikate (Item-Umbau Teil 3, Etappe 4): Hier kommt ihre Sperre hin, damit alle vier Schritte sie
-## haben; Neu würfeln (`ItemReforge.check_reroll`) und Verderben (`ItemCorruption.check_corrupt`)
-## brauchen sie dort ebenfalls.
+## unbekannte Herkunft), REFORGE_ITEM_CORRUPTED, REFORGE_ITEM_UNIQUE (ein Unikat, PRD 5.1; dieselbe
+## Sperre haben Neu würfeln und Verderben).
 static func check_affix_step(
 	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
 ) -> Outcome:
@@ -35,7 +32,7 @@ static func check_affix_step(
 		return Outcome.failure(
 			ErrorCodes.REFORGE_ITEM_CORRUPTED, "Das Stück ist verderbt; seine Affixe stehen fest."
 		)
-	return Outcome.success()
+	return ItemReforge.check_not_unique(holdings, instance_id, content)
 
 
 ## Ob sich die Würfe dieses Stücks mit einem Höllenfunken neu würfeln lassen. Fehlschlag wie

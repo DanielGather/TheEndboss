@@ -7,6 +7,9 @@ extends RefCounted
 
 ## Beginn der Einträge in `found_item_ids` für Zusatzboni (`corruption_bonus_<id>`).
 const CORRUPTION_BONUS_PREFIX: String = "corruption_bonus_"
+## Beginn der Einträge in `found_item_ids` für Unikate (`unique_<item_id>`, PRD Boss-Ressourcen und
+## Unikate 7): Die Enzyklopädie zeigt ein Unikat als „???“, bis man es einmal hatte.
+const UNIQUE_PREFIX: String = "unique_"
 
 
 ## Derselbe Stand, dazu jedes Beutestück gemerkt, das gerade in einem Container liegt; ohne Neues
@@ -21,6 +24,9 @@ static func record(save_data: SaveData, game_content: GameContent) -> SaveData:
 		var is_new_rune := rune_item is RuneItemDef or rune_item is TriggerRuneItemDef
 		if (hidden_ids.has(entry.item_id) or is_new_rune) and not found.has(entry.item_id):
 			found.append(entry.item_id)
+		var equipment := rune_item as GridEquipmentItemDef
+		if equipment != null and equipment.is_unique() and not found.has(unique_key(entry.item_id)):
+			found.append(unique_key(entry.item_id))
 	# Zusatzboni verderbter Runen (PRD Barriere/Schwarzglut/Verderben 7): aus den Daten der Stücke,
 	# damit auch eines im Stab zählt.
 	var pieces := save_data.meta_progression.corrupted_runes.runes
@@ -82,6 +88,24 @@ static func get_hidden_rune_names(save_data: SaveData, game_content: GameContent
 ## Der Eintrag in `found_item_ids` für einen Zusatzbonus verderbter Runen.
 static func corruption_bonus_key(bonus_id: StringName) -> String:
 	return CORRUPTION_BONUS_PREFIX + String(bonus_id)
+
+
+## Der Eintrag in `found_item_ids` für ein Unikat.
+static func unique_key(item_id: String) -> String:
+	return UNIQUE_PREFIX + item_id
+
+
+## Die Namen der Unikate, die der Spieler noch nie hatte (für die Enzyklopädie, Etappe 8).
+static func get_hidden_unique_names(
+	save_data: SaveData, game_content: GameContent
+) -> Array[String]:
+	var names: Array[String] = []
+	var found := save_data.meta_progression.found_item_ids
+	for item in game_content.items:
+		var equipment := item as GridEquipmentItemDef
+		if equipment != null and equipment.is_unique() and not found.has(unique_key(item.id)):
+			names.append(item.display_name)
+	return names
 
 
 ## Die Namen der Zusatzboni, die der Spieler noch auf keiner verderbten Rune hatte. Die Enzyklopädie

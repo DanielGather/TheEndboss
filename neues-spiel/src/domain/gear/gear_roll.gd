@@ -38,6 +38,33 @@ static func roll(
 	return ItemAffixes.create(rolled_base, rolled_affixes, socket_count, origin_id)
 
 
+## Nur ein Grundwert aus dem Pool der Item-Art, im Fenster dieser Stufe, ohne Affixe: ein Unikat
+## (PRD Boss-Ressourcen und Unikate 5.1). `null` ohne Pool. Derselbe Zufall wie der Grundwert in
+## `roll`.
+static func roll_base_only(
+	equipment_slot: GridEquipmentItemDef.EquipmentSlot,
+	source: GearSourceDef,
+	source_tier: int,
+	origin_id: String,
+	socket_count: int,
+	config: GearAffixConfig,
+	rng: RandomNumberGenerator
+) -> ItemAffixes:
+	var pool := config.get_pool(equipment_slot)
+	if pool == null:
+		return null
+	var base_affix_id := _draw(pool.base_values, rng).affix_id
+	var rolled_base := _roll_place(
+		base_affix_id,
+		source.get_window(source_tier),
+		config.better_tier_weight_factor,
+		1,
+		config,
+		rng
+	)
+	return ItemAffixes.create(rolled_base, [] as Array[RolledAffix], socket_count, origin_id)
+
+
 ## Die zwei Affixe neben diesem Grundwert (PRD Item-Affixe 4.1): verschieden, keiner gleich dem
 ## Grundwert, Stückzahl-Affixe nur aus `allowed_count_affix_ids`. Jeder Platz würfelt sein Tier im
 ## Fenster (bessere Tiers mal `better_tier_weight_factor` seltener); ein Tier, das besser wäre als

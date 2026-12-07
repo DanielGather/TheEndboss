@@ -29,6 +29,32 @@ static func find_problems(content: GameContent) -> Array[String]:
 			if equipment != null and not slots.has(equipment.equipment_slot):
 				slots.append(equipment.equipment_slot)
 		_append(problems, prefix, _find_source_problems(table.gear_source, slots, content))
+	for item in content.items:
+		var equipment := item as GridEquipmentItemDef
+		if equipment != null and equipment.is_unique():
+			var prefix := 'Unikat "%s"' % equipment.id
+			_append(problems, prefix, _find_unique_problems(equipment, content))
+	return problems
+
+
+## Ein Unikat ist Rüstung oder Schmuck mit Pool, sein Boss hat eine Ausrüstungs-Quelle, und es
+## steht in keiner Beute-Tabelle (es fällt nur über seinen eigenen Fund, PRD Boss-Ressourcen und
+## Unikate 5.5).
+static func _find_unique_problems(
+	equipment: GridEquipmentItemDef, content: GameContent
+) -> Array[String]:
+	var problems: Array[String] = []
+	if content.gear_affixes == null or content.gear_affixes.unique == null:
+		problems.append("gear_affixes.unique fehlt im GameContent.")
+		return problems
+	if content.gear_affixes.get_pool(equipment.equipment_slot) == null:
+		problems.append("Die Item-Art hat keinen Pool (nur Rüstung und Schmuck).")
+	var table := content.get_boss_loot_table(equipment.unique.boss_id)
+	if table == null or table.gear_source == null:
+		problems.append('Der Boss "%s" hat keine Ausrüstungs-Quelle.' % equipment.unique.boss_id)
+	for loot_table in content.boss_loot_tables:
+		if loot_table != null and loot_table.has_drop(equipment.id):
+			problems.append('Steht in der Beute von "%s".' % loot_table.boss_id)
 	return problems
 
 

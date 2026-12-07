@@ -240,6 +240,9 @@ const REFORGE_ITEM_CORRUPTED: String = "REFORGE_ITEM_CORRUPTED"
 const ITEM_CORRUPT_NO_CURRENCY: String = "ITEM_CORRUPT_NO_CURRENCY"
 ## Das Stück ist schon verderbt; ein zweites Verderben gibt es nicht.
 const ITEM_ALREADY_CORRUPTED: String = "ITEM_ALREADY_CORRUPTED"
+## Das Stück ist ein Unikat: kein Neu würfeln, kein Verderben, kein Schritt mit Boss-Ressourcen
+## (PRD Boss-Ressourcen und Unikate 5.1); Sockel und Qualität gehen.
+const REFORGE_ITEM_UNIQUE: String = "REFORGE_ITEM_UNIQUE"
 # Schritte mit Boss-Ressourcen (PRD Boss-Ressourcen und Unikate 4.1), neu, nicht in der Referenz.
 ## Der gewählte Affix-Platz (oder die gewählte Option) gibt es an diesem Stück nicht.
 const REFORGE_INVALID_PLACE: String = "REFORGE_INVALID_PLACE"

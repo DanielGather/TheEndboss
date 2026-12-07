@@ -12,13 +12,17 @@ extends RefCounted
 
 ## Was ein Stück dieser Art mit diesen Werten zurückgibt (`item_affixes` null: Stab, Rahmen). Die
 ## Barren kommen aus dem Rezept, das das Stück herstellt (Juwelier); ohne Rezept gibt es nur die
-## Essenz.
+## Essenz. Ein Unikat gibt immer die Essenz der Unikate (PRD Boss-Ressourcen und Unikate 5.1).
 static func get_yield(
 	item_id: String, item_affixes: ItemAffixes, game_content: GameContent
 ) -> SalvageYield:
 	var config := game_content.salvage_config
 	var salvage_yield := SalvageYield.create_empty()
-	salvage_yield.essences[config.get_essence_item_id(item_affixes)] = 1
+	var essence_id := config.get_essence_item_id(item_affixes)
+	var equipment := game_content.get_item(item_id) as GridEquipmentItemDef
+	if equipment != null and equipment.is_unique():
+		essence_id = config.unique_essence_item_id
+	salvage_yield.essences[essence_id] = 1
 	var recipe := find_recipe(item_id, game_content)
 	if recipe == null:
 		return salvage_yield
@@ -31,8 +35,8 @@ static func get_yield(
 
 ## Die Stücke für das Massen-Einschmelzen (PRD Einschmelzen 3.4), in der Reihenfolge Lager, dann
 ## Taschen: Ausrüstung bis zur Stufe `max_tier` (Kunstwerk = alle), ohne geprägtes Relikt. Nie
-## dabei: das aktive Raster und die Fächer der
-## Stationen. `kinds` sind die gewünschten Arten (Ausrüstung, Schmuck, Rahmen).
+## dabei: das aktive Raster, die Fächer der Stationen, Stäbe und Unikate (PRD Boss-Ressourcen und
+## Unikate 5.1). `kinds` sind die gewünschten Arten (Ausrüstung, Schmuck, Rahmen).
 static func find_bulk_candidates(
 	state: CraftingState,
 	relics: RelicHoldings,
@@ -52,8 +56,8 @@ static func find_bulk_candidates(
 		var item := game_content.get_item(grid_entry.item_id)
 		if not item is GridEquipmentItemDef or not kinds.has(ItemCategory.of(item)):
 			continue
-		# Stäbe tragen den Build; sie gehen nur einzeln und bewusst.
-		if item is StaffItemDef:
+		# Stäbe tragen den Build, Unikate sind selten; beide gehen nur einzeln und bewusst.
+		if item is StaffItemDef or (item as GridEquipmentItemDef).is_unique():
 			continue
 		if ItemQuality.get_tier(state.item_qualities, instance_id) > max_tier:
 			continue
