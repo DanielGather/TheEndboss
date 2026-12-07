@@ -17,6 +17,16 @@ script = ExtResource("1_74r5i")
 key = "chest_gold"
 guarantee_after = 25
 
+[sub_resource type="Resource" id="Resource_bearer"]
+script = ExtResource("1_74r5i")
+key = "unique_ember_bearer"
+guarantee_after = 39
+
+[sub_resource type="Resource" id="Resource_gloves"]
+script = ExtResource("1_74r5i")
+key = "unique_splinter_gloves"
+guarantee_after = 39
+
 [resource]
 script = ExtResource("2_m2lc7")
-rules = Array[ExtResource("1_74r5i")]([SubResource("Resource_lnck2"), SubResource("Resource_bf756"), SubResource("Resource_mayfn")])
+rules = Array[ExtResource("1_74r5i")]([SubResource("Resource_lnck2"), SubResource("Resource_bf756"), SubResource("Resource_mayfn"), SubResource("Resource_bearer"), SubResource("Resource_gloves")])
