@@ -228,7 +228,7 @@ func _nova_at(center: Vector2, targets: Array[CombatTarget]) -> Array[PendingHit
 		return hits
 	var damage := (
 		stats.damage
-		* _caster.get_boost().damage_factor
+		* _caster.get_boost().get_damage_factor_for(stats)
 		* ability.base_damage_factor
 		* shape.spark_percent
 		/ 100.0

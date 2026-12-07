@@ -21,6 +21,10 @@ var area_scale: float = 1.0
 ## So viel-mal so viele Geschosse hat dieser Wurf (Runenwort Sperrfeuer), 1 = unverändert. Nur der
 ## Wurf selbst liest ihn.
 var projectile_factor: int = 1
+## Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum (12 = +12 %); sie stecken
+## schon in `damage`. `BossFireballBoost.apply_to_stats` legt sie mit den Zuschlägen der Runen in
+## einen Topf (PRD Schadensrechnung wie in PoE, Daniel 07.12.).
+var attack_increased_percent: float = 0.0
 
 
 static func create(
@@ -39,6 +43,7 @@ func with_area_scale(factor: float) -> SpellCombatStats:
 	var adapted := create(damage, crit_chance, crit_damage, cooldown_reduction)
 	adapted.area_scale = area_scale * factor
 	adapted.projectile_factor = projectile_factor
+	adapted.attack_increased_percent = attack_increased_percent
 	return adapted
 
 
@@ -47,14 +52,17 @@ func with_damage_factor(factor: float) -> SpellCombatStats:
 	var adapted := create(damage * factor, crit_chance, crit_damage, cooldown_reduction)
 	adapted.area_scale = area_scale
 	adapted.projectile_factor = projectile_factor
+	adapted.attack_increased_percent = attack_increased_percent
 	return adapted
 
 
 ## Die Werte des Zaubers aus den Endwerten des Charakters (jeweils der begrenzte `total`).
 static func from_final_stats(final_stats: FinalStats) -> SpellCombatStats:
-	return create(
+	var stats := create(
 		final_stats.attack_damage.total,
 		final_stats.crit_chance.total,
 		final_stats.crit_damage.total,
 		final_stats.cooldown_reduction.total
 	)
+	stats.attack_increased_percent = final_stats.get_attack_increased() * 100.0
+	return stats

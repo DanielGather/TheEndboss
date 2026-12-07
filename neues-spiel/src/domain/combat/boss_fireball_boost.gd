@@ -69,6 +69,9 @@ var shatter_radius_px: float = 0.0
 ## Sind es Geschosse der Frostlanze (nur für die Anzeige, `FireballFlight.is_lance`)?
 var is_lance: bool = false
 
+## Die Summe der Effekte, aus der der Boost entstand (für den Topf der Prozente).
+var _tally: AbilityEffectTally = null
+
 
 ## `limits` sind die Grenzen der Upgrades (`null` = ohne): Mit ihnen fällt der Schaden durch
 ## die Preise der Runen nie unter den Mindestanteil. `area_of_effect` ist der Wirkungsbereich des
@@ -83,6 +86,7 @@ static func from_effects(
 	var tally := AbilityEffectTally.from_effects(effects, limits)
 	var boost := BossFireballBoost.new()
 	boost.damage_factor = tally.get_damage_factor()
+	boost._tally = tally
 	boost.cooldown_multiplier = tally.cooldown_multiplier
 	boost.speed_factor = (
 		(1.0 + tally.projectile_speed_bonus_percent / 100.0) * tally.projectile_speed_multiplier
@@ -117,11 +121,26 @@ static func from_effects(
 ## `is_forced_crit` (Blinkfeuer): dann ist die Krit-Chance 100 %, außer mit Kalter Präzision.
 func apply_to_stats(stats: SpellCombatStats, is_forced_crit: bool = false) -> SpellCombatStats:
 	return SpellCombatStats.create(
-		stats.damage * damage_factor,
+		stats.damage * get_damage_factor_for(stats),
 		1.0 if is_forced_crit and trade_shape.allows_crit() else stats.crit_chance,
 		stats.crit_damage,
 		stats.cooldown_reduction
 	)
+
+
+## Der Faktor auf `stats.damage` (Angriffsschaden mit den Prozenten der Ausrüstung): Die Prozente
+## der Ausrüstung liegen mit den Zuschlägen der Runen in einem Topf (PRD Schadensrechnung wie in
+## PoE), also Grundwert × (1 + alle Prozente) × Preise. Ohne Prozente der Ausrüstung
+## `damage_factor`. Was später auf `damage_factor` kam (Frostlanze: ihr Schadensfaktor), bleibt.
+func get_damage_factor_for(stats: SpellCombatStats) -> float:
+	var increased := stats.attack_increased_percent
+	if increased == 0.0 or _tally == null:
+		return damage_factor
+	var runes_only := _tally.get_damage_factor()
+	if runes_only <= 0.0:
+		return damage_factor
+	var one_pot := _tally.get_damage_factor(increased) / (1.0 + increased / 100.0)
+	return damage_factor * one_pot / runes_only
 
 
 ## Tempo, Durchschlag, Abpraller, Zielsuche und Explosion für einen eben abgeschossenen Feuerball
