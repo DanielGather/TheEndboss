@@ -35,8 +35,10 @@ extends Resource
 ## Hinweis unter den Zeilen: was nicht eingerechnet ist.
 @export var hint_text: String = (
 	"Ohne kritische Treffer und ohne Wirkungen, die erst im Kampf entstehen"
-	+ " (z. B. Versengen oder Ruhige Hand). Jedes „% deines Angriffsschadens“ rechnet mit"
-	+ " dem Angriffsschaden oben: dem Wert deines Stabs plus Ausrüstung und Passivbaum."
+	+ " (z. B. Versengen oder Ruhige Hand). Der Schaden deines Stabs ist der Grundwert;"
+	+ " Ausrüstung und Passivbaum zählen ihre Prozente dazu, 100 % sind 1 Schaden"
+	+ " (Stab 1 und +12 % ergeben 112 %, also 1,12). Jedes „% deines Angriffsschadens“"
+	+ " rechnet mit dieser Summe."
 )
 
 @export_group("Quellen")
@@ -114,7 +116,7 @@ func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunS
 		lines.append(
 			RunStatLine.value(
 				staff_damage_format.format({"name": breakdown.staff.display_name}),
-				_attack_damage(staff_damage)
+				_number(staff_damage)
 			)
 		)
 		lines.append(
@@ -199,9 +201,9 @@ func _percent(percent: float) -> String:
 	return bonus_format.format({"percent": _number(percent)})
 
 
-## Ein Angriffsschaden als Zahl wie der Wert des Stabs („1,02“, Daniel 07.12.).
+## Ein Angriffsschaden in Prozent wie im Charakter-Fenster („117 %“); nur der Stab steht als Zahl.
 static func _attack_damage(amount: float) -> String:
-	return _number(amount)
+	return Stats.format_stat_value(Stats.get_definition(Stats.StatKey.ATTACK_DAMAGE).format, amount)
 
 
 static func _signed_attack_damage(amount: float) -> String:

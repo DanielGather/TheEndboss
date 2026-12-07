@@ -52,10 +52,10 @@ func test_the_lines_name_what_the_staff_and_the_equipment_give_of_the_attack_dam
 
 	var texts := _texts(_config().build_lines(breakdown, true))
 
-	# Angriffsschaden als Zahl wie der Wert des Stabs (Daniel 07.12.): 1,17.
-	assert_eq(texts[1], "Angriffsschaden: 1,17")
+	# Angriffsschaden in Prozent, der Stab als Zahl (Daniel 07.12.): 1,17 → 117 %.
+	assert_eq(texts[1], "Angriffsschaden: 117 %")
 	assert_eq(texts[2], "davon Stab: Stab des Hexers: 1,02")
-	assert_eq(texts[3], "davon Ausrüstung und Passivbaum: +0,15")
+	assert_eq(texts[3], "davon Ausrüstung und Passivbaum: +15 %")
 
 
 func test_all_skill_damage_ui_config_files_are_valid() -> void:
@@ -90,7 +90,7 @@ func test_the_lines_of_the_character_screen_name_both_hits_and_mark_dungeon_only
 		(
 			[
 				"Feuerball: Schaden pro Treffer",
-				"Angriffsschaden: 2",
+				"Angriffsschaden: 200 %",
 				"Rune Schwere Glut (Stufe 2): +45 %",
 				"Talent: Glutkraft (nur im Dungeon): +10 %",
 				"Karten des Laufs (nur im Dungeon): +0,5 Grundschaden",
@@ -125,7 +125,7 @@ func test_without_sources_there_is_no_sum() -> void:
 		(
 			[
 				"Feuerball: Schaden pro Treffer",
-				"Angriffsschaden: 2",
+				"Angriffsschaden: 200 %",
 				"Treffer im Dungeon: 2",
 				"Treffer im Boss-Kampf: 2",
 			]
@@ -157,3 +157,4 @@ func test_the_hint_says_the_percents_count_from_the_attack_damage_of_the_staff()
 	var hint := _config().hint_text
 	assert_string_contains(hint, "% deines Angriffsschadens")
 	assert_string_contains(hint, "Stab")
+	assert_string_contains(hint, "1,12")
