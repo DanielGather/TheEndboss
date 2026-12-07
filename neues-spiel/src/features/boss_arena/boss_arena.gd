@@ -574,8 +574,7 @@ func _enter_result() -> void:
 	_result_screen.show_reports(reports)
 	if is_victory:
 		var victory_loot := BossRunBooking.book_victory_loot(encounter_config, _tier, boss_loot_rng)
-		_result_screen.show_victory(encounter_config.boss_id, victory_loot.offer)
-		_result_screen.show_material(victory_loot.material, victory_loot.loot_hint)
+		_result_screen.show_victory_loot(encounter_config.boss_id, victory_loot)
 	else:
 		_result_screen.show_defeat()
 

@@ -12,7 +12,9 @@ extends Control
 ## gibt es mit; den Kampf bucht ebenfalls sie, der Bildschirm zeigt nur an und holt die Beute ab.
 ##
 ## Unter der Auswahl steht das Material des Siegs (schon gebucht, `show_material`) und einmal je
-## Spielstand der Hinweis zum ersten Eisenerz (PRD_Beute_Fortschrittskette 4.5 und 6).
+## Spielstand der Hinweis zum ersten Eisenerz (PRD_Beute_Fortschrittskette 4.5 und 6). Ein
+## gefundenes Unikat bekommt über der Auswahl seinen eigenen Moment (`UniqueFindMoment`, PRD
+## Boss-Ressourcen und Unikate 5.5).
 ##
 ## Wiederholen und Zurück führt er nicht selbst aus, er meldet den Wunsch (Regel 10: Call down,
 ## signal up). Wer den Bildschirm verlässt, verliert eine noch nicht abgeholte Auswahl.
@@ -46,6 +48,7 @@ var _unlock_hint: String = ""
 @onready var _panel: TitledPanel = %Panel
 @onready var _message_label: Label = %MessageLabel
 @onready var _loot_choice: BossLootChoice = %LootChoice
+@onready var _unique_find: UniqueFindMoment = %UniqueFind
 @onready var _material_heading_label: Label = %MaterialHeadingLabel
 @onready var _material_list: LootListView = %MaterialList
 @onready var _loot_hint_label: Label = %LootHintLabel
@@ -92,9 +95,23 @@ func show_level_up(report: LevelUpReport) -> void:
 func show_victory(boss_id: String, loot_offer: BossLootOffer) -> void:
 	_boss_id = boss_id
 	_offer = loot_offer
+	_unique_find.show_finds([] as Array[GearDrop], GameState.game_content)
 	_panel.title = ui_config.victory_title
 	_message_label.text = ui_config.victory_format % _get_boss_name(boss_id)
 	_show_screen()
+
+
+## Zeigt den Sieg mit seiner ganzen Beute (`BossRunBooking.book_victory_loot`): Auswahl, Material
+## mit Hinweis und den Fund eines Unikats (wartet es im vollen Lager, sagt der Moment das).
+func show_victory_loot(boss_id: String, victory_loot: BossVictoryLoot) -> void:
+	show_victory(boss_id, victory_loot.offer)
+	show_material(victory_loot.material, victory_loot.loot_hint)
+	var waiting: Array[GearDrop] = []
+	var pending := GameState.get_meta_progression().gear.pending
+	for drop in victory_loot.unique_drops:
+		if pending.has(drop):
+			waiting.append(drop)
+	_unique_find.show_finds(victory_loot.unique_drops, GameState.game_content, waiting)
 
 
 ## Zeigt das Material des Siegs (schon gebucht) und den Einmal-Hinweis zur Beute (leer = keiner).
@@ -125,6 +142,7 @@ func get_loot_hint() -> String:
 func show_defeat() -> void:
 	_boss_id = ""
 	_offer = null
+	_unique_find.show_finds([] as Array[GearDrop], GameState.game_content)
 	show_material({} as Dictionary[String, int], "")
 	_panel.title = ui_config.defeat_title
 	_message_label.text = ui_config.defeat_text
