@@ -33,7 +33,8 @@ func test_the_offers_are_those_of_the_prd() -> void:
 		["startfunke", 1, 60, 0],
 		["wuerfelmarke", 1, 80, 0],
 		["bannsiegel", 1, 80, 0],
-		["bone_dust", 5, 25, 0],
+		# Knochenstaub nicht mehr (Item-Umbau Teil 2, Etappe 3): er fällt im Dungeon und ist der
+		# Rohstoff des Qualitäts-Wurfs der Werkbank.
 		# Neu (PRD Stäbe/Runen/Passivbaum 5.8): drei Unterstützungs-Runen der Stufe 1.
 		["rune_pierce_1", 1, 120, 0],
 		["rune_swift_projectiles_1", 1, 120, 0],
@@ -117,3 +118,9 @@ func test_equipment_and_unknown_goods_are_refused() -> void:
 	assert_string_contains(problems, '"nope" ist kein Verbrauchsgut')
 	assert_string_contains(problems, "Genau eins")
 	assert_string_contains(problems, "price")
+
+
+# Item-Umbau Teil 2, Etappe 3 (PRD Item-Umschmieden 5.2): Knochenstaub gibt es nur noch im Dungeon.
+func test_the_shop_sells_no_bone_dust() -> void:
+	for offer in _content.shop_config.offers:
+		assert_ne(offer.item_id, "bone_dust")

@@ -15,7 +15,7 @@ func before_all() -> void:
 	_content = SaveFixture.load_content()
 
 
-## Lager: zwei Erzbeutel, Rucksack, Ofen, 30 Kupfererz, 5 Knochen, 2 kleine
+## Lager: zwei Erzbeutel, Rucksack, Ofen, 30 Kupfererz, 5 Knochenstaub, 2 kleine
 ## Essenzen; im Rucksack 40 Kupfererz, im
 ## zweiten Erzbeutel 7, in der Eingabe des Ofens 9.
 func _holdings() -> ItemHoldings:
@@ -70,7 +70,7 @@ func test_ore_from_storage_and_backpack_moves_into_the_pouch() -> void:
 	assert_eq(plan.moved_count, 75)
 	assert_eq(plan.leftover_count, 0)
 	assert_eq(_count_in(plan.holdings, ORE_BAG), 70)
-	assert_eq(plan.holdings.get_bag_entries(ORE_BAG).size(), 3, "50 + 20 Erz, 5 Knochen")
+	assert_eq(plan.holdings.get_bag_entries(ORE_BAG).size(), 3, "50 + 20 Erz, 5 Knochenstaub")
 	assert_eq(_count_in(plan.holdings, ContainerIds.STORAGE), 0)
 	assert_eq(_count_in(plan.holdings, BACKPACK), 0)
 

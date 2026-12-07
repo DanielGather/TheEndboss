@@ -73,3 +73,62 @@ func test_the_options_and_the_cost_for_the_window() -> void:
 		game_state.get_reroll_cost(HAT, "essence_large"),
 		{"essence_large": 1, "ingot_copper": 2} as Dictionary[String, int]
 	)
+
+
+func test_a_socket_pays_saves_and_reports_new_stats() -> void:
+	_start_with_crypt_hat({"spirit_essence": 3})
+
+	assert_eq(game_state.get_socket_cost(HAT), {"spirit_essence": 2} as Dictionary[String, int])
+	var outcome := game_state.add_socket(HAT)
+
+	assert_true(outcome.is_ok, outcome.message)
+	assert_eq(game_state.save_data.meta_progression.gear.get_affixes(HAT).socket_count, 2)
+	assert_eq(game_state.save_data.holdings.count_of("spirit_essence"), 1)
+	assert_saved_once()
+	assert_signal_emitted(game_state, "stats_changed")
+	_assert_reloads_unchanged()
+
+
+func test_a_socket_without_spirit_essence_changes_nothing() -> void:
+	_start_with_crypt_hat({"spirit_essence": 1})
+	var state_before := game_state.save_data
+
+	assert_eq(game_state.check_add_socket(HAT).code, ErrorCodes.REFORGE_NO_MATERIAL)
+	assert_rejected_without_effect(
+		game_state.add_socket(HAT), ErrorCodes.REFORGE_NO_MATERIAL, state_before
+	)
+
+
+func test_a_quality_reroll_pays_saves_and_reports_new_stats() -> void:
+	_start_with_crypt_hat({"bone_dust": 3})
+
+	assert_eq(game_state.get_quality_cost(), {"bone_dust": 3} as Dictionary[String, int])
+	var outcome := game_state.reroll_quality(HAT)
+
+	assert_true(outcome.is_ok, outcome.message)
+	var plan := outcome as ReforgePlan
+	assert_eq(ItemQuality.get_tier(game_state.save_data.item_qualities, HAT), plan.quality_after)
+	assert_eq(game_state.save_data.holdings.count_of("bone_dust"), 0)
+	assert_saved_once()
+	assert_signal_emitted(game_state, "stats_changed")
+	_assert_reloads_unchanged()
+
+
+func test_a_quality_reroll_without_bone_dust_changes_nothing() -> void:
+	_start_with_crypt_hat({"bone_dust": 2})
+	var state_before := game_state.save_data
+
+	assert_eq(game_state.check_reroll_quality(HAT).code, ErrorCodes.REFORGE_NO_MATERIAL)
+	assert_rejected_without_effect(
+		game_state.reroll_quality(HAT), ErrorCodes.REFORGE_NO_MATERIAL, state_before
+	)
+
+
+func test_a_masterwork_asks_before_its_quality_is_rerolled() -> void:
+	_start_with_crypt_hat({})
+	assert_false(game_state.needs_quality_reroll_confirmation(HAT), "Normal")
+
+	var qualities: Dictionary[String, int] = {HAT: ItemQuality.Tier.MASTERWORK}
+	start_with(game_state.save_data.with_quality_data(qualities, {} as Dictionary[String, String]))
+
+	assert_true(game_state.needs_quality_reroll_confirmation(HAT))

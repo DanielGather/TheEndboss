@@ -75,7 +75,9 @@ static func roll_piece(
 			rng
 		)
 	var quality := roll_quality(content.quality_config, rng)
-	return GearDrop.create(item_id, quality, _roll_effect(equipment, quality, content, rng), rolled)
+	return GearDrop.create(
+		item_id, quality, roll_artwork_effect(equipment, quality, content, rng), rolled
+	)
 
 
 ## Ein sicheres Start-Teil (PRD 4.6): Qualität Normal, alle Plätze im schlechtesten Tier, kein
@@ -108,8 +110,9 @@ static func roll_starter_piece(
 
 
 ## Der Effekt eines Kunstwerks: Schmuck zieht aus dem Pool des Juweliers, alles andere aus dem der
-## Schmiede (wie beim Herstellen bisher); ohne Pool keiner.
-static func _roll_effect(
+## Schmiede (wie beim Herstellen bisher); ohne Pool keiner. Auch für den Qualitäts-Wurf der
+## Werkbank (PRD Item-Umschmieden 5.2).
+static func roll_artwork_effect(
 	equipment: GridEquipmentItemDef,
 	quality: ItemQuality.Tier,
 	content: GameContent,

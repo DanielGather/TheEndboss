@@ -23,8 +23,19 @@ func _save(gold: int) -> SaveData:
 	)
 
 
+## Ein Angebot über 5 Knochenstaub für 25 Gold, wie es bis zu Item-Umbau Teil 2 im Shop stand: Der
+## Händler verkauft zurzeit kein Material, der Kauf eines Stapels soll trotzdem gehen.
+func _material_offer() -> ShopOfferDef:
+	var offer := ShopOfferDef.new()
+	offer.item_id = "bone_dust"
+	offer.quantity = 5
+	offer.price = 25
+	return offer
+
+
 func _buy(save_data: SaveData, id: String) -> SaveData:
-	var plan := ShopPurchase.plan_purchase(save_data, _offer(id), _content)
+	var offer := _material_offer() if id == "bone_dust" else _offer(id)
+	var plan := ShopPurchase.plan_purchase(save_data, offer, _content)
 	assert_true(plan.is_ok, plan.message)
 	return ShopPurchase.apply_purchase(save_data, plan as ShopPurchasePlan)
 
@@ -167,7 +178,8 @@ func test_a_full_storage_is_refused() -> void:
 	var save_data := _save(1000).with_holdings(ItemHoldings.create([], storage))
 
 	assert_eq(_code(save_data, "bag_ore"), ErrorCodes.SHOP_NO_SPACE)
-	assert_eq(_code(save_data, "bone_dust"), ErrorCodes.SHOP_NO_SPACE)
+	var material := ShopPurchase.plan_purchase(save_data, _material_offer(), _content)
+	assert_eq(material.code, ErrorCodes.SHOP_NO_SPACE)
 
 
 func test_an_unknown_offer_is_refused() -> void:

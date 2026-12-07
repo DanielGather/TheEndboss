@@ -20,6 +20,19 @@ static func find_problems(content: GameContent) -> Array[String]:
 			problems.append(
 				'reforge_config: Barren "%s" ist kein Material.' % origin_ingot.ingot_item_id
 			)
+	for material_id: String in [config.socket_item_id, config.quality_item_id]:
+		if not content.get_item(material_id) is StackableItemDef:
+			problems.append('reforge_config: "%s" ist kein Material.' % material_id)
+	if (
+		content.socket_config != null
+		and config.socket_costs.size() != content.socket_config.max_sockets
+	):
+		problems.append(
+			(
+				"reforge_config: socket_costs braucht %d Einträge (max_sockets), hat %d."
+				% [content.socket_config.max_sockets, config.socket_costs.size()]
+			)
+		)
 	for origin_id in _find_gear_origin_ids(content):
 		if config.get_ingot_item_id(origin_id).is_empty():
 			problems.append('reforge_config: Die Herkunft "%s" hat keine Barren.' % origin_id)

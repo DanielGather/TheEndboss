@@ -14,6 +14,22 @@ extends Resource
 ## höchstens 1). Mit 0,5 fallen zwei Tiers im Verhältnis 2 : 1 (PRD 4.2).
 @export var better_tier_weight_factor: float = 0.5
 
+@export_group("Sockel hinzufügen")
+## Item-ID des Materials, das ein neuer Sockel kostet (PRD 5.1: Geisteressenz).
+@export var socket_item_id: String = "spirit_essence"
+## Was der erste, zweite, … Sockel kostet (PRD 5.1: 1, 2, 4, 8). So viele Einträge wie
+## `SocketConfig.max_sockets` (prüft `ReforgeContentCheck`), jeder mindestens 1.
+@export var socket_costs: Array[int] = [1, 2, 4, 8]
+
+@export_group("Qualität neu würfeln")
+## Item-ID des Materials, das ein Qualitäts-Wurf kostet (PRD 5.2: Knochenstaub).
+@export var quality_item_id: String = "bone_dust"
+## So viel davon kostet ein Wurf (PRD 5.2: 3). Mindestens 1.
+@export var quality_cost: int = 3
+## Ab dieser Qualität fragt die Werkbank vor dem Wurf nach, weil die neue schlechter sein kann
+## (PRD 5.2: ab Meisterwerk).
+@export var quality_confirm_from: ItemQuality.Tier = ItemQuality.Tier.MASTERWORK
+
 @export_group("Werkbank")
 ## Die Schritte der Werkbank in der Reihenfolge, in der die Schmiede sie zeigt.
 @export var actions: Array[ReforgeActionDef] = []
@@ -48,6 +64,20 @@ func validate() -> Array[String]:
 				% better_tier_weight_factor
 			)
 		)
+	if socket_item_id.strip_edges().is_empty():
+		problems.append("socket_item_id darf nicht leer sein.")
+	for cost_index in socket_costs.size():
+		if socket_costs[cost_index] < 1:
+			problems.append(
+				(
+					"socket_costs[%d] muss mindestens 1 sein (ist %d)."
+					% [cost_index, socket_costs[cost_index]]
+				)
+			)
+	if quality_item_id.strip_edges().is_empty():
+		problems.append("quality_item_id darf nicht leer sein.")
+	if quality_cost < 1:
+		problems.append("quality_cost muss mindestens 1 sein (ist %d)." % quality_cost)
 	var seen_origins: Array[String] = []
 	for ingot_index in origin_ingots.size():
 		var origin_ingot := origin_ingots[ingot_index]

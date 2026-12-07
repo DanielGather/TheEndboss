@@ -109,7 +109,7 @@ func test_the_real_content_bundles_all_configs() -> void:
 			"6 Ressourcen, 8 neutrale Teile "
 			+ "(PRD Item-Affixe 4.2), 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
-			+ "Materialien Glutkohle, Knochen, Geisteressenz, sechs Essenzen, Schwarzglut und "
+			+ "Materialien Glutkohle, Knochenstaub, Geisteressenz, sechs Essenzen, Schwarzglut und "
 			+ "Runentafel"
 		)
 	)

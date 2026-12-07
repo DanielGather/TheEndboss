@@ -111,3 +111,40 @@ func test_an_essence_count_affix_that_is_none_is_reported() -> void:
 	content.essence_config.essences[0].count_affix_ids = [&"life"]
 
 	assert_string_contains(" ".join(ReforgeContentCheck.find_problems(content)), '"life"')
+
+
+func test_sockets_and_quality_have_the_values_of_the_prd() -> void:
+	var config := load(CONFIG_PATH) as ReforgeConfig
+
+	assert_eq(config.socket_item_id, "spirit_essence")
+	assert_eq(config.socket_costs, [1, 2, 4, 8] as Array[int])
+	assert_eq(config.quality_item_id, "bone_dust")
+	assert_eq(config.quality_cost, 3)
+	assert_eq(config.quality_confirm_from, ItemQuality.Tier.MASTERWORK)
+	for action_id: StringName in [&"reroll", &"add_socket", &"reroll_quality"]:
+		assert_not_null(config.get_action(action_id), action_id)
+
+
+func test_a_socket_cost_below_one_and_a_quality_cost_below_one_are_refused() -> void:
+	var config := _valid_config()
+	config.socket_costs[1] = 0
+	config.quality_cost = 0
+
+	assert_string_contains(_problems(config), "socket_costs[1]")
+	assert_string_contains(_problems(config), "quality_cost")
+
+
+func test_the_socket_costs_must_match_the_socket_limit() -> void:
+	var content := (load(GAME_CONTENT_PATH) as GameContent).duplicate() as GameContent
+	content.reforge_config = _valid_config()
+	content.reforge_config.socket_costs = [1, 2, 4] as Array[int]
+
+	assert_string_contains(" ".join(ReforgeContentCheck.find_problems(content)), "socket_costs")
+
+
+func test_the_socket_and_quality_items_must_be_materials() -> void:
+	var content := (load(GAME_CONTENT_PATH) as GameContent).duplicate() as GameContent
+	content.reforge_config = _valid_config()
+	content.reforge_config.quality_item_id = "gear_head"
+
+	assert_string_contains(" ".join(ReforgeContentCheck.find_problems(content)), "gear_head")

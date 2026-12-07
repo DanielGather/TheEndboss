@@ -663,6 +663,85 @@ func reroll_affixes(instance_id: String, essence_item_id: String) -> Outcome:
 	)
 
 
+## Was der nächste Sockel dieses Stücks kostet (Item-ID → Menge Geisteressenz, PRD 5.1: 1, 2, 4,
+## 8); leer ohne Spiel oder wenn das Stück keinen weiteren Sockel bekommen kann.
+func get_socket_cost(instance_id: String) -> Dictionary[String, int]:
+	if not has_game():
+		return {} as Dictionary[String, int]
+	return ItemReforge.get_socket_cost(save_data.meta_progression.gear, instance_id, game_content)
+
+
+## Ob dieses Stück einen weiteren Sockel bekommen kann (`ItemReforge.check_add_socket`:
+## REFORGE_NOT_REFORGEABLE, REFORGE_NO_SOCKETS_ON_TYPE, REFORGE_MAX_SOCKETS, REFORGE_NO_MATERIAL).
+func check_add_socket(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ItemReforge.check_add_socket(
+		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+	)
+
+
+## Gibt dem Stück einen weiteren Sockel (PRD Item-Umschmieden 5.1), bucht die Geisteressenz ab und
+## speichert. Geprägte Relikte bleiben. Erfolg: der `ReforgePlan`; sonst wie `check_add_socket`.
+func add_socket(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		ItemReforge.plan_add_socket(
+			save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+		)
+	)
+
+
+## Was ein Qualitäts-Wurf kostet (Item-ID → Menge, PRD 5.2: 3 Knochenstaub); leer ohne Spiel.
+func get_quality_cost() -> Dictionary[String, int]:
+	if not has_game():
+		return {} as Dictionary[String, int]
+	return ItemReforge.get_quality_cost(game_content)
+
+
+## Ob sich die Qualität dieses Stücks neu würfeln lässt (`ItemReforge.check_reroll_quality`:
+## REFORGE_NOT_REFORGEABLE, REFORGE_NO_MATERIAL).
+func check_reroll_quality(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return ItemReforge.check_reroll_quality(
+		save_data.holdings, save_data.meta_progression.gear, instance_id, game_content
+	)
+
+
+## Ob die Werkbank vor dem Qualitäts-Wurf dieses Stücks nachfragen soll: ab Meisterwerk, weil die
+## neue Qualität schlechter sein kann (PRD 5.2). Ohne Spiel false.
+func needs_quality_reroll_confirmation(instance_id: String) -> bool:
+	if not has_game():
+		return false
+	var quality := ItemQuality.get_tier(save_data.item_qualities, instance_id)
+	return ItemReforge.needs_quality_confirmation(quality, game_content)
+
+
+## Würfelt die Qualität des Stücks neu (PRD Item-Umschmieden 5.2), bucht den Knochenstaub ab und
+## speichert. Kunstwerk-Effekte kommen und gehen mit der Stufe. Erfolg: der `ReforgePlan`
+## (`changes_quality`); sonst wie `check_reroll_quality`.
+func reroll_quality(instance_id: String) -> Outcome:
+	var guard := _require_game()
+	if not guard.is_ok:
+		return guard
+	return _commit_reforge(
+		ItemReforge.plan_reroll_quality(
+			save_data.holdings,
+			save_data.meta_progression.gear,
+			save_data.item_qualities,
+			save_data.item_artwork_effects,
+			instance_id,
+			game_content,
+			reforge_rng
+		)
+	)
+
+
 ## Das Gold des Spielers; ohne Spiel 0.
 func get_gold_amount() -> int:
 	return save_data.meta_progression.economy.gold_amount if has_game() else 0

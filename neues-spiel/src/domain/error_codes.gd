@@ -230,6 +230,10 @@ const REFORGE_NOT_REFORGEABLE: String = "REFORGE_NOT_REFORGEABLE"
 const REFORGE_NO_ESSENCE: String = "REFORGE_NO_ESSENCE"
 ## Zu wenig Barren, Geisteressenz oder Knochenstaub.
 const REFORGE_NO_MATERIAL: String = "REFORGE_NO_MATERIAL"
+## Diese Item-Art trägt keine Sockel (nur Kopf, Schultern, Hals und Ring).
+const REFORGE_NO_SOCKETS_ON_TYPE: String = "REFORGE_NO_SOCKETS_ON_TYPE"
+## Das Stück hat schon so viele Sockel, wie erlaubt sind.
+const REFORGE_MAX_SOCKETS: String = "REFORGE_MAX_SOCKETS"
 
 # Verkaufen (neu, PRD Gold 3.2): nichts gewählt, keine Ausrüstung in Lager oder Tasche,
 # trägt ein geprägtes Relikt.

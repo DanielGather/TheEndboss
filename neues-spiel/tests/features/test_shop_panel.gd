@@ -38,7 +38,7 @@ func test_every_offer_has_a_card() -> void:
 	assert_eq(_text(cards[0], "OwnedLabel"), "Im Besitz: 0 / 2")
 	assert_string_contains(_text(cards[0], "DescriptionLabel"), "Innen 5×4 Felder.")
 	assert_eq(_text(cards[0], "BuyButton"), "Kaufen · 400 Gold")
-	assert_eq(_text(cards[6], "NameLabel"), "5× " + game_content.get_display_name("bone_dust"))
+	assert_eq(_text(cards[6], "NameLabel"), game_content.get_display_name("rune_pierce_1"))
 
 
 func test_what_is_too_expensive_is_locked_and_says_why() -> void:

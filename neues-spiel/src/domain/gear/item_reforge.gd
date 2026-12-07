@@ -124,6 +124,126 @@ static func plan_reroll(
 	return ReforgePlan.create(instance_id, _pay(holdings, cost, content), piece, rerolled)
 
 
+## Was der nächste Sockel dieses Stücks kostet (PRD 5.1: der erste 1, der zweite 2, der dritte 4,
+## der vierte 8 Geisteressenzen). Leer, wenn das Stück keinen weiteren Sockel bekommen kann.
+static func get_socket_cost(
+	gear: GearAffixStore, instance_id: String, content: GameContent
+) -> Dictionary[String, int]:
+	var cost: Dictionary[String, int] = {}
+	var piece := gear.get_affixes(instance_id)
+	var config := content.reforge_config
+	if piece == null or config == null:
+		return cost
+	if piece.socket_count >= mini(content.socket_config.max_sockets, config.socket_costs.size()):
+		return cost
+	cost[config.socket_item_id] = config.socket_costs[piece.socket_count]
+	return cost
+
+
+## Ob dieses Stück einen weiteren Sockel bekommen kann. Fehlschlag, in dieser Reihenfolge:
+## REFORGE_NOT_REFORGEABLE (keine gewürfelten Werte oder nicht im Besitz),
+## REFORGE_NO_SOCKETS_ON_TYPE (Item-Art ohne Sockel), REFORGE_MAX_SOCKETS (schon so viele wie
+## `SocketConfig.max_sockets`), REFORGE_NO_MATERIAL (zu wenig Geisteressenz).
+static func check_add_socket(
+	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
+) -> Outcome:
+	var owned := _check_owned(holdings, gear, instance_id, content)
+	if not owned.is_ok:
+		return owned
+	var slot := _slot_of(holdings, instance_id, content)
+	if not content.socket_config.socket_slots.has(slot):
+		return Outcome.failure(
+			ErrorCodes.REFORGE_NO_SOCKETS_ON_TYPE, "Diese Item-Art trägt keine Sockel."
+		)
+	var cost := get_socket_cost(gear, instance_id, content)
+	if cost.is_empty():
+		return Outcome.failure(
+			ErrorCodes.REFORGE_MAX_SOCKETS,
+			"Das Stück hat schon %d Sockel, mehr geht nicht." % content.socket_config.max_sockets
+		)
+	return _check_cost(holdings, cost, content)
+
+
+## Gibt dem Stück einen weiteren Sockel (PRD 5.1). Geprägte Relikte bleiben, wo sie sind (sie liegen
+## je Instanz in `RelicHoldings`). Erfolg ist ein `ReforgePlan`; Fehlschlag wie `check_add_socket`.
+static func plan_add_socket(
+	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
+) -> Outcome:
+	var check := check_add_socket(holdings, gear, instance_id, content)
+	if not check.is_ok:
+		return check
+	var piece := gear.get_affixes(instance_id)
+	var socketed := ItemAffixes.create(
+		piece.base_value, piece.affixes, piece.socket_count + 1, piece.origin_id
+	)
+	var cost := get_socket_cost(gear, instance_id, content)
+	return ReforgePlan.create(instance_id, _pay(holdings, cost, content), piece, socketed)
+
+
+## Was ein Qualitäts-Wurf kostet (PRD 5.2: 3 Knochenstaub). Leer ohne `ReforgeConfig`.
+static func get_quality_cost(content: GameContent) -> Dictionary[String, int]:
+	var cost: Dictionary[String, int] = {}
+	if content.reforge_config != null:
+		cost[content.reforge_config.quality_item_id] = content.reforge_config.quality_cost
+	return cost
+
+
+## Ob sich die Qualität dieses Stücks neu würfeln lässt. Fehlschlag: REFORGE_NOT_REFORGEABLE (keine
+## gewürfelten Werte oder nicht im Besitz) oder REFORGE_NO_MATERIAL (zu wenig Knochenstaub).
+static func check_reroll_quality(
+	holdings: ItemHoldings, gear: GearAffixStore, instance_id: String, content: GameContent
+) -> Outcome:
+	var owned := _check_owned(holdings, gear, instance_id, content)
+	if not owned.is_ok:
+		return owned
+	return _check_cost(holdings, get_quality_cost(content), content)
+
+
+## Würfelt die Qualität neu (PRD 5.2), mit den Chancen des Funds (`GearFind.roll_quality`); sie kann
+## schlechter werden. Wird das Stück zum Kunstwerk, zieht es einen Effekt aus dem Pool seiner Art;
+## bleibt es Kunstwerk, behält es seinen Effekt; verliert es die Stufe, verliert es den Effekt.
+## Erfolg ist ein `ReforgePlan` mit `changes_quality`; Fehlschlag wie `check_reroll_quality`.
+static func plan_reroll_quality(
+	holdings: ItemHoldings,
+	gear: GearAffixStore,
+	item_qualities: Dictionary[String, int],
+	item_artwork_effects: Dictionary[String, String],
+	instance_id: String,
+	content: GameContent,
+	rng: RandomNumberGenerator
+) -> Outcome:
+	var check := check_reroll_quality(holdings, gear, instance_id, content)
+	if not check.is_ok:
+		return check
+	var old_quality := ItemQuality.get_tier(item_qualities, instance_id)
+	var old_effect: String = item_artwork_effects.get(instance_id, "")
+	var new_quality := GearFind.roll_quality(content.quality_config, rng)
+	var new_effect := ""
+	if new_quality == ItemQuality.Tier.ARTWORK:
+		new_effect = old_effect
+		if old_quality != ItemQuality.Tier.ARTWORK or old_effect.is_empty():
+			var equipment := content.get_item(holdings.find_entry(instance_id).item_id)
+			new_effect = GearFind.roll_artwork_effect(
+				equipment as GridEquipmentItemDef, new_quality, content, rng
+			)
+	return ReforgePlan.create_quality(
+		instance_id,
+		_pay(holdings, get_quality_cost(content), content),
+		gear.get_affixes(instance_id),
+		old_quality,
+		new_quality,
+		old_effect,
+		new_effect
+	)
+
+
+## Verlangt die Werkbank vor dem Qualitäts-Wurf eine Bestätigung? Ab `quality_confirm_from` (PRD
+## 5.2: Meisterwerk), weil die neue Qualität schlechter sein kann.
+static func needs_quality_confirmation(quality: ItemQuality.Tier, content: GameContent) -> bool:
+	var config := content.reforge_config
+	return config != null and quality >= config.quality_confirm_from
+
+
 ## Übernimmt einen Plan in den Spielstand: Besitz, die Werte des Stücks und, beim Qualitäts-Wurf,
 ## Qualität und Kunstwerk-Effekt. Der übergebene Stand bleibt unverändert.
 static func apply(save_data: SaveData, plan: ReforgePlan) -> SaveData:

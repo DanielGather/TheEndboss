@@ -51,7 +51,7 @@ func test_there_is_one_button_for_each_ore_ingot_and_frame_in_the_order_of_the_c
 				"+10 Eisenbarren",
 				"+10 Mithril-Barren",
 				"+10 Glutkohle",
-				"+10 Knochen",
+				"+10 Knochenstaub",
 				"+10 Geisteressenz",
 				"+10 Kleine Essenz",
 				"+10 Mittlere Essenz",
