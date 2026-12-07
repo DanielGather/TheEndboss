@@ -79,7 +79,9 @@ func test_the_boss_steps_name_their_resource_and_what_they_do() -> void:
 	assert_not_null(line)
 	if line != null:
 		assert_eq(line.icon_ref, "material-hell-spark")
-	assert_has(_texts(), "Verderbte Stücke, Stäbe und Rahmen lassen sich damit nicht verändern.")
+	assert_has(
+		_texts(), "Verderbte Stücke, Unikate, Stäbe und Rahmen lassen sich damit nicht verändern."
+	)
 	for start: String in [
 		"Festhalten (Frostsiegel): ",
 		"Übertragen (Gebundene Seele): ",
@@ -89,6 +91,28 @@ func test_the_boss_steps_name_their_resource_and_what_they_do() -> void:
 		for text in _texts():
 			found = found or text.begins_with(start)
 		assert_true(found, start)
+
+
+# Item-Umbau Teil 3, Etappe 8 (PRD 4.2 und 7): Unter jedem Schritt steht, welcher Boss die Ressource
+# wie oft gibt, aus den Material-Tabellen: Warlock, Deathknight und Seelenhirte auf Stufe 1 mit 50 %
+# 1 Stück, auf Stufe 2/3/4 sicher 1/2/3; der Archivar (ohne Stufen) 2 je Sieg.
+func test_each_boss_step_names_its_boss_and_the_amount_per_tier() -> void:
+	var texts := _texts()
+	var tiered := (
+		" – Stufe 1: mit 50 % 1 Stück · Stufe 2: 1 Stück" + " · Stufe 3: 2 Stück · Stufe 4: 3 Stück"
+	)
+
+	assert_has(texts, "Quelle: Warlock" + tiered)
+	assert_has(texts, "Quelle: Deathknight" + tiered)
+	assert_has(texts, "Quelle: Der Seelenhirte" + tiered)
+	assert_has(texts, "Quelle: Der Archivar – 2 Stück je Sieg")
+	var section := _section("Schritte mit Boss-Ressourcen")
+	var afterglow_index := -1
+	for line_index in section.lines.size():
+		if section.lines[line_index].text.begins_with("Nachglühen (Höllenfunke)"):
+			afterglow_index = line_index
+	assert_eq(section.lines[afterglow_index + 1].text, "Quelle: Warlock" + tiered)
+	assert_string_contains(" ".join(texts), "im Laden gibt es sie nicht")
 
 
 func test_the_reroll_names_its_cost_per_origin_and_the_weights() -> void:
@@ -241,7 +265,8 @@ func test_the_terms_have_a_tooltip() -> void:
 	var terms := _section("Begriffe der Schmiede")
 
 	assert_not_null(terms)
-	assert_eq(terms.lines.size(), 4)
+	# Seit Item-Umbau Teil 3, Etappe 8 mit Nachglühen, Festhalten, Übertragen und Auswählen.
+	assert_eq(terms.lines.size(), 8)
 	for line in terms.lines:
 		assert_true(line.tooltip.contains("Betrifft:"), line.text)
 

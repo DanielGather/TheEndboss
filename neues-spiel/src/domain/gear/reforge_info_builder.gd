@@ -284,36 +284,99 @@ static func _build_terms(info_ui: DungeonInfoUiConfig, texts: ReforgeInfoConfig)
 	return section
 
 
-## Ein Abschnitt für einen Schritt der Werkbank: sein Name als Überschrift in seiner Akzentfarbe,
-## darunter diese Zeilen.
 ## Die Schritte mit Boss-Ressource: was für alle gilt, dann je Schritt Name, Ressource (mit
-## Symbol) und Beschreibung aus der `ReforgeActionDef`, in der Farbe des Schritts.
+## Symbol) und Beschreibung aus der `ReforgeActionDef`, darunter je Boss, der die Ressource fallen
+## lässt, die Menge je Stufe aus seiner Material-Tabelle.
 static func _build_boss_steps(content: GameContent, texts: ReforgeInfoConfig) -> InfoSection:
-	var reforge := content.reforge_config
 	var section := _create_list(texts.boss_steps_heading, texts.boss_steps_lines, {})
-	var resource_of: Dictionary[StringName, String] = {
+	var resources := get_boss_resources(content.reforge_config)
+	for action_id in resources:
+		var action := content.reforge_config.get_action(action_id)
+		if action == null:
+			continue
+		var item_id := resources[action_id]
+		var values := {
+			"step": action.display_name,
+			"item": content.get_display_name(item_id),
+			"description": action.description,
+		}
+		var line := InfoLine.create(texts.boss_step_format.format(values))
+		var item := content.get_item(item_id)
+		if item != null:
+			line.with_icon(item.icon_ref)
+		section.add(line)
+		for encounter in content.boss_encounters:
+			var amounts := _describe_boss_amounts(item_id, encounter, texts)
+			if amounts.is_empty():
+				continue
+			var source_values := {
+				"item": content.get_display_name(item_id),
+				"boss": encounter.display_name,
+				"amounts": amounts,
+			}
+			section.add(InfoLine.create(texts.boss_step_source_format.format(source_values)))
+	return section
+
+
+## Je Schritt mit Boss-Ressource (ID der `ReforgeActionDef`) die ID seiner Ressource, in der
+## Reihenfolge der Werkbank.
+static func get_boss_resources(reforge: ReforgeConfig) -> Dictionary[StringName, String]:
+	return {
 		&"afterglow": reforge.afterglow_item_id,
 		&"hold": reforge.hold_item_id,
 		&"transfer": reforge.transfer_item_id,
 		&"choose": reforge.choice_item_id,
 	}
-	for action_id in resource_of:
-		var action := reforge.get_action(action_id)
-		if action == null:
-			continue
-		var values := {
-			"step": action.display_name,
-			"item": content.get_display_name(resource_of[action_id]),
-			"description": action.description,
-		}
-		var line := InfoLine.create(texts.boss_step_format.format(values))
-		var item := content.get_item(resource_of[action_id])
-		if item != null:
-			line.with_icon(item.icon_ref)
-		section.add(line)
-	return section
 
 
+## „Stufe 1 mit 50 % 1 Stück · Stufe 2 1 Stück · …“ aus der Material-Tabelle des Bosses, bei einem
+## Boss ohne Stufen „2 Stück je Sieg“; leer, wenn er die Ressource nicht fallen lässt.
+static func _describe_boss_amounts(
+	item_id: String, encounter: BossEncounterConfig, texts: ReforgeInfoConfig
+) -> String:
+	if encounter == null or encounter.material_loot == null:
+		return ""
+	var tier_count := encounter.tiers.get_tier_count() if encounter.tiers != null else 0
+	if tier_count == 0:
+		var amount := _describe_amount_on_tier(item_id, encounter.material_loot, 1, texts)
+		if amount.is_empty():
+			return ""
+		return texts.boss_step_untiered_format.format({"amount": amount})
+	var parts := PackedStringArray()
+	for tier in range(1, tier_count + 1):
+		var amount := _describe_amount_on_tier(item_id, encounter.material_loot, tier, texts)
+		if not amount.is_empty():
+			parts.append(texts.boss_step_tier_format.format({"tier": str(tier), "amount": amount}))
+	return texts.separator.join(parts)
+
+
+## Was die Tabelle auf dieser Stufe von dem Item gibt: sichere Mengen, dann Mengen mit Chance.
+static func _describe_amount_on_tier(
+	item_id: String, table: LootTableDef, tier: int, texts: ReforgeInfoConfig
+) -> String:
+	var parts := PackedStringArray()
+	for entry in table.guaranteed:
+		if entry != null and entry.item_id == item_id and entry.is_active_on_tier(tier):
+			parts.append(texts.boss_step_amount_format.format({"count": _describe_count(entry)}))
+	for entry in table.independent:
+		if entry != null and entry.item_id == item_id and entry.is_active_on_tier(tier):
+			var values := {
+				"percent": UpgradeStrengthTexts.format_number(entry.drop_chance_percent),
+				"count": _describe_count(entry),
+			}
+			parts.append(texts.boss_step_chance_format.format(values))
+	return texts.name_separator.join(parts)
+
+
+## „2“ oder „1–3“.
+static func _describe_count(entry: LootEntryDef) -> String:
+	if entry.quantity_min == entry.quantity_max:
+		return str(entry.quantity_min)
+	return "%d–%d" % [entry.quantity_min, entry.quantity_max]
+
+
+## Ein Abschnitt für einen Schritt der Werkbank: sein Name als Überschrift in seiner Akzentfarbe,
+## darunter diese Zeilen.
 static func _create_step(
 	action_id: StringName, lines: Array[String], values: Dictionary, content: GameContent
 ) -> InfoSection:

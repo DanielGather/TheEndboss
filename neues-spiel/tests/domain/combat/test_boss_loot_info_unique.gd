@@ -39,7 +39,7 @@ func test_the_warlock_page_names_the_ember_bearer_with_chance_and_counter() -> v
 				"Effekt: %s" % bearer.description,
 				"Preis: %s" % bearer.drawback_text,
 				"Fällt nur auf Stufe 4: 2 % je Sieg, zusätzlich zur Auswahl.",
-				"Spätestens der 40. Sieg ohne Fund bringt es sicher.",
+				"Spätestens beim 40. Sieg ohne Fund fällt es sicher.",
 				"Bisher 12 Siege auf Stufe 4 ohne Fund.",
 			]
 			as Array[String]
@@ -68,6 +68,8 @@ func test_the_heading_is_in_the_rarity_color_and_the_price_red() -> void:
 	assert_eq(section.heading_color, _content.gear_affixes.unique.rarity_color)
 	assert_eq(section.lines[0].icon_ref, _content.get_item(BEARER).icon_ref)
 	assert_eq(section.lines[1].tone, InfoLine.Tone.WORSE)
+	# Etappe 8: rot wie der Preis im Infokasten (`DangerLabel`), nicht nur gedämpftes Orange.
+	assert_eq(section.lines[1].color, _content.gear_affixes.unique.drawback_info_color)
 
 
 func test_the_gloves_belong_to_the_deathknight_and_not_to_the_soul_shepherd() -> void:

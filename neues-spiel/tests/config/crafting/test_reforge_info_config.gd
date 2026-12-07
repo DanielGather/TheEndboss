@@ -26,14 +26,27 @@ func test_the_rules_texts_reach_the_page() -> void:
 	assert_eq(RULES_TEXTS.validate(), [] as Array[String])
 
 
-func test_the_four_terms_of_the_prd_are_there() -> void:
+# Seit Item-Umbau Teil 3, Etappe 8 dazu die vier Schritte mit Boss-Ressource.
+func test_the_terms_of_both_prds_are_there() -> void:
 	var names: Array[String] = []
 	for term in RULES_TEXTS.reforge_info.terms:
 		names.append(term.term)
 
 	assert_eq(
 		names,
-		["Umschmieden", "Herkunfts-Grenze", "Überladen (Ausrüstung)", "Zerfall"] as Array[String]
+		(
+			[
+				"Umschmieden",
+				"Herkunfts-Grenze",
+				"Überladen (Ausrüstung)",
+				"Zerfall",
+				"Nachglühen",
+				"Festhalten",
+				"Übertragen",
+				"Auswählen",
+			]
+			as Array[String]
+		)
 	)
 
 

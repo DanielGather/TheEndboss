@@ -56,9 +56,13 @@ static func _build_unique(
 		)
 	)
 	section.add(
-		InfoLine.create(
-			config.drawback_line_format.format({"drawback": unique.drawback_text}),
-			InfoLine.Tone.WORSE
+		(
+			InfoLine
+			. create(
+				config.drawback_line_format.format({"drawback": unique.drawback_text}),
+				InfoLine.Tone.WORSE
+			)
+			. with_color(config.drawback_info_color)
 		)
 	)
 	if tier < unique.source_tier:
@@ -271,17 +275,33 @@ static func _build_material(
 
 
 ## Eine Zeile mit dem Namen des Items (`{item}`) und seinem Symbol; eine unbekannte ID steht mit
-## ihrer ID da.
+## ihrer ID da. Eine Boss-Ressource sagt dazu, für welchen Schritt der Schmiede sie ist.
 static func _item_line(
 	item_id: String, line_format: String, values: Dictionary[String, String], content: GameContent
 ) -> InfoLine:
 	var item := content.get_item(item_id)
 	var all_values: Dictionary[String, String] = values.duplicate()
 	all_values["item"] = item.display_name if item != null else item_id
-	var line := InfoLine.create(line_format.format(all_values))
+	var line := InfoLine.create(_add_resource_use(line_format.format(all_values), item_id, content))
 	if item != null:
 		line.with_icon(item.icon_ref)
 	return line
+
+
+## Die Zeile mit dem Schritt der Werkbank, den diese Boss-Ressource bezahlt; sonst unverändert.
+static func _add_resource_use(line_text: String, item_id: String, content: GameContent) -> String:
+	var reforge := content.reforge_config
+	var info_ui := content.dungeon.info_ui
+	if reforge == null or info_ui == null or info_ui.reforge_info == null:
+		return line_text
+	var resources := ReforgeInfoBuilder.get_boss_resources(reforge)
+	for action_id in resources:
+		var action := reforge.get_action(action_id)
+		if resources[action_id] == item_id and action != null:
+			return info_ui.reforge_info.boss_resource_use_format.format(
+				{"line": line_text, "step": action.display_name}
+			)
+	return line_text
 
 
 static func _describe_quantity(entry: LootEntryDef, texts: DungeonInfoUiConfig) -> String:

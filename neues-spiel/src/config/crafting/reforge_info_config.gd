@@ -146,14 +146,28 @@ extends Resource
 ## Was für alle diese Schritte gilt.
 @export var boss_steps_lines: Array[String] = [
 	(
-		"Vier Schritte brauchen eine Ressource, die nur ein Boss fallen lässt: Höllenfunke"
-		+ " (Warlock), Frostsiegel (Deathknight), Gebundene Seele (Seelenhirte) und Verbotene Seite"
-		+ " (Archivar). Jeder verbraucht 1 Stück."
+		"Vier Schritte brauchen eine Ressource, die nur ein Boss fallen lässt; im Laden gibt es sie"
+		+ " nicht. Jeder Schritt verbraucht 1 Stück."
 	),
-	"Verderbte Stücke, Stäbe und Rahmen lassen sich damit nicht verändern.",
+	"Verderbte Stücke, Unikate, Stäbe und Rahmen lassen sich damit nicht verändern.",
 ]
 ## Ein Schritt; Platzhalter `{step}` (Name), `{item}` (Ressource) und `{description}`.
 @export var boss_step_format: String = "{step} ({item}): {description}"
+## Woher die Ressource eines Schritts kommt, aus der Material-Tabelle des Bosses; Platzhalter
+## `{item}` (die Ressource), `{boss}` und `{amounts}` (je Stufe `boss_step_tier_format`, mit
+## `separator`).
+@export var boss_step_source_format: String = "Quelle: {boss} – {amounts}"
+## Die Menge auf einer Stufe; Platzhalter `{tier}` und `{amount}`.
+@export var boss_step_tier_format: String = "Stufe {tier}: {amount}"
+## Die Menge bei einem Boss ohne Stufen; Platzhalter `{amount}`.
+@export var boss_step_untiered_format: String = "{amount} je Sieg"
+## Eine sichere Menge; Platzhalter `{count}` (Zahl oder Bereich).
+@export var boss_step_amount_format: String = "{count} Stück"
+## Eine Menge mit Chance; Platzhalter `{percent}` und `{count}`.
+@export var boss_step_chance_format: String = "mit {percent} % {count} Stück"
+## Zusatz an der Zeile einer Boss-Ressource auf der Beute-Seite des Bosses
+## (`BossLootInfoBuilder`): wofür sie gut ist. Platzhalter `{line}` (die Zeile) und `{step}`.
+@export var boss_resource_use_format: String = "{line} · für „{step}“ in der Schmiede"
 
 @export_group("Verderben")
 ## Überschrift des Abschnitts; nicht nur „Verderben“, weil die Seite der Runen so einen
@@ -222,6 +236,12 @@ func validate() -> Array[String]:
 		"third_affix_part_format": PackedStringArray(["origin", "tiers"]),
 		"boss_steps_heading": PackedStringArray(),
 		"boss_step_format": PackedStringArray(["step", "item", "description"]),
+		"boss_step_source_format": PackedStringArray(["boss", "amounts"]),
+		"boss_step_tier_format": PackedStringArray(["tier", "amount"]),
+		"boss_step_untiered_format": PackedStringArray(["amount"]),
+		"boss_step_amount_format": PackedStringArray(["count"]),
+		"boss_step_chance_format": PackedStringArray(["percent", "count"]),
+		"boss_resource_use_format": PackedStringArray(["line", "step"]),
 		"corruption_heading": PackedStringArray(),
 		"corruption_more_text": PackedStringArray(),
 		"terms_heading": PackedStringArray(),
