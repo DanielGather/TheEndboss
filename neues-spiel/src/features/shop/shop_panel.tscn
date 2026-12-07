@@ -55,10 +55,14 @@ autowrap_mode = 3
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Groups" type="HFlowContainer" parent="Panel/BuyPage"]
+[node name="CategoryTabs" type="Container" parent="Panel/BuyPage"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"TileFlow"
+script = ExtResource("6_tabs")
+
+[node name="Groups" type="MarginContainer" parent="Panel/BuyPage"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="SellPage" parent="Panel" instance=ExtResource("7_sell")]
 unique_name_in_owner = true

@@ -5,12 +5,14 @@
 [ext_resource type="Resource" path="res://src/config/economy/sale_ui_config.tres" id="3_sale"]
 [ext_resource type="PackedScene" path="res://src/ui/item_icon.tscn" id="4_icon"]
 [ext_resource type="Script" path="res://src/ui/consumable_icon.gd" id="5_consumable"]
+[ext_resource type="PackedScene" path="res://src/ui/item_tooltip.tscn" id="6_tooltip"]
 
 [node name="ShopOfferCard" type="PanelContainer"]
 theme_type_variation = &"Tile"
 script = ExtResource("1_script")
 ui_config = ExtResource("2_config")
 sale_ui_config = ExtResource("3_sale")
+tooltip_scene = ExtResource("6_tooltip")
 
 [node name="Body" type="VBoxContainer" parent="."]
 layout_mode = 2
