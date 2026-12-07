@@ -10,8 +10,11 @@ const PERCENT: float = 100.0
 
 ## Name der Fertigkeit.
 var skill_name: String
-## Der Angriffsschaden des Charakters.
+## Der Grundwert des Angriffsschadens (Stab), ohne die Prozente von Ausrüstung und Passivbaum.
 var attack_damage: float
+## Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum (12 = +12 %); sie zählen
+## in die Summe der Zuschläge (PRD Schadensrechnung wie in PoE, Daniel 07.12.).
+var attack_increased_percent: float = 0.0
 ## Der Stab, von dem der Grundwert des Angriffsschadens kommt; `null`, wenn keiner genannt ist.
 var staff: StaffItemDef
 ## Die Quellen, die den Schaden ändern, in der Reihenfolge der Anzeige.
@@ -37,6 +40,7 @@ static func build(
 	breakdown.skill_name = name
 	breakdown.staff = staff_def
 	breakdown.attack_damage = character_stats.attack_damage
+	breakdown.attack_increased_percent = character_stats.attack_increased_percent
 	breakdown._base_damage = ability_def.get_base_damage(character_stats.attack_damage_baseline)
 	breakdown._damage_scale = character_stats.get_damage_scale()
 	breakdown._spell_damage_factor = ability_def.base_damage_factor
@@ -50,7 +54,7 @@ static func build(
 
 ## Die Summe aller Zuschläge in Prozent; `in_dungeon` zählt die Quellen mit, die nur dort wirken.
 func get_damage_percent(in_dungeon: bool) -> float:
-	var percent := 0.0
+	var percent := attack_increased_percent
 	for source in _counting(in_dungeon):
 		percent += source.damage_percent
 	return percent

@@ -33,7 +33,7 @@ static func compute(
 		config.base_damage_factor
 		* character_stats.attack_damage_baseline
 		* character_stats.get_damage_scale()
-		* (1.0 + tally.damage_bonus_percent / 100.0)
+		* (1.0 + (tally.damage_bonus_percent + character_stats.attack_increased_percent) / 100.0)
 	)
 	stats.cooldown_ms = maxf(
 		0.0,

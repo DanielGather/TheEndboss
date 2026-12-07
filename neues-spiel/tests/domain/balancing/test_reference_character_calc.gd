@@ -131,7 +131,11 @@ func test_the_features_of_a_keystone_count_in_the_power() -> void:
 	var without := ReferenceCharacterCalc.compute_power(_figure([], to_notable), _content)
 	var with := ReferenceCharacterCalc.compute_power(_figure([], with_keystone), _content)
 
-	assert_almost_eq(with.dps, without.dps * 1.15, 0.0001)
+	# Seit PRD Schadensrechnung wie in PoE (07.12.) liegen die 15 % im selben Topf wie die Prozente
+	# auf den Angriffsschaden aus den Knoten des Wegs: (1 + p + 0,15) / (1 + p).
+	var figure_stats := ReferenceCharacterCalc.compute_stats(_figure([], with_keystone), _content)
+	var increased := figure_stats.get_attack_increased()
+	assert_almost_eq(with.dps, without.dps * (1.0 + increased + 0.15) / (1.0 + increased), 0.0001)
 	assert_eq(
 		ReferenceCharacterCalc.get_passive_nodes(_figure([], with_keystone), _content).size(),
 		with_keystone.size()

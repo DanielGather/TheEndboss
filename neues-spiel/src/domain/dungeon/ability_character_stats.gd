@@ -8,7 +8,8 @@ extends RefCounted
 ## die Bezugsgröße der Schadensskalierung. Nach `create` wird das Objekt nie verändert; ändern sich
 ## die Endwerte (`GameState.stats_changed`), entsteht ein neues.
 
-## Angriffsschaden (`attack_damage`).
+## Grundwert des Angriffsschadens (`FinalStats.get_attack_base`): der Stab, ohne die Prozente von
+## Ausrüstung und Passivbaum (PRD Schadensrechnung wie in PoE, Daniel 07.12.).
 var attack_damage: float
 ## Chance auf einen kritischen Treffer, 0 bis 1 (`crit_chance`).
 var crit_chance: float
@@ -35,6 +36,10 @@ var area_of_effect: float = 0.0
 ## Zustandsstärke, 0,5 = +50 % (`status_power`): Brand, Kälte und Schock (PRD Elemente und
 ## Zustände 8.2).
 var status_power: float = 0.0
+## Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum in Prozent (12 = +12 %,
+## `FinalStats.get_attack_increased`). Sie liegen im selben Topf wie die Zuschläge der Runen,
+## Karten und Talente (PRD Schadensrechnung wie in PoE, Daniel 07.12.).
+var attack_increased_percent: float = 0.0
 
 
 static func create(
@@ -73,6 +78,7 @@ func with_run_bonuses(bonuses: AbilityEffectTally) -> AbilityCharacterStats:
 	boosted.move_speed_baseline = move_speed_baseline
 	boosted.area_of_effect = area_of_effect
 	boosted.status_power = status_power
+	boosted.attack_increased_percent = attack_increased_percent
 	return boosted
 
 
@@ -82,7 +88,7 @@ static func from_final_stats(
 	final_stats: FinalStats, character_config: CharacterConfig
 ) -> AbilityCharacterStats:
 	var stats := create(
-		final_stats.attack_damage.total,
+		final_stats.get_attack_base(),
 		final_stats.crit_chance.total,
 		final_stats.crit_damage.total,
 		final_stats.cooldown_reduction.total,
@@ -95,7 +101,14 @@ static func from_final_stats(
 	stats.move_speed_baseline = character_config.move_speed.default_value
 	stats.area_of_effect = final_stats.area_of_effect.total
 	stats.status_power = final_stats.status_power.total
+	stats.attack_increased_percent = final_stats.get_attack_increased() * 100.0
 	return stats
+
+
+## Der Angriffsschaden mit den Prozenten von Ausrüstung und Passivbaum (für die Anzeige; ein Treffer
+## legt die Prozente in den Topf seiner Zuschläge).
+func get_total_attack_damage() -> float:
+	return attack_damage * (1.0 + attack_increased_percent / 100.0)
 
 
 ## Wie viel mal der Basiswert der Charakter an Angriffsschaden hat: Mit diesem Faktor wird der

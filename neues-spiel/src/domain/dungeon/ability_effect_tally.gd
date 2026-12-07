@@ -180,9 +180,13 @@ func apply_limits(limits: UpgradeLimits) -> void:
 
 
 ## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
-## mit Grenzen nie unter `UpgradeLimits.min_damage_factor`.
-func get_damage_factor() -> float:
-	return maxf(_min_damage_factor, (1.0 + damage_bonus_percent / 100.0) * damage_price_factor)
+## mit Grenzen nie unter `UpgradeLimits.min_damage_factor`. `extra_percent` kommt in denselben
+## Topf (Prozente der Ausrüstung, PRD Schadensrechnung wie in PoE).
+func get_damage_factor(extra_percent: float = 0.0) -> float:
+	return maxf(
+		_min_damage_factor,
+		(1.0 + (damage_bonus_percent + extra_percent) / 100.0) * damage_price_factor
+	)
 
 
 ## Der Schadens-Preis einer Rune: Er nimmt seinen Anteil vom Rest (`DamagePriceEffect`).

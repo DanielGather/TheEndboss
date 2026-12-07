@@ -97,7 +97,7 @@ static func compute(
 	# `damage_multiplier` relativ zu `damage_per_hit` gilt.
 	var damage_per_hit := (
 		base_damage_per_hit
-		* tally.get_damage_factor()
+		* tally.get_damage_factor(character_stats.attack_increased_percent)
 		* trade.get_damage_factor(character_stats.move_speed, character_stats.move_speed_baseline)
 	)
 

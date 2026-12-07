@@ -55,10 +55,13 @@ static func compute(
 	)
 
 	var stats := MeteorShowerStats.new()
-	stats.damage_per_strike = (
-		base_damage_per_strike
-		* (1.0 + (tally.meteor_damage_bonus_percent + tally.damage_bonus_percent) / 100.0)
+	# Ein Topf mit den Prozenten der Ausrüstung (PRD Schadensrechnung wie in PoE).
+	var damage_percent := (
+		tally.meteor_damage_bonus_percent
+		+ tally.damage_bonus_percent
+		+ character_stats.attack_increased_percent
 	)
+	stats.damage_per_strike = base_damage_per_strike * (1.0 + damage_percent / 100.0)
 	stats.spawn_interval_ms = maxf(
 		0.0,
 		(

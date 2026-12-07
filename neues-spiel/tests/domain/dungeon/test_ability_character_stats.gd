@@ -92,3 +92,19 @@ func test_run_bonuses_raise_regeneration_and_speed() -> void:
 	assert_almost_eq(boosted.hp_regen, 3.0, 0.0001)
 	assert_almost_eq(boosted.move_speed, 366.3, 0.0001)
 	assert_eq(boosted.max_hp, 111.0)
+
+
+## PRD Schadensrechnung wie in PoE (Daniel 07.12.): Grundwert (Stab) und Prozente von Ausrüstung
+## und Passivbaum kommen getrennt an; 1,5 × 1,12 = 1,68 → Grundwert 1,5, +12 %.
+func test_the_percents_of_the_equipment_come_apart_from_the_base() -> void:
+	var character_config := load(CHARACTER_CONFIG_PATH) as CharacterConfig
+	var final_stats := _final_stats_with_distinct_values()
+	final_stats.attack_damage = StatBreakdown.create(1.5, 0.12, 0.0, 1.68)
+
+	var stats := AbilityCharacterStats.from_final_stats(final_stats, character_config)
+
+	assert_almost_eq(stats.attack_damage, 1.5, 0.0001)
+	assert_almost_eq(stats.attack_increased_percent, 12.0, 0.0001)
+	assert_almost_eq(stats.get_total_attack_damage(), 1.68, 0.0001)
+	var boosted := stats.with_run_bonuses(AbilityEffectTally.new())
+	assert_almost_eq(boosted.attack_increased_percent, 12.0, 0.0001)
