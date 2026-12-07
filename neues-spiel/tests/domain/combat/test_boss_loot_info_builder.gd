@@ -175,6 +175,7 @@ func test_the_material_shows_what_always_comes_and_what_has_a_chance() -> void:
 				"Kupferbarren – 10–15 Stück, immer",
 				"Glutkohle – 3–5 Stück, immer",
 				"Eisenerz – 20–30 Stück, mit 30 % Chance",
+				"Höllenfunke – 1 Stück, mit 50 % Chance",
 			]
 			as Array[String]
 		)

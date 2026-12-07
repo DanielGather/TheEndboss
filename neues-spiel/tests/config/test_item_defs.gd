@@ -35,6 +35,11 @@ const EXPECTED_RESOURCES: Dictionary[String, Array] = {
 	"essence_glorious": ["Glorreiche Essenz", "material-essence-glorious"],
 	# PRD Zauber, Auslöser, Runenwörter 6.2 (neu, ohne TS-Vorlage).
 	"rune_tablet": ["Runentafel", "material-rune-tablet"],
+	# PRD Boss-Ressourcen und Unikate 4 (Item-Umbau Teil 3, Etappe 1; neu, ohne TS-Vorlage).
+	"hell_spark": ["Höllenfunke", "material-hell-spark"],
+	"frost_seal": ["Frostsiegel", "material-frost-seal"],
+	"bound_soul": ["Gebundene Seele", "material-bound-soul"],
+	"forbidden_page": ["Verbotene Seite", "material-forbidden-page"],
 }
 
 
@@ -209,13 +214,17 @@ func test_resource_items_have_the_values_of_the_reference_project() -> void:
 		[
 			"black_ember",
 			"bone_dust",
+			"bound_soul",
 			"essence_glorious",
 			"essence_large",
 			"essence_medium",
 			"essence_small",
 			"essence_splendid",
 			"essence_superior",
+			"forbidden_page",
+			"frost_seal",
 			"glow_coal",
+			"hell_spark",
 			"ingot_copper",
 			"ingot_iron",
 			"ingot_mithril",

@@ -94,6 +94,11 @@ func test_the_real_placeholder_colors_are_the_ones_of_the_reference_project() ->
 		"material-black-ember": "#400a12",
 		# PRD Zauber, Auslöser, Runenwörter 6.2 (neu, ohne Vorlage; Bild seit Etappe 15).
 		"material-rune-tablet": "#6b542e",
+		# PRD Boss-Ressourcen und Unikate 4 (Item-Umbau Teil 3, Etappe 1).
+		"material-hell-spark": "#4b2a7a",
+		"material-frost-seal": "#2b5a75",
+		"material-bound-soul": "#2e6b4a",
+		"material-forbidden-page": "#6e5320",
 	}
 	for icon_ref in expected_colors:
 		_assert_color(config.get_placeholder_color(icon_ref), expected_colors[icon_ref], icon_ref)
@@ -132,6 +137,17 @@ func test_the_rune_tablet_has_its_own_picture() -> void:
 	if texture != null:
 		assert_eq(texture.resource_path, "res://assets/items/rune_tablet.png")
 		assert_eq(texture.get_size(), Vector2(24, 24))
+
+
+func test_the_four_boss_resources_have_their_own_pictures() -> void:
+	# Item-Umbau Teil 3, Etappe 1: selbst gezeichnet (tools/material_art/boss_resource_icons.py).
+	var config := load(ICON_CONFIG_PATH) as ItemIconConfig
+	for item_name: String in ["hell_spark", "frost_seal", "bound_soul", "forbidden_page"]:
+		var texture := config.get_texture("material-%s" % item_name.replace("_", "-"))
+		assert_not_null(texture, item_name)
+		if texture != null:
+			assert_eq(texture.resource_path, "res://assets/items/%s.png" % item_name)
+			assert_eq(texture.get_size(), Vector2(24, 24))
 
 
 func test_every_real_item_has_an_icon_entry() -> void:

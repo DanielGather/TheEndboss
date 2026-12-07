@@ -123,3 +123,49 @@ func test_the_archivist_without_tiers_gives_one_black_ember() -> void:
 		game_content.runes.black_ember.untiered_boss_quantity
 	)
 	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 1)
+
+
+## Item-Umbau Teil 3, Etappe 1 (PRD Boss-Ressourcen und Unikate 4.2): Jeder Boss gibt seine
+## Ressource zusätzlich zur übrigen Beute; sie liegt danach als Stapel im Besitz.
+func test_each_boss_with_tiers_gives_its_resource_by_tier() -> void:
+	var expected: Dictionary[String, String] = {
+		WARLOCK_PATH: "hell_spark",
+		"res://src/config/deathknight_encounter_config.tres": "frost_seal",
+		SOUL_SHEPHERD_PATH: "bound_soul",
+	}
+	for path in expected:
+		var encounter := load(path) as BossEncounterConfig
+		var resource_id := expected[path]
+		var owned_before := GameState.save_data.holdings.count_of(resource_id)
+		var amounts: Array[int] = []
+		for tier: int in [2, 3, 4]:
+			var victory_loot := BossRunBooking.book_victory_loot(
+				encounter, tier, LootFixture.seeded(11)
+			)
+			amounts.append(victory_loot.material.get(resource_id, 0))
+
+		assert_eq(amounts, [1, 2, 3] as Array[int], resource_id)
+		assert_eq(GameState.save_data.holdings.count_of(resource_id), owned_before + 6)
+
+
+func test_tier_one_gives_one_resource_at_half_the_victories() -> void:
+	var warlock := load(WARLOCK_PATH) as BossEncounterConfig
+	var hits := 0
+	for seed_value in 200:
+		var victory_loot := BossRunBooking.book_victory_loot(
+			warlock, 1, LootFixture.seeded(seed_value)
+		)
+		var amount: int = victory_loot.material.get("hell_spark", 0)
+		assert_true(amount in [0, 1], str(amount))
+		hits += amount
+
+	assert_between(hits, 80, 120, "etwa 50 % von 200")
+
+
+func test_the_archivist_gives_two_forbidden_pages() -> void:
+	var archivist := load(ARCHIVIST_PATH) as BossEncounterConfig
+
+	var victory_loot := BossRunBooking.book_victory_loot(archivist, 1, LootFixture.seeded(3))
+
+	assert_eq(victory_loot.material.get("forbidden_page", 0), 2)
+	assert_eq(GameState.save_data.holdings.count_of("forbidden_page"), 2)

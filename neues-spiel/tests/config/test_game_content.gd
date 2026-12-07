@@ -104,13 +104,13 @@ func test_the_real_content_bundles_all_configs() -> void:
 	assert_not_null(content.dungeon)
 	assert_eq(
 		content.items.size(),
-		77,
+		81,
 		(
 			"6 Ressourcen, 8 neutrale Teile "
 			+ "(PRD Item-Affixe 4.2), 19 Rahmen, 10 Warlock-Teile, "
 			+ "8 Deathknight-Teile, 8 Stäbe, 4 Taschen, Schmelzofen, Schmiede, Juwelier und die "
-			+ "Materialien Glutkohle, Knochenstaub, Geisteressenz, sechs Essenzen, Schwarzglut und "
-			+ "Runentafel"
+			+ "Materialien Glutkohle, Knochenstaub, Geisteressenz, sechs Essenzen, Schwarzglut, "
+			+ "Runentafel und die vier Boss-Ressourcen"
 		)
 	)
 	assert_eq(content.smelting_recipes.size(), 3)
