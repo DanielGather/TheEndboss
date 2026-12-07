@@ -1230,7 +1230,7 @@ Branch `feat/elemente-zustaende`.
 - [x] **Etappe 3: Sockel hinzufügen, Qualität neu würfeln, Knochenstaub aus dem Laden** —
   `ItemReforge.plan_add_socket`/`plan_reroll_quality`, `GearFind.roll_artwork_effect`,
   `GameState.add_socket`/`reroll_quality`/`needs_quality_reroll_confirmation`. CHANGELOG — *neu*
-- [ ] **Etappe 4: Werkbank im Schmiede-Fenster** (drei Schritte, Schauspiel, Töne)
+- [x] **Etappe 4: Werkbank im Schmiede-Fenster** (drei Schritte, Schauspiel, Töne)
 - [ ] **Etappe 5: Verderben** (Erweiterung `ItemAffixes`, `ItemCorruption`, REFORGE_ITEM_CORRUPTED)
 - [ ] **Etappe 6: Verderben im Fenster**
 - [ ] **Etappe 7: Regeln-Fenster, Enzyklopädie, Dev-Werkzeuge** (u. a. Essenzen in den Info-Seiten von Elite

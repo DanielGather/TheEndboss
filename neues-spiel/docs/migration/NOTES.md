@@ -10598,3 +10598,45 @@ Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
 - **Offen**: REFORGE_ITEM_CORRUPTED kommt mit Etappe 5. Die Beschreibungen von Knochenstaub, Geisteressenz und
   Essenzen nennen die Schmiede schon, die Werkbank (Etappe 4) fehlt aber noch. Gdlint-Zeilenlängen in
   Etappe-1-Dateien nachträglich umbrochen (eigener Commit).
+
+## Item-Umbau Teil 2, Etappe 4 (Werkbank im Schmiede-Fenster, 07.12.)
+
+Umgesetzt ohne Rückfragen (Auftrag: selbst entscheiden, hier festhalten).
+
+- **Aufbau**: `WorkbenchPanel` (src/features/workbench) hängt im `ForgeWindowContent` unter der Kopfzeile.
+  Links das Stück (`GearAffixBlock` wie im Infokasten), rechts die Schritte aus `ReforgeConfig.actions` in
+  ihrer Reihenfolge (4-px-Marker in der Akzentfarbe des Schritts, Toggle-Knöpfe), darunter Beschreibung, Wahl,
+  Info, Kosten mit Vorrat, Grund (die `message` des `check_*`), Rückfrage, Hauptknopf, Ergebnis.
+- **Ein vierter Schritt** („Verderben“, Etappe 5) braucht: einen Eintrag in `reforge_config.tres`
+  (`ReforgeActionDef` mit id, Name, Beschreibung, Akzentfarbe), eine Unterklasse von `WorkbenchStep`
+  (`get_cost`, `check`, `run`, `describe_result`, bei Bedarf `build_options`/`describe`/`needs_confirmation`)
+  und eine Zeile in `WorkbenchStep.create`. Das Panel kennt keine Schritt-IDs außer für die Wahl des
+  Schauspiels nach dem Plan (Qualität → Puls, Sockel → Puls, sonst Glut-Wurf).
+- **Stück wählen**: Ziehen auf den Platz wählt nur, das Stück bleibt liegen (auch im aktiven Raster, PRD A2);
+  `GridDragData` wird nicht abgelegt. Rechtsklick im Raster (`item_selected`) reicht die ID an alle offenen
+  Stationsfenster (`StationWindowContent.take_selected_piece`, nur die Schmiede tut etwas); der Infokasten
+  zeigt weiter das Item. Nur Stücke mit `ItemAffixes` passen; ein Stab hebt den Platz nicht hervor.
+- **Tier-Fenster** wie im PRD „T6–T5“ (schlechteres zuerst). Chancen je Affix aus dem Gewicht
+  `better_tier_weight_factor` (2 : 1), nach der Herkunfts-Grenze zusammengelegt
+  (`ReforgeEssenceOption.get_tier_chances`). Ohne Stück zeigen die Essenz-Knöpfe ihr eigenes Fenster.
+- **Essenz-Wahl**: anfangs die kleinste im Besitz; danach bleibt sie, auch wenn der Vorrat leer wird (der
+  Knopf nennt den Grund). Die Chancen der Affix-Arten aus dem Pool zeigt die Werkbank nicht (offen).
+- **Hohes Tier** (eigener Glanz, Funken, Ton `REFORGE_HIGH_TIER`, einmal je Wurf): Tier ≤ `high_tier_max` (2)
+  oder das beste Tier eines mehrstufigen wirksamen Fensters.
+- **Schauspiel** (`WorkbenchShow`): alte Zeilen lösen sich mit einem Rausch-Shader in Glut auf
+  (`workbench_dissolve.gdshader`, Labels mit `use_parent_material`), Funken (`CPUParticles2D`), neue Zeilen
+  setzen sich gestaffelt zusammen, Licht additiv (`GlowTexture`). Sockel und Qualität: Puls am Kopf, Asche-Farbe
+  bei schlechterer Qualität. Erneuter Klick oder Esc beendet das Schauspiel sofort (Endzustand). „Animationen
+  reduzieren“: kein Schauspiel, keine Funken; „Blitzen verringern“: Licht × `reduced_flash_factor` (0,35).
+- **Vorher**: nur, wenn sich die gewürfelten Affixe geändert haben (Vergleich über `to_dict`), nicht nach
+  Sockel oder Qualität.
+- **Töne**: fünf neue `SoundEvent`s (95–99), vorerst auf vorhandene Dateien gelegt (Brand, seltener Fund,
+  Siegel, Rune, Kälte) mit eigener Tonhöhe; eigene Sounds später nur in `audio_config.tres`.
+- **Fenster schrumpft**: Ein schwebendes `InventoryWindow` passt sich bei `minimum_size_changed` wieder der
+  Mindestgröße an (vorher wuchs es nur), sonst bliebe nach dem Wechsel von „Neu würfeln“ zu einem kurzen
+  Schritt eine leere Fläche.
+- **Texte**: Hinweis im Schmiede-Fenster, Beschreibung der Schmiede und die Zeile in der Enzyklopädie nennen
+  die Werkbank. Keine eigene Regeln-Seite (Auftrag).
+- **Offen**: Spieltest von Schauspiel, Tönen und Lesbarkeit; Pool-Chancen der Affix-Arten; eigene Sounds.
+  Die Meldung von `check_add_socket` nennt bei fehlender Geisteressenz die ganze nötige Menge („Es fehlt:
+  4 × Geisteressenz“ bei 1 im Besitz), nicht die Differenz (Etappe 3, nicht geändert).
