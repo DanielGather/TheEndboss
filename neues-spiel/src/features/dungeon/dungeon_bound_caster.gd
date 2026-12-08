@@ -163,6 +163,11 @@ func advance(
 	return AbilityHit.scale_lifesteal_all(hits, lifesteal)
 
 
+## Die Werte eines Wurfs (Zauberbund: Reichweite und Abklingzeit), wie `_compute_stats`.
+func compute_stats(character_stats: AbilityCharacterStats) -> EffectiveAbilityStats:
+	return _compute_stats(character_stats)
+
+
 ## Die Werte eines ausgelösten Wurfs: Grundwerte des Zaubers und Endwerte, Schlüsselknoten und
 ## Berufung nach seinen Tags, seine Talente, ohne Runen und Karten, mal dem Anteil am Schaden.
 func _compute_stats(character_stats: AbilityCharacterStats) -> EffectiveAbilityStats:

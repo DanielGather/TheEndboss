@@ -191,6 +191,7 @@ func _ready() -> void:
 		_fireball, _player, _behaviors, _content, _applicable_effects, _rng
 	)
 	_caster.life_paid.connect(player_hp_changed.emit)
+	_caster.bond_source = _run.get_leveling().get_upgrades().waypoints
 	_loot = DungeonRunLoot.create(
 		_content,
 		GameState.game_content,

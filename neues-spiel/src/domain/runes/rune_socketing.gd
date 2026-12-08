@@ -247,6 +247,27 @@ static func count_owned_skill_runes(
 	return owned
 
 
+## Die Zauber aller Fertigkeits-Runen, die der Spieler besitzt (in Stäben und im Besitz), je
+## einmal, in der Reihenfolge des Katalogs (Zauberbund, PRD Karten, Builds und Entwicklungen 10.3).
+static func list_owned_skill_spells(
+	holdings: ItemHoldings, staff_runes: StaffRunes, game_content: GameContent
+) -> Array[DungeonAbility.Id]:
+	var owned_ids: Dictionary[StringName, bool] = {}
+	for instance_id in staff_runes.sets:
+		var rune_set: StaffRuneSet = staff_runes.sets[instance_id]
+		owned_ids[rune_set.skill_rune_id] = true
+		owned_ids[rune_set.bound_skill_rune_id] = true
+	for grid_entry in holdings.get_all_entries():
+		var rune_item := game_content.get_item(grid_entry.item_id) as RuneItemDef
+		if rune_item != null and rune_item.is_skill_rune() and grid_entry.count > 0:
+			owned_ids[rune_item.skill_rune.id] = true
+	var spells: Array[DungeonAbility.Id] = []
+	for skill_rune in game_content.runes.skill_runes:
+		if skill_rune != null and owned_ids.has(skill_rune.id):
+			spells.append(skill_rune.ability_id)
+	return spells
+
+
 ## Der Besitz mit der Rune zurück; `null`, wenn kein Platz ist. Eine verderbte Rune (`socketed`
 ## mit Instanz-ID) kommt als Stück mit ihrer Instanz-ID ins Lager, sonst ein Stück vom Stapel.
 static func _return_to_storage(

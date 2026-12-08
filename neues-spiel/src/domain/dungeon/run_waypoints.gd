@@ -8,6 +8,9 @@ extends RefCounted
 ## Faktor auf die Resonanz der Tags des gewählten Pfads (`WaypointConfig.path_resonance_factor`).
 var path_resonance_factor: float = 1.0
 
+## Die Zauber aus Zauberbund (PRD 10.3), die neben dem Start-Zauber zaubern; leer = keiner.
+var bond_ability_ids: Array[DungeonAbility.Id] = []
+
 var _picks: Array[WaypointOption] = []
 var _offered_levels: Dictionary[int, bool] = {}
 
@@ -27,6 +30,15 @@ func choose(option: WaypointOption, build: RunBuild) -> void:
 	_picks.append(option)
 	if option.adds_tags != 0:
 		build.add_tags(option.get_target_ability(build.get_start_ability_id()), option.adds_tags)
+
+
+## Zauberbund: Der Zauber zaubert ab jetzt neben dem Start-Zauber (`DungeonSpellBond`); sein
+## Element zählt im `build` für die Reaktionen.
+func bond(ability_id: DungeonAbility.Id, build: RunBuild) -> void:
+	if bond_ability_ids.has(ability_id):
+		return
+	bond_ability_ids.append(ability_id)
+	build.add_bond_spell(ability_id)
 
 
 ## Die gewählten Optionen in der Reihenfolge der Wahl (eine Kopie).

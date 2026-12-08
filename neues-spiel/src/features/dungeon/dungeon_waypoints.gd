@@ -37,6 +37,8 @@ var _stage: WaypointStageDef
 var _choices: Array[AbilityUpgradeOption] = []
 var _picked: WaypointOption
 var _sacrificed_id: String = ""
+## Zauberbund: die Karten des zweiten Schritts (Karten-ID → Zauber).
+var _bond_cards: Dictionary[String, DungeonAbility.Id] = {}
 var _slow_motion_left_ms: float = 0.0
 
 
@@ -94,6 +96,11 @@ static func build_context(config: WaypointConfig, state: RunUpgradeState) -> Way
 	context.crowning_option_id = WaypointPacts.find_crowning_option_id(
 		state.get_options(), GameState.get_chosen_mastery_node_ids(), start_id
 	)
+	if GameState.save_data != null:
+		var owned := RuneSocketing.list_owned_skill_spells(
+			GameState.save_data.holdings, GameState.get_staff_runes(), GameState.game_content
+		)
+		context.bond_spell_ids.assign(owned.filter(func(id: int) -> bool: return id != start_id))
 	return context
 
 
@@ -178,6 +185,8 @@ func _choose_option(option: WaypointOption) -> void:
 				_config.fusion_prompt_text,
 				WaypointPacts.find_forced_fusions(_state)
 			)
+		WaypointOption.FollowUp.SPELL_BOND:
+			_show(Step.FOLLOW_UP, _config.bond_prompt_text, _build_bond_cards(option))
 		WaypointOption.FollowUp.CROWNING:
 			for _stage_index in WaypointPacts.CROWNING_STAGE:
 				var master := WaypointPacts.find_crowning(_state, _context)
@@ -190,12 +199,40 @@ func _choose_option(option: WaypointOption) -> void:
 
 
 func _choose_follow_up(card: AbilityUpgradeOption) -> void:
+	if _picked.follow_up == WaypointOption.FollowUp.SPELL_BOND:
+		_state.waypoints.bond(_bond_cards[card.id], _state.build)
+		_close()
+		return
 	if _picked.follow_up != WaypointOption.FollowUp.SACRIFICE:
 		_apply_option.call(card)
 		_close()
 		return
 	_sacrificed_id = card.id
 	_show(Step.RAISE, _config.raise_prompt_text, WaypointPacts.find_raises(_state, card.id))
+
+
+## Zauberbund, zweiter Schritt: je Zauber der übrigen Fertigkeits-Runen eine Karte in der Farbe
+## der Option (`bond`); sie wird keine Karte des Laufs, die Wahl bindet den Zauber.
+func _build_bond_cards(bond: WaypointOption) -> Array[AbilityUpgradeOption]:
+	_bond_cards.clear()
+	var abilities := GameState.game_content.dungeon.abilities
+	var percent := {"percent": UpgradeStrengthTexts.format_number(_config.bond_damage_percent)}
+	var cards: Array[AbilityUpgradeOption] = []
+	for ability_id in _context.bond_spell_ids:
+		if _state.waypoints.bond_ability_ids.has(ability_id):
+			continue
+		var card := WaypointOption.new()
+		card.id = "%s_%s" % [bond.id, DungeonAbility.get_source_id(ability_id)]
+		card.label = abilities.get_start_spell_def(ability_id).display_name
+		card.description = _config.bond_card_description.format(percent)
+		card.accent_color = bond.accent_color
+		card.rarity = bond.rarity
+		var strength := WaypointActionEffect.new()
+		strength.strength_text = _config.bond_strength_format.format(percent)
+		card.effect = strength
+		_bond_cards[card.id] = ability_id
+		cards.append(card)
+	return cards
 
 
 ## Nach der Zeitlupe: die Welt anhalten, die Optionen zeigen.
@@ -220,6 +257,7 @@ func _close() -> void:
 	_choices.clear()
 	_picked = null
 	_sacrificed_id = ""
+	_bond_cards.clear()
 	_overlay.hide_step()
 	_set_paused.call(false)
 	closed.emit()

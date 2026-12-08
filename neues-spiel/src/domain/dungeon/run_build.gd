@@ -28,6 +28,8 @@ var _start_ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
 var _converted_element: Element.Kind = Element.Kind.NONE
 ## Element-Tags, die nur für die Kartenauswahl zählen (Wandelkarten).
 var _card_element_tags: int = 0
+## Die Element-Tags der Zauber aus Zauberbund: Sie zählen nur für die Zahl der Elemente.
+var _bond_element_tags: int = 0
 var _active_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
 
 
@@ -97,7 +99,13 @@ func offers_forms() -> bool:
 
 ## Wie viele verschiedene Elemente der Build hat (Reaktionen verlangen 2).
 func get_element_count() -> int:
-	return Element.count_tags(get_active_tags())
+	return Element.count_tags(get_active_tags() | _bond_element_tags)
+
+
+## Ein zweiter Zauber aus Zauberbund (PRD 10.3): Sein Element zählt für die Reaktionen (PRD 8.2);
+## seine Tags machen keine Karten wählbar, Karten wirken nicht auf ihn.
+func add_bond_spell(ability_id: DungeonAbility.Id) -> void:
+	_bond_element_tags |= _base_tags.get(ability_id, 0)
 
 
 ## Hat mindestens eine aktive Fähigkeit einen dieser Kennwerte? 0 = keine Voraussetzung.

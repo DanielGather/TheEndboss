@@ -25,6 +25,8 @@ var spell: StartSpell
 ## Die Auslöser-Rune des gebundenen Zaubers im Lauf (`null`: keiner); die Fähigkeitsleiste zeigt
 ## ihre Sperrzeit (Etappe 12).
 var trigger_state: TriggerRuneState = null
+## Die Wegmarken des Laufs (Zauberbund); `null` ohne Lauf (Tests, Boss-Vorschau).
+var bond_source: RunWaypoints = null
 
 var _view: DungeonFireball
 var _player: PlayerCharacter
@@ -63,6 +65,8 @@ var _full_cooldown_ms: float = 0.0
 var _last_level: int = 0
 ## Der gebundene Zauber eines Boss-Stabs (PRD Zauber, Auslöser, Runenwörter 5.2); `null` = keiner.
 var _bound: DungeonBoundCaster = null
+## Die Zauber aus Zauberbund (PRD Karten, Builds und Entwicklungen 10.3), je Zauber einer.
+var _bonds: Array[DungeonSpellBond] = []
 ## Was etwas auslöst: Auslöser-Rune, Widerhall, Todesfunke, Überladung (PRD 5.3, 5.4).
 var _triggers: DungeonTriggers = DungeonTriggers.new()
 ## Die Werte des letzten Wurfs vor der Überladung (Nova des Todesfunkens); `null` vor dem ersten.
@@ -239,6 +243,7 @@ func cast(
 	_triggers.advance(delta_ms, vitals)
 	if _bound != null:
 		_bound.cast(delta_ms, targets, character_stats)
+	_cast_bonds(delta_ms, targets, character_stats)
 	_echoes.advance(delta_ms)
 	var is_standing := _player.position.is_equal_approx(_last_player_position)
 	_last_player_position = _player.position
@@ -322,8 +327,8 @@ func advance(
 	if with_lifesteal:
 		var lifesteal := spell.get_ability_def(_content.abilities).traits.lifesteal_coefficient
 		hits = AbilityHit.scale_lifesteal_all(hits, lifesteal)
-	if _bound != null:
-		hits.append_array(_bound.advance(delta_ms, targets, world_size, with_lifesteal))
+	for bound in _get_bound_casters():
+		hits.append_array(bound.advance(delta_ms, targets, world_size, with_lifesteal))
 	return hits
 
 
@@ -357,8 +362,8 @@ func _collect_with_spirits(loot: DungeonRunLoot) -> void:
 	if loot == null:
 		return
 	var casters: Array[EmberSpiritsStartSpell] = [spell as EmberSpiritsStartSpell]
-	if _bound != null:
-		casters.append(_bound.get_spirits())
+	for bound in _get_bound_casters():
+		casters.append(bound.get_spirits())
 	for spirits in casters:
 		if spirits == null or spirits.get_collect_points().is_empty():
 			continue
@@ -403,8 +408,8 @@ func _on_enemies_died(deaths: Array[EnemyDeath]) -> void:
 	var spirits := spell as EmberSpiritsStartSpell
 	if spirits != null:
 		spirits.note_deaths(deaths)
-	if _bound != null:
-		_bound.note_deaths(deaths)
+	for bound in _get_bound_casters():
+		bound.note_deaths(deaths)
 
 
 ## Der Start-Zauber zu dieser Fähigkeit (`GameState.get_start_ability_id`): ein Zauber ohne Flug
@@ -770,3 +775,27 @@ static func ground_z_of(ability_id: DungeonAbility.Id, abilities: DungeonAbiliti
 	if ability_id == DungeonAbility.Id.CHAIN_LIGHTNING:
 		return abilities.chain_lightning.look.dungeon_ground_z_index
 	return abilities.pulse.look.dungeon_ground_z_index
+
+
+## Zauberbund: Neu gebundene Zauber bekommen ihren Wurf, dann zaubern alle.
+func _cast_bonds(
+	delta_ms: float, targets: Array[TargetCandidate], character_stats: AbilityCharacterStats
+) -> void:
+	if bond_source == null:
+		return
+	var percent := _content.waypoints.bond_damage_percent if _content.waypoints != null else 0.0
+	for bond_index in range(_bonds.size(), bond_source.bond_ability_ids.size()):
+		var ability_id := bond_source.bond_ability_ids[bond_index]
+		_bonds.append(DungeonSpellBond.create(ability_id, percent, _view, _player, _content, _rng))
+	for bond in _bonds:
+		bond.cast(delta_ms, targets, _player.position, character_stats)
+
+
+## Der gebundene Zauber des Stabs und die Zauber aus Zauberbund (Treffer, Tode, Geister).
+func _get_bound_casters() -> Array[DungeonBoundCaster]:
+	var casters: Array[DungeonBoundCaster] = []
+	if _bound != null:
+		casters.append(_bound)
+	for bond in _bonds:
+		casters.append(bond.get_caster())
+	return casters

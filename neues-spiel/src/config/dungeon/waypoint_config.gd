@@ -20,6 +20,18 @@ extends Resource
 ## Faktor auf die Resonanz der Tags des gewählten Pfads (mindestens 1). Beispiel: 2.
 @export var path_resonance_factor: float = 2.0
 
+@export_group("Zauberbund")
+## Anteil am Schaden des zweiten Zaubers aus Zauberbund, in Prozent (über 0 bis 100; PRD 10.3:
+## 60). Er zaubert auf seiner eigenen Abklingzeit, ohne Zauberrang, Runen und Karten.
+@export var bond_damage_percent: float = 60.0
+## Beschreibung der Karte eines Zaubers im zweiten Schritt; `{percent}` wird der Anteil.
+@export var bond_card_description: String = (
+	"Zaubert ab jetzt neben deinem Start-Zauber von selbst, auf seiner eigenen Abklingzeit, mit"
+	+ " {percent} % Schaden. Runen, Karten und Zauberrang gelten nicht für ihn."
+)
+## Stärke-Zeile der Karte eines Zaubers; `{percent}` wird der Anteil.
+@export var bond_strength_format: String = "Zusätzlich aktiv mit {percent} % Schaden"
+
 @export_group("Zeitlupe")
 ## So lange läuft die Welt verlangsamt, bevor das Fenster sie anhält, in Millisekunden der Welt
 ## (ab 0). Beispiel: 600.
@@ -82,6 +94,8 @@ func validate() -> Array[String]:
 		problems.append("slow_motion_scale muss über 0 und höchstens 1 sein.")
 	if frame_border_px < 1 or frame_glow_px < 0:
 		problems.append("frame_border_px muss mindestens 1, frame_glow_px mindestens 0 sein.")
+	if bond_damage_percent <= 0.0 or bond_damage_percent > 100.0:
+		problems.append("bond_damage_percent muss über 0 und höchstens 100 sein.")
 	if not kicker_format.contains("{level}"):
 		problems.append("kicker_format braucht {level}.")
 	var previous_level := 0
