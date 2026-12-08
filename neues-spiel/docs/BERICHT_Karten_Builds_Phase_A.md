@@ -340,3 +340,35 @@ Daniels Antworten vor bzw. während A7 (08.12.2026): Kettenmeister und Gewitterh
 **Offene Fragen**
 
 - `test_only_legendary_offers_only_legendary_cards_or_fillers` (Dev-Panel) war schon vor A7 wackelig (zufallsabhängig); unverändert.
+
+## Etappe A8: Regeln-Fenster, Enzyklopädie, Kartenbilder, Prüfliste
+
+**Fertig**
+
+- **Seite „Zauber und Karten“** (`InfoSection.Category.SPELL_BUILDS`, `SpellBuildInfoBuilder`, Texte in der neuen `BuildInfoConfig` an der `DungeonInfoUiConfig`):
+  - die Auswahl mit Plätzen, Resonanz (Zahlen aus `UpgradePoolConfig`), Element-Namen und Wandelkarten;
+  - erhöhter und mehr Schaden, Grenze aus `UpgradeLimits.max_more_damage_factor`, Kritischer Fokus außerhalb;
+  - Zauberrang mit den Rängen aus `evolution_spell_rank`/`completion_spell_rank`, Ablehnen;
+  - je Start-Zauber alle Entwicklungen, Vollendungen („Vollendung von …“) und Verschmelzungen („Verschmelzung mit …“) aus den Karten;
+  - je Element die Formen („Feuerwelle → Donnerwelle“) mit Beschreibung aus `FormElementVariantDef`.
+- **Seite „Wegmarken“** (`InfoSection.Category.WAYPOINTS`, `WaypointInfoBuilder`): Level aus den Stufen, Regeln, Vielseitigkeit, je Art die Optionen in ihrer Akzentfarbe mit Beschreibung und Freischaltung („1.000 Kills mit dem Kettenblitz“ bzw. „Von Anfang an frei.“).
+- Beide Seiten stehen im Regeln-Fenster (`RULES_CATEGORIES`, nach „Upgrades“) und im Enzyklopädie-Kapitel „Fähigkeiten“. Die Enzyklopädie verdeckt die Namen noch gesperrter Optionen (`WaypointInfoBuilder.get_hidden_names` mit `DungeonWaypoints.list_unlocked_ids`).
+- **Kartenbilder**: `FormOptionText.card_background`, `CardLabels` setzt es im Element. Sechs Bilder (1024 × 1536) aus `tools/card_art/generate_card_art.py`: Donnerwelle, Statikfeld, Gewitterwolke für die 15 Blitz-Karten mit Flammen-Bild, je Art ein Wegmarken-Bild für alle 13 Optionen. Geprüft in echten Karten neben der Feuerwelle, in 1920×1080 und 1280×720.
+- Vielseitigkeit sagt „erhöhter Schaden“ (ihr Effekt ist `DamageBonusEffect`, also der Topf „erhöht“).
+- **Tests**: `test_build_info_pages.gd` (9; jede Option, jede Entwicklung, jede Blitz-Form, Zahlen aus den Configs, Verdecken, beide Seiten in Regeln-Fenster und Enzyklopädie), in `test_form_elements.gd` Bild im Blitz und im Feuer.
+- **Prüfliste**: `docs/PRUEFLISTE_Karten_Builds_Phase_A.md`.
+- **Nachtrag aus dem vollen Check**: Ohne Element-Config (Test-Fixture) stürzte „Zauber und Karten“ ab; jetzt fehlen dann nur die Formen. Die Seitenzählung in `test_dungeon_info_pages.gd` zählt die zwei neuen Seiten mit.
+
+**Bewusst anders**
+
+- PRD 10.5 will gesperrte Optionen „mit Bedingung“, Regel 12 „???“: wie bei den Unikaten ist nur der Name verdeckt, Wirkung und Bedingung bleiben lesbar. Das Regeln-Fenster im Lauf verdeckt nichts.
+- Die Kartenbilder sind prozedural (wie die Friedhof- und Material-Bilder), nicht gemalt wie die vorhandenen. Das obere Drittel bleibt dunkel, weil dort der Text steht. Statt eines Pentagramms trägt der Pakt einen siebenzackigen Stern.
+- Das Wegmarken-Fenster hat keinen Enzyklopädie-Knopf, wie das Level-up-Fenster im Lauf; die Seite steht im Regeln-Fenster (Esc).
+- Wandelkarten, Plasma und die neuen Karten aus A2/A3 stehen weiter auf der Seite „Upgrades“ (nach Seltenheit); „Zauber und Karten“ erklärt nur die Regeln dazu.
+
+**Offen (für Daniel)**
+
+- Gefallen die Bilder nicht, gehen auch der neutrale Rahmen oder eigene Bilder (nur die `.tres` ändern sich).
+- Die Beschreibung des Zauberbunds nennt „60 %“ als festen Text.
+
+**Offene Fragen**: keine. Ende von Phase A, Stopp für Daniels Test.
