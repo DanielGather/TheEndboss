@@ -171,6 +171,7 @@ func _ready() -> void:
 	_numbers = DungeonDamageNumbers.create(_damage_numbers, damage_number_scene)
 	_hit_applier = DungeonHitApplier.create(_horde, _numbers, _lifesteal_budget, _content)
 	_hit_applier.warns_unattributed = is_debug_build
+	_hit_applier.card_effects = CardHitEffects.create(_rng)
 	_behaviors = UpgradeBehaviors.create(%Sparks as SparkView, %Phoenix as PhoenixView)
 	var ability_views := UnlockedAbilityViews.create(
 		%Firewave as FirewaveView,
@@ -484,13 +485,19 @@ func _refresh_stats() -> void:
 	_move_speed = _ability_character_stats.move_speed
 	_hp_regen = _ability_character_stats.hp_regen * _caster.get_regen_heal_factor()
 	run_stats_changed.emit(_ability_character_stats, _run_bonuses)
-	var max_hp := maxf(1.0, final_stats.max_hp.total * _run_modifiers.max_hp_mult)
+	var max_hp := maxf(
+		1.0,
+		final_stats.max_hp.total * _run_modifiers.max_hp_mult * _run_bonuses.get_max_life_factor()
+	)
 	if _vitals == null:
 		_vitals = PlayerVitals.create(max_hp, player_combat_config.barrier, _character_rules)
 		_vitals.debuffs.max_reduction = _run_modifiers.max_healing_reduction
 		_hit_applier.attach_player(_vitals)
 	_vitals.set_maximums(max_hp, final_stats.barrier.total)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_hit_applier.card_effects.configure_from(
+		_applicable_effects, _run.get_leveling().get_upgrades().build, _ability_character_stats
+	)
 	_refresh_ability_list()
 
 
@@ -781,13 +788,15 @@ func _make_ability_frame() -> AbilityFrame:
 
 ## Die gewählten Upgrade-Effekte, die für diese Fähigkeit gelten, und der Bonus der Relikte.
 func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
+	var build := _run.get_leveling().get_upgrades().build
 	var effects := AbilityStats.select_applicable_upgrade_effects(
 		ability_id,
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		_content.abilities.upgrades,
-		_run.get_leveling().get_upgrades().build.get_tags(ability_id),
+		build.get_tags(ability_id),
 		GameState.get_passive_effects_for(ability_id)
 	)
+	effects = build.keep_fitting(effects)
 	if _relic_damage.has(ability_id):
 		effects.append(_relic_damage[ability_id])
 	return effects

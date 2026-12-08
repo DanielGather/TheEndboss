@@ -11,6 +11,8 @@ extends RefCounted
 ## Warnt (nur im Debug-Build, die Welt setzt es) vor Treffern mit Schaden ohne Zeile im
 ## Damage-Meter, einmal je Fähigkeit, Element und Art (Takt oder Treffer).
 var warns_unattributed: bool = false
+## Die Bedingungs-Karten des Laufs (PRD Karten 5.3); die Welt stellt sie nach jedem Level-up ein.
+var card_effects: CardHitEffects = CardHitEffects.create(RandomNumberGenerator.new())
 
 var _horde: EnemyHorde
 var _numbers: HitNumberDisplay
@@ -84,8 +86,10 @@ func apply(
 		var shock_factor := 1.0
 		var bonus_factor := 1.0
 		if enemy != null:
+			amount *= card_effects.promote_crit(hit, enemy)
 			bonus_factor = (
-				_get_bonus_factor(hit, enemy)
+				card_effects.get_damage_factor(hit, enemy)
+				* _get_bonus_factor(hit, enemy)
 				* _rule_effects.get_damage_factor(hit, enemy, run.get_elapsed_seconds() * 1000.0)
 			)
 			amount *= bonus_factor
@@ -117,10 +121,13 @@ func apply(
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			if shock_factor > 1.0:
 				enemy.conditions.shock.crits_taken += 1
-			var status_power := (
-				character.status_power
-				+ hit.status_power_bonus
-				+ _rule_effects.get_extra_status_power(hit, enemy)
+			var status_power := card_effects.get_status_power(
+				hit,
+				(
+					character.status_power
+					+ hit.status_power_bonus
+					+ _rule_effects.get_extra_status_power(hit, enemy)
+				)
 			)
 			pending.append_array(_apply_talents(hit, enemy, amount, status_power))
 			if was_frozen and hit.shatter_share > 0.0:
@@ -133,7 +140,11 @@ func apply(
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount,
-			character.lifesteal * _rule_effects.get_lifesteal_factor(),
+			(
+				character.lifesteal
+				* _rule_effects.get_lifesteal_factor()
+				* card_effects.get_lifesteal_factor(hit)
+			),
 			hit.lifesteal_coefficient,
 			_content.lifesteal_rules
 		)

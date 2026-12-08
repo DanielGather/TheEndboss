@@ -262,6 +262,8 @@ static func _find_drawable_options(
 static func _is_scope_active(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
 	if option.scope == AbilityUpgradeOption.Scope.START_SPELL:
 		return true
+	if option.scope == AbilityUpgradeOption.Scope.ADDITIONAL_ABILITIES:
+		return state.build.get_active_count() > 1
 	var granted_ability_id := (
 		option.get_effect_for_stack(state.get_stacks(option.id) + 1).get_granted_ability_id()
 	)
@@ -282,6 +284,7 @@ static func _fits_build(option: AbilityUpgradeOption, build: RunBuild) -> bool:
 		and (tags & option.excluded_tags) == 0
 		and build.has_stat_keys(option.required_stat_keys)
 		and build.get_element_count() >= option.required_element_count
+		and (option.max_element_count == 0 or build.get_element_count() <= option.max_element_count)
 	)
 
 

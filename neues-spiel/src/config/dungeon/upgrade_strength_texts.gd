@@ -19,11 +19,11 @@ extends Resource
 ## Längere Abklingzeit (der Preis einer Rune); Platzhalter `{percent}`.
 @export var cooldown_cost_format: String = "+{percent} % Abklingzeit"
 ## Mehr Schaden in Prozent; Platzhalter `{percent}`.
-@export var damage_bonus_format: String = "+{percent} % Schaden"
+@export var damage_bonus_format: String = "+{percent} % erhöhter Schaden"
 ## Weniger Schaden in Prozent (der Preis einer Rune oder eines Knotens); Platzhalter `{percent}`.
 @export var damage_penalty_format: String = "−{percent} % Schaden"
-## Topf „mehr Schaden“ (multiplikativ, PRD Karten 4.7); Platzhalter `{percent}`.
-@export var more_damage_format: String = "{percent} % mehr Schaden"
+## Die Texte der Karten aus dem PRD Karten, Builds und Entwicklungen (eigene Resource).
+@export var card_texts: CardStrengthTexts = CardStrengthTexts.new()
 ## Mehr Grundschaden; Platzhalter `{amount}`.
 @export var flat_damage_bonus_format: String = "+{amount} Grundschaden"
 ## Schnellere Projektile; Platzhalter `{percent}`.
@@ -994,4 +994,5 @@ func validate() -> Array[String]:
 		problems.append("ember_spirits_talents: %s" % talent_problem)
 	for talent_problem in rune_mine_talents.validate():
 		problems.append("rune_mine_talents: %s" % talent_problem)
+	problems.append_array(card_texts.validate())
 	return problems

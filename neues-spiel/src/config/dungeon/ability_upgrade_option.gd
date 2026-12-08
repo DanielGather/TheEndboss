@@ -33,6 +33,8 @@ enum Scope {
 	EMBER_SPIRITS,
 	## Nur für die Runenmine als Start-Zauber (ihre Meisterkarten, PRD Talentbäume der Zauber 7.4).
 	RUNE_MINE,
+	## Für jede aktive Zusatz-Fähigkeit, nie für den Start-Zauber (PRD Karten 5.2, „Zweitruf“).
+	ADDITIONAL_ABILITIES,
 }
 
 ## Zu welcher Gruppe eine Karte bei der Auswahl gehört (PRD Karten, Builds und Entwicklungen 4.5
@@ -166,6 +168,8 @@ var required_stat_keys: int = 0
 ## Mindestens so viele verschiedene Elemente im Build (wirksame Tags, Wandelkarten eingerechnet).
 ## 0 = keine Voraussetzung. Beispiel: 2 für die Reaktionen.
 @export_range(0, 3) var required_element_count: int = 0
+## Höchstens so viele Elemente im Build; 0 = keine Grenze. Beispiel: 1 für Reinheit.
+@export_range(0, 3) var max_element_count: int = 0
 ## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
 @export var min_player_level: int = 1
 ## Die Karte erscheint nur, wenn alle diese Talent-Knoten gewählt sind (`MasteryNodeDef.id`, PRD
@@ -227,6 +231,8 @@ func applies_to(ability_id: DungeonAbility.Id) -> bool:
 func is_scoped_to(ability_id: DungeonAbility.Id) -> bool:
 	if scope == Scope.START_SPELL:
 		return DungeonAbility.can_be_start_spell(ability_id)
+	if scope == Scope.ADDITIONAL_ABILITIES:
+		return not DungeonAbility.can_be_start_spell(ability_id)
 	return scope == _scope_of(ability_id)
 
 
@@ -317,6 +323,8 @@ func validate() -> Array[String]:
 		problems.append(
 			"required_element_count muss von 0 bis 3 sein (ist %d)." % required_element_count
 		)
+	if max_element_count < 0 or max_element_count > 3:
+		problems.append("max_element_count muss von 0 bis 3 sein (ist %d)." % max_element_count)
 	if (required_all_tags & excluded_tags) != 0:
 		problems.append("required_all_tags und excluded_tags widersprechen sich.")
 	if not label_template.is_empty() and not label_template.contains("{element_"):

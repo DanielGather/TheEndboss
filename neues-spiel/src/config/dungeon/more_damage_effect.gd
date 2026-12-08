@@ -27,6 +27,9 @@ const MAX_PERCENT: float = 200.0
 	"Falle:1024"
 )
 var affected_tags: int = 0
+## Gilt nur, solange alle aktiven Fähigkeiten dasselbe Element haben (Reinheit, PRD Karten 5.4);
+## die Welt lässt den Effekt sonst weg (`RunBuild.get_element_count`).
+@export var requires_single_element: bool = false
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
@@ -38,7 +41,7 @@ func applies_to_tags(ability_tags: int) -> bool:
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
-	return texts.more_damage_format.format({"percent": UpgradeStrengthTexts.format_number(percent)})
+	return texts.card_texts.describe_more_damage(percent, requires_single_element)
 
 
 func validate() -> Array[String]:

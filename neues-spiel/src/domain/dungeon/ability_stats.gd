@@ -110,7 +110,7 @@ static func compute(
 			* (1.0 + tally.projectile_speed_bonus_percent / 100.0)
 			* tally.projectile_speed_multiplier
 		),
-		trade.get_crit_chance(character_stats.crit_chance),
+		tally.get_crit_chance(character_stats.crit_chance),
 		trade.get_crit_damage(character_stats.crit_damage),
 		character_stats.lifesteal,
 		build_projectile_plans(tally),
@@ -163,6 +163,8 @@ static func build_projectile_plans(tally: AbilityEffectTally) -> Array[AbilityPr
 			plans.append(
 				AbilityProjectilePlan.create(angle_deg, tally.ring_damage_multiplier, 0.0, true)
 			)
+	# Engführung (PRD Karten 5.4): die letzten Geschosse fallen weg, eines bleibt immer.
+	plans.resize(maxi(1, plans.size() - tally.projectile_count_reduction))
 	return _focused(plans, tally)
 
 

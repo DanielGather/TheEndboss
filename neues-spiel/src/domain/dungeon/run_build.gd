@@ -114,3 +114,15 @@ func get_active_count() -> int:
 ## Die aktiven Fähigkeiten in der Reihenfolge, in der sie dazukamen (eine Kopie).
 func get_active_ids() -> Array[DungeonAbility.Id]:
 	return _active_ids.duplicate()
+
+
+## Die Effekte ohne die, die der Build gerade nicht erfüllt: „Mehr Schaden nur mit einem Element“
+## (Reinheit, PRD Karten 5.4) fällt weg, sobald ein zweites Element dazukommt.
+func keep_fitting(effects: Array[AbilityUpgradeEffect]) -> Array[AbilityUpgradeEffect]:
+	if get_element_count() <= 1:
+		return effects
+	return effects.filter(
+		func(effect: AbilityUpgradeEffect) -> bool:
+			var more := effect as MoreDamageEffect
+			return more == null or not more.requires_single_element
+	)

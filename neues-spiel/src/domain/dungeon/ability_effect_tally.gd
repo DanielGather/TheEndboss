@@ -95,6 +95,15 @@ var move_speed_bonus_percent: float = 0.0
 var crit_chance_bonus_percent: float = 0.0
 ## Zuschlag auf den Krit-Schaden in Prozentpunkten, additiv.
 var crit_damage_bonus_percent: float = 0.0
+## Krit-Chance nur für Fähigkeiten mit bestimmten Tags in Prozentpunkten (PRD Karten 5.2,
+## „Präzise Geschosse“); gilt je Fähigkeit, nicht für den Lauf wie `crit_chance_bonus_percent`.
+var tagged_crit_chance_bonus_percent: float = 0.0
+## Geschosse weniger je Wurf, nie unter eins (Preis der Karte Engführung, PRD Karten 5.4).
+var projectile_count_reduction: int = 0
+## Weniger maximales Leben in Prozent (Preis der Karte Gläserne Macht), additiv.
+var max_life_price_percent: float = 0.0
+## Die Regeln der Bedingungs-Karten am Treffer (PRD Karten 5.3).
+var card_hit_rules: CardHitRules = CardHitRules.new()
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -281,6 +290,21 @@ func add_crit_chance_bonus(percent: float) -> void:
 
 func add_crit_damage_bonus(percent: float) -> void:
 	crit_damage_bonus_percent += percent
+
+
+func add_tagged_crit_chance_bonus(percent: float) -> void:
+	tagged_crit_chance_bonus_percent += percent
+
+
+## Die Krit-Chance der Fähigkeit aus der der Figur (`base`, Anteil): plus die Punkte der Karten mit
+## Tags, höchstens 1, und 0, wenn die Fähigkeit nie kritisch trifft.
+func get_crit_chance(base: float) -> float:
+	return trade_shape.get_crit_chance(minf(1.0, base + tagged_crit_chance_bonus_percent / 100.0))
+
+
+## Der Faktor auf das maximale Leben aus den Preisen der Karten, nie unter 10 %.
+func get_max_life_factor() -> float:
+	return maxf(0.1, 1.0 - max_life_price_percent / 100.0)
 
 
 func add_regen_bonus(amount_per_s: float) -> void:
