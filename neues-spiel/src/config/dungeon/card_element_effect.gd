@@ -25,6 +25,9 @@ enum Rule {
 	## Reaktion Plasma (PRD 8.2): Ein Geschockter, der brennt, zündet alle Gegner im Umkreis
 	## `radius_px` an, die ihn berühren; geprüft alle `amount` Millisekunden.
 	PLASMA,
+	## Brand +`amount` % stärker (Pfad Glutseele, PRD 10.2). Die `.tres` speichern die Regel als
+	## Zahl: Neue kommen nur ans Ende.
+	BURN_POWER,
 }
 
 @export_group("Element-Karte")
@@ -52,6 +55,8 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.ash_tick_count = count
 		Rule.SHOCK_POWER:
 			rules.shock_power_percent += amount
+		Rule.BURN_POWER:
+			rules.burn_power_percent += amount
 		Rule.SHORT_CIRCUIT:
 			rules.short_circuit_targets = maxi(rules.short_circuit_targets, count)
 			rules.short_circuit_percent = maxf(rules.short_circuit_percent, amount)
@@ -75,7 +80,7 @@ func get_kind() -> UpgradeKind.Kind:
 
 ## Das Element der Karte (Brand-Regeln Feuer, Schock-Regeln Blitz).
 func get_element() -> Element.Kind:
-	if rule == Rule.BURN_DURATION or rule == Rule.FLYING_FIRE or rule == Rule.ASH_EXPLOSION:
+	if rule in [Rule.BURN_DURATION, Rule.FLYING_FIRE, Rule.ASH_EXPLOSION, Rule.BURN_POWER]:
 		return Element.Kind.FIRE
 	if rule == Rule.PLASMA:
 		return Element.Kind.NONE

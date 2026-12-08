@@ -57,6 +57,9 @@ enum FollowUp {
 var path_tags: int = 0
 ## Was nach der Wahl noch zu entscheiden oder zu tun ist.
 @export var follow_up: FollowUp = FollowUp.NONE
+## Braucht die Option die Krit-Regel für sich (Kritischer Fokus)? Dann wird sie nicht angeboten,
+## wenn eine Rune im Stab schon eine eigene hat (Daniel, 08.12.2026).
+@export var needs_free_crit_rule: bool = false
 ## Akzentfarbe der Option im Wegmarken-Fenster (Regel 14).
 @export var accent_color: Color = Color(0.85, 0.7, 0.35)
 

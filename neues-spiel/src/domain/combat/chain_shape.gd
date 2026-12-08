@@ -26,6 +26,10 @@ var shocked_targets: Array[bool] = []
 var jump_range_bonus_percent: float = 0.0
 ## Karte Rückkopplung: Heilung in Prozent des maximalen Lebens je getroffenem Gegner; 0 = keine.
 var feedback_heal_percent: float = 0.0
+## Schlüsselstein Gewitterherz (PRD Karten 10.3): Verlust je Sprung in Prozent statt des Anteils
+## der Config (0 = ohne) und die Grenze der Sprünge je Wurf.
+var storm_heart_loss_percent: float = 0.0
+var storm_heart_max_jumps: int = 0
 
 
 ## Diese Ketten-Runen mit den Talenten `chain_talents` für einen Wurf an Zielen, von denen
@@ -43,12 +47,18 @@ func with_talents(
 	shaped.shocked_targets = shocked
 	shaped.jump_range_bonus_percent = jump_range_bonus_percent
 	shaped.feedback_heal_percent = feedback_heal_percent
+	shaped.storm_heart_loss_percent = storm_heart_loss_percent
+	shaped.storm_heart_max_jumps = storm_heart_max_jumps
 	return shaped
 
 
-## Sprünge eines Wurfs mit diesem Kettenblitz.
+## Sprünge eines Wurfs mit diesem Kettenblitz; mit Gewitterherz bis zu seiner Grenze (nie weniger
+## als ohne).
 func get_jump_count(config: ChainLightningConfig) -> int:
-	return config.jump_count + extra_jumps
+	var jumps := config.jump_count + extra_jumps
+	if storm_heart_loss_percent > 0.0:
+		return maxi(jumps, storm_heart_max_jumps)
+	return jumps
 
 
 ## Umkreis, in dem der Blitz sein nächstes Ziel sucht (mit Weitsprung größer).
@@ -67,6 +77,10 @@ func get_jump_factor(config: ChainLightningConfig) -> float:
 		factor = 1.0 + jump_growth_percent / 100.0
 	if talents != null and talents.is_wandering():
 		factor = 1.0 - talents.get_wander_loss_percent() / 100.0
+		factor *= 1.0 + jump_growth_percent / 100.0
+	if storm_heart_loss_percent > 0.0:
+		# Gewitterherz ersetzt den Anteil; ein Zuschlag je Sprung multipliziert sich darauf.
+		factor = 1.0 - storm_heart_loss_percent / 100.0
 		factor *= 1.0 + jump_growth_percent / 100.0
 	if talents != null:
 		factor *= 1.0 - talents.jump_loss_percent / 100.0

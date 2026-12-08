@@ -15,7 +15,8 @@ extends RefCounted
 ## Krit-Schaden mit Zuschlag auf den vollen Schaden. So gilt es an jeder Stelle, die würfelt.
 
 ## Welche Regel für Krits gilt: Es wirkt die vordere der zwei Krit-Runen (PRD 6).
-enum CritRule { NORMAL, NO_CRIT, CRIT_ONLY }
+## FOCUS: Schlüsselstein Kritischer Fokus (PRD Karten 10.3), keine Krits, Krit-Chance wird Schaden.
+enum CritRule { NORMAL, NO_CRIT, CRIT_ONLY, FOCUS }
 
 ## Blutmagie: so viel Prozent des maximalen Lebens zählen als Angriffsschaden; 0 = ohne.
 var life_damage_percent: float = 0.0
@@ -38,6 +39,8 @@ var crit_rule: CritRule = CritRule.NORMAL
 var crit_damage_bonus_percent: float = 0.0
 ## Alles auf Krit: Abzug von Treffern ohne Krit in Prozent.
 var non_crit_price_percent: float = 0.0
+## Kritischer Fokus: Punkte mehr Schaden je Punkt Krit-Chance (0 = ohne).
+var crit_focus_factor: float = 0.0
 
 
 ## Der Angriffsschaden, aus dem der Zauber rechnet: der eigene (Blutmagie: weniger) plus die Anteile
@@ -78,9 +81,18 @@ func get_non_crit_factor() -> float:
 	return 1.0 - non_crit_price_percent / 100.0
 
 
-## Kann der Zauber kritisch treffen (auch nach einem Blink)? Nicht mit Kalter Präzision.
+## Kann der Zauber kritisch treffen (auch nach einem Blink)? Nicht mit Kalter Präzision und nicht
+## mit Kritischem Fokus.
 func allows_crit() -> bool:
-	return crit_rule != CritRule.NO_CRIT
+	return crit_rule != CritRule.NO_CRIT and crit_rule != CritRule.FOCUS
+
+
+## Kritischer Fokus: Faktor auf jeden Treffer aus der Krit-Chance vor der Regel (0 bis 1), außerhalb
+## der Grenze des Mehr-Topfs (Daniel, 08.12.2026); ohne 1.
+func get_crit_focus_factor(raw_crit_chance: float) -> float:
+	if crit_rule != CritRule.FOCUS:
+		return 1.0
+	return 1.0 + crit_focus_factor * clampf(raw_crit_chance, 0.0, 1.0)
 
 
 func get_crit_chance(crit_chance: float) -> float:

@@ -64,6 +64,8 @@ var debuffs: PlayerDebuffs = PlayerDebuffs.new()
 ## Faktor auf jeden Schaden an der Figur (`take_damage`; Zusatzbonus Glaskern einer verderbten
 ## Rune, gesetzt vom Zaubernden). 1 = unverändert; tödliche Treffer betrifft er nicht.
 var damage_taken_factor: float = 1.0
+## Faktor auf jede Heilung außer Belohnungen (Pakt Lebenspakt, PRD Karten 10.4); 1 = unverändert.
+var healing_factor: float = 1.0
 ## Wie oft die Figur Schaden genommen hat (jeder Treffer, auch einer, den die Barriere schluckt):
 ## Der Schmerz-Auslöser zählt daran mit (PRD Zauber, Auslöser, Runenwörter 5.3).
 var damage_taken_count: int = 0
@@ -210,7 +212,9 @@ func heal(amount: float, source: StringName) -> float:
 		return 0.0
 	var reduced_amount := amount
 	if source != SOURCE_REWARD:
-		var boosted := amount * _rules.get_specialization().life.get_healing_factor()
+		var boosted := (
+			amount * _rules.get_specialization().life.get_healing_factor() * healing_factor
+		)
 		reduced_amount = HealingCalc.apply(boosted, debuffs.get_active_reductions())
 		var intake := _rules.get_damage_intake()
 		if intake != null:

@@ -265,7 +265,12 @@ func _build_milestones() -> MilestoneStats:
 	var start_source := DungeonAbility.get_source_id(upgrades.build.get_start_ability_id())
 	var spell_runs: Dictionary[String, int] = {String(start_source): 1}
 	return MilestoneStats.create(
-		_shocked_kills, _frozen_kills, _crit_hits, {}, spell_runs, maxed_runs
+		_shocked_kills,
+		_frozen_kills,
+		_crit_hits,
+		upgrades.waypoints.get_pick_counts(),
+		spell_runs,
+		maxed_runs
 	)
 
 

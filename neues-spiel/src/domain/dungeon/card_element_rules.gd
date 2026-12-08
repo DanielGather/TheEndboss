@@ -30,6 +30,8 @@ var current_flow_targets: int = 0
 var current_flow_radius_px: float = 0.0
 ## Stromfluss: Stärke des übergesprungenen Schocks als Anteil (0,5 = halb).
 var current_flow_share: float = 0.0
+## Pfad Glutseele (PRD 10.2): der Brand so viel Prozent stärker (Schaden je Sekunde).
+var burn_power_percent: float = 0.0
 ## Plasma: Umkreis, in dem ein brennender Geschockter andere anzündet; 0 = keine Reaktion.
 var plasma_radius_px: float = 0.0
 ## Plasma: so oft wird geprüft, wer einen brennenden Geschockten berührt (Millisekunden).
@@ -48,6 +50,7 @@ var shift_status_share: float = 0.0
 func is_empty() -> bool:
 	return (
 		burn_extra_ms == 0.0
+		and burn_power_percent == 0.0
 		and flying_fire_targets == 0
 		and ash_radius_px == 0.0
 		and shock_power_percent == 0.0

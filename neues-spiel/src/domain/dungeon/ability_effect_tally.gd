@@ -167,6 +167,12 @@ var area_shape: AreaShape = AreaShape.new()
 ## Was die Tausch-Runen am Zauber ändern (Blutmagie, Sturmschritt, Kalte Präzision, Alles auf Krit,
 ## Lebensquell).
 var trade_shape: TradeShape = TradeShape.new()
+## Faktor auf jede Heilung der Figur (Pakt Lebenspakt), multipliziert; 1 = unverändert.
+var healing_factor: float = 1.0
+## Pfad Hüter: Faktor auf den Radius der Auren im Stand (1 = keiner) und wie lange die Figur dafür
+## stillstehen muss (Millisekunden).
+var standing_aura_factor: float = 1.0
+var standing_aura_ms: float = 0.0
 ## Was die Zusatzboni verderbter Runen am Zauber ändern (`CorruptionBonusEffect`).
 var corruption_shape: CorruptionShape = CorruptionShape.new()
 
@@ -324,7 +330,12 @@ func add_tagged_crit_chance_bonus(percent: float) -> void:
 ## Die Krit-Chance der Fähigkeit aus der der Figur (`base`, Anteil): plus die Punkte der Karten mit
 ## Tags, höchstens 1, und 0, wenn die Fähigkeit nie kritisch trifft.
 func get_crit_chance(base: float) -> float:
-	return trade_shape.get_crit_chance(minf(1.0, base + tagged_crit_chance_bonus_percent / 100.0))
+	return trade_shape.get_crit_chance(get_raw_crit_chance(base))
+
+
+## Die Krit-Chance vor der Krit-Regel (Kritischer Fokus rechnet mit ihr).
+func get_raw_crit_chance(base: float) -> float:
+	return minf(1.0, base + tagged_crit_chance_bonus_percent / 100.0)
 
 
 ## Der Faktor auf das maximale Leben aus den Preisen der Karten, nie unter 10 %.
@@ -409,6 +420,19 @@ func set_jump_growth(growth_percent: float, first_hit_price_percent: float) -> v
 	chain_shape.first_hit_price_percent = maxf(
 		chain_shape.first_hit_price_percent, first_hit_price_percent
 	)
+
+
+## Gewitterherz: Es gelten der größte Verlust und die größte Grenze (zwei zählen nicht doppelt).
+func set_storm_heart(loss_percent: float, max_jumps: int) -> void:
+	chain_shape.storm_heart_loss_percent = maxf(chain_shape.storm_heart_loss_percent, loss_percent)
+	chain_shape.storm_heart_max_jumps = maxi(chain_shape.storm_heart_max_jumps, max_jumps)
+
+
+## Hüter: der Faktor auf den Radius der Auren, wenn die Figur so lange stillsteht (1 = keiner).
+func get_standing_aura_factor(standing_ms: float) -> float:
+	if standing_aura_factor <= 1.0 or standing_ms < standing_aura_ms:
+		return 1.0
+	return standing_aura_factor
 
 
 ## Bündelung: Das Aufheizen addiert sich, die Abzüge von der Reichweite multiplizieren sich.

@@ -7,6 +7,15 @@ extends Resource
 @export_group("Mehr-Topf und Preise")
 ## Topf „mehr Schaden“ (multiplikativ, PRD 4.7); Platzhalter `{percent}`.
 @export var more_damage_format: String = "{percent} % mehr Schaden"
+## Pakt Lebenspakt: weniger Heilung; Platzhalter `{percent}` (der Abzug).
+@export var healing_factor_format: String = "Heilung −{percent} %"
+## Schlüsselstein Gewitterherz; Platzhalter `{percent}` (Verlust je Sprung).
+@export var storm_heart_format: String = "Ketten springen unbegrenzt, −{percent} % je Sprung"
+## Schlüsselstein Kritischer Fokus; Platzhalter `{points}`.
+@export
+var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punkte mehr Schaden"
+## Pfad Hüter; Platzhalter `{factor}`.
+@export var standing_aura_format: String = "Im Stand ×{factor} Aura-Radius"
 ## Zusatz, wenn der Bonus nur mit einem einzigen Element gilt (Reinheit).
 @export var single_element_suffix: String = ", solange alle Fähigkeiten ein Element haben"
 ## Preis: ein Geschoss weniger (Einzahl); Platzhalter `{count}`.
@@ -74,6 +83,8 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var current_flow_format: String = "Schock springt auf {count} Gegner ({amount} % Stärke)"
 ## Plasma (Reaktion); Platzhalter `{radius}`.
 @export var plasma_format: String = "Brennende Geschockte zünden alles im Umkreis {radius} an"
+## Pfad Glutseele: Brand stärker; Platzhalter `{amount}`.
+@export var burn_power_format: String = "Brand +{amount} % stärker"
 ## Wandelkarte; Platzhalter `{share}`, `{status}` (Prozent) und `{element}` (das zweite Element).
 @export var element_shift_format: String = "{share} % Schaden als {element}, Zustand {status} %"
 
@@ -115,6 +126,23 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 func describe_more_damage(percent: float, single_element: bool) -> String:
 	var text := more_damage_format.format({"percent": UpgradeStrengthTexts.format_number(percent)})
 	return text + single_element_suffix if single_element else text
+
+
+func describe_healing_factor(factor: float) -> String:
+	var percent := UpgradeStrengthTexts.format_number((1.0 - factor) * 100.0)
+	return healing_factor_format.format({"percent": percent})
+
+
+func describe_storm_heart(loss_percent: float) -> String:
+	return storm_heart_format.format({"percent": UpgradeStrengthTexts.format_number(loss_percent)})
+
+
+func describe_crit_focus(points: float) -> String:
+	return crit_focus_format.format({"points": UpgradeStrengthTexts.format_number(points)})
+
+
+func describe_standing_aura(factor: float) -> String:
+	return standing_aura_format.format({"factor": UpgradeStrengthTexts.format_number(factor)})
 
 
 func describe_fewer_projectiles(count: int) -> String:
@@ -197,6 +225,7 @@ func describe_element_rule(card: CardElementEffect) -> String:
 		CardElementEffect.Rule.SHORT_CIRCUIT: short_circuit_format,
 		CardElementEffect.Rule.CURRENT_FLOW: current_flow_format,
 		CardElementEffect.Rule.PLASMA: plasma_format,
+		CardElementEffect.Rule.BURN_POWER: burn_power_format,
 	}
 	return formats[card.rule].format(values)
 

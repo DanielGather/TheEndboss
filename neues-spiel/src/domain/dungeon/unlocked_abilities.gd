@@ -47,6 +47,9 @@ var _card_area: CardAreaHits = CardAreaHits.new()
 var _card_aura: CardAuraEffects = CardAuraEffects.new()
 ## Das Element der Formen im Lauf (PRD Karten, Builds und Entwicklungen 11); die Simulation: Feuer.
 var _form_element: Element.Kind = Element.Kind.FIRE
+## Wie lange die Figur schon stillsteht (Pfad Hüter, PRD Karten 10.2), in Millisekunden.
+var _standing_ms: float = 0.0
+var _last_player_position: Vector2 = Vector2.INF
 
 
 ## Ohne `display` zeigt nichts (Simulation).
@@ -142,6 +145,7 @@ func advance(
 ) -> Array[AbilityHit]:
 	firewave_pulses.clear()
 	flame_cloak_tick_targets.clear()
+	_track_standing(delta_ms, frame.player_position)
 	var hits: Array[AbilityHit] = []
 	vulnerability_radius_px = 0.0
 	vulnerability_percent = 0.0
@@ -543,13 +547,27 @@ func _compute_firewave(frame: AbilityFrame) -> FirewaveStats:
 	)
 
 
+## Mit dem Pfad Hüter im Stand der größere Radius (der Mantel ist die Aura des Laufs).
 func _compute_flame_cloak(frame: AbilityFrame) -> FlameCloakStats:
-	return FlameCloakStats.compute(
+	var stats := FlameCloakStats.compute(
 		_abilities.flame_cloak,
 		frame.character_stats,
 		frame.effects_for.call(DungeonAbility.Id.FLAME_CLOAK),
 		_limits
 	)
+	if frame.run_bonuses != null:
+		stats.radius_px *= frame.run_bonuses.get_standing_aura_factor(_standing_ms)
+	return stats
+
+
+## Steht die Figur still (gleiche Stelle wie im letzten Bild), wächst die Zeit im Stand, sonst
+## beginnt sie von vorn.
+func _track_standing(delta_ms: float, player_position: Vector2) -> void:
+	if player_position.is_equal_approx(_last_player_position):
+		_standing_ms += delta_ms
+	else:
+		_standing_ms = 0.0
+	_last_player_position = player_position
 
 
 func _compute_meteor_shower(frame: AbilityFrame) -> MeteorShowerStats:

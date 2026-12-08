@@ -99,6 +99,7 @@ static func compute(
 		base_damage_per_hit
 		* tally.get_damage_factor(character_stats.attack_increased_percent)
 		* trade.get_damage_factor(character_stats.move_speed, character_stats.move_speed_baseline)
+		* trade.get_crit_focus_factor(tally.get_raw_crit_chance(character_stats.crit_chance))
 	)
 
 	var evolution := tally.spell_evolution

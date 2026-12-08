@@ -2,7 +2,8 @@ extends GutTest
 
 # Neu (PRD Karten, Builds und Entwicklungen 10.5, Etappe A7): Ein Lauf zählt seine
 # Meilensteine: Kills an Geschockten und Eingefrorenen, kritische Treffer, seinen Start-Zauber und
-# jede Option, die am Ende auf ihrer Maximalstufe steht. Das Ergebnis trägt sie zur Buchung.
+# jede Option, die am Ende auf ihrer Maximalstufe steht, und die gewählten Wegmarken. Das Ergebnis
+# trägt sie zur Buchung.
 
 const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
 
@@ -50,6 +51,17 @@ func test_the_run_counts_for_its_start_spell_and_its_maxed_options() -> void:
 
 	assert_eq(milestones.start_spell_runs, {"fireball": 1} as Dictionary[String, int])
 	assert_eq(milestones.maxed_option_runs, {"flame_cloak": 1} as Dictionary[String, int])
+
+
+func test_the_run_counts_its_chosen_waypoint_options() -> void:
+	var waypoints := load("res://src/config/dungeon/waypoint_config.tres") as WaypointConfig
+	var run := _run()
+	var leveling := run.get_leveling()
+	leveling.choose_upgrade(waypoints.filler)
+
+	var milestones := run.build_result().milestones
+
+	assert_eq(milestones.waypoint_picks, {waypoints.filler.id: 1} as Dictionary[String, int])
 
 
 func test_a_landed_crit_counts_through_the_hit_applier() -> void:

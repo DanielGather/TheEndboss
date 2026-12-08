@@ -72,7 +72,8 @@ func set_context(context: WaypointContext) -> void:
 
 
 ## Der Spielstand dahinter: freigeschaltete Optionen (Meilensteine aus den `AccountStats`, Kills je
-## Zauber aus den Talentbäumen) und die Meisterkarte der gewählten Talent-Form (Krönung).
+## Zauber aus den Talentbäumen), die Krit-Regel des Stabs (Kritischer Fokus) und die Meisterkarte
+## der gewählten Talent-Form (Krönung).
 static func build_context(config: WaypointConfig, state: RunUpgradeState) -> WaypointContext:
 	var context := WaypointContext.new()
 	if config == null:
@@ -85,10 +86,13 @@ static func build_context(config: WaypointConfig, state: RunUpgradeState) -> Way
 			spell_kills[target] = GameState.get_mastery_progress(StringName(target)).total_kills
 		if option.is_unlocked(milestones, spell_kills):
 			context.unlocked_ids[option.id] = true
+	var start_id := state.build.get_start_ability_id()
+	# Die Runen im Stab und die Schlüsselknoten stehen vor den Karten (`get_mastery_effects`).
+	var staff_effects := GameState.get_boss_ability_effects()
+	var staff_rule := AbilityEffectTally.from_effects(staff_effects).trade_shape.crit_rule
+	context.has_crit_rule = staff_rule != TradeShape.CritRule.NORMAL
 	context.crowning_option_id = WaypointPacts.find_crowning_option_id(
-		state.get_options(),
-		GameState.get_chosen_mastery_node_ids(),
-		state.build.get_start_ability_id()
+		state.get_options(), GameState.get_chosen_mastery_node_ids(), start_id
 	)
 	return context
 

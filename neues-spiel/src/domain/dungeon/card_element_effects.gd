@@ -85,6 +85,7 @@ func advance(delta_ms: float) -> void:
 func boost_status(status: StatusParams) -> void:
 	if status.element == Element.Kind.FIRE:
 		status.duration_ms += _rules.burn_extra_ms
+		status.damage_per_s_percent *= 1.0 + _rules.burn_power_percent / 100.0
 		if _rules.flying_fire_targets > status.spread_count:
 			status.spread_count = _rules.flying_fire_targets
 			status.spread_radius_px = maxf(status.spread_radius_px, _rules.flying_fire_radius_px)

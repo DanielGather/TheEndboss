@@ -497,6 +497,7 @@ func _refresh_stats() -> void:
 		_vitals.debuffs.max_reduction = _run_modifiers.max_healing_reduction
 		_hit_applier.attach_player(_vitals)
 	_vitals.set_maximums(max_hp, final_stats.barrier.total)
+	_vitals.healing_factor = _run_bonuses.healing_factor
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 	var start_id := _run.get_leveling().get_upgrades().build.get_start_ability_id()
 	_hit_applier.element_effects.configure(

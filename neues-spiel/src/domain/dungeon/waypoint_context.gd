@@ -11,6 +11,9 @@ var unlocked_ids: Dictionary[String, bool] = {}
 var bond_spell_ids: Array[DungeonAbility.Id] = []
 ## Die ID der Meisterkarte der gewählten Talent-Form; leer = keine Form gewählt (Krönung).
 var crowning_option_id: String = ""
+## Hat der Stab schon eine eigene Krit-Regel (Kalte Präzision, Alles auf Krit)? Dann kommt
+## Kritischer Fokus nicht (`WaypointOption.needs_free_crit_rule`).
+var has_crit_rule: bool = false
 
 
 ## Alle Optionen gelten als freigeschaltet (Dev-Schalter, Tests).

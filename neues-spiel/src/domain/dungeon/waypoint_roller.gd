@@ -50,6 +50,7 @@ static func is_available(
 	return (
 		option.waypoint_kind == kind
 		and context.is_unlocked(option.id)
+		and not (option.needs_free_crit_rule and context.has_crit_rule)
 		and not state.waypoints.has_picked(option.id)
 		and UpgradeRoller.fits_build(option, state.build)
 		and WaypointPacts.has_choice(option, state, context)
