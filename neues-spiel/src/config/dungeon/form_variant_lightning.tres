@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://src/config/dungeon/ability_display.gd" id="4_display"]
 [ext_resource type="Script" path="res://src/config/dungeon/firestorm_visuals.gd" id="5_aura"]
 [ext_resource type="Script" path="res://src/config/dungeon/meteor_shower_visuals.gd" id="6_shower"]
+[ext_resource type="Texture2D" uid="uid://b3twfjxyni4l1" path="res://assets/upgrade_cards/donnerwelle.png" id="bg_thunder_wave"]
+[ext_resource type="Texture2D" uid="uid://l14a7p4q8wae" path="res://assets/upgrade_cards/statikfeld.png" id="bg_static_field"]
+[ext_resource type="Texture2D" uid="uid://qb5xs4eyacq8" path="res://assets/upgrade_cards/gewitterwolke.png" id="bg_storm_cloud"]
 
 [sub_resource type="Resource" id="D_fire_wave"]
 script = ExtResource("4_display")
@@ -72,6 +75,7 @@ description = "Der AOE-Radius von Donnerwelle, Statikfeld, Gewitterwolke und Gew
 [sub_resource type="Resource" id="T_fire_wave"]
 script = ExtResource("2_text")
 option_id = "fire_wave"
+card_background = ExtResource("bg_thunder_wave")
 label = "Donnerwelle"
 description = "Ein periodischer Donnerschlag rund um dich, der Gegner schockt. Jede weitere Stufe macht ihn stärker."
 ability_display = SubResource("D_fire_wave")
@@ -79,6 +83,7 @@ ability_display = SubResource("D_fire_wave")
 [sub_resource type="Resource" id="T_flame_cloak"]
 script = ExtResource("2_text")
 option_id = "flame_cloak"
+card_background = ExtResource("bg_static_field")
 label = "Statikfeld"
 description = "Eine dauerhafte elektrische Aura um dich, die nahe Gegner schockt. Jede weitere Stufe macht sie stärker."
 ability_display = SubResource("D_flame_cloak")
@@ -86,6 +91,7 @@ ability_display = SubResource("D_flame_cloak")
 [sub_resource type="Resource" id="T_unlock_meteor_shower"]
 script = ExtResource("2_text")
 option_id = "unlock_meteor_shower"
+card_background = ExtResource("bg_storm_cloud")
 label = "Gewitterwolke"
 description = "Vorgewarnte Blitzschläge aus einer Gewitterwolke, die in deiner Nähe einschlagen. Jede weitere Stufe macht sie stärker."
 ability_display = SubResource("D_unlock_meteor_shower")
@@ -93,6 +99,7 @@ ability_display = SubResource("D_unlock_meteor_shower")
 [sub_resource type="Resource" id="T_meteor_worldbreaker"]
 script = ExtResource("2_text")
 option_id = "meteor_worldbreaker"
+card_background = ExtResource("bg_storm_cloud")
 label = "Himmelsspeer"
 description = "Alle Blitze einer Wolke vereinen sich zu einem Himmelsspeer mit doppeltem Radius und dem Schaden aller Blitze zusammen. Er schlägt dort ein, wo die meisten Gegner stehen, und stößt sie zurück. Preis: +30 % Abklingzeit und eine 1,5-mal so lange Vorwarnung."
 icon = "⚡"
@@ -100,6 +107,7 @@ icon = "⚡"
 [sub_resource type="Resource" id="T_meteor_starfall"]
 script = ExtResource("2_text")
 option_id = "meteor_starfall"
+card_background = ExtResource("bg_storm_cloud")
 label = "Blitzregen"
 description = "Statt einzelner Blitze fällt ein Teppich aus Blitzen über den ganzen Bildschirm, als Welle von einer Seite zur anderen. Ein größerer AOE-Radius macht die Einschläge größer. Preis: Jeder Blitz macht nur 40 % Schaden, und zwischen zwei Wolken vergeht 2,4-mal so viel Zeit (6 s statt 2,5 s)."
 icon = "🌩"
@@ -107,6 +115,7 @@ icon = "🌩"
 [sub_resource type="Resource" id="T_meteor_ember_crater"]
 script = ExtResource("2_text")
 option_id = "meteor_ember_crater"
+card_background = ExtResource("bg_storm_cloud")
 label = "Spannungsfeld"
 description = "Jeder Einschlag hinterlässt ein Spannungsfeld, das 3 s knistert und Gegner darin alle 0,5 s mit 20 % des Blitz-Schadens trifft. Preis: −30 % Einschlagschaden."
 icon = "🌀"
@@ -114,18 +123,21 @@ icon = "🌀"
 [sub_resource type="Resource" id="T_firewave_shockwave"]
 script = ExtResource("2_text")
 option_id = "firewave_shockwave"
+card_background = ExtResource("bg_thunder_wave")
 label = "Donnerstoß"
 description = "Beide Pulse der Donnerwelle stoßen getroffene Gegner 150 Einheiten von der Mitte der Welle weg. Preis: −25 % Schaden."
 
 [sub_resource type="Resource" id="T_firewave_echo"]
 script = ExtResource("2_text")
 option_id = "firewave_echo"
+card_background = ExtResource("bg_thunder_wave")
 label = "Donnerhall"
 description = "Am Rand prallt die Welle ab und läuft zurück; dabei trifft sie jeden Gegner in ihrer Fläche noch einmal mit vollem Schaden. Preis: +25 % Abklingzeit."
 
 [sub_resource type="Resource" id="T_firewave_heartbeat"]
 script = ExtResource("2_text")
 option_id = "firewave_heartbeat"
+card_background = ExtResource("bg_thunder_wave")
 label = "Stromstoß"
 description = "Die Donnerwelle pocht fast jede Sekunde (viermal so oft), mit dem zweiten Puls von Stufe 5 als Doppelschlag. Preis: −40 % Radius und −60 % Schaden je Puls."
 icon = "⚡"
@@ -133,6 +145,7 @@ icon = "⚡"
 [sub_resource type="Resource" id="T_cloak_heat_up"]
 script = ExtResource("2_text")
 option_id = "cloak_heat_up"
+card_background = ExtResource("bg_static_field")
 label = "Aufladen"
 description = "Je Tick, den ein Gegner ununterbrochen im Statikfeld bleibt, nimmt er 15 % mehr Schaden von ihm, bis +150 % nach 10 Ticks. Wer das Feld verlässt, entlädt sich sofort. Aufgeladene Gegner leuchten. Preis: −40 % Grundschaden."
 icon = "🔋"
@@ -140,6 +153,7 @@ icon = "🔋"
 [sub_resource type="Resource" id="T_cloak_corpse_igniter"]
 script = ExtResource("2_text")
 option_id = "cloak_corpse_igniter"
+card_background = ExtResource("bg_static_field")
 label = "Leichenfunke"
 description = "Stirbt ein Gegner im Statikfeld (egal wodurch), entlädt er sich mit dem vierfachen Schaden eines Feld-Ticks an allen Gegnern um sich. Stirbt dabei einer im Feld, entlädt auch er sich. Preis: −25 % Feld-Schaden."
 icon = "✨"
@@ -147,12 +161,14 @@ icon = "✨"
 [sub_resource type="Resource" id="T_cloak_ember_armor"]
 script = ExtResource("2_text")
 option_id = "cloak_ember_armor"
+card_background = ExtResource("bg_static_field")
 label = "Blitzpanzer"
 description = "Du nimmst 15 % weniger Schaden von allem. Nahkämpfer, die dich treffen, bekommen den dreifachen Schaden eines Feld-Ticks zurück. Preis: −40 % Radius."
 
 [sub_resource type="Resource" id="T_firestorm"]
 script = ExtResource("2_text")
 option_id = "firestorm"
+card_background = ExtResource("bg_storm_cloud")
 label = "Gewittersturm"
 description = "Donnerwelle und Statikfeld verschmelzen zu einem Wirbel aus Blitzen: Er entlädt sich dauernd, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
 ability_display = SubResource("D_firestorm")
@@ -160,6 +176,7 @@ ability_display = SubResource("D_firestorm")
 [sub_resource type="Resource" id="T_ember_quake"]
 script = ExtResource("2_text")
 option_id = "ember_quake"
+card_background = ExtResource("bg_storm_cloud")
 label = "Donnerbeben"
 description = "Gewitterwolke und Donnerwelle verschmelzen: Die Blitze fallen wie auf Stufe 5, und jeder Einschlag schickt eine violette Donnerwelle vom Einschlagspunkt aus. Die Donnerwelle um dich entfällt."
 ability_display = SubResource("D_ember_quake")
@@ -167,6 +184,7 @@ ability_display = SubResource("D_ember_quake")
 [sub_resource type="Resource" id="T_world_blaze"]
 script = ExtResource("2_text")
 option_id = "world_blaze"
+card_background = ExtResource("bg_storm_cloud")
 label = "Weltengewitter"
 description = "Gewittersturm und Gewitterwolke verschmelzen: Der Gewittersturm bleibt, wie er ist, und die Blitze fallen nur noch in seinem Sturmgebiet, 30 % stärker und öfter. Der Puls zieht die Gegner in die Einschläge."
 ability_display = SubResource("D_world_blaze")

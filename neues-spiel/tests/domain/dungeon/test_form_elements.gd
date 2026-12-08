@@ -156,6 +156,28 @@ func test_a_chain_lightning_run_offers_the_static_field_instead_of_the_flame_clo
 	assert_eq(_abilities.get_upgrade("flame_cloak").label, "Flammenmantel", "Config unverändert")
 
 
+# Neu (Etappe A8): Eine Blitz-Form zeigt kein Flammen-Bild. Karten mit eigenem Bild (nicht dem
+# neutralen Rahmen) bekommen im Blitz ein anderes; im Feuer bleibt das der Option.
+func test_no_lightning_form_card_shows_a_fire_picture() -> void:
+	var neutral := _abilities.get_upgrade("wide_flames").card_background
+	var variant := _abilities.get_form_variant(Element.Kind.LIGHTNING)
+	for text in variant.texts:
+		var option := _abilities.get_upgrade(text.option_id)
+		if option.card_background == null or option.card_background == neutral:
+			continue
+		var card := CardLabels.resolve(option, _abilities, Element.Kind.LIGHTNING)
+		assert_not_null(card.card_background, text.option_id)
+		assert_ne(card.card_background, option.card_background, text.option_id)
+
+
+func test_a_fire_form_card_keeps_its_picture() -> void:
+	var option := _abilities.get_upgrade("fire_wave")
+
+	var card := CardLabels.resolve(option, _abilities, Element.Kind.FIRE)
+
+	assert_eq(card.card_background, option.card_background)
+
+
 func test_no_fire_name_is_left_on_a_lightning_form_card() -> void:
 	var variant := _abilities.get_form_variant(Element.Kind.LIGHTNING)
 	assert_eq(variant.texts.size(), 19, "3 Formen, 9 Wandlungen, 3 Verschmelzungen, 4 Weite Felder")
