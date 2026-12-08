@@ -29,6 +29,8 @@ static func book(
 	)
 	var total_kills_before := GameState.get_meta_progression().total_kill_count
 	var unlocked_before := DungeonUnlockHint.list_unlocked()
+	var waypoints := GameState.game_content.dungeon.waypoints
+	var waypoints_before := DungeonWaypoints.list_unlocked_ids(waypoints)
 	_log_failure(GameState.collect_dungeon_loot(result.loot), "Beute")
 	_log_failure(GameState.collect_dungeon_gear(result.gear), "Ausrüstung")
 	_log_failure(GameState.earn_gold(run_gold), "Gold aus Truhen und Gold-Kugeln")
@@ -55,18 +57,30 @@ static func book(
 		),
 		"Schaden und Kills"
 	)
-	return CombatRunReports.create(
-		GameState.build_mastery_report(spell_source, spell_kills_before),
-		GameState.build_level_up_report(total_kills_before),
-		loot_hint,
-		DungeonUnlockHint.join(
-			PackedStringArray([DungeonUnlockHint.describe_new(unlocked_before), skill_rune_hint])
-		),
-		MasteryRunReport.list_others(
-			mastery_pool,
-			tree_kills_before,
-			MasteryRunReport.kills_by_tree(mastery_pool, GameState.save_data.ability_mastery),
-			spell_source
+	return (
+		CombatRunReports
+		. create(
+			GameState.build_mastery_report(spell_source, spell_kills_before),
+			GameState.build_level_up_report(total_kills_before),
+			loot_hint,
+			(
+				DungeonUnlockHint
+				. join(
+					PackedStringArray(
+						[
+							DungeonUnlockHint.describe_new(unlocked_before),
+							DungeonWaypoints.describe_new_unlocks(waypoints, waypoints_before),
+							skill_rune_hint,
+						]
+					)
+				)
+			),
+			MasteryRunReport.list_others(
+				mastery_pool,
+				tree_kills_before,
+				MasteryRunReport.kills_by_tree(mastery_pool, GameState.save_data.ability_mastery),
+				spell_source
+			)
 		)
 	)
 

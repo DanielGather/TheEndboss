@@ -80,14 +80,8 @@ static func build_context(config: WaypointConfig, state: RunUpgradeState) -> Way
 	var context := WaypointContext.new()
 	if config == null:
 		return context
-	var milestones := GameState.get_account_stats().milestones
-	for option in config.get_all_options():
-		var spell_kills: Dictionary[String, int] = {}
-		if option.unlock != null and option.unlock.kind == UnlockConditionDef.Kind.SPELL_KILLS:
-			var target := option.unlock.target_id
-			spell_kills[target] = GameState.get_mastery_progress(StringName(target)).total_kills
-		if option.is_unlocked(milestones, spell_kills):
-			context.unlocked_ids[option.id] = true
+	for option_id in list_unlocked_ids(config):
+		context.unlocked_ids[option_id] = true
 	var start_id := state.build.get_start_ability_id()
 	# Die Runen im Stab und die Schlüsselknoten stehen vor den Karten (`get_mastery_effects`).
 	var staff_effects := GameState.get_boss_ability_effects()
@@ -110,6 +104,38 @@ func unlock_all_for_dev() -> void:
 		_context = build_context(_config, _state)
 	for option in _config.get_all_options():
 		_context.unlocked_ids[option.id] = true
+
+
+## Die IDs der Optionen, die der Spielstand freigeschaltet hat (Meilensteine aus den
+## `AccountStats`, Kills je Zauber aus den Talentbäumen); auch für den Hinweis nach dem Lauf.
+static func list_unlocked_ids(config: WaypointConfig) -> PackedStringArray:
+	var unlocked_ids := PackedStringArray()
+	if config == null or not GameState.has_game():
+		return unlocked_ids
+	var milestones := GameState.get_account_stats().milestones
+	for option in config.get_all_options():
+		var spell_kills: Dictionary[String, int] = {}
+		if option.unlock != null and option.unlock.kind == UnlockConditionDef.Kind.SPELL_KILLS:
+			var target := option.unlock.target_id
+			spell_kills[target] = GameState.get_mastery_progress(StringName(target)).total_kills
+		if option.is_unlocked(milestones, spell_kills):
+			unlocked_ids.append(option.id)
+	return unlocked_ids
+
+
+## „Neue Wegmarke: …“ nach dem Lauf, je Option, die seit `unlocked_before` frei ist (wie
+## `DungeonUnlockHint`); leer, wenn keine dazukam.
+static func describe_new_unlocks(
+	config: WaypointConfig, unlocked_before: PackedStringArray
+) -> String:
+	var lines := PackedStringArray()
+	if config == null:
+		return ""
+	var unlocked_now := list_unlocked_ids(config)
+	for option in config.get_all_options():
+		if unlocked_now.has(option.id) and not unlocked_before.has(option.id):
+			lines.append(config.unlocked_hint_format.format({"option": option.label}))
+	return "\n".join(lines)
 
 
 ## Ist eine Wegmarke offen (Zeitlupe oder Fenster)?

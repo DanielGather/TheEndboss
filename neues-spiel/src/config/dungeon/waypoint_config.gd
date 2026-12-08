@@ -62,6 +62,8 @@ extends Resource
 @export var fusion_prompt_text: String = "Erzwungene Verschmelzung: Was verschmilzt?"
 ## Zauberbund.
 @export var bond_prompt_text: String = "Zauberbund: Welcher Zauber wird zusätzlich aktiv?"
+## Hinweis im Ergebnisfenster, wenn ein Lauf eine Option freischaltet; `{option}` wird ihr Name.
+@export var unlocked_hint_format: String = "Neue Wegmarken-Option freigeschaltet: {option}"
 ## Hinweis zur Bedienung; `{previous}`, `{next}`, `{accept}` und `{numbers}` werden Tasten.
 @export var hint_format: String = "{previous} {next} wechseln · {accept} oder {numbers} wählen"
 
