@@ -219,6 +219,7 @@ static func is_drawable(
 		and not option.is_evolution()
 		and not state.is_banished(option.id)
 		and _is_scope_active(option, state)
+		and _is_form_allowed(option, state)
 		and not state.is_replaced(option.id)
 		and not state.is_maxed(option.id)
 		and state.player_level >= option.min_player_level
@@ -327,6 +328,15 @@ static func _is_scope_active(option: AbilityUpgradeOption, state: RunUpgradeStat
 		if option.is_scoped_to(ability_id):
 			return state.is_ability_active(ability_id) or granted_ability_id == ability_id
 	return true
+
+
+## Frost-Läufe bekommen keine Formen (PRD Karten 11, bis Phase B; Antwort von Daniel vom
+## 08.12.2026): keine Karte, die Mantel, Welle oder Schauer freischaltet.
+static func _is_form_allowed(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	if state.build.offers_forms():
+		return true
+	var granted := option.get_effect_for_stack(state.get_stacks(option.id) + 1)
+	return not RunBuild.FORM_ABILITIES.has(granted.get_granted_ability_id())
 
 
 ## Die Voraussetzungen an den Build (PRD Karten, Builds und Entwicklungen 4.3), alle nach den

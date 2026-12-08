@@ -2231,11 +2231,14 @@ func get_passive_effects() -> Array[AbilityUpgradeEffect]:
 
 ## Was der Passivbaum einer Fähigkeit des Laufs gibt, die NICHT die Fertigkeit des Stabs ist (vor
 ## ihren Karten): die Effekte, die zu ihren Tags passen. Für die Fertigkeit des Stabs leer, sie
-## bekommt ihre über `get_mastery_effects` und `get_boss_ability_effects`.
-func get_passive_effects_for(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeEffect]:
+## bekommt ihre über `get_mastery_effects` und `get_boss_ability_effects`. `run_tags` sind die
+## wirksamen Tags im Lauf (Formen mit Blitz, PRD Karten 11); -1 = die der Config.
+func get_passive_effects_for(
+	ability_id: DungeonAbility.Id, run_tags: int = -1
+) -> Array[AbilityUpgradeEffect]:
 	if save_data == null or ability_id == get_start_ability_id():
 		return [] as Array[AbilityUpgradeEffect]
-	var tags := _get_ability_tags(ability_id)
+	var tags := _get_ability_tags(ability_id) if run_tags < 0 else run_tags
 	var effects := PassiveAllocation.active_effects_for_tags(
 		_passive_tree, get_allocated_passive_nodes(), tags
 	)

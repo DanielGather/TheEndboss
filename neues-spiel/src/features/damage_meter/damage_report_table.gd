@@ -151,7 +151,7 @@ func _is_before(first: DamageMeterRow, second: DamageMeterRow) -> bool:
 func _name_of(row: DamageMeterRow) -> String:
 	if row.is_part():
 		return _meter_config.part_names.get(row.part_id, String(row.part_id))
-	return _meter_config.owner_names.get(row.owner_id, String(row.owner_id))
+	return _tally.get_owner_name(row.owner_id, _meter_config)
 
 
 ## Stufe und Wandlung einer Karten-Fähigkeit („Stufe 2 · Flutwelle“); leer ohne Karte.

@@ -81,7 +81,7 @@ static func create(
 	for rank in owner_ids.size():
 		var line := Line.new()
 		line.owner_id = owner_ids[rank]
-		line.name = meter_config.owner_names.get(line.owner_id, String(line.owner_id))
+		line.name = tally.get_owner_name(line.owner_id, meter_config)
 		line.color = colors[rank % colors.size()]
 		line.dash_px = dashes[rank % dashes.size()]
 		line.total = totals.get(line.owner_id, 0.0)

@@ -117,6 +117,12 @@ extends Resource
 @export var icon_size_px: int = 36
 
 
+## Wie die Fähigkeit dieser Zeile heißt: eine Form im Element des Laufs mit ihrer eigenen Anzeige
+## (`AbilityInfo.display`, PRD Karten 11), sonst wie `get_display`.
+func get_info_display(info: AbilityInfo) -> AbilityDisplay:
+	return info.display if info.display != null else get_display(info.ability_id)
+
+
 ## Aussehen und Text dieser Fähigkeit.
 func get_display(ability_id: DungeonAbility.Id) -> AbilityDisplay:
 	var displays: Dictionary[DungeonAbility.Id, AbilityDisplay] = {
@@ -216,7 +222,8 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 			)
 		)
 	if info.strikes_per_spawn > 0:
-		lines.append(strikes_format.format({"count": str(info.strikes_per_spawn)}))
+		var format := strikes_format if info.strikes_format.is_empty() else info.strikes_format
+		lines.append(format.format({"count": str(info.strikes_per_spawn)}))
 	if info.ring_damage > 0.0:
 		lines.append(ring_damage_format.format({"damage": _number(info.ring_damage)}))
 		lines.append(ring_radius_format.format({"radius": _number(info.ring_radius_px)}))

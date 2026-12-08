@@ -315,6 +315,8 @@ func start_run() -> void:
 		return
 	_run.damage_meter = DamageMeterTally.from_config(damage_meter_config)
 	_vitals.damage_meter = _run.damage_meter
+	var form_element := _run.get_leveling().get_upgrades().build.get_form_element()
+	_unlocked.use_form_element(form_element, _run.damage_meter)
 	_damage_meter_panel.bind(
 		_run.damage_meter, func() -> float: return _run.get_elapsed_seconds() * 1000.0
 	)
@@ -795,7 +797,7 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		_content.abilities.upgrades,
 		build.get_tags(ability_id),
-		GameState.get_passive_effects_for(ability_id)
+		GameState.get_passive_effects_for(ability_id, build.get_tags(ability_id))
 	)
 	effects = build.keep_fitting(effects)
 	if _relic_damage.has(ability_id):

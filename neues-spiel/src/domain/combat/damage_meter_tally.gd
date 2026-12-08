@@ -15,6 +15,9 @@ extends RefCounted
 ## Absorb der eigenen Barriere (auch der aus Überfluss: beide sind dieselbe Barriere).
 const ABSORB_BARRIER: StringName = &"barrier"
 
+## Namen von Zeilen, die in diesem Lauf anders heißen als in der Config (die Formen im Element des
+## Start-Zaubers, PRD Karten, Builds und Entwicklungen 11). Zeile → Name.
+var owner_names: Dictionary[StringName, String] = {}
 var _dps_min_active_ms: float
 var _owners: Dictionary[StringName, OwnerTally] = {}
 var _timeline: DamageMeterTimeline
@@ -41,6 +44,13 @@ class OwnerTally:
 			return maxf(run_ms, 0.0)
 		var running := maxf(run_ms - active_since_ms, 0.0) if active_since_ms >= 0.0 else 0.0
 		return active_before_ms + running
+
+
+## Der Name dieser Zeile: der des Laufs (`owner_names`), sonst der der Config, sonst ihre ID.
+func get_owner_name(owner_id: StringName, config: DamageMeterConfig) -> String:
+	if owner_names.has(owner_id):
+		return owner_names[owner_id]
+	return config.owner_names.get(owner_id, String(owner_id))
 
 
 ## Mit den Werten der `DamageMeterConfig`: Anlaufzeit (ms), Breite der Zeitfenster (ms) und höchste

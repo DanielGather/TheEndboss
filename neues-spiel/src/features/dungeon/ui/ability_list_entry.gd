@@ -40,7 +40,7 @@ func get_rank_dots() -> SpellRankDots:
 func show_info(info: AbilityInfo, config: AbilityListUiConfig) -> void:
 	_info = info
 	_config = config
-	var display := config.get_display(info.ability_id)
+	var display := config.get_info_display(info)
 	# Ohne Text zeigt Godot keinen Tooltip; `_make_custom_tooltip` ersetzt den Inhalt.
 	tooltip_text = display.display_name
 	_icon.custom_minimum_size = Vector2(config.icon_size_px, config.icon_size_px)

@@ -39,7 +39,7 @@ func get_line_texts() -> PackedStringArray:
 func _refresh() -> void:
 	if _info == null or _config == null:
 		return
-	var display := _config.get_display(_info.ability_id)
+	var display := _config.get_info_display(_info)
 	_name_label.text = display.display_name
 	_name_label.add_theme_color_override(&"font_color", display.color)
 	_description_label.text = display.description

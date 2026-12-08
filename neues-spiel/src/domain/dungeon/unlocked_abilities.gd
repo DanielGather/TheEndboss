@@ -42,6 +42,8 @@ var _pending_melee_ids: Array[String] = []
 ## Flächen- und Aura-Karten (PRD Karten, Builds und Entwicklungen 7).
 var _card_area: CardAreaHits = CardAreaHits.new()
 var _card_aura: CardAuraEffects = CardAuraEffects.new()
+## Das Element der Formen im Lauf (PRD Karten, Builds und Entwicklungen 11); die Simulation: Feuer.
+var _form_element: Element.Kind = Element.Kind.FIRE
 
 
 ## Ohne `display` zeigt nichts (Simulation).
@@ -90,6 +92,22 @@ func sync(unlocked_ids: Array[DungeonAbility.Id]) -> void:
 		_display.hide_firestorm()
 
 
+## Ab jetzt haben die Formen dieses Element (`RunBuild.get_form_element`): Treffer, Anzeige, Optik
+## und die Namen der Zeilen im Damage-Meter `meter` (ohne Meter: keine). Zu Beginn jedes Laufs.
+func use_form_element(element: Element.Kind, meter: DamageMeterTally = null) -> void:
+	_form_element = element
+	var variant := _abilities.get_form_variant(element)
+	_display.use_form_look(variant.look if variant != null else null)
+	if meter == null:
+		return
+	meter.owner_names.clear()
+	for ability_id in DungeonAbilitiesConfig.FORM_OPTION_IDS:
+		var form_display := _abilities.get_form_display(ability_id, element)
+		if form_display != null:
+			var owner_id := DamageMeterSource.owner_of_ability(ability_id)
+			meter.owner_names[owner_id] = form_display.display_name
+
+
 ## Merkt sich, wer im letzten Schritt der Gegner gestorben ist und wer die Figur im Nahkampf
 ## getroffen hat (Wandlungen Leichenzünder und Glutpanzer); das nächste `advance` verbraucht es.
 func note_horde_step(step: HordeStep) -> void:
@@ -130,12 +148,7 @@ func advance(
 		AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
 		_claim(wave_hits, DamageMeterSource.OWNER_FIREWAVE)
 		hits.append_array(
-			_shape_area(
-				_with_element(wave_hits, _abilities.firewave.traits),
-				enemies,
-				frame,
-				DungeonAbility.Id.FIREWAVE
-			)
+			_shape_area(_with_element(wave_hits), enemies, frame, DungeonAbility.Id.FIREWAVE)
 		)
 	player_damage_taken_factor = 1.0
 	if _flame_cloak != null:
@@ -144,12 +157,7 @@ func advance(
 		cloak_hits.append_array(_advance_cloak_transformations(delta_ms, enemies, frame))
 		_claim(cloak_hits, DamageMeterSource.OWNER_FLAME_CLOAK)
 		hits.append_array(
-			_shape_area(
-				_with_element(cloak_hits, _abilities.flame_cloak.traits),
-				enemies,
-				frame,
-				DungeonAbility.Id.FLAME_CLOAK
-			)
+			_shape_area(_with_element(cloak_hits), enemies, frame, DungeonAbility.Id.FLAME_CLOAK)
 		)
 	_pending_deaths.clear()
 	_pending_melee_ids.clear()
@@ -158,25 +166,20 @@ func advance(
 		AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
 		_claim(meteor_hits, DamageMeterSource.OWNER_METEOR_SHOWER)
 		hits.append_array(
-			_shape_area(
-				_with_element(meteor_hits, _abilities.meteor_shower.traits),
-				enemies,
-				frame,
-				DungeonAbility.Id.METEOR_SHOWER
-			)
+			_shape_area(_with_element(meteor_hits), enemies, frame, DungeonAbility.Id.METEOR_SHOWER)
 		)
 	if _firestorm != null:
 		var storm_stats := _compute_firestorm(frame)
 		var storm_hits := _advance_firestorm(
 			_firestorm, storm_stats, delta_ms, enemies, frame, DamageMeterSource.OWNER_FIRESTORM
 		)
-		hits.append_array(_with_element(storm_hits, _abilities.firestorm.traits))
+		hits.append_array(_with_element(storm_hits))
 	if _world_blaze_storm != null:
 		var blaze_hits := _advance_world_blaze(delta_ms, enemies, frame)
-		hits.append_array(_with_element(blaze_hits, _abilities.world_blaze.traits))
+		hits.append_array(_with_element(blaze_hits))
 	if _ember_quake != null:
 		var quake_hits := _advance_ember_quake(delta_ms, enemies, frame)
-		hits.append_array(_with_element(quake_hits, _abilities.ember_quake.traits))
+		hits.append_array(_with_element(quake_hits))
 	hits.append_array(_card_area.advance(delta_ms))
 	return hits
 
@@ -206,10 +209,10 @@ static func _claim(
 	return AbilityHit.claim_meter_all(hits, DamageMeterSource.create(owner_id, part_id))
 
 
-## Die Treffer mit dem Element der Fähigkeit (aus ihren Tags); die Wandlungen des Flammenmantels
-## (Leichenzünder, Glutpanzer) gehören zu ihm.
-func _with_element(hits: Array[AbilityHit], traits: AbilityTraits) -> Array[AbilityHit]:
-	return AbilityHit.set_element_all(hits, traits.get_element())
+## Die Treffer mit dem Element der Formen im Lauf (PRD Karten 11: vom Start-Zauber, Feuer oder
+## Blitz); die Wandlungen des Flammenmantels (Leichenzünder, Glutpanzer) gehören zu ihm.
+func _with_element(hits: Array[AbilityHit]) -> Array[AbilityHit]:
+	return AbilityHit.set_element_all(hits, _form_element)
 
 
 ## Verkürzt die laufenden Abklingzeiten aller freigeschalteten Fähigkeiten (Krit-Glut).
@@ -260,6 +263,10 @@ func build_infos(frame: AbilityFrame) -> Array[AbilityInfo]:
 		blaze.ability_id = DungeonAbility.Id.WORLD_BLAZE
 		blaze.strikes_per_spawn = _compute_world_blaze_meteors(frame).strikes_per_spawn
 		infos.append(blaze)
+	var variant := _abilities.get_form_variant(_form_element)
+	for info in infos:
+		info.display = _abilities.get_form_display(info.ability_id, _form_element)
+		info.strikes_format = variant.strikes_format if variant != null else ""
 	return infos
 
 

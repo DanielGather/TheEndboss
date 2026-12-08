@@ -8,6 +8,16 @@ extends Resource
 ## unabhängige Balance-Achse. **Schaden (Regel 9):** Die Grundschäden sind Vielfache des Basiswerts
 ## von `attack_damage` (`base_damage_factor` und Verwandte), nie feste Zahlen.
 
+## Die Karte, die eine Form freischaltet oder verschmilzt, je Fähigkeit (Name der Fähigkeit).
+const FORM_OPTION_IDS: Dictionary[DungeonAbility.Id, String] = {
+	DungeonAbility.Id.FIREWAVE: "fire_wave",
+	DungeonAbility.Id.FLAME_CLOAK: "flame_cloak",
+	DungeonAbility.Id.METEOR_SHOWER: "unlock_meteor_shower",
+	DungeonAbility.Id.FIRESTORM: "firestorm",
+	DungeonAbility.Id.EMBER_QUAKE: "ember_quake",
+	DungeonAbility.Id.WORLD_BLAZE: "world_blaze",
+}
+
 @export_group("Fähigkeiten")
 ## Die Basis-Fähigkeit.
 @export var fireball: AbilityDef
@@ -48,6 +58,12 @@ extends Resource
 @export_group("Entwicklungen")
 ## Wie die Träger der Entwicklungen aussehen (Glutkugeln, Blitzkugeln; PRD Karten 9.4).
 @export var carriers_look: SpellCarriersLook = SpellCarriersLook.new()
+
+@export_group("Formen je Element")
+## Die Formen (Mantel, Welle, Schauer, ihre Wandlungen und Verschmelzungen) in anderen Elementen als
+## Feuer (PRD Karten, Builds und Entwicklungen 11): Namen, Beschreibungen und Optik, höchstens eine
+## je Element. Abweichung vom PRD: eine Def je Element mit allen Formen statt je Form und Element.
+@export var form_variants: Array[FormElementVariantDef] = []
 
 
 ## Die Tags jeder Fähigkeit als Bitfeld (`AbilityTag`), für die Ziehung der Level-up-Karten.
@@ -110,6 +126,24 @@ func get_card_words(element: Element.Kind) -> ElementCardWords:
 ## Der Name dieser Karte im Lauf mit diesem Element (Vorlage mit den Wörtern des Elements).
 func get_card_label(option: AbilityUpgradeOption, element: Element.Kind) -> String:
 	return option.get_label_for(get_card_words(element))
+
+
+## Die Formen in diesem Element, oder `null` (Feuer und ohne Element: die Optionen selbst).
+func get_form_variant(element: Element.Kind) -> FormElementVariantDef:
+	for variant in form_variants:
+		if variant != null and variant.element == element:
+			return variant
+	return null
+
+
+## Wie die Form `ability_id` in diesem Element in der Fähigkeitsleiste heißt; `null` = wie in der
+## `AbilityListUiConfig` (Feuer, oder keine Form).
+func get_form_display(ability_id: DungeonAbility.Id, element: Element.Kind) -> AbilityDisplay:
+	var variant := get_form_variant(element)
+	if variant == null or not FORM_OPTION_IDS.has(ability_id):
+		return null
+	var text := variant.find_text(FORM_OPTION_IDS[ability_id])
+	return text.ability_display if text != null else null
 
 
 ## Die Fähigkeit dieses Start-Zaubers (Grundschaden, Abklingzeit, Tags); `null`, wenn die ID kein
@@ -197,6 +231,34 @@ func validate() -> Array[String]:
 		_append_prefixed(problems, "carriers_look", carriers_look.validate())
 	problems.append_array(_find_upgrade_problems())
 	problems.append_array(_find_card_word_problems())
+	problems.append_array(_find_form_variant_problems())
+	return problems
+
+
+## Je Element höchstens eine Variante; jeder Text nennt eine Option, jede Form hat ihre Anzeige.
+func _find_form_variant_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var elements: Dictionary[Element.Kind, bool] = {}
+	for variant in form_variants:
+		if variant == null:
+			problems.append("form_variants: leerer Eintrag.")
+			continue
+		if elements.has(variant.element):
+			problems.append("form_variants: Element %d kommt doppelt vor." % variant.element)
+		elements[variant.element] = true
+		_append_prefixed(problems, "form_variants", variant.validate())
+		for text in variant.texts:
+			if text != null and get_upgrade(text.option_id) == null:
+				problems.append("form_variants: Option %s gibt es nicht." % text.option_id)
+		for ability_id in FORM_OPTION_IDS:
+			var text := variant.find_text(FORM_OPTION_IDS[ability_id])
+			if text == null or text.ability_display == null:
+				problems.append(
+					(
+						"form_variants: %s braucht einen Text mit ability_display."
+						% [FORM_OPTION_IDS[ability_id]]
+					)
+				)
 	return problems
 
 

@@ -2,7 +2,8 @@ class_name StartUpgrades
 extends RefCounted
 ## Die Upgrades, mit denen ein Lauf beginnt (Vorbestimmung, PRD_Relikte_Katalog 4.2): je ID die
 ## Option des Pools, in der Reihenfolge der Relikte. Freischaltungen zählen auf
-## `max_active_abilities`; was nicht mehr passt, fällt weg (und wird vor dem Lauf gewarnt). Rein.
+## `max_active_abilities`; was nicht mehr passt, fällt weg (und wird vor dem Lauf gewarnt). Eine
+## Form fällt in einem Frost-Lauf weg (PRD Karten 11, bis Phase B). Rein.
 
 
 ## Die Optionen, die zu Laufbeginn wie gewählte Karten auf Stufe 1 gehen.
@@ -19,6 +20,8 @@ static func pick(
 		if option == null or state.get_stacks(upgrade_id) > 0:
 			continue
 		var granted := option.get_effect_for_stack(1).get_granted_ability_id()
+		if RunBuild.FORM_ABILITIES.has(granted) and not state.build.offers_forms():
+			continue
 		var unlocks := (
 			granted != AbilityUpgradeEffect.NO_ABILITY
 			and not state.is_ability_active(granted as DungeonAbility.Id)

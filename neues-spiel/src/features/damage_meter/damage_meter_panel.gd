@@ -251,7 +251,7 @@ func _show_row(
 	row_view: DamageMeterRowView, row: DamageMeterRow, top_dps: float, total: float
 ) -> void:
 	row_view.show_row(
-		config.owner_names.get(row.owner_id, String(row.owner_id)),
+		_tally.get_owner_name(row.owner_id, config),
 		DamageMeterTexts.format_amount(row.dps_since_gain, config),
 		DamageMeterTexts.format_amount(row.total_effective, config),
 		DamageMeterTexts.format_share(row.total_effective, total, config),

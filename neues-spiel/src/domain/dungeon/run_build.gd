@@ -7,7 +7,19 @@ extends RefCounted
 ## - die Tags, die gewählte Wandlungen und Entwicklungen hinzufügen (`adds_tags`),
 ## - die zweiten Elemente der Wandelkarten, die nur für die Kartenauswahl zählen.
 ## Die Kartenauswahl, die Voraussetzungen der Karten und die Tag-Filter der Effekte lesen nur sie.
+## Die Formen (Mantel, Welle, Schauer und ihre Verschmelzungen, PRD 11) haben das Element des
+## Start-Zaubers (`get_form_element`), nicht das ihrer Config.
 ## Zustand eines Laufs (`RunUpgradeState.build`), nie im Spielstand.
+
+## Die Formen: Ihr Element kommt vom Start-Zauber (PRD Karten, Builds und Entwicklungen 11).
+const FORM_ABILITIES: Array[DungeonAbility.Id] = [
+	DungeonAbility.Id.FIREWAVE,
+	DungeonAbility.Id.FLAME_CLOAK,
+	DungeonAbility.Id.METEOR_SHOWER,
+	DungeonAbility.Id.FIRESTORM,
+	DungeonAbility.Id.EMBER_QUAKE,
+	DungeonAbility.Id.WORLD_BLAZE,
+]
 
 var _base_tags: Dictionary[DungeonAbility.Id, int] = {}
 var _stat_keys: Dictionary[DungeonAbility.Id, int] = {}
@@ -46,6 +58,8 @@ func get_tags(ability_id: DungeonAbility.Id) -> int:
 	var tags: int = _base_tags.get(ability_id, 0)
 	if ability_id == _start_ability_id and _converted_element != Element.Kind.NONE:
 		tags = Element.replace_tag(tags, _converted_element)
+	elif FORM_ABILITIES.has(ability_id):
+		tags = Element.replace_tag(tags, get_form_element())
 	return tags | _added_tags.get(ability_id, 0)
 
 
@@ -67,6 +81,18 @@ func get_start_tags() -> int:
 func get_start_element() -> Element.Kind:
 	var element := Element.from_tags(get_start_tags())
 	return Element.Kind.FIRE if element == Element.Kind.NONE else element
+
+
+## Das Element der Formen im Lauf: Blitz mit einem Blitz-Start-Zauber, sonst Feuer. Frost-Formen
+## gibt es in Phase A nicht (Antwort von Daniel vom 08.12.2026, `offers_forms`).
+func get_form_element() -> Element.Kind:
+	var element := get_start_element()
+	return Element.Kind.LIGHTNING if element == Element.Kind.LIGHTNING else Element.Kind.FIRE
+
+
+## Bekommt der Lauf Formen angeboten? Frost-Läufe nicht (bis Phase B, Antwort von Daniel).
+func offers_forms() -> bool:
+	return get_start_element() != Element.Kind.FROST
 
 
 ## Wie viele verschiedene Elemente der Build hat (Reaktionen verlangen 2).

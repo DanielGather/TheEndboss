@@ -54,6 +54,11 @@ var spell_rank: int = -1
 ## Ab diesem Rang kommen die Entwicklungen, ab `completion_rank` die Vollendung.
 var evolution_rank: int = 0
 var completion_rank: int = 0
+## Name, Beschreibung und Farbe einer Form in einem anderen Element als Feuer (PRD Karten 11);
+## `null` = die der `AbilityListUiConfig`.
+var display: AbilityDisplay = null
+## Zeile der Treffer je Schauer in diesem Element (mit `{count}`); leer = die der Config.
+var strikes_format: String = ""
 
 
 static func from_fireball(

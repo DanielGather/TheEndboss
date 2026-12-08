@@ -5,6 +5,11 @@ extends RefCounted
 ## Basisklasse: zeigt nichts.
 
 
+## Ab jetzt sehen die Formen so aus (`null` = wie ihre Feuer-Config; PRD Karten 11).
+func use_form_look(_look: FormElementLook) -> void:
+	pass
+
+
 ## Die Wellen der Feuerwelle altern um `delta_ms` (jedes Bild, auch ohne Feuerwelle).
 func advance_firewave(_delta_ms: float) -> void:
 	pass
