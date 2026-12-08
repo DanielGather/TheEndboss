@@ -236,7 +236,7 @@ required_tags = 8
 script = ExtResource("1_option")
 waypoint_kind = 0
 path_tags = 4
-accent_color = Color(1.0, 0.45, 0.2, 1)
+accent_color = Color(1.0, 0.35, 0.1, 1)
 id = "path_ember_soul"
 label = "Glutseele"
 description = "Pfad des Feuers: Dein Brand ist doppelt so stark, und wer am Brand stirbt, explodiert klein. Feuer-Karten kommen häufiger, Karten ohne Feuer seltener."
@@ -308,7 +308,7 @@ rarity = 7
 script = ExtResource("1_option")
 waypoint_kind = 2
 follow_up = 1
-accent_color = Color(0.7, 0.15, 0.2, 1)
+accent_color = Color(0.9, 0.3, 0.35, 1)
 id = "pact_sacrifice"
 label = "Opfer"
 description = "Pakt: Gib eine gewählte Karte mit allen Stufen auf. Eine andere Karte steigt dafür auf ihre legendäre Seltenheit."
@@ -351,8 +351,31 @@ scope = 1
 effect = SubResource("E_crowning")
 rarity = 7
 
+[sub_resource type="Resource" id="E_spell_bond"]
+script = ExtResource("e_action")
+strength_text = "Ein zweiter Start-Zauber zaubert mit"
+
+[sub_resource type="Resource" id="U_spell_bond"]
+script = ExtResource("1_unlock")
+kind = 6
+count = 3
+text = "Mit {count} verschiedenen Start-Zaubern je einen Lauf beenden"
+
+[sub_resource type="Resource" id="O_spell_bond"]
+script = ExtResource("1_option")
+waypoint_kind = 1
+unlock = SubResource("U_spell_bond")
+follow_up = 3
+accent_color = Color(0.2, 0.75, 0.75, 1)
+id = "keystone_spell_bond"
+label = "Zauberbund"
+description = "Schlüsselstein: Ein zweiter Start-Zauber aus deinen Fertigkeits-Runen wird zusätzlich aktiv, mit 60 % Schaden, ohne Zauberrang, Runen und Karten. Nur mit einer weiteren Fertigkeits-Rune."
+scope = 1
+effect = SubResource("E_spell_bond")
+rarity = 7
+
 [resource]
 script = ExtResource("1_config")
 stages = Array[ExtResource("1_stage")]([SubResource("S_10"), SubResource("S_20"), SubResource("S_30"), SubResource("S_40"), SubResource("S_50")])
-options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_chain_master"), SubResource("O_guardian"), SubResource("O_ember_soul"), SubResource("O_storm_soul"), SubResource("O_avatar"), SubResource("O_storm_heart"), SubResource("O_crit_focus"), SubResource("O_sacrifice"), SubResource("O_forced_fusion"), SubResource("O_life_pact"), SubResource("O_crowning")])
+options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_chain_master"), SubResource("O_guardian"), SubResource("O_ember_soul"), SubResource("O_storm_soul"), SubResource("O_avatar"), SubResource("O_storm_heart"), SubResource("O_crit_focus"), SubResource("O_spell_bond"), SubResource("O_sacrifice"), SubResource("O_forced_fusion"), SubResource("O_life_pact"), SubResource("O_crowning")])
 filler = SubResource("O_versatility")

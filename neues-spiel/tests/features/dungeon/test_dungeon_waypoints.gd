@@ -308,3 +308,54 @@ func test_the_storm_heart_reaches_the_chain_of_the_caster() -> void:
 
 	assert_eq(shape.get_jump_count(config), 40)
 	assert_almost_eq(shape.get_jump_factor(config), 0.85, 0.0001)
+
+
+func test_the_spell_bond_offers_the_other_spells_and_binds_the_chosen_one() -> void:
+	var world := build_world()
+	var context := WaypointContext.new()
+	context.bond_spell_ids = [DungeonAbility.Id.CHAIN_LIGHTNING] as Array[DungeonAbility.Id]
+	_waypoints(world).set_context(context)
+	_open_with(world, "keystone_spell_bond")
+
+	_waypoints(world).choose("keystone_spell_bond")
+	var cards := _waypoints(world).get_choices()
+	assert_eq(cards.size(), 1, "eine Karte je übriger Fertigkeits-Rune")
+	_waypoints(world).choose(cards[0].id)
+
+	var state := _leveling(world).get_upgrades()
+	assert_false(_waypoints(world).is_open())
+	assert_eq(
+		state.waypoints.bond_ability_ids,
+		[DungeonAbility.Id.CHAIN_LIGHTNING] as Array[DungeonAbility.Id]
+	)
+	assert_eq(state.build.get_element_count(), 2, "Feuer und Blitz für die Reaktionen")
+	assert_eq(state.get_chosen_ids(), [] as Array[String], "keine Karte des Laufs")
+
+
+## Spielt den Caster der Welt Bild für Bild und sammelt die Treffer dieser Quelle.
+func _bond_hits(
+	world: DungeonWorld, targets: Array[TargetCandidate], frames: int, source: StringName
+) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	for _frame in frames:
+		world._caster.cast(
+			FRAME_S * 1000.0, targets, world._ability_character_stats, world._vitals, false
+		)
+		for hit in world._caster.advance(FRAME_S * 1000.0, targets, world._config.world_size, true):
+			if hit.source_ability_id == source:
+				hits.append(hit)
+	return hits
+
+
+func test_a_bound_spell_casts_by_itself_on_its_cooldown() -> void:
+	var world := build_world()
+	var state := _leveling(world).get_upgrades()
+	state.waypoints.bond(DungeonAbility.Id.CHAIN_LIGHTNING, state.build)
+	var near := world.get_player().position + Vector2(80.0, 0.0)
+	var targets := [TargetCandidate.create("bond-target", near, 20.0)] as Array[TargetCandidate]
+	var source := AbilityHit.SOURCE_CHAIN_LIGHTNING
+
+	assert_eq(_bond_hits(world, [] as Array[TargetCandidate], 60, source).size(), 0, "ohne Gegner")
+	var hits := _bond_hits(world, targets, 300, source)
+
+	assert_gt(hits.size(), 1, "der Kettenblitz zaubert mehrmals von selbst")
