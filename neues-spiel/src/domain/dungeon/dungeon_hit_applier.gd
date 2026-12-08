@@ -121,6 +121,8 @@ func apply(
 		if taken.landed:
 			var executed := _execute(hit, enemy)
 			_record(hit, taken, executed, run)
+			if hit.is_crit and not hit.is_burn:
+				run.record_crit()
 			amount += executed
 			_show_number(enemy, hit, amount, element_factor, shock_factor > 1.0, run)
 			if shock_factor > 1.0:
@@ -313,8 +315,6 @@ func _record(hit: AbilityHit, taken: DamageTaken, executed: float, run: DungeonR
 		return
 	var run_ms := run.get_elapsed_seconds() * 1000.0
 	var is_crit := hit.is_crit and not hit.is_burn
-	if is_crit:
-		run.record_crit()
 	meter.record_hit(
 		hit.meter_source,
 		taken.get_effective(),

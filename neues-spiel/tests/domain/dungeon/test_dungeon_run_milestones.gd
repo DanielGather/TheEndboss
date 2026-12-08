@@ -50,3 +50,32 @@ func test_the_run_counts_for_its_start_spell_and_its_maxed_options() -> void:
 
 	assert_eq(milestones.start_spell_runs, {"fireball": 1} as Dictionary[String, int])
 	assert_eq(milestones.maxed_option_runs, {"flame_cloak": 1} as Dictionary[String, int])
+
+
+func test_a_landed_crit_counts_through_the_hit_applier() -> void:
+	var content := load("res://src/config/dungeon/dungeon_content.tres") as DungeonContent
+	var horde := EnemyHorde.new()
+	var applier := DungeonHitApplier.create(
+		horde, HitNumberDisplay.new(), LifestealBudget.new(), content
+	)
+	var run := _run()
+	var rng := RandomNumberGenerator.new()
+	var enemy_def := EnemyFixture.build_melee()
+	enemy_def.hp = 100000.0
+	var enemy := horde.spawn(enemy_def, Vector2(500.0, 500.0), rng)
+	enemy.has_entered_world = true
+	var hits: Array[AbilityHit] = [
+		AbilityHit.create(str(enemy.id), 10.0, true),
+		AbilityHit.create(str(enemy.id), 10.0, false),
+		AbilityHit.create("missing", 10.0, true),
+	]
+
+	applier.apply(
+		hits,
+		Vector2(2500.0, 1500.0),
+		AbilityCharacterStats.create(1.0, 0.0, 2.0, 0.0, 0.0, 1.0),
+		UnlockedAbilities.create(content.abilities, UpgradeLimits.new()),
+		run
+	)
+
+	assert_eq(run.build_result().milestones.crit_hits, 1, "nur der gelandete Krit")
