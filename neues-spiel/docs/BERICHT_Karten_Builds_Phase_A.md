@@ -253,3 +253,49 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
 - Relikt-Name „Vorbestimmung: Feuermantel“ und die Laufstatistik „Meteor-Schaden“ sagen weiter Feuer.
 - Die Symbole der Fähigkeiten behalten ihre Form (Meteor, Flamme); nur die Farbe wechselt. Kartenhintergründe kommen mit den Kartenbildern in A8.
 - Regeln-Fenster und Enzyklopädie für die Blitz-Formen folgen gesammelt in A8.
+
+## Etappe A6: Verschmelzungen des Start-Zaubers, Plasma, Wandelkarten
+
+Daniels Antworten vor A6 (08.12.2026): Die Verschmelzung kommt später nach, sobald Rang 10 und Stufe 5 erreicht sind. Ablehnen nimmt Vollendung und Verschmelzung. Welle und Mantel behalten nach der Verschmelzung ihren Schaden.
+
+**Fertig**
+
+- **Glutring und Gewitterkrone** (PRD 9.5): Optionen der Seltenheit `EVOLUTION` mit `fusion_requires_ids` (`AbilityUpgradeOption.is_spell_fusion`) und dem neuen Effekt `SpellFusionEffect`.
+  - Weil sie Entwicklungen sind, sind sie nie normal ziehbar, nie verbannbar, und das Angebot hat den Ablehnen-Knopf.
+  - `UpgradeRoller.find_due_evolution_offer` legt sie ab Rang 10 neben die Vollendung, auch ohne Entwicklung und auch später.
+  - `RunEvolutions`: Wahl und Ablehnen entscheiden die Rang-10-Stufe.
+  - `find_fusions_lost_by` warnt bei der Wandlung von Welle oder Mantel.
+  - Die Verschmelzung ersetzt die Zusatz-Fähigkeit mit `keeps_required_effects`: Der Platz wird frei, die Wirkung bleibt.
+- **Würfe**:
+  - `SpellFusionThrows` (8 Feuerbälle je Welle über `FireballVolley.launch`, Kettenblitze als `CarrierStrike` von der Figur auf den ersten Getroffenen jedes Mantel-Takts).
+  - `DungeonSpellcaster.throw_fusions` nimmt die Wellen (`UnlockedAbilities.firewave_pulses`) und die neuen `flame_cloak_tick_targets`.
+  - Die Würfe laufen über dieselben Wege wie die Träger aus A4, mit voller Gestalt, ohne als eigener Wurf zu zählen.
+- **Level-up-Fenster**: Die Karte zeigt „VERSCHMELZUNG“ in der Farbe der Verschmelzung. Die Aufforderung lautet „Vollendung oder Verschmelzung?“ bzw. „Dein Zauber verschmilzt“.
+- **Wandelkarten** (PRD 8.3): `ElementShiftEffect`.
+  - Ziehbar nur, wenn der Start-Zauber das Ausgangselement hat und noch keine Wandelkarte gewählt ist (`AbilityUpgradeEffect.get_required_start_element`, `UpgradeRoller._fits_start_element`).
+  - `RunBuild.add_card_element` gibt das zweite Element jetzt auch dem Start-Zauber. `get_start_element` und damit Kartennamen, Element-Platz und Formen bleiben beim ersten Element.
+  - Am Treffer (`CardElementEffects`): Nur Treffer des Start-Zaubers rechnen 40 % gegen die Resistenz des zweiten Elements (`get_element_factor`) und legen dessen Zustand mit 40 % Stärke dazu (`get_second_status`). Der Treffer-Applier legt beide Zustände über `_land_status` auf.
+- **Plasma** (PRD 8.2): neue Regel `CardElementEffect.Rule.PLASMA`, legendär, `required_element_count = 2` und `required_all_tags` Feuer + Blitz. `CardElementEffects.advance` prüft alle 250 ms (Config), wer einen brennenden Geschockten im Umkreis 40 berührt, und gibt ihm dessen Brand (`EnemyBurn.catch_from`, wie Lauffeuer).
+- **Tests**:
+  - `test_spell_fusions.gd` (14 Tests): Angebot neben der Vollendung, allein, später nachgereicht, Ablehnen, Vollendung nimmt Verschmelzung, nie normal ziehbar, Platz frei und Welle wirkt weiter, Warnung bei Wandlung, Gewitterkrone nur mit Kettenblitz, je Talent-Form der Glutring und die Gewitterkrone.
+  - `test_element_shift_cards.gd` (6 Tests): Start-Element, zwei Elemente, Plasma statt Reinheit, Resistenz-Mischung, zweiter Zustand nur für den Start-Zauber.
+  - `test_dungeon_reactions.gd` (4 Welt-Tests): Glühender Draht schockt, Plasma zündet den Nachbarn an, jeweils mit Gegenprobe.
+  - `test_dungeon_spell_fusions.gd` (4 Welt-Tests): Mit Glutring wirft eine Welle den ganzen Ring, mit der Gewitterkrone wirft ein Mantel-Takt einen Kettenblitz, jeweils mit Gegenprobe.
+
+**Bewusst anders**
+
+- Die Verschmelzungen sind keine Seltenheit `FUSION`, sondern Entwicklungen mit Voraussetzungen. So greifen Angebot, Ablehnen und Sperren von A4, und die normalen Verschmelzungs-Wege (garantierte Verschmelzung in der Ziehung, Wandlungs-Angebot) bieten sie nie an.
+- Wie die Träger aus A4 werfen Glutring und Gewitterkrone je Richtung bzw. je Takt einen ganzen Wurf: Mit Zwillingsschuss oder Mehrfachschuss sind es also mehr Feuerbälle als 8.
+- Die Gewitterkrone wirft nur bei Takten, die jemanden treffen, und zwar auf den ersten Getroffenen. Ohne Gegner im Mantel gibt es kein Ziel.
+- Nach der Verschmelzung zählt die Zusatz-Fähigkeit nicht mehr als aktiv. Ihre Tags fehlen deshalb in der Kartenauswahl (wie bei jeder Verschmelzung), und die Fähigkeitsleiste zeigt sie nicht mehr. Sie wirkt aber weiter.
+- Die Texte von Glutring und Gewitterkrone sagen „Welle“ und „Mantel“ ohne Element, damit sie mit Feuer- und Blitz-Formen stimmen.
+- Wandelkarte: Das zweite Element steckt in den Tags des Start-Zaubers. Karten, die nach Tags gelten (zum Beispiel Sturmkraft mit Glühendem Draht), wirken auf den ganzen Schaden des Start-Zaubers, nicht nur auf 40 %. Die 40 % gelten für Resistenzen und die Stärke des zweiten Zustands.
+- Plasma: Ein über Plasma gefangener Brand springt nur weiter, wenn auch dieser Gegner geschockt ist. Plasma ist eine Berührungsregel, keine Auslösung, deshalb gilt die A3-Regel „Ausgelöstes löst nichts aus“ hier nicht.
+- In Phase A kommt Plasma nur mit einer Wandelkarte (oder einer Wechsel-Rune plus Formen des anderen Elements), denn die Formen haben seit A5 das Element des Start-Zaubers, und Zauberbund folgt in A7.
+
+**Offen (für A8 oder Daniel)**
+
+- Neue Optik gibt es keine (bewusst, keine Lücke im Spiel): Glutring nutzt die Feuerbälle, Gewitterkrone den Kettenblitz, Plasma die Flammenzunge des Lauffeuers, und Glühender Draht zeigt den Schock wie jeder Schock.
+- Regeln-Fenster und Enzyklopädie folgen in A8.
+
+**Offene Fragen**: keine.

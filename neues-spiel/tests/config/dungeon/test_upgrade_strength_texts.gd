@@ -150,6 +150,11 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"chain_thunderstorm": "3-mal so oft, je 45 %, wechselnde Ziele",
 	"chain_conductor": "Tod nach Treffer: Kette mit 40 % (höchstens 3/s)",
 	"chain_cascade": "Ketten lösen Ketten aus, 40 % (höchstens 6/s)",
+	"fireball_ember_ring": "Jede Welle: 8 Feuerbälle, je 60 % Schaden",
+	"chain_thunder_crown": "Jeder Takt: Kettenblitz mit 50 % Schaden",
+	"plasma": "Brennende Geschockte zünden alles im Umkreis 40 an",
+	"glowing_wire": "40 % Schaden als Blitz, Zustand 40 %",
+	"burning_storm": "40 % Schaden als Feuer, Zustand 40 %",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.

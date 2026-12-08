@@ -1,0 +1,99 @@
+extends DungeonWorldTestCase
+
+# Neu (PRD Karten, Builds und Entwicklungen 9.5, Etappe A6): Die Verschmelzungen des Start-Zaubers
+# in der echten Welt, über den `DungeonSpellcaster`: Mit Glutring wirft jede Welle Feuerbälle, mit
+# der Gewitterkrone wirft jeder Takt des Mantels, der jemanden trifft, einen Kettenblitz. Ohne die
+# Verschmelzung kommt nichts davon.
+
+const STAFF: String = "staff-spell-fusions"
+const MAX_FRAMES: int = 600
+
+
+func before_each() -> void:
+	super.before_each()
+	without_waves()
+
+
+func _start_with_chain_lightning() -> void:
+	var staff := GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var no_supports: Dictionary[int, SocketedRune] = {}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_CHAIN_LIGHTNING, no_supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+
+func _choose(world: DungeonWorld, option_id: String) -> void:
+	world._apply_chosen_option(world._content.abilities.get_upgrade(option_id))
+
+
+func _tough_enemy(world: DungeonWorld, offset: Vector2) -> void:
+	var enemy := spawn_enemy(world, "skeleton_melee", world.get_player().position + offset)
+	enemy.hp = 1000000.0
+
+
+## Die meisten Feuerbälle der Träger, die in einem Bild gleichzeitig fliegen.
+func _most_carrier_fireballs(world: DungeonWorld) -> int:
+	var most := 0
+	for _frame in MAX_FRAMES:
+		world.run_frame(FRAME_S)
+		var carriers := world._fireball.get_shots().get_flights().filter(
+			func(flight: FireballFlight) -> bool: return flight.is_carrier
+		)
+		most = maxi(most, carriers.size())
+	return most
+
+
+## Die meisten Kettenblitze der Träger, die nach einem Bild auf ihren Wurf warten.
+func _most_carrier_strikes(world: DungeonWorld) -> int:
+	var most := 0
+	for _frame in MAX_FRAMES:
+		world.run_frame(FRAME_S)
+		var carriers := world._caster._pending_strikes.filter(
+			func(strike: DungeonSpellcaster.PendingStrike) -> bool: return strike.is_carrier
+		)
+		most = maxi(most, carriers.size())
+	return most
+
+
+func test_the_ember_ring_throws_fireballs_with_every_wave() -> void:
+	var world := build_world()
+	_choose(world, "fire_wave")
+	_choose(world, "fireball_ember_ring")
+	_tough_enemy(world, Vector2(60.0, 0.0))
+
+	var ring := world._content.abilities.get_upgrade("fireball_ember_ring")
+	var count: int = (ring.effect as SpellFusionEffect).count
+	assert_gte(_most_carrier_fireballs(world), count, "eine Welle wirft den ganzen Ring")
+
+
+func test_without_the_ember_ring_the_wave_throws_nothing() -> void:
+	var world := build_world()
+	_choose(world, "fire_wave")
+	_tough_enemy(world, Vector2(60.0, 0.0))
+
+	assert_eq(_most_carrier_fireballs(world), 0)
+
+
+func test_the_thunder_crown_strikes_with_every_cloak_tick() -> void:
+	_start_with_chain_lightning()
+	var world := build_world()
+	_choose(world, "flame_cloak")
+	_choose(world, "chain_thunder_crown")
+	_tough_enemy(world, Vector2(40.0, 0.0))
+
+	assert_gte(_most_carrier_strikes(world), 1, "ein Takt, der trifft, wirft einen Kettenblitz")
+
+
+func test_without_the_thunder_crown_the_cloak_throws_nothing() -> void:
+	_start_with_chain_lightning()
+	var world := build_world()
+	_choose(world, "flame_cloak")
+	_tough_enemy(world, Vector2(40.0, 0.0))
+
+	assert_eq(_most_carrier_strikes(world), 0)
