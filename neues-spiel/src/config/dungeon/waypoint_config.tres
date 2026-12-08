@@ -15,31 +15,31 @@
 script = ExtResource("1_stage")
 level = 10
 kind = 0
-title = "Wegmarke: Wähle deinen Pfad"
+title = "Wähle deinen Pfad"
 
 [sub_resource type="Resource" id="S_20"]
 script = ExtResource("1_stage")
 level = 20
 kind = 1
-title = "Wegmarke: Wähle deinen Schlüsselstein"
+title = "Wähle deinen Schlüsselstein"
 
 [sub_resource type="Resource" id="S_30"]
 script = ExtResource("1_stage")
 level = 30
 kind = 2
-title = "Wegmarke: Schließe einen Pakt"
+title = "Schließe einen Pakt"
 
 [sub_resource type="Resource" id="S_40"]
 script = ExtResource("1_stage")
 level = 40
 kind = 2
-title = "Wegmarke: Schließe einen Pakt"
+title = "Schließe einen Pakt"
 
 [sub_resource type="Resource" id="S_50"]
 script = ExtResource("1_stage")
 level = 50
 kind = 2
-title = "Wegmarke: Schließe einen Pakt"
+title = "Schließe einen Pakt"
 
 [sub_resource type="Resource" id="E_versatility_damage"]
 script = ExtResource("e_damage")
