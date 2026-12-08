@@ -44,6 +44,9 @@ var lifesteal_coefficient: float = 1.0
 var explosion_lifesteal_coefficient: float = 1.0
 ## Ist das der zweite Feuerball des Zwillingsfeuers (Kunstwerk-Effekt)? Er ist kein Fehlschuss.
 var is_twin: bool = false
+## Wirft ihn ein Träger einer Entwicklung (Feuerkranz, Himmelsfeuer, PRD Karten 9.4)? Er ist kein
+## eigener Wurf und darum kein Fehlschuss.
+var is_carrier: bool = false
 ## Wie viel später als sein Schuss dieser Feuerball startet, in Millisekunden (Stabeigenschaft
 ## Brennglas); 0 = zugleich.
 var launch_delay_ms: float = 0.0

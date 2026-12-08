@@ -33,22 +33,28 @@ func get_orb_positions(center: Vector2, evolution: SpellEvolutionEffect) -> Arra
 
 
 ## Die Würfe der Träger zu einem eigenen Wurf der Figur bei `player_position`. `stats` sind die
-## Werte dieses Wurfs (mit der Entwicklung in `spell_evolution`).
+## Werte dieses Wurfs (mit der Entwicklung in `spell_evolution`). `world` ist der Spielbereich
+## (leer = ohne Grenze): Das Himmelsfeuer startet nie über seinem oberen Rand. Jeder Feuerball
+## trägt `is_carrier`.
 func on_throw(
 	stats: EffectiveAbilityStats,
 	player_position: Vector2,
 	enemies: Array[TargetCandidate],
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	world: Rect2 = Rect2()
 ) -> Array[FireballFlight]:
 	var evolution := stats.spell_evolution
+	var flights: Array[FireballFlight] = []
 	if evolution == null:
-		return []
+		return flights
 	match evolution.carrier:
 		SpellEvolutionEffect.Carrier.FIRE_RING:
-			return _throw_from_orbs(stats, player_position, enemies, rng)
+			flights = _throw_from_orbs(stats, player_position, enemies, rng)
 		SpellEvolutionEffect.Carrier.SKY_FIRE:
-			return _throw_from_sky(stats, player_position, enemies, rng)
-	return []
+			flights = _throw_from_sky(stats, player_position, enemies, rng, world)
+	for flight in flights:
+		flight.is_carrier = true
+	return flights
 
 
 func _throw_from_orbs(
@@ -74,7 +80,8 @@ func _throw_from_sky(
 	stats: EffectiveAbilityStats,
 	player_position: Vector2,
 	enemies: Array[TargetCandidate],
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	world: Rect2
 ) -> Array[FireballFlight]:
 	var evolution := stats.spell_evolution
 	_throw_count += 1
@@ -84,6 +91,8 @@ func _throw_from_sky(
 	if target == null:
 		return []
 	var start := target.position + Vector2.UP * evolution.height_px
+	if world.has_area():
+		start.y = minf(maxf(start.y, world.position.y), target.position.y)
 	return FireballVolley.launch(
 		stats.with_damage_factor(evolution.get_damage_factor()), PI / 2.0, start, rng
 	)

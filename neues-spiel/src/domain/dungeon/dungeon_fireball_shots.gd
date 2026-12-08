@@ -349,7 +349,9 @@ func _advance_flight(
 		return true
 	var status := flight.get_status_in(null, config.hit_radius, world, config.arena_exit_margin)
 	if status == FireballFlight.Status.LEFT_ARENA and not flight.is_returning:
-		var is_extra := flight.is_twin or flight.is_shard() or flight.is_split_part
+		var is_extra := (
+			flight.is_twin or flight.is_shard() or flight.is_split_part or flight.is_carrier
+		)
 		if not is_extra and not flight.has_struck_a_target():
 			_miss_count += 1
 		# Bahnende: Einschlag am Kartenrand statt außerhalb des sichtbaren Bereichs (PRD 6.2).

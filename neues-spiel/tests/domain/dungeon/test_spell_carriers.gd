@@ -358,3 +358,39 @@ func test_carrier_strikes_leave_the_static_charge_to_the_own_throw() -> void:
 	assert_almost_eq(carried[0].amount, uncharged[0].amount, 0.001)
 	assert_gt(own[0].amount, uncharged[0].amount)
 	assert_not_null(stats)
+
+
+# --- Grenzen der Feuerball-Träger ---------------------------------------------------------------
+
+
+func test_sky_fire_never_starts_above_the_arena() -> void:
+	var stats := _fireball_stats("sunfire", "fireball_fire_rain")
+	var near_top := TargetCandidate.create("top", Vector2(200.0, 50.0))
+	var world := Rect2(0.0, 0.0, 800.0, 600.0)
+
+	var flights := FireballCarriers.new().on_throw(
+		stats, Vector2(200.0, 300.0), [near_top] as Array[TargetCandidate], _rng(), world
+	)
+
+	assert_eq(flights[0].position, Vector2(200.0, 0.0))
+
+
+func test_missed_carrier_flights_are_no_misses_of_the_own_throw() -> void:
+	var stats := _fireball_stats("shatter", "fireball_fire_ring")
+	var far := TargetCandidate.create("far", Vector2(300.0, 0.0))
+	var flights := FireballCarriers.new().on_throw(
+		stats, Vector2(200.0, 150.0), [far] as Array[TargetCandidate], _rng()
+	)
+	var shots := DungeonFireballShots.create(
+		load("res://src/config/fireball_config.tres") as FireballConfig
+	)
+	shots.launch_volley(flights)
+
+	for step in 2000:
+		if shots.get_flights().is_empty():
+			break
+		shots.advance(16.0, [] as Array[TargetCandidate], Vector2(400.0, 300.0), Vector2.ZERO)
+
+	assert_true(shots.get_flights().is_empty())
+	assert_true(flights.all(func(flight: FireballFlight) -> bool: return flight.is_carrier))
+	assert_eq(shots.take_miss_count(), 0)

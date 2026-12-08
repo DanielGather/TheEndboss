@@ -66,6 +66,14 @@ func test_spell_cards_and_big_caliber_raise_the_spell_rank_other_cards_do_not() 
 	assert_eq(state.evolutions.get_spell_rank(), 6)
 
 
+func test_a_master_card_stage_raises_the_spell_rank_too() -> void:
+	var state := _state()
+
+	state.apply(_abilities.get_upgrade("fireball_korona"))
+
+	assert_eq(state.evolutions.get_spell_rank(), 1)
+
+
 func test_below_rank_five_no_evolution_comes() -> void:
 	var state := _state()
 	state.evolutions.extra_spell_rank = 4

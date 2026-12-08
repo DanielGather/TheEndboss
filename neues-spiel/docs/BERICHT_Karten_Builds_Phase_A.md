@@ -205,12 +205,15 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
   - `test_spell_evolution_stats.gd`: Salve, Trommelfeuer, Dauerentladung, Hitzekern, Zweig, Vollendung ersetzt Entwicklung.
   - `test_spell_carriers.gd`: jede Talent-Form × Entwicklung (Sonnenfeuer, Splitterglut, Glutsamen × Feuerkranz, Salvenfeuer, Himmelsfeuer; Wanderfunke, Donnerkeil, Gewitterwand × Blitzkugel, Dauerentladung, Leiterbahn), dazu Zeitfenster, Obergrenze und Kaskade der Leiterbahn und Statik nur für den eigenen Wurf.
   - `test_spell_rank_display.gd`: Punkte, Rahmenfarben, Zeilen im Infokasten.
+  - `test_dungeon_spell_carriers.gd`: Feuerkranz und Leiterbahn in der echten Welt über den `DungeonSpellcaster`.
 
 **Bewusst anders**
 
 - Die Explosion des Feuerballs gibt es nicht nur mit der Rune, sondern auch mit dem Schlüsselknoten Glutbersten. Hitzekern vergrößert sie in beiden Fällen.
 - Träger-Würfe zählen nicht als eigener Wurf. Statik, Entladung und Restladung bleiben dem eigenen Wurf, und es gibt kein Blinkfeuer, keine Relikt- oder Kunstwerk-Schüsse. Ihre Treffer lösen Auslöser, Element-Karten und die Heilung von Rückkopplung aber wie jeder Treffer aus.
 - Zweig-Startziele verbrauchen ebenfalls keine Ladung.
+- Feuerbälle der Träger sind keine Fehlschüsse; „Zweite Chance“ erstattet für sie nichts.
+- Himmelsfeuer startet höchstens am oberen Rand des Spielbereichs. Steht das Ziel ganz oben, ist der Fall entsprechend kürzer. Unterwegs trifft der Ball den ersten Gegner auf seiner Bahn, wie jeder Feuerball.
 - Instabil verdoppelt nur den eigenen Wurf; Träger werfen einmal je Wurf mit. Das Zauberecho wiederholt die Träger nicht.
 - Die Vollendung nutzt dieselbe Seltenheit `EVOLUTION`; die Karte zeigt „VOLLENDUNG“ statt „ENTWICKLUNG“.
 - Die Verschmelzungen des Start-Zaubers im Angebot bei Rang 10 kommen erst mit A6.

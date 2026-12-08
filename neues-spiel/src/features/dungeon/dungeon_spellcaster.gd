@@ -71,6 +71,8 @@ var _last_stats: EffectiveAbilityStats = null
 ## letzten Bildes, auf die sie zielen.
 var _carriers: DungeonSpellCarriers = null
 var _last_targets: Array[TargetCandidate] = []
+## Der Spielbereich aus dem letzten `advance` (Himmelsfeuer startet nie darüber).
+var _world: Rect2 = Rect2()
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -309,6 +311,8 @@ func advance(
 	delta_ms: float, targets: Array[TargetCandidate], world_size: Vector2, with_lifesteal: bool
 ) -> Array[AbilityHit]:
 	var hits := _view.advance(delta_ms, targets, world_size, _player.position)
+	var origin := _view.play_area.get_origin() if _view.play_area != null else Vector2.ZERO
+	_world = Rect2(origin, world_size)
 	hits.append_array(_strike_pending(delta_ms, targets))
 	hits.append_array(_own_hits)
 	_own_hits = []
@@ -568,7 +572,9 @@ func _release_copies(
 ## los, Kettenblitze warten wie der eigene auf das nächste Bild.
 func _release_carriers(stats: EffectiveAbilityStats, target: TargetCandidate) -> void:
 	if spell as InstantStartSpell == null:
-		var flights := _carriers.fireball.on_throw(stats, _player.position, _last_targets, _rng)
+		var flights := _carriers.fireball.on_throw(
+			stats, _player.position, _last_targets, _rng, _world
+		)
 		if not flights.is_empty():
 			_view.launch_volley(flights)
 		return
