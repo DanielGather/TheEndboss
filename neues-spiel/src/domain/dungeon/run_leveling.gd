@@ -52,6 +52,15 @@ func add_start_level_ups(count: int) -> void:
 	_pending_level_ups += maxi(count, 0)
 
 
+## Dev-Schalter „Level setzen“ (nur im Debug-Build, Etappe A7): springt auf dieses Level, ohne
+## Wahl je Level und ohne EXP; nie zurück.
+func skip_to_level(level: int) -> void:
+	if level <= _level:
+		return
+	_level = level
+	_xp = 0
+
+
 ## Wie viele Level-ups noch auf ihre Wahl warten.
 func get_pending_level_up_count() -> int:
 	return _pending_level_ups

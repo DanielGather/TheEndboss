@@ -104,6 +104,14 @@ static func build_context(config: WaypointConfig, state: RunUpgradeState) -> Way
 	return context
 
 
+## Dev-Schalter (nur im Debug-Build, Etappe A7): Jede Option gilt als freigeschaltet.
+func unlock_all_for_dev() -> void:
+	if _context == null:
+		_context = build_context(_config, _state)
+	for option in _config.get_all_options():
+		_context.unlocked_ids[option.id] = true
+
+
 ## Ist eine Wegmarke offen (Zeitlupe oder Fenster)?
 func is_open() -> bool:
 	return _step != Step.NONE

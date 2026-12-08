@@ -70,6 +70,16 @@ extends Resource
 ## Knopf: den gebundenen Zauber eines Boss-Stabs von Hand auslösen, an der Figur (PRD Zauber,
 ## Auslöser, Runenwörter 7); nur mit gebundenem Zauber und Auslöser-Rune zu sehen.
 @export var bound_spell_button_text: String = "Zweitzauber auslösen"
+## Knopf: alle Optionen der Wegmarken gelten als freigeschaltet (PRD Karten, Builds und
+## Entwicklungen 13, Etappe A7).
+@export var waypoints_unlock_button_text: String = "Alle Wegmarken freischalten"
+## Knopf: springt auf das Level im Feld daneben (ohne Wahl je Level); fällige Wegmarken und ein
+## Level-up folgen.
+@export var set_level_button_text: String = "Level setzen"
+## Knopf: Zauberrang des Start-Zaubers +1 (Entwicklung ab Rang 5, Vollendung ab Rang 10).
+@export var spell_rank_button_text: String = "Zauberrang +1"
+## Höchstes Level im Feld von „Level setzen“ (ab 2). Beispiel: 60.
+@export var max_dev_level: int = 60
 
 @export_group("Dev-Panel: Beute")
 ## Knopf: ein Schatz-Goblin sofort, an der Ecke am weitesten von der Figur.
@@ -123,6 +133,8 @@ func get_starting_xp(is_debug_build: bool) -> int:
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if max_dev_level < 2:
+		problems.append("max_dev_level muss mindestens 2 sein (ist %d)." % max_dev_level)
 	if starting_xp < 0:
 		problems.append("starting_xp muss mindestens 0 sein (ist %d)." % starting_xp)
 	if chest_button_texts.size() != ChestTier.Tier.size():
@@ -157,6 +169,9 @@ func validate() -> Array[String]:
 		"magnet_spawn_button_text",
 		"magnet_pull_button_text",
 		"start_spell_button_text",
+		"waypoints_unlock_button_text",
+		"set_level_button_text",
+		"spell_rank_button_text",
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s darf nicht leer sein." % text_name)

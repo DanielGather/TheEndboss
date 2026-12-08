@@ -33,6 +33,12 @@ var _caster: DungeonSpellcaster = null
 var _spell_ids: Array[DungeonAbility.Id] = []
 ## Knopf „Zweitzauber auslösen“ (nur mit gebundenem Zauber zu sehen).
 var _bound_button: Button = Button.new()
+## Die Schalter der Wegmarken (Etappe A7), im Code gebaut wie `_bound_button`.
+var _waypoints_button: Button = Button.new()
+var _level_field: SpinBox = SpinBox.new()
+var _level_button: Button = Button.new()
+var _rank_button: Button = Button.new()
+var _level_ups: DungeonLevelUps = null
 
 @onready var _title_label: Label = %TitleLabel
 @onready var _upgrade_select: OptionButton = %UpgradeSelect
@@ -63,6 +69,15 @@ func _ready() -> void:
 	_bound_button.visible = false
 	_bound_button.pressed.connect(fire_bound_spell)
 	_spell_button.get_parent().add_sibling(_bound_button)
+	_bound_button.add_sibling(_waypoints_button)
+	var level_row := HBoxContainer.new()
+	level_row.add_child(_level_field)
+	level_row.add_child(_level_button)
+	_waypoints_button.add_sibling(level_row)
+	level_row.add_sibling(_rank_button)
+	_waypoints_button.pressed.connect(unlock_all_waypoints)
+	_level_button.pressed.connect(func() -> void: set_level(int(_level_field.value)))
+	_rank_button.pressed.connect(raise_spell_rank)
 
 
 ## Füllt die Auswahl mit allen Upgrades und setzt die Texte; der Zustands-Schalter wirkt auf
@@ -83,6 +98,11 @@ func setup(
 	_spell_button.text = texts.start_spell_button_text
 	_bound_button.text = texts.bound_spell_button_text
 	_bound_button.visible = caster != null and caster.get_bound() != null
+	_waypoints_button.text = texts.waypoints_unlock_button_text
+	_level_button.text = texts.set_level_button_text
+	_rank_button.text = texts.spell_rank_button_text
+	_level_field.min_value = 2
+	_level_field.max_value = texts.max_dev_level
 	_spell_select.clear()
 	_spell_ids.clear()
 	if GameState.game_content != null and GameState.game_content.runes != null:
@@ -105,6 +125,35 @@ func setup(
 	for option in options:
 		_upgrade_select.add_item(option.label)
 		_option_ids.append(option.id)
+
+
+## Die Level-ups des Laufs, auf die die Schalter der Wegmarken wirken.
+func attach_level_ups(level_ups: DungeonLevelUps) -> void:
+	_level_ups = level_ups
+
+
+## Alle Wegmarken freischalten (nur im Debug-Build); gibt zurück, ob es wirkte.
+func unlock_all_waypoints() -> bool:
+	if not _is_debug_build or _level_ups == null:
+		return false
+	_level_ups.unlock_waypoints_for_dev()
+	return true
+
+
+## Springt auf dieses Level (nur im Debug-Build); gibt zurück, ob es wirkte.
+func set_level(level: int) -> bool:
+	if not _is_debug_build or _level_ups == null:
+		return false
+	_level_ups.set_level_for_dev(level)
+	return true
+
+
+## Zauberrang +1 (nur im Debug-Build); gibt zurück, ob es wirkte.
+func raise_spell_rank() -> bool:
+	if not _is_debug_build or _level_ups == null:
+		return false
+	_level_ups.raise_spell_rank_for_dev()
+	return true
 
 
 ## Zeigt den Pity-Zähler und das Heilbudget.

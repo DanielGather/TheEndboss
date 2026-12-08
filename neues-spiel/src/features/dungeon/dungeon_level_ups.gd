@@ -186,6 +186,30 @@ func _on_waypoint_closed() -> void:
 
 
 ## Dev-Panel: ein Upgrade direkt geben, ohne Ziehung, aber nie über die Maximalstufe.
+## Dev-Schalter „Level setzen“ (nur im Debug-Build): springt auf `level` (ohne die Wahlen
+## dazwischen) und bietet dessen Level-up an; fällige Wegmarken kommen davor. Ein niedrigeres Level
+## oder eine offene Wahl ändert nichts.
+func set_level_for_dev(level: int) -> void:
+	var leveling := _run.get_leveling()
+	if not _is_debug_build or level <= leveling.get_level() or is_waiting():
+		return
+	leveling.skip_to_level(level - 1)
+	leveling.add_start_level_ups(1)
+	offer_next()
+
+
+## Dev-Schalter „Zauberrang +1“ (nur im Debug-Build): Das nächste Level-up sieht den höheren Rang.
+func raise_spell_rank_for_dev() -> void:
+	if _is_debug_build:
+		_run.get_leveling().get_upgrades().evolutions.extra_spell_rank += 1
+
+
+## Dev-Schalter „Alle Wegmarken freischalten“ (nur im Debug-Build).
+func unlock_waypoints_for_dev() -> void:
+	if _is_debug_build and _waypoints != null:
+		_waypoints.unlock_all_for_dev()
+
+
 func give_dev(option_id: String) -> void:
 	var option := _find_run_option(option_id)
 	if not _is_debug_build or option == null:
