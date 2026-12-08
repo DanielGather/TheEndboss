@@ -154,3 +154,20 @@ func test_a_path_doubles_the_resonance_of_its_tags() -> void:
 	assert_almost_eq(
 		after, minf(_pool.resonance_max_factor, 1.0 + 2.0 * _pool.resonance_per_match), 0.0001
 	)
+
+
+func test_a_path_works_only_on_abilities_with_its_tags() -> void:
+	var state := _state()
+	var archer: WaypointOption = null
+	for option in _config.options:
+		if option.id == "path_storm_archer":
+			archer = option
+	state.waypoints.choose(archer, state.build)
+
+	var projectile := AbilityTag.Tag.PROJECTILE | AbilityTag.Tag.FIRE
+	var area := AbilityTag.Tag.AREA | AbilityTag.Tag.FIRE
+	var on_ball := state.waypoints.get_effects_for(DungeonAbility.Id.FIREBALL, projectile)
+	var on_wave := state.waypoints.get_effects_for(DungeonAbility.Id.FIREWAVE, area)
+
+	assert_has(on_ball, archer.effect)
+	assert_does_not_have(on_wave, archer.effect, "die Welle hat keine Geschosse")

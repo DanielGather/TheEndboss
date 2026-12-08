@@ -63,7 +63,9 @@ func get_effects_for(
 ) -> Array[AbilityUpgradeEffect]:
 	var effects: Array[AbilityUpgradeEffect] = []
 	for pick in _picks:
-		if pick.applies_to(ability_id) and pick.effect.applies_to_tags(ability_tags):
+		# Ein Pfad wirkt nur auf Fähigkeiten mit seinen Tags (Sturmschütze nur auf Geschosse).
+		var fits_path := pick.path_tags == 0 or AbilityTag.matches_any(ability_tags, pick.path_tags)
+		if fits_path and pick.applies_to(ability_id) and pick.effect.applies_to_tags(ability_tags):
 			effects.append(pick.effect)
 	return effects
 

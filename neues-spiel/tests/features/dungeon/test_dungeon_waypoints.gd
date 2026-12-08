@@ -211,3 +211,52 @@ func test_the_life_pact_halves_the_healing_of_the_player() -> void:
 	_waypoints(world).choose("pact_life")
 
 	assert_almost_eq(world._vitals.healing_factor, 0.5, 0.0001)
+
+
+func _option(option_id: String) -> WaypointOption:
+	for candidate in game_content.dungeon.waypoints.get_all_options():
+		if candidate.id == option_id:
+			return candidate
+	return null
+
+
+func test_versatility_changes_the_real_damage_and_cooldown_of_the_start_spell() -> void:
+	var world := build_world()
+	var before := world._compute_spell_stats()
+
+	world._apply_chosen_option(game_content.dungeon.waypoints.filler)
+	world._refresh_stats()
+	var after := world._compute_spell_stats()
+
+	assert_gt(after.damage_per_hit, before.damage_per_hit, "mehr Schaden")
+	assert_lt(after.cooldown_ms, before.cooldown_ms, "kürzere Abklingzeit")
+
+
+func test_the_avatar_leaves_the_start_spell_alone_and_reaches_the_wave() -> void:
+	var world := build_world()
+	_apply(world, "fire_wave")
+	var before := world._compute_spell_stats()
+	var avatar := _option("keystone_avatar")
+
+	world._apply_chosen_option(avatar)
+	world._refresh_stats()
+	var after := world._compute_spell_stats()
+
+	var start_id := _leveling(world).get_upgrades().build.get_start_ability_id()
+	assert_almost_eq(after.damage_per_hit, before.damage_per_hit, 0.0001, "nicht der Start-Zauber")
+	assert_does_not_have(world._applicable_effects(start_id), avatar.effect)
+	assert_has(world._applicable_effects(DungeonAbility.Id.FIREWAVE), avatar.effect)
+
+
+func test_the_storm_archer_gives_shots_only_to_projectiles() -> void:
+	var world := build_world()
+	_apply(world, "fire_wave")
+	var before := world._compute_spell_stats()
+	var archer := _option("path_storm_archer")
+
+	world._apply_chosen_option(archer)
+	world._refresh_stats()
+	var after := world._compute_spell_stats()
+
+	assert_gt(after.projectiles.size(), before.projectiles.size(), "der Feuerball wirft mehr")
+	assert_does_not_have(world._applicable_effects(DungeonAbility.Id.FIREWAVE), archer.effect)
