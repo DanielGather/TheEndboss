@@ -30,7 +30,8 @@ var _lock_remaining_ms: float = 0.0
 @onready var _kicker_label: Label = %KickerLabel
 @onready var _title_label: Label = %TitleLabel
 @onready var _prompt_label: Label = %PromptLabel
-@onready var _cards: HBoxContainer = %Cards
+@onready var _card_margin: MarginContainer = %CardMargin
+@onready var _cards: GridContainer = %Cards
 @onready var _hint_label: Label = %HintLabel
 
 
@@ -38,7 +39,11 @@ func _ready() -> void:
 	visible = false
 	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
 		_margin.add_theme_constant_override(side, ui_config.level_up_screen_margin_px)
-	_cards.add_theme_constant_override(&"separation", ui_config.level_up_card_gap_px)
+	_cards.add_theme_constant_override(&"h_separation", ui_config.level_up_card_gap_px)
+	_cards.add_theme_constant_override(&"v_separation", ui_config.level_up_card_gap_px)
+	# Rand im Bildlauf, damit der Fokus-Rahmen der Karten nicht abgeschnitten wird.
+	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
+		_card_margin.add_theme_constant_override(side, ui_config.level_up_card_gap_px / 2)
 	_frame.add_theme_stylebox_override(&"panel", _build_frame_style())
 	_kicker_label.add_theme_color_override(&"font_color", config.accent_color)
 
@@ -92,9 +97,12 @@ func show_step(
 	_kicker_label.text = config.kicker_format.format({"level": str(level)})
 	_title_label.text = title.to_upper()
 	_prompt_label.text = prompt
+	# Mehr Karten, als in eine Reihe passen (Opfer), brechen in Reihen um; es lässt sich scrollen.
+	_cards.columns = clampi(options.size(), 1, ui_config.level_up_cards_at_full_width)
 	for option in options:
 		var card := card_scene.instantiate() as LevelUpCard
 		_cards.add_child(card)
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.show_option(option, ui_config, pick_counts.get(option.id, 0), upgrade_pool)
 		if option is WaypointOption:
 			card.show_waypoint((option as WaypointOption).accent_color)
@@ -158,8 +166,16 @@ func _build_frame_style() -> StyleBoxFlat:
 
 
 ## Der Hinweis zur Bedienung mit den Tasten aus der InputMap (Regel 3).
+func _choice_action(number: int) -> StringName:
+	return StringName("level_up_choice_%d" % number)
+
+
 func _build_hint(card_count: int) -> String:
-	var last_action := StringName("level_up_choice_%d" % maxi(card_count, 1))
+	# Zifferntasten gibt es nicht für jede Karte (Opfer mit vielen Karten): bis zur letzten belegten.
+	var last_number := maxi(card_count, 1)
+	while last_number > 1 and not InputMap.has_action(_choice_action(last_number)):
+		last_number -= 1
+	var last_action := _choice_action(last_number)
 	var numbers := (
 		"%s-%s"
 		% [
@@ -181,17 +197,22 @@ func _build_hint(card_count: int) -> String:
 	)
 
 
-## Die Tastatur bleibt in der Reihe der Karten (wie im `LevelUpOverlay`).
+## Die Tastatur bleibt bei den Karten (wie im `LevelUpOverlay`): links und rechts der Reihe nach,
+## hoch und runter eine Reihe weiter, wenn die Karten umbrechen (der Bildlauf folgt dem Fokus).
 func _link_focus() -> void:
 	var cards := get_cards()
+	var columns := _cards.columns
 	for card_index in cards.size():
 		var button := cards[card_index].get_button()
 		var left_button := cards[maxi(card_index - 1, 0)].get_button()
 		var right_button := cards[mini(card_index + 1, cards.size() - 1)].get_button()
+		var up_button := cards[card_index - columns if card_index >= columns else card_index]
+		var down_index := card_index + columns
+		var down_button := cards[down_index if down_index < cards.size() else card_index]
 		button.focus_neighbor_left = button.get_path_to(left_button)
 		button.focus_neighbor_right = button.get_path_to(right_button)
-		button.focus_neighbor_top = NodePath(".")
-		button.focus_neighbor_bottom = NodePath(".")
+		button.focus_neighbor_top = button.get_path_to(up_button.get_button())
+		button.focus_neighbor_bottom = button.get_path_to(down_button.get_button())
 		button.focus_next = button.get_path_to(right_button)
 		button.focus_previous = button.get_path_to(left_button)
 
