@@ -20,6 +20,10 @@ const RULES_CATEGORIES: Array[InfoSection.Category] = [
 	InfoSection.Category.OVERVIEW,
 	InfoSection.Category.ABILITIES,
 	InfoSection.Category.UPGRADES,
+	# Wie Karten, Zauberrang und Entwicklungen im Lauf funktionieren (PRD Karten, Builds 16).
+	InfoSection.Category.SPELL_BUILDS,
+	# Die Wegmarken dieses Laufs.
+	InfoSection.Category.WAYPOINTS,
 	InfoSection.Category.TRANSFORMATIONS,
 	# Stab und Runen legen fest, wie die Fertigkeit im Lauf wirkt.
 	InfoSection.Category.RUNES,

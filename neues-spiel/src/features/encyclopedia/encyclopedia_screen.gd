@@ -244,7 +244,18 @@ func _build_masked_info(subject: EncyclopediaSubject) -> DungeonInfoData:
 	var hidden_uniques := FoundItems.get_hidden_unique_names(
 		GameState.save_data, GameState.game_content
 	)
-	var hidden_names := hidden_vocations + _get_hidden_names() + hidden_item_names + hidden_uniques
+	# Gesperrte Wegmarken-Optionen: nur der Name ist verdeckt, Wirkung und Bedingung bleiben lesbar.
+	var hidden_waypoints := WaypointInfoBuilder.get_hidden_names(
+		GameState.game_content,
+		DungeonWaypoints.list_unlocked_ids(GameState.game_content.dungeon.waypoints)
+	)
+	var hidden_names := (
+		hidden_vocations
+		+ _get_hidden_names()
+		+ hidden_item_names
+		+ hidden_uniques
+		+ hidden_waypoints
+	)
 	return InfoMask.apply(
 		subject.build_info(_get_tier(subject)),
 		hidden_names,

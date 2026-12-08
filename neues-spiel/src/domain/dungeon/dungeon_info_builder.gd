@@ -39,6 +39,10 @@ static func build(
 	data.add_section(_build_blink(content.dungeon_config.blink, texts))
 	for upgrade_section in _build_upgrades(content, game_content.mastery, texts, hidden_talent_ids):
 		data.add_section(upgrade_section)
+	for build_section in SpellBuildInfoBuilder.build(game_content):
+		data.add_section(build_section)
+	for waypoint_section in WaypointInfoBuilder.build(game_content):
+		data.add_section(waypoint_section)
 	data.add_section(_build_terms(ability_list_ui, texts))
 	var elements := game_content.element_config
 	for enemy_section in _build_enemies(content, dungeon, tier, enemies, texts, elements):

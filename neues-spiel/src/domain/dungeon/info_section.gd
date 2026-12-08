@@ -92,6 +92,13 @@ enum Category {
 	## Chance und Garantie, Selbstbrand, Begriffe mit „i“ (PRD Boss-Ressourcen und Unikate 7,
 	## `UniqueInfoBuilder`). Am Ende wie ELEMENTS.
 	UNIQUES,
+	## Zauber und Karten: Auswahl mit Plätzen und Resonanz, erhöhter und mehr Schaden, Zauberrang mit
+	## Entwicklungen, Vollendungen und Verschmelzungen, Formen je Element (PRD Karten, Builds und
+	## Entwicklungen, Etappe A8, `SpellBuildInfoBuilder`). Am Ende wie ELEMENTS.
+	SPELL_BUILDS,
+	## Wegmarken: Regeln, Pfade, Schlüsselsteine und Pakte mit Freischaltung (PRD Karten, Builds und
+	## Entwicklungen 10, `WaypointInfoBuilder`). Am Ende wie ELEMENTS.
+	WAYPOINTS,
 }
 
 ## Die Überschrift.

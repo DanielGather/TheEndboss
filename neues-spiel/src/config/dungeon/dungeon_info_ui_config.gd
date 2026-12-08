@@ -76,6 +76,8 @@ extends Resource
 	"Schadensstatistik",
 	"Ausrüstung und Affixe",
 	"Unikate",
+	"Zauber und Karten",
+	"Wegmarken",
 ]
 
 @export_group("Fähigkeiten und Begriffe")
@@ -108,6 +110,9 @@ extends Resource
 @export var reforge_info: ReforgeInfoConfig
 ## Die Texte der Seite „Unikate“ (PRD Boss-Ressourcen und Unikate 7); null = Seite ohne Abschnitte.
 @export var unique_info: UniqueInfoConfig
+## Die Texte der Seiten „Zauber und Karten“ und „Wegmarken“ (PRD Karten, Builds und Entwicklungen,
+## Etappe A8); null = Seiten ohne Abschnitte.
+@export var build_info: BuildInfoConfig
 
 @export_group("Elites")
 ## Was einen Elite ausmacht.
@@ -907,4 +912,7 @@ func validate() -> Array[String]:
 	if unique_info != null:
 		for problem in unique_info.validate():
 			problems.append("unique_info: %s" % problem)
+	if build_info != null:
+		for problem in build_info.validate():
+			problems.append("build_info: %s" % problem)
 	return problems
