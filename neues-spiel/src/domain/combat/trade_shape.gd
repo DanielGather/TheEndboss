@@ -99,6 +99,12 @@ func get_crit_chance(crit_chance: float) -> float:
 	return crit_chance if allows_crit() else 0.0
 
 
+## Die Krit-Chance der Zusatz-Fähigkeiten (Welle, Mantel, Schauer, Feuersturm): Sie kennen nur
+## Kritischen Fokus (dann 0), die übrigen Krit-Regeln gelten dem Start-Zauber.
+func get_focused_crit_chance(crit_chance: float) -> float:
+	return 0.0 if crit_rule == CritRule.FOCUS else crit_chance
+
+
 ## Der Krit-Schaden relativ zum Schaden mit Abzug (Alles auf Krit: mit Zuschlag, geteilt durch den
 ## Anteil ohne Krit, damit ein Krit den vollen Schaden mal Krit-Schaden mit Zuschlag macht).
 func get_crit_damage(crit_damage: float) -> float:

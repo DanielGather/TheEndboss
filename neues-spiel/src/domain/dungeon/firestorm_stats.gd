@@ -53,7 +53,11 @@ static func compute(
 		abilities.firewave, character_stats, wave_stage_effects, limits
 	)
 	var tally := AbilityEffectTally.from_effects(effects, limits)
-	var damage_factor := (1.0 + tally.damage_bonus_percent / 100.0) * tally.more_damage_factor
+	var damage_factor := (
+		(1.0 + tally.damage_bonus_percent / 100.0)
+		* tally.more_damage_factor
+		* tally.trade_shape.get_crit_focus_factor(character_stats.crit_chance)
+	)
 
 	var stats := FirestormStats.new()
 	stats.damage_per_tick = (
@@ -71,7 +75,7 @@ static func compute(
 	stats.pulse_out_ms = config.pulse_out_sec * 1000.0
 	stats.pulse_back_ms = config.pulse_back_sec * 1000.0
 	stats.pull_px = config.pull_px
-	stats.crit_chance = character_stats.crit_chance
+	stats.crit_chance = tally.trade_shape.get_focused_crit_chance(character_stats.crit_chance)
 	stats.crit_damage = character_stats.crit_damage
 	return stats
 

@@ -50,9 +50,14 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.flying_fire_targets = maxi(rules.flying_fire_targets, count)
 			rules.flying_fire_radius_px = maxf(rules.flying_fire_radius_px, radius_px)
 		Rule.ASH_EXPLOSION:
+			# Die stärkere Explosion gilt ganz (Glutseele schwächt keine Aschenexplosion-Karte).
+			var current := (
+				rules.ash_percent * rules.ash_tick_count if rules.ash_radius_px > 0.0 else 0.0
+			)
+			if amount * count > current:
+				rules.ash_percent = amount
+				rules.ash_tick_count = count
 			rules.ash_radius_px = maxf(rules.ash_radius_px, radius_px)
-			rules.ash_percent = maxf(rules.ash_percent, amount)
-			rules.ash_tick_count = count
 		Rule.SHOCK_POWER:
 			rules.shock_power_percent += amount
 		Rule.BURN_POWER:

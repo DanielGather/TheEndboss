@@ -72,7 +72,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var cards := get_cards()
 	for card_index in cards.size():
-		if event.is_action_pressed(StringName("level_up_choice_%d" % (card_index + 1))):
+		var action := _choice_action(card_index + 1)
+		# Zifferntasten gibt es nicht für jede Karte (Opfer mit vielen Karten).
+		if not InputMap.has_action(action):
+			return
+		if event.is_action_pressed(action):
 			get_viewport().set_input_as_handled()
 			_on_card_chosen(cards[card_index].get_option_id())
 			return

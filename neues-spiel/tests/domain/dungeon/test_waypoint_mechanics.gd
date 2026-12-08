@@ -125,3 +125,63 @@ func test_the_ember_soul_makes_the_burn_stronger() -> void:
 	var rules := _tally([power] as Array[AbilityUpgradeEffect]).card_element_rules
 
 	assert_almost_eq(rules.burn_power_percent, 100.0, 0.0001)
+
+
+func test_crit_focus_works_on_the_additional_abilities_too() -> void:
+	var abilities := (
+		(load("res://src/config/dungeon/dungeon_content.tres") as DungeonContent).abilities
+	)
+	var character := AbilityCharacterStats.create(1.0, 0.5, 2.0, 0.0, 0.0, 1.0)
+	var focus := CritFocusEffect.new()
+	focus.points_per_crit_point = 3.0
+	var with_focus: Array[AbilityUpgradeEffect] = [focus]
+
+	var wave := FirewaveStats.compute(abilities.firewave, character)
+	var focused_wave := FirewaveStats.compute(abilities.firewave, character, with_focus)
+	var cloak := FlameCloakStats.compute(
+		abilities.flame_cloak, character, [] as Array[AbilityUpgradeEffect]
+	)
+	var focused_cloak := FlameCloakStats.compute(abilities.flame_cloak, character, with_focus)
+
+	assert_almost_eq(focused_wave.damage_per_pulse, wave.damage_per_pulse * 2.5, 0.0001)
+	assert_eq(focused_wave.crit_chance, 0.0, "die Welle trifft nie mehr kritisch")
+	assert_almost_eq(focused_cloak.damage_per_tick, cloak.damage_per_tick * 2.5, 0.0001)
+	assert_eq(focused_cloak.crit_chance, 0.0)
+	assert_eq(wave.crit_chance, 0.5, "ohne Fokus bleibt alles")
+
+
+func test_the_ember_soul_never_weakens_a_stronger_ash_explosion() -> void:
+	var card := CardElementEffect.new()
+	card.rule = CardElementEffect.Rule.ASH_EXPLOSION
+	card.amount = 150.0
+	card.count = 10
+	card.radius_px = 70.0
+	var path := CardElementEffect.new()
+	path.rule = CardElementEffect.Rule.ASH_EXPLOSION
+	path.amount = 100.0
+	path.count = 4
+	path.radius_px = 60.0
+	var rules := _tally([card, path] as Array[AbilityUpgradeEffect]).card_element_rules
+
+	assert_eq(rules.ash_tick_count, 10)
+	assert_almost_eq(rules.ash_percent, 150.0, 0.0001)
+	assert_almost_eq(rules.ash_radius_px, 70.0, 0.0001)
+
+
+func test_the_ember_soul_alone_explodes_with_its_own_ticks() -> void:
+	var path := CardElementEffect.new()
+	path.rule = CardElementEffect.Rule.ASH_EXPLOSION
+	path.amount = 100.0
+	path.count = 4
+	path.radius_px = 60.0
+	var rules := _tally([path] as Array[AbilityUpgradeEffect]).card_element_rules
+
+	assert_eq(rules.ash_tick_count, 4)
+	assert_almost_eq(rules.ash_percent, 100.0, 0.0001)
+
+
+func test_the_chain_master_makes_every_jump_stronger_with_the_real_chain() -> void:
+	var config := load(CHAIN_CONFIG) as ChainLightningConfig
+	var shape := _tally([_jump_growth(8.0)] as Array[AbilityUpgradeEffect]).chain_shape
+
+	assert_almost_eq(shape.get_jump_factor(config), 1.08, 0.0001, "stärker statt schwächer")

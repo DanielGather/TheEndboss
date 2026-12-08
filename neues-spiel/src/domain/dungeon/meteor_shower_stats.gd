@@ -62,7 +62,10 @@ static func compute(
 		+ character_stats.attack_increased_percent
 	)
 	stats.damage_per_strike = (
-		base_damage_per_strike * (1.0 + damage_percent / 100.0) * tally.more_damage_factor
+		base_damage_per_strike
+		* (1.0 + damage_percent / 100.0)
+		* tally.more_damage_factor
+		* tally.trade_shape.get_crit_focus_factor(character_stats.crit_chance)
 	)
 	stats.spawn_interval_ms = maxf(
 		0.0,
@@ -80,7 +83,7 @@ static func compute(
 		)
 	)
 	stats.strikes_per_spawn = config.strikes_per_spawn + tally.meteor_extra_strikes
-	stats.crit_chance = character_stats.crit_chance
+	stats.crit_chance = tally.trade_shape.get_focused_crit_chance(character_stats.crit_chance)
 	stats.crit_damage = character_stats.crit_damage
 	stats.warning_duration_ms = config.warning_duration_ms
 	if tally.meteor_worldbreaker != null:

@@ -38,6 +38,7 @@ static func compute(
 		* character_stats.get_damage_scale()
 		* (1.0 + (tally.damage_bonus_percent + character_stats.attack_increased_percent) / 100.0)
 		* tally.more_damage_factor
+		* tally.trade_shape.get_crit_focus_factor(character_stats.crit_chance)
 	)
 	stats.tick_interval_ms = maxf(
 		0.0,
@@ -54,7 +55,7 @@ static func compute(
 			tally.flame_cloak_radius_bonus_percent + tally.area_bonus_percent
 		)
 	)
-	stats.crit_chance = character_stats.crit_chance
+	stats.crit_chance = tally.trade_shape.get_focused_crit_chance(character_stats.crit_chance)
 	stats.crit_damage = character_stats.crit_damage
 	stats.heat_up = tally.cloak_heat_up
 	stats.corpse_igniter = tally.cloak_corpse_igniter

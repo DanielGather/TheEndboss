@@ -73,3 +73,17 @@ func test_the_hint_names_only_number_keys_that_exist() -> void:
 		hint, InputActionText.get_key_text(StringName("level_up_choice_%d" % last))
 	)
 	assert_false(hint.contains("?"), "keine Taste ohne Belegung")
+
+
+func test_a_number_key_with_many_cards_chooses_its_card() -> void:
+	var overlay := _build_overlay()
+	_show(overlay, 12)
+	watch_signals(overlay)
+	var event := InputMap.action_get_events(&"level_up_choice_2")[0].duplicate() as InputEventKey
+	event.pressed = true
+
+	overlay._unhandled_input(event)
+
+	assert_signal_emitted_with_parameters(
+		overlay, "option_chosen", [overlay.get_cards()[1].get_option_id()]
+	)

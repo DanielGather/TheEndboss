@@ -6,6 +6,7 @@ extends DungeonWorldTestCase
 # Wegmarken, kommt jede vor dem Level-up ihres Levels. Eine gewählte Option wirkt wie eine Karte.
 
 const VERSATILITY: String = "waypoint_versatility"
+const STAFF: String = "staff-waypoints"
 
 
 ## Die Welt bekommt die echten Wegmarken (die Fixture hat keine).
@@ -260,3 +261,50 @@ func test_the_storm_archer_gives_shots_only_to_projectiles() -> void:
 
 	assert_gt(after.projectiles.size(), before.projectiles.size(), "der Feuerball wirft mehr")
 	assert_does_not_have(world._applicable_effects(DungeonAbility.Id.FIREWAVE), archer.effect)
+
+
+func _cloak_radius(world: DungeonWorld) -> float:
+	return world._unlocked._compute_flame_cloak(world._make_ability_frame()).radius_px
+
+
+func test_the_guardian_doubles_the_cloak_while_standing_and_not_while_moving() -> void:
+	var world := build_world()
+	_apply(world, "flame_cloak")
+	world._apply_chosen_option(_option("path_guardian"))
+	world._refresh_stats()
+	var moving_radius := _cloak_radius(world)
+
+	for _frame in 30:
+		world.run_frame(FRAME_S)
+	assert_almost_eq(_cloak_radius(world), moving_radius * 2.0, 0.001, "im Stand doppelt")
+
+	world._player.position += Vector2(40.0, 0.0)
+	world.run_frame(FRAME_S)
+	assert_almost_eq(_cloak_radius(world), moving_radius, 0.001, "bewegt: wieder normal")
+
+
+## Kettenblitz als Start-Zauber (Fertigkeits-Rune im Stab, wie `test_dungeon_reactions.gd`).
+func _start_with_chain_lightning() -> void:
+	var staff := GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)
+	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
+	var no_supports: Dictionary[int, SocketedRune] = {}
+	var rune_sets: Dictionary[String, StaffRuneSet] = {
+		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_CHAIN_LIGHTNING, no_supports)
+	}
+	start_game_with(
+		save.with_meta_progression(
+			save.meta_progression.with_staff_runes(StaffRunes.create(rune_sets))
+		)
+	)
+
+
+func test_the_storm_heart_reaches_the_chain_of_the_caster() -> void:
+	_start_with_chain_lightning()
+	var world := build_world()
+	var config := world._content.abilities.chain_lightning
+
+	world._apply_chosen_option(_option("keystone_storm_heart"))
+	var shape := world._compute_spell_stats().chain_shape
+
+	assert_eq(shape.get_jump_count(config), 40)
+	assert_almost_eq(shape.get_jump_factor(config), 0.85, 0.0001)
