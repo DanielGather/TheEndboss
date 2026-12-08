@@ -227,3 +227,29 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
 
 **Offene Fragen**: keine.
 
+
+## Etappe A5: Blitz-Formen
+
+**Fertig**
+
+- **Form-Element** (PRD 11): `RunBuild.get_form_element()` gibt Blitz, wenn der Start-Zauber Blitz ist (Kettenblitz oder Blitz-Wechsel-Rune), sonst Feuer. `offers_forms()` ist bei Frost falsch (Daniels Antwort: Frost bekommt bis Phase B keine Mantel/Welle/Schauer). Gesperrt wird an zwei Stellen: `UpgradeRoller.is_drawable` (Freischaltung, Wandlung und Verschmelzung einer Form) und `StartUpgrades.pick` (Relikt „Vorbestimmung: Feuermantel“).
+- **Tags und Treffer**: Für die sechs Formen (Welle, Mantel, Schauer, Sturm, Glutbeben, Weltenbrand) ersetzt `RunBuild.get_tags` das Element-Tag zur Laufzeit. Damit zählen sie für Sturmkraft statt Feuerkraft, für Reinheit, für Blitz-Element-Karten und für Effekte aus Passivbaum und Ausrüstung (`GameState.get_passive_effects_for` bekommt die Lauf-Tags). `UnlockedAbilities` setzt das Element der Treffer (`use_form_element`), also legen die Blitz-Formen Schock statt Brand.
+- **Namen und Texte**: `FormElementVariantDef` (eine je Element) mit `FormOptionText` für alle 19 Optionen (Freischaltungen, Wandlungen, Verschmelzungen, die vier „Weites Feld“-Karten), dazu `AbilityDisplay` mit Blitzfarbe für die sechs Fähigkeiten. Daten in `form_variant_lightning.tres`, eingehängt in `dungeon_abilities.tres` (`form_variants`). Die Texte kommen über `CardLabels.resolve` auf die Karten, über `AbilityInfo.display`/`strikes_format` in Fähigkeitsleiste und Infokasten, und über `DamageMeterTally.owner_names` in Schadensmesser, Auswertung und Diagramm.
+- **Optik**: `FormElementLook` (alle Farben und Zahlen, Regel 8) und `LightningArcDrawing` (gezackte Entladungen mit Halo und Kern, deterministisch je Zeitabschnitt, „Blitzen verringern“ macht sie seltener und blasser). Statikfeld: blaue Füllung, knisternder Rand. Donnerwelle: gezackter Blitzring als Front mit radialen Entladungen. Gewitterwolke: Wolke statt Meteor, ein Blitz fährt in den Einschlag, Spannungsfeld mit Entladungen. Gewittersturm: blauer Sturm mit Randentladungen. Mit `use_look(null)` sind die Ansichten wieder Feuer.
+- **Tests**: `test_form_elements.gd` (11 Tests: Element je Start-Zauber, Frost-Sperre, Tags, Sturmkraft statt Feuerkraft, Karten-Texte, keine Feuer-Namen in den Blitz-Texten, Anzeigen, Treffer-Element und Schock, Namen im Schadensmesser, Relikt in Blitz- und Frost-Lauf), `test_form_element_views.gd` (4 Tests: Farben der vier Ansichten, kein Meteorschweif, Feuer mit `null`), `test_unique_display_names.gd` sammelt die neuen Namen mit.
+- **Aufnahmen**: Szene mit Feuer- und Blitz-Reihe nebeneinander (Statikfeld, Donnerwelle, Gewitterwolke mit Spannungsfeld und Einschlag, Gewittersturm) geprüft; Blitz sieht deutlich anders aus als Feuer.
+
+**Bewusst anders**
+
+- Die Config-Tags der sechs Formen behalten FIRE (PRD: „Tags verlieren FIRE“). Grund: Simulation und Budget-Rechnung lesen die Config-Tags ohne Lauf; dort bleiben die Formen Feuer. Im Lauf ersetzt `get_tags` das Element.
+- Eine Variante je Element (`FormElementVariantDef` mit allen Texten und einem Look) statt einer Definition je Form und Element. So kommt Frost in Phase B als eine weitere `.tres` dazu.
+- Die IDs im Schadensmesser bleiben (die aktive Zeit hängt an `owner_of_ability`); nur die angezeigten Namen werden für den Lauf ersetzt.
+- Die Ticks des Spannungsfelds bleiben `is_burn` im Sinn von „Flächen-Tick“ (wie beim Glutkrater), legen aber Schock statt Brand.
+- Mit Kettenblitz + Statikfeld zählt der Build jetzt als ein Element (Reinheit, Element-Platz der Auswahl).
+- `StartUpgrades.count_dropped` rechnet die Warnung mit einem Feuerball-Lauf; dass Frost das Vorbestimmungs-Relikt nicht nutzen kann, zählt die Warnung nicht.
+
+**Offen (für A8 oder Daniel)**
+
+- Relikt-Name „Vorbestimmung: Feuermantel“ und die Laufstatistik „Meteor-Schaden“ sagen weiter Feuer.
+- Die Symbole der Fähigkeiten behalten ihre Form (Meteor, Flamme); nur die Farbe wechselt. Kartenhintergründe kommen mit den Kartenbildern in A8.
+- Regeln-Fenster und Enzyklopädie für die Blitz-Formen folgen gesammelt in A8.

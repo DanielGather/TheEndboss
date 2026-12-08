@@ -5,6 +5,7 @@ extends GutTest
 # Stab-Eigenschaften, Rahmen, Kunstwerke und Relikte. Erlaubt sind nur
 # - dieselbe Karte in mehreren Seltenheiten (gleiche `stat_family`),
 # - der Name eines Zaubers an seiner Fähigkeit, seiner Fertigkeits-Rune und seinem Talentbaum,
+# - der Name einer Form im anderen Element an ihrer Karte und ihrer Fähigkeit (PRD 11),
 # - dieselbe Resource an zwei Stellen (z. B. ein Runenwort im Runen- und im Wortkatalog),
 # - die Altfälle in `KNOWN_DUPLICATES`, die es vor dem PRD schon gab (Bericht Etappe A0).
 # Werte-Beschriftungen (kleine Knoten des Passivbaums, Würfe der Relikte) sind keine Namen.
@@ -75,6 +76,8 @@ func test_names_are_collected() -> void:
 	assert_true(_owners_by_name.has("Sonnenfeuer"))
 	assert_true(_owners_by_name.has("Geladene Macht"), "Namen je Element zählen mit")
 	assert_true(_owners_by_name.has("Weites Feld"))
+	for lightning_name: String in ["Statikfeld", "Donnerwelle", "Gewitterwolke", "Weltengewitter"]:
+		assert_true(_owners_by_name.has(lightning_name), "Formen je Element zählen mit")
 
 
 func test_every_player_visible_name_is_unique() -> void:
@@ -141,6 +144,9 @@ func _meaning_of(owner: Object, player_name: String) -> String:
 		return "card:" + (owner as AbilityUpgradeOption).get_family_id()
 	if owner is AbilityDef or owner is SkillRuneDef or owner is AbilityMasteryTreeDef:
 		return "spell:" + player_name
+	# Eine Form im anderen Element: Karte und Fähigkeit heißen gleich (PRD Karten 11).
+	if owner is FormOptionText or owner is AbilityDisplay:
+		return "form:" + player_name
 	return "object:%d" % owner.get_instance_id()
 
 
