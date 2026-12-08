@@ -20,6 +20,8 @@ const ShimmerShader = preload("res://src/ui/card_shimmer.gdshader")
 var _option_id: String = ""
 var _rarity: UpgradeRarity.Rarity = UpgradeRarity.Rarity.COMMON
 var _kind: UpgradeKind.Kind = UpgradeKind.Kind.IMPROVEMENT
+## Hat die Option ein Kartenbild (der Rahmen zeichnet dann nur den Rand)?
+var _has_background: bool = false
 
 @onready var _background: PanelContainer = %Background
 @onready var _background_image: TextureRect = %BackgroundImage
@@ -84,7 +86,8 @@ func show_option(
 	_kind_label.text = ui_config.get_kind_text(_kind)
 	_kind_label.add_theme_color_override(&"font_color", ui_config.upgrade_kind_badge_text_color)
 	_kind_badge.add_theme_stylebox_override(&"panel", _build_badge_style(kind_color))
-	_tint_frame(rarity_color, option.card_background != null)
+	_has_background = option.card_background != null
+	_tint_frame(rarity_color, _has_background)
 	_show_background(option.card_background, ui_config)
 	custom_minimum_size.x = ui_config.level_up_card_min_width_px
 	var is_special := UpgradeRarity.is_special(option.rarity)
@@ -116,6 +119,14 @@ func show_banish(is_banishable: bool, button_text: String, tooltip: String) -> v
 
 func is_banish_shown() -> bool:
 	return _banish_button.visible
+
+
+## Eine Option der Wegmarke: Rahmen und Seltenheit in ihrer Akzentfarbe (Regel 14), ohne die Zeile,
+## wie oft sie wählbar ist (jede höchstens einmal je Lauf).
+func show_waypoint(accent: Color) -> void:
+	_tint_frame(accent, _has_background)
+	_rarity_label.add_theme_color_override(&"font_color", accent)
+	_picks_label.visible = false
 
 
 ## Die Karte fährt ein (nach dem Verbannen ihrer Vorgängerin).

@@ -145,20 +145,24 @@ func _add_skill_damage() -> void:
 	_skill_rows.add_child(note_label)
 
 
-## Die gewählten Karten des Laufs, die für die Fertigkeit des Stabs gelten, als eine Quelle; leer,
-## wenn das Fenster in keiner Welt hängt.
+## Die gewählten Karten (und Wegmarken) des Laufs, die für die Fertigkeit des Stabs gelten, als
+## eine Quelle; leer, wenn das Fenster in keiner Welt hängt.
 func _collect_card_sources() -> Array[SkillDamageSource]:
 	var world := owner as DungeonWorld
 	if world == null:
 		return [] as Array[SkillDamageSource]
 	var abilities := GameState.game_content.dungeon.abilities
 	var ability_id := GameState.get_start_ability_id()
+	var tags: int = abilities.get_ability_tags().get(ability_id, AbilityStats.ALL_TAGS)
 	var card_effects := AbilityStats.select_applicable_upgrade_effects(
 		ability_id,
 		world.get_run().get_leveling().get_chosen_upgrade_ids(),
 		abilities.upgrades,
-		abilities.get_ability_tags().get(ability_id, AbilityStats.ALL_TAGS)
+		tags
 	)
+	# Die Wegmarken wirken wie Karten (PRD Karten, Builds und Entwicklungen 10).
+	var waypoints := world.get_run().get_leveling().get_upgrades().waypoints
+	card_effects.append_array(waypoints.get_effects_for(ability_id, tags))
 	return [SkillDamageSource.from_effects(skill_damage_ui.cards_label, card_effects, true)]
 
 

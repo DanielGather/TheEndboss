@@ -218,6 +218,7 @@ func _ready() -> void:
 	_level_ups.offered.connect(func(_choices: Array) -> void: _refresh_ability_list())
 	_level_ups.offered.connect(level_up_offered.emit)
 	_level_ups.resumed.connect(run_resumed.emit)
+	_level_ups.attach_waypoints(%WaypointOverlay as WaypointOverlay)
 	_goblin = DungeonTreasureGoblin.create(
 		_content,
 		_dungeon,
@@ -301,7 +302,7 @@ func run_frame(raw_delta_s: float) -> void:
 		DungeonRun.Phase.READY, DungeonRun.Phase.ENDED:
 			return
 		DungeonRun.Phase.RUNNING:
-			_run_running_frame(delta_ms)
+			_run_running_frame(delta_ms * _level_ups.advance_waypoint(delta_ms))
 		DungeonRun.Phase.DYING:
 			_run_dying_frame(delta_ms)
 	if _run.get_phase() == DungeonRun.Phase.ENDED:
@@ -804,6 +805,8 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 		build.get_tags(ability_id),
 		GameState.get_passive_effects_for(ability_id, build.get_tags(ability_id))
 	)
+	var waypoints := _run.get_leveling().get_upgrades().waypoints
+	effects.append_array(waypoints.get_effects_for(ability_id, build.get_tags(ability_id)))
 	effects = build.keep_fitting(effects)
 	if _relic_damage.has(ability_id):
 		effects.append(_relic_damage[ability_id])

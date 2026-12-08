@@ -145,6 +145,8 @@ enum Id {
 	REFORGE_TRANSFER,
 	REFORGE_CHOICE_REVEAL,
 	REFORGE_CHOICE_PICK,
+	# Wegmarken (PRD Karten, Builds und Entwicklungen 10.1): das Fenster öffnet sich nach der Zeitlupe.
+	WAYPOINT_OPENED,
 }
 
 

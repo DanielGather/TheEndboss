@@ -5,7 +5,7 @@ extends RefCounted
 ## eine Wahl annehmen, neu würfeln, und im Debug-Build ein Upgrade direkt geben. Aus der Welt
 ## herausgelöst, damit sie Platz behält (Wunsch von Daniel vom 20.11.2026, reiner Umbau). Was eine
 ## Wahl bewirkt (Heilung, Werte, Fähigkeiten), entscheidet die Welt (`apply_option`). Zustand eines
-## Laufs.
+## Laufs. Eine fällige Wegmarke (`DungeonWaypoints`) kommt vor dem Level-up ihres Levels.
 
 ## Karten liegen zur Wahl (nach dem Würfeln und nach dem Neu-Würfeln).
 signal offered(choices: Array[AbilityUpgradeOption])
@@ -23,6 +23,8 @@ var _is_debug_build: bool
 var _set_paused: Callable
 var _apply_option: Callable
 var _offered: Array[AbilityUpgradeOption] = []
+## Die Wegmarken des Laufs (`attach_waypoints`); `null` = keine.
+var _waypoints: DungeonWaypoints = null
 ## Die Karten des Laufs mit den Namen des Elements (`CardLabels`), beim ersten Gebrauch gebaut.
 var _run_options: Array[AbilityUpgradeOption] = []
 
@@ -56,16 +58,47 @@ func get_offered() -> Array[AbilityUpgradeOption]:
 	return _offered.duplicate()
 
 
-## Wartet ein Level-up auf seine Wahl?
+## Hängt die Wegmarken an (PRD Karten, Builds und Entwicklungen 10): Ihr Fenster ist `overlay`,
+## die Freischaltungen liest sie bei der ersten fälligen Wegmarke aus dem Spielstand.
+func attach_waypoints(overlay: WaypointOverlay) -> void:
+	var state := _run.get_leveling().get_upgrades()
+	_waypoints = DungeonWaypoints.create(
+		_content.waypoints,
+		state,
+		overlay,
+		_rng,
+		_content.dungeon_config.pause_on_level_up,
+		_set_paused,
+		_apply_option
+	)
+	_waypoints.closed.connect(_on_waypoint_closed)
+
+
+## Die Wegmarken des Laufs, oder `null` ohne.
+func get_waypoints() -> DungeonWaypoints:
+	return _waypoints
+
+
+## Ein Frame der Welt (Millisekunden): Die Zeitlupe einer Wegmarke läuft ab. Gibt zurück, wie
+## schnell die Welt in diesem Frame läuft (1 = normal).
+func advance_waypoint(delta_ms: float) -> float:
+	return _waypoints.advance(delta_ms) if _waypoints != null else 1.0
+
+
+## Wartet ein Level-up oder eine Wegmarke auf ihre Wahl?
 func is_waiting() -> bool:
-	return not _offered.is_empty()
+	return not _offered.is_empty() or (_waypoints != null and _waypoints.is_choosing())
 
 
-## Bietet das nächste gestaute Level-up an: Eines ohne verfügbare Optionen verfällt. Gibt zurück,
-## ob jetzt eine Auswahl wartet.
+## Bietet das nächste gestaute Level-up an: Eines ohne verfügbare Optionen verfällt. Ist auf dem
+## Level eine Wegmarke fällig, kommt erst sie (auch über ein übersprungenes Level hinweg). Gibt
+## zurück, ob jetzt eine Auswahl wartet (oder die Zeitlupe davor läuft).
 func offer_next() -> bool:
 	var leveling := _run.get_leveling()
-	while leveling.take_pending_level_up():
+	while leveling.has_pending_level_up():
+		if _waypoints != null and _waypoints.open_due(leveling.get_offered_level() + 1):
+			return true
+		leveling.take_pending_level_up()
 		var choices := _build_choices()
 		if choices.is_empty():
 			continue
@@ -143,6 +176,11 @@ func decline() -> void:
 	_offered = []
 	_overlay.hide_choices()
 	_set_paused.call(false)
+	if not offer_next():
+		resumed.emit()
+
+
+func _on_waypoint_closed() -> void:
 	if not offer_next():
 		resumed.emit()
 

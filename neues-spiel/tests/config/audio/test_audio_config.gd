@@ -124,6 +124,8 @@ func test_only_level_up_two_bosses_and_the_loot_events_have_files_for_now() -> v
 				SoundEvent.Id.REFORGE_TRANSFER,
 				SoundEvent.Id.REFORGE_CHOICE_REVEAL,
 				SoundEvent.Id.REFORGE_CHOICE_PICK,
+				# Wegmarke (PRD Karten 10.1): vorläufig der Level-up-Ton, tiefer.
+				SoundEvent.Id.WAYPOINT_OPENED,
 			]
 			as Array[SoundEvent.Id]
 		)

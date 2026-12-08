@@ -30,6 +30,28 @@ extends Resource
 @export_group("Aussehen")
 ## Akzentfarbe des Wegmarken-Fensters (Rahmen, Titel; Regel 14).
 @export var accent_color: Color = Color(0.9, 0.72, 0.32)
+## Hintergrund des Fensters hinter den Karten (dunkel, fast deckend).
+@export var frame_background_color: Color = Color(0.07, 0.055, 0.08, 0.96)
+## Breite des Rahmens um das Fenster in Pixeln (ab 1). Beispiel: 3.
+@export var frame_border_px: int = 3
+## Größe des Scheins in der Akzentfarbe um den Rahmen in Pixeln (ab 0). Beispiel: 24.
+@export var frame_glow_px: int = 24
+
+@export_group("Texte")
+## Zeile über dem Titel; `{level}` wird das Level der Wegmarke.
+@export var kicker_format: String = "WEGMARKE · LEVEL {level}"
+## Aufforderung bei der Wahl der Option.
+@export var choose_prompt_text: String = "Wähle eine Option. Ablehnen ist nicht möglich."
+## Opfer, erster Schritt.
+@export var sacrifice_prompt_text: String = "Opfer: Welche Karte gibst du mit allen Stufen auf?"
+## Opfer, zweiter Schritt.
+@export var raise_prompt_text: String = "Opfer: Welche Karte steigt zur legendären Seltenheit auf?"
+## Erzwungene Verschmelzung.
+@export var fusion_prompt_text: String = "Erzwungene Verschmelzung: Was verschmilzt?"
+## Zauberbund.
+@export var bond_prompt_text: String = "Zauberbund: Welcher Zauber wird zusätzlich aktiv?"
+## Hinweis zur Bedienung; `{previous}`, `{next}`, `{accept}` und `{numbers}` werden Tasten.
+@export var hint_format: String = "{previous} {next} wechseln · {accept} oder {numbers} wählen"
 
 
 ## Die Wegmarke auf diesem Level, oder `null`.
@@ -58,6 +80,10 @@ func validate() -> Array[String]:
 		problems.append("slow_motion_ms darf nicht negativ sein.")
 	if slow_motion_scale <= 0.0 or slow_motion_scale > 1.0:
 		problems.append("slow_motion_scale muss über 0 und höchstens 1 sein.")
+	if frame_border_px < 1 or frame_glow_px < 0:
+		problems.append("frame_border_px muss mindestens 1, frame_glow_px mindestens 0 sein.")
+	if not kicker_format.contains("{level}"):
+		problems.append("kicker_format braucht {level}.")
 	var previous_level := 0
 	for stage_index in stages.size():
 		var stage := stages[stage_index]

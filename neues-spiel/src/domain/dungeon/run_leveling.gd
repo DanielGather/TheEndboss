@@ -75,8 +75,12 @@ func take_pending_level_up() -> bool:
 	return true
 
 
-## Merkt sich ein gewähltes Upgrade (dieselbe Option darf mehrfach vorkommen: Stapel).
+## Merkt sich ein gewähltes Upgrade (dieselbe Option darf mehrfach vorkommen: Stapel). Eine
+## Wegmarken-Option ist keine Karte: Sie landet in `RunWaypoints`.
 func choose_upgrade(option: AbilityUpgradeOption) -> void:
+	if option is WaypointOption:
+		_upgrades.waypoints.choose(option as WaypointOption, _upgrades.build)
+		return
 	_upgrades.apply(option)
 
 
