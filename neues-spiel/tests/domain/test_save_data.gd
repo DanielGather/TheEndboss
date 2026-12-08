@@ -17,8 +17,9 @@ func before_all() -> void:
 
 
 func test_the_schema_version_is_39() -> void:
-	# Version 39: `account_stats.milestones` (PRD Karten, Builds und Entwicklungen 10.5). Version 38: jedes Stück speichert `corrupted` (PRD Item-Umschmieden 6.3); seit 37 ohne
-	# `skills`, `item_upgrades`, `quality_pity` und `meta_progression.item_refinements`.
+	# Version 39: `account_stats.milestones` (PRD Karten 10.5). Version 38: jedes Stück speichert
+	# `corrupted` (PRD Item-Umschmieden 6.3); seit 37 ohne `skills`, `item_upgrades`,
+	# `quality_pity` und `meta_progression.item_refinements`.
 	assert_eq(SaveData.SCHEMA_VERSION, 39)
 
 
