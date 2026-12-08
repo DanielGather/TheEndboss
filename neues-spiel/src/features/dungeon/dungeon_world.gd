@@ -947,7 +947,9 @@ func _refresh_ability_list() -> void:
 ## Die freigeschalteten Fähigkeiten in der Reihenfolge der Freischaltung, jede mit ihren aktuellen
 ## Zahlen (dieselben Stats wie im Kampf, Regel 9).
 func _build_ability_infos() -> Array[AbilityInfo]:
-	var infos: Array[AbilityInfo] = [_caster.spell.build_info(_compute_spell_stats())]
+	var spell_info := _caster.spell.build_info(_compute_spell_stats())
+	var rank := _run.get_leveling().get_upgrades().evolutions.get_spell_rank()
+	var infos: Array[AbilityInfo] = [spell_info.with_spell_rank(rank, _content.upgrade_pool)]
 	infos.append_array(_unlocked.build_infos(_make_ability_frame()))
 	return infos
 

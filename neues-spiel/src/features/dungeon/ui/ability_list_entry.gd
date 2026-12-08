@@ -13,6 +13,9 @@ extends PanelContainer
 
 var _info: AbilityInfo = null
 var _config: AbilityListUiConfig = null
+## Punkte des Zauberrangs (nur beim Start-Zauber) und die Farbe, die der Rahmen gerade hat.
+var _rank_dots: SpellRankDots = null
+var _frame_color: Color = Color.TRANSPARENT
 
 @onready var _icon: AbilityIcon = %Icon
 @onready var _cooldown_overlay: ColorRect = %CooldownOverlay
@@ -28,6 +31,11 @@ func get_icon() -> AbilityIcon:
 	return _icon
 
 
+## Die Punkte des Zauberrangs (`null` ohne Rang).
+func get_rank_dots() -> SpellRankDots:
+	return _rank_dots
+
+
 ## Zeigt die Fähigkeit mit dem Stand ihrer Abklingzeit.
 func show_info(info: AbilityInfo, config: AbilityListUiConfig) -> void:
 	_info = info
@@ -38,6 +46,7 @@ func show_info(info: AbilityInfo, config: AbilityListUiConfig) -> void:
 	_icon.custom_minimum_size = Vector2(config.icon_size_px, config.icon_size_px)
 	_icon.show_ability(info.ability_id, display.color)
 	_show_cooldown_state(info.cooldown, config)
+	_show_spell_rank(info, config)
 
 
 ## Wie viel des Symbols die dunkle Fläche gerade abdeckt, 0 bis 1 (0 = bereit).
@@ -62,3 +71,23 @@ func _show_cooldown_state(cooldown: AbilityCooldown, config: AbilityListUiConfig
 	_cooldown_overlay.color = config.cooldown_overlay_color
 	_cooldown_overlay.visible = covered_fraction > 0.0
 	_cooldown_overlay.anchor_top = 1.0 - covered_fraction
+
+
+## Rang-Punkte unter dem Symbol und ab der Entwicklung ein Rahmen in ihrer Farbe (nur mit Rang).
+func _show_spell_rank(info: AbilityInfo, config: AbilityListUiConfig) -> void:
+	if info.spell_rank < 0:
+		return
+	if _rank_dots == null:
+		_rank_dots = SpellRankDots.new()
+		_icon.add_child(_rank_dots)
+	_rank_dots.show_rank(info, config, config.icon_size_px)
+	var frame_color := config.get_rank_color(info)
+	if info.spell_rank < info.evolution_rank or frame_color == _frame_color:
+		return
+	_frame_color = frame_color
+	var frame := get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+	if frame == null:
+		return
+	frame.border_color = frame_color
+	frame.set_border_width_all(maxi(config.rank_frame_width_px, frame.border_width_left))
+	add_theme_stylebox_override(&"panel", frame)

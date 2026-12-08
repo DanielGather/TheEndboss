@@ -48,6 +48,12 @@ var ring_damage: float = 0.0
 var ring_radius_px: float = 0.0
 ## Sprünge zu weiteren Gegnern je Wurf (Kettenblitz); 0 = keine.
 var jump_count: int = 0
+## Zauberrang des Start-Zaubers (PRD Karten, Builds und Entwicklungen 9.2); -1 = ohne Rang (jede
+## andere Fähigkeit).
+var spell_rank: int = -1
+## Ab diesem Rang kommen die Entwicklungen, ab `completion_rank` die Vollendung.
+var evolution_rank: int = 0
+var completion_rank: int = 0
 
 
 static func from_fireball(
@@ -211,3 +217,21 @@ static func from_ember_quake(
 ## (0, wenn es keinen gibt).
 func get_display_radius_px() -> float:
 	return radius_px if radius_px > 0.0 else explosion_radius_px
+
+
+## Dieselbe Info mit dem Zauberrang (`rank`) und seinen Stufen aus der Pool-Config.
+func with_spell_rank(rank: int, pool: UpgradePoolConfig) -> AbilityInfo:
+	spell_rank = rank
+	evolution_rank = pool.evolution_spell_rank
+	completion_rank = pool.completion_spell_rank
+	return self
+
+
+## Wie viele der Rang-Punkte voll sind: bis zur Entwicklung je Rang einer, danach von vorn bis zur
+## Vollendung, ab ihr alle.
+func get_filled_rank_dots() -> int:
+	if spell_rank >= completion_rank:
+		return evolution_rank
+	if spell_rank >= evolution_rank:
+		return mini(spell_rank - evolution_rank, evolution_rank)
+	return maxi(spell_rank, 0)

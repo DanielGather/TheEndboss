@@ -86,6 +86,28 @@ extends Resource
 ## Radius der Welle je Einschlag (Glutbeben); Platzhalter `{radius}`.
 @export var ring_radius_format: String = "Wellen-AOE-Radius {radius}"
 
+@export_group("Zauberrang")
+## Zeile im Infokasten des Start-Zaubers; Platzhalter `{rank}`.
+@export var spell_rank_format: String = "Zauberrang {rank}"
+## Zweite Zeile vor der Entwicklung; Platzhalter `{rank}` (Rang der Entwicklung).
+@export var next_evolution_format: String = "Entwicklung ab Rang {rank}"
+## Zweite Zeile vor der Vollendung; Platzhalter `{rank}` (Rang der Vollendung).
+@export var next_completion_format: String = "Vollendung ab Rang {rank}"
+## Durchmesser eines Rang-Punkts unter dem Symbol in Pixeln der Basisauflösung.
+@export var rank_dot_size_px: float = 5.0
+## Abstand zwischen zwei Rang-Punkten und zum Symbol in Pixeln der Basisauflösung.
+@export var rank_dot_gap_px: float = 2.0
+## Farbe eines vollen Rang-Punkts vor der Entwicklung.
+@export var rank_dot_color: Color = Color("e8e2d0")
+## Farbe eines leeren Rang-Punkts.
+@export var rank_dot_empty_color: Color = Color(0.0, 0.0, 0.0, 0.55)
+## Farbe von Rahmen und Punkten ab der Entwicklung (wie die Karten der Entwicklung).
+@export var rank_evolution_color: Color = Color("8be04e")
+## Farbe von Rahmen und Punkten ab der Vollendung.
+@export var rank_completion_color: Color = Color("f2c94c")
+## Breite des farbigen Rahmens ab der Entwicklung in Pixeln der Basisauflösung.
+@export var rank_frame_width_px: int = 2
+
 @export_group("Lage")
 ## Abstand zwischen zwei Symbolen in Pixeln der Basisauflösung (1920 x 1080).
 @export var entry_gap_px: int = 6
@@ -173,6 +195,7 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 		lines.append(jumps_template.format({"count": str(info.jump_count)}))
 	if info.radius_px > 0.0:
 		lines.append(format_radius(info))
+	lines.append_array(format_spell_rank(info))
 	if info.vulnerability_percent > 0.0:
 		lines.append(format_vulnerability(info.vulnerability_percent))
 	if info.pulse_radius_px > 0.0:
@@ -202,6 +225,29 @@ func build_detail_lines(info: AbilityInfo) -> PackedStringArray:
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig: jede Fähigkeit ist beschrieben, jede Vorlage
 ## hat ihre Platzhalter, die Maße sind sinnvoll.
+## Die Zeilen zum Zauberrang (leer ohne Rang): der Rang und die nächste Stufe.
+func format_spell_rank(info: AbilityInfo) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if info.spell_rank < 0:
+		return lines
+	lines.append(spell_rank_format.format({"rank": str(info.spell_rank)}))
+	if info.spell_rank < info.evolution_rank:
+		lines.append(next_evolution_format.format({"rank": str(info.evolution_rank)}))
+	elif info.spell_rank < info.completion_rank:
+		lines.append(next_completion_format.format({"rank": str(info.completion_rank)}))
+	return lines
+
+
+## Farbe von Rahmen und vollen Punkten auf diesem Rang: vor der Entwicklung die der Punkte, dann
+## die der Entwicklung, ab der Vollendung deren Farbe.
+func get_rank_color(info: AbilityInfo) -> Color:
+	if info.spell_rank >= info.completion_rank:
+		return rank_completion_color
+	if info.spell_rank >= info.evolution_rank:
+		return rank_evolution_color
+	return rank_dot_color
+
+
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var displays: Dictionary[String, AbilityDisplay] = {
@@ -269,6 +315,8 @@ func validate() -> Array[String]:
 			continue
 		for term_problem in term.validate():
 			problems.append("terms[%d]: %s" % [term_index, term_problem])
+	if rank_dot_size_px <= 0.0 or rank_dot_gap_px < 0.0 or rank_frame_width_px < 1:
+		problems.append("Rang-Punkte brauchen eine Größe über 0, Abstand ab 0, Rahmen ab 1.")
 	return problems
 
 
