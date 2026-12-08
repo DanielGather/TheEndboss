@@ -65,6 +65,14 @@ extends Resource
 ## Ist die Verschmelzungs-Karte garantiert, sobald ihre Bedingung erfüllt ist?
 @export var fusion_guaranteed: bool = true
 
+@export_group("Zauberrang")
+## Ab diesem Zauberrang bietet das nächste Level-up die Entwicklungen des Start-Zaubers an (PRD
+## Karten, Builds und Entwicklungen 9.3). Beispiel: 5.
+@export var evolution_spell_rank: int = 5
+## Ab diesem Zauberrang bietet das nächste Level-up die Vollendung der gewählten Entwicklung an.
+## Beispiel: 10.
+@export var completion_spell_rank: int = 10
+
 @export_group("Ersatzkarten")
 ## IDs der Optionen, die erscheinen, wenn nichts mehr ziehbar ist (Heilung, EXP). Beispiel:
 ## ["filler_heal", "filler_exp"].
@@ -83,6 +91,9 @@ extends Resource
 @export var color_fusion: Color = Color("ff6a2b")
 ## Rahmenfarbe Wandlung (Türkis, deutlich anders als die übrigen Seltenheiten).
 @export var color_transformation: Color = Color("3fd8c0")
+## Rahmenfarbe Entwicklung und Vollendung des Start-Zaubers (Grün, deutlich anders als die übrigen
+## Seltenheiten).
+@export var color_evolution: Color = Color("8be04e")
 
 
 ## Das Gewicht dieser Seltenheit bei der Ziehung; die Verschmelzung wird nie gewürfelt (0).
@@ -114,6 +125,8 @@ func get_color(rarity: UpgradeRarity.Rarity) -> Color:
 			color = color_fusion
 		UpgradeRarity.Rarity.TRANSFORMATION:
 			color = color_transformation
+		UpgradeRarity.Rarity.EVOLUTION:
+			color = color_evolution
 	return color
 
 
@@ -121,6 +134,16 @@ func get_color(rarity: UpgradeRarity.Rarity) -> Color:
 ## die `DungeonContent`.
 func validate() -> Array[String]:
 	var problems: Array[String] = []
+	if evolution_spell_rank < 1 or completion_spell_rank <= evolution_spell_rank:
+		(
+			problems
+			. append(
+				(
+					"Zauberrang: evolution_spell_rank ab 1, completion_spell_rank darüber (sind %d, %d)."
+					% [evolution_spell_rank, completion_spell_rank]
+				)
+			)
+		)
 	if choices_per_level_up < 1 or choices_per_level_up > 6:
 		problems.append(
 			"choices_per_level_up muss von 1 bis 6 sein (ist %d)." % choices_per_level_up

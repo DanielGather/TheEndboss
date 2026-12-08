@@ -210,6 +210,9 @@ var adds_tags: int = 0
 ## Maximalstufe, bietet das nächste Level-up ihre Wandlungen an (PRD Fähigkeiten-Wandlung 3).
 ## Beispiel: "unlock_meteor_shower".
 @export var transforms_option_id: String = ""
+## Nur für die Seltenheit Entwicklung: Die Vollendung nennt die ID ihrer Entwicklung (PRD Karten,
+## Builds und Entwicklungen 9.3); leer = die Entwicklung selbst.
+@export var completes_evolution_id: String = ""
 
 @export_group("Grenzen")
 ## Wie oft die Option in einem Lauf höchstens gewählt werden darf, danach wird sie nicht mehr
@@ -299,6 +302,16 @@ func is_transformation() -> bool:
 	return rarity == UpgradeRarity.Rarity.TRANSFORMATION
 
 
+## Ist es eine Entwicklung oder Vollendung des Start-Zaubers?
+func is_evolution() -> bool:
+	return rarity == UpgradeRarity.Rarity.EVOLUTION
+
+
+## Ist es die Vollendung einer Entwicklung?
+func is_completion() -> bool:
+	return is_evolution() and not completes_evolution_id.is_empty()
+
+
 ## Hängt die Option von einer anderen ab?
 func has_requirement() -> bool:
 	return not requires_upgrade_id.is_empty()
@@ -345,6 +358,10 @@ func validate() -> Array[String]:
 		problems.append("transforms_option_id fehlt (eine Wandlung braucht ihre Fähigkeit).")
 	if not is_transformation() and not transforms_option_id.is_empty():
 		problems.append("transforms_option_id gilt nur für die Seltenheit Wandlung.")
+	if not is_evolution() and not completes_evolution_id.is_empty():
+		problems.append("completes_evolution_id gilt nur für die Seltenheit Entwicklung.")
+	if is_evolution() and not effect is SpellEvolutionEffect:
+		problems.append("Eine Entwicklung braucht eine SpellEvolutionEffect.")
 
 	if effect == null:
 		problems.append("effect fehlt.")

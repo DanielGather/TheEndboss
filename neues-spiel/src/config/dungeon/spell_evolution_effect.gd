@@ -1,0 +1,114 @@
+class_name SpellEvolutionEffect
+extends AbilityUpgradeEffect
+## Eine Entwicklung oder Vollendung des Start-Zaubers (PRD Karten, Builds und Entwicklungen 9.4).
+## Die Entwicklung ist ein Träger: Sie legt fest, wer, wann oder wo geworfen wird, nie wie ein
+## Wurf aussieht. Jeder Träger-Wurf hat die volle Gestalt der Talente. Die Vollendung ersetzt die
+## Werte ihrer Entwicklung (die zuletzt gewählte gilt, `AbilityEffectTally.spell_evolution`).
+##
+## Je Träger zählen nur seine Felder:
+## - Feuerkranz (Quelle): `count` Glutkugeln kreisen im Umkreis `radius_px` mit
+##   `turn_deg_per_s`; jeder Wurf wirft je Kugel einen Feuerball mit `damage_percent`.
+## - Salvenfeuer (Rhythmus): `count` Würfe in `spread_ms`, insgesamt `rate_factor`-mal so viele
+##   Würfe wie ohne; jeder Wurf `ramp_percent` mehr Schaden als der davor (Trommelfeuer).
+## - Himmelsfeuer (Ort): Jeder `every_nth`. Wurf fällt zusätzlich von oben auf den Gegner mit dem
+##   meisten Leben im Umkreis `radius_px`, mit `damage_percent`, aus der Höhe `height_px`.
+## - Blitzkugel (Quelle): `count` Kugeln wandern mit `speed_px` zur größten Gegnergruppe; jeder
+##   Wurf startet zusätzlich an jeder Kugel mit `damage_percent`.
+## - Dauerentladung (Rhythmus): `rate_factor`-mal so oft, je `damage_percent`; mit
+##   `spreads_targets` jeder Wurf an einem anderen Startziel (Sturmgewitter).
+## - Leiterbahn (Ort): Stirbt ein Getroffener innerhalb von `window_ms`, startet aus ihm ein
+##   Kettenblitz mit `damage_percent`, höchstens `max_per_second` je Sekunde; mit `cascades` lösen
+##   diese Ketten selbst Leiterbahnen aus (Kaskade).
+
+enum Carrier {
+	FIRE_RING,
+	SALVO,
+	SKY_FIRE,
+	BALL_LIGHTNING,
+	STEADY_DISCHARGE,
+	CONDUCTOR,
+}
+
+## Der Träger dieser Entwicklung.
+@export var carrier: Carrier = Carrier.FIRE_RING
+## Ist es die Vollendung (Rang 10) statt der Entwicklung (Rang 5)?
+@export var is_completion: bool = false
+
+@export_group("Würfe")
+## Kugeln (Feuerkranz, Blitzkugel) oder Würfe einer Salve (Salvenfeuer).
+@export var count: int = 0
+## Schaden eines Träger-Wurfs in Prozent des eigenen Wurfs (Dauerentladung: jedes Wurfs).
+@export var damage_percent: float = 100.0
+## Salvenfeuer: so viele Würfe wie ohne mal diesen Faktor; Dauerentladung: so viel öfter.
+@export var rate_factor: float = 1.0
+## Trommelfeuer: Jeder Wurf der Salve macht so viel Prozent mehr Schaden als der davor.
+@export var ramp_percent: float = 0.0
+## Himmelsfeuer: jeder wievielte Wurf fällt zusätzlich von oben (1 = jeder).
+@export var every_nth: int = 0
+## Sturmgewitter: Jeder Wurf beginnt an einem anderen Startziel.
+@export var spreads_targets: bool = false
+
+@export_group("Ort und Zeit")
+## Feuerkranz: Umkreis der Kugeln; Himmelsfeuer: Suchumkreis um dich; Blitzkugel: Umkreis einer
+## Gegnergruppe. In Einheiten.
+@export var radius_px: float = 0.0
+## Feuerkranz: Drehung der Kugeln in Grad je Sekunde.
+@export var turn_deg_per_s: float = 0.0
+## Blitzkugel: Tempo der Kugeln in Einheiten je Sekunde.
+@export var speed_px: float = 0.0
+## Himmelsfeuer: Höhe, aus der der Feuerball fällt, in Einheiten.
+@export var height_px: float = 0.0
+## Salvenfeuer: Dauer einer Salve in Millisekunden.
+@export var spread_ms: float = 0.0
+## Leiterbahn: So lange nach dem Treffer zählt ein Tod, in Millisekunden.
+@export var window_ms: float = 0.0
+## Leiterbahn: höchstens so viele Ketten je Sekunde.
+@export var max_per_second: int = 0
+## Kaskade: Ketten der Leiterbahn lösen selbst Leiterbahnen aus.
+@export var cascades: bool = false
+
+
+func accumulate_into(tally: AbilityEffectTally) -> void:
+	if tally.spell_evolution != null and tally.spell_evolution.is_completion and not is_completion:
+		return
+	tally.spell_evolution = self
+
+
+## Der Anteil eines Träger-Wurfs als Faktor (0,5 = halber Schaden).
+func get_damage_factor() -> float:
+	return damage_percent / 100.0
+
+
+## Ist es ein Träger des Feuerballs?
+func is_fireball_carrier() -> bool:
+	return carrier in [Carrier.FIRE_RING, Carrier.SALVO, Carrier.SKY_FIRE]
+
+
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.card_texts.describe_evolution(self)
+
+
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	if not is_finite(damage_percent) or damage_percent <= 0.0:
+		problems.append("damage_percent muss größer als 0 sein (ist %s)." % damage_percent)
+	if not is_finite(rate_factor) or rate_factor <= 0.0:
+		problems.append("rate_factor muss größer als 0 sein (ist %s)." % rate_factor)
+	match carrier:
+		Carrier.FIRE_RING, Carrier.BALL_LIGHTNING:
+			if count < 1:
+				problems.append("count muss mindestens 1 sein (ist %d)." % count)
+		Carrier.SALVO:
+			if count < 2 or spread_ms <= 0.0:
+				problems.append("Die Salve braucht count ab 2 und spread_ms über 0.")
+		Carrier.SKY_FIRE:
+			if every_nth < 1 or radius_px <= 0.0:
+				problems.append("Himmelsfeuer braucht every_nth ab 1 und radius_px über 0.")
+		Carrier.CONDUCTOR:
+			if window_ms <= 0.0 or max_per_second < 1:
+				problems.append("Leiterbahn braucht window_ms über 0 und max_per_second ab 1.")
+	return problems
+
+
+func get_kind() -> UpgradeKind.Kind:
+	return UpgradeKind.Kind.IMPROVEMENT

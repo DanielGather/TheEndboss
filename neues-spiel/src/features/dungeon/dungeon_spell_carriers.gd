@@ -1,0 +1,71 @@
+class_name DungeonSpellCarriers
+extends RefCounted
+## Die Träger der Entwicklungen im Dungeon (PRD Karten, Builds und Entwicklungen 9.4): verbindet
+## `FireballCarriers` und `ChainCarriers` mit dem `DungeonSpellcaster` und zeigt die Kugeln.
+## Träger-Würfe laufen über dieselben Wege wie die eigenen Würfe (Salven des Feuerballs,
+## `PendingStrike` des Kettenblitzes); sie zählen nicht als eigener Wurf.
+
+var fireball: FireballCarriers = FireballCarriers.new()
+var chain: ChainCarriers = ChainCarriers.new()
+var _view: SpellCarriersView = null
+
+
+## Die Träger mit ihrer Optik unter `parent` (ohne Look keine Optik).
+static func create(parent: Node, look: SpellCarriersLook) -> DungeonSpellCarriers:
+	var carriers := DungeonSpellCarriers.new()
+	if look != null:
+		carriers._view = SpellCarriersView.create(look)
+		parent.add_child(carriers._view)
+	return carriers
+
+
+## Ein Bild: Glutkugeln drehen sich, Blitzkugeln wandern; die Optik folgt.
+func advance(
+	delta_ms: float,
+	player_position: Vector2,
+	enemies: Array[TargetCandidate],
+	stats: EffectiveAbilityStats
+) -> void:
+	var evolution := stats.spell_evolution
+	fireball.advance(delta_ms, evolution)
+	chain.advance(delta_ms, player_position, enemies, evolution)
+	if _view != null:
+		_view.show_carriers(
+			delta_ms,
+			fireball.get_orb_positions(player_position, evolution),
+			chain.get_ball_positions()
+		)
+
+
+## Trommelfeuer: Jeder Wurf der Salve macht `ramp_percent` mehr als der davor (`pattern` hat den
+## Wurf eben geplant). Ohne Anstieg dieselben Werte.
+static func with_ramp(stats: EffectiveAbilityStats, pattern: CastPattern) -> EffectiveAbilityStats:
+	var evolution := stats.spell_evolution
+	if evolution == null or evolution.ramp_percent <= 0.0:
+		return stats
+	var factor := pow(1.0 + evolution.ramp_percent / 100.0, pattern.get_last_shot_index())
+	return stats.with_damage_factor(factor)
+
+
+## Die Würfe des Kettenblitzes neben dem eigenen: weitere Startziele (Zweig, voller Schaden) und je
+## Blitzkugel einer.
+func chain_strikes_on_throw(
+	stats: EffectiveAbilityStats,
+	planned: TargetCandidate,
+	origin: Vector2,
+	enemies: Array[TargetCandidate]
+) -> Array[ChainCarriers.CarrierStrike]:
+	var strikes: Array[ChainCarriers.CarrierStrike] = []
+	for extra in ChainCarriers.find_extra_start_targets(planned, origin, enemies, stats):
+		strikes.append(ChainCarriers.CarrierStrike.create(origin, extra.id, 1.0))
+	strikes.append_array(chain.on_throw(stats, enemies))
+	return strikes
+
+
+## Die IDs der Getroffenen (Leiterbahn merkt sie sich).
+static func ids_of(hits: Array[AbilityHit]) -> Array[String]:
+	var ids: Array[String] = []
+	for hit in hits:
+		if not ids.has(hit.target_id):
+			ids.append(hit.target_id)
+	return ids

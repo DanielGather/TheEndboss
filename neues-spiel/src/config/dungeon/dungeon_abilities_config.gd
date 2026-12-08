@@ -45,6 +45,10 @@ extends Resource
 ## PRD: Sie stehen hier statt in der `ElementInfoConfig`, weil jede Kartenauswahl sie kennt.
 @export var card_words: Array[ElementCardWords] = []
 
+@export_group("Entwicklungen")
+## Wie die Träger der Entwicklungen aussehen (Glutkugeln, Blitzkugeln; PRD Karten 9.4).
+@export var carriers_look: SpellCarriersLook = SpellCarriersLook.new()
+
 
 ## Die Tags jeder Fähigkeit als Bitfeld (`AbilityTag`), für die Ziehung der Level-up-Karten.
 func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
@@ -187,6 +191,10 @@ func validate() -> Array[String]:
 		problems.append("rune_mine fehlt.")
 	else:
 		_append_prefixed(problems, "rune_mine", rune_mine.validate())
+	if carriers_look == null:
+		problems.append("carriers_look fehlt.")
+	else:
+		_append_prefixed(problems, "carriers_look", carriers_look.validate())
 	problems.append_array(_find_upgrade_problems())
 	problems.append_array(_find_card_word_problems())
 	return problems
@@ -245,6 +253,14 @@ func _find_upgrade_problems() -> Array[String]:
 					'%s: fusion_requires_ids "%s" nennt keine Option.' % [prefix, required_id]
 				)
 		problems.append_array(_find_transformation_problems(option, prefix))
+		var evolution := get_upgrade(option.completes_evolution_id)
+		if option.is_completion() and (evolution == null or evolution.is_completion()):
+			problems.append(
+				(
+					'%s: completes_evolution_id "%s" nennt keine Entwicklung.'
+					% [prefix, option.completes_evolution_id]
+				)
+			)
 	return problems
 
 

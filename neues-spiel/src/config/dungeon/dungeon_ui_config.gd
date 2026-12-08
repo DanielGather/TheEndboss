@@ -167,6 +167,17 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var banished_list_format: String = "Verbannt: {names}"
 ## Aufforderung im Wandlungs-Angebot; Platzhalter `{ability}` (PRD Fähigkeiten-Wandlung 7.1).
 @export var transformation_prompt_format: String = "Wandlung: {ability}. Wähle eine oder lehne ab:"
+## Aufforderung im Angebot der Entwicklungen (PRD Karten 9.3).
+@export var evolution_prompt_text: String = "Dein Zauber entwickelt sich. Wähle eine oder lehne ab:"
+## Aufforderung im Angebot der Vollendung; Platzhalter `{evolution}` (die gewählte Entwicklung).
+@export var completion_prompt_format: String = "Vollendung von {evolution}. Nimm sie oder lehne ab:"
+## Knopf zum Ablehnen der Entwicklung oder Vollendung; Platzhalter `{key}`.
+@export var decline_evolution_button_format: String = "Ablehnen [{key}]"
+## Tooltip des Knopfs im Angebot der Entwicklungen.
+@export var decline_evolution_tooltip: String = (
+	"Das Angebot ist danach für diesen Lauf weg."
+	+ " Du bekommst stattdessen ein normales Level-up."
+)
 ## Knopf zum Ablehnen der Wandlung; Platzhalter `{key}`.
 @export var decline_button_format: String = "Wandlung ablehnen [{key}]"
 ## Derselbe Knopf nach dem ersten Druck (Bestätigung); Platzhalter `{key}`.
@@ -236,6 +247,10 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var recharge_note_format: String = "Lädt auf: noch {seconds} s"
 ## Beschriftung der Seltenheit Wandlung.
 @export var rarity_transformation_text: String = "WANDLUNG"
+## Beschriftung einer Entwicklung des Start-Zaubers.
+@export var rarity_evolution_text: String = "ENTWICKLUNG"
+## Beschriftung einer Vollendung (Seltenheit Entwicklung mit `completes_evolution_id`).
+@export var rarity_completion_text: String = "VOLLENDUNG"
 ## Stufenanzeige, wenn das Upgrade neu ist.
 @export var stage_new_text: String = "NEU"
 ## Stufenanzeige, wenn das Upgrade schon gewählt wurde; Platzhalter `{current}` (jetzige Stufe) und
@@ -373,19 +388,15 @@ func get_rating_color(rating: RecommendedPower.Rating) -> Color:
 
 ## Die Beschriftung einer Seltenheit ("SELTEN").
 func get_rarity_text(rarity: UpgradeRarity.Rarity) -> String:
-	match rarity:
-		UpgradeRarity.Rarity.RARE:
-			return rarity_rare_text
-		UpgradeRarity.Rarity.EPIC:
-			return rarity_epic_text
-		UpgradeRarity.Rarity.LEGENDARY:
-			return rarity_legendary_text
-		UpgradeRarity.Rarity.FUSION:
-			return rarity_fusion_text
-		UpgradeRarity.Rarity.TRANSFORMATION:
-			return rarity_transformation_text
-		_:
-			return rarity_common_text
+	var texts: Dictionary[UpgradeRarity.Rarity, String] = {
+		UpgradeRarity.Rarity.RARE: rarity_rare_text,
+		UpgradeRarity.Rarity.EPIC: rarity_epic_text,
+		UpgradeRarity.Rarity.LEGENDARY: rarity_legendary_text,
+		UpgradeRarity.Rarity.FUSION: rarity_fusion_text,
+		UpgradeRarity.Rarity.TRANSFORMATION: rarity_transformation_text,
+		UpgradeRarity.Rarity.EVOLUTION: rarity_evolution_text,
+	}
+	return texts.get(rarity, rarity_common_text)
 
 
 ## Die Stufenanzeige einer Karte: "NEU" oder "Stufe 2 → 3". `picks_taken` ist, wie oft die Option
@@ -493,6 +504,10 @@ func validate() -> Array[String]:
 		"banishes_format": PackedStringArray(["left"]),
 		"banished_list_format": PackedStringArray(["names"]),
 		"transformation_prompt_format": PackedStringArray(["ability"]),
+		"evolution_prompt_text": PackedStringArray(),
+		"completion_prompt_format": PackedStringArray(["evolution"]),
+		"decline_evolution_button_format": PackedStringArray(["key"]),
+		"decline_evolution_tooltip": PackedStringArray(),
 		"decline_button_format": PackedStringArray(["key"]),
 		"decline_confirm_format": PackedStringArray(["key"]),
 		"decline_tooltip": PackedStringArray(),
@@ -502,6 +517,8 @@ func validate() -> Array[String]:
 		"rarity_legendary_text": PackedStringArray(),
 		"rarity_fusion_text": PackedStringArray(),
 		"rarity_transformation_text": PackedStringArray(),
+		"rarity_evolution_text": PackedStringArray(),
+		"rarity_completion_text": PackedStringArray(),
 		"recharge_note_format": PackedStringArray(["seconds"]),
 		"stage_new_text": PackedStringArray(),
 		"stage_format": PackedStringArray(["current", "next"]),

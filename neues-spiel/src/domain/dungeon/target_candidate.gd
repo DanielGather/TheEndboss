@@ -15,6 +15,9 @@ var radius: float
 var is_shocked: bool = false
 ## Ist der Gegner gerade eingefroren (Talente der Frostlanze: Frostsaat, Eisgeburt)?
 var is_frozen: bool = false
+## Das Leben des Gegners (Himmelsfeuer zielt auf den mit dem meisten, PRD Karten 9.4);
+## 0 = unbekannt.
+var hp: float = 0.0
 
 
 static func create(

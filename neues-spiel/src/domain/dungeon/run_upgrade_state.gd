@@ -29,6 +29,8 @@ var has_offered_legendary: bool = false
 var banishes_used: int = 0
 ## Welche Fähigkeiten gewandelt oder deren Wandlung abgelehnt wurde (PRD Fähigkeiten-Wandlung).
 var transformations: RunTransformations = RunTransformations.new()
+## Die Entwicklung des Start-Zaubers und ihre Vollendung (PRD Karten, Builds und Entwicklungen 9.3).
+var evolutions: RunEvolutions = RunEvolutions.new()
 ## Wie lange die verbrauchte Phönixasche noch auflädt (Ewige Glut), in Millisekunden; -1 = sie lädt
 ## gerade nicht. `PhoenixRevive.advance_recharge` pflegt es.
 var phoenix_recharge_remaining_ms: float = -1.0
@@ -75,6 +77,7 @@ func apply(option: AbilityUpgradeOption) -> void:
 		_replace_required_options(option)
 	if option.is_transformation():
 		transformations.record_choice(option)
+	evolutions.record_choice(option)
 	if option.adds_tags != 0:
 		build.add_tags(option.get_target_ability(build.get_start_ability_id()), option.adds_tags)
 	var granted_ability_id := (

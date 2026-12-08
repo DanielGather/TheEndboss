@@ -10,6 +10,11 @@ extends InstantStartSpell
 ## Sprünge des Wanderfunkens und die Kettenreaktion über `advance_ground`, Donnerkeil und
 ## Gewitterwand über `ChainLightningForms`. Zustand eines Laufs.
 
+## Ist der nächste `strike` ein Wurf eines Trägers (Entwicklung, PRD Karten 9.1)? Dann gelten
+## die Talente nur für deinen eigenen Wurf nicht: Statik und Entladung verbrauchen keine Ladung,
+## Restladung bleibt scharf. Der Aufrufer setzt es vor jedem Wurf.
+var is_carrier_strike: bool = false
+
 var _config: ChainLightningConfig
 ## Der Weg des letzten Wurfs (Mitten der getroffenen Gegner in ihrer Reihenfolge), für die Anzeige.
 var _last_path: PackedVector2Array = PackedVector2Array()
@@ -151,9 +156,12 @@ func strike(
 	if first_index < 0:
 		return [] as Array[AbilityHit]
 	var talents := stats.chain_talents
-	var charge_factor := 1.0 + talents.get_static_bonus_percent(_walked_px) / 100.0
-	var is_discharge := talents.discharges and talents.is_fully_charged(_walked_px)
-	_walked_px = 0.0
+	var charge_factor := 1.0
+	var is_discharge := false
+	if not is_carrier_strike:
+		charge_factor += talents.get_static_bonus_percent(_walked_px) / 100.0
+		is_discharge = talents.discharges and talents.is_fully_charged(_walked_px)
+		_walked_px = 0.0
 	var centers: Array[Vector2] = []
 	var radii := PackedFloat32Array()
 	var jumpable: Array[bool] = []
@@ -236,7 +244,8 @@ func strike(
 		extra_hits.append(thunder_hit)
 	_attribute(hits, stats)
 	_attribute(extra_hits, stats)
-	_spend_residual_charge(hits, extra_hits, stats)
+	if not is_carrier_strike:
+		_spend_residual_charge(hits, extra_hits, stats)
 	var last_delay := 0.0
 	for delay in delays:
 		last_delay = maxf(last_delay, delay)

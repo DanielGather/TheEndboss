@@ -67,6 +67,10 @@ var _bound: DungeonBoundCaster = null
 var _triggers: DungeonTriggers = DungeonTriggers.new()
 ## Die Werte des letzten Wurfs vor der Überladung (Nova des Todesfunkens); `null` vor dem ersten.
 var _last_stats: EffectiveAbilityStats = null
+## Die Träger der Entwicklungen (PRD Karten, Builds und Entwicklungen 9.4) und die Gegner des
+## letzten Bildes, auf die sie zielen.
+var _carriers: DungeonSpellCarriers = null
+var _last_targets: Array[TargetCandidate] = []
 
 
 ## Ein freigegebener Wurf eines Zaubers ohne Flug: von wo, auf wen, mit welchen Werten.
@@ -76,6 +80,11 @@ class PendingStrike:
 	var stats: EffectiveAbilityStats
 	## Ein Puls des Dornenschlags (Pulsschlag-Talent), kein Wurf.
 	var is_thorn: bool = false
+	## Ein Wurf eines Trägers oder ein weiteres Startziel (Zweig): kein eigener Wurf, er verbraucht
+	## keine Ladung der Talente.
+	var is_carrier: bool = false
+	## Ein Wurf der Leiterbahn (seine Getroffenen zählen nur mit Kaskade).
+	var is_conductor: bool = false
 
 
 ## `effects_for` liefert die Upgrade-Effekte, die für eine Fähigkeit gelten (die Welt kennt den
@@ -96,6 +105,7 @@ static func create(
 	caster._content = content
 	caster._effects_for = effects_for
 	caster._rng = rng
+	caster._carriers = DungeonSpellCarriers.create(view, content.abilities.carriers_look)
 	caster._use_start_spell(GameState.get_start_ability_id())
 	var bound_spell := GameState.get_bound_spell()
 	var bound_talents: Array[AbilityUpgradeEffect] = []
@@ -249,6 +259,8 @@ func cast(
 		_apply_keystones(stats, vitals.get_rules(), is_standing, beam == null and spirits == null)
 	)
 	_last_stats = stats
+	_last_targets = targets
+	_carriers.advance(delta_ms, _player.position, targets, stats)
 	_queue_thorns(delta_ms, stats, vitals)
 	stats = _triggers.adapt_stats(stats, vitals.get_hp_fraction())
 	_full_cooldown_ms = stats.cooldown_ms
@@ -263,6 +275,8 @@ func cast(
 	)
 	if target == null:
 		return
+	target = _carriers.chain.choose_start_target(target, _player.position, targets, stats)
+	stats = DungeonSpellCarriers.with_ramp(stats, spell.auto_cast.pattern)
 	_casting.count_cast()
 	_triggers.on_cast()
 	var body_center := _player.position
@@ -377,6 +391,10 @@ func on_blink() -> void:
 ## eingefroren Gestorbene gebären Lanzen (Eisgeburt, Haupt- und gebundener Zauber).
 func _on_enemies_died(deaths: Array[EnemyDeath]) -> void:
 	_triggers.on_deaths(deaths, spell.get_source_id(), _last_stats)
+	if spell is ChainLightningStartSpell and _last_stats != null:
+		_queue_carrier_strikes(
+			_carriers.chain.on_deaths(deaths, _last_targets, _last_stats), _last_stats
+		)
 	_view.get_shots().lance_ground.note_deaths(deaths)
 	var spirits := spell as EmberSpiritsStartSpell
 	if spirits != null:
@@ -433,6 +451,7 @@ func _release(stats: EffectiveAbilityStats, body_center: Vector2, target: Target
 		CastFizzle.spawn(_player.get_parent(), _player.get_muzzle_position())
 		return
 	_release_copies(stats, body_center, target, copies)
+	_release_carriers(stats, target)
 	var echo := _vitals.get_rules().get_spell_echo() if _vitals != null else null
 	if echo != null:
 		_echoes.add(
@@ -545,6 +564,34 @@ func _release_copies(
 		_pending_strikes.append(strike)
 
 
+## Die Träger werfen mit dem eigenen Wurf mit (einmal je Wurf, nicht je Kopie): Feuerbälle fliegen
+## los, Kettenblitze warten wie der eigene auf das nächste Bild.
+func _release_carriers(stats: EffectiveAbilityStats, target: TargetCandidate) -> void:
+	if spell as InstantStartSpell == null:
+		var flights := _carriers.fireball.on_throw(stats, _player.position, _last_targets, _rng)
+		if not flights.is_empty():
+			_view.launch_volley(flights)
+		return
+	if spell as ChainLightningStartSpell == null:
+		return
+	var strikes := _carriers.chain_strikes_on_throw(stats, target, _player.position, _last_targets)
+	_queue_carrier_strikes(strikes, stats)
+
+
+## Die Würfe der Träger des Kettenblitzes als wartende Würfe mit ihrem Anteil am Schaden.
+func _queue_carrier_strikes(
+	strikes: Array[ChainCarriers.CarrierStrike], stats: EffectiveAbilityStats
+) -> void:
+	for carrier_strike in strikes:
+		var strike := PendingStrike.new()
+		strike.origin = carrier_strike.origin
+		strike.target_id = carrier_strike.target_id
+		strike.stats = stats.with_damage_factor(carrier_strike.damage_factor)
+		strike.is_carrier = true
+		strike.is_conductor = carrier_strike.is_conductor
+		_pending_strikes.append(strike)
+
+
 ## Seelenernte eines Zaubers ohne Flug, sein liegender Boden (Rune Verweilen) und seine
 ## freigegebenen Würfe; leer beim Feuerball.
 func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[AbilityHit]:
@@ -566,7 +613,10 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 	var pulse := spell as PulseStartSpell
 	if pulse != null:
 		hits.append_array(_fire_waiting_pulses(pulse, delta_ms, targets))
+	var chain := spell as ChainLightningStartSpell
 	for strike in strikes:
+		if chain != null:
+			chain.is_carrier_strike = strike.is_carrier
 		var struck := (
 			(instant as PulseStartSpell).strike_thorns(strike.stats, strike.origin, targets, _rng)
 			if strike.is_thorn
@@ -574,8 +624,14 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
-	var chain := spell as ChainLightningStartSpell
+		if chain != null:
+			_carriers.chain.note_struck(
+				DungeonSpellCarriers.ids_of(struck),
+				strike.stats.spell_evolution,
+				strike.is_conductor
+			)
 	if chain != null:
+		chain.is_carrier_strike = false
 		_heal_by_percent(chain.take_heal_percent())
 	if pulse != null:
 		_heal_by_tough_fire(pulse)
@@ -664,7 +720,7 @@ func _show_strike(strike: PendingStrike, hits: Array[AbilityHit]) -> void:
 	if chain != null:
 		if hits.is_empty():
 			return
-		var muzzle := _player.get_muzzle_position()
+		var muzzle := strike.origin if strike.is_carrier else _player.get_muzzle_position()
 		_fx.show_strike(muzzle, muzzle, chain.get_last_strike_impacts(), 0.0, strike.stats.element)
 		return
 	(_fx as PulseFx).show_pulse(

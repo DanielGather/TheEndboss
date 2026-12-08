@@ -128,12 +128,13 @@ func banish(option_id: String) -> void:
 		resumed.emit()
 
 
-## Der Spieler lehnt die angebotene Wandlung ab (PRD Fähigkeiten-Wandlung 3.2): endgültig, dasselbe
-## Level-up wird normal gezogen. Ist nichts ziehbar, verfällt es wie eins ohne Optionen.
+## Der Spieler lehnt die angebotene Wandlung oder Entwicklung ab (PRD Fähigkeiten-Wandlung 3.2,
+## PRD Karten 9.3): endgültig, dasselbe Level-up wird normal gezogen. Ist nichts ziehbar, verfällt
+## es wie eins ohne Optionen.
 func decline() -> void:
-	if not UpgradeRoller.is_transformation_offer(_offered):
+	if not UpgradeRoller.is_decision_offer(_offered):
 		return
-	var choices := UpgradeRoller.decline_transformation(
+	var choices := UpgradeRoller.decline_offer(
 		_run.get_leveling().get_upgrades(), _filter_options(), _content.upgrade_pool, _rng
 	)
 	if not choices.is_empty():

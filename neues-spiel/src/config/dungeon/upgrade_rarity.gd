@@ -16,6 +16,9 @@ enum Rarity {
 	## Baut eine Fähigkeit auf Maximalstufe um (PRD Fähigkeiten-Wandlung); wird nie gewürfelt, nur
 	## im Wandlungs-Angebot gezeigt.
 	TRANSFORMATION = 5,
+	## Entwicklung oder Vollendung des Start-Zaubers (PRD Karten, Builds und Entwicklungen 9.3);
+	## wird nie gewürfelt, nur im Entwicklungs-Angebot gezeigt.
+	EVOLUTION = 6,
 }
 
 ## Die Seltenheiten von gewöhnlich bis besonders (ohne Verschmelzung), für die Ziehung.
@@ -27,6 +30,6 @@ const DISPLAY_ORDER: Array[Rarity] = [
 ]
 
 
-## Bekommt die Karte Glanz, Einflug und Sound? Legendär, Verschmelzung und Wandlung.
+## Bekommt die Karte Glanz, Einflug und Sound? Legendär, Verschmelzung, Wandlung und Entwicklung.
 static func is_special(rarity: Rarity) -> bool:
-	return rarity in [Rarity.LEGENDARY, Rarity.FUSION, Rarity.TRANSFORMATION]
+	return rarity in [Rarity.LEGENDARY, Rarity.FUSION, Rarity.TRANSFORMATION, Rarity.EVOLUTION]

@@ -77,6 +77,8 @@ var trade_shape: TradeShape = TradeShape.new()
 ## Was die Zusatzboni verderbter Runen am Zauber ändern; `null` = keine. Die Quellen geben es
 ## ihren Treffern mit (`AbilityHit.corruption`).
 var corruption_shape: CorruptionShape = null
+## Die Entwicklung des Start-Zaubers (seine Träger, PRD Karten 9.4); `null` = keine.
+var spell_evolution: SpellEvolutionEffect = null
 
 
 static func create(
@@ -168,6 +170,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.area_shape = area_shape
 	adapted.trade_shape = trade_shape
 	adapted.corruption_shape = corruption_shape
+	adapted.spell_evolution = spell_evolution
 	return adapted
 
 

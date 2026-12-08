@@ -86,6 +86,7 @@ func get_targets() -> Array[TargetCandidate]:
 			enemy.conditions.shock.is_shocked()
 		)
 		candidate.is_frozen = enemy.conditions.chill.is_frozen()
+		candidate.hp = enemy.hp
 		targets.append(candidate)
 	return targets
 

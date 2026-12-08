@@ -61,7 +61,11 @@ func show_option(
 	_option_id = option.id
 	_rarity = option.rarity
 	var rarity_color := (pool if pool != null else UpgradePoolConfig.new()).get_color(option.rarity)
-	_rarity_label.text = ui_config.get_rarity_text(option.rarity)
+	_rarity_label.text = (
+		ui_config.rarity_completion_text
+		if option.is_completion()
+		else ui_config.get_rarity_text(option.rarity)
+	)
 	_rarity_label.add_theme_color_override(&"font_color", rarity_color)
 	_stage_label.text = ui_config.get_stage_text(picks_taken)
 	# Karten ohne Wahl-Grenze (Schaden, AOE-Radius, Tempo in mehreren Seltenheiten) haben keine

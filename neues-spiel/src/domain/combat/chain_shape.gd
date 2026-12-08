@@ -10,6 +10,8 @@ var extra_jumps: int = 0
 ## So viele Gegner neben dem ersten Ziel trifft der erste Einschlag zusätzlich (Gabelblitz); jeder
 ## springt für sich weiter. Additiv.
 var fork_count: int = 0
+## Weitere Startziele je Wurf (Zauberkarte Zweig, PRD Karten 9.2), additiv.
+var extra_start_targets: int = 0
 ## Überspannung: Jeder Sprung macht so viel Prozent mehr als der vorige (statt
 ## `jump_damage_percent` des vorigen); 0 = ohne Überspannung.
 var jump_growth_percent: float = 0.0

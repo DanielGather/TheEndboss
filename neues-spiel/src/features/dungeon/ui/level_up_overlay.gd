@@ -41,6 +41,8 @@ var _lock_remaining_ms: float = 0.0
 var _replaced_index: int = -1
 ## Wie lange der Ablehnen-Knopf noch auf die Bestätigung wartet, in Millisekunden (0 = nicht).
 var _decline_armed_ms: float = 0.0
+## Zeigt die Auswahl gerade Entwicklungen oder die Vollendung (statt einer Wandlung)?
+var _is_evolution_offer: bool = false
 
 @onready var _margin: MarginContainer = %Margin
 @onready var _title_label: Label = %TitleLabel
@@ -209,13 +211,17 @@ func _show_transformation_offer(
 	state: RunUpgradeState,
 	all_options: Array[AbilityUpgradeOption]
 ) -> void:
-	var is_offer := UpgradeRoller.is_transformation_offer(options)
+	var is_offer := UpgradeRoller.is_decision_offer(options)
 	_decline_button.visible = is_offer
 	_decline_armed_ms = 0.0
+	_is_evolution_offer = is_offer and not UpgradeRoller.is_transformation_offer(options)
 	if not is_offer:
 		return
 	_reroll_button.visible = false
 	_banish_label.visible = false
+	if _is_evolution_offer:
+		_show_evolution_prompt(options, state, all_options)
+		return
 	var ability_name := ""
 	for option in options:
 		if option.is_transformation():
@@ -234,6 +240,22 @@ func _show_transformation_offer(
 			card.show_note(
 				ui_config.banish_fusion_warning_format.format({"fusions": ", ".join(lost)})
 			)
+
+
+## Die Aufforderung im Angebot der Entwicklungen oder der Vollendung (PRD Karten 9.3).
+func _show_evolution_prompt(
+	options: Array[AbilityUpgradeOption],
+	state: RunUpgradeState,
+	all_options: Array[AbilityUpgradeOption]
+) -> void:
+	_prompt_label.text = ui_config.evolution_prompt_text
+	if options[0].is_completion():
+		var chosen := _find_option(all_options, state.evolutions.get_chosen())
+		_prompt_label.text = ui_config.completion_prompt_format.format(
+			{"evolution": chosen.label if chosen != null else ""}
+		)
+	_decline_button.tooltip_text = ui_config.decline_evolution_tooltip
+	_update_decline_text()
 
 
 ## Wartet der Ablehnen-Knopf gerade auf die Bestätigung?
@@ -260,11 +282,11 @@ func _request_decline() -> void:
 
 
 func _update_decline_text() -> void:
-	var template := (
-		ui_config.decline_confirm_format
-		if _decline_armed_ms > 0.0
-		else ui_config.decline_button_format
-	)
+	var template := ui_config.decline_button_format
+	if _is_evolution_offer:
+		template = ui_config.decline_evolution_button_format
+	if _decline_armed_ms > 0.0:
+		template = ui_config.decline_confirm_format
 	_decline_button.text = template.format(
 		{"key": InputActionText.get_key_text(&"level_up_decline")}
 	)

@@ -14,6 +14,11 @@ extends RefCounted
 ## erreicht, ist das nächste Level-up das Wandlungs-Angebot: ihre Wandlungen, links daneben jede
 ## bereite Verschmelzung mit ihr, keine anderen Karten, ohne Neu würfeln und Verbannen, die Pity
 ## bleibt. Ablehnen (`decline_transformation`) zieht dasselbe Level-up normal.
+##
+## Entwicklungen (PRD Karten, Builds und Entwicklungen 9.3) gehen den Wandlungen vor: Ab Zauberrang
+## `evolution_spell_rank` bietet das nächste Level-up die Entwicklungen des Start-Zaubers an, ab
+## `completion_spell_rank` die Vollendung der gewählten. Gleiches Angebot wie bei der Wandlung;
+## Ablehnen (`decline_offer`) ist endgültig.
 
 
 ## Die Karten dieses Level-ups, geordnet: Verschmelzung und Legendär links, dann Selten, dann
@@ -26,6 +31,9 @@ static func roll(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
 	state.pity_before_roll = state.pity_counter
+	var evolution_offer := find_due_evolution_offer(state, options, config)
+	if not evolution_offer.is_empty():
+		return evolution_offer
 	var due_base_id := find_due_transformation_base(state, options)
 	if not due_base_id.is_empty():
 		return _build_transformation_offer(state, options, config, due_base_id)
@@ -45,6 +53,51 @@ static func decline_transformation(
 		return []
 	state.transformations.decline(due_base_id)
 	return roll(state, options, config, rng)
+
+
+## Lehnt das offene Angebot ab, Entwicklung oder Wandlung (endgültig), und zieht dasselbe Level-up
+## neu. Leer, wenn keins fällig ist; dann bleibt der Stand unverändert.
+static func decline_offer(
+	state: RunUpgradeState,
+	options: Array[AbilityUpgradeOption],
+	config: UpgradePoolConfig,
+	rng: RandomNumberGenerator
+) -> Array[AbilityUpgradeOption]:
+	if find_due_evolution_offer(state, options, config).is_empty():
+		return decline_transformation(state, options, config, rng)
+	state.evolutions.decline_open_offer()
+	return roll(state, options, config, rng)
+
+
+## Das fällige Angebot des Start-Zaubers (leer, wenn keins): ab `completion_spell_rank` die
+## Vollendung der gewählten Entwicklung, sonst ab `evolution_spell_rank` die Entwicklungen des
+## Start-Zaubers in der Reihenfolge der Config.
+static func find_due_evolution_offer(
+	state: RunUpgradeState, options: Array[AbilityUpgradeOption], config: UpgradePoolConfig
+) -> Array[AbilityUpgradeOption]:
+	var cards: Array[AbilityUpgradeOption] = []
+	var rank := state.evolutions.get_spell_rank()
+	var chosen_id := state.evolutions.get_chosen()
+	if rank >= config.completion_spell_rank and not state.evolutions.is_completion_decided():
+		for option in options:
+			if option.is_completion() and option.completes_evolution_id == chosen_id:
+				cards.append(option)
+		if not cards.is_empty():
+			return cards
+	if rank < config.evolution_spell_rank or state.evolutions.is_evolution_decided():
+		return cards
+	for option in options:
+		if option.is_evolution() and not option.is_completion() and _is_scope_active(option, state):
+			cards.append(option)
+	return cards
+
+
+## Ist das ein Angebot, das man ablehnen kann (Entwicklung, Vollendung oder Wandlung)?
+static func is_decision_offer(cards: Array[AbilityUpgradeOption]) -> bool:
+	for card in cards:
+		if card.is_transformation() or card.is_evolution():
+			return true
+	return false
 
 
 ## Die Option, deren Wandlung jetzt fällig ist (leer, wenn keine): die erste, die in diesem Lauf
@@ -111,6 +164,8 @@ static func reroll(
 		return []
 	if not find_due_transformation_base(state, options).is_empty():
 		return []
+	if not find_due_evolution_offer(state, options, config).is_empty():
+		return []
 	var pity_after_roll := state.pity_counter
 	state.pity_counter = state.pity_before_roll
 	var cards := _draw_cards(state, options, config, rng)
@@ -161,6 +216,7 @@ static func is_drawable(
 	return (
 		not config.filler_upgrade_ids.has(option.id)
 		and not option.is_transformation()
+		and not option.is_evolution()
 		and not state.is_banished(option.id)
 		and _is_scope_active(option, state)
 		and not state.is_replaced(option.id)
@@ -191,7 +247,7 @@ static func can_banish(
 ) -> bool:
 	if get_banishes_left(state, config) <= 0:
 		return false
-	if option.is_transformation():
+	if option.is_transformation() or option.is_evolution():
 		return false
 	if option.is_fusion() and not config.fusion_banishable:
 		return false
@@ -212,7 +268,7 @@ static func replace_card(
 ) -> Array[AbilityUpgradeOption]:
 	if index < 0 or index >= cards.size() or not can_banish(cards[index], state, config):
 		return cards
-	if is_transformation_offer(cards):
+	if is_decision_offer(cards):
 		return cards
 	state.banish(cards[index].id)
 	var others := cards.duplicate()

@@ -101,6 +101,17 @@ static func compute(
 		* trade.get_damage_factor(character_stats.move_speed, character_stats.move_speed_baseline)
 	)
 
+	var evolution := tally.spell_evolution
+	var volley_shots := tally.volley_shots
+	var volley_interval_ms := tally.volley_interval_ms
+	if evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.SALVO:
+		cooldown_ms /= evolution.rate_factor
+		volley_shots = evolution.count
+		volley_interval_ms = evolution.spread_ms / (evolution.count - 1)
+	if evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.STEADY_DISCHARGE:
+		cooldown_ms /= evolution.rate_factor
+		damage_per_hit *= evolution.get_damage_factor()
+
 	var effective := EffectiveAbilityStats.create(
 		damage_per_hit,
 		maxf(0.0, cooldown_ms),
@@ -118,8 +129,8 @@ static func compute(
 		tally.explosion_radius_px * character_stats.get_area_factor(),
 		tally.explosion_damage_multiplier,
 		tally.fireball_talents,
-		tally.volley_shots,
-		tally.volley_interval_ms
+		volley_shots,
+		volley_interval_ms
 	)
 	effective.element = ability_def.traits.get_element()
 	if tally.converted_element != Element.Kind.NONE:
@@ -143,6 +154,7 @@ static func compute(
 	effective.trade_shape = trade
 	if tally.corruption_shape.has_any():
 		effective.corruption_shape = tally.corruption_shape
+	effective.spell_evolution = evolution
 	return effective
 
 

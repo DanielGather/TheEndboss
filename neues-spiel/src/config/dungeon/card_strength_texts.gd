@@ -73,6 +73,36 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 ## Stromfluss; Platzhalter `{count}` und `{amount}`.
 @export var current_flow_format: String = "Schock springt auf {count} Gegner ({amount} % Stärke)"
 
+@export_group("Zauberkarten und Entwicklungen")
+## Hitzekern; Platzhalter `{amount}`.
+@export var fireball_area_format: String = "+{amount} % Fläche des Feuerballs"
+## Zweig mit einem weiteren Startziel; Platzhalter `{count}`.
+@export var start_target_format: String = "+{count} Startziel"
+## Zweig mit mehreren weiteren Startzielen; Platzhalter `{count}`.
+@export var start_targets_format: String = "+{count} Startziele"
+## Feuerkranz; Platzhalter `{count}` und `{amount}`.
+@export var fire_ring_format: String = "{count} Glutkugeln, je {amount} % Schaden"
+## Salvenfeuer; Platzhalter `{count}` und `{more}` (Prozent mehr Würfe).
+@export var salvo_format: String = "{count} Würfe je Salve, {more} % mehr Würfe"
+## Trommelfeuer; Platzhalter `{count}`, `{more}` und `{ramp}`.
+@export var salvo_ramp_format: String = "{count} Würfe je Salve, {more} % mehr Würfe, je +{ramp} %"
+## Himmelsfeuer mit jedem n-ten Wurf; Platzhalter `{nth}` und `{amount}`.
+@export var sky_fire_format: String = "Jeder {nth}. Wurf auch von oben, {amount} %"
+## Feuerregen (jeder Wurf); Platzhalter `{amount}`.
+@export var sky_fire_every_format: String = "Jeder Wurf auch von oben, {amount} %"
+## Eine Blitzkugel; Platzhalter `{amount}`.
+@export var ball_lightning_format: String = "1 Blitzkugel, {amount} % Schaden"
+## Mehrere Blitzkugeln; Platzhalter `{count}` und `{amount}`.
+@export var ball_lightnings_format: String = "{count} Blitzkugeln, je {amount} % Schaden"
+## Dauerentladung; Platzhalter `{rate}` und `{amount}`.
+@export var discharge_format: String = "{rate}-mal so oft, je {amount} % Schaden"
+## Sturmgewitter; Platzhalter `{rate}` und `{amount}`.
+@export var discharge_spread_format: String = "{rate}-mal so oft, je {amount} %, wechselnde Ziele"
+## Leiterbahn; Platzhalter `{amount}` und `{max}`.
+@export var conductor_format: String = "Tod nach Treffer: Kette mit {amount} % (höchstens {max}/s)"
+## Kaskade; Platzhalter `{amount}` und `{max}`.
+@export var cascade_format: String = "Ketten lösen Ketten aus, {amount} % (höchstens {max}/s)"
+
 
 func describe_more_damage(percent: float, single_element: bool) -> String:
 	var text := more_damage_format.format({"percent": UpgradeStrengthTexts.format_number(percent)})
@@ -160,6 +190,43 @@ func describe_element_rule(card: CardElementEffect) -> String:
 		CardElementEffect.Rule.CURRENT_FLOW: current_flow_format,
 	}
 	return formats[card.rule].format(values)
+
+
+func describe_fireball_area(percent: float) -> String:
+	return fireball_area_format.format({"amount": UpgradeStrengthTexts.format_number(percent)})
+
+
+func describe_start_targets(count: int) -> String:
+	var template := start_target_format if count == 1 else start_targets_format
+	return template.format({"count": str(count)})
+
+
+func describe_evolution(evolution: SpellEvolutionEffect) -> String:
+	var values := {
+		"count": str(evolution.count),
+		"amount": UpgradeStrengthTexts.format_number(evolution.damage_percent),
+		"more": UpgradeStrengthTexts.format_number((evolution.rate_factor - 1.0) * 100.0),
+		"rate": UpgradeStrengthTexts.format_number(evolution.rate_factor),
+		"ramp": UpgradeStrengthTexts.format_number(evolution.ramp_percent),
+		"nth": str(evolution.every_nth),
+		"max": str(evolution.max_per_second),
+	}
+	return _evolution_format(evolution).format(values)
+
+
+func _evolution_format(evolution: SpellEvolutionEffect) -> String:
+	match evolution.carrier:
+		SpellEvolutionEffect.Carrier.FIRE_RING:
+			return fire_ring_format
+		SpellEvolutionEffect.Carrier.SALVO:
+			return salvo_ramp_format if evolution.ramp_percent > 0.0 else salvo_format
+		SpellEvolutionEffect.Carrier.SKY_FIRE:
+			return sky_fire_every_format if evolution.every_nth == 1 else sky_fire_format
+		SpellEvolutionEffect.Carrier.BALL_LIGHTNING:
+			return ball_lightning_format if evolution.count == 1 else ball_lightnings_format
+		SpellEvolutionEffect.Carrier.STEADY_DISCHARGE:
+			return discharge_spread_format if evolution.spreads_targets else discharge_format
+	return cascade_format if evolution.cascades else conductor_format
 
 
 func validate() -> Array[String]:

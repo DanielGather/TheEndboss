@@ -108,6 +108,8 @@ var card_hit_rules: CardHitRules = CardHitRules.new()
 var card_mechanics: CardMechanics = CardMechanics.new()
 ## Element-Karten für Feuer und Blitz (PRD 8.1), für jede Quelle des Elements im Lauf.
 var card_element_rules: CardElementRules = CardElementRules.new()
+## Die Entwicklung oder Vollendung des Start-Zaubers (PRD Karten 9.4); `null` = keine.
+var spell_evolution: SpellEvolutionEffect = null
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -117,6 +119,8 @@ var crit_shots_after_blink: int = 0
 ## Die Sonderverhalten der Feuerball-Talente (Versengen, Weitschuss, Rückstoß); die Talent-Effekte
 ## tragen sich dort ein.
 var fireball_talents: FireballTalents = FireballTalents.new()
+## Hitzekern: Zuschlag auf alle Flächen des Feuerballs in Prozent, additiv (PRD Karten 9.2).
+var fireball_area_bonus_percent: float = 0.0
 ## Schüsse je Salve (Stabeigenschaft Salve); 1 = gleichmäßiger Rhythmus.
 var volley_shots: int = 1
 ## Abstand zwischen zwei Schüssen einer Salve in Millisekunden.
@@ -181,10 +185,24 @@ static func from_effects(
 	for effect in effects:
 		effect.accumulate_into(tally)
 	tally.card_mechanics.resolve_into(tally)
+	tally._apply_fireball_area()
 	if limits != null:
 		tally.apply_limits(limits)
 	tally.companion_shape.inherit_from(tally)
 	return tally
+
+
+## Hitzekern nach allen Talenten: Explosion, Größe des Balls und Pfützen wachsen um denselben
+## Faktor (Sonnenfeuer und Flächenbrand setzen ihre Werte, darum erst hier).
+func _apply_fireball_area() -> void:
+	if fireball_area_bonus_percent == 0.0:
+		return
+	var factor := 1.0 + fireball_area_bonus_percent / 100.0
+	explosion_radius_px *= factor
+	fireball_talents.size_multiplier *= factor
+	fireball_talents.puddle_radius_bonus_percent = (
+		((1.0 + fireball_talents.puddle_radius_bonus_percent / 100.0) * factor - 1.0) * 100.0
+	)
 
 
 ## Hält Abklingzeit, Schaden und Fläche in den Grenzen (PRD_Dungeon_Skalierung 12; der Schaden seit
