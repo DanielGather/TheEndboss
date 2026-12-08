@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="DungeonAbilitiesConfig" format=3 uid="uid://cgkcwh2jgmknj"]
 
 [ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
+[ext_resource type="Script" path="res://src/config/dungeon/element_card_words.gd" id="card_words_script"]
 [ext_resource type="Texture2D" uid="uid://drqfsdao3s14" path="res://assets/upgrade_cards/flammen_welle.png" id="bg_fire_wave"]
 [ext_resource type="Texture2D" uid="uid://c1tjd8cuyksym" path="res://assets/upgrade_cards/flammen_umhang.png" id="bg_flame_cloak"]
 [ext_resource type="Texture2D" uid="uid://b00cty3etk3ku" path="res://assets/upgrade_cards/meteorhagel.png" id="bg_meteor"]
@@ -81,6 +82,7 @@
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
+stat_keys = 1555
 tags = 5
 lifesteal_coefficient = 1.0
 can_receive_extra_projectiles = true
@@ -113,6 +115,7 @@ percent = 2.0
 [sub_resource type="Resource" id="O_glowing_power_common"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power"
+label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
@@ -127,6 +130,7 @@ percent = 5.0
 [sub_resource type="Resource" id="O_glowing_power_rare"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power_rare"
+label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
@@ -142,6 +146,7 @@ percent = 9.0
 [sub_resource type="Resource" id="O_glowing_power_epic"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power_epic"
+label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
@@ -157,6 +162,7 @@ percent = 20.0
 [sub_resource type="Resource" id="O_glowing_power_legendary"]
 script = ExtResource("6_qdvuu")
 id = "glowing_power_legendary"
+label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
@@ -172,6 +178,7 @@ percent = 2.0
 [sub_resource type="Resource" id="O_wide_flames_common"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames"
+label_template = "{element_area}"
 card_background = ExtResource("bg_neutral")
 stat_family = "wide_flames"
 label = "Weite Flammen"
@@ -187,6 +194,7 @@ percent = 5.0
 [sub_resource type="Resource" id="O_wide_flames_rare"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames_rare"
+label_template = "{element_area}"
 card_background = ExtResource("bg_neutral")
 stat_family = "wide_flames"
 label = "Weite Flammen"
@@ -203,6 +211,7 @@ percent = 9.0
 [sub_resource type="Resource" id="O_wide_flames_epic"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames_epic"
+label_template = "{element_area}"
 card_background = ExtResource("bg_neutral")
 stat_family = "wide_flames"
 label = "Weite Flammen"
@@ -219,6 +228,7 @@ percent = 20.0
 [sub_resource type="Resource" id="O_wide_flames_legendary"]
 script = ExtResource("6_qdvuu")
 id = "wide_flames_legendary"
+label_template = "{element_area}"
 card_background = ExtResource("bg_neutral")
 stat_family = "wide_flames"
 label = "Weite Flammen"
@@ -294,6 +304,7 @@ amount = 0.5
 [sub_resource type="Resource" id="O13"]
 script = ExtResource("6_qdvuu")
 id = "fireball_base_damage_boost"
+card_pool = 5
 label = "Grundschaden erhöhen"
 description = "Erhöht den Grundschaden der Fähigkeit um 0.5."
 scope = 9
@@ -323,6 +334,7 @@ delay_ms = 400.0
 [sub_resource type="Resource" id="O25"]
 script = ExtResource("6_qdvuu")
 id = "fire_wave"
+card_pool = 4
 label = "Feuerwelle"
 card_background = ExtResource("bg_fire_wave")
 description = "Ein periodischer Flammenstoß rund um dich. Jede weitere Stufe macht ihn stärker."
@@ -354,6 +366,7 @@ percent = 10.0
 [sub_resource type="Resource" id="O31"]
 script = ExtResource("6_qdvuu")
 id = "flame_cloak"
+card_pool = 4
 label = "Flammenmantel"
 card_background = ExtResource("bg_flame_cloak")
 description = "Eine dauerhafte Feuer-Aura um dich, die nahe Gegner versengt. Jede weitere Stufe macht sie stärker."
@@ -397,6 +410,7 @@ effects = Array[ExtResource("x_base")]([SubResource("G36"), SubResource("G38")])
 [sub_resource type="Resource" id="O33"]
 script = ExtResource("6_qdvuu")
 id = "unlock_meteor_shower"
+card_pool = 4
 card_background = ExtResource("bg_meteor")
 label = "Meteorschauer"
 description = "Vorgewarnte Feuerschläge, die in deiner Nähe einschlagen. Jede weitere Stufe macht ihn stärker."
@@ -869,6 +883,7 @@ drop_interval_px = 60.0
 [sub_resource type="Resource" id="M_korona"]
 script = ExtResource("6_qdvuu")
 id = "fireball_korona"
+card_pool = 5
 label = "Korona"
 description = "Der Sonnenfeuer-Feuerball zieht einen Flammenschweif hinter sich her, der 1 s brennt. Stufe 2: Der Schweif brennt 2 s und macht 25 % mehr Schaden."
 icon = "🌞"
@@ -890,6 +905,7 @@ count = 3
 [sub_resource type="Resource" id="M_shard_rain"]
 script = ExtResource("6_qdvuu")
 id = "fireball_shard_rain"
+card_pool = 5
 label = "Splitterregen"
 description = "Die Splitter der Splitterglut zerfallen bei ihrem Treffer noch einmal, in 2 kleinere Splitter. Stufe 2: in 3."
 icon = "🌠"
@@ -917,6 +933,7 @@ max_radius_multiplier = 3.0
 [sub_resource type="Resource" id="M_wildfire"]
 script = ExtResource("6_qdvuu")
 id = "fireball_wildfire"
+card_pool = 5
 label = "Flächenbrand"
 description = "Die Feuerpfützen von Glutsamen sind 50 % größer. Stufe 2: Pfützen, die sich berühren, verschmelzen und brennen 1 s länger."
 icon = "🔥"
@@ -938,6 +955,7 @@ loss_percent = 7.0
 [sub_resource type="Resource" id="M_endless_spark"]
 script = ExtResource("6_qdvuu")
 id = "chain_endless_spark"
+card_pool = 5
 label = "Endlosfunke"
 description = "Der Wanderfunke springt auch auf Gegner, die er in diesem Wurf schon getroffen hat, wenn kein neuer in Reichweite ist (nie zurück auf den, auf dem er gerade ist). Stufe 2: Jeder Sprung verliert nur 7 % statt 10 %."
 icon = "♾"
@@ -961,6 +979,7 @@ damage_bonus_percent = 25.0
 [sub_resource type="Resource" id="M_world_thunder"]
 script = ExtResource("6_qdvuu")
 id = "chain_world_thunder"
+card_pool = 5
 label = "Weltendonner"
 description = "Jeder Einschlag des Donnerkeils trifft zusätzlich alle anderen Gegner im Umkreis 90 um das Ziel mit seinem Schaden. Stufe 2: Umkreis 130 und 25 % mehr Schaden im Umkreis."
 icon = "🌩"
@@ -982,6 +1001,7 @@ damage_percent = 85.0
 [sub_resource type="Resource" id="M_storm_wall"]
 script = ExtResource("6_qdvuu")
 id = "chain_storm_wall"
+card_pool = 5
 label = "Sturmwand"
 description = "Die Gewitterwand geht in beide Richtungen: Die Linie trifft auch die Gegner zwischen dir und dem Ziel und hinter dir. Stufe 2: Gegner in der Wand nehmen 85 % statt 70 %."
 icon = "🌪"
@@ -1004,6 +1024,7 @@ pushes_to_end = true
 [sub_resource type="Resource" id="M_avalanche"]
 script = ExtResource("6_qdvuu")
 id = "pulse_avalanche"
+card_pool = 5
 label = "Lawine"
 description = "Die Feuerwalze geht doppelt so weit. Stufe 2: Sie stößt jeden Getroffenen bis an ihr Ende."
 icon = "🏔"
@@ -1026,6 +1047,7 @@ held_damage_bonus_percent = 25.0
 [sub_resource type="Resource" id="M_black_hole"]
 script = ExtResource("6_qdvuu")
 id = "pulse_black_hole"
+card_pool = 5
 label = "Schwarzes Loch"
 description = "Der Mittelschlag der Implosion hält jeden Getroffenen 0,5 s fest (er läuft nicht, greift aber an). Stufe 2: 1 s, und Festgehaltene nehmen 25 % mehr Schaden vom Pulsschlag."
 icon = "⚫"
@@ -1048,6 +1070,7 @@ damage_step_percent = 15.0
 [sub_resource type="Resource" id="M_polyphony"]
 script = ExtResource("6_qdvuu")
 id = "pulse_polyphony"
+card_pool = 5
 label = "Vielklang"
 description = "Jeder Puls des Zwillingspulses ist um ein Viertel größer als der davor. Stufe 2: Er macht auch 15 % mehr Schaden als der davor."
 icon = "🎼"
@@ -1070,6 +1093,7 @@ damage_percent = 60.0
 [sub_resource type="Resource" id="M_polar_wind"]
 script = ExtResource("6_qdvuu")
 id = "lance_polar_wind"
+card_pool = 5
 label = "Polarwind"
 description = "Zersplittert das Ziel des Eisspeer-Fächers, lenken die übrigen Lanzen des Fächers zum nächsten Gegner vor ihnen. Stufe 2: Jede Lanze des Fächers macht 60 % statt 45 % Schaden."
 icon = "🌬"
@@ -1092,6 +1116,7 @@ tick_percent = 30.0
 [sub_resource type="Resource" id="M_ice_prison"]
 script = ExtResource("6_qdvuu")
 id = "lance_ice_prison"
+card_pool = 5
 label = "Eiskerker"
 description = "Statt einer Eiswand schließt sich am Ende der Bahn ein Eisring (Umkreis 90). Wer ihn berührt oder in ihm steht, steht still. Stufe 2: Jeder Takt macht 30 % statt 15 % des Lanzentreffers."
 icon = "⭕"
@@ -1115,6 +1140,7 @@ max_count = 6
 [sub_resource type="Resource" id="M_frost_cascade"]
 script = ExtResource("6_qdvuu")
 id = "lance_frost_cascade"
+card_pool = 5
 label = "Frostkaskade"
 description = "Friert die Kälte des Frostkerns einen Gegner ein, platzt er ein Bild später selbst wie ein kleiner Frostkern (Umkreis 70), höchstens 4 je Wurf. Stufe 2: Umkreis 110, höchstens 6."
 icon = "🌨"
@@ -1136,6 +1162,7 @@ damage_percent = 50.0
 [sub_resource type="Resource" id="M_spectrum"]
 script = ExtResource("6_qdvuu")
 id = "beam_spectrum"
+card_pool = 5
 label = "Spektrum"
 description = "Die Nebenstrahlen des Prismas haben die beiden Elemente, die der Strahl nicht hat (beim Feuer-Strahl Frost und Blitz, mit Brechung der dritte wieder Feuer), und legen deren Zustand auf. Stufe 2: Jeder Nebenstrahl macht 50 % statt 35 %."
 icon = "🌈"
@@ -1158,6 +1185,7 @@ without_slow = true
 [sub_resource type="Resource" id="M_plasma_flame"]
 script = ExtResource("6_qdvuu")
 id = "beam_plasma_flame"
+card_pool = 5
 label = "Plasmaflamme"
 description = "Die Hitze des Schweißbrenners steigt bis +200 % (mit Überhitzen bis +250 %). Stufe 2: Mit dem Schweißbrenner bist du beim Strahlen nicht langsamer."
 icon = "☄"
@@ -1180,6 +1208,7 @@ round_ms = 1500.0
 [sub_resource type="Resource" id="M_fire_mill"]
 script = ExtResource("6_qdvuu")
 id = "beam_fire_mill"
+card_pool = 5
 label = "Feuermühle"
 description = "Gegner, die das Leuchtfeuer überstreicht, werden 40 px in Drehrichtung gestoßen (kein Aufprall). Stufe 2: Eine Runde dauert 1,5 s statt 2 s."
 icon = "🌀"
@@ -1205,6 +1234,7 @@ swarm_max_total = 16
 [sub_resource type="Resource" id="M_spark_sea"]
 script = ExtResource("6_qdvuu")
 id = "spirits_spark_sea"
+card_pool = 5
 label = "Funkenmeer"
 description = "Erlischt ein Geist, zerfällt er in zwei Funken, die je einen Stoß mit 50 % auf die beiden nächsten Gegner machen. Stufe 2: Der Geisterschwarm darf dreimal so viele Geister rufen, wie du hast (zusammen höchstens 16)."
 icon = "🎆"
@@ -1225,6 +1255,7 @@ damage_percent = 25.0
 [sub_resource type="Resource" id="M_titan"]
 script = ExtResource("6_qdvuu")
 id = "spirits_titan"
+card_pool = 5
 label = "Titan"
 description = "Der Koloss erlischt nicht mehr: Er bildet sich sofort neu (Opferglut und Wiederkehr lassen ihn weiter explodieren). Stufe 2: +25 % Schaden."
 icon = "🗻"
@@ -1250,6 +1281,7 @@ max_count = 6
 [sub_resource type="Resource" id="M_wisp_brood"]
 script = ExtResource("6_qdvuu")
 id = "spirits_wisp_brood"
+card_pool = 5
 label = "Lichterbrut"
 description = "Jede Kugel, die trifft, lässt für 3 s ein kleines Irrlicht am Ort, das jeden Takt eine Kugel mit 30 % auf den nächsten Gegner schießt, höchstens 4. Stufe 2: 5 s, 45 %, höchstens 6."
 icon = "🪔"
@@ -1271,6 +1303,7 @@ damage_percent = 80.0
 [sub_resource type="Resource" id="M_bombardment"]
 script = ExtResource("6_qdvuu")
 id = "mine_bombardment"
+card_pool = 5
 label = "Bombardement"
 description = "Jede Springmine teilt sich beim ersten Sprung in zwei, die verschiedene Gegner anspringen, je mit 60 % (mit nur einem Gegner in Reichweite springt sie ungeteilt). Stufe 2: je 80 %."
 icon = "🎇"
@@ -1295,6 +1328,7 @@ ring_damage_percent = 60.0
 [sub_resource type="Resource" id="M_glyph_ban"]
 script = ExtResource("6_qdvuu")
 id = "mine_glyph_ban"
+card_pool = 5
 label = "Glyphenbann"
 description = "Gegner im Inneren eines ganzen Rings stehen still, bis eine Mine des Rings zündet (höchstens 2 s nach dem Legen). Stufe 2: Die kleinen Minen machen 60 % statt 40 %."
 icon = "🔒"
@@ -1316,6 +1350,7 @@ damage_percent = 100.0
 [sub_resource type="Resource" id="M_second_ignition"]
 script = ExtResource("6_qdvuu")
 id = "mine_second_ignition"
+card_pool = 5
 label = "Zweitzündung"
 description = "Nach der Explosion legt die Zeitbombe an derselben Stelle einmal eine neue mit 50 % (die zählt nicht zur Höchstzahl und legt keine weitere). Stufe 2: mit 100 %."
 icon = "🔁"
@@ -1325,6 +1360,24 @@ later_stack_effects = Array[ExtResource("x_base")]([SubResource("M_second_igniti
 rarity = 1
 required_mastery_nodes = Array[StringName]([&"mine_zeitbombe", &"mine_meisterkarte"])
 max_picks_per_run = 2
+
+[sub_resource type="Resource" id="CW_fire"]
+script = ExtResource("card_words_script")
+element = 1
+adjective = "Glühende"
+area = "Weite Flammen"
+
+[sub_resource type="Resource" id="CW_frost"]
+script = ExtResource("card_words_script")
+element = 2
+adjective = "Eisige"
+area = "Weiter Frost"
+
+[sub_resource type="Resource" id="CW_lightning"]
+script = ExtResource("card_words_script")
+element = 3
+adjective = "Geladene"
+area = "Weites Feld"
 
 [resource]
 script = ExtResource("5_ab0oh")
@@ -1342,3 +1395,4 @@ ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
 upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
+card_words = Array[ExtResource("card_words_script")]([SubResource("CW_fire"), SubResource("CW_frost"), SubResource("CW_lightning")])

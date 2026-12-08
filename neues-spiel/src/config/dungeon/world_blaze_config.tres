@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("2_traits")
+stat_keys = 1040
 tags = 14
 lifesteal_coefficient = 0.3
 

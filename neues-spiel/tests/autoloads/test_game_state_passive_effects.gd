@@ -61,10 +61,11 @@ func test_in_the_boss_fight_only_the_effects_for_projectiles_apply() -> void:
 	assert_gt(_count(boss_effects, DamageBonusEffect), 0)
 
 
-func test_the_pickup_radius_of_the_nodes_counts_for_the_run() -> void:
+func test_the_collector_nodes_give_no_pickup_radius_anymore() -> void:
+	# PRD Karten, Builds und Entwicklungen 6.4: der Sammler gibt Lauftempo statt Aufsammelradius.
 	start_with(_with_nodes(["sammler:notable"]))
 
-	assert_gte(game_state.get_passive_pickup_radius_percent(), 10.0)
+	assert_eq(game_state.get_passive_pickup_radius_percent(), 0.0)
 
 
 func test_without_a_game_there_are_no_passive_effects() -> void:

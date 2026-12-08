@@ -211,5 +211,5 @@ func test_the_small_nodes_of_a_cluster_list_every_variant() -> void:
 	)
 	_assert_any_contains(
 		InfoSection.Category.PASSIVE_NODES,
-		"Großer Knoten Sammler: +2,5 Bewegungstempo, +10 % Aufsammelradius"
+		"Großer Knoten Sammler: +2,5 Bewegungstempo, +5 % Bewegungstempo"
 	)

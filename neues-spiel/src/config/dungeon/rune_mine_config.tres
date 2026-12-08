@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="traits_rune_mine"]
 script = ExtResource("2_traits")
+stat_keys = 336
 tags = 1030
 lifesteal_coefficient = 1.0
 

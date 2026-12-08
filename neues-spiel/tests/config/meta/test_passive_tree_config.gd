@@ -177,8 +177,10 @@ func test_the_projectile_and_area_clusters_give_effects_with_a_tag_filter() -> v
 	assert_true(flaechenglut.small_variants[1].effects[0] is AreaBonusEffect)
 	assert_eq(_damage_percent(_config.find_cluster(&"feuersbrunst").notable, area_or_aura), 6.0)
 	var sammler := _config.find_cluster(&"sammler")
-	assert_eq((sammler.small_variants[0].effects[0] as PickupRadiusEffect).percent, 2.0)
-	assert_eq((sammler.notable.effects[0] as PickupRadiusEffect).percent, 10.0)
+	# PRD Karten, Builds und Entwicklungen 6.4: Lauftempo statt Aufsammelradius.
+	assert_eq(sammler.small_variants[0].percent_stats.move_speed, 0.01)
+	assert_eq(sammler.notable.percent_stats.move_speed, 0.05)
+	assert_eq(sammler.notable.effects.size(), 0)
 
 
 func test_the_keystones_hang_on_the_outer_ring() -> void:

@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="damage"]
 [ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="speed"]
 [ext_resource type="Script" path="res://src/config/dungeon/area_bonus_effect.gd" id="area"]
-[ext_resource type="Script" path="res://src/config/dungeon/pickup_radius_effect.gd" id="pickup"]
 [ext_resource type="Script" path="res://src/config/dungeon/crit_shots_after_blink_effect.gd" id="blink"]
 [ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="cdr"]
 [ext_resource type="Script" path="res://src/config/meta/passive_rule_def.gd" id="rule"]
@@ -317,15 +316,13 @@ notable_name = "Fokus"
 notable = SubResource("Notable_fokus")
 specialization_theme = &"tempo"
 
-[sub_resource type="Resource" id="Small_sammler_0_effect_0"]
-script = ExtResource("pickup")
-percent = 2.0
+[sub_resource type="Resource" id="Small_sammler_0_percent"]
+script = ExtResource("stats")
+move_speed = 0.01
 
 [sub_resource type="Resource" id="Small_sammler_0"]
 script = ExtResource("bonus")
-display_name = "Aufsammelradius"
-description = "+2 % Aufsammelradius"
-effects = Array[ExtResource("effect")]([SubResource("Small_sammler_0_effect_0")])
+percent_stats = SubResource("Small_sammler_0_percent")
 
 [sub_resource type="Resource" id="Small_sammler_1_stats"]
 script = ExtResource("stats")
@@ -339,15 +336,14 @@ stats = SubResource("Small_sammler_1_stats")
 script = ExtResource("stats")
 move_speed = 2.5
 
-[sub_resource type="Resource" id="Notable_sammler_effect_0"]
-script = ExtResource("pickup")
-percent = 10.0
+[sub_resource type="Resource" id="Notable_sammler_percent"]
+script = ExtResource("stats")
+move_speed = 0.05
 
 [sub_resource type="Resource" id="Notable_sammler"]
 script = ExtResource("bonus")
-description = "+10 % Aufsammelradius"
 stats = SubResource("Notable_sammler_stats")
-effects = Array[ExtResource("effect")]([SubResource("Notable_sammler_effect_0")])
+percent_stats = SubResource("Notable_sammler_percent")
 
 [sub_resource type="Resource" id="Cluster_sammler"]
 script = ExtResource("cluster")

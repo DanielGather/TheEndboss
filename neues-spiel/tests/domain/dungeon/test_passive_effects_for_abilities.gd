@@ -122,12 +122,13 @@ func test_an_area_node_does_not_change_the_projectile_of_the_staff() -> void:
 	)
 
 
-func test_a_collector_node_widens_the_pickup_radius() -> void:
+func test_a_collector_node_gives_move_speed_instead_of_pickup_radius() -> void:
 	var allocated := PackedStringArray(["sammler:notable", "sammler:small:0", "sammler:small:1"])
 
-	# Großer Knoten +10 %, kleiner Knoten 0 +2 %; kleiner Knoten 1 gibt Tempo.
-	assert_almost_eq(PassiveAllocation.get_pickup_radius_percent(_tree, allocated), 12.0, 0.0001)
-	assert_eq(PassiveAllocation.get_pickup_radius_percent(_tree, PackedStringArray()), 0.0)
+	# PRD Karten, Builds und Entwicklungen 6.4: großer Knoten +5 %, kleiner Knoten 0 +1 % Lauftempo.
+	var percent := PassiveAllocation.compute_percent_bonus(_tree, allocated)
+	assert_almost_eq(percent.move_speed, 0.06, 0.0001)
+	assert_eq(PassiveAllocation.get_pickup_radius_percent(_tree, allocated), 0.0)
 
 
 func test_the_keystone_sniper_weakens_areas_and_strengthens_projectiles() -> void:

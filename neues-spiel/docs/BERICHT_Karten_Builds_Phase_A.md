@@ -54,3 +54,56 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
 **Offene Fragen:** Sollen die Altfälle umbenannt werden? Wenn ja, später und gesondert.
 
 **Im Spiel:** Nichts Sichtbares.
+
+## Etappe A1: Grundlagen
+
+**Fertig**
+
+- **Build im Lauf** (`RunBuild`): Er kennt den Start-Zauber, die aktiven Fähigkeiten, ihre wirksamen Tags und Kennwerte.
+  - Eine Wechsel-Rune ersetzt das Element des Start-Zaubers. Die Karten des Laufs sehen also Blitz statt Feuer.
+  - Karten können Tags hinzufügen (`adds_tags`), z. B. für spätere Entwicklungen.
+  - Elemente aus Karten zählen als weiteres Element (`add_card_element`).
+  - `RunUpgradeState` hält den Build als `build`. Er hat weiter genau 20 öffentliche Funktionen.
+- **Kennwerte** (`AbilityStatKey`, Feld `stat_keys` in `AbilityTraits`): Geschosse, Durchschlag, Sprünge, Sprungweite, Radius, Takt, Dauer, Begleiter, Fallen, Fluggeschwindigkeit und Zustandsstärke. Alle 13 Fähigkeiten haben ihre Kennwerte in der Config.
+- **Neue Voraussetzungen der Karten**:
+  - `required_all_tags`: alle Tags müssen da sein.
+  - `excluded_tags`: keiner dieser Tags darf da sein.
+  - `required_stat_keys`: eine aktive Fähigkeit muss den Kennwert haben.
+  - `required_element_count`: so viele Elemente braucht der Build.
+- **Kartenpools** (`card_pool`): GENERAL, TARGETED, MECHANIC, ELEMENT, ABILITY, SPELL.
+  - Die drei Fähigkeitskarten (Feuerwelle, Flammenmantel, Meteorschauer) sind ABILITY.
+  - „Grundschaden erhöhen“ und die 21 Meisterkarten sind SPELL.
+  - Alles andere bleibt GENERAL, bis A2 und A3 die neuen Karten bringen.
+- **Plätze der Auswahl** (`CardSlotDraw`):
+  - Zauberplatz: eine Zauberkarte des Start-Zaubers oder eine Mechanik-Karte zu seinen Tags.
+  - Elementplatz: eine Element-Karte oder gezielte Werte seines Elements.
+  - Freie Plätze: zuerst die Gruppe würfeln (40 allgemein, 30 gezielt, 30 Mechanik), dann wie bisher die Seltenheit.
+  - Vorher kommen wie bisher die Verschmelzungen und die fällige legendäre Karte.
+- **Resonanz** (`CardResonance`): Gewicht × (1 + 0,25 × Treffer), höchstens × 2. Als Treffer zählt jede gewählte Karte, die ein Tag mit dem Build teilt. Gilt für freie Plätze, Zauber- und Elementplatz, Pity und Ersatzkarten.
+- **Mehr-Topf**:
+  - `MoreDamageEffect` multipliziert (30 % und 40 % ergeben × 1,82).
+  - Die Obergrenze steht in `UpgradeLimits.max_more_damage_factor` (Startwert × 3).
+  - Der Topf für erhöhten Schaden bleibt additiv.
+- **Kartennamen je Element**:
+  - `label_template` mit `{element_adjective}` und `{element_area}`. Die Wörter je Element stehen als `ElementCardWords` in `dungeon_abilities.tres`: Feuer „Glühende“ und „Weite Flammen“, Frost „Eisige“ und „Weiter Frost“, Blitz „Geladene“ und „Weites Feld“.
+  - „Glühende Macht“ und „Weite Flammen“ nutzen die Vorlage.
+  - Angezeigt werden die Namen in der Level-up-Auswahl, in der Upgrade-Leiste und im Dev-Panel des Laufs (`CardLabels`).
+- **Passivbaum**: Der Sammler gibt Lauftempo statt Aufsammelradius. Großer Knoten +5 % (zusätzlich zu den 2,5 flachen Punkten wie bisher), kleiner Knoten +1 %.
+- **Tests**:
+  - `test_card_builds.gd` (25 Tests): Build, Wechsel-Rune, Voraussetzungen, Resonanz, Mehr-Topf, Plätze, Kartennamen.
+  - `test_card_build_configs.gd` (11 Tests): Prüfungen der Configs.
+  - `test_unique_display_names` prüft jetzt auch die Namen je Element.
+  - Angepasst: drei Tests des Sammlers, weil er jetzt Lauftempo statt Radius gibt.
+
+**Bewusst anders**
+
+- Die Element-Wörter stehen in `DungeonAbilitiesConfig.card_words`, nicht in einer Element-Config. Sie gehören zu den Karten.
+- Die Plätze bestimmen, welche Karten kommen, nicht ihre Reihenfolge. Angezeigt wird weiter nach Seltenheit sortiert.
+- Die Pools der freien Plätze sind so zugeordnet: allgemein = GENERAL, gezielt = TARGETED und ELEMENT, Mechanik = MECHANIC, ABILITY und SPELL.
+- Der Sammler behält seinen Namen. `PickupRadiusEffect` bleibt im Code, weil Run-Karten und Relikte ihn nutzen. Der Passivbaum nutzt ihn nicht mehr.
+- Die Texte „erhöhter Schaden“ der bestehenden Karten werden erst in A2 umbenannt.
+- Die Prüfung der Element-Wörter verlangt die drei Einträge nur, wenn eine Karte eine Vorlage hat. Test-Configs ohne Vorlagen bleiben damit gültig.
+
+**Offene Fragen**: keine.
+
+**Im Spiel**: Neue Kartennamen mit Blitz oder Frost. Die Auswahl hat Zauber- und Elementplatz. Gewähltes kommt öfter. Der Sammler gibt Lauftempo.

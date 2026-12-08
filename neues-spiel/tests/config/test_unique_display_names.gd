@@ -73,6 +73,8 @@ func test_names_are_collected() -> void:
 	)
 	assert_true(_owners_by_name.has("Glühende Macht"))
 	assert_true(_owners_by_name.has("Sonnenfeuer"))
+	assert_true(_owners_by_name.has("Geladene Macht"), "Namen je Element zählen mit")
+	assert_true(_owners_by_name.has("Weites Feld"))
 
 
 func test_every_player_visible_name_is_unique() -> void:
@@ -102,12 +104,24 @@ func _collect(resource: Object, file_name: String) -> void:
 		var value: Variant = resource.get(property_name)
 		if value is String and NAME_FIELDS.has(property_name):
 			_note(value as String, resource, file_name)
+			if property_name == "label":
+				_note_element_names(resource, file_name)
 		elif value is Resource and property_name != "script":
 			_collect(value as Resource, file_name)
 		elif value is Array:
 			for element: Variant in value:
 				if element is Resource:
 					_collect(element as Resource, file_name)
+
+
+## Eine Karte mit Namensvorlage heißt je Element anders (PRD 4.4); jeder dieser Namen zählt mit.
+func _note_element_names(resource: Object, file_name: String) -> void:
+	var option := resource as AbilityUpgradeOption
+	if option == null or option.label_template.is_empty():
+		return
+	var abilities := load(FILES[0]) as DungeonAbilitiesConfig
+	for element: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
+		_note(abilities.get_card_label(option, element), option, file_name)
 
 
 func _note(player_name: String, owner: Object, file_name: String) -> void:

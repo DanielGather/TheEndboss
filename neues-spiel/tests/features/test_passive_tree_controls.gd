@@ -62,9 +62,10 @@ func test_the_search_reads_what_a_node_gives() -> void:
 	start_game_with(_with_kills(0))
 	var page := _open_page()
 
-	page.search("Aufsammelradius")
+	page.search("% Bewegungstempo")
 
-	# Sammler: drei kleine Knoten (jeder zweite von sechs) und der große Knoten.
+	# Sammler (seit PRD Karten 4.8 Lauftempo statt Aufsammelradius): drei kleine Knoten (jeder
+	# zweite von sechs) und der große Knoten.
 	assert_eq(page.get_view().get_search_hits().size(), 4)
 	assert_eq(_text(page, "PassiveSearchHitsLabel"), "4 Treffer")
 
