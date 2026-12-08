@@ -284,6 +284,7 @@ func _reap_dead() -> Array[EnemyDeath]:
 		death.enemy_id = str(enemy.id)
 		death.source_ability_id = enemy.killed_by_ability_id
 		death.was_shocked = enemy.conditions.shock.is_shocked() or enemy.killed_by_lightning
+		death.was_frozen = enemy.conditions.chill.is_frozen()
 		death.last_hit_damage = enemy.last_hit_damage
 		deaths.append(death)
 		var max_corpses := enemy.get_def().get_sprite().max_corpses

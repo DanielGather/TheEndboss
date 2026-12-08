@@ -20,6 +20,8 @@ var source_ability_id: StringName = &""
 ## War er beim Tod geschockt (oder tötete ihn ein Blitz), und wie viel Schaden machte der Treffer,
 ## der ihn tötete (Runenwort Gewitterzelle)?
 var was_shocked: bool = false
+## War er beim Tod eingefroren (Meilensteine, PRD Karten, Builds und Entwicklungen 10.5)?
+var was_frozen: bool = false
 var last_hit_damage: float = 0.0
 
 

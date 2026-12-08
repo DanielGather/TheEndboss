@@ -120,11 +120,16 @@ extends RefCounted
 ## Fund) speichert `corrupted` und trägt null bis drei Affixe; ein Dokument der Version 37 bekommt
 ## beim Anheben überall `corrupted: false`.
 ##
+## Version 39 (PRD Karten, Builds und Entwicklungen 10.5): `account_stats.milestones` zählt
+## Kills an geschockten und eingefrorenen Gegnern, kritische Treffer, gewählte Wegmarken-Optionen,
+## beendete Läufe je Start-Zauber und Läufe mit einer Option auf Maximalstufe; ein Dokument der
+## Version 38 beginnt bei 0.
+##
 ## Wie die anderen Wertobjekte wird ein `SaveData` nie verändert; `GameState` (Phase 5) ersetzt
 ## seinen Stand durch ein neues Objekt.
 
 ## Version des Dokuments. Eine andere Version lehnt `from_dict` ab (UNKNOWN_SAVE_SCHEMA_VERSION).
-const SCHEMA_VERSION: int = 38
+const SCHEMA_VERSION: int = 39
 
 # Namen der Felder im Dokument. Die Schreib- und die Leserichtung nutzen dieselben Namen.
 const KEY_SCHEMA_VERSION: String = "schema_version"
@@ -133,6 +138,8 @@ const KEY_NEXT_STACK_NUMBER: String = "next_stack_number"
 const KEY_ACTIVE_GRID: String = "active_grid"
 const KEY_STORAGE_GRID: String = "storage_grid"
 const KEY_ACCOUNT_STATS: String = "account_stats"
+## Die Zähler der Meilensteine in `account_stats` (seit Version 39).
+const KEY_MILESTONES: String = "milestones"
 const KEY_BOSS_RECORDS: String = "boss_records"
 const KEY_BOSS_LOOT_CLAIM_COUNT: String = "boss_loot_claim_count"
 const KEY_DUNGEON_PROGRESS: String = "dungeon_progress"
@@ -473,6 +480,7 @@ func to_dict() -> Dictionary:
 			"treasure_goblins_seen": account_stats.treasure_goblins.seen,
 			"treasure_goblins_killed": account_stats.treasure_goblins.killed,
 			"treasure_goblins_escaped": account_stats.treasure_goblins.escaped,
+			KEY_MILESTONES: _milestones_to_dictionary(),
 		},
 		KEY_BOSS_RECORDS: boss_records_document,
 		KEY_BOSS_LOOT_CLAIM_COUNT: boss_loot_claim_count,
@@ -580,3 +588,15 @@ static func _grid_to_array(grid_entries: Array[GridItemEntry]) -> Array:
 			)
 		)
 	return written_entries
+
+
+func _milestones_to_dictionary() -> Dictionary:
+	var milestones := account_stats.milestones
+	return {
+		"shocked_kills": milestones.shocked_kills,
+		"frozen_kills": milestones.frozen_kills,
+		"crit_hits": milestones.crit_hits,
+		"waypoint_picks": milestones.waypoint_picks.duplicate(),
+		"start_spell_runs": milestones.start_spell_runs.duplicate(),
+		"maxed_option_runs": milestones.maxed_option_runs.duplicate(),
+	}

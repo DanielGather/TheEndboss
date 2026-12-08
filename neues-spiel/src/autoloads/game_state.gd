@@ -2806,15 +2806,18 @@ func debug_set_loot_pity(rule_key: String, misses: int) -> Outcome:
 	return record_loot_pity(pity_misses)
 
 
-## Zählt einen gebuchten Dungeon-Lauf und seine Schatz-Goblins in die Account-Stats und speichert
-## (PRD_Beute_Fortschrittskette 7.5; die Zahl der Läufe braucht „der erste Goblin im n-ten Lauf“).
-func record_dungeon_run(run_goblins: TreasureGoblinStats) -> Outcome:
+## Zählt einen gebuchten Dungeon-Lauf, seine Schatz-Goblins und seine Meilenstein-Zähler in die
+## Account-Stats und speichert (PRD_Beute_Fortschrittskette 7.5; die Zahl der Läufe braucht „der
+## erste Goblin im n-ten Lauf“; die Meilensteine schalten Wegmarken-Optionen frei).
+func record_dungeon_run(
+	run_goblins: TreasureGoblinStats, run_milestones: MilestoneStats = null
+) -> Outcome:
 	var guard := _require_game()
 	if not guard.is_ok:
 		return guard
 	_commit(
 		save_data.with_account_stats(
-			AccountStats.add_dungeon_run(save_data.account_stats, run_goblins)
+			AccountStats.add_dungeon_run(save_data.account_stats, run_goblins, run_milestones)
 		)
 	)
 	return Outcome.success()

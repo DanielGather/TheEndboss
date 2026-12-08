@@ -304,7 +304,17 @@ static func rich_save() -> SaveData:
 	}
 	var save_data := SaveData.create(
 		ItemHoldings.create(active_grid, storage_grid, bag_contents, 2),
-		AccountStats.create(2, 480.5, 17, 125000, 40, 3600000),
+		AccountStats.create(
+			2,
+			480.5,
+			17,
+			125000,
+			40,
+			3600000,
+			0,
+			null,
+			MilestoneStats.create(3, 1, 250, {"path_storm_archer": 1}, {"fireball": 2}, {"x": 1})
+		),
 		boss_records,
 		1
 	)

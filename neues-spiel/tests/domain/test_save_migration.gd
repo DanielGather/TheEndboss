@@ -5,8 +5,8 @@ extends SaveReaderTestCase
 # Spielstände wurden zurückgesetzt): Ein Dokument vor Version 35 bleibt, wie es ist, und wird
 # abgelehnt. Ab 35 gibt es wieder Stufen (35 → 36: `gear` als Lager mit vier Feldern; 36 → 37:
 # die Felder von Verbessern, Veredeln, Stations-Level und Qualitäts-Mitleid fallen weg; 37 → 38:
-# jedes Stück bekommt `corrupted`, PRD Item-Umschmieden 6.3). Dazu Rundreisen des aktuellen Formats
-# (Spiegelung).
+# jedes Stück bekommt `corrupted`, PRD Item-Umschmieden 6.3; 38 → 39: die Zähler der Meilensteine,
+# `test_save_migration_milestones.gd`). Dazu Rundreisen des aktuellen Formats (Spiegelung).
 
 
 func test_a_mirrored_item_stays_mirrored_after_saving_and_loading() -> void:
@@ -32,7 +32,7 @@ func test_a_current_document_survives_the_round_trip_unchanged() -> void:
 	var reloaded := assert_loaded(read_document(SaveFixture.through_json(original.to_dict())))
 
 	assert_eq(reloaded.to_dict(), original.to_dict())
-	assert_eq(original.to_dict()["schema_version"], 38)
+	assert_eq(original.to_dict()["schema_version"], 39)
 	for removed_key: String in ["skills", "item_upgrades", "quality_pity"]:
 		assert_false(original.to_dict().has(removed_key), removed_key)
 	assert_false(original.to_dict()["meta_progression"].has("item_refinements"))
@@ -80,7 +80,7 @@ func test_version_35_moves_the_gear_into_a_store_with_four_fields() -> void:
 	var upgraded := SaveMigration.upgrade(old_document)
 
 	assert_eq(old_document, copy, "das übergebene Dokument bleibt unverändert")
-	assert_eq(upgraded["schema_version"], 38, "alle Stufen nacheinander")
+	assert_eq(upgraded["schema_version"], 39, "alle Stufen nacheinander")
 	var corrupted_piece := piece.duplicate(true)
 	corrupted_piece["corrupted"] = false
 	assert_eq(
@@ -103,7 +103,7 @@ func test_version_35_without_readable_gear_only_gets_the_new_version() -> void:
 
 	var upgraded := SaveMigration.upgrade(old_document)
 
-	assert_eq(upgraded["schema_version"], 38)
+	assert_eq(upgraded["schema_version"], 39)
 	assert_eq(upgraded["meta_progression"]["gear"], [])
 
 
@@ -132,7 +132,7 @@ func test_version_36_loses_the_fields_of_the_removed_systems() -> void:
 
 	assert_eq(old_document, copy, "das übergebene Dokument bleibt unverändert")
 	assert_eq(upgraded, SaveFixture.rich_document(), "sonst bleibt jedes Feld, wie es war")
-	assert_eq(upgraded["schema_version"], 38)
+	assert_eq(upgraded["schema_version"], 39)
 
 
 func test_version_36_loads_after_the_step() -> void:
@@ -159,7 +159,7 @@ func test_version_36_without_readable_meta_progression_only_loses_the_top_level_
 
 	var upgraded := SaveMigration.upgrade(old_document)
 
-	assert_eq(upgraded["schema_version"], 38)
+	assert_eq(upgraded["schema_version"], 39)
 	assert_false(upgraded.has("skills"))
 	assert_eq(upgraded["meta_progression"], [])
 
@@ -220,7 +220,7 @@ func test_version_37_marks_every_piece_and_waiting_find_as_not_corrupted() -> vo
 	var upgraded := SaveMigration.upgrade(old_document)
 
 	assert_eq(old_document, copy, "das übergebene Dokument bleibt unverändert")
-	assert_eq(upgraded["schema_version"], 38)
+	assert_eq(upgraded["schema_version"], 39)
 	var gear: Dictionary = upgraded["meta_progression"]["gear"]
 	assert_eq(gear["pieces"]["crafted-0"]["corrupted"], false)
 	assert_eq(gear["pending"][0]["affixes"]["corrupted"], false)
@@ -248,5 +248,5 @@ func test_version_37_without_readable_gear_only_gets_the_new_version() -> void:
 
 	var upgraded := SaveMigration.upgrade(old_document)
 
-	assert_eq(upgraded["schema_version"], 38)
+	assert_eq(upgraded["schema_version"], 39)
 	assert_eq(upgraded["meta_progression"]["gear"], {"pieces": [], "pending": "x"})

@@ -28,6 +28,8 @@ var play_time_ms: int
 var dungeon_run_count: int = 0
 ## Die Schatz-Goblins über alle Läufe (seit Schema 18).
 var treasure_goblins: TreasureGoblinStats = TreasureGoblinStats.create()
+## Die Zähler der Meilensteine für die Wegmarken (seit Schema 39).
+var milestones: MilestoneStats = MilestoneStats.create()
 
 
 static func create(
@@ -38,7 +40,8 @@ static func create(
 	best_kills: int,
 	active_play_time_ms: int,
 	run_count: int = 0,
-	goblin_stats: TreasureGoblinStats = null
+	goblin_stats: TreasureGoblinStats = null,
+	milestone_stats: MilestoneStats = null
 ) -> AccountStats:
 	assert(crafted_count >= 0, "Der Fertigungszähler ist nie negativ: %d" % crafted_count)
 	assert(damage_dealt >= 0.0, "Der Gesamtschaden ist nie negativ: %f" % damage_dealt)
@@ -56,6 +59,7 @@ static func create(
 	stats.play_time_ms = active_play_time_ms
 	stats.dungeon_run_count = run_count
 	stats.treasure_goblins = goblin_stats if goblin_stats != null else TreasureGoblinStats.create()
+	stats.milestones = milestone_stats if milestone_stats != null else MilestoneStats.create()
 	return stats
 
 
@@ -75,7 +79,8 @@ static func add_combat_run_totals(stats: AccountStats, run_totals: CombatRunTota
 		maxi(stats.dungeon_best_kills, run_totals.dungeon_kills),
 		stats.play_time_ms + run_totals.active_time_ms,
 		stats.dungeon_run_count,
-		stats.treasure_goblins
+		stats.treasure_goblins,
+		stats.milestones
 	)
 
 
@@ -89,12 +94,16 @@ static func add_crafted_equipment(stats: AccountStats) -> AccountStats:
 		stats.dungeon_best_kills,
 		stats.play_time_ms,
 		stats.dungeon_run_count,
-		stats.treasure_goblins
+		stats.treasure_goblins,
+		stats.milestones
 	)
 
 
-## Zählt einen gebuchten Dungeon-Lauf und seine Schatz-Goblins dazu. Alle anderen Zähler bleiben.
-static func add_dungeon_run(stats: AccountStats, run_goblins: TreasureGoblinStats) -> AccountStats:
+## Zählt einen gebuchten Dungeon-Lauf, seine Schatz-Goblins und seine Meilenstein-Zähler dazu.
+## Alle anderen Zähler bleiben.
+static func add_dungeon_run(
+	stats: AccountStats, run_goblins: TreasureGoblinStats, run_milestones: MilestoneStats = null
+) -> AccountStats:
 	return create(
 		stats.equipment_crafted_count,
 		stats.total_damage_dealt,
@@ -103,5 +112,8 @@ static func add_dungeon_run(stats: AccountStats, run_goblins: TreasureGoblinStat
 		stats.dungeon_best_kills,
 		stats.play_time_ms,
 		stats.dungeon_run_count + 1,
-		stats.treasure_goblins.added(run_goblins)
+		stats.treasure_goblins.added(run_goblins),
+		stats.milestones.added(
+			run_milestones if run_milestones != null else MilestoneStats.create()
+		)
 	)

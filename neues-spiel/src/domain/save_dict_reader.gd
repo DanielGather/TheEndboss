@@ -41,6 +41,15 @@ const _ACCOUNT_STATS_KEYS: Array[String] = [
 	"treasure_goblins_seen",
 	"treasure_goblins_killed",
 	"treasure_goblins_escaped",
+	SaveData.KEY_MILESTONES,
+]
+const _MILESTONE_KEYS: Array[String] = [
+	"shocked_kills",
+	"frozen_kills",
+	"crit_hits",
+	"waypoint_picks",
+	"start_spell_runs",
+	"maxed_option_runs",
 ]
 const _GRID_ENTRY_KEYS: Array[String] = [
 	"instance_id", "item_id", "column", "row", "rotation_quarter_turns", "mirrored", "count"
@@ -204,8 +213,37 @@ func _read_account_stats(raw: Variant, label: String) -> AccountStats:
 		best_kills,
 		play_time_ms,
 		run_count,
-		goblins
+		goblins,
+		_read_milestones(document[SaveData.KEY_MILESTONES], "%s.milestones" % label)
 	)
+
+
+## Die Zähler der Meilensteine (SAVE_INVALID_ACCOUNT_STATS bei einem negativen Zähler, dann 0).
+func _read_milestones(raw: Variant, label: String) -> MilestoneStats:
+	var document := _as_dictionary(raw, label)
+	if not _has_exactly_keys(document, label, _MILESTONE_KEYS):
+		return MilestoneStats.create()
+	return MilestoneStats.create(
+		_read_count(document, "shocked_kills", label),
+		_read_count(document, "frozen_kills", label),
+		_read_count(document, "crit_hits", label),
+		_read_count_map(document, "waypoint_picks", label),
+		_read_count_map(document, "start_spell_runs", label),
+		_read_count_map(document, "maxed_option_runs", label)
+	)
+
+
+## Eine Zuordnung von IDs auf Zähler ab 0 (SAVE_INVALID_ACCOUNT_STATS sonst, dann ohne den Eintrag).
+func _read_count_map(document: Dictionary, key: String, label: String) -> Dictionary[String, int]:
+	var counts := _read_int_map(document[key], "%s.%s" % [label, key])
+	for count_key: String in counts.keys():
+		if not _require(
+			counts[count_key] >= 0,
+			ErrorCodes.SAVE_INVALID_ACCOUNT_STATS,
+			"%s.%s.%s: muss eine ganze Zahl ab 0 sein." % [label, key, count_key]
+		):
+			counts.erase(count_key)
+	return counts
 
 
 ## Ein Zähler der Account-Stats: ganze Zahl ab 0 (SAVE_INVALID_ACCOUNT_STATS sonst, dann 0).

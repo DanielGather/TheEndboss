@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Seit Version 35 gibt es wieder Stufen: Eine neue Version ist eine neue Stufe in `upgrade`, die
 ## `n` auf `n + 1` hebt, an einer Kopie des Dokuments (das übergebene bleibt unverändert). Die
-## Stufen laufen nacheinander: Version 35 geht über 36 und 37 auf 38.
+## Stufen laufen nacheinander: Version 35 geht über 36, 37 und 38 auf 39.
 
 ## Die älteste Version, die sich noch anheben lässt.
 const OLDEST_UPGRADABLE_VERSION: int = 35
@@ -21,6 +21,9 @@ const VERSION_GEAR_STORE: int = 36
 const VERSION_WITHOUT_UPGRADES: int = 37
 ## Version 38 (PRD Item-Umschmieden 6.3): Jedes Stück (`ItemAffixes`) speichert, ob es verderbt ist.
 const VERSION_CORRUPTED_GEAR: int = 38
+## Version 39 (PRD Karten, Builds und Entwicklungen 10.5): `account_stats` hat die Zähler der
+## Meilensteine.
+const VERSION_MILESTONES: int = 39
 ## Das Feld, das Version 38 an jedem Stück verlangt.
 const CORRUPTED_KEY: String = "corrupted"
 ## Die Felder, die Version 37 auf oberster Ebene nicht mehr kennt.
@@ -38,6 +41,8 @@ static func upgrade(raw_data: Dictionary) -> Dictionary:
 		document = _drop_removed_systems(document)
 	if _read_version(document) == VERSION_CORRUPTED_GEAR - 1:
 		document = _mark_gear_uncorrupted(document)
+	if _read_version(document) == VERSION_MILESTONES - 1:
+		document = _add_milestones(document)
 	return document
 
 
@@ -112,3 +117,22 @@ static func _mark_uncorrupted(piece: Variant) -> void:
 		return
 	if not (piece as Dictionary).has(CORRUPTED_KEY):
 		(piece as Dictionary)[CORRUPTED_KEY] = false
+
+
+## 38 → 39: Die Zähler der Meilensteine beginnen bei 0. Sind die Account-Stats nicht lesbar oder
+## haben sie die Zähler schon, bleiben sie, wie sie sind; den Rest meldet der Leser.
+static func _add_milestones(raw_data: Dictionary) -> Dictionary:
+	var document := raw_data.duplicate(true)
+	document[SaveData.KEY_SCHEMA_VERSION] = VERSION_MILESTONES
+	var stats: Variant = document.get(SaveData.KEY_ACCOUNT_STATS)
+	if typeof(stats) != TYPE_DICTIONARY or (stats as Dictionary).has(SaveData.KEY_MILESTONES):
+		return document
+	(stats as Dictionary)[SaveData.KEY_MILESTONES] = {
+		"shocked_kills": 0,
+		"frozen_kills": 0,
+		"crit_hits": 0,
+		"waypoint_picks": {},
+		"start_spell_runs": {},
+		"maxed_option_runs": {},
+	}
+	return document

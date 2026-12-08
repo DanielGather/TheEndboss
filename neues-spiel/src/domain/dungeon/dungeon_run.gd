@@ -46,6 +46,10 @@ var _elapsed_ms: float = 0.0
 var _leveling: RunLeveling
 var _kills: int = 0
 var _kills_by_ability: Dictionary[StringName, int] = {}
+## Kills an Geschockten und Eingefrorenen und kritische Treffer (Meilensteine).
+var _shocked_kills: int = 0
+var _frozen_kills: int = 0
+var _crit_hits: int = 0
 ## Die eingesammelte Ausrüstung, jedes Stück für sich.
 var _gear: Array[GearDrop] = []
 var _damage_dealt: float = 0.0
@@ -115,6 +119,8 @@ func record_kills(count: int) -> void:
 func record_deaths(deaths: Array[EnemyDeath]) -> void:
 	record_kills(deaths.size())
 	for death in deaths:
+		_shocked_kills += 1 if death.was_shocked else 0
+		_frozen_kills += 1 if death.was_frozen else 0
 		if death.source_ability_id.is_empty():
 			continue
 		_kills_by_ability[death.source_ability_id] = (
@@ -129,6 +135,11 @@ func get_kills() -> int:
 ## Die Kills je Fähigkeit (eine Kopie); Kills ohne zuordenbare Quelle fehlen.
 func get_kills_by_ability() -> Dictionary[StringName, int]:
 	return _kills_by_ability.duplicate()
+
+
+## Ein kritischer Treffer (Meilenstein „Kritischer Fokus“).
+func record_crit() -> void:
+	_crit_hits += 1
 
 
 ## Schaden aller Fähigkeiten (die volle Zahl, auch über das Leben des Ziels hinaus).
@@ -241,7 +252,21 @@ func build_result() -> DungeonRunResult:
 	)
 	result.orb_gold = _orb_gold
 	result.gear = get_gear()
+	result.milestones = _build_milestones()
 	return result
+
+
+func _build_milestones() -> MilestoneStats:
+	var upgrades := _leveling.get_upgrades()
+	var maxed_runs: Dictionary[String, int] = {}
+	for option_id in upgrades.get_pick_counts():
+		if upgrades.is_maxed(option_id):
+			maxed_runs[option_id] = 1
+	var start_source := DungeonAbility.get_source_id(upgrades.build.get_start_ability_id())
+	var spell_runs: Dictionary[String, int] = {String(start_source): 1}
+	return MilestoneStats.create(
+		_shocked_kills, _frozen_kills, _crit_hits, {}, spell_runs, maxed_runs
+	)
 
 
 ## Das Ergebnis zum Buchen, genau einmal: `null`, solange der Lauf nicht beendet ist oder wenn es

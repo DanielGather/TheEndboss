@@ -16,10 +16,10 @@ func before_all() -> void:
 	_game_content = SaveFixture.load_content()
 
 
-func test_the_schema_version_is_38() -> void:
-	# Version 38: jedes Stück speichert `corrupted` (PRD Item-Umschmieden 6.3); seit 37 ohne
+func test_the_schema_version_is_39() -> void:
+	# Version 39: `account_stats.milestones` (PRD Karten, Builds und Entwicklungen 10.5). Version 38: jedes Stück speichert `corrupted` (PRD Item-Umschmieden 6.3); seit 37 ohne
 	# `skills`, `item_upgrades`, `quality_pity` und `meta_progression.item_refinements`.
-	assert_eq(SaveData.SCHEMA_VERSION, 38)
+	assert_eq(SaveData.SCHEMA_VERSION, 39)
 
 
 func test_a_new_character_starts_with_empty_counters() -> void:
@@ -123,6 +123,15 @@ func test_to_dict_writes_the_account_stats() -> void:
 			"treasure_goblins_seen": 0,
 			"treasure_goblins_killed": 0,
 			"treasure_goblins_escaped": 0,
+			"milestones":
+			{
+				"shocked_kills": 3,
+				"frozen_kills": 1,
+				"crit_hits": 250,
+				"waypoint_picks": {"path_storm_archer": 1},
+				"start_spell_runs": {"fireball": 2},
+				"maxed_option_runs": {"x": 1},
+			},
 		}
 	)
 

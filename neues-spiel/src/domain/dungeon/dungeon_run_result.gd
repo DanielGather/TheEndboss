@@ -19,6 +19,9 @@ var orb_gold: int = 0
 ## Die eingesammelte Ausrüstung (PRD Item-Affixe 4.6); gebucht am Ende des Laufs, auch nach dem
 ## Tod.
 var gear: Array[GearDrop] = []
+## Die Meilenstein-Zähler des Laufs (PRD Karten, Builds und Entwicklungen 10.5): Der Lauf zählt für
+## seinen Start-Zauber und für jede Option, die am Ende auf ihrer Maximalstufe stand.
+var milestones: MilestoneStats = MilestoneStats.create()
 
 
 static func create(

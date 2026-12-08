@@ -33,7 +33,9 @@ static func book(
 	_log_failure(GameState.collect_dungeon_gear(result.gear), "Ausrüstung")
 	_log_failure(GameState.earn_gold(run_gold), "Gold aus Truhen und Gold-Kugeln")
 	_log_failure(GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich")
-	_log_failure(GameState.record_dungeon_run(goblins), "Lauf und Schatz-Goblins")
+	_log_failure(
+		GameState.record_dungeon_run(goblins, result.milestones), "Lauf und Schatz-Goblins"
+	)
 	var loot_hint := DungeonUnlockHint.join(
 		PackedStringArray(
 			[GameState.note_first_iron(result.loot), GameState.note_first_consumable(result.loot)]
