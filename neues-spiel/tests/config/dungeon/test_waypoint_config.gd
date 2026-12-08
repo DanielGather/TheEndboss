@@ -17,6 +17,11 @@ func test_the_config_is_valid() -> void:
 	assert_eq(_config.validate(), [] as Array[String])
 
 
+func test_the_real_dungeon_content_has_the_waypoints() -> void:
+	var content := load("res://src/config/dungeon/dungeon_content.tres") as DungeonContent
+	assert_eq(content.waypoints, _config)
+
+
 func test_the_stages_follow_the_prd() -> void:
 	var levels: Array[int] = []
 	var kinds: Array[WaypointOption.Kind] = []
