@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name RunUpgradeState
 extends RefCounted
 ## Der Stand der Upgrades eines Dungeon-Laufs (`RunUpgradeState` in PRD Fähigkeiten-Upgrades 5):
@@ -31,6 +32,8 @@ var banishes_used: int = 0
 var transformations: RunTransformations = RunTransformations.new()
 ## Die Entwicklung des Start-Zaubers und ihre Vollendung (PRD Karten, Builds und Entwicklungen 9.3).
 var evolutions: RunEvolutions = RunEvolutions.new()
+## Die Wegmarken des Laufs und ihre gewählten Optionen (PRD Karten, Builds und Entwicklungen 10).
+var waypoints: RunWaypoints = RunWaypoints.new()
 ## Wie lange die verbrauchte Phönixasche noch auflädt (Ewige Glut), in Millisekunden; -1 = sie lädt
 ## gerade nicht. `PhoenixRevive.advance_recharge` pflegt es.
 var phoenix_recharge_remaining_ms: float = -1.0
@@ -107,7 +110,28 @@ func get_chosen_effects() -> Array[AbilityUpgradeEffect]:
 		var option: AbilityUpgradeOption = _options_by_id.get(option_id)
 		if option != null and (not is_replaced(option_id) or _kept_ids.has(option_id)):
 			effects.append(option.get_effect_for_stack(stack_by_id[option_id]))
+	effects.append_array(waypoints.get_effects())
 	return effects
+
+
+## Gibt eine gewählte Karte mit allen Stufen auf (Pakt Opfer). Eine Karte, die eine Fähigkeit
+## freischaltet, gibt es hier nicht (`WaypointPacts` bietet sie nicht an).
+func give_up(option_id: String) -> void:
+	var option: AbilityUpgradeOption = _options_by_id.get(option_id)
+	if option != null and option.rarity == UpgradeRarity.Rarity.LEGENDARY:
+		_legendary_pick_count -= get_stacks(option_id)
+	while _chosen_ids.has(option_id):
+		_chosen_ids.erase(option_id)
+
+
+## Die Option mit dieser ID, oder `null`.
+func get_option(option_id: String) -> AbilityUpgradeOption:
+	return _options_by_id.get(option_id)
+
+
+## Alle Optionen des Laufs (aus `configure`).
+func get_options() -> Array[AbilityUpgradeOption]:
+	return _options_by_id.values()
 
 
 ## Wie oft jede Option gewählt wurde.

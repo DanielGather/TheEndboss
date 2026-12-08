@@ -11,6 +11,9 @@ var _picks_by_tag: Dictionary[int, int] = {}
 var _build_tags: int = 0
 var _per_match: float = 0.0
 var _max_factor: float = 1.0
+## Die Tags des gewählten Pfads und ihr Faktor (PRD Karten 10.2: doppelte Resonanz).
+var _path_tags: int = 0
+var _path_factor: float = 1.0
 
 
 ## Liest die Wahlen aus dem Stand; `options` sind alle Karten des Pools (für ihre Tags).
@@ -21,6 +24,8 @@ static func create(
 	resonance._build_tags = state.get_active_tags()
 	resonance._per_match = config.resonance_per_match
 	resonance._max_factor = config.resonance_max_factor
+	resonance._path_tags = state.waypoints.get_path_tags()
+	resonance._path_factor = state.waypoints.path_resonance_factor
 	var option_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 	for option in options:
 		option_by_id[option.id] = option
@@ -35,9 +40,10 @@ static func create(
 
 ## Der Faktor auf das Gewicht dieser Karte (1 = keine Resonanz).
 func get_factor(option: AbilityUpgradeOption) -> float:
-	var matches := 0
+	var matches := 0.0
 	for bit in _bits_of(_tags_of(option) & _build_tags):
-		matches += _picks_by_tag.get(bit, 0)
+		var bit_factor := _path_factor if (bit & _path_tags) != 0 else 1.0
+		matches += _picks_by_tag.get(bit, 0) * bit_factor
 	return minf(_max_factor, 1.0 + _per_match * matches)
 
 

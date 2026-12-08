@@ -94,6 +94,8 @@ extends Resource
 ## Rahmenfarbe Entwicklung und Vollendung des Start-Zaubers (Grün, deutlich anders als die übrigen
 ## Seltenheiten).
 @export var color_evolution: Color = Color("8be04e")
+## Farbe der Optionen einer Wegmarke (PRD Karten, Builds und Entwicklungen 10): Gold.
+@export var color_waypoint: Color = Color("e6b84f")
 
 
 ## Das Gewicht dieser Seltenheit bei der Ziehung; die Verschmelzung wird nie gewürfelt (0).
@@ -127,6 +129,8 @@ func get_color(rarity: UpgradeRarity.Rarity) -> Color:
 			color = color_transformation
 		UpgradeRarity.Rarity.EVOLUTION:
 			color = color_evolution
+		UpgradeRarity.Rarity.WAYPOINT:
+			color = color_waypoint
 	return color
 
 

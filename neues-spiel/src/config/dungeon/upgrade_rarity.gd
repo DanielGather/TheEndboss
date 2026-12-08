@@ -19,6 +19,9 @@ enum Rarity {
 	## Entwicklung oder Vollendung des Start-Zaubers (PRD Karten, Builds und Entwicklungen 9.3);
 	## wird nie gewürfelt, nur im Entwicklungs-Angebot gezeigt.
 	EVOLUTION = 6,
+	## Eine Option einer Wegmarke (PRD Karten, Builds und Entwicklungen 10, `WaypointOption`); wird
+	## nie gewürfelt, nur im Wegmarken-Fenster gezeigt, und zählt nicht als Karte.
+	WAYPOINT = 7,
 }
 
 ## Die Seltenheiten von gewöhnlich bis besonders (ohne Verschmelzung), für die Ziehung.
@@ -30,6 +33,16 @@ const DISPLAY_ORDER: Array[Rarity] = [
 ]
 
 
-## Bekommt die Karte Glanz, Einflug und Sound? Legendär, Verschmelzung, Wandlung und Entwicklung.
+## Bekommt die Karte Glanz, Einflug und Sound? Legendär, Verschmelzung, Wandlung, Entwicklung und
+## Wegmarke.
 static func is_special(rarity: Rarity) -> bool:
-	return rarity in [Rarity.LEGENDARY, Rarity.FUSION, Rarity.TRANSFORMATION, Rarity.EVOLUTION]
+	return (
+		rarity
+		in [
+			Rarity.LEGENDARY,
+			Rarity.FUSION,
+			Rarity.TRANSFORMATION,
+			Rarity.EVOLUTION,
+			Rarity.WAYPOINT
+		]
+	)

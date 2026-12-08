@@ -57,6 +57,8 @@ extends Resource
 @export var abilities: DungeonAbilitiesConfig
 ## Regeln der Level-up-Auswahl: Kartenzahl, Seltenheit, Pity, Limits, Farben.
 @export var upgrade_pool: UpgradePoolConfig
+## Die Wegmarken alle 10 Level (PRD Karten, Builds und Entwicklungen 10).
+@export var waypoints: WaypointConfig
 
 @export_group("Info-Box")
 ## Wie die Info-Box die Beute zeigt (Häufigkeit, Prozent, Zusammenfassung).
@@ -245,6 +247,10 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "upgrade_pool", upgrade_pool.validate())
 		problems.append_array(_find_filler_problems())
+	if waypoints == null:
+		problems.append("waypoints fehlt.")
+	else:
+		_append_prefixed(problems, "waypoints", waypoints.validate())
 	if drop_display == null:
 		problems.append("drop_display fehlt.")
 	else:

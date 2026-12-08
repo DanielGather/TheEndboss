@@ -237,7 +237,8 @@ static func is_drawable(
 		and not state.is_replaced(option.id)
 		and not state.is_maxed(option.id)
 		and state.player_level >= option.min_player_level
-		and _fits_build(option, state.build)
+		and fits_build(option, state.build)
+		and _fits_path(option, state)
 		and _is_requirement_met(option, state)
 		and _fits_into_active_abilities(option, state, config)
 		and _is_rarity_allowed(option, state, config)
@@ -356,7 +357,7 @@ static func _is_form_allowed(option: AbilityUpgradeOption, state: RunUpgradeStat
 ## Die Voraussetzungen an den Build (PRD Karten, Builds und Entwicklungen 4.3), alle nach den
 ## wirksamen Tags: ein Tag passt (`required_tags`), alle passen (`required_all_tags`), keines der
 ## ausgeschlossenen, ein Kennwert passt, genug Elemente.
-static func _fits_build(option: AbilityUpgradeOption, build: RunBuild) -> bool:
+static func fits_build(option: AbilityUpgradeOption, build: RunBuild) -> bool:
 	var tags := build.get_active_tags()
 	return (
 		AbilityTag.matches_any(tags, option.required_tags)
@@ -367,6 +368,20 @@ static func _fits_build(option: AbilityUpgradeOption, build: RunBuild) -> bool:
 		and (option.max_element_count == 0 or build.get_element_count() <= option.max_element_count)
 		and _fits_start_element(option, build)
 	)
+
+
+## Ein gewählter Pfad (PRD Karten 10.2) nimmt Karten aus dem Pool, die keines seiner Tags und kein
+## Element des Builds tragen; Karten ohne Tag-Voraussetzung (allgemeine Werte) bleiben.
+static func _fits_path(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	var path_tags := state.waypoints.get_path_tags()
+	var card_tags := option.required_tags | option.required_all_tags
+	if path_tags == 0 or card_tags == 0:
+		return true
+	var element_tags := (
+		state.build.get_active_tags()
+		& (AbilityTag.Tag.FIRE | AbilityTag.Tag.FROST | AbilityTag.Tag.LIGHTNING)
+	)
+	return (card_tags & (path_tags | element_tags)) != 0
 
 
 ## Wandelkarten (PRD Karten 8.3): nur für einen Start-Zauber ihres Elements und nur eine je Lauf.

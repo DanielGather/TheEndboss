@@ -254,6 +254,8 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var rarity_transformation_text: String = "WANDLUNG"
 ## Beschriftung einer Entwicklung des Start-Zaubers.
 @export var rarity_evolution_text: String = "ENTWICKLUNG"
+## Beschriftung einer Option einer Wegmarke.
+@export var rarity_waypoint_text: String = "WEGMARKE"
 ## Beschriftung einer Vollendung (Seltenheit Entwicklung mit `completes_evolution_id`).
 @export var rarity_completion_text: String = "VOLLENDUNG"
 ## Stufenanzeige, wenn das Upgrade neu ist.
@@ -400,6 +402,7 @@ func get_rarity_text(rarity: UpgradeRarity.Rarity) -> String:
 		UpgradeRarity.Rarity.FUSION: rarity_fusion_text,
 		UpgradeRarity.Rarity.TRANSFORMATION: rarity_transformation_text,
 		UpgradeRarity.Rarity.EVOLUTION: rarity_evolution_text,
+		UpgradeRarity.Rarity.WAYPOINT: rarity_waypoint_text,
 	}
 	return texts.get(rarity, rarity_common_text)
 
@@ -525,6 +528,7 @@ func validate() -> Array[String]:
 		"rarity_fusion_text": PackedStringArray(),
 		"rarity_transformation_text": PackedStringArray(),
 		"rarity_evolution_text": PackedStringArray(),
+		"rarity_waypoint_text": PackedStringArray(),
 		"rarity_completion_text": PackedStringArray(),
 		"recharge_note_format": PackedStringArray(["seconds"]),
 		"stage_new_text": PackedStringArray(),
