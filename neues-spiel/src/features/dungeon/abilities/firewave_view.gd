@@ -6,12 +6,20 @@ extends Node2D
 ## dicht genug (`particle_spacing_px`), dass rundherum keine Lücke bleibt. Danach blendet sie über
 ## `fade_duration_ms` aus und wächst dabei um `ring_growth`. Nur Optik: Wen der Puls trifft,
 ## entscheidet `AreaPulseAbility`, schon im Moment des Pulses. Die Zeit gibt die Welt (`advance`,
-## gedeckeltes Delta).
+## gedeckeltes Delta). Mit Blitz (Donnerwelle, `use_look`) ist die Front ein gezackter Blitzring,
+## und mit ihr zucken Entladungen nach außen.
 
 ## Farbe, Dicke, Deckkraft, Ausblenden und Wachstum des Rings.
 @export var config: FirewaveConfig
 
 var _rings: Array[FirewaveRing] = []
+var _look: FormElementLook = null
+
+
+## Ab jetzt in diesem Element (`null` = Feuer, die Werte der Config).
+func use_look(look: FormElementLook) -> void:
+	_look = look
+	queue_redraw()
 
 
 ## Ein neuer Ring für diesen Puls.
@@ -50,7 +58,7 @@ func get_ring_progress(ring_index: int) -> float:
 
 ## Die Farbe eines Rings (Deckkraft: `ring_alpha` mal 1 minus Fortschritt).
 func get_ring_color(ring_index: int) -> Color:
-	var color := config.color
+	var color := config.color if _look == null else _look.wave_color
 	color.a = config.ring_alpha * (1.0 - get_ring_progress(ring_index))
 	return color
 
@@ -84,9 +92,9 @@ func _draw_wave(ring_index: int) -> void:
 		return
 	var color := get_ring_color(ring_index)
 	if ring.is_echo:
-		color = Color(config.echo_color, color.a)
+		color = Color(config.echo_color if _look == null else _look.wave_echo_color, color.a)
 	if ring.tint.a > 0.0:
-		color = Color(ring.tint, color.a)
+		color = Color(ring.tint if _look == null else _look.wave_quake_tint, color.a)
 	var fade := 1.0 - get_ring_progress(ring_index)
 	var band := minf(config.band_width_px, front)
 	# Das Band ist ein einziger Bogen rundherum, damit nirgends eine Lücke bleibt.
@@ -96,13 +104,15 @@ func _draw_wave(ring_index: int) -> void:
 		0.0,
 		TAU,
 		96,
-		Color(config.color, config.band_alpha * fade),
+		Color(get_ring_color(ring_index), config.band_alpha * fade),
 		band,
 		true
 	)
 	draw_arc(ring.center, front, 0.0, TAU, 96, color, config.ring_thickness_px, true)
+	if _look != null:
+		_draw_thunder_front(ring, front, band, fade)
 	if ring.pushes:
-		var pressure := config.shockwave_ring_color
+		var pressure := config.shockwave_ring_color if _look == null else _look.wave_shock_color
 		pressure.a *= fade
 		draw_arc(
 			ring.center,
@@ -114,7 +124,16 @@ func _draw_wave(ring_index: int) -> void:
 			config.shockwave_ring_width_px,
 			true
 		)
-	_draw_particles(ring, front, band, fade)
+	if _look == null:
+		_draw_particles(ring, front, band, fade)
+
+
+## Donnerwelle: Die Front ist ein gezackter Blitzring, Entladungen zucken aus dem Band nach außen.
+func _draw_thunder_front(ring: FirewaveRing, front: float, band: float, fade: float) -> void:
+	LightningArcDrawing.draw_jagged_ring(self, ring.center, front, ring.age_ms, _look, fade)
+	LightningArcDrawing.draw_radial_arcs(
+		self, ring.center, front - band, front, _look.wave_arc_count, ring.age_ms, _look, fade
+	)
 
 
 ## Flammenpartikel in gleichmäßigem Abstand entlang der Front; Versatz nach hinten und Größe

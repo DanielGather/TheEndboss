@@ -5,7 +5,8 @@ extends Node2D
 ## gibt es einen hellen Lichtkreis und ein kurzes Wackeln (`shake_requested`). Alles wird aus
 ## Kreisen und Bögen gezeichnet, ohne Grafik-Dateien (Textur des Rings optional), mit niedriger
 ## Deckkraft und unter den Gegnern (`z_index` der Config), damit Ausweichen möglich bleibt. Nur
-## Optik: Wen er trifft, entscheidet `FirestormAbility`.
+## Optik: Wen er trifft, entscheidet `FirestormAbility`. Mit Blitz (Gewittersturm, `use_look`) in
+## den Farben des Blitzes, mit Entladungen am Rand.
 
 ## Der Puls hat seinen Höhepunkt erreicht: Der Bildschirm soll wackeln.
 signal shake_requested(strength_px: float, duration_ms: float)
@@ -17,11 +18,18 @@ var _radius_px: float = 0.0
 var _scale: float = 1.0
 var _time_s: float = 0.0
 var _flash_remaining_ms: float = 0.0
+var _look: FormElementLook = null
 
 
 func _ready() -> void:
 	z_index = config.visuals.z_index
 	visible = false
+
+
+## Ab jetzt in diesem Element (`null` = Feuer, die Werte der Config).
+func use_look(look: FormElementLook) -> void:
+	_look = look
+	queue_redraw()
 
 
 ## Zeigt den Wirbel um diese Stelle: Radius, Ausdehnung des Pulses, das Delta der Animation. Am
@@ -60,13 +68,18 @@ func is_flash_visible() -> bool:
 
 
 func _draw() -> void:
-	var visuals := config.visuals
+	var visuals := config.visuals if _look == null else _look.storm_visuals
 	var radius := _radius_px * _scale
 	if radius <= 0.0:
 		return
 	AuraDrawing.draw_ring(self, visuals, radius, _time_s)
 	AuraDrawing.draw_embers(self, visuals, radius, _time_s)
 	AuraDrawing.draw_flames(self, visuals, radius, _time_s)
+	if _look != null:
+		LightningArcDrawing.draw_rim_arcs(
+			self, Vector2.ZERO, radius, _look.storm_arc_count, _time_s * 1000.0, _look
+		)
 	if _flash_remaining_ms > 0.0:
 		var fade := _flash_remaining_ms / maxf(visuals.pulse_screen_shake_ms, 1.0)
-		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.9, 0.7, visuals.pulse_flash_alpha * fade))
+		var flash := Color(1.0, 0.9, 0.7) if _look == null else _look.storm_flash_color
+		draw_circle(Vector2.ZERO, radius, Color(flash, visuals.pulse_flash_alpha * fade))

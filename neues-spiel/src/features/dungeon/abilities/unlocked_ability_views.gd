@@ -1,7 +1,8 @@
 class_name UnlockedAbilityViews
 extends UnlockedAbilitiesDisplay
 ## Die Ansichten der freigeschalteten Fähigkeiten in der Welt: Feuerwelle, Flammenmantel,
-## Meteorschauer und Feuersturm zeigen, was `UnlockedAbilities` in einem Bild entscheidet.
+## Meteorschauer und Feuersturm zeigen, was `UnlockedAbilities` in einem Bild entscheidet; in einem
+## anderen Element als Feuer mit dessen Optik (`use_form_look`).
 
 var _firewave_view: FirewaveView
 var _flame_cloak_view: FlameCloakView
@@ -21,6 +22,13 @@ static func create(
 	views._meteor_shower_view = meteor_shower_view
 	views._firestorm_view = firestorm_view
 	return views
+
+
+func use_form_look(look: FormElementLook) -> void:
+	_firewave_view.use_look(look)
+	_flame_cloak_view.use_look(look)
+	_meteor_shower_view.use_look(look)
+	_firestorm_view.use_look(look)
 
 
 func advance_firewave(delta_ms: float) -> void:

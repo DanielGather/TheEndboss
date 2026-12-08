@@ -6,6 +6,8 @@ extends Node2D
 ## ein glühender Meteor mit Funkenschweif schräg auf den Punkt und kommt genau beim Einschlag an.
 ## Der Einschlag blitzt, schickt einen Druckwellen-Ring, Funken und Brocken aus (`CPUParticles2D`)
 ## und lässt einen Brandfleck zurück, der verblasst; dazu ein kurzes Wackeln (`shake_requested`).
+## Mit Blitz (Gewitterwolke, `use_look`) zieht statt des Meteors eine Gewitterwolke auf, aus der
+## beim Einschlag ein gezackter Blitz in den Boden fährt; die Felder des Kraters knistern.
 ## Nur Optik: Zustände und Treffer entscheidet `MeteorShowerAbility` (`HazardZone`).
 
 
@@ -45,6 +47,7 @@ var _scorches: Array[ImpactMark] = []
 var _time_s: float = 0.0
 var _air: Node2D
 var _glow: GradientTexture2D
+var _look: FormElementLook = null
 
 
 func _ready() -> void:
@@ -56,6 +59,12 @@ func _ready() -> void:
 	_air.material = FireballEffectView.additive_material()
 	add_child(_air)
 	_air.draw.connect(_draw_air)
+
+
+## Ab jetzt in diesem Element (`null` = Feuer, die Werte der Config).
+func use_look(look: FormElementLook) -> void:
+	_look = look
+	_redraw()
 
 
 func _process(delta: float) -> void:
@@ -94,7 +103,7 @@ func get_lava_count() -> int:
 ## Lässt Blitze, Ringe und Brandflecken altern (läuft in `_process`, steht beim Pausieren).
 func advance_effects(delta_s: float) -> void:
 	_time_s += delta_s
-	var visuals := config.visuals
+	var visuals := _visuals()
 	var flash_lifetime_s := maxf(visuals.flash_duration_s, visuals.shockwave_duration_s)
 	_flashes = _aged(_flashes, delta_s, flash_lifetime_s)
 	_scorches = _aged(_scorches, delta_s, visuals.scorch_duration_s)
@@ -114,6 +123,10 @@ func get_zones() -> Array[HazardZone]:
 
 ## Die Farbe eines Meteors je Zustand (Warnung oder Einschlag).
 func get_zone_color(zone: HazardZone) -> Color:
+	if _look != null and zone.state == HazardZone.State.WARNING:
+		return Color(_look.shower_warning_color, config.warning_alpha)
+	if _look != null:
+		return Color(_look.shower_active_color, config.active_alpha)
 	if zone.state == HazardZone.State.WARNING:
 		var warning := _warning_tint if _warning_tint.a > 0.0 else config.warning_color
 		return Color(warning, config.warning_alpha)
@@ -165,7 +178,7 @@ static func get_fall_position(
 func _is_falling(zone: HazardZone) -> bool:
 	return (
 		zone.state == HazardZone.State.WARNING
-		and get_warning_progress(zone) >= 1.0 - config.visuals.fall_visible_fraction
+		and get_warning_progress(zone) >= 1.0 - _visuals().fall_visible_fraction
 	)
 
 
@@ -176,7 +189,7 @@ func _track_zones() -> void:
 		if zone.state == HazardZone.State.WARNING:
 			if not _warning_total_ms.has(zone.id):
 				_warning_total_ms[zone.id] = zone.remaining_ms
-			if _is_falling(zone):
+			if _is_falling(zone) and _look == null:
 				_follow_with_trail(zone)
 		elif not _impacted_ids.has(zone.id):
 			_impacted_ids[zone.id] = true
@@ -194,7 +207,7 @@ func _track_zones() -> void:
 
 
 func _follow_with_trail(zone: HazardZone) -> void:
-	var visuals := config.visuals
+	var visuals := _visuals()
 	var trail: CPUParticles2D = _trails.get(zone.id)
 	if trail == null:
 		var size := _size_scale(zone.radius)
@@ -240,7 +253,7 @@ func _retire_trail(zone_id: int) -> void:
 
 
 func _spawn_impact(zone: HazardZone) -> void:
-	var visuals := config.visuals
+	var visuals := _visuals()
 	_flashes.append(ImpactMark.create(zone.position, zone.radius))
 	_scorches.append(ImpactMark.create(zone.position, zone.radius))
 	shake_requested.emit(
@@ -307,7 +320,7 @@ func _start_burst(burst: CPUParticles2D, at: Vector2) -> void:
 
 
 func _size_scale(radius: float) -> float:
-	return radius / config.visuals.size_reference_radius_px
+	return radius / _visuals().size_reference_radius_px
 
 
 func _aged(marks: Array[ImpactMark], delta_s: float, lifetime_s: float) -> Array[ImpactMark]:
@@ -326,7 +339,7 @@ func _redraw() -> void:
 
 
 func _draw() -> void:
-	var visuals := config.visuals
+	var visuals := _visuals()
 	for scorch in _scorches:
 		_draw_scorch(scorch, visuals)
 	for puddle in _lava:
@@ -353,11 +366,11 @@ func _draw_scorch(scorch: ImpactMark, visuals: MeteorShowerVisuals) -> void:
 ## abschwellen.
 func _draw_lava(puddle: EmberPuddle, visuals: MeteorShowerVisuals) -> void:
 	var fade := puddle.get_remaining_fraction()
-	var fill := puddle.spec.fill_color
+	var fill := puddle.spec.fill_color if _look == null else _look.field_fill_color
 	fill.a *= fade
 	_draw_glow(self, puddle.position, puddle.radius_px * 1.25, fill)
 	draw_circle(puddle.position, puddle.radius_px * 0.85, Color(fill, fill.a * 0.6))
-	var edge := puddle.spec.edge_color
+	var edge := puddle.spec.edge_color if _look == null else _look.field_edge_color
 	edge.a *= fade
 	if puddle.spec.edge_width_px > 0.0:
 		draw_arc(
@@ -370,6 +383,17 @@ func _draw_lava(puddle: EmberPuddle, visuals: MeteorShowerVisuals) -> void:
 		var bubble_color := visuals.lava_bubble_color
 		bubble_color.a *= fade * swell
 		_draw_glow(self, at, puddle.radius_px * 0.18 * (0.6 + 0.4 * swell), bubble_color)
+	if _look != null:
+		LightningArcDrawing.draw_radial_arcs(
+			self,
+			puddle.position,
+			0.0,
+			puddle.radius_px,
+			_look.field_arc_count,
+			_time_s * 1000.0 + puddle.position.x,
+			_look,
+			fade
+		)
 
 
 func _draw_warning(zone: HazardZone, visuals: MeteorShowerVisuals) -> void:
@@ -400,7 +424,7 @@ func _draw_strike(zone: HazardZone) -> void:
 
 ## Fallende Meteore, Blitze und Ringe: auf der additiven Luft-Ebene über den Gegnern.
 func _draw_air() -> void:
-	var visuals := config.visuals
+	var visuals := _visuals()
 	for zone in _zones:
 		if not _is_falling(zone):
 			continue
@@ -410,10 +434,15 @@ func _draw_air() -> void:
 			get_warning_progress(zone),
 			visuals.fall_visible_fraction
 		)
+		if _look != null:
+			_draw_cloud(zone, visuals)
+			continue
 		_draw_streak(at, zone.radius, visuals)
 		_draw_glow(_air, at, zone.radius * visuals.glow_radius_ratio, visuals.glow_color)
 		_draw_glow(_air, at, zone.radius * visuals.core_radius_ratio, visuals.core_color)
 	for flash in _flashes:
+		if _look != null:
+			_draw_cloud_strike(flash, visuals)
 		var flash_t := clampf(flash.age_s / visuals.flash_duration_s, 0.0, 1.0)
 		if flash_t < 1.0:
 			var flash_color := visuals.flash_color
@@ -439,6 +468,43 @@ func _draw_air() -> void:
 			)
 
 
+## Die Gewitterwolke über einem Einschlag: weiche Ballen am Startpunkt des Falls, die mit der
+## Warnung dichter werden; kurz vor dem Einschlag zucken darin Entladungen.
+func _draw_cloud(zone: HazardZone, visuals: MeteorShowerVisuals) -> void:
+	var progress := get_warning_progress(zone)
+	var sky := zone.position + visuals.fall_offset
+	var radius := zone.radius * _look.cloud_radius_ratio
+	for puff in _look.cloud_puff_count:
+		var angle := TAU * puff / _look.cloud_puff_count + zone.id
+		var offset := Vector2.from_angle(angle) * radius * 0.45
+		var color := _look.cloud_color
+		color.a *= progress
+		_draw_glow(_air, sky + offset, radius * (0.55 + 0.1 * (puff % 2)), color)
+	if progress > 1.0 - visuals.fall_visible_fraction * 0.5:
+		LightningArcDrawing.draw_rim_arcs(
+			_air, sky, radius * 0.4, _look.field_arc_count, _time_s * 1000.0, _look
+		)
+
+
+## Der Blitz aus der Wolke in den Einschlag: breit, gezackt, er verblasst mit dem Lichtblitz.
+func _draw_cloud_strike(flash: ImpactMark, visuals: MeteorShowerVisuals) -> void:
+	var flash_t := clampf(flash.age_s / visuals.flash_duration_s, 0.0, 1.0)
+	if flash_t >= 1.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2i(roundi(flash.position.x), roundi(flash.position.y)))
+	var points := LightningArcDrawing.jag(
+		flash.position + visuals.fall_offset, flash.position, _look, rng
+	)
+	LightningArcDrawing.draw_bolt(
+		_air,
+		points,
+		_look,
+		(1.0 - flash_t) * LightningArcDrawing.get_alpha(_look),
+		_look.strike_width_scale
+	)
+
+
 ## Der Glutstreifen: Leuchtkreise hinter dem Meteor (gegen die Fallrichtung), kleiner und blasser.
 func _draw_streak(at: Vector2, radius: float, visuals: MeteorShowerVisuals) -> void:
 	var back := visuals.fall_offset.normalized() * radius * visuals.streak_length_ratio
@@ -450,6 +516,11 @@ func _draw_streak(at: Vector2, radius: float, visuals: MeteorShowerVisuals) -> v
 		_draw_glow(
 			_air, at + back * share, radius * visuals.glow_radius_ratio * (1.0 - 0.7 * share), color
 		)
+
+
+## Das Aussehen der Einschläge: das der Config, im anderen Element das des Looks.
+func _visuals() -> MeteorShowerVisuals:
+	return config.visuals if _look == null else _look.shower_visuals
 
 
 ## Ein weicher Leuchtkreis mit diesem Radius.
