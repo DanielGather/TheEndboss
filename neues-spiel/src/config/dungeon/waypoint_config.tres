@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="WaypointConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/waypoint_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/dungeon/waypoint_stage_def.gd" id="1_stage"]
+[ext_resource type="Script" path="res://src/config/dungeon/waypoint_option.gd" id="1_option"]
+[ext_resource type="Script" path="res://src/config/dungeon/unlock_condition_def.gd" id="1_unlock"]
+[ext_resource type="Script" path="res://src/config/dungeon/combined_upgrade_effect.gd" id="e_combined"]
+[ext_resource type="Script" path="res://src/config/dungeon/damage_bonus_effect.gd" id="e_damage"]
+[ext_resource type="Script" path="res://src/config/dungeon/cooldown_reduction_effect.gd" id="e_cooldown"]
+[ext_resource type="Script" path="res://src/config/dungeon/more_damage_effect.gd" id="e_more"]
+[ext_resource type="Script" path="res://src/config/dungeon/card_projectiles_effect.gd" id="e_projectiles"]
+[ext_resource type="Script" path="res://src/config/dungeon/card_mechanic_effect.gd" id="e_mechanic"]
+
+[sub_resource type="Resource" id="S_10"]
+script = ExtResource("1_stage")
+level = 10
+kind = 0
+title = "Wegmarke: Wähle deinen Pfad"
+
+[sub_resource type="Resource" id="S_20"]
+script = ExtResource("1_stage")
+level = 20
+kind = 1
+title = "Wegmarke: Wähle deinen Schlüsselstein"
+
+[sub_resource type="Resource" id="S_30"]
+script = ExtResource("1_stage")
+level = 30
+kind = 2
+title = "Wegmarke: Schließe einen Pakt"
+
+[sub_resource type="Resource" id="S_40"]
+script = ExtResource("1_stage")
+level = 40
+kind = 2
+title = "Wegmarke: Schließe einen Pakt"
+
+[sub_resource type="Resource" id="S_50"]
+script = ExtResource("1_stage")
+level = 50
+kind = 2
+title = "Wegmarke: Schließe einen Pakt"
+
+[sub_resource type="Resource" id="E_versatility_damage"]
+script = ExtResource("e_damage")
+percent = 10.0
+
+[sub_resource type="Resource" id="E_versatility_cooldown"]
+script = ExtResource("e_cooldown")
+percent = 5.0
+
+[sub_resource type="Resource" id="E_versatility"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_versatility_damage"), SubResource("E_versatility_cooldown")])
+
+[sub_resource type="Resource" id="O_versatility"]
+script = ExtResource("1_option")
+waypoint_kind = 3
+accent_color = Color(0.75, 0.75, 0.82, 1)
+id = "waypoint_versatility"
+label = "Vielseitigkeit"
+description = "Kein Weg passt? Dann ein bisschen von allem: mehr Schaden, kürzere Abklingzeit."
+scope = 1
+effect = SubResource("E_versatility")
+rarity = 7
+
+[sub_resource type="Resource" id="E_storm_archer_shots"]
+script = ExtResource("e_projectiles")
+count = 2
+angle_offset_deg = 12.0
+damage_multiplier = 1.0
+
+[sub_resource type="Resource" id="E_storm_archer_bounce"]
+script = ExtResource("e_mechanic")
+mechanic = 0
+amount = 1.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="E_storm_archer"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_storm_archer_shots"), SubResource("E_storm_archer_bounce")])
+
+[sub_resource type="Resource" id="O_storm_archer"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+path_tags = 1
+accent_color = Color(0.45, 0.72, 0.95, 1)
+id = "path_storm_archer"
+label = "Sturmschütze"
+description = "Pfad der Geschosse: zwei Geschosse mehr, jedes prallt einmal ab. Geschoss-Karten kommen häufiger, Karten ohne Geschoss und ohne dein Element seltener."
+scope = 1
+effect = SubResource("E_storm_archer")
+rarity = 7
+required_tags = 1
+
+[sub_resource type="Resource" id="E_avatar"]
+script = ExtResource("e_more")
+percent = 30.0
+
+[sub_resource type="Resource" id="O_avatar"]
+script = ExtResource("1_option")
+waypoint_kind = 1
+accent_color = Color(0.95, 0.55, 0.3, 1)
+id = "keystone_avatar"
+label = "Avatar"
+description = "Schlüsselstein: Alle Zusatz-Fähigkeiten (Mantel, Welle, Schauer und ihre Formen) machen mehr Schaden."
+scope = 16
+effect = SubResource("E_avatar")
+rarity = 7
+
+[resource]
+script = ExtResource("1_config")
+stages = Array[ExtResource("1_stage")]([SubResource("S_10"), SubResource("S_20"), SubResource("S_30"), SubResource("S_40"), SubResource("S_50")])
+options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_avatar")])
+filler = SubResource("O_versatility")

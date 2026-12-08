@@ -37,6 +37,7 @@ const KNOWN_DUPLICATES: Array[String] = [
 
 const FILES: Array[String] = [
 	"res://src/config/dungeon/dungeon_abilities.tres",
+	"res://src/config/dungeon/waypoint_config.tres",
 	"res://src/config/runes/rune_catalog.tres",
 	"res://src/config/runes/words/rune_word_catalog.tres",
 	"res://src/config/runes/corruption/rune_corruption_config.tres",
