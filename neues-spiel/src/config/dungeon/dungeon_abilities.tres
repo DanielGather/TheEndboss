@@ -1,6 +1,11 @@
 [gd_resource type="Resource" script_class="DungeonAbilitiesConfig" format=3 uid="uid://cgkcwh2jgmknj"]
 
 [ext_resource type="Script" path="res://src/config/dungeon/ability_traits.gd" id="traits_script"]
+[ext_resource type="Script" path="res://src/config/dungeon/projectile_speed_bonus_effect.gd" id="a2_speed"]
+[ext_resource type="Script" path="res://src/config/dungeon/card_hit_rule_effect.gd" id="a2_rule"]
+[ext_resource type="Script" path="res://src/config/dungeon/more_damage_effect.gd" id="a2_more"]
+[ext_resource type="Script" path="res://src/config/dungeon/projectile_count_price_effect.gd" id="a2_fewer"]
+[ext_resource type="Script" path="res://src/config/dungeon/max_life_price_effect.gd" id="a2_life"]
 [ext_resource type="Script" path="res://src/config/dungeon/element_card_words.gd" id="card_words_script"]
 [ext_resource type="Texture2D" uid="uid://drqfsdao3s14" path="res://assets/upgrade_cards/flammen_welle.png" id="bg_fire_wave"]
 [ext_resource type="Texture2D" uid="uid://c1tjd8cuyksym" path="res://assets/upgrade_cards/flammen_umhang.png" id="bg_flame_cloak"]
@@ -119,7 +124,7 @@ label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
-description = "Alle Fähigkeiten verursachen 2 % mehr Schaden."
+description = "Alle Fähigkeiten verursachen 2 % erhöhten Schaden."
 scope = 1
 effect = SubResource("E_glowing_power_common")
 
@@ -134,7 +139,7 @@ label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
-description = "Alle Fähigkeiten verursachen 5 % mehr Schaden."
+description = "Alle Fähigkeiten verursachen 5 % erhöhten Schaden."
 scope = 1
 effect = SubResource("E_glowing_power_rare")
 rarity = 1
@@ -150,7 +155,7 @@ label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
-description = "Alle Fähigkeiten verursachen 9 % mehr Schaden."
+description = "Alle Fähigkeiten verursachen 9 % erhöhten Schaden."
 scope = 1
 effect = SubResource("E_glowing_power_epic")
 rarity = 4
@@ -166,7 +171,7 @@ label_template = "{element_adjective} Macht"
 card_background = ExtResource("bg_neutral")
 stat_family = "glowing_power"
 label = "Glühende Macht"
-description = "Alle Fähigkeiten verursachen 20 % mehr Schaden."
+description = "Alle Fähigkeiten verursachen 20 % erhöhten Schaden."
 scope = 1
 effect = SubResource("E_glowing_power_legendary")
 rarity = 2
@@ -1379,6 +1384,644 @@ element = 3
 adjective = "Geladene"
 area = "Weites Feld"
 
+[sub_resource type="Resource" id="E_fire_power_common"]
+script = ExtResource("9_i4tq1")
+percent = 4.0
+affected_tags = 4
+
+[sub_resource type="Resource" id="O_fire_power_common"]
+script = ExtResource("6_qdvuu")
+id = "fire_power"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "fire_power"
+label = "Feuerkraft"
+description = "Feuer-Fähigkeiten verursachen 4 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_fire_power_common")
+required_tags = 4
+
+[sub_resource type="Resource" id="E_fire_power_rare"]
+script = ExtResource("9_i4tq1")
+percent = 10.0
+affected_tags = 4
+
+[sub_resource type="Resource" id="O_fire_power_rare"]
+script = ExtResource("6_qdvuu")
+id = "fire_power_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "fire_power"
+label = "Feuerkraft"
+description = "Feuer-Fähigkeiten verursachen 10 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_fire_power_rare")
+rarity = 1
+required_tags = 4
+
+[sub_resource type="Resource" id="E_fire_power_epic"]
+script = ExtResource("9_i4tq1")
+percent = 18.0
+affected_tags = 4
+
+[sub_resource type="Resource" id="O_fire_power_epic"]
+script = ExtResource("6_qdvuu")
+id = "fire_power_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "fire_power"
+label = "Feuerkraft"
+description = "Feuer-Fähigkeiten verursachen 18 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_fire_power_epic")
+rarity = 4
+required_tags = 4
+
+[sub_resource type="Resource" id="E_fire_power_legendary"]
+script = ExtResource("9_i4tq1")
+percent = 35.0
+affected_tags = 4
+
+[sub_resource type="Resource" id="O_fire_power_legendary"]
+script = ExtResource("6_qdvuu")
+id = "fire_power_legendary"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "fire_power"
+label = "Feuerkraft"
+description = "Feuer-Fähigkeiten verursachen 35 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_fire_power_legendary")
+rarity = 2
+required_tags = 4
+
+[sub_resource type="Resource" id="E_storm_power_common"]
+script = ExtResource("9_i4tq1")
+percent = 4.0
+affected_tags = 64
+
+[sub_resource type="Resource" id="O_storm_power_common"]
+script = ExtResource("6_qdvuu")
+id = "storm_power"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "storm_power"
+label = "Sturmkraft"
+description = "Blitz-Fähigkeiten verursachen 4 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_storm_power_common")
+required_tags = 64
+
+[sub_resource type="Resource" id="E_storm_power_rare"]
+script = ExtResource("9_i4tq1")
+percent = 10.0
+affected_tags = 64
+
+[sub_resource type="Resource" id="O_storm_power_rare"]
+script = ExtResource("6_qdvuu")
+id = "storm_power_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "storm_power"
+label = "Sturmkraft"
+description = "Blitz-Fähigkeiten verursachen 10 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_storm_power_rare")
+rarity = 1
+required_tags = 64
+
+[sub_resource type="Resource" id="E_storm_power_epic"]
+script = ExtResource("9_i4tq1")
+percent = 18.0
+affected_tags = 64
+
+[sub_resource type="Resource" id="O_storm_power_epic"]
+script = ExtResource("6_qdvuu")
+id = "storm_power_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "storm_power"
+label = "Sturmkraft"
+description = "Blitz-Fähigkeiten verursachen 18 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_storm_power_epic")
+rarity = 4
+required_tags = 64
+
+[sub_resource type="Resource" id="E_storm_power_legendary"]
+script = ExtResource("9_i4tq1")
+percent = 35.0
+affected_tags = 64
+
+[sub_resource type="Resource" id="O_storm_power_legendary"]
+script = ExtResource("6_qdvuu")
+id = "storm_power_legendary"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "storm_power"
+label = "Sturmkraft"
+description = "Blitz-Fähigkeiten verursachen 35 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_storm_power_legendary")
+rarity = 2
+required_tags = 64
+
+[sub_resource type="Resource" id="E_projectile_force_common"]
+script = ExtResource("9_i4tq1")
+percent = 4.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_projectile_force_common"]
+script = ExtResource("6_qdvuu")
+id = "projectile_force"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "projectile_force"
+label = "Geschosswucht"
+description = "Fähigkeiten mit Geschossen verursachen 4 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_projectile_force_common")
+required_tags = 1
+
+[sub_resource type="Resource" id="E_projectile_force_rare"]
+script = ExtResource("9_i4tq1")
+percent = 10.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_projectile_force_rare"]
+script = ExtResource("6_qdvuu")
+id = "projectile_force_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "projectile_force"
+label = "Geschosswucht"
+description = "Fähigkeiten mit Geschossen verursachen 10 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_projectile_force_rare")
+rarity = 1
+required_tags = 1
+
+[sub_resource type="Resource" id="E_projectile_force_epic"]
+script = ExtResource("9_i4tq1")
+percent = 18.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_projectile_force_epic"]
+script = ExtResource("6_qdvuu")
+id = "projectile_force_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "projectile_force"
+label = "Geschosswucht"
+description = "Fähigkeiten mit Geschossen verursachen 18 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_projectile_force_epic")
+rarity = 4
+required_tags = 1
+
+[sub_resource type="Resource" id="E_projectile_force_legendary"]
+script = ExtResource("9_i4tq1")
+percent = 35.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_projectile_force_legendary"]
+script = ExtResource("6_qdvuu")
+id = "projectile_force_legendary"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "projectile_force"
+label = "Geschosswucht"
+description = "Fähigkeiten mit Geschossen verursachen 35 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_projectile_force_legendary")
+rarity = 2
+required_tags = 1
+
+[sub_resource type="Resource" id="E_chain_strength_common"]
+script = ExtResource("9_i4tq1")
+percent = 4.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_chain_strength_common"]
+script = ExtResource("6_qdvuu")
+id = "chain_strength"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "chain_strength"
+label = "Kettenstärke"
+description = "Fähigkeiten mit Ketten verursachen 4 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_chain_strength_common")
+required_tags = 128
+
+[sub_resource type="Resource" id="E_chain_strength_rare"]
+script = ExtResource("9_i4tq1")
+percent = 10.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_chain_strength_rare"]
+script = ExtResource("6_qdvuu")
+id = "chain_strength_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "chain_strength"
+label = "Kettenstärke"
+description = "Fähigkeiten mit Ketten verursachen 10 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_chain_strength_rare")
+rarity = 1
+required_tags = 128
+
+[sub_resource type="Resource" id="E_chain_strength_epic"]
+script = ExtResource("9_i4tq1")
+percent = 18.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_chain_strength_epic"]
+script = ExtResource("6_qdvuu")
+id = "chain_strength_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "chain_strength"
+label = "Kettenstärke"
+description = "Fähigkeiten mit Ketten verursachen 18 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_chain_strength_epic")
+rarity = 4
+required_tags = 128
+
+[sub_resource type="Resource" id="E_chain_strength_legendary"]
+script = ExtResource("9_i4tq1")
+percent = 35.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_chain_strength_legendary"]
+script = ExtResource("6_qdvuu")
+id = "chain_strength_legendary"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "chain_strength"
+label = "Kettenstärke"
+description = "Fähigkeiten mit Ketten verursachen 35 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_chain_strength_legendary")
+rarity = 2
+required_tags = 128
+
+[sub_resource type="Resource" id="E_precise_projectiles_common"]
+script = ExtResource("x_critchance")
+percent = 6.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_precise_projectiles_common"]
+script = ExtResource("6_qdvuu")
+id = "precise_projectiles"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "precise_projectiles"
+label = "Präzise Geschosse"
+description = "Fähigkeiten mit Geschossen haben 6 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_precise_projectiles_common")
+required_tags = 1
+
+[sub_resource type="Resource" id="E_precise_projectiles_rare"]
+script = ExtResource("x_critchance")
+percent = 10.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_precise_projectiles_rare"]
+script = ExtResource("6_qdvuu")
+id = "precise_projectiles_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "precise_projectiles"
+label = "Präzise Geschosse"
+description = "Fähigkeiten mit Geschossen haben 10 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_precise_projectiles_rare")
+rarity = 1
+required_tags = 1
+
+[sub_resource type="Resource" id="E_precise_projectiles_epic"]
+script = ExtResource("x_critchance")
+percent = 16.0
+affected_tags = 1
+
+[sub_resource type="Resource" id="O_precise_projectiles_epic"]
+script = ExtResource("6_qdvuu")
+id = "precise_projectiles_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "precise_projectiles"
+label = "Präzise Geschosse"
+description = "Fähigkeiten mit Geschossen haben 16 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_precise_projectiles_epic")
+rarity = 4
+required_tags = 1
+
+[sub_resource type="Resource" id="E_precise_chains_common"]
+script = ExtResource("x_critchance")
+percent = 6.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_precise_chains_common"]
+script = ExtResource("6_qdvuu")
+id = "precise_chains"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "precise_chains"
+label = "Präzise Ketten"
+description = "Fähigkeiten mit Ketten haben 6 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_precise_chains_common")
+required_tags = 128
+
+[sub_resource type="Resource" id="E_precise_chains_rare"]
+script = ExtResource("x_critchance")
+percent = 10.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_precise_chains_rare"]
+script = ExtResource("6_qdvuu")
+id = "precise_chains_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "precise_chains"
+label = "Präzise Ketten"
+description = "Fähigkeiten mit Ketten haben 10 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_precise_chains_rare")
+rarity = 1
+required_tags = 128
+
+[sub_resource type="Resource" id="E_precise_chains_epic"]
+script = ExtResource("x_critchance")
+percent = 16.0
+affected_tags = 128
+
+[sub_resource type="Resource" id="O_precise_chains_epic"]
+script = ExtResource("6_qdvuu")
+id = "precise_chains_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "precise_chains"
+label = "Präzise Ketten"
+description = "Fähigkeiten mit Ketten haben 16 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_precise_chains_epic")
+rarity = 4
+required_tags = 128
+
+[sub_resource type="Resource" id="E_flight_wind_common"]
+script = ExtResource("a2_speed")
+percent = 10.0
+
+[sub_resource type="Resource" id="O_flight_wind_common"]
+script = ExtResource("6_qdvuu")
+id = "flight_wind"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "flight_wind"
+label = "Flugwind"
+description = "Geschosse fliegen 10 % schneller."
+scope = 1
+effect = SubResource("E_flight_wind_common")
+required_tags = 1
+
+[sub_resource type="Resource" id="E_flight_wind_rare"]
+script = ExtResource("a2_speed")
+percent = 20.0
+
+[sub_resource type="Resource" id="O_flight_wind_rare"]
+script = ExtResource("6_qdvuu")
+id = "flight_wind_rare"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "flight_wind"
+label = "Flugwind"
+description = "Geschosse fliegen 20 % schneller."
+scope = 1
+effect = SubResource("E_flight_wind_rare")
+rarity = 1
+required_tags = 1
+
+[sub_resource type="Resource" id="E_flight_wind_epic"]
+script = ExtResource("a2_speed")
+percent = 35.0
+
+[sub_resource type="Resource" id="O_flight_wind_epic"]
+script = ExtResource("6_qdvuu")
+id = "flight_wind_epic"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "flight_wind"
+label = "Flugwind"
+description = "Geschosse fliegen 35 % schneller."
+scope = 1
+effect = SubResource("E_flight_wind_epic")
+rarity = 4
+required_tags = 1
+
+[sub_resource type="Resource" id="E_second_call"]
+script = ExtResource("8_q4wd7")
+percent = 15.0
+
+[sub_resource type="Resource" id="O_second_call"]
+script = ExtResource("6_qdvuu")
+id = "second_call"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "second_call"
+label = "Zweitruf"
+description = "Verkürzt die Abklingzeit deiner Zusatz-Fähigkeiten um 15 % je Stufe (nicht die des Start-Zaubers)."
+scope = 16
+effect = SubResource("E_second_call")
+max_picks_per_run = 4
+
+[sub_resource type="Resource" id="E_smolder"]
+script = ExtResource("a2_rule")
+rule = 0
+amount = 20.0
+
+[sub_resource type="Resource" id="O_smolder"]
+script = ExtResource("6_qdvuu")
+id = "smolder"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "smolder"
+label = "Schwelbrand"
+description = "Deine Treffer gegen brennende Gegner haben 20 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_smolder")
+rarity = 1
+required_tags = 4
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_execution"]
+script = ExtResource("a2_rule")
+rule = 1
+amount = 30.0
+threshold_percent = 30.0
+
+[sub_resource type="Resource" id="O_execution"]
+script = ExtResource("6_qdvuu")
+id = "execution"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "execution"
+label = "Hinrichtung"
+description = "Deine Treffer gegen Gegner unter 30 % Leben haben 30 % erhöhten Schaden."
+scope = 1
+effect = SubResource("E_execution")
+rarity = 1
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_voltage_spike"]
+script = ExtResource("a2_rule")
+rule = 2
+amount = 15.0
+
+[sub_resource type="Resource" id="O_voltage_spike"]
+script = ExtResource("6_qdvuu")
+id = "voltage_spike"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "voltage_spike"
+label = "Spannungsspitze"
+description = "Gegen geschockte Gegner hast du 15 Punkte mehr Krit-Chance."
+scope = 1
+effect = SubResource("E_voltage_spike")
+rarity = 1
+required_tags = 64
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_opening_strike"]
+script = ExtResource("a2_rule")
+rule = 3
+amount = 1.0
+
+[sub_resource type="Resource" id="O_opening_strike"]
+script = ExtResource("6_qdvuu")
+id = "opening_strike"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "opening_strike"
+label = "Auftakt"
+description = "Der erste Treffer auf jeden Gegner ist kritisch (nicht bei Zaubern, die nie kritisch treffen)."
+scope = 1
+effect = SubResource("E_opening_strike")
+rarity = 4
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_spark_igniter"]
+script = ExtResource("a2_rule")
+rule = 4
+amount = 2.0
+
+[sub_resource type="Resource" id="O_spark_igniter"]
+script = ExtResource("6_qdvuu")
+id = "spark_igniter"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "spark_igniter"
+label = "Funkenzünder"
+description = "Kritische Treffer legen ihren Zustand (Brand, Kälte, Schock) doppelt so stark auf."
+scope = 1
+effect = SubResource("E_spark_igniter")
+rarity = 4
+required_element_count = 1
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_life_spark"]
+script = ExtResource("a2_rule")
+rule = 5
+amount = 2.0
+
+[sub_resource type="Resource" id="O_life_spark"]
+script = ExtResource("6_qdvuu")
+id = "life_spark"
+card_pool = 1
+card_background = ExtResource("bg_neutral")
+stat_family = "life_spark"
+label = "Lebensfunke"
+description = "Kritische Treffer heilen dich mit doppeltem Lebensraub."
+scope = 1
+effect = SubResource("E_life_spark")
+rarity = 1
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_narrowing_more"]
+script = ExtResource("a2_more")
+percent = 30.0
+
+[sub_resource type="Resource" id="E_narrowing_price"]
+script = ExtResource("a2_fewer")
+count = 1
+
+[sub_resource type="Resource" id="E_narrowing"]
+script = ExtResource("x_combined")
+effects = Array[ExtResource("x_base")]([SubResource("E_narrowing_more"), SubResource("E_narrowing_price")])
+
+[sub_resource type="Resource" id="O_narrowing"]
+script = ExtResource("6_qdvuu")
+id = "narrowing"
+card_pool = 0
+card_background = ExtResource("bg_neutral")
+stat_family = "narrowing"
+label = "Engführung"
+description = "30 % mehr Schaden. Preis: ein Geschoss weniger je Wurf (mindestens eines bleibt)."
+scope = 1
+effect = SubResource("E_narrowing")
+rarity = 4
+required_stat_keys = 1
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_glass_power_more"]
+script = ExtResource("a2_more")
+percent = 40.0
+
+[sub_resource type="Resource" id="E_glass_power_price"]
+script = ExtResource("a2_life")
+percent = 20.0
+
+[sub_resource type="Resource" id="E_glass_power"]
+script = ExtResource("x_combined")
+effects = Array[ExtResource("x_base")]([SubResource("E_glass_power_more"), SubResource("E_glass_power_price")])
+
+[sub_resource type="Resource" id="O_glass_power"]
+script = ExtResource("6_qdvuu")
+id = "glass_power"
+card_pool = 0
+card_background = ExtResource("bg_neutral")
+stat_family = "glass_power"
+label = "Gläserne Macht"
+description = "40 % mehr Schaden. Preis: 20 % weniger maximales Leben."
+scope = 1
+effect = SubResource("E_glass_power")
+rarity = 2
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_purity"]
+script = ExtResource("a2_more")
+percent = 25.0
+requires_single_element = true
+
+[sub_resource type="Resource" id="O_purity"]
+script = ExtResource("6_qdvuu")
+id = "purity"
+card_pool = 0
+card_background = ExtResource("bg_neutral")
+stat_family = "purity"
+label = "Reinheit"
+description = "25 % mehr Schaden, solange alle deine Fähigkeiten dasselbe Element haben. Kommt ein zweites Element dazu, ruht der Bonus."
+scope = 1
+effect = SubResource("E_purity")
+rarity = 4
+max_element_count = 1
+max_picks_per_run = 1
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -1394,5 +2037,5 @@ frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option"), SubResource("O_fire_power_common"), SubResource("O_fire_power_rare"), SubResource("O_fire_power_epic"), SubResource("O_fire_power_legendary"), SubResource("O_storm_power_common"), SubResource("O_storm_power_rare"), SubResource("O_storm_power_epic"), SubResource("O_storm_power_legendary"), SubResource("O_projectile_force_common"), SubResource("O_projectile_force_rare"), SubResource("O_projectile_force_epic"), SubResource("O_projectile_force_legendary"), SubResource("O_chain_strength_common"), SubResource("O_chain_strength_rare"), SubResource("O_chain_strength_epic"), SubResource("O_chain_strength_legendary"), SubResource("O_precise_projectiles_common"), SubResource("O_precise_projectiles_rare"), SubResource("O_precise_projectiles_epic"), SubResource("O_precise_chains_common"), SubResource("O_precise_chains_rare"), SubResource("O_precise_chains_epic"), SubResource("O_flight_wind_common"), SubResource("O_flight_wind_rare"), SubResource("O_flight_wind_epic"), SubResource("O_second_call"), SubResource("O_smolder"), SubResource("O_execution"), SubResource("O_voltage_spike"), SubResource("O_opening_strike"), SubResource("O_spark_igniter"), SubResource("O_life_spark"), SubResource("O_narrowing"), SubResource("O_glass_power"), SubResource("O_purity")])
 card_words = Array[ExtResource("card_words_script")]([SubResource("CW_fire"), SubResource("CW_frost"), SubResource("CW_lightning")])

@@ -55,7 +55,7 @@ func test_the_upgrades_have_a_section_per_rarity_on_their_own_page() -> void:
 	assert_eq(sections[0].heading, "Normal")
 	assert_gt(sections.size(), 1)
 	var texts := _texts_in(data, InfoSection.Category.UPGRADES)
-	assert_true(_any_contains(texts, "Alle Fähigkeiten verursachen 2 % mehr Schaden"))
+	assert_true(_any_contains(texts, "Alle Fähigkeiten verursachen 2 % erhöhten Schaden"))
 	assert_true(_any_contains(texts, "Fällt dein Leben auf 0"))
 	assert_true(_any_contains(texts, "Feuerwelle und Flammenmantel verschmelzen"))
 	assert_false(_any_contains(texts, "Verschnaufpause"), "Ersatzkarten sind keine Auswahl")

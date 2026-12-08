@@ -107,3 +107,49 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
 **Offene Fragen**: keine.
 
 **Im Spiel**: Neue Kartennamen mit Blitz oder Frost. Die Auswahl hat Zauber- und Elementplatz. Gewähltes kommt öfter. Der Sammler gibt Lauftempo.
+
+**Nachtrag zu A1 (vor dem Commit gefunden):** Ein fester Platz (Zauber- oder Elementplatz) weicht nie auf eine seltenere Karte aus, als gewürfelt wurde. Sonst wäre die einzige legendäre Meisterkarte im kleinen Topf des Zauberplatzes bei jedem Level-up gekommen, sobald „Grundschaden erhöhen“ voll ist. Der Test `test_a_slot_never_climbs_to_a_rarer_card_than_rolled` sichert das ab. Freie Plätze weichen wie bisher nach oben aus.
+
+## Etappe A2: Werte-Karten und Mehr-Topf
+
+**Fertig**
+
+- **Ebene 2 (gezielt, Pool TARGETED)**:
+  - Feuerkraft, Sturmkraft, Geschosswucht, Kettenstärke: 4 / 10 / 18 / 35 % erhöhter Schaden, nur für Fähigkeiten mit dem Tag.
+  - Präzise Geschosse, Präzise Ketten: 6 / 10 / 16 Punkte Krit-Chance, nur für Fähigkeiten mit dem Tag (neues Feld `affected_tags` an `CritChanceBonusEffect`).
+  - Flugwind: Geschosse 10 / 20 / 35 % schneller.
+  - Zweitruf: 15 % Abklingzeit, höchstens 4 Wahlen. Gilt nur für Zusatz-Fähigkeiten (neue Geltung `Scope.ADDITIONAL_ABILITIES`, am Ende des Enums). Wird erst angeboten, wenn eine Zusatz-Fähigkeit aktiv ist.
+- **Ebene 3 (bedingt)** über den neuen `CardHitRuleEffect`, angewandt am Treffer von `CardHitEffects`:
+  - Schwelbrand (Feuer): +20 % gegen Brennende.
+  - Hinrichtung: +30 % unter 30 % Leben.
+  - Spannungsspitze (Blitz): +15 Punkte Krit-Chance gegen Geschockte.
+  - Auftakt: Der erste Treffer auf jeden Gegner ist kritisch.
+  - Funkenzünder (ein Element): Krits legen den Zustand doppelt so stark auf.
+  - Lebensfunke: doppelter Lebensraub bei Krits.
+  - Die beiden Schadenskarten zählen in den Topf „erhöht“ des Zaubers. Gerechnet wird (1 + erhöht + Bedingung) / (1 + erhöht). 20 % aus Karten plus Schwelbrand ergeben also 1,4 und nicht 1,44.
+  - Auftakt und Spannungsspitze machen einen Treffer nachträglich kritisch, mit dem Krit-Schaden des Zaubers. Bei „Trifft nie kritisch“ passiert das nie, bei Takten auch nicht.
+- **Mehr-Topf**:
+  - Engführung: 30 % mehr, Preis ein Geschoss weniger, mindestens eines bleibt (`ProjectileCountPriceEffect`). Nur mit dem Kennwert Geschosse.
+  - Gläserne Macht (legendär): 40 % mehr, −20 % maximales Leben (`MaxLifePriceEffect`). Die Welt rechnet es ins maximale Leben ein.
+  - Reinheit: 25 % mehr, solange der Build höchstens ein Element hat. Dafür gibt es ein neues Feld `max_element_count` an der Karte, und `RunBuild.keep_fitting` lässt den Bonus weg, sobald ein zweites Element dazukommt.
+- **Texte**:
+  - Die Stärke der Karten heißt jetzt „+x % erhöhter Schaden“ und „x % mehr Schaden“. „Glühende Macht“ heißt in der Beschreibung „erhöhten Schaden“.
+  - Neue Texte liegen in einer eigenen Resource `CardStrengthTexts` (`UpgradeStrengthTexts.card_texts`), weil `upgrade_strength_texts.gd` an der 1000-Zeilen-Grenze steht.
+- **Tests**: `test_card_values.gd` (15 Tests, Werte aus der Config nachgerechnet) und `test_dungeon_hit_applier_cards.gd` (9 Tests am Treffer).
+
+**Bewusst anders**
+
+- Ebene 2 ohne Frost (Frostkraft) und ohne die Karten für Aura, Kanal, Begleiter und Falle (Aurenglut, Geisterkraft, Fallenkunde, Strahlkraft, Präzise Fallen, Glutfokus, Ausdauer, Taktwerk). Der Grund ist der Umfang von A2: nur Feuer, Blitz, Projektil, Kette und ohne Element. Ebene 3 ohne Sprödbruch (Frost). Das kommt in Phase B.
+- Engführung zieht in Phase A nur Geschosse ab. Begleiter und Fallen kommen mit ihren Zaubern in Phase B, bis dahin verlangt die Karte nur den Kennwert Geschosse.
+- „Erhöhter Schaden“ steht jetzt überall, wo `damage_bonus_format` gilt, also auch an Knoten des Passivbaums und an Talenten. Das ist richtig, denn alle diese Prozente zählen in denselben Topf.
+- Die Bedingungs-Regeln gelten für alle Fähigkeiten. Für den Topf „erhöht“ und den Krit-Schaden nimmt ein Treffer die Werte seines Zaubers. Eine Zusatz-Fähigkeit ohne eigene Quelle nimmt die des Start-Zaubers.
+- Die Balancing-Simulation (`DungeonRunSimulation`) zieht Karten. Die Bedingungen am Treffer und den Lebenspreis von Gläserne Macht wendet sie aber nicht an. Mehr-Topf, gezielte Werte und Preise an Geschossen rechnet sie mit, weil sie über `AbilityStats` laufen.
+
+- Präzise Geschosse und Präzise Ketten: Die Beschreibung sagt „Punkte mehr Krit-Chance“, die Stärke-Zeile „+6 % Krit-Chance“ (die bestehende Vorlage `crit_chance_format`). Gemeint ist dasselbe; die Vorlage bleibt, weil sie auch die alten Krit-Karten beschreibt.
+- Die Rune Linse heißt „+25 % erhöhter Schaden“, entfesselt aber „+25 % Schaden“ (eigene Vorlage in `RuneUiConfig`). Das Runen-Fenster bleibt in A2 unverändert.
+- Der Mehr-Topf wirkt in A2 nur auf den Start-Zauber: Feuerwelle, Flammenmantel und Meteorschauer rechnen ihren Schaden ohne `more_damage_factor`. Das wird in A3 nachgezogen.
+- Die Stärke-Zeilen „Gegner im Mantel: +10 % Schaden“ und „+20 % Schaden“ des Meteorschauers haben eigene Vorlagen und bleiben, wie sie sind.
+
+**Offene Fragen**: keine.
+
+**Im Spiel**: Die neuen Karten erscheinen in der Auswahl. Feuer- und Blitzkarten kommen nur mit passendem Build. Gläserne Macht senkt das maximale Leben sichtbar (Test `test_dungeon_world_card_prices.gd`: mitten im Lauf gewählt, sinkt das Maximum, das Leben wird gekappt und die HUD-Leiste erfährt es).

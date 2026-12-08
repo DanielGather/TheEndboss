@@ -76,5 +76,5 @@ func test_with_a_tag_filter_it_applies_to_abilities_with_one_of_the_tags() -> vo
 func test_a_penalty_reads_as_less_damage() -> void:
 	var texts := UpgradeStrengthTexts.new()
 
-	assert_eq(_effect(15.0).describe_strength(texts), "+15 % Schaden")
+	assert_eq(_effect(15.0).describe_strength(texts), "+15 % erhöhter Schaden")
 	assert_eq(_effect(-30.0).describe_strength(texts), "−30 % Schaden")

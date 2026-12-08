@@ -345,7 +345,8 @@ func test_the_strength_texts_name_the_numbers_of_each_level() -> void:
 	var texts := UpgradeStrengthTexts.new()
 	assert_eq(texts.validate(), [] as Array[String])
 	assert_eq(
-		_rune(&"lens").get_effect(1).describe_strength(texts), "+25 % Schaden, −25 % AOE-Radius"
+		_rune(&"lens").get_effect(1).describe_strength(texts),
+		"+25 % erhöhter Schaden, −25 % AOE-Radius"
 	)
 	assert_eq(_rune(&"expansion").get_effect(2).describe_strength(texts), "+45 % AOE-Radius")
 	assert_eq(

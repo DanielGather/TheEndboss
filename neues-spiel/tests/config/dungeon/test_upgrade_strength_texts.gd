@@ -12,10 +12,10 @@ const UI_CONFIG_PATH: String = "res://src/config/dungeon/dungeon_ui_config.tres"
 ## Die Stärke der Stufe 1 jeder Option; die späteren Stufen stehen in `EXPECTED_LATER_STRENGTHS`.
 const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"quick_cast": "−10 % Abklingzeit",
-	"glowing_power": "+2 % Schaden",
-	"glowing_power_rare": "+5 % Schaden",
-	"glowing_power_epic": "+9 % Schaden",
-	"glowing_power_legendary": "+20 % Schaden",
+	"glowing_power": "+2 % erhöhter Schaden",
+	"glowing_power_rare": "+5 % erhöhter Schaden",
+	"glowing_power_epic": "+9 % erhöhter Schaden",
+	"glowing_power_legendary": "+20 % erhöhter Schaden",
 	"wide_flames": "+2 % AOE-Radius",
 	"wide_flames_rare": "+5 % AOE-Radius",
 	"wide_flames_epic": "+9 % AOE-Radius",
@@ -75,6 +75,41 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"ember_quake": "Neue Fähigkeit",
 	"world_blaze": "Neue Fähigkeit",
 	"eternal_ember": "Phönixasche lädt sich nach 120 s wieder auf",
+	"fire_power": "+4 % erhöhter Schaden",
+	"fire_power_rare": "+10 % erhöhter Schaden",
+	"fire_power_epic": "+18 % erhöhter Schaden",
+	"fire_power_legendary": "+35 % erhöhter Schaden",
+	"storm_power": "+4 % erhöhter Schaden",
+	"storm_power_rare": "+10 % erhöhter Schaden",
+	"storm_power_epic": "+18 % erhöhter Schaden",
+	"storm_power_legendary": "+35 % erhöhter Schaden",
+	"projectile_force": "+4 % erhöhter Schaden",
+	"projectile_force_rare": "+10 % erhöhter Schaden",
+	"projectile_force_epic": "+18 % erhöhter Schaden",
+	"projectile_force_legendary": "+35 % erhöhter Schaden",
+	"chain_strength": "+4 % erhöhter Schaden",
+	"chain_strength_rare": "+10 % erhöhter Schaden",
+	"chain_strength_epic": "+18 % erhöhter Schaden",
+	"chain_strength_legendary": "+35 % erhöhter Schaden",
+	"precise_projectiles": "+6 % Krit-Chance",
+	"precise_projectiles_rare": "+10 % Krit-Chance",
+	"precise_projectiles_epic": "+16 % Krit-Chance",
+	"precise_chains": "+6 % Krit-Chance",
+	"precise_chains_rare": "+10 % Krit-Chance",
+	"precise_chains_epic": "+16 % Krit-Chance",
+	"flight_wind": "+10 % Geschosstempo",
+	"flight_wind_rare": "+20 % Geschosstempo",
+	"flight_wind_epic": "+35 % Geschosstempo",
+	"second_call": "−15 % Abklingzeit",
+	"smolder": "+20 % erhöhter Schaden gegen Brennende",
+	"execution": "+30 % erhöhter Schaden unter 30 % Leben",
+	"voltage_spike": "+15 Punkte Krit-Chance gegen Geschockte",
+	"opening_strike": "Der erste Treffer auf jeden Gegner ist kritisch",
+	"spark_igniter": "Krits legen Zustände 2-mal so stark auf",
+	"life_spark": "Lebensraub bei Krits 2-mal so hoch",
+	"narrowing": "30 % mehr Schaden, −1 Geschoss je Wurf (mindestens 1)",
+	"glass_power": "40 % mehr Schaden, −20 % maximales Leben",
+	"purity": "25 % mehr Schaden, solange alle Fähigkeiten ein Element haben",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.
@@ -82,7 +117,7 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 	"flame_cloak":
 	[
 		"+20 % AOE-Radius",
-		"+30 % Schaden",
+		"+30 % erhöhter Schaden",
 		"−20 % Abklingzeit",
 		"Gegner im Mantel: +10 % Schaden",
 	],
@@ -93,7 +128,7 @@ const EXPECTED_LATER_STRENGTHS: Dictionary[String, Array] = {
 	],
 	"fire_wave":
 	[
-		"+25 % Schaden",
+		"+25 % erhöhter Schaden",
 		"−15 % Abklingzeit",
 		"+25 % AOE-Radius",
 		"Zweite Welle nach 0,4 s",
@@ -160,7 +195,7 @@ func test_the_strength_follows_the_effect_not_a_second_value() -> void:
 	var effect := DamageBonusEffect.new()
 	effect.percent = 12.5
 
-	assert_eq(effect.describe_strength(_texts()), "+12,5 % Schaden")
+	assert_eq(effect.describe_strength(_texts()), "+12,5 % erhöhter Schaden")
 
 
 func test_the_explosion_shows_its_damage_as_a_percentage_of_the_hit() -> void:

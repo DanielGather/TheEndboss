@@ -36,7 +36,7 @@ func test_every_rune_says_what_it_does_on_every_level() -> void:
 
 func test_newer_runes_name_their_effect_and_their_price() -> void:
 	assert_eq(_level_text(&"vortex", 1), "Zieht Gegner 30 px zur Mitte · Preis: +10 % Abklingzeit")
-	assert_eq(_level_text(&"lens", 1), "+25 % Schaden, −25 % AOE-Radius")
+	assert_eq(_level_text(&"lens", 1), "+25 % erhöhter Schaden, −25 % AOE-Radius")
 	assert_eq(_level_text(&"branching", 1), "+1 Sprung" + _price_text(&"branching", 1))
 
 
