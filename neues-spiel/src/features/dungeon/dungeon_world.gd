@@ -785,7 +785,7 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 		ability_id,
 		_run.get_leveling().get_chosen_upgrade_ids(),
 		_content.abilities.upgrades,
-		_content.abilities.get_ability_tags()[ability_id],
+		_run.get_leveling().get_upgrades().build.get_tags(ability_id),
 		GameState.get_passive_effects_for(ability_id)
 	)
 	if _relic_damage.has(ability_id):
@@ -847,7 +847,9 @@ func _select(dungeon: DungeonDef, tier: int) -> void:
 	_run.get_leveling().get_upgrades().configure(
 		_content.abilities.upgrades,
 		_content.abilities.get_ability_tags(),
-		GameState.get_start_ability_id()
+		GameState.get_start_ability_id(),
+		GameState.get_converted_element(),
+		_content.abilities.get_ability_stat_keys()
 	)
 	_run.get_leveling().get_upgrades().apply_run_modifiers(_run_modifiers)
 	_enemy_scaling = RunEnemyScaling.create(

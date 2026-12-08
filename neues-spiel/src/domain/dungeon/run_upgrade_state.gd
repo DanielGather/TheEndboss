@@ -32,10 +32,11 @@ var transformations: RunTransformations = RunTransformations.new()
 ## Wie lange die verbrauchte Phönixasche noch auflädt (Ewige Glut), in Millisekunden; -1 = sie lädt
 ## gerade nicht. `PhoenixRevive.advance_recharge` pflegt es.
 var phoenix_recharge_remaining_ms: float = -1.0
+## Aktive Fähigkeiten mit ihren wirksamen Tags und Kennwerten (PRD Karten, Builds und Entwicklungen
+## 4.1, 4.2); `configure` legt ihn an.
+var build: RunBuild = RunBuild.create({}, {}, DungeonAbility.BASE_ABILITY)
 
 var _chosen_ids: Array[String] = []
-var _active_ability_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
-var _ability_tags: Dictionary[DungeonAbility.Id, int] = {}
 var _options_by_id: Dictionary[String, AbilityUpgradeOption] = {}
 var _legendary_pick_count: int = 0
 var _replaced_ids: Dictionary[String, bool] = {}
@@ -48,14 +49,17 @@ var _banished: Array[String] = []
 ## Gibt dem Stand die Optionen und die Tags der Fähigkeiten (ohne beides geht ein Stand nur ohne
 ## Tags und ohne Verschmelzung). `ability_tags` ist je Fähigkeit das Bitfeld `AbilityTag`.
 ## `start_ability_id` ist die Fähigkeit, mit der der Lauf beginnt: die der Fertigkeits-Rune im
-## Stab (PRD Stäbe/Runen/Passivbaum 5.6). Vor der ersten Wahl aufrufen.
+## Stab (PRD Stäbe/Runen/Passivbaum 5.6). `converted_element` ist das Element der Wechsel-Rune im
+## Stab (NONE = keine), `stat_keys` je Fähigkeit die Kennwerte (`AbilityStatKey`). Vor der ersten
+## Wahl aufrufen.
 func configure(
 	options: Array[AbilityUpgradeOption],
 	ability_tags: Dictionary[DungeonAbility.Id, int],
-	start_ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
+	start_ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY,
+	converted_element: Element.Kind = Element.Kind.NONE,
+	stat_keys: Dictionary[DungeonAbility.Id, int] = {}
 ) -> void:
-	_active_ability_ids = [start_ability_id]
-	_ability_tags = ability_tags
+	build = RunBuild.create(ability_tags, stat_keys, start_ability_id, converted_element)
 	_options_by_id.clear()
 	for option in options:
 		_options_by_id[option.id] = option
@@ -71,11 +75,13 @@ func apply(option: AbilityUpgradeOption) -> void:
 		_replace_required_options(option)
 	if option.is_transformation():
 		transformations.record_choice(option)
+	if option.adds_tags != 0:
+		build.add_tags(option.get_target_ability(build.get_start_ability_id()), option.adds_tags)
 	var granted_ability_id := (
 		option.get_effect_for_stack(get_stacks(option.id)).get_granted_ability_id()
 	)
 	if granted_ability_id != AbilityUpgradeEffect.NO_ABILITY:
-		_activate(granted_ability_id as DungeonAbility.Id)
+		build.activate(granted_ability_id as DungeonAbility.Id)
 
 
 ## Alle gewählten Upgrades in der Reihenfolge der Wahl (eine Kopie), dieselbe ID mehrfach = Stapel.
@@ -134,20 +140,17 @@ func is_effect_consumed(effect: AbilityUpgradeEffect) -> bool:
 
 ## Ist die Fähigkeit aktiv?
 func is_ability_active(ability_id: DungeonAbility.Id) -> bool:
-	return _active_ability_ids.has(ability_id)
+	return build.is_active(ability_id)
 
 
 ## Wie viele Fähigkeiten gleichzeitig aktiv sind, die Start-Fähigkeit eingerechnet.
 func get_active_ability_count() -> int:
-	return _active_ability_ids.size()
+	return build.get_active_count()
 
 
-## Alle Tags der aktiven Fähigkeiten zusammen (Bitfeld).
+## Alle wirksamen Tags der aktiven Fähigkeiten zusammen (Bitfeld, `RunBuild`).
 func get_active_tags() -> int:
-	var mask := 0
-	for ability_id in _active_ability_ids:
-		mask |= _ability_tags.get(ability_id, 0)
-	return mask
+	return build.get_active_tags()
 
 
 ## Wie viele aktive Fähigkeiten diese Verschmelzung ersetzen würde (für den Platz: zwei werden
@@ -207,11 +210,6 @@ func get_banished_ids() -> Array[String]:
 	return _banished.duplicate()
 
 
-func _activate(ability_id: DungeonAbility.Id) -> void:
-	if not _active_ability_ids.has(ability_id):
-		_active_ability_ids.append(ability_id)
-
-
 func _replace_required_options(fusion: AbilityUpgradeOption) -> void:
 	for required_id in fusion.fusion_requires_ids:
 		_replaced_ids[required_id] = true
@@ -222,4 +220,4 @@ func _replace_required_options(fusion: AbilityUpgradeOption) -> void:
 			continue
 		var granted_ability_id := required_option.effect.get_granted_ability_id()
 		if granted_ability_id != AbilityUpgradeEffect.NO_ABILITY:
-			_active_ability_ids.erase(granted_ability_id as DungeonAbility.Id)
+			build.deactivate(granted_ability_id as DungeonAbility.Id)

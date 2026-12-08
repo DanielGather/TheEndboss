@@ -20,6 +20,9 @@ var damage_bonus_percent: float = 0.0
 var flat_damage_bonus: float = 0.0
 ## Was die Schadens-Preise der Runen vom Schaden übrig lassen (Produkt, 1 = kein Preis).
 var damage_price_factor: float = 1.0
+## Der Topf „mehr Schaden“ (PRD Karten, Builds und Entwicklungen 4.7): jeder Bonus einzeln
+## multipliziert (1 = keiner), mit Grenzen höchstens `UpgradeLimits.max_more_damage_factor`.
+var more_damage_factor: float = 1.0
 ## Zuschlag auf die Fluggeschwindigkeit der Projektile in Prozent, additiv.
 var projectile_speed_bonus_percent: float = 0.0
 ## Faktor auf die Fluggeschwindigkeit nach dem Zuschlag, multiplikativ (Talent Sonnenfeuer).
@@ -177,16 +180,26 @@ func apply_limits(limits: UpgradeLimits) -> void:
 	cooldown_multiplier = maxf(cooldown_multiplier, limits.min_cooldown_multiplier)
 	area_bonus_percent = maxf(area_bonus_percent, (limits.min_area_factor - 1.0) * 100.0)
 	_min_damage_factor = limits.min_damage_factor
+	more_damage_factor = minf(more_damage_factor, limits.max_more_damage_factor)
 
 
 ## Der Faktor auf den Schaden aus allen Zuschlägen und Abzügen (1 = unverändert); nie negativ und
 ## mit Grenzen nie unter `UpgradeLimits.min_damage_factor`. `extra_percent` kommt in denselben
-## Topf (Prozente der Ausrüstung, PRD Schadensrechnung wie in PoE).
+## Topf (Prozente der Ausrüstung, PRD Schadensrechnung wie in PoE). Der Topf „mehr Schaden“
+## multipliziert danach.
 func get_damage_factor(extra_percent: float = 0.0) -> float:
-	return maxf(
-		_min_damage_factor,
-		(1.0 + (damage_bonus_percent + extra_percent) / 100.0) * damage_price_factor
+	return (
+		maxf(
+			_min_damage_factor,
+			(1.0 + (damage_bonus_percent + extra_percent) / 100.0) * damage_price_factor
+		)
+		* more_damage_factor
 	)
+
+
+## Ein Bonus im Topf „mehr Schaden“: multipliziert (30 % und 40 % ergeben Faktor 1,82).
+func add_more_damage(percent: float) -> void:
+	more_damage_factor *= 1.0 + percent / 100.0
 
 
 ## Der Schadens-Preis einer Rune: Er nimmt seinen Anteil vom Rest (`DamagePriceEffect`).

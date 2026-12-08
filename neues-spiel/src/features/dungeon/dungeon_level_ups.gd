@@ -23,6 +23,8 @@ var _is_debug_build: bool
 var _set_paused: Callable
 var _apply_option: Callable
 var _offered: Array[AbilityUpgradeOption] = []
+## Die Karten des Laufs mit den Namen des Elements (`CardLabels`), beim ersten Gebrauch gebaut.
+var _run_options: Array[AbilityUpgradeOption] = []
 
 
 ## `set_paused(bool)` pausiert den Baum, `apply_option(AbilityUpgradeOption)` wendet eine Wahl an.
@@ -77,7 +79,7 @@ func offer_next() -> bool:
 func choose(option_id: String) -> void:
 	if _offered.is_empty():
 		return
-	var chosen_option := _content.abilities.get_upgrade(option_id)
+	var chosen_option := _find_run_option(option_id)
 	if chosen_option == null:
 		push_error("%s: Level-up-Wahl %s" % [ErrorCodes.UPGRADE_UNKNOWN, option_id])
 		return
@@ -146,7 +148,7 @@ func decline() -> void:
 
 ## Dev-Panel: ein Upgrade direkt geben, ohne Ziehung, aber nie über die Maximalstufe.
 func give_dev(option_id: String) -> void:
-	var option := _content.abilities.get_upgrade(option_id)
+	var option := _find_run_option(option_id)
 	if not _is_debug_build or option == null:
 		return
 	if _run.get_leveling().get_upgrades().is_maxed(option_id):
@@ -159,9 +161,7 @@ func _present(choices: Array[AbilityUpgradeOption]) -> void:
 	_offered = choices
 	var should_pause := _content.dungeon_config.pause_on_level_up
 	_set_paused.call(should_pause)
-	_overlay.show_run_choices(
-		choices, _run.get_leveling(), should_pause, _content.abilities.upgrades
-	)
+	_overlay.show_run_choices(choices, _run.get_leveling(), should_pause, _get_run_options())
 	offered.emit(choices)
 
 
@@ -173,8 +173,27 @@ func _build_choices(is_reroll: bool = false) -> Array[AbilityUpgradeOption]:
 
 func _filter_options() -> Array[AbilityUpgradeOption]:
 	return LevelUpChoices.filter_for_run(
-		_content.abilities.upgrades,
+		_get_run_options(),
 		_content.dev_config.get_disabled_ability_ids(_is_debug_build),
 		GameState.get_chosen_mastery_node_ids(),
 		only_legendary
 	)
+
+
+## Die Karten des Laufs mit den Namen seines Elements (PRD Karten, Builds und Entwicklungen 4.4).
+func _get_run_options() -> Array[AbilityUpgradeOption]:
+	if _run_options.is_empty():
+		_run_options = CardLabels.resolve_all(
+			_content.abilities.upgrades,
+			_content.abilities,
+			_run.get_leveling().get_upgrades().build.get_start_element()
+		)
+	return _run_options
+
+
+## Die Karte des Laufs mit dieser ID (mit dem Namen des Elements), oder `null`.
+func _find_run_option(option_id: String) -> AbilityUpgradeOption:
+	for option in _get_run_options():
+		if option.id == option_id:
+			return option
+	return null

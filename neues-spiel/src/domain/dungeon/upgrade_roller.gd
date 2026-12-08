@@ -128,6 +128,7 @@ static func _draw_cards(
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
 	var drawable := _find_drawable_options(state, options, config)
+	var resonance := CardResonance.create(state, options, config)
 	var cards: Array[AbilityUpgradeOption] = []
 
 	if config.fusion_guaranteed:
@@ -141,13 +142,11 @@ static func _draw_cards(
 	if pity_is_due:
 		var legendaries := _filter_by_rarity(drawable, UpgradeRarity.Rarity.LEGENDARY)
 		if not legendaries.is_empty() and cards.size() < _choice_count(state, config):
-			cards.append(_pick_weighted(legendaries, rng))
+			cards.append(_pick_weighted(legendaries, rng, resonance))
 
-	while cards.size() < _choice_count(state, config):
-		var next_card := _draw_by_rarity(drawable, cards, config, rng)
-		if next_card == null:
-			break
-		cards.append(next_card)
+	cards = CardSlotDraw.fill(
+		cards, drawable, state, config, rng, resonance, _choice_count(state, config)
+	)
 
 	if cards.is_empty():
 		cards = _pick_fillers(state, options, config)
@@ -167,7 +166,7 @@ static func is_drawable(
 		and not state.is_replaced(option.id)
 		and not state.is_maxed(option.id)
 		and state.player_level >= option.min_player_level
-		and AbilityTag.matches_any(state.get_active_tags(), option.required_tags)
+		and _fits_build(option, state.build)
 		and _is_requirement_met(option, state)
 		and _fits_into_active_abilities(option, state, config)
 		and _is_rarity_allowed(option, state, config)
@@ -219,7 +218,9 @@ static func replace_card(
 	var others := cards.duplicate()
 	others.remove_at(index)
 	var drawable := _find_drawable_options(state, options, config)
-	var replacement := _draw_by_rarity(drawable, others, config, rng)
+	var replacement := draw_card(
+		drawable, others, config, rng, CardResonance.create(state, options, config)
+	)
 	if replacement == null:
 		for filler in _pick_fillers(state, options, config):
 			if not others.has(filler):
@@ -268,6 +269,20 @@ static func _is_scope_active(option: AbilityUpgradeOption, state: RunUpgradeStat
 		if option.is_scoped_to(ability_id):
 			return state.is_ability_active(ability_id) or granted_ability_id == ability_id
 	return true
+
+
+## Die Voraussetzungen an den Build (PRD Karten, Builds und Entwicklungen 4.3), alle nach den
+## wirksamen Tags: ein Tag passt (`required_tags`), alle passen (`required_all_tags`), keines der
+## ausgeschlossenen, ein Kennwert passt, genug Elemente.
+static func _fits_build(option: AbilityUpgradeOption, build: RunBuild) -> bool:
+	var tags := build.get_active_tags()
+	return (
+		AbilityTag.matches_any(tags, option.required_tags)
+		and (tags & option.required_all_tags) == option.required_all_tags
+		and (tags & option.excluded_tags) == 0
+		and build.has_stat_keys(option.required_stat_keys)
+		and build.get_element_count() >= option.required_element_count
+	)
 
 
 static func _is_requirement_met(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
@@ -348,21 +363,31 @@ static func _build_transformation_offer(
 
 
 ## Eine Karte nach dem Ablauf des PRD: Seltenheit würfeln; ist deren Topf leer, die nächstniedrigere
-## versuchen, dann die nächsthöhere. `null`, wenn nichts mehr da ist.
-static func _draw_by_rarity(
+## versuchen, dann die nächsthöhere. Innerhalb der Seltenheit nach Gewicht mal Resonanz
+## (`resonance`, `null` = ohne). `null`, wenn nichts mehr da ist. Ohne `may_climb` (feste Plätze,
+## PRD Karten 4.5) nie eine höhere Seltenheit als gewürfelt: Sonst käme die einzige legendäre Karte
+## eines kleinen Platz-Topfs bei jedem Level-up.
+static func draw_card(
 	drawable: Array[AbilityUpgradeOption],
 	taken: Array[AbilityUpgradeOption],
 	config: UpgradePoolConfig,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	resonance: CardResonance = null,
+	may_climb: bool = true
 ) -> AbilityUpgradeOption:
 	var legendary_is_available := not (
 		_find_available(drawable, taken, UpgradeRarity.Rarity.LEGENDARY).is_empty()
 	)
 	var chosen_rarity := _roll_rarity(config, legendary_is_available, rng)
 	for rarity in _get_fallback_order(chosen_rarity):
+		if (
+			not may_climb
+			and UpgradeRarity.ORDER.find(rarity) > UpgradeRarity.ORDER.find(chosen_rarity)
+		):
+			break
 		var available := _find_available(drawable, taken, rarity)
 		if not available.is_empty():
-			return _pick_weighted(available, rng)
+			return _pick_weighted(available, rng, resonance)
 	return null
 
 
@@ -432,16 +457,24 @@ static func _filter_by_rarity(
 	return matching
 
 
-## Wählt nach `weight` einen Eintrag; ein Wurf je Aufruf.
+## Wählt nach `weight` (mal Resonanz, wenn da) einen Eintrag; ein Wurf je Aufruf.
 static func _pick_weighted(
-	options: Array[AbilityUpgradeOption], rng: RandomNumberGenerator
+	options: Array[AbilityUpgradeOption],
+	rng: RandomNumberGenerator,
+	resonance: CardResonance = null
 ) -> AbilityUpgradeOption:
+	var weights: Array[float] = []
 	var total_weight := 0.0
 	for option in options:
-		total_weight += option.weight
+		var option_weight := option.weight
+		if resonance != null:
+			option_weight *= resonance.get_factor(option)
+		weights.append(option_weight)
+		total_weight += option_weight
 	var roll := rng.randf() * total_weight
-	for option in options:
-		roll -= option.weight
+	for option_index in options.size():
+		var option := options[option_index]
+		roll -= weights[option_index]
 		if roll < 0.0:
 			return option
 	return options[options.size() - 1]

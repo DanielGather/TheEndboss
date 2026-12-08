@@ -21,6 +21,25 @@ extends Resource
 )
 var tags: int = 0
 
+@export_group("Kennwerte")
+## Welche Kennwerte die Fähigkeit hat (`AbilityStatKey`, PRD Karten, Builds und Entwicklungen 4.1):
+## Karten, die einen Kennwert verlangen (`required_stat_keys`), erscheinen nur mit so einer
+## Fähigkeit. Beispiel: Geschosse und Durchschlag beim Feuerball.
+@export_flags(
+	"Geschosse:1",
+	"Durchschlag:2",
+	"Sprünge:4",
+	"Sprungweite:8",
+	"Fläche:16",
+	"Takt:32",
+	"Dauer:64",
+	"Begleiter:128",
+	"Fallen:256",
+	"Flugtempo:512",
+	"Zustandsstärke:1024"
+)
+var stat_keys: int = 0
+
 @export_group("Lebensraub")
 ## Wie stark Treffer dieser Fähigkeit Lebensraub auslösen, von 0 bis 1. Beispiel: 1 = voll,
 ## 0,1 = 10 %, 0 = gar nicht.

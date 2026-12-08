@@ -59,7 +59,9 @@ func show_run_upgrades(upgrades: RunUpgradeState, abilities: DungeonAbilitiesCon
 		var option := abilities.get_upgrade(option_id)
 		if option == null or upgrades.is_replaced(option_id):
 			continue
-		shown_options.append(option)
+		shown_options.append(
+			CardLabels.resolve(option, abilities, upgrades.build.get_start_element())
+		)
 		if (
 			upgrades.is_effect_consumed(option.effect)
 			or _is_kept_effect_consumed(option, upgrades, abilities)

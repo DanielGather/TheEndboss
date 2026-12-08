@@ -2176,6 +2176,13 @@ func get_start_ability_id() -> DungeonAbility.Id:
 	return loadout.get_start_ability_id() if loadout != null else DungeonAbility.BASE_ABILITY
 
 
+## Das Element der Wechsel-Rune im Stab (NONE = keine oder kein Stab), für die wirksamen Tags des
+## Start-Zaubers im Lauf (PRD Karten, Builds und Entwicklungen 4.2).
+func get_converted_element() -> Element.Kind:
+	var loadout := get_staff_loadout() as StaffLoadout
+	return loadout.converted_element if loadout != null else Element.Kind.NONE
+
+
 ## Der gebundene Zauber des Stabs im aktiven Raster (PRD Zauber, Auslöser, Runenwörter 5.2), mit den
 ## Schlüsselknoten und Knoten der Berufung, die zu seinen Tags passen, ohne die Runen des Stabs;
 ## `null` ohne Fertigkeits-Rune im Bindungsplatz oder ohne Auslöser-Rune.

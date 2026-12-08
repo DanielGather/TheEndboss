@@ -22,6 +22,8 @@ extends Resource
 @export var damage_bonus_format: String = "+{percent} % Schaden"
 ## Weniger Schaden in Prozent (der Preis einer Rune oder eines Knotens); Platzhalter `{percent}`.
 @export var damage_penalty_format: String = "−{percent} % Schaden"
+## Topf „mehr Schaden“ (multiplikativ, PRD Karten 4.7); Platzhalter `{percent}`.
+@export var more_damage_format: String = "{percent} % mehr Schaden"
 ## Mehr Grundschaden; Platzhalter `{amount}`.
 @export var flat_damage_bonus_format: String = "+{amount} Grundschaden"
 ## Schnellere Projektile; Platzhalter `{percent}`.

@@ -35,12 +35,35 @@ enum Scope {
 	RUNE_MINE,
 }
 
+## Zu welcher Gruppe eine Karte bei der Auswahl gehört (PRD Karten, Builds und Entwicklungen 4.5
+## und 4.6): Danach richten sich die Plätze (Zauberplatz, Elementplatz) und die Verteilung der
+## freien Plätze. Die `.tres` speichern die Werte als Zahl: Neue kommen nur ans Ende.
+enum CardPool {
+	## Allgemeine Werte (Ebene 1, Abschnitt 5.1) und Überleben.
+	GENERAL,
+	## Gezielte und bedingte Werte (Ebenen 2 und 3, Abschnitte 5.2 und 5.3).
+	TARGETED,
+	## Mechanik-Karten je Tag (Abschnitt 7).
+	MECHANIC,
+	## Element-Karten (Abschnitt 8.1).
+	ELEMENT,
+	## Neue Fähigkeiten im Lauf (Mantel, Welle, Schauer).
+	ABILITY,
+	## Zauberkarten und Meisterkarten des Start-Zaubers (Abschnitt 9.2).
+	SPELL,
+}
+
 @export_group("Anzeige")
 ## Eindeutige ID, im Lauf mitgezählt (`maxPicksPerRun`, `requiresUpgradeId`), z. B.
 ## "fireball_double_shot". Nie nachträglich ändern.
 @export var id: String = ""
 ## Name in der Auswahl.
 @export var label: String = ""
+## Name mit Element-Bezug (PRD Karten, Builds und Entwicklungen 4.4), Platzhalter
+## `{element_adjective}` und `{element_area}` aus den `ElementCardWords` des Start-Zaubers. Leer =
+## `label` gilt immer. Beispiel: "{element_adjective} Macht" wird „Glühende Macht“ oder „Geladene
+## Macht“.
+@export var label_template: String = ""
 ## Beschreibung in der Auswahl.
 @export_multiline var description: String = ""
 ## Gemeinsamer Name derselben Werteart in mehreren Seltenheiten, z. B. "glowing_power" für die
@@ -73,6 +96,8 @@ enum Scope {
 @export var rarity: UpgradeRarity.Rarity = UpgradeRarity.Rarity.COMMON
 ## Relative Häufigkeit innerhalb der Seltenheit (größer als 0). Beispiel: 2 = doppelt so oft wie 1.
 @export var weight: float = 1.0
+## Gruppe der Karte für Plätze und Verteilung der Auswahl (`CardPool`).
+@export var card_pool: CardPool = CardPool.GENERAL
 
 @export_group("Voraussetzungen")
 ## Mindestens eine aktive Fähigkeit muss einen dieser Tags haben (`AbilityTag`). 0 = keine
@@ -91,12 +116,81 @@ enum Scope {
 	"Falle:1024"
 )
 var required_tags: int = 0
+## Alle diese Tags müssen bei aktiven Fähigkeiten vorkommen (PRD Karten, Builds und Entwicklungen
+## 4.3). 0 = keine Voraussetzung. Beispiel: Falle + Bewegung für den Minenleger.
+@export_flags(
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256",
+	"Begleiter:512",
+	"Falle:1024"
+)
+var required_all_tags: int = 0
+## Keine aktive Fähigkeit darf eines dieser Tags haben. 0 = keine Voraussetzung.
+@export_flags(
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256",
+	"Begleiter:512",
+	"Falle:1024"
+)
+var excluded_tags: int = 0
+## Mindestens eine aktive Fähigkeit hat einen dieser Kennwerte (AbilityStatKey). 0 = keine
+## Voraussetzung. Beispiel: Geschosse für Mehrfachschuss.
+@export_flags(
+	"Geschosse:1",
+	"Durchschlag:2",
+	"Sprünge:4",
+	"Sprungweite:8",
+	"Fläche:16",
+	"Takt:32",
+	"Dauer:64",
+	"Begleiter:128",
+	"Fallen:256",
+	"Flugtempo:512",
+	"Zustandsstärke:1024"
+)
+var required_stat_keys: int = 0
+## Mindestens so viele verschiedene Elemente im Build (wirksame Tags, Wandelkarten eingerechnet).
+## 0 = keine Voraussetzung. Beispiel: 2 für die Reaktionen.
+@export_range(0, 3) var required_element_count: int = 0
 ## Erst ab diesem Spieler-Level im Lauf ziehbar (mindestens 1). Beispiel: 5.
 @export var min_player_level: int = 1
 ## Die Karte erscheint nur, wenn alle diese Talent-Knoten gewählt sind (`MasteryNodeDef.id`, PRD
 ## Feuerball-Talentbaum 4.4). Leer = immer. Beispiel: ["fireball_sonnenfeuer",
 ## "fireball_meisterkarte"] = die Meisterkarte nach Sonnenfeuer.
 @export var required_mastery_nodes: Array[StringName] = []
+
+@export_group("Wirksame Tags")
+## Tags, die die Fähigkeit dieser Option bekommt, sobald sie gewählt ist (Wandlungen und
+## Entwicklungen, PRD Karten, Builds und Entwicklungen 4.2). Gilt für die Fähigkeit der Geltung,
+## bei `ANY` und `START_SPELL` für den Start-Zauber. 0 = keine.
+@export_flags(
+	"Projektil:1",
+	"AOE:2",
+	"Feuer:4",
+	"Aura:8",
+	"Bewegung:16",
+	"Frost:32",
+	"Blitz:64",
+	"Kette:128",
+	"Kanal:256",
+	"Begleiter:512",
+	"Falle:1024"
+)
+var adds_tags: int = 0
 
 @export_group("Verschmelzung")
 ## Nur bei der Seltenheit Verschmelzung: IDs der Optionen, die auf Maximalstufe sein müssen. Sie
@@ -134,6 +228,25 @@ func is_scoped_to(ability_id: DungeonAbility.Id) -> bool:
 	if scope == Scope.START_SPELL:
 		return DungeonAbility.can_be_start_spell(ability_id)
 	return scope == _scope_of(ability_id)
+
+
+## Der Name mit den Wörtern dieses Elements (`label_template`); ohne Vorlage oder ohne Wörter
+## `label`.
+func get_label_for(words: ElementCardWords) -> String:
+	if label_template.is_empty() or words == null:
+		return label
+	return words.fill(label_template)
+
+
+## Die Fähigkeit, die diese Option betrifft (für `adds_tags`): die der Geltung, bei `ANY` und
+## `START_SPELL` der Start-Zauber `start_ability_id`.
+func get_target_ability(start_ability_id: DungeonAbility.Id) -> DungeonAbility.Id:
+	if scope == Scope.ANY or scope == Scope.START_SPELL:
+		return start_ability_id
+	for ability_id: DungeonAbility.Id in DungeonAbility.Id.values():
+		if scope == _scope_of(ability_id):
+			return ability_id
+	return start_ability_id
 
 
 ## Die Familie für die Auswahl: `stat_family`, ohne Eintrag die eigene `id`.
@@ -200,6 +313,16 @@ func validate() -> Array[String]:
 	if max_picks_per_run < 0:
 		problems.append("max_picks_per_run darf nicht negativ sein (ist %d)." % max_picks_per_run)
 	problems.append_array(ConfigChecks.find_positive_problems("weight", weight))
+	if required_element_count < 0 or required_element_count > 3:
+		problems.append(
+			"required_element_count muss von 0 bis 3 sein (ist %d)." % required_element_count
+		)
+	if (required_all_tags & excluded_tags) != 0:
+		problems.append("required_all_tags und excluded_tags widersprechen sich.")
+	if not label_template.is_empty() and not label_template.contains("{element_"):
+		problems.append(
+			"label_template braucht einen Platzhalter {element_adjective} oder {element_area}."
+		)
 	if min_player_level < 1:
 		problems.append("min_player_level muss mindestens 1 sein (ist %d)." % min_player_level)
 	if is_fusion() and fusion_requires_ids.is_empty():

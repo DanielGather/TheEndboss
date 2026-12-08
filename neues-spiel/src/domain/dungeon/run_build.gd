@@ -1,0 +1,116 @@
+class_name RunBuild
+extends RefCounted
+## Der Build eines Dungeon-Laufs für die Kartenauswahl (PRD Karten, Builds und Entwicklungen 4.1
+## und 4.2): welche Fähigkeiten aktiv sind und welche **wirksamen Tags** und Kennwerte sie im Lauf
+## haben. Wirksame Tags sind die Tags der Config plus
+## - das Element der Wechsel-Rune am Start-Zauber (ersetzt sein Element-Tag),
+## - die Tags, die gewählte Wandlungen und Entwicklungen hinzufügen (`adds_tags`),
+## - die zweiten Elemente der Wandelkarten, die nur für die Kartenauswahl zählen.
+## Die Kartenauswahl, die Voraussetzungen der Karten und die Tag-Filter der Effekte lesen nur sie.
+## Zustand eines Laufs (`RunUpgradeState.build`), nie im Spielstand.
+
+var _base_tags: Dictionary[DungeonAbility.Id, int] = {}
+var _stat_keys: Dictionary[DungeonAbility.Id, int] = {}
+var _added_tags: Dictionary[DungeonAbility.Id, int] = {}
+var _start_ability_id: DungeonAbility.Id = DungeonAbility.BASE_ABILITY
+var _converted_element: Element.Kind = Element.Kind.NONE
+## Element-Tags, die nur für die Kartenauswahl zählen (Wandelkarten).
+var _card_element_tags: int = 0
+var _active_ids: Array[DungeonAbility.Id] = [DungeonAbility.BASE_ABILITY]
+
+
+## `base_tags` und `stat_keys` je Fähigkeit aus den Configs; `converted_element` ist das Element der
+## Wechsel-Rune im Stab (NONE = keine). Der Start-Zauber ist von Anfang an aktiv.
+static func create(
+	base_tags: Dictionary[DungeonAbility.Id, int],
+	stat_keys: Dictionary[DungeonAbility.Id, int],
+	start_ability_id: DungeonAbility.Id,
+	converted_element: Element.Kind = Element.Kind.NONE
+) -> RunBuild:
+	var build := RunBuild.new()
+	build._base_tags = base_tags
+	build._stat_keys = stat_keys
+	build._start_ability_id = start_ability_id
+	build._converted_element = converted_element
+	build._active_ids = [start_ability_id]
+	return build
+
+
+## Der Start-Zauber des Laufs.
+func get_start_ability_id() -> DungeonAbility.Id:
+	return _start_ability_id
+
+
+## Die wirksamen Tags dieser Fähigkeit im Lauf (Bitfeld `AbilityTag`); eine unbekannte hat keine.
+func get_tags(ability_id: DungeonAbility.Id) -> int:
+	var tags: int = _base_tags.get(ability_id, 0)
+	if ability_id == _start_ability_id and _converted_element != Element.Kind.NONE:
+		tags = Element.replace_tag(tags, _converted_element)
+	return tags | _added_tags.get(ability_id, 0)
+
+
+## Alle wirksamen Tags der aktiven Fähigkeiten zusammen, mit den Elementen der Wandelkarten.
+func get_active_tags() -> int:
+	var mask := _card_element_tags
+	for ability_id in _active_ids:
+		mask |= get_tags(ability_id)
+	return mask
+
+
+## Die wirksamen Tags des Start-Zaubers.
+func get_start_tags() -> int:
+	return get_tags(_start_ability_id)
+
+
+## Das Element des Start-Zaubers im Lauf, für Kartennamen und Element-Platz; ohne Element Feuer
+## (PRD 2: Runenmine ohne Wechsel-Rune gilt als Feuer).
+func get_start_element() -> Element.Kind:
+	var element := Element.from_tags(get_start_tags())
+	return Element.Kind.FIRE if element == Element.Kind.NONE else element
+
+
+## Wie viele verschiedene Elemente der Build hat (Reaktionen verlangen 2).
+func get_element_count() -> int:
+	return Element.count_tags(get_active_tags())
+
+
+## Hat mindestens eine aktive Fähigkeit einen dieser Kennwerte? 0 = keine Voraussetzung.
+func has_stat_keys(required_keys: int) -> bool:
+	var keys := 0
+	for ability_id in _active_ids:
+		keys |= _stat_keys.get(ability_id, 0)
+	return AbilityStatKey.matches_any(keys, required_keys)
+
+
+## Gibt der Fähigkeit im Lauf zusätzliche Tags (Wandlung, Entwicklung).
+func add_tags(ability_id: DungeonAbility.Id, tags: int) -> void:
+	_added_tags[ability_id] = _added_tags.get(ability_id, 0) | tags
+
+
+## Ein zweites Element nur für die Kartenauswahl (Wandelkarte).
+func add_card_element(element: Element.Kind) -> void:
+	_card_element_tags |= Element.get_tag(element)
+
+
+## Macht die Fähigkeit aktiv (eine schon aktive bleibt einmal).
+func activate(ability_id: DungeonAbility.Id) -> void:
+	if not _active_ids.has(ability_id):
+		_active_ids.append(ability_id)
+
+
+## Nimmt die Fähigkeit aus dem Build (eine Verschmelzung ersetzt sie).
+func deactivate(ability_id: DungeonAbility.Id) -> void:
+	_active_ids.erase(ability_id)
+
+
+func is_active(ability_id: DungeonAbility.Id) -> bool:
+	return _active_ids.has(ability_id)
+
+
+func get_active_count() -> int:
+	return _active_ids.size()
+
+
+## Die aktiven Fähigkeiten in der Reihenfolge, in der sie dazukamen (eine Kopie).
+func get_active_ids() -> Array[DungeonAbility.Id]:
+	return _active_ids.duplicate()

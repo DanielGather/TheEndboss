@@ -40,6 +40,10 @@ extends Resource
 ## Alle Optionen der Level-up-Auswahl. Die Reihenfolge ist die der Referenz; bei einem Level-up
 ## wird zufällig aus den gültigen Optionen gewählt.
 @export var upgrades: Array[AbilityUpgradeOption] = []
+## Die Wörter je Element für Kartennamen mit Vorlage (`AbilityUpgradeOption.label_template`, PRD
+## Karten, Builds und Entwicklungen 4.4), eins je Element (Feuer, Frost, Blitz). Abweichung vom
+## PRD: Sie stehen hier statt in der `ElementInfoConfig`, weil jede Kartenauswahl sie kennt.
+@export var card_words: Array[ElementCardWords] = []
 
 
 ## Die Tags jeder Fähigkeit als Bitfeld (`AbilityTag`), für die Ziehung der Level-up-Karten.
@@ -59,6 +63,49 @@ func get_ability_tags() -> Dictionary[DungeonAbility.Id, int]:
 		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits.traits.tags,
 		DungeonAbility.Id.RUNE_MINE: rune_mine.traits.tags,
 	}
+
+
+## Die Kennwerte jeder Fähigkeit als Bitfeld (`AbilityStatKey`), für die Voraussetzungen der Karten.
+func get_ability_stat_keys() -> Dictionary[DungeonAbility.Id, int]:
+	var keys: Dictionary[DungeonAbility.Id, int] = {}
+	var traits_by_id := _get_ability_traits()
+	for ability_id in traits_by_id:
+		keys[ability_id] = traits_by_id[ability_id].stat_keys
+	return keys
+
+
+## Die Kennzeichen jeder Fähigkeit des Laufs (mit Zusatz-Fähigkeiten und Verschmelzungen).
+func _get_ability_traits() -> Dictionary[DungeonAbility.Id, AbilityTraits]:
+	return {
+		DungeonAbility.Id.FIREBALL: fireball.traits,
+		DungeonAbility.Id.FIREWAVE: firewave.traits,
+		DungeonAbility.Id.FLAME_CLOAK: flame_cloak.traits,
+		DungeonAbility.Id.METEOR_SHOWER: meteor_shower.traits,
+		DungeonAbility.Id.FIRESTORM: firestorm.traits,
+		DungeonAbility.Id.EMBER_QUAKE: ember_quake.traits,
+		DungeonAbility.Id.WORLD_BLAZE: world_blaze.traits,
+		DungeonAbility.Id.CHAIN_LIGHTNING: chain_lightning.traits,
+		DungeonAbility.Id.PULSE: pulse.traits,
+		DungeonAbility.Id.FROST_LANCE: frost_lance.traits,
+		DungeonAbility.Id.EMBER_BEAM: ember_beam.traits,
+		DungeonAbility.Id.EMBER_SPIRITS: ember_spirits.traits,
+		DungeonAbility.Id.RUNE_MINE: rune_mine.traits,
+	}
+
+
+## Die Wörter dieses Elements für Kartennamen; ohne Element (NONE) die des Feuers (Runenmine ohne
+## Wechsel-Rune gilt als Feuer). `null`, wenn sie fehlen.
+func get_card_words(element: Element.Kind) -> ElementCardWords:
+	var wanted := Element.Kind.FIRE if element == Element.Kind.NONE else element
+	for words in card_words:
+		if words != null and words.element == wanted:
+			return words
+	return null
+
+
+## Der Name dieser Karte im Lauf mit diesem Element (Vorlage mit den Wörtern des Elements).
+func get_card_label(option: AbilityUpgradeOption, element: Element.Kind) -> String:
+	return option.get_label_for(get_card_words(element))
 
 
 ## Die Fähigkeit dieses Start-Zaubers (Grundschaden, Abklingzeit, Tags); `null`, wenn die ID kein
@@ -141,6 +188,29 @@ func validate() -> Array[String]:
 	else:
 		_append_prefixed(problems, "rune_mine", rune_mine.validate())
 	problems.append_array(_find_upgrade_problems())
+	problems.append_array(_find_card_word_problems())
+	return problems
+
+
+## Jedes Element (Feuer, Frost, Blitz) hat genau einen Eintrag mit allen Wörtern.
+## Nutzt eine Karte eine Namensvorlage, braucht jedes Element genau einen Eintrag, sonst höchstens
+## einen.
+func _find_card_word_problems() -> Array[String]:
+	var problems: Array[String] = []
+	var needs_words := upgrades.any(
+		func(option: AbilityUpgradeOption) -> bool:
+			return option != null and not option.label_template.is_empty()
+	)
+	for element: Element.Kind in [Element.Kind.FIRE, Element.Kind.FROST, Element.Kind.LIGHTNING]:
+		var count := 0
+		for words in card_words:
+			if words != null and words.element == element:
+				count += 1
+				_append_prefixed(problems, "card_words", words.validate())
+		if count > 1 or (needs_words and count == 0):
+			problems.append(
+				"card_words: Element %d braucht genau einen Eintrag (hat %d)." % [element, count]
+			)
 	return problems
 
 

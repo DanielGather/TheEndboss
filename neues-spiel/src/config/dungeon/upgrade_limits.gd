@@ -16,6 +16,9 @@ extends Resource
 ## Auf weniger als diesen Anteil senken Abzüge (Preise von Runen und Knoten) den Schaden einer
 ## Fähigkeit nie (über 0, höchstens 1). Beispiel: 0,1 = es bleiben immer 10 %.
 @export_range(0.01, 1.0, 0.01) var min_damage_factor: float = 0.1
+## Höchster Faktor des Topfs „mehr Schaden“ (PRD Karten, Builds und Entwicklungen 4.7), mindestens
+## 1. Beispiel: 3 = alle Mehr-Boni zusammen höchstens dreifacher Schaden.
+@export var max_more_damage_factor: float = 3.0
 
 @export_group("Fläche")
 ## Auf weniger als diesen Anteil senken Abzüge (Radius-Preise der Runen) den Radius einer Fläche nie
@@ -40,6 +43,10 @@ func validate() -> Array[String]:
 	if not is_finite(min_damage_factor) or min_damage_factor <= 0.0 or min_damage_factor > 1.0:
 		problems.append(
 			"min_damage_factor muss größer als 0 und höchstens 1 sein (ist %s)." % min_damage_factor
+		)
+	if not is_finite(max_more_damage_factor) or max_more_damage_factor < 1.0:
+		problems.append(
+			"max_more_damage_factor muss mindestens 1 sein (ist %s)." % max_more_damage_factor
 		)
 	if not is_finite(min_area_factor) or min_area_factor <= 0.0 or min_area_factor > 1.0:
 		problems.append(

@@ -44,6 +44,21 @@ extends Resource
 ## Beispiel: 15.
 @export var pity_after_level_ups: int = 15
 
+@export_group("Plätze und Resonanz")
+## Gewicht einer Karte steigt je Treffer (ein schon gewähltes Tag, das sie mit dem Build teilt) um
+## diesen Anteil (PRD Karten, Builds und Entwicklungen 4.6): Gewicht × (1 + Anteil × Treffer).
+## Beispiel: 0,25.
+@export var resonance_per_match: float = 0.25
+## Höchstens dieser Faktor durch die Resonanz (mindestens 1). Beispiel: 2.
+@export var resonance_max_factor: float = 2.0
+## Gewicht der allgemeinen Werte (Ebene 1) auf den freien Plätzen. Beispiel: 40.
+@export var free_weight_general: float = 40.0
+## Gewicht der gezielten und bedingten Werte (Ebenen 2 und 3) und der Element-Karten auf den freien
+## Plätzen. Beispiel: 30.
+@export var free_weight_targeted: float = 30.0
+## Gewicht der neuen Fähigkeiten, Mechanik- und Zauberkarten auf den freien Plätzen. Beispiel: 30.
+@export var free_weight_mechanic: float = 30.0
+
 @export_group("Limits")
 ## Höchstens so viele Fähigkeiten gleichzeitig aktiv, die Start-Fähigkeit eingerechnet. Beispiel: 4.
 @export var max_active_abilities: int = 4
@@ -141,6 +156,19 @@ func validate() -> Array[String]:
 			problems.append(
 				"%s darf nicht negativ sein (ist %d)." % [count_name, int(get(count_name))]
 			)
+	problems.append_array(
+		ConfigChecks.find_non_negative_problems("resonance_per_match", resonance_per_match)
+	)
+	if not is_finite(resonance_max_factor) or resonance_max_factor < 1.0:
+		problems.append(
+			"resonance_max_factor muss mindestens 1 sein (ist %s)." % resonance_max_factor
+		)
+	for free_name: String in [
+		"free_weight_general", "free_weight_targeted", "free_weight_mechanic"
+	]:
+		problems.append_array(ConfigChecks.find_non_negative_problems(free_name, get(free_name)))
+	if free_weight_general + free_weight_targeted + free_weight_mechanic <= 0.0:
+		problems.append("Mindestens ein Gewicht der freien Plätze muss größer als 0 sein.")
 	if max_active_abilities < 1:
 		problems.append(
 			"max_active_abilities muss mindestens 1 sein (ist %d)." % max_active_abilities
