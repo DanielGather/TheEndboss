@@ -10,6 +10,13 @@
 [ext_resource type="Script" path="res://src/config/dungeon/more_damage_effect.gd" id="e_more"]
 [ext_resource type="Script" path="res://src/config/dungeon/card_projectiles_effect.gd" id="e_projectiles"]
 [ext_resource type="Script" path="res://src/config/dungeon/card_mechanic_effect.gd" id="e_mechanic"]
+[ext_resource type="Script" path="res://src/config/dungeon/card_jump_growth_effect.gd" id="e_jump_growth"]
+[ext_resource type="Script" path="res://src/config/dungeon/standing_aura_effect.gd" id="e_standing_aura"]
+[ext_resource type="Script" path="res://src/config/dungeon/card_element_effect.gd" id="e_element"]
+[ext_resource type="Script" path="res://src/config/dungeon/storm_heart_effect.gd" id="e_storm_heart"]
+[ext_resource type="Script" path="res://src/config/dungeon/crit_focus_effect.gd" id="e_crit_focus"]
+[ext_resource type="Script" path="res://src/config/dungeon/healing_factor_effect.gd" id="e_healing"]
+[ext_resource type="Script" path="res://src/config/dungeon/waypoint_action_effect.gd" id="e_action"]
 
 [sub_resource type="Resource" id="S_10"]
 script = ExtResource("1_stage")
@@ -108,8 +115,244 @@ scope = 16
 effect = SubResource("E_avatar")
 rarity = 7
 
+[sub_resource type="Resource" id="E_chain_master"]
+script = ExtResource("e_jump_growth")
+growth_percent = 8.0
+first_hit_price_percent = 0.0
+
+[sub_resource type="Resource" id="E_guardian"]
+script = ExtResource("e_standing_aura")
+radius_factor = 2.0
+standing_ms = 250.0
+
+[sub_resource type="Resource" id="E_ember_soul_power"]
+script = ExtResource("e_element")
+rule = 7
+amount = 100.0
+
+[sub_resource type="Resource" id="E_ember_soul_blast"]
+script = ExtResource("e_element")
+rule = 2
+amount = 100.0
+count = 4
+radius_px = 60.0
+
+[sub_resource type="Resource" id="E_ember_soul"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_ember_soul_power"), SubResource("E_ember_soul_blast")])
+
+[sub_resource type="Resource" id="E_storm_soul_power"]
+script = ExtResource("e_element")
+rule = 3
+amount = 100.0
+
+[sub_resource type="Resource" id="E_storm_soul_discharge"]
+script = ExtResource("e_element")
+rule = 4
+amount = 40.0
+count = 1
+radius_px = 120.0
+
+[sub_resource type="Resource" id="E_storm_soul"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_storm_soul_power"), SubResource("E_storm_soul_discharge")])
+
+[sub_resource type="Resource" id="E_storm_heart"]
+script = ExtResource("e_storm_heart")
+loss_percent = 15.0
+max_jumps = 40
+
+[sub_resource type="Resource" id="E_crit_focus"]
+script = ExtResource("e_crit_focus")
+points_per_crit_point = 3.0
+
+[sub_resource type="Resource" id="E_sacrifice"]
+script = ExtResource("e_action")
+strength_text = "Eine Karte aufgeben, eine andere wird legendär"
+
+[sub_resource type="Resource" id="E_forced_fusion"]
+script = ExtResource("e_action")
+strength_text = "Zwei Zusatz-Fähigkeiten verschmelzen sofort"
+
+[sub_resource type="Resource" id="E_life_pact_more"]
+script = ExtResource("e_more")
+percent = 60.0
+
+[sub_resource type="Resource" id="E_life_pact_price"]
+script = ExtResource("e_healing")
+factor = 0.5
+
+[sub_resource type="Resource" id="E_life_pact"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_life_pact_more"), SubResource("E_life_pact_price")])
+
+[sub_resource type="Resource" id="E_crowning"]
+script = ExtResource("e_action")
+strength_text = "Meisterkarte deiner Form auf Stufe 2"
+
+[sub_resource type="Resource" id="U_chain_master"]
+script = ExtResource("1_unlock")
+kind = 0
+target_id = "chain_lightning"
+count = 1000
+text = "{count} Kills mit dem Kettenblitz"
+
+[sub_resource type="Resource" id="O_chain_master"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+unlock = SubResource("U_chain_master")
+path_tags = 128
+accent_color = Color(0.55, 0.6, 1.0, 1)
+id = "path_chain_master"
+label = "Kettenmeister"
+description = "Pfad der Ketten: Jeder Sprung wird stärker statt schwächer. Ketten-Karten kommen häufiger, Karten ohne Kette und ohne dein Element seltener."
+scope = 1
+effect = SubResource("E_chain_master")
+rarity = 7
+required_tags = 128
+
+[sub_resource type="Resource" id="U_guardian"]
+script = ExtResource("1_unlock")
+kind = 5
+target_id = "flame_cloak"
+count = 1
+text = "Einen Lauf mit dem Mantel auf Stufe 5 beenden"
+
+[sub_resource type="Resource" id="O_guardian"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+unlock = SubResource("U_guardian")
+path_tags = 8
+accent_color = Color(0.4, 0.85, 0.65, 1)
+id = "path_guardian"
+label = "Hüter"
+description = "Pfad der Auren: Stehst du still, wächst deine Aura auf das Doppelte. Aura-Karten kommen häufiger, Karten ohne Aura und ohne dein Element seltener."
+scope = 1
+effect = SubResource("E_guardian")
+rarity = 7
+required_tags = 8
+
+[sub_resource type="Resource" id="O_ember_soul"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+path_tags = 4
+accent_color = Color(1.0, 0.45, 0.2, 1)
+id = "path_ember_soul"
+label = "Glutseele"
+description = "Pfad des Feuers: Dein Brand ist doppelt so stark, und wer am Brand stirbt, explodiert klein. Feuer-Karten kommen häufiger, Karten ohne Feuer seltener."
+scope = 1
+effect = SubResource("E_ember_soul")
+rarity = 7
+required_tags = 4
+
+[sub_resource type="Resource" id="U_storm_soul"]
+script = ExtResource("1_unlock")
+kind = 1
+count = 500
+text = "{count} Kills an geschockten Gegnern"
+
+[sub_resource type="Resource" id="O_storm_soul"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+unlock = SubResource("U_storm_soul")
+path_tags = 64
+accent_color = Color(0.95, 0.9, 0.35, 1)
+id = "path_storm_soul"
+label = "Sturmseele"
+description = "Pfad des Blitzes: Dein Schock ist doppelt so stark, und wer geschockt stirbt, entlädt einen kleinen Blitz. Blitz-Karten kommen häufiger, Karten ohne Blitz seltener."
+scope = 1
+effect = SubResource("E_storm_soul")
+rarity = 7
+required_tags = 64
+
+[sub_resource type="Resource" id="U_storm_heart"]
+script = ExtResource("1_unlock")
+kind = 4
+target_id = "path_chain_master"
+count = 1
+text = "Den Pfad Kettenmeister einmal wählen"
+
+[sub_resource type="Resource" id="O_storm_heart"]
+script = ExtResource("1_option")
+waypoint_kind = 1
+unlock = SubResource("U_storm_heart")
+accent_color = Color(0.6, 0.45, 0.95, 1)
+id = "keystone_storm_heart"
+label = "Gewitterherz"
+description = "Schlüsselstein: Deine Ketten springen ohne Ende weiter, verlieren aber bei jedem Sprung an Kraft."
+scope = 1
+effect = SubResource("E_storm_heart")
+rarity = 7
+required_tags = 128
+
+[sub_resource type="Resource" id="U_crit_focus"]
+script = ExtResource("1_unlock")
+kind = 3
+count = 10000
+text = "{count} kritische Treffer"
+
+[sub_resource type="Resource" id="O_crit_focus"]
+script = ExtResource("1_option")
+waypoint_kind = 1
+unlock = SubResource("U_crit_focus")
+needs_free_crit_rule = true
+accent_color = Color(0.95, 0.3, 0.4, 1)
+id = "keystone_crit_focus"
+label = "Kritischer Fokus"
+description = "Schlüsselstein: Du triffst nie mehr kritisch. Dafür macht jeder Treffer mehr Schaden, je höher deine Krit-Chance ist (50 % Krit-Chance: 2,5-facher Schaden). Nicht mit einer Rune, die selbst über Krits bestimmt."
+scope = 1
+effect = SubResource("E_crit_focus")
+rarity = 7
+
+[sub_resource type="Resource" id="O_sacrifice"]
+script = ExtResource("1_option")
+waypoint_kind = 2
+follow_up = 1
+accent_color = Color(0.7, 0.15, 0.2, 1)
+id = "pact_sacrifice"
+label = "Opfer"
+description = "Pakt: Gib eine gewählte Karte mit allen Stufen auf. Eine andere Karte steigt dafür auf ihre legendäre Seltenheit."
+scope = 1
+effect = SubResource("E_sacrifice")
+rarity = 7
+
+[sub_resource type="Resource" id="O_forced_fusion"]
+script = ExtResource("1_option")
+waypoint_kind = 2
+follow_up = 2
+accent_color = Color(0.85, 0.4, 0.9, 1)
+id = "pact_forced_fusion"
+label = "Erzwungene Verschmelzung"
+description = "Pakt: Zwei Zusatz-Fähigkeiten verschmelzen sofort, auch wenn sie noch nicht auf Stufe 5 sind."
+scope = 1
+effect = SubResource("E_forced_fusion")
+rarity = 7
+
+[sub_resource type="Resource" id="O_life_pact"]
+script = ExtResource("1_option")
+waypoint_kind = 2
+accent_color = Color(0.35, 0.75, 0.35, 1)
+id = "pact_life"
+label = "Lebenspakt"
+description = "Pakt: Alles macht 60 % mehr Schaden, aber jede Heilung ist halbiert."
+scope = 1
+effect = SubResource("E_life_pact")
+rarity = 7
+
+[sub_resource type="Resource" id="O_crowning"]
+script = ExtResource("1_option")
+waypoint_kind = 2
+follow_up = 4
+accent_color = Color(1.0, 0.95, 0.7, 1)
+id = "pact_crowning"
+label = "Krönung"
+description = "Pakt: Die Meisterkarte der Talent-Form deines Start-Zaubers steigt auf Stufe 2, ohne Talent-Rang 7."
+scope = 1
+effect = SubResource("E_crowning")
+rarity = 7
+
 [resource]
 script = ExtResource("1_config")
 stages = Array[ExtResource("1_stage")]([SubResource("S_10"), SubResource("S_20"), SubResource("S_30"), SubResource("S_40"), SubResource("S_50")])
-options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_avatar")])
+options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_chain_master"), SubResource("O_guardian"), SubResource("O_ember_soul"), SubResource("O_storm_soul"), SubResource("O_avatar"), SubResource("O_storm_heart"), SubResource("O_crit_focus"), SubResource("O_sacrifice"), SubResource("O_forced_fusion"), SubResource("O_life_pact"), SubResource("O_crowning")])
 filler = SubResource("O_versatility")

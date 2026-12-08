@@ -126,3 +126,88 @@ func test_versatility_works_like_a_card_on_the_start_spell_and_the_wave() -> voi
 		_leveling(world).get_chosen_upgrade_ids().has(VERSATILITY), "sie zählt nicht als Karte"
 	)
 	assert_true(_leveling(world).get_upgrades().waypoints.has_picked(VERSATILITY))
+
+
+## Öffnet die Wegmarke von Level 10 und legt `option_id` als einzige Wahl ins Fenster.
+func _open_with(world: DungeonWorld, option_id: String) -> WaypointOption:
+	var option: WaypointOption = null
+	for candidate in game_content.dungeon.waypoints.get_all_options():
+		if candidate.id == option_id:
+			option = candidate
+	assert_true(_waypoints(world).open_due(10), "die Wegmarke von Level 10 öffnet sich")
+	_finish_slow_motion(world)
+	_waypoints(world)._choices.assign([option] as Array[AbilityUpgradeOption])
+	return option
+
+
+func _ids(options: Array[AbilityUpgradeOption]) -> Array[String]:
+	var ids: Array[String] = []
+	for option in options:
+		ids.append(option.id)
+	return ids
+
+
+func _apply(world: DungeonWorld, upgrade_id: String, times: int = 1) -> void:
+	for _pick in times:
+		world._apply_chosen_option(world._content.abilities.get_upgrade(upgrade_id))
+
+
+func test_the_sacrifice_asks_twice_in_the_same_window() -> void:
+	var world := build_world()
+	_apply(world, "glowing_power")
+	_apply(world, "swift_feet", 2)
+	var overlay := world.get_node("%WaypointOverlay") as WaypointOverlay
+	_open_with(world, "pact_sacrifice")
+
+	_waypoints(world).choose("pact_sacrifice")
+	assert_has(_ids(_waypoints(world).get_choices()), "swift_feet", "erst: was wird geopfert")
+	assert_eq(overlay.get_prompt(), game_content.dungeon.waypoints.sacrifice_prompt_text)
+
+	_waypoints(world).choose("swift_feet")
+	assert_eq(_ids(_waypoints(world).get_choices()), ["glowing_power_legendary"] as Array[String])
+	assert_eq(overlay.get_prompt(), game_content.dungeon.waypoints.raise_prompt_text)
+
+	_waypoints(world).choose("glowing_power_legendary")
+	var state := _leveling(world).get_upgrades()
+	assert_false(_waypoints(world).is_open())
+	assert_eq(state.get_stacks("swift_feet"), 0, "die geopferte Karte ist weg")
+	assert_eq(state.get_stacks("glowing_power_legendary"), 1)
+	assert_true(state.waypoints.has_picked("pact_sacrifice"))
+
+
+func test_the_forced_fusion_fuses_two_abilities_below_stage_five() -> void:
+	var world := build_world()
+	_apply(world, "fire_wave")
+	_apply(world, "flame_cloak")
+	_open_with(world, "pact_forced_fusion")
+
+	_waypoints(world).choose("pact_forced_fusion")
+	assert_eq(_ids(_waypoints(world).get_choices()), ["firestorm"] as Array[String])
+	_waypoints(world).choose("firestorm")
+
+	var state := _leveling(world).get_upgrades()
+	assert_false(_waypoints(world).is_open())
+	assert_eq(state.get_stacks("firestorm"), 1)
+	assert_true(state.is_replaced("fire_wave"), "die Verschmelzung ersetzt wie sonst")
+
+
+func test_the_crowning_raises_the_master_card_at_once() -> void:
+	var world := build_world()
+	var context := WaypointContext.new()
+	context.crowning_option_id = "fireball_shard_rain"
+	_waypoints(world).set_context(context)
+	_open_with(world, "pact_crowning")
+
+	_waypoints(world).choose("pact_crowning")
+
+	assert_false(_waypoints(world).is_open(), "kein zweiter Schritt")
+	assert_eq(_leveling(world).get_upgrades().get_stacks("fireball_shard_rain"), 2)
+
+
+func test_the_life_pact_halves_the_healing_of_the_player() -> void:
+	var world := build_world()
+	_open_with(world, "pact_life")
+
+	_waypoints(world).choose("pact_life")
+
+	assert_almost_eq(world._vitals.healing_factor, 0.5, 0.0001)
