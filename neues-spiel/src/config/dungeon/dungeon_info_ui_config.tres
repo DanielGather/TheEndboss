@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://src/config/gear/gear_info_config.tres" id="3_gear_info"]
 [ext_resource type="Resource" path="res://src/config/crafting/reforge_info_config.tres" id="4_reforge_info"]
 [ext_resource type="Resource" path="res://src/config/gear/unique_info_config.tres" id="5_unique_info"]
+[ext_resource type="Resource" path="res://src/config/dungeon/build_info_config.tres" id="6_build_info"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,3 +13,4 @@ damage_meter_info = ExtResource("2_damage_meter_info")
 gear_info = ExtResource("3_gear_info")
 reforge_info = ExtResource("4_reforge_info")
 unique_info = ExtResource("5_unique_info")
+build_info = ExtResource("6_build_info")
