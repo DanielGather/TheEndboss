@@ -12,6 +12,8 @@ extends Resource
 @export_multiline var description: String = ""
 ## Symbol der Karte in diesem Element; leer = das Symbol der Option.
 @export var icon: String = ""
+## Hintergrundbild der Karte in diesem Element; leer = das Bild der Option.
+@export var card_background: Texture2D
 ## Wie die Fähigkeit dieser Karte in Fähigkeitsleiste und Infokasten heißt (nur bei Karten, die
 ## eine Form freischalten oder verschmelzen); `null` = keine Fähigkeit.
 @export var ability_display: AbilityDisplay = null

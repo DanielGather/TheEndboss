@@ -4,7 +4,8 @@ extends RefCounted
 ## `label_template` wird für die Anzeige zu einer Kopie mit dem Namen des Elements (Wirkung und
 ## Sub-Resources bleiben dieselben). Maßgeblich ist das Element des Start-Zaubers im Lauf
 ## (`RunBuild.get_start_element`). Die Karten der Formen (PRD 11) bekommen in einem anderen Element
-## als Feuer Name, Beschreibung und Symbol ihrer Variante (`FormElementVariantDef`); die ID bleibt.
+## als Feuer Name, Beschreibung, Symbol und Kartenbild ihrer Variante (`FormElementVariantDef`);
+## die ID bleibt.
 
 
 ## Die Karte mit dem Namen dieses Elements: ohne Vorlage sie selbst, sonst eine flache Kopie.
@@ -24,6 +25,8 @@ static func resolve(
 	named.description = form_text.description
 	if not form_text.icon.is_empty():
 		named.icon = form_text.icon
+	if form_text.card_background != null:
+		named.card_background = form_text.card_background
 	return named
 
 
