@@ -33,8 +33,10 @@ static func build(content: GameContent) -> Array[InfoSection]:
 		var evolutions := _build_evolutions(spell_id, dungeon, texts)
 		if evolutions != null:
 			sections.append(evolutions)
-	for variant in dungeon.abilities.form_variants:
-		sections.append(_build_forms(variant, content, texts))
+	# Ohne Element-Config keine Namen der Elemente, also keine Formen (wie die Seite „Elemente“).
+	if content.element_config != null:
+		for variant in dungeon.abilities.form_variants:
+			sections.append(_build_forms(variant, content, texts))
 	return sections
 
 

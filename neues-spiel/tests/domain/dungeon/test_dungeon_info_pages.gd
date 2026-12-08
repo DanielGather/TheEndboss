@@ -108,8 +108,11 @@ func test_every_page_has_a_section_and_the_tooltip_leaves_out_the_reference_page
 	# Zauber/Auslöser/Runenwörter (Etappe 12) die Seite „Zweitzauber und Auslöser“, seit Etappe 15
 	# die Seite „Runenwörter“, seit dem PRD Damage-Meter (Etappe 8) die Seite „Schadensstatistik“,
 	# seit dem PRD Item-Affixe (Etappe 11) die Seite „Ausrüstung und Affixe“, seit Item-Umbau Teil 2
-	# (Etappe 7) die Seite „Schmiede“, seit Item-Umbau Teil 3 (Etappe 8) die Seite „Unikate“.
-	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 20)
+	# (Etappe 7) die Seite „Schmiede“, seit Item-Umbau Teil 3 (Etappe 8) die Seite „Unikate“, seit
+	# PRD Karten, Builds und Entwicklungen (A8) die Seiten „Zauber und Karten“ und „Wegmarken“.
+	assert_eq(data.get_categories().size(), InfoSection.Category.ARTWORK + 22)
+	assert_has(data.get_categories(), InfoSection.Category.SPELL_BUILDS)
+	assert_has(data.get_categories(), InfoSection.Category.WAYPOINTS)
 	assert_has(data.get_categories(), InfoSection.Category.UNIQUES)
 	assert_has(data.get_categories(), InfoSection.Category.SMITHING)
 	assert_has(data.get_categories(), InfoSection.Category.ITEM_AFFIXES)
