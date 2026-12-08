@@ -207,6 +207,25 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"high_current",
 		"short_circuit",
 		"current_flow",
+		"fireball_twin_shot",
+		"fireball_heat_core",
+		"fireball_swift_fire",
+		"chain_full_charge",
+		"chain_branch",
+		"chain_spark_arc",
+		"chain_lightning_path",
+		"fireball_fire_ring",
+		"fireball_solar_system",
+		"fireball_salvo",
+		"fireball_drum_fire",
+		"fireball_sky_fire",
+		"fireball_fire_rain",
+		"chain_ball_lightning",
+		"chain_plasma_balls",
+		"chain_steady_discharge",
+		"chain_thunderstorm",
+		"chain_conductor",
+		"chain_cascade",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:
@@ -290,17 +309,18 @@ func test_the_three_cards_that_became_runes_are_gone() -> void:
 func test_the_kept_fireball_options_have_their_old_values_and_are_rare_where_planned() -> void:
 	# [id, Name, max. Stufen, Seltenheit]
 	var expected: Array = [
-		["fireball_base_damage_boost", "Grundschaden erhöhen", 2, UpgradeRarity.Rarity.COMMON],
+		["fireball_base_damage_boost", "Großes Kaliber", 3, UpgradeRarity.Rarity.COMMON],
 	]
 	for entry: Array in expected:
 		var option := _option(entry[0])
 		assert_eq(option.label, entry[1], entry[0])
 		assert_eq(option.max_picks_per_run, entry[2], entry[0])
 		assert_eq(option.rarity, entry[3], entry[0])
-		# PRD Kettenblitz 4.1: nichts Feuerball-Eigenes, gilt für jeden Start-Zauber.
-		assert_eq(option.scope, AbilityUpgradeOption.Scope.START_SPELL, entry[0])
+		# PRD Karten, Builds und Entwicklungen 9.2: Zauberkarte des Feuerballs (vorher für jeden
+		# Start-Zauber „Grundschaden erhöhen“, +0,5 Grundschaden).
+		assert_eq(option.scope, AbilityUpgradeOption.Scope.FIREBALL, entry[0])
 
-	assert_eq((_option("fireball_base_damage_boost").effect as FlatDamageBonusEffect).amount, 0.5)
+	assert_eq((_option("fireball_base_damage_boost").effect as DamageBonusEffect).percent, 12.0)
 	# Aufsammelradius und Explosionsradius sind keine Level-up-Upgrades mehr (Daniel, 20.11.2026):
 	# der Magnet und der Schlüsselknoten Glutbersten im Passivbaum übernehmen.
 	assert_null(_config.get_upgrade("magnetism"))

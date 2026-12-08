@@ -25,7 +25,7 @@ func _build_overlay(keeps_input_lock: bool = false) -> LevelUpOverlay:
 
 
 ## Drei Optionen in dieser Reihenfolge: Mehrfachschuss, Durchschlag (beide seit den Runen keine
-## Karten mehr, nachgebaut in `FormerCardFixture`) und der echte Grundschaden.
+## Karten mehr, nachgebaut in `FormerCardFixture`) und das echte Große Kaliber.
 func _three_options() -> Array[AbilityUpgradeOption]:
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	return (
@@ -90,7 +90,7 @@ func test_the_strength_shows_the_numbers_of_the_effect() -> void:
 	var cards := overlay.get_cards()
 	assert_eq((cards[0].get_node("%StrengthLabel") as Label).text, "+2 Feuerbälle (±30°)")
 	assert_eq((cards[1].get_node("%StrengthLabel") as Label).text, "+1 Gegner durchschlagen")
-	assert_eq((cards[2].get_node("%StrengthLabel") as Label).text, "+0,5 Grundschaden")
+	assert_eq((cards[2].get_node("%StrengthLabel") as Label).text, "+12 % erhöhter Schaden")
 
 
 func test_the_title_and_the_prompt_with_the_reached_level() -> void:

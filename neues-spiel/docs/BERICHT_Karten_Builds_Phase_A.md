@@ -184,3 +184,43 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
 - Startwerte, die der PRD offen lässt: Kurzschluss-Umkreis 150, Splitter-Tempo 600 und -Reichweite 180 (in der Config). Der Spielraum der Verlangsamung (×1,5 des Aura-Radius) ist eine Code-Konstante, weil sie nur die Treffer der Aura selbst eingrenzt.
 
 **Offene Fragen**: keine.
+
+
+## Etappe A4: Zauberrang, Zauberkarten und Entwicklungen
+
+**Fertig**
+
+- **Zauberrang** (PRD 9.2): `RunEvolutions.get_spell_rank()` zählt jede Wahl einer Karte im Kartenpool `SPELL` (Zauberkarten und Stufen der Meisterkarten) plus `extra_spell_rank` für den Dev-Schalter aus A7.
+- **Zauberkarten**: 8 Karten für Feuerball und Kettenblitz, je höchstens 3 Wahlen. Großes Kaliber ersetzt die alte Karte `fireball_base_damage_boost` (ID bleibt). Hitzekern gilt für alle Feuerball-Flächen (Daniels Antwort): Explosion, Ballgröße (auch Sonnenfeuer) und Pfützen von Glutsamen, je +15 %.
+- **Angebote** (PRD 9.3): neue Seltenheit `EVOLUTION` (am Ende der Enum). Das Angebot kommt vor der Wandlung einer Zusatz-Fähigkeit. Ab Rang 5 kommen die 3 Entwicklungen des Start-Zaubers, ab Rang 10 die Vollendung der gewählten. Ablehnen ist endgültig; neu würfeln und verbannen sind gesperrt. Die Knöpfe und Texte des Level-up-Fensters nennen Entwicklung und Vollendung.
+- **Entwicklungen und Vollendungen** (PRD 9.4), 12 Karten mit `SpellEvolutionEffect`; die Vollendung ersetzt ihre Entwicklung:
+  - Feuerkranz/Sonnensystem und Himmelsfeuer/Feuerregen: `FireballCarriers`. Die Würfe laufen über `FireballVolley.launch` mit denselben Werten.
+  - Salvenfeuer/Trommelfeuer: als Salve in `AbilityStats` (der Takt kommt aus der Abklingzeit, Eilfeuer zählt also weiter). Der Anstieg je Wurf kommt aus `CastPattern.get_last_shot_index()`.
+  - Blitzkugel/Plasmakugeln, Sturmgewitter und Leiterbahn/Kaskade: `ChainCarriers`. Die Würfe sind zusätzliche `PendingStrike` mit eigenem Ursprung und Schadensanteil.
+  - Dauerentladung: Abklingzeit und Schaden in `AbilityStats`.
+  - `DungeonSpellCarriers` verbindet die Träger mit dem `DungeonSpellcaster`. `SpellCarriersView` zeigt Glut- und Blitzkugeln mit additivem, pulsierendem Schein und zuckenden Funken. Das Aussehen steht in `spell_carriers_look.tres`.
+- **Fähigkeitsleiste**: 5 Rang-Punkte unter dem Start-Zauber, ab Rang 5 Rahmen in Entwicklungsgrün, ab Rang 10 in Gold. Der Infokasten nennt Rang und nächste Stufe, damit die Information nicht nur an der Farbe hängt.
+- **Tests**:
+  - `test_spell_evolution_offers.gd`: Ablauf mit echtem Inhalt (Rang, Angebot bei 5 und 10, Kettenblitz-Lauf, kein Neu würfeln oder Verbannen, Ablehnen endgültig).
+  - `test_spell_evolution_stats.gd`: Salve, Trommelfeuer, Dauerentladung, Hitzekern, Zweig, Vollendung ersetzt Entwicklung.
+  - `test_spell_carriers.gd`: jede Talent-Form × Entwicklung (Sonnenfeuer, Splitterglut, Glutsamen × Feuerkranz, Salvenfeuer, Himmelsfeuer; Wanderfunke, Donnerkeil, Gewitterwand × Blitzkugel, Dauerentladung, Leiterbahn), dazu Zeitfenster, Obergrenze und Kaskade der Leiterbahn und Statik nur für den eigenen Wurf.
+  - `test_spell_rank_display.gd`: Punkte, Rahmenfarben, Zeilen im Infokasten.
+
+**Bewusst anders**
+
+- Die Explosion des Feuerballs gibt es nicht nur mit der Rune, sondern auch mit dem Schlüsselknoten Glutbersten. Hitzekern vergrößert sie in beiden Fällen.
+- Träger-Würfe zählen nicht als eigener Wurf. Statik, Entladung und Restladung bleiben dem eigenen Wurf, und es gibt kein Blinkfeuer, keine Relikt- oder Kunstwerk-Schüsse. Ihre Treffer lösen Auslöser, Element-Karten und die Heilung von Rückkopplung aber wie jeder Treffer aus.
+- Zweig-Startziele verbrauchen ebenfalls keine Ladung.
+- Instabil verdoppelt nur den eigenen Wurf; Träger werfen einmal je Wurf mit. Das Zauberecho wiederholt die Träger nicht.
+- Die Vollendung nutzt dieselbe Seltenheit `EVOLUTION`; die Karte zeigt „VOLLENDUNG“ statt „ENTWICKLUNG“.
+- Die Verschmelzungen des Start-Zaubers im Angebot bei Rang 10 kommen erst mit A6.
+- Startwerte, die der PRD offen lässt (alle in der Config):
+  - Trommelfeuer: Salve 1 s
+  - Feuerkranz: Drehung 120° je Sekunde
+  - Himmelsfeuer: Fallhöhe 400
+  - Blitzkugel: Tempo 60, Gruppen-Umkreis 150
+  - Farben: Rahmen ab Rang 10 Gold (`f2c94c`), Entwicklung Grün (`8be04e`)
+- Eintrag ins Regeln-Fenster und in die Enzyklopädie folgt gesammelt in A8 (wie im Etappenplan des PRD).
+
+**Offene Fragen**: keine.
+

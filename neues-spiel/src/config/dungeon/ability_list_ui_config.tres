@@ -15,49 +15,49 @@ color = Color(0.878, 0.267, 0.165, 1)
 script = ExtResource("2_display")
 display_name = "Kettenblitz"
 description = "Trifft automatisch den nächsten Gegner in Reichweite und springt von ihm zu weiteren Gegnern in der Nähe; jeder Sprung macht etwas weniger Schaden."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Runen im Stab: Schwere Glut, Schnellfeuer, Wechsel-Runen"
+upgrade_hint = "Schaden: Glühende Macht, Volle Ladung · Tempo: Schnellzauber · Runen im Stab: Schwere Glut, Schnellfeuer, Wechsel-Runen"
 color = Color(1, 0.84, 0.28, 1)
 
 [sub_resource type="Resource" id="Resource_pulse"]
 script = ExtResource("2_display")
 display_name = "Pulsschlag"
 description = "Pulst automatisch Glut um dich, sobald ein Gegner nah genug ist. In der Mitte voller Schaden, am Rand die Hälfte."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
+upgrade_hint = "Schaden: Glühende Macht · AOE-Radius: Weite Flammen · Tempo: Schnellzauber"
 color = Color(1, 0.45, 0.4, 1)
 
 [sub_resource type="Resource" id="Resource_frost_lance"]
 script = ExtResource("2_display")
 display_name = "Frostlanze"
 description = "Wirft automatisch eine langsame, schwere Eislanze auf den nächsten Gegner in Reichweite. Sie durchschlägt Gegner, füllt doppelt so viel Kälte und zersplittert eingefrorene Gegner."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Runen im Stab: alle Projektil-Runen, Schwere Glut, Schnellfeuer"
+upgrade_hint = "Schaden: Glühende Macht · Tempo: Schnellzauber · Runen im Stab: alle Projektil-Runen, Schwere Glut, Schnellfeuer"
 color = Color(0.86, 0.95, 1, 1)
 
 [sub_resource type="Resource" id="Resource_ember_beam"]
 script = ExtResource("2_display")
 display_name = "Glutstrahl"
 description = "Ein Dauerstrahl haftet am nächsten Gegner in Reichweite und trifft ihn im schnellen Takt. Je länger er auf demselben Gegner liegt, desto heißer wird er. Solange er brennt, läufst du langsamer."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (verkürzt den Takt) · Runen im Stab: Bündelung, Streulicht, Schwere Glut, Schnellfeuer"
+upgrade_hint = "Schaden: Glühende Macht · Tempo: Schnellzauber (verkürzt den Takt) · Runen im Stab: Bündelung, Streulicht, Schwere Glut, Schnellfeuer"
 color = Color(1, 0.88, 0.6, 1)
 
 [sub_resource type="Resource" id="Resource_ember_spirits"]
 script = ExtResource("2_display")
 display_name = "Glutgeister"
 description = "Geister aus Glut schweben um dich und stürzen sich im gemeinsamen Takt einzeln auf die nächsten Gegner im Umkreis. Du selbst zauberst nicht. Ein Geist erlischt nach einer Weile und bildet sich neu."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (schnellerer Angriffstakt) · Runen im Stab: Rudel, Opferglut, Schwere Glut, Schnellfeuer"
+upgrade_hint = "Schaden: Glühende Macht · Tempo: Schnellzauber (schnellerer Angriffstakt) · Runen im Stab: Rudel, Opferglut, Schwere Glut, Schnellfeuer"
 color = Color(1, 0.6, 0.3, 1)
 
 [sub_resource type="Resource" id="Resource_rune_mine"]
 script = ExtResource("2_display")
 display_name = "Runenmine"
 description = "Du legst im Takt eine Mine an deine Position. Sie wird kurz darauf scharf und explodiert, sobald ein Gegner sie berührt, mit Schaden an jedem Gegner im Umkreis. Liegen zu viele, zündet die älteste."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber (schnelleres Legen) · Runen im Stab: Kettenzündung, Linse, Ausdehnung, Verweilen, Strudel, Pulsieren"
+upgrade_hint = "Schaden: Glühende Macht · Tempo: Schnellzauber (schnelleres Legen) · Runen im Stab: Kettenzündung, Linse, Ausdehnung, Verweilen, Strudel, Pulsieren"
 color = Color(0.95, 0.45, 0.25, 1)
 
 [sub_resource type="Resource" id="Resource_fireball"]
 script = ExtResource("2_display")
 display_name = "Feuerball"
 description = "Feuert automatisch auf den nächsten Gegner in Reichweite."
-upgrade_hint = "Schaden: Glühende Macht, Grundschaden erhöhen · Tempo: Schnellzauber · Mehr Schüsse: Mehrfachschuss, Feuerring · Durchschlag"
+upgrade_hint = "Schaden: Glühende Macht, Großes Kaliber · Tempo: Schnellzauber · Mehr Schüsse: Mehrfachschuss, Feuerring · Durchschlag"
 color = Color(1, 0.5058824, 0.1882353, 1)
 
 [sub_resource type="Resource" id="Resource_firestorm"]
@@ -93,7 +93,7 @@ script = ExtResource("3_term")
 term = "Schaden"
 explanation = "Wie viel Schaden ein Treffer macht, bevor ein Krit ihn erhöht."
 affected_abilities = "Alle Fähigkeiten"
-boosted_by = "Glühende Macht, Grundschaden erhöhen (Feuerball), Stufen von Feuerwelle und Flammenmantel, dein Angriffsschaden aus Ausrüstung und Werten."
+boosted_by = "Glühende Macht, Großes Kaliber (Feuerball), Volle Ladung (Kettenblitz), Stufen von Feuerwelle und Flammenmantel, dein Angriffsschaden aus Ausrüstung und Werten."
 color = Color(0.95, 0.42, 0.35, 1)
 
 [sub_resource type="Resource" id="Term_2"]
@@ -133,7 +133,7 @@ script = ExtResource("3_term")
 term = "Explosionsradius"
 explanation = "Wie weit die Explosion beim Einschlag eines Feuerballs reicht."
 affected_abilities = "Feuerball"
-boosted_by = "Schlüsselknoten Glutbersten im Passivbaum (schaltet die Explosion frei). Weite Flammen wirkt hier nicht."
+boosted_by = "Schlüsselknoten Glutbersten im Passivbaum (schaltet die Explosion frei), Zauberkarte Hitzekern (+15 % je Wahl). Weite Flammen wirkt hier nicht."
 color = Color(0.95, 0.55, 0.25, 1)
 
 [sub_resource type="Resource" id="Term_7"]
@@ -149,7 +149,7 @@ script = ExtResource("3_term")
 term = "Projektile"
 explanation = "Wie viele Geschosse pro Schuss abgefeuert werden."
 affected_abilities = "Feuerball, Frostlanze"
-boosted_by = "Mehrfachschuss, Feuerring."
+boosted_by = "Mehrfachschuss, Feuerring, beim Feuerball die Zauberkarte Zwillingsschuss."
 color = Color(0.45, 0.85, 0.45, 1)
 
 [sub_resource type="Resource" id="Term_9"]
@@ -213,7 +213,7 @@ script = ExtResource("3_term")
 term = "Kette"
 explanation = "Ein Zauber mit dem Tag Kette trifft ein Ziel und springt von dort zu weiteren Gegnern in der Nähe, ohne zu fliegen."
 affected_abilities = "Kettenblitz"
-boosted_by = "Die Runen Verzweigung (mehr Sprünge), Gabelblitz (mehr erste Ziele) und Überspannung (stärkere Sprünge)."
+boosted_by = "Die Runen Verzweigung (mehr Sprünge), Gabelblitz (mehr erste Ziele) und Überspannung (stärkere Sprünge); die Zauberkarten Blitzweg (mehr Sprünge), Zweig (mehr Startziele) und Funkenbogen (weitere Sprünge)."
 color = Color(1, 0.84, 0.28, 1)
 
 [sub_resource type="Resource" id="Term_jump"]
@@ -221,7 +221,7 @@ script = ExtResource("3_term")
 term = "Sprung"
 explanation = "Ein Treffer der Kette nach dem ersten. Jeder Sprung sucht den nächsten noch nicht getroffenen Gegner im Umkreis und macht einen Anteil des vorigen Treffers. Im Boss-Kampf schlägt ein Sprung ohne neues Ziel noch einmal im selben Ziel ein."
 affected_abilities = "Kettenblitz"
-boosted_by = "Verzweigung (mehr Sprünge), Überspannung (Sprünge werden stärker statt schwächer)."
+boosted_by = "Verzweigung und Blitzweg (mehr Sprünge), Funkenbogen (weitere Sprünge), Überspannung (Sprünge werden stärker statt schwächer)."
 color = Color(0.98, 0.9, 0.55, 1)
 
 [sub_resource type="Resource" id="Term_trade_rune"]

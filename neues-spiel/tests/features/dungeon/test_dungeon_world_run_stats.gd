@@ -102,7 +102,7 @@ func test_the_window_shows_where_the_damage_of_the_skill_comes_from() -> void:
 
 
 func test_the_window_lists_the_cards_of_the_run_as_a_source() -> void:
-	# „Grundschaden erhöhen“ gibt +0,5 Grundschaden (dungeon_abilities.tres).
+	# „Großes Kaliber“ gibt +12 % erhöhten Schaden (dungeon_abilities.tres).
 	start_game_with(SaveFixture.with_staff(SaveData.create_new(game_content), game_content))
 	without_waves()
 	var world := build_world()
@@ -114,7 +114,7 @@ func test_the_window_lists_the_cards_of_the_run_as_a_source() -> void:
 
 	var texts := window.get_line_texts()
 	var hit := UpgradeStrengthTexts.format_number(world._compute_spell_stats().damage_per_hit)
-	assert_true(texts.has("Karten des Laufs: +0,5 Grundschaden"), str(texts))
+	assert_true(texts.has("Karten des Laufs: +12 %"), str(texts))
 	assert_true(texts.has("Treffer im Dungeon: %s" % hit), str(texts))
 
 
