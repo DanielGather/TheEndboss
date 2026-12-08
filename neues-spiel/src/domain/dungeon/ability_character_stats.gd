@@ -40,6 +40,10 @@ var status_power: float = 0.0
 ## `FinalStats.get_attack_increased`). Sie liegen im selben Topf wie die Zuschläge der Runen,
 ## Karten und Talente (PRD Schadensrechnung wie in PoE, Daniel 07.12.).
 var attack_increased_percent: float = 0.0
+## Die Prozent-Knoten auf den Angriffsschaden (Berufung, Schlüsselknoten) in Prozent (6 = ×1,06,
+## `StatBreakdown.percent_bonus`). Sie stecken schon in `attack_damage` als eigener Faktor; die
+## Anzeige nennt sie getrennt vom Stab (Daniel 08.12.).
+var attack_more_percent: float = 0.0
 
 
 static func create(
@@ -79,6 +83,7 @@ func with_run_bonuses(bonuses: AbilityEffectTally) -> AbilityCharacterStats:
 	boosted.area_of_effect = area_of_effect
 	boosted.status_power = status_power
 	boosted.attack_increased_percent = attack_increased_percent
+	boosted.attack_more_percent = attack_more_percent
 	return boosted
 
 
@@ -102,6 +107,7 @@ static func from_final_stats(
 	stats.area_of_effect = final_stats.area_of_effect.total
 	stats.status_power = final_stats.status_power.total
 	stats.attack_increased_percent = final_stats.get_attack_increased() * 100.0
+	stats.attack_more_percent = final_stats.attack_damage.percent_bonus * 100.0
 	return stats
 
 

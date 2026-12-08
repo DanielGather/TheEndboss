@@ -15,6 +15,9 @@ var attack_damage: float
 ## Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum (12 = +12 %); sie zählen
 ## in die Summe der Zuschläge (PRD Schadensrechnung wie in PoE, Daniel 07.12.).
 var attack_increased_percent: float = 0.0
+## Die Prozent-Knoten (Berufung, Schlüsselknoten) als eigener Faktor in Prozent (6 = ×1,06); sie
+## stecken schon in `attack_damage`.
+var attack_more_percent: float = 0.0
 ## Der Stab, von dem der Grundwert des Angriffsschadens kommt; `null`, wenn keiner genannt ist.
 var staff: StaffItemDef
 ## Die Quellen, die den Schaden ändern, in der Reihenfolge der Anzeige.
@@ -41,6 +44,7 @@ static func build(
 	breakdown.staff = staff_def
 	breakdown.attack_damage = character_stats.attack_damage
 	breakdown.attack_increased_percent = character_stats.attack_increased_percent
+	breakdown.attack_more_percent = character_stats.attack_more_percent
 	breakdown._base_damage = ability_def.get_base_damage(character_stats.attack_damage_baseline)
 	breakdown._damage_scale = character_stats.get_damage_scale()
 	breakdown._spell_damage_factor = ability_def.base_damage_factor
@@ -50,6 +54,16 @@ static func build(
 		if source.has_damage():
 			breakdown.sources.append(source)
 	return breakdown
+
+
+## Der Grundwert des Stabs ohne den Faktor der Prozent-Knoten (Daniel 08.12.).
+func get_staff_damage() -> float:
+	return attack_damage / (1.0 + attack_more_percent / PERCENT)
+
+
+## Der Faktor der Prozent-Knoten (Berufung, Schlüsselknoten), 1 = keiner.
+func get_more_factor() -> float:
+	return 1.0 + attack_more_percent / PERCENT
 
 
 ## Die Summe aller Zuschläge in Prozent; `in_dungeon` zählt die Quellen mit, die nur dort wirken.

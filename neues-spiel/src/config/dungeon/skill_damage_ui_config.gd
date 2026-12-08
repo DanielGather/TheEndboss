@@ -15,6 +15,9 @@ extends Resource
 ## Die Prozente auf den Angriffsschaden aus Ausrüstung, Rahmen und Passivbaum: ein Zuschlag in der
 ## Summe wie die Runen (PRD Schadensrechnung wie in PoE).
 @export var gear_damage_label: String = "Ausrüstung und Passivbaum"
+## Der eigene Faktor der Prozent-Knoten auf den Angriffsschaden (Berufung, Schlüsselknoten); der
+## Wert steht wie ein Preis als „× 1,06“ (Daniel 08.12.).
+@export var more_factor_label: String = "Berufung und Schlüsselknoten"
 ## Wert eines Zuschlags; Platzhalter `{percent}`.
 @export var bonus_format: String = "+{percent} %"
 ## Wert eines Abzugs; Platzhalter `{percent}`.
@@ -60,6 +63,11 @@ extends Resource
 @export var relic_format: String = "Relikt: {name}"
 ## Die gewählten Karten des Laufs zusammen.
 @export var cards_label: String = "Karten des Laufs"
+## Die Effekt-Affixe und Unikate der Ausrüstung zusammen, die auf die Fertigkeit wirken
+## („+6,3 % Feuerschaden“, Daniel 08.12.).
+@export var gear_affixes_label: String = "Affixe der Ausrüstung"
+## Die Effekte von Berufung, Meisterschaften und Sektor-Schwellen zusammen.
+@export var vocation_effects_label: String = "Berufung und Meisterschaften"
 
 @export_group("Charakter-Screen")
 ## Überschrift des Kastens.
@@ -114,8 +122,15 @@ func build_lines(breakdown: SkillDamageBreakdown, with_boss: bool) -> Array[RunS
 		base_label = staff_damage_format.format({"name": breakdown.staff.display_name})
 	var lines: Array[RunStatLine] = [
 		RunStatLine.heading(heading_format.format({"skill": breakdown.skill_name})),
-		RunStatLine.value(base_label, _number(breakdown.attack_damage)),
+		RunStatLine.value(base_label, _number(breakdown.get_staff_damage())),
 	]
+	if breakdown.attack_more_percent != 0.0:
+		lines.append(
+			RunStatLine.value(
+				more_factor_label,
+				price_value_format.format({"factor": _number(breakdown.get_more_factor())})
+			)
+		)
 	if breakdown.attack_increased_percent != 0.0:
 		lines.append(
 			RunStatLine.value(gear_damage_label, _percent(breakdown.attack_increased_percent))
@@ -158,6 +173,7 @@ func validate() -> Array[String]:
 		"attack_damage_label": PackedStringArray([]),
 		"staff_damage_format": PackedStringArray(["name"]),
 		"gear_damage_label": PackedStringArray([]),
+		"more_factor_label": PackedStringArray([]),
 		"bonus_format": PackedStringArray(["percent"]),
 		"penalty_format": PackedStringArray(["percent"]),
 		"flat_format": PackedStringArray(["amount"]),
@@ -176,6 +192,8 @@ func validate() -> Array[String]:
 		"talent_format": PackedStringArray(["name"]),
 		"relic_format": PackedStringArray(["name"]),
 		"cards_label": PackedStringArray([]),
+		"gear_affixes_label": PackedStringArray([]),
+		"vocation_effects_label": PackedStringArray([]),
 		"panel_title": PackedStringArray([]),
 		"collapsed_hint": PackedStringArray([]),
 		"summary_format": PackedStringArray(["dungeon", "boss"]),

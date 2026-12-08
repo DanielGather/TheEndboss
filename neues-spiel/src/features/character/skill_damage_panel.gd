@@ -42,6 +42,16 @@ static func build_breakdown(
 		)
 	)
 	sources.append_array(
+		SkillDamageSources.from_effect_group(
+			ui.gear_affixes_label, GameState.get_start_ability_gear_effects()
+		)
+	)
+	sources.append_array(
+		SkillDamageSources.from_effect_group(
+			ui.vocation_effects_label, GameState.get_start_ability_vocation_effects()
+		)
+	)
+	sources.append_array(
 		SkillDamageSources.from_mastery_nodes(
 			GameState.get_mastery_nodes(loadout.skill_rune.id), ui
 		)

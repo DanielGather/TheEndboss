@@ -61,6 +61,28 @@ func test_the_lines_name_the_staff_as_the_base_and_the_equipment_as_a_bonus() ->
 	assert_eq(texts[3], "Summe der Zuschläge: +15 %")
 
 
+## Daniel 08.12.: Die Prozent-Knoten (Berufung, Schlüsselknoten) sind ein eigener Faktor; die
+## Stab-Zeile zeigt nur den Stab, der Faktor steht darunter.
+func test_the_more_factor_stands_in_its_own_line_and_not_in_the_staff() -> void:
+	var staff := _content.get_item("novice_staff") as StaffItemDef
+	var character := AbilityCharacterStats.create(1.06, 0.05, 2.0, 0.0, 0.0, 1.0)
+	character.attack_more_percent = 6.0
+	var breakdown := SkillDamageBreakdown.build(
+		"Feuerball",
+		_content.dungeon.abilities.fireball,
+		character,
+		[] as Array[SkillDamageSource],
+		null,
+		staff
+	)
+
+	var texts := _texts(_config().build_lines(breakdown, true))
+
+	assert_eq(texts[1], "Stab: Lehrlingsstab: 1")
+	assert_eq(texts[2], "Berufung und Schlüsselknoten: × 1,06")
+	assert_eq(texts[-1], "Treffer im Boss-Kampf: 1,06", "der Treffer bleibt gleich")
+
+
 func test_all_skill_damage_ui_config_files_are_valid() -> void:
 	var all_configs := ResourceScan.load_all_of_class(CONFIG_DIRECTORY, SkillDamageUiConfig)
 

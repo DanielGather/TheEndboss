@@ -2498,6 +2498,27 @@ func _get_start_ability_passive_effects(
 	return effects
 
 
+## Die Effekte der Unikate und Effekt-Affixe der Ausrüstung, die auf die Fertigkeit des Stabs wirken
+## (für „Schaden pro Treffer“, Daniel 08.12.); leer ohne Spiel.
+func get_start_ability_gear_effects() -> Array[AbilityUpgradeEffect]:
+	if save_data == null:
+		return [] as Array[AbilityUpgradeEffect]
+	var tags := _get_start_ability_tags(get_staff_loadout() as StaffLoadout)
+	var gear := _collect_gear_affix_effects()
+	var effects := gear.get_unique_effects_for(tags)
+	effects.append_array(gear.get_affix_effects_for(tags))
+	return effects
+
+
+## Die Effekte von Berufung, Meisterschaften und Sektor-Schwellen, die auf die Fertigkeit des Stabs
+## wirken (für „Schaden pro Treffer“); leer ohne Spiel.
+func get_start_ability_vocation_effects() -> Array[AbilityUpgradeEffect]:
+	if save_data == null:
+		return [] as Array[AbilityUpgradeEffect]
+	var tags := _get_start_ability_tags(get_staff_loadout() as StaffLoadout)
+	return AbilityStats.filter_by_tags(_get_vocation_effects(), tags)
+
+
 ## Die Tags der Fertigkeit des Stabs (eine Wechsel-Rune im `loadout` tauscht ihr Element-Tag); ohne
 ## Aufbau (`null`) die der Start-Fähigkeit.
 func _get_start_ability_tags(loadout: StaffLoadout) -> int:

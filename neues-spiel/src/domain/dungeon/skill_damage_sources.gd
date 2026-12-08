@@ -75,6 +75,17 @@ static func from_passive_nodes(
 	return sources
 
 
+## Eine Quelle für eine Gruppe von Effekten (Affixe der Ausrüstung, Berufung), die im Dungeon und
+## im Boss-Kampf wirkt; leer, wenn sie den Schaden nicht ändert.
+static func from_effect_group(
+	label: String, effects: Array[AbilityUpgradeEffect]
+) -> Array[SkillDamageSource]:
+	var source := SkillDamageSource.from_effects(label, effects, false)
+	if not source.has_damage():
+		return [] as Array[SkillDamageSource]
+	return [source] as Array[SkillDamageSource]
+
+
 ## Je gewähltem Talent eine Quelle. Talente wirken nur im Dungeon.
 static func from_mastery_nodes(
 	nodes: Array[MasteryNodeDef], ui: SkillDamageUiConfig
