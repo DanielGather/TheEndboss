@@ -299,3 +299,44 @@ Daniels Antworten vor A6 (08.12.2026): Die Verschmelzung kommt später nach, sob
 - Regeln-Fenster und Enzyklopädie folgen in A8.
 
 **Offene Fragen**: keine.
+
+## Etappe A7: Wegmarken (Pfade, Schlüsselsteine, Pakte)
+
+Daniels Antworten vor bzw. während A7 (08.12.2026): Kettenmeister und Gewitterherz werden malgenommen. Kritischer Fokus steht außerhalb der Grenze des Mehr-Topfs und wird nicht angeboten, wenn eine Rune im Stab eine eigene Krit-Regel hat. Opfer und Erzwungene Verschmelzung fragen in einem zweiten Schritt im selben Fenster. Beim Zauberbund wählt der Spieler unter den Zaubern seiner übrigen Fertigkeits-Runen. Krönung nur mit gewählter Talent-Form, deren Meisterkarte unter Stufe 2 ist. Dev-Schalter nur im Debug-Build.
+
+**Fertig**
+
+- **Daten** (PRD 10.1): `WaypointConfig` (`waypoint_config.tres`) mit fünf Wegmarken (Level 10 Pfad, 20 Schlüsselstein, 30/40/50 Pakt), 13 Optionen und Vielseitigkeit als Lückenfüller. `WaypointOption` ist eine Karte der Seltenheit Wegmarke außerhalb des Kartenpools, mit Freischaltung (`UnlockConditionDef`, Meilensteine im Spielstand) und eigener Akzentfarbe.
+- **Ziehung** (`WaypointRoller`): nur freigeschaltete und passende Optionen (Kritischer Fokus nicht mit Krit-Rune, Gewitterherz nur mit Ketten, Krönung nur mit passender Form, Zauberbund nur mit weiterer Fertigkeits-Rune), aufgefüllt mit Vielseitigkeit.
+- **Fenster** (`WaypointOverlay`, `DungeonWaypoints`): Zeitlupe, eigener goldener Rahmen, Ton `WAYPOINT_OPENED`, kein Ablehnen. Karten in einem Raster zu höchstens `level_up_cards_at_full_width` je Reihe mit Bildlauf; Pfeiltasten wechseln Karte und Reihe; Zifferntasten 1–6, soweit belegt. Die Wegmarke kommt vor dem Level-up ihres Levels.
+- **Pfade** (PRD 10.2): Kettenmeister (`CardJumpGrowthEffect` 8 %), Hüter (`StandingAuraEffect`), Glutseele (Brand +100 %, Aschenexplosion 100 % × 4 Takte, Radius 60), Sturmseele (Schock +100 %, Kurzschluss 40 %), Sturmschütze. Ein Pfad nimmt Karten seiner Art aus dem Pool und verdoppelt ihre Resonanz; seine Effekte gelten nur für Fähigkeiten mit seinen Tags (`RunWaypoints.get_effects_for`).
+- **Schlüsselsteine** (PRD 10.3): Avatar, Gewitterherz (`StormHeartEffect`: höchstens 40 Sprünge, 15 % Verlust je Sprung, mit Kettenwucht/Kettenmeister malgenommen), Kritischer Fokus (`CritFocusEffect`, Krit-Regel FOCUS, Faktor 1 + 3 × Krit-Chance auf Start-Zauber, Welle, Mantel, Schauer und Feuersturm), Zauberbund (`DungeonSpellBond`: eigener Wurf auf eigener Abklingzeit über `DungeonBoundCaster`, `bond_damage_percent` 60).
+- **Pakte** (PRD 10.4): Opfer, Erzwungene Verschmelzung, Krönung (Folgeschritte über `WaypointPacts`/`WaypointActionEffect`), Lebenspakt (60 % mehr Schaden, `HealingFactorEffect` 0,5; Belohnungen heilen voll).
+- **Hinweis**: Das Ergebnisfenster nennt neu freigeschaltete Optionen (`DungeonWaypoints.describe_new_unlocks`).
+- **Dev-Schalter** (F7, nur Debug-Build): alle Wegmarken freischalten, Level setzen, Zauberrang +1.
+- **Tests**: Config, Ziehung (mit Pfad-Filter), Pfade und Pakte, `test_waypoint_mechanics.gd` (15), Welt-Tests in `test_dungeon_waypoints.gd` (alle Pakte, Vielseitigkeit, Avatar, Sturmschütze, Hüter, Gewitterherz, Zauberbund-Schritt und -Wurf), `test_waypoint_overlay.gd`, `test_owned_skill_spells.gd`, `test_dungeon_waypoint_dev.gd`, `test_waypoint_unlock_hint.gd`.
+- Screenshots der Fenster für Level 10, 20 und 30 in 1920×1080 und 1280×720 geprüft: lange Texte passen, Akzentfarben sichtbar.
+
+**Bewusst anders**
+
+- Der Meilenstein für Sturmseele zählt Kills an Geschockten; ein Kill durch einen Blitz, der selbst schockt, zählt mit.
+- Opfer hebt die andere Karte, indem die legendäre Karte ihrer Familie einmal angewendet wird.
+- Gewählte Wegmarken stehen im Schadensmesser mit Stufe 0.
+- Der Ton der Wegmarke ist vorläufig der Level-up-Ton, tiefer (Tonhöhe 0,7).
+- Hüter wirkt nur auf Fähigkeiten mit dem Tag Aura, also heute nur auf den Mantel (und sein Statikfeld).
+- Pfad-Effekte gelten nur für Fähigkeiten mit den Tags des Pfads (Sturmschütze nicht auf die Welle).
+- Zifferntasten nur 1–6, weil es nur sechs `level_up_choice_N`-Aktionen gibt.
+- Zauberbund wirft wie ein ausgelöster Wurf (Strahl und Geister je Abklingzeit einmal), ohne Talente, Runen, Karten und Zauberrang. Sein Element zählt nur für die Zahl der Elemente (Reaktionen, Reinheit), nicht für die Kartennamen.
+- Kritischer Fokus nimmt auf Welle, Mantel, Schauer und Feuersturm die Krit-Chance der Figur.
+- „Level setzen“ im Dev-Panel überspringt die Wahl je Level; nur fällige Wegmarken und ein Level-up folgen.
+- Die Glutseele schwächt keine Aschenexplosion aus Karten: Die stärkere Explosion (Prozent × Takte) gilt ganz, der Radius ist der größere.
+
+**Offen (für A8 oder Daniel)**
+
+- Regeln-Fenster, Enzyklopädie und Kartenbilder folgen in A8.
+- Der Hinweis im Fenster nennt nur ← →; hoch/runter wechselt bei mehr als einer Reihe die Reihe.
+- Die Beschreibung des Zauberbunds nennt „60 %“ als Text; ändert sich `bond_damage_percent`, muss sie mit.
+
+**Offene Fragen**
+
+- `test_only_legendary_offers_only_legendary_cards_or_fillers` (Dev-Panel) war schon vor A7 wackelig (zufallsabhängig); unverändert.
