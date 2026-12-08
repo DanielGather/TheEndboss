@@ -15,6 +15,9 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/combat/frost_shatter.gd",  # Scherben der Frostlanze: Frost
 	"res://src/domain/combat/phoenix_feather_revive.gd",  # Feuer
 	"res://src/domain/dungeon/area_pulse_ability.gd",  # Feuerwelle, Flammenmantel (Tags)
+	"res://src/domain/dungeon/card_area_hits.gd",  # Bebenecho: Element des Flächentreffers
+	"res://src/domain/dungeon/card_aura_effects.gd",  # Zweite Schicht: der Aura (Tags)
+	"res://src/domain/dungeon/card_element_effects.gd",  # Aschenexplosion: Feuer; Kurzschluss: Blitz
 	"res://src/domain/dungeon/chain_lightning_start_spell.gd",  # Kettenblitz (Element der Werte)
 	"res://src/domain/dungeon/corpse_explosions.gd",  # Flammenmantel (Tags)
 	"res://src/domain/dungeon/dungeon_fireball_shots.gd",  # Zeitzünder: des Geschosses; Sog: ohne

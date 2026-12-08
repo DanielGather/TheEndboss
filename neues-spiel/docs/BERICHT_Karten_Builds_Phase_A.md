@@ -153,3 +153,34 @@ Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen 
 **Offene Fragen**: keine.
 
 **Im Spiel**: Die neuen Karten erscheinen in der Auswahl. Feuer- und Blitzkarten kommen nur mit passendem Build. Gläserne Macht senkt das maximale Leben sichtbar (Test `test_dungeon_world_card_prices.gd`: mitten im Lauf gewählt, sinkt das Maximum, das Leben wird gekappt und die HUD-Leiste erfährt es).
+
+## Etappe A3: Mechanik- und Element-Karten
+
+**Fertig**
+
+- **Mechanik-Karten** (Pool MECHANIC, PRD 7), 15 Stück:
+  - Geschosse: Mehrfachschuss (+1 Geschoss, 2 Wahlen), Bohrschuss (+1 Durchschlag, 3 Wahlen), Prellschuss (1 Abprall), Spürsinn (45°/s Lenkung), Prallsplitter (3 Splitter mit je 25 %).
+  - Ketten: Weiterleitung (+1 Sprung), Fernsprung (+20 % Sprungweite), Gabelung, Kettenwucht (+6 % je Sprung, ohne Preis), Rückkopplung (letzter Sprung zu dir, 0,5 % Heilung je Gegner).
+  - Auren: Zweite Schicht (Außenring ×1,5 mit 50 %), Vergeltung (sofortiger Takt bei einem Nahkampftreffer, höchstens 1-mal je Sekunde), Zähe Luft (15 % langsamer).
+  - Flächen: Bebenecho (nach 0,5 s noch einmal 30 %), Wirbelsog (30 px zur Mitte).
+- **Rune im Stab verdoppelt**: Prellschuss, Spürsinn und Wirbelsog verdoppeln ihren Kartenanteil, wenn die passende Rune (Abpraller, Zielsuche, Strudel) im Stab steckt. Die Reihenfolge spielt keine Rolle (`CardMechanics.resolve_into`).
+- **Element-Karten** (Pool ELEMENT, PRD 8.1), 6 Stück:
+  - Feuer: Langer Brand (+1 s, 3 Wahlen), Flugfeuer (Brand springt beim Tod auf 2 Gegner im Umkreis 100), Aschenexplosion (Tod am Brand: Explosion im Umkreis 70 mit 150 % von 10 Takten).
+  - Blitz: Starkstrom (+15 % Schock, 3 Wahlen), Kurzschluss (Tod eines Geschockten: 2 Gegner mit 60 % des tödlichen Treffers), Stromfluss (frischer Schock springt halb so stark auf 1 Gegner im Umkreis 80).
+  - Folgetreffer der Karten tragen `is_card_reaction` und lösen keine weitere Kartenreaktion aus.
+- **Mehr-Topf für Zusatz-Fähigkeiten**: Feuerwelle, Flammenmantel, Meteorschauer, Feuersturm und Glutbeben rechnen jetzt mit `more_damage_factor` (Lücke aus A2 geschlossen).
+- **Tests**: `test_card_mechanics.gd`, `test_card_area_and_aura.gd`, `test_dungeon_hit_applier_element_cards.gd`, `test_card_mechanics_in_spells.gd` (an den echten Zaubern), `test_mechanic_and_element_cards.gd` (Seltenheit, Wahlen, Pool, Werte aus dem PRD).
+
+**Bewusst anders**
+
+- Der PRD nennt für Wirbelsog die Rune „Sog“. Im Code heißt die Flächen-Rune Strudel (`PullEffect`); die Karte verdoppelt mit ihr.
+- `multi_shot` ist eine frühere Karten-ID, die ein Test als „nicht wiederverwenden“ schützt. Der Mehrfachschuss heißt deshalb `extra_shot`.
+- `can_receive_extra_projectiles` aus `AbilityTraits` ist entfernt. Mehrfachschuss hängt jetzt am Kennwert Geschosse und wirkt damit auch auf die Frostlanze, wie im PRD.
+- Prallsplitter nutzt die Splitter des Talents Splitterglut. Hat der Feuerball das Talent, gilt das Talent und die Karte tut nichts. Splitter fliegen in Phase A nur bei Feuerball-Flügen.
+- Flugfeuer nutzt das bestehende Überspringen des Brands (Lauffeuer). Ein übergesprungener Brand springt nicht weiter.
+- Vergeltung löst nur bei Nahkampftreffern aus; Geschosse der Gegner zählen nicht.
+- Rückkopplung heilt nur beim Kettenblitz als Start-Zauber, nicht bei gebundenen Zauberern.
+- Bebenecho und Wirbelsog wirken auf Feuerwelle, Flammenmantel und Meteorschauer. Puls und Runenmine ziehen schon selbst und bleiben so.
+- Startwerte, die der PRD offen lässt: Kurzschluss-Umkreis 150, Splitter-Tempo 600 und -Reichweite 180 (in der Config). Der Spielraum der Verlangsamung (×1,5 des Aura-Radius) ist eine Code-Konstante, weil sie nur die Treffer der Aura selbst eingrenzt.
+
+**Offene Fragen**: keine.

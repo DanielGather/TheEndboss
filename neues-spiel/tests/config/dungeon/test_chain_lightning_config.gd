@@ -40,7 +40,6 @@ func test_the_start_values_of_the_prd() -> void:
 func test_it_is_lightning_and_chain_but_no_projectile() -> void:
 	assert_eq(_config.traits.tags, AbilityTag.Tag.LIGHTNING | AbilityTag.Tag.CHAIN)
 	assert_eq(_config.traits.get_element(), Element.Kind.LIGHTNING)
-	assert_false(_config.traits.can_receive_extra_projectiles)
 
 
 func test_broken_values_are_reported() -> void:

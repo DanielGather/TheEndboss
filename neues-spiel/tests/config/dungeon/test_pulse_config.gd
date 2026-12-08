@@ -36,7 +36,6 @@ func test_the_start_values_of_the_prd() -> void:
 func test_it_is_fire_and_area_but_no_projectile() -> void:
 	assert_eq(_config.traits.tags, AbilityTag.Tag.FIRE | AbilityTag.Tag.AREA)
 	assert_eq(_config.traits.get_element(), Element.Kind.FIRE)
-	assert_false(_config.traits.can_receive_extra_projectiles)
 
 
 func test_broken_values_are_reported() -> void:

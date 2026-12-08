@@ -17,12 +17,11 @@ func before_each() -> void:
 	)
 
 
-func test_the_fireball_is_a_fire_projectile_that_heals_fully_and_gets_extra_projectiles() -> void:
+func test_the_fireball_is_a_fire_projectile_that_heals_fully() -> void:
 	var traits := _abilities.fireball.traits
 
 	assert_eq(traits.tags, P | F)
 	assert_eq(traits.lifesteal_coefficient, 1.0)
-	assert_true(traits.can_receive_extra_projectiles)
 
 
 func test_the_flame_cloak_is_a_weak_healing_aura() -> void:
@@ -30,7 +29,6 @@ func test_the_flame_cloak_is_a_weak_healing_aura() -> void:
 
 	assert_eq(traits.tags, U | A | F)
 	assert_eq(traits.lifesteal_coefficient, 0.1)
-	assert_false(traits.can_receive_extra_projectiles)
 
 
 func test_the_firewave_is_an_area_effect_with_part_lifesteal() -> void:
@@ -38,7 +36,6 @@ func test_the_firewave_is_an_area_effect_with_part_lifesteal() -> void:
 
 	assert_eq(traits.tags, A | F)
 	assert_eq(traits.lifesteal_coefficient, 0.3)
-	assert_false(traits.can_receive_extra_projectiles)
 
 
 func test_the_meteor_shower_is_an_area_effect_like_the_firewave() -> void:
@@ -46,7 +43,6 @@ func test_the_meteor_shower_is_an_area_effect_like_the_firewave() -> void:
 
 	assert_eq(traits.tags, A | F)
 	assert_eq(traits.lifesteal_coefficient, 0.3)
-	assert_false(traits.can_receive_extra_projectiles)
 
 
 func test_a_required_tag_matches_if_one_tag_is_shared() -> void:
