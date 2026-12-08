@@ -107,8 +107,8 @@ func apply(
 			amount *= enemy.marks.get_focus_factor(hit.talents)
 			amount *= enemy.marks.get_held_factor(hit.held_damage_bonus_percent)
 			if not hit.has_element_factor:
-				element_factor = ElementResistances.get_factor_of(
-					enemy.get_def().resistances, hit.element
+				element_factor = element_effects.get_element_factor(
+					hit, enemy.get_def().resistances
 				)
 			amount *= element_factor
 			shock_factor = enemy.conditions.shock.get_crit_damage_factor(hit.is_crit)
@@ -213,20 +213,10 @@ func _apply_talents(
 	if status != null and hit.status_duration_factor != 1.0:
 		status.extend_duration(hit.status_duration_factor)
 	if status != null:
-		_rule_effects.boost_status(status)
-		element_effects.boost_status(status)
-		var freezes_before := enemy.conditions.chill.freeze_count
-		enemy.conditions.apply(
-			status,
-			amount,
-			hit.source_ability_id,
-			enemy.get_def().hp,
-			enemy.elite != null,
-			hit.meter_source
-		)
-		FrostLanceHitRules.on_status(hit, enemy, status, freezes_before, _horde)
-		_rule_effects.spread_shock(enemy, status)
-		element_effects.spread_shock(enemy, status)
+		_land_status(status, hit, enemy, amount)
+	var second := element_effects.get_second_status(hit, _content.status_effects, status_power)
+	if second != null:
+		_land_status(second, hit, enemy, amount)
 	var position_before := enemy.position
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:
@@ -235,6 +225,26 @@ func _apply_talents(
 	if hit.get_impact() == null:
 		return [] as Array[AbilityHit]
 	return EnemyImpact.collide(enemy, position_before, hit, _horde)
+
+
+## Legt den Zustand `status` des Treffers auf (mit den Verstärkungen der Regeln und Karten).
+func _land_status(
+	status: StatusParams, hit: AbilityHit, enemy: DungeonEnemy, amount: float
+) -> void:
+	_rule_effects.boost_status(status)
+	element_effects.boost_status(status)
+	var freezes_before := enemy.conditions.chill.freeze_count
+	enemy.conditions.apply(
+		status,
+		amount,
+		hit.source_ability_id,
+		enemy.get_def().hp,
+		enemy.elite != null,
+		hit.meter_source
+	)
+	FrostLanceHitRules.on_status(hit, enemy, status, freezes_before, _horde)
+	_rule_effects.spread_shock(enemy, status)
+	element_effects.spread_shock(enemy, status)
 
 
 ## Treffer ohne Schaden der Frostlanze und der Runenmine: Eiswand, Fesselrune und Glyphenbann halten

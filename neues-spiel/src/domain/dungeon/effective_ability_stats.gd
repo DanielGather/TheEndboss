@@ -79,6 +79,8 @@ var trade_shape: TradeShape = TradeShape.new()
 var corruption_shape: CorruptionShape = null
 ## Die Entwicklung des Start-Zaubers (seine Träger, PRD Karten 9.4); `null` = keine.
 var spell_evolution: SpellEvolutionEffect = null
+## Die Verschmelzung des Start-Zaubers (Glutring, Gewitterkrone, PRD Karten 9.5); `null` = keine.
+var spell_fusion: SpellFusionEffect = null
 
 
 static func create(
@@ -171,6 +173,7 @@ func with_damage_factor(factor: float) -> EffectiveAbilityStats:
 	adapted.trade_shape = trade_shape
 	adapted.corruption_shape = corruption_shape
 	adapted.spell_evolution = spell_evolution
+	adapted.spell_fusion = spell_fusion
 	return adapted
 
 

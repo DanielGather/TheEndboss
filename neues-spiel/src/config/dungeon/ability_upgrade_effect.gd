@@ -88,6 +88,12 @@ func get_required_element() -> Element.Kind:
 	return Element.Kind.NONE
 
 
+## Nur für einen Start-Zauber dieses Elements ziehbar (Wandelkarten, PRD Karten 8.3); `NONE` = für
+## jeden.
+func get_required_start_element() -> Element.Kind:
+	return Element.Kind.NONE
+
+
 ## Die Art des Effekts für die Auswahl: Verbesserung, außer ein Effekt sagt etwas anderes.
 func get_kind() -> UpgradeKind.Kind:
 	return UpgradeKind.Kind.IMPROVEMENT

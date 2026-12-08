@@ -110,6 +110,8 @@ var card_mechanics: CardMechanics = CardMechanics.new()
 var card_element_rules: CardElementRules = CardElementRules.new()
 ## Die Entwicklung oder Vollendung des Start-Zaubers (PRD Karten 9.4); `null` = keine.
 var spell_evolution: SpellEvolutionEffect = null
+## Die Verschmelzung des Start-Zaubers (PRD Karten 9.5); `null` = keine.
+var spell_fusion: SpellFusionEffect = null
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.

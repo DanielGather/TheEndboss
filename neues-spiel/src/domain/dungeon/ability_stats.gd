@@ -155,6 +155,7 @@ static func compute(
 	if tally.corruption_shape.has_any():
 		effective.corruption_shape = tally.corruption_shape
 	effective.spell_evolution = evolution
+	effective.spell_fusion = tally.spell_fusion
 	return effective
 
 

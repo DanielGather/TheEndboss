@@ -60,11 +60,12 @@ func show_option(
 ) -> void:
 	_option_id = option.id
 	_rarity = option.rarity
-	var rarity_color := (pool if pool != null else UpgradePoolConfig.new()).get_color(option.rarity)
+	var shown_rarity := UpgradeRarity.Rarity.FUSION if option.is_spell_fusion() else option.rarity
+	var rarity_color := (pool if pool != null else UpgradePoolConfig.new()).get_color(shown_rarity)
 	_rarity_label.text = (
 		ui_config.rarity_completion_text
 		if option.is_completion()
-		else ui_config.get_rarity_text(option.rarity)
+		else ui_config.get_rarity_text(shown_rarity)
 	)
 	_rarity_label.add_theme_color_override(&"font_color", rarity_color)
 	_stage_label.text = ui_config.get_stage_text(picks_taken)

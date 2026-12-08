@@ -63,14 +63,17 @@ static func decline_offer(
 	config: UpgradePoolConfig,
 	rng: RandomNumberGenerator
 ) -> Array[AbilityUpgradeOption]:
-	if find_due_evolution_offer(state, options, config).is_empty():
+	var offer := find_due_evolution_offer(state, options, config)
+	if offer.is_empty():
 		return decline_transformation(state, options, config, rng)
-	state.evolutions.decline_open_offer()
+	state.evolutions.decline_open_offer(offer[0].is_completion() or offer[0].is_spell_fusion())
 	return roll(state, options, config, rng)
 
 
 ## Das fällige Angebot des Start-Zaubers (leer, wenn keins): ab `completion_spell_rank` die
-## Vollendung der gewählten Entwicklung, sonst ab `evolution_spell_rank` die Entwicklungen des
+## Vollendung der gewählten Entwicklung und jede bereite Verschmelzung des Start-Zaubers (PRD 9.3,
+## entweder-oder; ohne Entwicklung nur die Verschmelzung, die auch später noch kommt, sobald ihre
+## Zusatz-Fähigkeit Stufe 5 hat), sonst ab `evolution_spell_rank` die Entwicklungen des
 ## Start-Zaubers in der Reihenfolge der Config.
 static func find_due_evolution_offer(
 	state: RunUpgradeState, options: Array[AbilityUpgradeOption], config: UpgradePoolConfig
@@ -82,12 +85,18 @@ static func find_due_evolution_offer(
 		for option in options:
 			if option.is_completion() and option.completes_evolution_id == chosen_id:
 				cards.append(option)
+		for option in options:
+			if option.is_spell_fusion() and _is_spell_fusion_ready(option, state):
+				cards.append(option)
 		if not cards.is_empty():
 			return cards
 	if rank < config.evolution_spell_rank or state.evolutions.is_evolution_decided():
 		return cards
 	for option in options:
-		if option.is_evolution() and not option.is_completion() and _is_scope_active(option, state):
+		var is_evolution := (
+			option.is_evolution() and not option.is_completion() and not option.is_spell_fusion()
+		)
+		if is_evolution and _is_scope_active(option, state):
 			cards.append(option)
 	return cards
 
@@ -142,8 +151,13 @@ static func find_fusions_lost_by(
 ) -> Array[String]:
 	var names: Array[String] = []
 	for candidate in options:
+		var is_open_spell_fusion := (
+			candidate.is_spell_fusion()
+			and _is_scope_active(candidate, state)
+			and not state.evolutions.is_completion_decided()
+		)
 		var needs_it := (
-			candidate.is_fusion()
+			(candidate.is_fusion() or is_open_spell_fusion)
 			and candidate.fusion_requires_ids.has(transformation.transforms_option_id)
 		)
 		if needs_it and _is_fusion_still_possible(candidate, state):
@@ -351,7 +365,18 @@ static func _fits_build(option: AbilityUpgradeOption, build: RunBuild) -> bool:
 		and build.has_stat_keys(option.required_stat_keys)
 		and build.get_element_count() >= option.required_element_count
 		and (option.max_element_count == 0 or build.get_element_count() <= option.max_element_count)
+		and _fits_start_element(option, build)
 	)
+
+
+## Wandelkarten (PRD Karten 8.3): nur für einen Start-Zauber ihres Elements und nur eine je Lauf.
+static func _fits_start_element(option: AbilityUpgradeOption, build: RunBuild) -> bool:
+	if option.effect == null:
+		return true
+	var required := option.effect.get_required_start_element()
+	if required == Element.Kind.NONE:
+		return true
+	return build.get_start_element() == required and build.get_card_element() == Element.Kind.NONE
 
 
 static func _is_requirement_met(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
@@ -395,6 +420,15 @@ static func _is_fusion_ready(option: AbilityUpgradeOption, state: RunUpgradeStat
 		if not state.is_maxed(required_id):
 			return false
 	return _is_fusion_still_possible(option, state)
+
+
+## Eine Verschmelzung des Start-Zaubers ist bereit, wenn sie zu ihm gehört, ihre Zusatz-Fähigkeit
+## auf Maximalstufe ist (nicht gewandelt, nicht schon verschmolzen) und sie in den Lauf passt.
+static func _is_spell_fusion_ready(option: AbilityUpgradeOption, state: RunUpgradeState) -> bool:
+	for required_id in option.fusion_requires_ids:
+		if not state.is_maxed(required_id):
+			return false
+	return _is_scope_active(option, state) and _is_fusion_still_possible(option, state)
 
 
 ## Kann diese Verschmelzung noch kommen? Nicht, wenn sie schon gewählt ist oder eine Voraussetzung

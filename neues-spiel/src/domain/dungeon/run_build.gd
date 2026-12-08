@@ -79,7 +79,7 @@ func get_start_tags() -> int:
 ## Das Element des Start-Zaubers im Lauf, für Kartennamen und Element-Platz; ohne Element Feuer
 ## (PRD 2: Runenmine ohne Wechsel-Rune gilt als Feuer).
 func get_start_element() -> Element.Kind:
-	var element := Element.from_tags(get_start_tags())
+	var element := Element.from_tags(get_start_tags() & ~_card_element_tags)
 	return Element.Kind.FIRE if element == Element.Kind.NONE else element
 
 
@@ -113,9 +113,17 @@ func add_tags(ability_id: DungeonAbility.Id, tags: int) -> void:
 	_added_tags[ability_id] = _added_tags.get(ability_id, 0) | tags
 
 
-## Ein zweites Element nur für die Kartenauswahl (Wandelkarte).
+## Ein zweites Element des Start-Zaubers (Wandelkarte, PRD Karten 8.3): Es zählt für die
+## Kartenauswahl und für Karten, die nach Tags gelten; das Element des Start-Zaubers
+## (`get_start_element`) bleibt das erste.
 func add_card_element(element: Element.Kind) -> void:
 	_card_element_tags |= Element.get_tag(element)
+	add_tags(_start_ability_id, Element.get_tag(element))
+
+
+## Das zweite Element der Wandelkarte, `NONE` ohne.
+func get_card_element() -> Element.Kind:
+	return Element.from_tags(_card_element_tags)
 
 
 ## Macht die Fähigkeit aktiv (eine schon aktive bleibt einmal).

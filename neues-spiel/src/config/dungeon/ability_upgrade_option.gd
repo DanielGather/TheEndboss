@@ -198,7 +198,9 @@ var adds_tags: int = 0
 
 @export_group("Verschmelzung")
 ## Nur bei der Seltenheit Verschmelzung: IDs der Optionen, die auf Maximalstufe sein müssen. Sie
-## werden durch die Verschmelzung ersetzt. Beispiel: ["flame_cloak", "fire_wave"].
+## werden durch die Verschmelzung ersetzt. Beispiel: ["flame_cloak", "fire_wave"]. Bei der
+## Seltenheit Entwicklung ist es eine Verschmelzung des Start-Zaubers (ab Zauberrang 10, PRD
+## Karten 9.5), Beispiel: ["fire_wave"].
 @export var fusion_requires_ids: PackedStringArray = PackedStringArray()
 ## Nur bei Verschmelzungen: Wirken die Voraussetzungen weiter, obwohl sie ersetzt sind? Sie werden
 ## dann nicht mehr angeboten und nicht mehr gezeigt, ihre Effekte bleiben (Ewige Glut behält
@@ -312,6 +314,11 @@ func is_completion() -> bool:
 	return is_evolution() and not completes_evolution_id.is_empty()
 
 
+## Ist es eine Verschmelzung des Start-Zaubers (Seltenheit Entwicklung mit Voraussetzungen)?
+func is_spell_fusion() -> bool:
+	return is_evolution() and not fusion_requires_ids.is_empty()
+
+
 ## Hängt die Option von einer anderen ab?
 func has_requirement() -> bool:
 	return not requires_upgrade_id.is_empty()
@@ -348,10 +355,12 @@ func validate() -> Array[String]:
 		problems.append("min_player_level muss mindestens 1 sein (ist %d)." % min_player_level)
 	if is_fusion() and fusion_requires_ids.is_empty():
 		problems.append("fusion_requires_ids fehlt (eine Verschmelzung braucht Voraussetzungen).")
-	if not is_fusion() and not fusion_requires_ids.is_empty():
-		problems.append("fusion_requires_ids gilt nur für die Seltenheit Verschmelzung.")
-	if not is_fusion() and keeps_required_effects:
-		problems.append("keeps_required_effects gilt nur für die Seltenheit Verschmelzung.")
+	if not is_fusion() and not is_evolution() and not fusion_requires_ids.is_empty():
+		problems.append(
+			"fusion_requires_ids gilt nur für die Seltenheit Verschmelzung oder Entwicklung."
+		)
+	if not is_fusion() and not is_spell_fusion() and keeps_required_effects:
+		problems.append("keeps_required_effects gilt nur für Verschmelzungen.")
 	if has_requirement() and requires_upgrade_id == id:
 		problems.append("requires_upgrade_id verweist auf die Option selbst.")
 	if is_transformation() and transforms_option_id.is_empty():
@@ -360,8 +369,12 @@ func validate() -> Array[String]:
 		problems.append("transforms_option_id gilt nur für die Seltenheit Wandlung.")
 	if not is_evolution() and not completes_evolution_id.is_empty():
 		problems.append("completes_evolution_id gilt nur für die Seltenheit Entwicklung.")
-	if is_evolution() and not effect is SpellEvolutionEffect:
+	if is_spell_fusion() and not effect is SpellFusionEffect:
+		problems.append("Eine Verschmelzung des Start-Zaubers braucht eine SpellFusionEffect.")
+	if is_evolution() and not is_spell_fusion() and not effect is SpellEvolutionEffect:
 		problems.append("Eine Entwicklung braucht eine SpellEvolutionEffect.")
+	if is_spell_fusion() and not completes_evolution_id.is_empty():
+		problems.append("Eine Verschmelzung des Start-Zaubers vollendet keine Entwicklung.")
 
 	if effect == null:
 		problems.append("effect fehlt.")

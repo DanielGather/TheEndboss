@@ -30,6 +30,18 @@ var current_flow_targets: int = 0
 var current_flow_radius_px: float = 0.0
 ## Stromfluss: Stärke des übergesprungenen Schocks als Anteil (0,5 = halb).
 var current_flow_share: float = 0.0
+## Plasma: Umkreis, in dem ein brennender Geschockter andere anzündet; 0 = keine Reaktion.
+var plasma_radius_px: float = 0.0
+## Plasma: so oft wird geprüft, wer einen brennenden Geschockten berührt (Millisekunden).
+var plasma_check_ms: float = 250.0
+## Wandelkarte (PRD 8.3): Treffer des Start-Zaubers mit diesem Element tragen auch das zweite;
+## `NONE` = keine Wandelkarte.
+var shift_from_element: Element.Kind = Element.Kind.NONE
+var shift_to_element: Element.Kind = Element.Kind.NONE
+## Wandelkarte: Anteil des Schadens, der gegen die Resistenz des zweiten Elements zählt (0,4).
+var shift_share: float = 0.0
+## Wandelkarte: Stärke des zweiten Zustands als Anteil (0,4).
+var shift_status_share: float = 0.0
 
 
 ## Gibt es überhaupt eine Element-Karte?
@@ -41,4 +53,6 @@ func is_empty() -> bool:
 		and shock_power_percent == 0.0
 		and short_circuit_targets == 0
 		and current_flow_targets == 0
+		and plasma_radius_px == 0.0
+		and shift_to_element == Element.Kind.NONE
 	)

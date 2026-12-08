@@ -584,6 +584,25 @@ func _release_carriers(stats: EffectiveAbilityStats, target: TargetCandidate) ->
 	_queue_carrier_strikes(strikes, stats)
 
 
+## Die Verschmelzungen des Start-Zaubers (PRD Karten 9.5) nach den Fähigkeiten dieses Bildes:
+## Glutring wirft bei jeder Welle Feuerbälle, die Gewitterkrone bei jedem Takt des Mantels einen
+## Kettenblitz; beides mit den Werten des letzten eigenen Wurfs.
+func throw_fusions(unlocked: UnlockedAbilities) -> void:
+	if _last_stats == null or _last_stats.spell_fusion == null:
+		return
+	if spell as InstantStartSpell == null:
+		var flights := SpellFusionThrows.wave_flights(_last_stats, unlocked.firewave_pulses, _rng)
+		if not flights.is_empty():
+			_view.launch_volley(flights)
+		return
+	if spell as ChainLightningStartSpell == null:
+		return
+	var strikes := SpellFusionThrows.cloak_strikes(
+		_last_stats, _player.position, unlocked.flame_cloak_tick_targets
+	)
+	_queue_carrier_strikes(strikes, _last_stats)
+
+
 ## Die Würfe der Träger des Kettenblitzes als wartende Würfe mit ihrem Anteil am Schaden.
 func _queue_carrier_strikes(
 	strikes: Array[ChainCarriers.CarrierStrike], stats: EffectiveAbilityStats

@@ -17,13 +17,14 @@ var _is_completion_decided: bool = false
 
 
 ## Merkt eine Wahl: Zauberkarten und Stufen von Meisterkarten (Kartenpool `SPELL`) heben den Rang,
-## Entwicklung und Vollendung werden entschieden.
+## Entwicklung und Vollendung werden entschieden. Eine Verschmelzung des Start-Zaubers entscheidet
+## die Stufe der Vollendung (entweder-oder, PRD 9.3).
 func record_choice(option: AbilityUpgradeOption) -> void:
 	if option.card_pool == AbilityUpgradeOption.CardPool.SPELL:
 		_spell_card_picks += 1
 	if not option.is_evolution():
 		return
-	if option.is_completion():
+	if option.is_completion() or option.is_spell_fusion():
 		_is_completion_decided = true
 		return
 	_chosen_evolution_id = option.id
@@ -35,9 +36,10 @@ func get_spell_rank() -> int:
 	return _spell_card_picks + extra_spell_rank
 
 
-## Lehnt das offene Angebot ab: die Entwicklung, oder mit gewählter Entwicklung die Vollendung.
-func decline_open_offer() -> void:
-	if _chosen_evolution_id.is_empty():
+## Lehnt das offene Angebot ab: das von Rang 10 (`is_completion_stage`: Vollendung und
+## Verschmelzungen, Daniel 08.12.2026: beide sind dann weg), sonst die Entwicklung.
+func decline_open_offer(is_completion_stage: bool) -> void:
+	if not is_completion_stage:
 		_is_evolution_declined = true
 		return
 	_is_completion_decided = true

@@ -72,6 +72,10 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var short_circuit_format: String = "Schocktod: Blitz auf {count} Gegner mit {amount} %"
 ## Stromfluss; Platzhalter `{count}` und `{amount}`.
 @export var current_flow_format: String = "Schock springt auf {count} Gegner ({amount} % Stärke)"
+## Plasma (Reaktion); Platzhalter `{radius}`.
+@export var plasma_format: String = "Brennende Geschockte zünden alles im Umkreis {radius} an"
+## Wandelkarte; Platzhalter `{share}`, `{status}` (Prozent) und `{element}` (das zweite Element).
+@export var element_shift_format: String = "{share} % Schaden als {element}, Zustand {status} %"
 
 @export_group("Zauberkarten und Entwicklungen")
 ## Hitzekern; Platzhalter `{amount}`.
@@ -102,6 +106,10 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var conductor_format: String = "Tod nach Treffer: Kette mit {amount} % (höchstens {max}/s)"
 ## Kaskade; Platzhalter `{amount}` und `{max}`.
 @export var cascade_format: String = "Ketten lösen Ketten aus, {amount} % (höchstens {max}/s)"
+## Stärke des Glutrings (Verschmelzung des Start-Zaubers); Platzhalter `{count}` und `{amount}`.
+@export var wave_fusion_format: String = "Jede Welle: {count} Feuerbälle, je {amount} % Schaden"
+## Stärke der Gewitterkrone; Platzhalter `{count}` und `{amount}`.
+@export var cloak_fusion_format: String = "Jeder Takt: Kettenblitz mit {amount} % Schaden"
 
 
 func describe_more_damage(percent: float, single_element: bool) -> String:
@@ -188,6 +196,7 @@ func describe_element_rule(card: CardElementEffect) -> String:
 		CardElementEffect.Rule.SHOCK_POWER: shock_power_format,
 		CardElementEffect.Rule.SHORT_CIRCUIT: short_circuit_format,
 		CardElementEffect.Rule.CURRENT_FLOW: current_flow_format,
+		CardElementEffect.Rule.PLASMA: plasma_format,
 	}
 	return formats[card.rule].format(values)
 
@@ -212,6 +221,36 @@ func describe_evolution(evolution: SpellEvolutionEffect) -> String:
 		"max": str(evolution.max_per_second),
 	}
 	return _evolution_format(evolution).format(values)
+
+
+## Die Stärke einer Wandelkarte (PRD Karten 8.3); `element_names` nennen das zweite Element.
+func describe_element_shift(
+	shift: ElementShiftEffect, element_names: Dictionary[Element.Kind, String]
+) -> String:
+	return (
+		element_shift_format
+		. format(
+			{
+				"share": UpgradeStrengthTexts.format_number(shift.share_percent),
+				"status": UpgradeStrengthTexts.format_number(shift.status_percent),
+				"element": element_names.get(shift.to_element, ""),
+			}
+		)
+	)
+
+
+## Die Stärke einer Verschmelzung des Start-Zaubers (PRD Karten 9.5).
+func describe_spell_fusion(fusion: SpellFusionEffect) -> String:
+	var values := {
+		"count": str(fusion.count),
+		"amount": UpgradeStrengthTexts.format_number(fusion.damage_percent),
+	}
+	var format := (
+		wave_fusion_format
+		if fusion.trigger == SpellFusionEffect.Trigger.WAVE_PULSE
+		else cloak_fusion_format
+	)
+	return format.format(values)
 
 
 func _evolution_format(evolution: SpellEvolutionEffect) -> String:

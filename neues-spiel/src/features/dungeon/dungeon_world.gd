@@ -497,7 +497,10 @@ func _refresh_stats() -> void:
 		_hit_applier.attach_player(_vitals)
 	_vitals.set_maximums(max_hp, final_stats.barrier.total)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
-	_hit_applier.element_effects.configure(_run_bonuses.card_element_rules)
+	var start_id := _run.get_leveling().get_upgrades().build.get_start_ability_id()
+	_hit_applier.element_effects.configure(
+		_run_bonuses.card_element_rules, DungeonAbility.get_source_id(start_id)
+	)
 	_hit_applier.card_effects.configure_from(
 		_applicable_effects, _run.get_leveling().get_upgrades().build, _ability_character_stats
 	)
@@ -571,6 +574,7 @@ func _run_running_frame(delta_ms: float) -> void:
 	# Letzter Funke (Kunstwerk) und Zeitsand (Relikt) verlangsamen die Gegner.
 	var world_ms := delta_ms * _relic_behaviors.get_world_time_scale(_run.get_elapsed_seconds())
 	var step := _horde.update(world_ms, _player.get_hitbox(), _config, _rng)
+	_hit_applier.element_effects.advance(world_ms)
 	_damage_player(step.damage_to_player * _unlocked.player_damage_taken_factor)
 	for debuff in step.debuffs:
 		_afflict(debuff)
@@ -769,6 +773,7 @@ func _compute_spell_stats() -> EffectiveAbilityStats:
 ## Die freigeschalteten Fähigkeiten laufen lassen; ihre Treffer wirken wie die des Feuerballs.
 func _advance_unlocked_abilities(delta_ms: float, enemies: Array[TargetCandidate]) -> void:
 	_apply_hits(_unlocked.advance(delta_ms, enemies, _make_ability_frame()))
+	_caster.throw_fusions(_unlocked)
 	_apply_hits(_relic_behaviors.advance(delta_ms, _unlocked, enemies))
 	for enemy_id in _unlocked.pulls:
 		var pulled_enemy := _horde.get_enemy(int(enemy_id))

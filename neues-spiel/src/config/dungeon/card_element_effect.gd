@@ -22,6 +22,9 @@ enum Rule {
 	## Ein frischer Schock springt auf `count` Gegner im Umkreis `radius_px` mit `amount` % Stärke
 	## (Stromfluss).
 	CURRENT_FLOW,
+	## Reaktion Plasma (PRD 8.2): Ein Geschockter, der brennt, zündet alle Gegner im Umkreis
+	## `radius_px` an, die ihn berühren; geprüft alle `amount` Millisekunden.
+	PLASMA,
 }
 
 @export_group("Element-Karte")
@@ -57,6 +60,9 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.current_flow_targets = maxi(rules.current_flow_targets, count)
 			rules.current_flow_radius_px = maxf(rules.current_flow_radius_px, radius_px)
 			rules.current_flow_share = maxf(rules.current_flow_share, amount / 100.0)
+		Rule.PLASMA:
+			rules.plasma_radius_px = maxf(rules.plasma_radius_px, radius_px)
+			rules.plasma_check_ms = amount
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
@@ -71,6 +77,8 @@ func get_kind() -> UpgradeKind.Kind:
 func get_element() -> Element.Kind:
 	if rule == Rule.BURN_DURATION or rule == Rule.FLYING_FIRE or rule == Rule.ASH_EXPLOSION:
 		return Element.Kind.FIRE
+	if rule == Rule.PLASMA:
+		return Element.Kind.NONE
 	return Element.Kind.LIGHTNING
 
 

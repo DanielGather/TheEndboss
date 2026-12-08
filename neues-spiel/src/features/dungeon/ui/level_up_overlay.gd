@@ -249,11 +249,18 @@ func _show_evolution_prompt(
 	all_options: Array[AbilityUpgradeOption]
 ) -> void:
 	_prompt_label.text = ui_config.evolution_prompt_text
-	if options[0].is_completion():
+	var has_fusion := options.any(
+		func(option: AbilityUpgradeOption) -> bool: return option.is_spell_fusion()
+	)
+	if options[0].is_completion() and has_fusion:
+		_prompt_label.text = ui_config.both_prompt_text
+	elif options[0].is_completion():
 		var chosen := _find_option(all_options, state.evolutions.get_chosen())
 		_prompt_label.text = ui_config.completion_prompt_format.format(
 			{"evolution": chosen.label if chosen != null else ""}
 		)
+	elif has_fusion:
+		_prompt_label.text = ui_config.spell_fusion_prompt_text
 	_decline_button.tooltip_text = ui_config.decline_evolution_tooltip
 	_update_decline_text()
 

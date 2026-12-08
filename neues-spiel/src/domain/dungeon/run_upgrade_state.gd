@@ -73,11 +73,14 @@ func apply(option: AbilityUpgradeOption) -> void:
 	_chosen_ids.append(option.id)
 	if option.rarity == UpgradeRarity.Rarity.LEGENDARY:
 		_legendary_pick_count += 1
-	if option.is_fusion():
+	if option.is_fusion() or option.is_spell_fusion():
 		_replace_required_options(option)
 	if option.is_transformation():
 		transformations.record_choice(option)
 	evolutions.record_choice(option)
+	var shift := option.effect as ElementShiftEffect
+	if shift != null:
+		build.add_card_element(shift.to_element)
 	if option.adds_tags != 0:
 		build.add_tags(option.get_target_ability(build.get_start_ability_id()), option.adds_tags)
 	var granted_ability_id := (

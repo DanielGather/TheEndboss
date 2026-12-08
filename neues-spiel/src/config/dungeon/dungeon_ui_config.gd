@@ -171,6 +171,11 @@ var power_tooltip_format: String = "Schaden pro Sekunde: {dps}\nEffektive Lebens
 @export var evolution_prompt_text: String = "Dein Zauber entwickelt sich. Wähle eine oder lehne ab:"
 ## Aufforderung im Angebot der Vollendung; Platzhalter `{evolution}` (die gewählte Entwicklung).
 @export var completion_prompt_format: String = "Vollendung von {evolution}. Nimm sie oder lehne ab:"
+## Aufforderung, wenn neben der Vollendung eine Verschmelzung des Start-Zaubers bereit ist
+## (entweder-oder).
+@export var both_prompt_text: String = "Vollendung oder Verschmelzung? Wähle oder lehne ab:"
+## Aufforderung, wenn nur die Verschmelzung des Start-Zaubers bereit ist (PRD Karten 9.3).
+@export var spell_fusion_prompt_text: String = "Dein Zauber verschmilzt. Nimm sie oder lehne ab:"
 ## Knopf zum Ablehnen der Entwicklung oder Vollendung; Platzhalter `{key}`.
 @export var decline_evolution_button_format: String = "Ablehnen [{key}]"
 ## Tooltip des Knopfs im Angebot der Entwicklungen.
@@ -506,6 +511,8 @@ func validate() -> Array[String]:
 		"transformation_prompt_format": PackedStringArray(["ability"]),
 		"evolution_prompt_text": PackedStringArray(),
 		"completion_prompt_format": PackedStringArray(["evolution"]),
+		"both_prompt_text": PackedStringArray(),
+		"spell_fusion_prompt_text": PackedStringArray(),
 		"decline_evolution_button_format": PackedStringArray(["key"]),
 		"decline_evolution_tooltip": PackedStringArray(),
 		"decline_button_format": PackedStringArray(["key"]),

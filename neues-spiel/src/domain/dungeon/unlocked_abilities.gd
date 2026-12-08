@@ -19,6 +19,9 @@ var pulls: Dictionary[String, Vector2] = {}
 ## Die Wellen der Feuerwelle dieses Bildes und ihr Schaden je Welle (für die Aschekrone).
 var firewave_pulses: Array[AreaPulse] = []
 var firewave_pulse_damage: float = 0.0
+## Je Takt des Flammenmantels in diesem Bild, der jemanden traf, ein Getroffener (für die
+## Gewitterkrone, PRD Karten 9.5).
+var flame_cloak_tick_targets: Array[String] = []
 ## Faktor auf den Schaden an der Figur (Glutpanzer: weniger), 1 = unverändert. Die Welt wendet
 ## ihn an.
 var player_damage_taken_factor: float = 1.0
@@ -138,6 +141,7 @@ func advance(
 	delta_ms: float, enemies: Array[TargetCandidate], frame: AbilityFrame
 ) -> Array[AbilityHit]:
 	firewave_pulses.clear()
+	flame_cloak_tick_targets.clear()
 	var hits: Array[AbilityHit] = []
 	vulnerability_radius_px = 0.0
 	vulnerability_percent = 0.0
@@ -380,6 +384,8 @@ func _advance_flame_cloak(
 			frame.player_position, stats.radius_px, enemies, damage, frame.rng
 		)
 	if pulse != null:
+		if not pulse.hits.is_empty():
+			flame_cloak_tick_targets.append(pulse.hits[0].target_id)
 		if stats.heat_up != null:
 			_heat.heat(pulse.hits, stats.heat_up.bonus_per_tick_percent, stats.heat_up.max_stacks)
 		hits.append_array(pulse.hits)
