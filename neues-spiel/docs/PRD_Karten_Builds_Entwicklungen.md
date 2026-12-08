@@ -2,7 +2,7 @@
 
 **Projekt:** TheEndboss – Godot 4.7.2 (GDScript)
 **Bereich:** Level-up-Karten im Dungeon (Pool, Auswahl, Seltenheiten), Zusatz-Fähigkeiten, Start-Zauber, Wegmarken, Regeln-Fenster, Enzyklopädie
-**Stand:** 08.12.2026 · Version 1.0 · Entwurf von Claude Code nach dem Gespräch mit Daniel (07./08.12.2026)
+**Stand:** 08.12.2026 · Version 1.1 (Entscheidungen vom 08.12. eingetragen; Etappen in Phase A und B) · Entwurf von Claude Code nach dem Gespräch mit Daniel (07./08.12.2026)
 **Gilt zusammen mit:** `CLAUDE.md` im Spielordner (Regeln 1–14), `PRD_Faehigkeiten_Upgrades_Seltenheit.md`, `PRD_Faehigkeiten_Wandlung.md`, `PRD_Elemente_Zustaende.md`, `PRD_Talentbaeume_Zauber.md`, `PRD_Feuerball_Talentbaum.md`, `PRD_Staebe_Runen_Passivbaum.md`, `PRD_Freischaltungen.md`. Bei Abweichungen gilt der Code.
 
 > **Pfade:** Code liegt unter `res://src/...`. Namen und Pfade hier sind Vorschläge. Bestehende Strukturen erweitern, Abweichungen im Etappen-Bericht nennen. **Alle Zahlen sind Startwerte**; das Balancing kommt nach Daniels Tests.
@@ -36,11 +36,17 @@ Daniel (07.12.2026): Ausrüstung, Zauber, Talente und Berufungen sind umgebaut, 
 | Erfahrung | Eigene Karten mit spürbarem Bonus (Abschnitt 6). Wie EXP im Lauf und Passivpunkte zusammenhängen, wird **später** entschieden. |
 | Wegmarken | Alle 10 Level eine Sonderauswahl, **zusätzlich** zum normalen Level-up. |
 | Freischaltung der Wegmarken-Optionen | Über **Meilensteine**. |
-| Typisches Lauf-Level | Unbekannt, Daniel testet. Wegmarken sind deshalb offen nach oben (10, 20, 30, …). |
+| Typisches Lauf-Level | Unbekannt, Daniel testet. Bis dahin feste Wegmarken (siehe unten). |
 | Start-Zauber | Bekommt eigene Karten. 5 Wahlen = Entwicklung, 10 Wahlen = Vollendung oder Verschmelzung. Die frühere Entscheidung „Feuerball bekommt keine Wandlung“ (`PRD_Faehigkeiten_Wandlung.md`, Abschnitt 2) ist damit aufgehoben. |
 | Ablehnen einer Entwicklung | Wie bei den Wandlungen: für den Lauf weg. |
 | Talentbaum | Muss sich sauber mit den Entwicklungen kombinieren: **Talent = Gestalt, Entwicklung = Träger** (Abschnitt 9.1). |
 | Vierte Entwicklung über den Talentbaum | Erst einmal nicht. |
+| Runenmine ohne Element (08.12.) | Feuer. Mit Wechsel-Rune deren Element. |
+| Ersatz für den Aufsammelradius-Knoten (08.12.) | +5 % Lauftempo an derselben Stelle. |
+| Wandlungen je Element (08.12.) | Eigene Namen für Frost und Blitz (Abschnitt 11). |
+| Wegmarken (08.12.) | Fest auf Level 10, 20, 30, 40, 50 (Startwert, in der Config). |
+| Gleichzeitig aktive Fähigkeiten (08.12.) | 4 reichen sicher, eventuell später 3. |
+| Reihenfolge (08.12.) | Erst alles für **zwei Zauber** (Feuerball und Kettenblitz) bauen, dann testet Daniel; danach die übrigen fünf (Abschnitt 14). |
 
 ## 3. Ziele und Umfang
 
@@ -50,7 +56,7 @@ Daniel (07.12.2026): Ausrüstung, Zauber, Talente und Berufungen sind umgebaut, 
 3. Builds werden im Lauf klarer (Resonanz, Pfade), ohne festzulaufen.
 
 **In Scope:** Abschnitte 4 bis 12.
-**Out of Scope:** Zusammenhang von EXP-Bonus und Passivpunkten (offener Punkt), Arkan als Element (nur vorbereitet), Bossarena (Karten gibt es nur im Dungeon), neue Gegner.
+**Out of Scope:** Zusammenhang von Bonus-EXP und Charakter-Level (offener Punkt 1), Arkan als Element (nur vorbereitet), Bossarena (Karten gibt es nur im Dungeon), neue Gegner.
 
 ---
 
@@ -104,7 +110,7 @@ Karten mit Element-Bezug bekommen eine Textvorlage, z. B. `label_template = "{el
 | Feuer | Glühende | Weite Flammen | |
 | Frost | Eisige | Weiter Frost | |
 | Blitz | Geladene | Weites Feld | |
-| ohne | Wilde | Weites Feld | Runenmine ohne Wechsel-Rune (Abschnitt 13, Punkt 1) |
+| ohne | wie Feuer | wie Feuer | Runenmine ohne Wechsel-Rune gilt als Feuer |
 
 Maßgeblich ist das Element des Start-Zaubers (wirksame Tags). `validate()` prüft, dass jedes Element alle Wörter hat. Für Arkan reicht später ein neuer Eintrag.
 
@@ -135,7 +141,7 @@ Ist für einen Platz nichts ziehbar, wird er frei gezogen. Relikte, die mehr Kar
 
 ### 4.8 Gestrichen: Aufsammelradius
 
-- `PickupRadiusEffect` raus aus `passive_tree.tres`; der Knoten bekommt einen Ersatz (offener Punkt 2). Der Effekt selbst bleibt, solange ihn Relikte oder Tests brauchen; sonst entfernen.
+- `PickupRadiusEffect` raus aus `passive_tree.tres`; der Knoten wird zu **+5 % Lauftempo** (gleiche Stelle). Der Effekt selbst bleibt, solange ihn Relikte oder Tests brauchen; sonst entfernen.
 - Save-Migration: Ist der Knoten gewählt, bleibt der Punkt beim Ersatzknoten (gleiche Knoten-ID, neue Wirkung).
 
 ---
@@ -148,7 +154,7 @@ Bleiben mit ihren Werten. Neu sind nur die Namen je Element (4.4).
 
 | Familie | Wirkung | Normal / Selten / Episch / Legendär |
 | --- | --- | --- |
-| Glühende / Eisige / Geladene / Wilde Macht | erhöhter Schaden | 2 / 5 / 9 / 20 % |
+| Glühende / Eisige / Geladene Macht | erhöhter Schaden | 2 / 5 / 9 / 20 % |
 | Scharfes Auge | Krit-Chance | 3 / 5 / 8 / 15 Punkte |
 | Tödliche Wucht | Krit-Schaden | 10 / 15 / 25 / 40 Punkte |
 | Weite Flammen / Weiter Frost / Weites Feld | Fläche (Aura, Fläche) | 2 / 5 / 9 / 20 % |
@@ -201,7 +207,7 @@ Nur für ein Tag oder Element, dafür etwa doppelt so stark wie Ebene 1. Erschei
 
 ## 6. Erfahrungs-Karten (neu)
 
-Jede EXP-Karte tut etwas Spürbares. **Bonus-EXP zählt vorerst wie normale EXP**; ob sie für Passivpunkte zählt, entscheidet Daniel später (offener Punkt 3). Diese Karten kommen deshalb in die letzte Etappe.
+Jede EXP-Karte tut etwas Spürbares. **Bonus-EXP zählt vorerst wie normale EXP**; ob sie über das Charakter-Level auch Passivpunkte bringen soll, entscheidet Daniel später (offener Punkt 1). Diese Karten kommen deshalb in die letzte Etappe.
 
 | Karte | Seltenheit | Wirkung | Grenzen |
 | --- | --- | --- | --- |
@@ -408,7 +414,7 @@ Die Zusatz-Fähigkeit hat das Element des Start-Zaubers (Abschnitt 11). Die Vers
 - Auf Level 10, 20, 30 usw. öffnet sich **vor** dem normalen Level-up ein eigenes Fenster: eigener Rahmen, Zeitlupe, eigener Sound. Es zeigt 3 Optionen. Ablehnen ist nicht möglich (eine Option muss gewählt werden).
 - Level 10: **Pfade**. Level 20: **Schlüsselsteine**. Ab Level 30: **Pakte**.
 - Angeboten werden nur freigeschaltete Optionen, die zum Build passen (wirksame Tags). Sind es weniger als 3, füllt **Vielseitigkeit** auf (+10 % erhöhter Schaden, −5 % Abklingzeit).
-- Wegmarken sind offen nach oben, weil das typische Lauf-Level noch unbekannt ist.
+- Wegmarken liegen fest auf Level 10, 20, 30, 40 und 50 (`WaypointConfig.levels`, Startwert); 40 und 50 bieten wieder Pakte. Nach Daniels Tests zum Lauf-Level wird die Liste angepasst.
 
 ### 10.2 Pfade (Level 10)
 
@@ -457,7 +463,7 @@ Pakte sind frei; jeder Pakt höchstens einmal je Lauf.
 
 ## 11. Zusatz-Fähigkeiten: Form mal Element
 
-Mantel, Welle und Schauer werden zu **Formen**; ihr Element kommt vom Start-Zauber (wirksame Tags; ohne Element: Feuer, offener Punkt 1).
+Mantel, Welle und Schauer werden zu **Formen**; ihr Element kommt vom Start-Zauber (wirksame Tags; ohne Element, also Runenmine ohne Wechsel-Rune: Feuer).
 
 | Form | Feuer (gibt es) | Frost (neu) | Blitz (neu) |
 | --- | --- | --- | --- |
@@ -473,7 +479,19 @@ Mantel, Welle und Schauer werden zu **Formen**; ihr Element kommt vom Start-Zaub
 | Phönixasche + Glutherz | Ewige Glut (elementunabhängig) | | |
 
 - Mechanik, Stufen und Werte bleiben je Form gleich; es wechseln Element der Treffer, Zustand, Name, Optik (`ElementLook`) und Kartenbild.
-- Die 9 Wandlungen behalten Mechanik und vorerst ihre Namen (offener Punkt 4).
+- Die 9 Wandlungen behalten ihre Mechanik und bekommen je Element einen eigenen Namen (geprüft wie in 12.1):
+
+| Form | Feuer (gibt es) | Frost | Blitz |
+| --- | --- | --- | --- |
+| Mantel | Aufheizen | Erstarren | Aufladen |
+| Mantel | Leichenzünder | Leichenfrost | Leichenfunke |
+| Mantel | Glutpanzer | Frostpanzer | Blitzpanzer |
+| Welle | Druckwelle | Frostschub | Donnerstoß |
+| Welle | Nachhall | Eisecho | Donnerhall |
+| Welle | Herzschlag | Frostpuls | Stromstoß |
+| Schauer | Weltenbrecher | Eisbrocken | Himmelsspeer |
+| Schauer | Sternenregen | Graupelschauer | Blitzregen |
+| Schauer | Glutkrater | Frostkrater | Spannungsfeld |
 - Technik: `FormElementVariantDef` je Form und Element (Name, Beschreibung, Look, Kartenbild). Die IDs der Optionen bleiben (`fire_wave`, `flame_cloak`, `unlock_meteor_shower`), damit Saves, Zähler und Verschmelzungen weiter stimmen; nur die Anzeige wechselt.
 - `Scope.FIREWAVE` usw. bleiben; die Tags der Formen-Configs verlieren `FIRE` und bekommen das Element zur Laufzeit.
 
@@ -543,12 +561,9 @@ Etappe 0 wiederholt die Prüfung am Code (auch gegen Runen-Texte, Kunstwerke, Re
 
 ## 13. Offene Punkte
 
-1. **Runenmine ohne Element:** Vorschlag: Zusatz-Fähigkeiten und Element-Namen nehmen dann Feuer; mit Wechsel-Rune deren Element. Die Element-Plätze (4.5) ziehen dann Feuer-Karten.
-2. **Ersatz für den Aufsammelradius-Knoten** im Passivbaum: Vorschlag „+5 % Lauftempo“ an derselben Stelle. Daniel entscheidet.
-3. **Bonus-EXP und Passivpunkte:** Später. Bis dahin zählt Bonus-EXP normal.
-4. **Namen der Wandlungen je Element** (z. B. „Aufheizen“ beim Eismantel): vorerst Feuernamen behalten oder 18 neue Namen.
-5. **Wie viele Wegmarken:** Hängt vom typischen Lauf-Level ab; Daniel testet.
-6. **`max_active_abilities = 4`:** Mit Zauberbund und Formen in drei Elementen eventuell zu knapp; nach Tests prüfen.
+1. **Bonus-EXP und Charakter-Level:** Später. Bis dahin zählt Bonus-EXP wie normale EXP.
+2. **Aktive Fähigkeiten von 4 auf 3:** nach Daniels Tests.
+3. **Liste der Wegmarken-Level:** nach Daniels Tests zum typischen Lauf-Level.
 
 ---
 
@@ -556,19 +571,33 @@ Etappe 0 wiederholt die Prüfung am Code (auch gegen Runen-Texte, Kunstwerke, Re
 
 Jede Etappe: Tests grün (`tools/run_tests.ps1`), `tools/check.ps1`, CHANGELOG-Eintrag, Etappen-Bericht.
 
+### Phase A: Grundlagen und zwei Zauber (Feuerball, Kettenblitz)
+
+Am Ende von Phase A ist ein Lauf mit Feuerball und einer mit Kettenblitz vollständig spielbar: Feuer- und Blitz-Karten, beide Zauberränge, Blitz-Formen, Wegmarken. **Danach Stopp; Daniel testet.**
+
 | Etappe | Inhalt | Prüfung |
 | --- | --- | --- |
-| 0 | Dopplungs- und Namensprüfung am Code; Test `test_unique_display_names.gd` | Bericht mit Funden |
-| 1 | Grundlagen: Kennwerte (4.1), wirksame Tags (4.2), neue Voraussetzungen (4.3), Element-Namen (4.4), Plätze (4.5), Resonanz (4.6), Mehr-Topf (4.7); Aufsammelradius raus (4.8) | Tests je Regel; Wechsel-Rune ändert gezogene Karten |
-| 2 | Werte-Karten Ebene 1 bis 3 und Mehr-Topf (Abschnitt 5) | Zahlen aus der Config nachgerechnet |
-| 3 | Mechanik-Karten je Tag (7) und Element-Karten (8.1); Mehrfachschuss für alle Projektile | Je Karte ein Test; Obergrenzen |
-| 4 | Zauberrang, Zauberkarten, Angebote bei 5 und 10 (9.2, 9.3); Entwicklungen und Vollendungen von Feuerball und Kettenblitz | Ablauf-Tests; Form × Entwicklung je Form |
-| 5 | Entwicklungen und Vollendungen der übrigen fünf Zauber | wie 4 |
-| 6 | Formen mal Element (11): Eismantel, Statikfeld, Eiswelle, Donnerwelle, Hagelsturm, Gewitterwolke und ihre Verschmelzungen; Optik | Bilder, Aufnahmen; **Daniels Blick** |
-| 7 | Verschmelzungen des Start-Zaubers (9.5), Reaktionen (8.2), Wandelkarten (8.3) | Tests; Optik |
-| 8 | Wegmarken (10): Fenster, Pfade, Schlüsselsteine, Pakte, Meilensteine, `AccountStats`-Migration | Tests; Bilder in 1920×1080 und 1280×720 |
-| 9 | EXP-Karten (6), nach Entscheidung zu offenem Punkt 3 | Tests |
-| 10 | Regeln-Fenster (Regel 12), Enzyklopädie, Kartenbilder, Prüfliste für Daniel | **Daniels Blick** |
+| A0 | Dopplungs- und Namensprüfung am Code; Test `test_unique_display_names.gd` | Bericht mit Funden |
+| A1 | Grundlagen: Kennwerte (4.1), wirksame Tags (4.2), Voraussetzungen (4.3), Element-Namen (4.4), Plätze (4.5), Resonanz (4.6), Mehr-Topf (4.7); Aufsammelradius-Knoten wird Lauftempo (4.8) | Tests je Regel; Wechsel-Rune ändert gezogene Karten |
+| A2 | Werte-Karten Ebene 1 bis 3 und Mehr-Topf (5), soweit Feuer, Blitz, Projektil, Kette oder ohne Element | Zahlen aus der Config nachgerechnet |
+| A3 | Mechanik-Karten für Projektil, Kette, Aura, Fläche (7); Element-Karten Feuer und Blitz (8.1); Mehrfachschuss für alle Projektile | Je Karte ein Test; Obergrenzen |
+| A4 | Zauberrang, Zauberkarten, Angebote bei 5 und 10 (9.2, 9.3); Entwicklungen und Vollendungen von Feuerball und Kettenblitz (9.4) | Ablauf-Tests; je Talent-Form × Entwicklung ein Test |
+| A5 | Blitz-Formen (11): Statikfeld, Donnerwelle, Gewitterwolke, ihre Wandlungen und Verschmelzungen; Optik | Bilder, Aufnahmen |
+| A6 | Verschmelzungen Glutring und Gewitterkrone (9.5); Reaktion Plasma (8.2); Wandelkarten Glühender Draht und Brennender Sturm (8.3) | Tests; Optik |
+| A7 | Wegmarken (10) mit Sturmschütze, Kettenmeister, Hüter, Glutseele, Sturmseele, Gewitterherz, Avatar, Kritischer Fokus, Zauberbund und allen Pakten; Meilensteine, `AccountStats`-Migration | Tests; Bilder in 1920×1080 und 1280×720 |
+| A8 | Regeln-Fenster (Regel 12), Enzyklopädie, Kartenbilder, Prüfliste für Daniel | **Stopp, Daniel testet** |
+
+### Phase B: die übrigen fünf Zauber und Frost (nach Daniels Test)
+
+| Etappe | Inhalt | Prüfung |
+| --- | --- | --- |
+| B1 | Änderungen aus Daniels Test | nach Absprache |
+| B2 | Zauberränge, Entwicklungen und Vollendungen von Pulsschlag, Frostlanze, Glutstrahl, Glutgeistern, Runenmine; Mechanik-Karten Kanal, Begleiter, Falle (7) | wie A4 |
+| B3 | Frost: Element-Karten (8.1), Werte für Frost, Frost-Formen (11) mit Wandlungen und Verschmelzungen | wie A5 |
+| B4 | Übrige Verschmelzungen des Start-Zaubers (9.5), Reaktionen Thermoschock und Supraleiter, übrige Wandelkarten | wie A6 |
+| B5 | Übrige Wegmarken-Optionen (Beschwörer, Winterherz, Permafrost) | wie A7 |
+| B6 | Regeln-Fenster, Enzyklopädie, Prüfliste | **Daniels Blick** |
+| B7 | EXP-Karten (6), nach Entscheidung zu offenem Punkt 1 | Tests |
 
 ## 15. Tests (Auswahl)
 
