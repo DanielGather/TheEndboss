@@ -61,7 +61,9 @@ static func compute(
 		+ tally.damage_bonus_percent
 		+ character_stats.attack_increased_percent
 	)
-	stats.damage_per_strike = base_damage_per_strike * (1.0 + damage_percent / 100.0)
+	stats.damage_per_strike = (
+		base_damage_per_strike * (1.0 + damage_percent / 100.0) * tally.more_damage_factor
+	)
 	stats.spawn_interval_ms = maxf(
 		0.0,
 		(

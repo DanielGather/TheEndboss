@@ -45,11 +45,6 @@ var stat_keys: int = 0
 ## 0,1 = 10 %, 0 = gar nicht.
 @export_range(0.0, 1.0, 0.05) var lifesteal_coefficient: float = 1.0
 
-@export_group("Projektile")
-## Bekommt die Fähigkeit durch "Mehrfachschuss" Zusatzprojektile? Nur der Feuerball (sonst gäbe es
-## eine Kettenreaktion an Projektilen).
-@export var can_receive_extra_projectiles: bool = false
-
 
 ## Das Element der Treffer dieser Fähigkeit, aus ihren Tags (PRD Elemente und Zustände 4.1).
 func get_element() -> Element.Kind:

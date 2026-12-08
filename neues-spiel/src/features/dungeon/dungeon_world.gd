@@ -495,6 +495,7 @@ func _refresh_stats() -> void:
 		_hit_applier.attach_player(_vitals)
 	_vitals.set_maximums(max_hp, final_stats.barrier.total)
 	player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
+	_hit_applier.element_effects.configure(_run_bonuses.card_element_rules)
 	_hit_applier.card_effects.configure_from(
 		_applicable_effects, _run.get_leveling().get_upgrades().build, _ability_character_stats
 	)

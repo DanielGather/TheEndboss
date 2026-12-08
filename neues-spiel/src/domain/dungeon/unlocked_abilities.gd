@@ -39,6 +39,9 @@ var _corpses: CorpseExplosions = CorpseExplosions.new()
 ## verbraucht es.
 var _pending_deaths: Array[Vector2] = []
 var _pending_melee_ids: Array[String] = []
+## Flächen- und Aura-Karten (PRD Karten, Builds und Entwicklungen 7).
+var _card_area: CardAreaHits = CardAreaHits.new()
+var _card_aura: CardAuraEffects = CardAuraEffects.new()
 
 
 ## Ohne `display` zeigt nichts (Simulation).
@@ -126,21 +129,42 @@ func advance(
 		var wave_hits := _advance_firewave(delta_ms, enemies, frame)
 		AbilityHit.tag_all(wave_hits, _abilities.firewave.traits.lifesteal_coefficient)
 		_claim(wave_hits, DamageMeterSource.OWNER_FIREWAVE)
-		hits.append_array(_with_element(wave_hits, _abilities.firewave.traits))
+		hits.append_array(
+			_shape_area(
+				_with_element(wave_hits, _abilities.firewave.traits),
+				enemies,
+				frame,
+				DungeonAbility.Id.FIREWAVE
+			)
+		)
 	player_damage_taken_factor = 1.0
 	if _flame_cloak != null:
 		var cloak_hits := _advance_flame_cloak(delta_ms, enemies, frame)
 		AbilityHit.tag_all(cloak_hits, _abilities.flame_cloak.traits.lifesteal_coefficient)
 		cloak_hits.append_array(_advance_cloak_transformations(delta_ms, enemies, frame))
 		_claim(cloak_hits, DamageMeterSource.OWNER_FLAME_CLOAK)
-		hits.append_array(_with_element(cloak_hits, _abilities.flame_cloak.traits))
+		hits.append_array(
+			_shape_area(
+				_with_element(cloak_hits, _abilities.flame_cloak.traits),
+				enemies,
+				frame,
+				DungeonAbility.Id.FLAME_CLOAK
+			)
+		)
 	_pending_deaths.clear()
 	_pending_melee_ids.clear()
 	if _meteor_shower != null:
 		var meteor_hits := _advance_meteor_shower(delta_ms, enemies, frame)
 		AbilityHit.tag_all(meteor_hits, _abilities.meteor_shower.traits.lifesteal_coefficient)
 		_claim(meteor_hits, DamageMeterSource.OWNER_METEOR_SHOWER)
-		hits.append_array(_with_element(meteor_hits, _abilities.meteor_shower.traits))
+		hits.append_array(
+			_shape_area(
+				_with_element(meteor_hits, _abilities.meteor_shower.traits),
+				enemies,
+				frame,
+				DungeonAbility.Id.METEOR_SHOWER
+			)
+		)
 	if _firestorm != null:
 		var storm_stats := _compute_firestorm(frame)
 		var storm_hits := _advance_firestorm(
@@ -153,6 +177,22 @@ func advance(
 	if _ember_quake != null:
 		var quake_hits := _advance_ember_quake(delta_ms, enemies, frame)
 		hits.append_array(_with_element(quake_hits, _abilities.ember_quake.traits))
+	hits.append_array(_card_area.advance(delta_ms))
+	return hits
+
+
+## Wirbelsog und Bebenecho an den Flächentreffern der Fähigkeit `ability_id` (ihre Karten).
+func _shape_area(
+	hits: Array[AbilityHit],
+	enemies: Array[TargetCandidate],
+	frame: AbilityFrame,
+	ability_id: DungeonAbility.Id
+) -> Array[AbilityHit]:
+	var tally := AbilityEffectTally.from_effects(frame.effects_for.call(ability_id))
+	var cards := tally.card_mechanics
+	_card_area.shape(
+		hits, enemies, tally.area_shape.pull_px, cards.area_echo_percent, cards.area_echo_delay_ms
+	)
 	return hits
 
 
@@ -314,20 +354,34 @@ func _advance_flame_cloak(
 	_display.show_flame_cloak(frame.player_position, stats.radius_px, delta_ms)
 	vulnerability_radius_px = stats.radius_px
 	vulnerability_percent = frame.run_bonuses.cloak_vulnerability_percent
+	var damage := SpellCombatStats.create(
+		stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0
+	)
 	var pulse := _flame_cloak.advance(
 		delta_ms,
 		stats.tick_interval_ms,
 		frame.player_position,
 		stats.radius_px,
 		enemies,
-		SpellCombatStats.create(stats.damage_per_tick, stats.crit_chance, stats.crit_damage, 0.0),
+		damage,
 		frame.rng
 	)
 	var hits: Array[AbilityHit] = []
+	var was_hit := not _pending_melee_ids.is_empty()
+	if _card_aura.should_retaliate(stats.cards, delta_ms, was_hit) and pulse == null:
+		pulse = _flame_cloak.pulse_now(
+			frame.player_position, stats.radius_px, enemies, damage, frame.rng
+		)
 	if pulse != null:
 		if stats.heat_up != null:
 			_heat.heat(pulse.hits, stats.heat_up.bonus_per_tick_percent, stats.heat_up.max_stacks)
 		hits.append_array(pulse.hits)
+		hits.append_array(
+			CardAuraEffects.second_layer_hits(
+				stats.cards, frame.player_position, stats.radius_px, enemies, stats.damage_per_tick
+			)
+		)
+		CardAuraEffects.slow(stats.cards, hits, stats.tick_interval_ms)
 	return hits
 
 

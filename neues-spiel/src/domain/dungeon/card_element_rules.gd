@@ -1,0 +1,44 @@
+class_name CardElementRules
+extends RefCounted
+## Was die Element-Karten (PRD Karten, Builds und Entwicklungen 8.1) an Brand und Schock ändern,
+## aufsummiert aus den gewählten `CardElementEffect`. Sie gelten für jede Quelle ihres Elements im
+## Lauf; angewandt werden sie am Treffer und am Tod eines Gegners (`CardElementEffects`).
+
+## Langer Brand: so viele Millisekunden brennt ein Brand länger.
+var burn_extra_ms: float = 0.0
+## Flugfeuer: auf so viele Gegner springt der Brand eines brennend Gestorbenen über; 0 = nie.
+var flying_fire_targets: int = 0
+## Flugfeuer: Umkreis um den Toten.
+var flying_fire_radius_px: float = 0.0
+## Aschenexplosion: Umkreis der Explosion eines am Brand Gestorbenen; 0 = keine.
+var ash_radius_px: float = 0.0
+## Aschenexplosion: Schaden in Prozent des Brand-Takts mal `ash_tick_count`.
+var ash_percent: float = 0.0
+## Aschenexplosion: so viele Brand-Takte zählt die Explosion.
+var ash_tick_count: int = 10
+## Starkstrom: Schockstärke in Prozent mehr.
+var shock_power_percent: float = 0.0
+## Kurzschluss: auf so viele Gegner entlädt ein geschockt Gestorbener einen Blitz; 0 = nie.
+var short_circuit_targets: int = 0
+## Kurzschluss: Schaden in Prozent des tödlichen Treffers.
+var short_circuit_percent: float = 0.0
+## Kurzschluss: Umkreis, in dem er Ziele sucht.
+var short_circuit_radius_px: float = 0.0
+## Stromfluss: auf so viele Gegner springt ein frischer Schock über; 0 = nie.
+var current_flow_targets: int = 0
+## Stromfluss: Umkreis um den Geschockten.
+var current_flow_radius_px: float = 0.0
+## Stromfluss: Stärke des übergesprungenen Schocks als Anteil (0,5 = halb).
+var current_flow_share: float = 0.0
+
+
+## Gibt es überhaupt eine Element-Karte?
+func is_empty() -> bool:
+	return (
+		burn_extra_ms == 0.0
+		and flying_fire_targets == 0
+		and ash_radius_px == 0.0
+		and shock_power_percent == 0.0
+		and short_circuit_targets == 0
+		and current_flow_targets == 0
+	)

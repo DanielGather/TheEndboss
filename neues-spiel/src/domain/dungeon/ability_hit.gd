@@ -116,6 +116,12 @@ var shard_amount: float = 0.0
 var is_core_cold: bool = false
 ## Frostsaat: friert das Ziel sofort ein (ohne Schaden, wenn es nicht geschützt ist).
 var freezes_now: bool = false
+## Ein Treffer einer Karte als Folge eines anderen (Bebenecho, Aschenexplosion, Kurzschluss, PRD
+## Karten, Builds und Entwicklungen 7 und 8.1): Er löst diese Karten nicht noch einmal aus.
+var is_card_reaction: bool = false
+## Die Mitte der Fläche, die den Treffer ausgelöst hat (Wirbelsog); gilt nur mit `has_area_center`.
+var area_center: Vector2 = Vector2.ZERO
+var has_area_center: bool = false
 
 
 ## Der Aufprall dieses Treffers: Brandung des Pulsschlags oder Aufprall der Feuerball-Talente;

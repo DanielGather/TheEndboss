@@ -67,6 +67,8 @@ func advance(
 			if zone.position.distance_to(enemy.position) > zone.radius + enemy.radius:
 				continue
 			var hit := AbilityHit.create(enemy.id, damage_roll.damage)
+			hit.area_center = zone.position
+			hit.has_area_center = true
 			if stats.knockback_px > 0.0:
 				hit.push = _push_direction(enemy.position, zone.position, player_position)
 				hit.push *= stats.knockback_px

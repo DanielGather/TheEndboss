@@ -35,6 +35,8 @@ var _is_residual_armed: bool = true
 ## mit), und wo sie zuletzt stand.
 var _walked_px: float = 0.0
 var _last_figure_position: Vector2 = Vector2.INF
+## Karte Rückkopplung: Heilung in Prozent des Lebens, die die Welt noch nicht abgeholt hat.
+var _feedback_heal_percent: float = 0.0
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -221,6 +223,7 @@ func strike(
 		hits.append(hit)
 		_last_path.append(link.position)
 	_queue_twitches(hits, stats, delays)
+	_feed_back(link_ids, shape, origin)
 	for strike_link in thunder:
 		var thunder_hit := AbilityHit.create(
 			enemies[strike_link.target_index].id,
@@ -241,6 +244,25 @@ func strike(
 		_late.add_cast(links, link_ids, _last_blasts)
 	_note_reaction(hits, extra_hits, end_link, enemies, stats, shape, roll_stats, last_delay, rng)
 	return _land_or_wait(hits, delays, extra_hits, last_delay)
+
+
+## Die Heilung der Rückkopplung seit dem letzten Abholen (Prozent des Lebens); danach 0.
+func take_heal_percent() -> float:
+	var percent := _feedback_heal_percent
+	_feedback_heal_percent = 0.0
+	return percent
+
+
+## Rückkopplung (PRD Karten, Builds und Entwicklungen 7): Der letzte Sprung springt zur Figur
+## (`origin`) zurück; je getroffenem Gegner heilt sie `feedback_heal_percent` % ihres Lebens.
+func _feed_back(link_ids: Array[String], shape: ChainShape, origin: Vector2) -> void:
+	if shape.feedback_heal_percent <= 0.0 or link_ids.is_empty():
+		return
+	var unique: Dictionary[String, bool] = {}
+	for link_id in link_ids:
+		unique[link_id] = true
+	_feedback_heal_percent += shape.feedback_heal_percent * unique.size()
+	_last_path.append(origin)
 
 
 ## Donnerkeil (weitere Einschläge im ersten Ziel, so viele wie die Kette Sprünge hätte) und

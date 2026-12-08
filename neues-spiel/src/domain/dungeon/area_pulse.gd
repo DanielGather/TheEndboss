@@ -27,4 +27,7 @@ static func create(
 	pulse.center = pulse_center
 	pulse.radius = pulse_radius
 	pulse.hits = pulse_hits
+	for hit in pulse_hits:
+		hit.area_center = pulse_center
+		hit.has_area_center = true
 	return pulse

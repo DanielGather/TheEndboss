@@ -20,6 +20,10 @@ var first_hit_price_percent: float = 0.0
 var talents: ChainLightningTalents = null
 ## Je Ziel des Wurfs (Index wie die Mitten): Ist es geschockt? Nur für das Talent Leitfähig.
 var shocked_targets: Array[bool] = []
+## Karte Fernsprung (PRD Karten, Builds und Entwicklungen 7): Sprungweite in Prozent mehr, additiv.
+var jump_range_bonus_percent: float = 0.0
+## Karte Rückkopplung: Heilung in Prozent des maximalen Lebens je getroffenem Gegner; 0 = keine.
+var feedback_heal_percent: float = 0.0
 
 
 ## Diese Ketten-Runen mit den Talenten `chain_talents` für einen Wurf an Zielen, von denen
@@ -35,6 +39,8 @@ func with_talents(
 	shaped.first_hit_price_percent = first_hit_price_percent
 	shaped.talents = chain_talents
 	shaped.shocked_targets = shocked
+	shaped.jump_range_bonus_percent = jump_range_bonus_percent
+	shaped.feedback_heal_percent = feedback_heal_percent
 	return shaped
 
 
@@ -46,6 +52,7 @@ func get_jump_count(config: ChainLightningConfig) -> int:
 ## Umkreis, in dem der Blitz sein nächstes Ziel sucht (mit Weitsprung größer).
 func get_jump_radius(config: ChainLightningConfig) -> float:
 	var bonus_percent := talents.jump_radius_bonus_percent if talents != null else 0.0
+	bonus_percent += jump_range_bonus_percent
 	return config.jump_radius_px * (1.0 + bonus_percent / 100.0)
 
 

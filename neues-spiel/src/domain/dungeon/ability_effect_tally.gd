@@ -104,6 +104,10 @@ var projectile_count_reduction: int = 0
 var max_life_price_percent: float = 0.0
 ## Die Regeln der Bedingungs-Karten am Treffer (PRD Karten 5.3).
 var card_hit_rules: CardHitRules = CardHitRules.new()
+## Mechanik-Karten (PRD 7): die Teile ohne fertige Form; `resolve_into` trägt sie ein.
+var card_mechanics: CardMechanics = CardMechanics.new()
+## Element-Karten für Feuer und Blitz (PRD 8.1), für jede Quelle des Elements im Lauf.
+var card_element_rules: CardElementRules = CardElementRules.new()
 ## Zuschlag auf den Aufsammelradius der EXP-Orbs in Prozent, additiv.
 var pickup_radius_bonus_percent: float = 0.0
 ## Zusätzliche Regeneration in Leben pro Sekunde, additiv.
@@ -176,6 +180,7 @@ static func from_effects(
 	var tally := AbilityEffectTally.new()
 	for effect in effects:
 		effect.accumulate_into(tally)
+	tally.card_mechanics.resolve_into(tally)
 	if limits != null:
 		tally.apply_limits(limits)
 	tally.companion_shape.inherit_from(tally)

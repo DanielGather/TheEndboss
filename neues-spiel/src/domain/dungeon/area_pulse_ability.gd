@@ -96,6 +96,17 @@ func advance(
 	return _create_pulse(center, radius, enemies, damage_stats, rng)
 
 
+## Ein Puls sofort, außerhalb des Takts (Vergeltung); der Takt läuft unverändert weiter.
+func pulse_now(
+	center: Vector2,
+	radius: float,
+	enemies: Array[TargetCandidate],
+	damage_stats: SpellCombatStats,
+	rng: RandomNumberGenerator
+) -> AreaPulse:
+	return _create_pulse(center, radius, enemies, damage_stats, rng)
+
+
 func _create_pulse(
 	center: Vector2,
 	radius: float,

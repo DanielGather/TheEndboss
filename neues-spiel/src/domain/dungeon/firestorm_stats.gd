@@ -53,7 +53,7 @@ static func compute(
 		abilities.firewave, character_stats, wave_stage_effects, limits
 	)
 	var tally := AbilityEffectTally.from_effects(effects, limits)
-	var damage_factor := 1.0 + tally.damage_bonus_percent / 100.0
+	var damage_factor := (1.0 + tally.damage_bonus_percent / 100.0) * tally.more_damage_factor
 
 	var stats := FirestormStats.new()
 	stats.damage_per_tick = (

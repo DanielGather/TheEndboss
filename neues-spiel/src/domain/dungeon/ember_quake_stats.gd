@@ -38,6 +38,7 @@ static func compute(
 		wave.damage_per_pulse
 		* config.ring_damage_ratio
 		* (1.0 + tally.damage_bonus_percent / 100.0)
+		* tally.more_damage_factor
 	)
 	# Der Wirkungsbereich steckt schon im Radius der Welle (`FirewaveStats`), nicht ein zweites Mal.
 	stats.ring_radius_px = (

@@ -1,0 +1,84 @@
+class_name CardElementEffect
+extends AbilityUpgradeEffect
+## Eine Element-Karte für Feuer oder Blitz (PRD Karten, Builds und Entwicklungen 8.1). Sie gilt für
+## jede Quelle ihres Elements im Lauf (`CardElementRules`), auch für Zusatz-Fähigkeiten; angeboten
+## wird sie nur, wenn eine aktive Fähigkeit das Element hat (`required_tags` der Option).
+
+## Was die Karte tut.
+enum Rule {
+	## Brand `amount` Millisekunden länger (Langer Brand).
+	BURN_DURATION,
+	## Stirbt ein Brennender, springt sein Brand auf `count` Gegner im Umkreis `radius_px`
+	## (Flugfeuer).
+	FLYING_FIRE,
+	## Stirbt ein Gegner am Brand, explodiert er im Umkreis `radius_px` mit `amount` % des
+	## Brand-Takts mal `count` (Aschenexplosion).
+	ASH_EXPLOSION,
+	## Schockstärke +`amount` % (Starkstrom).
+	SHOCK_POWER,
+	## Stirbt ein Geschockter, trifft ein Blitz `count` Gegner im Umkreis `radius_px` mit `amount` %
+	## des tödlichen Treffers (Kurzschluss).
+	SHORT_CIRCUIT,
+	## Ein frischer Schock springt auf `count` Gegner im Umkreis `radius_px` mit `amount` % Stärke
+	## (Stromfluss).
+	CURRENT_FLOW,
+}
+
+@export_group("Element-Karte")
+## Was die Karte tut.
+@export var rule: Rule = Rule.BURN_DURATION
+## Millisekunden, Prozent des Schadens oder Prozent der Stärke je nach Regel. Referenzwerte im PRD.
+@export var amount: float = 1000.0
+## Anzahl der Ziele (Flugfeuer, Kurzschluss, Stromfluss) bzw. Brand-Takte (Aschenexplosion).
+@export_range(1, 20) var count: int = 2
+## Umkreis in Einheiten (nicht bei Langer Brand und Starkstrom).
+@export var radius_px: float = 100.0
+
+
+func accumulate_into(tally: AbilityEffectTally) -> void:
+	var rules := tally.card_element_rules
+	match rule:
+		Rule.BURN_DURATION:
+			rules.burn_extra_ms += amount
+		Rule.FLYING_FIRE:
+			rules.flying_fire_targets = maxi(rules.flying_fire_targets, count)
+			rules.flying_fire_radius_px = maxf(rules.flying_fire_radius_px, radius_px)
+		Rule.ASH_EXPLOSION:
+			rules.ash_radius_px = maxf(rules.ash_radius_px, radius_px)
+			rules.ash_percent = maxf(rules.ash_percent, amount)
+			rules.ash_tick_count = count
+		Rule.SHOCK_POWER:
+			rules.shock_power_percent += amount
+		Rule.SHORT_CIRCUIT:
+			rules.short_circuit_targets = maxi(rules.short_circuit_targets, count)
+			rules.short_circuit_percent = maxf(rules.short_circuit_percent, amount)
+			rules.short_circuit_radius_px = maxf(rules.short_circuit_radius_px, radius_px)
+		Rule.CURRENT_FLOW:
+			rules.current_flow_targets = maxi(rules.current_flow_targets, count)
+			rules.current_flow_radius_px = maxf(rules.current_flow_radius_px, radius_px)
+			rules.current_flow_share = maxf(rules.current_flow_share, amount / 100.0)
+
+
+func describe_strength(texts: UpgradeStrengthTexts) -> String:
+	return texts.card_texts.describe_element_rule(self)
+
+
+func get_kind() -> UpgradeKind.Kind:
+	return UpgradeKind.Kind.STAT_BOOST
+
+
+## Das Element der Karte (Brand-Regeln Feuer, Schock-Regeln Blitz).
+func get_element() -> Element.Kind:
+	if rule == Rule.BURN_DURATION or rule == Rule.FLYING_FIRE or rule == Rule.ASH_EXPLOSION:
+		return Element.Kind.FIRE
+	return Element.Kind.LIGHTNING
+
+
+func validate() -> Array[String]:
+	var problems: Array[String] = []
+	var limit := 10000.0 if rule == Rule.BURN_DURATION else 500.0
+	if not (amount > 0.0 and amount <= limit):
+		problems.append("amount muss über 0 und höchstens %s sein (ist %s)." % [limit, amount])
+	if not (radius_px > 0.0 and radius_px <= 600.0):
+		problems.append("radius_px muss über 0 und höchstens 600 sein (ist %s)." % radius_px)
+	return problems

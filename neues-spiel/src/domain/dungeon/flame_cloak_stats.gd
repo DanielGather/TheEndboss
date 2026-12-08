@@ -19,6 +19,8 @@ var crit_damage: float
 var heat_up: FlameCloakHeatUpEffect = null
 var corpse_igniter: FlameCloakCorpseIgniterEffect = null
 var ember_armor: FlameCloakEmberArmorEffect = null
+## Die Aura-Karten (Zweite Schicht, Vergeltung, Zähe Luft; PRD Karten, Builds und Entwicklungen 7).
+var cards: CardMechanics = CardMechanics.new()
 
 
 static func compute(
@@ -35,6 +37,7 @@ static func compute(
 		* character_stats.attack_damage_baseline
 		* character_stats.get_damage_scale()
 		* (1.0 + (tally.damage_bonus_percent + character_stats.attack_increased_percent) / 100.0)
+		* tally.more_damage_factor
 	)
 	stats.tick_interval_ms = maxf(
 		0.0,
@@ -56,6 +59,7 @@ static func compute(
 	stats.heat_up = tally.cloak_heat_up
 	stats.corpse_igniter = tally.cloak_corpse_igniter
 	stats.ember_armor = tally.cloak_ember_armor
+	stats.cards = tally.card_mechanics
 	if stats.heat_up != null:
 		stats.damage_per_tick *= stats.heat_up.damage_multiplier
 	if stats.corpse_igniter != null:

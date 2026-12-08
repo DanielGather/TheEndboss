@@ -574,6 +574,9 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
+	var chain := spell as ChainLightningStartSpell
+	if chain != null:
+		_heal_by_percent(chain.take_heal_percent())
 	if pulse != null:
 		_heal_by_tough_fire(pulse)
 	var mines := spell as RuneMineStartSpell

@@ -13,6 +13,9 @@ extends RefCounted
 var warns_unattributed: bool = false
 ## Die Bedingungs-Karten des Laufs (PRD Karten 5.3); die Welt stellt sie nach jedem Level-up ein.
 var card_effects: CardHitEffects = CardHitEffects.create(RandomNumberGenerator.new())
+## Die Element-Karten des Laufs (PRD Karten, Builds und Entwicklungen 8.1); die Welt setzt ihre
+## Regeln aus allen gewählten Karten.
+var element_effects: CardElementEffects
 
 var _horde: EnemyHorde
 var _numbers: HitNumberDisplay
@@ -37,6 +40,7 @@ static func create(
 	applier._lifesteal_budget = lifesteal_budget
 	applier._content = content
 	applier._rule_effects = DungeonRuleEffects.create(horde)
+	applier.element_effects = CardElementEffects.create(horde)
 	return applier
 
 
@@ -137,6 +141,7 @@ func apply(
 			pending.append_array(
 				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0, was_frozen)
 			)
+			pending.append_array(element_effects.on_landed(hit, enemy, amount))
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount,
@@ -209,6 +214,7 @@ func _apply_talents(
 		status.extend_duration(hit.status_duration_factor)
 	if status != null:
 		_rule_effects.boost_status(status)
+		element_effects.boost_status(status)
 		var freezes_before := enemy.conditions.chill.freeze_count
 		enemy.conditions.apply(
 			status,
@@ -220,6 +226,7 @@ func _apply_talents(
 		)
 		FrostLanceHitRules.on_status(hit, enemy, status, freezes_before, _horde)
 		_rule_effects.spread_shock(enemy, status)
+		element_effects.spread_shock(enemy, status)
 	var position_before := enemy.position
 	_push(enemy, hit.push)
 	if hit.talents != null and enemy.position != position_before:
