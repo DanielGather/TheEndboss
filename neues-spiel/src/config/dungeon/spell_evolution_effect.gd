@@ -50,6 +50,15 @@ extends AbilityUpgradeEffect
 ## - Glutsäule (Ort): Alle `interval_ms` bricht unter dem Ziel `window_ms` lang ein Strahl aus dem
 ##   Boden (Umkreis `radius_px`, `damage_percent` je Takt); `count` Säulen unter verschiedenen
 ##   Gegnern, die mit `speed_px` zu neuen wandern (Säulenfeld).
+## - Geisterhort (Quelle): Ein Hort an der Figur ruft alle `interval_ms` einen Geist (höchstens
+##   `max_spirits`, nicht in der Höchstzahl), der im Takt die nächsten Gegner am Hort mit
+##   `damage_percent` stößt; ein neuer Hort entsteht, wenn die Figur weiter als `radius_px` weg ist
+##   (höchstens `count`, Geisterburg: 2 mit mehr Schaden).
+## - Ansturm (Rhythmus): Alle Geister stoßen gemeinsam auf den nächsten Gegner mit
+##   `damage_percent`; mit `every_nth` (über 0) trifft jeder so vielte Ansturm doppelt
+##   (Sturmangriff).
+## - Seelenbindung (Ort): `count` Bindungen an die Gegner mit dem meisten Leben; jede stößt im
+##   halben Takt der Geister mit `damage_percent` und springt, wenn ihr Gegner stirbt.
 
 enum Carrier {
 	FIRE_RING,
@@ -70,6 +79,9 @@ enum Carrier {
 	GLOW_TOWER,
 	HEAT_BURSTS,
 	GLOW_PILLAR,
+	SPIRIT_HORT,
+	SPIRIT_CHARGE,
+	SOUL_BOND,
 }
 
 ## Der Träger dieser Entwicklung.
@@ -98,6 +110,8 @@ enum Carrier {
 @export var line_count: int = 1
 ## Dauerglut: Die Hitze des Strahls bleibt in den Pausen der Hitzestöße.
 @export var keeps_heat: bool = false
+## Geisterhort: so viele Geister ruft ein Hort höchstens.
+@export var max_spirits: int = 0
 
 @export_group("Ort und Zeit")
 ## Feuerkranz: Umkreis der Kugeln; Himmelsfeuer: Suchumkreis um dich; Blitzkugel: Umkreis einer
@@ -179,6 +193,12 @@ func get_text_key() -> String:
 			key = "lasting_glow" if keeps_heat else "heat_bursts"
 		Carrier.GLOW_PILLAR:
 			key = "pillar_field" if count > 1 else "glow_pillar"
+		Carrier.SPIRIT_HORT:
+			key = "spirit_castle" if count > 1 else "spirit_hort"
+		Carrier.SPIRIT_CHARGE:
+			key = "storm_charge" if every_nth > 0 else "spirit_charge"
+		Carrier.SOUL_BOND:
+			key = "spirit_chains" if count > 1 else "soul_bond"
 	return key
 
 
@@ -228,6 +248,14 @@ func validate() -> Array[String]:
 				problems.append(
 					"Turm und Säule brauchen count ab 1, interval_ms und window_ms über 0."
 				)
+		Carrier.SPIRIT_HORT:
+			if count < 1 or max_spirits < 1 or interval_ms <= 0.0 or radius_px <= 0.0:
+				problems.append(
+					"Der Geisterhort braucht count und max_spirits ab 1, Takt und Umkreis."
+				)
+		Carrier.SOUL_BOND:
+			if count < 1:
+				problems.append("Die Seelenbindung braucht count ab 1.")
 		Carrier.HEAT_BURSTS:
 			if interval_ms <= 0.0 or window_ms <= 0.0:
 				problems.append("Hitzestöße brauchen interval_ms und window_ms über 0.")

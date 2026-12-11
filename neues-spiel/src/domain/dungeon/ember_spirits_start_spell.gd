@@ -63,6 +63,8 @@ var _has_blinked: bool = false
 ## Letztes Geleit: gesammelte Heilung in Prozent des Lebens und was im laufenden Takt noch geht.
 var _heal_percent: float = 0.0
 var _escort_left_percent: float = 0.0
+## Ansturm (Entwicklung, PRD Karten 9.4): so viele Angriffe bisher (Sturmangriff).
+var _charges: int = 0
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -271,10 +273,11 @@ func _attack(
 	var crit_chance := 1.0 if is_forced else stats.crit_chance
 	var hits: Array[AbilityHit] = []
 	var struck_before: Dictionary[String, int] = {}
+	var charge_factor := _get_charge_factor(stats.spell_evolution)
 	for slot in step.striking.size():
 		var spirit := step.striking[slot]
-		var target := in_range[slot % in_range.size()]
-		var damage := hit_damage * _get_spirit_factor(spirit, talents)
+		var target := in_range[slot % in_range.size()] if charge_factor == 0.0 else in_range[0]
+		var damage := hit_damage * _get_spirit_factor(spirit, talents) * maxf(charge_factor, 1.0)
 		damage *= _get_overpower_factor(struck_before.get(target.id, 0), talents)
 		struck_before[target.id] = struck_before.get(target.id, 0) + 1
 		_pack.shorten(spirit, talents.offering_cost_ms)
@@ -328,6 +331,18 @@ func _strike_target(
 		_guard(hit, enemy.position, origin, talents)
 		hits.append(hit)
 	return hits
+
+
+## Ansturm: der Faktor aller Stöße dieses Angriffs (Sturmangriff: jeder n-te doppelt); 0 ohne
+## Ansturm (dann teilen sich die Geister die nächsten Gegner wie sonst).
+func _get_charge_factor(evolution: SpellEvolutionEffect) -> float:
+	if evolution == null or evolution.carrier != SpellEvolutionEffect.Carrier.SPIRIT_CHARGE:
+		return 0.0
+	_charges += 1
+	var factor := evolution.get_damage_factor()
+	if evolution.every_nth > 0 and _charges % evolution.every_nth == 0:
+		factor *= 2.0
+	return factor
 
 
 ## Der Faktor eines Geists: Brandopfer, Trauerglut und Feuertaufe (sein erster Stoß).

@@ -154,6 +154,12 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 	"lasting_glow": "Stöße von {window} s, die Hitze bleibt",
 	"glow_pillar": "Alle {interval} s eine Glutsäule, {amount} %",
 	"pillar_field": "Alle {interval} s {count} Glutsäulen, je {amount} %",
+	"spirit_hort": "Ein Geisterhort ruft bis {max} Geister, je {amount} %",
+	"spirit_castle": "{count} Geisterhorte rufen bis {max} Geister, je {amount} %",
+	"spirit_charge": "Alle Geister stoßen gemeinsam, je {amount} %",
+	"storm_charge": "Alle Geister stoßen gemeinsam, je {amount} %, jeder {nth}. doppelt",
+	"soul_bond": "1 Seelenbindung stößt doppelt so oft, {amount} %",
+	"spirit_chains": "{count} Seelenbindungen stoßen doppelt so oft, je {amount} %",
 }
 ## Stärke des Glutrings (Verschmelzung des Start-Zaubers); Platzhalter `{count}` und `{amount}`.
 @export var wave_fusion_format: String = "Jede Welle: {count} Feuerbälle, je {amount} % Schaden"
@@ -290,7 +296,7 @@ func describe_evolution(evolution: SpellEvolutionEffect) -> String:
 		"rate": UpgradeStrengthTexts.format_number(evolution.rate_factor),
 		"ramp": UpgradeStrengthTexts.format_number(evolution.ramp_percent),
 		"nth": str(evolution.every_nth),
-		"max": str(evolution.max_per_second),
+		"max": str(maxi(evolution.max_per_second, evolution.max_spirits)),
 		"interval": UpgradeStrengthTexts.format_number(evolution.interval_ms / 1000.0),
 		"inside": UpgradeStrengthTexts.format_number(evolution.inside_damage_percent),
 		"step": UpgradeStrengthTexts.format_number(evolution.step_px),

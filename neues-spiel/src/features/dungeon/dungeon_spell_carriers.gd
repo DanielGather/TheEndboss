@@ -10,6 +10,7 @@ var chain: ChainCarriers = ChainCarriers.new()
 var pulse: PulseCarriers = PulseCarriers.new()
 var mine: RuneMineCarriers = RuneMineCarriers.new()
 var beam: BeamCarriers = BeamCarriers.new()
+var spirits: SpiritCarriers = SpiritCarriers.new()
 ## Schrittpuls: wie oft die Figur in diesem Bild die Schrittweite voll gelaufen ist.
 var pulse_steps: int = 0
 var _view: SpellCarriersView = null
@@ -53,6 +54,7 @@ func advance(
 	markers.append_array(pulse.get_markers())
 	markers.append_array(mine.get_markers())
 	markers.append_array(beam.get_markers())
+	markers.append_array(spirits.get_markers())
 	_view.show_carriers(delta_ms, orbs, chain.get_ball_positions(), markers)
 
 
