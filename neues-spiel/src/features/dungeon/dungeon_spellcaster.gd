@@ -536,7 +536,30 @@ func _channel_beam(
 	targets: Array[TargetCandidate],
 	stats: EffectiveAbilityStats
 ) -> void:
-	var hits := beam.channel(delta_ms, _player.position, targets, stats, _rng)
+	var hits: Array[AbilityHit] = []
+	var burst := _carriers.beam.advance_burst(delta_ms, stats.spell_evolution)
+	if burst == BeamCarriers.Burst.PAUSED:
+		beam.stop()
+	beam.ignites_full = beam.ignites_full or burst == BeamCarriers.Burst.STARTS_HOT
+	var is_paused := (
+		burst == BeamCarriers.Burst.PAUSED or burst == BeamCarriers.Burst.PAUSED_KEEPING_HEAT
+	)
+	if not is_paused:
+		hits = beam.channel(delta_ms, _player.position, targets, stats, _rng)
+	var ends := beam.get_beam_ends()
+	var main_target := ends[0] if not is_paused and not ends.is_empty() else Vector2.INF
+	_own_hits.append_array(
+		_carriers.beam.advance(
+			delta_ms,
+			_player.position,
+			main_target,
+			targets,
+			stats,
+			_content.abilities.ember_beam,
+			_rng
+		)
+	)
+	_carriers.show_tower_beams(_content.abilities.ember_beam)
 	for _cast in beam.take_started_casts():
 		var hp_before := _vitals.hp
 		var is_paid := CorruptionCast.pay_cost(stats.corruption_shape, _vitals)
@@ -553,7 +576,7 @@ func _channel_beam(
 	_player.channel_speed_factor = beam.get_move_speed_factor()
 	_beam_view.show_beam(
 		_player.get_muzzle_position(),
-		beam.get_beam_ends(),
+		beam.get_beam_ends() if not is_paused else PackedVector2Array(),
 		beam.get_heat_fraction(),
 		beam.get_picture()
 	)

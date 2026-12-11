@@ -22,6 +22,9 @@ const BEACON_KEY: String = "beacon"
 ## Figur (Verankert, Festbrennen, Hitzeschild, Funkenschritt, Wärmequelle); der
 ## `DungeonSpellcaster` setzt es.
 var is_main: bool = false
+## Hitzestöße (Entwicklung, PRD Karten 9.4): Der nächste Takt beginnt mit voller Hitze; der
+## Aufrufer setzt es zu Beginn eines Stoßes, das nächste Bild mit Ziel verbraucht es.
+var ignites_full: bool = false
 ## Der gebundene Strahl brennt auf dem Gegner, auf den er ausgelöst wurde, solange der lebt (leer:
 ## der nächste in Reichweite); der `DungeonBoundCaster` setzt es.
 var focus_id: String = ""
@@ -149,6 +152,9 @@ func channel(
 	if target == null:
 		_forget_target()
 		return hits
+	if ignites_full:
+		ignites_full = false
+		_channel.fill_heat()
 	_heat_after_blink(talents)
 	_hold(delta_ms, target.id, talents)
 	_start_casts(step.started_casts)

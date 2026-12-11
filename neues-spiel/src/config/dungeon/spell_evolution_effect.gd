@@ -41,6 +41,15 @@ extends AbilityUpgradeEffect
 ## - Leichenrune (Ort): Stirbt ein Gegner durch eine Mine, liegt an seiner Stelle eine scharfe Mine
 ##   mit `damage_percent`, höchstens `max_per_second` je Sekunde; mit `cascades` lösen auch diese
 ##   Minen Leichenrunen aus (Kettenfeld).
+## - Glutturm (Quelle): Alle `interval_ms` setzt du einen Turm (höchstens `count`), der
+##   `window_ms` lang deinen Strahl mit `damage_percent` auf ein eigenes Ziel wirft (eigene Hitze);
+##   mit `inside_damage_percent` (über 0) treffen die Linien zwischen den Türmen (Breite
+##   `radius_px`) im Takt (Turmkette).
+## - Hitzestöße (Rhythmus): `window_ms` an, `interval_ms` aus; jeder Stoß beginnt mit voller
+##   Hitze; mit `keeps_heat` bleibt die Hitze in den Pausen (Dauerglut).
+## - Glutsäule (Ort): Alle `interval_ms` bricht unter dem Ziel `window_ms` lang ein Strahl aus dem
+##   Boden (Umkreis `radius_px`, `damage_percent` je Takt); `count` Säulen unter verschiedenen
+##   Gegnern, die mit `speed_px` zu neuen wandern (Säulenfeld).
 
 enum Carrier {
 	FIRE_RING,
@@ -58,6 +67,9 @@ enum Carrier {
 	RUNE_GOLEM,
 	MINE_CARPET,
 	CORPSE_RUNE,
+	GLOW_TOWER,
+	HEAT_BURSTS,
+	GLOW_PILLAR,
 }
 
 ## Der Träger dieser Entwicklung.
@@ -84,6 +96,8 @@ enum Carrier {
 @export var keeps_own_throw: bool = false
 ## Minenteppich: so viele Linien (2 = Sperrgürtel, links und rechts).
 @export var line_count: int = 1
+## Dauerglut: Die Hitze des Strahls bleibt in den Pausen der Hitzestöße.
+@export var keeps_heat: bool = false
 
 @export_group("Ort und Zeit")
 ## Feuerkranz: Umkreis der Kugeln; Himmelsfeuer: Suchumkreis um dich; Blitzkugel: Umkreis einer
@@ -159,6 +173,12 @@ func get_text_key() -> String:
 			key = "mine_belt" if line_count > 1 else "mine_carpet"
 		Carrier.CORPSE_RUNE:
 			key = "chain_field" if cascades else "corpse_rune"
+		Carrier.GLOW_TOWER:
+			key = "tower_chain" if inside_damage_percent > 0.0 else "glow_tower"
+		Carrier.HEAT_BURSTS:
+			key = "lasting_glow" if keeps_heat else "heat_bursts"
+		Carrier.GLOW_PILLAR:
+			key = "pillar_field" if count > 1 else "glow_pillar"
 	return key
 
 
@@ -203,6 +223,14 @@ func validate() -> Array[String]:
 				problems.append(
 					"Minenteppich braucht count ab 1, radius_px über 0, 1 bis 2 Linien."
 				)
+		Carrier.GLOW_TOWER, Carrier.GLOW_PILLAR:
+			if count < 1 or interval_ms <= 0.0 or window_ms <= 0.0:
+				problems.append(
+					"Turm und Säule brauchen count ab 1, interval_ms und window_ms über 0."
+				)
+		Carrier.HEAT_BURSTS:
+			if interval_ms <= 0.0 or window_ms <= 0.0:
+				problems.append("Hitzestöße brauchen interval_ms und window_ms über 0.")
 		Carrier.CORPSE_RUNE:
 			if max_per_second < 1:
 				problems.append("Leichenrune braucht max_per_second ab 1.")

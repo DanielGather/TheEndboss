@@ -129,7 +129,7 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var cascade_format: String = "Ketten lösen Ketten aus, {amount} % (höchstens {max}/s)"
 ## Die Träger aus Phase B je Schlüssel (`SpellEvolutionEffect.get_text_key`); Platzhalter
 ## `{count}`, `{amount}`, `{nth}`, `{max}`, `{rate}`, `{interval}` (Sekunden), `{inside}`
-## (Prozent im Steinkreis) und `{step}` (Einheiten je Schrittpuls).
+## (Prozent im Steinkreis), `{step}` (Einheiten je Schrittpuls) und `{window}` (Sekunden).
 @export var evolution_formats: Dictionary[String, String] = {
 	"ice_mirror": "1 Eisspiegel, {amount} % Schaden",
 	"ice_mirrors": "{count} Eisspiegel, je {amount} % Schaden",
@@ -148,6 +148,12 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 	"mine_belt": "Zwei Linien aus je {count} Minen, je {amount} %",
 	"corpse_rune": "Minen-Kill legt eine Mine mit {amount} % (höchstens {max}/s)",
 	"chain_field": "Minen-Kill legt eine Mine mit {amount} %, auch Folgeminen ({max}/s)",
+	"glow_tower": "Bis {count} Gluttürme, je {amount} %",
+	"tower_chain": "Bis {count} Gluttürme, je {amount} %, Linien {inside} %",
+	"heat_bursts": "Stöße von {window} s mit voller Hitze",
+	"lasting_glow": "Stöße von {window} s, die Hitze bleibt",
+	"glow_pillar": "Alle {interval} s eine Glutsäule, {amount} %",
+	"pillar_field": "Alle {interval} s {count} Glutsäulen, je {amount} %",
 }
 ## Stärke des Glutrings (Verschmelzung des Start-Zaubers); Platzhalter `{count}` und `{amount}`.
 @export var wave_fusion_format: String = "Jede Welle: {count} Feuerbälle, je {amount} % Schaden"
@@ -288,6 +294,7 @@ func describe_evolution(evolution: SpellEvolutionEffect) -> String:
 		"interval": UpgradeStrengthTexts.format_number(evolution.interval_ms / 1000.0),
 		"inside": UpgradeStrengthTexts.format_number(evolution.inside_damage_percent),
 		"step": UpgradeStrengthTexts.format_number(evolution.step_px),
+		"window": UpgradeStrengthTexts.format_number(evolution.window_ms / 1000.0),
 	}
 	var key := evolution.get_text_key()
 	if not key.is_empty():
