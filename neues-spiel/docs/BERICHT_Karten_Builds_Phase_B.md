@@ -294,3 +294,12 @@ Entscheidungen:
   Sobald sie kommen, muss Permafrost sie ausnehmen (Prüfliste).
 - „Sie übernehmen das Element“ (Beschwörer): Begleiter und Fallen sind die Start-Zauber
   Glutgeister und Runenmine und treffen schon mit dem Element der Werte; nichts zu tun.
+
+## Etappe B6: Regeln-Fenster, Enzyklopädie, Prüfliste
+
+- Die Seiten „Zauber und Karten“ und „Wegmarken“ bauen sich aus den Configs: Die neuen
+  Entwicklungen, Verschmelzungen, Frost-Formen und Wegmarken stehen ohne neuen Code darauf, die
+  neuen Karten auf der Seite der Upgrades. Neu ist nur eine Zeile in den Regeln der Auswahl, die
+  die drei Reaktionen mit ihren Elementen nennt, und Tests für Frost-Formen und Reaktionen.
+- Prüfliste: `docs/PRUEFLISTE_Karten_Builds_Phase_B.md`.
+- Gesamtprüfung: 12 695 Tests, rot nur die 7 bekannten Budget-Tests.
