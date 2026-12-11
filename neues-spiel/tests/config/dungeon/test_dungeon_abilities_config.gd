@@ -318,6 +318,15 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"endurance",
 		"endurance_rare",
 		"endurance_epic",
+		"biting_cold",
+		"deep_sleep",
+		"shatter_death",
+		"frostbite",
+		"brittle_break",
+		"frost_power",
+		"frost_power_rare",
+		"frost_power_epic",
+		"frost_power_legendary",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

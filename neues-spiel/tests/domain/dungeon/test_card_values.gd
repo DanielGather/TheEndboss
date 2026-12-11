@@ -111,7 +111,15 @@ func test_narrowing_is_thirty_percent_more_and_needs_projectiles() -> void:
 
 	assert_almost_eq(tally.more_damage_factor, 1.3, 0.0001)
 	assert_eq(tally.projectile_count_reduction, 1)
-	assert_eq(option.required_stat_keys, AbilityStatKey.Key.PROJECTILE_COUNT)
+	assert_eq(
+		option.required_stat_keys,
+		(
+			AbilityStatKey.Key.PROJECTILE_COUNT
+			| AbilityStatKey.Key.COMPANION_COUNT
+			| AbilityStatKey.Key.TRAP_COUNT
+		),
+		"seit Etappe B2 auch Begleiter und Fallen"
+	)
 	assert_eq(option.rarity, UpgradeRarity.Rarity.EPIC)
 
 
@@ -182,6 +190,6 @@ func test_element_conditions_need_their_element() -> void:
 func test_the_price_texts_use_the_right_number() -> void:
 	var texts := CardStrengthTexts.new()
 
-	assert_string_contains(texts.describe_fewer_projectiles(1), "1 Geschoss je")
-	assert_string_contains(texts.describe_fewer_projectiles(2), "2 Geschosse je")
+	assert_string_contains(texts.describe_fewer_projectiles(1), "1 Geschoss, Begleiter, Falle")
+	assert_string_contains(texts.describe_fewer_projectiles(2), "2 Geschosse, Begleiter, Fallen")
 	assert_eq(texts.validate(), [] as Array[String])
