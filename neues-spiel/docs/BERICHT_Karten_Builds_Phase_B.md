@@ -272,8 +272,8 @@ Entscheidungen:
 Entscheidungen (das PRD sagt je Verschmelzung nur einen Satz):
 - „Welle in Laufrichtung“ ist ein Puls des Pulsschlags vor dir, keine Feuerwelle: Verschmelzungen
   werfen den Start-Zauber mit Gestalt.
-- Sonnenkorona und Feuerdrachen sind direkte Treffer ohne eigenes Bild (kein Strahl, kein
-  stürzender Geist zu sehen). Steht auf der Prüfliste.
+- Sonnenkorona und Feuerdrachen waren zuerst direkte Treffer ohne eigenes Bild. Das Bild ist
+  nachgereicht (siehe „Nachtrag: Bild für Sonnenkorona und Feuerdrachen“).
 
 ## Etappe B5: Übrige Wegmarken (PRD 10.2, 10.3, 10.5)
 
@@ -303,3 +303,30 @@ Entscheidungen:
   die drei Reaktionen mit ihren Elementen nennt, und Tests für Frost-Formen und Reaktionen.
 - Prüfliste: `docs/PRUEFLISTE_Karten_Builds_Phase_B.md`.
 - Gesamtprüfung: 12 695 Tests, rot nur die 7 bekannten Budget-Tests.
+
+## Nachtrag: Bild für Sonnenkorona und Feuerdrachen (11.12.2026)
+
+Auftrag von Daniel: Beide Verschmelzungen bekommen ein eigenes Bild.
+
+- **Neue Ansicht `SpellFusionView`:** Sie ist ein Kind der Ansicht des Start-Zaubers. So
+  verschwindet sie mit ihr, und der `DungeonSpellcaster` braucht kein neues Feld (969 von 1000
+  Zeilen).
+- **Neuer Look `SpellFusionLook`** an `SpellFusionEffect.look`, mit allen Werten (Regel 8).
+- **Sonnenkorona:** Die Figur glüht bei jedem Takt kurz auf, und Strahlen schießen zu jedem
+  Getroffenen. Sie nutzen den Shader des Glutstrahls, wachsen in 60 ms bis zum Ziel und sind nach
+  200 ms weg. Ein Takt des Mantels dauert 500 ms, die Korona blinkt also und wird kein dauernder
+  Stern. Am Ziel stieben Funken. Es gibt höchstens 12 Strahlen, weitere Getroffene bekommen keinen
+  eigenen.
+- **Feuerdrachen:** Je Einschlag läuft ein Glutring in 260 ms bis an den Rand der Fläche. Ein
+  Feuergeist bricht mit Funken aus dem Krater, steigt in 380 ms im Bogen auf und zerstiebt. Es gibt
+  höchstens 6 Geister zugleich.
+- **Entscheidung:** In der Prüfliste stand „stürzender Geist“. Der Geist steigt jetzt aber auf,
+  statt zu stürzen: Der Schaden fällt im Augenblick des Einschlags. Ein Sturz käme erst danach an.
+  Ring und Ausbruch zeigen den Treffer genau dann, wenn die Zahlen erscheinen.
+- **Licht:** Es kommt aus einem Vorrat von 4 Lichtern. „Blitzen verringern“ dämpft Licht und
+  Glühen.
+- **Andere Elemente:** Fehlt Feuer, färbt die Zustandsfarbe des Elements beides, zum Beispiel mit
+  einer Wandelkarte.
+- **Ton:** Neue Töne gibt es keine.
+- **Tests:** Ansicht, Look, Zuordnung der Ziele und Welt (Strahlen mit Korona und ohne,
+  Feuergeist je Einschlag).

@@ -62,8 +62,11 @@ bekannten Budget-Tests aus der Schadensrechnung PoE sein; die Grenzen sind unver
       Strahlentakt.
     - Feuerdrachen (Glutgeister und Schauer): jeder Einschlag ein Geisterstoß im Umkreis.
     - Minenwelle (Runenmine und Welle): Minen alle 120 px in 4 Richtungen.
-17. **Sonnenkorona und Feuerdrachen haben kein eigenes Bild** (kein kurzer Strahl, kein stürzender
-    Geist), nur Schaden. Sollen sie eins bekommen?
+17. **Sonnenkorona und Feuerdrachen haben jetzt ein eigenes Bild** (nachgereicht 11.12.): Bei der
+    Korona glüht die Figur bei jedem Takt auf, und kurze Glutstrahlen schießen zu jedem
+    Getroffenen (höchstens 12). Bei den Feuerdrachen läuft je Einschlag ein Glutring bis an den Rand
+    der Fläche, und ein Feuergeist bricht aus dem Krater, steigt im Bogen auf und zerstiebt. Bitte im
+    Spiel ansehen; die Werte stehen im Look der beiden Verschmelzungen in `dungeon_abilities.tres`.
 18. Die Werte (60 %, 100 %, 150 %, 150 px, 120 px) sind Startwerte von mir. Bitte nach Gefühl
     einstellen; sie stehen in `dungeon_abilities.tres`.
 
