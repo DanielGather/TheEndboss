@@ -143,7 +143,7 @@ func strike(
 			FireballDamage.roll_fireball_damage(roll_stats, rng), factor
 		)
 	if is_reserve and talents.form != RuneMineTalents.Form.TIME_BOMB:
-		mine.age_ms = _config.arm_ms
+		mine.age_ms = _get_arm_ms()
 	var max_mines := _config.max_mines + (talents.extra_mines if is_main else 0)
 	var detonated := _field.lay(mine, max_mines, _trap)
 	if is_main:
@@ -169,7 +169,7 @@ func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[A
 	var is_bomb := talents.form == RuneMineTalents.Form.TIME_BOMB
 	var detonated := _field.advance(
 		delta_ms,
-		INF if is_bomb else _config.arm_ms,
+		INF if is_bomb else _get_arm_ms(),
 		talents.bomb_fuse_ms if is_bomb else 0.0,
 		_config.trigger_radius_px * talents.get_trigger_factor(),
 		bodies,
@@ -193,7 +193,7 @@ func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[A
 		_explosions.append(AreaPulse.create(blast.center, blast.radius_px, blast_hits))
 		hits.append_array(_attribute(blast_hits, blast.stats))
 	hits.append_array(_explode_all(detonated, enemies))
-	var marks := _marks.hits_for(delta_ms, _field.get_mines(), enemies, talents, _config.arm_ms)
+	var marks := _marks.hits_for(delta_ms, _field.get_mines(), enemies, talents, _get_arm_ms())
 	hits.append_array(AbilityHit.attribute_all(marks, get_source_id()))
 	return hits
 
@@ -343,7 +343,7 @@ func _lay_free(
 func _leap(delta_ms: float, enemies: Array[TargetCandidate], talents: RuneMineTalents) -> void:
 	for mine: RuneMine in _field.get_mines().duplicate():
 		var state := mine.talent_state
-		if state == null or not mine.is_armed(_config.arm_ms):
+		if state == null or not mine.is_armed(_get_arm_ms()):
 			continue
 		var target := _find_by_id(enemies, state.leap_target_id)
 		if target == null:
@@ -386,7 +386,7 @@ func _remote_detonations(
 	if talents.remote_idle_ms <= 0.0 or talents.form == RuneMineTalents.Form.TIME_BOMB:
 		return detonated
 	for mine: RuneMine in _field.get_mines().duplicate():
-		if mine.age_ms < _config.arm_ms + talents.remote_idle_ms:
+		if mine.age_ms < _get_arm_ms() + talents.remote_idle_ms:
 			continue
 		var reach := mine.radius_px * talents.remote_radius_factor
 		for enemy in enemies:
@@ -415,7 +415,7 @@ func _note_runner(talents: RuneMineTalents) -> void:
 		return
 	var reach := _config.trigger_radius_px * talents.get_trigger_factor()
 	for mine in _field.get_mines():
-		if mine.is_armed(_config.arm_ms) and mine.position.distance_to(_figure_position) <= reach:
+		if mine.is_armed(_get_arm_ms()) and mine.position.distance_to(_figure_position) <= reach:
 			_runner_left_ms = talents.runner_duration_ms
 			return
 
@@ -433,6 +433,11 @@ static func _landing(
 
 
 ## Der nächste Gegner höchstens `radius_px` von `center`, außer `except_id`; `null` = keiner.
+## Zeit, bis eine Mine scharf ist: die der Config mal Scharfmachen (Zauberkarte, `TrapShape`).
+func _get_arm_ms() -> float:
+	return _config.arm_ms * _trap.get_arm_factor()
+
+
 static func _find_nearest(
 	center: Vector2, enemies: Array[TargetCandidate], radius_px: float, except_id: String
 ) -> TargetCandidate:

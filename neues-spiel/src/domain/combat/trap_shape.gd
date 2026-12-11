@@ -9,11 +9,19 @@ extends RefCounted
 var chain_radius_px: float = 0.0
 ## Kettenzündung: so viel Prozent mehr Schaden macht eine so gezündete Mine.
 var chain_bonus_percent: float = 0.0
+## Zauberkarte Scharfmachen (PRD Karten, Builds und Entwicklungen 9.2): Zeit bis scharf in Prozent,
+## negativ = kürzer; nie unter 10 % der Grundzeit.
+var arm_time_percent: float = 0.0
 
 
 ## Zündet eine Mine weitere (Kettenzündung)?
 func has_chain_fuse() -> bool:
 	return chain_radius_px > 0.0
+
+
+## Faktor auf die Zeit, bis eine Mine scharf ist (Scharfmachen; mindestens 0,1).
+func get_arm_factor() -> float:
+	return maxf(0.1, 1.0 + arm_time_percent / 100.0)
 
 
 ## Faktor auf den Schaden einer Mine: mit Zuschlag, wenn eine andere sie gezündet hat.

@@ -39,6 +39,16 @@ var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punk
 ## Lebensfunke; Platzhalter `{amount}` (Faktor).
 @export var crit_lifesteal_format: String = "Lebensraub bei Krits {amount}-mal so hoch"
 
+@export_group("Zauberkarten")
+## Die Werte der `SpellCardStatEffect` in der Reihenfolge ihrer `Stat` (Zustandsstärke, Aufheizen,
+## Zeit bis scharf, Angriffstempo); Platzhalter `{percent}` (ohne Vorzeichen).
+@export var spell_card_formats: Array[String] = [
+	"+{percent} % Zustandsstärke",
+	"Heizt {percent} % schneller auf",
+	"Minen {percent} % schneller scharf",
+	"Geister greifen {percent} % schneller an",
+]
+
 @export_group("Mechanik-Karten")
 ## Mehrfachschuss, ein Geschoss; Platzhalter `{count}`.
 @export var extra_projectile_format: String = "+{count} Geschoss je Wurf"
@@ -239,6 +249,11 @@ func describe_start_targets(count: int) -> String:
 	return template.format({"count": str(count)})
 
 
+func describe_spell_card_stat(card: SpellCardStatEffect) -> String:
+	var template: String = spell_card_formats[card.stat]
+	return template.format({"percent": UpgradeStrengthTexts.format_number(absf(card.percent))})
+
+
 func describe_evolution(evolution: SpellEvolutionEffect) -> String:
 	var values := {
 		"count": str(evolution.count),
@@ -305,4 +320,6 @@ func validate() -> Array[String]:
 			continue
 		if str(get(property_name)).is_empty():
 			problems.append("%s fehlt." % property_name)
+	if spell_card_formats.size() != SpellCardStatEffect.Stat.size():
+		problems.append("spell_card_formats braucht einen Text je Wert der Zauberkarten.")
 	return problems

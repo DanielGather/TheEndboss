@@ -136,6 +136,9 @@ var focused_extra_damage_share: float = 1.0
 var converted_element: Element.Kind = Element.Kind.NONE
 ## Zuschlag der Wechsel-Rune auf die Zustandsstärke nur für diese Fähigkeit, in Prozent.
 var status_power_bonus_percent: float = 0.0
+## Zuschlag der Zauberkarten (Pulsglut, Strahlglut) auf die Zustandsstärke, in Prozent; zählt zur
+## Wechsel-Rune dazu.
+var card_status_power_percent: float = 0.0
 ## Was die Ketten-Runen am Kettenblitz ändern (Verzweigung, Gabelblitz, Überspannung).
 var chain_shape: ChainShape = ChainShape.new()
 ## Die Sonderverhalten der Kettenblitz-Talente; die Talent-Effekte tragen sich dort ein.

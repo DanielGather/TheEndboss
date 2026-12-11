@@ -136,7 +136,9 @@ static func compute(
 	effective.element = ability_def.traits.get_element()
 	if tally.converted_element != Element.Kind.NONE:
 		effective.element = tally.converted_element
-	effective.status_power_bonus = tally.status_power_bonus_percent / 100.0
+	effective.status_power_bonus = (
+		(tally.status_power_bonus_percent + tally.card_status_power_percent) / 100.0
+	)
 	effective.area_factor = character_stats.get_area_factor(tally.area_bonus_percent)
 	effective.chain_shape = tally.chain_shape
 	effective.chain_talents = tally.chain_talents
