@@ -128,3 +128,40 @@ Entscheidungen:
   Bindung kommt zu den Geistern dazu, sie nimmt keinen weg; deshalb nur 50 % je Stoß.
 - Kills der Hort- und Bindungs-Geister zählen nicht für Geisterschwarm, Jagdfieber und Zwielicht
   (die Geister erfahren keine Tode).
+
+### Mechanik-Karten für Kanal, Begleiter und Falle (PRD 7)
+
+| Karte | Seltenheit | Wirkung |
+| --- | --- | --- |
+| Hitzestau | selten | Je 0,5 s am selben Ziel +5 % Schaden des Strahls, höchstens +40 % |
+| Breiter Strahl | gewöhnlich, 2-mal | Strahl 12 px breit, Gegner auf der Linie nehmen 30 % je Takt (höchstens 3) |
+| Strahlteilung | episch | Stirbt das Ziel, trifft der Strahl 1 s lang zusätzlich den nächsten Gegner (100 %) |
+| Verstärkung | selten, 2-mal | +1 Begleiter, auch über die Höchstzahl |
+| Elementerbe | selten | Begleiter legen ihren Zustand 25 % stärker auf |
+| Glutzerfall | selten | Begleiter explodieren beim Erlöschen (Umkreis 60, 80 %) |
+| Fallenvorrat | gewöhnlich, 3-mal | +1 Falle gleichzeitig |
+| Funkenstrecke | selten | Zündet eine Falle, zünden Fallen im Umkreis 80 mit; mit der Rune Kettenzündung 140 |
+| Minenleger | episch | Jeder Blink legt eine Falle am Startpunkt |
+
+Entscheidungen:
+- „Aufladung“ aus dem PRD heißt **Hitzestau**: „Aufladen“ ist schon die Blitz-Wandlung des Mantels.
+- Breiter Strahl nutzt die Linie von Streifglut (Talent); beide zusammen machen die Linie breiter,
+  Anteil und Höchstzahl nimmt das Stärkere.
+- Glutzerfall nutzt das Erlöschen von Glutbrand (Talent), ohne die Lebenszeit zu kürzen.
+- Minenleger verlangt nur „Falle“: Keine Fähigkeit trägt den Tag Bewegung, also wäre die Karte
+  mit „Bewegung + Falle“ nie gekommen. Die Mine am Startpunkt ist ein eigener Wurf ohne Aderlass.
+- Engführung (Preis der Karte) nimmt jetzt auch einen Begleiter und eine Falle gleichzeitig weg,
+  nie unter eins, und kommt auch mit Begleitern oder Fallen ins Angebot.
+
+### Gezielte Karten, die in Phase A fehlten (PRD 5.2)
+
+- Aurenglut (Aura), Geisterkraft (Begleiter), Fallenkunde (Falle), Strahlkraft (Kanal): 4 / 10 / 18
+  / 35 % erhöhter Schaden nur für diese Art.
+- Präzise Fallen: 6 / 10 / 16 Punkte Krit-Chance für Fallen.
+- Glutfokus: 20 / 30 / 50 Punkte Krit-Schaden nur für Strahlen. Dafür kann `CritDamageBonusEffect`
+  jetzt auf Tags beschränkt werden (0 = alles wie bisher).
+- Taktwerk: 8 / 15 / 25 % kürzere Abklingzeit für Auren und Strahlen (Kennwert Takt).
+  `CooldownReductionEffect` kann jetzt ebenso auf Tags beschränkt werden.
+- Ausdauer: Jeder Zustand, den du auflegst, hält 10 / 20 / 35 % länger (Kennwert Dauer).
+  Entscheidung: Die Karte verlängert nur Zustände (Brand, Kälte, Schock, auch Einfrieren), nicht
+  die Dauer von Auren, Fallen oder Böden; diese Dauern hängen an keinem gemeinsamen Wert.
