@@ -595,8 +595,11 @@ func _lead_spirits(
 	spirits.life_fraction = _vitals.get_hp_fraction()
 	var hits := spirits.lead(delta_ms, _player.position, targets, stats, _rng)
 	_own_hits.append_array(
-		_carriers.spirits.advance(delta_ms, _player.position, targets, stats, _rng)
+		_carriers.spirits.advance(
+			delta_ms, _player.position, targets, stats, _content.abilities.ember_spirits, _rng
+		)
 	)
+	_carriers.show_spirit_carriers(delta_ms, stats, _content.abilities.ember_spirits)
 	_heal_by_percent(spirits.take_heal_percent())
 	for _cast in spirits.take_started_casts():
 		var hp_before := _vitals.hp

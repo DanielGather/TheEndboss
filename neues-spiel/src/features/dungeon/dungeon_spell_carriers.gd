@@ -18,6 +18,8 @@ var _look: SpellCarriersLook = null
 var _parent: Node = null
 ## Die Strahlen der Gluttürme, je Turm einer (werden bei Bedarf angelegt).
 var _tower_views: Array[EmberBeamView] = []
+## Die Geister der Horte und Bindungen, je Träger eine Ansicht (werden bei Bedarf angelegt).
+var _spirit_views: Array[EmberSpiritsView] = []
 
 
 ## Die Träger mit ihrer Optik unter `parent` (ohne Look keine Optik).
@@ -65,6 +67,7 @@ func show_tower_beams(config: EmberBeamConfig) -> void:
 	var towers := beam.get_towers()
 	while _tower_views.size() < towers.size():
 		var view := EmberBeamView.create(config)
+		view.is_muted = true
 		_parent.add_child(view)
 		_tower_views.append(view)
 	var none := PackedVector2Array()
@@ -78,6 +81,42 @@ func show_tower_beams(config: EmberBeamConfig) -> void:
 			tower_beam.get_beam_ends(),
 			tower_beam.get_heat_fraction(),
 			tower_beam.get_picture()
+		)
+
+
+## Zeigt die Geister der Horte und Bindungen (ohne Optik nichts); übrige Ansichten sind leer.
+func show_spirit_carriers(
+	delta_ms: float, stats: EffectiveAbilityStats, config: EmberSpiritsConfig
+) -> void:
+	var leaders: Array[EmberSpiritsStartSpell] = []
+	var centers: Array[Vector2] = []
+	for hort in spirits.get_horts():
+		leaders.append(hort.spell)
+		centers.append(hort.position)
+	for bond in spirits.get_bonds():
+		leaders.append(bond.spell)
+		centers.append(bond.position)
+	if _view == null:
+		for leader in leaders:
+			leader.take_strike_points()
+			leader.take_burst_points()
+		return
+	while _spirit_views.size() < leaders.size():
+		var view := EmberSpiritsView.create(config)
+		_parent.add_child(view)
+		_spirit_views.append(view)
+	for index in _spirit_views.size():
+		_spirit_views[index].visible = index < leaders.size()
+		if index >= leaders.size():
+			continue
+		var leader := leaders[index]
+		_spirit_views[index].show_spirits(
+			delta_ms,
+			centers[index],
+			leader.get_pack(),
+			leader.take_strike_points(),
+			leader.take_burst_points(),
+			EmberSpiritsPicture.create(leader, stats)
 		)
 
 

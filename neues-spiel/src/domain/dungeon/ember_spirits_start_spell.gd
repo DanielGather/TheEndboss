@@ -30,6 +30,9 @@ enum HitKind { STRIKE, ORB, OTHER }
 ## Ist das der Zauber der Figur (nicht der gebundene Zweitzauber)? Nur dann wirken Geisterwacht,
 ## Geistersprung und Letztes Geleit; der `DungeonSpellcaster` setzt es.
 var is_main: bool = false
+## So viele Geister statt der Zahl aus Config und Gestalt (0 = wie sonst); Geisterhort und
+## Seelenbindung setzen es für ihre eigenen Geister.
+var spirit_count_override: int = 0
 ## Anteil am Leben der Figur in diesem Bild (Letztes Geleit); der `DungeonSpellcaster` setzt ihn.
 var life_fraction: float = 1.0
 
@@ -96,6 +99,8 @@ func build_info(stats: EffectiveAbilityStats) -> AbilityInfo:
 ## Wie viele Geister die Figur mit diesen Werten hat: die der Config plus Rudel, Seelenrufer und
 ## Erbe, höchstens `max_spirits`.
 func get_spirit_count(stats: EffectiveAbilityStats) -> int:
+	if spirit_count_override > 0:
+		return spirit_count_override
 	return stats.companion_shape.get_spirit_count(_config.spirit_count, _config.max_spirits)
 
 
