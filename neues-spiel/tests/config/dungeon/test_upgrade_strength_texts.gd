@@ -175,6 +175,12 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"mine_rune_supply": "+1 Mine gleichzeitig",
 	"mine_arming": "Minen 15 % schneller scharf",
 	"mine_blast_radius": "+10 % AOE-Radius",
+	"lance_ice_mirror": "1 Eisspiegel, 50 % Schaden",
+	"lance_mirror_hall": "3 Eisspiegel, je 50 % Schaden",
+	"lance_cold_store": "Bis 6 Lanzen alle 4 s, je 110 %",
+	"lance_lance_wall": "Bis 12 Lanzen alle 4 s, je 130 %",
+	"lance_ice_rain": "Jede 3. Lanze auch von oben, 100 %",
+	"lance_blizzard": "Jede Lanze auch von oben, 100 %",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.

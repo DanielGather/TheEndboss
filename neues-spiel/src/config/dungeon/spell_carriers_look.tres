@@ -1,6 +1,61 @@
-[gd_resource type="Resource" script_class="SpellCarriersLook" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SpellCarriersLook" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/config/dungeon/spell_carriers_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://src/config/dungeon/carrier_marker_look.gd" id="2_marker"]
+
+[sub_resource type="Resource" id="M_ice_mirror"]
+script = ExtResource("2_marker")
+core_color = Color(0.91, 0.965, 1, 1)
+glow_color = Color(0.5, 0.83, 1, 1)
+radius_px = 9.0
+shape = 1
+spin_deg_per_s = 40.0
+
+[sub_resource type="Resource" id="M_stored_lance"]
+script = ExtResource("2_marker")
+core_color = Color(0.875, 0.957, 1, 1)
+glow_color = Color(0.353, 0.706, 1, 1)
+radius_px = 5.0
+shape = 1
+
+[sub_resource type="Resource" id="M_pulse_stone"]
+script = ExtResource("2_marker")
+core_color = Color(1, 0.886, 0.69, 1)
+glow_color = Color(1, 0.604, 0.235, 1)
+radius_px = 10.0
+shape = 3
+
+[sub_resource type="Resource" id="M_beam_tower"]
+script = ExtResource("2_marker")
+core_color = Color(1, 0.94, 0.784, 1)
+glow_color = Color(1, 0.416, 0.102, 1)
+radius_px = 12.0
+shape = 2
+spark_count = 2
+
+[sub_resource type="Resource" id="M_beam_column"]
+script = ExtResource("2_marker")
+core_color = Color(1, 0.965, 0.816, 1)
+glow_color = Color(1, 0.541, 0.165, 1)
+radius_px = 14.0
+spark_count = 3
+
+[sub_resource type="Resource" id="M_spirit_hort"]
+script = ExtResource("2_marker")
+core_color = Color(1, 0.851, 0.627, 1)
+glow_color = Color(1, 0.439, 0.188, 1)
+radius_px = 13.0
+shape = 3
+spin_deg_per_s = 20.0
+
+[sub_resource type="Resource" id="M_rune_golem"]
+script = ExtResource("2_marker")
+core_color = Color(1, 0.816, 0.541, 1)
+glow_color = Color(1, 0.541, 0.227, 1)
+radius_px = 11.0
+shape = 2
+spark_count = 1
 
 [resource]
 script = ExtResource("1_look")
+markers = Array[ExtResource("2_marker")]([SubResource("M_ice_mirror"), SubResource("M_stored_lance"), SubResource("M_pulse_stone"), SubResource("M_beam_tower"), SubResource("M_beam_column"), SubResource("M_spirit_hort"), SubResource("M_rune_golem")])

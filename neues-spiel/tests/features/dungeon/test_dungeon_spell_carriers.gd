@@ -1,7 +1,7 @@
 extends DungeonWorldTestCase
 
-# Neu (PRD Karten, Builds und Entwicklungen 9.4, Etappe A4): Die Träger der Entwicklungen in der
-# echten Welt, über den `DungeonSpellcaster`: Feuerkranz wirft mit jedem Wurf mit, die Leiterbahn
+# Neu (PRD Karten, Builds und Entwicklungen 9.4, Etappe A4): Die TrÃ¤ger der Entwicklungen in der
+# echten Welt, Ã¼ber den `DungeonSpellcaster`: Feuerkranz wirft mit jedem Wurf mit, die Leiterbahn
 # springt aus einem Getroffenen, der stirbt, auf einen Gegner, den die Kette selbst nicht erreicht.
 
 const STAFF: String = "staff-carriers"
@@ -13,7 +13,7 @@ func before_each() -> void:
 	without_waves()
 
 
-## Startet mit diesem Start-Zauber (Fertigkeits-Rune im Stab) ohne Stützrunen.
+## Startet mit diesem Start-Zauber (Fertigkeits-Rune im Stab) ohne StÃ¼tzrunen.
 func _start_with(main: StringName) -> void:
 	var staff := GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)
 	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
@@ -65,10 +65,48 @@ func test_the_conductor_strikes_from_a_dying_target_to_one_the_chain_cannot_reac
 	while frame < MAX_FRAMES and not victim.is_dying():
 		world.run_frame(FRAME_S)
 		frame += 1
-	assert_true(victim.is_dying(), "die Kette trifft und tötet das erste Ziel")
+	assert_true(victim.is_dying(), "die Kette trifft und tÃ¶tet das erste Ziel")
 	assert_eq(beyond.hp, full_hp, "die Kette selbst springt nicht so weit")
 
-	# Wenige Bilder nach dem Tod, lange vor dem nächsten eigenen Wurf.
+	# Wenige Bilder nach dem Tod, lange vor dem nÃ¤chsten eigenen Wurf.
 	play_frames(world, 5)
 
 	assert_lt(beyond.hp, full_hp)
+
+
+func test_frost_lance_mirrors_throw_with_every_lance() -> void:
+	_start_with(AbilityHit.SOURCE_FROST_LANCE)
+	var world := build_world()
+	_choose(world, "lance_ice_mirror")
+	spawn_enemy(world, "skeleton_melee", world.get_player().position + Vector2(300.0, 0.0))
+	var most_carriers := 0
+
+	for _frame in MAX_FRAMES:
+		world.run_frame(FRAME_S)
+		var carriers := world._fireball.get_shots().get_flights().filter(
+			func(flight: FireballFlight) -> bool: return flight.is_carrier
+		)
+		most_carriers = maxi(most_carriers, carriers.size())
+
+	assert_gt(most_carriers, 0, "der Eisspiegel wirft mit")
+
+
+func test_cold_store_holds_lances_back_and_throws_them_in_its_beat() -> void:
+	_start_with(AbilityHit.SOURCE_FROST_LANCE)
+	var world := build_world()
+	_choose(world, "lance_cold_store")
+	var enemy := spawn_enemy(
+		world, "skeleton_melee", world.get_player().position + Vector2(300.0, 0.0)
+	)
+	enemy.hp = 1.0e9
+	var interval_frames := ceili(4000.0 / (FRAME_S * 1000.0))
+	var most_stored := 0
+	var most_flying := 0
+
+	for _frame in interval_frames + 30:
+		world.run_frame(FRAME_S)
+		most_stored = maxi(most_stored, world._caster._carriers.fireball.get_stored_count())
+		most_flying = maxi(most_flying, world._fireball.get_shots().get_flights().size())
+
+	assert_gt(most_stored, 1, "WÃ¼rfe werden gesammelt")
+	assert_gt(most_flying, 1, "und fliegen gemeinsam")

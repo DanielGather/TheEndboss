@@ -251,6 +251,12 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"mine_rune_supply",
 		"mine_arming",
 		"mine_blast_radius",
+		"lance_ice_mirror",
+		"lance_mirror_hall",
+		"lance_cold_store",
+		"lance_lance_wall",
+		"lance_ice_rain",
+		"lance_blizzard",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:
