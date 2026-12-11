@@ -184,3 +184,13 @@ func test_heat_bursts_switch_the_beam_off_in_the_pause() -> void:
 
 	assert_true(was_off, "Pause")
 	assert_true(hot_again, "neuer Stoß mit voller Hitze")
+
+
+func test_a_spirit_hort_rises_beside_the_figure() -> void:
+	_start_with(AbilityHit.SOURCE_EMBER_SPIRITS)
+	var world := build_world()
+	_choose(world, "spirits_hort")
+
+	world.run_frame(FRAME_S)
+
+	assert_eq(world._caster._carriers.spirits.get_horts().size(), 1)

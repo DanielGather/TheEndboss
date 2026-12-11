@@ -275,6 +275,12 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"beam_lasting_glow",
 		"beam_glow_pillar",
 		"beam_pillar_field",
+		"spirits_hort",
+		"spirits_castle",
+		"spirits_charge",
+		"spirits_storm",
+		"spirits_bond",
+		"spirits_chains",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

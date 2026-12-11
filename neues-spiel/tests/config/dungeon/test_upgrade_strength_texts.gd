@@ -199,6 +199,12 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"beam_lasting_glow": "Stöße von 2 s, die Hitze bleibt",
 	"beam_glow_pillar": "Alle 3 s eine Glutsäule, 100 %",
 	"beam_pillar_field": "Alle 3 s 3 Glutsäulen, je 100 %",
+	"spirits_hort": "Ein Geisterhort ruft bis 3 Geister, je 100 %",
+	"spirits_castle": "2 Geisterhorte rufen bis 3 Geister, je 130 %",
+	"spirits_charge": "Alle Geister stoßen gemeinsam, je 140 %",
+	"spirits_storm": "Alle Geister stoßen gemeinsam, je 140 %, jeder 3. doppelt",
+	"spirits_bond": "1 Seelenbindung stößt doppelt so oft, 50 %",
+	"spirits_chains": "3 Seelenbindungen stoßen doppelt so oft, je 50 %",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.
