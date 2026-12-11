@@ -274,3 +274,23 @@ Entscheidungen (das PRD sagt je Verschmelzung nur einen Satz):
   werfen den Start-Zauber mit Gestalt.
 - Sonnenkorona und Feuerdrachen sind direkte Treffer ohne eigenes Bild (kein Strahl, kein
   stürzender Geist zu sehen). Steht auf der Prüfliste.
+
+## Etappe B5: Übrige Wegmarken (PRD 10.2, 10.3, 10.5)
+
+- **Beschwörer** (Pfad, Tags Begleiter und Falle): Verstärkung und Fallenvorrat aus B2 mit je 2.
+  Frei nach 500 Kills mit Glutgeistern und Runenmine zusammen: `SPELL_KILLS` darf jetzt mehrere
+  Zauber mit Komma nennen, die Kills zählen zusammen (keine neue Art von Meilenstein).
+- **Winterherz** (Pfad Frost): Klirrende Kälte mit 100 % und Splittertod mit 5 Zielen, 30 %,
+  Umkreis 90 („explodieren in Kälte“: die Scherben sind Frost und kühlen ab). Eine stärkere
+  Splittertod-Karte gilt ganz, wie bei Glutseele. Frei nach 500 Kills an Eingefrorenen.
+- **Permafrost** (Schlüsselstein Frost): Wer mit Permafrost einfriert, bleibt eingefroren, bis er
+  stirbt oder zersplittert (Thermoschock, Talente der Frostlanze). Frei, sobald Winterherz einmal
+  gewählt wurde.
+
+Entscheidungen:
+- „Elite halb so lang“ lese ich als: Elite frieren so lange ein wie ohne Permafrost, und das ist
+  schon die halbe Dauer (`freeze_elite_duration_factor` 0,5). Sie bleiben nicht bis zum Tod.
+- „Dungeon-Bosse nie“: Dungeon-Bosse gibt es im Lauf noch nicht als Gegner (nur `BossHook`).
+  Sobald sie kommen, muss Permafrost sie ausnehmen (Prüfliste).
+- „Sie übernehmen das Element“ (Beschwörer): Begleiter und Fallen sind die Start-Zauber
+  Glutgeister und Runenmine und treffen schon mit dem Element der Werte; nichts zu tun.
