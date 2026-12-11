@@ -133,7 +133,7 @@ Entscheidungen:
 
 | Karte | Seltenheit | Wirkung |
 | --- | --- | --- |
-| Hitzestau | selten | Je 0,5 s am selben Ziel +5 % Schaden des Strahls, höchstens +40 % |
+| Hitzeschub | selten | Je 0,5 s am selben Ziel +5 % Schaden des Strahls, höchstens +40 % |
 | Breiter Strahl | gewöhnlich, 2-mal | Strahl 12 px breit, Gegner auf der Linie nehmen 30 % je Takt (höchstens 3) |
 | Strahlteilung | episch | Stirbt das Ziel, trifft der Strahl 1 s lang zusätzlich den nächsten Gegner (100 %) |
 | Verstärkung | selten, 2-mal | +1 Begleiter, auch über die Höchstzahl |
@@ -144,7 +144,7 @@ Entscheidungen:
 | Minenleger | episch | Jeder Blink legt eine Falle am Startpunkt |
 
 Entscheidungen:
-- „Aufladung“ aus dem PRD heißt **Hitzestau**: „Aufladen“ ist schon die Blitz-Wandlung des Mantels.
+- „Aufladung“ aus dem PRD heißt **Hitzeschub**: „Aufladen“ ist schon die Blitz-Wandlung des Mantels, „Hitzestau“ ein Schmiede-Kunstwerk und „Glutstau“ eine Meisterschaft.
 - Breiter Strahl nutzt die Linie von Streifglut (Talent); beide zusammen machen die Linie breiter,
   Anteil und Höchstzahl nimmt das Stärkere.
 - Glutzerfall nutzt das Erlöschen von Glutbrand (Talent), ohne die Lebenszeit zu kürzen.
@@ -165,3 +165,33 @@ Entscheidungen:
 - Ausdauer: Jeder Zustand, den du auflegst, hält 10 / 20 / 35 % länger (Kennwert Dauer).
   Entscheidung: Die Karte verlängert nur Zustände (Brand, Kälte, Schock, auch Einfrieren), nicht
   die Dauer von Auren, Fallen oder Böden; diese Dauern hängen an keinem gemeinsamen Wert.
+
+### Nachtrag B2 nach der Gesamtprüfung
+
+- Die Gesamtprüfung fand drei rote Tests außerhalb der bekannten sieben Budget-Tests:
+  - „Hitzestau“ war schon der Name eines Schmiede-Kunstwerks. Die Strahl-Karte heißt jetzt
+    **Hitzeschub**.
+  - Zwei alte Tests prüften noch die Engführung nur mit Geschossen und den alten Preistext. Sie
+    prüfen jetzt Geschosse, Begleiter und Fallen.
+
+## Etappe B3: Frost
+
+### Element-Karten, Frostkraft und Sprödbruch (PRD 5.2, 5.3, 8.1)
+
+| Karte | Seltenheit | Wirkung |
+| --- | --- | --- |
+| Klirrende Kälte | gewöhnlich, 3-mal | Kälte 15 % stärker (Kälteaufbau) |
+| Tiefschlaf | selten, 2-mal | Einfrieren hält 0,5 s länger |
+| Splittertod | episch | Stirbt ein Eingefrorener, treffen Scherben 3 Gegner im Umkreis 150 mit 40 % des tödlichen Treffers |
+| Frostbiss | selten | 20 % erhöhter Schaden gegen Eingefrorene |
+| Frostkraft | 4 Seltenheiten | 4 / 10 / 18 / 35 % erhöhter Schaden für Frost-Fähigkeiten |
+| Sprödbruch | selten | +50 Punkte Krit-Schaden gegen Eingefrorene |
+
+Entscheidungen:
+- Splittertod zählt auch, wenn der tödliche Treffer das Einfrieren selbst beendet (Zersplittern):
+  Es gilt der Zustand vor dem Treffer. Die Scherben sind Frost-Treffer und lösen keinen weiteren
+  Splittertod aus (wie Kurzschluss). Der Umkreis 150 stand nicht im PRD; er ist wie bei Kurzschluss.
+- Frostbiss liegt im Element-Platz (Frost), wie Schwelbrand für Feuer als Bedingung wirkt; er
+  ist eine Bedingungs-Regel am Treffer, keine Element-Regel.
+- Sprödbruch gilt für jeden kritischen Treffer gegen Eingefrorene, auch für Krits, die eine Karte
+  erzwingt (Auftakt).
