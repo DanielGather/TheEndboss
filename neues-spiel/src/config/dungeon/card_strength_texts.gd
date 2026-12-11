@@ -32,6 +32,10 @@ var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punk
 @export var low_life_format: String = "+{amount} % erhöhter Schaden unter {threshold} % Leben"
 ## Spannungsspitze; Platzhalter `{amount}`.
 @export var crit_vs_shocked_format: String = "+{amount} Punkte Krit-Chance gegen Geschockte"
+## Frostbiss; Platzhalter `{amount}`.
+@export var damage_vs_frozen_format: String = "+{amount} % erhöhter Schaden gegen Eingefrorene"
+## Sprödbruch; Platzhalter `{amount}`.
+@export var crit_vs_frozen_format: String = "+{amount} Punkte Krit-Schaden gegen Eingefrorene"
 ## Auftakt.
 @export var first_hit_crit_text: String = "Der erste Treffer auf jeden Gegner ist kritisch"
 ## Funkenzünder; Platzhalter `{amount}` (Faktor).
@@ -77,7 +81,7 @@ var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punk
 var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens alle {seconds} s)"
 ## Zähe Luft; Platzhalter `{amount}`.
 @export var aura_slow_format: String = "Gegner in der Aura {amount} % langsamer"
-## Hitzestau; Platzhalter `{amount}`, `{seconds}` und `{percent}` (Grenze).
+## Hitzeschub; Platzhalter `{amount}`, `{seconds}` und `{percent}` (Grenze).
 @export var buildup_format: String = "+{amount} % je {seconds} s am Ziel, höchstens {percent} %"
 ## Breiter Strahl; Platzhalter `{amount}` (Breite) und `{percent}`.
 @export var beam_width_format: String = "Strahl {amount} px breit, Linie {percent} %"
@@ -115,6 +119,12 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var burn_power_format: String = "Brand +{amount} % stärker"
 ## Ausdauer; Platzhalter `{amount}`.
 @export var status_duration_format: String = "Zustände {amount} % länger"
+## Klirrende Kälte; Platzhalter `{amount}`.
+@export var chill_power_format: String = "Kälte +{amount} % stärker"
+## Tiefschlaf; Platzhalter `{seconds}`.
+@export var freeze_duration_format: String = "Einfrieren +{seconds} s"
+## Splittertod; Platzhalter `{count}` und `{amount}`.
+@export var shatter_death_format: String = "Frosttod: Scherben auf {count} Gegner mit {amount} %"
 ## Wandelkarte; Platzhalter `{share}`, `{status}` (Prozent) und `{element}` (das zweite Element).
 @export var element_shift_format: String = "{share} % Schaden als {element}, Zustand {status} %"
 
@@ -225,18 +235,17 @@ func describe_hit_rule(
 		"amount": UpgradeStrengthTexts.format_number(amount),
 		"threshold": UpgradeStrengthTexts.format_number(threshold_percent),
 	}
-	match rule:
-		CardHitRuleEffect.Rule.DAMAGE_VS_BURNING:
-			return damage_vs_burning_format.format(values)
-		CardHitRuleEffect.Rule.DAMAGE_VS_LOW_LIFE:
-			return low_life_format.format(values)
-		CardHitRuleEffect.Rule.CRIT_CHANCE_VS_SHOCKED:
-			return crit_vs_shocked_format.format(values)
-		CardHitRuleEffect.Rule.FIRST_HIT_CRIT:
-			return first_hit_crit_text
-		CardHitRuleEffect.Rule.CRIT_STATUS_FACTOR:
-			return crit_status_format.format(values)
-	return crit_lifesteal_format.format(values)
+	var formats: Dictionary[CardHitRuleEffect.Rule, String] = {
+		CardHitRuleEffect.Rule.DAMAGE_VS_BURNING: damage_vs_burning_format,
+		CardHitRuleEffect.Rule.DAMAGE_VS_LOW_LIFE: low_life_format,
+		CardHitRuleEffect.Rule.CRIT_CHANCE_VS_SHOCKED: crit_vs_shocked_format,
+		CardHitRuleEffect.Rule.FIRST_HIT_CRIT: first_hit_crit_text,
+		CardHitRuleEffect.Rule.CRIT_STATUS_FACTOR: crit_status_format,
+		CardHitRuleEffect.Rule.CRIT_LIFESTEAL_FACTOR: crit_lifesteal_format,
+		CardHitRuleEffect.Rule.DAMAGE_VS_FROZEN: damage_vs_frozen_format,
+		CardHitRuleEffect.Rule.CRIT_DAMAGE_VS_FROZEN: crit_vs_frozen_format,
+	}
+	return formats[rule].format(values)
 
 
 func describe_extra_projectiles(count: int) -> String:
@@ -300,6 +309,9 @@ func describe_element_rule(card: CardElementEffect) -> String:
 		CardElementEffect.Rule.PLASMA: plasma_format,
 		CardElementEffect.Rule.BURN_POWER: burn_power_format,
 		CardElementEffect.Rule.STATUS_DURATION: status_duration_format,
+		CardElementEffect.Rule.CHILL_POWER: chill_power_format,
+		CardElementEffect.Rule.FREEZE_DURATION: freeze_duration_format,
+		CardElementEffect.Rule.SHATTER_DEATH: shatter_death_format,
 	}
 	return formats[card.rule].format(values)
 

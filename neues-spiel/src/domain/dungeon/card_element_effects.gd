@@ -92,6 +92,9 @@ func boost_status(status: StatusParams) -> void:
 			status.spread_radius_px = maxf(status.spread_radius_px, _rules.flying_fire_radius_px)
 	elif status.element == Element.Kind.LIGHTNING:
 		status.shock_crit_damage_bonus_percent *= 1.0 + _rules.shock_power_percent / 100.0
+	elif status.element == Element.Kind.FROST:
+		status.chill_buildup_factor *= 1.0 + _rules.chill_power_percent / 100.0
+		status.freeze_bonus_ms += _rules.freeze_extra_ms
 
 
 ## Stromfluss: Hat `status` den Gegner `enemy` geschockt, bekommen die nächsten Gegner im Umkreis
@@ -108,8 +111,12 @@ func spread_shock(enemy: DungeonEnemy, status: StatusParams) -> void:
 
 
 ## Nach dem Schaden `amount` des Treffers `hit` an `enemy`: Aschenexplosion, wenn er am Brand
-## gestorben ist, Kurzschluss, wenn er geschockt gestorben ist. Gibt die neuen Treffer zurück.
-func on_landed(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Array[AbilityHit]:
+## gestorben ist, Kurzschluss, wenn er geschockt gestorben ist, Splittertod, wenn er eingefroren war
+## (`was_frozen`: vor dem Treffer, denn Zersplittern beendet das Einfrieren). Gibt die neuen Treffer
+## zurück.
+func on_landed(
+	hit: AbilityHit, enemy: DungeonEnemy, amount: float, was_frozen: bool = false
+) -> Array[AbilityHit]:
 	var extra_hits: Array[AbilityHit] = []
 	if not enemy.is_dying() or hit.is_card_reaction:
 		return extra_hits
@@ -117,6 +124,9 @@ func on_landed(hit: AbilityHit, enemy: DungeonEnemy, amount: float) -> Array[Abi
 		extra_hits.append_array(_explode(enemy))
 	if _rules.short_circuit_targets > 0 and enemy.conditions.shock.is_shocked():
 		extra_hits.append_array(_short_circuit(enemy, amount, hit))
+	var is_frozen := was_frozen or enemy.conditions.chill.is_frozen()
+	if _rules.shatter_death_targets > 0 and is_frozen:
+		extra_hits.append_array(_shatter_death(enemy, amount, hit))
 	return extra_hits
 
 
@@ -146,6 +156,20 @@ func _short_circuit(dead: DungeonEnemy, amount: float, killing: AbilityHit) -> A
 	for other in _find_near(dead, _rules.short_circuit_radius_px, _rules.short_circuit_targets):
 		var hit := AbilityHit.create(str(other.id), damage)
 		hit.element = Element.Kind.LIGHTNING
+		hit.is_card_reaction = true
+		hit.source_ability_id = killing.source_ability_id
+		hit.meter_source = killing.meter_source
+		hit.lifesteal_coefficient = killing.lifesteal_coefficient
+		hits.append(hit)
+	return hits
+
+
+func _shatter_death(dead: DungeonEnemy, amount: float, killing: AbilityHit) -> Array[AbilityHit]:
+	var hits: Array[AbilityHit] = []
+	var damage := amount * _rules.shatter_death_percent / 100.0
+	for other in _find_near(dead, _rules.shatter_death_radius_px, _rules.shatter_death_targets):
+		var hit := AbilityHit.create(str(other.id), damage)
+		hit.element = Element.Kind.FROST
 		hit.is_card_reaction = true
 		hit.source_ability_id = killing.source_ability_id
 		hit.meter_source = killing.meter_source

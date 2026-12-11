@@ -91,6 +91,7 @@ func apply(
 		var bonus_factor := 1.0
 		if enemy != null:
 			amount *= card_effects.promote_crit(hit, enemy)
+			amount *= card_effects.get_crit_damage_factor(hit, enemy)
 			bonus_factor = (
 				card_effects.get_damage_factor(hit, enemy)
 				* _get_bonus_factor(hit, enemy)
@@ -143,7 +144,7 @@ func apply(
 			pending.append_array(
 				_rule_effects.on_landed(hit, enemy, run.get_elapsed_seconds() * 1000.0, was_frozen)
 			)
-			pending.append_array(element_effects.on_landed(hit, enemy, amount))
+			pending.append_array(element_effects.on_landed(hit, enemy, amount, was_frozen))
 		total_damage += amount
 		lifesteal_heal += _lifesteal_budget.take_heal_for_hit(
 			amount,

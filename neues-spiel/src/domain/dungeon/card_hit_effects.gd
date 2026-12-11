@@ -64,12 +64,25 @@ func get_damage_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
 	var condition_percent := 0.0
 	if _rules.burning_damage_percent > 0.0 and enemy.conditions.burn.is_burning():
 		condition_percent += _rules.burning_damage_percent
+	if _rules.frozen_damage_percent > 0.0 and enemy.conditions.chill.is_frozen():
+		condition_percent += _rules.frozen_damage_percent
 	if enemy.hp < enemy.get_def().hp * _rules.low_life_threshold:
 		condition_percent += _rules.low_life_damage_percent
 	if condition_percent <= 0.0:
 		return 1.0
 	var increased := 1.0 + _stats_of(hit).increased_percent / 100.0
 	return (increased + condition_percent / 100.0) / maxf(0.01, increased)
+
+
+## Sprödbruch: Faktor auf einen kritischen Treffer an einem Eingefrorenen (Krit-Schaden + Punkte
+## geteilt durch Krit-Schaden), auch auf einen Krit aus `promote_crit`; sonst 1.
+func get_crit_damage_factor(hit: AbilityHit, enemy: DungeonEnemy) -> float:
+	if not hit.is_crit or hit.is_burn or _rules.frozen_crit_damage <= 0.0:
+		return 1.0
+	if not enemy.conditions.chill.is_frozen():
+		return 1.0
+	var crit_damage := maxf(1.0, _stats_of(hit).crit_damage)
+	return (crit_damage + _rules.frozen_crit_damage) / crit_damage
 
 
 ## Die Zustandsstärke eines Treffers (`status_power`: Zuschlag, 0 = Grundwert).

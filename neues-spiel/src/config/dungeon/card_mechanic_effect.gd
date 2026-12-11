@@ -27,7 +27,7 @@ enum Mechanic {
 	## Gegner in der Aura `amount` % langsamer (Zähe Luft).
 	AURA_SLOW,
 	## Je `delay_ms` am selben Ziel `amount` % mehr Schaden des Strahls, höchstens `share_percent` %
-	## (Hitzestau).
+	## (Hitzeschub).
 	CHANNEL_BUILDUP,
 	## Der Strahl wird `amount` Einheiten breit: Gegner auf seiner Linie nehmen `share_percent` % je
 	## Takt, höchstens `max_targets` (Breiter Strahl; mit Streifglut wird deren Linie breiter).

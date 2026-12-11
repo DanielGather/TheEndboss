@@ -91,7 +91,7 @@ var heats_after_blink: bool = false
 ## Wärmequelle: Heilung in Prozent des Lebens je voller Sekunde auf demselben Ziel und bei voller
 ## Hitze (0 = ohne).
 var heal_percent: float = 0.0
-## Hitzestau (Mechanik-Karte, PRD Karten 7): je `buildup_step_ms` am selben Ziel so viel Prozent
+## Hitzeschub (Mechanik-Karte, PRD Karten 7): je `buildup_step_ms` am selben Ziel so viel Prozent
 ## mehr Schaden, höchstens `buildup_max_percent`.
 var buildup_percent: float = 0.0
 var buildup_step_ms: float = 0.0

@@ -65,7 +65,7 @@ var _held_id: String = ""
 var _held_ms: float = 0.0
 var _has_beacon_hit: bool = false
 var _heal_percent: float = 0.0
-## Hitzestau: das Ziel, auf dem der Strahl sich staut, und wie lange schon.
+## Hitzeschub: das Ziel, auf dem der Strahl sich staut, und wie lange schon.
 var _buildup_id: String = ""
 var _buildup_ms: float = 0.0
 ## Strahlteilung: wie lange der Strahl noch geteilt ist.
@@ -535,7 +535,7 @@ func _note_standing(delta_ms: float, origin: Vector2, talents: EmberBeamTalents)
 	return _standing_ms >= talents.standing_ms
 
 
-## Hitzestau: der Faktor auf die Takte am Ziel, je `buildup_step_ms` am selben Ziel mehr, höchstens
+## Hitzeschub: der Faktor auf die Takte am Ziel, je `buildup_step_ms` am selben Ziel mehr, höchstens
 ## bis zur Grenze; 1 ohne die Karte.
 func _build_up(delta_ms: float, target_id: String, talents: EmberBeamTalents) -> float:
 	if talents.buildup_percent <= 0.0 or talents.buildup_step_ms <= 0.0:

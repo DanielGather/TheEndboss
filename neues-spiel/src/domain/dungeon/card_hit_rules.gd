@@ -19,12 +19,18 @@ var first_hit_crits: bool = false
 var crit_status_factor: float = 1.0
 ## Faktor auf den Lebensraub bei kritischen Treffern (Lebensfunke; 1 = unverändert).
 var crit_lifesteal_factor: float = 1.0
+## Erhöhter Schaden gegen Eingefrorene in Prozent (Frostbiss).
+var frozen_damage_percent: float = 0.0
+## Krit-Schaden gegen Eingefrorene als Anteil (Sprödbruch: 0,5 = 50 Punkte).
+var frozen_crit_damage: float = 0.0
 
 
 ## Gibt es überhaupt eine Regel? Ohne Regel bleibt jeder Treffer, wie er ist.
 func is_empty() -> bool:
 	return (
 		burning_damage_percent == 0.0
+		and frozen_damage_percent == 0.0
+		and frozen_crit_damage == 0.0
 		and low_life_damage_percent == 0.0
 		and shocked_crit_chance == 0.0
 		and not first_hit_crits

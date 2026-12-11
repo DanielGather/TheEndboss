@@ -19,6 +19,10 @@ enum Rule {
 	CRIT_STATUS_FACTOR,
 	## Lebensraub bei kritischen Treffern `amount`-mal so hoch (Lebensfunke).
 	CRIT_LIFESTEAL_FACTOR,
+	## `amount` % erhöhter Schaden gegen eingefrorene Gegner (Frostbiss).
+	DAMAGE_VS_FROZEN,
+	## `amount` Punkte Krit-Schaden gegen eingefrorene Gegner (Sprödbruch).
+	CRIT_DAMAGE_VS_FROZEN,
 }
 
 @export_group("Regel")
@@ -47,6 +51,10 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.crit_status_factor *= amount
 		Rule.CRIT_LIFESTEAL_FACTOR:
 			rules.crit_lifesteal_factor *= amount
+		Rule.DAMAGE_VS_FROZEN:
+			rules.frozen_damage_percent += amount
+		Rule.CRIT_DAMAGE_VS_FROZEN:
+			rules.frozen_crit_damage += amount / 100.0
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:

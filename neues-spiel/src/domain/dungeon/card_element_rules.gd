@@ -8,6 +8,14 @@ extends RefCounted
 var burn_extra_ms: float = 0.0
 ## Ausdauer: Jeder Zustand hält so viel Prozent länger.
 var status_duration_percent: float = 0.0
+## Klirrende Kälte: so viel Prozent mehr Kälteaufbau.
+var chill_power_percent: float = 0.0
+## Tiefschlaf: so viele Millisekunden länger eingefroren.
+var freeze_extra_ms: float = 0.0
+## Splittertod: so viele Ziele, Anteil des tödlichen Treffers in Prozent, Umkreis.
+var shatter_death_targets: int = 0
+var shatter_death_percent: float = 0.0
+var shatter_death_radius_px: float = 0.0
 ## Flugfeuer: auf so viele Gegner springt der Brand eines brennend Gestorbenen über; 0 = nie.
 var flying_fire_targets: int = 0
 ## Flugfeuer: Umkreis um den Toten.

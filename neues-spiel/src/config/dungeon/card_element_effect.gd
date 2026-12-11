@@ -1,8 +1,8 @@
 class_name CardElementEffect
 extends AbilityUpgradeEffect
-## Eine Element-Karte für Feuer oder Blitz (PRD Karten, Builds und Entwicklungen 8.1). Sie gilt für
-## jede Quelle ihres Elements im Lauf (`CardElementRules`), auch für Zusatz-Fähigkeiten; angeboten
-## wird sie nur, wenn eine aktive Fähigkeit das Element hat (`required_tags` der Option).
+## Eine Element-Karte für Feuer, Frost oder Blitz (PRD Karten, Builds und Entwicklungen 8.1). Sie
+## gilt für jede Quelle ihres Elements im Lauf (`CardElementRules`), auch für Zusatz-Fähigkeiten;
+## angeboten wird sie nur, wenn eine aktive Fähigkeit das Element hat (`required_tags` der Option).
 
 ## Was die Karte tut.
 enum Rule {
@@ -30,6 +30,13 @@ enum Rule {
 	BURN_POWER,
 	## Jeder Zustand, den du auflegst, hält `amount` % länger (Ausdauer, PRD 5.2; Kennwert Dauer).
 	STATUS_DURATION,
+	## Kälteaufbau +`amount` % (Klirrende Kälte).
+	CHILL_POWER,
+	## Einfrieren hält `amount` Millisekunden länger (Tiefschlaf).
+	FREEZE_DURATION,
+	## Stirbt ein Eingefrorener, treffen Scherben `count` Gegner im Umkreis `radius_px` mit `amount` %
+	## des tödlichen Treffers (Splittertod).
+	SHATTER_DEATH,
 }
 
 @export_group("Element-Karte")
@@ -66,6 +73,14 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.burn_power_percent += amount
 		Rule.STATUS_DURATION:
 			rules.status_duration_percent += amount
+		Rule.CHILL_POWER:
+			rules.chill_power_percent += amount
+		Rule.FREEZE_DURATION:
+			rules.freeze_extra_ms += amount
+		Rule.SHATTER_DEATH:
+			rules.shatter_death_targets = maxi(rules.shatter_death_targets, count)
+			rules.shatter_death_percent = maxf(rules.shatter_death_percent, amount)
+			rules.shatter_death_radius_px = maxf(rules.shatter_death_radius_px, radius_px)
 		Rule.SHORT_CIRCUIT:
 			rules.short_circuit_targets = maxi(rules.short_circuit_targets, count)
 			rules.short_circuit_percent = maxf(rules.short_circuit_percent, amount)
@@ -93,12 +108,14 @@ func get_element() -> Element.Kind:
 		return Element.Kind.FIRE
 	if rule in [Rule.PLASMA, Rule.STATUS_DURATION]:
 		return Element.Kind.NONE
+	if rule in [Rule.CHILL_POWER, Rule.FREEZE_DURATION, Rule.SHATTER_DEATH]:
+		return Element.Kind.FROST
 	return Element.Kind.LIGHTNING
 
 
 func validate() -> Array[String]:
 	var problems: Array[String] = []
-	var limit := 10000.0 if rule == Rule.BURN_DURATION else 500.0
+	var limit := 10000.0 if rule in [Rule.BURN_DURATION, Rule.FREEZE_DURATION] else 500.0
 	if not (amount > 0.0 and amount <= limit):
 		problems.append("amount muss über 0 und höchstens %s sein (ist %s)." % [limit, amount])
 	if not (radius_px > 0.0 and radius_px <= 600.0):
