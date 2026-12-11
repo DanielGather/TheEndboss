@@ -99,6 +99,12 @@
 [ext_resource type="Resource" path="res://src/config/dungeon/spell_carriers_look.tres" id="a4_look"]
 [ext_resource type="Script" path="res://src/config/dungeon/spell_fusion_effect.gd" id="a6_fusion"]
 [ext_resource type="Script" path="res://src/config/dungeon/element_shift_effect.gd" id="a6_shift"]
+[ext_resource type="Script" path="res://src/config/dungeon/spell_card_stat_effect.gd" id="b2_stat"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/lance_chill_effect.gd" id="b2_chill"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/beam_range_effect.gd" id="b2_beam_range"]
+[ext_resource type="Script" path="res://src/config/runes/pack_effect.gd" id="b2_pack"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/spirit_lifetime_effect.gd" id="b2_lifetime"]
+[ext_resource type="Script" path="res://src/config/mastery/effects/dense_field_effect.gd" id="b2_dense"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
@@ -2895,6 +2901,313 @@ effect = SubResource("E_burning_storm")
 rarity = 4
 max_picks_per_run = 1
 
+[sub_resource type="Resource" id="E_pulse_force"]
+script = ExtResource("9_i4tq1")
+percent = 12.0
+
+[sub_resource type="Resource" id="O_pulse_force"]
+script = ExtResource("6_qdvuu")
+id = "pulse_force"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Pulswucht"
+description = "+12 % erhöhter Schaden für den Pulsschlag."
+scope = 11
+effect = SubResource("E_pulse_force")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_pulse_width"]
+script = ExtResource("x_area")
+percent = 10.0
+
+[sub_resource type="Resource" id="O_pulse_width"]
+script = ExtResource("6_qdvuu")
+id = "pulse_width"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Pulsweite"
+description = "Der Pulsschlag reicht 10 % weiter."
+scope = 11
+effect = SubResource("E_pulse_width")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_pulse_beat"]
+script = ExtResource("8_q4wd7")
+percent = 8.0
+
+[sub_resource type="Resource" id="O_pulse_beat"]
+script = ExtResource("6_qdvuu")
+id = "pulse_beat"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Pulstakt"
+description = "Der Pulsschlag lädt 8 % schneller nach."
+scope = 11
+effect = SubResource("E_pulse_beat")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_pulse_glow"]
+script = ExtResource("b2_stat")
+stat = 0
+percent = 15.0
+
+[sub_resource type="Resource" id="O_pulse_glow"]
+script = ExtResource("6_qdvuu")
+id = "pulse_glow"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Pulsglut"
+description = "Die Treffer des Pulsschlags legen ihren Zustand 15 % stärker auf."
+scope = 11
+effect = SubResource("E_pulse_glow")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_lance_ice_tip"]
+script = ExtResource("9_i4tq1")
+percent = 12.0
+
+[sub_resource type="Resource" id="O_lance_ice_tip"]
+script = ExtResource("6_qdvuu")
+id = "lance_ice_tip"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Eisspitze"
+description = "+12 % erhöhter Schaden für die Frostlanze."
+scope = 12
+effect = SubResource("E_lance_ice_tip")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_lance_twin_lance"]
+script = ExtResource("a3_projectiles")
+count = 1
+angle_offset_deg = 10.0
+damage_multiplier = 1.0
+
+[sub_resource type="Resource" id="O_lance_twin_lance"]
+script = ExtResource("6_qdvuu")
+id = "lance_twin_lance"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Doppellanze"
+description = "Jeder Wurf schießt eine Frostlanze mehr."
+scope = 12
+effect = SubResource("E_lance_twin_lance")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_lance_cold_breath"]
+script = ExtResource("b2_chill")
+chill_percent = 12.0
+
+[sub_resource type="Resource" id="O_lance_cold_breath"]
+script = ExtResource("6_qdvuu")
+id = "lance_cold_breath"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Kältehauch"
+description = "Die Frostlanze baut 12 % mehr Kälte auf."
+scope = 12
+effect = SubResource("E_lance_cold_breath")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_lance_ice_drill"]
+script = ExtResource("a3_pierce")
+additional_hits = 1
+
+[sub_resource type="Resource" id="O_lance_ice_drill"]
+script = ExtResource("6_qdvuu")
+id = "lance_ice_drill"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Eisbohrer"
+description = "Die Frostlanze durchschlägt einen Gegner mehr."
+scope = 12
+effect = SubResource("E_lance_ice_drill")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_beam_heat"]
+script = ExtResource("9_i4tq1")
+percent = 12.0
+
+[sub_resource type="Resource" id="O_beam_heat"]
+script = ExtResource("6_qdvuu")
+id = "beam_heat"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Strahlhitze"
+description = "+12 % erhöhter Schaden für den Glutstrahl."
+scope = 13
+effect = SubResource("E_beam_heat")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_beam_far_beam"]
+script = ExtResource("b2_beam_range")
+range_percent = 10.0
+
+[sub_resource type="Resource" id="O_beam_far_beam"]
+script = ExtResource("6_qdvuu")
+id = "beam_far_beam"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Fernstrahl"
+description = "Der Glutstrahl reicht 10 % weiter."
+scope = 13
+effect = SubResource("E_beam_far_beam")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_beam_preglow"]
+script = ExtResource("b2_stat")
+stat = 1
+percent = 15.0
+
+[sub_resource type="Resource" id="O_beam_preglow"]
+script = ExtResource("6_qdvuu")
+id = "beam_preglow"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Vorglühen"
+description = "Der Glutstrahl heizt 15 % schneller auf."
+scope = 13
+effect = SubResource("E_beam_preglow")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_beam_glow"]
+script = ExtResource("b2_stat")
+stat = 0
+percent = 15.0
+
+[sub_resource type="Resource" id="O_beam_glow"]
+script = ExtResource("6_qdvuu")
+id = "beam_glow"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Strahlglut"
+description = "Die Treffer des Glutstrahls legen ihren Zustand 15 % stärker auf."
+scope = 13
+effect = SubResource("E_beam_glow")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_spirits_ember_bite"]
+script = ExtResource("9_i4tq1")
+percent = 12.0
+
+[sub_resource type="Resource" id="O_spirits_ember_bite"]
+script = ExtResource("6_qdvuu")
+id = "spirits_ember_bite"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Glutbiss"
+description = "+12 % erhöhter Schaden für die Glutgeister."
+scope = 14
+effect = SubResource("E_spirits_ember_bite")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_spirits_spirit_call"]
+script = ExtResource("b2_pack")
+extra_spirits = 1
+
+[sub_resource type="Resource" id="O_spirits_spirit_call"]
+script = ExtResource("6_qdvuu")
+id = "spirits_spirit_call"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Geisterruf"
+description = "Ein Glutgeist mehr (bis zur Höchstzahl der Geister)."
+scope = 14
+effect = SubResource("E_spirits_spirit_call")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_spirits_hunting_drive"]
+script = ExtResource("b2_stat")
+stat = 3
+percent = 10.0
+
+[sub_resource type="Resource" id="O_spirits_hunting_drive"]
+script = ExtResource("6_qdvuu")
+id = "spirits_hunting_drive"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Jagdtrieb"
+description = "Die Glutgeister greifen 10 % schneller an."
+scope = 14
+effect = SubResource("E_spirits_hunting_drive")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_spirits_ember_life"]
+script = ExtResource("b2_lifetime")
+lifetime_percent = 15.0
+
+[sub_resource type="Resource" id="O_spirits_ember_life"]
+script = ExtResource("6_qdvuu")
+id = "spirits_ember_life"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Glutleben"
+description = "Die Glutgeister leben 15 % länger."
+scope = 14
+effect = SubResource("E_spirits_ember_life")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_mine_blast_force"]
+script = ExtResource("9_i4tq1")
+percent = 12.0
+
+[sub_resource type="Resource" id="O_mine_blast_force"]
+script = ExtResource("6_qdvuu")
+id = "mine_blast_force"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Sprengkraft"
+description = "+12 % erhöhter Schaden für die Runenmine."
+scope = 15
+effect = SubResource("E_mine_blast_force")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_mine_rune_supply"]
+script = ExtResource("b2_dense")
+extra_mines = 1
+
+[sub_resource type="Resource" id="O_mine_rune_supply"]
+script = ExtResource("6_qdvuu")
+id = "mine_rune_supply"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Runenvorrat"
+description = "Eine Runenmine mehr kann gleichzeitig liegen."
+scope = 15
+effect = SubResource("E_mine_rune_supply")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_mine_arming"]
+script = ExtResource("b2_stat")
+stat = 2
+percent = -15.0
+
+[sub_resource type="Resource" id="O_mine_arming"]
+script = ExtResource("6_qdvuu")
+id = "mine_arming"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Scharfmachen"
+description = "Runenminen sind 15 % schneller scharf."
+scope = 15
+effect = SubResource("E_mine_arming")
+max_picks_per_run = 3
+
+[sub_resource type="Resource" id="E_mine_blast_radius"]
+script = ExtResource("x_area")
+percent = 10.0
+
+[sub_resource type="Resource" id="O_mine_blast_radius"]
+script = ExtResource("6_qdvuu")
+id = "mine_blast_radius"
+card_pool = 5
+card_background = ExtResource("bg_neutral")
+label = "Sprengradius"
+description = "Runenminen explodieren 10 % weiter."
+scope = 15
+effect = SubResource("E_mine_blast_radius")
+max_picks_per_run = 3
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -2910,7 +3223,7 @@ frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option"), SubResource("O_fire_power_common"), SubResource("O_fire_power_rare"), SubResource("O_fire_power_epic"), SubResource("O_fire_power_legendary"), SubResource("O_storm_power_common"), SubResource("O_storm_power_rare"), SubResource("O_storm_power_epic"), SubResource("O_storm_power_legendary"), SubResource("O_projectile_force_common"), SubResource("O_projectile_force_rare"), SubResource("O_projectile_force_epic"), SubResource("O_projectile_force_legendary"), SubResource("O_chain_strength_common"), SubResource("O_chain_strength_rare"), SubResource("O_chain_strength_epic"), SubResource("O_chain_strength_legendary"), SubResource("O_precise_projectiles_common"), SubResource("O_precise_projectiles_rare"), SubResource("O_precise_projectiles_epic"), SubResource("O_precise_chains_common"), SubResource("O_precise_chains_rare"), SubResource("O_precise_chains_epic"), SubResource("O_flight_wind_common"), SubResource("O_flight_wind_rare"), SubResource("O_flight_wind_epic"), SubResource("O_second_call"), SubResource("O_smolder"), SubResource("O_execution"), SubResource("O_voltage_spike"), SubResource("O_opening_strike"), SubResource("O_spark_igniter"), SubResource("O_life_spark"), SubResource("O_narrowing"), SubResource("O_glass_power"), SubResource("O_purity"), SubResource("O_extra_shot"), SubResource("O_pierce_shot"), SubResource("O_bounce_shot"), SubResource("O_keen_sense"), SubResource("O_impact_splinters"), SubResource("O_relay"), SubResource("O_far_jump"), SubResource("O_forking"), SubResource("O_chain_force"), SubResource("O_feedback"), SubResource("O_second_layer"), SubResource("O_retaliation"), SubResource("O_thick_air"), SubResource("O_quake_echo"), SubResource("O_whirl_pull"), SubResource("O_long_burn"), SubResource("O_flying_fire"), SubResource("O_ash_explosion"), SubResource("O_high_current"), SubResource("O_short_circuit"), SubResource("O_current_flow"), SubResource("O_fireball_twin_shot"), SubResource("O_fireball_heat_core"), SubResource("O_fireball_swift_fire"), SubResource("O_chain_full_charge"), SubResource("O_chain_branch"), SubResource("O_chain_spark_arc"), SubResource("O_chain_lightning_path"), SubResource("O_fireball_fire_ring"), SubResource("O_fireball_solar_system"), SubResource("O_fireball_salvo"), SubResource("O_fireball_drum_fire"), SubResource("O_fireball_sky_fire"), SubResource("O_fireball_fire_rain"), SubResource("O_chain_ball_lightning"), SubResource("O_chain_plasma_balls"), SubResource("O_chain_steady_discharge"), SubResource("O_chain_thunderstorm"), SubResource("O_chain_conductor"), SubResource("O_chain_cascade"), SubResource("O_fireball_ember_ring"), SubResource("O_chain_thunder_crown"), SubResource("O_plasma"), SubResource("O_glowing_wire"), SubResource("O_burning_storm")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option"), SubResource("O_fire_power_common"), SubResource("O_fire_power_rare"), SubResource("O_fire_power_epic"), SubResource("O_fire_power_legendary"), SubResource("O_storm_power_common"), SubResource("O_storm_power_rare"), SubResource("O_storm_power_epic"), SubResource("O_storm_power_legendary"), SubResource("O_projectile_force_common"), SubResource("O_projectile_force_rare"), SubResource("O_projectile_force_epic"), SubResource("O_projectile_force_legendary"), SubResource("O_chain_strength_common"), SubResource("O_chain_strength_rare"), SubResource("O_chain_strength_epic"), SubResource("O_chain_strength_legendary"), SubResource("O_precise_projectiles_common"), SubResource("O_precise_projectiles_rare"), SubResource("O_precise_projectiles_epic"), SubResource("O_precise_chains_common"), SubResource("O_precise_chains_rare"), SubResource("O_precise_chains_epic"), SubResource("O_flight_wind_common"), SubResource("O_flight_wind_rare"), SubResource("O_flight_wind_epic"), SubResource("O_second_call"), SubResource("O_smolder"), SubResource("O_execution"), SubResource("O_voltage_spike"), SubResource("O_opening_strike"), SubResource("O_spark_igniter"), SubResource("O_life_spark"), SubResource("O_narrowing"), SubResource("O_glass_power"), SubResource("O_purity"), SubResource("O_extra_shot"), SubResource("O_pierce_shot"), SubResource("O_bounce_shot"), SubResource("O_keen_sense"), SubResource("O_impact_splinters"), SubResource("O_relay"), SubResource("O_far_jump"), SubResource("O_forking"), SubResource("O_chain_force"), SubResource("O_feedback"), SubResource("O_second_layer"), SubResource("O_retaliation"), SubResource("O_thick_air"), SubResource("O_quake_echo"), SubResource("O_whirl_pull"), SubResource("O_long_burn"), SubResource("O_flying_fire"), SubResource("O_ash_explosion"), SubResource("O_high_current"), SubResource("O_short_circuit"), SubResource("O_current_flow"), SubResource("O_fireball_twin_shot"), SubResource("O_fireball_heat_core"), SubResource("O_fireball_swift_fire"), SubResource("O_chain_full_charge"), SubResource("O_chain_branch"), SubResource("O_chain_spark_arc"), SubResource("O_chain_lightning_path"), SubResource("O_fireball_fire_ring"), SubResource("O_fireball_solar_system"), SubResource("O_fireball_salvo"), SubResource("O_fireball_drum_fire"), SubResource("O_fireball_sky_fire"), SubResource("O_fireball_fire_rain"), SubResource("O_chain_ball_lightning"), SubResource("O_chain_plasma_balls"), SubResource("O_chain_steady_discharge"), SubResource("O_chain_thunderstorm"), SubResource("O_chain_conductor"), SubResource("O_chain_cascade"), SubResource("O_fireball_ember_ring"), SubResource("O_chain_thunder_crown"), SubResource("O_plasma"), SubResource("O_glowing_wire"), SubResource("O_burning_storm"), SubResource("O_pulse_force"), SubResource("O_pulse_width"), SubResource("O_pulse_beat"), SubResource("O_pulse_glow"), SubResource("O_lance_ice_tip"), SubResource("O_lance_twin_lance"), SubResource("O_lance_cold_breath"), SubResource("O_lance_ice_drill"), SubResource("O_beam_heat"), SubResource("O_beam_far_beam"), SubResource("O_beam_preglow"), SubResource("O_beam_glow"), SubResource("O_spirits_ember_bite"), SubResource("O_spirits_spirit_call"), SubResource("O_spirits_hunting_drive"), SubResource("O_spirits_ember_life"), SubResource("O_mine_blast_force"), SubResource("O_mine_rune_supply"), SubResource("O_mine_arming"), SubResource("O_mine_blast_radius")])
 card_words = Array[ExtResource("card_words_script")]([SubResource("CW_fire"), SubResource("CW_frost"), SubResource("CW_lightning")])
 carriers_look = ExtResource("a4_look")
 form_variants = Array[ExtResource("a5_variant_script")]([ExtResource("a5_lightning")])
