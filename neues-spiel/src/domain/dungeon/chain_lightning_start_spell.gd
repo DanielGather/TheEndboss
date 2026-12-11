@@ -166,14 +166,16 @@ func strike(
 	var radii := PackedFloat32Array()
 	var jumpable: Array[bool] = []
 	var shocked: Array[bool] = []
+	var frozen: Array[bool] = []
 	for enemy in enemies:
 		centers.append(enemy.position)
 		radii.append(enemy.radius)
 		jumpable.append(true)
 		shocked.append(enemy.is_shocked)
+		frozen.append(enemy.is_frozen)
 	var roll_stats := _take_roll_stats(stats).with_damage_factor(charge_factor)
 	var bonus_jumps := talents.standing_extra_jumps if _is_standing else 0
-	var shape := stats.chain_shape.with_talents(talents, shocked, bonus_jumps)
+	var shape := stats.chain_shape.with_talents(talents, shocked, bonus_jumps, frozen)
 	var links := ChainLightningPath.link_chain(
 		first_index,
 		centers,

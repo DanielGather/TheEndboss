@@ -30,13 +30,21 @@ var feedback_heal_percent: float = 0.0
 ## der Config (0 = ohne) und die Grenze der Sprünge je Wurf.
 var storm_heart_loss_percent: float = 0.0
 var storm_heart_max_jumps: int = 0
+## Reaktion Supraleiter (PRD Karten 8.2): Von einem Eingefrorenen springt die Kette zum nächsten
+## Eingefrorenen, egal wie weit, und ohne Abzug. Aus = wie bisher (auch im Boss-Kampf).
+var superconducts: bool = false
+## Je Ziel des Wurfs (Index wie die Mitten): Ist es eingefroren? Nur für den Supraleiter.
+var frozen_targets: Array[bool] = []
 
 
 ## Diese Ketten-Runen mit den Talenten `chain_talents` für einen Wurf an Zielen, von denen
-## `shocked` die geschockten nennt, und `bonus_jumps` Sprüngen mehr (Auge des Sturms). Das
-## Original bleibt unverändert.
+## `shocked` die geschockten und `frozen` die eingefrorenen nennt, und `bonus_jumps` Sprüngen mehr
+## (Auge des Sturms). Das Original bleibt unverändert.
 func with_talents(
-	chain_talents: ChainLightningTalents, shocked: Array[bool], bonus_jumps: int = 0
+	chain_talents: ChainLightningTalents,
+	shocked: Array[bool],
+	bonus_jumps: int = 0,
+	frozen: Array[bool] = []
 ) -> ChainShape:
 	var shaped := ChainShape.new()
 	shaped.extra_jumps = extra_jumps + bonus_jumps
@@ -49,7 +57,14 @@ func with_talents(
 	shaped.feedback_heal_percent = feedback_heal_percent
 	shaped.storm_heart_loss_percent = storm_heart_loss_percent
 	shaped.storm_heart_max_jumps = storm_heart_max_jumps
+	shaped.superconducts = superconducts
+	shaped.frozen_targets = frozen
 	return shaped
+
+
+## Supraleiter: Ist das Ziel `index` eingefroren und leitet die Kette darüber?
+func conducts_at(index: int) -> bool:
+	return superconducts and index >= 0 and index < frozen_targets.size() and frozen_targets[index]
 
 
 ## Sprünge eines Wurfs mit diesem Kettenblitz; mit Gewitterherz bis zu seiner Grenze (nie weniger

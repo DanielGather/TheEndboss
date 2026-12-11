@@ -118,7 +118,11 @@ func on_landed(
 	hit: AbilityHit, enemy: DungeonEnemy, amount: float, was_frozen: bool = false
 ) -> Array[AbilityHit]:
 	var extra_hits: Array[AbilityHit] = []
-	if not enemy.is_dying() or hit.is_card_reaction:
+	if hit.is_card_reaction:
+		return extra_hits
+	if was_frozen and _rules.thermal_shock_percent > 0.0 and _is_fire_strike(hit):
+		extra_hits.append_array(_thermal_shock(enemy, amount, hit))
+	if not enemy.is_dying():
 		return extra_hits
 	if hit.is_burn and _rules.ash_radius_px > 0.0:
 		extra_hits.append_array(_explode(enemy))
@@ -161,6 +165,37 @@ func _short_circuit(dead: DungeonEnemy, amount: float, killing: AbilityHit) -> A
 		hit.meter_source = killing.meter_source
 		hit.lifesteal_coefficient = killing.lifesteal_coefficient
 		hits.append(hit)
+	return hits
+
+
+## Thermoschock: ein Feuertreffer, kein Takt; mit Wandelkarte zum Feuer zählt jeder Treffer des
+## Start-Zaubers mit (Tauwetter), sonst wäre die Reaktion im Frost-Lauf tot.
+func _is_fire_strike(hit: AbilityHit) -> bool:
+	if hit.is_burn:
+		return false
+	if hit.element == Element.Kind.FIRE:
+		return true
+	return _rules.shift_to_element == Element.Kind.FIRE and _is_shifted(hit)
+
+
+## Thermoschock: Das Einfrieren endet, und die Fläche um den Getroffenen (ihn eingeschlossen) nimmt
+## `thermal_shock_percent` des Treffers als Feuer. Diese Treffer lösen keine Reaktion mehr aus.
+func _thermal_shock(struck: DungeonEnemy, amount: float, hit: AbilityHit) -> Array[AbilityHit]:
+	struck.conditions.chill.shatter()
+	var hits: Array[AbilityHit] = []
+	var damage := amount * _rules.thermal_shock_percent / 100.0
+	var area: Array[DungeonEnemy] = [struck]
+	area.append_array(
+		_find_near(struck, _rules.thermal_shock_radius_px, _horde.get_enemies().size())
+	)
+	for target in area:
+		var blast := AbilityHit.create(str(target.id), damage)
+		blast.element = Element.Kind.FIRE
+		blast.is_card_reaction = true
+		blast.source_ability_id = hit.source_ability_id
+		blast.meter_source = hit.meter_source
+		blast.lifesteal_coefficient = hit.lifesteal_coefficient
+		hits.append(blast)
 	return hits
 
 

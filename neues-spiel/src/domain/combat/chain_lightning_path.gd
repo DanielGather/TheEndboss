@@ -168,11 +168,16 @@ static func _jump_from(
 	var after_end := jumps.after_end
 	for _jump in jumps.count:
 		repeat_damage *= jumps.repeat_growth
-		var next := _find_next(current, area, jumps.radius_px)
+		var next := _find_frozen(current, area, jumps.shape)
+		if next < 0:
+			next = _find_next(current, area, jumps.radius_px)
 		if next < 0 and jumps.rejumps:
 			next = _find_struck(current, area, jumps.radius_px)
 		if next >= 0:
-			var next_damage := jump_damage * jumps.shape.get_jump_factor_onto(next, jumps.config)
+			var factor := jumps.shape.get_jump_factor_onto(next, jumps.config)
+			if jumps.shape.conducts_at(current) and jumps.shape.conducts_at(next):
+				factor = maxf(factor, 1.0)
+			var next_damage := jump_damage * factor
 			if next_damage < jumps.end_damage:
 				if after_end <= 0:
 					break
@@ -237,6 +242,26 @@ static func _roll_link(
 	var link_stats := SpellCombatStats.create(damage, stats.crit_chance, stats.crit_damage, 0.0)
 	var roll := FireballDamage.roll_fireball_damage(link_stats, rng)
 	return SpellImpact.create(index, hit_position, roll, is_repeat)
+
+
+## Supraleiter: vom eingefrorenen `current` das nächste noch nicht getroffene eingefrorene Ziel,
+## ohne Reichweitengrenze; -1 ohne Supraleiter, wenn `current` nicht eingefroren ist oder keines
+## mehr da ist.
+static func _find_frozen(current: int, area: ChainArea, shape: ChainShape) -> int:
+	if not shape.conducts_at(current):
+		return -1
+	var next := -1
+	var next_gap := INF
+	for index in area.centers.size():
+		if index == current or area.struck.has(index) or not area.jumpable[index]:
+			continue
+		if not shape.conducts_at(index):
+			continue
+		var gap := _gap(current, index, area)
+		if gap < next_gap:
+			next_gap = gap
+			next = index
+	return next
 
 
 ## Endlosfunke: das nächste schon getroffene Sprungziel außer `current` (Abstand der Kreise), oder

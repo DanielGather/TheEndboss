@@ -37,6 +37,12 @@ enum Rule {
 	## Stirbt ein Eingefrorener, treffen Scherben `count` Gegner im Umkreis `radius_px` mit `amount` %
 	## des tödlichen Treffers (Splittertod).
 	SHATTER_DEATH,
+	## Reaktion Thermoschock (Feuer + Frost): Ein Feuertreffer auf einen Eingefrorenen beendet das
+	## Einfrieren und trifft alle Gegner im Umkreis `radius_px` mit `amount` % des Treffers.
+	THERMAL_SHOCK,
+	## Reaktion Supraleiter (Frost + Blitz): Ketten springen zwischen Eingefrorenen ohne
+	## Reichweitengrenze und ohne Abzug.
+	SUPERCONDUCTOR,
 }
 
 @export_group("Element-Karte")
@@ -81,6 +87,11 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.shatter_death_targets = maxi(rules.shatter_death_targets, count)
 			rules.shatter_death_percent = maxf(rules.shatter_death_percent, amount)
 			rules.shatter_death_radius_px = maxf(rules.shatter_death_radius_px, radius_px)
+		Rule.THERMAL_SHOCK:
+			rules.thermal_shock_percent = maxf(rules.thermal_shock_percent, amount)
+			rules.thermal_shock_radius_px = maxf(rules.thermal_shock_radius_px, radius_px)
+		Rule.SUPERCONDUCTOR:
+			tally.chain_shape.superconducts = true
 		Rule.SHORT_CIRCUIT:
 			rules.short_circuit_targets = maxi(rules.short_circuit_targets, count)
 			rules.short_circuit_percent = maxf(rules.short_circuit_percent, amount)
@@ -106,7 +117,7 @@ func get_kind() -> UpgradeKind.Kind:
 func get_element() -> Element.Kind:
 	if rule in [Rule.BURN_DURATION, Rule.FLYING_FIRE, Rule.ASH_EXPLOSION, Rule.BURN_POWER]:
 		return Element.Kind.FIRE
-	if rule in [Rule.PLASMA, Rule.STATUS_DURATION]:
+	if rule in [Rule.PLASMA, Rule.STATUS_DURATION, Rule.THERMAL_SHOCK, Rule.SUPERCONDUCTOR]:
 		return Element.Kind.NONE
 	if rule in [Rule.CHILL_POWER, Rule.FREEZE_DURATION, Rule.SHATTER_DEATH]:
 		return Element.Kind.FROST
@@ -116,7 +127,7 @@ func get_element() -> Element.Kind:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var limit := 10000.0 if rule in [Rule.BURN_DURATION, Rule.FREEZE_DURATION] else 500.0
-	if not (amount > 0.0 and amount <= limit):
+	if rule != Rule.SUPERCONDUCTOR and not (amount > 0.0 and amount <= limit):
 		problems.append("amount muss über 0 und höchstens %s sein (ist %s)." % [limit, amount])
 	if not (radius_px > 0.0 and radius_px <= 600.0):
 		problems.append("radius_px muss über 0 und höchstens 600 sein (ist %s)." % radius_px)

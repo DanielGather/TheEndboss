@@ -16,6 +16,9 @@ var freeze_extra_ms: float = 0.0
 var shatter_death_targets: int = 0
 var shatter_death_percent: float = 0.0
 var shatter_death_radius_px: float = 0.0
+## Thermoschock: Anteil des Feuertreffers in Prozent (0 = ohne) und Umkreis der Fläche.
+var thermal_shock_percent: float = 0.0
+var thermal_shock_radius_px: float = 0.0
 ## Flugfeuer: auf so viele Gegner springt der Brand eines brennend Gestorbenen über; 0 = nie.
 var flying_fire_targets: int = 0
 ## Flugfeuer: Umkreis um den Toten.
@@ -67,5 +70,10 @@ func is_empty() -> bool:
 		and short_circuit_targets == 0
 		and current_flow_targets == 0
 		and plasma_radius_px == 0.0
+		and status_duration_percent == 0.0
+		and chill_power_percent == 0.0
+		and freeze_extra_ms == 0.0
+		and shatter_death_targets == 0
+		and thermal_shock_percent == 0.0
 		and shift_to_element == Element.Kind.NONE
 	)
