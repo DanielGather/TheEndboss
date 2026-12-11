@@ -390,8 +390,107 @@ scope = 1
 effect = SubResource("E_spell_bond")
 rarity = 7
 
+[sub_resource type="Resource" id="E_summoner_companions"]
+script = ExtResource("e_mechanic")
+mechanic = 12
+amount = 2.0
+affected_tags = 512
+
+[sub_resource type="Resource" id="E_summoner_traps"]
+script = ExtResource("e_mechanic")
+mechanic = 15
+amount = 2.0
+affected_tags = 1024
+
+[sub_resource type="Resource" id="E_summoner"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_summoner_companions"), SubResource("E_summoner_traps")])
+
+[sub_resource type="Resource" id="U_summoner"]
+script = ExtResource("1_unlock")
+target_id = "ember_spirits,rune_mine"
+count = 500
+text = "{count} Kills durch Begleiter oder Fallen"
+
+[sub_resource type="Resource" id="O_summoner"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+card_background = ExtResource("bg_path")
+unlock = SubResource("U_summoner")
+path_tags = 1536
+accent_color = Color(0.95, 0.55, 0.25, 1)
+id = "path_summoner"
+label = "Beschwörer"
+description = "Pfad der Begleiter und Fallen: zwei Begleiter und zwei Fallen mehr, mit dem Element deines Zaubers. Begleiter- und Fallen-Karten kommen häufiger, Karten ohne beides und ohne dein Element seltener."
+scope = 1
+effect = SubResource("E_summoner")
+rarity = 7
+required_tags = 1536
+
+[sub_resource type="Resource" id="E_winter_heart_power"]
+script = ExtResource("e_element")
+rule = 9
+amount = 100.0
+
+[sub_resource type="Resource" id="E_winter_heart_burst"]
+script = ExtResource("e_element")
+rule = 11
+amount = 30.0
+count = 5
+radius_px = 90.0
+
+[sub_resource type="Resource" id="E_winter_heart"]
+script = ExtResource("e_combined")
+effects = Array[Resource]([SubResource("E_winter_heart_power"), SubResource("E_winter_heart_burst")])
+
+[sub_resource type="Resource" id="U_winter_heart"]
+script = ExtResource("1_unlock")
+kind = 2
+count = 500
+text = "{count} Kills an eingefrorenen Gegnern"
+
+[sub_resource type="Resource" id="O_winter_heart"]
+script = ExtResource("1_option")
+waypoint_kind = 0
+card_background = ExtResource("bg_path")
+unlock = SubResource("U_winter_heart")
+path_tags = 32
+accent_color = Color(0.55, 0.85, 1.0, 1)
+id = "path_winter_heart"
+label = "Winterherz"
+description = "Pfad des Frosts: Deine Kälte ist doppelt so stark, und wer eingefroren stirbt, explodiert in Kälte (5 Gegner im Umkreis 90 nehmen 30 % des tödlichen Treffers als Frost). Frost-Karten kommen häufiger, Karten ohne Frost seltener."
+scope = 1
+effect = SubResource("E_winter_heart")
+rarity = 7
+required_tags = 32
+
+[sub_resource type="Resource" id="E_permafrost"]
+script = ExtResource("e_element")
+rule = 14
+
+[sub_resource type="Resource" id="U_permafrost"]
+script = ExtResource("1_unlock")
+kind = 4
+target_id = "path_winter_heart"
+count = 1
+text = "Den Pfad Winterherz einmal wählen"
+
+[sub_resource type="Resource" id="O_permafrost"]
+script = ExtResource("1_option")
+waypoint_kind = 1
+card_background = ExtResource("bg_keystone")
+unlock = SubResource("U_permafrost")
+accent_color = Color(0.7, 0.9, 1.0, 1)
+id = "keystone_permafrost"
+label = "Permafrost"
+description = "Schlüsselstein: Wer bei dir einfriert, bleibt bis zum Tod eingefroren. Elite frieren nur so lange ein wie sonst."
+scope = 1
+effect = SubResource("E_permafrost")
+rarity = 7
+required_tags = 32
+
 [resource]
 script = ExtResource("1_config")
 stages = Array[ExtResource("1_stage")]([SubResource("S_10"), SubResource("S_20"), SubResource("S_30"), SubResource("S_40"), SubResource("S_50")])
-options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_chain_master"), SubResource("O_guardian"), SubResource("O_ember_soul"), SubResource("O_storm_soul"), SubResource("O_avatar"), SubResource("O_storm_heart"), SubResource("O_crit_focus"), SubResource("O_spell_bond"), SubResource("O_sacrifice"), SubResource("O_forced_fusion"), SubResource("O_life_pact"), SubResource("O_crowning")])
+options = Array[ExtResource("1_option")]([SubResource("O_storm_archer"), SubResource("O_chain_master"), SubResource("O_guardian"), SubResource("O_ember_soul"), SubResource("O_storm_soul"), SubResource("O_summoner"), SubResource("O_winter_heart"), SubResource("O_avatar"), SubResource("O_storm_heart"), SubResource("O_crit_focus"), SubResource("O_spell_bond"), SubResource("O_permafrost"), SubResource("O_sacrifice"), SubResource("O_forced_fusion"), SubResource("O_life_pact"), SubResource("O_crowning")])
 filler = SubResource("O_versatility")
