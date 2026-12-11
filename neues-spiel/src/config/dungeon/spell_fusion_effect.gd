@@ -7,12 +7,24 @@ extends AbilityUpgradeEffect
 ## - Glutring (Welle): Jede Welle wirft rundum `count` Feuerbälle mit `damage_percent`.
 ## - Gewitterkrone (Mantel): Jeder Takt des Mantels, der jemanden trifft, löst `count` Kettenblitze
 ##   mit `damage_percent` aus, von dir aus auf einen Getroffenen.
+## - Schockfront (Pulsschlag + Welle): Jeder eigene Puls schickt `count` Pulse in Laufrichtung, je
+##   `spacing_px` weiter.
+## - Dornenmantel (Frostlanze + Mantel): Jeder Takt schießt `count` Lanzen auf den kältesten Gegner.
+## - Sonnenkorona (Glutstrahl + Mantel): Jeder Takt trifft jeden Getroffenen mit einem Strahlentakt.
+## - Feuerdrachen (Glutgeister + Schauer): Jeder Einschlag des Schauers ist ein Geisterstoß auf
+##   alle Gegner im Umkreis des Schauers.
+## - Minenwelle (Runenmine + Welle): Jede Welle legt auf `count` Strahlen alle `spacing_px` eine
+##   Mine, so weit sie reicht.
 
 enum Trigger {
 	## Jede Welle der Welle (Glutring).
 	WAVE_PULSE,
-	## Jeder Takt des Mantels (Gewitterkrone).
+	## Jeder Takt des Mantels (Gewitterkrone, Dornenmantel, Sonnenkorona).
 	CLOAK_TICK,
+	## Jeder eigene Puls des Pulsschlags (Schockfront).
+	OWN_PULSE,
+	## Jeder Einschlag des Meteorschauers (Feuerdrachen).
+	METEOR_IMPACT,
 }
 
 ## Wann die Verschmelzung wirft.
@@ -21,6 +33,12 @@ enum Trigger {
 @export var count: int = 1
 ## Schaden eines Wurfs in Prozent des eigenen Wurfs, größer als 0. Beispiel: 60.
 @export var damage_percent: float = 100.0
+## Abstand in Pixeln, mindestens 0: Schockfront (Puls zu Puls), Minenwelle (Mine zu Mine).
+## Beispiel: 120.
+@export var spacing_px: float = 0.0
+## Text der Stärke auf der Karte; leer = der Text der Auslösung. Platzhalter `{count}`,
+## `{amount}` und `{spacing}`.
+@export var strength_format: String = ""
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
@@ -42,4 +60,9 @@ func validate() -> Array[String]:
 		problems.append("count muss mindestens 1 sein (ist %d)." % count)
 	if not is_finite(damage_percent) or damage_percent <= 0.0:
 		problems.append("damage_percent muss größer als 0 sein (ist %s)." % damage_percent)
+	if not is_finite(spacing_px) or spacing_px < 0.0:
+		problems.append("spacing_px darf nicht negativ sein (ist %s)." % spacing_px)
+	var needs_spacing := trigger == Trigger.OWN_PULSE
+	if needs_spacing and spacing_px <= 0.0:
+		problems.append("Schockfront braucht spacing_px größer als 0.")
 	return problems

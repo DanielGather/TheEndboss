@@ -285,6 +285,11 @@ func get_ground() -> Array[EmberPuddle]:
 	return _ground.get_puddles()
 
 
+## Die Laufrichtung der Figur (Schockfront); vor dem ersten Schritt nach rechts.
+func get_facing() -> Vector2:
+	return _facing
+
+
 ## Der letzte Puls (Mitte, Radius, Treffer); `null` vor dem ersten.
 func get_last_pulse() -> AreaPulse:
 	return _last_pulse

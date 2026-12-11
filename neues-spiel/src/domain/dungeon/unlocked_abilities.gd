@@ -22,6 +22,11 @@ var firewave_pulse_damage: float = 0.0
 ## Je Takt des Flammenmantels in diesem Bild, der jemanden traf, ein Getroffener (für die
 ## Gewitterkrone, PRD Karten 9.5).
 var flame_cloak_tick_targets: Array[String] = []
+## Die Takte des Flammenmantels in diesem Bild, die jemanden trafen (Dornenmantel, Sonnenkorona).
+var flame_cloak_pulses: Array[AreaPulse] = []
+## Die Einschläge des Meteorschauers in diesem Bild und sein Umkreis (Feuerdrachen).
+var meteor_impacts: Array[Vector2] = []
+var meteor_radius_px: float = 0.0
 ## Faktor auf den Schaden an der Figur (Glutpanzer: weniger), 1 = unverändert. Die Welt wendet
 ## ihn an.
 var player_damage_taken_factor: float = 1.0
@@ -145,6 +150,8 @@ func advance(
 ) -> Array[AbilityHit]:
 	firewave_pulses.clear()
 	flame_cloak_tick_targets.clear()
+	flame_cloak_pulses.clear()
+	meteor_impacts.clear()
 	_track_standing(delta_ms, frame.player_position)
 	var hits: Array[AbilityHit] = []
 	vulnerability_radius_px = 0.0
@@ -356,6 +363,8 @@ func _advance_meteor_shower(
 	)
 	_display.show_meteor_zones(_meteor_shower.get_zones(), stats.warning_alpha_scale)
 	_display.show_meteor_lava(_meteor_shower.get_lava())
+	meteor_impacts.append_array(_meteor_shower.get_last_impacts())
+	meteor_radius_px = stats.radius_px
 	return hits
 
 
@@ -390,6 +399,7 @@ func _advance_flame_cloak(
 	if pulse != null:
 		if not pulse.hits.is_empty():
 			flame_cloak_tick_targets.append(pulse.hits[0].target_id)
+			flame_cloak_pulses.append(pulse)
 		if stats.heat_up != null:
 			_heat.heat(pulse.hits, stats.heat_up.bonus_per_tick_percent, stats.heat_up.max_stacks)
 		hits.append_array(pulse.hits)

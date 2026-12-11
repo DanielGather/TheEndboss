@@ -719,23 +719,45 @@ func _launch_stored(
 		)
 
 
-## Die Verschmelzungen des Start-Zaubers (PRD Karten 9.5) nach den Fähigkeiten dieses Bildes:
-## Glutring wirft bei jeder Welle Feuerbälle, die Gewitterkrone bei jedem Takt des Mantels einen
-## Kettenblitz; beides mit den Werten des letzten eigenen Wurfs.
+## Die Verschmelzungen des Start-Zaubers (PRD Karten 9.5) nach den Fähigkeiten dieses Bildes, mit
+## den Werten des letzten eigenen Wurfs: Glutring und Dornenmantel werfen Geschosse, Gewitterkrone
+## und Minenwelle warten wie eigene Würfe aufs nächste Bild, Sonnenkorona und Feuerdrachen treffen
+## sofort. Die Schockfront hängt am eigenen Puls (`_strike_pending`).
 func throw_fusions(unlocked: UnlockedAbilities) -> void:
-	if _last_stats == null or _last_stats.spell_fusion == null:
+	var stats := _last_stats
+	if stats == null or stats.spell_fusion == null:
 		return
 	if spell as InstantStartSpell == null:
-		var flights := SpellFusionThrows.wave_flights(_last_stats, unlocked.firewave_pulses, _rng)
+		var flights := SpellFusionThrows.wave_flights(stats, unlocked.firewave_pulses, _rng)
+		flights.append_array(
+			SpellFusionThrows.coldest_lances(
+				stats, _player.position, unlocked.flame_cloak_pulses, _last_targets, _rng
+			)
+		)
 		if not flights.is_empty():
 			_view.launch_volley(flights)
 		return
-	if spell as ChainLightningStartSpell == null:
-		return
-	var strikes := SpellFusionThrows.cloak_strikes(
-		_last_stats, _player.position, unlocked.flame_cloak_tick_targets
+	if spell is ChainLightningStartSpell:
+		_queue_carrier_strikes(
+			SpellFusionThrows.cloak_strikes(
+				stats, _player.position, unlocked.flame_cloak_tick_targets
+			),
+			stats
+		)
+	if spell is RuneMineStartSpell:
+		_queue_carrier_strikes(SpellFusionThrows.wave_mines(stats, unlocked.firewave_pulses), stats)
+	var ids: Array[String] = []
+	var part := DamageMeterSource.PART_SIDE_BEAM
+	if spell is EmberBeamStartSpell:
+		ids = SpellFusionThrows.cloak_targets(stats, unlocked.flame_cloak_pulses)
+	if spell is EmberSpiritsStartSpell:
+		part = DamageMeterSource.PART_METEOR
+		ids = SpellFusionThrows.impact_targets(
+			stats, unlocked.meteor_impacts, unlocked.meteor_radius_px, _last_targets
+		)
+	_own_hits.append_array(
+		SpellFusionThrows.fusion_hits(stats, ids, spell.get_source_id(), part, _rng)
 	)
-	_queue_carrier_strikes(strikes, _last_stats)
 
 
 ## Die Würfe der Träger des Kettenblitzes als wartende Würfe mit ihrem Anteil am Schaden.
@@ -786,6 +808,11 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		)
 		_show_strike(strike, struck)
 		hits.append_array(struck)
+		if pulse != null and not strike.is_carrier and not strike.is_thorn:
+			var fronts := SpellFusionThrows.pulse_fronts(
+				strike.stats, strike.origin, pulse.get_facing()
+			)
+			_queue_carrier_strikes(fronts, strike.stats)
 		if chain != null:
 			_carriers.chain.note_struck(
 				DungeonSpellCarriers.ids_of(struck),

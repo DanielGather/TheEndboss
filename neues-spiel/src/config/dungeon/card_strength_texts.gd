@@ -377,7 +377,10 @@ func describe_spell_fusion(fusion: SpellFusionEffect) -> String:
 	var values := {
 		"count": str(fusion.count),
 		"amount": UpgradeStrengthTexts.format_number(fusion.damage_percent),
+		"spacing": UpgradeStrengthTexts.format_number(fusion.spacing_px),
 	}
+	if not fusion.strength_format.is_empty():
+		return fusion.strength_format.format(values)
 	var format := (
 		wave_fusion_format
 		if fusion.trigger == SpellFusionEffect.Trigger.WAVE_PULSE
