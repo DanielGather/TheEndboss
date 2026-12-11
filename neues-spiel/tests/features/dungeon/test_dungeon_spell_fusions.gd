@@ -133,3 +133,47 @@ func test_the_mine_wave_lays_mines_with_every_wave() -> void:
 	_tough_enemy(world, Vector2(60.0, 0.0))
 
 	assert_gte(_most_carrier_strikes(world), 1, "die Welle legt Minen")
+
+
+# --- Bilder der Sonnenkorona und der Feuerdrachen ------------------------------------------------
+
+
+## Die meisten Strahlen bzw. Feuergeister der `SpellFusionView` unter `parent` in einem Bild.
+func _most_shown(world: DungeonWorld, parent: Node, is_drake: bool) -> int:
+	var most := 0
+	for _frame in MAX_FRAMES:
+		world.run_frame(FRAME_S)
+		var view := parent.get_node_or_null(SpellFusionView.NODE_NAME) as SpellFusionView
+		if view == null:
+			continue
+		most = maxi(most, view.get_drake_count() if is_drake else view.get_ray_count())
+	return most
+
+
+func test_the_sun_corona_shows_rays_with_every_cloak_tick() -> void:
+	_start_with(AbilityHit.SOURCE_EMBER_BEAM)
+	var world := build_world()
+	_choose(world, "flame_cloak")
+	_choose(world, "beam_sun_corona")
+	_tough_enemy(world, Vector2(40.0, 0.0))
+
+	assert_gte(_most_shown(world, world._caster._beam_view, false), 1, "ein Strahl je Getroffenem")
+
+
+func test_without_the_sun_corona_the_cloak_shows_no_rays() -> void:
+	_start_with(AbilityHit.SOURCE_EMBER_BEAM)
+	var world := build_world()
+	_choose(world, "flame_cloak")
+	_tough_enemy(world, Vector2(40.0, 0.0))
+
+	assert_eq(_most_shown(world, world._caster._beam_view, false), 0)
+
+
+func test_the_fire_drakes_rise_from_every_meteor_impact() -> void:
+	_start_with(AbilityHit.SOURCE_EMBER_SPIRITS)
+	var world := build_world()
+	_choose(world, "unlock_meteor_shower")
+	_choose(world, "spirits_fire_drakes")
+	_tough_enemy(world, Vector2(80.0, 0.0))
+
+	assert_gte(_most_shown(world, world._caster._spirits_view, true), 1, "ein Geist je Einschlag")

@@ -39,6 +39,8 @@ enum Trigger {
 ## Text der Stärke auf der Karte; leer = der Text der Auslösung. Platzhalter `{count}`,
 ## `{amount}` und `{spacing}`.
 @export var strength_format: String = ""
+## Optik der Sonnenkorona und der Feuerdrachen; leer = die Vorgaben von `SpellFusionLook`.
+@export var look: SpellFusionLook = null
 
 
 func accumulate_into(tally: AbilityEffectTally) -> void:
@@ -65,4 +67,11 @@ func validate() -> Array[String]:
 	var needs_spacing := trigger == Trigger.OWN_PULSE
 	if needs_spacing and spacing_px <= 0.0:
 		problems.append("Schockfront braucht spacing_px größer als 0.")
+	if look != null:
+		problems.append_array(look.validate())
 	return problems
+
+
+## Die Optik dieser Verschmelzung; ohne eigene die Vorgaben.
+func get_look() -> SpellFusionLook:
+	return look if look != null else SpellFusionLook.new()

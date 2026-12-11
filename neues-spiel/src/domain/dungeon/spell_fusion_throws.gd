@@ -118,6 +118,24 @@ static func cloak_targets(stats: EffectiveAbilityStats, pulses: Array[AreaPulse]
 	return ids
 
 
+## Wo die Gegner `target_ids` stehen, jeder einmal in der Reihenfolge der ersten Nennung; wer
+## nicht mehr unter `enemies` ist, fehlt. Für die Strahlen der Sonnenkorona.
+static func positions_of(
+	target_ids: Array[String], enemies: Array[TargetCandidate]
+) -> PackedVector2Array:
+	var positions := PackedVector2Array()
+	var seen: Dictionary[String, bool] = {}
+	for target_id in target_ids:
+		if seen.has(target_id):
+			continue
+		seen[target_id] = true
+		for enemy in enemies:
+			if enemy.id == target_id:
+				positions.append(enemy.position)
+				break
+	return positions
+
+
 ## Feuerdrachen: je Einschlag jeder Gegner im Umkreis `radius_px` (`count` mal). Leer ohne
 ## Feuerdrachen.
 static func impact_targets(

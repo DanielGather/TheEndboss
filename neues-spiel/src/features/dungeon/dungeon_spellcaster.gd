@@ -722,7 +722,7 @@ func _launch_stored(
 ## Die Verschmelzungen des Start-Zaubers (PRD Karten 9.5) nach den Fähigkeiten dieses Bildes, mit
 ## den Werten des letzten eigenen Wurfs: Glutring und Dornenmantel werfen Geschosse, Gewitterkrone
 ## und Minenwelle warten wie eigene Würfe aufs nächste Bild, Sonnenkorona und Feuerdrachen treffen
-## sofort. Die Schockfront hängt am eigenen Puls (`_strike_pending`).
+## sofort (Bild: `SpellFusionView`). Die Schockfront hängt am eigenen Puls (`_strike_pending`).
 func throw_fusions(unlocked: UnlockedAbilities) -> void:
 	var stats := _last_stats
 	if stats == null or stats.spell_fusion == null:
@@ -750,11 +750,19 @@ func throw_fusions(unlocked: UnlockedAbilities) -> void:
 	var part := DamageMeterSource.PART_SIDE_BEAM
 	if spell is EmberBeamStartSpell:
 		ids = SpellFusionThrows.cloak_targets(stats, unlocked.flame_cloak_pulses)
+		var ends := SpellFusionThrows.positions_of(ids, _last_targets)
+		SpellFusionView.on(_beam_view, stats.spell_fusion).show_rays(
+			_player.position, ends, stats.element
+		)
 	if spell is EmberSpiritsStartSpell:
 		part = DamageMeterSource.PART_METEOR
 		ids = SpellFusionThrows.impact_targets(
 			stats, unlocked.meteor_impacts, unlocked.meteor_radius_px, _last_targets
 		)
+		if stats.spell_fusion.trigger == SpellFusionEffect.Trigger.METEOR_IMPACT:
+			SpellFusionView.on(_spirits_view, stats.spell_fusion).show_drakes(
+				unlocked.meteor_impacts, unlocked.meteor_radius_px, stats.element
+			)
 	_own_hits.append_array(
 		SpellFusionThrows.fusion_hits(stats, ids, spell.get_source_id(), part, _rng)
 	)

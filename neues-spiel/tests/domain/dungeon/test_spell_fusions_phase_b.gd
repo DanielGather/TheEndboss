@@ -152,6 +152,18 @@ func test_the_sun_corona_hits_everyone_the_cloak_hits_with_one_beam_tick() -> vo
 	)
 
 
+func test_the_sun_corona_rays_end_once_at_every_hit_enemy_still_there() -> void:
+	var enemies: Array[TargetCandidate] = [
+		TargetCandidate.create("a", Vector2(10.0, 0.0)),
+		TargetCandidate.create("b", Vector2(0.0, 20.0)),
+	]
+	var ids: Array[String] = ["b", "a", "b", "gone"]
+
+	var ends := SpellFusionThrows.positions_of(ids, enemies)
+
+	assert_eq(ends, PackedVector2Array([Vector2(0.0, 20.0), Vector2(10.0, 0.0)]))
+
+
 func test_the_fire_drakes_strike_everyone_around_a_meteor_impact() -> void:
 	var stats := _stats("spirits_fire_drakes")
 	var inside := TargetCandidate.create("in", Vector2(520.0, 500.0))
