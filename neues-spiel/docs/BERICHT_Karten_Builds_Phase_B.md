@@ -222,3 +222,55 @@ Entscheidungen:
 - Weites Feld nennt im Frost-Lauf Eiswelle, Eismantel, Hagelsturm und Eissturm.
 - Die Optik im Spiel habe ich nicht gesehen (die Tests laufen ohne Bild); sie steht auf der
   Prüfliste.
+
+### Nachtrag B3
+
+- Tests der Eis-Zeichnung (Mantel, Sturm, Welle, Hagel mit Schweif, Scherben und Frostkrater) und
+  ein Test, dass Splittertod nur beim Tod auslöst und keine Kette bildet.
+
+## Etappe B4: Reaktionen, Wandelkarten, Verschmelzungen
+
+### Wandelkarten (PRD 8.3)
+
+- **Kalte Glut** (Feuer → Frost), **Tauwetter** (Frost → Feuer), **Frostfunke** (Frost → Blitz)
+  und **Eisiges Feuer** (Blitz → Frost): nur Daten, der Effekt aus Phase A ist allgemein. Episch,
+  40 % Anteil, 40 % Zustandsstärke, eine Wandelkarte je Lauf (gemeinsame Familie).
+
+### Reaktionen (PRD 8.2)
+
+- **Thermoschock** (Feuer + Frost, legendär): Ein Feuertreffer auf einen Eingefrorenen beendet das
+  Einfrieren (wie Zersplittern) und trifft ihn und alle Gegner im Umkreis 90 mit 200 % des
+  Treffers als Feuer. Auch ohne Tod, deshalb steht die Prüfung vor der Todes-Abfrage in
+  `CardElementEffects.on_landed`.
+- **Supraleiter** (Frost + Blitz + Kette, legendär): Von einem Eingefrorenen springt die Kette zum
+  nächsten Eingefrorenen ohne Reichweitengrenze und ohne Abzug. Feld `superconducts` in
+  `ChainShape`; im Boss-Kampf aus.
+
+Entscheidungen:
+- „Feuertreffer“ heißt: Element Feuer und kein Brand-Takt. Mit Tauwetter zählt jeder Treffer des
+  Start-Zaubers mit, sonst wäre Thermoschock im Frost-Lauf nie auslösbar.
+- Die Flächentreffer der Reaktionen lösen keine weitere Reaktion aus (wie Kurzschluss).
+- Supraleiter kommt nur mit einer Kette im Build (Tags Frost, Blitz, Kette); ohne Kette wäre die
+  Karte leer.
+- Ein eigener Lichtblitz für Thermoschock und Splittertod fehlt noch (Prüfliste).
+
+### Verschmelzungen der übrigen Start-Zauber (PRD 9.5)
+
+- **Schockfront** (Pulsschlag + Welle): Jeder eigene Puls schickt einen Puls mit 60 % und voller
+  Gestalt 150 px in Laufrichtung (ein Träger, wartet aufs nächste Bild).
+- **Dornenmantel** (Frostlanze + Mantel): Jeder Takt, der trifft, schießt eine Lanze mit 60 % auf
+  den kältesten Gegner (eingefroren zählt als am kältesten, bei gleicher Kälte der nächste).
+- **Sonnenkorona** (Glutstrahl + Mantel): Jeder Takt trifft jeden Getroffenen zusätzlich mit einem
+  Strahlentakt (100 % des Strahlschadens, mit Krit und Element, ohne Hitze).
+- **Feuerdrachen** (Glutgeister + Schauer): Jeder Einschlag des Schauers trifft alle Gegner im
+  Umkreis des Schauers mit 150 % eines Geisterstoßes.
+- **Minenwelle** (Runenmine + Welle): Jede Welle legt in 4 Richtungen alle 120 px eine Mine mit
+  60 %, so weit die Welle reicht (die Höchstzahl der Minen gilt).
+- Wie in A6: Zusatz-Fähigkeit wirkt weiter wie auf Stufe 5 und belegt keinen Platz mehr. Neue
+  Felder `spacing_px` und `strength_format` in `SpellFusionEffect`.
+
+Entscheidungen (das PRD sagt je Verschmelzung nur einen Satz):
+- „Welle in Laufrichtung“ ist ein Puls des Pulsschlags vor dir, keine Feuerwelle: Verschmelzungen
+  werfen den Start-Zauber mit Gestalt.
+- Sonnenkorona und Feuerdrachen sind direkte Treffer ohne eigenes Bild (kein Strahl, kein
+  stürzender Geist zu sehen). Steht auf der Prüfliste.
