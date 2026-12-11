@@ -13,11 +13,6 @@ extends RefCounted
 ## den kältesten Gegner) und Kältestau (Würfe werden gesammelt und fliegen im Takt gemeinsam; das
 ## sind eigene Würfe, keine Träger).
 
-## Kältestau: Abstand der gesammelten Lanzen über der Figur und ihr Winkel zueinander (nur Optik,
-## darum hier und nicht in der Config).
-const STORED_DISTANCE_PX: float = 38.0
-const STORED_SPREAD_RAD: float = 0.32
-
 var _orb_angle_rad: float = 0.0
 var _throw_count: int = 0
 ## Kältestau: gesammelte Würfe und die Zeit bis zum nächsten Takt.
@@ -88,8 +83,14 @@ func get_stored_count() -> int:
 
 
 ## Die Träger zum Zeigen: Eisspiegel um `center` und die gesammelten Lanzen des Kältestaus im
-## Bogen über der Figur (der Feuerkranz zeigt seine Kugeln über `get_orb_positions`).
-func get_markers(center: Vector2, evolution: SpellEvolutionEffect) -> Array[CarrierMarker]:
+## Bogen über der Figur, `stored_distance_px` weit, je `stored_spread_deg` auseinander (der
+## Feuerkranz zeigt seine Kugeln über `get_orb_positions`).
+func get_markers(
+	center: Vector2,
+	evolution: SpellEvolutionEffect,
+	stored_distance_px: float = 0.0,
+	stored_spread_deg: float = 0.0
+) -> Array[CarrierMarker]:
 	var markers: Array[CarrierMarker] = []
 	if evolution == null:
 		return markers
@@ -99,42 +100,39 @@ func get_markers(center: Vector2, evolution: SpellEvolutionEffect) -> Array[Carr
 	if evolution.carrier != SpellEvolutionEffect.Carrier.COLD_STORE:
 		return markers
 	for index in _stored:
-		var spread := (index - (_stored - 1) / 2.0) * STORED_SPREAD_RAD
-		var at := center + Vector2.from_angle(-PI / 2.0 + spread) * STORED_DISTANCE_PX
+		var spread := deg_to_rad((index - (_stored - 1) / 2.0) * stored_spread_deg)
+		var at := center + Vector2.from_angle(-PI / 2.0 + spread) * stored_distance_px
 		markers.append(CarrierMarker.create(at, CarrierMarker.Kind.STORED_LANCE))
 	return markers
 
 
 ## Kältestau: Ist der Takt um, fliegen alle gesammelten Würfe von `origin` auf verschiedene Ziele
-## (die nächsten zuerst; sind es weniger Ziele, wieder von vorn), je mit `damage_percent` und der
-## vollen Gestalt. Ohne Ziel in Reichweite warten sie weiter.
+## (die nächsten zuerst; sind es weniger Ziele, wieder von vorn). Gibt je Wurf sein Ziel zurück;
+## der Aufrufer wirft sie als eigene Würfe mit `damage_percent` (`EffectiveAbilityStats`), damit
+## Talente, Blinkfeuer, Relikte und Seelenernte wie bei jedem Wurf zählen. Ohne Ziel in Reichweite
+## warten sie weiter.
 func release_stored(
 	delta_ms: float,
-	stats: EffectiveAbilityStats,
+	evolution: SpellEvolutionEffect,
 	origin: Vector2,
 	enemies: Array[TargetCandidate],
-	rng: RandomNumberGenerator
-) -> Array[FireballFlight]:
-	var evolution := stats.spell_evolution
-	var flights: Array[FireballFlight] = []
+	range_px: float
+) -> Array[TargetCandidate]:
+	var aims: Array[TargetCandidate] = []
 	if evolution == null or evolution.carrier != SpellEvolutionEffect.Carrier.COLD_STORE:
 		_stored = 0
-		return flights
+		return aims
 	_store_wait_ms -= delta_ms
 	if _store_wait_ms > 0.0 or _stored == 0:
-		return flights
-	var targets := _nearest_first(origin, enemies, stats.range_px)
+		return aims
+	var targets := _nearest_first(origin, enemies, range_px)
 	if targets.is_empty():
-		return flights
+		return aims
 	_store_wait_ms = evolution.interval_ms
-	var throw_stats := stats.with_damage_factor(evolution.get_damage_factor())
 	for index in _stored:
-		var target := targets[index % targets.size()]
-		flights.append_array(
-			FireballVolley.launch(throw_stats, origin.angle_to_point(target.position), origin, rng)
-		)
+		aims.append(targets[index % targets.size()])
 	_stored = 0
-	return flights
+	return aims
 
 
 static func _nearest_first(

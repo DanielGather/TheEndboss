@@ -45,8 +45,18 @@ func _new_names() -> Array[String]:
 
 
 func test_block_b_has_all_talents_and_cards() -> void:
-	# 4 Bäume × 20 Talente, dazu 4 × 3 Meisterkarten.
-	assert_eq(_new_names().size(), 4 * 20 + 4 * 3)
+	# 4 Bäume × 20 Talente, dazu 4 × 3 Meisterkarten (Zauberkarten und Entwicklungen aus Phase B der
+	# Karten-PRD prüft der Namens-Test unten mit, sie zählen hier nicht).
+	var masters := _content.dungeon.abilities.upgrades.filter(
+		func(option: AbilityUpgradeOption) -> bool:
+			return CARD_SCOPES.has(option.scope) and not option.required_mastery_nodes.is_empty()
+	)
+	assert_eq(masters.size(), 4 * 3)
+	var talents := 0
+	for tree_id in TREE_IDS:
+		for rank in _content.mastery.get_tree(tree_id).ranks:
+			talents += rank.options.size()
+	assert_eq(talents, 4 * 20)
 
 
 func test_no_hideable_name_is_inside_a_new_talent_or_card() -> void:

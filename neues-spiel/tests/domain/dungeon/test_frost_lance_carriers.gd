@@ -121,49 +121,38 @@ func test_ice_rain_falls_every_third_lance() -> void:
 	assert_eq(falling, 2 * stats.projectiles.size())
 
 
-func test_cold_store_collects_throws_up_to_its_cap_and_lets_them_fly_together() -> void:
-	var stats := _stats("lance_cold_store")
-	var store := stats.spell_evolution
+func test_cold_store_collects_throws_up_to_its_cap_and_aims_them_at_different_targets() -> void:
+	var store := _evolution("lance_cold_store")
 	var carriers := FireballCarriers.new()
 	for _throw in store.count + 3:
 		assert_true(carriers.store_throw(store))
 	assert_eq(carriers.get_stored_count(), store.count, "Würfe über der Grenze verfallen")
-	var enemies: Array[TargetCandidate] = [
-		_enemy("a", Vector2(100.0, 0.0)), _enemy("b", Vector2(0.0, 120.0))
-	]
+	var near := _enemy("a", Vector2(100.0, 0.0))
+	var far := _enemy("b", Vector2(0.0, 120.0))
+	var enemies: Array[TargetCandidate] = [far, near]
 
-	var flights := carriers.release_stored(1.0, stats, Vector2.ZERO, enemies, _rng())
+	var aims := carriers.release_stored(1.0, store, Vector2.ZERO, enemies, 500.0)
 
-	assert_eq(flights.size(), store.count * stats.projectiles.size())
+	assert_eq(aims.size(), store.count)
 	assert_eq(carriers.get_stored_count(), 0)
-	for flight in flights:
-		assert_false(flight.is_carrier, "gesammelte Würfe sind eigene Würfe")
-		assert_almost_eq(
-			flight.damage_roll.damage, stats.damage_per_hit * store.get_damage_factor(), 0.001
-		)
-	var hit_ids: Dictionary[String, bool] = {}
-	for flight in flights:
-		var target := "a" if absf(flight.velocity.angle()) < 0.5 else "b"
-		hit_ids[target] = true
-	assert_eq(hit_ids.size(), 2, "verschiedene Ziele")
+	assert_eq([aims[0], aims[1], aims[2]], [near, far, near], "die nächsten zuerst, dann von vorn")
 
 
 func test_cold_store_waits_for_its_interval_and_for_a_target() -> void:
-	var stats := _stats("lance_cold_store")
-	var store := stats.spell_evolution
+	var store := _evolution("lance_cold_store")
 	var carriers := FireballCarriers.new()
 	var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(100.0, 0.0))]
+	var none: Array[TargetCandidate] = []
 	carriers.store_throw(store)
-	assert_eq(carriers.release_stored(1.0, stats, Vector2.ZERO, [], _rng()).size(), 0)
-	assert_false(carriers.release_stored(1.0, stats, Vector2.ZERO, enemies, _rng()).is_empty())
+	assert_eq(carriers.release_stored(1.0, store, Vector2.ZERO, none, 500.0).size(), 0)
+	assert_eq(carriers.release_stored(1.0, store, Vector2.ZERO, enemies, 500.0).size(), 1)
 
 	carriers.store_throw(store)
 	var early := carriers.release_stored(
-		store.interval_ms - 10.0, stats, Vector2.ZERO, enemies, _rng()
+		store.interval_ms - 10.0, store, Vector2.ZERO, enemies, 500.0
 	)
 	assert_eq(early.size(), 0)
-	var later := carriers.release_stored(20.0, stats, Vector2.ZERO, enemies, _rng())
-	assert_false(later.is_empty())
+	assert_eq(carriers.release_stored(20.0, store, Vector2.ZERO, enemies, 500.0).size(), 1)
 
 
 func test_other_spells_are_not_stored() -> void:
@@ -178,7 +167,7 @@ func test_mirrors_and_stored_lances_show_as_markers() -> void:
 	var store := _evolution("lance_cold_store")
 	carriers.store_throw(store)
 	carriers.store_throw(store)
-	var markers := carriers.get_markers(Vector2.ZERO, store)
+	var markers := carriers.get_markers(Vector2.ZERO, store, 38.0, 18.0)
 	assert_eq(markers.size(), 2)
 	assert_eq(markers[0].kind, CarrierMarker.Kind.STORED_LANCE)
 	assert_eq(carriers.get_markers(Vector2.ZERO, _evolution("fireball_fire_ring")).size(), 0)

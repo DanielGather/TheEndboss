@@ -27,6 +27,10 @@ extends Resource
 ## Pulsstein, Glutturm, Glutsäule, Geisterhort, Runenträger. Fehlt einer, wird die Art nicht
 ## gezeichnet.
 @export var markers: Array[CarrierMarkerLook] = []
+## Kältestau: so weit über der Figur stehen die gesammelten Lanzen, in Einheiten.
+@export var stored_lance_distance_px: float = 38.0
+## Kältestau: so viele Grad stehen zwei gesammelte Lanzen auseinander.
+@export var stored_lance_spread_deg: float = 18.0
 
 @export_group("Schein")
 ## Der Schein reicht so viele Kern-Halbmesser weit.
@@ -47,7 +51,7 @@ func validate() -> Array[String]:
 		problems.append("glow_scale braucht mindestens 1, glow_layers mindestens 1.")
 	if ball_spark_count < 0 or pulse_per_s < 0.0 or pulse_amount < 0.0:
 		problems.append("ball_spark_count, pulse_per_s und pulse_amount dürfen nicht negativ sein.")
-	if markers.size() != CarrierMarker.Kind.size():
+	if not markers.is_empty() and markers.size() != CarrierMarker.Kind.size():
 		problems.append(
 			"markers braucht je Art von Träger einen Look (%d)." % CarrierMarker.Kind.size()
 		)

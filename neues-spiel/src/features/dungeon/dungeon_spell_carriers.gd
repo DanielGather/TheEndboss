@@ -8,11 +8,13 @@ extends RefCounted
 var fireball: FireballCarriers = FireballCarriers.new()
 var chain: ChainCarriers = ChainCarriers.new()
 var _view: SpellCarriersView = null
+var _look: SpellCarriersLook = null
 
 
 ## Die Träger mit ihrer Optik unter `parent` (ohne Look keine Optik).
 static func create(parent: Node, look: SpellCarriersLook) -> DungeonSpellCarriers:
 	var carriers := DungeonSpellCarriers.new()
+	carriers._look = look
 	if look != null:
 		carriers._view = SpellCarriersView.create(look)
 		parent.add_child(carriers._view)
@@ -34,9 +36,10 @@ func advance(
 	var orbs: Array[Vector2] = []
 	if evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.FIRE_RING:
 		orbs = fireball.get_orb_positions(player_position, evolution)
-	_view.show_carriers(
-		delta_ms, orbs, chain.get_ball_positions(), fireball.get_markers(player_position, evolution)
+	var markers := fireball.get_markers(
+		player_position, evolution, _look.stored_lance_distance_px, _look.stored_lance_spread_deg
 	)
+	_view.show_carriers(delta_ms, orbs, chain.get_ball_positions(), markers)
 
 
 ## Trommelfeuer: Jeder Wurf der Salve macht `ramp_percent` mehr als der davor (`pattern` hat den

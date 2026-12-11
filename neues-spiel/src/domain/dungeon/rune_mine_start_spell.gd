@@ -432,12 +432,12 @@ static func _landing(
 	return origin.move_toward(nearest.position, talents.throw_range_px)
 
 
-## Der nächste Gegner höchstens `radius_px` von `center`, außer `except_id`; `null` = keiner.
 ## Zeit, bis eine Mine scharf ist: die der Config mal Scharfmachen (Zauberkarte, `TrapShape`).
 func _get_arm_ms() -> float:
 	return _config.arm_ms * _trap.get_arm_factor()
 
 
+## Der nächste Gegner höchstens `radius_px` von `center`, außer `except_id`; `null` = keiner.
 static func _find_nearest(
 	center: Vector2, enemies: Array[TargetCandidate], radius_px: float, except_id: String
 ) -> TargetCandidate:
