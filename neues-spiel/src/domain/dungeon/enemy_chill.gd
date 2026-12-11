@@ -9,6 +9,8 @@ extends RefCounted
 
 ## Volle Kälte: Hier friert der Gegner ein (die Skala aus PRD 6.3, kein Spielwert).
 const MAX_CHILL: float = 100.0
+## Permafrost: so viel Einfrieren (ms) bleibt mindestens stehen (kein Spielwert, nur > 0).
+const PERMANENT_REST_MS: float = 1.0
 
 ## Die Kälte, 0 bis `MAX_CHILL`.
 var chill: float = 0.0
@@ -20,6 +22,8 @@ var immunity_remaining_ms: float = 0.0
 var shatter_count: int = 0
 ## Wie oft er schon eingefroren wurde (Talente der Frostlanze erkennen daran ein neues Einfrieren).
 var freeze_count: int = 0
+## Permafrost: Diese Einfrierung endet erst mit dem Tod oder einem Zersplittern.
+var is_permanent: bool = false
 ## Ewiges Eis (Frostlanze): Schutz nach dem Auftauen dieser Einfrierung (ms); 0 = aus den Regeln.
 ## Jedes Einfrieren setzt ihn zurück.
 var immunity_override_ms: float = 0.0
@@ -85,6 +89,7 @@ func _freeze(status: StatusParams, is_elite: bool) -> void:
 		_rules.freeze_duration_ms * elite_factor * status.duration_factor + status.freeze_bonus_ms
 	)
 	_freeze_full_ms = freeze_remaining_ms
+	is_permanent = status.is_permafrost and not is_elite
 	freeze_count += 1
 	immunity_override_ms = 0.0
 
@@ -95,6 +100,7 @@ func shatter() -> void:
 	if not is_frozen():
 		return
 	freeze_remaining_ms = 0.0
+	is_permanent = false
 	chill = 0.0
 	immunity_remaining_ms = _get_immunity_ms()
 	shatter_count += 1
@@ -135,6 +141,10 @@ func get_tint() -> Color:
 ## Bild taut auf und zählt den Rest schon für die Sperre.
 func advance(delta_ms: float) -> void:
 	var remaining_ms := delta_ms
+	if is_frozen() and is_permanent:
+		# Der Eisblock wächst zu Ende und bleibt dann stehen.
+		freeze_remaining_ms = maxf(freeze_remaining_ms - remaining_ms, PERMANENT_REST_MS)
+		return
 	if is_frozen():
 		freeze_remaining_ms -= remaining_ms
 		if freeze_remaining_ms > 0.0:

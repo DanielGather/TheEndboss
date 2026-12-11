@@ -8,6 +8,7 @@ extends Resource
 ## Worauf der Meilenstein zählt. Die `.tres` speichern die Werte als Zahl: Neue kommen nur ans Ende.
 enum Kind {
 	## Kills mit einem Zauber (`target_id` = Quellen-ID, z. B. chain_lightning), aus dem Talentbaum.
+	## Mehrere Zauber mit Komma getrennt zählen zusammen (Beschwörer: ember_spirits,rune_mine).
 	SPELL_KILLS,
 	## Kills an Gegnern, die beim Tod geschockt waren.
 	SHOCKED_KILLS,
@@ -38,7 +39,7 @@ enum Kind {
 ## Der Stand des Zählers. `spell_kills` sind die Kills je Zauber (Quellen-ID) aus den Talentbäumen.
 func get_progress(stats: MilestoneStats, spell_kills: Dictionary[String, int]) -> int:
 	var progress_by_kind: Dictionary[Kind, int] = {
-		Kind.SPELL_KILLS: spell_kills.get(target_id, 0),
+		Kind.SPELL_KILLS: _sum_spell_kills(spell_kills),
 		Kind.SHOCKED_KILLS: stats.shocked_kills,
 		Kind.FROZEN_KILLS: stats.frozen_kills,
 		Kind.CRIT_HITS: stats.crit_hits,
@@ -47,6 +48,18 @@ func get_progress(stats: MilestoneStats, spell_kills: Dictionary[String, int]) -
 		Kind.START_SPELLS: stats.count_start_spells(),
 	}
 	return progress_by_kind[kind]
+
+
+## Die Quellen-IDs der Zauber, auf deren Kills `SPELL_KILLS` zählt.
+func get_spell_ids() -> PackedStringArray:
+	return target_id.split(",", false)
+
+
+func _sum_spell_kills(spell_kills: Dictionary[String, int]) -> int:
+	var kills := 0
+	for spell_id in get_spell_ids():
+		kills += spell_kills.get(spell_id, 0)
+	return kills
 
 
 func is_met(stats: MilestoneStats, spell_kills: Dictionary[String, int]) -> bool:

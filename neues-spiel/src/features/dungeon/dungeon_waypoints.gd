@@ -116,8 +116,9 @@ static func list_unlocked_ids(config: WaypointConfig) -> PackedStringArray:
 	for option in config.get_all_options():
 		var spell_kills: Dictionary[String, int] = {}
 		if option.unlock != null and option.unlock.kind == UnlockConditionDef.Kind.SPELL_KILLS:
-			var target := option.unlock.target_id
-			spell_kills[target] = GameState.get_mastery_progress(StringName(target)).total_kills
+			for spell_id in option.unlock.get_spell_ids():
+				var progress := GameState.get_mastery_progress(StringName(spell_id))
+				spell_kills[spell_id] = progress.total_kills
 		if option.is_unlocked(milestones, spell_kills):
 			unlocked_ids.append(option.id)
 	return unlocked_ids

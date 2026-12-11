@@ -43,6 +43,9 @@ enum Rule {
 	## Reaktion Supraleiter (Frost + Blitz): Ketten springen zwischen Eingefrorenen ohne
 	## Reichweitengrenze und ohne Abzug.
 	SUPERCONDUCTOR,
+	## Schlüsselstein Permafrost (PRD 10.3): Eingefrorene bleiben bis zum Tod eingefroren, Elite
+	## nur so lange wie sonst (halb so lang wie normal).
+	PERMAFROST,
 }
 
 @export_group("Element-Karte")
@@ -92,6 +95,8 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.thermal_shock_radius_px = maxf(rules.thermal_shock_radius_px, radius_px)
 		Rule.SUPERCONDUCTOR:
 			tally.chain_shape.superconducts = true
+		Rule.PERMAFROST:
+			rules.permafrost = true
 		Rule.SHORT_CIRCUIT:
 			rules.short_circuit_targets = maxi(rules.short_circuit_targets, count)
 			rules.short_circuit_percent = maxf(rules.short_circuit_percent, amount)
@@ -119,7 +124,7 @@ func get_element() -> Element.Kind:
 		return Element.Kind.FIRE
 	if rule in [Rule.PLASMA, Rule.STATUS_DURATION, Rule.THERMAL_SHOCK, Rule.SUPERCONDUCTOR]:
 		return Element.Kind.NONE
-	if rule in [Rule.CHILL_POWER, Rule.FREEZE_DURATION, Rule.SHATTER_DEATH]:
+	if rule in [Rule.CHILL_POWER, Rule.FREEZE_DURATION, Rule.SHATTER_DEATH, Rule.PERMAFROST]:
 		return Element.Kind.FROST
 	return Element.Kind.LIGHTNING
 
@@ -127,7 +132,8 @@ func get_element() -> Element.Kind:
 func validate() -> Array[String]:
 	var problems: Array[String] = []
 	var limit := 10000.0 if rule in [Rule.BURN_DURATION, Rule.FREEZE_DURATION] else 500.0
-	if rule != Rule.SUPERCONDUCTOR and not (amount > 0.0 and amount <= limit):
+	var has_amount := rule not in [Rule.SUPERCONDUCTOR, Rule.PERMAFROST]
+	if has_amount and not (amount > 0.0 and amount <= limit):
 		problems.append("amount muss über 0 und höchstens %s sein (ist %s)." % [limit, amount])
 	if not (radius_px > 0.0 and radius_px <= 600.0):
 		problems.append("radius_px muss über 0 und höchstens 600 sein (ist %s)." % radius_px)

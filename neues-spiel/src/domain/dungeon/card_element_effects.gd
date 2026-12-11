@@ -95,6 +95,7 @@ func boost_status(status: StatusParams) -> void:
 	elif status.element == Element.Kind.FROST:
 		status.chill_buildup_factor *= 1.0 + _rules.chill_power_percent / 100.0
 		status.freeze_bonus_ms += _rules.freeze_extra_ms
+		status.is_permafrost = status.is_permafrost or _rules.permafrost
 
 
 ## Stromfluss: Hat `status` den Gegner `enemy` geschockt, bekommen die nächsten Gegner im Umkreis

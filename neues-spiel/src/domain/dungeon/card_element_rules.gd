@@ -16,6 +16,8 @@ var freeze_extra_ms: float = 0.0
 var shatter_death_targets: int = 0
 var shatter_death_percent: float = 0.0
 var shatter_death_radius_px: float = 0.0
+## Permafrost: Eingefrorene (außer Elite) bleiben bis zum Tod eingefroren.
+var permafrost: bool = false
 ## Thermoschock: Anteil des Feuertreffers in Prozent (0 = ohne) und Umkreis der Fläche.
 var thermal_shock_percent: float = 0.0
 var thermal_shock_radius_px: float = 0.0
@@ -75,5 +77,6 @@ func is_empty() -> bool:
 		and freeze_extra_ms == 0.0
 		and shatter_death_targets == 0
 		and thermal_shock_percent == 0.0
+		and not permafrost
 		and shift_to_element == Element.Kind.NONE
 	)

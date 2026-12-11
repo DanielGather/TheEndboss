@@ -39,6 +39,9 @@ var chill_decay_factor: float = 1.0
 ## Kälte: so viele Millisekunden hält Einfrieren bzw. Spröde länger (Frostweber), nach
 ## `duration_factor`.
 var freeze_bonus_ms: float = 0.0
+## Kälte: Permafrost (Schlüsselstein): Wer damit einfriert, bleibt bis zum Tod eingefroren (Elite
+## nicht).
+var is_permafrost: bool = false
 ## Kälte und Schock: die übrigen Regeln aus der Config (Verlangsamung, Abklingen, Einfrieren, Dauer,
 ## Farbtöne), die keine Quelle verändert.
 var rules: StatusEffectConfig = null

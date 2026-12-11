@@ -125,6 +125,8 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var freeze_duration_format: String = "Einfrieren +{seconds} s"
 ## Thermoschock; Platzhalter `{amount}` und `{radius}`.
 @export var thermal_shock_format: String = "Feuer auf Eingefrorene: {amount} % im Umkreis {radius}"
+## Permafrost.
+@export var permafrost_text: String = "Eingefrorene bleiben bis zum Tod eingefroren"
 ## Supraleiter.
 @export var superconductor_text: String = "Ketten springen frei zwischen Eingefrorenen"
 ## Splittertod; Platzhalter `{count}` und `{amount}`.
@@ -318,6 +320,7 @@ func describe_element_rule(card: CardElementEffect) -> String:
 		CardElementEffect.Rule.SHATTER_DEATH: shatter_death_format,
 		CardElementEffect.Rule.THERMAL_SHOCK: thermal_shock_format,
 		CardElementEffect.Rule.SUPERCONDUCTOR: superconductor_text,
+		CardElementEffect.Rule.PERMAFROST: permafrost_text,
 	}
 	return formats[card.rule].format(values)
 
