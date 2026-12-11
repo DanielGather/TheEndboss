@@ -327,6 +327,12 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"frost_power_rare",
 		"frost_power_epic",
 		"frost_power_legendary",
+		"thermal_shock",
+		"superconductor",
+		"cold_ember",
+		"thaw",
+		"frost_spark",
+		"icy_fire",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:
