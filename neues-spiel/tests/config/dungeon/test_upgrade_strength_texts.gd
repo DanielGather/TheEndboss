@@ -187,6 +187,12 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"pulse_march_beat": "Puls je 150 px gelaufen, Blink löst 2 Pulse aus",
 	"pulse_far_pulse": "Jeder 2. Puls an der größten Gruppe",
 	"pulse_pulse_rain": "Jeder Puls auch an der größten Gruppe, 60 %",
+	"mine_rune_golem": "1 Runenträger legt jede 2. Mine",
+	"mine_pioneer_squad": "2 Runenträger legen jede Mine",
+	"mine_carpet": "4 Minen auf einmal in einer Linie, je 100 %",
+	"mine_belt": "Zwei Linien aus je 4 Minen, je 60 %",
+	"mine_corpse_rune": "Minen-Kill legt eine Mine mit 50 % (höchstens 3/s)",
+	"mine_chain_field": "Minen-Kill legt eine Mine mit 80 %, auch Folgeminen (3/s)",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.

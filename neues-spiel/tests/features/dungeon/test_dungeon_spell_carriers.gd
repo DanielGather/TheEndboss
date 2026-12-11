@@ -127,3 +127,23 @@ func test_pulse_rain_pulses_at_a_group_the_own_pulse_cannot_reach() -> void:
 		world.run_frame(FRAME_S)
 
 	assert_lt(group.hp, full_hp, "der Träger an der Gruppe trifft")
+
+
+func test_the_mine_carpet_lays_a_whole_line_at_once() -> void:
+	_start_with(AbilityHit.SOURCE_RUNE_MINE)
+	var world := build_world()
+	_choose(world, "mine_carpet")
+	var far_away := world.get_player().position + Vector2(2000.0, 0.0)
+	var enemy := spawn_enemy(world, "skeleton_melee", far_away)
+	enemy.hp = 1.0e9
+	var mines := world._caster.spell as RuneMineStartSpell
+	var most_mines := 0
+	var cooldown_frames := ceili(world._content.abilities.rune_mine.base_cooldown_ms / 16.0)
+
+	for _frame in cooldown_frames * 6:
+		enemy.position = far_away
+		world.run_frame(FRAME_S)
+		most_mines = maxi(most_mines, mines.get_mines().size())
+
+	assert_eq(most_mines % 4, 0, "immer ganze Linien")
+	assert_gt(most_mines, 0)

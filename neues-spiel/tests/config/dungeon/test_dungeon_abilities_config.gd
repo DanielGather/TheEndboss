@@ -263,6 +263,12 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"pulse_march_beat",
 		"pulse_far_pulse",
 		"pulse_pulse_rain",
+		"mine_rune_golem",
+		"mine_pioneer_squad",
+		"mine_carpet",
+		"mine_belt",
+		"mine_corpse_rune",
+		"mine_chain_field",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:
