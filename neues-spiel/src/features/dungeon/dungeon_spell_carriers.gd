@@ -7,6 +7,9 @@ extends RefCounted
 
 var fireball: FireballCarriers = FireballCarriers.new()
 var chain: ChainCarriers = ChainCarriers.new()
+var pulse: PulseCarriers = PulseCarriers.new()
+## Schrittpuls: wie oft die Figur in diesem Bild die Schrittweite voll gelaufen ist.
+var pulse_steps: int = 0
 var _view: SpellCarriersView = null
 var _look: SpellCarriersLook = null
 
@@ -31,6 +34,7 @@ func advance(
 	var evolution := stats.spell_evolution
 	fireball.advance(delta_ms, evolution)
 	chain.advance(delta_ms, player_position, enemies, evolution)
+	pulse_steps = pulse.advance(delta_ms, player_position, evolution)
 	if _view == null:
 		return
 	var orbs: Array[Vector2] = []
@@ -39,6 +43,7 @@ func advance(
 	var markers := fireball.get_markers(
 		player_position, evolution, _look.stored_lance_distance_px, _look.stored_lance_spread_deg
 	)
+	markers.append_array(pulse.get_markers())
 	_view.show_carriers(delta_ms, orbs, chain.get_ball_positions(), markers)
 
 

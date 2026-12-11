@@ -128,13 +128,20 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 ## Kaskade; Platzhalter `{amount}` und `{max}`.
 @export var cascade_format: String = "Ketten lösen Ketten aus, {amount} % (höchstens {max}/s)"
 ## Die Träger aus Phase B je Schlüssel (`SpellEvolutionEffect.get_text_key`); Platzhalter
-## `{count}`, `{amount}`, `{nth}`, `{max}`, `{rate}` und `{interval}` (Sekunden).
+## `{count}`, `{amount}`, `{nth}`, `{max}`, `{rate}`, `{interval}` (Sekunden), `{inside}`
+## (Prozent im Steinkreis) und `{step}` (Einheiten je Schrittpuls).
 @export var evolution_formats: Dictionary[String, String] = {
 	"ice_mirror": "1 Eisspiegel, {amount} % Schaden",
 	"ice_mirrors": "{count} Eisspiegel, je {amount} % Schaden",
 	"cold_store": "Bis {count} Lanzen alle {interval} s, je {amount} %",
 	"ice_rain": "Jede {nth}. Lanze auch von oben, {amount} %",
 	"ice_rain_every": "Jede Lanze auch von oben, {amount} %",
+	"pulse_stone": "Bis {count} Pulssteine, je {amount} %",
+	"pulse_stone_circle": "Bis {count} Pulssteine, je {amount} %, im Kreis {inside} %",
+	"step_pulse": "Puls je {step} px gelaufen, sonst halb so oft",
+	"march_beat": "Puls je {step} px gelaufen, Blink löst {count} Pulse aus",
+	"far_pulse": "Jeder {nth}. Puls an der größten Gruppe",
+	"pulse_rain": "Jeder Puls auch an der größten Gruppe, {amount} %",
 }
 ## Stärke des Glutrings (Verschmelzung des Start-Zaubers); Platzhalter `{count}` und `{amount}`.
 @export var wave_fusion_format: String = "Jede Welle: {count} Feuerbälle, je {amount} % Schaden"
@@ -273,6 +280,8 @@ func describe_evolution(evolution: SpellEvolutionEffect) -> String:
 		"nth": str(evolution.every_nth),
 		"max": str(evolution.max_per_second),
 		"interval": UpgradeStrengthTexts.format_number(evolution.interval_ms / 1000.0),
+		"inside": UpgradeStrengthTexts.format_number(evolution.inside_damage_percent),
+		"step": UpgradeStrengthTexts.format_number(evolution.step_px),
 	}
 	var key := evolution.get_text_key()
 	if not key.is_empty():

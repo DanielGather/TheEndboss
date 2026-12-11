@@ -27,6 +27,13 @@ extends InstantStartSpell
 
 ## Meisterschaften „Flächen“ (innere Hälfte, Gedränge); `null` = keine.
 var specialization: AreaSpecializationRule = null
+## Ein Puls eines Trägers (Pulsstein, Pulsregen; PRD Karten 9.4): volle Gestalt, aber kein eigener
+## Wurf. Er zählt nicht für Taktgefühl, Dreiklang und Glutstau und verbraucht kein Blinkfeuer;
+## seine weiteren Pulse bleiben an seiner Stelle. Der Aufrufer setzt es vor jedem Wurf.
+var is_carrier_strike: bool = false
+## Weitere Stellen, an denen ein Gegner im Kreis den Pulsschlag auslösen lässt (Pulssteine, die
+## Gruppe des Fernpulses); der Aufrufer setzt sie jedes Bild.
+var reach_origins: Array[Vector2] = []
 
 var _config: PulseConfig
 ## Der letzte Puls (Mitte, Radius, Treffer), für die Anzeige; `null` vor dem ersten.
@@ -63,6 +70,10 @@ class WaitingPulse:
 	var index: int = 0
 	## Ein Mittelschlag um `center` mit `radius`; sonst ein Puls um die Figur.
 	var is_center_strike: bool = false
+	## Ein Puls, der an `center` bleibt (Träger, verlegter Wurf) und nicht für Taktgefühl zählt,
+	## wenn er von einem Träger kommt.
+	var stays: bool = false
+	var is_carrier: bool = false
 	var center: Vector2 = Vector2.ZERO
 	var radius: float = 0.0
 
@@ -119,9 +130,13 @@ func plan_cast(
 	stats: EffectiveAbilityStats,
 	while_no_target: DungeonConfig.NoTargetCooldown
 ) -> TargetCandidate:
-	var reached := _find_reached(
-		origin, enemies, _get_pulse_radius(stats), _get_direction(stats.pulse_talents)
-	)
+	var radius := _get_pulse_radius(stats)
+	var direction := _get_direction(stats.pulse_talents)
+	var reached := _find_reached(origin, enemies, radius, direction)
+	for extra in reach_origins:
+		if not reached.is_empty():
+			break
+		reached = _find_reached(extra, enemies, radius, direction)
 	return auto_cast.advance(delta_ms, origin, reached, stats.with_range(INF), while_no_target)
 
 
@@ -140,15 +155,19 @@ func strike(
 	var direction := _get_direction(talents)
 	var reached := _find_reached(origin, enemies, radius, direction)
 	if reached.is_empty():
-		_missed_pulses += 1
+		if not is_carrier_strike:
+			_missed_pulses += 1
 		_last_pulse = AreaPulse.create(origin, radius, [] as Array[AbilityHit])
 		_last_pulse.facing = direction
 		_last_pulse.runs_inward = talents.is_implosion()
 		return [] as Array[AbilityHit]
-	_pulse_count += 1
-	_cast_count += 1
-	var roll_stats := _take_roll_stats(stats)
-	var roll := _roll(roll_stats, talents.get_pulse_damage_factor(0) * _take_buildup(talents), rng)
+	var roll_stats := _carrier_roll_stats(stats) if is_carrier_strike else _take_roll_stats(stats)
+	var buildup := 1.0
+	if not is_carrier_strike:
+		_pulse_count += 1
+		_cast_count += 1
+		buildup = _take_buildup(talents)
+	var roll := _roll(roll_stats, talents.get_pulse_damage_factor(0) * buildup, rng)
 	var hits := _pulse(stats, origin, radius, reached, roll, direction)
 	_last_pulse.runs_inward = talents.is_implosion()
 	if direction != Vector2.ZERO and talents.rolling_ember != null:
@@ -287,6 +306,16 @@ func _get_direction(talents: PulseTalents) -> Vector2:
 	return _facing if talents.is_roller() else Vector2.ZERO
 
 
+## Die Werte eines Träger-Pulses: mit Seelenernte, ohne einen Wurf des Blinkfeuers zu verbrauchen.
+func _carrier_roll_stats(stats: EffectiveAbilityStats) -> SpellCombatStats:
+	return SpellCombatStats.create(
+		stats.damage_per_hit * _soul_harvest.get_damage_factor(),
+		stats.crit_chance,
+		stats.crit_damage,
+		0.0
+	)
+
+
 ## Ein Schaden mit Krit-Wurf aus `roll_stats`, mal `factor`.
 static func _roll(
 	roll_stats: SpellCombatStats, factor: float, rng: RandomNumberGenerator
@@ -316,6 +345,8 @@ func _wait_for_follow_pulses(
 		waiting.stats = stats
 		waiting.index = index
 		waiting.center = origin
+		waiting.stays = is_carrier_strike or not origin.is_equal_approx(_figure_position)
+		waiting.is_carrier = is_carrier_strike
 		waiting.roll = _roll(roll_stats, talents.get_pulse_damage_factor(index), rng)
 		_waiting.append(waiting)
 
@@ -351,16 +382,21 @@ func _wait_for_center_strike(
 ## des Wurfs), mit Glutstau und für Taktgefühl gezählt.
 func _strike_follow(waiting: WaitingPulse, enemies: Array[TargetCandidate]) -> AreaPulse:
 	var stats := waiting.stats
-	var origin := _figure_position if _figure_position != Vector2.INF else waiting.center
+	var origin := waiting.center
+	if not waiting.stays and _figure_position != Vector2.INF:
+		origin = _figure_position
 	var radius := (
 		_get_pulse_radius(stats) * stats.pulse_talents.get_pulse_radius_factor(waiting.index)
 	)
 	var reached := _find_reached(origin, enemies, radius, Vector2.ZERO)
 	if reached.is_empty():
-		_missed_pulses += 1
+		if not waiting.is_carrier:
+			_missed_pulses += 1
 		return AreaPulse.create(origin, radius, [] as Array[AbilityHit])
-	_pulse_count += 1
-	var roll := waiting.roll.with_damage(waiting.roll.damage * _take_buildup(stats.pulse_talents))
+	var roll := waiting.roll
+	if not waiting.is_carrier:
+		_pulse_count += 1
+		roll = roll.with_damage(roll.damage * _take_buildup(stats.pulse_talents))
 	_pulse(stats, origin, radius, reached, roll, Vector2.ZERO)
 	return _last_pulse
 

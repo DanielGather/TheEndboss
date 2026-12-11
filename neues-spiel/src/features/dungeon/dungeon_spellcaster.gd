@@ -269,6 +269,7 @@ func cast(
 	_last_targets = targets
 	_carriers.advance(delta_ms, _player.position, targets, stats)
 	_launch_stored(delta_ms, stats, targets)
+	_drive_pulse_carriers(stats, targets)
 	_queue_thorns(delta_ms, stats, vitals)
 	stats = _triggers.adapt_stats(stats, vitals.get_hp_fraction())
 	_full_cooldown_ms = stats.cooldown_ms
@@ -393,8 +394,24 @@ func _note_specialization(hits: Array[AbilityHit]) -> void:
 ## dem Blink stand).
 func on_blink() -> void:
 	spell.on_blink()
+	_queue_march_beat()
 	var start := _last_player_position
 	_triggers.on_blink(_player.position if start == Vector2.INF else start)
+
+
+## Marschtakt (Pulsschlag): Ein Blink löst sofort Pulse aus. Sie sind eigene Pulse (Taktgefühl,
+## Glutstau), aber kein Wurf (kein Auslöser, keine Abklingzeit).
+func _queue_march_beat() -> void:
+	var evolution := _last_stats.spell_evolution if _last_stats != null else null
+	if spell as PulseStartSpell == null or evolution == null:
+		return
+	if evolution.carrier != SpellEvolutionEffect.Carrier.STEP_PULSE:
+		return
+	for _pulse in evolution.count:
+		var strike := PendingStrike.new()
+		strike.origin = _player.position
+		strike.stats = _last_stats
+		_pending_strikes.append(strike)
 
 
 ## Die Toten eines Bildes: Kills des Start-Zaubers zünden den Todes-Auslöser und den Todesfunken;
@@ -559,6 +576,9 @@ func _release_copies(
 	stats: EffectiveAbilityStats, body_center: Vector2, target: TargetCandidate, copies: int
 ) -> void:
 	var shape := stats.corruption_shape
+	var origin := _player.position
+	if spell as PulseStartSpell != null:
+		origin = _carriers.pulse.own_origin(_player.position, _last_targets, stats.spell_evolution)
 	for copy in copies:
 		if spell as InstantStartSpell == null:
 			if _carriers.fireball.store_throw(stats.spell_evolution):
@@ -570,7 +590,7 @@ func _release_copies(
 			)
 			continue
 		var strike := PendingStrike.new()
-		strike.origin = _player.position
+		strike.origin = origin
 		strike.target_id = target.id
 		strike.stats = stats
 		_pending_strikes.append(strike)
@@ -586,10 +606,30 @@ func _release_carriers(stats: EffectiveAbilityStats, target: TargetCandidate) ->
 		if not flights.is_empty():
 			_view.launch_volley(flights)
 		return
+	if spell as PulseStartSpell != null:
+		var pulses := _carriers.pulse.on_throw(
+			_player.position, _last_targets, stats.spell_evolution
+		)
+		_queue_carrier_strikes(pulses, stats)
+		return
 	if spell as ChainLightningStartSpell == null:
 		return
 	var strikes := _carriers.chain_strikes_on_throw(stats, target, _player.position, _last_targets)
 	_queue_carrier_strikes(strikes, stats)
+
+
+## Die Träger des Pulsschlags in diesem Bild: Steine und Gruppe lösen ihn mit aus, Schrittpuls macht
+## die Abklingzeit frei, sobald die Figur die Schrittweite gelaufen ist.
+func _drive_pulse_carriers(stats: EffectiveAbilityStats, targets: Array[TargetCandidate]) -> void:
+	var pulse := spell as PulseStartSpell
+	if pulse == null:
+		return
+	_carriers.pulse.group_radius_px = pulse.get_radius(stats)
+	pulse.reach_origins = _carriers.pulse.get_reach_origins(
+		_player.position, targets, stats.spell_evolution
+	)
+	if _carriers.pulse_steps > 0:
+		pulse.get_cooldown().shorten(pulse.get_cooldown().get_remaining_ms())
 
 
 ## Kältestau (Frostlanze, Etappe B2): Ist der Takt um, fliegen die gesammelten Würfe als eigene
@@ -667,6 +707,8 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 	for strike in strikes:
 		if chain != null:
 			chain.is_carrier_strike = strike.is_carrier
+		if pulse != null:
+			pulse.is_carrier_strike = strike.is_carrier
 		var struck := (
 			(instant as PulseStartSpell).strike_thorns(strike.stats, strike.origin, targets, _rng)
 			if strike.is_thorn
@@ -684,6 +726,7 @@ func _strike_pending(delta_ms: float, targets: Array[TargetCandidate]) -> Array[
 		chain.is_carrier_strike = false
 		_heal_by_percent(chain.take_heal_percent())
 	if pulse != null:
+		pulse.is_carrier_strike = false
 		_heal_by_tough_fire(pulse)
 	var mines := spell as RuneMineStartSpell
 	if mines != null:

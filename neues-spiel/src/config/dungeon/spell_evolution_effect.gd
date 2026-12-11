@@ -25,6 +25,14 @@ extends AbilityUpgradeEffect
 ##   alle auf verschiedene Ziele, je mit `damage_percent`.
 ## - Eisregen (Ort): Jede `every_nth`. Lanze fällt zusätzlich von oben auf den kältesten Gegner im
 ##   Umkreis `radius_px`, aus der Höhe `height_px`, mit `damage_percent`.
+## - Pulsstein (Quelle): Alle `interval_ms` setzt du einen Stein (höchstens `count`, der älteste
+##   verschwindet); jeder pulst bei jedem Wurf mit `damage_percent` mit, mit
+##   `inside_damage_percent` (über 0), wenn du in ihrem Kreis stehst (Steinkreis).
+## - Schrittpuls (Rhythmus): Die Abklingzeit ist `rate_factor`-mal so lang (0,5 = doppelt); je
+##   `step_px` gelaufen ist sie sofort um. Ein Blink löst `count` Pulse aus (Marschtakt).
+## - Fernpuls (Ort): Jeder `every_nth`. Wurf entsteht an der größten Gegnergruppe im Umkreis
+##   `radius_px` statt bei dir; mit `keeps_own_throw` bleibt jeder Wurf bei dir und an der Gruppe
+##   pulst zusätzlich einer mit `damage_percent` (Pulsregen).
 
 enum Carrier {
 	FIRE_RING,
@@ -36,6 +44,9 @@ enum Carrier {
 	ICE_MIRROR,
 	COLD_STORE,
 	ICE_RAIN,
+	PULSE_STONE,
+	STEP_PULSE,
+	FAR_PULSE,
 }
 
 ## Der Träger dieser Entwicklung.
@@ -56,6 +67,10 @@ enum Carrier {
 @export var every_nth: int = 0
 ## Sturmgewitter: Jeder Wurf beginnt an einem anderen Startziel.
 @export var spreads_targets: bool = false
+## Steinkreis: Schaden der Steine in Prozent, wenn du in ihrem Kreis stehst (0 = wie sonst).
+@export var inside_damage_percent: float = 0.0
+## Pulsregen: Der eigene Wurf bleibt bei dir; an der Gruppe pulst zusätzlich ein Träger.
+@export var keeps_own_throw: bool = false
 
 @export_group("Ort und Zeit")
 ## Feuerkranz: Umkreis der Kugeln; Himmelsfeuer: Suchumkreis um dich; Blitzkugel: Umkreis einer
@@ -71,7 +86,10 @@ enum Carrier {
 @export var spread_ms: float = 0.0
 ## Leiterbahn: So lange nach dem Treffer zählt ein Tod, in Millisekunden.
 @export var window_ms: float = 0.0
-## Kältestau: Takt, in dem die gesammelten Würfe fliegen, in Millisekunden.
+## Schrittpuls: so viele Einheiten gelaufen, und die Abklingzeit ist um.
+@export var step_px: float = 0.0
+## Kältestau: Takt, in dem die gesammelten Würfe fliegen; Pulsstein: Takt, in dem ein Stein
+## kommt. In Millisekunden.
 @export var interval_ms: float = 0.0
 ## Leiterbahn: höchstens so viele Ketten je Sekunde.
 @export var max_per_second: int = 0
@@ -108,14 +126,21 @@ func is_fireball_carrier() -> bool:
 ## Der Schlüssel des Stärke-Texts in `CardStrengthTexts.evolution_formats` (Träger ab Phase B);
 ## leer für die Träger aus Phase A, die eigene Felder haben.
 func get_text_key() -> String:
+	var key := ""
 	match carrier:
 		Carrier.ICE_MIRROR:
-			return "ice_mirror" if count == 1 else "ice_mirrors"
+			key = "ice_mirror" if count == 1 else "ice_mirrors"
 		Carrier.COLD_STORE:
-			return "cold_store"
+			key = "cold_store"
 		Carrier.ICE_RAIN:
-			return "ice_rain_every" if every_nth == 1 else "ice_rain"
-	return ""
+			key = "ice_rain_every" if every_nth == 1 else "ice_rain"
+		Carrier.PULSE_STONE:
+			key = "pulse_stone_circle" if inside_damage_percent > 0.0 else "pulse_stone"
+		Carrier.STEP_PULSE:
+			key = "march_beat" if count > 0 else "step_pulse"
+		Carrier.FAR_PULSE:
+			key = "pulse_rain" if keeps_own_throw else "far_pulse"
+	return key
 
 
 ## Kreisen Kugeln oder Spiegel um die Figur (Feuerkranz, Eisspiegel)?
@@ -142,9 +167,15 @@ func validate() -> Array[String]:
 		Carrier.FIRE_RING, Carrier.BALL_LIGHTNING, Carrier.ICE_MIRROR:
 			if count < 1:
 				problems.append("count muss mindestens 1 sein (ist %d)." % count)
-		Carrier.COLD_STORE:
+		Carrier.COLD_STORE, Carrier.PULSE_STONE:
 			if count < 1 or interval_ms <= 0.0:
-				problems.append("Kältestau braucht count ab 1 und interval_ms über 0.")
+				problems.append("count muss ab 1 und interval_ms über 0 sein.")
+		Carrier.STEP_PULSE:
+			if step_px <= 0.0 or rate_factor <= 0.0 or count < 0:
+				problems.append("Schrittpuls braucht step_px und rate_factor über 0, count ab 0.")
+		Carrier.FAR_PULSE:
+			if every_nth < 1 or radius_px <= 0.0:
+				problems.append("Fernpuls braucht every_nth ab 1 und radius_px über 0.")
 		Carrier.SALVO:
 			if count < 2 or spread_ms <= 0.0:
 				problems.append("Die Salve braucht count ab 2 und spread_ms über 0.")

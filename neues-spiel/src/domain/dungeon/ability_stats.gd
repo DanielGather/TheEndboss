@@ -112,6 +112,8 @@ static func compute(
 	if evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.STEADY_DISCHARGE:
 		cooldown_ms /= evolution.rate_factor
 		damage_per_hit *= evolution.get_damage_factor()
+	if evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.STEP_PULSE:
+		cooldown_ms /= evolution.rate_factor
 
 	var effective := EffectiveAbilityStats.create(
 		damage_per_hit,
