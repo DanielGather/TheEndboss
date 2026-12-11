@@ -1,0 +1,130 @@
+# Bericht – PRD Karten, Builds und Entwicklungen, Phase B
+
+Etappen-Berichte zu `PRD_Karten_Builds_Entwicklungen.md` (Version 1.1), Etappen B2 bis B6. Phase A steht in `BERICHT_Karten_Builds_Phase_A.md`.
+
+## Vorab
+
+- **Auftrag (Daniel, 11.12.2026):** Phase B ab B2 auf demselben Branch `claude/karten-builds-phase-a`. B2 bis B6 laufen ohne Stopp; Entscheidungen treffe ich selbst und nenne sie hier. Am Ende von B6 kommt die Prüfliste, dann Stopp. B7 (EXP-Karten) wartet auf Daniels Entscheidung zum offenen Punkt 1.
+- **B1 bleibt vorerst leer:** Daniel hat Phase A noch nicht getestet. Seine Änderungen kommen später als eigene Etappe.
+- **Ausgangslage der Tests:** wie am Ende von Phase A, rot nur die 7 bekannten Budget-Tests aus der Schadensrechnung PoE.
+
+## Etappe B2: Zauberkarten und Entwicklungen der fünf Zauber
+
+### Zauberkarten (PRD 9.2)
+
+Je Zauber 4 Zauberkarten (Pool Zauber, gewöhnlich, höchstens 3-mal je Lauf):
+
+| Zauber | Karten |
+| --- | --- |
+| Pulsschlag | Pulswucht (+12 % erhöhter Schaden), Pulsweite (+10 % AOE-Radius), Pulstakt (−8 % Abklingzeit), Pulsglut (+15 % Zustandsstärke) |
+| Frostlanze | Eisspitze (+12 %), Doppellanze (+1 Geschoss), Kältehauch (+12 % Kälte der Lanze), Eisbohrer (+1 Gegner durchschlagen) |
+| Glutstrahl | Strahlhitze (+12 %), Fernstrahl (+10 % Reichweite), Vorglühen (heizt 15 % schneller auf), Strahlglut (+15 % Zustandsstärke) |
+| Glutgeister | Glutbiss (+12 %), Geisterruf (+1 Glutgeist), Jagdtrieb (Geister greifen 10 % schneller an), Glutleben (Geister leben 15 % länger) |
+| Runenmine | Sprengkraft (+12 %), Runenvorrat (+1 Mine gleichzeitig), Scharfmachen (Minen 15 % schneller scharf), Sprengradius (+10 % AOE-Radius) |
+
+Wo es schon einen passenden Effekt gab, nutzt die Karte ihn. Neu ist `SpellCardStatEffect` für
+Zustandsstärke, Aufheizen, Zeit bis scharf und Angriffstempo der Geister.
+
+Entscheidungen:
+- Zustandsstärke der Zauberkarten zählt in einen eigenen Topf (`card_status_power_percent`), der zur
+  Zustandsstärke der Werte addiert wird (wie die Rune der Umwandlung).
+- Jagdtrieb nutzt nicht den Geister-Schub der Begleiter-Karten, sondern ein eigenes Feld; sonst
+  hätte der Text „Begleiter …“ gelautet.
+- Scharfmachen senkt die Zeit bis scharf; sie fällt nie unter 10 % der Config.
+
+### Frostlanze: Eisspiegel, Kältestau, Eisregen
+
+- Eisspiegel (1 Spiegel, 50 %) und Spiegelsaal (3 Spiegel, 50 %): Die Spiegel kreisen nicht, sie
+  stehen gleichmäßig verteilt in 44 px um die Figur und werfen auf das Ziel des eigenen Wurfs.
+- Kältestau (bis 6, 110 %) und Lanzenwall (bis 12, 130 %): Jeder eigene Wurf wird gesammelt; alle
+  4 s fliegen alle gesammelten als **eigene Würfe** (mit Talenten, Blinkfeuer, Seelenernte,
+  Relikten) auf die nächsten Ziele, bei weniger Zielen wieder von vorn. Würfe über der Grenze
+  verfallen. Ohne Ziel in Reichweite warten sie. Die gesammelten Lanzen schweben sichtbar über der
+  Figur.
+- Eisregen (jede 3. Lanze, 100 %) und Blizzard (jede): wie Himmelsfeuer, aber auf den kältesten
+  Gegner in 450 px. Reihenfolge: zuerst Eingefrorene, dann die meiste Kälte, dann das meiste Leben.
+- Obergrenzen: Jeder Spiegel-Wurf ist ein eigener Wurf mit höchstens 15 Lanzen (Eisspeer-Fächer);
+  die Spiegel teilen sich die 15 nicht. Eiswände bleiben bei höchstens 3, die älteste schmilzt.
+- Die Träger-Marker (Spiegel, gesammelte Lanzen und die späteren Steine, Türme, Horte, Golems)
+  zeichnet `SpellCarriersView` aus `SpellCarriersLook.markers`.
+
+### Pulsschlag: Pulsstein, Schrittpuls, Fernpuls
+
+- Pulsstein (bis 3 Steine, je 50 %) und Steinkreis (bis 5, je 50 %, 80 % im Kreis): Alle 5 s kommt
+  ein Stein an die Stelle der Figur, der älteste verschwindet über der Höchstzahl. „Im Kreis“ heißt:
+  mindestens 3 Steine, und die Figur steht näher an ihrer Mitte als die Steine im Schnitt.
+- Schrittpuls und Marschtakt: Die Abklingzeit ist immer doppelt so lang; je 150 px gelaufen ist sie
+  sofort um (also kein zweiter Weg, Aderlass, Zauberecho und „jeder n-te Wurf“ zählen wie sonst).
+  Die 2 Pulse des Marschtakts nach einem Blink sind eigene Pulse (Taktgefühl, Glutstau zählen),
+  aber kein Wurf (kein Auslöser, keine Abklingzeit).
+- Fernpuls: Jeder zweite eigene Puls entsteht an der Mitte der größten Gruppe in 400 px (ohne
+  Gruppe bei der Figur); er bleibt ein eigener Wurf. Pulsregen: jeder Puls bei dir und ein Träger
+  mit 60 % an der Gruppe. Die Gruppe misst sich mit dem Radius des Pulses.
+- Träger-Pulse (Steine, Pulsregen) haben die volle Gestalt (Feuerwalze in deine Laufrichtung,
+  Implosion mit Mittelschlag am Stein, Zwillingspuls bleibt am Stein), zählen aber nicht für
+  Taktgefühl, Dreiklang und Glutstau und verbrauchen kein Blinkfeuer.
+- Entscheidung: Der Pulsschlag löst jetzt auch aus, wenn ein Gegner nur im Kreis eines Steins oder
+  an der Gruppe des Fernpulses ist; sonst wären die Entwicklungen ohne Gegner bei der Figur stumm.
+  Ein eigener Puls bei der Figur ist dann manchmal leer (für Glutstau zählt er wie jeder leere).
+
+### Runenmine: Runenträger, Minenteppich, Leichenrune
+
+- Runenträger (1 Golem, jede 2. Mine) und Pioniertrupp (2 Golems, jede Mine, reihum): Die Golems
+  laufen mit 90 px/s zur größten Gruppe (Gruppe so groß wie eine Explosion; bei zwei Golems jeder
+  zu einer eigenen). Das Legen wird verlegt, nicht verdoppelt; die Minen zählen zur Höchstzahl.
+- Minenteppich: Je 4 Legen werden gesammelt, dann liegen 4 Minen auf einmal in einer Linie in
+  Laufrichtung (60 px Abstand) – gleich viele Minen pro Zeit (bei 1,6 s Abklingzeit etwa alle
+  6,4 s statt der 5 s im PRD; der Takt hängt an der Abklingzeit, nicht an einem eigenen Zähler).
+  Sperrgürtel: nach je 4 Legen zwei Linien aus je 4 Minen links und rechts, je 60 % (also mehr
+  Minen als ohne, aber weniger Schaden je Mine). Eine ganze Linie darf über der Höchstzahl liegen.
+- Leichenrune (50 %) und Kettenfeld (80 %): Stirbt ein Gegner, den in diesem Bild eine Mine traf,
+  liegt an seiner Stelle eine scharfe Mine, höchstens 3 je Sekunde. Wer nur von Leichenrunen
+  getroffen wurde, zählt nur mit Kettenfeld. Die neue Mine würfelt ihren Schaden selbst (ohne
+  Blinkfeuer), sie zählt nicht zur Höchstzahl und löst keine Folge-Talente aus (Nachbeben,
+  Doppelsprung, Zweitzündung).
+
+### Glutstrahl: Glutturm, Hitzestöße, Glutsäule
+
+- Glutturm (höchstens 2) und Turmkette (höchstens 3): Abweichung vom PRD. „Alle 6 s, 5 s lang,
+  höchstens 2“ ergibt nie zwei Türme zugleich. Deshalb brennt ein Turm 12 s (Turmkette 18 s),
+  sodass bei 6 s Takt wirklich 2 bzw. 3 Türme stehen. Jeder Turm ist ein eigener Glutstrahl mit
+  eigener Hitze und der vollen Gestalt (Prisma, Schweißbrenner, Leuchtfeuer), mit 60 %, ohne als
+  eigener Wurf zu zählen (kein Aderlass, keine Auslöser je Wurf, kein Blinkfeuer). Die Linien der
+  Turmkette (18 px breit) treffen je Takt des Strahls jeden darauf mit 20 % (Teil „Nebenstrahl“ im
+  Damage-Meter).
+- Hitzestöße (1 s an, 0,5 s aus) und Dauerglut (2 s an, 0,5 s aus): In der Pause geht der eigene
+  Strahl aus und zählt auch keine Würfe. Jeder neue Stoß beginnt mit voller Hitze; bei Dauerglut
+  bleibt die Hitze in der Pause einfach stehen.
+- Glutsäule (alle 3 s, 1 s lang, Umkreis 50, 100 % je Takt) und Säulenfeld (3 Säulen unter
+  verschiedenen Gegnern; stirbt ihr Gegner, wandert die Säule mit 120 px/s zum nächsten). Mit
+  Leuchtfeuer entsteht die Säule am Gegner, der der Spitze des kreisenden Strahls am nächsten ist
+  (der PRD-Zusatz „kreist um das Ziel“ ist nicht eigens gebaut). Die Säule nimmt den Schaden je
+  Takt ohne Hitze und ohne Seelenernte.
+- Stärke: Zwei Türme, die dauernd stehen, geben grob +120 % Strahlschaden (2 × 60 %), mehr als die
+  etwa +50 % nach dem PRD-Wortlaut. Das ist bewusst so, damit „höchstens 2“ überhaupt eintritt;
+  Daniel prüft das im Spieltest (sonst: Türme 6 s Takt, 8 s Brenndauer).
+- Offen: Hitzestöße mit Leuchtfeuer sind ein reiner Verlust (ein Drittel Pause, keine Hitze, die
+  ein Stoß füllen könnte). Die Karte bleibt im Angebot; Daniel entscheidet, ob sie bei Leuchtfeuer
+  gesperrt wird.
+- Die Strahlen der Türme sind stumm (sonst Zünd- und Weißglut-Geräusch je Turm).
+
+### Glutgeister: Geisterhort, Ansturm, Seelenbindung
+
+- Geisterhort (1 Hort, bis 3 Geister, alle 5 s einer) und Geisterburg (2 Horte, 130 %): Ein
+  fester Hort taugt auf der endlosen Karte nicht. Darum entsteht ein neuer Hort an der Figur,
+  sobald sie mehr als 400 px von allen Horten weg ist; der älteste weicht. Jeder Hort ist ein
+  eigener Glutgeister-Zauber mit fester Zahl Geister und der vollen Gestalt (Schwarm, Koloss,
+  Irrlichter, Seelenrufer, Seelenernte), mit eigener Optik; seine Angriffe zählen nicht als Wurf
+  (kein Aderlass, keine Heilung). Die Hort-Geister zählen nicht zur Höchstzahl. Mit Koloss wird
+  der Hort so zum „kleinen Koloss“ aus dem PRD.
+- Ansturm (140 %) und Geistersturm (statt „Sturmangriff“, so heißt schon der Angriff des
+  Deathknights): Alle Geister stoßen gemeinsam auf den nächsten Gegner, statt sich die nächsten
+  Gegner zu teilen; das gibt mehr Schaden am einen Ziel, aber weniger Breite. Beim Geistersturm
+  trifft jeder dritte Ansturm doppelt.
+- Seelenbindung (1) und Geisterketten (3): Jede Bindung ist ein eigener Geist (ein eigener
+  Glutgeister-Zauber mit einem Geist und voller Gestalt), der von seinem Gegner aus im doppelten
+  Takt (`rate_factor` 2) mit 50 % angreift; gebunden wird der Gegner mit dem meisten Leben in
+  Reichweite (es gibt keinen Elite-Merker am Ziel; Eliten haben ohnehin das meiste Leben). Die
+  Bindung kommt zu den Geistern dazu, sie nimmt keinen weg; deshalb nur 50 % je Stoß.
+- Kills der Hort- und Bindungs-Geister zählen nicht für Geisterschwarm, Jagdfieber und Zwielicht
+  (die Geister erfahren keine Tode).
