@@ -73,6 +73,23 @@ func test_every_lightning_form_stands_on_the_page() -> void:
 			assert_string_contains(text, form_text.label)
 
 
+func test_every_frost_form_stands_on_the_page() -> void:
+	var text := _all_text(SpellBuildInfoBuilder.build(_content))
+	var variant := _content.dungeon.abilities.get_form_variant(Element.Kind.FROST)
+
+	assert_not_null(variant)
+	for form_text in variant.texts:
+		if not form_text.label.is_empty():
+			assert_string_contains(text, form_text.label)
+
+
+func test_the_choice_rules_name_every_reaction() -> void:
+	var text := _all_text(SpellBuildInfoBuilder.build(_content))
+
+	for option_id: String in ["plasma", "thermal_shock", "superconductor"]:
+		assert_string_contains(text, _content.dungeon.abilities.get_upgrade(option_id).label)
+
+
 func test_the_numbers_come_from_the_configs() -> void:
 	var text := _all_text(SpellBuildInfoBuilder.build(_content))
 	var pool := _content.dungeon.upgrade_pool

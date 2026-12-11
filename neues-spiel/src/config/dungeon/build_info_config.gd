@@ -29,6 +29,10 @@ extends Resource
 		"Wandelkarten (episch, höchstens eine je Lauf) geben deinem Start-Zauber ein zweites"
 		+ " Element. Es zählt für deine Karten und Reaktionen; Name und Element des Zaubers bleiben."
 	),
+	(
+		"Reaktionen (legendär) kommen nur mit zwei Elementen im Build: Plasma (Feuer und Blitz),"
+		+ " Thermoschock (Feuer und Frost) und Supraleiter (Frost und Blitz, nur mit einer Kette)."
+	),
 ]
 
 @export_group("Erhöht und mehr")
