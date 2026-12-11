@@ -153,6 +153,29 @@ func test_shatter_death_needs_a_frozen_enemy() -> void:
 	assert_eq(near.hp, 10000.0)
 
 
+func test_shatter_death_needs_a_death_and_does_not_chain() -> void:
+	_applier.element_effects.configure(
+		_tally(["shatter_death"] as Array[String]).card_element_rules
+	)
+	var survivor := _spawn(Vector2(500.0, 500.0), 100000.0)
+	var watcher := _spawn(Vector2(560.0, 500.0))
+	_freeze(survivor)
+	_apply([_hit(survivor, 10.0, Element.Kind.NONE)] as Array[AbilityHit])
+	assert_eq(watcher.hp, 10000.0, "kein Tod, keine Scherben")
+
+	var frozen := _spawn(Vector2(1500.0, 500.0), 100.0)
+	var fragile := _spawn(Vector2(1560.0, 500.0), 10.0)
+	var behind := _spawn(Vector2(1600.0, 500.0))
+	_freeze(frozen)
+	_freeze(fragile)
+	_apply([_hit(frozen, 2000.0, Element.Kind.NONE)] as Array[AbilityHit])
+
+	assert_true(fragile.is_dying(), "die Scherben töten den eingefrorenen Nachbarn")
+	assert_almost_eq(
+		behind.hp, 10000.0 - 2000.0 * 0.4, 1.0, "nur die erste Salve trifft ihn, keine zweite"
+	)
+
+
 func test_frostbite_and_brittle_break_work_against_frozen_enemies_only() -> void:
 	var bite := _effect("frostbite") as CardHitRuleEffect
 	var brittle := _effect("brittle_break") as CardHitRuleEffect

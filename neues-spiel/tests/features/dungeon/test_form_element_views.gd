@@ -4,6 +4,9 @@ extends GutTest
 # Formen die Farben des `FormElementLook` (die Feuer-Config bleibt unverändert), die Gewitterwolke
 # hat keinen Meteorschweif, und mit `null` sind sie wieder Feuer. Die Zeichnung mit Entladungen
 # läuft ohne Fehler.
+# Neu (Etappe B3): Mit dem Frost-Look zeichnen alle vier Ansichten Eis (Zacken, Reif, Hagel,
+# Scherben, Kristalle im Krater) ohne Fehler, auch wenn die Scherben bis auf null schrumpfen; der
+# Hagel hat einen Schweif wie der Meteor.
 
 const CLOAK_SCENE: PackedScene = preload(
 	"res://src/features/dungeon/abilities/flame_cloak_view.tscn"
@@ -16,11 +19,13 @@ const STORM_SCENE: PackedScene = preload("res://src/features/dungeon/abilities/f
 const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
 
 var _look: FormElementLook
+var _frost: FormElementLook
 
 
 func before_each() -> void:
 	var abilities := load(ABILITIES_PATH) as DungeonAbilitiesConfig
 	_look = abilities.get_form_variant(Element.Kind.LIGHTNING).look
+	_frost = abilities.get_form_variant(Element.Kind.FROST).look
 
 
 func test_the_static_field_has_the_lightning_colors_and_the_cloak_config_stays() -> void:
@@ -81,3 +86,76 @@ func test_the_thunderstorm_draws_with_lightning_visuals() -> void:
 
 	assert_true(view.is_flash_visible())
 	assert_eq(view.get_drawn_radius(), 180.0)
+
+
+func test_the_ice_cloak_and_the_ice_storm_draw_ice() -> void:
+	var cloak := CLOAK_SCENE.instantiate() as FlameCloakView
+	add_child_autofree(cloak)
+	var storm := STORM_SCENE.instantiate() as FirestormView
+	add_child_autofree(storm)
+
+	cloak.use_look(_frost)
+	cloak.show_aura(Vector2(10.0, 20.0), 200.0, 16.0)
+	storm.use_look(_frost)
+	storm.show_storm(Vector2.ZERO, 180.0, 1.0, 16.0, true)
+	for _frame in 3:
+		await get_tree().process_frame
+
+	assert_eq(cloak.get_fill_color(), Color(_frost.cloak_color, _frost.cloak_alpha))
+	assert_eq(storm.get_drawn_radius(), 180.0)
+
+
+func test_the_ice_wave_draws_its_spike_ring() -> void:
+	var view := WAVE_SCENE.instantiate() as FirewaveView
+	add_child_autofree(view)
+	view.use_look(_frost)
+
+	view.show_pulse(AreaPulse.create(Vector2(100.0, 200.0), 220.0, [] as Array[AbilityHit]))
+	view.advance(50.0)
+	await get_tree().process_frame
+	assert_eq(Color(view.get_ring_color(0), 1.0), Color(_frost.wave_color, 1.0))
+	for step in 4:
+		view.advance(50.0)
+		await get_tree().process_frame
+
+	assert_eq(view.get_ring_count(), 1, "der Ring mit Eisdornen läuft noch")
+
+
+func test_hail_falls_with_a_trail_shatters_and_leaves_a_frost_crater() -> void:
+	var view := SHOWER_SCENE.instantiate() as MeteorShowerView
+	add_child_autofree(view)
+	view.use_look(_frost)
+	var warning := HazardZone.create_warning(1, Vector2(300.0, 300.0), 120.0, 1500.0, 200.0)
+	var field := EmberPuddleField.new()
+	field.spawn_sized(Vector2(300, 300), 80.0, 50.0, FirePuddleParams.new(), Element.Kind.FROST)
+
+	view.show_zones([warning] as Array[HazardZone])
+	var falling := HazardZone.tick_all([warning] as Array[HazardZone], 1450.0)
+	view.show_zones(falling)
+	await get_tree().process_frame
+	assert_eq(view.get_trail_count(), 1, "Hagel hat einen Schweif")
+	view.show_zones(HazardZone.tick_all(falling, 100.0))
+	view.show_lava(field.get_puddles())
+	assert_eq(view.get_impact_count(), 1)
+	for step in 8:
+		view.advance_effects(0.02)
+		await get_tree().process_frame
+
+	assert_eq(view.get_lava_count(), 1)
+
+
+func test_shards_that_shrink_to_nothing_draw_nothing() -> void:
+	var canvas := Node2D.new()
+	add_child_autofree(canvas)
+	canvas.draw.connect(
+		func() -> void:
+			for progress: float in [0.0, 0.5, 0.999, 1.0]:
+				IceCrystalDrawing.draw_shatter(canvas, Vector2.ZERO, 60.0, progress, _frost)
+			IceCrystalDrawing.draw_spike(
+				canvas, Vector2.ZERO, Vector2.RIGHT, 0.001, 0.001, _frost, 1.0
+			)
+	)
+	canvas.queue_redraw()
+	await get_tree().process_frame
+
+	assert_true(is_instance_valid(canvas))
