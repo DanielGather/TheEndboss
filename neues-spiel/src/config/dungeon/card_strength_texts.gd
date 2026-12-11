@@ -142,6 +142,12 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 	"march_beat": "Puls je {step} px gelaufen, Blink löst {count} Pulse aus",
 	"far_pulse": "Jeder {nth}. Puls an der größten Gruppe",
 	"pulse_rain": "Jeder Puls auch an der größten Gruppe, {amount} %",
+	"rune_golem": "1 Runenträger legt jede {nth}. Mine",
+	"rune_golems": "{count} Runenträger legen jede Mine",
+	"mine_carpet": "{count} Minen auf einmal in einer Linie, je {amount} %",
+	"mine_belt": "Zwei Linien aus je {count} Minen, je {amount} %",
+	"corpse_rune": "Minen-Kill legt eine Mine mit {amount} % (höchstens {max}/s)",
+	"chain_field": "Minen-Kill legt eine Mine mit {amount} %, auch Folgeminen ({max}/s)",
 }
 ## Stärke des Glutrings (Verschmelzung des Start-Zaubers); Platzhalter `{count}` und `{amount}`.
 @export var wave_fusion_format: String = "Jede Welle: {count} Feuerbälle, je {amount} % Schaden"

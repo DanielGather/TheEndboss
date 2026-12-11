@@ -25,6 +25,9 @@ var specialization: AreaSpecializationRule = null
 ## Ist das der Start-Zauber der Figur (nicht der gebundene Zweitzauber)? Nur dann wirken die
 ## Talente, die an Abklingzeit, Leben, Stand oder Bewegung der Figur hängen.
 var is_main: bool = false
+## So viele Minen dürfen über der Höchstzahl liegen (Minenteppich: eine ganze Linie auf einmal); der
+## Aufrufer setzt es.
+var extra_max_mines: int = 0
 
 var _config: RuneMineConfig
 var _field: RuneMineField = RuneMineField.new()
@@ -51,6 +54,11 @@ var _standing_ms: float = 0.0
 ## Nachschub: so lange wirkt er nicht noch einmal; Minenläufer: so lange ist die Figur schneller.
 var _resupply_wait_ms: float = 0.0
 var _runner_left_ms: float = 0.0
+## Leichenrune: wen die Explosionen dieses Bildes getroffen haben (true = nur Leichenrunen), die
+## laufende Zeit und wann zuletzt Leichenrunen kamen.
+var _struck_by_corpse: Dictionary[String, bool] = {}
+var _clock_ms: float = 0.0
+var _corpse_times: Array[float] = []
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -144,7 +152,7 @@ func strike(
 		)
 	if is_reserve and talents.form != RuneMineTalents.Form.TIME_BOMB:
 		mine.age_ms = _get_arm_ms()
-	var max_mines := _config.max_mines + (talents.extra_mines if is_main else 0)
+	var max_mines := _config.max_mines + (talents.extra_mines if is_main else 0) + extra_max_mines
 	var detonated := _field.lay(mine, max_mines, _trap)
 	if is_main:
 		_lay_count += 1
@@ -159,6 +167,8 @@ func strike(
 ## Glyphenbann wirken ohne Schaden. Gibt alle Treffer zurück, der Runenmine zugeordnet.
 func advance_ground(delta_ms: float, enemies: Array[TargetCandidate]) -> Array[AbilityHit]:
 	var talents := _talents
+	_struck_by_corpse.clear()
+	_clock_ms += delta_ms
 	_resupply_wait_ms = maxf(0.0, _resupply_wait_ms - delta_ms)
 	_runner_left_ms = maxf(0.0, _runner_left_ms - delta_ms)
 	if talents.form == RuneMineTalents.Form.LEAPING:
@@ -258,8 +268,48 @@ func _explode_all(mines: Array[RuneMine], enemies: Array[TargetCandidate]) -> Ar
 			)
 		_explosions.append(AreaPulse.create(mine.position, mine.radius_px, mine_hits))
 		hits.append_array(_attribute(mine_hits, stats))
+		_note_struck(mine, mine_hits)
 		_follow_up(mine, damage, toucher_id, enemies)
 	return hits
+
+
+## Leichenrune (Entwicklung, PRD Karten 9.4): Für jeden, den eine Mine in diesem Bild getötet hat,
+## liegt an seiner Stelle eine scharfe Mine mit dem Anteil der Entwicklung, höchstens so viele je
+## Sekunde. Tote nur durch Leichenrunen zählen nur mit Kettenfeld. Ohne Leichenrune nichts.
+func lay_corpse_mines(
+	deaths: Array[EnemyDeath], stats: EffectiveAbilityStats, rng: RandomNumberGenerator
+) -> void:
+	var evolution := stats.spell_evolution
+	if evolution == null or evolution.carrier != SpellEvolutionEffect.Carrier.CORPSE_RUNE:
+		return
+	_corpse_times = _corpse_times.filter(func(at: float) -> bool: return _clock_ms - at < 1000.0)
+	for death in deaths:
+		if not _struck_by_corpse.has(death.enemy_id):
+			continue
+		if _struck_by_corpse[death.enemy_id] and not evolution.cascades:
+			continue
+		if _corpse_times.size() >= evolution.max_per_second:
+			return
+		_corpse_times.append(_clock_ms)
+		var roll_stats := SpellCombatStats.create(
+			stats.damage_per_hit * evolution.get_damage_factor(),
+			stats.crit_chance,
+			stats.crit_damage,
+			0.0
+		)
+		var roll := FireballDamage.roll_fireball_damage(roll_stats, rng)
+		var mine := _lay_free(death.position, get_radius(stats), roll, stats, "")
+		mine.age_ms = _get_arm_ms()
+		mine.talent_state.is_corpse = true
+
+
+## Leichenrune: merkt, wen diese Mine getroffen hat (eine gewöhnliche Mine zählt vor einer
+## Leichenrune).
+func _note_struck(mine: RuneMine, mine_hits: Array[AbilityHit]) -> void:
+	var is_corpse := mine.talent_state != null and mine.talent_state.is_corpse
+	for hit in mine_hits:
+		var was_corpse_only: bool = _struck_by_corpse.get(hit.target_id, true)
+		_struck_by_corpse[hit.target_id] = was_corpse_only and is_corpse
 
 
 ## Was einer Explosion folgt: Nachbeben (vorgemerkt), Doppelsprung (zum nächsten Gegner außer dem,

@@ -270,6 +270,7 @@ func cast(
 	_carriers.advance(delta_ms, _player.position, targets, stats)
 	_launch_stored(delta_ms, stats, targets)
 	_drive_pulse_carriers(stats, targets)
+	_drive_mine_carriers(stats)
 	_queue_thorns(delta_ms, stats, vitals)
 	stats = _triggers.adapt_stats(stats, vitals.get_hp_fraction())
 	_full_cooldown_ms = stats.cooldown_ms
@@ -399,6 +400,26 @@ func on_blink() -> void:
 	_triggers.on_blink(_player.position if start == Vector2.INF else start)
 
 
+## Die Träger der Runenmine in diesem Bild: Golems suchen Gruppen so groß wie eine Explosion; ist
+## die Linie des Minenteppichs voll, liegen alle Minen auf einmal (eigene Würfe mit dem Anteil der
+## Entwicklung, über der Höchstzahl erlaubt).
+func _drive_mine_carriers(stats: EffectiveAbilityStats) -> void:
+	var mines := spell as RuneMineStartSpell
+	if mines == null:
+		return
+	var evolution := stats.spell_evolution
+	_carriers.mine.group_radius_px = mines.get_radius(stats)
+	var is_carpet := (
+		evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.MINE_CARPET
+	)
+	mines.extra_max_mines = evolution.count * evolution.line_count if is_carpet else 0
+	for spot in _carriers.mine.take_carpet(_player.position, evolution):
+		var strike := PendingStrike.new()
+		strike.origin = spot
+		strike.stats = stats.with_damage_factor(evolution.get_damage_factor())
+		_pending_strikes.append(strike)
+
+
 ## Marschtakt (Pulsschlag): Ein Blink löst sofort Pulse aus. Sie sind eigene Pulse (Taktgefühl,
 ## Glutstau), aber kein Wurf (kein Auslöser, keine Abklingzeit).
 func _queue_march_beat() -> void:
@@ -423,6 +444,8 @@ func _on_enemies_died(deaths: Array[EnemyDeath]) -> void:
 			_carriers.chain.on_deaths(deaths, _last_targets, _last_stats), _last_stats
 		)
 	_view.get_shots().lance_ground.note_deaths(deaths)
+	if spell is RuneMineStartSpell and _last_stats != null:
+		(spell as RuneMineStartSpell).lay_corpse_mines(deaths, _last_stats, _rng)
 	var spirits := spell as EmberSpiritsStartSpell
 	if spirits != null:
 		spirits.note_deaths(deaths)
@@ -579,7 +602,11 @@ func _release_copies(
 	var origin := _player.position
 	if spell as PulseStartSpell != null:
 		origin = _carriers.pulse.own_origin(_player.position, _last_targets, stats.spell_evolution)
+	if spell as RuneMineStartSpell != null:
+		origin = _carriers.mine.own_origin(_player.position, stats.spell_evolution)
 	for copy in copies:
+		if spell is RuneMineStartSpell and _carriers.mine.store_lay(stats.spell_evolution):
+			continue
 		if spell as InstantStartSpell == null:
 			if _carriers.fireball.store_throw(stats.spell_evolution):
 				continue

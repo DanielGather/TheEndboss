@@ -33,6 +33,14 @@ extends AbilityUpgradeEffect
 ## - Fernpuls (Ort): Jeder `every_nth`. Wurf entsteht an der größten Gegnergruppe im Umkreis
 ##   `radius_px` statt bei dir; mit `keeps_own_throw` bleibt jeder Wurf bei dir und an der Gruppe
 ##   pulst zusätzlich einer mit `damage_percent` (Pulsregen).
+## - Runenträger (Quelle): `count` Golems laufen mit `speed_px` zur größten Gegnergruppe; jedes
+##   `every_nth`. Legen geschieht an einem Golem (reihum).
+## - Minenteppich (Rhythmus): Legen wird gesammelt; nach `count` liegen alle auf einmal in einer
+##   Linie in Laufrichtung, im Abstand `radius_px`, mit `damage_percent`; mit `line_count` 2 zwei
+##   Linien links und rechts (Sperrgürtel, je `count` Minen).
+## - Leichenrune (Ort): Stirbt ein Gegner durch eine Mine, liegt an seiner Stelle eine scharfe Mine
+##   mit `damage_percent`, höchstens `max_per_second` je Sekunde; mit `cascades` lösen auch diese
+##   Minen Leichenrunen aus (Kettenfeld).
 
 enum Carrier {
 	FIRE_RING,
@@ -47,6 +55,9 @@ enum Carrier {
 	PULSE_STONE,
 	STEP_PULSE,
 	FAR_PULSE,
+	RUNE_GOLEM,
+	MINE_CARPET,
+	CORPSE_RUNE,
 }
 
 ## Der Träger dieser Entwicklung.
@@ -71,6 +82,8 @@ enum Carrier {
 @export var inside_damage_percent: float = 0.0
 ## Pulsregen: Der eigene Wurf bleibt bei dir; an der Gruppe pulst zusätzlich ein Träger.
 @export var keeps_own_throw: bool = false
+## Minenteppich: so viele Linien (2 = Sperrgürtel, links und rechts).
+@export var line_count: int = 1
 
 @export_group("Ort und Zeit")
 ## Feuerkranz: Umkreis der Kugeln; Himmelsfeuer: Suchumkreis um dich; Blitzkugel: Umkreis einer
@@ -140,6 +153,12 @@ func get_text_key() -> String:
 			key = "march_beat" if count > 0 else "step_pulse"
 		Carrier.FAR_PULSE:
 			key = "pulse_rain" if keeps_own_throw else "far_pulse"
+		Carrier.RUNE_GOLEM:
+			key = "rune_golems" if count > 1 else "rune_golem"
+		Carrier.MINE_CARPET:
+			key = "mine_belt" if line_count > 1 else "mine_carpet"
+		Carrier.CORPSE_RUNE:
+			key = "chain_field" if cascades else "corpse_rune"
 	return key
 
 
@@ -176,6 +195,17 @@ func validate() -> Array[String]:
 		Carrier.FAR_PULSE:
 			if every_nth < 1 or radius_px <= 0.0:
 				problems.append("Fernpuls braucht every_nth ab 1 und radius_px über 0.")
+		Carrier.RUNE_GOLEM:
+			if count < 1 or every_nth < 1 or speed_px <= 0.0:
+				problems.append("Runenträger braucht count und every_nth ab 1, speed_px über 0.")
+		Carrier.MINE_CARPET:
+			if count < 1 or radius_px <= 0.0 or line_count < 1 or line_count > 2:
+				problems.append(
+					"Minenteppich braucht count ab 1, radius_px über 0, 1 bis 2 Linien."
+				)
+		Carrier.CORPSE_RUNE:
+			if max_per_second < 1:
+				problems.append("Leichenrune braucht max_per_second ab 1.")
 		Carrier.SALVO:
 			if count < 2 or spread_ms <= 0.0:
 				problems.append("Die Salve braucht count ab 2 und spread_ms über 0.")

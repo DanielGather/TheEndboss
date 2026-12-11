@@ -21,3 +21,5 @@ var has_split: bool = false
 var is_follow_up: bool = false
 ## Glyphenkreis: die Nummer ihres Rings (0 = keiner).
 var ring_id: int = 0
+## Leichenrune (Entwicklung, PRD Karten 9.4): Liegt sie, weil ein Gegner durch eine Mine starb?
+var is_corpse: bool = false
