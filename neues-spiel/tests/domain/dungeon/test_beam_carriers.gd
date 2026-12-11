@@ -223,3 +223,25 @@ func test_a_pillar_field_rises_under_different_enemies_and_wanders_on() -> void:
 	for pillar in carriers.get_pillars():
 		assert_eq(pillar.target_id, "c")
 	assert_eq(carriers.get_markers().size(), field.count)
+
+
+func test_pillar_hits_carry_the_element_of_the_values() -> void:
+	# Mit einer Wechsel-Rune hat der Strahl ein anderes Element; die Säulen tragen es mit.
+	var stats := _stats("beam_glow_pillar", EmberBeamTalents.Form.NONE)
+	stats.element = Element.Kind.FROST
+	var carriers := BeamCarriers.new()
+	var enemies: Array[TargetCandidate] = [TargetCandidate.create("a", Vector2(300, 0), 10.0)]
+
+	var hits := _run(
+		carriers,
+		ceili(stats.cooldown_ms / FRAME_MS) + 1,
+		Vector2.ZERO,
+		enemies[0].position,
+		enemies,
+		stats
+	)
+
+	assert_false(hits.is_empty())
+	for hit in hits:
+		assert_eq(hit.element, Element.Kind.FROST)
+		assert_eq(hit.source_ability_id, AbilityHit.SOURCE_EMBER_BEAM)

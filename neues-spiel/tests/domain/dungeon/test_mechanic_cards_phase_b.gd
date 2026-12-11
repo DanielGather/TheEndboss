@@ -219,3 +219,93 @@ func test_endurance_lengthens_every_status() -> void:
 
 		assert_almost_eq(status.duration_ms, 1000.0 * (1.0 + card.amount / 100.0), 0.001)
 		assert_almost_eq(status.duration_factor, 1.0 + card.amount / 100.0, 0.001)
+
+
+func test_ember_fall_and_the_burnout_rune_keep_the_lifetime_of_the_rune_in_any_order() -> void:
+	var rune := BurnoutEffect.new()
+	rune.lifetime_ms = 6000.0
+	rune.explosion_percent = 150.0
+	rune.radius_px = 90.0
+	var card := _effect("ember_fall")
+	for effects: Array[AbilityUpgradeEffect] in [
+		[card, rune] as Array[AbilityUpgradeEffect], [rune, card] as Array[AbilityUpgradeEffect]
+	]:
+		var shape := AbilityEffectTally.from_effects(effects).companion_shape
+
+		assert_eq(shape.burnout_lifetime_ms, rune.lifetime_ms)
+		assert_eq(shape.burnout_percent, rune.explosion_percent)
+
+
+func test_spirits_with_ember_fall_explode_when_they_burn_out() -> void:
+	var config := _abilities.ember_spirits
+	var card := _effect("ember_fall") as CardMechanicEffect
+	var stats := _stats(config, ["ember_fall"] as Array[String])
+	var spell := EmberSpiritsStartSpell.create(config, 0)
+	var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(100, 0))]
+	var hits: Array[AbilityHit] = []
+
+	for _frame in ceili(config.lifetime_ms / 100.0) + 5:
+		hits.append_array(spell.lead(100.0, Vector2.ZERO, enemies, stats, _rng()))
+
+	assert_gt(spell.take_burst_points().size(), 0)
+	var burst := stats.damage_per_hit * card.share_percent / 100.0
+	var bursts := hits.filter(
+		func(hit: AbilityHit) -> bool: return is_equal_approx(hit.amount, burst)
+	)
+	assert_false(bursts.is_empty())
+
+
+func test_narrowing_never_takes_the_last_spirit() -> void:
+	var shape := CompanionShape.new()
+	shape.extra_spirits = -10
+	shape.card_extra_spirits = 1
+
+	assert_eq(shape.get_spirit_count(2, 8), 2, "einer bleibt, dazu die Verstärkung")
+
+
+func test_untagged_cooldown_and_crit_damage_cards_still_reach_every_ability() -> void:
+	var quick := _effect("quick_cast")
+	for def: AbilityDef in [_abilities.fireball, _abilities.ember_beam, _abilities.rune_mine]:
+		assert_eq(
+			(
+				AbilityStats
+				. filter_by_tags([quick] as Array[AbilityUpgradeEffect], def.traits.tags)
+				. size()
+			),
+			1
+		)
+
+
+func test_every_beam_form_keeps_channelling_with_all_beam_cards() -> void:
+	var cards: Array[String] = ["heat_buildup", "wide_beam", "beam_split"]
+	for form: EmberBeamTalents.Form in EmberBeamTalents.Form.values():
+		var stats := _stats(_abilities.ember_beam, cards)
+		stats.beam_talents.form = form
+		if form == EmberBeamTalents.Form.BEACON:
+			stats.beam_talents.beacon_beams = 1
+			stats.beam_talents.beacon_round_ms = 1000.0
+			stats.beam_talents.beacon_tick_count = 1
+		var spell := EmberBeamStartSpell.create(_abilities.ember_beam, 0)
+		var first := _enemy("first", Vector2(100, 0))
+		var others: Array[TargetCandidate] = [
+			_enemy("second", Vector2(150, 0)), _enemy("third", Vector2(150, 40))
+		]
+		var all: Array[TargetCandidate] = [first]
+		all.append_array(others)
+		var before: Array[AbilityHit] = []
+		var after: Array[AbilityHit] = []
+
+		for _frame in 60:
+			before.append_array(spell.channel(FRAME_MS, Vector2.ZERO, all, stats, _rng()))
+		for _frame in 30:
+			after.append_array(spell.channel(FRAME_MS, Vector2.ZERO, others, stats, _rng()))
+
+		assert_false(before.is_empty(), "Form %d" % form)
+		assert_false(after.is_empty(), "Form %d nach dem Tod des Ziels" % form)
+
+
+func test_mine_layer_lays_one_mine_where_the_blink_starts() -> void:
+	var config := _abilities.rune_mine
+	var stats := _stats(config, ["mine_layer"] as Array[String])
+	assert_true(stats.trap_shape.lays_on_blink)
+	assert_false(_stats(config, [] as Array[String]).trap_shape.lays_on_blink)

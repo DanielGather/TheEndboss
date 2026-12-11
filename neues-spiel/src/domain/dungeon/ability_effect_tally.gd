@@ -461,7 +461,9 @@ func add_pack(extra_spirits: int) -> void:
 ## doppelt).
 func set_burnout(lifetime_ms: float, explosion_percent: float, radius_px: float) -> void:
 	var shape := companion_shape
-	var is_first := not shape.has_burnout()
+	# Nach der Lebenszeit fragen, nicht nach `has_burnout`: Glutzerfall (Karte) explodiert ohne eigene
+	# Lebenszeit.
+	var is_first := shape.burnout_lifetime_ms <= 0.0
 	shape.burnout_lifetime_ms = (
 		lifetime_ms if is_first else minf(shape.burnout_lifetime_ms, lifetime_ms)
 	)

@@ -95,10 +95,11 @@ func get_range_px(range_px: float) -> float:
 	return range_px * (1.0 + range_percent / 100.0)
 
 
-## Wie viele Geister: die der Config plus Rudel, Seelenrufer und Erbe, höchstens `max_spirits`; dazu
-## die der Karte Verstärkung.
+## Wie viele Geister: die der Config plus Rudel, Seelenrufer und Erbe, höchstens `max_spirits` und
+## mindestens einer (Engführung zieht ab); dazu die der Karte Verstärkung.
 func get_spirit_count(config_count: int, max_spirits: int) -> int:
-	return mini(config_count + extra_spirits + projectile_spirits, max_spirits) + card_extra_spirits
+	var count := mini(config_count + extra_spirits + projectile_spirits, max_spirits)
+	return maxi(1, count) + card_extra_spirits
 
 
 ## Faktor auf einen Stoß für die Explosion.

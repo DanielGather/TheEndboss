@@ -273,6 +273,7 @@ func _apply_cold_only(
 		* ElementResistances.get_factor_of(enemy.get_def().resistances, hit.element)
 	)
 	_rule_effects.boost_status(status)
+	element_effects.boost_status(status)
 	var freezes_before := enemy.conditions.chill.freeze_count
 	if hit.freezes_now:
 		enemy.conditions.chill.freeze_now(status, enemy.elite != null)

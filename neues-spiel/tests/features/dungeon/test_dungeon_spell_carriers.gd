@@ -226,3 +226,26 @@ func test_a_corpse_rune_lies_where_an_enemy_died_on_a_mine() -> void:
 			has_corpse = has_corpse or (mine.talent_state != null and mine.talent_state.is_corpse)
 
 	assert_true(has_corpse)
+
+
+func test_the_mine_layer_lays_one_mine_where_the_blink_starts() -> void:
+	_start_with(AbilityHit.SOURCE_RUNE_MINE)
+	var world := build_world()
+	_choose(world, "mine_layer")
+	var far_away := world.get_player().position + Vector2(2000.0, 0.0)
+	var enemy := spawn_enemy(world, "skeleton_melee", far_away)
+	enemy.hp = 1.0e9
+	var mines := world._caster.spell as RuneMineStartSpell
+	play_frames(world, 3)
+	var before := mines.get_mines().size()
+	var start := world._caster._last_player_position
+
+	world._caster.on_blink()
+	world.get_player().position += Vector2(300.0, 0.0)
+	play_frames(world, 1)
+
+	assert_eq(mines.get_mines().size(), before + 1)
+	var at_start := mines.get_mines().filter(
+		func(mine: RuneMine) -> bool: return mine.position.distance_to(start) < 1.0
+	)
+	assert_gt(at_start.size(), 0, "die Mine liegt am Startpunkt des Blinks")

@@ -107,7 +107,7 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"opening_strike": "Der erste Treffer auf jeden Gegner ist kritisch",
 	"spark_igniter": "Krits legen Zustände 2-mal so stark auf",
 	"life_spark": "Lebensraub bei Krits 2-mal so hoch",
-	"narrowing": "30 % mehr Schaden, −1 Geschoss, Begleiter, Falle (je mindestens 1)",
+	"narrowing": "30 % mehr Schaden, −1 Geschoss, Begleiter, Falle (nie unter 1)",
 	"glass_power": "40 % mehr Schaden, −20 % maximales Leben",
 	"purity": "25 % mehr Schaden, solange alle Fähigkeiten ein Element haben",
 	"extra_shot": "+1 Geschoss je Wurf",

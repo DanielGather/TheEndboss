@@ -19,11 +19,9 @@ var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punk
 ## Zusatz, wenn der Bonus nur mit einem einzigen Element gilt (Reinheit).
 @export var single_element_suffix: String = ", solange alle Fähigkeiten ein Element haben"
 ## Preis: ein Geschoss, ein Begleiter und eine Falle weniger (Einzahl); Platzhalter `{count}`.
-@export
-var fewer_projectile_format: String = "−{count} Geschoss, Begleiter, Falle (je mindestens 1)"
+@export var fewer_projectile_format: String = "−{count} Geschoss, Begleiter, Falle (nie unter 1)"
 ## Preis: mehrere Geschosse, Begleiter und Fallen weniger (Mehrzahl); Platzhalter `{count}`.
-@export
-var fewer_projectiles_format: String = "−{count} Geschosse, Begleiter, Fallen (je mindestens 1)"
+@export var fewer_projectiles_format: String = "−{count} Geschosse, Begleiter, Fallen (nie unter 1)"
 ## Preis: weniger maximales Leben; Platzhalter `{percent}`.
 @export var max_life_price_format: String = "−{percent} % maximales Leben"
 
