@@ -3755,6 +3755,7 @@ script = ExtResource("a4_evo")
 carrier = 20
 count = 1
 damage_percent = 50.0
+rate_factor = 2.0
 
 [sub_resource type="Resource" id="O_spirits_bond"]
 script = ExtResource("6_qdvuu")
@@ -3773,6 +3774,7 @@ carrier = 20
 is_completion = true
 count = 3
 damage_percent = 50.0
+rate_factor = 2.0
 
 [sub_resource type="Resource" id="O_spirits_chains"]
 script = ExtResource("6_qdvuu")

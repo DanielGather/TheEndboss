@@ -194,3 +194,35 @@ func test_a_spirit_hort_rises_beside_the_figure() -> void:
 	world.run_frame(FRAME_S)
 
 	assert_eq(world._caster._carriers.spirits.get_horts().size(), 1)
+
+
+func test_a_corpse_rune_lies_where_an_enemy_died_on_a_mine() -> void:
+	_start_with(AbilityHit.SOURCE_RUNE_MINE)
+	var world := build_world()
+	_choose(world, "mine_corpse_rune")
+	var mines := world._caster.spell as RuneMineStartSpell
+	var far := world.get_player().position + Vector2(3000.0, 0.0)
+	var anchor := spawn_enemy(world, "skeleton_melee", far)
+	anchor.hp = 1.0e9
+	for _frame in 400:
+		anchor.position = far
+		world.run_frame(FRAME_S)
+		if not mines.get_mines().is_empty():
+			break
+	assert_false(mines.get_mines().is_empty(), "eine Mine liegt")
+	var mine_at := mines.get_mines()[0].position
+	for _frame in 200:
+		anchor.position = far
+		world.run_frame(FRAME_S)
+	var victim := spawn_enemy(world, "skeleton_melee", mine_at)
+	victim.hp = 1.0
+	var has_corpse := false
+
+	for _frame in 30:
+		anchor.position = far
+		victim.position = mine_at
+		world.run_frame(FRAME_S)
+		for mine in mines.get_mines():
+			has_corpse = has_corpse or (mine.talent_state != null and mine.talent_state.is_corpse)
+
+	assert_true(has_corpse)

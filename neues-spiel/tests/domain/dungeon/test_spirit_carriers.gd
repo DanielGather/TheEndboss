@@ -36,9 +36,11 @@ func _stats(
 	)
 	var talents := stats.spirit_talents
 	talents.form = form
-	# Was die Formknoten sonst setzen (Schwarm: voller Schaden, Koloss: Umkreis).
+	# Was die Formknoten sonst setzen (Schwarm: voller Schaden, Koloss: Umkreis, Irrlichter: Flug).
 	talents.swarm_damage_percent = 100.0
 	talents.colossus_radius_px = 40.0
+	talents.wisp_speed_px = 400.0
+	talents.wisp_radius_px = 30.0
 	return stats
 
 
@@ -76,7 +78,7 @@ func _run(
 	var rng := _rng()
 	var hits: Array[AbilityHit] = []
 	for _frame in frames:
-		hits.append_array(carriers.advance(FRAME_MS, at, enemies, stats, rng))
+		hits.append_array(carriers.advance(FRAME_MS, at, enemies, stats, _config, rng))
 	return hits
 
 
@@ -126,21 +128,39 @@ func test_a_hort_calls_a_spirit_every_interval_up_to_its_maximum() -> void:
 	assert_eq(carriers.get_markers().size(), 1)
 
 
-func test_hort_spirits_strike_the_nearest_enemies_at_the_hort_with_every_form() -> void:
+func test_hort_spirits_attack_from_the_hort_with_every_form() -> void:
 	for form in _forms():
 		var stats := _stats("spirits_castle", form)
 		var castle := stats.spell_evolution
 		var carriers := SpiritCarriers.new()
-		var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(50, 0))]
+		var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(50, 0), 1.0e6)]
 		_run(carriers, ceili(castle.interval_ms / FRAME_MS) + 1, Vector2.ZERO, enemies, stats)
+		var hort := carriers.get_horts()[0]
+		assert_eq(hort.spell.get_spirit_count(stats), hort.spirits, "Form %d" % form)
 
 		var hits := _run(
-			carriers, ceili(stats.cooldown_ms / FRAME_MS) + 1, Vector2.ZERO, enemies, stats
+			carriers, ceili(stats.cooldown_ms * 3.0 / FRAME_MS), Vector2.ZERO, enemies, stats
 		)
 
 		assert_false(hits.is_empty(), "Form %d" % form)
-		assert_almost_eq(hits[0].amount, stats.damage_per_hit * castle.get_damage_factor(), 0.001)
-		assert_eq(hits[0].source_ability_id, AbilityHit.SOURCE_EMBER_SPIRITS)
+		for hit in hits:
+			assert_eq(hit.source_ability_id, AbilityHit.SOURCE_EMBER_SPIRITS)
+
+
+func test_hort_spirits_strike_with_the_share_of_the_castle() -> void:
+	var stats := _stats("spirits_castle")
+	var castle := stats.spell_evolution
+	var carriers := SpiritCarriers.new()
+	var enemies: Array[TargetCandidate] = [_enemy("a", Vector2(50, 0), 1.0e6)]
+	_run(carriers, ceili(castle.interval_ms / FRAME_MS) + 1, Vector2.ZERO, enemies, stats)
+
+	var hits := _run(
+		carriers, ceili(stats.cooldown_ms * 3.0 / FRAME_MS), Vector2.ZERO, enemies, stats
+	)
+
+	assert_false(hits.is_empty())
+	var plain := stats.damage_per_hit * castle.get_damage_factor()
+	assert_almost_eq(hits[0].amount, plain, plain * 0.01, "100 % Gestalt mal 130 %")
 
 
 func test_a_new_hort_rises_where_the_figure_walks_on_and_the_oldest_gives_way() -> void:
@@ -190,7 +210,7 @@ func test_the_spirit_storm_hits_double_every_third_charge() -> void:
 	assert_almost_eq(amounts[1], amounts[0], 0.001)
 
 
-func test_soul_bonds_hold_the_toughest_enemies_and_strike_twice_per_beat() -> void:
+func test_soul_bonds_hold_the_toughest_enemies_and_strike_twice_as_often() -> void:
 	for evolution_id: String in ["spirits_bond", "spirits_chains"]:
 		var stats := _stats(evolution_id)
 		var bond := stats.spell_evolution
@@ -203,12 +223,13 @@ func test_soul_bonds_hold_the_toughest_enemies_and_strike_twice_per_beat() -> vo
 		]
 
 		var hits := _run(
-			carriers, ceili(stats.cooldown_ms / FRAME_MS), Vector2.ZERO, enemies, stats
+			carriers, ceili(stats.cooldown_ms * 4.0 / FRAME_MS), Vector2.ZERO, enemies, stats
 		)
 
 		var expected_ids: Array[String] = ["tough", "strong", "mid"]
 		assert_eq(carriers.get_bond_ids(), expected_ids.slice(0, bond.count), evolution_id)
-		assert_eq(hits.size(), 2 * bond.count, evolution_id)
+		var on_tough := hits.filter(func(hit: AbilityHit) -> bool: return hit.target_id == "tough")
+		assert_between(on_tough.size(), 7, 9, evolution_id + ": zwei Stöße je Takt, 4 Takte")
 
 
 func test_a_bond_jumps_when_its_enemy_is_gone() -> void:
