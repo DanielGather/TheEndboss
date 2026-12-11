@@ -1,4 +1,4 @@
-"""Kartenbilder für Blitz-Formen und Wegmarken, prozedural erzeugt (PRD Karten, Builds und
+"""Kartenbilder für Blitz- und Frost-Formen und Wegmarken, prozedural erzeugt (PRD Karten, Builds und
 Entwicklungen, Etappe A8).
 
 Aufruf:  python tools/card_art/generate_card_art.py [Zielordner]
@@ -10,6 +10,7 @@ das Bild im Spiel noch ab; Name und Text stehen oben, deshalb bleibt das obere D
 alles Helle liegt darunter (`DungeonUiConfig`, Gruppe „Level-up“).
 
 - donnerwelle.png, statikfeld.png, gewitterwolke.png: die Blitz-Formen (Welle, Mantel, Schauer).
+- eiswelle.png, eismantel.png, hagelsturm.png: die Frost-Formen (Welle, Mantel, Schauer, Etappe B3).
 - wegmarke_pfad.png, wegmarke_schluesselstein.png, wegmarke_pakt.png: je Art der Wegmarke.
 
 Technik: Linien werden weiß auf eine Graustufen-Ebene gezeichnet, mehrfach unterschiedlich weich
@@ -211,6 +212,125 @@ def storm_cloud():
     save(canvas * calm_top(0.4) * vignette(), "gewitterwolke.png")
 
 
+# --- Eis ------------------------------------------------------------------------------------
+
+FROST = rgb(0.45, 0.8, 1.0)
+FROST_SOFT = rgb(0.25, 0.5, 0.85)
+FROST_DARK = rgb(0.01, 0.022, 0.045)
+
+
+def ice_spike(draw, base_point, angle, length, width, fill=255):
+    """Eine Eiszacke als spitzes Dreieck mit heller Mittelkante."""
+    along = np.array([math.cos(angle), math.sin(angle)], dtype=np.float32)
+    across = np.array([-along[1], along[0]], dtype=np.float32) * width / 2.0
+    base_point = np.array(base_point, dtype=np.float32)
+    tip = base_point + along * length
+    draw.polygon([tuple(base_point - across), tuple(tip), tuple(base_point + across)],
+                 fill=int(fill * 0.55))
+    draw.line([tuple(base_point), tuple(tip)], fill=fill, width=max(1, int(width * 0.18)))
+
+
+def snowflake(draw, center, radius, fill=255, width=3):
+    """Ein sechsstrahliger Eiskristall mit kleinen Seitenästen."""
+    cx, cy = center
+    for arm in range(6):
+        angle = math.tau * arm / 6
+        tip = (cx + math.cos(angle) * radius, cy + math.sin(angle) * radius)
+        draw.line([(cx, cy), tip], fill=fill, width=width)
+        for share in (0.45, 0.7):
+            mx = cx + math.cos(angle) * radius * share
+            my = cy + math.sin(angle) * radius * share
+            for side in (-1, 1):
+                twig = angle + side * 0.75
+                draw.line([(mx, my), (mx + math.cos(twig) * radius * 0.25,
+                                      my + math.sin(twig) * radius * 0.25)],
+                          fill=int(fill * 0.8), width=max(1, width - 1))
+
+
+def ice_wave():
+    """Eiswelle: Bögen aus Eiszacken, die sich wie eine Welle von unten nach oben wölben."""
+    rng = np.random.default_rng(311)
+    canvas = base(rng, FROST_SOFT, FROST_DARK)
+    lines = blank()
+    draw = ImageDraw.Draw(lines)
+    for index, center_y in enumerate([780, 1030, 1280, 1460]):
+        count = 22
+        for step in range(count + 1):
+            x = -40 + (W + 80) * step / count
+            bow = 150 * (1.0 - ((x - W / 2) / (W / 2)) ** 2)
+            y = center_y - bow * 0.5
+            length = rng.uniform(50, 110) * (1.0 if index % 2 == 0 else 0.7)
+            ice_spike(draw, (x, y), -math.pi / 2 + rng.uniform(-0.35, 0.35), length,
+                      rng.uniform(16, 26))
+    sparks(rng, draw, 150)
+    canvas += glow(lines, FROST, core=0.7)
+    save(canvas * calm_top() * vignette(), "eiswelle.png")
+
+
+def ice_cloak():
+    """Eismantel: ein Kranz aus Eiszacken um die Mitte, Kristalle und Reif darin."""
+    rng = np.random.default_rng(312)
+    canvas = base(rng, FROST_SOFT, FROST_DARK)
+    lines = blank()
+    draw = ImageDraw.Draw(lines)
+    center = np.array([W / 2, H * 0.71], dtype=np.float32)
+    for ring, radius in enumerate([330.0, 300.0]):
+        steps = 30
+        for step in range(steps):
+            angle = (step + 0.5 * ring) / steps * math.tau
+            base_point = center + np.array([math.cos(angle) * radius,
+                                            math.sin(angle) * radius * 1.25])
+            length = rng.uniform(60, 120) if ring == 0 else rng.uniform(30, 60)
+            ice_spike(draw, base_point, angle, length, rng.uniform(18, 28))
+    for _ in range(7):
+        angle = rng.uniform(0.0, math.tau)
+        reach = rng.uniform(40, 220)
+        at = center + np.array([math.cos(angle) * reach, math.sin(angle) * reach * 1.25])
+        snowflake(draw, tuple(at), rng.uniform(22, 48), fill=200, width=3)
+    sparks(rng, draw, 180)
+    canvas += glow(lines, FROST, core=0.65)
+    save(canvas * calm_top(0.45) * vignette(), "eismantel.png")
+
+
+def hail_storm():
+    """Hagelsturm: eine kalte Wolke, aus der Hagelbrocken schräg herabstürzen und zerspringen."""
+    rng = np.random.default_rng(313)
+    canvas = base(rng, FROST_SOFT, FROST_DARK)
+    cloud = blank()
+    cloud_draw = ImageDraw.Draw(cloud)
+    for _ in range(70):
+        x = rng.uniform(-80, W + 80)
+        y = rng.uniform(560, 760) + 0.0004 * (x - W / 2) ** 2
+        r = rng.uniform(70, 160)
+        cloud_draw.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=int(rng.uniform(60, 140)))
+    cloud = cloud.filter(ImageFilter.GaussianBlur(28))
+    canvas += np.asarray(cloud, dtype=np.float32)[..., None] / 255.0 * rgb(0.14, 0.22, 0.32) * 1.2
+    lines = blank()
+    draw = ImageDraw.Draw(lines)
+    fall = np.array([-0.35, 1.0], dtype=np.float32)
+    fall /= np.linalg.norm(fall)
+    for _ in range(26):
+        at = np.array([rng.uniform(40, W + 120), rng.uniform(820, 1480)], dtype=np.float32)
+        size = rng.uniform(10, 26)
+        tail = at - fall * size * rng.uniform(5, 9)
+        draw.line([tuple(tail), tuple(at)], fill=110, width=max(2, int(size * 0.35)))
+        corners = []
+        for corner in range(6):
+            angle = corner / 6 * math.tau + rng.uniform(-0.2, 0.2)
+            reach = size * rng.uniform(0.75, 1.0)
+            corners.append((at[0] + math.cos(angle) * reach, at[1] + math.sin(angle) * reach))
+        draw.polygon(corners, fill=235)
+    for impact_x in (240, 700):
+        impact = (impact_x, 1470)
+        for shard in range(9):
+            angle = -math.pi + shard / 8 * math.pi + rng.uniform(-0.15, 0.15)
+            ice_spike(draw, impact, angle, rng.uniform(40, 80), 12, fill=210)
+    sparks(rng, draw, 90, (0, 900, W, H))
+    canvas += glow(lines, FROST, core=0.75)
+    canvas += glow(cloud.point(lambda v: int(v * 0.6)), FROST_SOFT, core=0.0, strength=0.5)
+    save(canvas * calm_top(0.4) * vignette(), "hagelsturm.png")
+
+
 # --- Wegmarken -------------------------------------------------------------------------------
 
 GOLD = rgb(1.0, 0.68, 0.22)
@@ -336,6 +456,9 @@ if __name__ == "__main__":
     thunder_wave()
     static_field()
     storm_cloud()
+    ice_wave()
+    ice_cloak()
+    hail_storm()
     waypoint_path()
     waypoint_keystone()
     waypoint_pact()

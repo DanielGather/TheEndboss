@@ -2,13 +2,14 @@ extends GutTest
 
 # Neu (PRD Karten, Builds und Entwicklungen 11, Etappe A5): Mantel, Welle und Schauer sind Formen;
 # ihr Element kommt vom Start-Zauber. Ein Kettenblitz-Lauf bekommt Statikfeld, Donnerwelle und
-# Gewitterwolke (Blitz-Treffer, Blitz-Karten, Blitz-Namen), ein Feuer-Lauf bleibt, wie er war, und
-# Frost-Läufe bekommen bis Phase B gar keine Formen (Antwort von Daniel vom 08.12.2026). Die IDs der
-# Optionen bleiben, damit Relikte und Saves weiter stimmen.
+# Gewitterwolke (Blitz-Treffer, Blitz-Karten, Blitz-Namen), ein Feuer-Lauf bleibt, wie er war.
+# Geändert (Etappe B3): Frost-Läufe bekommen Eismantel, Eiswelle und Hagelsturm (Frost-Treffer,
+# Frost-Namen, eigene Bilder). Die IDs der Optionen bleiben, damit Relikte und Saves weiter stimmen.
 
 const ABILITIES_PATH: String = "res://src/config/dungeon/dungeon_abilities.tres"
 const POOL_PATH: String = "res://src/config/dungeon/upgrade_pool_config.tres"
 const METER_PATH: String = "res://src/config/damage_meter/damage_meter_config.tres"
+const STATUS_PATH: String = "res://src/config/combat/status_effect_config.tres"
 const RELIC_PATH: String = "res://src/config/relics/defs/vorbestimmung_feuermantel.tres"
 const PLAYER: Vector2 = Vector2(1500, 1000)
 const FORM_UNLOCK_IDS: Array[String] = ["fire_wave", "flame_cloak", "unlock_meteor_shower"]
@@ -79,14 +80,14 @@ func test_the_form_element_follows_the_start_spell() -> void:
 		DungeonAbility.Id.FIREBALL: Element.Kind.FIRE,
 		DungeonAbility.Id.CHAIN_LIGHTNING: Element.Kind.LIGHTNING,
 		DungeonAbility.Id.RUNE_MINE: Element.Kind.FIRE,
+		DungeonAbility.Id.FROST_LANCE: Element.Kind.FROST,
 	}
 	for start_spell in cases:
 		var build := _state(start_spell).build
 		assert_eq(build.get_form_element(), cases[start_spell], str(start_spell))
-		assert_true(build.offers_forms())
-	assert_false(_state(DungeonAbility.Id.FROST_LANCE).build.offers_forms())
-	assert_false(
-		_state(DungeonAbility.Id.FIREBALL, Element.Kind.FROST).build.offers_forms(),
+	assert_eq(
+		_state(DungeonAbility.Id.FIREBALL, Element.Kind.FROST).build.get_form_element(),
+		Element.Kind.FROST,
 		"Feuerball mit Frost-Wechselrune ist ein Frost-Lauf"
 	)
 	assert_eq(
@@ -130,7 +131,7 @@ func test_lightning_cards_strengthen_the_static_field_and_fire_cards_do_not() ->
 	)
 
 
-func test_frost_runs_are_never_offered_a_form_and_lightning_runs_are() -> void:
+func test_frost_and_lightning_runs_are_offered_the_forms() -> void:
 	var pool := load(POOL_PATH) as UpgradePoolConfig
 	for form_id in FORM_UNLOCK_IDS:
 		var option := _abilities.get_upgrade(form_id)
@@ -138,7 +139,7 @@ func test_frost_runs_are_never_offered_a_form_and_lightning_runs_are() -> void:
 		frost.player_level = 50
 		var lightning := _state(DungeonAbility.Id.CHAIN_LIGHTNING)
 		lightning.player_level = 50
-		assert_false(UpgradeRoller.is_drawable(option, frost, pool), form_id)
+		assert_true(UpgradeRoller.is_drawable(option, frost, pool), form_id)
 		assert_true(UpgradeRoller.is_drawable(option, lightning, pool), form_id)
 
 
@@ -156,18 +157,20 @@ func test_a_chain_lightning_run_offers_the_static_field_instead_of_the_flame_clo
 	assert_eq(_abilities.get_upgrade("flame_cloak").label, "Flammenmantel", "Config unverändert")
 
 
-# Neu (Etappe A8): Eine Blitz-Form zeigt kein Flammen-Bild. Karten mit eigenem Bild (nicht dem
-# neutralen Rahmen) bekommen im Blitz ein anderes; im Feuer bleibt das der Option.
-func test_no_lightning_form_card_shows_a_fire_picture() -> void:
+# Neu (Etappe A8, B3 auch Frost): Eine Blitz- oder Frost-Form zeigt kein Flammen-Bild. Karten mit
+# eigenem Bild (nicht dem neutralen Rahmen) bekommen im anderen Element ein anderes; im Feuer bleibt
+# das der Option.
+func test_no_lightning_or_frost_form_card_shows_a_fire_picture() -> void:
 	var neutral := _abilities.get_upgrade("wide_flames").card_background
-	var variant := _abilities.get_form_variant(Element.Kind.LIGHTNING)
-	for text in variant.texts:
-		var option := _abilities.get_upgrade(text.option_id)
-		if option.card_background == null or option.card_background == neutral:
-			continue
-		var card := CardLabels.resolve(option, _abilities, Element.Kind.LIGHTNING)
-		assert_not_null(card.card_background, text.option_id)
-		assert_ne(card.card_background, option.card_background, text.option_id)
+	for element: Element.Kind in [Element.Kind.LIGHTNING, Element.Kind.FROST]:
+		var variant := _abilities.get_form_variant(element)
+		for text in variant.texts:
+			var option := _abilities.get_upgrade(text.option_id)
+			if option.card_background == null or option.card_background == neutral:
+				continue
+			var card := CardLabels.resolve(option, _abilities, element)
+			assert_not_null(card.card_background, text.option_id)
+			assert_ne(card.card_background, option.card_background, text.option_id)
 
 
 func test_a_fire_form_card_keeps_its_picture() -> void:
@@ -178,13 +181,16 @@ func test_a_fire_form_card_keeps_its_picture() -> void:
 	assert_eq(card.card_background, option.card_background)
 
 
-func test_no_fire_name_is_left_on_a_lightning_form_card() -> void:
-	var variant := _abilities.get_form_variant(Element.Kind.LIGHTNING)
+func test_no_fire_name_is_left_on_a_lightning_or_frost_form_card() -> void:
+	for element: Element.Kind in [Element.Kind.LIGHTNING, Element.Kind.FROST]:
+		_assert_no_fire_name(element)
+
+
+func _assert_no_fire_name(element: Element.Kind) -> void:
+	var variant := _abilities.get_form_variant(element)
 	assert_eq(variant.texts.size(), 19, "3 Formen, 9 Wandlungen, 3 Verschmelzungen, 4 Weite Felder")
 	for text in variant.texts:
-		var card := CardLabels.resolve(
-			_abilities.get_upgrade(text.option_id), _abilities, Element.Kind.LIGHTNING
-		)
+		var card := CardLabels.resolve(_abilities.get_upgrade(text.option_id), _abilities, element)
 		var shown: Array[String] = [card.label, card.description]
 		if text.ability_display != null:
 			(
@@ -200,6 +206,40 @@ func test_no_fire_name_is_left_on_a_lightning_form_card() -> void:
 		for line in shown:
 			for fire_name in FIRE_NAMES:
 				assert_false(line.contains(fire_name), "%s: %s" % [text.option_id, line])
+
+
+func test_each_form_has_its_frost_name_in_the_ability_list() -> void:
+	var expected: Dictionary[DungeonAbility.Id, String] = {
+		DungeonAbility.Id.FIREWAVE: "Eiswelle",
+		DungeonAbility.Id.FLAME_CLOAK: "Eismantel",
+		DungeonAbility.Id.METEOR_SHOWER: "Hagelsturm",
+		DungeonAbility.Id.FIRESTORM: "Eissturm",
+		DungeonAbility.Id.EMBER_QUAKE: "Gletscherbeben",
+		DungeonAbility.Id.WORLD_BLAZE: "Weltenwinter",
+	}
+	for ability_id in expected:
+		var display := _abilities.get_form_display(ability_id, Element.Kind.FROST)
+		assert_eq(display.display_name, expected[ability_id])
+
+
+func test_frost_forms_hit_with_frost_and_chill() -> void:
+	var statuses := load(STATUS_PATH) as StatusEffectConfig
+	for ability_id: DungeonAbility.Id in [
+		DungeonAbility.Id.FLAME_CLOAK, DungeonAbility.Id.FIREWAVE, DungeonAbility.Id.FIRESTORM
+	]:
+		var hits := _form_hits(Element.Kind.FROST, ability_id)
+		assert_false(hits.is_empty(), str(ability_id))
+		for hit in hits:
+			assert_eq(hit.element, Element.Kind.FROST, str(ability_id))
+		assert_eq(StatusParams.for_hit(statuses, hits[0]).element, Element.Kind.FROST)
+
+
+func test_the_frost_look_draws_ice_and_the_lightning_look_arcs() -> void:
+	var frost := _abilities.get_form_variant(Element.Kind.FROST).look
+	var lightning := _abilities.get_form_variant(Element.Kind.LIGHTNING).look
+	assert_eq(frost.style, FormElementLook.Style.FROST)
+	assert_eq(lightning.style, FormElementLook.Style.LIGHTNING)
+	assert_eq(frost.validate(), [] as Array[String])
 
 
 func test_each_form_has_its_lightning_name_in_the_ability_list() -> void:
@@ -233,7 +273,7 @@ func test_lightning_forms_hit_with_lightning_and_fire_forms_with_fire() -> void:
 
 func test_a_lightning_hit_of_a_form_shocks_and_does_not_burn() -> void:
 	var hit := _form_hits(Element.Kind.LIGHTNING, DungeonAbility.Id.FLAME_CLOAK)[0]
-	var statuses := load("res://src/config/combat/status_effect_config.tres") as StatusEffectConfig
+	var statuses := load(STATUS_PATH) as StatusEffectConfig
 	var status := StatusParams.for_hit(statuses, hit)
 
 	assert_eq(status.element, Element.Kind.LIGHTNING)
@@ -256,7 +296,7 @@ func test_the_damage_meter_names_the_lightning_forms() -> void:
 # PRD 15: Ein Save mit `flame_cloak` lädt unverändert. Im Spielstand steht die ID nur über das
 # Relikt „Vorbestimmung“ (die Läufe selbst werden nicht gespeichert); das Relikt nennt weiter
 # `flame_cloak`, und im Kettenblitz-Lauf startet damit das Statikfeld.
-func test_the_predetermination_relic_still_grants_flame_cloak_as_static_field() -> void:
+func test_the_predetermination_relic_grants_flame_cloak_as_static_field_or_ice_cloak() -> void:
 	var relic := load(RELIC_PATH) as RelicDef
 	var modifiers := RunModifiers.new()
 	for effect in relic.effects:
@@ -275,4 +315,5 @@ func test_the_predetermination_relic_still_grants_flame_cloak_as_static_field() 
 	assert_eq(
 		CardLabels.resolve(lightning[0], _abilities, Element.Kind.LIGHTNING).label, "Statikfeld"
 	)
-	assert_eq(frost.size(), 0, "Frost-Läufe bekommen bis Phase B keine Form")
+	assert_eq(frost.size(), 1, "seit Etappe B3 auch im Frost-Lauf")
+	assert_eq(CardLabels.resolve(frost[0], _abilities, Element.Kind.FROST).label, "Eismantel")

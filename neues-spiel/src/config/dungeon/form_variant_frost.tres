@@ -1,0 +1,252 @@
+[gd_resource type="Resource" script_class="FormElementVariantDef" format=3]
+
+[ext_resource type="Script" path="res://src/config/dungeon/form_element_variant_def.gd" id="1_variant"]
+[ext_resource type="Script" path="res://src/config/dungeon/form_option_text.gd" id="2_text"]
+[ext_resource type="Script" path="res://src/config/dungeon/form_element_look.gd" id="3_look"]
+[ext_resource type="Script" path="res://src/config/dungeon/ability_display.gd" id="4_display"]
+[ext_resource type="Script" path="res://src/config/dungeon/firestorm_visuals.gd" id="5_aura"]
+[ext_resource type="Script" path="res://src/config/dungeon/meteor_shower_visuals.gd" id="6_shower"]
+[ext_resource type="Texture2D" path="res://assets/upgrade_cards/eiswelle.png" id="bg_ice_wave"]
+[ext_resource type="Texture2D" path="res://assets/upgrade_cards/eismantel.png" id="bg_ice_cloak"]
+[ext_resource type="Texture2D" path="res://assets/upgrade_cards/hagelsturm.png" id="bg_hail_storm"]
+
+[sub_resource type="Resource" id="D_fire_wave"]
+script = ExtResource("4_display")
+display_name = "Eiswelle"
+description = "Eine eisige Welle rund um die Figur in festen Abständen. Sie trifft alle Gegner im AOE-Radius und kühlt sie ab, bis sie einfrieren."
+upgrade_hint = "Schaden: Eisige Macht, Stufen der Eiswelle · AOE-Radius: Weites Feld, Stufen der Eiswelle · Tempo: Schnellzauber"
+color = Color(0.5, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="D_flame_cloak"]
+script = ExtResource("4_display")
+display_name = "Eismantel"
+description = "Eine Aura aus Eis um die Figur, die alle Gegner in ihrem AOE-Radius fortlaufend abkühlt, bis sie einfrieren."
+upgrade_hint = "Schaden: Eisige Macht, Stufen des Eismantels · AOE-Radius: Weites Feld, Stufen des Eismantels · Tempo: Schnellzauber"
+color = Color(0.7, 0.93, 1, 1)
+
+[sub_resource type="Resource" id="D_unlock_meteor_shower"]
+script = ExtResource("4_display")
+display_name = "Hagelsturm"
+description = "Hagelbrocken stürzen nach einer Warnung in der Nähe der Figur herab und treffen alle Gegner im AOE-Radius."
+upgrade_hint = "Schaden: Eisige Macht, Stufen des Hagelsturms · AOE-Radius: Weites Feld, Stufen des Hagelsturms · Tempo: Schnellzauber"
+color = Color(0.6, 0.78, 0.98, 1)
+
+[sub_resource type="Resource" id="D_firestorm"]
+script = ExtResource("4_display")
+display_name = "Eissturm"
+description = "Ein Wirbel aus Eis um die Figur: kühlt dauernd ab, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
+upgrade_hint = "Schaden: Eisige Macht, dazu die Stufen von Eiswelle und Eismantel · AOE-Radius: Weites Feld · Tempo: Schnellzauber"
+color = Color(0.55, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="D_ember_quake"]
+script = ExtResource("4_display")
+display_name = "Gletscherbeben"
+description = "Hagel fällt wie beim Hagelsturm auf Stufe 5; jeder Einschlag schickt eine eisblaue Welle vom Einschlagspunkt aus."
+upgrade_hint = "Schaden: Eisige Macht, dazu die Stufen von Hagelsturm und Eiswelle · AOE-Radius: Weites Feld · Tempo: Schnellzauber"
+color = Color(0.4, 0.7, 0.95, 1)
+
+[sub_resource type="Resource" id="D_world_blaze"]
+script = ExtResource("4_display")
+display_name = "Weltenwinter"
+description = "Der Eissturm um die Figur, und in seinem Sturmgebiet stürzt immer wieder Hagel herab, stärker und öfter als beim Hagelsturm."
+upgrade_hint = "Schaden: Eisige Macht, dazu die Stufen von Eiswelle, Eismantel und Hagelsturm · AOE-Radius: Weites Feld · Tempo: Schnellzauber"
+color = Color(0.85, 0.96, 1, 1)
+
+[sub_resource type="Resource" id="T_wide_flames"]
+script = ExtResource("2_text")
+option_id = "wide_flames"
+description = "Der AOE-Radius von Eiswelle, Eismantel, Hagelsturm und Eissturm wächst um 2 %."
+
+[sub_resource type="Resource" id="T_wide_flames_rare"]
+script = ExtResource("2_text")
+option_id = "wide_flames_rare"
+description = "Der AOE-Radius von Eiswelle, Eismantel, Hagelsturm und Eissturm wächst um 5 %."
+
+[sub_resource type="Resource" id="T_wide_flames_epic"]
+script = ExtResource("2_text")
+option_id = "wide_flames_epic"
+description = "Der AOE-Radius von Eiswelle, Eismantel, Hagelsturm und Eissturm wächst um 9 %."
+
+[sub_resource type="Resource" id="T_wide_flames_legendary"]
+script = ExtResource("2_text")
+option_id = "wide_flames_legendary"
+description = "Der AOE-Radius von Eiswelle, Eismantel, Hagelsturm und Eissturm wächst um 20 %."
+
+[sub_resource type="Resource" id="T_fire_wave"]
+script = ExtResource("2_text")
+option_id = "fire_wave"
+card_background = ExtResource("bg_ice_wave")
+label = "Eiswelle"
+description = "Eine periodische Eiswelle rund um dich, die Gegner abkühlt, bis sie einfrieren. Jede weitere Stufe macht sie stärker."
+ability_display = SubResource("D_fire_wave")
+
+[sub_resource type="Resource" id="T_flame_cloak"]
+script = ExtResource("2_text")
+option_id = "flame_cloak"
+card_background = ExtResource("bg_ice_cloak")
+label = "Eismantel"
+description = "Eine dauerhafte Aura aus Eis um dich, die nahe Gegner abkühlt, bis sie einfrieren. Jede weitere Stufe macht sie stärker."
+ability_display = SubResource("D_flame_cloak")
+
+[sub_resource type="Resource" id="T_unlock_meteor_shower"]
+script = ExtResource("2_text")
+option_id = "unlock_meteor_shower"
+card_background = ExtResource("bg_hail_storm")
+label = "Hagelsturm"
+description = "Vorgewarnte Hagelbrocken, die in deiner Nähe einschlagen und Gegner abkühlen. Jede weitere Stufe macht ihn stärker."
+ability_display = SubResource("D_unlock_meteor_shower")
+
+[sub_resource type="Resource" id="T_meteor_worldbreaker"]
+script = ExtResource("2_text")
+option_id = "meteor_worldbreaker"
+card_background = ExtResource("bg_hail_storm")
+label = "Eisbrocken"
+description = "Alle Hagelkörner eines Schauers vereinen sich zu einem Eisbrocken mit doppeltem Radius und dem Schaden aller Körner zusammen. Er schlägt dort ein, wo die meisten Gegner stehen, und stößt sie zurück. Preis: +30 % Abklingzeit und eine 1,5-mal so lange Vorwarnung."
+icon = "❄"
+
+[sub_resource type="Resource" id="T_meteor_starfall"]
+script = ExtResource("2_text")
+option_id = "meteor_starfall"
+card_background = ExtResource("bg_hail_storm")
+label = "Graupelschauer"
+description = "Statt einzelner Hagelkörner fällt ein Teppich aus Graupel über den ganzen Bildschirm, als Welle von einer Seite zur anderen. Ein größerer AOE-Radius macht die Einschläge größer. Preis: Jedes Korn macht nur 40 % Schaden, und zwischen zwei Schauern vergeht 2,4-mal so viel Zeit (6 s statt 2,5 s)."
+icon = "🌨"
+
+[sub_resource type="Resource" id="T_meteor_ember_crater"]
+script = ExtResource("2_text")
+option_id = "meteor_ember_crater"
+card_background = ExtResource("bg_hail_storm")
+label = "Frostkrater"
+description = "Jeder Einschlag hinterlässt einen Frostkrater, der 3 s liegt und Gegner darin alle 0,5 s mit 20 % des Hagel-Schadens trifft. Preis: −30 % Einschlagschaden."
+icon = "🧊"
+
+[sub_resource type="Resource" id="T_firewave_shockwave"]
+script = ExtResource("2_text")
+option_id = "firewave_shockwave"
+card_background = ExtResource("bg_ice_wave")
+label = "Frostschub"
+description = "Beide Pulse der Eiswelle stoßen getroffene Gegner 150 Einheiten von der Mitte der Welle weg. Preis: −25 % Schaden."
+
+[sub_resource type="Resource" id="T_firewave_echo"]
+script = ExtResource("2_text")
+option_id = "firewave_echo"
+card_background = ExtResource("bg_ice_wave")
+label = "Eisecho"
+description = "Am Rand prallt die Welle ab und läuft zurück; dabei trifft sie jeden Gegner in ihrer Fläche noch einmal mit vollem Schaden. Preis: +25 % Abklingzeit."
+
+[sub_resource type="Resource" id="T_firewave_heartbeat"]
+script = ExtResource("2_text")
+option_id = "firewave_heartbeat"
+card_background = ExtResource("bg_ice_wave")
+label = "Frostpuls"
+description = "Die Eiswelle pocht fast jede Sekunde (viermal so oft), mit dem zweiten Puls von Stufe 5 als Doppelschlag. Preis: −40 % Radius und −60 % Schaden je Puls."
+icon = "❄"
+
+[sub_resource type="Resource" id="T_cloak_heat_up"]
+script = ExtResource("2_text")
+option_id = "cloak_heat_up"
+card_background = ExtResource("bg_ice_cloak")
+label = "Erstarren"
+description = "Je Tick, den ein Gegner ununterbrochen im Eismantel bleibt, nimmt er 15 % mehr Schaden von ihm, bis +150 % nach 10 Ticks. Wer den Mantel verlässt, taut sofort auf. Erstarrte Gegner leuchten. Preis: −40 % Grundschaden."
+icon = "🧊"
+
+[sub_resource type="Resource" id="T_cloak_corpse_igniter"]
+script = ExtResource("2_text")
+option_id = "cloak_corpse_igniter"
+card_background = ExtResource("bg_ice_cloak")
+label = "Leichenfrost"
+description = "Stirbt ein Gegner im Eismantel (egal wodurch), zerspringt er mit dem vierfachen Schaden eines Mantel-Ticks an allen Gegnern um sich. Stirbt dabei einer im Mantel, zerspringt auch er. Preis: −25 % Mantel-Schaden."
+icon = "✨"
+
+[sub_resource type="Resource" id="T_cloak_ember_armor"]
+script = ExtResource("2_text")
+option_id = "cloak_ember_armor"
+card_background = ExtResource("bg_ice_cloak")
+label = "Frostpanzer"
+description = "Du nimmst 15 % weniger Schaden von allem. Nahkämpfer, die dich treffen, bekommen den dreifachen Schaden eines Mantel-Ticks zurück. Preis: −40 % Radius."
+
+[sub_resource type="Resource" id="T_firestorm"]
+script = ExtResource("2_text")
+option_id = "firestorm"
+card_background = ExtResource("bg_hail_storm")
+label = "Eissturm"
+description = "Eiswelle und Eismantel verschmelzen zu einem Wirbel aus Eis: Er kühlt dauernd ab, macht Gegner anfälliger und saugt sie bei jedem Puls zu dir."
+ability_display = SubResource("D_firestorm")
+
+[sub_resource type="Resource" id="T_ember_quake"]
+script = ExtResource("2_text")
+option_id = "ember_quake"
+card_background = ExtResource("bg_hail_storm")
+label = "Gletscherbeben"
+description = "Hagelsturm und Eiswelle verschmelzen: Der Hagel fällt wie auf Stufe 5, und jeder Einschlag schickt eine eisblaue Welle vom Einschlagspunkt aus. Die Eiswelle um dich entfällt."
+ability_display = SubResource("D_ember_quake")
+
+[sub_resource type="Resource" id="T_world_blaze"]
+script = ExtResource("2_text")
+option_id = "world_blaze"
+card_background = ExtResource("bg_hail_storm")
+label = "Weltenwinter"
+description = "Eissturm und Hagelsturm verschmelzen: Der Eissturm bleibt, wie er ist, und der Hagel fällt nur noch in seinem Sturmgebiet, 30 % stärker und öfter. Der Puls zieht die Gegner in die Einschläge."
+ability_display = SubResource("D_world_blaze")
+
+[sub_resource type="Resource" id="V_cloak"]
+script = ExtResource("5_aura")
+ring_color = Color(0.55, 0.88, 1, 1)
+flame_color = Color(0.86, 0.96, 1, 1)
+ember_start_color = Color(0.95, 0.99, 1, 1)
+ember_end_color = Color(0.12, 0.35, 0.6, 1)
+
+[sub_resource type="Resource" id="V_storm"]
+script = ExtResource("5_aura")
+ring_color = Color(0.45, 0.82, 1, 1)
+flame_color = Color(0.9, 0.97, 1, 1)
+ember_start_color = Color(1, 1, 1, 1)
+ember_end_color = Color(0.1, 0.3, 0.55, 1)
+
+[sub_resource type="Resource" id="V_shower"]
+script = ExtResource("6_shower")
+fall_offset = Vector2(-90, -320)
+core_color = Color(0.92, 0.98, 1, 1)
+glow_color = Color(0.5, 0.82, 1, 0.75)
+streak_color = Color(0.7, 0.9, 1, 0.5)
+trail_start_color = Color(0.9, 0.97, 1, 0.85)
+trail_end_color = Color(0.3, 0.6, 0.9, 0)
+flash_color = Color(0.85, 0.96, 1, 0.9)
+shockwave_color = Color(0.65, 0.9, 1, 0.8)
+spark_color = Color(0.9, 0.98, 1, 1)
+debris_color = Color(0.7, 0.85, 0.95, 1)
+scorch_color = Color(0.75, 0.9, 1, 0.35)
+scorch_glow_color = Color(0.5, 0.85, 1, 0.35)
+lava_bubble_color = Color(0.9, 0.98, 1, 0.7)
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("3_look")
+style = 1
+cloak_color = Color(0.6, 0.88, 1, 1)
+cloak_alpha = 0.1
+cloak_visuals = SubResource("V_cloak")
+cloak_explosion_color = Color(0.8, 0.95, 1, 0.9)
+cloak_heat_color = Color(0.6, 0.9, 1, 0.85)
+cloak_arc_count = 0
+wave_color = Color(0.55, 0.85, 1, 1)
+wave_particle_color = Color(0.92, 0.98, 1, 1)
+wave_echo_color = Color(0.75, 0.95, 1, 1)
+wave_shock_color = Color(0.9, 0.98, 1, 0.85)
+wave_quake_tint = Color(0.35, 0.7, 1, 1)
+wave_arc_count = 0
+shower_visuals = SubResource("V_shower")
+shower_warning_color = Color(0.75, 0.92, 1, 1)
+shower_active_color = Color(0.45, 0.8, 1, 1)
+field_fill_color = Color(0.55, 0.85, 1, 0.3)
+field_edge_color = Color(0.85, 0.97, 1, 0.8)
+field_arc_count = 0
+storm_visuals = SubResource("V_storm")
+storm_flash_color = Color(0.85, 0.96, 1, 1)
+storm_arc_count = 0
+
+[resource]
+script = ExtResource("1_variant")
+element = 2
+texts = Array[ExtResource("2_text")]([SubResource("T_wide_flames"), SubResource("T_wide_flames_rare"), SubResource("T_wide_flames_epic"), SubResource("T_wide_flames_legendary"), SubResource("T_fire_wave"), SubResource("T_flame_cloak"), SubResource("T_unlock_meteor_shower"), SubResource("T_meteor_worldbreaker"), SubResource("T_meteor_starfall"), SubResource("T_meteor_ember_crater"), SubResource("T_firewave_shockwave"), SubResource("T_firewave_echo"), SubResource("T_firewave_heartbeat"), SubResource("T_cloak_heat_up"), SubResource("T_cloak_corpse_igniter"), SubResource("T_cloak_ember_armor"), SubResource("T_firestorm"), SubResource("T_ember_quake"), SubResource("T_world_blaze")])
+look = SubResource("Look")
+strikes_format = "Hagelkörner je Schauer {count}"
