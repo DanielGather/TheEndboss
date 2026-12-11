@@ -29,12 +29,14 @@ func advance(
 	var evolution := stats.spell_evolution
 	fireball.advance(delta_ms, evolution)
 	chain.advance(delta_ms, player_position, enemies, evolution)
-	if _view != null:
-		_view.show_carriers(
-			delta_ms,
-			fireball.get_orb_positions(player_position, evolution),
-			chain.get_ball_positions()
-		)
+	if _view == null:
+		return
+	var orbs: Array[Vector2] = []
+	if evolution != null and evolution.carrier == SpellEvolutionEffect.Carrier.FIRE_RING:
+		orbs = fireball.get_orb_positions(player_position, evolution)
+	_view.show_carriers(
+		delta_ms, orbs, chain.get_ball_positions(), fireball.get_markers(player_position, evolution)
+	)
 
 
 ## Trommelfeuer: Jeder Wurf der Salve macht `ramp_percent` mehr als der davor (`pattern` hat den

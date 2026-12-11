@@ -268,6 +268,7 @@ func cast(
 	_last_stats = stats
 	_last_targets = targets
 	_carriers.advance(delta_ms, _player.position, targets, stats)
+	_launch_stored(delta_ms, stats, targets)
 	_queue_thorns(delta_ms, stats, vitals)
 	stats = _triggers.adapt_stats(stats, vitals.get_hp_fraction())
 	_full_cooldown_ms = stats.cooldown_ms
@@ -560,6 +561,8 @@ func _release_copies(
 	var shape := stats.corruption_shape
 	for copy in copies:
 		if spell as InstantStartSpell == null:
+			if _carriers.fireball.store_throw(stats.spell_evolution):
+				continue
 			launch_volley(
 				stats,
 				body_center,
@@ -578,7 +581,7 @@ func _release_copies(
 func _release_carriers(stats: EffectiveAbilityStats, target: TargetCandidate) -> void:
 	if spell as InstantStartSpell == null:
 		var flights := _carriers.fireball.on_throw(
-			stats, _player.position, _last_targets, _rng, _world
+			stats, _player.position, _last_targets, _rng, _world, target
 		)
 		if not flights.is_empty():
 			_view.launch_volley(flights)
@@ -587,6 +590,20 @@ func _release_carriers(stats: EffectiveAbilityStats, target: TargetCandidate) ->
 		return
 	var strikes := _carriers.chain_strikes_on_throw(stats, target, _player.position, _last_targets)
 	_queue_carrier_strikes(strikes, stats)
+
+
+## Kältestau (Frostlanze, Etappe B2): Ist der Takt um, fliegen die gesammelten Würfe von der
+## Stabspitze los.
+func _launch_stored(
+	delta_ms: float, stats: EffectiveAbilityStats, targets: Array[TargetCandidate]
+) -> void:
+	if spell as InstantStartSpell != null:
+		return
+	var flights := _carriers.fireball.release_stored(
+		delta_ms, stats, _player.get_muzzle_position(), targets, _rng
+	)
+	if not flights.is_empty():
+		_view.launch_volley(flights)
 
 
 ## Die Verschmelzungen des Start-Zaubers (PRD Karten 9.5) nach den Fähigkeiten dieses Bildes:

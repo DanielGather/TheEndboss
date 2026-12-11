@@ -18,6 +18,8 @@ var is_frozen: bool = false
 ## Das Leben des Gegners (Himmelsfeuer zielt auf den mit dem meisten, PRD Karten 9.4);
 ## 0 = unbekannt.
 var hp: float = 0.0
+## Die Kälte des Gegners (Eisregen zielt auf den kältesten, PRD Karten 9.4); 0 = keine.
+var cold: float = 0.0
 
 
 static func create(

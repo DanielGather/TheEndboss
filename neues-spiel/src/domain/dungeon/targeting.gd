@@ -68,3 +68,26 @@ static func find_crowd_center(
 			best_count = count
 			best = candidate
 	return best
+
+
+## Der kälteste Kandidat im Umkreis `radius_px` um `center` (Eisregen, PRD Karten 9.4): zuerst
+## Eingefrorene, dann die meiste Kälte (`TargetCandidate.cold`), dann das meiste Leben; oder `null`.
+## Bei Gleichstand gewinnt der erste in der Liste.
+static func find_coldest_in_radius(
+	center: Vector2, candidates: Array[TargetCandidate], radius_px: float
+) -> TargetCandidate:
+	var coldest: TargetCandidate = null
+	for candidate in candidates:
+		if center.distance_to(candidate.position) > radius_px:
+			continue
+		if coldest == null or _is_colder(candidate, coldest):
+			coldest = candidate
+	return coldest
+
+
+static func _is_colder(candidate: TargetCandidate, other: TargetCandidate) -> bool:
+	if candidate.is_frozen != other.is_frozen:
+		return candidate.is_frozen
+	if candidate.cold != other.cold:
+		return candidate.cold > other.cold
+	return candidate.hp > other.hp

@@ -22,6 +22,12 @@ extends Resource
 ## So viele zuckende Funken hat eine Blitzkugel.
 @export var ball_spark_count: int = 4
 
+@export_group("Weitere Träger")
+## Je Art (`CarrierMarker.Kind`, in dieser Reihenfolge) ein Look: Eisspiegel, gesammelte Lanze,
+## Pulsstein, Glutturm, Glutsäule, Geisterhort, Runenträger. Fehlt einer, wird die Art nicht
+## gezeichnet.
+@export var markers: Array[CarrierMarkerLook] = []
+
 @export_group("Schein")
 ## Der Schein reicht so viele Kern-Halbmesser weit.
 @export var glow_scale: float = 2.6
@@ -41,4 +47,18 @@ func validate() -> Array[String]:
 		problems.append("glow_scale braucht mindestens 1, glow_layers mindestens 1.")
 	if ball_spark_count < 0 or pulse_per_s < 0.0 or pulse_amount < 0.0:
 		problems.append("ball_spark_count, pulse_per_s und pulse_amount dürfen nicht negativ sein.")
+	if markers.size() != CarrierMarker.Kind.size():
+		problems.append(
+			"markers braucht je Art von Träger einen Look (%d)." % CarrierMarker.Kind.size()
+		)
+	for marker in markers:
+		if marker == null:
+			problems.append("markers enthält eine Lücke.")
+			continue
+		problems.append_array(marker.validate())
 	return problems
+
+
+## Der Look einer Art von Träger, `null` ohne.
+func get_marker_look(kind: CarrierMarker.Kind) -> CarrierMarkerLook:
+	return markers[kind] if kind < markers.size() else null

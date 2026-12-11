@@ -19,6 +19,12 @@ extends AbilityUpgradeEffect
 ## - Leiterbahn (Ort): Stirbt ein Getroffener innerhalb von `window_ms`, startet aus ihm ein
 ##   Kettenblitz mit `damage_percent`, höchstens `max_per_second` je Sekunde; mit `cascades` lösen
 ##   diese Ketten selbst Leiterbahnen aus (Kaskade).
+## - Eisspiegel (Quelle, Etappe B2): `count` Spiegel schweben im Umkreis `radius_px` um dich; jeder
+##   wirft jede Lanze aus seinem Winkel mit `damage_percent` auf dasselbe Ziel.
+## - Kältestau (Rhythmus): Würfe werden gesammelt (höchstens `count`); alle `interval_ms` fliegen
+##   alle auf verschiedene Ziele, je mit `damage_percent`.
+## - Eisregen (Ort): Jede `every_nth`. Lanze fällt zusätzlich von oben auf den kältesten Gegner im
+##   Umkreis `radius_px`, aus der Höhe `height_px`, mit `damage_percent`.
 
 enum Carrier {
 	FIRE_RING,
@@ -27,6 +33,9 @@ enum Carrier {
 	BALL_LIGHTNING,
 	STEADY_DISCHARGE,
 	CONDUCTOR,
+	ICE_MIRROR,
+	COLD_STORE,
+	ICE_RAIN,
 }
 
 ## Der Träger dieser Entwicklung.
@@ -62,6 +71,8 @@ enum Carrier {
 @export var spread_ms: float = 0.0
 ## Leiterbahn: So lange nach dem Treffer zählt ein Tod, in Millisekunden.
 @export var window_ms: float = 0.0
+## Kältestau: Takt, in dem die gesammelten Würfe fliegen, in Millisekunden.
+@export var interval_ms: float = 0.0
 ## Leiterbahn: höchstens so viele Ketten je Sekunde.
 @export var max_per_second: int = 0
 ## Kaskade: Ketten der Leiterbahn lösen selbst Leiterbahnen aus.
@@ -79,9 +90,42 @@ func get_damage_factor() -> float:
 	return damage_percent / 100.0
 
 
-## Ist es ein Träger des Feuerballs?
+## Ist es ein Träger der Geschosse (Feuerball, Frostlanze)?
 func is_fireball_carrier() -> bool:
-	return carrier in [Carrier.FIRE_RING, Carrier.SALVO, Carrier.SKY_FIRE]
+	return (
+		carrier
+		in [
+			Carrier.FIRE_RING,
+			Carrier.SALVO,
+			Carrier.SKY_FIRE,
+			Carrier.ICE_MIRROR,
+			Carrier.COLD_STORE,
+			Carrier.ICE_RAIN,
+		]
+	)
+
+
+## Der Schlüssel des Stärke-Texts in `CardStrengthTexts.evolution_formats` (Träger ab Phase B);
+## leer für die Träger aus Phase A, die eigene Felder haben.
+func get_text_key() -> String:
+	match carrier:
+		Carrier.ICE_MIRROR:
+			return "ice_mirror" if count == 1 else "ice_mirrors"
+		Carrier.COLD_STORE:
+			return "cold_store"
+		Carrier.ICE_RAIN:
+			return "ice_rain_every" if every_nth == 1 else "ice_rain"
+	return ""
+
+
+## Kreisen Kugeln oder Spiegel um die Figur (Feuerkranz, Eisspiegel)?
+func has_orbs() -> bool:
+	return carrier in [Carrier.FIRE_RING, Carrier.ICE_MIRROR]
+
+
+## Fällt etwas zusätzlich von oben (Himmelsfeuer, Eisregen)?
+func falls_from_sky() -> bool:
+	return carrier in [Carrier.SKY_FIRE, Carrier.ICE_RAIN]
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
@@ -95,13 +139,16 @@ func validate() -> Array[String]:
 	if not is_finite(rate_factor) or rate_factor <= 0.0:
 		problems.append("rate_factor muss größer als 0 sein (ist %s)." % rate_factor)
 	match carrier:
-		Carrier.FIRE_RING, Carrier.BALL_LIGHTNING:
+		Carrier.FIRE_RING, Carrier.BALL_LIGHTNING, Carrier.ICE_MIRROR:
 			if count < 1:
 				problems.append("count muss mindestens 1 sein (ist %d)." % count)
+		Carrier.COLD_STORE:
+			if count < 1 or interval_ms <= 0.0:
+				problems.append("Kältestau braucht count ab 1 und interval_ms über 0.")
 		Carrier.SALVO:
 			if count < 2 or spread_ms <= 0.0:
 				problems.append("Die Salve braucht count ab 2 und spread_ms über 0.")
-		Carrier.SKY_FIRE:
+		Carrier.SKY_FIRE, Carrier.ICE_RAIN:
 			if every_nth < 1 or radius_px <= 0.0:
 				problems.append("Himmelsfeuer braucht every_nth ab 1 und radius_px über 0.")
 		Carrier.CONDUCTOR:

@@ -127,6 +127,15 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var conductor_format: String = "Tod nach Treffer: Kette mit {amount} % (höchstens {max}/s)"
 ## Kaskade; Platzhalter `{amount}` und `{max}`.
 @export var cascade_format: String = "Ketten lösen Ketten aus, {amount} % (höchstens {max}/s)"
+## Die Träger aus Phase B je Schlüssel (`SpellEvolutionEffect.get_text_key`); Platzhalter
+## `{count}`, `{amount}`, `{nth}`, `{max}`, `{rate}` und `{interval}` (Sekunden).
+@export var evolution_formats: Dictionary[String, String] = {
+	"ice_mirror": "1 Eisspiegel, {amount} % Schaden",
+	"ice_mirrors": "{count} Eisspiegel, je {amount} % Schaden",
+	"cold_store": "Bis {count} Lanzen alle {interval} s, je {amount} %",
+	"ice_rain": "Jede {nth}. Lanze auch von oben, {amount} %",
+	"ice_rain_every": "Jede Lanze auch von oben, {amount} %",
+}
 ## Stärke des Glutrings (Verschmelzung des Start-Zaubers); Platzhalter `{count}` und `{amount}`.
 @export var wave_fusion_format: String = "Jede Welle: {count} Feuerbälle, je {amount} % Schaden"
 ## Stärke der Gewitterkrone; Platzhalter `{count}` und `{amount}`.
@@ -263,7 +272,11 @@ func describe_evolution(evolution: SpellEvolutionEffect) -> String:
 		"ramp": UpgradeStrengthTexts.format_number(evolution.ramp_percent),
 		"nth": str(evolution.every_nth),
 		"max": str(evolution.max_per_second),
+		"interval": UpgradeStrengthTexts.format_number(evolution.interval_ms / 1000.0),
 	}
+	var key := evolution.get_text_key()
+	if not key.is_empty():
+		return evolution_formats.get(key, "").format(values)
 	return _evolution_format(evolution).format(values)
 
 
@@ -320,6 +333,9 @@ func validate() -> Array[String]:
 			continue
 		if str(get(property_name)).is_empty():
 			problems.append("%s fehlt." % property_name)
+	for key: String in evolution_formats:
+		if evolution_formats[key].is_empty():
+			problems.append("evolution_formats[%s] fehlt." % key)
 	if spell_card_formats.size() != SpellCardStatEffect.Stat.size():
 		problems.append("spell_card_formats braucht einen Text je Wert der Zauberkarten.")
 	return problems
