@@ -217,8 +217,8 @@ static func _claim(
 	return AbilityHit.claim_meter_all(hits, DamageMeterSource.create(owner_id, part_id))
 
 
-## Die Treffer mit dem Element der Formen im Lauf (PRD Karten 11: vom Start-Zauber, Feuer oder
-## Blitz); die Wandlungen des Flammenmantels (Leichenzünder, Glutpanzer) gehören zu ihm.
+## Die Treffer mit dem Element der Formen im Lauf (PRD Karten 11: vom Start-Zauber, Feuer, Frost
+## oder Blitz); die Wandlungen des Flammenmantels (Leichenzünder, Glutpanzer) gehören zu ihm.
 func _with_element(hits: Array[AbilityHit]) -> Array[AbilityHit]:
 	return AbilityHit.set_element_all(hits, _form_element)
 

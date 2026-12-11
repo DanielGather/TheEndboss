@@ -118,9 +118,16 @@ func _draw() -> void:
 	AuraDrawing.draw_ring(self, visuals, _radius, _time_s)
 	AuraDrawing.draw_embers(self, visuals, _radius, _time_s)
 	AuraDrawing.draw_flames(self, visuals, _radius, _time_s)
-	if _look != null:
+	if _look != null and _look.style == FormElementLook.Style.LIGHTNING:
 		LightningArcDrawing.draw_rim_arcs(
 			self, Vector2.ZERO, _radius, _look.cloak_arc_count, _time_s * 1000.0, _look
+		)
+	elif _look != null:
+		IceCrystalDrawing.draw_sparkles(
+			self, Vector2.ZERO, _radius, _look.sparkle_count, _time_s * 1000.0, _look
+		)
+		IceCrystalDrawing.draw_rim_spikes(
+			self, Vector2.ZERO, _radius, _look.cloak_crystal_count, _time_s * 1000.0, _look
 		)
 	for index in _heat_positions.size():
 		var heat := config.heat_glow_color if _look == null else _look.cloak_heat_color

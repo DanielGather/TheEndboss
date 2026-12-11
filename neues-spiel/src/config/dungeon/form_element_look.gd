@@ -2,9 +2,24 @@ class_name FormElementLook
 extends Resource
 ## Wie die Formen in einem anderen Element als Feuer aussehen (PRD Karten, Builds und Entwicklungen
 ## 11, Optik), nur Optik, keine Spielwerte. Die Ansichten nehmen diese Werte statt der Farben und
-## `visuals` ihrer Feuer-Config. Dazu kommen die Blitze: Am Rand von Statikfeld und Gewittersturm
-## knistern gezackte Entladungen, die Front der Donnerwelle ist ein gezackter Blitzring, und
-## statt Meteoren fahren Blitze aus einer Gewitterwolke in den Boden.
+## `visuals` ihrer Feuer-Config. Dazu kommt je `style` etwas Eigenes:
+## - Blitz: Am Rand von Statikfeld und Gewittersturm knistern gezackte Entladungen, die Front der
+##   Donnerwelle ist ein gezackter Blitzring, und statt Meteoren fahren Blitze aus einer
+##   Gewitterwolke in den Boden.
+## - Frost: Eiszacken drehen sich am Rand von Eismantel und Eissturm, Reif glitzert darin, die
+##   Front der Eiswelle ist ein Ring aus Eiszacken, Hagelbrocken fallen statt Meteoren und
+##   zerspringen beim Einschlag, im Frostkrater wachsen Kristalle.
+
+## Was die Formen in diesem Element Eigenes zeichnen.
+enum Style {
+	## Gezackte Entladungen und eine Gewitterwolke.
+	LIGHTNING,
+	## Eiszacken, Reif, Hagel und Scherben.
+	FROST,
+}
+
+## Was die Formen in diesem Element Eigenes zeichnen.
+@export var style: Style = Style.LIGHTNING
 
 @export_group("Mantel")
 ## Füllfarbe des Mantels.
@@ -87,6 +102,43 @@ extends Resource
 ## Breite des gezackten Rings an der Front der Welle als Vielfaches der Entladung, größer als 0.
 ## Beispiel: 1.5.
 @export var front_width_scale: float = 1.5
+@export_group("Eis")
+## Kalter Schein um jede Eiszacke und jeden Hagelbrocken.
+@export var crystal_halo_color: Color = Color(0.55, 0.8, 1.0, 0.45)
+## Füllung der Eiszacken und Brocken.
+@export var crystal_core_color: Color = Color(0.85, 0.95, 1.0, 0.9)
+## Glanzkante, Spitze und Reif.
+@export var crystal_glint_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+## Wie viel breiter der Schein als die Zacke ist, mindestens 1. Beispiel: 1.8.
+@export var crystal_halo_scale: float = 1.8
+## Länge einer langen Eiszacke in Pixeln, größer als 0. Beispiel: 16.
+@export var crystal_length_px: float = 16.0
+## Breite einer Eiszacke am Fuß in Pixeln, größer als 0. Beispiel: 7.
+@export var crystal_width_px: float = 7.0
+## Abstand der Zacken an der Front der Eiswelle in Pixeln, größer als 0. Beispiel: 26.
+@export var crystal_spacing_px: float = 26.0
+## So schnell drehen sich die Zacken am Rand (Grad je Sekunde). Beispiel: 12.
+@export var crystal_spin_deg_per_s: float = 12.0
+## So viele Zacken am Rand des Eismantels, mindestens 0. Beispiel: 14.
+@export var cloak_crystal_count: int = 14
+## So viele Zacken am Rand des Eissturms, mindestens 0. Beispiel: 20.
+@export var storm_crystal_count: int = 20
+## So viele Kristalle wachsen in einem Frostkrater, mindestens 0. Beispiel: 6.
+@export var field_crystal_count: int = 6
+## So viele Reif-Sterne glitzern in Mantel, Sturm und Krater, mindestens 0. Beispiel: 10.
+@export var sparkle_count: int = 10
+## Größe eines Reif-Sterns in Pixeln, größer als 0. Beispiel: 4.
+@export var sparkle_size_px: float = 4.0
+## So oft blitzt ein Reif-Stern je Sekunde auf, größer als 0. Beispiel: 1.2.
+@export var sparkle_hz: float = 1.2
+## So viele Scherben springen bei einem Einschlag weg, mindestens 1. Beispiel: 8.
+@export var shatter_shard_count: int = 8
+## Größe eines Hagelbrockens im Verhältnis zum Radius des Einschlags, größer als 0. Beispiel: 0.3.
+@export var hail_chunk_ratio: float = 0.3
+## So schnell dreht sich ein fallender Hagelbrocken (Grad je Sekunde). Beispiel: 240.
+@export var hail_spin_deg_per_s: float = 240.0
+
+@export_group("Blitzen verringern")
 ## So viel seltener springen die Zacken mit „Blitzen verringern“, mindestens 1. Beispiel: 3.
 @export var reduced_reroll_factor: float = 3.0
 ## Deckkraft der Entladungen mit „Blitzen verringern“, über 0 bis 1. Beispiel: 0.5.
@@ -100,9 +152,22 @@ func validate() -> Array[String]:
 		problems.append("cloak_visuals, storm_visuals und shower_visuals müssen gesetzt sein.")
 	if cloak_alpha <= 0.0 or cloak_alpha > 1.0:
 		problems.append("cloak_alpha muss über 0 und höchstens 1 sein.")
-	for count: int in [cloak_arc_count, wave_arc_count, field_arc_count, storm_arc_count]:
+	for count: int in [
+		cloak_arc_count,
+		wave_arc_count,
+		field_arc_count,
+		storm_arc_count,
+		cloak_crystal_count,
+		storm_crystal_count,
+		field_crystal_count,
+		sparkle_count,
+	]:
 		if count < 0:
-			problems.append("Die Zahl der Entladungen darf nicht negativ sein.")
+			problems.append("Die Zahl der Entladungen und Zacken darf nicht negativ sein.")
+	if shatter_shard_count < 1:
+		problems.append("shatter_shard_count muss mindestens 1 sein.")
+	if crystal_halo_scale < 1.0:
+		problems.append("crystal_halo_scale muss mindestens 1 sein.")
 	var positives: Dictionary[String, float] = {
 		"cloud_radius_ratio": cloud_radius_ratio,
 		"arc_halo_width_px": arc_halo_width_px,
@@ -112,6 +177,12 @@ func validate() -> Array[String]:
 		"rim_arc_span_deg": rim_arc_span_deg,
 		"strike_width_scale": strike_width_scale,
 		"front_width_scale": front_width_scale,
+		"crystal_length_px": crystal_length_px,
+		"crystal_width_px": crystal_width_px,
+		"crystal_spacing_px": crystal_spacing_px,
+		"sparkle_size_px": sparkle_size_px,
+		"sparkle_hz": sparkle_hz,
+		"hail_chunk_ratio": hail_chunk_ratio,
 	}
 	for field_name in positives:
 		if positives[field_name] <= 0.0:

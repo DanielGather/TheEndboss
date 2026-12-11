@@ -189,7 +189,7 @@ func _track_zones() -> void:
 		if zone.state == HazardZone.State.WARNING:
 			if not _warning_total_ms.has(zone.id):
 				_warning_total_ms[zone.id] = zone.remaining_ms
-			if _is_falling(zone) and _look == null:
+			if _is_falling(zone) and not _has_cloud():
 				_follow_with_trail(zone)
 		elif not _impacted_ids.has(zone.id):
 			_impacted_ids[zone.id] = true
@@ -383,7 +383,7 @@ func _draw_lava(puddle: EmberPuddle, visuals: MeteorShowerVisuals) -> void:
 		var bubble_color := visuals.lava_bubble_color
 		bubble_color.a *= fade * swell
 		_draw_glow(self, at, puddle.radius_px * 0.18 * (0.6 + 0.4 * swell), bubble_color)
-	if _look != null:
+	if _has_cloud():
 		LightningArcDrawing.draw_radial_arcs(
 			self,
 			puddle.position,
@@ -391,6 +391,25 @@ func _draw_lava(puddle: EmberPuddle, visuals: MeteorShowerVisuals) -> void:
 			puddle.radius_px,
 			_look.field_arc_count,
 			_time_s * 1000.0 + puddle.position.x,
+			_look,
+			fade
+		)
+	elif _look != null:
+		IceCrystalDrawing.draw_rim_spikes(
+			self,
+			puddle.position,
+			puddle.radius_px * 0.55,
+			_look.field_crystal_count,
+			_time_s * 1000.0 + puddle.position.x,
+			_look,
+			fade
+		)
+		IceCrystalDrawing.draw_sparkles(
+			self,
+			puddle.position,
+			puddle.radius_px,
+			_look.sparkle_count,
+			_time_s * 1000.0,
 			_look,
 			fade
 		)
@@ -434,15 +453,23 @@ func _draw_air() -> void:
 			get_warning_progress(zone),
 			visuals.fall_visible_fraction
 		)
-		if _look != null:
+		if _has_cloud():
 			_draw_cloud(zone, visuals)
 			continue
 		_draw_streak(at, zone.radius, visuals)
 		_draw_glow(_air, at, zone.radius * visuals.glow_radius_ratio, visuals.glow_color)
 		_draw_glow(_air, at, zone.radius * visuals.core_radius_ratio, visuals.core_color)
-	for flash in _flashes:
 		if _look != null:
+			var spin := deg_to_rad(_look.hail_spin_deg_per_s) * _time_s + zone.id
+			IceCrystalDrawing.draw_chunk(
+				_air, at, zone.radius * _look.hail_chunk_ratio, spin, _look
+			)
+	for flash in _flashes:
+		if _has_cloud():
 			_draw_cloud_strike(flash, visuals)
+		elif _look != null:
+			var shatter_t := clampf(flash.age_s / visuals.shockwave_duration_s, 0.0, 1.0)
+			IceCrystalDrawing.draw_shatter(_air, flash.position, flash.radius, shatter_t, _look)
 		var flash_t := clampf(flash.age_s / visuals.flash_duration_s, 0.0, 1.0)
 		if flash_t < 1.0:
 			var flash_color := visuals.flash_color
@@ -516,6 +543,11 @@ func _draw_streak(at: Vector2, radius: float, visuals: MeteorShowerVisuals) -> v
 		_draw_glow(
 			_air, at + back * share, radius * visuals.glow_radius_ratio * (1.0 - 0.7 * share), color
 		)
+
+
+## Blitz: Statt des Meteors zieht eine Gewitterwolke auf (Frost fällt als Hagelbrocken).
+func _has_cloud() -> bool:
+	return _look != null and _look.style == FormElementLook.Style.LIGHTNING
 
 
 ## Das Aussehen der Einschläge: das der Config, im anderen Element das des Looks.

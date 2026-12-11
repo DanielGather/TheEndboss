@@ -85,16 +85,10 @@ func get_start_element() -> Element.Kind:
 	return Element.Kind.FIRE if element == Element.Kind.NONE else element
 
 
-## Das Element der Formen im Lauf: Blitz mit einem Blitz-Start-Zauber, sonst Feuer. Frost-Formen
-## gibt es in Phase A nicht (Antwort von Daniel vom 08.12.2026, `offers_forms`).
+## Das Element der Formen im Lauf: das des Start-Zaubers (Feuer, Frost oder Blitz; ohne Element
+## Feuer, `get_start_element`). Frost-Formen gibt es seit Etappe B3.
 func get_form_element() -> Element.Kind:
-	var element := get_start_element()
-	return Element.Kind.LIGHTNING if element == Element.Kind.LIGHTNING else Element.Kind.FIRE
-
-
-## Bekommt der Lauf Formen angeboten? Frost-Läufe nicht (bis Phase B, Antwort von Daniel).
-func offers_forms() -> bool:
-	return get_start_element() != Element.Kind.FROST
+	return get_start_element()
 
 
 ## Wie viele verschiedene Elemente der Build hat (Reaktionen verlangen 2).

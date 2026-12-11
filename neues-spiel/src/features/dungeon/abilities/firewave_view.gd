@@ -109,8 +109,10 @@ func _draw_wave(ring_index: int) -> void:
 		true
 	)
 	draw_arc(ring.center, front, 0.0, TAU, 96, color, config.ring_thickness_px, true)
-	if _look != null:
+	if _look != null and _look.style == FormElementLook.Style.LIGHTNING:
 		_draw_thunder_front(ring, front, band, fade)
+	elif _look != null:
+		IceCrystalDrawing.draw_spike_ring(self, ring.center, front, _look, fade)
 	if ring.pushes:
 		var pressure := config.shockwave_ring_color if _look == null else _look.wave_shock_color
 		pressure.a *= fade

@@ -20,8 +20,6 @@ static func pick(
 		if option == null or state.get_stacks(upgrade_id) > 0:
 			continue
 		var granted := option.get_effect_for_stack(1).get_granted_ability_id()
-		if RunBuild.FORM_ABILITIES.has(granted) and not state.build.offers_forms():
-			continue
 		var unlocks := (
 			granted != AbilityUpgradeEffect.NO_ABILITY
 			and not state.is_ability_active(granted as DungeonAbility.Id)
