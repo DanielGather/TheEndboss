@@ -181,6 +181,12 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"lance_lance_wall": "Bis 12 Lanzen alle 4 s, je 130 %",
 	"lance_ice_rain": "Jede 3. Lanze auch von oben, 100 %",
 	"lance_blizzard": "Jede Lanze auch von oben, 100 %",
+	"pulse_stone": "Bis 3 Pulssteine, je 50 %",
+	"pulse_stone_circle": "Bis 5 Pulssteine, je 50 %, im Kreis 80 %",
+	"pulse_step_pulse": "Puls je 150 px gelaufen, sonst halb so oft",
+	"pulse_march_beat": "Puls je 150 px gelaufen, Blink löst 2 Pulse aus",
+	"pulse_far_pulse": "Jeder 2. Puls an der größten Gruppe",
+	"pulse_pulse_rain": "Jeder Puls auch an der größten Gruppe, 60 %",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.

@@ -110,3 +110,20 @@ func test_cold_store_holds_lances_back_and_throws_them_in_its_beat() -> void:
 
 	assert_gt(most_stored, 1, "WÃ¼rfe werden gesammelt")
 	assert_gt(most_flying, 1, "und fliegen gemeinsam")
+
+
+func test_pulse_rain_pulses_at_a_group_the_own_pulse_cannot_reach() -> void:
+	_start_with(AbilityHit.SOURCE_PULSE)
+	var world := build_world()
+	_choose(world, "pulse_pulse_rain")
+	var radius := world._content.abilities.pulse.base_radius_px
+	var far_away := world.get_player().position + Vector2(radius + 150.0, 0.0)
+	var group := spawn_enemy(world, "skeleton_melee", far_away)
+	group.hp = 1.0e9
+	var full_hp := group.hp
+
+	for _frame in MAX_FRAMES:
+		group.position = far_away
+		world.run_frame(FRAME_S)
+
+	assert_lt(group.hp, full_hp, "der Träger an der Gruppe trifft")
