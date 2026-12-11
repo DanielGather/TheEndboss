@@ -106,6 +106,7 @@
 [ext_resource type="Script" path="res://src/config/runes/pack_effect.gd" id="b2_pack"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/spirit_lifetime_effect.gd" id="b2_lifetime"]
 [ext_resource type="Script" path="res://src/config/mastery/effects/dense_field_effect.gd" id="b2_dense"]
+[ext_resource type="Script" path="res://src/config/dungeon/spell_fusion_look.gd" id="b6_fusion_look"]
 
 [sub_resource type="Resource" id="Resource_traits"]
 script = ExtResource("traits_script")
@@ -4795,12 +4796,16 @@ max_picks_per_run = 1
 fusion_requires_ids = PackedStringArray("flame_cloak")
 keeps_required_effects = true
 
+[sub_resource type="Resource" id="L_beam_sun_corona"]
+script = ExtResource("b6_fusion_look")
+
 [sub_resource type="Resource" id="E_beam_sun_corona"]
 script = ExtResource("a6_fusion")
 trigger = 1
 count = 1
 damage_percent = 100.0
 strength_format = "Jeder Takt: Strahlentakt mit {amount} % auf jeden im Mantel"
+look = SubResource("L_beam_sun_corona")
 
 [sub_resource type="Resource" id="O_beam_sun_corona"]
 script = ExtResource("6_qdvuu")
@@ -4816,12 +4821,16 @@ max_picks_per_run = 1
 fusion_requires_ids = PackedStringArray("flame_cloak")
 keeps_required_effects = true
 
+[sub_resource type="Resource" id="L_spirits_fire_drakes"]
+script = ExtResource("b6_fusion_look")
+
 [sub_resource type="Resource" id="E_spirits_fire_drakes"]
 script = ExtResource("a6_fusion")
 trigger = 3
 count = 1
 damage_percent = 150.0
 strength_format = "Jeder Einschlag: Geisterstoß mit {amount} % im Umkreis"
+look = SubResource("L_spirits_fire_drakes")
 
 [sub_resource type="Resource" id="O_spirits_fire_drakes"]
 script = ExtResource("6_qdvuu")
