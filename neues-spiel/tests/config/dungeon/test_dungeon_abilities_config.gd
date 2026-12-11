@@ -333,6 +333,11 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"thaw",
 		"frost_spark",
 		"icy_fire",
+		"pulse_shock_front",
+		"lance_thorn_cloak",
+		"beam_sun_corona",
+		"spirits_fire_drakes",
+		"mine_wave",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:

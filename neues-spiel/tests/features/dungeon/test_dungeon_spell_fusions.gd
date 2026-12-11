@@ -15,11 +15,15 @@ func before_each() -> void:
 
 
 func _start_with_chain_lightning() -> void:
+	_start_with(AbilityHit.SOURCE_CHAIN_LIGHTNING)
+
+
+func _start_with(source: StringName) -> void:
 	var staff := GridItemEntry.create(STAFF, "warlock_staff", 0, 0, 0)
 	var save := SaveData.create_new(game_content).with_active_grid([staff] as Array[GridItemEntry])
 	var no_supports: Dictionary[int, SocketedRune] = {}
 	var rune_sets: Dictionary[String, StaffRuneSet] = {
-		STAFF: StaffRuneSet.create(AbilityHit.SOURCE_CHAIN_LIGHTNING, no_supports)
+		STAFF: StaffRuneSet.create(source, no_supports)
 	}
 	start_game_with(
 		save.with_meta_progression(
@@ -97,3 +101,35 @@ func test_without_the_thunder_crown_the_cloak_throws_nothing() -> void:
 	_tough_enemy(world, Vector2(40.0, 0.0))
 
 	assert_eq(_most_carrier_strikes(world), 0)
+
+
+# --- Etappe B4: Verschmelzungen der übrigen Start-Zauber -------------------------------------
+
+
+func test_the_shock_front_sends_carrier_pulses_after_own_pulses() -> void:
+	_start_with(AbilityHit.SOURCE_PULSE)
+	var world := build_world()
+	_choose(world, "fire_wave")
+	_choose(world, "pulse_shock_front")
+	_tough_enemy(world, Vector2(60.0, 0.0))
+
+	assert_gte(_most_carrier_strikes(world), 1, "jeder eigene Puls schickt einen voraus")
+
+
+func test_without_the_shock_front_the_pulse_sends_nothing_ahead() -> void:
+	_start_with(AbilityHit.SOURCE_PULSE)
+	var world := build_world()
+	_choose(world, "fire_wave")
+	_tough_enemy(world, Vector2(60.0, 0.0))
+
+	assert_eq(_most_carrier_strikes(world), 0)
+
+
+func test_the_mine_wave_lays_mines_with_every_wave() -> void:
+	_start_with(AbilityHit.SOURCE_RUNE_MINE)
+	var world := build_world()
+	_choose(world, "fire_wave")
+	_choose(world, "mine_wave")
+	_tough_enemy(world, Vector2(60.0, 0.0))
+
+	assert_gte(_most_carrier_strikes(world), 1, "die Welle legt Minen")

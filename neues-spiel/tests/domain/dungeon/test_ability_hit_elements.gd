@@ -36,6 +36,7 @@ const HIT_SOURCES: Array[String] = [
 	"res://src/domain/dungeon/phoenix_revive.gd",  # Feuer
 	"res://src/domain/dungeon/pulse_start_spell.gd",  # Pulsschlag (Element der Werte)
 	"res://src/domain/dungeon/rune_mine_blasts.gd",  # Runenmine: Element der Werte (Start-Zauber)
+	"res://src/domain/dungeon/spell_fusion_throws.gd",  # Sonnenkorona, Feuerdrachen: der Werte
 	"res://src/domain/dungeon/rune_mine_marks.gd",  # Lockrune, Pechfalle, Glyphenbann: ohne
 	"res://src/domain/dungeon/shatter_rain.gd",  # Scherbenregen des Frostwebers: Frost
 	"res://src/domain/dungeon/spark_field.gd",  # Feuer
