@@ -12,6 +12,11 @@ var chain_bonus_percent: float = 0.0
 ## Zauberkarte Scharfmachen (PRD Karten, Builds und Entwicklungen 9.2): Zeit bis scharf in Prozent,
 ## negativ = kürzer; nie unter 10 % der Grundzeit.
 var arm_time_percent: float = 0.0
+## Fallenvorrat (Mechanik-Karte, PRD Karten 7): so viele Fallen mehr dürfen liegen; Engführung zieht
+## ab (nie unter eine).
+var extra_traps: int = 0
+## Minenleger (Mechanik-Karte): Jeder Blink legt eine Falle am Startpunkt.
+var lays_on_blink: bool = false
 
 
 ## Zündet eine Mine weitere (Kettenzündung)?

@@ -26,6 +26,28 @@ enum Mechanic {
 	RETALIATION,
 	## Gegner in der Aura `amount` % langsamer (Zähe Luft).
 	AURA_SLOW,
+	## Je `delay_ms` am selben Ziel `amount` % mehr Schaden des Strahls, höchstens `share_percent` %
+	## (Hitzestau).
+	CHANNEL_BUILDUP,
+	## Der Strahl wird `amount` Einheiten breit: Gegner auf seiner Linie nehmen `share_percent` % je
+	## Takt, höchstens `max_targets` (Breiter Strahl; mit Streifglut wird deren Linie breiter).
+	CHANNEL_WIDTH,
+	## Stirbt das Ziel, trifft der Strahl `delay_ms` lang `amount` weitere Gegner mit
+	## `share_percent` % (Strahlteilung).
+	CHANNEL_SPLIT,
+	## `amount` Begleiter mehr, auch über die Höchstzahl (Verstärkung).
+	COMPANION_EXTRA,
+	## Begleiter legen ihren Zustand `amount` % stärker auf (Elementerbe).
+	COMPANION_STATUS,
+	## Begleiter explodieren beim Erlöschen im Umkreis `amount` mit `share_percent` % (Glutzerfall).
+	COMPANION_BURST,
+	## `amount` Fallen mehr dürfen gleichzeitig liegen (Fallenvorrat).
+	TRAP_EXTRA,
+	## Eine zündende Falle zündet Fallen im Umkreis `amount` mit; mit der Rune Kettenzündung im Stab
+	## `radius_factor` mal so weit (Funkenstrecke).
+	TRAP_CHAIN,
+	## Jeder Blink legt eine Falle am Startpunkt (Minenleger).
+	BLINK_TRAP,
 }
 
 @export_group("Mechanik")
@@ -38,8 +60,11 @@ enum Mechanic {
 @export var share_percent: float = 30.0
 ## Echo: Verzögerung; Vergeltung: kleinster Abstand zweier Entladungen (Millisekunden).
 @export var delay_ms: float = 500.0
-## Zweiter Ring: äußerer Radius als Vielfaches des Aura-Radius (über 1 bis 3).
+## Zweiter Ring: äußerer Radius als Vielfaches des Aura-Radius; Funkenstrecke: Umkreis mit der Rune
+## Kettenzündung als Vielfaches (über 1 bis 3).
 @export var radius_factor: float = 1.5
+## Breiter Strahl: so viele Gegner auf der Linie trifft er höchstens (1 bis 20).
+@export var max_targets: int = 3
 ## Für welche Fähigkeiten die Karte gilt (`AbilityTag`-Bitfeld, mindestens ein Tag passt).
 @export_flags(
 	"Projektil:1",
@@ -80,6 +105,36 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			mechanics.retaliation_cooldown_ms = delay_ms
 		Mechanic.AURA_SLOW:
 			mechanics.aura_slow_percent = minf(90.0, mechanics.aura_slow_percent + amount)
+		Mechanic.CHANNEL_BUILDUP:
+			var beam := tally.beam_talents
+			beam.buildup_percent += amount
+			beam.buildup_step_ms = delay_ms
+			beam.buildup_max_percent = maxf(beam.buildup_max_percent, share_percent)
+		Mechanic.CHANNEL_WIDTH:
+			mechanics.beam_width_px += amount
+			mechanics.beam_width_percent = maxf(mechanics.beam_width_percent, share_percent)
+			mechanics.beam_width_targets = maxi(mechanics.beam_width_targets, max_targets)
+		Mechanic.CHANNEL_SPLIT:
+			var beam := tally.beam_talents
+			beam.split_on_death_beams = maxi(beam.split_on_death_beams, roundi(amount))
+			beam.split_on_death_ms = maxf(beam.split_on_death_ms, delay_ms)
+			beam.split_on_death_percent = maxf(beam.split_on_death_percent, share_percent)
+		Mechanic.COMPANION_EXTRA:
+			tally.companion_shape.card_extra_spirits += roundi(amount)
+		Mechanic.COMPANION_STATUS:
+			tally.card_status_power_percent += amount
+		Mechanic.COMPANION_BURST:
+			var shape := tally.companion_shape
+			shape.burns_out_by_card = true
+			shape.burnout_percent = maxf(shape.burnout_percent, share_percent)
+			shape.burnout_radius_px = maxf(shape.burnout_radius_px, amount)
+		Mechanic.TRAP_EXTRA:
+			tally.trap_shape.extra_traps += roundi(amount)
+		Mechanic.TRAP_CHAIN:
+			mechanics.trap_chain_radius_px = maxf(mechanics.trap_chain_radius_px, amount)
+			mechanics.trap_chain_rune_factor = radius_factor
+		Mechanic.BLINK_TRAP:
+			tally.trap_shape.lays_on_blink = true
 
 
 func describe_strength(texts: UpgradeStrengthTexts) -> String:
@@ -109,6 +164,8 @@ func validate() -> Array[String]:
 		problems.append("delay_ms muss über 0 und höchstens 10000 sein (ist %s)." % delay_ms)
 	if not (radius_factor > 1.0 and radius_factor <= 3.0):
 		problems.append("radius_factor muss über 1 und höchstens 3 sein (ist %s)." % radius_factor)
+	if max_targets < 1 or max_targets > 20:
+		problems.append("max_targets muss von 1 bis 20 liegen (ist %d)." % max_targets)
 	if affected_tags == 0:
 		problems.append("affected_tags fehlt (die Karte gilt für eine Art von Fähigkeit).")
 	return problems

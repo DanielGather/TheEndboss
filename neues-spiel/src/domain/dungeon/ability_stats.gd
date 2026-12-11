@@ -125,7 +125,9 @@ static func compute(
 			* tally.projectile_speed_multiplier
 		),
 		tally.get_crit_chance(character_stats.crit_chance),
-		trade.get_crit_damage(character_stats.crit_damage),
+		trade.get_crit_damage(
+			character_stats.crit_damage + tally.tagged_crit_damage_bonus_percent / 100.0
+		),
 		character_stats.lifesteal,
 		build_projectile_plans(tally),
 		tally.pierce_hit_limit,

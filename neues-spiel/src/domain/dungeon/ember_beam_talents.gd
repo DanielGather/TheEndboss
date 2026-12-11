@@ -91,6 +91,16 @@ var heats_after_blink: bool = false
 ## Wärmequelle: Heilung in Prozent des Lebens je voller Sekunde auf demselben Ziel und bei voller
 ## Hitze (0 = ohne).
 var heal_percent: float = 0.0
+## Hitzestau (Mechanik-Karte, PRD Karten 7): je `buildup_step_ms` am selben Ziel so viel Prozent
+## mehr Schaden, höchstens `buildup_max_percent`.
+var buildup_percent: float = 0.0
+var buildup_step_ms: float = 0.0
+var buildup_max_percent: float = 0.0
+## Strahlteilung (Mechanik-Karte): Stirbt das Ziel, trifft der Strahl `split_on_death_ms` lang so
+## viele weitere Gegner mit `split_on_death_percent` %.
+var split_on_death_beams: int = 0
+var split_on_death_ms: float = 0.0
+var split_on_death_percent: float = 0.0
 var full_heat_heal_percent: float = 0.0
 
 

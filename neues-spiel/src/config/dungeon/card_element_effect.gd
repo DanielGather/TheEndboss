@@ -28,6 +28,8 @@ enum Rule {
 	## Brand +`amount` % stärker (Pfad Glutseele, PRD 10.2). Die `.tres` speichern die Regel als
 	## Zahl: Neue kommen nur ans Ende.
 	BURN_POWER,
+	## Jeder Zustand, den du auflegst, hält `amount` % länger (Ausdauer, PRD 5.2; Kennwert Dauer).
+	STATUS_DURATION,
 }
 
 @export_group("Element-Karte")
@@ -62,6 +64,8 @@ func accumulate_into(tally: AbilityEffectTally) -> void:
 			rules.shock_power_percent += amount
 		Rule.BURN_POWER:
 			rules.burn_power_percent += amount
+		Rule.STATUS_DURATION:
+			rules.status_duration_percent += amount
 		Rule.SHORT_CIRCUIT:
 			rules.short_circuit_targets = maxi(rules.short_circuit_targets, count)
 			rules.short_circuit_percent = maxf(rules.short_circuit_percent, amount)
@@ -87,7 +91,7 @@ func get_kind() -> UpgradeKind.Kind:
 func get_element() -> Element.Kind:
 	if rule in [Rule.BURN_DURATION, Rule.FLYING_FIRE, Rule.ASH_EXPLOSION, Rule.BURN_POWER]:
 		return Element.Kind.FIRE
-	if rule == Rule.PLASMA:
+	if rule in [Rule.PLASMA, Rule.STATUS_DURATION]:
 		return Element.Kind.NONE
 	return Element.Kind.LIGHTNING
 

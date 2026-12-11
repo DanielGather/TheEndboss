@@ -397,7 +397,21 @@ func on_blink() -> void:
 	spell.on_blink()
 	_queue_march_beat()
 	var start := _last_player_position
+	_lay_mine_on_blink(_player.position if start == Vector2.INF else start)
 	_triggers.on_blink(_player.position if start == Vector2.INF else start)
+
+
+## Minenleger (Mechanik-Karte, PRD Karten 7): Ein Blink legt eine Mine am Startpunkt (ein eigener
+## Wurf ohne Aderlass und ohne Auslöser je Wurf).
+func _lay_mine_on_blink(at: Vector2) -> void:
+	if not spell is RuneMineStartSpell or _last_stats == null:
+		return
+	if not _last_stats.trap_shape.lays_on_blink:
+		return
+	var strike := PendingStrike.new()
+	strike.origin = at
+	strike.stats = _last_stats
+	_pending_strikes.append(strike)
 
 
 ## Die Träger der Runenmine in diesem Bild: Golems suchen Gruppen so groß wie eine Explosion; ist

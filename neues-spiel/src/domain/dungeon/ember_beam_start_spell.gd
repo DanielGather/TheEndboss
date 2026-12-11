@@ -65,6 +65,11 @@ var _held_id: String = ""
 var _held_ms: float = 0.0
 var _has_beacon_hit: bool = false
 var _heal_percent: float = 0.0
+## Hitzestau: das Ziel, auf dem der Strahl sich staut, und wie lange schon.
+var _buildup_id: String = ""
+var _buildup_ms: float = 0.0
+## Strahlteilung: wie lange der Strahl noch geteilt ist.
+var _split_left_ms: float = 0.0
 
 
 ## `crit_shots_after_blink` aus den Schlüsselknoten (`AbilityEffectTally`, 0 = ohne Blinkfeuer).
@@ -138,7 +143,9 @@ func channel(
 	var is_standing := _note_standing(delta_ms, origin, talents)
 	_set_heat_rules(talents)
 	var range_px := get_range(stats)
+	var previous_key := _channel.get_target_key()
 	var target := _keep_or_find_target(origin, enemies, range_px, talents)
+	_note_split(delta_ms, previous_key, target, enemies, talents)
 	_keep_heat_from_cone(target, talents)
 	var step := _channel.advance(
 		delta_ms,
@@ -169,7 +176,16 @@ func channel(
 		_picture.cone_deg = talents.torch_cone_deg
 	var tick_damage := _get_tick_damage(stats)
 	var crit_chance := _get_crit_chance(stats)
-	var heated_tick := tick_damage * (1.0 + _channel.get_heat_bonus())
+	var heated_tick := (
+		tick_damage * (1.0 + _channel.get_heat_bonus()) * _build_up(delta_ms, target.id, talents)
+	)
+	var split := (
+		_find_splits(origin, target, enemies, range_px, talents.split_on_death_beams)
+		if _split_left_ms > 0.0
+		else ([] as Array[TargetCandidate])
+	)
+	for enemy in split:
+		_beam_ends.append(enemy.position)
 	var colored: Array[AbilityHit] = []
 	var colors: Array[Element.Kind] = []
 	for _tick in step.tick_count:
@@ -187,6 +203,9 @@ func channel(
 				colors.append(sides.elements[index])
 		for enemy in cone:
 			hits.append(_roll_minor(enemy, heated_tick, crit_chance, stats, rng))
+		for enemy in split:
+			var share := heated_tick * talents.split_on_death_percent / 100.0
+			hits.append(_roll_minor(enemy, share, crit_chance, stats, rng))
 		for enemy in grazed:
 			var graze := AbilityHit.create(
 				enemy.id, tick_damage * talents.graze_damage_percent / 100.0
@@ -514,6 +533,39 @@ func _note_standing(delta_ms: float, origin: Vector2, talents: EmberBeamTalents)
 	_standing_ms = _standing_ms + delta_ms if origin.is_equal_approx(_last_origin) else 0.0
 	_last_origin = origin
 	return _standing_ms >= talents.standing_ms
+
+
+## Hitzestau: der Faktor auf die Takte am Ziel, je `buildup_step_ms` am selben Ziel mehr, höchstens
+## bis zur Grenze; 1 ohne die Karte.
+func _build_up(delta_ms: float, target_id: String, talents: EmberBeamTalents) -> float:
+	if talents.buildup_percent <= 0.0 or talents.buildup_step_ms <= 0.0:
+		return 1.0
+	if target_id != _buildup_id:
+		_buildup_id = target_id
+		_buildup_ms = 0.0
+	else:
+		_buildup_ms += delta_ms
+	var steps := floorf(_buildup_ms / talents.buildup_step_ms)
+	return 1.0 + minf(steps * talents.buildup_percent, talents.buildup_max_percent) / 100.0
+
+
+## Strahlteilung: Ist das bisherige Ziel weg (tot), teilt sich der Strahl für eine Weile.
+func _note_split(
+	delta_ms: float,
+	previous_key: String,
+	target: TargetCandidate,
+	enemies: Array[TargetCandidate],
+	talents: EmberBeamTalents
+) -> void:
+	_split_left_ms -= delta_ms
+	if talents.split_on_death_beams <= 0 or previous_key.is_empty() or target == null:
+		return
+	if target.id == previous_key:
+		return
+	for enemy in enemies:
+		if enemy.id == previous_key:
+			return
+	_split_left_ms = talents.split_on_death_ms
 
 
 ## Plasmaflamme, Überhitzen und Übersprung an die Hitze des Strahls.

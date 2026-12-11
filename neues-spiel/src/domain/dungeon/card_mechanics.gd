@@ -24,8 +24,16 @@ var retaliation_cooldown_ms: float = 0.0
 ## Aura: Verlangsamung der Gegner in der Aura in Prozent (Zähe Luft).
 var aura_slow_percent: float = 0.0
 
-
 ## Gibt es eine Aura-Karte?
+## Breiter Strahl: Breite der Linie, Anteil je Takt und höchstens so viele Gegner.
+var beam_width_px: float = 0.0
+var beam_width_percent: float = 0.0
+var beam_width_targets: int = 0
+## Funkenstrecke: Umkreis der Kettenzündung der Karte und Faktor mit der Rune im Stab.
+var trap_chain_radius_px: float = 0.0
+var trap_chain_rune_factor: float = 1.0
+
+
 func has_aura_cards() -> bool:
 	return second_layer_percent > 0.0 or retaliation_cooldown_ms > 0.0 or aura_slow_percent > 0.0
 
@@ -42,6 +50,15 @@ func resolve_into(tally: AbilityEffectTally) -> void:
 		)
 	if area_pull_px > 0.0:
 		tally.area_shape.pull_px += area_pull_px * _rune_factor(tally.area_shape.pull_px > 0.0)
+	if beam_width_px > 0.0:
+		var beam := tally.beam_talents
+		beam.graze_width_px += beam_width_px
+		beam.graze_damage_percent = maxf(beam.graze_damage_percent, beam_width_percent)
+		beam.graze_max_targets = maxi(beam.graze_max_targets, beam_width_targets)
+	if trap_chain_radius_px > 0.0:
+		var trap := tally.trap_shape
+		var factor := trap_chain_rune_factor if trap.has_chain_fuse() else 1.0
+		trap.chain_radius_px = maxf(trap.chain_radius_px, trap_chain_radius_px * factor)
 
 
 static func _rune_factor(has_rune: bool) -> int:

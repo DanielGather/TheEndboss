@@ -83,6 +83,7 @@ func advance(delta_ms: float) -> void:
 
 ## Verändert den Zustand, den ein Treffer gleich auflegt.
 func boost_status(status: StatusParams) -> void:
+	status.extend_duration(1.0 + _rules.status_duration_percent / 100.0)
 	if status.element == Element.Kind.FIRE:
 		status.duration_ms += _rules.burn_extra_ms
 		status.damage_per_s_percent *= 1.0 + _rules.burn_power_percent / 100.0

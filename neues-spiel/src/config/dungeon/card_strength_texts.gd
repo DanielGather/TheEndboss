@@ -18,10 +18,12 @@ var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punk
 @export var standing_aura_format: String = "Im Stand ×{factor} Aura-Radius"
 ## Zusatz, wenn der Bonus nur mit einem einzigen Element gilt (Reinheit).
 @export var single_element_suffix: String = ", solange alle Fähigkeiten ein Element haben"
-## Preis: ein Geschoss weniger (Einzahl); Platzhalter `{count}`.
-@export var fewer_projectile_format: String = "−{count} Geschoss je Wurf (mindestens 1)"
-## Preis: mehrere Geschosse weniger (Mehrzahl); Platzhalter `{count}`.
-@export var fewer_projectiles_format: String = "−{count} Geschosse je Wurf (mindestens 1)"
+## Preis: ein Geschoss, ein Begleiter und eine Falle weniger (Einzahl); Platzhalter `{count}`.
+@export
+var fewer_projectile_format: String = "−{count} Geschoss, Begleiter, Falle (je mindestens 1)"
+## Preis: mehrere Geschosse, Begleiter und Fallen weniger (Mehrzahl); Platzhalter `{count}`.
+@export
+var fewer_projectiles_format: String = "−{count} Geschosse, Begleiter, Fallen (je mindestens 1)"
 ## Preis: weniger maximales Leben; Platzhalter `{percent}`.
 @export var max_life_price_format: String = "−{percent} % maximales Leben"
 
@@ -77,6 +79,24 @@ var crit_focus_format: String = "Keine Krits; je Punkt Krit-Chance {points} Punk
 var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens alle {seconds} s)"
 ## Zähe Luft; Platzhalter `{amount}`.
 @export var aura_slow_format: String = "Gegner in der Aura {amount} % langsamer"
+## Hitzestau; Platzhalter `{amount}`, `{seconds}` und `{percent}` (Grenze).
+@export var buildup_format: String = "+{amount} % je {seconds} s am Ziel, höchstens {percent} %"
+## Breiter Strahl; Platzhalter `{amount}` (Breite) und `{percent}`.
+@export var beam_width_format: String = "Strahl {amount} px breit, Linie {percent} %"
+## Strahlteilung; Platzhalter `{count}` und `{seconds}`.
+@export var beam_split_format: String = "Zieltod: {seconds} s lang {count} Strahl mehr"
+## Verstärkung; Platzhalter `{count}`.
+@export var companion_extra_format: String = "+{count} Begleiter"
+## Elementerbe; Platzhalter `{amount}`.
+@export var companion_status_format: String = "Zustand der Begleiter +{amount} %"
+## Glutzerfall; Platzhalter `{percent}` und `{amount}` (Umkreis).
+@export var companion_burst_format: String = "Erlöschen: Explosion {percent} % ({amount} px)"
+## Fallenvorrat; Platzhalter `{count}`.
+@export var trap_extra_format: String = "+{count} Falle gleichzeitig"
+## Funkenstrecke; Platzhalter `{amount}` (Umkreis).
+@export var trap_chain_format: String = "Fallen zünden mit (Umkreis {amount})"
+## Minenleger.
+@export var blink_trap_format: String = "Blink legt eine Falle"
 
 @export_group("Element-Karten")
 ## Langer Brand; Platzhalter `{seconds}`.
@@ -95,6 +115,8 @@ var retaliation_format: String = "Nahkampftreffer: sofort ein Takt (höchstens a
 @export var plasma_format: String = "Brennende Geschockte zünden alles im Umkreis {radius} an"
 ## Pfad Glutseele: Brand stärker; Platzhalter `{amount}`.
 @export var burn_power_format: String = "Brand +{amount} % stärker"
+## Ausdauer; Platzhalter `{amount}`.
+@export var status_duration_format: String = "Zustände {amount} % länger"
 ## Wandelkarte; Platzhalter `{share}`, `{status}` (Prozent) und `{element}` (das zweite Element).
 @export var element_shift_format: String = "{share} % Schaden als {element}, Zustand {status} %"
 
@@ -249,6 +271,15 @@ func describe_mechanic(card: CardMechanicEffect) -> String:
 		CardMechanicEffect.Mechanic.SECOND_LAYER: second_layer_format,
 		CardMechanicEffect.Mechanic.RETALIATION: retaliation_format,
 		CardMechanicEffect.Mechanic.AURA_SLOW: aura_slow_format,
+		CardMechanicEffect.Mechanic.CHANNEL_BUILDUP: buildup_format,
+		CardMechanicEffect.Mechanic.CHANNEL_WIDTH: beam_width_format,
+		CardMechanicEffect.Mechanic.CHANNEL_SPLIT: beam_split_format,
+		CardMechanicEffect.Mechanic.COMPANION_EXTRA: companion_extra_format,
+		CardMechanicEffect.Mechanic.COMPANION_STATUS: companion_status_format,
+		CardMechanicEffect.Mechanic.COMPANION_BURST: companion_burst_format,
+		CardMechanicEffect.Mechanic.TRAP_EXTRA: trap_extra_format,
+		CardMechanicEffect.Mechanic.TRAP_CHAIN: trap_chain_format,
+		CardMechanicEffect.Mechanic.BLINK_TRAP: blink_trap_format,
 	}
 	return formats[card.mechanic].format(values)
 
@@ -270,6 +301,7 @@ func describe_element_rule(card: CardElementEffect) -> String:
 		CardElementEffect.Rule.CURRENT_FLOW: current_flow_format,
 		CardElementEffect.Rule.PLASMA: plasma_format,
 		CardElementEffect.Rule.BURN_POWER: burn_power_format,
+		CardElementEffect.Rule.STATUS_DURATION: status_duration_format,
 	}
 	return formats[card.rule].format(values)
 

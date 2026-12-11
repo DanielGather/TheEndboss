@@ -98,6 +98,8 @@ var crit_damage_bonus_percent: float = 0.0
 ## Krit-Chance nur für Fähigkeiten mit bestimmten Tags in Prozentpunkten (PRD Karten 5.2,
 ## „Präzise Geschosse“); gilt je Fähigkeit, nicht für den Lauf wie `crit_chance_bonus_percent`.
 var tagged_crit_chance_bonus_percent: float = 0.0
+## Krit-Schaden in Prozentpunkten aus Karten mit Tags (Glutfokus), nur für diese Fähigkeit.
+var tagged_crit_damage_bonus_percent: float = 0.0
 ## Geschosse weniger je Wurf, nie unter eins (Preis der Karte Engführung, PRD Karten 5.4).
 var projectile_count_reduction: int = 0
 ## Weniger maximales Leben in Prozent (Preis der Karte Gläserne Macht), additiv.

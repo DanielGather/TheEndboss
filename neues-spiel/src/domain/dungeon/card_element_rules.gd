@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Langer Brand: so viele Millisekunden brennt ein Brand länger.
 var burn_extra_ms: float = 0.0
+## Ausdauer: Jeder Zustand hält so viel Prozent länger.
+var status_duration_percent: float = 0.0
 ## Flugfeuer: auf so viele Gegner springt der Brand eines brennend Gestorbenen über; 0 = nie.
 var flying_fire_targets: int = 0
 ## Flugfeuer: Umkreis um den Toten.

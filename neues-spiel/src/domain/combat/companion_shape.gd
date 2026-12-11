@@ -15,6 +15,10 @@ const PROJECTILES_PER_SPIRIT: int = 2
 
 ## Rudel und Seelenrufer: So viele Geister mehr, additiv.
 var extra_spirits: int = 0
+## Verstärkung (Mechanik-Karte, PRD Karten 7): so viele Geister mehr, auch über die Höchstzahl.
+var card_extra_spirits: int = 0
+## Glutzerfall (Mechanik-Karte): Die Geister explodieren beim Erlöschen, ohne kürzer zu leben.
+var burns_out_by_card: bool = false
 ## Opferglut: Lebensdauer eines Geists in Millisekunden; 0 = ohne Opferglut.
 var burnout_lifetime_ms: float = 0.0
 ## Opferglut: Schaden der Explosion in Prozent eines Stoßes.
@@ -59,7 +63,7 @@ func inherit_from(tally: AbilityEffectTally) -> void:
 
 ## Explodieren die Geister beim Erlöschen (Opferglut)?
 func has_burnout() -> bool:
-	return burnout_lifetime_ms > 0.0
+	return burnout_lifetime_ms > 0.0 or burns_out_by_card
 
 
 ## Explodieren erlöschende Geister und kehren sofort zurück (Wiederkehr)?
@@ -69,7 +73,9 @@ func has_return() -> bool:
 
 ## Die Lebensdauer eines Geists: die der Config, mit Opferglut höchstens deren.
 func get_lifetime_ms(config_lifetime_ms: float) -> float:
-	return minf(config_lifetime_ms, burnout_lifetime_ms) if has_burnout() else config_lifetime_ms
+	if burnout_lifetime_ms <= 0.0:
+		return config_lifetime_ms
+	return minf(config_lifetime_ms, burnout_lifetime_ms)
 
 
 ## Die Neubildung: die der Config, schneller mit dem Seelenrufer, mit Wiederkehr sofort.
@@ -89,9 +95,10 @@ func get_range_px(range_px: float) -> float:
 	return range_px * (1.0 + range_percent / 100.0)
 
 
-## Wie viele Geister: die der Config plus Rudel, Seelenrufer und Erbe, höchstens `max_spirits`.
+## Wie viele Geister: die der Config plus Rudel, Seelenrufer und Erbe, höchstens `max_spirits`; dazu
+## die der Karte Verstärkung.
 func get_spirit_count(config_count: int, max_spirits: int) -> int:
-	return mini(config_count + extra_spirits + projectile_spirits, max_spirits)
+	return mini(config_count + extra_spirits + projectile_spirits, max_spirits) + card_extra_spirits
 
 
 ## Faktor auf einen Stoß für die Explosion.

@@ -152,7 +152,11 @@ func strike(
 		)
 	if is_reserve and talents.form != RuneMineTalents.Form.TIME_BOMB:
 		mine.age_ms = _get_arm_ms()
-	var max_mines := _config.max_mines + (talents.extra_mines if is_main else 0) + extra_max_mines
+	var max_mines := (
+		maxi(1, _config.max_mines + stats.trap_shape.extra_traps)
+		+ (talents.extra_mines if is_main else 0)
+		+ extra_max_mines
+	)
 	var detonated := _field.lay(mine, max_mines, _trap)
 	if is_main:
 		_lay_count += 1
