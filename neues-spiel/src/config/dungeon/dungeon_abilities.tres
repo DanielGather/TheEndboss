@@ -3551,6 +3551,129 @@ rarity = 6
 max_picks_per_run = 1
 completes_evolution_id = "mine_corpse_rune"
 
+[sub_resource type="Resource" id="E_beam_glow_tower"]
+script = ExtResource("a4_evo")
+carrier = 15
+count = 2
+damage_percent = 60.0
+interval_ms = 6000.0
+window_ms = 12000.0
+
+[sub_resource type="Resource" id="O_beam_glow_tower"]
+script = ExtResource("6_qdvuu")
+id = "beam_glow_tower"
+card_background = ExtResource("bg_neutral")
+label = "Glutturm"
+description = "Alle 6 s setzt du einen Glutturm (höchstens 2), der 12 s lang deinen Strahl mit 60 % auf ein eigenes Ziel wirft (eigene Hitze)."
+scope = 13
+effect = SubResource("E_beam_glow_tower")
+rarity = 6
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_beam_tower_chain"]
+script = ExtResource("a4_evo")
+carrier = 15
+is_completion = true
+count = 3
+damage_percent = 60.0
+inside_damage_percent = 20.0
+radius_px = 18.0
+interval_ms = 6000.0
+window_ms = 18000.0
+
+[sub_resource type="Resource" id="O_beam_tower_chain"]
+script = ExtResource("6_qdvuu")
+id = "beam_tower_chain"
+card_background = ExtResource("bg_neutral")
+label = "Turmkette"
+description = "Bis zu 3 Gluttürme, die je 18 s brennen; die Linien zwischen ihnen treffen jeden darauf je Takt mit 20 %."
+scope = 13
+effect = SubResource("E_beam_tower_chain")
+rarity = 6
+max_picks_per_run = 1
+completes_evolution_id = "beam_glow_tower"
+
+[sub_resource type="Resource" id="E_beam_heat_bursts"]
+script = ExtResource("a4_evo")
+carrier = 16
+interval_ms = 500.0
+window_ms = 1000.0
+
+[sub_resource type="Resource" id="O_beam_heat_bursts"]
+script = ExtResource("6_qdvuu")
+id = "beam_heat_bursts"
+card_background = ExtResource("bg_neutral")
+label = "Hitzestöße"
+description = "Dein Strahl brennt in Stößen: 1 s an, 0,5 s aus. Jeder Stoß beginnt mit voller Hitze."
+scope = 13
+effect = SubResource("E_beam_heat_bursts")
+rarity = 6
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_beam_lasting_glow"]
+script = ExtResource("a4_evo")
+carrier = 16
+is_completion = true
+keeps_heat = true
+interval_ms = 500.0
+window_ms = 2000.0
+
+[sub_resource type="Resource" id="O_beam_lasting_glow"]
+script = ExtResource("6_qdvuu")
+id = "beam_lasting_glow"
+card_background = ExtResource("bg_neutral")
+label = "Dauerglut"
+description = "Stöße von 2 s, die Hitze bleibt in den Pausen."
+scope = 13
+effect = SubResource("E_beam_lasting_glow")
+rarity = 6
+max_picks_per_run = 1
+completes_evolution_id = "beam_heat_bursts"
+
+[sub_resource type="Resource" id="E_beam_glow_pillar"]
+script = ExtResource("a4_evo")
+carrier = 17
+count = 1
+damage_percent = 100.0
+radius_px = 50.0
+interval_ms = 3000.0
+window_ms = 1000.0
+speed_px = 120.0
+
+[sub_resource type="Resource" id="O_beam_glow_pillar"]
+script = ExtResource("6_qdvuu")
+id = "beam_glow_pillar"
+card_background = ExtResource("bg_neutral")
+label = "Glutsäule"
+description = "Alle 3 s bricht unter deinem Ziel 1 s lang ein Strahl aus dem Boden und trifft alle darin je Takt mit 100 %."
+scope = 13
+effect = SubResource("E_beam_glow_pillar")
+rarity = 6
+max_picks_per_run = 1
+
+[sub_resource type="Resource" id="E_beam_pillar_field"]
+script = ExtResource("a4_evo")
+carrier = 17
+is_completion = true
+count = 3
+damage_percent = 100.0
+radius_px = 50.0
+interval_ms = 3000.0
+window_ms = 1000.0
+speed_px = 120.0
+
+[sub_resource type="Resource" id="O_beam_pillar_field"]
+script = ExtResource("6_qdvuu")
+id = "beam_pillar_field"
+card_background = ExtResource("bg_neutral")
+label = "Säulenfeld"
+description = "Alle 3 s brechen 3 Glutsäulen unter verschiedenen Gegnern aus; stirbt ihr Gegner, wandern sie zum nächsten."
+scope = 13
+effect = SubResource("E_beam_pillar_field")
+rarity = 6
+max_picks_per_run = 1
+completes_evolution_id = "beam_glow_pillar"
+
 [resource]
 script = ExtResource("5_ab0oh")
 fireball = SubResource("Resource_brnwm")
@@ -3566,7 +3689,7 @@ frost_lance = ExtResource("x_frost_lance")
 ember_beam = ExtResource("x_ember_beam")
 ember_spirits = ExtResource("x_ember_spirits")
 rune_mine = ExtResource("x_rune_mine")
-upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option"), SubResource("O_fire_power_common"), SubResource("O_fire_power_rare"), SubResource("O_fire_power_epic"), SubResource("O_fire_power_legendary"), SubResource("O_storm_power_common"), SubResource("O_storm_power_rare"), SubResource("O_storm_power_epic"), SubResource("O_storm_power_legendary"), SubResource("O_projectile_force_common"), SubResource("O_projectile_force_rare"), SubResource("O_projectile_force_epic"), SubResource("O_projectile_force_legendary"), SubResource("O_chain_strength_common"), SubResource("O_chain_strength_rare"), SubResource("O_chain_strength_epic"), SubResource("O_chain_strength_legendary"), SubResource("O_precise_projectiles_common"), SubResource("O_precise_projectiles_rare"), SubResource("O_precise_projectiles_epic"), SubResource("O_precise_chains_common"), SubResource("O_precise_chains_rare"), SubResource("O_precise_chains_epic"), SubResource("O_flight_wind_common"), SubResource("O_flight_wind_rare"), SubResource("O_flight_wind_epic"), SubResource("O_second_call"), SubResource("O_smolder"), SubResource("O_execution"), SubResource("O_voltage_spike"), SubResource("O_opening_strike"), SubResource("O_spark_igniter"), SubResource("O_life_spark"), SubResource("O_narrowing"), SubResource("O_glass_power"), SubResource("O_purity"), SubResource("O_extra_shot"), SubResource("O_pierce_shot"), SubResource("O_bounce_shot"), SubResource("O_keen_sense"), SubResource("O_impact_splinters"), SubResource("O_relay"), SubResource("O_far_jump"), SubResource("O_forking"), SubResource("O_chain_force"), SubResource("O_feedback"), SubResource("O_second_layer"), SubResource("O_retaliation"), SubResource("O_thick_air"), SubResource("O_quake_echo"), SubResource("O_whirl_pull"), SubResource("O_long_burn"), SubResource("O_flying_fire"), SubResource("O_ash_explosion"), SubResource("O_high_current"), SubResource("O_short_circuit"), SubResource("O_current_flow"), SubResource("O_fireball_twin_shot"), SubResource("O_fireball_heat_core"), SubResource("O_fireball_swift_fire"), SubResource("O_chain_full_charge"), SubResource("O_chain_branch"), SubResource("O_chain_spark_arc"), SubResource("O_chain_lightning_path"), SubResource("O_fireball_fire_ring"), SubResource("O_fireball_solar_system"), SubResource("O_fireball_salvo"), SubResource("O_fireball_drum_fire"), SubResource("O_fireball_sky_fire"), SubResource("O_fireball_fire_rain"), SubResource("O_chain_ball_lightning"), SubResource("O_chain_plasma_balls"), SubResource("O_chain_steady_discharge"), SubResource("O_chain_thunderstorm"), SubResource("O_chain_conductor"), SubResource("O_chain_cascade"), SubResource("O_fireball_ember_ring"), SubResource("O_chain_thunder_crown"), SubResource("O_plasma"), SubResource("O_glowing_wire"), SubResource("O_burning_storm"), SubResource("O_pulse_force"), SubResource("O_pulse_width"), SubResource("O_pulse_beat"), SubResource("O_pulse_glow"), SubResource("O_lance_ice_tip"), SubResource("O_lance_twin_lance"), SubResource("O_lance_cold_breath"), SubResource("O_lance_ice_drill"), SubResource("O_beam_heat"), SubResource("O_beam_far_beam"), SubResource("O_beam_preglow"), SubResource("O_beam_glow"), SubResource("O_spirits_ember_bite"), SubResource("O_spirits_spirit_call"), SubResource("O_spirits_hunting_drive"), SubResource("O_spirits_ember_life"), SubResource("O_mine_blast_force"), SubResource("O_mine_rune_supply"), SubResource("O_mine_arming"), SubResource("O_mine_blast_radius"), SubResource("O_lance_ice_mirror"), SubResource("O_lance_mirror_hall"), SubResource("O_lance_cold_store"), SubResource("O_lance_lance_wall"), SubResource("O_lance_ice_rain"), SubResource("O_lance_blizzard"), SubResource("O_pulse_stone"), SubResource("O_pulse_stone_circle"), SubResource("O_pulse_step_pulse"), SubResource("O_pulse_march_beat"), SubResource("O_pulse_far_pulse"), SubResource("O_pulse_pulse_rain"), SubResource("O_mine_rune_golem"), SubResource("O_mine_pioneer_squad"), SubResource("O_mine_carpet"), SubResource("O_mine_belt"), SubResource("O_mine_corpse_rune"), SubResource("O_mine_chain_field")])
+upgrades = Array[ExtResource("6_qdvuu")]([SubResource("O5"), SubResource("O_glowing_power_common"), SubResource("O_glowing_power_rare"), SubResource("O_glowing_power_epic"), SubResource("O_glowing_power_legendary"), SubResource("O_wide_flames_common"), SubResource("O_wide_flames_rare"), SubResource("O_wide_flames_epic"), SubResource("O_wide_flames_legendary"), SubResource("O_swift_feet_common"), SubResource("O_swift_feet_rare"), SubResource("O_swift_feet_epic"), SubResource("O_swift_feet_legendary"), SubResource("O_sharp_eye_common"), SubResource("O_sharp_eye_rare"), SubResource("O_sharp_eye_epic"), SubResource("O_sharp_eye_legendary"), SubResource("O_deadly_force_common"), SubResource("O_deadly_force_rare"), SubResource("O_deadly_force_epic"), SubResource("O_deadly_force_legendary"), SubResource("O13"), SubResource("O25"), SubResource("O31"), SubResource("O33"), SubResource("H2"), SubResource("H4"), SubResource("H6"), SubResource("S4"), SubResource("P2"), SubResource("F2"), SubResource("M_korona"), SubResource("M_shard_rain"), SubResource("M_wildfire"), SubResource("M_endless_spark"), SubResource("M_world_thunder"), SubResource("M_storm_wall"), SubResource("M_avalanche"), SubResource("M_black_hole"), SubResource("M_polyphony"), SubResource("M_polar_wind"), SubResource("M_ice_prison"), SubResource("M_frost_cascade"), SubResource("M_spectrum"), SubResource("M_plasma_flame"), SubResource("M_fire_mill"), SubResource("M_spark_sea"), SubResource("M_titan"), SubResource("M_wisp_brood"), SubResource("M_bombardment"), SubResource("M_glyph_ban"), SubResource("M_second_ignition"), SubResource("W_worldbreaker"), SubResource("W_starfall"), SubResource("W_crater"), SubResource("W_shockwave"), SubResource("W_echo"), SubResource("W_heartbeat"), SubResource("W_heat_up"), SubResource("W_igniter"), SubResource("W_armor"), SubResource("EQ_option"), SubResource("WB_option"), SubResource("EE_option"), SubResource("O_fire_power_common"), SubResource("O_fire_power_rare"), SubResource("O_fire_power_epic"), SubResource("O_fire_power_legendary"), SubResource("O_storm_power_common"), SubResource("O_storm_power_rare"), SubResource("O_storm_power_epic"), SubResource("O_storm_power_legendary"), SubResource("O_projectile_force_common"), SubResource("O_projectile_force_rare"), SubResource("O_projectile_force_epic"), SubResource("O_projectile_force_legendary"), SubResource("O_chain_strength_common"), SubResource("O_chain_strength_rare"), SubResource("O_chain_strength_epic"), SubResource("O_chain_strength_legendary"), SubResource("O_precise_projectiles_common"), SubResource("O_precise_projectiles_rare"), SubResource("O_precise_projectiles_epic"), SubResource("O_precise_chains_common"), SubResource("O_precise_chains_rare"), SubResource("O_precise_chains_epic"), SubResource("O_flight_wind_common"), SubResource("O_flight_wind_rare"), SubResource("O_flight_wind_epic"), SubResource("O_second_call"), SubResource("O_smolder"), SubResource("O_execution"), SubResource("O_voltage_spike"), SubResource("O_opening_strike"), SubResource("O_spark_igniter"), SubResource("O_life_spark"), SubResource("O_narrowing"), SubResource("O_glass_power"), SubResource("O_purity"), SubResource("O_extra_shot"), SubResource("O_pierce_shot"), SubResource("O_bounce_shot"), SubResource("O_keen_sense"), SubResource("O_impact_splinters"), SubResource("O_relay"), SubResource("O_far_jump"), SubResource("O_forking"), SubResource("O_chain_force"), SubResource("O_feedback"), SubResource("O_second_layer"), SubResource("O_retaliation"), SubResource("O_thick_air"), SubResource("O_quake_echo"), SubResource("O_whirl_pull"), SubResource("O_long_burn"), SubResource("O_flying_fire"), SubResource("O_ash_explosion"), SubResource("O_high_current"), SubResource("O_short_circuit"), SubResource("O_current_flow"), SubResource("O_fireball_twin_shot"), SubResource("O_fireball_heat_core"), SubResource("O_fireball_swift_fire"), SubResource("O_chain_full_charge"), SubResource("O_chain_branch"), SubResource("O_chain_spark_arc"), SubResource("O_chain_lightning_path"), SubResource("O_fireball_fire_ring"), SubResource("O_fireball_solar_system"), SubResource("O_fireball_salvo"), SubResource("O_fireball_drum_fire"), SubResource("O_fireball_sky_fire"), SubResource("O_fireball_fire_rain"), SubResource("O_chain_ball_lightning"), SubResource("O_chain_plasma_balls"), SubResource("O_chain_steady_discharge"), SubResource("O_chain_thunderstorm"), SubResource("O_chain_conductor"), SubResource("O_chain_cascade"), SubResource("O_fireball_ember_ring"), SubResource("O_chain_thunder_crown"), SubResource("O_plasma"), SubResource("O_glowing_wire"), SubResource("O_burning_storm"), SubResource("O_pulse_force"), SubResource("O_pulse_width"), SubResource("O_pulse_beat"), SubResource("O_pulse_glow"), SubResource("O_lance_ice_tip"), SubResource("O_lance_twin_lance"), SubResource("O_lance_cold_breath"), SubResource("O_lance_ice_drill"), SubResource("O_beam_heat"), SubResource("O_beam_far_beam"), SubResource("O_beam_preglow"), SubResource("O_beam_glow"), SubResource("O_spirits_ember_bite"), SubResource("O_spirits_spirit_call"), SubResource("O_spirits_hunting_drive"), SubResource("O_spirits_ember_life"), SubResource("O_mine_blast_force"), SubResource("O_mine_rune_supply"), SubResource("O_mine_arming"), SubResource("O_mine_blast_radius"), SubResource("O_lance_ice_mirror"), SubResource("O_lance_mirror_hall"), SubResource("O_lance_cold_store"), SubResource("O_lance_lance_wall"), SubResource("O_lance_ice_rain"), SubResource("O_lance_blizzard"), SubResource("O_pulse_stone"), SubResource("O_pulse_stone_circle"), SubResource("O_pulse_step_pulse"), SubResource("O_pulse_march_beat"), SubResource("O_pulse_far_pulse"), SubResource("O_pulse_pulse_rain"), SubResource("O_mine_rune_golem"), SubResource("O_mine_pioneer_squad"), SubResource("O_mine_carpet"), SubResource("O_mine_belt"), SubResource("O_mine_corpse_rune"), SubResource("O_mine_chain_field"), SubResource("O_beam_glow_tower"), SubResource("O_beam_tower_chain"), SubResource("O_beam_heat_bursts"), SubResource("O_beam_lasting_glow"), SubResource("O_beam_glow_pillar"), SubResource("O_beam_pillar_field")])
 card_words = Array[ExtResource("card_words_script")]([SubResource("CW_fire"), SubResource("CW_frost"), SubResource("CW_lightning")])
 carriers_look = ExtResource("a4_look")
 form_variants = Array[ExtResource("a5_variant_script")]([ExtResource("a5_lightning")])

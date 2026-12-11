@@ -193,6 +193,12 @@ const EXPECTED_STRENGTHS: Dictionary[String, String] = {
 	"mine_belt": "Zwei Linien aus je 4 Minen, je 60 %",
 	"mine_corpse_rune": "Minen-Kill legt eine Mine mit 50 % (höchstens 3/s)",
 	"mine_chain_field": "Minen-Kill legt eine Mine mit 80 %, auch Folgeminen (3/s)",
+	"beam_glow_tower": "Bis 2 Gluttürme, je 60 %",
+	"beam_tower_chain": "Bis 3 Gluttürme, je 60 %, Linien 20 %",
+	"beam_heat_bursts": "Stöße von 1 s mit voller Hitze",
+	"beam_lasting_glow": "Stöße von 2 s, die Hitze bleibt",
+	"beam_glow_pillar": "Alle 3 s eine Glutsäule, 100 %",
+	"beam_pillar_field": "Alle 3 s 3 Glutsäulen, je 100 %",
 }
 
 ## Die Stärke der Stufen 2 bis 5 der Fähigkeiten mit Stufen.

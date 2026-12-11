@@ -147,3 +147,40 @@ func test_the_mine_carpet_lays_a_whole_line_at_once() -> void:
 
 	assert_eq(most_mines % 4, 0, "immer ganze Linien")
 	assert_gt(most_mines, 0)
+
+
+func test_glow_towers_burn_beside_the_own_beam() -> void:
+	_start_with(AbilityHit.SOURCE_EMBER_BEAM)
+	var world := build_world()
+	_choose(world, "beam_glow_tower")
+	var near := world.get_player().position + Vector2(150.0, 0.0)
+	var enemy := spawn_enemy(world, "skeleton_melee", near)
+	enemy.hp = 1.0e9
+
+	for _frame in 30:
+		enemy.position = near
+		world.run_frame(FRAME_S)
+
+	assert_eq(world._caster._carriers.beam.get_towers().size(), 1)
+	assert_true(world._caster._carriers.beam.get_towers()[0].beam.is_burning())
+
+
+func test_heat_bursts_switch_the_beam_off_in_the_pause() -> void:
+	_start_with(AbilityHit.SOURCE_EMBER_BEAM)
+	var world := build_world()
+	_choose(world, "beam_heat_bursts")
+	var near := world.get_player().position + Vector2(150.0, 0.0)
+	var enemy := spawn_enemy(world, "skeleton_melee", near)
+	enemy.hp = 1.0e9
+	var beam := world._caster.spell as EmberBeamStartSpell
+	var was_off := false
+	var hot_again := false
+
+	for _frame in 120:
+		enemy.position = near
+		world.run_frame(FRAME_S)
+		was_off = was_off or not beam.is_burning()
+		hot_again = hot_again or (was_off and beam.get_heat_fraction() >= 1.0)
+
+	assert_true(was_off, "Pause")
+	assert_true(hot_again, "neuer Stoß mit voller Hitze")

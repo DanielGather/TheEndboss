@@ -269,6 +269,12 @@ func test_the_catalog_has_the_options_of_the_prd_and_the_kept_ones_with_unique_i
 		"mine_belt",
 		"mine_corpse_rune",
 		"mine_chain_field",
+		"beam_glow_tower",
+		"beam_tower_chain",
+		"beam_heat_bursts",
+		"beam_lasting_glow",
+		"beam_glow_pillar",
+		"beam_pillar_field",
 	]
 	var found_ids: Array[String] = []
 	for option in _config.upgrades:
