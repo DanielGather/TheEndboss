@@ -181,15 +181,18 @@ Selbst erzeugt mit `tools/graveyard_art/generate_graveyard_art.py` (Python, nump
 | `grave_*.png`, `barrel*.png`, `crate.png`, `dead_tree*.png`, `candles.png` | Einzelbilder, Fußpunkt je Bild in `MapDecorationDef.anchor_px` | `graveyard_map.tres`, stehend (`upright`, Tiefe nach Fußpunkt) |
 | `grass_tuft*.png`, `leaf_pile.png`, `skull_bones.png`, `mushrooms.png`, `patch_*.png`, `puddle.png` | Einzelbilder | `graveyard_map.tres`, flach (unter allen Figuren) |
 
-## Kartenbilder der Blitz-Formen und Wegmarken (`assets/upgrade_cards/`, PRD Karten, Builds und Entwicklungen, Etappe A8)
+## Kartenbilder der Blitz- und Frost-Formen und Wegmarken (`assets/upgrade_cards/`, PRD Karten, Builds und Entwicklungen, Etappen A8 und B3)
 
-Selbst erzeugt mit `tools/card_art/generate_card_art.py` (Python, numpy, Pillow; Aufruf ohne Argumente schreibt alle sechs Bilder neu). Hochformat 1024×1536 px wie die vorhandenen Kartenbilder: leuchtende Linien auf dunklem Grund. Das obere Drittel bleibt dunkel, weil dort auf der Karte Name, Stärke und Beschreibung stehen; alles Helle liegt darunter. Vorläufig, bis Daniel eigene Bilder hat.
+Selbst erzeugt mit `tools/card_art/generate_card_art.py` (Python, numpy, Pillow; Aufruf ohne Argumente schreibt alle neun Bilder neu). Hochformat 1024×1536 px wie die vorhandenen Kartenbilder: leuchtende Linien auf dunklem Grund. Das obere Drittel bleibt dunkel, weil dort auf der Karte Name, Stärke und Beschreibung stehen; alles Helle liegt darunter. Vorläufig, bis Daniel eigene Bilder hat.
 
 | Datei | Inhalt | Config |
 |---|---|---|
 | `donnerwelle.png` | gewölbte Blitzfronten | `form_variant_lightning.tres`: Welle und ihre Wandlungen |
 | `statikfeld.png` | knisternder Ring aus Blitzbögen | `form_variant_lightning.tres`: Mantel und seine Wandlungen |
 | `gewitterwolke.png` | Wolke mit Blitzen nach unten | `form_variant_lightning.tres`: Schauer, seine Wandlungen, Gewittersturm, Donnerbeben, Weltengewitter |
+| `eiswelle.png` | Bögen aus Eiszacken | `form_variant_frost.tres`: Welle und ihre Wandlungen |
+| `eismantel.png` | Kranz aus Eiszacken mit Eiskristallen | `form_variant_frost.tres`: Mantel und seine Wandlungen |
+| `hagelsturm.png` | kalte Wolke, fallende Hagelbrocken, Scherben | `form_variant_frost.tres`: Schauer, seine Wandlungen, Eissturm, Gletscherbeben, Weltenwinter |
 | `wegmarke_pfad.png` | goldener Weg mit Wegsteinen | `waypoint_config.tres`: alle Pfade |
 | `wegmarke_schluesselstein.png` | Steinbogen mit leuchtendem Schlussstein | `waypoint_config.tres`: alle Schlüsselsteine |
 | `wegmarke_pakt.png` | roter Siegelkreis mit siebenzackigem Stern | `waypoint_config.tres`: alle Pakte |

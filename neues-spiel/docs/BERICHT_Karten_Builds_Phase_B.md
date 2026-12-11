@@ -195,3 +195,30 @@ Entscheidungen:
   ist eine Bedingungs-Regel am Treffer, keine Element-Regel.
 - Sprödbruch gilt für jeden kritischen Treffer gegen Eingefrorene, auch für Krits, die eine Karte
   erzwingt (Auftakt).
+
+### Frost-Formen (PRD 11)
+
+- Mantel, Welle und Schauer werden im Frost-Lauf zu **Eismantel**, **Eiswelle** und **Hagelsturm**;
+  die Verschmelzungen heißen **Eissturm**, **Gletscherbeben** und **Weltenwinter**, die neun
+  Wandlungen wie im PRD (Erstarren, Leichenfrost, Frostpanzer, Frostschub, Eisecho, Frostpuls,
+  Eisbrocken, Graupelschauer, Frostkrater). Alle Namen sind frei (Test der eindeutigen Namen).
+- Die Sperre aus Phase A ist weg: `RunBuild.get_form_element` gibt das Element des Start-Zaubers
+  zurück, `offers_forms` und die beiden Abfragen im Würfeln und bei den Start-Karten (Relikt
+  „Vorbestimmung“) sind entfernt. Die Tests dazu prüfen jetzt das Gegenteil.
+- Daten: `form_variant_frost.tres` (Texte, Anzeigen, Look, Kartenbilder), eingetragen in
+  `form_variants` der Fähigkeiten.
+- Optik: `FormElementLook` hat jetzt einen Stil (Blitz oder Frost). Frost zeichnet mit dem neuen
+  `IceCrystalDrawing` statt umzufärben: Eiszacken mit kaltem Schein, hellem Kern und Glanzspitze
+  drehen sich am Rand von Eismantel und Eissturm, Reif-Sterne blitzen nacheinander auf, die Front
+  der Eiswelle ist ein Ring aus Eiszacken, Hagelbrocken (Sechsecke mit Glanzkante) drehen sich im
+  Fall und hinterlassen eine Eis-Spur, beim Einschlag springen Scherben weg, im Frostkrater wachsen
+  Kristalle. Mit „Blitzen verringern“ glitzert der Reif seltener und blasser. Alle Zahlen im Look.
+- Kartenbilder `eiswelle.png`, `eismantel.png`, `hagelsturm.png` aus
+  `tools/card_art/generate_card_art.py` (vorläufig, wie die Blitz-Bilder).
+
+Entscheidungen:
+- Der Frostkrater (wie das Spannungsfeld) legt keinen Zustand auf: seine Takte zählen wie
+  Brandflächen als Takte. Der Text sagt deshalb nur „trifft“.
+- Weites Feld nennt im Frost-Lauf Eiswelle, Eismantel, Hagelsturm und Eissturm.
+- Die Optik im Spiel habe ich nicht gesehen (die Tests laufen ohne Bild); sie steht auf der
+  Prüfliste.
