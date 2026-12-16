@@ -13,6 +13,10 @@
 [ext_resource type="Resource" path="res://src/config/loot/graveyard/graveyard_loot.tres" id="loot_graveyard"]
 [ext_resource type="Resource" path="res://src/config/dungeon/ghoul_sprite.tres" id="portrait_ghoul"]
 [ext_resource type="Resource" path="res://src/config/dungeon/map/graveyard_map.tres" id="map_graveyard"]
+[ext_resource type="Script" path="res://src/config/dungeon/overrides/tier_override_def.gd" id="tier_override"]
+[ext_resource type="Script" path="res://src/config/dungeon/overrides/recommended_power_override.gd" id="power_override"]
+[ext_resource type="Script" path="res://src/config/dungeon/power/recommended_power_config.gd" id="power_config"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/linear_scaling_curve.gd" id="linear_curve"]
 
 [sub_resource type="Resource" id="end_timer"]
 script = ExtResource("4_timer")
@@ -48,14 +52,77 @@ per_minute = SubResource("no_time_scaling_curve")
 
 [sub_resource type="Resource" id="graveyard_scaling_values"]
 script = ExtResource("11_cfg")
-hp = SubResource("no_time_scaling")
 damage = SubResource("no_time_scaling")
 move_speed = SubResource("no_time_scaling")
 
 [sub_resource type="Resource" id="graveyard_scaling"]
 script = ExtResource("10_sov")
 values = SubResource("graveyard_scaling_values")
-overridden_fields = PackedStringArray("hp.per_minute", "damage.per_minute", "move_speed.per_minute")
+overridden_fields = PackedStringArray("damage.per_minute", "move_speed.per_minute")
+
+[sub_resource type="Resource" id="tier_1_scaling_values"]
+script = ExtResource("11_cfg")
+hp = SubResource("no_time_scaling")
+
+[sub_resource type="Resource" id="tier_1_scaling"]
+script = ExtResource("10_sov")
+values = SubResource("tier_1_scaling_values")
+overridden_fields = PackedStringArray("hp.per_minute")
+
+[sub_resource type="Resource" id="tier_1_power_values"]
+script = ExtResource("power_config")
+base = 210.0
+
+[sub_resource type="Resource" id="tier_1_power"]
+script = ExtResource("power_override")
+values = SubResource("tier_1_power_values")
+overridden_fields = PackedStringArray("base")
+
+[sub_resource type="Resource" id="tier_1"]
+script = ExtResource("tier_override")
+scaling = SubResource("tier_1_scaling")
+power = SubResource("tier_1_power")
+
+[sub_resource type="Resource" id="tier_2_hp_minute"]
+script = ExtResource("linear_curve")
+per_step = 0.1
+
+[sub_resource type="Resource" id="tier_2_hp"]
+script = ExtResource("12_stat")
+per_minute = SubResource("tier_2_hp_minute")
+
+[sub_resource type="Resource" id="tier_2_scaling_values"]
+script = ExtResource("11_cfg")
+hp = SubResource("tier_2_hp")
+
+[sub_resource type="Resource" id="tier_2_scaling"]
+script = ExtResource("10_sov")
+values = SubResource("tier_2_scaling_values")
+overridden_fields = PackedStringArray("hp.per_minute")
+
+[sub_resource type="Resource" id="tier_2_power_values"]
+script = ExtResource("power_config")
+base = 235.0
+
+[sub_resource type="Resource" id="tier_2_power"]
+script = ExtResource("power_override")
+values = SubResource("tier_2_power_values")
+overridden_fields = PackedStringArray("base")
+
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("tier_override")
+tier = 2
+scaling = SubResource("tier_2_scaling")
+power = SubResource("tier_2_power")
+
+[sub_resource type="Resource" id="dungeon_power_values"]
+script = ExtResource("power_config")
+base = 268.0
+
+[sub_resource type="Resource" id="dungeon_power"]
+script = ExtResource("power_override")
+values = SubResource("dungeon_power_values")
+overridden_fields = PackedStringArray("base")
 
 [sub_resource type="Resource" id="e1_ghoul"]
 script = ExtResource("2_entry")
@@ -100,4 +167,6 @@ enemy_pool = Array[ExtResource("5_pool")]([SubResource("pool_ghoul"), SubResourc
 scripted_waves = Array[ExtResource("1_wave")]([SubResource("event_1"), SubResource("event_2")])
 modifiers = PackedStringArray()
 scaling = SubResource("graveyard_scaling")
+tier_overrides = Array[ExtResource("tier_override")]([SubResource("tier_1"), SubResource("tier_2")])
+power = SubResource("dungeon_power")
 loot = ExtResource("loot_graveyard")

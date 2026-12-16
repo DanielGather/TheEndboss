@@ -25,9 +25,11 @@ func _endless_dungeon() -> DungeonDef:
 	return dungeon
 
 
-## Der Override der Krypta: keine Zeitskalierung von Leben, Schaden und Tempo.
+## Die Overrides der Krypta auf Stufe 1: keine Zeitskalierung von Leben, Schaden und Tempo.
 func _switch_time_scaling_off(dungeon: DungeonDef) -> void:
-	dungeon.scaling = (load("res://src/config/dungeon/dungeons/crypt.tres") as DungeonDef).scaling
+	var crypt := load("res://src/config/dungeon/dungeons/crypt.tres") as DungeonDef
+	dungeon.scaling = crypt.scaling
+	dungeon.tier_overrides = crypt.tier_overrides
 
 
 func test_only_the_death_condition_makes_a_dungeon_endless() -> void:
@@ -45,7 +47,7 @@ func test_an_endless_dungeon_scales_with_time_even_if_it_switches_it_off() -> vo
 
 	var resolved := _resolver.resolve(dungeon, skeleton, 1)
 
-	assert_almost_eq(resolved.scaling.hp.get_minute_multiplier(5.0), 1.4, TOLERANCE)
+	assert_almost_eq(resolved.scaling.hp.get_minute_multiplier(5.0), 2.25, TOLERANCE)
 	assert_almost_eq(resolved.scaling.damage.get_minute_multiplier(5.0), 1.2, TOLERANCE)
 	assert_eq(resolved.get_origin("scaling.hp.per_minute"), ResolvedValues.Origin.GLOBAL)
 
@@ -102,9 +104,9 @@ func test_enemies_of_an_endless_run_get_stronger_with_every_minute_and_in_the_ov
 	var in_overtime := run_scaling.scale("skeleton_melee", 660.0)
 
 	assert_eq(start.hp, base_hp)
-	assert_almost_eq(five_minutes.hp, base_hp * 1.4, TOLERANCE)
-	# Minute 11: +88 % durch die Zeit, eine Minute Druckphase (x1,6).
-	assert_almost_eq(in_overtime.hp, base_hp * (1.0 + 0.08 * 11.0) * 1.6, 0.01)
+	assert_almost_eq(five_minutes.hp, base_hp * 2.25, TOLERANCE)
+	# Minute 11: +275 % durch die Zeit, eine Minute Druckphase (x1,6).
+	assert_almost_eq(in_overtime.hp, base_hp * (1.0 + 0.25 * 11.0) * 1.6, 0.01)
 
 
 func test_an_endless_stage_is_cleared_after_the_clear_time_even_if_the_run_ends_by_death() -> void:

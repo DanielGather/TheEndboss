@@ -81,8 +81,8 @@ func test_hp_and_damage_follow_the_tier_curves() -> void:
 	var skeleton := _content.get_enemy("skeleton_melee") as MeleeEnemyDef
 	var row := _rows(10, 10)[0]
 
-	assert_almost_eq(row.hp, skeleton.hp * pow(1.18, 9.0), TOLERANCE)
-	assert_almost_eq(row.damage, skeleton.contact_damage * pow(1.10, 9.0), TOLERANCE)
+	assert_almost_eq(row.hp, skeleton.hp * pow(1.3, 9.0), TOLERANCE)
+	assert_almost_eq(row.damage, skeleton.contact_damage * pow(1.13, 9.0), TOLERANCE)
 
 
 func test_the_elite_hp_is_four_times_the_normal_hp() -> void:
@@ -122,11 +122,13 @@ func test_the_minute_changes_the_values_of_a_dungeon_with_time_scaling() -> void
 		)[0]
 	)
 
-	assert_almost_eq(later.hp, start.hp * 1.4, TOLERANCE, "+8 % je Minute")
+	assert_almost_eq(later.hp, start.hp * 2.25, TOLERANCE, "+25 % je Minute")
 
 
-func test_the_crypt_has_no_time_scaling_by_its_override() -> void:
+func test_the_crypt_gets_harder_over_time_only_from_tier_2() -> void:
 	assert_eq(_rows(1, 1, 5.0)[0].hp, _rows(1, 1, 0.0)[0].hp)
+	assert_almost_eq(_rows(2, 2, 5.0)[0].hp, _rows(2, 2, 0.0)[0].hp * 1.5, TOLERANCE)
+	assert_almost_eq(_rows(3, 3, 5.0)[0].hp, _rows(3, 3, 0.0)[0].hp * 2.25, TOLERANCE)
 
 
 func test_credits_and_elite_chance_come_for_the_configured_minutes() -> void:
@@ -204,16 +206,14 @@ func test_the_tooltip_names_the_factors_and_the_level_that_set_them() -> void:
 		)[0]
 	)
 
-	assert_string_contains(
-		row.hp_tooltip, "Stufe: x%s (global)" % _ui.format_number(pow(1.18, 2.0))
-	)
-	assert_string_contains(row.hp_tooltip, "Zeit: x%s (global)" % _ui.format_number(1.16))
+	assert_string_contains(row.hp_tooltip, "Stufe: x%s (global)" % _ui.format_number(pow(1.3, 2.0)))
+	assert_string_contains(row.hp_tooltip, "Zeit: x%s (global)" % _ui.format_number(1.5))
 
 
-func test_the_tooltip_shows_the_dungeon_level_for_the_crypts_time_override() -> void:
-	var row := _rows(2, 2)[0]
+func test_the_tooltip_shows_the_tier_level_for_the_crypts_time_override() -> void:
+	var row := _rows(1, 1)[0]
 
-	assert_string_contains(row.hp_tooltip, "Zeit: x1,00 (Dungeon)")
+	assert_string_contains(row.hp_tooltip, "Zeit: x1,00 (Stufe)")
 	assert_string_contains(row.hp_tooltip, "(global)")
 
 

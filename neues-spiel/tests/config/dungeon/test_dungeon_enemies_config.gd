@@ -71,7 +71,7 @@ func test_the_melee_enemy_has_the_values_of_the_reference() -> void:
 	)
 
 
-func test_the_ghoul_is_a_melee_enemy_with_the_values_of_the_skeleton() -> void:
+func test_the_ghoul_is_a_skeleton_with_more_hp_and_damage() -> void:
 	# Ghul (Daniel, 29.11.2026): Kampfwerte und Beute vorerst wie das Skelett, Daniel stellt sie
 	# später selbst ein. Eigene ID, eigener Name, eigene Sprites.
 	var ghoul := load(ENEMY_DIRECTORY + "ghoul.tres") as MeleeEnemyDef
@@ -85,16 +85,16 @@ func test_the_ghoul_is_a_melee_enemy_with_the_values_of_the_skeleton() -> void:
 	assert_eq(ghoul.sprite.resource_path, "res://src/config/dungeon/ghoul_sprite.tres")
 	for property_name: String in [
 		"size_px",
-		"hp",
 		"move_speed_px",
 		"xp_reward",
 		"spawn_cost",
-		"contact_damage",
 		"contact_damage_cooldown_ms",
 		"hit_effect",
 		"hit_effect_duration_ms",
 	]:
 		assert_eq(ghoul.get(property_name), skeleton.get(property_name), property_name)
+	assert_gt(ghoul.hp, skeleton.hp)
+	assert_gt(ghoul.contact_damage, skeleton.contact_damage)
 	assert_eq(_drop_summary(ghoul), _drop_summary(skeleton))
 
 

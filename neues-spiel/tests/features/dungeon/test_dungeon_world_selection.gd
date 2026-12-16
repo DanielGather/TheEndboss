@@ -69,7 +69,7 @@ func test_a_chosen_tier_makes_the_enemies_stronger_by_the_tier_curve() -> void:
 	var world := _build_restarted_world(3)
 	var spawned := spawn_enemy_scaled(world, "skeleton_melee")
 
-	assert_almost_eq(spawned.hp, skeleton.hp * pow(1.18, 2.0), 0.001)
+	assert_almost_eq(spawned.hp, skeleton.hp * pow(1.3, 2.0), 0.001)
 
 
 func spawn_enemy_scaled(world: DungeonWorld, enemy_id: String) -> DungeonEnemy:

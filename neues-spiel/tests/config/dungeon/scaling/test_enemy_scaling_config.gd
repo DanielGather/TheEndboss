@@ -30,15 +30,15 @@ func test_all_files_of_the_three_configs_are_valid() -> void:
 			assert_eq(config.validate(), [] as Array[String], config.resource_path)
 
 
-func test_hp_grows_by_18_percent_per_tier_and_8_percent_per_minute() -> void:
-	# PRD 6.3: hp perTier exponential 1.18, perMinute linear 0.08.
+func test_hp_grows_by_30_percent_per_tier_and_25_percent_per_minute() -> void:
+	# Balancing Dezember 2026: je Stufe exponentiell 1,3, je Minute linear 0,25.
 	assert_almost_eq(_scaling.hp.get_tier_multiplier(1), 1.0, TOLERANCE)
-	assert_almost_eq(_scaling.hp.get_tier_multiplier(10), pow(1.18, 9.0), TOLERANCE)
-	assert_almost_eq(_scaling.hp.get_minute_multiplier(5.0), 1.4, TOLERANCE)
+	assert_almost_eq(_scaling.hp.get_tier_multiplier(10), pow(1.3, 9.0), TOLERANCE)
+	assert_almost_eq(_scaling.hp.get_minute_multiplier(5.0), 2.25, TOLERANCE)
 
 
-func test_damage_grows_by_10_percent_per_tier_and_4_percent_per_minute() -> void:
-	assert_almost_eq(_scaling.damage.get_tier_multiplier(3), 1.21, TOLERANCE)
+func test_damage_grows_by_13_percent_per_tier_and_4_percent_per_minute() -> void:
+	assert_almost_eq(_scaling.damage.get_tier_multiplier(3), 1.2769, TOLERANCE)
 	assert_almost_eq(_scaling.damage.get_minute_multiplier(5.0), 1.2, TOLERANCE)
 
 

@@ -72,8 +72,8 @@ func test_enemies_spawned_in_the_overtime_are_stronger_and_earlier_ones_are_not(
 	var during := run_scaling.scale("skeleton_melee", 660.0) as MeleeEnemyDef
 
 	assert_eq(before.hp, base_def.hp)
-	# Zeit-Kurve der globalen Skalierung (+8 % je Minute, 11 Minuten) mal Druckphase (x1,6).
-	assert_almost_eq(during.hp, base_def.hp * (1.0 + 0.08 * 11.0) * 1.6, 0.01)
+	# Zeit-Kurve der globalen Skalierung (+25 % je Minute, 11 Minuten) mal Druckphase (x1,6).
+	assert_almost_eq(during.hp, base_def.hp * (1.0 + 0.25 * 11.0) * 1.6, 0.01)
 	assert_almost_eq(
 		during.contact_damage, base_def.contact_damage * (1.0 + 0.04 * 11.0) * 1.35, 0.01
 	)

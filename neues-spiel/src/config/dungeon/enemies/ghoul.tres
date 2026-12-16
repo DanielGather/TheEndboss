@@ -28,7 +28,7 @@ lightning_percent = 25.0
 
 [resource]
 script = ExtResource("2_melee")
-contact_damage = 15.0
+contact_damage = 22.0
 contact_damage_cooldown_ms = 800.0
 hit_effect = 1
 hit_effect_duration_ms = 150.0
@@ -37,7 +37,7 @@ id = "ghoul"
 display_name = "Ghul"
 death_puff_color = Color(0.49019608, 0.54901963, 0.43137255, 1)
 size_px = 48.0
-hp = 10.0
+hp = 30.0
 move_speed_px = 240.0
 xp_reward = 22
 drops = Array[ExtResource("1_drop")]([SubResource("drop_ore"), SubResource("drop_ingot"), SubResource("drop_coal")])

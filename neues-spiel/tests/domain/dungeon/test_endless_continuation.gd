@@ -60,10 +60,11 @@ func test_the_overtime_starts_at_the_moment_of_the_decision_and_grows_from_there
 
 	assert_true(run_scaling.get_overtime().is_active(300.0))
 	assert_false(run_scaling.get_overtime().is_active(299.0))
-	# Zu Beginn kein Sprung durch die Druckphase (nur die Zeitskalierung des Dungeons: +8 % je Minute).
-	assert_almost_eq(run_scaling.scale("skeleton_melee", 300.0).hp, base_hp * 1.4, TOLERANCE)
+	# Zu Beginn kein Sprung durch die Druckphase (nur die Zeitskalierung des Dungeons: +25 % je
+	# Minute).
+	assert_almost_eq(run_scaling.scale("skeleton_melee", 300.0).hp, base_hp * 2.25, TOLERANCE)
 	var one_minute_later := run_scaling.scale("skeleton_melee", 360.0).hp
-	assert_almost_eq(one_minute_later, base_hp * (1.0 + 0.08 * 6.0) * 1.6, 0.01)
+	assert_almost_eq(one_minute_later, base_hp * (1.0 + 0.25 * 6.0) * 1.6, 0.01)
 	assert_false(base_overtime.enabled, "die Config des Dungeons bleibt unverändert")
 
 

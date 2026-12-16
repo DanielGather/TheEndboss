@@ -24,7 +24,7 @@ func test_the_ghoul_has_a_card_in_the_graveyard_but_not_in_the_crypt() -> void:
 	_use_graveyard()
 	var ghoul := _texts_of(_build(1), "Ghul")
 	assert_eq(ghoul[0], "Kommt von Anfang an", str(ghoul))
-	assert_true(ghoul.has("Schaden: 15 pro Treffer, alle 0,8 s"), str(ghoul))
+	assert_true(ghoul.has("Schaden: 22 pro Treffer, alle 0,8 s"), str(ghoul))
 
 
 func test_the_crypt_overview_has_no_map_line() -> void:
@@ -38,9 +38,9 @@ func test_the_plague_ghoul_has_a_card_with_its_spit_and_its_puddle() -> void:
 	var plague := _texts_of(_build(1), "Seuchen-Ghul")
 
 	assert_eq(plague[0], "Kommt ab Minute 1", str(plague))
-	assert_true(plague.has("Schaden: 15 pro Schleimklumpen, alle 3,5 s"), str(plague))
+	assert_true(plague.has("Schaden: 22 pro Schleimklumpen, alle 3,5 s"), str(plague))
 	assert_true(
-		_any_contains(plague, "Giftpfütze (Radius 90) für 2 s: 15 Schaden pro Sekunde"), str(plague)
+		_any_contains(plague, "Giftpfütze (Radius 90) für 2 s: 22 Schaden pro Sekunde"), str(plague)
 	)
 
 

@@ -23,16 +23,16 @@ func test_tier_1_shows_the_base_values_of_an_enemy_without_factor() -> void:
 func test_a_higher_tier_shows_the_values_of_that_tier_with_their_factor() -> void:
 	var skeleton := _texts_of(_build(10), SKELETON)
 
-	# 10 × 1,18^9 = 44,35; 15 × 1,1^9 = 35,37; 240 × 1,09 = 261,6; 0,8 s / 1,09 = 0,73 s.
-	assert_has(skeleton, "Leben: 44,35 (×4,44)")
-	assert_has(skeleton, "Schaden: 35,37 (×2,36) pro Treffer, alle 0,73 s")
+	# 10 × 1,3^9 = 106,04; 15 × 1,13^9 = 45,06; 240 × 1,09 = 261,6; 0,8 s / 1,09 = 0,73 s.
+	assert_has(skeleton, "Leben: 106,04 (×10,6)")
+	assert_has(skeleton, "Schaden: 45,06 (×3) pro Treffer, alle 0,73 s")
 	assert_has(skeleton, "Lauftempo: 261,6 (×1,09)")
 	assert_has(skeleton, "EXP: 22", "EXP wachsen nicht")
 
 
 func test_big_values_get_thousands_separators() -> void:
-	# Stufe 50: 10 × 1,18^49 = 33.283 Leben (×3.328).
-	assert_has(_texts_of(_build(50), SKELETON), "Leben: 33.283 (×3.328)")
+	# Stufe 50: 10 × 1,3^49 = 3.830.225 Leben (×383.022).
+	assert_has(_texts_of(_build(50), SKELETON), "Leben: 3.830.225 (×383.022)")
 
 
 func test_the_overview_says_what_the_tier_makes_harder() -> void:
@@ -44,8 +44,9 @@ func test_the_overview_says_what_the_tier_makes_harder() -> void:
 		_texts_of(data, GROWTH_10),
 		(
 			[
-				"Leben der Gegner ×4,44",
-				"Schaden der Gegner ×2,36",
+				"Leben der Gegner ×10,6",
+				"Leben der Gegner: +25 % je Minute",
+				"Schaden der Gegner ×3",
 				"Tempo der Gegner: Laufen ×1,09, Angriffe ×1,09, Geschosse ×1,09",
 				"Mehr Gegner: Credits des Spielleiters ×1,27",
 				"Elite-Chance zu Beginn: 3,8 % (Stufe 1: 2 %)",
@@ -60,7 +61,7 @@ func test_the_overview_says_what_the_tier_makes_harder() -> void:
 func test_without_a_drop_boost_the_overview_leaves_the_drops_out() -> void:
 	var growth := _texts_of(_build(10), GROWTH_10)
 
-	assert_eq(growth.size(), 6)
+	assert_eq(growth.size(), 7)
 	assert_false(_any_contains(growth, "Drop-Chancen"))
 
 
