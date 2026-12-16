@@ -59,6 +59,10 @@ const FORM_OPTION_IDS: Dictionary[DungeonAbility.Id, String] = {
 ## Wie die Träger der Entwicklungen aussehen (Glutkugeln, Blitzkugeln; PRD Karten 9.4).
 @export var carriers_look: SpellCarriersLook = SpellCarriersLook.new()
 
+@export_group("Reaktionen")
+## Wie Splittertod und Thermoschock aussehen (PRD Karten 8.1 und 8.2; `CardReactionView`).
+@export var card_reaction_look: CardReactionLook = CardReactionLook.new()
+
 @export_group("Formen je Element")
 ## Die Formen (Mantel, Welle, Schauer, ihre Wandlungen und Verschmelzungen) in anderen Elementen als
 ## Feuer (PRD Karten, Builds und Entwicklungen 11): Namen, Beschreibungen und Optik, höchstens eine
@@ -229,6 +233,10 @@ func validate() -> Array[String]:
 		problems.append("carriers_look fehlt.")
 	else:
 		_append_prefixed(problems, "carriers_look", carriers_look.validate())
+	if card_reaction_look == null:
+		problems.append("card_reaction_look fehlt.")
+	else:
+		_append_prefixed(problems, "card_reaction_look", card_reaction_look.validate())
 	problems.append_array(_find_upgrade_problems())
 	problems.append_array(_find_card_word_problems())
 	problems.append_array(_find_form_variant_problems())

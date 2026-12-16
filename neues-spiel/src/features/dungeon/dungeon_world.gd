@@ -816,7 +816,8 @@ func _applicable_effects(ability_id: DungeonAbility.Id) -> Array[AbilityUpgradeE
 	return effects
 
 
-## Treffer: erst Kunstwerk-Effekte, dann Schaden und Zahlen (`DungeonHitApplier`), dann Lebensraub.
+## Treffer: erst Kunstwerk-Effekte, dann Schaden und Zahlen (`DungeonHitApplier`) mit dem Bild der
+## ausgelösten Reaktionen (Splittertod, Thermoschock), dann Lebensraub.
 func _apply_hits(hits: Array[AbilityHit]) -> void:
 	if hits.is_empty():
 		return
@@ -826,6 +827,7 @@ func _apply_hits(hits: Array[AbilityHit]) -> void:
 	var lifesteal_heal := _hit_applier.apply(
 		hits, _player.position, _ability_character_stats, _unlocked, _run
 	)
+	_enemies.show_card_reactions(_hit_applier.element_effects.take_bursts())
 	if _hit_applier.heal_by_lifesteal(lifesteal_heal, _vitals, _player_number_position()):
 		player_hp_changed.emit(_vitals.hp, _vitals.max_hp)
 

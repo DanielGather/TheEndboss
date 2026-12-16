@@ -13,6 +13,9 @@ extends Node2D
 ## (`ConditionCues`); taut ein Gegner auf oder verschwindet er eingefroren, zerspringt der Eisblock;
 ## ein Krit auf einen geschockten Gegner holt einen Blitzeinschlag; ein übergesprungener Brand zeigt
 ## eine Flammenzunge (`ElementHighlightPool`).
+##
+## Reaktionen der Element-Karten (Splittertod, Thermoschock) zeigt `show_card_reactions` über allem
+## (`CardReactionView`).
 
 ## Die Szene der Ansicht je Gegner-ID (`EnemyDef.id`), z. B. "skeleton_melee" → skeleton_melee.tscn.
 @export var view_scenes: Dictionary[String, PackedScene] = {}
@@ -37,6 +40,8 @@ var _highlights: ElementHighlightPool = null
 ## Das Zersplittern der Frostlanze (`null` ohne ihren Look).
 var _shatter_fx: FrostShatterFx = null
 var _shatter_radius_px: float = 0.0
+## Das Bild von Splittertod und Thermoschock (`null` ohne Spielinhalt).
+var _card_reaction_view: CardReactionView = null
 var _snapshots: Dictionary[int, ConditionSnapshot] = {}
 ## Je Gegner der Schlüssel seiner Zustände im letzten Bild (`ConditionSnapshot.key_of_enemy`).
 var _condition_keys: Dictionary[int, int] = {}
@@ -57,6 +62,7 @@ func _ready() -> void:
 	_highlights.z_index = EnemyView.MAX_Z_INDEX
 	add_child(_highlights)
 	_add_shatter_fx()
+	_add_card_reaction_view()
 	var frost := element_config.get_element(Element.Kind.FROST)
 	if frost != null and frost.look != null:
 		_freeze_grow_ms = frost.look.freeze_grow_s * 1000.0
@@ -194,6 +200,31 @@ func _add_shatter_fx() -> void:
 ## Das Zersplittern der Frostlanze (`null` ohne ihren Look).
 func get_shatter_fx() -> FrostShatterFx:
 	return _shatter_fx
+
+
+## Das Bild von Splittertod und Thermoschock über den Gegnern; ohne Spielinhalt keins.
+func _add_card_reaction_view() -> void:
+	var content := GameState.game_content
+	if content == null or content.dungeon == null:
+		return
+	var look := content.dungeon.abilities.card_reaction_look
+	if look == null:
+		return
+	_card_reaction_view = CardReactionView.create(look)
+	_card_reaction_view.z_index = EnemyView.MAX_Z_INDEX
+	add_child(_card_reaction_view)
+
+
+## Zeigt die ausgelösten Reaktionen der Element-Karten (`CardElementEffects.take_bursts`).
+func show_card_reactions(bursts: Array[CardReactionBurst]) -> void:
+	if _card_reaction_view == null or bursts.is_empty():
+		return
+	_card_reaction_view.show_bursts(bursts)
+
+
+## Das Bild von Splittertod und Thermoschock (`null` ohne Spielinhalt).
+func get_card_reaction_view() -> CardReactionView:
+	return _card_reaction_view
 
 
 ## Ein Gegner ist weg (gestorben): War er eingefroren, zerspringt der Eisblock; hat ihn die

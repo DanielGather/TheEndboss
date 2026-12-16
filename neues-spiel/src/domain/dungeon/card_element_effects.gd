@@ -12,12 +12,19 @@ extends RefCounted
 ##   zweiten Elements und legen dessen Zustand schwächer dazu.
 ## - Plasma (PRD 8.2): Wer einen brennenden Geschockten berührt, fängt seinen Brand (wie Lauffeuer;
 ##   der gefangene Brand springt nur weiter, wenn auch dieser Gegner geschockt ist).
+## - Splittertod und Thermoschock merken sich für das Bild je Auslösung einen `CardReactionBurst`;
+##   die Welt holt sie mit `take_bursts` ab.
+
+## Höchstens so viele Reaktionen warten aufs Abholen; ältere fallen weg. Schützt den Speicher, wenn
+## niemand abholt (Balancing-Simulation ohne Bild). Kein Spielwert.
+const MAX_PENDING_BURSTS: int = 64
 
 var _rules: CardElementRules = CardElementRules.new()
 var _horde: EnemyHorde
 ## Die Quelle der Treffer des Start-Zaubers (`AbilityHit.source_ability_id`), für die Wandelkarte.
 var _start_source: StringName = &""
 var _plasma_wait_ms: float = 0.0
+var _bursts: Array[CardReactionBurst] = []
 
 
 static func create(horde: EnemyHorde) -> CardElementEffects:
@@ -51,6 +58,14 @@ func get_second_status(
 		return null
 	var power := (1.0 + status_power) * hit.status_power_factor * _rules.shift_status_share - 1.0
 	return StatusParams.for_element(config, _rules.shift_to_element, power, hit.talents)
+
+
+## Die seit dem letzten Abholen ausgelösten Reaktionen (Splittertod, Thermoschock), in der
+## Reihenfolge der Auslösung; danach ist die Liste leer.
+func take_bursts() -> Array[CardReactionBurst]:
+	var taken := _bursts
+	_bursts = []
+	return taken
 
 
 func _is_shifted(hit: AbilityHit) -> bool:
@@ -189,6 +204,7 @@ func _thermal_shock(struck: DungeonEnemy, amount: float, hit: AbilityHit) -> Arr
 	area.append_array(
 		_find_near(struck, _rules.thermal_shock_radius_px, _horde.get_enemies().size())
 	)
+	_note_burst(CardReactionBurst.Kind.THERMAL_SHOCK, struck, _rules.thermal_shock_radius_px, area)
 	for target in area:
 		var blast := AbilityHit.create(str(target.id), damage)
 		blast.element = Element.Kind.FIRE
@@ -203,7 +219,9 @@ func _thermal_shock(struck: DungeonEnemy, amount: float, hit: AbilityHit) -> Arr
 func _shatter_death(dead: DungeonEnemy, amount: float, killing: AbilityHit) -> Array[AbilityHit]:
 	var hits: Array[AbilityHit] = []
 	var damage := amount * _rules.shatter_death_percent / 100.0
-	for other in _find_near(dead, _rules.shatter_death_radius_px, _rules.shatter_death_targets):
+	var near := _find_near(dead, _rules.shatter_death_radius_px, _rules.shatter_death_targets)
+	_note_burst(CardReactionBurst.Kind.SHATTER_DEATH, dead, _rules.shatter_death_radius_px, near)
+	for other in near:
 		var hit := AbilityHit.create(str(other.id), damage)
 		hit.element = Element.Kind.FROST
 		hit.is_card_reaction = true
@@ -212,6 +230,20 @@ func _shatter_death(dead: DungeonEnemy, amount: float, killing: AbilityHit) -> A
 		hit.lifesteal_coefficient = killing.lifesteal_coefficient
 		hits.append(hit)
 	return hits
+
+
+func _note_burst(
+	kind: CardReactionBurst.Kind,
+	origin: DungeonEnemy,
+	radius_px: float,
+	targets: Array[DungeonEnemy]
+) -> void:
+	var positions := PackedVector2Array()
+	for target in targets:
+		positions.append(target.position)
+	if _bursts.size() >= MAX_PENDING_BURSTS:
+		_bursts.pop_front()
+	_bursts.append(CardReactionBurst.create(kind, origin.position, radius_px, positions))
 
 
 ## Die höchstens `count` nächsten lebenden Gegner um `enemy` im Umkreis `radius_px`.
