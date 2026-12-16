@@ -31,7 +31,7 @@ func test_the_bone_cage_is_that_of_the_prd() -> void:
 	assert_eq(cage.hp, 15.0)
 	assert_eq(cage.fuse_s, 4.5)
 	assert_eq(cage.blast_radius, 90.0)
-	assert_eq(cage.blast_damage, 45.0)
+	assert_eq(cage.blast_damage, 54.0)
 	assert_eq(cage.cooldown_s_by_phase, [26.0, 22.0, 20.0] as Array[float])
 	assert_eq(cage.first_cast_s, 8.0, "festgelegt in Etappe 5")
 	assert_true(cage.is_available_in(BossPhase.Phase.ONE))

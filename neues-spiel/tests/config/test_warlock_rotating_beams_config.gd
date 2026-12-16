@@ -50,7 +50,7 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.rotation_deg_per_sec, 40.0)
 	assert_eq(config.rotation_deg_per_sec_max, 55.0)
 	assert_true(config.random_direction)
-	assert_eq(config.damage_per_hit, 25.0)
+	assert_eq(config.damage_per_hit, 6.0)
 	assert_eq(config.hit_cooldown_sec, 0.5)
 	assert_eq(config.boss_damage_taken_multiplier, 1.0)
 	assert_eq(config.color_core.to_html(false), "ffd0c0")

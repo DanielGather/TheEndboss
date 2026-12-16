@@ -4,7 +4,7 @@ extends GutTest
 # ihrer Affixe; die Zielstärke wächst mit Kurven und Affix-Gewichten; offen ist jeweils eine Stufe
 # über der höchsten geschafften. Echter Inhalt: Warlock Stufe 3 = Gepanzert (Leben x1,4, Gewicht
 # 1,18) und Wütend (Schaden x1,25, Gewicht 1,12), Leben-Kurve 1,15, Schaden-Kurve 1,08, Tempo
-# +0,03 je Stufe, Zielstärke Stufe 1: 150.
+# +0,03 je Stufe, Zielstärke Stufe 1: 215.
 
 var _content: GameContent
 var _warlock: BossTierConfig
@@ -69,9 +69,9 @@ func test_without_enrage_the_damage_stays_the_same() -> void:
 
 
 func test_the_target_power_grows_with_curves_and_affix_weights() -> void:
-	assert_eq(BossTierCalc.compute_recommended_power(_warlock, 1, _content.boss_affixes), 150.0)
+	assert_eq(BossTierCalc.compute_recommended_power(_warlock, 1, _content.boss_affixes), 215.0)
 	assert_almost_eq(
 		BossTierCalc.compute_recommended_power(_warlock, 3, _content.boss_affixes),
-		150.0 * sqrt(1.15 * 1.15 * 1.08 * 1.08) * 1.18 * 1.12,
+		215.0 * sqrt(1.15 * 1.15 * 1.08 * 1.08) * 1.18 * 1.12,
 		0.001
 	)

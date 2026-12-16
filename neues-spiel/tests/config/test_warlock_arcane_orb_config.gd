@@ -46,7 +46,7 @@ func test_the_real_config_has_the_values_of_the_prd() -> void:
 	assert_eq(config.lead_factor, 0.0)
 	assert_eq(config.count, 1)
 	assert_eq(config.spread_deg, 15.0)
-	assert_eq(config.damage, 15.0)
+	assert_eq(config.damage, 4.0)
 	assert_eq(config.hitbox_radius_px, 14.0)
 	assert_eq(config.scale, 2.0)
 	assert_eq(config.color_core.to_html(false), "bfe3ff")

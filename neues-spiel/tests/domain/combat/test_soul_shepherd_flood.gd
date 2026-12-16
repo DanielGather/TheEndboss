@@ -72,7 +72,7 @@ func test_the_flood_hits_once_and_grows_with_the_life_of_the_player() -> void:
 
 	var damage := _steps(state, 45)
 
-	assert_almost_eq(damage, 68.81, 0.0001)
+	assert_almost_eq(damage, 42.0 * 1.966, 0.0001)
 	assert_gt(state.get_soulburn().get_remaining_ms(), 0.0)
 
 

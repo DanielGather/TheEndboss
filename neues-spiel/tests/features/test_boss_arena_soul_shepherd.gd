@@ -66,7 +66,7 @@ func test_a_miss_does_not_heal_the_soul_shepherd() -> void:
 
 	run_frames(arena, 120, LEFT_AIM)
 
-	assert_eq(_boss_of(arena).get_state().get_hp(), 400.0, "450 Leben minus 50")
+	assert_eq(_boss_of(arena).get_state().get_hp(), 1950.0, "2000 Leben minus 50")
 
 
 func test_regeneration_works_at_half() -> void:
@@ -134,7 +134,7 @@ func test_the_real_announcements_last_long_enough_to_read() -> void:
 
 func test_more_life_of_the_player_no_longer_makes_the_mechanics_hit_harder() -> void:
 	# Handschuhe mit +54 Leben (Leben T1, Wurf 0: 36 * 1,5): Seit der Balancing-Leiter (14.11.2026)
-	# ist die Anpassung an die Ausrüstung aus (Anteil 0), das Grabfeld bleibt bei 15. Der Boss
+	# ist die Anpassung an die Ausrüstung aus (Anteil 0), das Grabfeld bleibt bei 18. Der Boss
 	# wächst über seine Stufen.
 	start_game_with_active_item("gear_hands", single_value(&"life", 1))
 	var arena := _build_soul_shepherd_arena()
@@ -142,4 +142,4 @@ func test_more_life_of_the_player_no_longer_makes_the_mechanics_hit_harder() -> 
 
 	var damage := _boss_of(arena).get_state().get_grave_field().get_damage()
 
-	assert_almost_eq(damage, 15.0, 0.0001)
+	assert_almost_eq(damage, 18.0, 0.0001)

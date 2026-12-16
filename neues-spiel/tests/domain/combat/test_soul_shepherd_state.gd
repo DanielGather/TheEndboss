@@ -86,8 +86,8 @@ func test_the_grave_field_damage_grows_with_the_life_of_the_player() -> void:
 	var naked := SoulShepherdFixture.build()
 	var strong := SoulShepherdFixture.build(null, SoulShepherdFixture.strong_profile())
 
-	assert_eq(naked.get_grave_field().get_damage(), 15.0)
-	assert_almost_eq(strong.get_grave_field().get_damage(), 15.0 * 1.966, 0.0001)
+	assert_eq(naked.get_grave_field().get_damage(), 18.0)
+	assert_almost_eq(strong.get_grave_field().get_damage(), 18.0 * 1.966, 0.0001)
 
 
 func test_switched_off_scaling_keeps_the_base_damage_and_full_healing() -> void:
@@ -96,7 +96,7 @@ func test_switched_off_scaling_keeps_the_base_damage_and_full_healing() -> void:
 
 	var state := SoulShepherdFixture.build(gameplay, SoulShepherdFixture.strong_profile())
 
-	assert_eq(state.get_grave_field().get_damage(), 15.0)
+	assert_eq(state.get_grave_field().get_damage(), 18.0)
 	assert_eq(state.get_player_healing_multiplier(), 1.0)
 
 
@@ -110,7 +110,7 @@ func test_a_grave_field_hit_burns_the_soul_of_the_player() -> void:
 
 	var damage := _step(state, FAR_PLAYER, 82)
 
-	assert_eq(damage, 15.0)
+	assert_eq(damage, 18.0)
 	assert_eq(state.get_player_healing_multiplier(), 0.25)
 
 

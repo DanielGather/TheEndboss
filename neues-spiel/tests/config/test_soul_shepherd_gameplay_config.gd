@@ -33,7 +33,7 @@ func test_every_gameplay_config_is_valid() -> void:
 func test_life_phases_hitbox_and_movement_are_those_of_the_prd() -> void:
 	var config := _shipped()
 
-	assert_eq(config.max_hp, 450.0)
+	assert_eq(config.max_hp, 2000.0)
 	assert_eq(config.harvest_one_hp_ratio, 0.7)
 	assert_eq(config.harvest_two_hp_ratio, 0.4)
 	assert_eq(config.hitbox_radius, 55.0)
@@ -66,7 +66,7 @@ func test_the_grave_field_is_that_of_the_prd() -> void:
 	assert_eq(grave_field.radius, 110.0)
 	assert_eq(grave_field.warning_s, 1.2)
 	assert_eq(grave_field.active_s, 4.0)
-	assert_eq(grave_field.damage, 15.0)
+	assert_eq(grave_field.damage, 18.0)
 	assert_eq(grave_field.cooldown_s_by_phase, [6.0, 5.0, 4.0] as Array[float])
 	assert_eq(grave_field.max_zones, 5)
 
@@ -86,7 +86,7 @@ func test_the_bone_spear_has_one_config_per_phase() -> void:
 		assert_eq(spear.count, expected_counts[index])
 		assert_eq(spear.spread_deg, expected_spreads[index])
 		assert_almost_eq(spear.cooldown_s, expected_cooldowns[index], 0.0001)
-		assert_eq(spear.damage, 12.0)
+		assert_eq(spear.damage, 14.0)
 		assert_eq(spear.speed_px_per_sec, 380.0)
 		assert_eq(spear.hitbox_radius_px, 14.0)
 		assert_false(spear.use_fireball_sprite)
@@ -136,7 +136,7 @@ func test_the_soul_harvest_is_that_of_the_prd() -> void:
 	assert_eq(harvest.teleport_out_s, 0.4)
 	assert_eq(harvest.teleport_marker_s, 0.6)
 	assert_eq(harvest.teleport_in_s, 0.3)
-	assert_eq(harvest.anchor_bolt.damage, 10.0)
+	assert_eq(harvest.anchor_bolt.damage, 12.0)
 	assert_eq(harvest.anchor_bolt.speed_px_per_sec, 320.0)
 	assert_eq(harvest.anchor_bolt.cooldown_s, 3.5)
 	assert_eq(harvest.anchor_bolt.count, 1)

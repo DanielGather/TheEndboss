@@ -116,13 +116,13 @@ func test_an_orb_waits_for_its_minimum_phase_but_is_free_in_the_enrage() -> void
 
 func test_an_orb_that_hits_the_player_deals_its_damage_through_advance() -> void:
 	# Die Figur steht bei (1100, 506): Die Kugel (380 pro Sekunde) trifft sie 10 Schritte nach dem
-	# Beginn des Zaubers und nimmt 15 Schaden mit.
+	# Beginn des Zaubers und macht 4 Schaden.
 	var boss := _boss()
 	var player := CircleHitbox.create(Vector2(1100.0, 506.0), 18.0)
 
 	var damage := _steps(boss, 19, player)
 
-	assert_eq(damage, 15.0)
+	assert_eq(damage, 4.0)
 
 
 func test_the_boss_casts_again_after_every_cooldown() -> void:

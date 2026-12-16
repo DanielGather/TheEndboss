@@ -167,7 +167,7 @@ func test_the_menu_stays_hidden_during_a_restart() -> void:
 func test_the_new_arena_starts_a_fresh_fight() -> void:
 	var main := build_main()
 	var first_arena := _open_arena(main)
-	first_arena.get_boss().take_damage(100.0)
+	first_arena.get_boss().take_damage(first_arena.get_boss().get_max_hp())
 	first_arena.run_frame_with_aim(0.016, Vector2(900.0, 300.0))
 	assert_eq(first_arena.get_encounter().get_phase(), BossEncounter.Phase.VICTORY)
 

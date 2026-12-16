@@ -181,7 +181,7 @@ func test_a_bolt_hits_the_player_for_its_damage() -> void:
 		if damage > 0.0:
 			break
 
-	assert_eq(damage, 10.0)
+	assert_eq(damage, 12.0)
 
 
 func test_a_full_cast_is_lethal_and_then_begins_again() -> void:

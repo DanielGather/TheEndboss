@@ -179,6 +179,11 @@ extends Resource
 	"Beim Kampfbeginn misst er deine Stärke: Sein Leben folgt zu {hp} % deinem Schaden, "
 	+ "der Schaden seiner Geschosse zu {damage} % deinem Leben."
 )
+## Statt `scaling_format`, wenn weder Leben noch Schaden mit der Figur wachsen.
+@export var fixed_strength_text: String = (
+	"Sein Leben und der Schaden seiner Geschosse sind fest. Je stärker deine Ausrüstung, desto "
+	+ "leichter wird der Kampf."
+)
 ## Was Prozent-Schaden ist.
 @export var percent_rule_text: String = (
 	"Prozent-Schaden: Spiegelschild, Siegel, Sturz, Korridor und Suchstrahl kosten einen Anteil "
@@ -285,6 +290,7 @@ func validate() -> Array[String]:
 		"lantern_text": [],
 		"equipment_heading": [],
 		"scaling_format": ["hp", "damage"],
+		"fixed_strength_text": [],
 		"percent_rule_text": [],
 		"lethal_rule_text": [],
 		"hits_rule_text": [],

@@ -37,7 +37,7 @@ func test_without_conditions_the_fight_is_the_base_form() -> void:
 	assert_eq(base.modifiers.target_hp_multiplier, 1.0)
 	assert_eq(base.modifiers.damage_multiplier, 1.0)
 	assert_eq(base.modifiers.speed_multiplier, 1.0)
-	assert_eq(base.recommended_power, 150.0)
+	assert_eq(base.recommended_power, 215.0)
 
 
 func test_conditions_change_only_what_they_say_without_tier_curves() -> void:
@@ -46,7 +46,7 @@ func test_conditions_change_only_what_they_say_without_tier_curves() -> void:
 	assert_almost_eq(chosen.modifiers.target_hp_multiplier, 1.4, 0.0001)
 	assert_almost_eq(chosen.modifiers.damage_multiplier, 1.25, 0.0001)
 	assert_eq(chosen.modifiers.speed_multiplier, 1.0)
-	assert_almost_eq(chosen.recommended_power, 150.0 * 1.18 * 1.12, 0.001)
+	assert_almost_eq(chosen.recommended_power, 215.0 * 1.18 * 1.12, 0.001)
 
 
 func test_the_loot_percents_add_up() -> void:

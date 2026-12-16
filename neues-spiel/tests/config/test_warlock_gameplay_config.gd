@@ -50,15 +50,15 @@ func test_all_warlock_gameplay_config_files_are_valid() -> void:
 		)
 
 
-func test_the_real_config_has_the_values_of_the_reference() -> void:
+func test_the_real_config_has_the_values_of_the_prd() -> void:
 	var config := load(GAMEPLAY_CONFIG_PATH) as WarlockGameplayConfig
 	assert_not_null(config, "%s lässt sich nicht laden" % GAMEPLAY_CONFIG_PATH)
 	if config == null:
 		return
 
-	assert_eq(config.max_hp, 100.0)
+	assert_eq(config.max_hp, 350.0)
 	assert_eq(config.telegraph_duration_s, 0.5)
-	assert_eq(config.miss_heal_percent_of_max_hp, 2.0)
+	assert_eq(config.miss_heal_percent_of_max_hp, 0.5)
 
 
 func test_the_real_config_has_all_its_parts() -> void:

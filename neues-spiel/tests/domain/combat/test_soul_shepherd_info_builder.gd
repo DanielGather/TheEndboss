@@ -116,14 +116,14 @@ func test_the_spear_shows_each_phase() -> void:
 	assert_string_contains(text, "Phase 1: 3 Speere im Abstand von 18°, alle 2,4 s")
 	assert_string_contains(text, "Phase 2: 3 Speere im Abstand von 18°, alle 2,2 s")
 	assert_string_contains(text, "Phase 3: 5 Speere im Abstand von 16°, alle 2 s")
-	assert_string_contains(text, "Treffer: 12 Schaden. Tempo 380.")
+	assert_string_contains(text, "Treffer: 14 Schaden. Tempo 380.")
 
 
 func test_the_grave_field_shows_zone_damage_and_rhythm() -> void:
 	var text := _text_of(_build(), "Grabfeld")
 
 	assert_string_contains(text, "(Radius 110): 1,2 s Warnung ohne Schaden, dann 4 s aktiv")
-	assert_string_contains(text, "Treffer: 15 Schaden")
+	assert_string_contains(text, "Treffer: 18 Schaden")
 	assert_string_contains(text, "Höchstens 5 Felder zugleich.")
 	assert_string_contains(text, "Takt: Phase 1: alle 7 s · Phase 2: alle 6 s · Phase 3: alle 5 s")
 	assert_string_contains(text, "In der Seelenernte alle 4 s.")
@@ -134,7 +134,7 @@ func test_the_cage_shows_cast_blast_escape_and_only_its_phases() -> void:
 	var text := _text_of(_build(), "Knochengefängnis")
 
 	assert_string_contains(text, "zaubert 1 s, dann schließt sich ein Käfig (Radius 70)")
-	assert_string_contains(text, "Nach 4,5 s schlägt es ein: 45 Schaden im Radius 90")
+	assert_string_contains(text, "Nach 4,5 s schlägt es ein: 54 Schaden im Radius 90")
 	assert_string_contains(text, "Leben 6")
 	assert_string_contains(text, "Takt: Phase 2: alle 24 s · Phase 3: alle 22 s")
 	assert_false(text.contains("Phase 1:"))
@@ -144,7 +144,7 @@ func test_the_flood_shows_its_wall_damage_rhythm_and_the_gap() -> void:
 	var text := _text_of(_build(), "Seelenflut")
 
 	assert_string_contains(text, "warnt 1,2 s, dann fährt eine Wand (60 breit, 700 Einheiten")
-	assert_string_contains(text, "Treffer: 35 Schaden.")
+	assert_string_contains(text, "Treffer: 42 Schaden.")
 	assert_string_contains(text, "Takt: Phase 3: alle 18 s")
 	assert_string_contains(text, "nie innerhalb von 3 s nacheinander")
 
@@ -188,7 +188,7 @@ func test_hunger_anchor_and_bearer_show_their_numbers() -> void:
 	)
 	var anchor := _text_of(data, "Seelenanker")
 	assert_string_contains(anchor, "Leben 8. Wird ein Anker 3 s nicht getroffen")
-	assert_string_contains(anchor, "alle 3,5 s einen Seelenblitz (10 Schaden)")
+	assert_string_contains(anchor, "alle 3,5 s einen Seelenblitz (12 Schaden)")
 	var bearer := _text_of(data, "Schildträger")
 	assert_string_contains(bearer, "Nach 1 s Warnung erscheint ein Ritter")
 	assert_string_contains(bearer, "(130 vor ihm)")

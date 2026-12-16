@@ -79,7 +79,7 @@ func test_before_the_first_win_the_conditions_are_shown_but_locked() -> void:
 		assert_false(box.button_pressed, box.text)
 	assert_eq(_text(window, "ConditionHintLabel"), _panel.ui_config.conditions_locked_text)
 	assert_eq(_text(window, "RewardLabel"), "Belohnung: wie gewohnt")
-	assert_string_contains(_text(window, "PowerLabel"), "Ziel: 150")
+	assert_string_contains(_text(window, "PowerLabel"), "Ziel: 215")
 	assert_ne((window.get_node("%RatingBadge") as RatingBadge).get_text(), "")
 
 
@@ -105,8 +105,8 @@ func test_chosen_conditions_change_fight_reward_and_target_at_once() -> void:
 		_text(window, "RewardLabel"),
 		"Belohnung: +40 % Beute, +1 Karte zur Auswahl, Beute in Qualität Gut"
 	)
-	assert_almost_eq(_power_bar(window).max_value, 150.0 * 1.18 * 1.12, 0.01)
-	assert_string_contains(_text(window, "PowerLabel"), "Ziel: 198")
+	assert_almost_eq(_power_bar(window).max_value, 215.0 * 1.18 * 1.12, 0.01)
+	assert_string_contains(_text(window, "PowerLabel"), "Ziel: 284")
 
 	_toggle(window, 0)
 	_toggle(window, 1)
@@ -167,7 +167,7 @@ func test_the_power_bar_compares_power_and_target_in_the_color_of_the_rating() -
 		GameState.get_allocated_passive_node_list()
 	)
 
-	assert_eq(_power_bar(window).max_value, 150.0)
+	assert_eq(_power_bar(window).max_value, 215.0)
 	assert_eq(_power_bar(window).value, 100.0)
 	var fill := _power_bar(window).get_theme_stylebox(&"fill") as StyleBoxFlat
 	assert_eq(fill.bg_color, view.rating_color)

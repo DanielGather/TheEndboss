@@ -104,7 +104,7 @@ func test_the_orb_section_names_its_numbers() -> void:
 	var text := _text_of(_build(), "Arkankugel")
 
 	assert_string_contains(text, "Alle 2 s zaubert der Warlock")
-	assert_string_contains(text, "15 Schaden")
+	assert_string_contains(text, "4 Schaden")
 	assert_string_contains(text, "380 Einheiten pro Sekunde")
 	assert_string_contains(text, "nach 1600 Einheiten")
 	assert_string_contains(text, "Verfügbar: von Anfang an, in der Wut immer")
@@ -264,7 +264,7 @@ func test_the_enrage_mentions_the_warning_times_only_when_they_change() -> void:
 
 
 func test_the_heal_on_a_miss_names_its_percent() -> void:
-	assert_string_contains(_text_of(_build(), "Heilung bei Fehlschuss"), "um 2 % seines Lebens")
+	assert_string_contains(_text_of(_build(), "Heilung bei Fehlschuss"), "um 0,5 % seines Lebens")
 
 	var gameplay := _gameplay()
 	gameplay.miss_heal_percent_of_max_hp = 3.5

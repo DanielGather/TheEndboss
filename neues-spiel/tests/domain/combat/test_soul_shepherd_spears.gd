@@ -123,7 +123,7 @@ func test_the_spear_of_a_new_phase_starts_with_its_full_cooldown() -> void:
 	assert_eq(state.get_spears()[2].get_orbs().size(), 0)
 
 
-func test_a_spear_does_twelve_damage_without_equipment() -> void:
+func test_a_spear_does_fourteen_damage_without_equipment() -> void:
 	var state := SoulShepherdFixture.build()
 
 	var damage := 0.0
@@ -132,7 +132,7 @@ func test_a_spear_does_twelve_damage_without_equipment() -> void:
 		if damage > 0.0:
 			break
 
-	assert_eq(damage, 12.0)
+	assert_eq(damage, 14.0)
 
 
 func test_a_spear_does_more_damage_with_more_life_of_the_player() -> void:
@@ -144,5 +144,5 @@ func test_a_spear_does_more_damage_with_more_life_of_the_player() -> void:
 		if damage > 0.0:
 			break
 
-	assert_almost_eq(damage, 12.0 * 1.966, 0.0001)
+	assert_almost_eq(damage, 14.0 * 1.966, 0.0001)
 	assert_eq(state.get_player_healing_multiplier(), 0.25, "Seelenbrand nach dem Treffer")

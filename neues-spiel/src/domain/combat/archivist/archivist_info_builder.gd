@@ -213,11 +213,20 @@ static func _build_equipment(
 	gameplay: ArchivistGameplayConfig, texts: ArchivistUiConfig
 ) -> InfoSection:
 	var section := InfoSection.create(texts.equipment_heading, InfoSection.Category.BOSS_EQUIPMENT)
-	var shares := {
-		"hp": _number(gameplay.life.hp_scaling_share * 100.0),
-		"damage": _number(gameplay.life.damage_scaling_share * 100.0),
-	}
-	section.add(InfoLine.create(texts.scaling_format.format(shares)))
+	var life := gameplay.life
+	var strength := texts.fixed_strength_text
+	if life.hp_scaling_share > 0.0 or life.damage_scaling_share > 0.0:
+		strength = (
+			texts
+			. scaling_format
+			. format(
+				{
+					"hp": _number(life.hp_scaling_share * 100.0),
+					"damage": _number(life.damage_scaling_share * 100.0),
+				}
+			)
+		)
+	section.add(InfoLine.create(strength))
 	section.add(InfoLine.create(texts.percent_rule_text))
 	section.add(InfoLine.create(texts.lethal_rule_text, InfoLine.Tone.WORSE))
 	section.add(InfoLine.create(texts.hits_rule_text))

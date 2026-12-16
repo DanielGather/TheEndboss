@@ -73,7 +73,7 @@ func test_the_body_gets_the_visual_config_of_the_boss() -> void:
 func test_the_damage_to_the_player_comes_back_from_the_step() -> void:
 	# Figur bei (980, 506), 80 vom Boss (er schiebt sie erst unter 73 weg). Die Kugel (nach 1 s
 	# Abklingzeit, ohne Verzögerung am Freisetzungsbild) liegt im Schritt des Abschusses bei 938 und
-	# trifft mit Trefferradius 40 (40 + 18 = 58 gegen Abstand 42) mit 15.
+	# trifft mit Trefferradius 40 (40 + 18 = 58 gegen Abstand 42) mit 4.
 	var visual := WarlockFixture.build_visual_config()
 	visual.cast_sync_ability_to_release_frame = false
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
@@ -83,7 +83,7 @@ func test_the_damage_to_the_player_comes_back_from_the_step() -> void:
 	var boss := build_boss(gameplay, visual)
 	var player := player_at(Vector2(980.0, 506.0))
 
-	assert_eq(steps(boss, 10, player), 15.0)
+	assert_eq(steps(boss, 10, player), 4.0)
 
 
 func test_a_miss_heals_the_boss() -> void:

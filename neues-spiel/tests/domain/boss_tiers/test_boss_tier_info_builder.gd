@@ -95,7 +95,7 @@ func test_the_changes_are_those_of_the_conditions() -> void:
 	assert_eq(lines[0], "Leben von Boss und Zielen: ×1,40")
 	assert_eq(lines[1], "Schaden aller Angriffe: ×1,25")
 	assert_eq(lines[2], "Tempo (Laufen, Angriffe, Geschosse): ×1,00")
-	assert_eq(lines[3], "Zielstärke: 198")
+	assert_eq(lines[3], "Zielstärke: 284")
 
 
 func test_the_conditions_and_their_reward_are_listed() -> void:
@@ -138,6 +138,6 @@ func test_the_overview_lists_every_condition_and_the_reward_of_the_count() -> vo
 			else "ab 3 Bedingungen"
 		)
 
-		assert_eq(_lines(data, "Grundform"), ["Zielstärke ohne Bedingung: 150"] as Array[String])
+		assert_eq(_lines(data, "Grundform"), ["Zielstärke ohne Bedingung: 215"] as Array[String])
 		assert_eq(_lines(data, "Bedingungen").size(), encounter.tiers.condition_ids.size())
 		assert_not_null(data.find_section("Belohnung " + conditions), conditions)

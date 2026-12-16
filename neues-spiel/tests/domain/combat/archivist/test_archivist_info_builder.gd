@@ -20,7 +20,7 @@ func _texts_of(heading: String) -> Array[String]:
 func test_the_bolt_names_its_rhythm_per_phase() -> void:
 	var texts := _texts_of("Runengeschoss")
 	assert_string_contains(texts[0], "3 Geschossen (14°)")
-	assert_string_contains(texts[0], "12 Schaden")
+	assert_string_contains(texts[0], "24 Schaden")
 	assert_eq(texts[3], "Phase 2: alle 2,6 s, 300 Einheiten/s")
 	assert_eq(texts.size(), 5)
 
@@ -93,7 +93,7 @@ func test_the_enrage_names_its_time() -> void:
 
 func test_the_equipment_and_the_colors_are_explained() -> void:
 	var texts := _texts_of("Was deine Ausrüstung bewirkt")
-	assert_string_contains(texts[0], "zu 85 % deinem Schaden")
+	assert_string_contains(texts[0], "sind fest")
 	assert_string_contains(texts[1], "Prozent-Schaden")
 	assert_string_contains(texts[2], "Phönixfeder")
 	assert_string_contains(_texts_of("Farben")[0], "Blink")

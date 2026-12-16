@@ -48,6 +48,7 @@ func _orb_gameplay() -> WarlockGameplayConfig:
 	var gameplay := WarlockBossFixture.quiet_gameplay_config()
 	gameplay.arcane_orb.enabled = true
 	gameplay.arcane_orb.cooldown_s = 1.0
+	gameplay.arcane_orb.damage = 15.0
 	return gameplay
 
 

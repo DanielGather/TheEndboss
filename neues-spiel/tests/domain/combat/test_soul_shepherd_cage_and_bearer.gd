@@ -76,7 +76,7 @@ func test_the_blast_hurts_and_burns_the_healing() -> void:
 
 	var damage := _steps(state, 45)
 
-	assert_eq(damage, 45.0)
+	assert_eq(damage, 54.0)
 	assert_gt(state.get_soulburn().get_remaining_ms(), 0.0)
 
 
@@ -87,7 +87,7 @@ func test_cage_and_blast_grow_with_the_equipment() -> void:
 	_steps(state, 90)
 
 	assert_almost_eq(state.get_bone_cage().get_cage().hp, 10.2, 0.0001)
-	assert_almost_eq(state.get_bone_cage().get_blast_damage(), 88.47, 0.0001)
+	assert_almost_eq(state.get_bone_cage().get_blast_damage(), 54.0 * 1.966, 0.0001)
 
 
 ## Mit Grabfeld: die erste Zone nach 7 s, danach in Phase 2 jede Sekunde (Warnung 1,2 s). Die Zone

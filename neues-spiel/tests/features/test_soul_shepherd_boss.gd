@@ -67,13 +67,13 @@ func test_the_healing_of_the_player_is_halved() -> void:
 func test_the_profile_given_before_begin_scales_the_damage() -> void:
 	var boss := _build_boss(null, SoulShepherdFixture.strong_profile())
 
-	assert_almost_eq(boss.get_state().get_grave_field().get_damage(), 15.0 * 1.966, 0.0001)
+	assert_almost_eq(boss.get_state().get_grave_field().get_damage(), 18.0 * 1.966, 0.0001)
 
 
 func test_without_a_profile_the_base_values_hold() -> void:
 	var boss := _build_boss()
 
-	assert_eq(boss.get_state().get_grave_field().get_damage(), 15.0)
+	assert_eq(boss.get_state().get_grave_field().get_damage(), 18.0)
 
 
 func test_damage_lowers_the_bar() -> void:

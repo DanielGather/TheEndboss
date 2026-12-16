@@ -18,7 +18,7 @@ func test_the_soul_flood_is_that_of_the_prd() -> void:
 	var flood := _config().soul_flood
 
 	assert_true(flood.enabled)
-	assert_eq(flood.damage, 35.0)
+	assert_eq(flood.damage, 42.0)
 	assert_eq(flood.cooldown_s, 18.0)
 	assert_eq(flood.min_phase, 3)
 	assert_false(flood.second_wall_in_phase_two)

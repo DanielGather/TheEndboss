@@ -113,12 +113,12 @@ func test_the_boss_is_immune_between_the_phases() -> void:
 		assert_eq(state.get_hp(), hp)
 
 
-func test_life_and_damage_scale_with_the_gear() -> void:
-	# Doppelter Schaden, doppeltes Leben, Anteil 0,85: Faktor 1,85.
+func test_life_and_damage_do_not_follow_the_gear() -> void:
+	# Doppelter Schaden, doppeltes Leben: Er bleibt, wie er ist (PRD Boss-Bedingungen, Abschnitt 3).
 	state = _create(PlayerCombatProfile.create(2.0, 200.0, 1.0, 100.0), 1.1)
 
-	assert_almost_eq(state.get_max_hp(), 500.0 * 1.85 * 1.1, 0.01)
-	assert_almost_eq(_run_until_hit(), 12.0 * 1.85, 0.01)
+	assert_almost_eq(state.get_max_hp(), 500.0 * 1.1, 0.01)
+	assert_almost_eq(_run_until_hit(), 24.0, 0.01)
 
 
 ## Der Schaden des ersten Treffers (die Mitte des Fächers trifft die stehende Figur).

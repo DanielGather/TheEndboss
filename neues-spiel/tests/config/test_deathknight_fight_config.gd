@@ -67,7 +67,7 @@ func test_the_real_charge_is_that_of_the_prd() -> void:
 	assert_eq(charge.speed, 1100.0)
 	assert_eq(charge.max_distance, 900.0)
 	assert_eq(charge.recovery_s, 0.8)
-	assert_eq(charge.damage, 35.0)
+	assert_eq(charge.damage, 18.0)
 	assert_true(charge.is_available_in(BossPhase.Phase.ONE))
 
 
@@ -144,7 +144,7 @@ func test_the_real_frost_nova_is_that_of_the_prd() -> void:
 	assert_eq(nova.cooldown_s, 11.0)
 	assert_eq(nova.warning_s, 5.0)
 	assert_eq(nova.frozen_share, 0.92, "eingestellt in Etappe 13")
-	assert_eq(nova.damage_percent_of_max_hp, 35.0)
+	assert_eq(nova.damage_percent_of_max_hp, 18.0)
 	assert_eq(nova.hold_s, 4.0)
 	assert_eq(nova.bolt_count, 6)
 	assert_eq(nova.bolt_first_s, 0.3)
@@ -152,7 +152,7 @@ func test_the_real_frost_nova_is_that_of_the_prd() -> void:
 	assert_eq(nova.bolt_speed, 800.0)
 	assert_eq(nova.bolt_radius, 14.0)
 	assert_eq(nova.bolt_min_spawn_distance, 400.0)
-	assert_eq(nova.bolt_damage_percent_of_max_hp, 10.0)
+	assert_eq(nova.bolt_damage_percent_of_max_hp, 5.0)
 	assert_false(nova.is_available_in(BossPhase.Phase.TWO))
 	assert_true(nova.is_available_in(BossPhase.Phase.THREE))
 

@@ -219,4 +219,4 @@ func test_anchor_life_and_bolt_damage_grow_with_the_equipment() -> void:
 
 	var harvest := state.get_harvest()
 	assert_almost_eq(harvest.get_anchors()[0].max_hp, 13.6, 0.0001)
-	assert_almost_eq(harvest.get_bolt_damage(), 19.66, 0.0001)
+	assert_almost_eq(harvest.get_bolt_damage(), 12.0 * 1.966, 0.0001)

@@ -67,7 +67,7 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	assert_string_contains(charge[0], "Alle 9 s")
 	assert_string_contains(charge[0], "1 s lang")
 	assert_string_contains(charge[0], "bis 900 weit")
-	assert_string_contains(charge[1], "35 Schaden")
+	assert_string_contains(charge[1], "18 Schaden")
 	assert_string_contains(charge[2], "Ab 30 % Leben stürmt er 2 bis 4 Mal hintereinander")
 	assert_string_contains(charge[2], "(+20 % je Sturm)")
 	assert_eq(charge[3], "Verfügbar: von Anfang an")
@@ -76,12 +76,12 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	assert_string_contains(grip[0], "Ausweichen geht nicht")
 	assert_string_contains(grip[1], "(110 Einheiten pro Sekunde, mindestens 3 s lang)")
 	assert_string_contains(grip[1], "20 Leben")
-	assert_string_contains(grip[1], "10 Schaden pro Sekunde, solange sie hängt")
+	assert_string_contains(grip[1], "5 Schaden pro Sekunde, solange sie hängt")
 	assert_eq(
 		grip[3],
 		(
 			"In der Wut (ab 30 % Leben) halten dich stattdessen 2 bis 3 Ketten aus dem Boden an Ort"
-			+ " und Stelle fest, und er stürmt nach 2,5 s auf dich (35 Schaden). Jedes Glied hat 8"
+			+ " und Stelle fest, und er stürmt nach 2,5 s auf dich (18 Schaden). Jedes Glied hat 8"
 			+ " Leben; ein Blink zerreißt nur eine Kette. Ist der Sturm vorbei, lassen sie los."
 		)
 	)
@@ -89,13 +89,13 @@ func test_the_abilities_show_the_numbers_of_the_config() -> void:
 	var nova := _texts_of(_section(data, "Frostnova"))
 	assert_string_contains(nova[0], "92 % der Arena")
 	assert_string_contains(nova[0], "Du hast 5 s")
-	assert_string_contains(nova[0], "35 % seines Lebens")
+	assert_string_contains(nova[0], "18 % seines Lebens")
 	assert_string_contains(nova[0], "Danach liegt das Eis noch 4 s")
 	assert_eq(
 		nova[1],
 		(
 			"Solange das Eis liegt, fliegen 6 Frostblitze vom Rand auf dich zu. Jeder zielt dorthin, "
-			+ "wo du beim Abflug stehst, und nimmt 10 % deines Lebens."
+			+ "wo du beim Abflug stehst, und nimmt 5 % deines Lebens."
 		)
 	)
 	assert_eq(nova[2], "Verfügbar: ab Phase 3")
@@ -122,7 +122,7 @@ func test_shield_cast_and_miss_heal_are_explained() -> void:
 
 	var shield := _texts_of(_section(data, "Schild und Flächenzauber"))
 	assert_string_contains(shield[1], "75 %, 50 %, 25 %")
-	assert_string_contains(shield[0], "die ersten 120 Schaden")
+	assert_string_contains(shield[0], "die ersten 90 Schaden")
 	assert_string_contains(shield[2], "25 s lang")
 	assert_string_contains(_texts_of(_section(data, "Heilung bei Fehlschuss"))[0], "um 2 %")
 

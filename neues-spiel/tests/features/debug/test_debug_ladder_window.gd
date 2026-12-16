@@ -31,8 +31,8 @@ func test_the_table_has_a_row_per_figure_and_a_column_per_content() -> void:
 	var fresh := tree.get_root().get_child(0)
 	assert_eq(fresh.get_text(0), "Kein Gear")
 	assert_eq(fresh.get_text(6), "100,00")
-	assert_eq(fresh.get_text(16), "Sehr schwer (0,67)")
-	assert_eq(fresh.get_tooltip_text(16), "Zielstärke: 150")
+	assert_eq(fresh.get_text(16), "Sehr schwer (0,47)")
+	assert_eq(fresh.get_tooltip_text(16), "Zielstärke: 215")
 
 
 func test_the_budget_line_says_that_every_source_keeps_its_share() -> void:

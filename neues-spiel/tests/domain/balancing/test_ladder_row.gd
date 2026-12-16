@@ -28,8 +28,8 @@ func test_a_boss_cell_compares_the_full_power_with_the_target_of_the_tier() -> v
 	var warlock_one := fresh.cells[8]
 
 	assert_eq(fresh.power, 100.0)
-	assert_eq(warlock_one.target_power, 150.0)
-	assert_almost_eq(warlock_one.ratio, 100.0 / 150.0, 0.0001)
+	assert_eq(warlock_one.target_power, 215.0)
+	assert_almost_eq(warlock_one.ratio, 100.0 / 215.0, 0.0001)
 	assert_eq(warlock_one.rating, RecommendedPower.Rating.VERY_HARD)
 
 
