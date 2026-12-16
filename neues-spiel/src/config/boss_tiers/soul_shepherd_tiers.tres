@@ -42,6 +42,7 @@ loot_quality = 1
 [resource]
 script = ExtResource("1_config")
 tiers = Array[ExtResource("2_tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4")])
+condition_ids = PackedStringArray("armored", "furious", "hasty", "impatient")
 hp_curve = SubResource("hp_curve")
 damage_curve = SubResource("damage_curve")
 speed_curve = SubResource("speed_curve")
