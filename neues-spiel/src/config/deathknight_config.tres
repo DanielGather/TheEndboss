@@ -24,14 +24,18 @@ fill_color = Color(0.95, 0.6509804, 0.2, 1)
 
 [sub_resource type="Resource" id="Resource_charge"]
 script = ExtResource("6_charge")
+damage = 18.0
 
 [sub_resource type="Resource" id="Resource_grip"]
 script = ExtResource("7_grip")
 chain_hp = 20.0
+damage_per_s = 5.0
 
 [sub_resource type="Resource" id="Resource_nova"]
 script = ExtResource("8_nova")
+damage_percent_of_max_hp = 18.0
 frozen_share = 0.92
+bolt_damage_percent_of_max_hp = 5.0
 
 [sub_resource type="Resource" id="Resource_bar"]
 script = ExtResource("1_bar")
@@ -48,8 +52,8 @@ speed = 150.0
 
 [sub_resource type="Resource" id="Resource_shield"]
 script = ExtResource("3_shield")
-max_shield = 120.0
-start_shield = 120.0
+max_shield = 90.0
+start_shield = 90.0
 regen_hp_percent_thresholds = Array[float]([75.0, 50.0, 25.0])
 
 [sub_resource type="Resource" id="Resource_shield_bar"]
@@ -62,7 +66,7 @@ fill_color = Color(0.29803923, 0.6039216, 0.9019608, 1)
 
 [resource]
 script = ExtResource("2_config")
-max_hp = 350.0
+max_hp = 400.0
 movement = SubResource("Resource_movement")
 charge = SubResource("Resource_charge")
 death_grip = SubResource("Resource_grip")

@@ -27,4 +27,4 @@ condition_ids = PackedStringArray("armored", "furious", "hasty", "soul_chill", "
 hp_curve = SubResource("flat_curve")
 damage_curve = SubResource("flat_curve")
 speed_curve = SubResource("flat_curve")
-base_recommended_power = 750.0
+base_recommended_power = 900.0

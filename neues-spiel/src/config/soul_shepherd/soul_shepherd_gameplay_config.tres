@@ -21,6 +21,7 @@ script = ExtResource("12_bsrk")
 script = ExtResource("9_bcage")
 cooldown_s_by_phase = Array[float]([26.0, 22.0, 20.0])
 hp = 15.0
+blast_damage = 54.0
 
 [sub_resource type="Resource" id="Resource_1md1k"]
 script = ExtResource("1_qeect")
@@ -28,7 +29,7 @@ max_phase = 1
 cooldown_s = 2.4
 count = 3
 spread_deg = 18.0
-damage = 12.0
+damage = 14.0
 sprite = ExtResource("2_f7f66")
 use_fireball_sprite = false
 scale = 1.0
@@ -45,7 +46,7 @@ max_phase = 2
 cooldown_s = 2.2
 count = 3
 spread_deg = 18.0
-damage = 12.0
+damage = 14.0
 sprite = ExtResource("2_f7f66")
 use_fireball_sprite = false
 scale = 1.0
@@ -61,7 +62,7 @@ min_phase = 3
 max_phase = 3
 count = 5
 spread_deg = 16.0
-damage = 12.0
+damage = 14.0
 sprite = ExtResource("2_f7f66")
 use_fireball_sprite = false
 scale = 1.0
@@ -74,6 +75,7 @@ color_outer = Color(0.24705882, 0.8784314, 0.77254903, 1)
 [sub_resource type="Resource" id="Resource_cwbhy"]
 script = ExtResource("3_ldsxs")
 cooldown_s_by_phase = Array[float]([6.0, 5.0, 4.0])
+damage = 18.0
 
 [sub_resource type="Resource" id="Resource_oyo2o"]
 script = ExtResource("4_783tw")
@@ -101,7 +103,7 @@ cooldown_s = 18.0
 starts_ready = false
 second_wall_in_phase_two = false
 min_phase = 3
-damage = 35.0
+damage = 42.0
 color_core = Color(0.24705882, 0.8784314, 0.77254903, 1)
 color_edge = Color(0.8392157, 1, 0.9607843, 1)
 color_back = Color(0.05882353, 0.22745098, 0.26666668, 1)
@@ -112,7 +114,7 @@ script = ExtResource("1_qeect")
 cooldown_s = 3.5
 speed_px_per_sec = 320.0
 spread_deg = 18.0
-damage = 10.0
+damage = 12.0
 sprite = ExtResource("2_f7f66")
 use_fireball_sprite = false
 scale = 1.4
@@ -133,7 +135,7 @@ script = ExtResource("8_783tw")
 
 [resource]
 script = ExtResource("6_bus5l")
-max_hp = 450.0
+max_hp = 2000.0
 movement = SubResource("Resource_oyo2o")
 scaling = SubResource("Resource_u50w6")
 bone_spear = Array[ExtResource("1_qeect")]([SubResource("Resource_1md1k"), SubResource("Resource_6cs2a"), SubResource("Resource_txrwn")])

@@ -15,8 +15,10 @@ script = ExtResource("2_r04cc")
 
 [resource]
 script = ExtResource("5_76qca")
+max_hp = 350.0
 movement = SubResource("Resource_trfco")
 phases = SubResource("Resource_ywpol")
+miss_heal_percent_of_max_hp = 0.5
 arcane_orb = ExtResource("7_orb")
 sweep_wall = ExtResource("8_wall")
 rotating_beams = ExtResource("9_beams")

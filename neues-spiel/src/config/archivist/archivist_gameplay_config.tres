@@ -25,7 +25,7 @@ cooldown_s = 2.8
 speed_px_per_sec = 220.0
 count = 3
 spread_deg = 14.0
-damage = 12.0
+damage = 24.0
 sprite = ExtResource("sprite")
 glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
 color_core = Color(1, 0.9647059, 0.7843137, 1)
@@ -38,7 +38,7 @@ cooldown_s = 2.6
 speed_px_per_sec = 300.0
 count = 3
 spread_deg = 14.0
-damage = 12.0
+damage = 24.0
 sprite = ExtResource("sprite")
 glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
 color_core = Color(1, 0.9647059, 0.7843137, 1)
@@ -51,7 +51,7 @@ cooldown_s = 3.0
 speed_px_per_sec = 300.0
 count = 3
 spread_deg = 14.0
-damage = 12.0
+damage = 24.0
 sprite = ExtResource("sprite")
 glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
 color_core = Color(1, 0.9647059, 0.7843137, 1)
@@ -64,7 +64,7 @@ cooldown_s = 4.0
 speed_px_per_sec = 300.0
 count = 3
 spread_deg = 14.0
-damage = 12.0
+damage = 24.0
 sprite = ExtResource("sprite")
 glow_tint = Color(0.9098039, 0.6901961, 0.2901961, 1)
 color_core = Color(1, 0.9647059, 0.7843137, 1)
@@ -112,6 +112,8 @@ script = ExtResource("s10")
 
 [sub_resource type="Resource" id="life"]
 script = ExtResource("s2")
+hp_scaling_share = 0.0
+damage_scaling_share = 0.0
 
 [sub_resource type="Resource" id="maze"]
 script = ExtResource("s14")
