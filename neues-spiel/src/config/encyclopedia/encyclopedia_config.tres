@@ -22,7 +22,7 @@ subject = 1
 script = ExtResource("2_chapter")
 title = "Bosse"
 accent_color = Color(0.72, 0.55, 0.95, 1)
-categories = Array[int]([9, 10, 12, 11, 15, 17, 13, 24])
+categories = Array[int]([9, 10, 12, 11, 17, 24, 13])
 subject = 2
 
 [sub_resource type="Resource" id="character"]

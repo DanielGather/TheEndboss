@@ -332,7 +332,7 @@ script = ExtResource("3_term")
 term = "Schwarzglut"
 explanation = "Seltene Glut im Lager. Mit ihr verdirbst du beim Juwelier eine Unterstützungs-Rune."
 affected_abilities = "Verderben beim Juwelier"
-boosted_by = "Boss-Siege ab Stufe 3, Elite und Schatz-Goblin im Dungeon, Zerlegen einer Rune ab Stufe 3."
+boosted_by = "Boss-Siege mit genügend Bedingungen, Elite und Schatz-Goblin im Dungeon, Zerlegen einer Rune ab Stufe 3."
 color = Color(0.95, 0.32, 0.36, 1)
 
 [sub_resource type="Resource" id="Term_corrupted"]
@@ -370,9 +370,9 @@ color = Color(0.91, 0.63, 0.23, 1)
 [sub_resource type="Resource" id="Term_vocation"]
 script = ExtResource("3_term")
 term = "Berufung"
-explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür gibt jede Boss-Stufe, die du zum ersten Mal schaffst (höchstens 6)."
+explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür geben der erste Sieg über einen Boss und jede Bedingung bei deinem besten Sieg, bis zu drei je Boss (höchstens 6 Punkte)."
 affected_abilities = "Je nach Berufung Feuer und Brand, Blitz, Krit und Tempo, Leben und Barriere, Frost und Kälte, Stab und Runen oder Begleiter; im Dungeon und im Boss-Kampf"
-boosted_by = "Boss-Stufen zum ersten Mal schaffen (Figur → Berufung). Ein Wechsel kostet Schwarzglut."
+boosted_by = "Bosse besiegen, dann mit mehr Bedingungen (Figur → Berufung). Ein Wechsel kostet Schwarzglut."
 color = Color(0.86, 0.42, 0.78, 1)
 
 [sub_resource type="Resource" id="Term_core_rule"]

@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="term_unique"]
 script = ExtResource("2_term")
 term = "Unikat"
-explanation = "Ein Stück Rüstung oder Schmuck mit eigenem Namen, das nur ein Boss auf seiner höchsten Stufe selten fallen lässt. Statt zwei Affixen trägt es einen festen Effekt und einen festen Preis; gewürfelt werden nur Grundwert, Qualität und Sockel."
+explanation = "Ein Stück Rüstung oder Schmuck mit eigenem Namen, das nur ein Boss mit genügend Bedingungen selten fallen lässt. Statt zwei Affixen trägt es einen festen Effekt und einen festen Preis; gewürfelt werden nur Grundwert, Qualität und Sockel."
 affected_abilities = "Die Zauber und Werte, die sein Effekt nennt, solange es im aktiven Raster liegt"
 boosted_by = "Qualität (nur der Grundwert); Effekt und Preis bleiben immer gleich"
 color = Color(1, 0.53, 0.2, 1)
