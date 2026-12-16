@@ -37,7 +37,8 @@ extends Resource
 	"Freigeschaltet mit dem ersten Sieg über den Boss {boss}; davor ist der Eintrag gesperrt.",
 	(
 		"Berufungspunkte: Der erste Sieg über einen Boss gibt einen Punkt, jede Bedingung bei "
-		+ "deinem besten Sieg einen weiteren, bis zu drei. Vergeben lassen sich höchstens {max}."
+		+ "deinem besten Sieg einen weiteren (höchstens vier je Boss). "
+		+ "Vergeben lassen sich höchstens {max}."
 	),
 	(
 		"Jede Berufung hat acht Knoten: einen Stamm, dann zwei Äste mit je einer Kernregel am "
