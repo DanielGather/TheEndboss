@@ -370,7 +370,7 @@ color = Color(0.91, 0.63, 0.23, 1)
 [sub_resource type="Resource" id="Term_vocation"]
 script = ExtResource("3_term")
 term = "Berufung"
-explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür geben der erste Sieg über einen Boss und jede Bedingung bei deinem besten Sieg, bis zu drei je Boss (höchstens 6 Punkte)."
+explanation = "Die eine große Entscheidung über deiner Figur, frei mit dem ersten Sieg über den Deathknight. Jede Berufung hat einen kleinen Baum aus acht Knoten; Punkte dafür geben der erste Sieg über einen Boss und jede Bedingung bei deinem besten Sieg, höchstens vier je Boss und 6 insgesamt."
 affected_abilities = "Je nach Berufung Feuer und Brand, Blitz, Krit und Tempo, Leben und Barriere, Frost und Kälte, Stab und Runen oder Begleiter; im Dungeon und im Boss-Kampf"
 boosted_by = "Bosse besiegen, dann mit mehr Bedingungen (Figur → Berufung). Ein Wechsel kostet Schwarzglut."
 color = Color(0.86, 0.42, 0.78, 1)
