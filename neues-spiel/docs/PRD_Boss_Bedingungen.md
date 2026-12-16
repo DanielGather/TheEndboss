@@ -1,6 +1,6 @@
 # PRD: Bosse mit einer Stufe und Bedingungen
 
-Stand: 16.12.2026. Status: entschieden (Abschnitt 8), Etappen 1 bis 3 fertig, Etappe 4 offen. Die Zielstärke des Archivars (750) ist vorläufig, Etappe 4 stellt sie ein.
+Stand: 16.12.2026. Status: entschieden (Abschnitt 8), alle vier Etappen fertig, Daniels Spieltest steht aus.
 
 ## 1. Ziel
 
@@ -36,7 +36,19 @@ Zielwerte je Boss ohne Bedingung, gemessen mit `tools/measure_ladder.gd` (40 Kä
 
 - Gestellt werden Leben und Schaden. Beim Warlock heißt das vermutlich viel mehr Leben, aber weniger Schaden je Treffer: Die Referenzfigur stirbt heute schon nach rund 30 s.
 - Das Leben ist fest. Wer stärker ausgerüstet wiederkommt, gewinnt schneller; dafür gibt es die Bedingungen.
-- Phasen, Schilde und Pausen bleiben, wie sie sind.
+- Phasen, Schilde und Pausen bleiben, wie sie sind. Ausnahme (Entscheidung von Daniel, Etappe 4): Das Schild des Deathknight sinkt von 120 auf 90. Mit 120 entschied fast nur der Flächenzauber, und die Ziele waren mit Leben und Schaden allein nicht zu erreichen.
+
+Stand nach Etappe 4 (40 Kämpfe, `tests/domain/balancing/test_boss_base_form_targets.gd` prüft die Ziele):
+
+| Boss | Zielstärke | Leben | Siegquote | Kampfdauer (Median) |
+|---|---|---|---|---|
+| Warlock | 215 | 350 | 48 % | 140 s |
+| Deathknight | 385 | 400 | 55 % | 128 s |
+| Seelenhirte | 630 | 2000 | 60 % | 148 s |
+| Archivar | 900 | 500 | 48 % | 123 s |
+
+- Die Heilung bei Fehlschuss zählt in Prozent des Lebens. Beim Warlock sinkt sie von 2 auf 0,5 %, damit ein Fehlschuss etwa gleich viel heilt wie vorher.
+- Leben und Geschosse des Archivars wachsen nicht mehr mit der Ausrüstung. Über Sieg oder Niederlage entscheiden bei ihm vor allem die tödlichen Mechaniken: Mehr als rund 50 % Siege schafft die simulierte Figur mit keinem Leben und keinem Schaden.
 
 ## 4. Bedingungen
 
