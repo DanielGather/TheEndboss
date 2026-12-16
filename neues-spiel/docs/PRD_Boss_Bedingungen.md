@@ -1,6 +1,6 @@
 # PRD: Bosse mit einer Stufe und Bedingungen
 
-Stand: 16.12.2026. Status: entschieden (Abschnitt 8), Etappe 1 fertig (noch nicht im Spiel sichtbar), Etappe 2 offen.
+Stand: 16.12.2026. Status: entschieden (Abschnitt 8), Etappen 1 und 2 fertig, Etappe 3 offen. Die Zielstärke des Archivars (750) ist vorläufig, Etappe 4 stellt sie ein.
 
 ## 1. Ziel
 

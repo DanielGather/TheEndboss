@@ -1,6 +1,9 @@
 # Patchnotes
 
 ## 0.1.8 – 21.11.2026
+- Geändert: Bosse haben keine Stufen mehr zur Auswahl. Nach dem ersten Sieg hakst du vor dem Kampf Bedingungen an, so viele du willst: Gepanzert, Wütend und Hastig geben je 20 % mehr Beute, Seelenkälte und Ungeduldig je 15 %, Zäh 10 %. Das wirkt auf die Menge der Boss-Ressource und auf die Chance auf Runen und Unikate. Jede der ersten drei Bedingungen zählt außerdem wie bisher eine Stufe: mehr Karten zur Auswahl, bessere Qualität, mehr Schwarzglut und Berufungspunkte. Das Fenster zeigt sofort, was sich an Kampf, Belohnung und Zielstärke ändert. Die Kachel nennt deinen besten Sieg.
+- Geändert: Auch der Archivar hat Bedingungen (alle außer Zäh) und gibt damit bis zu 4 Berufungspunkte. Seine Schwarzglut bleibt immer gleich.
+- Geändert: „Ungeduldig“ macht den Boss erst nach 150 s wütend (bisher 90 s).
 - Geändert: Die Dungeons sind schwerer. Je Stufe haben Gegner 30 % mehr Leben (bisher 18 %) und machen 13 % mehr Schaden (bisher 10 %). Ab Stufe 2 wächst ihr Leben auch während des Laufs: auf Stufe 2 um 10 % je Minute, ab Stufe 3 um 25 %. Das Dungeon-Info nennt das Wachstum. Die Krypta bleibt auf Stufe 1, wie sie war.
 - Geändert: Der Friedhof beginnt schwerer. Der Ghul hat 30 statt 10 Leben und macht 22 statt 15 Schaden, der Seuchen-Ghul hat 180 statt 60 Leben, und sein Schleim und seine Giftpfütze machen 22 statt 15 Schaden. Die empfohlene Stärke beider Dungeons ist angepasst.
 - Neu: Splittertod und Thermoschock sind zu sehen. Beim Splittertod birst der Eisblock mit einem kalten Blitz, und zu jedem getroffenen Gegner fliegt eine Eisscherbe mit Reifspur, die dort in Reif zerstiebt. Beim Thermoschock blitzt die Mitte weißglühend auf, eine Feuerwalze läuft bis an den Rand der Fläche, Eisbrocken und Glutfunken fliegen davon, und Dampf steigt auf. „Blitzen verringern“ dämpft Licht und Aufblitzen.
