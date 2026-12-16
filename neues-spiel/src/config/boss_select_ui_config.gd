@@ -21,9 +21,17 @@ extends Resource
 @export var fight_button: String = "Kampf beginnen"
 
 @export_group("Kacheln")
-## Stufe auf der Kachel: die höchste freie und wie viele es gibt; Platzhalter `{tier}` und
+## Dritte Zeile der Kachel vor dem ersten Sieg.
+@export var tile_locked_text: String = "Bedingungen gesperrt"
+## Bester Sieg ohne Bedingung.
+@export var tile_best_plain_text: String = "Bester Sieg: ohne Bedingung"
+## Bester Sieg mit genau einer Bedingung.
+@export var tile_best_one_text: String = "Bester Sieg: 1 Bedingung"
+## Bester Sieg mit mehreren Bedingungen; Platzhalter `{count}`.
+@export var tile_best_format: String = "Bester Sieg: {count} Bedingungen"
+## Bester Sieg mit so vielen Bedingungen, wie der Fortschritt zählt, oder mehr; Platzhalter
 ## `{count}`.
-@export var tile_tier_format: String = "Stufe {tier} / {count}"
+@export var tile_best_most_format: String = "Bester Sieg: {count}+ Bedingungen"
 ## Mindestbreite einer Kachel in Pixeln der Basisauflösung (1920 x 1080), vor der UI-Größe.
 @export var tile_min_width_px: int = 300
 ## Höhe des Bildbereichs einer Kachel in Pixeln der Basisauflösung (100er-Bilder passen ab 200
@@ -35,61 +43,54 @@ extends Resource
 ## bricht um, und alle Kacheln bleiben trotzdem gleich hoch (PRD GUI-Untermenüs P15).
 @export var tile_record_lines: int = 2
 
-@export_group("Ohne Stufen")
-## Steht bei einem Boss ohne Stufen (Archivar) statt der Stufe: auf der Kachel als dritte Zeile, im
-## Detailfenster in der Gruppe Stufe (PRD GUI-Untermenüs P15).
-@export var no_tiers_text: String = "Ohne Stufen"
-## Wort der neutralen Plakette, die ein Boss ohne Stufen auf der Kachel statt der Bewertung trägt.
-@export var no_tiers_badge_text: String = "Sonderkampf"
-## Farbe dieser Plakette (Punkt und Text): neutral, keine Farbe der Bewertung; Kontrast zur Kachel
-## mindestens 4,5 : 1.
-@export var no_tiers_badge_color: Color = Color8(0xd2, 0xd6, 0xde)
-## Erklärung unter "Ohne Stufen" im Detailfenster.
-@export var no_tiers_hint: String = "Immer gleich schwer: ohne Stufenwahl, Affixe und Bewertung."
-
 @export_group("Detailfenster")
 ## Titel des Reiters mit den Regeln des Kampfes (Angriffe, Phasen, Adds).
 @export var abilities_tab_title: String = "Fähigkeiten"
 ## Steht statt der noch nie gefundenen Beute da (wie in der Enzyklopädie).
 @export var hidden_text: String = "???"
-## Breite der linken Spalte (Bild, Stufen, Kampf) in Pixeln der Basisauflösung.
+## Breite der linken Spalte (Bild, Bedingungen, Kampf) in Pixeln der Basisauflösung.
 @export var detail_left_width_px: int = 480
 ## Seitenlänge des quadratischen Bilds im Kopf des Detailfensters in Pixeln der Basisauflösung
-## (neben der Bilanz, wie im Dungeon-Detail); klein genug, dass "Kampf beginnen" und die Stufe auch
-## bei 130 % UI-Größe Platz haben.
+## (neben der Bilanz, wie im Dungeon-Detail); klein genug, dass "Kampf beginnen" und die
+## Bedingungen auch bei 130 % UI-Größe Platz haben.
 @export var detail_portrait_size_px: int = 128
 ## Vergrößerung des Bildes gegenüber der Kachel (mal `BossEntry.portrait_scale`); ganzzahlig bleibt
 ## es scharf. Mindestens 1.
 @export var detail_portrait_zoom: float = 1.0
 ## In so vielen Spalten stehen die Abschnitte eines Reiters (1 bis 4).
 @export var detail_info_columns: int = 2
-## Farbe der Plaketten der Affixe (Punkt und Text): Affixe machen den Kampf schwerer.
-@export var affix_chip_color: Color = Color8(0xe8, 0xa2, 0x3a)
 
-@export_group("Stufen")
-## Überschrift über den Stufenknöpfen im Detailfenster.
-@export var tier_label: String = "Stufe"
-## Breite und Höhe eines Stufenknopfs in Pixeln (mindestens 1). Beispiel: 40.
-@export var tier_button_min_size_px: int = 40
-## Tooltip einer gesperrten Stufe; Platzhalter `{tier}` und `{previous}` (die Stufe davor).
-@export var tier_locked_tooltip_format: String = "Sieg auf Stufe {previous} öffnet Stufe {tier}."
-## Zeile ohne Affix (Stufe 1).
-@export var no_affix_text: String = "Keine Affixe: der Kampf wie gewohnt"
-## Ein Affix in der Zeile; Platzhalter `{icon}` und `{name}`.
-@export var affix_format: String = "{icon} {name}"
-## Eine Zeile im Tooltip der Affixe; Platzhalter `{name}` und `{description}`.
-@export var affix_tooltip_format: String = "{name}: {description}"
+@export_group("Bedingungen")
+## Überschrift über den Bedingungen im Detailfenster.
+@export var conditions_label: String = "Bedingungen"
+## Steht unter den Bedingungen, solange keine gezeigt wird (Maus oder Fokus).
+@export var conditions_hint: String = "Jede macht den Kampf schwerer und die Beute besser."
+## Steht stattdessen da, solange der Boss noch nicht besiegt ist.
+@export var conditions_locked_text: String = "Besiege den Boss einmal, dann sind alle frei."
+## Eine Bedingung zum Anhaken; Platzhalter `{icon}`, `{name}` und `{percent}` (Beute-Bonus).
+@export var condition_format: String = "{icon} {name}  +{percent} %"
+## Die Wirkung der gezeigten Bedingung; Platzhalter `{name}` und `{description}`.
+@export var condition_detail_format: String = "{name}: {description}"
+## Mindesthöhe einer Bedingung in Pixeln der Basisauflösung (mindestens 1). Beispiel: 44.
+@export var condition_min_height_px: int = 44
+## In so vielen Spalten stehen die Bedingungen (mindestens 1).
+@export var condition_columns: int = 2
+## So viele Zeilen hält der Text unter den Bedingungen frei (mindestens 1), damit beim Wechsel
+## nichts springt.
+@export var condition_hint_lines: int = 2
 ## Belohnung ohne Zusatz.
 @export var reward_none_text: String = "Belohnung: wie gewohnt"
 ## Belohnung mit Zusatz; Platzhalter `{reward}` (die Teile unten, mit Komma).
 @export var reward_format: String = "Belohnung: {reward}"
+## Beute-Bonus der Bedingungen; Platzhalter `{percent}`.
+@export var reward_bonus_format: String = "+{percent} % Beute"
 ## Genau eine Karte mehr.
 @export var reward_one_card_text: String = "+1 Karte zur Auswahl"
 ## Mehrere Karten mehr; Platzhalter `{count}`.
 @export var reward_cards_format: String = "+{count} Karten zur Auswahl"
 ## Bessere Qualität; Platzhalter `{quality}` (Name der Stufe, z. B. "Gut").
 @export var reward_quality_format: String = "Beute in Qualität {quality}"
-## Was die Stufe erhöht, mit den Affixen eingerechnet; Platzhalter `{hp}`, `{damage}`, `{speed}`.
+## Was die Bedingungen erhöhen; Platzhalter `{hp}`, `{damage}`, `{speed}`.
 @export var scaling_format: String = "Leben ×{hp}  ·  Schaden ×{damage}  ·  Tempo ×{speed}"
 ## Stärke und Ziel; Platzhalter `{power}` und `{target}`.
 @export var power_format: String = "Deine Stärke: {power}  ·  Ziel: {target}"
@@ -107,9 +108,9 @@ func validate() -> Array[String]:
 		"not_loaded_text": not_loaded_text,
 		"fight_button": fight_button,
 		"hidden_text": hidden_text,
-		"no_tiers_text": no_tiers_text,
-		"no_tiers_badge_text": no_tiers_badge_text,
-		"no_tiers_hint": no_tiers_hint,
+		"tile_locked_text": tile_locked_text,
+		"tile_best_plain_text": tile_best_plain_text,
+		"tile_best_one_text": tile_best_one_text,
 	}
 	for text_name in plain_texts:
 		if plain_texts[text_name].strip_edges().is_empty():
@@ -118,7 +119,7 @@ func validate() -> Array[String]:
 		problems.append('record_format braucht zwei Platzhalter "%d" (Versuche, Siege).')
 	if best_time_format.count("%s") != 1:
 		problems.append('best_time_format braucht einen Platzhalter "%s" (die Zeit).')
-	problems.append_array(_find_tier_problems())
+	problems.append_array(_find_condition_problems())
 	problems.append_array(_find_tile_problems())
 	problems.append_array(_find_detail_problems())
 	return problems
@@ -148,11 +149,12 @@ func _find_detail_problems() -> Array[String]:
 
 func _find_tile_problems() -> Array[String]:
 	var problems: Array[String] = []
-	problems.append_array(
-		ConfigChecks.find_template_problems(
-			"tile_tier_format", tile_tier_format, PackedStringArray(["tier", "count"])
+	for format_name: String in ["tile_best_format", "tile_best_most_format"]:
+		problems.append_array(
+			ConfigChecks.find_template_problems(
+				format_name, str(get(format_name)), PackedStringArray(["count"])
+			)
 		)
-	)
 	if tile_min_width_px <= 0:
 		problems.append("tile_min_width_px muss größer als 0 sein (ist %d)." % tile_min_width_px)
 	if tile_record_lines < 1:
@@ -165,20 +167,23 @@ func _find_tile_problems() -> Array[String]:
 	return problems
 
 
-func _find_tier_problems() -> Array[String]:
+func _find_condition_problems() -> Array[String]:
 	var problems: Array[String] = []
-	if tier_button_min_size_px < 1:
-		problems.append(
-			"tier_button_min_size_px muss mindestens 1 sein (ist %d)." % tier_button_min_size_px
-		)
+	for size_name: String in [
+		"condition_min_height_px", "condition_columns", "condition_hint_lines"
+	]:
+		var size: int = get(size_name)
+		if size < 1:
+			problems.append("%s muss mindestens 1 sein (ist %d)." % [size_name, size])
 	if rating_ui == null:
 		problems.append("rating_ui fehlt.")
 	var templates: Dictionary[String, PackedStringArray] = {
-		"tier_label": PackedStringArray(),
-		"tier_locked_tooltip_format": PackedStringArray(["tier", "previous"]),
-		"no_affix_text": PackedStringArray(),
-		"affix_format": PackedStringArray(["icon", "name"]),
-		"affix_tooltip_format": PackedStringArray(["name", "description"]),
+		"conditions_label": PackedStringArray(),
+		"conditions_hint": PackedStringArray(),
+		"conditions_locked_text": PackedStringArray(),
+		"condition_format": PackedStringArray(["icon", "name", "percent"]),
+		"condition_detail_format": PackedStringArray(["name", "description"]),
+		"reward_bonus_format": PackedStringArray(["percent"]),
 		"reward_none_text": PackedStringArray(),
 		"reward_format": PackedStringArray(["reward"]),
 		"reward_one_card_text": PackedStringArray(),

@@ -9,7 +9,7 @@ var _panel: BossSelectPanel
 
 
 func after_each() -> void:
-	BossArena.selected_tier = 1
+	BossArena.selected_condition_ids = PackedStringArray()
 	InterfaceService.setup(InterfaceService.interface_config)
 	super.after_each()
 
@@ -38,3 +38,9 @@ func _text(window: BossDetailWindow, unique_name: String) -> String:
 
 func _power_bar(window: BossDetailWindow) -> ProgressBar:
 	return window.get_node("%PowerBar") as ProgressBar
+
+
+## Hakt die Bedingung an dieser Stelle an oder ab, wie ein Klick.
+func _toggle(window: BossDetailWindow, index: int) -> void:
+	var box := window.get_condition_boxes()[index]
+	box.button_pressed = not box.button_pressed

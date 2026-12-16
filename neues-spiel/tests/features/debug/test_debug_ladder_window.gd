@@ -21,7 +21,7 @@ func test_the_table_has_a_row_per_figure_and_a_column_per_content() -> void:
 	var tree := _window.get_tree_control()
 
 	assert_eq(tree.get_root().get_child_count(), 6)
-	assert_eq(tree.columns, 8 + 20, "Krypta und Friedhof je 4 Stufen, drei Bosse mit je 4")
+	assert_eq(tree.columns, 8 + 24, "Krypta und Friedhof je 4 Stufen, vier Bosse mit je 4")
 	assert_eq(tree.get_column_title(0), "Figur")
 	assert_eq(tree.get_column_title(3), "Ausrüstung %")
 	assert_eq(tree.get_column_title(6), "Grundwerte %")

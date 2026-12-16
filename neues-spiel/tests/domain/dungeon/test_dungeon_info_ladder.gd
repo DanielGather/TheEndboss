@@ -43,7 +43,7 @@ func test_the_bosses_have_their_tiers_and_affixes() -> void:
 	var sections := _boss_sections(4)
 
 	assert_eq(sections[0].heading, "Boss-Stufen")
-	assert_eq(sections[0].lines.size(), 1 + 3 * 4)
+	assert_eq(sections[0].lines.size(), 1 + 4 * 4)
 	assert_eq(sections[1].heading, "Boss-Affixe")
 	assert_eq(sections[1].lines.size(), 6)
 

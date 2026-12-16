@@ -1,11 +1,11 @@
 extends BossDetailTestCase
 
-# Neu (PRD UI-Überarbeitung, Etappe 6; Stufen aus PRD Balancing-Leiter 7.4): Ein Klick auf eine
-# Kachel der Boss-Auswahl öffnet das Detailfenster des Bosses. Links: Bild, Bilanz, Stufenwahl
-# (offen ist eine Stufe über der höchsten geschafften, gewählt anfangs die höchste offene), was die
-# Stufe erhöht, Affixe als Plaketten, Belohnung, Stärke gegen Ziel als Balken, Bewertung und
-# "Kampf beginnen". Die Reiter rechts: test_boss_detail_window_tabs.gd. Echter Inhalt, Warlock:
-# Stufe 3 = Gepanzert und Wütend, +1 Karte in "Gut".
+# Neu (PRD UI-Überarbeitung, Etappe 6; Bedingungen aus PRD Boss-Bedingungen, Etappe 2): Ein Klick
+# auf eine Kachel der Boss-Auswahl öffnet das Detailfenster des Bosses. Links: Bild, Bilanz, die
+# Bedingungen zum Anhaken (frei ab dem ersten Sieg, anfangs keine), was sie erhöhen, Belohnung,
+# Stärke gegen Ziel als Balken, Bewertung und "Kampf beginnen". Die Reiter rechts:
+# test_boss_detail_window_tabs.gd. Echter Inhalt, Warlock: Gepanzert (+40 % Leben) und Wütend
+# (+25 % Schaden) geben je +20 % Beute, zwei Bedingungen +1 Karte in "Gut".
 
 const WARLOCK_ARENA_PATH: String = "res://src/features/boss_arena/boss_arena.tscn"
 const DEATHKNIGHT_ARENA_PATH: String = "res://src/features/boss_arena/deathknight_arena.tscn"
@@ -66,61 +66,101 @@ func test_with_reduced_motion_the_portrait_stays_still() -> void:
 	assert_false(window.get_portrait().playing)
 
 
-# Stufen (links)
+# Bedingungen (links)
 
 
-func test_a_new_character_can_only_choose_tier_one() -> void:
+func test_before_the_first_win_the_conditions_are_shown_but_locked() -> void:
 	var window := _open_warlock()
 
-	var buttons := window.get_tier_buttons()
-	assert_eq(buttons.size(), 4)
-	assert_false(buttons[0].disabled)
-	assert_true(buttons[0].button_pressed)
-	assert_true(buttons[1].disabled)
-	assert_eq(buttons[1].tooltip_text, "Sieg auf Stufe 1 öffnet Stufe 2.")
-	assert_eq(window.get_affix_texts(), ["Keine Affixe: der Kampf wie gewohnt"] as Array[String])
+	var boxes := window.get_condition_boxes()
+	assert_eq(boxes.size(), 6)
+	for box in boxes:
+		assert_true(box.disabled, box.text)
+		assert_false(box.button_pressed, box.text)
+	assert_eq(_text(window, "ConditionHintLabel"), _panel.ui_config.conditions_locked_text)
 	assert_eq(_text(window, "RewardLabel"), "Belohnung: wie gewohnt")
 	assert_string_contains(_text(window, "PowerLabel"), "Ziel: 150")
 	assert_ne((window.get_node("%RatingBadge") as RatingBadge).get_text(), "")
 
 
-func test_after_tier_two_the_third_is_chosen_with_its_affixes_and_reward() -> void:
-	var window := _open_warlock(2)
+func test_after_the_first_win_all_conditions_are_free_and_none_is_chosen() -> void:
+	var window := _open_warlock(1)
 
-	assert_eq(window.get_selected_tier(), 3)
-	assert_false(window.get_tier_buttons()[2].disabled)
-	assert_true(window.get_tier_buttons()[3].disabled)
-	assert_eq(window.get_affix_texts(), ["🛡 Gepanzert", "😡 Wütend"] as Array[String])
-	assert_string_contains(window.get_affix_tooltips()[0], "Gepanzert: Boss und Ziele")
+	for box in window.get_condition_boxes():
+		assert_false(box.disabled, box.text)
+		assert_false(box.button_pressed, box.text)
+	assert_eq(window.get_condition_boxes()[0].text, "🛡 Gepanzert  +20 %")
+	assert_eq(_text(window, "ConditionHintLabel"), _panel.ui_config.conditions_hint)
+
+
+func test_chosen_conditions_change_fight_reward_and_target_at_once() -> void:
+	var window := _open_warlock(1)
+
+	_toggle(window, 0)
+	assert_eq(_text(window, "RewardLabel"), "Belohnung: +20 % Beute, +1 Karte zur Auswahl")
+	_toggle(window, 1)
+
+	assert_eq(_text(window, "ScalingLabel"), "Leben ×1,40  ·  Schaden ×1,25  ·  Tempo ×1,00")
 	assert_eq(
-		_text(window, "RewardLabel"), "Belohnung: +1 Karte zur Auswahl, Beute in Qualität Gut"
+		_text(window, "RewardLabel"),
+		"Belohnung: +40 % Beute, +1 Karte zur Auswahl, Beute in Qualität Gut"
 	)
+	assert_almost_eq(_power_bar(window).max_value, 150.0 * 1.18 * 1.12, 0.01)
+	assert_string_contains(_text(window, "PowerLabel"), "Ziel: 198")
+
+	_toggle(window, 0)
+	_toggle(window, 1)
+	assert_eq(_text(window, "ScalingLabel"), "Leben ×1,00  ·  Schaden ×1,00  ·  Tempo ×1,00")
+	assert_eq(_text(window, "RewardLabel"), "Belohnung: wie gewohnt")
 
 
-func test_choosing_a_tier_shows_it_and_the_fight_takes_it_along() -> void:
-	var window := _open_warlock(2)
+func test_the_fight_takes_exactly_the_chosen_conditions_along() -> void:
+	var window := _open_warlock(1)
 
-	window.get_tier_buttons()[1].pressed.emit()
-	assert_eq(window.get_affix_texts(), ["🛡 Gepanzert"] as Array[String])
-	assert_eq(_text(window, "RewardLabel"), "Belohnung: +1 Karte zur Auswahl")
+	_toggle(window, 0)
+	_toggle(window, 2)
 	window.get_fight_button().pressed.emit()
 
-	assert_eq(BossArena.selected_tier, 2)
+	assert_eq(BossArena.selected_condition_ids, PackedStringArray(["armored", "hasty"]))
 
 
-func test_the_window_names_what_the_tier_raises() -> void:
-	var window := _open_warlock(2)
+func test_each_boss_remembers_its_own_conditions() -> void:
+	var records: Dictionary[String, BossRecord] = {
+		"warlock": BossRecord.create(1, 1, 1000, 1, "", 1),
+		"deathknight": BossRecord.create(1, 1, 1000, 1, "", 1),
+	}
+	var window := _open_with(SaveData.create_new(game_content).with_boss_records(records))
+	_toggle(window, 3)
+	window.close()
 
-	assert_eq(_text(window, "ScalingLabel"), "Leben ×1,85  ·  Schaden ×1,46  ·  Tempo ×1,06")
-	window.get_tier_buttons()[0].pressed.emit()
-	assert_eq(_text(window, "ScalingLabel"), "Leben ×1,00  ·  Schaden ×1,00  ·  Tempo ×1,00")
+	_panel.get_tiles()[1].activated.emit()
+	assert_false(window.get_condition_boxes()[3].button_pressed, "Deathknight: keine")
+	window.close()
+	_panel.get_tiles()[0].activated.emit()
+
+	assert_true(window.get_condition_boxes()[3].button_pressed, "Warlock: gemerkt")
+
+
+func test_the_effect_of_the_condition_under_the_mouse_is_shown() -> void:
+	var window := _open_warlock()
+	var box := window.get_condition_boxes()[0]
+
+	box.mouse_entered.emit()
+	assert_eq(
+		_text(window, "ConditionHintLabel"), "Gepanzert: Boss und Ziele haben 40 % mehr Leben."
+	)
+	box.mouse_exited.emit()
+
+	assert_eq(_text(window, "ConditionHintLabel"), _panel.ui_config.conditions_locked_text)
 
 
 func test_the_power_bar_compares_power_and_target_in_the_color_of_the_rating() -> void:
 	var window := _open_warlock()
 	var view := BossTierView.build(
 		game_content.boss_encounters[0],
-		1,
+		BossConditionSet.create(
+			PackedStringArray(), game_content.boss_encounters[0].tiers, game_content.boss_affixes
+		),
 		game_content,
 		GameState.get_final_stats(),
 		_panel.ui_config,

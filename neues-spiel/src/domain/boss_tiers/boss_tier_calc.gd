@@ -1,7 +1,7 @@
 class_name BossTierCalc
 extends RefCounted
-## Die Rechnung der Boss-Stufen (PRD Balancing-Leiter 7): was eine Stufe am Kampf ändert, welche
-## Zielstärke sie hat und welche Stufen offen sind. Reine Funktionen (Regel 5).
+## Die Rechnung der Boss-Stufen (PRD Balancing-Leiter 7): was eine Stufe am Kampf ändert und welche
+## Zielstärke sie hat. Reine Funktionen (Regel 5).
 
 
 ## Die Werte dieser Stufe; außerhalb der Stufen und für einen Boss ohne Stufen (null) neutral.
@@ -45,8 +45,3 @@ static func compute_recommended_power(
 	for affix in get_affixes(tier_def, pool):
 		power *= affix.power_weight
 	return power
-
-
-## Die höchste wählbare Stufe: eine über der höchsten geschafften, höchstens die letzte.
-static func get_highest_unlocked_tier(config: BossTierConfig, highest_cleared_tier: int) -> int:
-	return clampi(highest_cleared_tier + 1, 1, config.get_tier_count())

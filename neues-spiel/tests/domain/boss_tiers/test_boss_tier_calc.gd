@@ -75,9 +75,3 @@ func test_the_target_power_grows_with_curves_and_affix_weights() -> void:
 		150.0 * sqrt(1.15 * 1.15 * 1.08 * 1.08) * 1.18 * 1.12,
 		0.001
 	)
-
-
-func test_one_tier_above_the_highest_cleared_is_open() -> void:
-	assert_eq(BossTierCalc.get_highest_unlocked_tier(_warlock, 0), 1)
-	assert_eq(BossTierCalc.get_highest_unlocked_tier(_warlock, 2), 3)
-	assert_eq(BossTierCalc.get_highest_unlocked_tier(_warlock, 4), 4, "höchstens die letzte")

@@ -95,7 +95,7 @@ func test_the_boss_steps_name_their_resource_and_what_they_do() -> void:
 
 # Item-Umbau Teil 3, Etappe 8 (PRD 4.2 und 7): Unter jedem Schritt steht, welcher Boss die Ressource
 # wie oft gibt, aus den Material-Tabellen: Warlock, Deathknight und Seelenhirte auf Stufe 1 mit 50 %
-# 1 Stück, auf Stufe 2/3/4 sicher 1/2/3; der Archivar (ohne Stufen) 2 je Sieg.
+# 1 Stück, auf Stufe 2/3/4 sicher 1/2/3; der Archivar auf jeder Stufe 2 je Sieg.
 func test_each_boss_step_names_its_boss_and_the_amount_per_tier() -> void:
 	var texts := _texts()
 	var tiered := (

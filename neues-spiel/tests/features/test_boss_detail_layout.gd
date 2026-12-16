@@ -2,12 +2,11 @@ extends BossDetailTestCase
 
 # PRD GUI-Untermenüs P9 (4.2): Die linke Spalte des Boss-Detailfensters hat drei Gruppen wie das
 # Dungeon-Detail (P8). Kopf (Bild, Bilanz) und Aktion (Sperrhinweis, "Kampf beginnen") stehen fest,
-# dazwischen scrollt bei Bedarf die Gruppe Stufe (Stufenwahl, was sie erhöht, Affixe, Belohnung,
-# Stärke, Bewertung). "Kampf beginnen" liegt in keinem Scrollbereich und ist damit bei jeder
-# UI-Größe sichtbar. Tastatur: Startfokus auf "Kampf beginnen" (gesperrt: erster Reiter), Enter
-# startet, Pfeil links/rechts wechselt die Stufe, der Fokus bleibt nach einer Stufenwahl, Reiter per
-# Pfeil und Enter. Der Enzyklopädie-Knopf steht rechts in der Reiterzeile. Der Archivar hat keine
-# Stufen: Die Gruppe Stufe sagt das (P15).
+# dazwischen scrollt bei Bedarf die Gruppe Bedingungen (PRD Boss-Bedingungen, Etappe 2: Kästchen,
+# was sie erhöhen, Belohnung, Stärke, Bewertung). "Kampf beginnen" liegt in keinem Scrollbereich und
+# ist damit bei jeder UI-Größe sichtbar. Tastatur: Startfokus auf "Kampf beginnen" (gesperrt: erster
+# Reiter), Enter startet, Pfeil hoch führt zu den Bedingungen, Enter hakt sie an und der Fokus
+# bleibt, Reiter per Pfeil und Enter. Der Enzyklopädie-Knopf steht rechts in der Reiterzeile.
 
 const WARLOCK_ARENA_PATH: String = "res://src/features/boss_arena/boss_arena.tscn"
 
@@ -23,11 +22,9 @@ func _open_free_warlock(cleared_tier: int = 0) -> BossDetailWindow:
 	return _open_with(save_data.with_boss_records(records))
 
 
-## Das Fenster des Archivars; `has_staff` = false: ohne Stab (Start gesperrt).
-func _open_archivist(has_staff: bool = true) -> BossDetailWindow:
-	var save_data := SaveData.create_new(game_content)
-	if has_staff:
-		save_data = SaveFixture.with_staff(save_data, game_content)
+## Das Fenster des Archivars mit Stab (Start frei).
+func _open_archivist() -> BossDetailWindow:
+	var save_data := SaveFixture.with_staff(SaveData.create_new(game_content), game_content)
 	var index := 0
 	for encounter in game_content.boss_encounters:
 		if encounter.boss_id == "archivist":
@@ -69,24 +66,24 @@ func test_the_fight_button_is_in_no_scroll_area() -> void:
 	assert_false(_has_scroll_ancestor(window.get_fight_button(), window), "fest am unteren Rand")
 
 
-func test_the_left_column_has_head_tier_and_action_groups() -> void:
+func test_the_left_column_has_head_condition_and_action_groups() -> void:
 	var window := _open_free_warlock(2)
 
 	var head := window.get_node("%HeadGroup") as Control
-	var tier := window.get_node("%TierGroup") as Control
+	var conditions := window.get_node("%ConditionGroup") as Control
 	var action := window.get_node("%ActionGroup") as Control
 	var scroll := window.get_node("%GroupScroll") as ScrollContainer
 
 	assert_true(head.is_ancestor_of(window.get_portrait()))
 	assert_true(head.is_ancestor_of(window.get_node("%RecordLabel")))
-	assert_true(tier.is_ancestor_of(window.get_tier_buttons()[0]))
-	assert_true(tier.is_ancestor_of(_power_bar(window)))
-	assert_true(scroll.is_ancestor_of(tier))
+	assert_true(conditions.is_ancestor_of(window.get_condition_boxes()[0]))
+	assert_true(conditions.is_ancestor_of(_power_bar(window)))
+	assert_true(scroll.is_ancestor_of(conditions))
 	assert_false(scroll.is_ancestor_of(head), "der Kopf scrollt nicht")
 	assert_true(action.is_ancestor_of(window.get_fight_button()))
 	assert_true(action.is_ancestor_of(window.get_node("%StartBlockLabel")))
 	assert_true(scroll.follow_focus, "der Fokus bleibt beim Tabben sichtbar")
-	assert_eq((window.get_node("%TierHeading") as Label).text, "Stufe")
+	assert_eq((window.get_node("%ConditionHeading") as Label).text, "Bedingungen")
 
 
 func test_the_head_portrait_is_a_square_of_the_configured_size() -> void:
@@ -125,43 +122,31 @@ func test_the_start_focus_is_on_the_fight_and_the_enter_key_starts_it() -> void:
 	assert_false(window.is_open())
 
 
-func test_the_arrow_keys_change_the_tier_while_the_fight_has_the_focus() -> void:
-	var window := _open_free_warlock(2)
-	assert_eq(window.get_selected_tier(), 3)
+func test_the_keyboard_chooses_conditions_and_keeps_the_focus_there() -> void:
+	var window := _open_free_warlock(1)
+	await wait_process_frames(2)
 
-	_press(&"ui_right")
-	assert_eq(window.get_selected_tier(), 3, "Stufe 4 ist noch gesperrt")
-	_press(&"ui_left")
-	_press(&"ui_left")
-	_press(&"ui_left")
-
-	assert_eq(window.get_selected_tier(), 1)
-	assert_true(window.get_tier_buttons()[0].button_pressed)
-	assert_true(window.get_fight_button().has_focus(), "der Fokus bleibt auf der Hauptaktion")
+	_press(&"ui_up")
+	var boxes := window.get_condition_boxes()
+	var focused := boxes.find(get_viewport().gui_get_focus_owner() as CheckBox)
+	assert_gt(focused, -1, "Pfeil hoch führt von der Hauptaktion zu den Bedingungen")
 	_press(&"ui_accept")
-	assert_eq(BossArena.selected_tier, 1)
+
+	assert_true(boxes[focused].button_pressed)
+	assert_true(boxes[focused].has_focus(), "der Fokus bleibt")
+	assert_same(window.get_condition_boxes()[focused], boxes[focused], "dasselbe Kästchen")
+	assert_string_starts_with(
+		_text(window, "ConditionHintLabel"), boxes[focused].text.split(" ")[1] + ": "
+	)
 
 
-func test_the_arrow_keys_on_a_tier_button_choose_and_keep_the_focus_there() -> void:
-	var window := _open_free_warlock(2)
-	window.get_tier_buttons()[2].grab_focus()
+func test_the_tab_key_reaches_every_condition() -> void:
+	var window := _open_free_warlock(1)
+	await wait_process_frames(2)
+	var boxes := window.get_condition_boxes()
 
-	_press(&"ui_left")
-
-	assert_eq(window.get_selected_tier(), 2)
-	assert_true(window.get_tier_buttons()[1].has_focus(), "der Fokus folgt der Stufe")
-	assert_true(window.get_tier_buttons()[1].button_pressed)
-
-
-func test_clicking_a_tier_keeps_the_focus_on_its_button() -> void:
-	var window := _open_free_warlock(2)
-	var second := window.get_tier_buttons()[1]
-	second.grab_focus()
-
-	second.pressed.emit()
-
-	assert_eq(window.get_selected_tier(), 2)
-	assert_true(window.get_tier_buttons()[1].has_focus(), "trotz neu gebauter Knöpfe")
+	for index in range(1, boxes.size()):
+		assert_eq(boxes[index - 1].find_next_valid_focus(), boxes[index], boxes[index].text)
 
 
 func test_the_tabs_work_with_the_keyboard() -> void:
@@ -185,54 +170,27 @@ func test_a_blocked_fight_puts_the_start_focus_on_the_first_tab() -> void:
 	assert_true(tab_buttons[0].has_focus(), "gesperrt: Fokus auf dem ersten Reiter")
 
 
-# Archivar (ohne Stufen)
+# PRD Boss-Bedingungen: Auch der Archivar hat Bedingungen, ohne Zäh (er heilt sich nicht).
 
 
-func test_the_archivist_has_no_tier_buttons_and_the_arrows_do_nothing() -> void:
+func test_the_archivist_has_five_conditions() -> void:
 	var window := _open_archivist()
-	assert_true(window.get_fight_button().has_focus())
-	watch_signals(window)
-
-	_press(&"ui_left")
-	_press(&"ui_right")
 
 	assert_eq(_text(window, "Modal/%TitleLabel"), "Der Archivar")
-	assert_false((window.get_node("%TierStrip") as Control).visible)
-	assert_signal_not_emitted(window, "tier_selected")
+	assert_eq(window.get_condition_boxes().size(), 5)
+	for box in window.get_condition_boxes():
+		assert_false(box.text.contains("Zäh"), box.text)
 	assert_not_null(window.get_portrait().get_clip())
 
 
-# PRD GUI-Untermenüs P15 (Wunsch von Daniel aus P9): Statt einer leeren Mitte steht in der Gruppe
-# Stufe "Ohne Stufen" mit einer kurzen Erklärung; die Werte einer Stufe (auch die eines vorher
-# gezeigten Bosses) sind verborgen. Ein einzelner Reiter ist kein Reiter: Die Reiterzeile ist
-# verborgen, der Enzyklopädie-Knopf bleibt rechts oben.
-
-
-func test_the_archivist_explains_in_the_tier_group_that_he_has_no_tiers() -> void:
-	var window := _open_free_warlock()
-	_panel.get_tiles()[_archivist_index()].activated.emit()
-
-	var config := _panel.ui_config
-	assert_true((window.get_node("%TierGroup") as Control).visible)
-	assert_false((window.get_node("%TierDetails") as Control).visible, "keine alten Stufenwerte")
-	var no_tiers := window.get_node("%NoTiersLabel") as Label
-	assert_true(no_tiers.visible)
-	assert_eq(no_tiers.text, config.no_tiers_text)
-	var hint := window.get_node("%NoTiersHintLabel") as Label
-	assert_true(hint.visible)
-	assert_eq(hint.text, config.no_tiers_hint)
-
-
-func test_a_boss_with_tiers_hides_the_no_tiers_lines() -> void:
-	var window := _open_free_warlock()
-
-	assert_false((window.get_node("%NoTiersLabel") as Control).visible)
-	assert_false((window.get_node("%NoTiersHintLabel") as Control).visible)
-	assert_true((window.get_node("%TierDetails") as Control).visible)
+# PRD GUI-Untermenüs P15: Ein einzelner Reiter ist kein Reiter: Die Reiterzeile ist verborgen, der
+# Enzyklopädie-Knopf bleibt rechts oben.
 
 
 func test_a_single_tab_hides_the_tab_row_but_not_the_encyclopedia_button() -> void:
-	var window := _open_archivist()
+	var window := _open_free_warlock()
+	var rules := _panel.roster.get_entry("warlock").build_rules_info()
+	window.show_pages(rules, null, false)
 	await wait_process_frames(2)
 
 	var row := window.get_node("%TabRow") as Control
@@ -248,16 +206,11 @@ func test_several_tabs_show_the_tab_row() -> void:
 	assert_true((window.get_node("%Tabs") as Control).visible)
 
 
-func test_a_blocked_archivist_puts_the_start_focus_on_the_encyclopedia_button() -> void:
-	var window := _open_archivist(false)
+func test_blocked_with_a_single_tab_the_start_focus_is_on_the_encyclopedia_button() -> void:
+	var window := _open_warlock()
+	window.close()
+	window.show_pages(_panel.roster.get_entry("warlock").build_rules_info(), null, false)
+	window.open()
 
 	assert_true(window.get_fight_button().disabled)
 	assert_true((window.get_node("%EncyclopediaButton") as Control).has_focus())
-
-
-func _archivist_index() -> int:
-	var tiles := _panel.get_tiles()
-	for index in tiles.size():
-		if tiles[index].get_name_text() == "Der Archivar":
-			return index
-	return -1

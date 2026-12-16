@@ -20,10 +20,10 @@ extends Resource
 	+ " Schmiede (Seite Schmiede)."
 )
 ## Quelle Boss-Sieg; Platzhalter `{min_tier}`, `{quantity}`, `{higher_tier}`, `{higher_quantity}`,
-## `{untiered}` (Boss ohne Stufen).
+## `{untiered}` (der Archivar, auf jeder Stufe gleich).
 @export_multiline var boss_source_format: String = (
 	"Boss-Sieg ab Stufe {min_tier}: {quantity}, ab Stufe {higher_tier}: "
-	+ "{higher_quantity}. Ein Boss ohne Stufen gibt {untiered} je Sieg."
+	+ "{higher_quantity}. Der Archivar gibt immer {untiered} je Sieg."
 )
 ## Quelle Dungeon; Platzhalter `{elite}` und `{goblin}` (Chance in Prozent).
 @export_multiline var dungeon_source_format: String = (

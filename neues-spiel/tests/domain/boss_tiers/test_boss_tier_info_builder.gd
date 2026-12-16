@@ -1,9 +1,9 @@
 extends GutTest
 
 # Neu (PRD Balancing-Leiter 7, Regel 12; Wunsch von Daniel, 14.11.2026): Das "i" der Boss-Auswahl
-# erklärt eine Stufe: was wächst (mit den Affixen eingerechnet), die Affixe, die Belohnung, die
-# Zielstärke und wie Boss-Stufen funktionieren. Echter Inhalt, Warlock Stufe 3: Leben 1,15² × 1,4 =
-# 1,85, Schaden 1,08² × 1,25 = 1,46, Tempo 1,06; Gepanzert und Wütend; +1 Karte in "Gut".
+# erklärt die gewählten Bedingungen: was wächst, die Bedingungen, die Belohnung und die Zielstärke.
+# Echter Inhalt, Warlock mit zwei Bedingungen (zählt als Stufe 3): Leben ×1,4 (Gepanzert), Schaden
+# ×1,25 (Wütend), Tempo ×1; +1 Karte in "Gut".
 
 var _content: GameContent
 
@@ -12,23 +12,27 @@ func before_all() -> void:
 	_content = SaveFixture.load_content()
 
 
+## Das „i“ des Warlock mit so vielen Bedingungen, dass sie als diese Stufe zählen.
 func _build(tier: int) -> DungeonInfoData:
+	var encounter := _content.get_boss_encounter("warlock")
 	return BossTierInfoBuilder.build(
-		_content.get_boss_encounter("warlock"),
-		tier,
+		encounter,
+		BossConditionSet.create(
+			encounter.tiers.condition_ids.slice(0, tier - 1), encounter.tiers, _content.boss_affixes
+		),
 		_content,
 		_content.dungeon.info_ui,
 		SoulShepherdFixture.naked_profile()
 	)
 
 
-## Das „i“ des Seelenhirten auf Stufe 1 mit diesem Profil und dieser Encounter-Config.
+## Das „i“ des Seelenhirten ohne Bedingung mit diesem Profil und dieser Encounter-Config.
 func _build_soul_shepherd(
 	profile: PlayerCombatProfile, encounter: BossEncounterConfig = null
 ) -> DungeonInfoData:
 	return BossTierInfoBuilder.build(
 		encounter if encounter != null else _content.get_boss_encounter("soul_shepherd"),
-		1,
+		BossConditionSet.new(),
 		_content,
 		_content.dungeon.info_ui,
 		profile
@@ -86,10 +90,10 @@ func test_the_title_names_boss_and_tier() -> void:
 func test_the_growth_includes_the_affixes() -> void:
 	var lines := _lines(_build(3), "Was auf dieser Stufe wächst")
 
-	assert_eq(lines[0], "Leben von Boss und Zielen: ×1,85")
-	assert_eq(lines[1], "Schaden aller Angriffe: ×1,46")
-	assert_eq(lines[2], "Tempo (Laufen, Angriffe, Geschosse): ×1,06")
-	assert_string_starts_with(lines[3], "Zielstärke: ")
+	assert_eq(lines[0], "Leben von Boss und Zielen: ×1,40")
+	assert_eq(lines[1], "Schaden aller Angriffe: ×1,25")
+	assert_eq(lines[2], "Tempo (Laufen, Angriffe, Geschosse): ×1,00")
+	assert_eq(lines[3], "Zielstärke: 198")
 
 
 func test_the_affixes_and_the_reward_of_the_tier_are_listed() -> void:

@@ -90,6 +90,17 @@ func test_conditions_are_open_after_the_first_win() -> void:
 	)
 
 
+func test_after_a_restart_in_the_profile_they_are_locked_again() -> void:
+	var records: Dictionary[String, BossRecord] = {
+		"warlock": BossRecord.create(3, 2, 1000, 1, "test", 4)
+	}
+
+	var restarted := BossRecord.without_cleared_tiers(records)
+
+	assert_eq(restarted["warlock"].wins, 2, "die Statistik bleibt")
+	assert_false(BossConditionSet.is_unlocked(restarted["warlock"]))
+
+
 func test_a_bonus_raises_the_rune_chance() -> void:
 	var catalog := _content.runes
 	var runs := 4000

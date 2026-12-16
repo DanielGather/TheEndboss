@@ -178,13 +178,12 @@ static func _with_rune(
 
 
 ## Dazu die Schwarzglut des Sieges (PRD Barriere/Schwarzglut/Verderben 5): fest nach der Stufe,
-## ein Boss ohne Stufen (der Archivar) gibt seine eigene Menge. Ohne Wurf, die übrige Beute bleibt
-## gleich.
+## der Archivar gibt immer dieselbe Menge. Ohne Wurf, die übrige Beute bleibt gleich.
 static func _with_black_ember(
 	material: Dictionary[String, int], encounter: BossEncounterConfig, tier: int
 ) -> Dictionary[String, int]:
 	var catalog := GameState.game_content.runes
-	var quantity := BlackEmberDrop.for_boss(tier, encounter.tiers != null, catalog)
+	var quantity := BlackEmberDrop.for_boss(tier, encounter.has_fixed_black_ember, catalog)
 	if quantity > 0:
 		var item_id := catalog.black_ember.item_id
 		material[item_id] = material.get(item_id, 0) + quantity

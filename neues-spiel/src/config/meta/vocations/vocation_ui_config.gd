@@ -20,7 +20,7 @@ extends Resource
 @export var earned_format: String = "{earned} von höchstens {max} verdient"
 ## Woher der nächste Punkt kommt (Boss mit Stufen). Platzhalter: {boss}, {tier}.
 @export var next_point_format: String = "Nächster Punkt: {boss} Stufe {tier}"
-## Woher der nächste Punkt kommt (Boss ohne Stufen, Archivar). Platzhalter: {boss}.
+## Woher der nächste Punkt kommt (Boss ohne Stufen). Platzhalter: {boss}.
 @export var next_point_single_format: String = "Nächster Punkt: {boss} besiegen"
 ## Woher der nächste Punkt kommt, wenn nur noch gesperrte Bosse offene Stufen haben (erst
 ## freischalten). Platzhalter: {boss}.

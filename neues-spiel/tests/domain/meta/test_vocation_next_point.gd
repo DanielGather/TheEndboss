@@ -3,8 +3,8 @@ extends GutTest
 # Neu (PRD Berufungen und Passivbaum 4.5, Etappe 4): Die Kopfzeile des Berufungs-Fensters nennt,
 # woher der nächste Punkt kommt („Nächster Punkt: Warlock Stufe 4“): die niedrigste noch nicht
 # geschaffte Stufe über alle Bosse, bei Gleichstand der Boss, der in den Inhalten zuerst steht
-# (Warlock, Deathknight, Seelenhirte, Archivar). Der Archivar hat keine Stufen und zählt als eine.
-# Keiner, wenn 6 Punkte verdient oder alle Stufen geschafft sind. Echter Inhalt: je 4 Stufen.
+# (Warlock, Deathknight, Seelenhirte, Archivar). Keiner, wenn 6
+# Punkte verdient oder alle Stufen geschafft sind. Echter Inhalt: je 4 Stufen.
 # Nachbesserung 4: Es zählen nur Bosse, die der Spieler betreten darf; sonst der erste gesperrte.
 
 const ALL_BOSSES: PackedStringArray = ["warlock", "deathknight", "soul_shepherd", "archivist"]
@@ -52,13 +52,20 @@ func test_on_a_tie_the_boss_listed_first_wins() -> void:
 	assert_eq(next_point.tier, 2)
 
 
-func test_the_archivist_without_tiers_counts_as_one_victory() -> void:
+func test_the_archivist_gives_up_to_four_points() -> void:
 	# 5 Punkte: Warlock 2, Deathknight 2, Seelenhirte 1; offen sind Stufe 3, 3, 2 und der Archivar.
 	var next_point := _find({"warlock": 2, "deathknight": 2, "soul_shepherd": 1})
 
 	assert_eq(next_point.boss_id, "archivist")
 	assert_eq(next_point.tier, 1)
-	assert_false(next_point.has_tiers, "der Archivar hat keine Stufen")
+	assert_true(next_point.has_tiers)
+	var catalog := VocationFixture.catalog(99)
+	var records := VocationFixture.records(
+		{"warlock": 4, "deathknight": 4, "soul_shepherd": 4, "archivist": 3}
+	)
+	next_point = VocationNextPoint.find(records, _content.boss_encounters, catalog, ALL_BOSSES)
+	assert_eq(next_point.boss_id, "archivist")
+	assert_eq(next_point.tier, 4)
 
 
 func test_with_all_allocatable_points_earned_there_is_no_next_point() -> void:
@@ -69,7 +76,7 @@ func test_with_all_allocatable_points_earned_there_is_no_next_point() -> void:
 func test_with_every_tier_cleared_there_is_no_next_point() -> void:
 	var catalog := VocationFixture.catalog(99)
 	var all_cleared := VocationFixture.records(
-		{"warlock": 4, "deathknight": 4, "soul_shepherd": 4, "archivist": 1}
+		{"warlock": 4, "deathknight": 4, "soul_shepherd": 4, "archivist": 4}
 	)
 
 	assert_null(VocationNextPoint.find(all_cleared, _content.boss_encounters, catalog, ALL_BOSSES))

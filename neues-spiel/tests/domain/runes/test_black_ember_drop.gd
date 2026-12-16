@@ -1,7 +1,7 @@
 extends GutTest
 
 # Neu (PRD Barriere/Schwarzglut/Verderben 5, Etappe 3): Woher Schwarzglut fällt. Ein Boss-Sieg gibt
-# sie fest (ab Stufe 3 eine, ab Stufe 5 zwei, ein Boss ohne Stufen eine) und würfelt dafür nicht;
+# sie fest (ab Stufe 3 eine, ab Stufe 5 zwei, der Archivar immer eine) und würfelt dafür nicht;
 # Elite und Schatz-Goblin würfeln je einmal mit ihrer Chance. Werte aus der echten Config.
 
 var _catalog: RuneCatalog
@@ -20,16 +20,14 @@ func _seeded(seed_value: int) -> RandomNumberGenerator:
 func test_a_boss_gives_it_from_tier_three_and_two_from_tier_four() -> void:
 	var quantities: Array[int] = []
 	for tier in range(1, 7):
-		quantities.append(BlackEmberDrop.for_boss(tier, true, _catalog))
+		quantities.append(BlackEmberDrop.for_boss(tier, false, _catalog))
 
 	assert_eq(quantities, [0, 0, 1, 2, 2, 2] as Array[int])
 
 
-func test_a_boss_without_tiers_gives_one() -> void:
-	assert_eq(
-		BlackEmberDrop.for_boss(1, false, _catalog), _catalog.black_ember.untiered_boss_quantity
-	)
-	assert_eq(BlackEmberDrop.for_boss(1, false, _catalog), 1)
+func test_a_boss_with_a_fixed_amount_gives_one_on_every_tier() -> void:
+	for tier in range(1, 5):
+		assert_eq(BlackEmberDrop.for_boss(tier, true, _catalog), 1, "Stufe %d" % tier)
 
 
 func test_elite_and_goblin_roll_with_a_fixed_seed() -> void:
@@ -77,6 +75,6 @@ func test_without_config_nothing_drops() -> void:
 	var catalog := _catalog.duplicate() as RuneCatalog
 	catalog.black_ember = null
 
-	assert_eq(BlackEmberDrop.for_boss(5, true, catalog), 0)
+	assert_eq(BlackEmberDrop.for_boss(5, false, catalog), 0)
 	assert_eq(BlackEmberDrop.roll_elite(catalog, _seeded(13)), 0)
 	assert_eq(BlackEmberDrop.roll_goblin(null, _seeded(1)), 0)

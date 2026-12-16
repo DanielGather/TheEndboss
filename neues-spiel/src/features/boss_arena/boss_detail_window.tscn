@@ -57,68 +57,58 @@ size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="TierGroup" type="VBoxContainer" parent="Modal/Columns/Left/GroupScroll"]
+[node name="ConditionGroup" type="VBoxContainer" parent="Modal/Columns/Left/GroupScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="TierHeading" type="Label" parent="Modal/Columns/Left/GroupScroll/TierGroup"]
+[node name="ConditionHeading" type="Label" parent="Modal/Columns/Left/GroupScroll/ConditionGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SectionHeadingLabel"
 
-[node name="NoTiersLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/TierGroup"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="NoTiersHintLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/TierGroup"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-autowrap_mode = 3
-
-[node name="TierStrip" type="HFlowContainer" parent="Modal/Columns/Left/GroupScroll/TierGroup"]
+[node name="ConditionGrid" type="GridContainer" parent="Modal/Columns/Left/GroupScroll/ConditionGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="TierDetails" type="VBoxContainer" parent="Modal/Columns/Left/GroupScroll/TierGroup"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="ScalingLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails"]
+[node name="ConditionHintLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/ConditionGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 autowrap_mode = 3
 
-[node name="Affixes" type="HFlowContainer" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails"]
+[node name="FightDetails" type="VBoxContainer" parent="Modal/Columns/Left/GroupScroll/ConditionGroup"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RewardLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails"]
+[node name="ScalingLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/ConditionGroup/FightDetails"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+autowrap_mode = 3
+
+[node name="RewardLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/ConditionGroup/FightDetails"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="PowerBox" type="VBoxContainer" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails"]
+[node name="PowerBox" type="VBoxContainer" parent="Modal/Columns/Left/GroupScroll/ConditionGroup/FightDetails"]
 layout_mode = 2
 theme_type_variation = &"TightVBox"
 
-[node name="PowerLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails/PowerBox"]
+[node name="PowerLabel" type="Label" parent="Modal/Columns/Left/GroupScroll/ConditionGroup/FightDetails/PowerBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 0
 autowrap_mode = 3
 
-[node name="PowerBar" type="ProgressBar" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails/PowerBox"]
+[node name="PowerBar" type="ProgressBar" parent="Modal/Columns/Left/GroupScroll/ConditionGroup/FightDetails/PowerBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"XpProgressBar"
 show_percentage = false
 
-[node name="RatingBadge" parent="Modal/Columns/Left/GroupScroll/TierGroup/TierDetails" instance=ExtResource("4_badge")]
+[node name="RatingBadge" parent="Modal/Columns/Left/GroupScroll/ConditionGroup/FightDetails" instance=ExtResource("4_badge")]
 unique_name_in_owner = true
 layout_mode = 2
 

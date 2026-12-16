@@ -9,21 +9,22 @@ extends RefCounted
 ## Texte aus der `DungeonInfoUiConfig`, alle Zahlen aus den Configs. Reine Funktion (Regel 5).
 
 
-## Der Inhalt für diese Stufe dieses Bosses (der Boss braucht Stufen). `profile` ist die Figur mit
-## ihrer aktuellen Ausrüstung (für die Seite „Ausrüstung“ des Seelenhirten), `loot_pity` die Zähler
-## des Pech-Ausgleichs (für die Unikate auf der Seite „Beute“).
+## Der Inhalt für diesen Boss mit diesen Bedingungen (der Boss braucht `tiers`): Die Werte sind die
+## des Kampfs, Belohnung und Beute die der Stufe, die der Zahl der Bedingungen entspricht. `profile`
+## ist die Figur mit ihrer aktuellen Ausrüstung (für die Seite „Ausrüstung“ des Seelenhirten),
+## `loot_pity` die Zähler des Pech-Ausgleichs (für die Unikate auf der Seite „Beute“).
 static func build(
 	encounter: BossEncounterConfig,
-	tier: int,
+	conditions: BossConditionSet,
 	content: GameContent,
 	texts: DungeonInfoUiConfig,
 	profile: PlayerCombatProfile,
 	loot_pity: Dictionary[String, int] = {}
 ) -> DungeonInfoData:
 	var category := InfoSection.Category.LADDER
-	var tiers := encounter.tiers
-	var tier_def := tiers.get_tier(tier)
-	var modifiers := BossTierCalc.compute_modifiers(tiers, tier, content.boss_affixes)
+	var tier := conditions.tier
+	var tier_def := encounter.tiers.get_tier(tier)
+	var modifiers := conditions.modifiers
 	var data := DungeonInfoData.new()
 	data.title = texts.boss_tier_title_format.format(
 		{"boss": encounter.display_name, "tier": str(tier)}
@@ -39,7 +40,7 @@ static func build(
 	growth.add(
 		InfoLine.create(_factor_line(texts.boss_tier_speed_format, modifiers.speed_multiplier))
 	)
-	var target := BossTierCalc.compute_recommended_power(tiers, tier, content.boss_affixes)
+	var target := conditions.recommended_power
 	growth.add(
 		InfoLine.create(
 			texts.boss_tier_target_format.format(

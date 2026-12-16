@@ -63,13 +63,10 @@ func test_a_boss_without_material_gives_none() -> void:
 
 	var victory_loot := BossRunBooking.book_victory_loot(encounter, 1, LootFixture.seeded(7))
 
-	# Höchstens eine Rune (PRD Stäbe/Runen/Passivbaum 5.8) und die Schwarzglut eines Bosses ohne
-	# Stufen (PRD Barriere/Schwarzglut/Verderben 5), sonst nichts.
+	# Höchstens eine Rune (PRD Stäbe/Runen/Passivbaum 5.8), sonst nichts.
 	for item_id in victory_loot.material:
-		if item_id != BLACK_EMBER:
-			assert_true(game_content.get_item(item_id) is RuneItemDef, item_id)
-	assert_eq(victory_loot.material.get(BLACK_EMBER, 0), 1)
-	assert_lte(victory_loot.material.size(), 2)
+		assert_true(game_content.get_item(item_id) is RuneItemDef, item_id)
+	assert_lte(victory_loot.material.size(), 1)
 
 
 func test_every_boss_gives_a_rune_at_its_chance_and_books_it() -> void:
@@ -115,17 +112,13 @@ func test_black_ember_from_boss_tier_three_two_on_the_highest_tier() -> void:
 	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 3)
 
 
-func test_the_archivist_without_tiers_gives_one_black_ember() -> void:
+func test_the_archivist_gives_one_black_ember_with_any_number_of_conditions() -> void:
 	var archivist := load(ARCHIVIST_PATH) as BossEncounterConfig
-	assert_null(archivist.tiers)
 
-	var victory_loot := BossRunBooking.book_victory_loot(archivist, 1, LootFixture.seeded(3))
-
-	assert_eq(
-		victory_loot.material.get(BLACK_EMBER, 0),
-		game_content.runes.black_ember.untiered_boss_quantity
-	)
-	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 1)
+	for tier: int in [1, 4]:
+		var victory_loot := BossRunBooking.book_victory_loot(archivist, tier, LootFixture.seeded(3))
+		assert_eq(victory_loot.material.get(BLACK_EMBER, 0), 1, "Stufe %d" % tier)
+	assert_eq(GameState.save_data.holdings.count_of(BLACK_EMBER), 2)
 
 
 ## Item-Umbau Teil 3, Etappe 1 (PRD Boss-Ressourcen und Unikate 4.2): Jeder Boss gibt seine

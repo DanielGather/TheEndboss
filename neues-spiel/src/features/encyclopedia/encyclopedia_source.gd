@@ -97,7 +97,7 @@ static func _build_boss(
 		)
 		var tier_info := BossTierInfoBuilder.build(
 			encounter,
-			tier,
+			_first_conditions(encounter, tier - 1),
 			content,
 			content.dungeon.info_ui,
 			profile,
@@ -111,3 +111,12 @@ static func _build_boss(
 		LadderInfoBuilder.build_bosses(content, content.dungeon.info_ui, highest_tiers, hidden_text)
 	)
 	return info
+
+
+## Der Boss mit den ersten `count` seiner Bedingungen (so viele braucht die gezeigte Stufe).
+static func _first_conditions(encounter: BossEncounterConfig, count: int) -> BossConditionSet:
+	return BossConditionSet.create(
+		encounter.tiers.condition_ids.slice(0, count),
+		encounter.tiers,
+		GameState.game_content.boss_affixes
+	)

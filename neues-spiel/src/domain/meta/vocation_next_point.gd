@@ -2,7 +2,7 @@ class_name VocationNextPoint
 extends RefCounted
 ## Woher der nächste Berufungspunkt kommt (PRD Berufungen und Passivbaum 4.5: „Nächster
 ## Punkt: Warlock Stufe 4“): die niedrigste noch nicht geschaffte Stufe über alle Bosse; bei
-## Gleichstand der Boss, der in den Inhalten zuerst steht. Ein Boss ohne Stufen (Archivar) zählt
+## Gleichstand der Boss, der in den Inhalten zuerst steht. Ein Boss ohne Stufen zählt
 ## als eine Stufe. Es zählen nur Bosse, die der Spieler betreten darf (`open_boss_ids`); hat keiner
 ## von ihnen eine offene Stufe, ist es der erste gesperrte Boss mit offener Stufe, mit `is_locked`
 ## (die Kopfzeile nennt dann die Sperre). Keiner (`null`), wenn schon alle vergebbaren Punkte

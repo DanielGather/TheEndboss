@@ -2,11 +2,9 @@ extends UiStateTestCase
 
 # Neu (PRD GUI-Untermenüs P15, Boss-Auswahl 4.1): Die Seite hat wie die Dungeon-Auswahl (P14) eine
 # Kopfzeile mit Titel links und Enzyklopädie-Knopf rechts (G11); der Knopf öffnet das Kapitel der
-# Bosse. Jede Kachel hat eine dritte Zeile und eine Plakette: Der Archivar (ohne Stufen) zeigt statt
-# Stufe und Bewertung „Ohne Stufen“ und eine neutrale Plakette, damit seine Kachel gleich hoch ist
-# und bewusst anders wirkt statt leer. Alle Kacheln sind gleich hoch, auch wenn eine Bilanz mit
-# Bestzeit zwei Zeilen braucht. Tastatur: Jede Kachel ist per Tab erreichbar, Enter öffnet das
-# Detail.
+# Bosse. Jede Kachel hat eine dritte Zeile und eine Plakette. Alle Kacheln
+# sind gleich hoch, auch wenn eine Bilanz mit Bestzeit zwei Zeilen braucht. Tastatur: Jede Kachel
+# ist per Tab erreichbar, Enter öffnet das Detail.
 
 const PanelScene = preload("res://src/features/boss_arena/boss_select_panel.tscn")
 const EncyclopediaScene = preload("res://src/features/encyclopedia/encyclopedia_screen.tscn")
@@ -69,27 +67,6 @@ func test_every_tile_has_a_third_line_and_a_badge() -> void:
 		assert_true((tile.get_node("%RatingBadge") as Control).visible, tile.get_name_text())
 
 
-func test_the_archivist_shows_no_tiers_and_a_neutral_badge() -> void:
-	await _build_panel()
-
-	var tile := _archivist_tile()
-
-	assert_not_null(tile)
-	assert_eq(tile.get_tier_text(), _panel.ui_config.no_tiers_text)
-	assert_eq(tile.get_rating_text(), _panel.ui_config.no_tiers_badge_text)
-	assert_eq(tile.get_rating_color(), _panel.ui_config.no_tiers_badge_color)
-
-
-func test_the_neutral_badge_is_readable_on_the_tile() -> void:
-	await _build_panel()
-	var tile := _archivist_tile()
-	tile.mouse_exited.emit()
-
-	var background := (tile.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color
-	var contrast := _contrast(_panel.ui_config.no_tiers_badge_color, background)
-	assert_true(contrast >= 4.5, "%.2f" % contrast)
-
-
 func test_all_tiles_need_the_same_height_also_with_a_best_time() -> void:
 	var records: Dictionary[String, BossRecord] = {}
 	records["warlock"] = BossRecord.create(12, 5, 225000, 1, "", 1)
@@ -126,12 +103,3 @@ func _accept() -> InputEventAction:
 	accept.action = &"ui_accept"
 	accept.pressed = true
 	return accept
-
-
-func _contrast(first: Color, second: Color) -> float:
-	var first_luminance := first.srgb_to_linear().get_luminance()
-	var second_luminance := second.srgb_to_linear().get_luminance()
-	return (
-		(maxf(first_luminance, second_luminance) + 0.05)
-		/ (minf(first_luminance, second_luminance) + 0.05)
-	)

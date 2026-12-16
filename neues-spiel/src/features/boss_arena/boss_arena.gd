@@ -68,10 +68,9 @@ signal boss_defeated
 ## Die Nummer des Übungsziels in der Zielliste (es ist das einzige Ziel einer Arena ohne Boss).
 const PRACTICE_TARGET_ID: int = 0
 
-## Die Stufe des nächsten Kampfs (PRD Balancing-Leiter 7); die Boss-Auswahl setzt sie, bevor sie
-## die Arena öffnet. Sie bleibt für "Nochmal" stehen. Außerhalb der Stufen des Bosses gilt die
-## nächste gültige.
-static var selected_tier: int = 1
+## Die Bedingungen des nächsten Kampfs (PRD Boss-Bedingungen); die Boss-Auswahl setzt sie, bevor
+## sie die Arena öffnet. Sie bleiben für "Nochmal" stehen. Was der Boss nicht kennt, zählt nicht.
+static var selected_condition_ids: PackedStringArray = PackedStringArray()
 
 ## Größe, Farben und Startposition der Arena.
 @export var arena_config: ArenaConfig
@@ -144,8 +143,8 @@ var _damage_dealt: float = 0.0
 var _boss: BossCharacter = null
 ## Bereich der Figur und der Kamera (entsteht in `_ready`).
 var _space: BossArenaSpace = null
-## Die Stufe dieses Kampfs und was sie ändert (ohne Stufen des Bosses: 1, neutral).
-var _tier: int = 1
+## Die Bedingungen dieses Kampfs und was sie ändern (ohne: Stufe 1, neutral).
+var _fight_conditions: BossConditionSet = BossConditionSet.new()
 var _tier_modifiers: BossTierModifiers = BossTierModifiers.neutral()
 var _practice_target: PracticeTarget = null
 var _practice_readout: PracticeReadout = null
@@ -569,11 +568,16 @@ func _enter_result() -> void:
 		_damage_dealt,
 		_encounter.get_fight_time_ms(),
 		_boss.get_kill_count() if _boss != null else 0,
-		_tier
+		_fight_conditions.tier
 	)
 	_result_screen.show_reports(reports)
 	if is_victory:
-		var victory_loot := BossRunBooking.book_victory_loot(encounter_config, _tier, boss_loot_rng)
+		var victory_loot := BossRunBooking.book_victory_loot(
+			encounter_config,
+			_fight_conditions.tier,
+			boss_loot_rng,
+			_fight_conditions.loot_multiplier
+		)
 		_result_screen.show_victory_loot(encounter_config.boss_id, victory_loot)
 	else:
 		_result_screen.show_defeat()
@@ -809,7 +813,7 @@ func _install_boss() -> void:
 	world.move_child(_boss, _floor.get_index() + 1)
 	if boss_rng != null:
 		_boss.rng = boss_rng
-	_apply_tier()
+	_apply_conditions()
 	_boss.set_player_profile(_build_player_profile())
 	_boss.begin(arena_config.get_boss_start_position())
 	_boss.defeated.connect(_on_boss_defeated)
@@ -820,14 +824,15 @@ func _install_boss() -> void:
 		(_boss as WarlockBoss).enraged.connect(_camera.shake)
 
 
-## Die Stufe des Kampfs: gewählt, auf die Stufen des Bosses begrenzt; ihre Werte bekommt der Boss.
-func _apply_tier() -> void:
-	var tiers := encounter_config.tiers
+## Die gewählten Bedingungen, soweit der Boss sie kennt; ihre Werte bekommt der Boss.
+func _apply_conditions() -> void:
 	var content := GameState.game_content
-	if tiers == null or content == null:
+	if content == null:
 		return
-	_tier = clampi(selected_tier, 1, tiers.get_tier_count())
-	_tier_modifiers = BossTierCalc.compute_modifiers(tiers, _tier, content.boss_affixes)
+	_fight_conditions = BossConditionSet.create(
+		selected_condition_ids, encounter_config.tiers, content.boss_affixes
+	)
+	_tier_modifiers = _fight_conditions.modifiers
 	_boss.tier_modifiers = _tier_modifiers
 
 

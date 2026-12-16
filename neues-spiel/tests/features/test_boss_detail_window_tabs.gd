@@ -2,8 +2,8 @@ extends BossDetailTestCase
 
 # Neu (PRD UI-Überarbeitung, Etappe 6): Rechts im Detailfenster eines Bosses stehen Reiter: die
 # Fähigkeiten (die Regeln des Kampfes, gebaut ohne die Arena zu starten) und die Seiten der
-# gewählten Stufe (Stärke und Stufen, Beute, beim Seelenhirten Ausrüstung). Der gewählte Reiter
-# bleibt beim Stufenwechsel.
+# Auswahl (Stärke und Stufen, Beute, beim Seelenhirten Ausrüstung). Der gewählte Reiter bleibt
+# bei einer neuen Auswahl.
 
 # Reiter (rechts)
 
@@ -48,11 +48,11 @@ func test_the_loot_tab_shows_the_loot_of_the_chosen_tier() -> void:
 	assert_has(headings, "Material nach dem Sieg")
 
 
-func test_another_tier_keeps_the_chosen_tab() -> void:
+func test_another_condition_keeps_the_chosen_tab() -> void:
 	var window := _open_warlock(2)
 	window.select_tab(2)
 
-	window.get_tier_buttons()[0].pressed.emit()
+	_toggle(window, 0)
 
 	assert_eq(window.get_selected_tab(), 2)
 	assert_eq(window.get_info_panel().get_section_headings()[0], "Beute-Auswahl")
@@ -91,6 +91,20 @@ func test_a_newly_opened_window_starts_with_the_abilities() -> void:
 	assert_eq(window.get_selected_tab(), 0)
 	var rules := _panel.roster.get_entry("soul_shepherd").build_rules_info()
 	assert_eq(window.get_info_panel().get_section_headings()[0], rules.sections[0].heading)
+
+
+func test_the_strength_tab_shows_the_values_of_the_chosen_conditions() -> void:
+	var window := _open_warlock(1)
+	window.select_tab(1)
+
+	_toggle(window, 2)
+
+	var lines := window.get_info_panel().get_line_texts("Was auf dieser Stufe wächst")
+	assert_eq(lines[0], "Leben von Boss und Zielen: ×1,00")
+	assert_eq(lines[2], "Tempo (Laufen, Angriffe, Geschosse): ×1,15")
+	assert_string_starts_with(
+		window.get_info_panel().get_line_texts("Boss-Affixe")[0], "⚡ Hastig: "
+	)
 
 
 # Daniel (25.11.2026): Die Boss-Auswahl verrät Beute erst, wenn man sie einmal hatte.

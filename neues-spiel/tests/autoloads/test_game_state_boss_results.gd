@@ -171,14 +171,13 @@ func test_a_win_from_an_old_save_gets_its_first_best_time() -> void:
 # Stufen (PRD Balancing-Leiter 7.1)
 
 
-func test_a_victory_on_a_tier_opens_the_next_one() -> void:
+func test_the_first_victory_opens_every_condition() -> void:
 	start_with(SaveData.create_new(game_content))
-	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 1)
+	game_state.record_boss_result(WARLOCK, false, 60000, 1, "0.1.0", 1)
+	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 1, "Niederlage öffnet nichts")
 
 	game_state.record_boss_result(WARLOCK, true, 60000, 1, "0.1.0", 1)
-	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 2)
-	game_state.record_boss_result(WARLOCK, false, 60000, 1, "0.1.0", 2)
-	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 2, "Niederlage öffnet nichts")
+	assert_eq(game_state.get_highest_unlocked_boss_tier(WARLOCK), 4)
 	assert_eq(game_state.get_highest_unlocked_boss_tier("no_such_boss"), 1)
 
 

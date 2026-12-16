@@ -31,6 +31,9 @@ extends Resource
 ## Material bei einem Sieg, zusätzlich zur Item-Auswahl (PRD_Beute_Fortschrittskette 4.5): wird
 ## gewürfelt und sofort gutgeschrieben. Leer = kein Material.
 @export var material_loot: LootTableDef
+## Gibt der Boss auf jeder Stufe dieselbe Schwarzglut (`BlackEmberConfig.untiered_boss_quantity`)
+## statt der nach Stufe? Beispiel: an beim Archivar.
+@export var has_fixed_black_ember: bool = false
 
 @export_group("Infos vor dem Kampf")
 ## Nur beim Seelenhirten: Mit seinen Spielwerten und Texten zeigt das „i“ der Boss-Auswahl die Seite

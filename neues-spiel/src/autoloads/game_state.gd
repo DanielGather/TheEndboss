@@ -2694,14 +2694,15 @@ func get_open_boss_ids() -> PackedStringArray:
 	return boss_ids
 
 
-## Die höchste wählbare Stufe dieses Bosses (PRD Balancing-Leiter 7.1): eine über der höchsten
-## geschafften, höchstens die letzte; 1 ohne Stufen, ohne Spiel oder für einen unbekannten Boss.
+## Die höchste erreichbare Stufe dieses Bosses (1 + Zahl der Bedingungen): Nach dem ersten Sieg sind
+## alle Bedingungen frei und damit die letzte Stufe (PRD Boss-Bedingungen 8); vorher, ohne Spiel
+## oder für einen unbekannten Boss 1.
 func get_highest_unlocked_boss_tier(boss_id: String) -> int:
 	var encounter := game_content.get_boss_encounter(boss_id) if game_content != null else null
 	if encounter == null or encounter.tiers == null or save_data == null:
 		return 1
 	var record: BossRecord = save_data.boss_records.get(boss_id, BossRecord.create_empty())
-	return BossTierCalc.get_highest_unlocked_tier(encounter.tiers, record.highest_cleared_tier)
+	return encounter.tiers.get_tier_count() if BossConditionSet.is_unlocked(record) else 1
 
 
 static func _get_boss_tier_count(encounter: BossEncounterConfig) -> int:

@@ -21,7 +21,8 @@ extends Resource
 @export var boss_higher_from_tier: int = 5
 ## So viel Schwarzglut gibt ein Sieg ab `boss_higher_from_tier` (mindestens 0). Beispiel: 2.
 @export var boss_higher_quantity: int = 2
-## So viel gibt jeder Sieg über einen Boss ohne Stufen (der Archivar; mindestens 0). Beispiel: 1.
+## So viel gibt jeder Sieg über einen Boss mit fester Menge (der Archivar; mindestens 0).
+## Beispiel: 1.
 @export var untiered_boss_quantity: int = 1
 
 @export_group("Dungeon")

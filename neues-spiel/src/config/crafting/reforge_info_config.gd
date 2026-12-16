@@ -159,7 +159,7 @@ extends Resource
 @export var boss_step_source_format: String = "Quelle: {boss} – {amounts}"
 ## Die Menge auf einer Stufe; Platzhalter `{tier}` und `{amount}`.
 @export var boss_step_tier_format: String = "Stufe {tier}: {amount}"
-## Die Menge bei einem Boss ohne Stufen; Platzhalter `{amount}`.
+## Die Menge bei einem Boss, der auf jeder Stufe dasselbe gibt; Platzhalter `{amount}`.
 @export var boss_step_untiered_format: String = "{amount} je Sieg"
 ## Eine sichere Menge; Platzhalter `{count}` (Zahl oder Bereich).
 @export var boss_step_amount_format: String = "{count} Stück"

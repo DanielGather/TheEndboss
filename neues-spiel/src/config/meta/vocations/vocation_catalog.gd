@@ -36,8 +36,8 @@ extends Resource
 	),
 	"Freigeschaltet mit dem ersten Sieg über den Boss {boss}; davor ist der Eintrag gesperrt.",
 	(
-		"Berufungspunkte: Jede Boss-Stufe, die du zum ersten Mal schaffst, gibt einen Punkt "
-		+ "(der Archivar ohne Stufen einen). Vergeben lassen sich höchstens {max}."
+		"Berufungspunkte: Jede Boss-Stufe, die du zum ersten Mal schaffst, gibt einen Punkt. "
+		+ "Ein Sieg mit Bedingungen zählt als höhere Stufe. Vergeben lassen sich höchstens {max}."
 	),
 	(
 		"Jede Berufung hat acht Knoten: einen Stamm, dann zwei Äste mit je einer Kernregel am "

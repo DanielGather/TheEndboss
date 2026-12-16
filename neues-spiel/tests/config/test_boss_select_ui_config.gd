@@ -12,9 +12,12 @@ const TEXT_PROPERTIES: Array[String] = [
 	"intro",
 	"not_loaded_text",
 	"fight_button",
-	"no_tiers_text",
-	"no_tiers_badge_text",
-	"no_tiers_hint",
+	"tile_locked_text",
+	"tile_best_plain_text",
+	"tile_best_one_text",
+	"conditions_label",
+	"conditions_hint",
+	"conditions_locked_text",
 ]
 
 
@@ -37,7 +40,6 @@ func test_the_real_config_has_the_texts() -> void:
 	assert_eq(config.title, "Boss-Auswahl")
 	assert_eq(config.fight_button, "Kampf beginnen")
 	assert_eq(config.record_format % [5, 2], "Versuche: 5  ·  Siege: 2")
-	assert_eq(config.no_tiers_text, "Ohne Stufen")
 	assert_eq(config.tile_record_lines, 2)
 
 
@@ -68,17 +70,16 @@ func test_a_default_config_with_rating_texts_is_valid() -> void:
 	assert_eq(config.validate(), [] as Array[String])
 
 
-func test_a_tier_text_without_its_placeholder_is_rejected() -> void:
+func test_a_condition_text_without_its_placeholder_is_rejected() -> void:
 	var config := BossSelectUiConfig.new()
 	config.rating_ui = DungeonUiConfig.new()
-	config.tier_locked_tooltip_format = "Gesperrt"
-	config.tier_button_min_size_px = 0
+	config.condition_format = "{icon} {name}"
+	config.condition_min_height_px = 0
 
 	var problems := config.validate()
 
-	assert_true(problems.has("tier_locked_tooltip_format braucht den Platzhalter {tier}."))
-	assert_true(problems.has("tier_locked_tooltip_format braucht den Platzhalter {previous}."))
-	assert_true(problems.has("tier_button_min_size_px muss mindestens 1 sein (ist 0)."))
+	assert_true(problems.has("condition_format braucht den Platzhalter {percent}."))
+	assert_true(problems.has("condition_min_height_px muss mindestens 1 sein (ist 0)."))
 
 
 func test_the_best_time_text_needs_one_text_placeholder() -> void:
@@ -101,17 +102,17 @@ func test_the_best_time_text_shows_the_time() -> void:
 func test_the_tiles_have_their_texts_and_sizes() -> void:
 	var config := load(CONFIG_PATH) as BossSelectUiConfig
 
-	assert_eq(config.tile_tier_format.format({"tier": "2", "count": "4"}), "Stufe 2 / 4")
+	assert_eq(config.tile_best_format.format({"count": "2"}), "Bester Sieg: 2 Bedingungen")
 	assert_gt(config.tile_min_width_px, 0)
 	assert_gt(config.portrait_height_px, 0)
 	assert_between(config.portrait_glow_alpha, 0.0, 1.0)
 
 
-func test_a_tile_tier_text_without_its_placeholders_is_rejected() -> void:
+func test_a_tile_text_without_its_placeholder_is_rejected() -> void:
 	var config := (load(CONFIG_PATH) as BossSelectUiConfig).duplicate() as BossSelectUiConfig
-	config.tile_tier_format = "Stufe"
+	config.tile_best_format = "Bester Sieg"
 
-	assert_string_contains(" ".join(config.validate()), "tile_tier_format")
+	assert_string_contains(" ".join(config.validate()), "tile_best_format")
 
 
 func test_tile_sizes_of_zero_are_rejected() -> void:
@@ -134,7 +135,7 @@ func test_the_detail_window_has_its_texts_and_sizes() -> void:
 	var config := load(CONFIG_PATH) as BossSelectUiConfig
 
 	assert_eq(config.abilities_tab_title, "Fähigkeiten")
-	assert_eq(config.tier_label, "Stufe")
+	assert_eq(config.conditions_label, "Bedingungen")
 	assert_gt(config.detail_left_width_px, 0)
 	assert_gt(config.detail_portrait_size_px, 0)
 	assert_between(config.detail_info_columns, 1, 4)
@@ -143,7 +144,6 @@ func test_the_detail_window_has_its_texts_and_sizes() -> void:
 		1.0,
 		"ganzzahlig, damit die Pixel scharf bleiben (P9: Kopf wie im Dungeon)"
 	)
-	assert_eq(config.affix_chip_color.a, 1.0)
 
 
 func test_detail_sizes_out_of_range_are_rejected() -> void:

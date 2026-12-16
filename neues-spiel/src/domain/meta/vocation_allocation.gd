@@ -2,12 +2,13 @@ class_name VocationAllocation
 extends RefCounted
 ## Die Regeln der Berufungen (PRD Berufungen und Passivbaum 4.1): Freigeschaltet sind sie mit dem
 ## ersten Sieg über den Boss des Katalogs (Deathknight). Jede geschaffte Boss-Stufe ist ein Punkt
-## (Summe von `highest_cleared_tier` über alle Bosse; Stufen lassen sich nicht überspringen, der
-## Archivar ohne Stufen gibt einen), vergeben lassen sich höchstens `max_allocatable_points`. Ein
-## Knoten lässt sich vergeben, wenn sein Vorgänger vergeben ist; nur eine Kernregel. Zurücknehmen
-## ist kostenlos, solange nichts daran hängt. Die erste Wahl ist kostenlos, ein Wechsel kostet
-## Schwarzglut, leert die Vergabe und lässt die Punkte. Reine Entscheidung (Regel 5): `plan_*` gibt
-## einen `VocationPlan` oder einen Fehler mit Code; `GameState` führt aus.
+## (Summe von `highest_cleared_tier` über alle Bosse; ein Sieg mit Bedingungen zählt als höhere
+## Stufe und gibt die übersprungenen mit), vergeben lassen sich höchstens
+## `max_allocatable_points`. Ein Knoten lässt sich vergeben, wenn sein Vorgänger vergeben ist; nur
+## eine Kernregel. Zurücknehmen ist kostenlos, solange nichts daran hängt. Die erste Wahl ist
+## kostenlos, ein Wechsel kostet Schwarzglut, leert die Vergabe und lässt die Punkte. Reine
+## Entscheidung (Regel 5): `plan_*` gibt einen `VocationPlan` oder einen Fehler mit Code;
+## `GameState` führt aus.
 ##
 ## Beim Lesen wird gekürzt (`get_allocated`): unbekannte, doppelte und nicht verbundene Knoten und
 ## eine zweite Kernregel zählen nicht, und fehlen Punkte (etwa ohne Freischaltung), fallen die

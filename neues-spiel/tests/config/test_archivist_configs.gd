@@ -69,9 +69,17 @@ func test_the_start_values_come_from_the_prd() -> void:
 	assert_eq(gameplay.bolt.opening.spread_deg, 14.0)
 
 
-func test_there_is_one_hard_version_without_tiers() -> void:
+func test_there_is_one_hard_version_with_conditions_on_top() -> void:
 	var encounter := SaveFixture.load_content().get_boss_encounter("archivist")
-	assert_null(encounter.tiers)
+	assert_true(encounter.has_fixed_black_ember)
+	assert_eq(
+		(
+			BossConditionSet
+			. create(PackedStringArray(), encounter.tiers, SaveFixture.load_content().boss_affixes)
+			. recommended_power
+		),
+		encounter.tiers.base_recommended_power
+	)
 	var lengths: Array[int] = []
 	for phase in gameplay.rune_sequence.phases:
 		lengths.append(phase.length)

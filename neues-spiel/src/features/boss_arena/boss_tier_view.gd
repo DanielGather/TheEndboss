@@ -1,16 +1,12 @@
 class_name BossTierView
 extends RefCounted
-## Was das Detailfenster der Boss-Auswahl zur gewählten Stufe zeigt (PRD Balancing-Leiter 7.4,
-## PRD UI-Überarbeitung, Etappe 6): fertige Texte und Zahlen, die das Panel aus Stufe, Affixen,
-## Belohnung und Bewertung baut. Das Fenster rechnet nichts.
+## Was das Detailfenster der Boss-Auswahl zu den gewählten Bedingungen zeigt (PRD Boss-Bedingungen,
+## Etappe 2): fertige Texte und Zahlen, die das Panel aus Bedingungen, Belohnung und Bewertung baut.
+## Das Fenster rechnet nichts.
 
-## Die Affixe der Stufe, je eins ("🛡 Gepanzert"); leer ohne Affix.
-var affix_labels: Array[String] = []
-## Ihre Beschreibungen in derselben Reihenfolge ("Gepanzert: …").
-var affix_descriptions: Array[String] = []
-## Was die Stufe erhöht (Leben, Schaden, Tempo, mit den Affixen).
+## Was die Bedingungen erhöhen (Leben, Schaden, Tempo).
 var scaling_text: String = ""
-## Die Belohnung der Stufe.
+## Die Belohnung: Beute-Bonus, Karten und Qualität.
 var reward_text: String = ""
 ## Deine Stärke und die Zielstärke.
 var power_text: String = ""
@@ -18,7 +14,7 @@ var power_text: String = ""
 var power_tooltip: String = ""
 ## Die Stärke der Figur (Balken gegen das Ziel).
 var power: float = 0.0
-## Die Zielstärke der Stufe.
+## Die Zielstärke mit den Bedingungen.
 var target_power: float = 0.0
 ## Die Bewertung mit ihrem Vorsatz ("Bewertung: Schwer").
 var rating_text: String = ""
@@ -28,15 +24,15 @@ var rating_word: String = ""
 var rating_color: Color = Color.WHITE
 
 
-## Die Anzeige dieser Stufe des Bosses für die Figur mit diesen Endwerten (Kampf ohne Gewichtung):
-## Affixe, Belohnung, Stärke, Zielstärke und Bewertung wie im Dungeon. Die Stärke rechnet ohne
+## Die Anzeige des Bosses mit diesen Bedingungen für die Figur mit diesen Endwerten (Kampf ohne
+## Gewichtung): Belohnung, Stärke, Zielstärke und Bewertung wie im Dungeon. Die Stärke rechnet ohne
 ## Talente: Sie wirken im Boss-Kampf noch nicht (PRD Feuerball-Talentbaum, Entscheidung
 ## „Boss-Kampf“; Entscheidung mit Daniel vom 14.11.2026, die Anbindung kommt später). Die
 ## Schlüsselknoten des Passivbaums (`passive_nodes`) wirken dort und zählen mit, ebenso Stab und
 ## Runen (`loadout`, `null` = ohne Stab).
 static func build(
 	encounter: BossEncounterConfig,
-	tier: int,
+	conditions: BossConditionSet,
 	content: GameContent,
 	final_stats: FinalStats,
 	ui: BossSelectUiConfig,
@@ -44,10 +40,8 @@ static func build(
 	loadout: StaffLoadout = null
 ) -> BossTierView:
 	var view := BossTierView.new()
-	var tier_def := encounter.tiers.get_tier(tier)
-	view._describe_affixes(BossTierCalc.get_affixes(tier_def, content.boss_affixes), ui)
-	view.reward_text = _describe_reward(tier_def, content, ui)
-	var modifiers := BossTierCalc.compute_modifiers(encounter.tiers, tier, content.boss_affixes)
+	view.reward_text = _describe_reward(encounter, conditions, content, ui)
+	var modifiers := conditions.modifiers
 	view.scaling_text = (
 		ui
 		. scaling_format
@@ -69,9 +63,7 @@ static func build(
 		passive_nodes,
 		loadout
 	)
-	var target := BossTierCalc.compute_recommended_power(
-		encounter.tiers, tier, content.boss_affixes
-	)
+	var target := conditions.recommended_power
 	var rating := RecommendedPower.rate(player.power, target, content.dungeon.recommended_power)
 	view.power = player.power
 	view.target_power = target
@@ -102,27 +94,22 @@ static func build(
 	return view
 
 
-func _describe_affixes(affixes: Array[BossAffixDef], ui: BossSelectUiConfig) -> void:
-	for affix in affixes:
-		affix_labels.append(
-			ui.affix_format.format({"icon": affix.icon, "name": affix.display_name})
-		)
-		affix_descriptions.append(
-			ui.affix_tooltip_format.format(
-				{"name": affix.display_name, "description": affix.description}
-			)
-		)
-
-
 ## Ein Faktor mit zwei Nachkommastellen und Komma (z. B. "1,85").
 static func _factor(factor: float) -> String:
 	return ("%.2f" % factor).replace(".", ",")
 
 
 static func _describe_reward(
-	tier_def: BossTierDef, content: GameContent, ui: BossSelectUiConfig
+	encounter: BossEncounterConfig,
+	conditions: BossConditionSet,
+	content: GameContent,
+	ui: BossSelectUiConfig
 ) -> String:
+	var tier_def := encounter.tiers.get_tier(conditions.tier)
 	var parts: Array[String] = []
+	if conditions.loot_multiplier > 1.0:
+		var percent := roundi((conditions.loot_multiplier - 1.0) * 100.0)
+		parts.append(ui.reward_bonus_format.format({"percent": str(percent)}))
 	if tier_def.extra_offered_items == 1:
 		parts.append(ui.reward_one_card_text)
 	elif tier_def.extra_offered_items > 1:

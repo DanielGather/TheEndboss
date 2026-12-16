@@ -1,8 +1,7 @@
 extends GutTest
 
 # Neu (PRD Balancing-Leiter 7): Boss-Affixe und die Stufen der Bosse prüfen sich selbst; jeder
-# Boss mit Stufen hat 4, Stufe 1 ist der Kampf wie bisher, ab Stufe 2 kommt je Stufe ein fest
-# eingestelltes Affix dazu. `GameContent` meldet Affixe, die es nicht gibt.
+# Boss hat 4, Stufe 1 ist der Kampf wie bisher. `GameContent` meldet Affixe, die es nicht gibt.
 
 
 func _affix(affix_id: String) -> BossAffixDef:
@@ -22,25 +21,38 @@ func test_the_real_affix_pool_and_tier_files_are_valid() -> void:
 		assert_eq(config.validate(), [] as Array[String], config.resource_path)
 
 
-func test_every_boss_with_tiers_has_four_with_one_more_affix_each() -> void:
+func test_every_boss_has_four_reward_levels_and_conditions_to_choose() -> void:
+	# PRD Boss-Bedingungen: Die Auswahl baut auf beides, auch beim Archivar.
 	var content := SaveFixture.load_content()
 
 	for encounter in content.boss_encounters:
 		var tiers := encounter.tiers
-		if encounter.boss_id == "archivist":
-			assert_null(tiers, "Der Archivar hat keine Stufen (Daniel, 25.11.2026)")
-			continue
 		assert_not_null(tiers, encounter.boss_id)
 		assert_eq(tiers.get_tier_count(), 4, encounter.boss_id)
-		for tier in range(1, 5):
-			assert_eq(
-				tiers.get_tier(tier).affix_ids.size(),
-				tier - 1,
-				"%s Stufe %d" % [encounter.boss_id, tier]
-			)
+		assert_gte(tiers.condition_ids.size(), 3, "%s: genug für alle" % encounter.boss_id)
 		assert_eq(tiers.hp_curve.evaluate(0), 1.0, "Stufe 1 wie bisher")
 		assert_eq(tiers.damage_curve.evaluate(0), 1.0)
 		assert_eq(tiers.speed_curve.evaluate(0), 1.0)
+
+
+func test_the_archivist_promises_no_item_choice_he_does_not_have() -> void:
+	# Er hat keine Beutetabelle, also auch keine Karten; seine Bedingungen geben nur Prozente.
+	var content := SaveFixture.load_content()
+	var tiers := content.get_boss_encounter("archivist").tiers
+
+	assert_null(content.get_boss_loot_table("archivist"))
+	for tier_def in tiers.tiers:
+		assert_eq(tier_def.extra_offered_items, 0)
+		assert_eq(tier_def.loot_quality, ItemQuality.Tier.NORMAL)
+	assert_false(tiers.condition_ids.has("tenacious"), "er heilt sich nicht an Fehlschüssen")
+
+
+func test_impatient_begins_after_two_and_a_half_minutes() -> void:
+	var content := SaveFixture.load_content()
+	var impatient := content.boss_affixes.get_affix("impatient")
+
+	assert_eq(impatient.enrage_after_s, 150.0)
+	assert_string_contains(impatient.description, "150 s")
 
 
 func test_the_real_content_knows_the_affix_pool() -> void:

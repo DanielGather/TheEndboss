@@ -195,12 +195,12 @@ func test_the_boss_tiers_go_up_to_the_free_one() -> void:
 	)
 	var screen := _build_boss_chapter()
 	var label := screen.get_node("%TierLabel") as Label
-	assert_eq(label.text, "Stufe 2", "beginnt auf der höchsten freien")
+	assert_eq(label.text, "Stufe 4", "nach dem ersten Sieg ist alles frei")
 	assert_true((screen.get_node("%TierUpButton") as Button).disabled)
 
 	(screen.get_node("%TierDownButton") as Button).pressed.emit()
 
-	assert_eq(label.text, "Stufe 1")
+	assert_eq(label.text, "Stufe 3")
 
 
 # Suche, Sprünge und ungefundene Ausrüstung (Etappe 4)

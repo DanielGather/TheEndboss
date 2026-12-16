@@ -38,6 +38,15 @@ static func create(
 	return condition_set
 
 
-## Sind die Bedingungen dieses Bosses frei? Ab dem ersten Sieg.
+## Sind die Bedingungen dieses Bosses frei? Ab dem ersten Sieg; nach einem Neustart im Profil
+## (`BossRecord.without_cleared_tiers`) wieder erst nach dem nächsten.
 static func is_unlocked(record: BossRecord) -> bool:
-	return record.wins > 0
+	return record.highest_cleared_tier > 0
+
+
+## Die IDs der wirksamen Bedingungen.
+func get_ids() -> PackedStringArray:
+	var condition_ids := PackedStringArray()
+	for condition in conditions:
+		condition_ids.append(condition.id)
+	return condition_ids
