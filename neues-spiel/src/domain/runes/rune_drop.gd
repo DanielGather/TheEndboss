@@ -15,11 +15,16 @@ static func roll_chest(
 
 
 ## Die Rune nach einem Sieg über einen Boss dieser Stufe als Item-ID, oder leer.
-static func roll_boss(boss_tier: int, catalog: RuneCatalog, rng: RandomNumberGenerator) -> String:
+## `chance_multiplier`: Beute-Bonus der Bedingungen.
+static func roll_boss(
+	boss_tier: int, catalog: RuneCatalog, rng: RandomNumberGenerator, chance_multiplier: float = 1.0
+) -> String:
 	if catalog == null or catalog.drops == null:
 		return ""
 	var drops := catalog.drops
-	return _roll(drops.boss_chance, drops.get_boss_level(boss_tier), catalog, rng)
+	return _roll(
+		drops.boss_chance * chance_multiplier, drops.get_boss_level(boss_tier), catalog, rng
+	)
 
 
 static func _roll(

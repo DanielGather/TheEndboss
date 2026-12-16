@@ -35,6 +35,11 @@ extends Resource
 ## Beispiel: 2 = nach 10 s Wut +20 %.
 @export var enrage_damage_percent_per_s: float = 0.0
 
+@export_group("Beute")
+## Als Bedingung (PRD Boss-Bedingungen): so viel Prozent mehr Materialmenge, Runen- und
+## Unikat-Chance (mindestens 0). Beispiel: 20.
+@export var loot_bonus_percent: float = 0.0
+
 @export_group("Spielerstärke (Balancing)")
 ## Wie viel mehr Stärke der Kampf mit diesem Affix verlangt: Faktor auf die Zielstärke der Stufe
 ## (größer als 0). Beispiel: 1,15 = 15 % mehr.
@@ -59,7 +64,10 @@ func validate() -> Array[String]:
 		)
 	)
 	for value_name: String in [
-		"miss_heal_multiplier", "enrage_after_s", "enrage_damage_percent_per_s"
+		"miss_heal_multiplier",
+		"enrage_after_s",
+		"enrage_damage_percent_per_s",
+		"loot_bonus_percent"
 	]:
 		var value: float = get(value_name)
 		problems.append_array(ConfigChecks.find_non_negative_problems(value_name, value))

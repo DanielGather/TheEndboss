@@ -10,6 +10,11 @@ extends Resource
 ## mehr.
 @export var tiers: Array[BossTierDef] = []
 
+@export_group("Bedingungen")
+## IDs der Affixe, die man vor dem Kampf zuschalten kann (PRD Boss-Bedingungen), in der Reihenfolge
+## der Anzeige. Beispiel: ["armored", "furious"].
+@export var condition_ids: PackedStringArray = PackedStringArray()
+
 @export_group("Kurven")
 ## Faktor auf das Leben von Boss und Zielen über die Stufe (Eingabe: Stufe - 1). Beispiel:
 ## exponentiell 1,15.
@@ -39,6 +44,11 @@ func validate() -> Array[String]:
 			continue
 		for tier_problem in tiers[tier_index].validate():
 			problems.append("Stufe %d: %s" % [tier_index + 1, tier_problem])
+	var seen_ids: Dictionary[String, bool] = {}
+	for condition_id in condition_ids:
+		if seen_ids.has(condition_id):
+			problems.append('condition_ids: "%s" steht doppelt.' % condition_id)
+		seen_ids[condition_id] = true
 	var curves: Dictionary[String, ScalingCurve] = {
 		"hp_curve": hp_curve, "damage_curve": damage_curve, "speed_curve": speed_curve
 	}

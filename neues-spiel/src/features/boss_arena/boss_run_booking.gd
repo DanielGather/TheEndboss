@@ -91,15 +91,19 @@ static func _describe_grown_grid(rows_before: int) -> String:
 ## Nach einem Sieg (PRD_Beute_Fortschrittskette 4.5): zieht die Item-Auswahl wie bisher, würfelt
 ## danach mit demselben Zufall das Material des Bosses (so bleibt die Auswahl, wie sie war), legt es
 ## sofort in Taschen und Lager wie die Dungeon-Beute und merkt sich das erste Eisenerz. Zuletzt,
-## zusätzlich zur Auswahl, der Fund eines Unikats (`_book_uniques`).
+## zusätzlich zur Auswahl, der Fund eines Unikats (`_book_uniques`). `loot_multiplier`: der
+## Beute-Bonus der Bedingungen auf Materialmenge, Runen- und Unikat-Chance.
 static func book_victory_loot(
-	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
+	encounter: BossEncounterConfig,
+	tier: int,
+	rng: RandomNumberGenerator,
+	loot_multiplier: float = 1.0
 ) -> BossVictoryLoot:
 	var offer := roll_loot_offer(encounter, tier, rng)
-	var material := _roll_material(encounter, tier, rng)
+	var material := _roll_material(encounter, tier, rng, loot_multiplier)
 	_log_failure(GameState.collect_dungeon_loot(material), "Material", encounter.boss_id)
 	var hint := GameState.note_first_iron(material)
-	var uniques := _book_uniques(encounter.boss_id, tier, rng)
+	var uniques := _book_uniques(encounter.boss_id, tier, rng, loot_multiplier)
 	return BossVictoryLoot.create(offer, material, hint, uniques)
 
 
@@ -107,7 +111,7 @@ static func book_victory_loot(
 ## Rune und Schwarzglut, speichert den Zähler des Pech-Ausgleichs und legt einen Fund ins Lager; bei
 ## vollem Lager wartet er (`collect_dungeon_gear`) und gilt trotzdem als gefunden.
 static func _book_uniques(
-	boss_id: String, tier: int, rng: RandomNumberGenerator
+	boss_id: String, tier: int, rng: RandomNumberGenerator, loot_multiplier: float
 ) -> Array[GearDrop]:
 	var content := GameState.game_content
 	var drops: Array[GearDrop] = []
@@ -116,7 +120,7 @@ static func _book_uniques(
 	var pity := PityState.create(
 		content.dungeon.pity_rules, GameState.get_meta_progression().loot_pity
 	)
-	drops = UniqueFind.roll(boss_id, tier, content, pity, rng)
+	drops = UniqueFind.roll(boss_id, tier, content, pity, rng, loot_multiplier)
 	_log_failure(
 		GameState.record_loot_pity(pity.get_persistent_misses()), "Pech-Ausgleich", boss_id
 	)
@@ -148,24 +152,26 @@ static func roll_loot_offer(
 	)
 
 
-## Das Material des Bosses (`material_loot`, ohne Pech-Ausgleich und ohne Mengen-Faktor).
+## Das Material des Bosses (`material_loot`, ohne Pech-Ausgleich).
 static func _roll_material(
-	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator
+	encounter: BossEncounterConfig, tier: int, rng: RandomNumberGenerator, loot_multiplier: float
 ) -> Dictionary[String, int]:
 	var material: Dictionary[String, int] = {}
 	if encounter.material_loot != null:
 		var no_pity := PityState.create(PityRulesConfig.new())
-		for rolled_drop in LootRoller.roll(encounter.material_loot, tier, 1.0, no_pity, rng):
+		for rolled_drop in LootRoller.roll(
+			encounter.material_loot, tier, loot_multiplier, no_pity, rng
+		):
 			material[rolled_drop.item_id] = rolled_drop.quantity
-	return _with_black_ember(_with_rune(material, tier, rng), encounter, tier)
+	return _with_black_ember(_with_rune(material, tier, rng, loot_multiplier), encounter, tier)
 
 
 ## Dazu mit etwas Glück eine Unterstützungs-Rune (PRD Stäbe/Runen/Passivbaum 5.8), bei jedem Boss,
 ## auch ohne eigenes Material.
 static func _with_rune(
-	material: Dictionary[String, int], tier: int, rng: RandomNumberGenerator
+	material: Dictionary[String, int], tier: int, rng: RandomNumberGenerator, loot_multiplier: float
 ) -> Dictionary[String, int]:
-	var rune_item_id := RuneDrop.roll_boss(tier, GameState.game_content.runes, rng)
+	var rune_item_id := RuneDrop.roll_boss(tier, GameState.game_content.runes, rng, loot_multiplier)
 	if not rune_item_id.is_empty():
 		material[rune_item_id] = material.get(rune_item_id, 0) + 1
 	return material

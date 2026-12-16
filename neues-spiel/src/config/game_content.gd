@@ -572,11 +572,16 @@ func _validate_boss_encounters() -> Array[String]:
 	return problems
 
 
-## Jede Affix-ID der Stufen eines Bosses steht im Pool.
+## Jede Affix-ID der Stufen und Bedingungen eines Bosses steht im Pool.
 func _find_boss_affix_problems(encounter: BossEncounterConfig) -> Array[String]:
 	var problems: Array[String] = []
 	if encounter.tiers == null:
 		return problems
+	for condition_id in encounter.tiers.condition_ids:
+		if boss_affixes == null or boss_affixes.get_affix(condition_id) == null:
+			problems.append(
+				'Boss "%s": Bedingung "%s" gibt es nicht.' % [encounter.boss_id, condition_id]
+			)
 	for tier in range(1, encounter.tiers.get_tier_count() + 1):
 		var tier_def := encounter.tiers.get_tier(tier)
 		if tier_def == null:

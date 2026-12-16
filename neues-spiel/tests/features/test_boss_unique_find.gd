@@ -54,6 +54,22 @@ func test_the_find_comes_on_top_of_the_normal_loot() -> void:
 	assert_eq(victory_loot.material.get("black_ember", 0), 2)
 
 
+func test_the_bonus_of_the_conditions_raises_the_material_but_not_the_black_ember() -> void:
+	_start_with_pity({})
+	var plain_total := 0
+	var raised_total := 0
+	for run in 30:
+		var plain := BossRunBooking.book_victory_loot(warlock, 4, LootFixture.seeded(run))
+		var raised := BossRunBooking.book_victory_loot(warlock, 4, LootFixture.seeded(run), 2.0)
+		for entry in warlock.material_loot.guaranteed:
+			plain_total += plain.material.get(entry.item_id, 0)
+			raised_total += raised.material.get(entry.item_id, 0)
+		assert_eq(raised.material.get("black_ember", 0), plain.material.get("black_ember", 0))
+
+	assert_gt(plain_total, 0)
+	assert_almost_eq(float(raised_total) / plain_total, 2.0, 0.25)
+
+
 func test_tiers_one_to_three_neither_find_nor_count() -> void:
 	_start_with_pity({BEARER: GUARANTEE_AFTER})
 	for tier: int in [1, 2, 3]:

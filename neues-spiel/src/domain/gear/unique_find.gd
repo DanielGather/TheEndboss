@@ -7,13 +7,19 @@ extends RefCounted
 ## Stück würfelt `UniqueRoll` wie beim Dev-Werkzeug. Reine Funktionen (Regel 5).
 
 
-## Die Funde dieses Sieges (leer ohne Fund). Zählt im `pity` mit.
+## Die Funde dieses Sieges (leer ohne Fund). Zählt im `pity` mit. `chance_multiplier`: Beute-Bonus
+## der Bedingungen.
 static func roll(
-	boss_id: String, tier: int, content: GameContent, pity: PityState, rng: RandomNumberGenerator
+	boss_id: String,
+	tier: int,
+	content: GameContent,
+	pity: PityState,
+	rng: RandomNumberGenerator,
+	chance_multiplier: float = 1.0
 ) -> Array[GearDrop]:
 	var drops: Array[GearDrop] = []
 	for equipment in list_for_boss(boss_id, content):
-		var drop := roll_one(equipment, tier, content, pity, rng)
+		var drop := roll_one(equipment, tier, content, pity, rng, chance_multiplier)
 		if drop != null:
 			drops.append(drop)
 	return drops
@@ -25,11 +31,13 @@ static func roll_one(
 	tier: int,
 	content: GameContent,
 	pity: PityState,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	chance_multiplier: float = 1.0
 ) -> GearDrop:
 	if tier < equipment.unique.source_tier:
 		return null
-	var is_hit := rng.randf() < equipment.unique.drop_chance or pity.is_due(equipment.id)
+	var chance := equipment.unique.drop_chance * chance_multiplier
+	var is_hit := rng.randf() < chance or pity.is_due(equipment.id)
 	pity.record_attempt(equipment.id, is_hit)
 	if not is_hit:
 		return null
