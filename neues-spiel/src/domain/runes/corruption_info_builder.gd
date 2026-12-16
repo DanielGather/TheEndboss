@@ -74,10 +74,11 @@ static func _build_black_ember(
 			texts.black_ember_intro_format.format({"description": description}).strip_edges()
 		)
 	)
+	var boss_conditions := game_content.dungeon.info_ui.boss_conditions
 	var boss_values := {
-		"min_tier": str(ember.boss_min_tier),
+		"conditions": boss_conditions.describe_from_tier(ember.boss_min_tier),
 		"quantity": str(ember.boss_quantity),
-		"higher_tier": str(ember.boss_higher_from_tier),
+		"higher_conditions": boss_conditions.describe_from_tier(ember.boss_higher_from_tier),
 		"higher_quantity": str(ember.boss_higher_quantity),
 		"untiered": str(ember.untiered_boss_quantity),
 	}

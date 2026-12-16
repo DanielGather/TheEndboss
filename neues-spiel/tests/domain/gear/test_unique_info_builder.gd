@@ -99,7 +99,7 @@ func test_the_ember_bearer_has_source_base_effect_price_chance_and_guarantee() -
 		_texts("Glutträger"),
 		(
 			[
-				"Schulterplatten · Quelle: Warlock, nur Stufe 4",
+				"Schulterplatten · Quelle: Warlock, ab 3 Bedingungen",
 				"Grundwert: Leben oder Lebensregeneration, T4 bis T3",
 				"Qualität beim Fund: mindestens Gut",
 				"Sockel: beim Fund bis 2 gewürfelt, in der Schmiede bis 4",
@@ -108,8 +108,8 @@ func test_the_ember_bearer_has_source_base_effect_price_chance_and_guarantee() -
 					"Preis: Du brennst: Du verlierst jede Sekunde 1,5 % deines maximalen Lebens (nie"
 					+ " tödlich)."
 				),
-				"Chance: 2 % je Sieg auf Stufe 4",
-				"Garantie: spätestens beim 40. Sieg auf Stufe 4 ohne Fund",
+				"Chance: 2 % je Sieg ab 3 Bedingungen",
+				"Garantie: spätestens beim 40. Sieg ohne Fund (es zählen Siege ab 3 Bedingungen)",
 			]
 			as Array[String]
 		)
@@ -128,10 +128,12 @@ func test_the_price_is_red_like_the_danger_label() -> void:
 func test_the_splinter_gloves_come_from_the_deathknight_without_sockets() -> void:
 	var texts := _texts("Splitterhandschuhe")
 
-	assert_eq(texts[0], "Handschuhe · Quelle: Deathknight, nur Stufe 4")
+	assert_eq(texts[0], "Handschuhe · Quelle: Deathknight, ab 3 Bedingungen")
 	assert_eq(texts[1], "Grundwert: Angriffsschaden oder Kritische Trefferchance, T2 bis T1")
 	assert_has(texts, "Sockel: keine")
-	assert_has(texts, "Garantie: spätestens beim 40. Sieg auf Stufe 4 ohne Fund")
+	assert_has(
+		texts, "Garantie: spätestens beim 40. Sieg ohne Fund (es zählen Siege ab 3 Bedingungen)"
+	)
 
 
 func test_the_guarantee_follows_the_pity_rule() -> void:
@@ -146,7 +148,9 @@ func test_the_guarantee_follows_the_pity_rule() -> void:
 			for line in section.lines:
 				texts.append(line.text)
 
-	assert_has(texts, "Garantie: spätestens beim 60. Sieg auf Stufe 4 ohne Fund")
+	assert_has(
+		texts, "Garantie: spätestens beim 60. Sieg ohne Fund (es zählen Siege ab 3 Bedingungen)"
+	)
 
 
 func test_the_self_burn_names_its_share_and_every_rule() -> void:

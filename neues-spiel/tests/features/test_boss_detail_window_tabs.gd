@@ -2,7 +2,7 @@ extends BossDetailTestCase
 
 # Neu (PRD UI-Überarbeitung, Etappe 6): Rechts im Detailfenster eines Bosses stehen Reiter: die
 # Fähigkeiten (die Regeln des Kampfes, gebaut ohne die Arena zu starten) und die Seiten der
-# Auswahl (Stärke und Stufen, Beute, beim Seelenhirten Ausrüstung). Der gewählte Reiter bleibt
+# Auswahl (Beute, Bedingungen, beim Seelenhirten Ausrüstung). Der gewählte Reiter bleibt
 # bei einer neuen Auswahl.
 
 # Reiter (rechts)
@@ -11,9 +11,7 @@ extends BossDetailTestCase
 func test_the_tabs_are_the_abilities_and_the_pages_of_the_tier() -> void:
 	var window := _open_warlock(2)
 
-	assert_eq(
-		window.get_tab_titles(), ["Fähigkeiten", "Stärke und Stufen", "Beute"] as Array[String]
-	)
+	assert_eq(window.get_tab_titles(), ["Fähigkeiten", "Beute", "Bedingungen"] as Array[String])
 
 
 func test_the_abilities_tab_shows_the_rules_of_the_fight() -> void:
@@ -41,7 +39,7 @@ func test_the_loot_tab_shows_the_loot_of_the_chosen_tier() -> void:
 	# Wunsch von Daniel vom 20.11.2026: Was keine Kampfmechanik ist, steht vor dem Kampf.
 	var window := _open_warlock(2)
 
-	window.select_tab(2)
+	window.select_tab(1)
 
 	var headings := window.get_info_panel().get_section_headings()
 	assert_eq(headings[0], "Beute-Auswahl")
@@ -50,11 +48,11 @@ func test_the_loot_tab_shows_the_loot_of_the_chosen_tier() -> void:
 
 func test_another_condition_keeps_the_chosen_tab() -> void:
 	var window := _open_warlock(2)
-	window.select_tab(2)
+	window.select_tab(1)
 
 	_toggle(window, 0)
 
-	assert_eq(window.get_selected_tab(), 2)
+	assert_eq(window.get_selected_tab(), 1)
 	assert_eq(window.get_info_panel().get_section_headings()[0], "Beute-Auswahl")
 
 
@@ -83,7 +81,7 @@ func test_a_newly_opened_window_starts_with_the_abilities() -> void:
 	# Die Reiter der Bosse unterscheiden sich (der Seelenhirte hat "Ausrüstung"): Ein Reiter von
 	# vorher stünde sonst auf einer anderen Seite.
 	var window := _open_warlock()
-	window.select_tab(2)
+	window.select_tab(1)
 	window.close()
 
 	_panel.get_tiles()[2].activated.emit()
@@ -95,29 +93,29 @@ func test_a_newly_opened_window_starts_with_the_abilities() -> void:
 
 func test_the_strength_tab_shows_the_values_of_the_chosen_conditions() -> void:
 	var window := _open_warlock(1)
-	window.select_tab(1)
+	window.select_tab(2)
 
 	_toggle(window, 2)
 
-	var lines := window.get_info_panel().get_line_texts("Was auf dieser Stufe wächst")
+	var lines := window.get_info_panel().get_line_texts("Was die Bedingungen ändern")
 	assert_eq(lines[0], "Leben von Boss und Zielen: ×1,00")
 	assert_eq(lines[2], "Tempo (Laufen, Angriffe, Geschosse): ×1,15")
 	assert_string_starts_with(
-		window.get_info_panel().get_line_texts("Boss-Affixe")[0], "⚡ Hastig: "
+		window.get_info_panel().get_line_texts("Bedingungen")[0], "⚡ Hastig (+20 % Beute): "
 	)
 
 
 # Daniel (25.11.2026): Die Boss-Auswahl verrät Beute erst, wenn man sie einmal hatte.
 func test_the_loot_tab_hides_gear_that_was_never_found() -> void:
 	var window := _open_warlock()
-	window.select_tab(2)
+	window.select_tab(1)
 	var headings := window.get_info_panel().get_section_headings()
 	assert_has(headings, "???")
 	for item in FoundItems.get_hidden_items(GameState.save_data, game_content):
 		assert_false(headings.has(item.display_name), item.display_name)
 
 	window = _open_with(SaveFixture.rich_save())
-	window.select_tab(2)
+	window.select_tab(1)
 	headings = window.get_info_panel().get_section_headings()
 	assert_has(headings, game_content.get_item("warlock_ring").display_name)
 	assert_has(headings, "???")

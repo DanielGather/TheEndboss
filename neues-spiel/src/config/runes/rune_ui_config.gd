@@ -343,7 +343,7 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 ## Überschrift des Abschnitts, woher Runen kommen.
 @export var info_sources_heading: String = "Woher Runen kommen"
 ## Die Quellen, eine Zeile je Eintrag. Platzhalter: {silver}, {gold}, {boss} = Chancen in Prozent,
-## {boss_tier} = ab dieser Boss-Stufe fällt Stufe {boss_level}, {merge_count} = Runen je
+## {boss_conditions} = ab so vielen Bedingungen fällt Stufe {boss_level}, {merge_count} = Runen je
 ## Verschmelzen, {merge_cost} = Kosten.
 @export var info_sources_lines: Array[String] = [
 	"Jeder Spielstand beginnt mit dem Lehrlingsstab und der Fertigkeits-Rune Feuerball.",
@@ -353,7 +353,7 @@ var trigger_kind_text: String = "Auslöser-Rune · passt nur in den Auslöser-Pl
 	),
 	(
 		"Boss-Sieg: {boss} % auf eine Unterstützungs- oder Auslöser-Rune zusätzlich zur Beute, "
-		+ "ab Boss-Stufe {boss_tier} auf Stufe {boss_level}."
+		+ "{boss_conditions} auf Stufe {boss_level}."
 	),
 	(
 		"Verschmelzen (im Fenster „Rune wählen“): {merge_count} gleiche Runen einer Stufe werden "

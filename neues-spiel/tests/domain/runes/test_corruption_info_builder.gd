@@ -50,7 +50,10 @@ func test_the_sources_of_black_ember_carry_the_numbers_of_the_config() -> void:
 	var lines := _texts_of(_build(1), "Schwarzglut")
 
 	assert_string_starts_with(lines[0], "Glut, die nicht wärmt, sondern frisst.")
-	assert_has(lines, "Boss-Sieg ab Stufe 3: 1, ab Stufe 4: 2. Der Archivar gibt immer 1 je Sieg.")
+	assert_has(
+		lines,
+		"Boss-Sieg ab 2 Bedingungen: 1, ab 3 Bedingungen: 2. Der Archivar gibt immer 1 je Sieg."
+	)
 	assert_true(
 		_any_contains(lines, "jeder erlegte Elite mit 1 % Chance, der Schatz-Goblin mit 10 %"),
 		str(lines)

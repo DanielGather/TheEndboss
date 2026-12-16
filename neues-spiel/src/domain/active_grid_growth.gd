@@ -28,10 +28,12 @@ static func get_rows(
 	return rows
 
 
-## Der Fortschritt zum nächsten Ziel ("Bosse Stufe 4: 1 / 3 ..."); leer, wenn alle erreicht sind
-## oder es keine gibt.
+## Der Fortschritt zum nächsten Ziel ("Bosse besiegt (ab 3 Bedingungen): 1 / 3 ..."); leer, wenn
+## alle erreicht sind oder es keine gibt.
 static func describe_next_goal(
-	records: Dictionary[String, BossRecord], config: ActiveGridGrowthConfig
+	records: Dictionary[String, BossRecord],
+	config: ActiveGridGrowthConfig,
+	boss_conditions: BossConditionTextConfig
 ) -> String:
 	if config == null:
 		return ""
@@ -40,7 +42,7 @@ static func describe_next_goal(
 		if cleared_count < config.boss_ids.size():
 			return config.progress_format.format(
 				{
-					"tier": tier,
+					"conditions": boss_conditions.describe_from_tier(tier),
 					"done": cleared_count,
 					"total": config.boss_ids.size(),
 					"rows": config.rows_per_goal

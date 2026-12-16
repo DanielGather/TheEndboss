@@ -148,7 +148,8 @@ static func _build_space(game_content: GameContent, shop: ShopConfig) -> InfoSec
 					{
 						"rows": growth.rows_per_goal,
 						"bosses": texts.name_separator.join(boss_names),
-						"tier": tier
+						"conditions":
+						game_content.dungeon.info_ui.boss_conditions.describe_from_tier(tier)
 					}
 				)
 			)

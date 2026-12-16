@@ -41,27 +41,32 @@ static func list_dungeons(texts: EncyclopediaInfoConfig) -> Array[EncyclopediaSu
 	return subjects
 
 
-## Alle Bosse der Auswahl; sie beginnen auf der höchsten freien Stufe. Zurzeit ist keiner gesperrt.
+## Alle Bosse der Auswahl; statt einer Stufe wählt man die Zahl der Bedingungen, sie beginnen mit
+## den meisten freien. Zurzeit ist keiner gesperrt.
 static func list_bosses(
-	roster: BossRoster, fireball_config: FireballConfig, hidden_text: String
+	roster: BossRoster, fireball_config: FireballConfig
 ) -> Array[EncyclopediaSubject]:
+	var boss_conditions := GameState.game_content.dungeon.info_ui.boss_conditions
 	var subjects: Array[EncyclopediaSubject] = []
 	for encounter in GameState.game_content.boss_encounters:
 		var entry := roster.get_entry(encounter.boss_id)
 		if entry == null or not entry.enabled:
 			continue
 		var highest := GameState.get_highest_unlocked_boss_tier(encounter.boss_id)
-		subjects.append(
-			EncyclopediaSubject.create(
-				BOSS_PREFIX + encounter.boss_id,
-				encounter.display_name,
-				entry.accent_color,
-				true,
-				Vector2i(1, highest),
-				highest,
-				_build_boss.bind(encounter, entry, fireball_config, hidden_text)
-			)
+		var tier_labels := PackedStringArray()
+		for tier in range(1, highest + 1):
+			var tier_count := encounter.tiers.get_tier_count() if encounter.tiers != null else 1
+			tier_labels.append(boss_conditions.describe_tier(tier, tier_count))
+		var subject := EncyclopediaSubject.create(
+			BOSS_PREFIX + encounter.boss_id,
+			encounter.display_name,
+			entry.accent_color,
+			true,
+			Vector2i(1, highest),
+			highest,
+			_build_boss.bind(encounter, entry, fireball_config)
 		)
+		subjects.append(subject.with_tier_labels(tier_labels))
 	return subjects
 
 
@@ -79,11 +84,7 @@ static func _build_dungeon(
 
 
 static func _build_boss(
-	tier: int,
-	encounter: BossEncounterConfig,
-	entry: BossEntry,
-	fireball_config: FireballConfig,
-	hidden_text: String
+	tier: int, encounter: BossEncounterConfig, entry: BossEntry, fireball_config: FireballConfig
 ) -> DungeonInfoData:
 	var content := GameState.game_content
 	var info := DungeonInfoData.new()
@@ -95,28 +96,14 @@ static func _build_boss(
 		var profile := PlayerCombatProfile.from_stats(
 			GameState.get_final_stats(), content.character_config, fireball_config.base_cooldown_s
 		)
-		var tier_info := BossTierInfoBuilder.build(
+		var tier_info := BossTierInfoBuilder.build_overview(
 			encounter,
-			_first_conditions(encounter, tier - 1),
+			tier,
 			content,
 			content.dungeon.info_ui,
 			profile,
 			GameState.get_meta_progression().loot_pity
 		)
 		info.sections.append_array(tier_info.sections)
-	var highest_tiers: Dictionary[String, int] = {}
-	for other in content.boss_encounters:
-		highest_tiers[other.boss_id] = GameState.get_highest_unlocked_boss_tier(other.boss_id)
-	info.sections.append_array(
-		LadderInfoBuilder.build_bosses(content, content.dungeon.info_ui, highest_tiers, hidden_text)
-	)
+	info.sections.append(LadderInfoBuilder.build_bosses(content, content.dungeon.info_ui))
 	return info
-
-
-## Der Boss mit den ersten `count` seiner Bedingungen (so viele braucht die gezeigte Stufe).
-static func _first_conditions(encounter: BossEncounterConfig, count: int) -> BossConditionSet:
-	return BossConditionSet.create(
-		encounter.tiers.condition_ids.slice(0, count),
-		encounter.tiers,
-		GameState.game_content.boss_affixes
-	)

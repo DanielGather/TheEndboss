@@ -11,7 +11,8 @@ extends RefCounted
 ## stehen in der `UniqueConfig`.
 
 
-## Hängt die Beute dieses Bosses auf dieser Stufe an `info` an (Seite `BOSS_LOOT`). `loot_pity`:
+## Hängt die Beute dieses Bosses an `info` an (Seite `BOSS_LOOT`); `tier` ist 1 + Zahl der
+## Bedingungen (höchstens die letzte Stufe). `loot_pity`:
 ## die Zähler des Pech-Ausgleichs aus dem Spielstand (für die Unikate; leer = 0).
 static func add_sections(
 	info: DungeonInfoData,
@@ -67,10 +68,12 @@ static func _build_unique(
 	)
 	if tier < unique.source_tier:
 		section.add(InfoLine.create(config.info_other_tier_text))
-	var tier_text := str(unique.source_tier)
+	var conditions := content.dungeon.info_ui.boss_conditions.describe_from_tier(unique.source_tier)
 	var percent := UpgradeStrengthTexts.format_number(unique.drop_chance * 100.0)
 	section.add(
-		InfoLine.create(config.info_chance_format.format({"tier": tier_text, "percent": percent}))
+		InfoLine.create(
+			config.info_chance_format.format({"conditions": conditions, "percent": percent})
+		)
 	)
 	var pity_rule := content.dungeon.pity_rules.find_rule(equipment.id)
 	if pity_rule == null:
@@ -81,7 +84,9 @@ static func _build_unique(
 	var counter_format := (
 		config.info_counter_one_format if misses == 1 else config.info_counter_format
 	)
-	section.add(InfoLine.create(counter_format.format({"count": str(misses), "tier": tier_text})))
+	section.add(
+		InfoLine.create(counter_format.format({"count": str(misses), "conditions": conditions}))
+	)
 	return section
 
 
@@ -156,7 +161,7 @@ static func _build_items(
 	var source := loot_table.gear_source if content.gear_affixes != null else null
 	if source != null:
 		var factor := content.gear_affixes.better_tier_weight_factor
-		offer.add(InfoLine.create(describe_tiers(source.get_window(tier), factor, texts)))
+		offer.add(InfoLine.create(_describe_boss_tiers(source.get_window(tier), factor, texts)))
 	var sections: Array[InfoSection] = [offer]
 	for item in _get_droppable_items(loot_table, content):
 		if item is StaffItemDef and content.staff_config != null:
@@ -166,19 +171,36 @@ static func _build_items(
 	return sections
 
 
-## Mit welchen Tiers und Chancen jeder Platz eines Teils auf dieser Stufe würfelt (auch für die
-## Dungeons, `GearDropInfoBuilder`); `default_factor` für ein Fenster ohne eigene Gewichte.
+## Mit welchen Tiers und Chancen jeder Platz eines Teils dieses Bosses würfelt; `default_factor` für
+## ein Fenster ohne eigene Gewichte.
+static func _describe_boss_tiers(
+	window: GearTierWindowDef, default_factor: float, texts: DungeonInfoUiConfig
+) -> String:
+	var values := _get_window_values(window, default_factor, texts)
+	if window.worst_tier == window.best_tier:
+		return texts.boss_conditions.loot_single_tier_format.format(values)
+	return texts.boss_conditions.loot_tiers_format.format(values)
+
+
+## Dasselbe für eine Dungeon-Stufe (`GearDropInfoBuilder`).
 static func describe_tiers(
 	window: GearTierWindowDef, default_factor: float, texts: DungeonInfoUiConfig
 ) -> String:
+	var values := _get_window_values(window, default_factor, texts)
+	if window.worst_tier == window.best_tier:
+		return texts.boss_loot_single_tier_format.format(values)
+	return texts.boss_loot_tiers_format.format(values)
+
+
+static func _get_window_values(
+	window: GearTierWindowDef, default_factor: float, texts: DungeonInfoUiConfig
+) -> Dictionary[String, String]:
 	var values: Dictionary[String, String] = {
 		"count": str(GearAffixConfig.AFFIXES_PER_PIECE),
 		"chances": GearDropInfoBuilder.describe_chances(window, default_factor, texts),
 		"tier": str(window.best_tier),
 	}
-	if window.worst_tier == window.best_tier:
-		return texts.boss_loot_single_tier_format.format(values)
-	return texts.boss_loot_tiers_format.format(values)
+	return values
 
 
 ## Ein Stab hat keine Werte, die mit der Qualität wachsen: Sein Abschnitt nennt die Runenplätze

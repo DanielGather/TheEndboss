@@ -148,21 +148,41 @@ func test_the_tier_windows_of_dungeons_and_bosses_reuse_the_dungeon_wording() ->
 			+ " Geschoss ab Stufe 6"
 		)
 	)
-	assert_false(_lines_of("Warlock: Tiers je Stufe").is_empty())
-	assert_false(_lines_of("Deathknight: Tiers je Stufe").is_empty())
+
+
+func test_the_windows_of_a_boss_name_conditions_instead_of_tiers() -> void:
+	assert_eq(
+		_lines_of("Warlock: Tiers nach Bedingungen"),
+		(
+			[
+				"bis 1 Bedingung: T5 67 % · T4 33 %",
+				"ab 2 Bedingungen: T4 67 % · T3 33 %",
+				(
+					"Stückzahl-Affixe: Durchschlag auch ohne Bedingung, Kettensprung auch ohne"
+					+ " Bedingung"
+				),
+			]
+			as Array[String]
+		)
+	)
+	assert_false(_lines_of("Deathknight: Tiers nach Bedingungen").is_empty())
 
 
 func test_the_sources_explain_that_every_value_rolls_its_own_tier() -> void:
 	var texts := _texts()
 
 	assert_has(
-		texts, "Jede Stufe eines Dungeons und eines Bosses hat ein Fenster aus ein bis vier Tiers."
+		texts,
+		(
+			"Jede Dungeon-Stufe hat ein Fenster aus ein bis vier Tiers, bei einem Boss bestimmt es"
+			+ " die Zahl der Bedingungen."
+		)
 	)
 	assert_has(
 		texts,
 		(
 			"Jeder Wert eines Stücks würfelt sein Tier darin für sich, mit den Chancen der Zeile;"
-			+ " höhere Stufen machen bessere Tiers wahrscheinlicher."
+			+ " höhere Stufen und mehr Bedingungen machen bessere Tiers wahrscheinlicher."
 		)
 	)
 

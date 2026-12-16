@@ -28,7 +28,7 @@ enum Category {
 	BOSS_EQUIPMENT,
 	## Die Talentbäume der Fähigkeiten (Ränge, Schwellen, Optionen).
 	TALENTS,
-	## Spielerstärke, Dungeon- und Boss-Stufen mit Affixen und Belohnung (PRD Balancing-Leiter).
+	## Spielerstärke und Dungeon-Stufen (PRD Balancing-Leiter).
 	LADDER,
 	## Charakter-Level und Passivbaum (Wunsch von Daniel vom 15.11.2026).
 	PASSIVE_TREE,
@@ -47,8 +47,9 @@ enum Category {
 	FRAMES,
 	## Gold, Verkaufen, Waren und Ausbauten (PRD Gold 4).
 	SHOP,
-	## Alle Boss-Stufen und Boss-Affixe im Überblick (nur Enzyklopädie, `LadderInfoBuilder`).
-	BOSS_OVERVIEW,
+	## Die Bedingungen eines Boss-Kampfs mit Belohnung und Zielstärke (PRD Boss-Bedingungen,
+	## `BossTierInfoBuilder`), in der Enzyklopädie dazu alle Bosse im Vergleich.
+	BOSS_CONDITIONS,
 	## Ab hier Seiten, die es nur in der Enzyklopädie gibt (`EncyclopediaInfoBuilder`).
 	FIRST_STEPS,
 	CHARACTER_STATS,

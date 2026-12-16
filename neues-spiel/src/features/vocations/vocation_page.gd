@@ -217,9 +217,13 @@ func _refresh_points() -> void:
 		_next_point_label.text = ui_config.next_point_locked_format.format(
 			{"boss": next_point.boss_name}
 		)
-	elif next_point.has_tiers:
+	elif next_point.has_tiers and next_point.tier > 1:
+		var boss_conditions := GameState.game_content.dungeon.info_ui.boss_conditions
 		_next_point_label.text = ui_config.next_point_format.format(
-			{"boss": next_point.boss_name, "tier": next_point.tier}
+			{
+				"boss": next_point.boss_name,
+				"conditions": boss_conditions.describe_from_tier(next_point.tier)
+			}
 		)
 	else:
 		_next_point_label.text = ui_config.next_point_single_format.format(

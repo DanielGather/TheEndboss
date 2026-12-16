@@ -17,14 +17,14 @@ func test_the_last_boss_grows_the_grid_and_says_so() -> void:
 	var grids := add_child_autofree(GridsScene.instantiate()) as InventoryGrids
 	var goal_label := grids.get_node("%ActiveGrowthLabel") as Label
 	var occupancy := grids.get_node("%ActiveOccupancyLabel") as Label
-	assert_eq(goal_label.text, "Bosse Stufe 1: 2 / 3 (dann +1 Zeile)")
+	assert_eq(goal_label.text, "Bosse besiegt (auch ohne Bedingung): 2 / 3 (dann +1 Zeile)")
 	assert_string_contains(occupancy.text, "/ 48 Felder")
 	watch_signals(GameState)
 
 	var reports := BossRunBooking.book("soul_shepherd", true, 1.0, 1000, 0, 1)
 
 	assert_string_contains(reports.unlock_hint, "Aktives Raster vergrößert: 8 × 7 Felder!")
-	assert_eq(goal_label.text, "Bosse Stufe 4: 0 / 3 (dann +1 Zeile)")
+	assert_eq(goal_label.text, "Bosse besiegt (ab 3 Bedingungen): 0 / 3 (dann +1 Zeile)")
 	assert_string_contains(occupancy.text, "/ 56 Felder")
 	assert_signal_emitted(GameState, "grid_changed")
 	assert_signal_emitted(GameState, "stats_changed")

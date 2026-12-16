@@ -161,7 +161,7 @@ func test_every_page_of_every_boss_stands_in_the_boss_chapter() -> void:
 	start_game_with(SaveData.create_new(game_content))
 	var screen := _build_boss_chapter()
 	var texts := screen.get_info_panel().texts
-	var bosses := EncyclopediaSource.list_bosses(screen.roster, screen.fireball_config, "???")
+	var bosses := EncyclopediaSource.list_bosses(screen.roster, screen.fireball_config)
 	assert_eq(bosses.size(), game_content.boss_encounters.size())
 
 	for boss_index in bosses.size():
@@ -185,7 +185,7 @@ func test_switching_the_boss_starts_on_its_first_page() -> void:
 	assert_eq((screen.get_node("%PageTabs") as UiTabs).get_selected(), 0)
 
 
-func test_the_boss_tiers_go_up_to_the_free_one() -> void:
+func test_the_boss_pages_count_conditions_instead_of_tiers() -> void:
 	var boss_id := game_content.boss_encounters[0].boss_id
 	var save := SaveData.create_new(game_content)
 	start_game_with(
@@ -195,12 +195,12 @@ func test_the_boss_tiers_go_up_to_the_free_one() -> void:
 	)
 	var screen := _build_boss_chapter()
 	var label := screen.get_node("%TierLabel") as Label
-	assert_eq(label.text, "Stufe 4", "nach dem ersten Sieg ist alles frei")
+	assert_eq(label.text, "ab 3 Bedingungen", "nach dem ersten Sieg ist alles frei")
 	assert_true((screen.get_node("%TierUpButton") as Button).disabled)
 
 	(screen.get_node("%TierDownButton") as Button).pressed.emit()
 
-	assert_eq(label.text, "Stufe 3")
+	assert_eq(label.text, "mit 2 Bedingungen")
 
 
 # Suche, Sprünge und ungefundene Ausrüstung (Etappe 4)
@@ -300,7 +300,7 @@ func test_after_the_deathknight_the_vocations_stand_with_their_names() -> void:
 
 # Item-Umbau Teil 3, Etappe 8 (PRD Boss-Ressourcen und Unikate 7): Auf der Seite „Unikate“ und auf
 # der Beute-Seite der Bosse steht ein nie gefundenes Unikat als „???“; Wirkung, Preis, Chance und
-# Garantie bleiben lesbar (die Seite soll sagen, wofür sich Stufe 4 lohnt). Ein gefundenes
+# Garantie bleiben lesbar (die Seite soll sagen, wofür sich Bedingungen lohnen). Ein gefundenes
 # (`unique_<item_id>` in `found_item_ids`) steht mit Namen da.
 func test_a_unique_is_a_secret_until_it_is_found() -> void:
 	start_game_with(SaveData.create_new(game_content))

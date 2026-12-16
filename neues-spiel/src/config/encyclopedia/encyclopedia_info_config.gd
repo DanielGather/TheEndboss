@@ -15,7 +15,7 @@ extends Resource
 	"4. Zieh die Stücke ins aktive Raster: Nur was dort liegt, zählt für deine Werte.",
 	"5. Verteile Talente und Punkte im Passivbaum.",
 	"6. Fordere einen Boss heraus, sobald deine Stärke zur Zielstärke passt.",
-	"7. Wähl höhere Stufen: Sie sind schwerer und geben mehr Beute.",
+	"7. Wähl höhere Dungeon-Stufen und Boss-Bedingungen: Sie sind schwerer und geben mehr Beute.",
 ]
 ## Überschrift der Steuerung.
 @export var controls_heading: String = "Steuerung"
@@ -112,8 +112,8 @@ var level_xp_format: String = "EP bis zum nächsten Level: {list}, danach immer 
 @export var quality_lines: Array[String] = [
 	(
 		"Die Qualität würfelt der Fund: Ausrüstung, Schmuck und Stäbe fallen im Dungeon und bei"
-		+ " Bossen, je Stufe mit der Chance unten. Boss-Beute hat mindestens die Qualität ihrer"
-		+ " Boss-Stufe."
+		+ " Bossen, je Stufe mit der Chance unten. Boss-Beute hat mit genügend Bedingungen eine"
+		+ " Mindest-Qualität."
 	),
 	"Sie erhöht alle Werte des Stücks, beim Stab den Angriffsschaden. Rahmen haben keine Qualität.",
 	(

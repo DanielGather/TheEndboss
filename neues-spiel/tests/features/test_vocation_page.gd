@@ -97,7 +97,15 @@ func test_the_header_shows_points_and_where_the_next_one_comes_from() -> void:
 
 	assert_eq(_text(screen, "VocationPointsLabel"), "3 Berufungspunkte frei")
 	assert_eq(_text(screen, "VocationEarnedLabel"), "3 von höchstens 6 verdient")
-	assert_eq(_text(screen, "VocationNextPointLabel"), "Nächster Punkt: Der Seelenhirte Stufe 1")
+	assert_eq(_text(screen, "VocationNextPointLabel"), "Nächster Punkt: Der Seelenhirte besiegen")
+
+
+func test_the_next_point_of_a_beaten_boss_names_the_conditions() -> void:
+	start_game_with(
+		_character({"deathknight": 1, "warlock": 1, "soul_shepherd": 1, "archivist": 1})
+	)
+
+	assert_string_ends_with(_text(_open(), "VocationNextPointLabel"), " ab 1 Bedingung")
 
 
 func test_choosing_plays_the_moment_and_then_shows_the_tree() -> void:

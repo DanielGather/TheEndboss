@@ -51,8 +51,8 @@ const GROUP_TILE_COUNTS: Array[int] = [3, 2, 3, 3]
 ## Eine Zeile über „Neustart (Statistiken behalten)“: was verloren geht und was bleibt
 ## (`GameState.restart_keeping_records`).
 @export var restart_explanation: String = (
-	"Löscht ebenso Inventar, Level, Passivbaum, Talente und Boss-Stufen. Die Konto-Statistik bleibt,"
-	+ " auch Versuche, Siege und Bestzeit je Boss."
+	"Löscht ebenso Inventar, Level, Passivbaum, Talente und Boss-Fortschritt. Die"
+	+ " Konto-Statistik bleibt, auch Versuche, Siege und Bestzeit je Boss."
 )
 
 

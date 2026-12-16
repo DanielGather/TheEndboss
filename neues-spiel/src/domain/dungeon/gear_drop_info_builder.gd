@@ -127,10 +127,16 @@ static func _describe_count_affixes(
 ## Seite „Ausrüstung und Affixe“, `GearInfoBuilder`). `default_factor` gilt für Fenster ohne eigene
 ## Gewichte (`GearAffixConfig.better_tier_weight_factor`).
 static func describe_window(
-	source: GearSourceDef, window_index: int, default_factor: float, texts: DungeonInfoUiConfig
+	source: GearSourceDef,
+	window_index: int,
+	default_factor: float,
+	texts: DungeonInfoUiConfig,
+	is_boss: bool = false
 ) -> String:
 	var window := source.windows[window_index]
 	var tiers := describe_chances(window, default_factor, texts)
+	if is_boss:
+		return _describe_boss_window(source, window_index, tiers, texts.boss_conditions)
 	if window_index == source.windows.size() - 1:
 		return texts.gear_drop_window_open_format.format(
 			{"from": str(window.from_tier), "tiers": tiers}
@@ -143,6 +149,19 @@ static func describe_window(
 	return texts.gear_drop_window_format.format(
 		{"from": str(window.from_tier), "to": str(last_tier), "tiers": tiers}
 	)
+
+
+## Dasselbe bei einem Boss, mit Bedingungen statt Stufen.
+static func _describe_boss_window(
+	source: GearSourceDef, window_index: int, tiers: String, texts: BossConditionTextConfig
+) -> String:
+	var from_tier := source.windows[window_index].from_tier
+	var conditions := texts.describe_from_tier(from_tier)
+	if window_index < source.windows.size() - 1:
+		conditions = texts.describe_tier_range(
+			from_tier, source.windows[window_index + 1].from_tier - 1
+		)
+	return texts.window_format.format({"conditions": conditions, "tiers": tiers})
 
 
 ## Die Chance je Tier eines Fensters vom schlechtesten zum besten („T6 57 % · T5 29 % · T4 14 %“)

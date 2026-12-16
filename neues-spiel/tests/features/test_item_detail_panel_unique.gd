@@ -6,7 +6,8 @@ extends ItemDetailPanelTestCase
 
 const BEARER: String = "bearer-1"
 const WARNING: String = (
-	"Achtung, Unikat: Ein solches Stück fällt nur selten " + "und nur auf der höchsten Boss-Stufe."
+	"Achtung, Unikat: Ein solches Stück fällt nur selten "
+	+ "und nur bei einem Boss mit mehreren Bedingungen."
 )
 
 

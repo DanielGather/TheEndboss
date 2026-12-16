@@ -1,8 +1,8 @@
 extends GutTest
 
 # Neu (PRD Berufungen und Passivbaum 4.5, Etappe 4): Die Kopfzeile des Berufungs-Fensters nennt,
-# woher der nächste Punkt kommt („Nächster Punkt: Warlock Stufe 4“): die niedrigste noch nicht
-# geschaffte Stufe über alle Bosse, bei Gleichstand der Boss, der in den Inhalten zuerst steht
+# woher der nächste Punkt kommt („Nächster Punkt: Warlock ab 3 Bedingungen“): die niedrigste noch
+# nicht geschaffte Stufe über alle Bosse, bei Gleichstand der Boss, der in den Inhalten zuerst steht
 # (Warlock, Deathknight, Seelenhirte, Archivar). Keiner, wenn 6
 # Punkte verdient oder alle Stufen geschafft sind. Echter Inhalt: je 4 Stufen.
 # Nachbesserung 4: Es zählen nur Bosse, die der Spieler betreten darf; sonst der erste gesperrte.

@@ -19,10 +19,10 @@ extends Resource
 	"{description} Sie bezahlt das Verderben von Runen beim Juwelier und von Ausrüstung in der"
 	+ " Schmiede (Seite Schmiede)."
 )
-## Quelle Boss-Sieg; Platzhalter `{min_tier}`, `{quantity}`, `{higher_tier}`, `{higher_quantity}`,
-## `{untiered}` (der Archivar, auf jeder Stufe gleich).
+## Quelle Boss-Sieg; Platzhalter `{conditions}`, `{quantity}`, `{higher_conditions}`,
+## `{higher_quantity}`, `{untiered}` (der Archivar, immer gleich).
 @export_multiline var boss_source_format: String = (
-	"Boss-Sieg ab Stufe {min_tier}: {quantity}, ab Stufe {higher_tier}: "
+	"Boss-Sieg {conditions}: {quantity}, {higher_conditions}: "
 	+ "{higher_quantity}. Der Archivar gibt immer {untiered} je Sieg."
 )
 ## Quelle Dungeon; Platzhalter `{elite}` und `{goblin}` (Chance in Prozent).
@@ -203,7 +203,9 @@ func validate() -> Array[String]:
 	var templates: Dictionary[String, PackedStringArray] = {
 		"black_ember_intro_format": PackedStringArray(["description"]),
 		"boss_source_format":
-		PackedStringArray(["min_tier", "quantity", "higher_tier", "higher_quantity", "untiered"]),
+		PackedStringArray(
+			["conditions", "quantity", "higher_conditions", "higher_quantity", "untiered"]
+		),
 		"dungeon_source_format": PackedStringArray(["elite", "goblin"]),
 		"dismantle_format": PackedStringArray(["min_level", "quantity"]),
 		"outcome_format": PackedStringArray(["name", "percent", "text"]),

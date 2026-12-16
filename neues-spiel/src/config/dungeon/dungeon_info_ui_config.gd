@@ -57,7 +57,7 @@ extends Resource
 	"Essenzen",
 	"Rahmen",
 	"Gold und Shop",
-	"Alle Boss-Stufen",
+	"Bedingungen",
 	"Erste Schritte",
 	"Charakterwerte",
 	"Schmelzofen",
@@ -110,6 +110,8 @@ extends Resource
 @export var reforge_info: ReforgeInfoConfig
 ## Die Texte der Seite „Unikate“ (PRD Boss-Ressourcen und Unikate 7); null = Seite ohne Abschnitte.
 @export var unique_info: UniqueInfoConfig
+## Der Wortlaut für die Zahl der Bedingungen eines Boss-Kampfs (PRD Boss-Bedingungen, Etappe 3).
+@export var boss_conditions: BossConditionTextConfig = BossConditionTextConfig.new()
 ## Die Texte der Seiten „Zauber und Karten“ und „Wegmarken“ (PRD Karten, Builds und Entwicklungen,
 ## Etappe A8); null = Seiten ohne Abschnitte.
 @export var build_info: BuildInfoConfig
@@ -361,11 +363,12 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 ## Überschrift der Item-Auswahl auf der Beute-Seite im „i“ der Boss-Auswahl (`BossLootInfoBuilder`);
 ## darunter je Teil ein Abschnitt mit seinen Werten.
 @export var boss_loot_heading: String = "Beute-Auswahl"
-## Wie viele Teile nach dem Sieg zur Wahl stehen; Platzhalter `{count}` (mit der Stufe).
+## Wie viele Teile nach dem Sieg zur Wahl stehen; Platzhalter `{count}` (mit den Bedingungen).
 @export var boss_loot_offer_format: String = "Nach dem Sieg wählst du eins von {count} Teilen aus:"
-## Die Qualität der Teile auf dieser Stufe (nur, wenn besser als normal); Platzhalter `{quality}`.
-@export var boss_loot_quality_format: String = "Auf dieser Stufe in der Qualität „{quality}“."
-## Mit welchen Tiers die Teile auf dieser Stufe würfeln (PRD Item-Affixe 4.5); Platzhalter `{count}`
+## Die Mindest-Qualität der Teile (nur, wenn besser als normal); Platzhalter `{quality}`.
+@export var boss_loot_quality_format: String = "Mindestens in der Qualität „{quality}“."
+## Mit welchen Tiers die Teile auf einer Dungeon-Stufe würfeln (PRD Item-Affixe 4.5; bei Bossen
+## `BossConditionTextConfig.loot_tiers_format`); Platzhalter `{count}`
 ## (Affixe je Teil) und `{chances}` (Chance je Tier, `gear_drop_window_tier_chance_format`).
 @export var boss_loot_tiers_format: String = (
 	"Jedes Teil würfelt einen Grundwert und {count} Affixe, jeden Wert mit eigenem Tier; auf dieser"
@@ -465,9 +468,10 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 ## Erklärung der Spielerstärke und der Bewertung.
 @export_multiline var ladder_power_text: String = (
 	"Deine Stärke fasst Schaden pro Sekunde und Lebenspunkte in einer Zahl zusammen (eine frische"
-	+ " Figur hat 100). Ausrüstung, Passivbaum und Talente zählen mit. Jeder Dungeon und jeder"
-	+ " Boss hat je Stufe eine Zielstärke: Liegst du darunter, wird es schwer, liegst du deutlich"
-	+ " darüber, wird es leicht. Alter Inhalt wird so mit der Zeit leichter, neuer verlangt mehr."
+	+ " Figur hat 100). Ausrüstung, Passivbaum und Talente zählen mit. Jede Dungeon-Stufe und jeder"
+	+ " Boss hat eine Zielstärke, bei Bossen heben die Bedingungen sie an: Liegst du darunter, wird"
+	+ " es schwer, liegst du deutlich darüber, wird es leicht. Alter Inhalt wird so mit der Zeit"
+	+ " leichter, neuer verlangt mehr."
 )
 ## Überschrift der Dungeon-Stufen.
 @export var ladder_dungeon_heading: String = "Dungeon-Stufen"
@@ -482,30 +486,41 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 	"{dungeon}: Stufen ohne Ende, jede schwerer als die vorige;"
 	+ " Drop-Chancen steigen bis Stufe {tier} auf {max} %"
 )
-## Überschrift der Boss-Stufen.
-@export var ladder_boss_heading: String = "Boss-Stufen"
-## Erklärung der Boss-Stufen.
+## Überschrift: wie Boss-Bedingungen funktionieren.
+@export var ladder_boss_heading: String = "So funktionieren Bedingungen"
+## Was Bedingungen sind und was ihre Prozente bringen.
 @export_multiline var ladder_boss_text: String = (
-	"Jeder Boss hat mehrere Stufen. Ein Sieg öffnet die nächste. Höhere Stufen haben mehr Leben,"
-	+ " mehr Schaden, ein schnelleres Tempo und Affixe, dafür mehr Beute."
+	"Nach dem ersten Sieg über einen Boss schaltest du vor dem Kampf Bedingungen zu, so viele und"
+	+ " in welcher Mischung du willst. Jede macht den Kampf schwerer und bringt mehr Beute: Ihre"
+	+ " Prozente werden addiert und erhöhen die Menge der Materialien (außer Schwarzglut) und die"
+	+ " Chance auf Rune und Unikat. Die Seite „Beute“ nennt die Werte ohne diesen Bonus."
 )
-## Eine Boss-Stufe; Platzhalter `{boss}`, `{tier}`, `{affixes}`, `{reward}` und `{target}`.
-@export var ladder_boss_tier_format: String = "{boss} {tier}: {affixes} · {reward} · Ziel {target}"
-## Eine noch nicht freie Boss-Stufe in der Enzyklopädie; Platzhalter `{boss}`, `{tier}`, `{hidden}`.
-@export var ladder_boss_tier_hidden_format: String = "{boss} {tier}: {hidden}"
-## Statt der Affixe, wenn eine Stufe keine hat.
-@export var ladder_no_affix_text: String = "keine Affixe"
-## Belohnung einer Stufe ohne Zusatz.
+## Was die Zahl der Bedingungen bringt; Platzhalter `{most}` (ab so vielen zählt keine weitere,
+## `BossConditionTextConfig`).
+@export_multiline var ladder_boss_count_format: String = (
+	"Auch ihre Zahl zählt: Mehr Bedingungen bringen mehr und bessere Teile zur Auswahl und mehr"
+	+ " Fortschritt, etwa Berufungspunkte. {most} steigen nur noch die Prozente."
+)
+## Überschrift: alle Bosse mit ihrer Zielstärke (Enzyklopädie).
+@export var ladder_all_bosses_heading: String = "Alle Bosse im Vergleich"
+## Ein Boss; Platzhalter `{boss}`, `{target}` (Zielstärke ohne Bedingung) und `{names}` (seine
+## Bedingungen).
+@export var ladder_boss_format: String = "{boss}: Zielstärke {target} · {names}"
+## Überschrift der Grundform eines Bosses (Enzyklopädie).
+@export var ladder_boss_base_heading: String = "Grundform"
+## Ihre Zielstärke; Platzhalter `{target}`.
+@export var ladder_boss_base_format: String = "Zielstärke ohne Bedingung: {target}"
+## Belohnung ohne Zusatz.
 @export var ladder_reward_none_text: String = "Beute wie gewohnt"
 ## Karten mehr zur Auswahl; Platzhalter `{count}`.
 @export var ladder_reward_cards_format: String = "Beute-Karten +{count}"
 ## Bessere Qualität der Beute; Platzhalter `{quality}`.
 @export var ladder_reward_quality_format: String = "Beute in {quality}"
-## Titel der Erklärung einer Boss-Stufe ("i" der Boss-Auswahl); Platzhalter `{boss}`, `{tier}`.
-@export var boss_tier_title_format: String = "{boss}, Stufe {tier}"
-## Überschrift: was auf dieser Stufe wächst.
-@export var boss_tier_growth_heading: String = "Was auf dieser Stufe wächst"
-## Leben; Platzhalter `{factor}` (mit den Affixen eingerechnet).
+## Titel der Erklärung eines Boss-Kampfs; Platzhalter `{boss}` und `{conditions}`.
+@export var boss_tier_title_format: String = "{boss} {conditions}"
+## Überschrift: was die Bedingungen ändern.
+@export var boss_tier_growth_heading: String = "Was die Bedingungen ändern"
+## Leben; Platzhalter `{factor}`.
 @export var boss_tier_hp_format: String = "Leben von Boss und Zielen: ×{factor}"
 ## Schaden; Platzhalter `{factor}`.
 @export var boss_tier_damage_format: String = "Schaden aller Angriffe: ×{factor}"
@@ -515,16 +530,14 @@ var enemy_spit_damage_format: String = "Schaden: {damage} pro Schleimklumpen, al
 @export var boss_tier_target_format: String = "Zielstärke: {target}"
 ## Überschrift der Belohnung.
 @export var boss_tier_reward_heading: String = "Belohnung"
-## Wie die Faktoren entstehen.
-@export_multiline var boss_tier_curve_text: String = (
-	"Leben, Schaden und Tempo wachsen mit jeder Stufe; die Faktoren oben enthalten auch die"
-	+ " Affixe dieser Stufe. Das Tempo wächst nur wenig und ist gedeckelt, damit Ausweichen"
-	+ " spielbar bleibt."
-)
-## Überschrift der Affixe.
-@export var ladder_affix_heading: String = "Boss-Affixe"
-## Ein Affix; Platzhalter `{icon}`, `{name}` und `{description}`.
-@export var ladder_affix_format: String = "{icon} {name}: {description}"
+## Dieselbe Überschrift mit der Zahl der Bedingungen (Enzyklopädie); Platzhalter `{conditions}`.
+@export var boss_tier_reward_heading_format: String = "Belohnung {conditions}"
+## Überschrift der Bedingungen.
+@export var ladder_condition_heading: String = "Bedingungen"
+## Statt der Bedingungen, wenn keine zugeschaltet ist.
+@export var ladder_no_condition_text: String = "keine zugeschaltet"
+## Eine Bedingung; Platzhalter `{icon}`, `{name}`, `{percent}` (Beute-Bonus) und `{description}`.
+@export var ladder_condition_format: String = "{icon} {name} (+{percent} % Beute): {description}"
 
 @export_group("Passivbaum")
 ## Überschrift der Erklärung des Passivbaums.
@@ -795,23 +808,25 @@ func validate() -> Array[String]:
 		"ladder_dungeon_unlimited_format": PackedStringArray(["dungeon", "tier", "max"]),
 		"ladder_boss_heading": PackedStringArray(),
 		"ladder_boss_text": PackedStringArray(),
-		"ladder_boss_tier_format":
-		PackedStringArray(["boss", "tier", "affixes", "reward", "target"]),
-		"ladder_boss_tier_hidden_format": PackedStringArray(["boss", "tier", "hidden"]),
-		"ladder_no_affix_text": PackedStringArray(),
+		"ladder_boss_count_format": PackedStringArray(["most"]),
+		"ladder_all_bosses_heading": PackedStringArray(),
+		"ladder_boss_format": PackedStringArray(["boss", "target", "names"]),
+		"ladder_boss_base_heading": PackedStringArray(),
+		"ladder_boss_base_format": PackedStringArray(["target"]),
 		"ladder_reward_none_text": PackedStringArray(),
 		"ladder_reward_cards_format": PackedStringArray(["count"]),
 		"ladder_reward_quality_format": PackedStringArray(["quality"]),
-		"ladder_affix_heading": PackedStringArray(),
-		"boss_tier_title_format": PackedStringArray(["boss", "tier"]),
+		"ladder_condition_heading": PackedStringArray(),
+		"ladder_no_condition_text": PackedStringArray(),
+		"boss_tier_title_format": PackedStringArray(["boss", "conditions"]),
 		"boss_tier_growth_heading": PackedStringArray(),
 		"boss_tier_hp_format": PackedStringArray(["factor"]),
 		"boss_tier_damage_format": PackedStringArray(["factor"]),
 		"boss_tier_speed_format": PackedStringArray(["factor"]),
 		"boss_tier_target_format": PackedStringArray(["target"]),
 		"boss_tier_reward_heading": PackedStringArray(),
-		"boss_tier_curve_text": PackedStringArray(),
-		"ladder_affix_format": PackedStringArray(["icon", "name", "description"]),
+		"boss_tier_reward_heading_format": PackedStringArray(["conditions"]),
+		"ladder_condition_format": PackedStringArray(["icon", "name", "percent", "description"]),
 		"talents_heading": PackedStringArray(),
 		"talents_intro_text": PackedStringArray(["gold"]),
 	}
@@ -915,6 +930,11 @@ func validate() -> Array[String]:
 	if unique_info != null:
 		for problem in unique_info.validate():
 			problems.append("unique_info: %s" % problem)
+	if boss_conditions == null:
+		problems.append("boss_conditions fehlt.")
+	else:
+		for problem in boss_conditions.validate():
+			problems.append("boss_conditions: %s" % problem)
 	if build_info != null:
 		for problem in build_info.validate():
 			problems.append("build_info: %s" % problem)

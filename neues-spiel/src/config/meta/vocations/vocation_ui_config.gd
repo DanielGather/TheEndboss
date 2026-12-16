@@ -18,11 +18,12 @@ extends Resource
 @export var points_one_format: String = "{free} Berufungspunkt frei"
 ## Darunter: verdiente Punkte und Obergrenze. Platzhalter: {earned}, {max}.
 @export var earned_format: String = "{earned} von höchstens {max} verdient"
-## Woher der nächste Punkt kommt (Boss mit Stufen). Platzhalter: {boss}, {tier}.
-@export var next_point_format: String = "Nächster Punkt: {boss} Stufe {tier}"
-## Woher der nächste Punkt kommt (Boss ohne Stufen). Platzhalter: {boss}.
+## Woher der nächste Punkt kommt (Boss schon besiegt, jetzt mit mehr Bedingungen). Platzhalter:
+## {boss}, {conditions}.
+@export var next_point_format: String = "Nächster Punkt: {boss} {conditions}"
+## Woher der nächste Punkt kommt (noch kein Sieg über den Boss). Platzhalter: {boss}.
 @export var next_point_single_format: String = "Nächster Punkt: {boss} besiegen"
-## Woher der nächste Punkt kommt, wenn nur noch gesperrte Bosse offene Stufen haben (erst
+## Woher der nächste Punkt kommt, wenn nur noch gesperrte Bosse Punkte geben (erst
 ## freischalten). Platzhalter: {boss}.
 @export
 var next_point_locked_format: String = "Nächster Punkt: {boss} (noch gesperrt, erst freischalten)"
@@ -210,8 +211,8 @@ func validate() -> Array[String]:
 	]:
 		if str(get(text_name)).strip_edges().is_empty():
 			problems.append("%s fehlt." % text_name)
-	if not next_point_format.contains("{tier}"):
-		problems.append("next_point_format braucht {tier}.")
+	if not next_point_format.contains("{conditions}"):
+		problems.append("next_point_format braucht {conditions}.")
 	if not dev_add_black_ember_format.contains("{count}"):
 		problems.append("dev_add_black_ember_format braucht {count}.")
 	for size_name: String in [

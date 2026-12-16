@@ -1,8 +1,8 @@
 class_name ActiveGridGrowthConfig
 extends Resource
 ## Das aktive Raster wächst durch Boss-Siege (PRD Gold 3.4b): je Ziel eine Zeile mehr, wenn jeder
-## Boss der Liste mindestens auf der Stufe des Ziels geschafft ist. Die Liste ist fest (Etappe 1,
-## Daniel 24.11.2026): neue Bosse kommen nicht von selbst dazu.
+## Boss der Liste mindestens auf der Stufe des Ziels (1 + Zahl der Bedingungen) geschafft ist. Die
+## Liste ist fest (Etappe 1, Daniel 24.11.2026): neue Bosse kommen nicht von selbst dazu.
 
 @export_group("Ziele")
 ## Die Bosse, die alle geschafft sein müssen (`BossEncounterConfig.boss_id`).
@@ -13,8 +13,10 @@ extends Resource
 @export var rows_per_goal: int = 1
 
 @export_group("Texte")
-## Fortschritt unter dem Raster; Platzhalter `{tier}`, `{done}`, `{total}` und `{rows}`.
-@export var progress_format: String = "Bosse Stufe {tier}: {done} / {total} (dann +{rows} Zeile)"
+## Fortschritt unter dem Raster; Platzhalter `{conditions}`, `{done}`, `{total}` und `{rows}`.
+@export var progress_format: String = (
+	"Bosse besiegt ({conditions}): {done} / {total}" + " (dann +{rows} Zeile)"
+)
 ## Hinweis im Ergebnis des Kampfs, der ein Ziel erreicht; Platzhalter `{width}` und `{height}`.
 @export var unlocked_format: String = "Aktives Raster vergrößert: {width} × {height} Felder!"
 
@@ -31,7 +33,7 @@ func validate() -> Array[String]:
 		previous_tier = tier
 	problems.append_array(ConfigChecks.find_positive_problems("rows_per_goal", rows_per_goal))
 	var templates: Dictionary[String, PackedStringArray] = {
-		"progress_format": ["tier", "done", "total", "rows"],
+		"progress_format": ["conditions", "done", "total", "rows"],
 		"unlocked_format": ["width", "height"],
 	}
 	for template_name in templates:

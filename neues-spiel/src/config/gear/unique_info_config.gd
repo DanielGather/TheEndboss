@@ -21,8 +21,8 @@ extends Resource
 @export var rules_lines: Array[String] = [
 	(
 		"Ein Unikat hat einen Grundwert wie jedes Stück: aus dem Pool seiner Item-Art, gewürfelt im"
-		+ " Tier-Fenster seines Bosses auf der Stufe, auf der es fällt. Statt zwei Affixen trägt es"
-		+ " einen festen Effekt und einen festen Preis."
+		+ " Tier-Fenster seines Bosses für die Bedingungen, ab denen es fällt. Statt zwei Affixen"
+		+ " trägt es einen festen Effekt und einen festen Preis."
 	),
 	(
 		"Die Qualität wird wie bei Boss-Beute gewürfelt und wirkt nur auf den Grundwert; Effekt und"
@@ -53,7 +53,7 @@ extends Resource
 ## Wie Unikate fallen, eine Zeile je Gedanke.
 @export var find_lines: Array[String] = [
 	(
-		"Unikate fallen nur bei Bossen: nach einem Sieg auf der Stufe des Unikats, zusätzlich zur"
+		"Unikate fallen nur bei Bossen: nach einem Sieg mit genügend Bedingungen, zusätzlich zur"
 		+ " Beute-Auswahl und mit eigenem Moment im Ergebnis-Bildschirm."
 	),
 	(
@@ -69,11 +69,12 @@ extends Resource
 ]
 
 @export_group("Je Unikat")
-## Item-Art und Quelle; Platzhalter `{slot}`, `{boss}` und `{tier}`.
-@export var piece_source_format: String = "{slot} · Quelle: {boss}, nur Stufe {tier}"
+## Item-Art und Quelle; Platzhalter `{slot}`, `{boss}` und `{conditions}`.
+@export var piece_source_format: String = "{slot} · Quelle: {boss}, {conditions}"
 ## Der Grundwert; Platzhalter `{names}` (die möglichen Werte) und `{tiers}` (das Tier-Fenster).
 @export var piece_base_format: String = "Grundwert: {names}, {tiers}"
-## Die Qualität beim Fund, wenn die Boss-Stufe eine Mindest-Qualität gibt; Platzhalter `{quality}`.
+## Die Qualität beim Fund, wenn die Bedingungen eine Mindest-Qualität geben; Platzhalter
+## `{quality}`.
 @export var piece_quality_format: String = "Qualität beim Fund: mindestens {quality}"
 ## Sockel bei einer Item-Art mit Sockeln; Platzhalter `{find_max}` (höchstens beim Fund) und
 ## `{max}` (höchstens mit der Schmiede).
@@ -82,12 +83,12 @@ extends Resource
 )
 ## Sockel bei einer Item-Art ohne Sockel.
 @export var piece_no_sockets_text: String = "Sockel: keine"
-## Die Chance je Sieg; Platzhalter `{percent}` und `{tier}`.
-@export var piece_chance_format: String = "Chance: {percent} % je Sieg auf Stufe {tier}"
+## Die Chance je Sieg; Platzhalter `{percent}` und `{conditions}`.
+@export var piece_chance_format: String = "Chance: {percent} % je Sieg {conditions}"
 ## Die Garantie des Pech-Ausgleichs; Platzhalter `{count}` (der sichere Sieg, z. B. 40) und
-## `{tier}`.
+## `{conditions}`.
 @export var piece_guarantee_format: String = (
-	"Garantie: spätestens beim {count}. Sieg" + " auf Stufe {tier} ohne Fund"
+	"Garantie: spätestens beim {count}. Sieg ohne Fund" + " (es zählen Siege {conditions})"
 )
 
 @export_group("Selbstbrand")
@@ -130,13 +131,13 @@ func validate() -> Array[String]:
 		"alternative_separator": PackedStringArray(),
 		"rules_heading": PackedStringArray(),
 		"find_heading": PackedStringArray(),
-		"piece_source_format": PackedStringArray(["slot", "boss", "tier"]),
+		"piece_source_format": PackedStringArray(["slot", "boss", "conditions"]),
 		"piece_base_format": PackedStringArray(["names", "tiers"]),
 		"piece_quality_format": PackedStringArray(["quality"]),
 		"piece_sockets_format": PackedStringArray(["find_max", "max"]),
 		"piece_no_sockets_text": PackedStringArray(),
-		"piece_chance_format": PackedStringArray(["percent", "tier"]),
-		"piece_guarantee_format": PackedStringArray(["count", "tier"]),
+		"piece_chance_format": PackedStringArray(["percent", "conditions"]),
+		"piece_guarantee_format": PackedStringArray(["count", "conditions"]),
 		"self_burn_heading": PackedStringArray(),
 		"self_burn_piece_format": PackedStringArray(["name", "percent"]),
 		"terms_heading": PackedStringArray(),

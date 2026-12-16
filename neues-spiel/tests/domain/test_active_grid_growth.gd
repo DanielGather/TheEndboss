@@ -44,7 +44,9 @@ func _rows(save_data: SaveData) -> int:
 
 func _goal(save_data: SaveData) -> String:
 	return ActiveGridGrowth.describe_next_goal(
-		save_data.boss_records, _content.inventory_grid_config.active_grid_growth
+		save_data.boss_records,
+		_content.inventory_grid_config.active_grid_growth,
+		_content.dungeon.info_ui.boss_conditions
 	)
 
 
@@ -57,8 +59,8 @@ func test_every_boss_has_to_reach_the_tier() -> void:
 
 
 func test_the_next_goal_is_named_with_its_progress() -> void:
-	assert_eq(_goal(_save(2, 0, 0)), "Bosse Stufe 1: 1 / 3 (dann +1 Zeile)")
-	assert_eq(_goal(_save(4, 1, 1)), "Bosse Stufe 4: 1 / 3 (dann +1 Zeile)")
+	assert_eq(_goal(_save(2, 0, 0)), "Bosse besiegt (auch ohne Bedingung): 1 / 3 (dann +1 Zeile)")
+	assert_eq(_goal(_save(4, 1, 1)), "Bosse besiegt (ab 3 Bedingungen): 1 / 3 (dann +1 Zeile)")
 	assert_eq(_goal(_save(4, 4, 4)), "")
 
 

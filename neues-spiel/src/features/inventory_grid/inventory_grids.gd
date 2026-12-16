@@ -313,7 +313,8 @@ func _update_growth_goal() -> void:
 	if GameState.has_game():
 		goal_text = ActiveGridGrowth.describe_next_goal(
 			GameState.save_data.boss_records,
-			GameState.game_content.inventory_grid_config.active_grid_growth
+			GameState.game_content.inventory_grid_config.active_grid_growth,
+			GameState.game_content.dungeon.info_ui.boss_conditions
 		)
 	_active_growth_label.text = goal_text
 	_active_growth_label.visible = not goal_text.is_empty()

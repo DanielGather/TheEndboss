@@ -86,7 +86,7 @@ func refresh() -> void:
 	if not GameState.has_game():
 		return
 	_dungeons = EncyclopediaSource.list_dungeons(config.info)
-	_bosses = EncyclopediaSource.list_bosses(roster, fireball_config, config.hidden_text)
+	_bosses = EncyclopediaSource.list_bosses(roster, fireball_config)
 	_search_entries.clear()
 	_show_chapter()
 	_on_search_changed(_search_edit.text)
@@ -393,7 +393,7 @@ func _show_subject_row() -> void:
 	var shown := _get_subject()
 	_subject_tabs.set_marker_color(shown.accent_color)
 	var tier := _get_tier(shown)
-	_tier_label.text = config.tier_format.format({"tier": str(tier)})
+	_tier_label.text = shown.describe_tier(tier, config.tier_format)
 	_tier_down_button.disabled = tier <= shown.min_tier
 	_tier_up_button.disabled = tier >= shown.max_tier
 

@@ -95,19 +95,25 @@ extends Resource
 @export var sources_heading: String = "Welche Tiers wo fallen"
 ## Zeilen vor den Fenstern.
 @export var sources_lines: Array[String] = [
-	"Jede Stufe eines Dungeons und eines Bosses hat ein Fenster aus ein bis vier Tiers.",
+	(
+		"Jede Dungeon-Stufe hat ein Fenster aus ein bis vier Tiers, bei einem Boss bestimmt es die"
+		+ " Zahl der Bedingungen."
+	),
 	(
 		"Jeder Wert eines Stücks würfelt sein Tier darin für sich, mit den Chancen der Zeile;"
-		+ " höhere Stufen machen bessere Tiers wahrscheinlicher."
+		+ " höhere Stufen und mehr Bedingungen machen bessere Tiers wahrscheinlicher."
 	),
 ]
-## Überschrift der Fenster einer Quelle (eine Zeile je Fenster); Platzhalter `{source}` (Dungeon
-## oder Boss).
+## Überschrift der Fenster eines Dungeons (eine Zeile je Fenster); Platzhalter `{source}`.
 @export var source_heading_format: String = "{source}: Tiers je Stufe"
+## Überschrift der Fenster eines Bosses; Platzhalter `{source}`.
+@export var boss_source_heading_format: String = "{source}: Tiers nach Bedingungen"
 ## Die Stückzahl-Affixe einer Quelle; Platzhalter `{names}`.
 @export var source_count_format: String = "Stückzahl-Affixe: {names}"
 ## Ein Stückzahl-Affix einer Quelle; Platzhalter `{name}` und `{from}` (erste Stufe).
 @export var count_gate_format: String = "{name} ab Stufe {from}"
+## Dasselbe bei einem Boss; Platzhalter `{name}` und `{conditions}`.
+@export var boss_count_gate_format: String = "{name} {conditions}"
 
 @export_group("Qualität und Sockel")
 ## Überschrift von Qualität und Sockeln.
@@ -122,7 +128,7 @@ extends Resource
 		"Die Qualität erhöht alle Werte des Stücks, auch die Effekt-Affixe, nicht aber"
 		+ " Stückzahl-Affixe. Beim Stab erhöht sie den Angriffsschaden."
 	),
-	"Boss-Beute hat mindestens die Qualität ihrer Boss-Stufe.",
+	"Boss-Beute hat mit genügend Bedingungen eine Mindest-Qualität.",
 ]
 ## Die Stufe Normal; Platzhalter `{quality}` und `{chance}` (Prozent).
 @export var quality_normal_format: String = "{quality}: {chance} %"
@@ -169,8 +175,10 @@ func validate() -> Array[String]:
 		"rare_format": PackedStringArray(["name"]),
 		"sources_heading": PackedStringArray(),
 		"source_heading_format": PackedStringArray(["source"]),
+		"boss_source_heading_format": PackedStringArray(["source"]),
 		"source_count_format": PackedStringArray(["names"]),
 		"count_gate_format": PackedStringArray(["name", "from"]),
+		"boss_count_gate_format": PackedStringArray(["name", "conditions"]),
 		"find_heading": PackedStringArray(),
 		"quality_normal_format": PackedStringArray(["quality", "chance"]),
 		"quality_format": PackedStringArray(["quality", "chance", "bonus"]),

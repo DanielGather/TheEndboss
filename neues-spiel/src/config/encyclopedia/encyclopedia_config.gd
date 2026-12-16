@@ -19,7 +19,7 @@ extends Resource
 @export var hidden_text: String = "???"
 ## Tooltip eines gesperrten Inhalts.
 @export var hidden_tooltip: String = "Noch nicht entdeckt"
-## Die gezeigte Stufe; Platzhalter `{tier}`.
+## Die gezeigte Dungeon-Stufe; Platzhalter `{tier}` (bei Bossen stehen die Bedingungen da).
 @export var tier_format: String = "Stufe {tier}"
 ## Hinweis im leeren Suchfeld.
 @export var search_placeholder: String = "Suchen …"

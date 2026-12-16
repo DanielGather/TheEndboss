@@ -55,7 +55,7 @@ func test_the_sources_come_from_the_configs() -> void:
 	assert_string_contains(text, "Boss-Sieg: 39 %")
 	# Seit PRD Zauber, Auslöser, Runenwörter Etappe 8 aus den Waren der ShopConfig gebaut.
 	assert_string_contains(text, "Durchbohren, Schnelle Geschosse, Schwere Glut.")
-	assert_string_contains(text, "ab Boss-Stufe 3 auf Stufe 2")
+	assert_string_contains(text, "ab 2 Bedingungen auf Stufe 2")
 	assert_string_contains(text, "3 gleiche Runen")
 	assert_string_contains(text, "Das kostet 1 × Kupferbarren.")
 	# PRD Zauber, Auslöser, Runenwörter 4.7 (Etappe 3): eine Fertigkeits-Rune aus einem Dungeon.

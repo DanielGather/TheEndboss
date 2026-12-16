@@ -58,7 +58,10 @@ static func _build_sources(game_content: GameContent, ui: RuneUiConfig) -> InfoS
 		"silver": str(roundi(drops.silver_chance * RuneTexts.PERCENT)),
 		"gold": str(roundi(drops.gold_chance * RuneTexts.PERCENT)),
 		"boss": str(roundi(drops.boss_chance * RuneTexts.PERCENT)),
-		"boss_tier": str(drops.boss_higher_level_from_tier),
+		"boss_conditions":
+		game_content.dungeon.info_ui.boss_conditions.describe_from_tier(
+			drops.boss_higher_level_from_tier
+		),
 		"boss_level": str(drops.boss_higher_level),
 		"merge_count": str(game_content.runes.config.runes_per_merge),
 		"merge_cost": RuneTexts.describe_merge_cost(game_content, ui),

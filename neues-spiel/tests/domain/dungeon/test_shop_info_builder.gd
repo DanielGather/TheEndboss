@@ -25,7 +25,7 @@ func test_the_page_names_values_offers_and_space() -> void:
 	assert_string_contains(space_lines[0], "13 × 16 für 3.000 Gold / 15 × 20 für 50.000 Gold")
 	assert_string_contains(space_lines[1], "200 / 600 / 1.800")
 	assert_has(space_lines, "Schmuckschatulle: 50 % des Preises")
-	assert_string_contains(space_lines[-1], "auf Stufe 4")
+	assert_string_contains(space_lines[-1], "(ab 3 Bedingungen)")
 
 
 func test_without_a_shop_there_is_no_page() -> void:

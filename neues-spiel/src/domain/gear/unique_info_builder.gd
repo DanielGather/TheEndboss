@@ -53,12 +53,12 @@ static func _build_piece(
 	var unique_config := content.gear_affixes.unique
 	var section := InfoSection.create(equipment.display_name, InfoSection.Category.UNIQUES)
 	section.with_heading_color(unique.accent_color)
-	var tier_text := str(unique.source_tier)
+	var conditions := content.dungeon.info_ui.boss_conditions.describe_from_tier(unique.source_tier)
 	var boss_names := content.get_boss_names()
 	var source_values := {
 		"slot": GearInfoBuilder.get_slot_name(equipment.equipment_slot, content),
 		"boss": boss_names.get(unique.boss_id, unique.boss_id),
-		"tier": tier_text,
+		"conditions": conditions,
 	}
 	# Ohne Symbol: Das breite Bild des Glutträgers (3 × 1) wäre in Zeilenhöhe nur ein Strich.
 	section.add(InfoLine.create(texts.piece_source_format.format(source_values)))
@@ -87,13 +87,15 @@ static func _build_piece(
 			. with_color(unique_config.drawback_info_color)
 		)
 	)
-	var chance_values := {"percent": _percent(unique.drop_chance), "tier": tier_text}
+	var chance_values := {"percent": _percent(unique.drop_chance), "conditions": conditions}
 	section.add(InfoLine.create(texts.piece_chance_format.format(chance_values)))
 	var pity_rule: PityRuleDef = null
 	if content.dungeon.pity_rules != null:
 		pity_rule = content.dungeon.pity_rules.find_rule(equipment.id)
 	if pity_rule != null:
-		var guarantee_values := {"count": str(pity_rule.guarantee_after + 1), "tier": tier_text}
+		var guarantee_values := {
+			"count": str(pity_rule.guarantee_after + 1), "conditions": conditions
+		}
 		section.add(InfoLine.create(texts.piece_guarantee_format.format(guarantee_values)))
 	return section
 

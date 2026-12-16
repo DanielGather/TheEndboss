@@ -5,7 +5,7 @@ extends Control
 ## ist), Versuche, Siege und Bestzeit, die Bedingungen zum Anhaken (PRD Boss-Bedingungen, Etappe 2),
 ## was sie erhöhen, Belohnung, Stärke gegen Ziel als Balken, Bewertung und "Kampf beginnen" (hat
 ## den Fokus: Enter startet). Rechts Reiter: die Regeln des Kampfes und die Seiten zur Auswahl
-## (Stärke und Stufen, Beute, beim Seelenhirten Ausrüstung); eine neue Auswahl blendet weich
+## (Beute, Bedingungen, beim Seelenhirten Ausrüstung); eine neue Auswahl blendet weich
 ## ein. Ein Baustein: Er kennt weder den `GameState` noch die Arena, er zeigt, was ihm die
 ## `show_*`-Funktionen sagen, und meldet Auswahl und Kampf per Signal. Als `top_level` liegt es
 ## über der ganzen Hauptszene (Ankerfläche ist das Fenster), obwohl es im Panel der Boss-Auswahl

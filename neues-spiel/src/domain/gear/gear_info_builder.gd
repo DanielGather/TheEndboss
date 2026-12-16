@@ -157,23 +157,29 @@ static func _build_sources(content: GameContent, texts: GearInfoConfig) -> Array
 	for dungeon in content.dungeon.get_dungeons_sorted():
 		if dungeon.loot != null and dungeon.loot.gear != null and dungeon.loot.gear.source != null:
 			var gear_source := dungeon.loot.gear.source
-			sections.append(_build_source(dungeon.display_name, gear_source, content, texts))
+			sections.append(_build_source(dungeon.display_name, gear_source, false, content, texts))
 	var boss_names := content.get_boss_names()
 	for loot_table in content.boss_loot_tables:
 		if loot_table != null and loot_table.gear_source != null:
 			var boss_name: String = boss_names.get(loot_table.boss_id, loot_table.boss_id)
-			sections.append(_build_source(boss_name, loot_table.gear_source, content, texts))
+			sections.append(_build_source(boss_name, loot_table.gear_source, true, content, texts))
 	return sections
 
 
 ## Die Fenster einer Quelle, je eine Zeile, darunter ihre Stückzahl-Affixe (wenn sie welche gibt).
+## Bei einem Boss stehen statt der Stufen die Bedingungen da.
 static func _build_source(
-	source_name: String, source: GearSourceDef, content: GameContent, texts: GearInfoConfig
+	source_name: String,
+	source: GearSourceDef,
+	is_boss: bool,
+	content: GameContent,
+	texts: GearInfoConfig
 ) -> InfoSection:
+	var heading := texts.boss_source_heading_format if is_boss else texts.source_heading_format
 	var section := InfoSection.create(
-		texts.source_heading_format.format({"source": source_name}),
-		InfoSection.Category.ITEM_AFFIXES
+		heading.format({"source": source_name}), InfoSection.Category.ITEM_AFFIXES
 	)
+	var boss_conditions := content.dungeon.info_ui.boss_conditions
 	for window_index in source.windows.size():
 		section.add(
 			InfoLine.create(
@@ -181,7 +187,8 @@ static func _build_source(
 					source,
 					window_index,
 					content.gear_affixes.better_tier_weight_factor,
-					content.dungeon.info_ui
+					content.dungeon.info_ui,
+					is_boss
 				)
 			)
 		)
@@ -190,9 +197,12 @@ static func _build_source(
 	var gates := PackedStringArray()
 	for gate in source.count_affix_gates:
 		var gate_values := {
-			"name": _affix_name(gate.affix_id, content.gear_affixes), "from": str(gate.from_tier)
+			"name": _affix_name(gate.affix_id, content.gear_affixes),
+			"from": str(gate.from_tier),
+			"conditions": boss_conditions.describe_from_tier(gate.from_tier),
 		}
-		gates.append(texts.count_gate_format.format(gate_values))
+		var gate_format := texts.boss_count_gate_format if is_boss else texts.count_gate_format
+		gates.append(gate_format.format(gate_values))
 	section.add(
 		InfoLine.create(
 			texts.source_count_format.format({"names": texts.name_separator.join(gates)})

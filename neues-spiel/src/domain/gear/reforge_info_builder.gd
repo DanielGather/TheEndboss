@@ -306,7 +306,9 @@ static func _build_boss_steps(content: GameContent, texts: ReforgeInfoConfig) ->
 			line.with_icon(item.icon_ref)
 		section.add(line)
 		for encounter in content.boss_encounters:
-			var amounts := _describe_boss_amounts(item_id, encounter, texts)
+			var amounts := _describe_boss_amounts(
+				item_id, encounter, texts, content.dungeon.info_ui.boss_conditions
+			)
 			if amounts.is_empty():
 				continue
 			var source_values := {
@@ -329,11 +331,14 @@ static func get_boss_resources(reforge: ReforgeConfig) -> Dictionary[StringName,
 	}
 
 
-## „Stufe 1 mit 50 % 1 Stück · Stufe 2 1 Stück · …“ aus der Material-Tabelle des Bosses; gibt er
-## auf jeder Stufe dasselbe (Archivar), „2 Stück je Sieg“; leer, wenn er die Ressource
+## „ohne Bedingung: mit 50 % 1 Stück · mit 1 Bedingung: 1 Stück · …“ aus der Material-Tabelle des
+## Bosses; gibt er immer dasselbe (Archivar), „2 Stück je Sieg“; leer, wenn er die Ressource
 ## nicht fallen lässt.
 static func _describe_boss_amounts(
-	item_id: String, encounter: BossEncounterConfig, texts: ReforgeInfoConfig
+	item_id: String,
+	encounter: BossEncounterConfig,
+	texts: ReforgeInfoConfig,
+	boss_conditions: BossConditionTextConfig
 ) -> String:
 	if encounter == null or encounter.material_loot == null:
 		return ""
@@ -345,7 +350,12 @@ static func _describe_boss_amounts(
 		var amount := _describe_amount_on_tier(item_id, encounter.material_loot, tier, texts)
 		is_always_the_same = is_always_the_same and amount == first_amount
 		if not amount.is_empty():
-			parts.append(texts.boss_step_tier_format.format({"tier": str(tier), "amount": amount}))
+			var conditions := boss_conditions.describe_tier(tier, tier_count)
+			parts.append(
+				texts.boss_step_conditions_format.format(
+					{"conditions": conditions, "amount": amount}
+				)
+			)
 	if is_always_the_same and not first_amount.is_empty():
 		return texts.boss_step_untiered_format.format({"amount": first_amount})
 	return texts.separator.join(parts)

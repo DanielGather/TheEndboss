@@ -38,9 +38,9 @@ func test_the_warlock_page_names_the_ember_bearer_with_chance_and_counter() -> v
 			[
 				"Effekt: %s" % bearer.description,
 				"Preis: %s" % bearer.drawback_text,
-				"Fällt nur auf Stufe 4: 2 % je Sieg, zusätzlich zur Auswahl.",
+				"Fällt nur ab 3 Bedingungen: 2 % je Sieg, zusätzlich zur Auswahl.",
 				"Spätestens beim 40. Sieg ohne Fund fällt es sicher.",
-				"Bisher 12 Siege auf Stufe 4 ohne Fund.",
+				"Bisher 12 Siege ohne Fund (ab 3 Bedingungen).",
 			]
 			as Array[String]
 		)
@@ -48,15 +48,17 @@ func test_the_warlock_page_names_the_ember_bearer_with_chance_and_counter() -> v
 
 
 func test_one_win_without_a_find_is_singular_and_none_is_plural() -> void:
-	assert_true(_texts("warlock", 4, {BEARER: 1}).has("Bisher 1 Sieg auf Stufe 4 ohne Fund."))
-	assert_true(_texts("warlock", 4, {}).has("Bisher 0 Siege auf Stufe 4 ohne Fund."))
+	assert_true(
+		_texts("warlock", 4, {BEARER: 1}).has("Bisher 1 Sieg ohne Fund (ab 3 Bedingungen).")
+	)
+	assert_true(_texts("warlock", 4, {}).has("Bisher 0 Siege ohne Fund (ab 3 Bedingungen)."))
 
 
 func test_a_lower_tier_says_it_does_not_drop_there() -> void:
 	var texts := _texts("warlock", 2, {})
 
-	assert_true(texts.has("Auf dieser Stufe fällt es nicht."), str(texts))
-	assert_true(texts.has("Fällt nur auf Stufe 4: 2 % je Sieg, zusätzlich zur Auswahl."))
+	assert_true(texts.has("Mit so wenigen Bedingungen fällt es nicht."), str(texts))
+	assert_true(texts.has("Fällt nur ab 3 Bedingungen: 2 % je Sieg, zusätzlich zur Auswahl."))
 
 
 func test_the_heading_is_in_the_rarity_color_and_the_price_red() -> void:

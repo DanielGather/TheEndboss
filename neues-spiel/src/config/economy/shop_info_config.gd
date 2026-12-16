@@ -47,9 +47,10 @@ extends Resource
 @export var bag_factor_format: String = "{name}: {percent} % des Preises"
 ## Trenner zwischen den Preisen.
 @export var price_separator: String = " / "
-## Ziel des aktiven Rasters; Platzhalter `{rows}`, `{bosses}` und `{tier}`.
-@export
-var active_grid_format: String = "Aktives Raster: +{rows} Zeile für {bosses} auf Stufe {tier}"
+## Ziel des aktiven Rasters; Platzhalter `{rows}`, `{bosses}` und `{conditions}`.
+@export var active_grid_format: String = (
+	"Aktives Raster: +{rows} Zeile für Siege" + " über {bosses} ({conditions})"
+)
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -70,7 +71,7 @@ func validate() -> Array[String]:
 		"storage_level_format": ["width", "height", "gold"],
 		"bag_format": ["rows", "prices"],
 		"bag_factor_format": ["name", "percent"],
-		"active_grid_format": ["rows", "bosses", "tier"],
+		"active_grid_format": ["rows", "bosses", "conditions"],
 	}
 	for template_name in templates:
 		problems.append_array(

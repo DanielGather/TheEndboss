@@ -17,6 +17,8 @@ var max_tier: int
 ## Die Stufe, mit der die Seite beginnt.
 var start_tier: int
 
+## Eigene Beschriftung je Stufe ab `min_tier` (Bosse: die Zahl der Bedingungen); leer = „Stufe 3“.
+var _tier_labels: PackedStringArray = PackedStringArray()
 ## Baut den Inhalt einer Stufe: `func(tier: int) -> DungeonInfoData`.
 var _build: Callable
 
@@ -40,6 +42,19 @@ static func create(
 	subject.start_tier = subject.clamp_tier(first_tier)
 	subject._build = build
 	return subject
+
+
+## Beschriftet die Stufen mit eigenen Texten; gibt das Thema zurück.
+func with_tier_labels(labels: PackedStringArray) -> EncyclopediaSubject:
+	_tier_labels = labels
+	return self
+
+
+## Die Beschriftung dieser Stufe; `tier_format` (Platzhalter `{tier}`) gilt ohne eigene Texte.
+func describe_tier(tier: int, tier_format: String) -> String:
+	if _tier_labels.is_empty():
+		return tier_format.format({"tier": str(tier)})
+	return _tier_labels[tier - min_tier]
 
 
 ## Nur freie Stufen: Was später kommt, bleibt ein Geheimnis.

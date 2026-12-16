@@ -40,7 +40,7 @@ extends Resource
 ## Zusatz in der Rückfrage beim Verkaufen und Einschmelzen; Platzhalter `{rarity}`.
 @export var loss_warning_format: String = (
 	"Achtung, {rarity}: Ein solches Stück fällt nur selten "
-	+ "und nur auf der höchsten Boss-Stufe."
+	+ "und nur bei einem Boss mit mehreren Bedingungen."
 )
 ## Zusatz im Infokasten einer Rune, deren Krit-Regel ein getragenes Unikat aussticht (PRD 5.2);
 ## Platzhalter `{tags}` (z. B. „Projektil“) und `{name}`.
@@ -80,19 +80,21 @@ extends Resource
 @export_group("Beute-Seite des Bosses")
 ## Überschrift des Abschnitts zum Unikat; Platzhalter `{name}`.
 @export var info_heading_format: String = "Unikat: {name}"
-## Chance und Stufe; Platzhalter `{tier}` und `{percent}`.
+## Chance und nötige Bedingungen; Platzhalter `{conditions}` und `{percent}`.
 @export var info_chance_format: String = (
-	"Fällt nur auf Stufe {tier}: {percent} % je Sieg, " + "zusätzlich zur Auswahl."
+	"Fällt nur {conditions}: {percent} % je Sieg, " + "zusätzlich zur Auswahl."
 )
-## Hinweis auf einer niedrigeren Stufe als der des Unikats.
-@export var info_other_tier_text: String = "Auf dieser Stufe fällt es nicht."
+## Hinweis, wenn die gezeigten Bedingungen dafür zu wenige sind.
+@export var info_other_tier_text: String = "Mit so wenigen Bedingungen fällt es nicht."
 ## Der Pech-Ausgleich; Platzhalter `{count}` (der garantierte Sieg, z. B. 40).
 @export
 var info_guarantee_format: String = "Spätestens beim {count}. Sieg ohne Fund fällt es sicher."
-## Der Zähler bei genau einem Sieg ohne Fund; Platzhalter `{count}` und `{tier}`.
-@export var info_counter_one_format: String = "Bisher {count} Sieg auf Stufe {tier} ohne Fund."
-## Der Zähler bei 0 oder mehr als einem Sieg ohne Fund; Platzhalter `{count}` und `{tier}`.
-@export var info_counter_format: String = "Bisher {count} Siege auf Stufe {tier} ohne Fund."
+## Der Zähler bei genau einem Sieg ohne Fund; Platzhalter `{count}` und
+## `{conditions}`.
+@export var info_counter_one_format: String = "Bisher {count} Sieg ohne Fund ({conditions})."
+## Der Zähler bei 0 oder mehr als einem Sieg ohne Fund; Platzhalter `{count}` und
+## `{conditions}`.
+@export var info_counter_format: String = "Bisher {count} Siege ohne Fund ({conditions})."
 
 
 ## Prüft sich selbst (Regel 8). Leere Liste = gültig.
@@ -122,10 +124,10 @@ func validate() -> Array[String]:
 		"loss_warning_format": ["{rarity}"],
 		"rune_crit_blocked_format": ["{tags}", "{name}"],
 		"info_heading_format": ["{name}"],
-		"info_chance_format": ["{tier}", "{percent}"],
+		"info_chance_format": ["{conditions}", "{percent}"],
 		"info_guarantee_format": ["{count}"],
-		"info_counter_one_format": ["{count}", "{tier}"],
-		"info_counter_format": ["{count}", "{tier}"],
+		"info_counter_one_format": ["{count}", "{conditions}"],
+		"info_counter_format": ["{count}", "{conditions}"],
 	}
 	for field_name in placeholders:
 		for placeholder: String in placeholders[field_name]:

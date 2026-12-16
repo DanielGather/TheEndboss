@@ -32,7 +32,7 @@ func test_a_broken_config_names_its_problems() -> void:
 	assert_has(problems, "title_text fehlt.")
 	assert_has(problems, "rise_s darf nicht länger als show_duration_s sein.")
 	assert_has(problems, "core_radius_px muss mindestens node_radius_px sein.")
-	assert_has(problems, "next_point_format braucht {tier}.")
+	assert_has(problems, "next_point_format braucht {conditions}.")
 	assert_has(problems, "next_point_locked_format fehlt.")
 
 

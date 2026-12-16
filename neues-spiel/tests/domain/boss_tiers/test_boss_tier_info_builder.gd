@@ -83,12 +83,14 @@ func _lines(data: DungeonInfoData, heading: String) -> Array[String]:
 	return texts
 
 
-func test_the_title_names_boss_and_tier() -> void:
-	assert_eq(_build(3).title, "Warlock, Stufe 3")
+func test_the_title_names_boss_and_conditions() -> void:
+	assert_eq(_build(1).title, "Warlock ohne Bedingung")
+	assert_eq(_build(2).title, "Warlock mit 1 Bedingung")
+	assert_eq(_build(6).title, "Warlock mit 5 Bedingungen", "die genaue Zahl, nicht „ab 3“")
 
 
-func test_the_growth_includes_the_affixes() -> void:
-	var lines := _lines(_build(3), "Was auf dieser Stufe wächst")
+func test_the_changes_are_those_of_the_conditions() -> void:
+	var lines := _lines(_build(3), "Was die Bedingungen ändern")
 
 	assert_eq(lines[0], "Leben von Boss und Zielen: ×1,40")
 	assert_eq(lines[1], "Schaden aller Angriffe: ×1,25")
@@ -96,18 +98,46 @@ func test_the_growth_includes_the_affixes() -> void:
 	assert_eq(lines[3], "Zielstärke: 198")
 
 
-func test_the_affixes_and_the_reward_of_the_tier_are_listed() -> void:
+func test_the_conditions_and_their_reward_are_listed() -> void:
 	var data := _build(3)
 
-	assert_eq(_lines(data, "Boss-Affixe").size(), 2)
-	assert_string_starts_with(_lines(data, "Boss-Affixe")[0], "🛡 Gepanzert: ")
+	assert_eq(_lines(data, "Bedingungen").size(), 2)
+	assert_eq(
+		_lines(data, "Bedingungen")[0],
+		"🛡 Gepanzert (+20 % Beute): Boss und Ziele haben 40 % mehr Leben."
+	)
 	assert_eq(_lines(data, "Belohnung"), ["Beute-Karten +1, Beute in Gut"] as Array[String])
 
 
-func test_tier_one_has_no_affix_and_changes_nothing() -> void:
+func test_without_a_condition_nothing_changes() -> void:
 	var data := _build(1)
 
-	assert_eq(_lines(data, "Was auf dieser Stufe wächst")[0], "Leben von Boss und Zielen: ×1,00")
-	assert_eq(_lines(data, "Boss-Affixe"), ["keine Affixe"] as Array[String])
+	assert_eq(_lines(data, "Was die Bedingungen ändern")[0], "Leben von Boss und Zielen: ×1,00")
+	assert_eq(_lines(data, "Bedingungen"), ["keine zugeschaltet"] as Array[String])
 	assert_eq(_lines(data, "Belohnung"), ["Beute wie gewohnt"] as Array[String])
-	assert_eq(_lines(data, "Boss-Stufen").size(), 2)
+
+
+func test_the_rules_say_from_how_many_only_the_percentages_grow() -> void:
+	var rules := _lines(_build(1), "So funktionieren Bedingungen")
+
+	assert_eq(rules.size(), 2)
+	assert_string_contains(rules[1], "Ab 3 Bedingungen steigen nur noch die Prozente.")
+
+
+# Etappe 3: Die Enzyklopädie zeigt keine ausgedachte Auswahl, sondern die Grundform und alle
+# Bedingungen; nur Belohnung und Beute folgen der gewählten Zahl.
+func test_the_overview_lists_every_condition_and_the_reward_of_the_count() -> void:
+	var encounter := _content.get_boss_encounter("warlock")
+	for tier in range(1, 5):
+		var data := BossTierInfoBuilder.build_overview(
+			encounter, tier, _content, _content.dungeon.info_ui, SoulShepherdFixture.naked_profile()
+		)
+		var conditions: String = (
+			["ohne Bedingung", "mit 1 Bedingung", "mit 2 Bedingungen"][tier - 1]
+			if tier < 4
+			else "ab 3 Bedingungen"
+		)
+
+		assert_eq(_lines(data, "Grundform"), ["Zielstärke ohne Bedingung: 150"] as Array[String])
+		assert_eq(_lines(data, "Bedingungen").size(), encounter.tiers.condition_ids.size())
+		assert_not_null(data.find_section("Belohnung " + conditions), conditions)
