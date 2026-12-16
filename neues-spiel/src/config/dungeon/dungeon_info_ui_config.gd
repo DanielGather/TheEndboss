@@ -162,6 +162,8 @@ var elite_description_text: String = "Elites sind größer, haben einen farbigen
 @export var tier_growth_heading_format: String = "Was Stufe {tier} schwerer macht"
 ## Leben der Gegner gegenüber Stufe 1; Platzhalter `{factor}`.
 @export var tier_growth_hp_format: String = "Leben der Gegner ×{factor}"
+## Wachstum des Lebens im Lauf; Platzhalter `{percent}`.
+@export var tier_growth_hp_minute_format: String = "Leben der Gegner: +{percent} % je Minute"
 ## Schaden der Gegner gegenüber Stufe 1; Platzhalter `{factor}`.
 @export var tier_growth_damage_format: String = "Schaden der Gegner ×{factor}"
 ## Tempo der Gegner gegenüber Stufe 1; Platzhalter `{move}`, `{attack}` und `{projectile}`.
@@ -706,6 +708,7 @@ func validate() -> Array[String]:
 		"enemy_tier_factor_format": PackedStringArray(["value", "factor"]),
 		"tier_growth_heading_format": PackedStringArray(["tier"]),
 		"tier_growth_hp_format": PackedStringArray(["factor"]),
+		"tier_growth_hp_minute_format": PackedStringArray(["percent"]),
 		"tier_growth_damage_format": PackedStringArray(["factor"]),
 		"tier_growth_speed_format": PackedStringArray(["move", "attack", "projectile"]),
 		"tier_growth_credits_format": PackedStringArray(["factor"]),

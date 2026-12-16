@@ -1,10 +1,10 @@
 class_name TierGrowthInfoBuilder
 extends RefCounted
 ## Was eine Dungeon-Stufe gegenüber Stufe 1 schwerer macht (Wunsch von Daniel vom 21.11.2026), als
-## Block im Überblick ab Stufe 2: die Faktoren der Gegnerwerte zu Beginn eines Laufs, die Credits
-## des Spielleiters, die Elite-Chance mit den Affixen und der Zuschlag auf die Drop-Chancen. Die
-## Werte jedes Gegners stehen im Reiter „Gegner“. Alles aus den Configs (Regel 12), reine Funktion
-## (Regel 5).
+## Block im Überblick ab Stufe 2: die Faktoren der Gegnerwerte zu Beginn eines Laufs, das Wachstum
+## des Lebens je Minute, die Credits des Spielleiters, die Elite-Chance mit den Affixen und der
+## Zuschlag auf die Drop-Chancen. Die Werte jedes Gegners stehen im Reiter „Gegner“. Alles aus den
+## Configs (Regel 12), reine Funktion (Regel 5).
 
 
 ## Der Block; auf Stufe 1 keiner.
@@ -19,6 +19,10 @@ static func build(
 		texts.tier_growth_heading_format.format({"tier": str(tier)}), InfoSection.Category.OVERVIEW
 	)
 	section.add(_line(texts.tier_growth_hp_format, {"factor": format_amount(multipliers.hp)}))
+	var hp_per_minute := resolved.scaling.hp.get_minute_multiplier(1.0) - 1.0
+	if hp_per_minute > 0.0:
+		var percent := format_amount(hp_per_minute * 100.0)
+		section.add(_line(texts.tier_growth_hp_minute_format, {"percent": percent}))
 	section.add(
 		_line(texts.tier_growth_damage_format, {"factor": format_amount(multipliers.damage)})
 	)
