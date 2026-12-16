@@ -38,8 +38,10 @@ bekannten Budget-Tests aus der Schadensrechnung PoE sein; die Grenzen sind unver
 
 8. Frostlanzen-Lauf: Klirrende Kälte, Tiefschlaf, Splittertod, Frostbiss, Sprödbruch und Frostkraft
    kommen ins Angebot, Feuer- und Blitz-Karten nicht.
-9. Splittertod: Stirbt ein Eingefrorener, fliegen Scherben auf 3 Gegner in der Nähe. **Es gibt dafür
-   noch keinen eigenen Lichtblitz**; nur die Schadenszahlen zeigen es. Reicht das?
+9. Splittertod: Stirbt ein Eingefrorener, fliegen Scherben auf 3 Gegner in der Nähe. **Das hat jetzt
+   ein eigenes Bild** (nachgereicht 16.12.): Der Eisblock birst mit einem kalten Blitz und losen
+   Eiszacken, und je Ziel fliegt eine Eisscherbe mit Reifspur zum Getroffenen und zerstiebt dort.
+   Bitte im Spiel ansehen; die Werte stehen in `L_card_reactions` in `dungeon_abilities.tres`.
 10. Frost-Formen: Welle, Mantel und Schauer werden zu Eiswelle, Eismantel und Hagelsturm. **Bitte
     die Optik ansehen** (Eiszacken am Rand, Reif-Glitzern, Ring aus Eiszacken, Hagel mit Spur und
     Scherben, Kristalle im Frostkrater). Ich habe sie nur in Tests gesehen, nicht im Spiel.
@@ -52,7 +54,10 @@ bekannten Budget-Tests aus der Schadensrechnung PoE sein; die Grenzen sind unver
     (Blitz-Start). Höchstens eine je Lauf.
 14. Thermoschock (Feuer und Frost): Ein Feuertreffer auf einen Eingefrorenen zerschmettert ihn, die
     Fläche (Umkreis 90) nimmt 200 %. Am leichtesten mit Frostlanze und Tauwetter: Dann zählen die
-    Lanzen als Feuertreffer. **Auch hier noch kein eigener Effekt**, nur Zahlen.
+    Lanzen als Feuertreffer. **Auch das hat jetzt ein eigenes Bild** (nachgereicht 16.12.):
+    weißglühender Blitz, Feuerwalze bis an den Rand der Fläche, glühende Eisbrocken, Dampf und
+    Glutfunken. Dazu kommt wie bisher das blaue Zersplittern der Frostlanze mit seinem Ton. Bitte im
+    Spiel ansehen, ob beides zusammen gefällt; die Werte stehen ebenfalls in `L_card_reactions`.
 15. Supraleiter (Frost und Blitz, nur mit Kette): Kettenblitz mit Eisigem Feuer; eingefrorene Gegner
     sind über jede Entfernung verbunden, ohne Abzug.
 16. Verschmelzungen ab Rang 10 mit der Zusatz-Fähigkeit auf Stufe 5:

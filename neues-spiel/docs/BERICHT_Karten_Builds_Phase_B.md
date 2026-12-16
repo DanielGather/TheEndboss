@@ -252,7 +252,8 @@ Entscheidungen:
 - Die Flächentreffer der Reaktionen lösen keine weitere Reaktion aus (wie Kurzschluss).
 - Supraleiter kommt nur mit einer Kette im Build (Tags Frost, Blitz, Kette); ohne Kette wäre die
   Karte leer.
-- Ein eigener Lichtblitz für Thermoschock und Splittertod fehlt noch (Prüfliste).
+- Thermoschock und Splittertod zeigten zuerst nur Schadenszahlen. Das Bild ist nachgereicht (siehe
+  „Nachtrag: Bild für Splittertod und Thermoschock“).
 
 ### Verschmelzungen der übrigen Start-Zauber (PRD 9.5)
 
@@ -330,3 +331,25 @@ Auftrag von Daniel: Beide Verschmelzungen bekommen ein eigenes Bild.
 - **Ton:** Neue Töne gibt es keine.
 - **Tests:** Ansicht, Look, Zuordnung der Ziele und Welt (Strahlen mit Korona und ohne,
   Feuergeist je Einschlag).
+
+## Nachtrag: Bild für Splittertod und Thermoschock (16.12.2026)
+
+Auftrag von Daniel: Beide Reaktionen bekommen ein eigenes Bild.
+
+- **Domain:** `CardElementEffects` merkt sich je Auslösung einen `CardReactionBurst` (Art, Ort,
+  Umkreis, Orte der Ziele). `DungeonWorld` holt sie nach jedem Treffer mit `take_bursts` ab. Es
+  warten höchstens 64, weil die Balancing-Simulation sie nie abholt.
+- **Neue Ansicht `CardReactionView`** über allen Gegnern, angelegt von `DungeonEnemies`.
+- **Neuer Look `CardReactionLook`** an `DungeonAbilitiesConfig.card_reaction_look`, mit allen Werten
+  (Regel 8).
+- **Splittertod:** Der Eisblock birst in 320 ms mit kaltem Blitz und losen Eiszacken. Je Ziel fliegt
+  eine Eisscherbe mit Reifspur in 240 ms zum Getroffenen und zerstiebt dort. Der Schaden fällt schon
+  beim Auslösen, die Scherbe kommt also kurz nach der Zahl an. Höchstens 8 zugleich.
+- **Thermoschock:** Weißglühender Blitz in der Mitte, die Feuerwalze läuft in 220 ms bis an den Rand
+  der Fläche, dazu Eisbrocken, Dampf und Glutfunken. Nach 420 ms ist alles weg. Höchstens 6 zugleich.
+- **Licht:** Es kommt aus einem Vorrat von 4 Lichtern. „Blitzen verringern“ dämpft Licht und
+  Aufblitzen.
+- **Ton:** Neue Töne gibt es keine. Der Thermoschock zeigt weiterhin auch das blaue Zersplittern der
+  Frostlanze mit seinem Ton.
+- **Tests:** Auslösung in der Domain, Look, Ansicht und Welt (mit Karte und ohne).
+- **Angesehen** in Einzelbildern, auch aus dem echten Dungeon. Ein gespielter Lauf steht noch aus.
