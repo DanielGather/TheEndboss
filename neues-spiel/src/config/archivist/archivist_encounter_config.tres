@@ -2,10 +2,13 @@
 
 [ext_resource type="Script" path="res://src/config/boss_encounter_config.gd" id="encounter"]
 [ext_resource type="Resource" path="res://src/config/boss_loot/archivist_material_loot.tres" id="material_loot"]
+[ext_resource type="Resource" path="res://src/config/boss_tiers/archivist_tiers.tres" id="tiers"]
 
 [resource]
 script = ExtResource("encounter")
 boss_id = "archivist"
 display_name = "Der Archivar"
 victory_result_delay_ms = 1600
+tiers = ExtResource("tiers")
 material_loot = ExtResource("material_loot")
+has_fixed_black_ember = true

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BossTierConfig" format=3]
+
+[ext_resource type="Script" path="res://src/config/boss_tiers/boss_tier_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://src/config/boss_tiers/boss_tier_def.gd" id="2_tier"]
+[ext_resource type="Script" path="res://src/config/dungeon/scaling/exponential_scaling_curve.gd" id="3_exp"]
+
+[sub_resource type="Resource" id="flat_curve"]
+script = ExtResource("3_exp")
+factor = 1.0
+
+[sub_resource type="Resource" id="tier_1"]
+script = ExtResource("2_tier")
+
+[sub_resource type="Resource" id="tier_2"]
+script = ExtResource("2_tier")
+
+[sub_resource type="Resource" id="tier_3"]
+script = ExtResource("2_tier")
+
+[sub_resource type="Resource" id="tier_4"]
+script = ExtResource("2_tier")
+
+[resource]
+script = ExtResource("1_config")
+tiers = Array[ExtResource("2_tier")]([SubResource("tier_1"), SubResource("tier_2"), SubResource("tier_3"), SubResource("tier_4")])
+condition_ids = PackedStringArray("armored", "furious", "hasty", "soul_chill", "impatient")
+hp_curve = SubResource("flat_curve")
+damage_curve = SubResource("flat_curve")
+speed_curve = SubResource("flat_curve")
+base_recommended_power = 750.0
